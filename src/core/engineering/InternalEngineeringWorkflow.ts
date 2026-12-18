@@ -509,6 +509,50 @@ export function rankCandidatePaths(objective: string, paths: string[], limit = M
   return [...chosen, ...filler];
 }
 
+/**
+ * PART 21: a candidate that cannot be imported and tested under plain Node is
+ * never offered. Bun-only APIs, `import.meta.env` and top-level `process.exit`
+ * in a script all make a Node test impossible.
+ */
+export function nodeTestBlocker(content: string, path: string): string | null {
+  if (/\bfrom\s+["']bun(?::[^"']*)?["']|\brequire\(\s*["']bun(?::|["'])|\bBun\s*\./.test(content)) {
+    return "uses Bun-only APIs";
+  }
+  if (/\bimport\.meta\.env\b/.test(content)) {
+    return "uses import.meta.env, which plain Node does not define";
+  }
+  if (/^scripts\//.test(path) && /^\s*process\.exit\s*\(/m.test(content)) {
+    return "script calls process.exit and cannot be imported by the Node test runner";
+  }
+  return null;
+}
+
+const BUN_USE = /\bfrom\s+["']bun(?::[^"']*)?["']|\brequire\(\s*["']bun(?::|["')])|\bBun\s*\./;
+const TOP_LEVEL_TEST = /^(?:export\s+)?(?:test|it|describe)\s*\(/m;
+
+/**
+ * PART 21: refused before checks. A new or changed test file needs a top-level
+ * test block, and no edit may add a Bun-only import or `import.meta.env`.
+ */
+export function precheckChangedFiles(
+  files: ReadonlyArray<{ path: string; content: string; created: boolean }>,
+  originals: Record<string, string>,
+): string | null {
+  for (const file of files) {
+    const before = originals[file.path] ?? "";
+    if (BUN_USE.test(file.content) && !BUN_USE.test(before)) {
+      return `The edit to ${file.path} adds Bun-only APIs; code and tests must use Node APIs only.`;
+    }
+    if (/\bimport\.meta\.env\b/.test(file.content) && !/\bimport\.meta\.env\b/.test(before)) {
+      return `The edit to ${file.path} adds import.meta.env, which plain Node does not define.`;
+    }
+    if (TEST_FILE_PATTERN.test(file.path) && !TOP_LEVEL_TEST.test(file.content)) {
+      return `The test file ${file.path} has no top-level test() block; a test must be test("name", () => { ... }) from node:test.`;
+    }
+  }
+  return null;
+}
+
 export interface GeneratedEdit {
   path: string;
   /** Exact-anchor form (kept: it is the strictest one when it hits). */
@@ -2610,10 +2654,108 @@ export async function runInternalEngineering(
           `so she picks a different real defect or gap.`,
       });
     }
-    const candidates = [
+    /*
+     * PART 21: filter and rank candidates BEFORE selection.
+     *
+     * A file that uses Bun, import.meta.env or a top-level process.exit cannot
+     * be imported by the Node test runner, so it is never offered. The filter
+     * follows local imports, so a file that imports an untestable module is
+     * skipped too. Every skip is recorded with its reason.
+     */
+    const sourceContents = new Map<string, string>();
+    for (const path of sources) sourceContents.set(path, (await copy.read(path)) ?? "");
+    const untestable = new Map<string, string>();
+    for (const path of sources) {
+      const reason = nodeTestBlocker(sourceContents.get(path) ?? "", path);
+      if (reason) untestable.set(path, reason);
+    }
+    for (let depth = 0; depth < 4; depth += 1) {
+      let grew = false;
+      for (const path of sources) {
+        if (untestable.has(path)) continue;
+        const content = sourceContents.get(path) ?? "";
+        for (const match of content.matchAll(/(?:from|import)\s*["']([^"']+)["']/g)) {
+          const imported = resolveImportPath(path, match[1]);
+          if (imported && untestable.has(imported)) {
+            untestable.set(path, `imports ${imported}, which ${untestable.get(imported)}`);
+            grew = true;
+            break;
+          }
+        }
+      }
+      if (!grew) break;
+    }
+    /* Related tests, read once: a source with a Node test in tests/ ranks first. */
+    const sourcesByBase = new Map<string, string[]>();
+    for (const path of sources) {
+      const base = (path.split("/").pop() ?? path).replace(/\.(ts|tsx)$/, "").toLowerCase();
+      if (base.length <= 2) continue;
+      const list = sourcesByBase.get(base) ?? [];
+      list.push(path);
+      sourcesByBase.set(base, list);
+    }
+    const sourceTests = new Map<string, string[]>();
+    const addRelatedTest = (sourcePath: string, testPath: string): void => {
+      const list = sourceTests.get(sourcePath) ?? [];
+      if (!list.includes(testPath)) list.push(testPath);
+      sourceTests.set(sourcePath, list);
+    };
+    for (const testPath of tests) {
+      if (untestable.has(testPath)) continue;
+      const testContent = (await copy.read(testPath)) ?? "";
+      if (nodeTestBlocker(testContent, testPath)) continue;
+      for (const match of testContent.matchAll(/(?:from|import)\s*["']([^"']+)["']/g)) {
+        const imported = resolveImportPath(testPath, match[1]);
+        if (imported && sources.includes(imported)) addRelatedTest(imported, testPath);
+      }
+      const base = (testPath.split("/").pop() ?? testPath).replace(/\.test\.(ts|tsx)$/, "").toLowerCase();
+      for (const [sourceBase, sourcePaths] of sourcesByBase) {
+        if (base.includes(sourceBase)) for (const sourcePath of sourcePaths) addRelatedTest(sourcePath, testPath);
+      }
+    }
+    const rankedPool = [
       ...testModules,
-      ...rankCandidatePaths(trimmedObjective, sources, 8).filter((path) => !testModules.includes(path)),
-    ].filter((path) => !excluded.has(path)).slice(0, 8);
+      ...rankCandidatePaths(trimmedObjective, sources, 24).filter((path) => !testModules.includes(path)),
+    ].filter((path) => !excluded.has(path));
+    const skippedCandidates: Array<{ path: string; reason: string }> = [];
+    const usableCandidates: string[] = [];
+    for (const path of rankedPool) {
+      const reason = untestable.get(path);
+      if (reason) {
+        if (!skippedCandidates.some((entry) => entry.path === path)) skippedCandidates.push({ path, reason });
+        continue;
+      }
+      if (!usableCandidates.includes(path)) usableCandidates.push(path);
+    }
+    if (skippedCandidates.length > 0) {
+      record({
+        actor: "lelu-tool-execution",
+        action: "candidate.filtered",
+        detail:
+          `${skippedCandidates.length} candidate file(s) skipped because they cannot be tested under plain Node: ` +
+          skippedCandidates
+            .slice(0, 10)
+            .map((entry) => `${entry.path} (${entry.reason})`)
+            .join("; ") +
+          ".",
+      });
+    }
+    const candidateMeta = usableCandidates.map((path, index) => ({
+      path,
+      index,
+      lines: (sourceContents.get(path) ?? "").split("\n").length,
+      related: sourceTests.get(path) ?? [],
+    }));
+    const rankedCandidates = [...candidateMeta]
+      .sort(
+        (a, b) =>
+          Number(b.related.length > 0) - Number(a.related.length > 0) ||
+          Number(b.lines <= 90) - Number(a.lines <= 90) ||
+          a.lines - b.lines ||
+          a.index - b.index,
+      )
+      .slice(0, 8);
+    const candidates = rankedCandidates.map((entry) => entry.path);
     const offeredTests = tests.filter((path) => !excluded.has(path));
     /*
      * A REASONING MODEL MUST BE TOLD TO REASON LESS, AND GIVEN ROOM FOR WHAT
@@ -2622,17 +2764,18 @@ export async function runInternalEngineering(
      * whitespace with `finish_reason: length`. The retry below adds 3,000 to the
      * budget for the SAME ask and records both answers.
      */
-    /* PART 20: line counts and a short code peek let the model pick a short file with a real, visible defect. */
+    /* PART 21: show why each candidate ranks where it does (test first, then shortest). */
     const candidateSizes: string[] = [];
     const candidatePeeks: string[] = [];
-    for (const path of candidates) {
-      const content = (await copy.read(path)) ?? "";
-      candidateSizes.push(`${path}: ${content.split("\n").length} lines`);
+    for (const entry of rankedCandidates) {
+      const content = sourceContents.get(entry.path) ?? "";
+      const why = `${entry.related.length > 0 ? `has test ${entry.related.slice(0, 2).join(", ")}` : "no related test"}, ${entry.lines} lines${entry.lines <= 90 ? " (short)" : " (large)"}`;
+      candidateSizes.push(`${entry.path}: ranked ${entry.index + 1} — ${why}`);
       const codeLines = content
         .split("\n")
         .map((line) => line.trim())
         .filter((line) => line && !line.startsWith("//") && !line.startsWith("*") && !line.startsWith("/*") && !line.startsWith("import "));
-      candidatePeeks.push(`${path}: ${codeLines.slice(0, 6).join(" / ").slice(0, 240)}`);
+      candidatePeeks.push(`${entry.path}: ${codeLines.slice(0, 6).join(" / ").slice(0, 240)}`);
     }
     const askSelection = (): ReturnType<typeof ask> => {
       const promptText = [
@@ -2646,7 +2789,8 @@ export async function runInternalEngineering(
         candidateSizes.join("\n"),
         "FIRST CODE LINES (the start of each file):",
         candidatePeeks.join("\n"),
-        "Prefer a short file (under 100 lines) whose whole code fits that window, and name a real defect that the code itself shows.",
+        "Every candidate can be imported and tested under plain Node. Candidates with an existing test in tests/ come first, then the shortest files.",
+        "Prefer a file with a related test and a real defect you can see; name that existing test in `tests`.",
         "Do not call a correct line a defect; if nothing in the peek looks wrong, pick another candidate.",
         "",
         `Test files (${Math.min(offeredTests.length, 6)} shown):`,
@@ -3133,6 +3277,7 @@ export async function runInternalEngineering(
         '{"plan":"one sentence","edits":[{"path":"src/...","lineFrom":12,"lineTo":14,"replaceLines":"..."}],"tests":["tests/..."]}',
         "Use ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.",
         "A NEW test file MUST contain a top-level test(\"name\", () => { ... }) block from node:test: `import { test } from \"node:test\"; import assert from \"node:assert/strict\";`. A test file with no top-level test() block fails acceptance.",
+        "Use ONLY Node APIs in code and tests. Never use Bun, bun: imports, or import.meta.env; they fail under plain Node.",
         `Change ONLY this file: ${chosen.join(", ")}.`,
         "Patch ONLY lines inside the shown window, keep every brace balanced, and do not add an extra closing brace.",
         "",
@@ -3584,6 +3729,30 @@ export async function runInternalEngineering(
      */
     let testOnlyRepairUsed = false;
     for (let pass = 0; ; pass += 1) {
+      /* PART 21: refuse a bad test file or a Bun-only import before any check runs. */
+      const precheck = currentFiles.length > 0 ? precheckChangedFiles(currentFiles, originals) : null;
+      if (precheck) {
+        record({ actor: "automated-validation", action: "change.rejected-before-checks", detail: precheck });
+        const filesChanged = currentFiles.map((file) => file.path);
+        const diff = await copy.diff(filesChanged);
+        return result({
+          status: "failed",
+          summary: `Refused before checks: ${precheck}`,
+          error: "rejected before checks",
+          failure: { kind: "invalid-edits", detail: precheck },
+          provider,
+          model,
+          issue,
+          plan,
+          filesInspected,
+          filesChanged,
+          revisions,
+          diff,
+          patch: diff.map((entry) => entry.patch).join("\n"),
+          baseHashes: hashBase(filesChanged),
+          workspace: { id: copy.id, root: copy.root },
+        });
+      }
       const codeFiles = currentFiles.map((file) => file.path).filter((path) => /\.(ts|tsx)$/.test(path));
       const syntax = await copy.run("syntax-files", codeFiles);
       steps.push({ name: "syntax", ok: syntax.ok, detail: syntax.ok ? `exit 0 in ${syntax.durationMs}ms` : firstLines(syntax.output), command: syntax.command, exitCode: syntax.exitCode, durationMs: syntax.durationMs });
