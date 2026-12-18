@@ -62,6 +62,11 @@
       "title": "After one approval: export, one full gate, then commit and push",
       "kind": "note",
       "why": "Run the full gate once before commit, record timings and mirror error before/after, refresh acceptance, commit with why, and push. Never rebuild the whole model for a shape fix."
+    },
+    {
+      "id": "rings-on-d85",
+      "script": "docs/missions/h1-59/engine/job_d91.py",
+      "why": "Reuse parts.build_six_rings() and six_rings.json; cast ray from old contact along old axis to D85, take local D85 normal, turn ring tangent, move along local axis until min gap 0.00-0.05 mm; save gel plus 6 rings as one STL; check 7 watertight bodies, 0 boundary/non-manifold/zero-area, unchanged gel bbox/volume, 405 mm width, ring clearance, hole distance. Add named pictures front/back/3q/closeup and open them."
     }
   ]
 }
