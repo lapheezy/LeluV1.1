@@ -1,8 +1,6 @@
-# Checkpoint WP06
+# Checkpoint WP06 update
 
-- Branch: `mission/h1-59-universal-visual-engineering`
-- WP05 committed and pushed (`8a668be5`).
-- WP06 state: PARTIAL. Freebuff public read and sign-in-wall pause PASS; Neko BLOCKED unconfigured; disconnect/interrupted recovery not verified.
-- Changed: `src/core/browser/AuthGate.ts`, `src/app/scene/genesis/GenesisBrowserPanel.tsx`, `src/app/scene/genesis/browser/browser.css`, `tests/cosmos-infinite-browser-auth.test.ts`, docs/evidence.
-- Evidence: `docs/missions/cosmos-infinite/evidence/wp06/00-browser-module-open.png`, `01-freebuff-public-reader.png`, `02-freebuff-signin-wall.png`, `03-freebuff-auth-pause.png`.
-- Next: WP07 bounded continuous execution.
+- Pause card recaptured after CSS fix: `evidence/wp06/04-freebuff-auth-pause-fixed.png` (heading readable, top-aligned).
+- Bridge drop exercised live: dev server stopped mid-session; "Read for Lélu" stopped cleanly with honest error (`evidence/wp06/05-bridge-dropped-read-failed.png`); server restarted and retry is available.
+- Fixed stale sign-in pause on navigation (`setCurrent` clears `pendingAccess`).
+- Neko BLOCKED unconfigured; Freebuff session and session expiry BLOCKED (no user session); interrupted continuous-run recovery NOT VERIFIED live.

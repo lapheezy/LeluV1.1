@@ -302,6 +302,8 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   }, []);
   /** Navigate the active tab (pushes its history). */
   const setCurrent = useCallback((url: string) => {
+    // A new address cancels an old sign-in pause; the pause belongs to the page that raised it.
+    setPendingAccess(null);
     setTabs((all) => {
       const id = all.some((t) => t.id === activeIdRef.current) ? activeIdRef.current : all[0]?.id;
       return all.map((t) => {
