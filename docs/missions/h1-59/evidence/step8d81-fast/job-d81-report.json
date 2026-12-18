@@ -61,5 +61,51 @@
     }
   ],
   "pictures": "D80/D79 unchanged D77 pictures copied into step8d81-fast as D81-FINAL-* because no edit was kept",
-  "slowest_step": "separate front/back hem profile build and half-mesh metrics, about 14 s"
+  "slowest_step": "separate front/back hem profile build and half-mesh metrics, about 14 s",
+  "extra_tests": [
+    {
+      "edit": "back-only y>3, z<55, smooth y blend, clamp to corrected back profile",
+      "front_half_mm": [
+        54.5,
+        15.07
+      ],
+      "back_half_mm": [
+        228.0,
+        28.62
+      ],
+      "full_front_mm": [
+        54.5,
+        14.77
+      ],
+      "full_back_mm": [
+        219.5,
+        25.79
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "back half max only fell 232.0 to 228.0 mm; full back max unchanged at 219.5 mm"
+    },
+    {
+      "edit": "same back-only z<80",
+      "front_half_mm": [
+        54.5,
+        15.07
+      ],
+      "back_half_mm": [
+        228.0,
+        28.65
+      ],
+      "full_front_mm": [
+        54.5,
+        14.77
+      ],
+      "full_back_mm": [
+        219.5,
+        25.79
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "same; not a real improvement"
+    }
+  ]
 }
