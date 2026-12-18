@@ -1,0 +1,150 @@
+✔ a full-screen surface pauses the scene and releases it when it closes (1.903022ms)
+✔ two occluders: the scene resumes only when both are gone (0.166202ms)
+✔ typing on a phone reduces the frame rate, then recovers after the hold (1250.103751ms)
+✔ blurring the composer ends typing immediately (0.98552ms)
+✔ typing does not throttle a desktop until its frames are measured slow — then it pauses (0.874442ms)
+✔ the canvas frameloop follows the budget mode (0.318488ms)
+✔ the transcript keeps every earlier turn and leaves the live turn to the exchange (0.630584ms)
+✔ a past exchange's images/surfaces stay attached to its reply (0.675748ms)
+✔ the transcript renders both roles, with LÉLU replies as plain text (32.587152ms)
+✔ the keyboard is detected from the visual viewport, not from 100dvh (0.548129ms)
+✔ GenesisCore actions do not depend on state or the universe tick (0.896563ms)
+✔ chat chrome reads the state-only context and the canvases take the governed frameloop (1.698748ms)
+✔ Part 24 echo check: the Part 23 serious line fails on a five-word run; the Part 24 line passes (4.59708ms)
+✔ Part 24 story-closer check: the Part 23 story fails on moral, stock reflection and final question; the Part 24 story passes (1.663613ms)
+✔ Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass (1.557523ms)
+✔ Part 24 technical check: the Part 23 line fails on its casual opener; the Part 24 line opens straight with the point (1.026016ms)
+✔ Part 25 casual slang: the Part 24 a line fails; the Part 25 a line passes and slang never leaks (5.909093ms)
+✔ Part 25 markdown: the Part 24 d line fails; the Part 25 d line passes; strip makes old replies plain (1.202908ms)
+✔ Part 25 learned story: the Part 24 f line fails on a missing source; the Part 25 f line passes (2.332588ms)
+[AIProviderRegistry] Initializing Local (on-device)...
+[LocalInferenceProvider] Initialized { webRuntime: 'not-installed', localBackends: [] }
+[AIProviderRegistry] Local (on-device) initialized.
+[AIProviderRegistry] Initializing OpenRouter...
+[OpenRouterProvider] Initialized { hasKey: true, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
+[AIProviderRegistry] OpenRouter initialized.
+[AIProviderRegistry] Initializing Groq...
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[AIProviderRegistry] Groq initialized.
+[AIProviderRegistry] Initializing Cerebras...
+[CerebrasProvider] Initialized { hasKey: false, model: 'gpt-oss-120b' }
+[AIProviderRegistry] Cerebras initialized.
+[AIProviderRegistry] Initializing Mistral...
+[MistralProvider] Initialized { hasKey: false, model: 'mistral-large-latest' }
+[AIProviderRegistry] Mistral initialized.
+[AIProviderRegistry] Initializing Fireworks...
+[FireworksProvider] Initialized {
+  hasKey: false,
+  model: 'accounts/fireworks/models/gpt-oss-120b',
+  codingModel: 'accounts/fireworks/models/kimi-k3p1-pro'
+}
+[AIProviderRegistry] Fireworks initialized.
+[AIProviderRegistry] Initializing GitHub Models...
+[GitHubModelsProvider] Initialized { hasKey: false, model: 'openai/gpt-4o' }
+[AIProviderRegistry] GitHub Models initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AnthropicProvider] Initialized { hasKey: false, model: 'claude-opus-5-5' }
+[AIProviderRegistry] Anthropic initialized.
+[AIProviderRegistry] Initializing Gemini...
+[GeminiProvider] Initialized { hasKey: false, model: 'gemini-2.0-flash' }
+[AIProviderRegistry] Gemini initialized.
+✔ every AI provider initializes when import.meta.env is undefined (49.36084ms)
+✔ resolveEnvValue reads the unprefixed name and never throws without import.meta.env (0.209062ms)
+✔ resolveEnvValue prefers the VITE_ spelling over the bare one (0.167534ms)
+✔ resolveViteOnly refuses the bare name — an ambient GITHUB_TOKEN is not a Models key (0.206638ms)
+✔ resolveFirst walks its aliases in order (0.169939ms)
+✔ a base URL missing its version segment still reaches the real path (0.4741ms)
+✔ NASA_API_URL moves the endpoints derived from it, and a specific name still wins (0.226264ms)
+✔ arXiv parses real Atom into real results — no placeholder, no raw XML (2.069455ms)
+✔ arXiv surfaces an HTTP failure instead of fabricating a result (0.606148ms)
+[perf] APP_START @ 5285ms
+[AIProviderRegistry] Initializing Groq...
+[AIProviderRegistry] Groq initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AIProviderRegistry] Anthropic initialized.
+OK   [8:53:02 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Anthropic"],"recommendedModel":null}
+OK   [8:53:02 PM] [ProviderResolver] Trying Anthropic
+  metadata: {"provider":"Anthropic","priority":7,"promptLength":2}
+OK   [8:53:02 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Anthropic","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":30,"promptBytes":0,"providerOverheadBytes":7541,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":7571,"estimatedTokens":1893,"estimation":"bytes/4","toolNames":[]}
+OK   [8:53:02 PM] [ProviderResolver] Anthropic generated response
+  metadata: {"provider":"Anthropic","model":"Anthropic-m","latencyMs":1,"responseLength":21,"activeProvider":"Anthropic"}
+[AIProviderRegistry] Initializing Mistral...
+[AIProviderRegistry] Mistral initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AIProviderRegistry] Anthropic initialized.
+OK   [8:53:02 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Anthropic"],"recommendedModel":null}
+OK   [8:53:02 PM] [ProviderResolver] Trying Anthropic
+  metadata: {"provider":"Anthropic","priority":7,"promptLength":2}
+OK   [8:53:02 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Anthropic","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":30,"promptBytes":0,"providerOverheadBytes":7541,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":7571,"estimatedTokens":1893,"estimation":"bytes/4","toolNames":[]}
+OK   [8:53:02 PM] [ProviderResolver] Anthropic generated response
+  metadata: {"provider":"Anthropic","model":"Anthropic-m","latencyMs":1,"responseLength":21,"activeProvider":"Anthropic"}
+[AIProviderRegistry] Initializing Mistral...
+[AIProviderRegistry] Mistral initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AIProviderRegistry] Anthropic initialized.
+OK   [8:53:02 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Anthropic"],"recommendedModel":null}
+OK   [8:53:02 PM] [ProviderResolver] Trying Anthropic
+  metadata: {"provider":"Anthropic","priority":7,"promptLength":2}
+OK   [8:53:02 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Anthropic","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":30,"promptBytes":0,"providerOverheadBytes":7541,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":7571,"estimatedTokens":1893,"estimation":"bytes/4","toolNames":[]}
+FAIL [8:53:02 PM] [ProviderResolver] Anthropic failed; falling back to the next provider.
+  metadata: {"provider":"Anthropic","priority":7,"fallbackReason":"Anthropic: 529 overloaded","latencyMs":13}
+OK   [8:53:02 PM] [ProviderResolver] Trying Mistral
+  metadata: {"provider":"Mistral","priority":1,"promptLength":2}
+OK   [8:53:02 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Mistral","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":30,"promptBytes":0,"providerOverheadBytes":7541,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":7571,"estimatedTokens":1893,"estimation":"bytes/4","toolNames":[]}
+OK   [8:53:02 PM] [ProviderResolver] Mistral generated response
+  metadata: {"provider":"Mistral","model":"Mistral-m","latencyMs":1,"responseLength":19,"activeProvider":"Mistral"}
+[MemoryBridge] Dropped 1 unverified action claim(s) before storing — no tool_result backed this turn.
+✔ research stops at its budget when every knowledge provider hangs (3015.673193ms)
+✔ interceptor reports real results even though the resolver returns handled:false (47.654688ms)
+✔ an executed-but-empty search is reported as empty, and never as skipped (3.748276ms)
+✔ cleanAssistantText never claims a search is under way (3.454214ms)
+✔ cleanAssistantText leaves ordinary prose untouched (1.943178ms)
+✔ a throwing tool still emits a terminal tool_result (4.049101ms)
+✔ a failed or empty tool_result is never labelled as a returned result (63.525499ms)
+✔ VITE_DEFAULT_PROVIDER leads, and the priority fallback still works when it fails (1484.274546ms)
+✔ an unverified action claim is not stored, but real facts in the same turn are (12.81647ms)
+✔ an action claim IS stored when a real tool_result backs the turn (9.768037ms)
+[perf] APP_START @ 1919ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (1.613219ms)
+✔ a capability with no evidence cannot be called operational (5.15652ms)
+✔ a resolved limitation retires its recommendation and keeps its record (4.592331ms)
+✔ reconciliation is idempotent: a second pass changes nothing (2.70068ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (2.034279ms)
+✔ a verified improvement is not outstanding; a regression reopens it (4.001121ms)
+✔ the self-model no longer reports limitations the system resolved (1.184233ms)
+✔ the journal is development memory: missions, commits and evidence (0.303389ms)
+✔ her answers agree with the registry, the journal and the queue (2.627743ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.329018ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (44.236852ms)
+▶ streaming writes are coalesced, and a finished turn is durable
+  ✔ a stream of forty deltas does not write forty times (3.774576ms)
+  ✔ a new message is journaled immediately and its growth lands on the turn's flush (403.171743ms)
+  ✔ a finished turn is durable immediately, not in 250ms (2.957251ms)
+  ✔ flushing twice writes once; flushing with nothing pending writes nothing (2.326958ms)
+  ✔ a message is never duplicated by the upsert path (2.089873ms)
+  ✔ coalescing does not leak between conversations (2.2161ms)
+✔ streaming writes are coalesced, and a finished turn is durable (419.933297ms)
+✔ window.name is never written (2.08259ms)
+✔ a value left only in window.name is migrated, not discarded (3.919989ms)
+✔ window.name is not in the write path at all (0.88384ms)
+✔ scene consumers read the stable context, so a token cannot re-render them (1.224328ms)
+✔ the scene subtree is memoised, so a parent re-render stops at it (0.661542ms)
+✔ the render ledger counts both contexts and costs nothing in production (0.694523ms)
+✔ the scene context value is memoised with no dependencies, so its identity never changes (0.741512ms)
+✔ EngineTick samples state in its frame loop rather than from a render (0.498505ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 64
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11391.790797

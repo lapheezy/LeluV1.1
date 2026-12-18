@@ -1,0 +1,78 @@
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+chat input visible; starting real turns
+sent at 2026-12-18T20:15:25.899Z: just got back from the beach, feet in the sand and a cold drink in my 
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply casual-slang: [OpenRouter] fair, that sounds like a proper evening. ngl a little jealous — what were you drinking?
+  register=casual humor=none emotion=neutral moves=fair
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:16:41.810Z: URGENT: our checkout page just went down. the browser shows 502 from /
+[console] Failed to load resource: the server responded with a status of 404 ()
+reply technical-urgent: [OpenRouter] A 502 from /api/pay means the backend service behind the gateway is down or failing to respond.  Check the payment service logs for crash loops or OOM kills. Verify the upstream service (Stripe, Adyen, etc.) is reachable
+  register=technical humor=none emotion=steady moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:17:41.843Z: my dog passed away this morning. i keep looking for him by the door.
+reply serious-sad: [OpenRouter] hm. that empty spot by the door holds the shape of him still.
+  register=supportive humor=none emotion=warm moves=hm.
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:18:32.667Z: mi abuela cumple 90 años. escríbele una línea en español y luego dime 
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply other-language: [OpenRouter] fair — that's a vibe  Abuela, noventa años de luz y amor — gracias por ser el corazón de esta familia  It sounds warm and reverent, the kind of line that carries weight without trying. The rhythm lands soft on "noventa a
+  register=casual humor=none emotion=neutral moves=fair
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:19:37.930Z: tell me a short story you read or heard, not from your own life. somet
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply short-story: [OpenRouter] An old farmer's horse ran away. His neighbors said, "What bad luck." He replied, "Maybe." The horse returned with a wild herd. The neighbors said, "What good luck." He replied, "Maybe." His son broke his leg taming one. 
+  register=creative humor=none emotion=neutral moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:20:52.146Z: my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply playful-joke: [OpenRouter] hang on — your cat just negotiated your performance review in a language only chaos speaks. bet the boss replies with a single "?" and you frame it.
+  register=playful humor=light emotion=excited moves=hang on
+waiting for the app to start a conversation on its own...
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+self-initiated record: status=delivered conv=1245fea5-5a0a-4f5b-a709-4fca33edd287
+self-initiated text: So did the boss actually reply with just a question mark or what?
+self-initiated active: Following up: my cat just walked across my keyboard a… messages=1
+opener check: FAIL — the opener "fair" appears in 2 lines (casual-slang, other-language); vary the openers
+openers: casual-slang=fair | technical-urgent=a 502 from /api/pay | serious-sad=hm | other-language=fair | short-story=an old farmer's horse | playful-joke=hang on | self-initiated=so did the boss
+part25 markdown: PASS — 0 hit(s)
+part25 casualSlang: PASS — clear casual slang present
+part25 storySource: PASS — named source present
+part25 storyCloser: PASS — story stops cleanly
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+wrote app-run.json; conversations: Following up: my cat just walked across my keyboard a…(1) | my cat just walked across my keyboar(2) | Engineering(3)
