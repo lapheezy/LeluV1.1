@@ -73,3 +73,9 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 ## Verification
 - New tests: visual loop 6/6, browser auth 4/4, continuous loop 6/6; WP02 4/4; WP03 9/9; self-awareness included.
 - Full `npm test` exact counts are recorded in the final reply from `/tmp/npm-test-full.log`.
+
+## Full `npm test` on head before playbook schema repair
+- Run on `d522765d`: tests 4268, pass 4218, fail 17, skipped 33, duration 882.8 s.
+- Two failures were new and caused by this mission's playbook schema (`cosmos-infinite-acceptance.json` used `playbook` instead of `id/title/why`, and a journal referenced missing `h1-59-fast-cad-loop`). Fixed after the run: playbook schema corrected and `h1-59-fast-cad-loop.json` added.
+- Remaining failures are pre-existing in other tests (e.g. provider credential workflow, handbag nodes, GenesisInterface placeholder, V2 evidence, vest/pendant workflows, streaming durability, skipping, and older playbooks lacking `id/title/why` or using unsupported step kinds: `cosmos-creative-runtime-integration.json`, `h1-37-reference-led-development.json`, `h1-58-render-and-verify-product.json`, `h1-58-round33-shoulder-edge.json`).
+- A post-fix focused run of `tests/self-change-awareness.test.ts` still fails only on those pre-existing playbook entries; journal/playbook lookups now pass.
