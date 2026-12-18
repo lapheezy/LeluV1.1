@@ -207,7 +207,7 @@ export function lastSentence(answer: string): string {
 
 /** Story closers that are banned: moralising lines, stock reflections and a final question. */
 export function storyCloserProblem(answer: string): string | null {
-  const moral = answer.match(/\b(?:reminding me|the story lingered|in unexpected ways)\b/i);
+  const moral = answer.match(/\b(?:reminding me|the story lingered|in unexpected ways|the detail that stuck)\b/i);
   if (moral) return `uses a story moral or stock reflection: "${moral[0]}"`;
   if (/\?/.test(lastSentence(answer))) {
     return `ends a story with a question: "${lastSentence(answer).slice(0, 90)}"`;
@@ -486,7 +486,7 @@ export function voiceCorrection(reason: string, moves?: readonly string[]): stri
       ? `Use ONE of these currently available adopted spoken moves in the first sentence — ${moves.map((move) => `"${move}"`).join(", ")} — and no other move. Do not reuse a move that already appears in the conversation history. Never use more than one.`
       : moves
         ? `Do not use any of her adopted spoken moves in this reply; none are available for this turn.`
-        : `Use ONE of her adopted spoken moves in the first sentence when this turn asks for one — "fair", "huh", "right — so", "hang on", "anyway," or "hm." — never more than one. In a brand-new thread, use only "hm.", "huh" or "hang on", never "anyway,".`;
+        : `Open plainly, or use at most ONE plain opener — "hm.", "huh", "fair" or "hang on" — never more than one. Never start with "right — so" or "anyway,". In a brand-new thread, use only "huh" or "hang on" if you use one.`;
   return (
     `Your previous reply broke her voice (${reason}). Rewrite it in LÉLU's own voice: ` +
     `do not open with a stock reaction such as "That's huge", "Congratulations", "Congrats", "That sucks" or "I'm sorry to hear that", ` +

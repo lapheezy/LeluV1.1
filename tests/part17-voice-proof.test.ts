@@ -175,15 +175,16 @@ test("Part 19 move exclusion looks back over her last three turns and a move use
   assert.match(correction, /Do not reuse a move that already appears in the conversation history/);
 });
 
-test("Part 19 new-thread opening only offers hm., huh or hang on and never 'anyway,'", () => {
+test("Part 24 new-thread opening offers only huh or hang on, never hm. or the formula openers", () => {
   const opening = composeVoice({ prompt: "Follow up on the sale.", purpose: "opening", newThread: true });
   const movesLine = (opening.text.split("\n").find((line) => line.startsWith("Her plain openers:")) ?? "").split(/never open with/i)[0] ?? "";
-  assert.match(movesLine, /"hm\."/);
+  assert.doesNotMatch(movesLine, /"hm\."/);
   assert.match(movesLine, /"huh"/);
   assert.match(movesLine, /"hang on"/);
   assert.doesNotMatch(movesLine, /"anyway,"/);
   assert.doesNotMatch(movesLine, /"fair"/);
   assert.doesNotMatch(movesLine, /"right — so"/);
+  assert.match(opening.text, /In a brand-new thread use only huh or hang on/);
   assert.match(opening.text, /never open with "right — so" or "anyway,"/);
 });
 

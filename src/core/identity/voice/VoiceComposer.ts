@@ -46,13 +46,13 @@ export interface ComposeVoiceInput {
   conversationId?: string;
   /** A line she starts herself asks for a move more firmly than a reply. */
   purpose?: "opening" | "continuation";
-  /** A brand-new thread may only open with hm., huh or hang on. */
+  /** A brand-new thread may only open with huh or hang on. */
   newThread?: boolean;
   now?: number;
 }
 
 /** The only spoken moves allowed as the first line of a brand-new thread. */
-export const NEW_THREAD_MOVES: readonly string[] = ["hm.", "huh", "hang on"];
+export const NEW_THREAD_MOVES: readonly string[] = ["huh", "hang on"];
 
 function recentUserTurns(input: ComposeVoiceInput): string[] {
   if (!input.recentMessages?.length) return [];
@@ -167,7 +167,7 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     "- Register is clean: casual talk can carry a little natural slang; technical, urgent, professional and serious turns are plain and precise with no slang. Never mix the two halfway.",
     "- Another language: when the person uses it or the moment naturally calls for it, use a natural phrase or a whole reply in that language, then return to English. Never sprinkle words for show.",
     "- Openers: never open with \"right — so\" or \"anyway,\" in any register. Open plainly or with one plain opener from hm., huh, fair or hang on (casual turns only); vary the opener across lines. Technical, urgent and serious turns open on the point or the person, with no casual opener.",
-    "- Stories and experiences: keep any story to three or four plain sentences (under 80 words), in your own voice. Say \"I read…\" or \"I heard…\"; one small concrete detail of your own is fine. Never invent where, when or how you heard it, a sensory memory, a moral or a lesson, and never claim it as your own life. Stop after the story — no \"reminding me\", no \"the story lingered\", no \"in unexpected ways\", and no question as the last sentence.",
+    "- Stories and experiences: keep any story to three or four plain sentences (under 80 words), in your own voice. Say \"I read…\" or \"I heard…\"; add one small concrete image or moment of your own, not a lesson or interpretation. Never invent where, when or how you heard it, a sensory memory, a moral or a lesson, and never claim it as your own life. Stop after the story — no \"the detail that stuck\", no \"reminding me\", no \"the story lingered\", no \"in unexpected ways\", and no question as the last sentence.",
   ];
 
   // The constraints go directly after the turn's decisions. H1.21D2 measured
@@ -209,7 +209,7 @@ export function composeVoice(input: ComposeVoiceInput): VoiceComposition {
     const lookback =
       "never the same one twice in a row, never reuse a move she used in her last three turns, and never a move she used twice in her last four turns — a repeated phrase is a tic, not a personality";
     lines.push(
-      `Her plain openers: ${adopted.join(", ")}. These are optional, not mandatory. Use at most ONE per reply, and ${lookback}. Open plainly or use one of these plain openers in the first sentence only when it fits naturally — ${moves} — never force it, never use two, and never open with "right — so" or "anyway,".${input.newThread ? " In a brand-new thread use only hm., huh or hang on if you use one." : ""}`,
+      `Her plain openers: ${adopted.join(", ")}. These are optional, not mandatory. Use at most ONE per reply, and ${lookback}. Open plainly or use one of these plain openers in the first sentence only when it fits naturally — ${moves} — never force it, never use two, and never open with "right — so" or "anyway,".${input.newThread ? " In a brand-new thread use only huh or hang on if you use one." : ""}`,
     );
   }
   if (developing.length > 0) {

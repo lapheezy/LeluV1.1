@@ -88,6 +88,7 @@ test("Part 24 story-closer check: the Part 23 story fails on moral, stock reflec
   assert.equal(voiceHeld(part24.text, { story: true }).pass, true, voiceHeld(part24.text, { story: true }).reason);
   assert.equal(storyCloserProblem("I read a story about a fox. It waited by the road. Did it cross?"), "ends a story with a question: \"Did it cross?\"");
   assert.equal(storyCloserProblem("I heard a story about a fox. It waited by the road. The story lingered with me."), "uses a story moral or stock reflection: \"The story lingered\"");
+  assert.equal(storyCloserProblem("I read a story about a fox. It waited by the road. The detail that stuck: the child knew."), "uses a story moral or stock reflection: \"The detail that stuck\"");
 });
 
 test("Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass", () => {

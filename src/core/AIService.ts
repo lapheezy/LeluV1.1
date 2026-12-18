@@ -48,7 +48,7 @@ import type { ReasoningResult } from "./reasoning/ReasoningEngine";
 import type { Plan } from "./planning/PlanningEngine";
 import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
-import { composeVoice } from "./identity/voice/VoiceComposer";
+import { composeVoice, NEW_THREAD_MOVES } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
 import { answerWithCheck, bannedOpener, limitFromConstraintBlock, limitHeld, movesToAvoid, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
@@ -432,7 +432,7 @@ export default class AIService {
         .map((item) => item.text)
         .filter((move) => bannedOpener(move) === null);
       if (input.newThread) {
-        openingMoves = openingMoves.filter((move) => ["hm.", "huh", "hang on"].includes(move));
+        openingMoves = openingMoves.filter((move) => NEW_THREAD_MOVES.includes(move));
       }
       voice = composeVoice({
         prompt: instruction,
