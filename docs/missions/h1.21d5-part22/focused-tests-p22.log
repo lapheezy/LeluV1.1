@@ -1,0 +1,27 @@
+✔ chat sentences become outfit commands; talk about clothes does not (2.870459ms)
+✔ a chat request switches her look through the real wardrobe, coat ↔ catsuit (115.264075ms)
+✔ she changes on her own by occasion, and keeps a look a person chose (101.600944ms)
+▶ streaming writes are coalesced, and a finished turn is durable
+  ✔ a stream of forty deltas does not write forty times (2.638928ms)
+  ✔ a new message is journaled immediately and its growth lands on the turn's flush (401.788655ms)
+  ✔ a finished turn is durable immediately, not in 250ms (1.574571ms)
+  ✔ flushing twice writes once; flushing with nothing pending writes nothing (1.00229ms)
+  ✔ a message is never duplicated by the upsert path (0.990699ms)
+  ✔ coalescing does not leak between conversations (1.253533ms)
+✔ streaming writes are coalesced, and a finished turn is durable (411.414201ms)
+✔ window.name is never written (1.200268ms)
+✔ a value left only in window.name is migrated, not discarded (2.051297ms)
+✔ window.name is not in the write path at all (0.54914ms)
+✔ scene consumers read the stable context, so a token cannot re-render them (1.178336ms)
+✔ the scene subtree is memoised, so a parent re-render stops at it (0.351231ms)
+✔ the render ledger counts both contexts and costs nothing in production (0.540059ms)
+✔ the scene context value is memoised with no dependencies, so its identity never changes (0.359102ms)
+✔ EngineTick samples state in its frame loop rather than from a render (0.231811ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1231.540914

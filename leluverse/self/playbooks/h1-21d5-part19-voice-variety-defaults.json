@@ -8,7 +8,7 @@
       "id": "quota-check",
       "title": "Check real provider quota, not just a tiny ping",
       "kind": "note",
-      "why": "Measured on 2026-12-17 at 15:44Z and again at 16:33Z: a 4-token Groq probe returned 200 while the app's real turn still got 429 TPD. Each Groq key has 200000 tokens/day and the app asks for about 7k tokens per turn; the tiny probe only uses about 80 of the few thousand tokens left. The TPD window did not reset at the expected 16:22Z: at 16:33Z the keys still showed Used ~194.4k–195.2k of 200000 and waits 10m39s / 15m27s. It behaves like a rolling window freeing about 139 tokens/min per key, so one ~7k turn re-locks a key for about 50 minutes. Read the broker's `Requested`, `Used` and `try again in` lines in the Vite log before starting, and check that the keys can afford all five turns (three chat turns, the self-initiated opening and its reply) within the time limit. OpenRouter free-models-per-day resets at 2026-12-18T00:00:00Z (x-ratelimit-reset 1797552000000). Do not retry in a loop; if the app cannot afford the whole proof, stop and report the real wait."
+      "why": "Measured on 2026-12-17 at 15:44Z and again at 16:33Z: a 4-token Groq probe returned 200 while the app's real turn still got 429 TPD. Each Groq key has 200000 tokens/day and the app asks for about 7k tokens per turn; the tiny probe only uses about 80 of the few thousand tokens left. The TPD window did not reset at the expected 16:22Z: at 16:33Z the keys still showed Used ~194.4k–195.2k of 200000 and waits 10m39s / 15m27s. It behaves like a rolling window freeing about 139 tokens/min per key, so one ~7k turn re-locks a key for about 50 minutes. Read the broker's `Requested`, `Used` and `try again in` lines in the Vite log before starting, and check that the keys can afford all five turns (three chat turns, the self-initiated opening and its reply) within the time limit. OpenRouter free-models-per-day resets at 2026-12-18T00:00:00Z (x-ratelimit-reset 1797552000000). Do not retry in a loop; if the app cannot afford the whole proof, stop and report the real wait. Part 22 confirmed the reset: at 2026-12-18T00:05:49Z OpenRouter key 1 returned HTTP 200 on a tiny call, and the clean proof answered all five turns through OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free) from 00:06:52Z to 00:10:53Z, with the self-initiated opening after 108045 ms of quiet. Groq key 1 also returned HTTP 200 on the tiny call but showed only per-minute headers; tiny 200 is still not daily-quota proof."
     },
     {
       "id": "checks",
@@ -20,14 +20,14 @@
       "id": "clean-tree",
       "title": "Start Vite from a clean tree with no budget overrides",
       "kind": "note",
-      "why": "Commit the code first. Start Vite without VITE_LELU_PROVIDER_RUNG_BUDGET_MS or VITE_LELU_CHAIN_BUDGET_MS and confirm the build stamp has no +dirty. The defaults are 150000 ms per rung and 300000 ms for the chain."
+      "why": "Commit the code first. Start Vite without VITE_LELU_PROVIDER_RUNG_BUDGET_MS or VITE_LELU_CHAIN_BUDGET_MS and confirm the build stamp has no +dirty. The defaults are 150000 ms per rung and 300000 ms for the chain. If the proof run changes her tracked wardrobe state (OutfitAutopilot can set currentLook in leluverse/assets/characters/lelu_character/manifests/character.json and append generation_logs/events.ndjson), restore those runtime files with git checkout -- before running tests or committing, or outfit-switching.test.ts can fail because the night look is already on."
     },
     {
       "id": "proof",
       "title": "Run the real-app five-moment proof",
       "kind": "note",
       "spend": 1,
-      "why": "Run `LELU_PROOF_OUT=docs/missions/h1.21d5-part19 node scripts/h1-21d5/live-proof.mjs`. It needs real Groq/OpenRouter quota for three chat turns, a 90 s quiet self-initiated opening, its reply, and the full-thread capture. The script holds the sky at plain deep-space for captures. Check app-run.json failures and read the five real lines before judging."
+      "why": "Run `LELU_PROOF_OUT=docs/missions/h1.21d5-part19 node scripts/h1-21d5/live-proof.mjs`. It needs real Groq/OpenRouter quota for three chat turns, a 90 s quiet self-initiated opening, its reply, and the full-thread capture. The script holds the sky at plain deep-space for captures. Check app-run.json failures and read the five real lines before judging. Passed on default budgets in Part 22: all five turns answered by OpenRouter, six clean captures, judges PASS. Check that app-run.json has failures: [] and read the lines before judging."
     },
     {
       "id": "judges",
