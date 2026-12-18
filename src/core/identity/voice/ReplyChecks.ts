@@ -248,8 +248,7 @@ export function stripReplyMarkdown(text: string): string {
     .replace(/`/g, "")
     .replace(/#/g, "")
     .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/\n{3,}/g, "\n\n");
 }
 
 /** Real everyday slang for a casual text. */

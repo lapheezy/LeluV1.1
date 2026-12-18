@@ -30,22 +30,27 @@ const PART25_FALLBACK = {
 };
 
 function part25Lines(): { a: string; d: string; f: string } {
-  try {
-    const run = JSON.parse(
-      readFileSync(new URL("../docs/missions/h1.21d5-part25/app-run.json", import.meta.url), "utf8"),
-    );
-    const byId = new Map(
-      run.topics.map((topic: { id: string; replyText: string }) => [topic.id, topic.replyText]),
-    );
-    if (byId.has("casual-slang") && byId.has("other-language") && byId.has("short-story")) {
-      return {
-        a: byId.get("casual-slang") as string,
-        d: byId.get("other-language") as string,
-        f: byId.get("short-story") as string,
-      };
+  // Prefer a live Part 25 round with real provider replies. The top-level
+  // app-run may be a provider-failed fix round (offline notices); round1/
+  // keeps the real lines, and the fallback is the same shape before proof.
+  for (const runPath of [
+    "../docs/missions/h1.21d5-part25/round1/app-run.json",
+    "../docs/missions/h1.21d5-part25/app-run.json",
+  ]) {
+    try {
+      const run = JSON.parse(readFileSync(new URL(runPath, import.meta.url), "utf8"));
+      const byId = new Map(
+        run.topics.map((topic: { id: string; replyText: string }) => [topic.id, topic.replyText]),
+      );
+      const a = byId.get("casual-slang") as string | undefined;
+      const d = byId.get("other-language") as string | undefined;
+      const f = byId.get("short-story") as string | undefined;
+      if (a && d && f && !/offline mode/i.test(`${d} ${f}`)) {
+        return { a, d, f };
+      }
+    } catch {
+      /* try the next source */
     }
-  } catch {
-    /* before the proof exists, use the fallback shape */
   }
   return PART25_FALLBACK;
 }
