@@ -771,9 +771,9 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
         {pendingAccess ? (
           <div className="lbr-auth-pause" data-lelu-auth-pause role="alertdialog" aria-label="Sign-in needed">
             <span className="lbr-eyebrow">Paused · sign-in needed</span>
-            <h2>LÉLU needs you to sign in</h2>
-            <p>{pendingAccess.reason}</p>
-            <p className="lbr-muted">
+            <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
+            <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
+            <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
               LÉLU cannot sign in for you and does not store passwords or sessions. Sign in on the site in your own browser, then retry.
             </p>
             {pendingAccess.signInUrl ? (
