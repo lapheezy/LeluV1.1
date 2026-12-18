@@ -1,0 +1,22 @@
+✔ a test added one level inside an existing test is refused by name, with its line (2.481055ms)
+✔ control: the same assertion as a top-level test is accepted, so the gate is not a blanket refusal (0.578105ms)
+✔ the structure scan sees the real blocks, and a changed test with no new assertion proves nothing (1.484024ms)
+✔ the real workflow does not accept a green test command when the assertion is nested (15.249664ms)
+✔ a range that quotes the file back is a confirmation, and a set of only confirmations is still refused (0.868489ms)
+✔ a reversed anchor span is refused and the file set is returned untouched (0.358523ms)
+✔ an apply never drops a requested path it did not write (0.574888ms)
+✔ a verified change stops at the owner's approval and is never applied (12.388676ms)
+✔ a real check failure is read, and one revision is driven by it (3.067827ms)
+✔ an edit to a file larger than the prompt window keeps the whole file (6.801502ms)
+✔ no relevant test file is a failure, not a green run (1.91307ms)
+✔ a model that chooses a path outside src/ or tests/ fails without writing anything (1.336087ms)
+✔ a provider refusal is Blocked with its real reason, not a crash (0.819417ms)
+✔ an edit whose search text does not match exactly once is rejected (2.005022ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 531.141834
