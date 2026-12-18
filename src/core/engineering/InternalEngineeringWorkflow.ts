@@ -3132,6 +3132,7 @@ export async function runInternalEngineering(
         "Reply with ONLY ONE JSON object, no prose and no code fences, in this exact shape:",
         '{"plan":"one sentence","edits":[{"path":"src/...","lineFrom":12,"lineTo":14,"replaceLines":"..."}],"tests":["tests/..."]}',
         "Use ONE edit; replaceLines at most 12 lines; add or extend a node:test test under tests/.",
+        "A NEW test file MUST contain a top-level test(\"name\", () => { ... }) block from node:test: `import { test } from \"node:test\"; import assert from \"node:assert/strict\";`. A test file with no top-level test() block fails acceptance.",
         `Change ONLY this file: ${chosen.join(", ")}.`,
         "Patch ONLY lines inside the shown window, keep every brace balanced, and do not add an extra closing brace.",
         "",
