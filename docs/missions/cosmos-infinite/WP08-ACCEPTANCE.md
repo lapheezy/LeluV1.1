@@ -13,7 +13,7 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 | WP03 Public YouTube multimodal workflow | PASS with blocked parts | `WP03-YOUTUBE-MULTIMODAL.md`; `evidence/wp03/01`–`06`; channel/video JSON probes; tests 9/9. Blocked: keyed search, private history/OAuth, transcripts, embedded/synchronized playback (`06-youtube-embed-bot-wall.png`) |
 | WP04 Multi-operation workspace | PASS for drag + reload persistence; resize NOT VERIFIED | `WP04-MULTI-OPERATION.md`; `evidence/wp04/01`, `02`, `03`, `04-window-before-drag.png`, `05-window-after-drag.png`, `probe.json`; focused tests 37/37 |
 | WP05 Visual repair loop | PASS | `WP05-VISUAL-REPAIR-LOOP.md`; `evidence/wp05/01`–`04`, `probe.json`; loop tests 6/6 |
-| WP06 Freebuff / browser auth / recovery | PASS public read, sign-in pause, bridge-drop stop; BLOCKED Neko/session; interrupted run NOT VERIFIED | `WP06-FREEBUFF-NEKO.md`; `evidence/wp06/00`–`05`, `probe.json`; auth tests 4/4 |
+| WP06 Freebuff / browser auth / recovery | PASS public read, pause contrast, stale-pause clear, bridge-drop stop + recovery; BLOCKED Neko/session expiry | `WP06-FREEBUFF-NEKO.md`; `evidence/wp06/00`–`11`, `probe.json`; auth tests 4/4 |
 | WP07 Bounded continuous execution | PASS core + live workspace control | `WP07-CONTINUOUS-EXECUTION.md`; `evidence/wp07/01-continuous-loop-running.png`; tests 6/6 |
 | WP08 Acceptance matrix | PASS (this document) | — |
 
@@ -26,16 +26,16 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 | CoreChat continuity across modules | PASS | `evidence/wp04/01`–`03`, `probe.json` |
 | Module Expand / minimize / restore / close | PASS | `evidence/wp04/02`, `03`, `probe.json` |
 | Real pointer drag + reload persistence | PASS | Dispatched `PointerEvent` through the real title-bar handlers moved Browser window from `(96,64)` to `(112,156)`; after reload DOM read back `(112,156)`. `evidence/wp04/04`, `05`; pointer-capture guard fixed in `GenesisModuleHost.tsx` |
-| Real pointer resize | NOT VERIFIED | Playwright mouse automation still times out (`Playwright stopped after its 30s limit`); dispatched pointer events on `div[title="Resize"]` were accepted (`defaultPrevented:true`) but geometry stayed `914×425`. No real mouse event could run on this animating page |
+| Real pointer resize + reload persistence | PASS | Held resize handle and waited moves changed Browser window `914×425` → `834×365`; reload kept `(104,156) 834×365`. `evidence/wp04/07-window-after-resize.png`, `08-window-resize-after-reload.png` (before: `05-window-after-drag.png`) |
 | Chats / history / memory / agents | PASS (existing, reused) | WP01 map; focused tests 37/37 |
 | Public web reading in Browser | PASS | `evidence/wp06/01` |
-| Sign-in-wall detection + pause | PASS | `evidence/wp06/02`, `04` (heading readable after CSS fix); tests 4/4 |
-| Navigation clears stale sign-in pause | PASS (fixed) | `setCurrent` clears `pendingAccess`; found during bridge-drop probe |
-| Browser bridge drop mid-read | PASS | Server stopped (`HTTP:000`), "Read for Lélu" stopped cleanly and displayed "Could not read the page directly (Failed to fetch), and my server-side reader is unavailable." `evidence/wp06/05` |
-| Recovery after bridge drop | PASS (retry available) | Server restarted (`HTTP:200`), Read button returned to idle and allows retry; no separate post-restart picture captured |
+| Sign-in-wall detection + pause | PASS | `evidence/wp06/02`, `09-auth-pause-contrast.png` (white heading on solid dark panel, computed `rgb(245,243,255)`); tests 4/4 |
+| Navigation clears stale sign-in pause | PASS (fixed + verified) | Live check after navigating to `https://freebuff.com/`: `pauseStillVisible:false`; clean bridge-drop picture `evidence/wp06/10-bridge-dropped-no-stale-pause.png` |
+| Browser bridge drop mid-read | PASS | Server stopped (`HTTP:000`), "Read for Lélu" stopped cleanly with no pause card and displayed "Could not read the page directly (Failed to fetch), and my server-side reader is unavailable." `evidence/wp06/10-bridge-dropped-no-stale-pause.png` |
+| Recovery after bridge drop | PASS | Server restarted (`HTTP:200`), reopened Browser on `https://freebuff.com/`, clicked "Read for Lélu"; recovered and read the public page. `evidence/wp06/11-bridge-recovered-read.png` |
 | Freebuff authenticated session / session expiry | BLOCKED | `https://freebuff.com/account` step "Sign in to Freebuff" needs the user; no session exists to expire |
 | Neko live browser | BLOCKED | `/api/neko/status` `configured:false, reachable:false`; needs reachable m1k1o/neko + UDP 52000–52100 |
-| Interrupted continuous-run recovery | NOT VERIFIED live | Module persists after each cycle and has `resumeFrom` unit test; no live interrupted run exercised |
+| Interrupted continuous-run recovery | PASS | Reload after cycle 1 left snapshot `running` cycle 1 history `[1]`; UI showed interrupted status + "Resume bounded work" (`evidence/wp07/01-continuous-loop-interrupted.png`); resume continued at cycle 2 and finished cycle 6 history `[1,2,3,4,5,6]` no repeats (`evidence/wp07/02-continuous-loop-resumed.png`) |
 | YouTube public channel/video metadata | PASS | `evidence/wp03/channel-nasa.json`, `video-dQw4w9WgXcQ.json` |
 | YouTube keyed search | BLOCKED | `YOUTUBE_API_KEY` not set; `/api/knowledge/providers` `youtube.configured:false` |
 | YouTube private history / playlists/OAuth | BLOCKED | No OAuth/session |
