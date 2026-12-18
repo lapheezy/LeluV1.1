@@ -1,0 +1,45 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: VITE_DEFAULT_PROVIDER → __LELU_DEFAULT_PROVIDER__, SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU baf5071 on freebuff/2d4eb23678b614abecb0a95e (development) at 2026-12-18T18:58:16.953Z
+
+  VITE v8.1.5  ready in 1420 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.90.92.222:5173/
+[execution] id=unknown-mxtcq1lm-1-mci6od stage=requested path=unknown tool=memory.recall task=curiosity-2ddb18e1-1
+[execution] id=unknown-mxtcq1lm-1-mci6od stage=authorized path=unknown tool=memory.recall task=curiosity-2ddb18e1-1
+[execution] id=unknown-mxtcq1lm-1-mci6od stage=started path=unknown tool=memory.recall task=curiosity-2ddb18e1-1
+[execution] id=unknown-mxtcq1lm-1-mci6od stage=failed path=unknown tool=memory.recall task=curiosity-2ddb18e1-1 outcome=failed durationMs=2526 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtcq3oq-2-y8capd stage=requested path=unknown tool=memory.recall task=curiosity-2ddb18e1-recal
+[execution] id=unknown-mxtcq3oq-2-y8capd stage=authorized path=unknown tool=memory.recall task=curiosity-2ddb18e1-recal
+[execution] id=unknown-mxtcq3oq-2-y8capd stage=started path=unknown tool=memory.recall task=curiosity-2ddb18e1-recal
+[execution] id=unknown-mxtcq3oq-2-y8capd stage=succeeded path=unknown tool=memory.recall task=curiosity-2ddb18e1-recal outcome=succeeded durationMs=3135
+[execution] id=unknown-mxtcqxh5-1-hfa17p stage=requested path=unknown tool=memory.recall task=curiosity-536dad28-1
+[execution] id=unknown-mxtcqxh5-1-hfa17p stage=authorized path=unknown tool=memory.recall task=curiosity-536dad28-1
+[execution] id=unknown-mxtcqxh5-1-hfa17p stage=started path=unknown tool=memory.recall task=curiosity-536dad28-1
+[execution] id=unknown-mxtcqxh5-1-hfa17p stage=failed path=unknown tool=memory.recall task=curiosity-536dad28-1 outcome=failed durationMs=772 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtcqymy-2-hv39wj stage=requested path=unknown tool=memory.recall task=curiosity-536dad28-recal
+[execution] id=unknown-mxtcqymy-2-hv39wj stage=authorized path=unknown tool=memory.recall task=curiosity-536dad28-recal
+[execution] id=unknown-mxtcqymy-2-hv39wj stage=started path=unknown tool=memory.recall task=curiosity-536dad28-recal
+[execution] id=unknown-mxtcqymy-2-hv39wj stage=succeeded path=unknown tool=memory.recall task=curiosity-536dad28-recal outcome=succeeded durationMs=45
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=33330 messages=4 toolResults=0 prompt≈8259tok tools≈0tok system=2856tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8141, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=33330 messages=4 toolResults=0 prompt≈8259tok tools≈0tok system=2856tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8141, please reduce your "
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3602, Requested 7788. Please try again in 25.425s.
+[execution] id=unknown-mxtcs5px-1-ftdv1s stage=requested path=unknown tool=memory.recall task=curiosity-4172e1fb-1
+[execution] id=unknown-mxtcs5px-1-ftdv1s stage=authorized path=unknown tool=memory.recall task=curiosity-4172e1fb-1
+[execution] id=unknown-mxtcs5px-1-ftdv1s stage=started path=unknown tool=memory.recall task=curiosity-4172e1fb-1
+[execution] id=unknown-mxtcs5px-1-ftdv1s stage=failed path=unknown tool=memory.recall task=curiosity-4172e1fb-1 outcome=failed durationMs=2864 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtcs8ie-2-8fd03y stage=requested path=unknown tool=memory.recall task=curiosity-4172e1fb-recal
+[execution] id=unknown-mxtcs8ie-2-8fd03y stage=authorized path=unknown tool=memory.recall task=curiosity-4172e1fb-recal
+[execution] id=unknown-mxtcs8ie-2-8fd03y stage=started path=unknown tool=memory.recall task=curiosity-4172e1fb-recal
+[execution] id=unknown-mxtcs8ie-2-8fd03y stage=succeeded path=unknown tool=memory.recall task=curiosity-4172e1fb-recal outcome=succeeded durationMs=3018
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197315, Requested 8520. Please try again in 42m0.72
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=35308 messages=5 toolResults=0 prompt≈8754tok tools≈0tok system=2971tok max_tokens=2048 stream=0 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpj4m2exerpaptd65qp7vr` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8203, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=35308 messages=5 toolResults=0 prompt≈8754tok tools≈0tok system=2971tok max_tokens=2048 stream=0 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpj4m2exerpaptd65qp7vr` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8275, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=35308 messages=5 toolResults=0 prompt≈8754tok tools≈0tok system=2971tok max_tokens=2048 stream=0 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpj4m2exerpaptd65qp7vr` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8202, please reduce your "
+[execution] id=unknown-mxtcu6t9-1-geltnc stage=requested path=unknown tool=memory.recall task=curiosity-96a6ea7a-1
+[execution] id=unknown-mxtcu6t9-1-geltnc stage=authorized path=unknown tool=memory.recall task=curiosity-96a6ea7a-1
+[execution] id=unknown-mxtcu6t9-1-geltnc stage=started path=unknown tool=memory.recall task=curiosity-96a6ea7a-1
+[execution] id=unknown-mxtcu6t9-1-geltnc stage=failed path=unknown tool=memory.recall task=curiosity-96a6ea7a-1 outcome=failed durationMs=3949 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtcuaer-2-xt2zga stage=requested path=unknown tool=memory.recall task=curiosity-96a6ea7a-recal
+[execution] id=unknown-mxtcuaer-2-xt2zga stage=authorized path=unknown tool=memory.recall task=curiosity-96a6ea7a-recal
+[execution] id=unknown-mxtcuaer-2-xt2zga stage=started path=unknown tool=memory.recall task=curiosity-96a6ea7a-recal
