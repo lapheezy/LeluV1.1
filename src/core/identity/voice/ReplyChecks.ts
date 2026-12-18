@@ -225,6 +225,65 @@ export function storyCloserProblem(answer: string): string | null {
   return null;
 }
 
+/** A learned story stays to four sentences at most. */
+export function storyLengthProblem(answer: string): string | null {
+  const count = sentenceCount(answer);
+  if (count > 4) return `the story has ${count} sentences; keep it to four at most`;
+  return null;
+}
+
+/** The last sentence must tell the story's own detail, not explain what it means. */
+export function storyInterpretationProblem(answer: string): string | null {
+  const last = lastSentence(answer);
+  const patterns: ReadonlyArray<RegExp> = [
+    /\b(?:this|that|the) (?:story|tale|fable|parable|myth|legend) (?:shows|teaches|means|tells us|reminds us|is about|asks|suggests|illustrates)\b/i,
+    /\bthe moral (?:is|of the story)\b/i,
+    /\b(?:the )?(?:author|writer|poet|storyteller|narrator|philosopher)\s+uses\s+(?:it|this|the story|the tale)\s+to\b/i,
+    /\buses\s+(?:it|this|the story|the tale)\s+to\s+(?:ask|show|teach|explain|argue|illustrate|explore|suggest|tell us|mean)\b/i,
+  ];
+  const hit = patterns.map((pattern) => last.match(pattern)).find(Boolean);
+  if (hit) return `ends by explaining what the story means: "${hit[0]}" — end on a detail from the story itself`;
+  return null;
+}
+
+/** After the requested line, the English part must give the meaning in English words, not a phonetic respelling. */
+export function otherLanguageEnglishProblem(answer: string): string | null {
+  const text = answer.replace(/\r\n/g, "\n").trim();
+  if (!text) return "the other-language reply is empty";
+  const parts = text.split(/\n\s*\n|\n/).map((part) => part.trim()).filter(Boolean);
+  let english = parts.length >= 2 ? parts.slice(1).join(" ") : "";
+  if (!english) {
+    const marker = text.match(/\b(?:in\s+english|english\s*:|in\s+ingl[eé]s)\b/i);
+    if (marker && marker.index !== undefined) english = text.slice(marker.index + marker[0].length).trim();
+  }
+  if (!english) {
+    return "has no English part after the requested line — add a short English translation or reflection";
+  }
+  const phonetic = english.match(/\b(?:[a-z]+-[A-Z]{2,}|[A-Z]{2,}-[a-z]+|[a-z]+-[A-Z][a-z]+|[a-z]+[A-Z][a-z]*)\b/);
+  if (phonetic) {
+    return `uses phonetic respelling instead of English meaning ("${phonetic[0]}") — give English words that translate or reflect the line`;
+  }
+  const words = english.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? [];
+  const common = new Set([
+    "the", "and", "you", "your", "that", "this", "with", "for", "are", "is", "it", "to", "of", "in", "a", "an",
+    "still", "heart", "family", "love", "we", "i", "my", "me", "she", "he", "they", "her", "his", "their", "be",
+    "will", "would", "can", "could", "have", "has", "had", "do", "does", "did", "not", "no", "so", "but", "or",
+    "as", "at", "by", "from", "on", "what", "how", "when", "where", "who", "which", "one", "two", "all", "more",
+    "than", "then", "there", "here", "just", "like", "sounds", "means", "translation", "english", "grandma", "years",
+    "old", "life", "sweet", "days", "hands", "want", "wish", "may", "keep", "give", "always", "ninety", "springs",
+    "endlessly", "warm", "toast", "line", "says", "say", "you're", "we're", "i'm", "don't", "can't", "won't", "isn't",
+    "aren't", "was", "were", "been", "being", "am", "very", "really", "much", "many", "some", "any", "every", "each",
+    "other", "into", "over", "under", "about", "after", "before", "between", "through", "during", "without", "within",
+    "along", "across", "behind", "beyond", "up", "down", "out", "off", "again", "further", "once", "only", "own",
+    "same", "such", "too", "also", "even", "well", "back", "may", "might", "must", "should", "now", "today",
+  ]);
+  const hits = words.filter((word) => common.has(word));
+  if (words.length < 3 || hits.length < 2) {
+    return "has no clear English translation or reflection after the requested line — write English words that give the meaning";
+  }
+  return null;
+}
+
 /** Markdown that must never reach a reply card. */
 export function markdownProblem(answer: string): string | null {
   const hit = answer.match(/\*\*|[*`#]/);
@@ -509,6 +568,8 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
     if (/^(?:right\s*(?:[—–-]|,)\s*so|anyway\b|hang on\b|fair\b|huh\b|hm\b|okay\b|look\b|so\b)/i.test(first)) {
       return { pass: false, reason: `opens an other-language reply with an English opener: "${first.slice(0, 70)}" — start with the requested language itself, then return to English` };
     }
+    const english = otherLanguageEnglishProblem(answer);
+    if (english) return { pass: false, reason: english };
   }
   if (context.playful) {
     const playfulProblem = playfulAdviceProblem(text);
@@ -574,8 +635,12 @@ export function voiceHeld(answer: string, context: VoiceCheckContext = {}): Repl
     }
   }
   if (context.story) {
+    const length = storyLengthProblem(text);
+    if (length) return { pass: false, reason: length };
     const closer = storyCloserProblem(text);
     if (closer) return { pass: false, reason: closer };
+    const interpretation = storyInterpretationProblem(text);
+    if (interpretation) return { pass: false, reason: interpretation };
     if (context.learnedStory) {
       const source = learnedStorySourceProblem(text);
       if (source) return { pass: false, reason: source };
@@ -665,10 +730,10 @@ export function voiceCorrection(reason: string, moves?: readonly string[]): stri
     `("let me know if", "want more detailed", "if you need help", "just say what you'd like"); ` +
     `and when someone is hurting, do not give advice or a list of fixes; name the specific thing that happened. ` +
     `Never repeat a full sentence or clause of five or more words from their message; answer from your own side in one or two short gentle sentences, naming at most one concrete detail and giving fresh warmth in your own words. ` +
-    `A story must name the real source she knows (a named folktale, book, author or historical account), keep only to what that source says, add no invented detail, and stop after the events and one small concrete detail: no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. If she cannot name the source, she says plainly that she cannot place where she read it. ` +
+    `A story must name the real source she knows (a named folktale, book, author or historical account), keep only to what that source says, add no invented detail, stay to four sentences at most, and stop after the events and one small concrete detail: the last sentence must be a detail from the story itself, never an explanation such as "Plato uses it to ask...", "This story shows...", "The moral is..." or "the author uses it to..."; no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. If she cannot name the source, she says plainly that she cannot place where she read it. ` +
     `Write plain text only: no markdown, no **, no *, no #, no backticks and no bullet dashes. ` +
     `A casual turn needs one or two real everyday slang terms (for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr or kind of a whole thing), but slang never appears in technical, serious, story or other-language turns. ` +
-    `When another language is requested, start with the requested line in that language itself, then return to English; never put an English opener or slang in front of it. ` +
+    `When another language is requested, start with the requested line in that language itself, then return to English; never put an English opener or slang in front of it. After the requested line, give the English meaning or a short English reflection in real English words; never give a phonetic respelling such as "feh-LEES no-VEN-ta" and never leave out the English part. ` +
     `On a playful or joking turn, tease in kind in one or two sentences; never give advice, tell them what to do, offer a draft or script, or end with a closing menu question such as "Need a draft for that note?". ` +
     `Never start with "right — so" or "anyway," in any register. A technical or urgent answer opens straight with the point, then at most three short plain steps, with no casual opener or slang. ` +
     `For good news, do not restate it; give your own reaction or ask one short specific question. ` +

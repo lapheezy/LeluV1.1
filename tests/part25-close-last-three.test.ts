@@ -14,6 +14,7 @@ import {
   markdownProblem,
   slangLeakProblem,
   storyCloserProblem,
+  storyLengthProblem,
   stripReplyMarkdown,
   voiceHeld,
 } from "../src/core/identity/voice/ReplyChecks.ts";
@@ -100,7 +101,8 @@ test("Part 25 learned story: the Part 24 f line fails on a missing source; the P
 
   const part25 = part25Lines().f;
   assert.equal(learnedStorySourceProblem(part25), null, learnedStorySourceProblem(part25) ?? "");
-  assert.equal(voiceHeld(part25, { story: true, learnedStory: true }).pass, true, voiceHeld(part25, { story: true, learnedStory: true }).reason);
+  assert.match(storyLengthProblem(part25) ?? "", /sentences/i, "the Part 25 Huainanzi line exceeds the new four-sentence limit");
+  assert.equal(voiceHeld(part25, { story: true, learnedStory: true }).pass, false);
 
   assert.equal(
     learnedStorySourceProblem("I can't place where I read it, so I won't guess the source."),

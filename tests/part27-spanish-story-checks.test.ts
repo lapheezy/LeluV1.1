@@ -1,0 +1,123 @@
+/**
+ * Part 27 — catch the Spanish phonetic respelling and the story length /
+ * interpretation misses in code, and test the shared offline retry helper.
+ */
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+
+import {
+  learnedStorySourceProblem,
+  otherLanguageEnglishProblem,
+  storyCloserProblem,
+  storyInterpretationProblem,
+  storyLengthProblem,
+  voiceHeld,
+} from "../src/core/identity/voice/ReplyChecks.ts";
+import {
+  isOfflineNotice,
+  isProofLine,
+  MAX_PROOF_ATTEMPTS,
+  RETRY_WAIT_MS,
+  retryDecision,
+} from "../scripts/h1-21d5/proof-retry.mjs";
+
+function linesFrom(part: "round1" | "round2"): { d: string; f: string } {
+  const run = JSON.parse(
+    readFileSync(new URL(`../docs/missions/h1.21d5-part26/${part}/app-run.json`, import.meta.url), "utf8"),
+  );
+  const byId = new Map(
+    run.topics.map((topic: { id: string; replyText: string }) => [topic.id, topic.replyText]),
+  );
+  return { d: byId.get("other-language") as string, f: byId.get("short-story") as string };
+}
+
+const ROUND1 = linesFrom("round1");
+const ROUND2 = linesFrom("round2");
+
+const CLEAN_D =
+  "Abuela, noventa primaveras y sigues siendo el corazón de la familia.\n\nIn English it means: \"Grandma, ninety springs and you are still the heart of the family.\"";
+
+const CLEAN_F =
+  "I read Aesop's fable The North Wind and the Sun. The wind and the sun argued about who was stronger. The wind blew hard at a traveller's cloak, but he only wrapped it tighter. The sun shone warm, and the traveller took the cloak off himself.";
+
+test("Part 27 Spanish-then-English: round-2 d fails on phonetic respelling; round-1 d and a clean translation pass", () => {
+  assert.match(otherLanguageEnglishProblem(ROUND2.d) ?? "", /phonetic respelling/i);
+  const round2 = voiceHeld(ROUND2.d, { otherLanguage: true, slangBanned: true });
+  assert.equal(round2.pass, false);
+  assert.match(round2.reason, /phonetic respelling/i);
+
+  assert.equal(otherLanguageEnglishProblem(ROUND1.d), null, otherLanguageEnglishProblem(ROUND1.d) ?? "");
+  assert.equal(voiceHeld(ROUND1.d, { otherLanguage: true, slangBanned: true }).pass, true);
+
+  assert.equal(otherLanguageEnglishProblem(CLEAN_D), null, otherLanguageEnglishProblem(CLEAN_D) ?? "");
+  assert.equal(voiceHeld(CLEAN_D, { otherLanguage: true, slangBanned: true }).pass, true);
+
+  assert.match(
+    otherLanguageEnglishProblem("Abuela, noventa primaveras y sigues siendo el corazón de la familia.") ?? "",
+    /no English part/i,
+  );
+  assert.equal(
+    voiceHeld("Abuela, noventa primaveras y sigues siendo el corazón de la familia.", { otherLanguage: true }).pass,
+    false,
+  );
+});
+
+test("Part 27 short story: round-2 f fails on length and interpretation; round-1 f fails only on the stock closer; a clean 4-sentence telling passes", () => {
+  assert.match(storyLengthProblem(ROUND2.f) ?? "", /5 sentences/i);
+  assert.match(storyInterpretationProblem(ROUND2.f) ?? "", /explaining what the story means/i);
+  const round2 = voiceHeld(ROUND2.f, { story: true, learnedStory: true });
+  assert.equal(round2.pass, false);
+  assert.match(round2.reason, /5 sentences/i);
+
+  assert.equal(storyLengthProblem(ROUND1.f), null, storyLengthProblem(ROUND1.f) ?? "");
+  assert.equal(storyInterpretationProblem(ROUND1.f), null, storyInterpretationProblem(ROUND1.f) ?? "");
+  assert.equal(learnedStorySourceProblem(ROUND1.f), null, learnedStorySourceProblem(ROUND1.f) ?? "");
+  assert.match(storyCloserProblem(ROUND1.f) ?? "", /stock reflection/i);
+  const round1 = voiceHeld(ROUND1.f, { story: true, learnedStory: true });
+  assert.equal(round1.pass, false);
+  assert.match(round1.reason, /stock reflection/i);
+
+  assert.equal(storyLengthProblem(CLEAN_F), null, storyLengthProblem(CLEAN_F) ?? "");
+  assert.equal(storyCloserProblem(CLEAN_F), null, storyCloserProblem(CLEAN_F) ?? "");
+  assert.equal(storyInterpretationProblem(CLEAN_F), null, storyInterpretationProblem(CLEAN_F) ?? "");
+  assert.equal(learnedStorySourceProblem(CLEAN_F), null, learnedStorySourceProblem(CLEAN_F) ?? "");
+  assert.equal(voiceHeld(CLEAN_F, { story: true, learnedStory: true }).pass, true);
+
+  assert.match(storyInterpretationProblem("I read a tale. This story shows that greed never pays.") ?? "", /explaining/i);
+  assert.match(storyInterpretationProblem("I read a tale. The moral is that patience wins.") ?? "", /explaining/i);
+  assert.match(storyInterpretationProblem("I read a tale. The author uses it to warn us.") ?? "", /explaining/i);
+});
+
+test("Part 27 retry helper: an offline notice retries with a 12 s wait up to 4 attempts and is never a proof line", () => {
+  const offline = { provider: "offline" };
+  const offlineText = "I'm in offline mode right now — all AI providers are unreachable or unconfigured.";
+  assert.equal(isOfflineNotice(offline, offlineText), true);
+  assert.equal(isOfflineNotice({ provider: "OpenRouter" }, "real line"), false);
+  assert.equal(isProofLine(offline, offlineText), false);
+  assert.equal(isProofLine({ provider: "OpenRouter" }, "real line"), true);
+
+  const first = retryDecision({ reply: offline, text: offlineText, attempts: 1, proofPart: "27" });
+  assert.deepEqual(first, {
+    retry: true,
+    offline: true,
+    waitMs: RETRY_WAIT_MS,
+    nextAttempt: 2,
+    reason: "offline-notice",
+  });
+  assert.equal(RETRY_WAIT_MS, 12000);
+  assert.equal(MAX_PROOF_ATTEMPTS, 4);
+
+  const last = retryDecision({ reply: offline, text: offlineText, attempts: 4, proofPart: "27" });
+  assert.equal(last.retry, false);
+  assert.equal(last.reason, "attempts-exhausted");
+
+  const answered = retryDecision({ reply: { provider: "OpenRouter" }, text: "real line", attempts: 1, proofPart: "27" });
+  assert.equal(answered.retry, false);
+  assert.equal(answered.offline, false);
+
+  const oldPart = retryDecision({ reply: offline, text: offlineText, attempts: 1, proofPart: "25" });
+  assert.equal(oldPart.retry, false);
+  assert.equal(oldPart.reason, "retry-disabled");
+});

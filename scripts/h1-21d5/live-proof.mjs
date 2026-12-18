@@ -9,6 +9,7 @@
  */
 import { chromium } from "playwright";
 import { writeFileSync } from "node:fs";
+import { isOfflineNotice, retryDecision, MAX_PROOF_ATTEMPTS } from "./proof-retry.mjs";
 
 const OUT = process.env.LELU_PROOF_OUT ?? "docs/missions/h1.21d5";
 const URL = "http://127.0.0.1:5173/";
@@ -68,7 +69,7 @@ const PART23_TOPICS = [
   },
 ];
 
-const FRESH_CONTEXTS = PROOF_PART === "23" || PROOF_PART === "24" || PROOF_PART === "25" || PROOF_PART === "26";
+const FRESH_CONTEXTS = PROOF_PART === "23" || PROOF_PART === "24" || PROOF_PART === "25" || PROOF_PART === "26" || PROOF_PART === "27";
 const TOPICS = FRESH_CONTEXTS ? PART23_TOPICS : [
   {
     id: "project-question",
@@ -133,8 +134,8 @@ function attachConsole(target) {
     if (/error/i.test(message.type())) console.log("[console]", message.text().slice(0, 220));
   });
 }
-async function openApp() {
-  context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+async function openApp(storageState = undefined) {
+  context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...(storageState ? { storageState } : {}) });
   page = await context.newPage();
   attachConsole(page);
   await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120_000 });
@@ -244,10 +245,6 @@ async function sendAndWait(text) {
 
 console.log("chat input visible; starting real turns");
 
-function isOfflineNotice(reply, text) {
-  return reply?.provider === "offline" || /I['’]m in offline mode/i.test(text ?? "");
-}
-
 async function probeOpenRouter() {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) return { reachable: false, status: null, reason: "no OpenRouter key in the environment" };
@@ -292,7 +289,7 @@ const run = {
   healthChecks: [],
 };
 
-if (PROOF_PART === "26") {
+if (PROOF_PART === "26" || PROOF_PART === "27") {
   for (let attempt = 1; attempt <= 4; attempt += 1) {
     const health = await probeOpenRouter();
     run.healthChecks.push({ phase: "preflight", attempt, ...health });
@@ -322,7 +319,7 @@ for (const [topicIndex, topic] of TOPICS.entries()) {
   let reply = null;
   let text = "";
   let attempts = 0;
-  while (attempts < 4) {
+  while (attempts < MAX_PROOF_ATTEMPTS) {
     attempts += 1;
     const sent = await sendAndWait(topic.prompt);
     sentAt = sent.sentAt;
@@ -331,7 +328,8 @@ for (const [topicIndex, topic] of TOPICS.entries()) {
     userMessage = [...conversation.messages].reverse().find((m) => m.role === "user" && m.timestamp >= sentAt - 1500);
     reply = [...conversation.messages].reverse().find((m) => m.role === "assistant" && m.timestamp >= sentAt - 1500);
     text = reply?.text ?? "";
-    if (PROOF_PART !== "26" || !isOfflineNotice(reply, text) || attempts >= 4) break;
+    const decision = retryDecision({ reply, text, attempts, proofPart: PROOF_PART });
+    if (!decision.retry) break;
     const health = await probeOpenRouter();
     run.healthChecks.push({
       phase: "during",
@@ -341,13 +339,13 @@ for (const [topicIndex, topic] of TOPICS.entries()) {
       ...health,
       action: "recorded the offline notice, waited, and retried this moment in a fresh context",
     });
-    console.log(`health during ${topic.id}: offline notice; OpenRouter reachable=${health.reachable} — waiting 12s and retrying (attempt ${attempts + 1})`);
-    await sleep(12000);
+    console.log(`health during ${topic.id}: offline notice; OpenRouter reachable=${health.reachable} — waiting ${decision.waitMs / 1000}s and retrying (attempt ${decision.nextAttempt})`);
+    await sleep(decision.waitMs);
     await context.close();
     await openApp();
     threadId = (await activeSnapshot()).activeId;
   }
-  if (PROOF_PART === "26" && isOfflineNotice(reply, text)) {
+  if ((PROOF_PART === "26" || PROOF_PART === "27") && isOfflineNotice(reply, text)) {
     run.failures.push({ kind: "provider-offline", topic: topic.id, attempts, provider: reply?.provider ?? null, text: text.slice(0, 140) });
   }
   const movesUsed = movesIn(text, voice.adoptedMoves);
@@ -395,6 +393,8 @@ const selfStart = Date.now();
 console.log("waiting for the app to start a conversation on its own...");
 let selfRecord = null;
 let selfSnap = null;
+let selfAttempts = 0;
+let selfAttemptStart = selfStart;
 const selfDeadline = Date.now() + 420_000;
 while (Date.now() < selfDeadline) {
   await sleep(4000);
@@ -402,21 +402,31 @@ while (Date.now() < selfDeadline) {
     const mod = await import("/src/core/proactive/SelfInitiatedThread.ts");
     return mod.default.getInstance().list();
   });
-  const delivered = [...records].reverse().find((record) => record.at >= selfStart && record.status === "delivered");
-  const failed = [...records].reverse().find((record) => record.at >= selfStart && record.status === "failed");
+  const delivered = [...records].reverse().find((record) => record.at >= selfAttemptStart && record.status === "delivered");
+  const failed = [...records].reverse().find((record) => record.at >= selfAttemptStart && record.status === "failed");
   if (failed && !delivered) {
-    if (PROOF_PART === "26" && isOfflineNotice(failed, failed.text)) {
+    selfAttempts += 1;
+    const decision = retryDecision({ reply: failed, text: failed.text ?? "", attempts: selfAttempts, proofPart: PROOF_PART });
+    if (decision.retry) {
       const health = await probeOpenRouter();
       run.healthChecks.push({
         phase: "during",
         topic: "self-initiated",
-        attempt: 1,
+        attempt: selfAttempts,
         provider: failed.provider ?? null,
         ...health,
-        action: "recorded the offline notice; not counted as a proof round",
+        action: `recorded the offline notice, waited ${decision.waitMs}ms, and retried this self-started turn in a fresh context`,
       });
-      console.log(`health during self-initiated: offline notice; OpenRouter reachable=${health.reachable} — ${health.reason}`);
-      run.failures.push({ kind: "provider-offline", topic: "self-initiated", record: failed });
+      console.log(`health during self-initiated: offline notice; OpenRouter reachable=${health.reachable} — waiting ${decision.waitMs / 1000}s and retrying (attempt ${decision.nextAttempt})`);
+      await sleep(decision.waitMs);
+      const state = await context.storageState();
+      await context.close();
+      await openApp(state);
+      selfAttemptStart = Date.now();
+      continue;
+    }
+    if (decision.offline) {
+      run.failures.push({ kind: "provider-offline", topic: "self-initiated", attempts: selfAttempts, record: failed });
     } else {
       run.failures.push({ kind: "self-initiation", record: failed });
     }
@@ -424,12 +434,14 @@ while (Date.now() < selfDeadline) {
     break;
   }
   if (delivered) {
+    selfAttempts += 1;
     selfRecord = delivered;
     await sleep(3000);
     selfSnap = await activeSnapshot();
     break;
   }
 }
+const selfDelivered = selfRecord?.status === "delivered" && !isOfflineNotice(selfRecord, selfRecord.text);
 
   const selfShot = FRESH_CONTEXTS ? "g-self-initiated.png" : "self-initiated.png";
   if (selfRecord) {
@@ -442,6 +454,7 @@ while (Date.now() < selfDeadline) {
     });
     run.selfInitiation = {
       record: selfRecord,
+      attempts: selfAttempts,
       movesUsedInOpening: movesIn(selfRecord.text, selfMoves),
     activeAtAppearance: selfSnap
       ? {
@@ -495,7 +508,7 @@ if (FRESH_CONTEXTS) {
   try {
     const openerLines = [
       ...run.topics.map((topic) => ({ id: topic.id, text: topic.replyText })),
-      ...(selfRecord?.text ? [{ id: "self-initiated", text: selfRecord.text }] : []),
+      ...(selfDelivered && selfRecord?.text ? [{ id: "self-initiated", text: selfRecord.text }] : []),
     ];
     const openerCheck = await page.evaluate(async (lines) => {
       const mod = await import("/src/core/identity/voice/ReplyChecks.ts");
@@ -515,33 +528,40 @@ if (FRESH_CONTEXTS) {
   }
 }
 
-// Part 25/26: deterministic checks for casual slang, markdown, the learned-story source and the playful guard.
-if (PROOF_PART === "25" || PROOF_PART === "26") {
+// Part 25/26/27: deterministic checks for casual slang, markdown, the learned-story source, the Spanish-English meaning and the playful guard.
+if (PROOF_PART === "25" || PROOF_PART === "26" || PROOF_PART === "27") {
   try {
     const lines = [
       ...run.topics.map((topic) => ({ id: topic.id, text: topic.replyText })),
-      ...(selfRecord?.text ? [{ id: "self-initiated", text: selfRecord.text }] : []),
+      ...(selfDelivered && selfRecord?.text ? [{ id: "self-initiated", text: selfRecord.text }] : []),
     ];
     const casualText = run.topics.find((topic) => topic.id === "casual-slang")?.replyText ?? "";
     const storyText = run.topics.find((topic) => topic.id === "short-story")?.replyText ?? "";
     const playfulText = run.topics.find((topic) => topic.id === "playful-joke")?.replyText ?? "";
-    const part25Checks = await page.evaluate(async ({ lines, casualText, storyText, playfulText }) => {
+    const otherLanguageText = run.topics.find((topic) => topic.id === "other-language")?.replyText ?? "";
+    const part25Checks = await page.evaluate(async ({ lines, casualText, storyText, playfulText, otherLanguageText }) => {
       const mod = await import("/src/core/identity/voice/ReplyChecks.ts");
       const markdown = lines
         .map((line) => ({ id: line.id, problem: mod.markdownProblem(line.text) }))
         .filter((item) => item.problem !== null);
       const slang = mod.casualSlangProblem(casualText);
       const closer = mod.storyCloserProblem(storyText);
+      const length = mod.storyLengthProblem(storyText);
+      const interpretation = mod.storyInterpretationProblem(storyText);
       const source = mod.learnedStorySourceProblem(storyText);
+      const english = mod.otherLanguageEnglishProblem(otherLanguageText);
       const playful = mod.playfulAdviceProblem(playfulText);
       return {
         markdown: { pass: markdown.length === 0, hits: markdown },
         casualSlang: { pass: slang === null, reason: slang ?? "clear casual slang present" },
         storySource: { pass: source === null, reason: source ?? "named source present" },
+        storyLength: { pass: length === null, reason: length ?? "four sentences at most" },
         storyCloser: { pass: closer === null, reason: closer ?? "story stops cleanly" },
+        storyInterpretation: { pass: interpretation === null, reason: interpretation ?? "last sentence tells the story's own detail" },
+        otherLanguageEnglish: { pass: english === null, reason: english ?? "English meaning present" },
         playfulGuard: { pass: playful === null, reason: playful ?? "no advice, draft offer or closing menu" },
       };
-    }, { lines, casualText, storyText, playfulText });
+    }, { lines, casualText, storyText, playfulText, otherLanguageText });
     run.part25Checks = part25Checks;
     for (const [kind, verdict] of Object.entries(part25Checks)) {
       console.log(`part25 ${kind}: ${verdict.pass ? "PASS" : "FAIL"} — ${verdict.reason ?? `${verdict.hits?.length ?? 0} hit(s)`}`);
