@@ -1,0 +1,23 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: VITE_DEFAULT_PROVIDER → __LELU_DEFAULT_PROVIDER__, SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU e77254b on freebuff/2d4eb23678b614abecb0a95e (development) at 2026-12-18T18:10:07.309Z
+
+  VITE v8.1.5  ready in 1605 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.90.92.222:5173/
+[execution] id=unknown-mxtb03z9-1-8wdnao stage=requested path=unknown tool=memory.recall task=curiosity-57d3f1bf-1
+[execution] id=unknown-mxtb03z9-1-8wdnao stage=authorized path=unknown tool=memory.recall task=curiosity-57d3f1bf-1
+[execution] id=unknown-mxtb03z9-1-8wdnao stage=started path=unknown tool=memory.recall task=curiosity-57d3f1bf-1
+[execution] id=unknown-mxtb03z9-1-8wdnao stage=failed path=unknown tool=memory.recall task=curiosity-57d3f1bf-1 outcome=failed durationMs=2150 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtb066t-2-qagmeq stage=requested path=unknown tool=memory.recall task=curiosity-57d3f1bf-recal
+[execution] id=unknown-mxtb066t-2-qagmeq stage=authorized path=unknown tool=memory.recall task=curiosity-57d3f1bf-recal
+[execution] id=unknown-mxtb066t-2-qagmeq stage=started path=unknown tool=memory.recall task=curiosity-57d3f1bf-recal
+[execution] id=unknown-mxtb066t-2-qagmeq stage=succeeded path=unknown tool=memory.recall task=curiosity-57d3f1bf-recal outcome=succeeded durationMs=2816
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3674, Requested 7927. Please try again in 27.0075s
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4790, Requested 5042. Please try again in 13.74s. 
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=35945 messages=5 toolResults=0 prompt≈8865tok tools≈0tok system=2530tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8443, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=35945 messages=5 toolResults=0 prompt≈8865tok tools≈0tok system=2530tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8157, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=35945 messages=5 toolResults=0 prompt≈8865tok tools≈0tok system=2530tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8157, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=37710 messages=6 toolResults=0 prompt≈9308tok tools≈0tok system=2530tok max_tokens=2048 stream=0 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8838, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=37710 messages=6 toolResults=0 prompt≈9308tok tools≈0tok system=2530tok max_tokens=2048 stream=0 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8838, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=37710 messages=6 toolResults=0 prompt≈9308tok tools≈0tok system=2530tok max_tokens=2048 stream=0 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8838, please reduce your "

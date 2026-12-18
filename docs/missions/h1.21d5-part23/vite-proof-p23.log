@@ -1,0 +1,61 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: VITE_DEFAULT_PROVIDER → __LELU_DEFAULT_PROVIDER__, SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU 380ec7d on freebuff/2d4eb23678b614abecb0a95e (development) at 2026-12-18T18:29:01.053Z
+
+  VITE v8.1.5  ready in 2121 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.90.92.222:5173/
+[execution] id=unknown-mxtboi5f-1-sob64t stage=requested path=unknown tool=memory.recall task=curiosity-884af848-1
+[execution] id=unknown-mxtboi5f-1-sob64t stage=authorized path=unknown tool=memory.recall task=curiosity-884af848-1
+[execution] id=unknown-mxtboi5f-1-sob64t stage=started path=unknown tool=memory.recall task=curiosity-884af848-1
+[execution] id=unknown-mxtboi5f-1-sob64t stage=failed path=unknown tool=memory.recall task=curiosity-884af848-1 outcome=failed durationMs=3158 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtbolal-2-o2ys0f stage=requested path=unknown tool=memory.recall task=curiosity-884af848-recal
+[execution] id=unknown-mxtbolal-2-o2ys0f stage=authorized path=unknown tool=memory.recall task=curiosity-884af848-recal
+[execution] id=unknown-mxtbolal-2-o2ys0f stage=started path=unknown tool=memory.recall task=curiosity-884af848-recal
+[execution] id=unknown-mxtbolal-2-o2ys0f stage=succeeded path=unknown tool=memory.recall task=curiosity-884af848-recal outcome=succeeded durationMs=5637
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1272, Requested 7402. Please try again in 5.055s. 
+[model broker] groq: slot 2 429; trying slot 3 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1043, Requested 7398. Please try again in 3.3075s.
+[model broker] groq: 429 on the last key; waiting 7s as the provider asked — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1500, Requested 7404. Please try again in 6.78s. N
+[execution] id=unknown-mxtbq88n-1-xhhan8 stage=requested path=unknown tool=memory.recall task=curiosity-549c3d4f-1
+[execution] id=unknown-mxtbq88n-1-xhhan8 stage=authorized path=unknown tool=memory.recall task=curiosity-549c3d4f-1
+[execution] id=unknown-mxtbq88n-1-xhhan8 stage=started path=unknown tool=memory.recall task=curiosity-549c3d4f-1
+[execution] id=unknown-mxtbq88n-1-xhhan8 stage=failed path=unknown tool=memory.recall task=curiosity-549c3d4f-1 outcome=failed durationMs=3918 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtbqbyg-2-x2xl52 stage=requested path=unknown tool=memory.recall task=curiosity-549c3d4f-recal
+[execution] id=unknown-mxtbqbyg-2-x2xl52 stage=authorized path=unknown tool=memory.recall task=curiosity-549c3d4f-recal
+[execution] id=unknown-mxtbqbyg-2-x2xl52 stage=started path=unknown tool=memory.recall task=curiosity-549c3d4f-recal
+[execution] id=unknown-mxtbqbyg-2-x2xl52 stage=succeeded path=unknown tool=memory.recall task=curiosity-549c3d4f-recal outcome=succeeded durationMs=1631
+[execution] id=unknown-mxtbrsyg-1-15q1vd stage=requested path=unknown tool=memory.recall task=curiosity-41ded9c9-1
+[execution] id=unknown-mxtbrsyg-1-15q1vd stage=authorized path=unknown tool=memory.recall task=curiosity-41ded9c9-1
+[execution] id=unknown-mxtbrsyg-1-15q1vd stage=started path=unknown tool=memory.recall task=curiosity-41ded9c9-1
+[execution] id=unknown-mxtbrsyg-1-15q1vd stage=failed path=unknown tool=memory.recall task=curiosity-41ded9c9-1 outcome=failed durationMs=4217 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtbrwui-2-19ty6h stage=requested path=unknown tool=memory.recall task=curiosity-41ded9c9-recal
+[execution] id=unknown-mxtbrwui-2-19ty6h stage=authorized path=unknown tool=memory.recall task=curiosity-41ded9c9-recal
+[execution] id=unknown-mxtbrwui-2-19ty6h stage=started path=unknown tool=memory.recall task=curiosity-41ded9c9-recal
+[execution] id=unknown-mxtbrwui-2-19ty6h stage=succeeded path=unknown tool=memory.recall task=curiosity-41ded9c9-recal outcome=succeeded durationMs=4069
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3931, Requested 7731. Please try again in 27.465s.
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7147, Requested 7869. Please try again in 52.62s. 
+[execution] id=unknown-mxtbt7t1-1-kzanjw stage=requested path=unknown tool=memory.recall task=curiosity-3daf891f-1
+[execution] id=unknown-mxtbt7t1-1-kzanjw stage=authorized path=unknown tool=memory.recall task=curiosity-3daf891f-1
+[execution] id=unknown-mxtbt7t1-1-kzanjw stage=started path=unknown tool=memory.recall task=curiosity-3daf891f-1
+[execution] id=unknown-mxtbt7t1-1-kzanjw stage=failed path=unknown tool=memory.recall task=curiosity-3daf891f-1 outcome=failed durationMs=4727 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtbtc82-2-rr1ti2 stage=requested path=unknown tool=memory.recall task=curiosity-3daf891f-recal
+[execution] id=unknown-mxtbtc82-2-rr1ti2 stage=authorized path=unknown tool=memory.recall task=curiosity-3daf891f-recal
+[execution] id=unknown-mxtbtc82-2-rr1ti2 stage=started path=unknown tool=memory.recall task=curiosity-3daf891f-recal
+[execution] id=unknown-mxtbtc82-2-rr1ti2 stage=succeeded path=unknown tool=memory.recall task=curiosity-3daf891f-recal outcome=succeeded durationMs=4910
+[execution] id=unknown-mxtbup3a-1-8bp12t stage=requested path=unknown tool=memory.recall task=curiosity-886f4d16-1
+[execution] id=unknown-mxtbup3a-1-8bp12t stage=authorized path=unknown tool=memory.recall task=curiosity-886f4d16-1
+[execution] id=unknown-mxtbup3a-1-8bp12t stage=started path=unknown tool=memory.recall task=curiosity-886f4d16-1
+[execution] id=unknown-mxtbup3a-1-8bp12t stage=failed path=unknown tool=memory.recall task=curiosity-886f4d16-1 outcome=failed durationMs=3300 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtbusdl-2-kmcd0z stage=requested path=unknown tool=memory.recall task=curiosity-886f4d16-recal
+[execution] id=unknown-mxtbusdl-2-kmcd0z stage=authorized path=unknown tool=memory.recall task=curiosity-886f4d16-recal
+[execution] id=unknown-mxtbusdl-2-kmcd0z stage=started path=unknown tool=memory.recall task=curiosity-886f4d16-recal
+[execution] id=unknown-mxtbusdl-2-kmcd0z stage=succeeded path=unknown tool=memory.recall task=curiosity-886f4d16-recal outcome=succeeded durationMs=2115
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1759, Requested 7672. Please try again in 10.7325s
+[execution] id=unknown-mxtbvz00-1-4j31y0 stage=requested path=unknown tool=memory.recall task=curiosity-6aedf554-1
+[execution] id=unknown-mxtbvz00-1-4j31y0 stage=authorized path=unknown tool=memory.recall task=curiosity-6aedf554-1
+[execution] id=unknown-mxtbvz00-1-4j31y0 stage=started path=unknown tool=memory.recall task=curiosity-6aedf554-1
+[execution] id=unknown-mxtbvz00-1-4j31y0 stage=failed path=unknown tool=memory.recall task=curiosity-6aedf554-1 outcome=failed durationMs=4694 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtbw3dt-2-p2h96u stage=requested path=unknown tool=memory.recall task=curiosity-6aedf554-recal
+[execution] id=unknown-mxtbw3dt-2-p2h96u stage=authorized path=unknown tool=memory.recall task=curiosity-6aedf554-recal
+[execution] id=unknown-mxtbw3dt-2-p2h96u stage=started path=unknown tool=memory.recall task=curiosity-6aedf554-recal
+[execution] id=unknown-mxtbw3dt-2-p2h96u stage=succeeded path=unknown tool=memory.recall task=curiosity-6aedf554-recal outcome=succeeded durationMs=4009

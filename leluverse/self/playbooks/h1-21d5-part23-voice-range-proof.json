@@ -1,0 +1,39 @@
+{
+  "id": "h1-21d5-part23-voice-range-proof",
+  "title": "Run and judge the Part 23 seven-moment voice-range proof",
+  "why": "Part 23 extends the existing voice rules for natural slang, clean register shifts, other languages, light jokes/teasing and short honest stories, and proves them in the real app. The first two rounds are recorded: round 1 at 921b4a6f and round 2 at 380ec7d2. Screen judge PASS, strict voice judge FAIL (b, c, f) after the allowed two rounds.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "provider-check",
+      "title": "Check the provider path before a clean proof",
+      "kind": "note",
+      "why": "On 2026-12-18 the OpenRouter free endpoint hung (curl HTTP 000 after 15 s; app 502), while Groq key 1 answered HTTP 200. Groq has an 8,000 TPM single-request ceiling: a long prompt got 413 Requested 8443 / Limit 8000. The Part 23 proof ran Vite with VITE_DEFAULT_PROVIDER=groq and no budget overrides, one fresh browser context per topic to keep each prompt under the ceiling. The harness records providerPreference from its own env, so app-run.json shows null even when Vite was launched with Groq; keep vite-proof-*.log as the evidence. Do not call this a pristine default-provider run. If a provider refuses, record the exact wait and stop."
+    },
+    {
+      "id": "checks",
+      "title": "Run tsc and focused voice tests before the proof",
+      "kind": "note",
+      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and the focused voice/conversation/self-initiation tests (`tests/personality-voice.test.ts`, `tests/personality-voice-2_1.test.ts`, `tests/part17-voice-proof.test.ts`, `tests/self-initiated-thread.test.ts`, `tests/conversation-h1-21d.test.ts`). These need no provider quota. Focused tests were 69 pass / 0 fail at 380ec7d2."
+    },
+    {
+      "id": "proof",
+      "title": "Run the seven-moment proof in the real app",
+      "kind": "note",
+      "spend": 1,
+      "why": "Start Vite from the clean proof head with the budget env unset (`env -u VITE_LELU_PROVIDER_RUNG_BUDGET_MS -u VITE_LELU_CHAIN_BUDGET_MS VITE_DEFAULT_PROVIDER=groq npx vite --host 0.0.0.0 --strictPort --port 5173`) and confirm the build stamp has no +dirty. Run `LELU_PROOF_PART=23 LELU_PROOF_OUT=docs/missions/h1.21d5-part23 node scripts/h1-21d5/live-proof.mjs`. It captures six fresh-context topics (casual slang, technical/urgent, serious/sad, Spanish then English, playful joke, short story) and one self-initiated thread after 90 s quiet plus the 30 s tick. Check `app-run.json` has `failures: []`, `signedIn: false`, `budgetOverrides: null`, and real provider calls."
+    },
+    {
+      "id": "judge",
+      "title": "Judge voice and screen strictly; fix at most two rounds",
+      "kind": "note",
+      "why": "Use a separate read-only voice judge and screen judge. Reject forced/dated slang, half-register shifts, unnatural language sprinkling, advice/script bloat, jokes in serious moments, invented provenance or memories, morals and stock closers, clipped cards and literal markdown. Round 1 failed voice on b (markdown/list/internal leak), e (advice fluff), f (invented podcast memory/moral/stock closer) and screen on clipping. Round 2 tightened the rules to plain text and short replies; screen passed 7/7, voice still failed b ('hang on,' half-register opener), c (echoed user, 'right — so') and f (moral and stock closer). The allowed two rounds were used, so stop and record the fails. Next pass: filter adoptedMoves by stance so technical/supportive turns never receive casual moves, and add deterministic echo/moral/stock checks in ReplyChecks.ts, then rerun b, c, f."
+    },
+    {
+      "id": "suite",
+      "title": "Run tsc and the full suite on the final head",
+      "kind": "note",
+      "why": "Run `npm test` on the committed final head, not while editing source. The Part 23 full suite (`full-suite-p23.log`) was started on 921b4a6f before the round-2 edits, so it is not a clean final-head run; its result was 4115 tests, 4079 pass, 3 fail, 33 skipped. The 3 known failures are `foundry-m25c.test.ts`, `foundry.test.ts` (Foundry/asset pipeline) and `genesis-interface.test.tsx` (Interface/Genesis); leave them recorded. Final head 380ec7d2 has tsc app/node green and focused 69/69 green."
+    }
+  ]
+}

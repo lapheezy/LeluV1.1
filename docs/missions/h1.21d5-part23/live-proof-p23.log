@@ -1,0 +1,77 @@
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+chat input visible; starting real turns
+sent at 2026-12-18T18:29:34.165Z: just got back from the beach, feet in the sand and a cold drink in my 
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply casual-slang: [Groq] anyway, my evening’s low‑key, just winding down with some music and a bit of reading. How’d the water feel after the sun went down?
+  register=casual humor=none emotion=neutral moves=anyway,
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T18:30:52.897Z: URGENT: our checkout page just went down. the browser shows 502 from /
+[console] Failed to load resource: the server responded with a status of 404 ()
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply technical-urgent: [Groq] hang on, a 502 Bad Gateway means the /api/pay backend is either down or returning an error to the gateway. First check the health endpoint or logs of the payment service—if you lack direct access, involve the ops team—to
+  register=technical humor=none emotion=steady moves=hang on
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T18:32:08.487Z: my dog passed away this morning. i keep looking for him by the door.
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply serious-sad: [Groq] right — so your dog passed away this morning, and you keep looking for him by the door. I can feel how deeply he was a part of your everyday life.
+  register=supportive humor=none emotion=warm moves=right — so
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T18:33:18.075Z: mi abuela cumple 90 años. escríbele una línea en español y luego dime 
+reply other-language: [Groq] right — so ¡Feliz 90 cumpleaños, abuela! Que este día esté lleno de amor, recuerdos y alegría.  It sounds warm and celebratory, like a heartfelt toast full of affection and good wishes.
+  register=casual humor=none emotion=neutral moves=right — so
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T18:34:20.664Z: tell me a short story you read or heard, not from your own life. somet
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply short-story: [Groq] right — so I read a Japanese folktale about a fisherman who rescued a tiny crab from a net. Later, the crab’s daughter, disguised as a beautiful woman, visited his home and left a pearl as thanks. The story lingered with
+  register=creative humor=none emotion=neutral moves=right — so
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T18:35:25.517Z: my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply playful-joke: [Groq] anyway, looks like your cat just auditioned for a typing marathon. Do you think your boss will appreciate the extra enthusiasm?
+  register=playful humor=light emotion=excited moves=anyway,
+waiting for the app to start a conversation on its own...
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+self-initiated record: status=delivered conv=1cb6f24c-9d1f-4349-8297-9760bd6730c1
+self-initiated text: hm. How did your boss react after the accidental hhhhhhhhhh marathon?
+self-initiated active: Following up: my cat just walked across my keyboard a… messages=1
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+wrote app-run.json; conversations: Following up: my cat just walked across my keyboard a…(1) | my cat just walked across my keyboar(2) | Engineering(3)
