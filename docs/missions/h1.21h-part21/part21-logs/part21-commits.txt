@@ -1,0 +1,6 @@
+162b9567 Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong resu Applied by LÉLU's own engineering loop from run internal-mxtf5pzi-xg21q6, after the owner pressed approve in the app. Checks in the isolated copy: syntax ok, test ok, typecheck ok. Test: passed in 631ms Approved by local-dev:owner (local-development, ui-press) at 2026-12-18T20:08:12.865Z. 🤖 Generated with Codebuff Co-Authored-By: Codebuff <noreply@codebuff.com>
+997fc3a1 Rewrite test imports relative to tests/ and resolve them before checks
+28881073 Accept awaited top-level test calls in the Part 21 precheck
+1ba7c51f Filter untestable candidates, rank by related Node test, refuse bad test edits before checks
+c79b89b2 Record Part 20: quota reset probes, cycle 1, auto trigger, and failed auto run
+bc1920be Require a top-level node:test test block in a new test file
