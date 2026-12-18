@@ -39,7 +39,7 @@ const PART23_TOPICS = [
   {
     id: "technical-urgent",
     label: "an urgent technical message answered cleanly",
-    prompt: "URGENT: the production deploy is broken. error: TS2345 in checkout.ts, and npm run build stops right there. what do I check first?",
+    prompt: "URGENT: our site's checkout page just went down. the browser shows 502 Bad Gateway from /api/pay, and every request times out after 30 seconds. what is happening first?",
     shot: "b-technical-urgent.png",
   },
   {
@@ -240,7 +240,14 @@ const run = {
   url: URL,
   startedAt: Date.now(),
   signedIn: false,
-  budgetOverrides: null,
+  providerPreference: process.env.VITE_DEFAULT_PROVIDER ?? null,
+  budgetOverrides:
+    process.env.VITE_LELU_PROVIDER_RUNG_BUDGET_MS || process.env.VITE_LELU_CHAIN_BUDGET_MS
+      ? {
+          providerRungMs: process.env.VITE_LELU_PROVIDER_RUNG_BUDGET_MS ?? null,
+          chainMs: process.env.VITE_LELU_CHAIN_BUDGET_MS ?? null,
+        }
+      : null,
   atmosphere: "plain deep-space held for captures; the app's 91s atmosphere cycle is a chosen visual, not a fault",
   topics: [],
   selfInitiation: null,
@@ -253,6 +260,17 @@ let threadId = (await activeSnapshot()).activeId;
 const threeTurnStart = Date.now();
 
 for (const topic of TOPICS) {
+  if (PROOF_PART === "23") {
+    // One fresh conversation per moment keeps each reply independent and
+    // avoids a six-topic thread growing past the provider payload limits.
+    const created = await page.evaluate(async (title) => {
+      const mod = await import("/src/core/multichat/MultiChatStore.ts");
+      const store = mod.default.getInstance();
+      return store.create(title).id;
+    }, topic.label.slice(0, 48));
+    threadId = created;
+    await sleep(1800);
+  }
   const voice = await voiceFor(topic.prompt);
   const { sentAt, snap } = await sendAndWait(topic.prompt);
   const conversation = snap.conversations.find((item) => item.id === threadId) ?? snap.conversations.find((item) => item.id === snap.activeId);
