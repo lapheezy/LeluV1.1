@@ -67,6 +67,8 @@ class ChatExpandStore {
 
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener);
+    // Immediately notify the new subscriber of the current state
+    listener(this.state);
     return () => {
       this.listeners.delete(listener);
     };
