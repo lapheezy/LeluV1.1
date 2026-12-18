@@ -1,0 +1,10 @@
+Console lines observed in the live Vite server output (logs/part20-vite.log before the later restart overwrote that file):
+[self-engineering] auto cycle triggered at 2026-12-18T01:01:50.186Z after commit c259c298c50b6bce9395bae7fca6107b6b5db51b (run internal-mxsa6buw-izrq4p); task field empty, no button pressed
+[self-engineering] auto cycle finished run internal-mxsa9ath-pt49e4 status failed (.lelu-runtime/self-engineering/runs/internal-mxsa9ath-pt49e4.json)
+
+Persisted attribution record (.lelu-runtime/self-engineering/attribution.jsonl line 114):
+{"runId":"auto-cycle","entries":[{"at":1797555710186,"actor":"lelu-tool-execution","action":"cycle.auto-triggered","detail":"Commit c259c298c50b6bce9395bae7fca6107b6b5db51b of run internal-mxsa6buw-izrq4p finished; the loop starts the next cycle by itself at 2026-12-18T01:01:50.186Z; the task field was empty and no button was pressed."}]}
+
+Run record trigger (part20-auto-run-failed.json):
+"trigger": {"kind":"auto-after-commit","at":1797555710186,"previousCommit":"c259c298c50b6bce9395bae7fca6107b6b5db51b","previousRunId":"internal-mxsa6buw-izrq4p","taskFieldEmpty":true,"pressed":false}
+"cycle.started": "Trigger: the loop started this cycle by itself after commit c259c298c50b6bce9395bae7fca6107b6b5db51b of run internal-mxsa6buw-izrq4p; started at 2026-12-18T01:01:50.186Z; the task field was empty and no button was pressed."

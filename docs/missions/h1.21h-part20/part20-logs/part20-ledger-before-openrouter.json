@@ -1,0 +1,37 @@
+{
+ "day": "2026-12-18",
+ "lanes": {
+  "Local (on-device):default": {
+   "provider": "Local (on-device)",
+   "model": null,
+   "requests": 38,
+   "ok": 0,
+   "failed": 38,
+   "tokens": 0,
+   "lastStatus": "refused",
+   "lastDetail": "revision: failed",
+   "limitedUntil": null,
+   "usedTokens": null,
+   "limitTokens": null,
+   "affordableTokens": null,
+   "emptyChoices": 0,
+   "emptyChoiceTokens": null
+  },
+  "Groq:openai/gpt-oss-120b": {
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "requests": 38,
+   "ok": 38,
+   "failed": 0,
+   "tokens": 0,
+   "lastStatus": "answered",
+   "lastDetail": "revision: answered in 2585ms",
+   "limitedUntil": null,
+   "usedTokens": null,
+   "limitTokens": null,
+   "affordableTokens": null,
+   "emptyChoices": 0,
+   "emptyChoiceTokens": null
+  }
+ }
+}

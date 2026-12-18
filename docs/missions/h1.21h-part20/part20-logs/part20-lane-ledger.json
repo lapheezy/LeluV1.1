@@ -1,0 +1,53 @@
+{
+ "day": "2026-12-18",
+ "lanes": {
+  "Local (on-device):default": {
+   "provider": "Local (on-device)",
+   "model": null,
+   "requests": 25,
+   "ok": 0,
+   "failed": 25,
+   "tokens": 0,
+   "lastStatus": "refused",
+   "lastDetail": "revision: failed",
+   "limitedUntil": null,
+   "usedTokens": null,
+   "limitTokens": null,
+   "affordableTokens": null,
+   "emptyChoices": 0,
+   "emptyChoiceTokens": null
+  },
+  "Groq:openai/gpt-oss-120b": {
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "requests": 25,
+   "ok": 23,
+   "failed": 2,
+   "tokens": 0,
+   "lastStatus": "answered",
+   "lastDetail": "revision: answered in 2629ms",
+   "limitedUntil": null,
+   "usedTokens": null,
+   "limitTokens": null,
+   "affordableTokens": null,
+   "emptyChoices": 2,
+   "emptyChoiceTokens": 6000
+  },
+  "OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free": {
+   "provider": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "requests": 2,
+   "ok": 0,
+   "failed": 2,
+   "tokens": 0,
+   "lastStatus": "refused",
+   "lastDetail": "revision: OpenRouter replied HTTP 200 with an empty choice (model nvidia/nemotron-3-ultra-550b-a55b:free, model answered nvidia/nemotron-3-ultra-550b-a55b:free, choices 1, finish_reason length, message present, spent 3000 completion token(s) of 3000 requested): \n         \n\n         \n\n         \n\n    ",
+   "limitedUntil": null,
+   "usedTokens": null,
+   "limitTokens": null,
+   "affordableTokens": null,
+   "emptyChoices": 2,
+   "emptyChoiceTokens": 6000
+  }
+ }
+}

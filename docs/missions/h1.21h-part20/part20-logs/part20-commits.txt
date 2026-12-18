@@ -1,0 +1,5 @@
+bc1920be Require a top-level node:test test block in a new test file
+cd2ecbdf Prefer the freshly reset OpenRouter free lane on a fresh day
+c259c298 Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong resu Applied by LÉLU's own engineering loop from run internal-mxsa6buw-izrq4p, after the owner pressed approve in the app. Checks in the isolated copy: syntax failed, test ok, typecheck failed, syntax ok, test ok, typecheck ok. Test: passed in 591ms Approved by local-dev:owner (local-development, ui-press) at 2026-12-18T01:01:50.064Z. 🤖 Generated with Codebuff Co-Authored-By: Codebuff <noreply@codebuff.com>
+9cab54cd Show the chosen file only and preview candidate code in selection
+22fd0dde Prefer gpt-oss on a fresh day and steer selection to a short file

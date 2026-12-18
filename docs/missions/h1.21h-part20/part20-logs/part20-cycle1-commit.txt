@@ -1,0 +1,6 @@
+c259c298c50b6bce9395bae7fca6107b6b5db51b
+Judge your own engineering code as it really is. Find ONE real defect where the code does the wrong thing — a wrong resu Applied by LÉLU's own engineering loop from run internal-mxsa6buw-izrq4p, after the owner pressed approve in the app. Checks in the isolated copy: syntax failed, test ok, typecheck failed, syntax ok, test ok, typecheck ok. Test: passed in 591ms Approved by local-dev:owner (local-development, ui-press) at 2026-12-18T01:01:50.064Z. 🤖 Generated with Codebuff Co-Authored-By: Codebuff <noreply@codebuff.com>
+
+
+ plugins/integration/opencode.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)

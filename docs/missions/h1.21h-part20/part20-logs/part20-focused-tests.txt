@@ -1,0 +1,18 @@
+▶ an empty choice with finish_reason length is a lane refusal
+  ✔ records what it spent, halves the next ask and does not choose that lane the same way again (1.847872ms)
+✔ an empty choice with finish_reason length is a lane refusal (2.928534ms)
+▶ the fallback rung gets its own model and its own affordable tokens
+  ✔ does not end the run on a Groq empty choice when OpenRouter can answer, and never asks it for 6000 when it can afford 397 (27.181306ms)
+✔ the fallback rung gets its own model and its own affordable tokens (27.333237ms)
+▶ the workflow sizes every rung from the ledger, not only the chosen lane
+  ✔ sends a 397-token OpenRouter fallback next to the chosen Groq ask (4.421936ms)
+  ✔ does not treat an unlisted test file as existing when it is created (13.399138ms)
+✔ the workflow sizes every rung from the ledger, not only the chosen lane (18.094384ms)
+ℹ tests 4
+ℹ suites 3
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 309.968154

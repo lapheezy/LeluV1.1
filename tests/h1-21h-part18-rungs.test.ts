@@ -91,7 +91,7 @@ describe("an empty choice with finish_reason length is a lane refusal", () => {
     assert.equal(choice.ok, true);
     if (!choice.ok) return;
     assert.notEqual(choice.model, "qwen/qwen3.8-27b", "the lane that returned an empty choice is not chosen the same way again");
-    assert.equal(choice.model, "openai/gpt-oss-120b", "the next candidate on Groq does not hide its thinking");
+    assert.equal(choice.model, "nvidia/nemotron-3-ultra-550b-a55b:free", "the fresh OpenRouter lane is chosen ahead of a lane with an empty choice (Part 20 order)");
   });
 });
 
