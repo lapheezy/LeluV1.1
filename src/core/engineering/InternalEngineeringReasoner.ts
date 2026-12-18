@@ -132,6 +132,10 @@ export const INTERNAL_REASONING_PROVIDER_LABEL = "Groq";
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
 
+/** OpenRouter's default reasoning model needs room for hidden thinking AND text. */
+const OPENROUTER_DEFAULT_OUTPUT_TOKENS = 6_000;
+const MAX_RETRY_OUTPUT_TOKENS = 16_000;
+
 interface CloudReply {
   model?: string;
   choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>;
@@ -236,6 +240,8 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
      * the whole budget went to reasoning. The reply is not "unusable"; it was
      * starved. So the budget is a parameter, and one retry doubles it.
      */
+    const defaultTokens = backend.id === "openrouter" ? OPENROUTER_DEFAULT_OUTPUT_TOKENS : 1_200;
+    const reasoningEffort = request.reasoningEffort ?? (backend.id === "openrouter" ? "low" : undefined);
     const bodyFor = (tokens: number) =>
       JSON.stringify({
         model,
@@ -246,8 +252,8 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
         temperature: request.temperature ?? 0,
         max_tokens: tokens,
         stream: false,
-        ...(request.reasoningEffort && backend.acceptsReasoningEffort
-          ? { reasoning_effort: request.reasoningEffort }
+        ...(reasoningEffort && backend.acceptsReasoningEffort
+          ? { reasoning_effort: reasoningEffort }
           : {}),
       });
     const timeoutMs = Math.max(
@@ -257,7 +263,7 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
 
     let lastRefusal = "";
     for (const credential of credentials) {
-      let maxTokens = request.maxTokens ?? 1_200;
+      let maxTokens = request.maxTokens ?? defaultTokens;
       for (let attempt = 0; attempt < 2; attempt += 1) {
         let response: Response;
         try {
@@ -331,8 +337,18 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
 
             const spent = count(reply.usage?.completion_tokens);
             const promptTokens = count(reply.usage?.prompt_tokens);
+            /*
+             * PART 25: an empty answer is retried ONCE inside the same provider
+             * with a larger output budget. Only after that does the failure
+             * surface, so the existing router falls through to the next
+             * configured rung.
+             */
+            if (attempt === 0) {
+              maxTokens = Math.min(MAX_RETRY_OUTPUT_TOKENS, Math.max(maxTokens * 2, maxTokens + 1_000));
+              continue;
+            }
             return fail(
-              `${backend.label} replied HTTP 200 with an empty choice (model ${model}, ` +
+              `${backend.label} replied HTTP 200 with an empty choice after one retry (model ${model}, ` +
                 `model answered ${reply.model ?? "unnamed"}, choices ${
                   reply.choices?.length ?? 0
                 }, ` +

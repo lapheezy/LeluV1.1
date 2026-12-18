@@ -89,15 +89,15 @@ test("a caller's own output budget is preserved, never overwritten", async () =>
 });
 
 test("OpenRouter also names the budget instead of leaving the ceiling open", async () => {
-  const { default: OpenRouterProvider } = await import("../src/providers/OpenRouterProvider");
-  const { DEFAULT_OUTPUT_TOKENS } = await import("../src/providers/AIProvider");
+  const { default: OpenRouterProvider, OPENROUTER_OUTPUT_TOKENS } = await import("../src/providers/OpenRouterProvider");
   const capture: Captured[] = [];
   stubProviderHttp([{ message: { role: "assistant", content: "hi" }, finish_reason: "stop" }], capture);
   try {
     const provider = new OpenRouterProvider();
     await provider.initialize();
     await provider.generate({ prompt: "hello", messages: [], model: "openai/gpt-4o-mini" } as never);
-    assert.equal(capture[0].body.max_tokens, DEFAULT_OUTPUT_TOKENS);
+    assert.equal(capture[0].body.max_tokens, OPENROUTER_OUTPUT_TOKENS);
+    assert.equal(capture[0].body.reasoning_effort, "low");
   } finally {
     restore();
   }

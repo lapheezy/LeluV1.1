@@ -64,7 +64,7 @@ test("a starved choice is a named failure, not a silent empty reply", async () =
   assert.equal(result.ok, false);
   assert.match(result.error ?? "", /finish_reason length/);
   assert.match(result.error ?? "", /empty choice/);
-  assert.deepEqual(tokens, [1_000], "the budget is not doubled: the caller asks smaller instead");
+  assert.deepEqual(tokens, [1_000, 2_000], "the provider retries once with a larger budget before it gives up");
 });
 
 test("a 200 with an empty choice shows the body it really sent", async () => {

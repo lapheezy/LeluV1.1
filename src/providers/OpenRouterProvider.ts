@@ -23,7 +23,6 @@ import {
 } from "./openaiTools";
 import { leluSystemPrompt } from "./LeluSystemPrompt";
 
-import { DEFAULT_OUTPUT_TOKENS } from "./AIProvider";
 import type {
   AIRequest,
   AIResponse,
@@ -44,6 +43,14 @@ export const DEFAULT_VISION_MODEL = "google/gemma-4-31b-it:free";
  */
 // $0 by default (zero-spend policy); verified to return real tool_calls at cost 0.
 export const DEFAULT_COMPAT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
+
+/**
+ * PART 25: the default OpenRouter model is a reasoning model. 2,048 output
+ * tokens were all spent on hidden reasoning (finish_reason length, empty
+ * content); 6,000 gives it room to think and still write the answer.
+ */
+export const OPENROUTER_OUTPUT_TOKENS = 6_000;
+const MAX_RETRY_OUTPUT_TOKENS = 16_000;
 
 /** Model ids that delegate the choice to OpenRouter's own pricing rules. */
 const AUTO_ROUTES = new Set(["openrouter/auto", "openrouter/free", "auto", "free"]);
@@ -265,22 +272,8 @@ export default class OpenRouterProvider implements AIProvider {
       ...trailingUserTurn(request, this.buildUserContent(request)),
     ];
 
-    const payload = {
-      model: this.selectModel(request),
-      messages,
-      ...openAIToolPayload(request),
-      temperature: request.temperature ?? 0.7,
-      // Always name the output budget: an unset max_tokens is read as the
-      // model's full ceiling, and the account is refused (402) for credits
-      // it was never going to spend.
-      max_tokens: request.maxTokens ?? DEFAULT_OUTPUT_TOKENS,
-      ...(request.stop?.length ? { stop: request.stop } : {}),
-      // Stream whenever the turn wants progressive text — tool calls
-      // included (readOpenAIStream assembles them).
-      ...(request.onDelta ? { stream: true } : {}),
-    };
-
-    let response: Response;
+    const modelName = this.selectModel(request);
+    let maxTokens = request.maxTokens ?? OPENROUTER_OUTPUT_TOKENS;
     // The provider's own cap must never be SHORTER than the budget the
     // resolver gives this attempt: measured in the Mission 10.3 20-turn run,
     // a 30 s cap under a 45 s rung budget cut every long answer off as
@@ -290,85 +283,115 @@ export default class OpenRouterProvider implements AIProvider {
     const deadline = AbortSignal.timeout(timeoutMs);
     const timedOut = () => deadline.aborted && !request.signal?.aborted;
 
-    try {
-      response = await this.post(payload, request, deadline);
-    } catch (error) {
-      if (timedOut()) throw new Error(`OpenRouter timed out after ${Math.round(timeoutMs / 1000)}s.`);
-      const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`OpenRouter network error: ${message}`);
-    }
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const payload = {
+        model: modelName,
+        messages,
+        ...openAIToolPayload(request),
+        temperature: request.temperature ?? 0.7,
+        // Always name the output budget: an unset max_tokens is read as the
+        // model's full ceiling, and the account is refused (402) for credits
+        // it was never going to spend.
+        max_tokens: maxTokens,
+        // Low reasoning effort leaves room for visible text; measured live on
+        // the default free reasoning model, a whole budget can go to thinking.
+        reasoning_effort: "low",
+        ...(request.stop?.length ? { stop: request.stop } : {}),
+        // Stream whenever the turn wants progressive text — tool calls
+        // included (readOpenAIStream assembles them).
+        ...(request.onDelta ? { stream: true } : {}),
+      };
 
-    if (payload.stream) {
-      let streamed: Awaited<ReturnType<typeof readOpenAIStream>>;
+      let response: Response;
       try {
-        streamed = await readOpenAIStream(response, "OpenRouter", request.onDelta!);
+        response = await this.post(payload, request, deadline);
       } catch (error) {
-        // Name a timeout as a timeout, not as the stream's internal abort.
-        if (timedOut()) throw new Error(`OpenRouter timed out after ${Math.round(timeoutMs / 1000)}s while answering.`);
-        throw error;
+        if (timedOut()) throw new Error(`OpenRouter timed out after ${Math.round(timeoutMs / 1000)}s.`);
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(`OpenRouter network error: ${message}`);
       }
-      if (!streamed.text.trim() && streamed.toolCalls.length === 0) {
-        throw new Error("OpenRouter returned no usable content.");
+
+      if (payload.stream) {
+        let streamed: Awaited<ReturnType<typeof readOpenAIStream>>;
+        try {
+          streamed = await readOpenAIStream(response, "OpenRouter", request.onDelta!);
+        } catch (error) {
+          // Name a timeout as a timeout, not as the stream's internal abort.
+          if (timedOut()) throw new Error(`OpenRouter timed out after ${Math.round(timeoutMs / 1000)}s while answering.`);
+          throw error;
+        }
+        if (!streamed.text.trim() && streamed.toolCalls.length === 0) {
+          if (attempt === 0) {
+            maxTokens = Math.min(MAX_RETRY_OUTPUT_TOKENS, Math.max(maxTokens * 2, maxTokens + 1_000));
+            continue;
+          }
+          throw new Error("OpenRouter returned no usable content after one retry with a larger budget.");
+        }
+        return {
+          text: streamed.text.trim(),
+          provider: this.name,
+          model: payload.model,
+          processingTime: Date.now() - started,
+          ...(streamed.toolCalls.length ? { toolCalls: streamed.toolCalls } : {}),
+          stopReason: streamed.finishReason,
+          metadata: {
+            usage: streamed.usage,
+            finishReason: streamed.finishReason,
+            // 200 ≠ complete: see GroqProvider for why this is named.
+            truncated: isTruncating(streamed.finishReason),
+            streamed: true,
+          },
+        };
       }
+
+      const raw = await response.text();
+      let data: any = null;
+
+      if (raw.trim()) {
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          data = null;
+        }
+      }
+
+      if (!response.ok) {
+        const apiMessage =
+          data?.error?.message ||
+          data?.message ||
+          raw ||
+          `HTTP ${response.status}`;
+        throw new Error(`OpenRouter HTTP ${response.status}: ${apiMessage}`);
+      }
+
+      const content = extractOpenAIText(data?.choices?.[0]);
+      const toolCalls = extractOpenAIToolCalls(data?.choices?.[0]);
+      // A tool-call turn legitimately carries no text. Rejecting it as
+      // "no usable content" would turn a valid tool request into a
+      // provider failure and drop to the next provider for no reason.
+      if ((typeof content !== "string" || !content.trim()) && toolCalls.length === 0) {
+        if (attempt === 0) {
+          maxTokens = Math.min(MAX_RETRY_OUTPUT_TOKENS, Math.max(maxTokens * 2, maxTokens + 1_000));
+          continue;
+        }
+        throw new Error(`${describeEmptyChoice("OpenRouter", data?.choices?.[0])} Retried once within OpenRouter with a larger budget.`);
+      }
+
       return {
-        text: streamed.text.trim(),
+        text: content.trim(),
         provider: this.name,
         model: payload.model,
         processingTime: Date.now() - started,
-        ...(streamed.toolCalls.length ? { toolCalls: streamed.toolCalls } : {}),
-        stopReason: streamed.finishReason,
+        ...(toolCalls.length ? { toolCalls } : {}),
+        stopReason: data?.choices?.[0]?.finish_reason as string | undefined,
         metadata: {
-          usage: streamed.usage,
-          finishReason: streamed.finishReason,
-          // 200 ≠ complete: see GroqProvider for why this is named.
-          truncated: isTruncating(streamed.finishReason),
-          streamed: true,
+          usage: data?.usage,
+          finishReason: data?.choices?.[0]?.finish_reason,
+          truncated: isTruncating(data?.choices?.[0]?.finish_reason),
         },
       };
     }
-
-    const raw = await response.text();
-    let data: any = null;
-
-    if (raw.trim()) {
-      try {
-        data = JSON.parse(raw);
-      } catch {
-        data = null;
-      }
-    }
-
-    if (!response.ok) {
-      const apiMessage =
-        data?.error?.message ||
-        data?.message ||
-        raw ||
-        `HTTP ${response.status}`;
-      throw new Error(`OpenRouter HTTP ${response.status}: ${apiMessage}`);
-    }
-
-    const content = extractOpenAIText(data?.choices?.[0]);
-    const toolCalls = extractOpenAIToolCalls(data?.choices?.[0]);
-    // A tool-call turn legitimately carries no text. Rejecting it as
-    // "no usable content" would turn a valid tool request into a
-    // provider failure and drop to the next provider for no reason.
-    if ((typeof content !== "string" || !content.trim()) && toolCalls.length === 0) {
-      throw new Error(describeEmptyChoice("OpenRouter", data?.choices?.[0]));
-    }
-
-    return {
-      text: content.trim(),
-      provider: this.name,
-      model: payload.model,
-      processingTime: Date.now() - started,
-      ...(toolCalls.length ? { toolCalls } : {}),
-      stopReason: data?.choices?.[0]?.finish_reason as string | undefined,
-      metadata: {
-        usage: data?.usage,
-        finishReason: data?.choices?.[0]?.finish_reason,
-        truncated: isTruncating(data?.choices?.[0]?.finish_reason),
-      },
-    };
+    throw new Error("OpenRouter returned no usable content after one retry with a larger budget.");
   }
 
   async shutdown(): Promise<void> {
