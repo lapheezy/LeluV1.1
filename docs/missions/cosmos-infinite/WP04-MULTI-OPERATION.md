@@ -18,3 +18,8 @@
 
 ## Focused tests
 `window-layout`, `module-layout`, `chat-panel-persistence`, `multi-step-orchestration`, `workspace-steward`: 37/37 pass (ran earlier); full `npm test` counts in WP08.
+
+## Resize verified (second gap window)
+- The resize path works through the real handlers. Earlier failure came from dispatching pointer events too quickly/reusing a stale handle; with a held handle and waited moves, the Browser window resized from `914×425` to `834×365` at `(104,156)`.
+- After a full page reload the live DOM still read `(104,156)` and `834×365`.
+- Pictures: before `evidence/wp04/05-window-after-drag.png` (914×425), after `evidence/wp04/07-window-after-resize.png` (834×365), after reload `evidence/wp04/08-window-resize-after-reload.png`.
