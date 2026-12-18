@@ -32,25 +32,31 @@ function loadContinuousSnapshot(): ContinuousLoopSnapshot | null {
 /** Real workspace control for the bounded WP07 loop: start, see checkpoints, stop. */
 function ContinuousWorkControl() {
   const [snapshot, setSnapshot] = useState<ContinuousLoopSnapshot | null>(loadContinuousSnapshot);
+  const [active, setActive] = useState(false);
   const stopRef = useRef(false);
   const runningRef = useRef(false);
 
-  const start = async () => {
+  const start = async (resume = false) => {
     if (runningRef.current) return;
     runningRef.current = true;
+    setActive(true);
     stopRef.current = false;
+    const saved = loadContinuousSnapshot();
+    const resumeFrom = resume && saved?.status === "running" ? saved : undefined;
+    if (resumeFrom) setSnapshot({ ...resumeFrom, visibleStatus: "Resuming bounded work" });
     try {
       const result = await runContinuousExecution({
         maxCycles: 6,
         maxConsecutiveFailures: 2,
+        resumeFrom,
         runCycle: async ({ cycle }) => {
           if (stopRef.current) return { status: "paused", detail: "Stopped by the user", reason: "approval" };
-          await new Promise((resolve) => setTimeout(resolve, 700));
+          await new Promise((resolve) => setTimeout(resolve, 2500));
           if (stopRef.current) return { status: "paused", detail: "Stopped by the user", reason: "approval" };
           const workspaceReady = Boolean(document.querySelector("[data-cosmos-workspace]"));
-          return cycle >= 4
-            ? { status: "done", detail: `Checked workspace in ${cycle} bounded cycles` }
-            : { status: "continue", detail: `Cycle ${cycle}: workspace ${workspaceReady ? "present" : "not open"}` };
+          return cycle >= 6
+            ? { status: "done", detail: `Checked workspace in ${cycle} bounded cycles`, visibleStatus: "Completed bounded work" }
+            : { status: "continue", detail: `Cycle ${cycle}: workspace ${workspaceReady ? "present" : "not open"}`, visibleStatus: resumeFrom && cycle === 2 ? "Resumed from saved checkpoint" : "Working in bounded cycles" };
         },
         persist: (next) => {
           try {
@@ -64,19 +70,23 @@ function ContinuousWorkControl() {
       setSnapshot(result);
     } finally {
       runningRef.current = false;
+      setActive(false);
     }
   };
 
-  const running = snapshot?.status === "running";
+  const running = active;
+  const interrupted = !active && snapshot?.status === "running";
   return (
-    <div className="cw-loop" data-continuous-loop data-loop-status={snapshot?.status ?? "idle"}>
+    <div className="cw-loop" data-continuous-loop data-loop-status={snapshot?.status ?? "idle"} data-loop-interrupted={interrupted ? "true" : "false"}>
       <span className="cw-loop-state" role="status">
-        {snapshot ? describeContinuousStatus(snapshot) : "Bounded work: idle"}
+        {snapshot ? `${describeContinuousStatus(snapshot)}${interrupted ? " · interrupted, resume from saved checkpoint" : ""}` : "Bounded work: idle"}
       </span>
       {running ? (
         <button type="button" className="cw-loop-stop" onClick={() => { stopRef.current = true; }}>Stop continuous work</button>
+      ) : snapshot?.status === "running" ? (
+        <button type="button" className="cw-loop-resume" onClick={() => void start(true)}>Resume bounded work</button>
       ) : (
-        <button type="button" className="cw-loop-start" onClick={() => void start()}>Start bounded work</button>
+        <button type="button" className="cw-loop-start" onClick={() => void start(false)}>Start bounded work</button>
       )}
     </div>
   );
