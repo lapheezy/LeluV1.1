@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
 import { openChatWorkspace } from "./chatWorkspace";
 import { FORMATS, SECTIONS, gatherBriefing, setWorkspaceFormat, subscribeWorkspaceFormat, workspaceFormat, type BriefItem, type SectionId } from "../../../../core/workspace/briefing";
+import { buildOpeningBriefing, type KnowledgeProviderState, type OpeningBriefing } from "../../../../core/workspace/openingBriefing";
 import "./cosmosWorkspace.css";
 
 export const WORKSPACE_OPEN_EVENT = "lelu-workspace-open";
@@ -25,24 +26,34 @@ const ago = (t?: number) => {
   return s < 60 ? "now" : s < 3600 ? `${Math.round(s / 60)}m` : s < 86400 ? `${Math.round(s / 3600)}h` : `${Math.round(s / 86400)}d`;
 };
 
-function useBriefing(open: boolean): BriefItem[] | null {
+function useBriefing(open: boolean): { items: BriefItem[] | null; opening: OpeningBriefing | null } {
   const [items, setItems] = useState<BriefItem[] | null>(null);
+  const [opening, setOpening] = useState<OpeningBriefing | null>(null);
   useEffect(() => {
     if (!open) return;
     let live = true;
     void (async () => {
-      const journal = await fetch("/api/self/journal", { signal: AbortSignal.timeout(5000) })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j: { journal?: Array<{ file: string; date: string; title: string }> } | null) => j?.journal ?? [])
-        .catch(() => []);
+      const [journal, knowledge] = await Promise.all([
+        fetch("/api/self/journal", { signal: AbortSignal.timeout(5000) })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: { journal?: Array<{ file: string; date: string; title: string }> } | null) => j?.journal ?? [])
+          .catch(() => []),
+        fetch("/api/knowledge/providers", { signal: AbortSignal.timeout(5000) })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: { knowledge?: Record<string, KnowledgeProviderState> } | null) => j?.knowledge ?? null)
+          .catch(() => null),
+      ]);
       const got = await gatherBriefing(journal);
-      if (live) setItems(got);
+      if (live) {
+        setItems(got);
+        setOpening(buildOpeningBriefing(got, { knowledge }));
+      }
     })();
     return () => {
       live = false;
     };
   }, [open]);
-  return items;
+  return { items, opening };
 }
 
 /** Positions (0..1 of the canvas) for the absolute formats. */
@@ -87,7 +98,7 @@ export default function CosmosWorkspace() {
   const genesis = useGenesis();
   const [open, setOpen] = useState(false);
   const fmt = useSyncExternalStore(subscribeWorkspaceFormat, workspaceFormat, workspaceFormat);
-  const items = useBriefing(open);
+  const { items, opening } = useBriefing(open);
   const scroller = useRef<HTMLDivElement | null>(null);
   const [free, setFree] = useState<Record<string, [number, number]>>(() => {
     try {
@@ -202,6 +213,44 @@ export default function CosmosWorkspace() {
         </div>
         {fmt.by === "lelu" ? <p className="cw-why">LÉLU arranged it this way{fmt.reason ? `: ${fmt.reason}` : ""}.</p> : null}
       </header>
+      {opening ? (
+        <section className="cw-opening" data-opening-briefing data-opening-confirmed={opening.confirmedCount} data-opening-assumed={opening.assumedCount} data-opening-missing={opening.missing.length}>
+          <div className="cw-opening-head">
+            <div>
+              <strong>Opening briefing</strong>
+              <small>{opening.summary}</small>
+            </div>
+            <div className="cw-opening-counts">
+              <span data-certainty="confirmed">{opening.confirmedCount} confirmed</span>
+              <span data-certainty="assumed">{opening.assumedCount} assumed</span>
+              <span data-certainty="unavailable">{opening.missing.length} missing</span>
+            </div>
+          </div>
+          <ol className="cw-opening-items">
+            {opening.items.slice(0, 5).map((item) => (
+              <li key={item.id} data-item-id={item.id} data-certainty={item.certainty} data-urgency={item.urgency}>
+                <button type="button" onClick={() => onOpen(item)}>
+                  <span className="cw-opening-rank">{item.urgency === "critical" ? "!" : item.urgency === "high" ? "↑" : "·"}</span>
+                  <span className="cw-opening-body">
+                    <strong>{item.title}</strong>
+                    <small>{item.tag ? `${item.tag} · ` : ""}{item.source} · score {item.score}</small>
+                  </span>
+                  <em data-certainty={item.certainty}>{item.certainty}</em>
+                </button>
+              </li>
+            ))}
+          </ol>
+          {opening.missing.length ? (
+            <ul className="cw-opening-missing" aria-label="Missing integrations">
+              {opening.missing.map((missing) => (
+                <li key={missing.id} data-missing-id={missing.id} data-state={missing.state}>
+                  <b>{missing.label}</b>: {missing.reason}{missing.dependency ? ` (needs ${missing.dependency})` : ""}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
       {!items ? null : absolute ? (
         <div className="cw-canvas" data-canvas={fmt.id} style={{ height: Math.max(620, Math.ceil(flat.length / 4) * 190 + 140) }}>
           {fmt.id === "constellation" ? (
