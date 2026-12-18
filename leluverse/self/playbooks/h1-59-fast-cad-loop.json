@@ -51,7 +51,7 @@
    "id": "front-back-match",
    "title": "Check front and back reference match before claiming the vest is done",
    "kind": "note",
-   "why": "D69 passed the top view but its front/back silhouette aspect was 0.820 against reference front 0.709 and back 0.664. Compare orthographic front and back views with refpack-02 and refpack-06, measure row error and aspect, and check the conflict with the accepted top-view width before editing. If matching the reference aspect needs a width or height change that breaks the accepted top view or fixed dimensions, state the conflict with numbers instead of breaking the top view."
+   "why": "D69 passed the top view but its front/back silhouette aspect was 0.820 against reference front 0.709 and back 0.664. Compare orthographic front and back views with refpack-02 and refpack-06, measure row error and aspect, and check the conflict with the accepted top-view width before editing. If matching the reference aspect needs a width or height change that breaks the accepted top view or fixed dimensions, state the conflict with numbers instead of breaking the top view. D75 adds: fit the reference photo first with an affine/homography camera-perspective match and re-measure, to separate photo error from real model error. Do not cut regions that change the accepted x-y top outline; report those regions with mm and top-view change area instead. Only z-depth or internal panel edits that preserve the x-y outer projection may fix front/back outline without touching the top view, and each must pass the exact top-view mask check before it is kept."
   },
   {
    "id": "export-gate",
