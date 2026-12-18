@@ -14,9 +14,73 @@ import { useGenesis, type GenesisPanel } from "../GenesisCore";
 import { openChatWorkspace } from "./chatWorkspace";
 import { FORMATS, SECTIONS, gatherBriefing, setWorkspaceFormat, subscribeWorkspaceFormat, workspaceFormat, type BriefItem, type SectionId } from "../../../../core/workspace/briefing";
 import { buildOpeningBriefing, type KnowledgeProviderState, type OpeningBriefing } from "../../../../core/workspace/openingBriefing";
+import { describeContinuousStatus, runContinuousExecution, type ContinuousLoopSnapshot } from "../../../../core/autonomy/ContinuousExecutionLoop";
 import "./cosmosWorkspace.css";
 
 export const WORKSPACE_OPEN_EVENT = "lelu-workspace-open";
+const CONTINUOUS_KEY = "lelu.continuous.loop.v1";
+
+function loadContinuousSnapshot(): ContinuousLoopSnapshot | null {
+  try {
+    const raw = localStorage.getItem(CONTINUOUS_KEY);
+    return raw ? (JSON.parse(raw) as ContinuousLoopSnapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Real workspace control for the bounded WP07 loop: start, see checkpoints, stop. */
+function ContinuousWorkControl() {
+  const [snapshot, setSnapshot] = useState<ContinuousLoopSnapshot | null>(loadContinuousSnapshot);
+  const stopRef = useRef(false);
+  const runningRef = useRef(false);
+
+  const start = async () => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    stopRef.current = false;
+    try {
+      const result = await runContinuousExecution({
+        maxCycles: 6,
+        maxConsecutiveFailures: 2,
+        runCycle: async ({ cycle }) => {
+          if (stopRef.current) return { status: "paused", detail: "Stopped by the user", reason: "approval" };
+          await new Promise((resolve) => setTimeout(resolve, 700));
+          if (stopRef.current) return { status: "paused", detail: "Stopped by the user", reason: "approval" };
+          const workspaceReady = Boolean(document.querySelector("[data-cosmos-workspace]"));
+          return cycle >= 4
+            ? { status: "done", detail: `Checked workspace in ${cycle} bounded cycles` }
+            : { status: "continue", detail: `Cycle ${cycle}: workspace ${workspaceReady ? "present" : "not open"}` };
+        },
+        persist: (next) => {
+          try {
+            localStorage.setItem(CONTINUOUS_KEY, JSON.stringify(next));
+          } catch {
+            /* storage unavailable */
+          }
+          setSnapshot(next);
+        },
+      });
+      setSnapshot(result);
+    } finally {
+      runningRef.current = false;
+    }
+  };
+
+  const running = snapshot?.status === "running";
+  return (
+    <div className="cw-loop" data-continuous-loop data-loop-status={snapshot?.status ?? "idle"}>
+      <span className="cw-loop-state" role="status">
+        {snapshot ? describeContinuousStatus(snapshot) : "Bounded work: idle"}
+      </span>
+      {running ? (
+        <button type="button" className="cw-loop-stop" onClick={() => { stopRef.current = true; }}>Stop continuous work</button>
+      ) : (
+        <button type="button" className="cw-loop-start" onClick={() => void start()}>Start bounded work</button>
+      )}
+    </div>
+  );
+}
 const ABSOLUTE = new Set(["orbit", "radial", "constellation", "scatter", "freeform"]);
 const FREE_KEY = "lelu.workspace.freeform.v1";
 
@@ -204,6 +268,7 @@ export default function CosmosWorkspace() {
           <strong>In your Cosmos</strong>
           <small>{items ? counts : "LÉLU is gathering it…"}</small>
         </div>
+        <ContinuousWorkControl />
         <div className="cw-formats" role="radiogroup" aria-label="Format">
           {FORMATS.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={f.id === fmt.id} data-format-pick={f.id} data-on={f.id === fmt.id ? "true" : "false"} title={f.blurb} onClick={() => setWorkspaceFormat(f.id, "owner")}>

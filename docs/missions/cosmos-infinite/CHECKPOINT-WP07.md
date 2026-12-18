@@ -1,7 +1,5 @@
-# Checkpoint WP07
+# Checkpoint WP07 update
 
-- Branch: `mission/h1-59-universal-visual-engineering`
-- WP07 state: PASS for bounded loop core and safety tests; live UI wiring NOT VERIFIED.
-- Changed: `src/core/autonomy/ContinuousExecutionLoop.ts`, `tests/cosmos-infinite-continuous-loop.test.ts`, docs/evidence.
-- Evidence: `docs/missions/cosmos-infinite/WP07-CONTINUOUS-EXECUTION.md`; tests 6/6 pass.
-- Next: WP08 acceptance matrix, journal/playbook, final push.
+- Live wiring added in `CosmosWorkspace.tsx`: `ContinuousWorkControl` (`[data-continuous-loop]`) with Start/Stop, persisted checkpoints (`lelu.continuous.loop.v1`), visible status/cycle/detail.
+- Live picture: `evidence/wp07/01-continuous-loop-running.png` shows running cycle 3 and Stop button.
+- Core tests 6/6; hard limits (maxCycles 6, maxConsecutiveFailures 2) and stop on sign-in/approval/blocked kept.

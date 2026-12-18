@@ -10,6 +10,9 @@
 @media (prefers-reduced-motion: reduce) { .cw { animation: none; } }
 .cw-head { position: sticky; top: 0; z-index: 2; padding: 14px clamp(14px, 4vw, 48px) 10px; background: none; }
 .cw-up { font: inherit; font-size: 12px; color: #e9d5ff; background: rgba(255,255,255,.07); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.cw-loop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; font-size: 12px; }
+.cw-loop-state { opacity: .85; }
+.cw-loop button { border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: rgba(15,23,42,.55); color: inherit; padding: 5px 11px; cursor: pointer; }
 .cw-title { margin: 10px 0 8px; } .cw-title strong { display: block; font-size: 22px; letter-spacing: .02em; } .cw-title small { opacity: .7; }
 .cw-formats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 .cw-formats button { flex: 0 0 auto; font: inherit; font-size: 12px; color: #fff; background: rgba(255,255,255,.06); border: 0; border-radius: 999px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
