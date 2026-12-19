@@ -80,3 +80,10 @@ _Second-window outcome is appended at the very end of this file just before the 
 
 - The auto-run provider behavior: OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` still returns empty choices at 6000 tokens on real selection prompts, and Groq `openai/gpt-oss-120b` hits its daily token limit (TPD) during selection.
 - A run can show `awaiting your approval` with `(no diff)` / empty `patch`, and then the apply refuses with `has no changed files to apply` (`internal-mxtotuwa-nmuaeg`); the run file still lists `filesChanged` and `status: awaiting-approval`.
+
+### Second-window end state at the 25-minute stop
+
+- Late probes (one call each, 00:54Z): OpenRouter HTTP 200 `"Hello!"` in 1222 ms; Groq `openai/gpt-oss-120b` HTTP 200 `"Hello!"` in 324 ms. Raw bodies: `part26-logs/part26-w2-late-probe-openrouter-raw.txt`, `part26-logs/part26-w2-late-probe-groq-raw.txt`, summary `part26-logs/part26-w2-late-probe-summary.txt`.
+- Auto-started run `internal-mxtp0yu8-k22jkr` was **still running** at 00:54:38Z, so it had not reached awaiting approval by the stop. During it, OpenRouter returned HTTP 200 with empty choices after one retry (twice: normal and half-open recovery), and Groq `openai/gpt-oss-120b` was in daily token-limit cooldown (HTTP 429 TPD, used 199193 of 200000, retry in 7m17s at 00:43). The live auto-started awaiting-approval proof is **blocked on the providers**: OpenRouter gives empty choices on the real prompts while Groq has no daily tokens left. No screenshot of an auto-started awaiting-approval screen exists yet.
+- What is proven: approval applied once without reload (`d3248d75`), and the loop auto-started the next run by itself with the task field empty and no button pressed (`trigger.kind: "auto-after-commit"`, `taskFieldEmpty: true`, `pressed: false`).
+- Commits in this window: `a4a42f4e` (previous applied), `0a2f1b03` (full suite log and totals), `d3248d75` (LÉLU applied `chatExpand.ts`), `b6eea8f7` (second-window evidence).
