@@ -7,6 +7,10 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createAvatarBehaviour } from "../src/core/avatar/AvatarBehaviour";
 
 const file = process.argv[2];
+if (!file) {
+  console.error("Missing file argument");
+  process.exit(1);
+}
 const bytes = readFileSync(file);
 const loader = new GLTFLoader();
 loader.register(() => ({ name: "no-textures", loadTexture: () => Promise.resolve(new THREE.Texture()) }) as never);
