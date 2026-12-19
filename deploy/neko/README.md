@@ -9,6 +9,25 @@ Neko (m1k1o/neko) is the real Chromium that LÉLU drives for sites that refuse t
 
 **Passwords are generated on the server and typed on the server. Never paste them in chat and never commit `.env`.**
 
+## No Docker, no root (proot route, verified live in this workspace)
+
+The official `ghcr.io/m1k1o/neko/chromium` image (manifest `sha256:ea1b1b36edf1b87aabab60265dda5bcb2d4eb9abe75562164592dd7360fb0808`, 23 layers, ~599 MB compressed, ~1.5 GB extracted) runs as a normal user with proot 5.5.0. Scripts are in `deploy/neko/rootless/`:
+
+```bash
+bash deploy/neko/rootless/unpack.sh   # downloads public GHCR layers into $HOME/neko-root, adds DevTools flags to chromium.conf
+bash deploy/neko/rootless/run.sh      # generates $HOME/neko-secrets.env (mode 600) if missing; starts supervisord under proot; waits for :8080
+bash deploy/neko/rootless/proxy.sh    # starts LÉLU's Vite server on :3002 with the Neko bridge and /neko/ reverse proxy
+```
+
+- `unpack.sh` needs `curl`, `python3`, `tar`; no Docker, no root. Whiteouts are ignored.
+- `run.sh` installs `proot` 5.5.0 into `$HOME/proot` if missing. It sets `USER=neko LOGNAME=neko HOME=/home/neko`, `PROOT_TMP_DIR=/tmp`, `DISPLAY=:99.0`, `NEKO_SERVER_BIND=:8080`, `NEKO_PLUGINS_ENABLED=true`, `NEKO_PLUGINS_DIR=/etc/neko/plugins/`, `PULSE_SERVER=unix:/tmp/pulseaudio.socket`, `XDG_RUNTIME_DIR=/tmp/runtime-neko`, `NEKO_WEBRTC_TCPMUX=52000`, `NEKO_WEBRTC_UDPMUX=52000`, `NEKO_WEBRTC_NAT1TO1=${NEKO_WEBRTC_NAT1TO1:-127.0.0.1}` and `NEKO_DESKTOP_SCREEN=1280x720@30`. Passwords stay in `$HOME/neko-secrets.env` (mode 600, outside the repo) and are never printed. Logs: `$HOME/neko-proot.log` and `$HOME/neko-root/var/log/neko/`.
+- `plugins/nekoApi.ts` serves Neko under **`/neko/`** on LÉLU's own origin: HTTP requests are proxied to `NEKO_PROXY_TARGET` (default `http://127.0.0.1:8080`) and websocket upgrades for `/neko//api/ws` are tunnelled too. Neko's SPA derives its API and websocket base from `location.pathname`, and its assets are relative (`./assets/...`), so the path prefix works without rewriting the SPA.
+- `proxy.sh` sets `NEKO_PUBLIC_URL=/neko` (the client URL returned by `/api/neko/client` becomes `/neko/?usr=lelu&pwd=...`), `NEKO_PROXY_TARGET=http://127.0.0.1:8080`, `NEKO_CDP_URL=http://127.0.0.1:9222`, `NEKO_ALLOW_PUBLIC_JOIN=true` and the two passwords from `$HOME/neko-secrets.env`. `NEKO_ALLOW_PUBLIC_JOIN=true` lets the gated preview iframe auto-join as the non-admin `lelu` user from a phone; the admin password is never returned. Set it to `false` to require the Neko password on every remote client.
+- `/api/neko/status` stays `configured:true, reachable:true` (`httpStatus:200`). `/api/neko/navigate` opens pages in Neko's Chromium via CDP on `127.0.0.1:9222`; `/api/neko/inspect` reads the active page from Neko's target list (`/json/list` title/url) and falls back to a server-side text fetch when page-level `Runtime.evaluate` does not answer.
+- **WebRTC limit:** with `NEKO_WEBRTC_NAT1TO1=127.0.0.1` and UDP/TCP mux 52000 bound inside the workspace, loopback Chromium plays the real video (1280×720, `readyState:4`), but a remote preview/phone browser connects to the Neko UI and logs in without receiving media frames. No second public port (UDP 52000) is exposed by the preview platform. Setting `NEKO_WEBRTC_ICESERVERS_JSON` to a reachable TURN relay is the remaining requirement for phone video; in this workspace `openrelay.metered.ca` resolved through DNS to `100::1` and TCP 80/443 were unreachable, so that relay was not usable here.
+
+Pictures from the live rootless run: `docs/missions/cosmos-infinite/evidence/wp06/17-neko-loopback-login.png` (real Neko video in loopback Chromium), `18-neko-desktop-freebuff-login.png` (Neko's desktop showing `https://freebuff.com/login`), `19-live-app-neko-view.png` and `19-live-app-neko-connected-nomedia.png` (live Neko iframe inside LÉLU through `/neko/`).
+
 ## What you need first
 
 1. A Linux VPS with Docker and the Docker Compose plugin (for example the Contabo VPS in `docs/deploy/CONTABO_RUNBOOK.md`: `ssh root@157.173.116.95`).
