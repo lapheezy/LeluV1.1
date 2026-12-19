@@ -87,6 +87,11 @@
       "id": "vest-web-d97",
       "script": "docs/missions/h1-59/engine/job_d97.py",
       "why": "Organic strand-web vest: buffered curved strands, tapered drips, declared sternum/disc hardware, smooth translucent lime renderer."
+    },
+    {
+      "id": "pendant-looks-d98",
+      "script": "docs/missions/h1-59/engine/job_d98.py",
+      "why": "Look-first EEG copper pendant declared assembly with black glass inset, glowing triangle-circle-arc emblem, side strip, module and fasteners, bail ring, pads; Gouraud render and reference comparison."
     }
   ]
 }
