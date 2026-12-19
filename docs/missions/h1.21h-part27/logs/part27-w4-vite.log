@@ -1,0 +1,8 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU f7390bc on h1-21g-lelu-c2 (development) at 2026-12-19T01:17:48.549Z
+
+  VITE v8.1.5  ready in 1176 ms
+
+  ➜  Local:   http://localhost:3001/
+  ➜  Network: http://10.90.194.140:3001/
+[self-engineering] auto cycle triggered at 2026-12-19T01:34:26.935Z after commit 698be6219be46b945eca2509536debd9f44a191a (run internal-mxtqrrot-wkohtc); task field empty, no button pressed
