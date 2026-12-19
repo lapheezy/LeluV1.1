@@ -1,0 +1,20 @@
+✔ Part 24 echo check: the Part 23 serious line fails on a five-word run; the Part 24 line passes (5.205722ms)
+✔ Part 24 story-closer check: the Part 23 story fails on moral, stock reflection and final question; the Part 24 story passes (7.560743ms)
+✔ Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass (2.252058ms)
+✔ Part 24 technical check: the Part 23 line fails on its casual opener; the Part 24 line opens straight with the point (1.332953ms)
+✔ Part 25 casual slang: the Part 24 a line fails; the Part 25 a line passes and slang never leaks (7.299713ms)
+✔ Part 25 markdown: the Part 24 d line fails; the Part 25 d line passes; strip makes old replies plain (3.528884ms)
+✔ Part 25 learned story: the Part 24 f line fails on a missing source; the Part 25 f line passes (4.286196ms)
+✔ Part 26 playful guard: the Groq e line fails on advice and a draft offer; round-1 e passes (8.787676ms)
+✔ Part 26 playful guard: 'Need a draft…?' and advice fail; a genuine follow-up passes (1.144539ms)
+✔ Part 27 Spanish-then-English: round-2 d fails on phonetic respelling; round-1 d and a clean translation pass (13.202583ms)
+✔ Part 27 short story: round-2 f fails on length and interpretation; round-1 f fails only on the stock closer; a clean 4-sentence telling passes (8.058247ms)
+✔ Part 27 retry helper: an offline notice retries with a 12 s wait up to 4 attempts and is never a proof line (3.731254ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 880.189609

@@ -263,6 +263,14 @@ export function otherLanguageEnglishProblem(answer: string): string | null {
   if (phonetic) {
     return `uses phonetic respelling instead of English meaning ("${phonetic[0]}") — give English words that translate or reflect the line`;
   }
+  const hyphenated = english.match(/\b[A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)+\b/g) ?? [];
+  const shortSyllables = hyphenated.filter((token) => {
+    const pieces = token.split("-");
+    return pieces.length >= 2 && pieces.every((piece) => piece.length <= 5);
+  });
+  if (shortSyllables.length >= 2) {
+    return `uses phonetic respelling instead of English meaning ("${shortSyllables.slice(0, 2).join(" ")}") — give English words that translate or reflect the line`;
+  }
   const words = english.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? [];
   const common = new Set([
     "the", "and", "you", "your", "that", "this", "with", "for", "are", "is", "it", "to", "of", "in", "a", "an",
@@ -483,7 +491,7 @@ function supportiveContentWords(text: string): string[] {
 export function sentenceCount(answer: string): number {
   const text = answer.replace(/\s+/g, " ").trim();
   if (!text) return 0;
-  return (text.match(/[.!?](?=\s|$)/g) ?? []).length || 1;
+  return (text.match(/[.!?]["')\]]*(?=\s|$)/g) ?? []).length || 1;
 }
 
 function escapeRegExp(value: string): string {

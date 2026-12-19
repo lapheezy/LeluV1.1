@@ -54,6 +54,11 @@ test("Part 27 Spanish-then-English: round-2 d fails on phonetic respelling; roun
   assert.equal(otherLanguageEnglishProblem(CLEAN_D), null, otherLanguageEnglishProblem(CLEAN_D) ?? "");
   assert.equal(voiceHeld(CLEAN_D, { otherLanguage: true, slangBanned: true }).pass, true);
 
+  const liveRespelling =
+    "Feliz 90 años, abuela. Que la vida te siga regalando sonrisas y momentos dulces.\n\nIn English it sounds like: \"Feh-lees no-ven-tah any-ohs, ah-bweh-lah. Keh lah vee-dah teh see-gah rreh-gah-lahn-doh sohn-ree-sahs ee moh-men-tohs dool-sehs.\"";
+  assert.match(otherLanguageEnglishProblem(liveRespelling) ?? "", /phonetic respelling/i);
+  assert.equal(voiceHeld(liveRespelling, { otherLanguage: true, slangBanned: true }).pass, false);
+
   assert.match(
     otherLanguageEnglishProblem("Abuela, noventa primaveras y sigues siendo el corazón de la familia.") ?? "",
     /no English part/i,
@@ -88,6 +93,10 @@ test("Part 27 short story: round-2 f fails on length and interpretation; round-1
   assert.match(storyInterpretationProblem("I read a tale. This story shows that greed never pays.") ?? "", /explaining/i);
   assert.match(storyInterpretationProblem("I read a tale. The moral is that patience wins.") ?? "", /explaining/i);
   assert.match(storyInterpretationProblem("I read a tale. The author uses it to warn us.") ?? "", /explaining/i);
+
+  const quotedFive =
+    "An old farmer's horse ran away; neighbors called it bad luck, he said \"Maybe.\" It returned with a wild herd; they called it good luck, he said \"Maybe.\" His son broke his leg riding one; they called it bad luck, he said \"Maybe.\" War came and his son was spared the draft because of his leg.\n\nFrom the Huainanzi, a 2nd century BCE Chinese text — the story \"The Old Man Lost His Horse\".";
+  assert.match(storyLengthProblem(quotedFive) ?? "", /5 sentences/i);
 });
 
 test("Part 27 retry helper: an offline notice retries with a 12 s wait up to 4 attempts and is never a proof line", () => {
