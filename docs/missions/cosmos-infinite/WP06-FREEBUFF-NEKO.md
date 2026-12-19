@@ -47,7 +47,7 @@
 - No local Chromium, Xvfb, Java or GStreamer (`command -v` → not found); `apt-get -s install xvfb` → `E: Unable to locate package xvfb`. Only Playwright `chromium_headless_shell` and `ffmpeg` are present.
 - Exact commands and output: `evidence/wp06/neko-live-attempt.txt`.
 - Live `/api/neko/status`: `{"configured":false,"reachable":false,"service":"m1k1o/neko",...}` — saved as `evidence/wp06/neko-status.json`.
-- Therefore nothing was written to `.env.local` (no real Neko URL or password exists here), the dev server was not pointed at Neko, and **no Neko screenshot exists**. The Neko live view, Neko-driven Freebuff navigation, WebRTC video and the live pause-beside-Neko picture stay **BLOCKED** until Neko runs on a server that can reach it.
+- Therefore nothing was written to `.env.local` (no real Neko URL or password exists here), the dev server was not pointed at Neko, and **no Neko screenshot exists**. The Neko live view, Neko-driven Freebuff navigation, WebRTC video and the live pause-beside-Neko picture stay **BLOCKED** until Neko runs on a server that can reach it.\n- The only new picture is `evidence/wp06/14-real-app-neko-code-ready.png`: the real app reloaded on clean head `5fde813` (footer `LÉLU 5fde813 · mission/h1-59-universal-visual-engineering · development · built 2026-12-19 16:07Z`) after the Neko code change; it does not show Neko because Neko is not configured here.
 
 ### Step 3 — Neko workflow complete in code (verified by tests, not live)
 - `plugins/nekoApi.ts`: new `GET /api/neko/inspect` reads the current page in Neko's Chromium through `NEKO_CDP_URL` (default `http://127.0.0.1:9222`) and returns `{ok,url,title,text}`; loopback only (403 otherwise); never returns cookies or passwords.

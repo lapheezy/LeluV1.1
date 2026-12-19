@@ -92,7 +92,7 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 - Commits: `0495f4c3` (Neko sign-in pause + inspect + tests), `63136802` (deploy kit: profile volume, Caddy, install.sh, README).
 - Live attempt BLOCKED: `evidence/wp06/neko-live-attempt.txt`, `evidence/wp06/neko-status.json`.
 - Focused tests: `tests/cosmos-infinite-neko-auth.test.ts` 7/7; with `cosmos-infinite-browser-auth` and `auth-gate`: 21/21 pass. Typecheck exit 0.
-- New pictures: none for Neko (no live Neko service here). No existing picture was changed.
+- New pictures: no Neko live picture (no live Neko service here). Added `evidence/wp06/14-real-app-neko-code-ready.png` (real app reloaded on clean head `5fde813`, clean footer, Neko unconfigured). No existing picture was changed.
 
 ## Last visual fixes on clean head `0f12cc62`
 - Browser page overflow fixed in `browser.css` (clip page, fit pause/reader/idle, cap summary).
