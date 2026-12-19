@@ -48,8 +48,10 @@
 .lbr-page[data-mode="signin"] { background: #05070f; }
 .lbr-chip-primary { background: linear-gradient(135deg, #7c3aed, #db2777); border-color: transparent; color: #fff; height: 36px; padding: 0 16px; font-size: 13px; }
 .lbr-page .lbr-neko-stage > iframe[data-signin-page] { flex: 1 1 auto; }
-.lbr-auth-pause { position: absolute; inset: 0; height: 100%; box-sizing: border-box; z-index: 20; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 14px clamp(16px, 8cqi, 120px) 24px; background: #0b0820 !important; color: #f1f5f9; }
-.lbr-auth-pause h2 { font: 700 clamp(24px, 4cqi, 38px)/1.1 "Fraunces", Georgia, serif; margin: 0; color: #f5f3ff !important; }
+.lbr-auth-pause { position: absolute; inset: 0; height: 100%; box-sizing: border-box; z-index: 20; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; padding: 10px clamp(16px, 6cqi, 90px) 14px; background: #0b0820 !important; color: #f1f5f9; }
+.lbr-auth-pause h2 { font: 700 clamp(20px, 3cqi, 28px)/1.1 "Fraunces", Georgia, serif; margin: 0; color: #f5f3ff !important; }
+.lbr-auth-pause p { font-size: 12.5px; }
+.lbr-quick-left { justify-content: flex-start !important; }
 .lbr-auth-pause p { max-width: 620px; margin: 0; line-height: 1.55; }
 .lbr-auth-pause-side p { max-width: none; }
 .lbr-reader { position: absolute; inset: 0; height: 100%; box-sizing: border-box; overflow-y: auto; padding: 12px clamp(16px, 8cqi, 120px) 40px; background: var(--lelu-window-surface, #0b0820); color: #ece6ff; }

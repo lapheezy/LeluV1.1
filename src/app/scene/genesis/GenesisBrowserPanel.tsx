@@ -497,10 +497,12 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   const openSignInBrowser = useCallback(() => {
     if (!pendingAccess) return;
     const module = genesis.state.modules["browser"];
-    if (!module || module.presentation === "closed" || module.presentation === "minimized") {
-      genesis.openModule("browser");
+    if (!module || module.presentation !== "expanded") {
+      // Expanded gives the Browser window the room Heru needs to type his own details.
+      genesis.expandModule("browser");
+    } else {
+      genesis.raiseModule("browser");
     }
-    genesis.raiseModule("browser");
     const target = pendingAccess.url || activeTab?.url || "";
     if (activeTab && target && activeTab.url !== target) {
       patchTab(activeTab.id, { url: target, title: hostOf(target), view: "page", reader: undefined, embeddable: undefined, dormant: false, loaded: false, nonce: activeTab.nonce + 1 });
@@ -868,19 +870,13 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
           <div className="lbr-auth-pause" data-lelu-auth-pause data-signin-card role="alertdialog" aria-label="Sign-in needed">
             <span className="lbr-eyebrow">Paused · sign-in needed</span>
             <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
-            <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
             <p data-signin-rule style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>
               Type your username and password in the browser window. LÉLU never sees or stores them.
             </p>
-            <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
-              Press the button to open the Browser window on the sign-in page. When you have typed your details there, press retry.
-            </p>
-            <div className="lbr-quick">
+            <div className="lbr-quick lbr-quick-left">
               <button type="button" className="lbr-chip lbr-chip-primary" data-signin-open-browser onClick={openSignInBrowser}>
                 Open the Browser window to sign in
               </button>
-            </div>
-            <div className="lbr-quick">
               <button type="button" className="lbr-chip" data-signin-retry disabled={resumingAccess} onClick={retryPendingAccess}>
                 {resumingAccess ? "Checking access…" : "I've signed in — retry"}
               </button>
@@ -888,6 +884,10 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
                 Cancel
               </button>
             </div>
+            <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
+            <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
+              Press the button to open the Browser window on the sign-in page. When you have typed your details there, press retry.
+            </p>
           </div>
         ) : null}
         {pendingAccess && signInStage ? (
@@ -906,22 +906,22 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
             <div className="lbr-auth-pause lbr-auth-pause-side" data-lelu-auth-pause data-neko-pause={pendingSource === "neko" ? "true" : undefined} data-signin-side role="alertdialog" aria-label="Sign-in needed">
               <span className="lbr-eyebrow">Paused · sign in in the browser window</span>
               <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
-              <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
               <p data-signin-rule style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>
                 Type your username and password in the browser window. LÉLU never sees or stores them.
               </p>
-              <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
-                {pendingSource === "neko" ? "The live Neko view beside this card is the browser window. " : "The page beside this card is the browser window. "}
-                When you have typed your details and the page shows you are signed in, press retry.
-              </p>
-              <div className="lbr-quick">
-                <button type="button" className="lbr-chip" data-signin-retry data-neko-retry={pendingSource === "neko" ? "true" : undefined} disabled={resumingAccess} onClick={retryPendingAccess}>
+              <div className="lbr-quick lbr-quick-left">
+                <button type="button" className="lbr-chip lbr-chip-primary" data-signin-retry data-neko-retry={pendingSource === "neko" ? "true" : undefined} disabled={resumingAccess} onClick={retryPendingAccess}>
                   {resumingAccess ? (pendingSource === "neko" ? "Checking Neko…" : "Checking access…") : "I've signed in — retry"}
                 </button>
                 <button type="button" className="lbr-chip" onClick={cancelPendingAccess}>
                   Cancel
                 </button>
               </div>
+              <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
+              <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
+                {pendingSource === "neko" ? "The live Neko view beside this card is the browser window. " : "The page beside this card is the browser window. "}
+                When you have typed your details and the page shows you are signed in, press retry.
+              </p>
             </div>
           </div>
         ) : mode === "neko" && nekoUrl ? (
@@ -995,7 +995,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
         )}
       </div>
 
-      {summary ? (
+      {summary && !pendingAccess ? (
         <div className="lbr-summary">
           <strong>Lélu read it</strong>
           <div>{summary}</div>
