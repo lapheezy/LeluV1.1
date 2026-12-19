@@ -97,6 +97,11 @@
       "id": "pendant-polish-d99",
       "script": "docs/missions/h1-59/engine/job_d99.py",
       "why": "Polished copper EEG pendant: linked oval chain, oval bail + jumper, narrow engraved strip, chamfered module with USB-C pocket, raised bevel rim, cyan-to-violet emblem, true edge-on side view."
+    },
+    {
+      "id": "vest-gel-d100",
+      "script": "docs/missions/h1-59/engine/job_d100.py",
+      "why": "Gel vest as union of swept round tubes, closed front/back loop, tapered drips, declared sternum/discs/buckles hardware, Gouraud translucent lime render."
     }
   ]
 }
