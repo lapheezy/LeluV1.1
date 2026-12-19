@@ -497,18 +497,27 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   const openSignInBrowser = useCallback(() => {
     if (!pendingAccess) return;
     const module = genesis.state.modules["browser"];
-    if (!module || module.presentation !== "expanded") {
-      // Expanded gives the Browser window the room Heru needs to type his own details.
-      genesis.expandModule("browser");
+    const presentation = module?.presentation;
+    if (!module || presentation === "closed" || presentation === "minimized") {
+      genesis.openModule("browser");
     } else {
+      // Bring the existing window to the front WITHOUT changing presentation:
+      // a presentation change remounts the panel and would lose the live pause state.
       genesis.raiseModule("browser");
+      if (presentation === "inline" && typeof window !== "undefined") {
+        const width = Math.min(980, Math.max(320, window.innerWidth - 24));
+        const height = Math.min(600, Math.max(260, window.innerHeight - 96));
+        if (module.size && (module.size.width < width - 40 || module.size.height < height - 40)) {
+          genesis.resizeModule("browser", { width, height });
+        }
+      }
     }
     const target = pendingAccess.url || activeTab?.url || "";
     if (activeTab && target && activeTab.url !== target) {
       patchTab(activeTab.id, { url: target, title: hostOf(target), view: "page", reader: undefined, embeddable: undefined, dormant: false, loaded: false, nonce: activeTab.nonce + 1 });
       setAddress(target);
-    } else if (activeTab && activeTab.view !== "page") {
-      patchTab(activeTab.id, { view: "page" });
+    } else if (activeTab && (activeTab.view !== "page" || activeTab.dormant)) {
+      patchTab(activeTab.id, { view: "page", dormant: false, nonce: activeTab.nonce + 1 });
     }
     if (pendingSource === "neko" && nekoStatus === "reachable") setMode("neko");
     setSignInStage(true);
