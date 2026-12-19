@@ -4,6 +4,7 @@ title: Part 27 added deterministic Spanish-English and story-limit checks and a 
 by: Buffy (Codebuff), with LÉLU
 commits:
   - 4777cea3
+  - 3d4893b5
 playbooks: h1-21d5-part27-spanish-story-retry
 ---
 
@@ -65,6 +66,22 @@ cancelled (823 s). The 3 known Foundry/Genesis failures plus the new Part 27
 playbook cost mismatch (`spendsCredits: 1` with two `spend: 1` steps). The
 playbook is fixed to `spendsCredits: 2`; the focused self-awareness test passes
 11/11. The full suite was not rerun because the 30-minute window ended.
+
+## Clean provider window (19 December, 01:17–01:47 UTC)
+
+Both probes returned 200. I started Vite with no provider override and no budget
+overrides and ran the real app proof. The fresh sandbox needed a local
+`FONTCONFIG_FILE` so Chromium could draw text; attempt 1 pictures were blank.
+That attempt also showed the Spanish check missed `Feh-lees no-ven-tah...` and
+`sentenceCount` missed quoted sentence ends, so `3d4893b5` adds both fixes and
+tests (focused 12 pass / 0 fail). Attempt 2 used the font config, OpenRouter,
+and fresh contexts: all seven moments were real, the Spanish line gave a real
+English meaning, the story was 4 sentences and ended on a story detail, and the
+self-initiated turn arrived on attempt 1. The story failed only the existing
+named-source check (`A European folktale tells…`). No offline notice occurred,
+so the live self-started retry branch did not fire; the retry helper and
+offline exclusion pass focused tests. Pictures and `app-run.json` are in
+`docs/missions/h1.21d5-part27/clean2/`.
 
 ## What still needs work
 

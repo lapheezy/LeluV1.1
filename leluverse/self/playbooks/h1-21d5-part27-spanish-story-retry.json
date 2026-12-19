@@ -8,21 +8,21 @@
       "id": "checks",
       "title": "Run typecheck and focused tests",
       "kind": "note",
-      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/part27-spanish-story-checks.test.ts tests/part26-playful-guard.test.ts tests/part25-close-last-three.test.ts tests/part24-voice-hard-checks.test.ts`. At 4777cea3 focused tests were 12 pass / 0 fail and both typechecks exited 0."
+      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/part27-spanish-story-checks.test.ts tests/part26-playful-guard.test.ts tests/part25-close-last-three.test.ts tests/part24-voice-hard-checks.test.ts`. At 4777cea3 and 3d4893b5 focused tests were 12 pass / 0 fail and both typechecks exited 0."
     },
     {
       "id": "probe",
       "title": "Probe OpenRouter and Groq live once",
       "kind": "note",
       "spend": 1,
-      "why": "Call a real small chat completion on each provider and record the exact status. At 21:58 UTC OpenRouter returned 429 free-models-per-day and Groq returned 200; the Vite broker then reported Groq CAPACITY_LIMITED after a 429 with a 2559 s cooldown and OpenRouter cooling down until 00:00 UTC. Do not start the proof until the broker status is ready for a provider."
+      "why": "Call a real small chat completion on each provider and record the exact status. In the 19 December window both OpenRouter and Groq returned 200 (`docs/missions/h1.21d5-part27/probes-clean.log`). Do not start the proof until a provider answers."
     },
     {
       "id": "proof",
       "title": "Run the seven-moment proof on the default chain",
       "kind": "note",
       "spend": 1,
-      "why": "Start Vite with no provider override and no budget overrides (`env -u VITE_DEFAULT_PROVIDER -u VITE_LELU_PROVIDER_RUNG_BUDGET_MS -u VITE_LELU_CHAIN_BUDGET_MS npx vite --host 0.0.0.0 --strictPort --port 5173`). Run `LELU_PROOF_PART=27 LELU_PROOF_OUT=docs/missions/h1.21d5-part27 node scripts/h1-21d5/live-proof.mjs`. Offline notices retry with a probe, a 12 s wait and a fresh context, up to four attempts; there is no proof line or round from an offline notice. Open all seven pictures and check the Spanish English meaning and the four-sentence story ending."
+      "why": "Start Vite with no provider override and no budget overrides (`env -u VITE_DEFAULT_PROVIDER -u VITE_LELU_PROVIDER_RUNG_BUDGET_MS -u VITE_LELU_CHAIN_BUDGET_MS npx vite --host 0.0.0.0 --strictPort --port 5173`). In this sandbox Chromium also needs `LD_LIBRARY_PATH=$HOME/libs/usr/lib/x86_64-linux-gnu` and `FONTCONFIG_FILE` pointing at a fonts.conf with `<dir>$HOME/.fonts</dir>`, or screenshots have no text. Run `LELU_PROOF_PART=27 LELU_PROOF_OUT=docs/missions/h1.21d5-part27 node scripts/h1-21d5/live-proof.mjs`. Offline notices retry with a probe, a 12 s wait and a fresh context, up to four attempts; there is no proof line or round from an offline notice. Open all seven pictures and check the Spanish English meaning, the four-sentence story ending and the named source."
     },
     {
       "id": "suite",

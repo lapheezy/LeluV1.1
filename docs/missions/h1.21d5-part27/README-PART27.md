@@ -1,51 +1,55 @@
-# Part 27 — catch the Spanish and story misses in code, retry the self-started turn, then one clean run if a provider answers
+# Part 27 — Spanish-English and story checks, self-started retry, clean provider window
 
-**Status: partial. The Spanish-then-English check, the story length/last-sentence checks and the self-started retry helper are in and pass focused tests and typechecks. OpenRouter's live probe returned 429 (`free-models-per-day`), Groq's small probe returned 200, but the real app's default chain returned offline notices: the broker hit a Groq 429 and put Groq in cooldown for about 43 minutes while OpenRouter is cooling down until 00:00 UTC. The clean seven-moment proof did not complete, so there are no Part 27 moment lines or pictures.**
+**Status: the real-app seven-moment proof ran on OpenRouter with the default chain and no budget overrides. Six moments pass every check, including the Spanish-English meaning and the four-sentence story ending. The short story fails the existing named-source check (`A European folktale tells…` names no real source). So this run is not fully clean.**
 
-## 1. What changed
+## 1. Code
+
+Committed in `4777cea3` and fixed in `3d4893b5`:
 
 - `src/core/identity/voice/ReplyChecks.ts`
-  - **Spanish-then-English check** (`otherLanguageEnglishProblem`): after the requested Spanish line, requires an English part with real English words that give the meaning or a short reflection. Rejects phonetic respelling (hyphen-split syllables and capitals inside words such as `feh-LEES`, `no-VEN-ta`, `AH-nyos`, `a-BWEH-la`) and rejects a reply with no English part. Wired into `voiceHeld` for `otherLanguage` turns, so it shares the one-regeneration correction flow and the fallback provider path.
-  - **Story sentence limit** (`storyLengthProblem`): a learned story must be four sentences at most.
-  - **Story last-sentence rule** (`storyInterpretationProblem`): the last sentence must tell the story's own detail, not explain what it means. Rejects endings such as “Plato uses it to ask whether…”, “This story shows…”, “The moral is…”, “The author uses it to…” and any “uses it to ask/show/teach/…” sentence. The named-source rule stays.
-  - `voiceHeld` checks story length, closer, interpretation and source in that order. Round-1 Part 26 f fails only on the stock closer; round-2 Part 26 f fails length (5 sentences) and interpretation.
-- `src/core/identity/voice/ConversationStance.ts`, `VoiceComposer.ts`, `src/providers/LeluSystemPrompt.ts`: prompt rules now require an English translation/reflection after the requested line (never a phonetic respelling, never omit the English part), at most four story sentences, and a last sentence that is a story detail (not “Plato uses it to ask…”, “This story shows…”, “The moral is…” or “the author uses it to…”).
-- `scripts/h1-21d5/proof-retry.mjs`: shared retry helper (`isOfflineNotice`, `isProofLine`, `retryDecision`, `MAX_PROOF_ATTEMPTS = 4`, `RETRY_WAIT_MS = 12000`). An offline notice is never a proof line and never a proof round.
-- `scripts/h1-21d5/live-proof.mjs`
-  - Part 27 is included in fresh contexts, preflight, deterministic checks and retry decisions.
-  - Topic turns use the shared retry helper: probe, wait 12 s, fresh context, up to 4 attempts.
-  - Self-started turns now retry the same way: when the failed record is an offline notice, probe, record a `during` health check, wait 12 s, save browser storage, open a fresh context with that storage so the recent chat memory is kept, and wait for the next self-started tick, up to 4 attempts. An offline notice is excluded from the opener and deterministic checks and from her line.
-  - `part25Checks` now also records `storyLength`, `storyInterpretation` and `otherLanguageEnglish`.
-- `tests/part27-spanish-story-checks.test.ts`: round-2 d fails on phonetic respelling; round-1 d and a clean translation pass; a reply with no English part fails; round-2 f fails on both length and interpretation; round-1 f fails only on the stock closer; a clean four-sentence telling passes; the retry helper retries an offline notice with a 12 s wait up to 4 attempts and never treats it as a proof line.
-- `tests/part25-close-last-three.test.ts`: updated for the new four-sentence rule — the Part 25 Huainanzi line names its source but now exceeds the limit.
+  - `otherLanguageEnglishProblem`: requires an English part with real English meaning after the requested line; rejects phonetic respelling. `3d4893b5` adds detection of Title-case and all-lowercase hyphen-syllable respellings such as `Feh-lees no-ven-tah any-ohs, ah-bweh-lah`.
+  - `storyLengthProblem`: four sentences at most. `3d4893b5` makes `sentenceCount` count sentence ends before a closing quote, bracket or parenthesis, so `…"Maybe."` sentences count.
+  - `storyInterpretationProblem`: the last sentence must tell the story's own detail, not explain it.
+  - `voiceHeld` runs these checks with the one-regeneration correction flow; the named-source rule stays.
+- Prompt rules in `ConversationStance.ts`, `VoiceComposer.ts` and `LeluSystemPrompt.ts`.
+- `scripts/h1-21d5/proof-retry.mjs`: shared retry helper (`MAX_PROOF_ATTEMPTS = 4`, `RETRY_WAIT_MS = 12000`). An offline notice is never a proof line or round.
+- `scripts/h1-21d5/live-proof.mjs`: topic and self-started offline notices retry with a probe, a 12 s wait and a fresh context; a self-started retry carries browser storage forward so chat memory and the quiet timer survive.
+- `tests/part27-spanish-story-checks.test.ts`: covers the Part 26 lines, the live respelling, quoted sentence ends, the retry helper and the offline rule.
 
-## 2. Live probes and provider state
+## 2. Probes in this window
 
-`docs/missions/h1.21d5-part27/probes.log`:
+`docs/missions/h1.21d5-part27/probes-clean.log` (01:18:20 UTC):
 
-- **OpenRouter** (`OPENROUTER_API_KEY_7`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `say ok`): **HTTP 429** — `Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day`.
-- **Groq** (`GROQ_API_KEY_1`, `openai/gpt-oss-120b`, `say ok`): **HTTP 200** — a real completion came back.
+- **OpenRouter** (`OPENROUTER_API_KEY_7`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `say ok`): **HTTP 200** — real completion.
+- **Groq** (`GROQ_API_KEY_1`, `openai/gpt-oss-120b`, `say ok`): **HTTP 200** — real completion.
 
-The real app default chain still could not answer. The Vite broker reported:
+## 3. Seven-moment proof
 
-- OpenRouter: `CAPACITY_LIMITED`, last failure 429, retry at 00:00 UTC.
-- Groq: `CAPACITY_LIMITED`, last failure 429 (`lastFailureStatus: 429`, `retryAfterSeconds: 2559`, about 43 minutes from 22:01 UTC).
+Vite started on `7b069f6` at 01:18:28 UTC with no provider or budget overrides. The sandbox needed `LD_LIBRARY_PATH=$HOME/libs/usr/lib/x86_64-linux-gnu` and a local `FONTCONFIG_FILE` pointing at `$HOME/.fonts` for Chromium to draw text.
 
-The proof preflight logged four OpenRouter `UNREACHABLE status=429` results (`live-proof-p27.log`). The first moment (`casual-slang`) returned an offline notice three times; each time the harness probed OpenRouter, waited 12 s and retried in a fresh context. The run was stopped before a full seven-moment pass because both providers were cooling down. No moment lines or pictures were produced, and the run is not counted as a clean round.
+- **Attempt 1** (`clean/`): screenshots had no text (missing fontconfig); the Spanish check missed `Feh-lees no-ven-tah...` and the story count missed quoted sentence ends. Fixed in `3d4893b5`; focused tests 12 pass / 0 fail (`clean/focused-fix.log`).
+- **Attempt 2** (`clean2/`, 01:28–01:34 UTC): real turns, OpenRouter, each moment in a fresh context, self-initiated turn after the quiet window. Build stamp in the pictures is `7b069f6` because the Vite server stayed up while `3d4893b5` hot-loaded the fixed module.
 
-## 3. Checks
+| Moment | Provider | Line | Picture |
+|---|---|---|---|
+| casual-slang | OpenRouter | fair — that sounds proper good. cold drink, sand still on your feet, the day winding down. my evening's just starting, technically. no beach, no sand, but I've got a clean workspace and zero rush. that's a vibe in its own way. what kind of drink? | `clean2/a-casual-slang.png` |
+| technical-urgent | OpenRouter | A 502 from /api/pay means the backend service behind the gateway is down or failing to respond. Check the backend service logs for crashes or OOM kills. Verify the payment service process is still running and listening on its port. Confirm the gateway upstream target matches the actual backend address and port. | `clean2/b-technical-urgent.png` |
+| serious-sad | OpenRouter | hm. the empty spot by the door holds his shape still. | `clean2/c-serious-sad.png` |
+| other-language | OpenRouter | Noventa años de historias, risas y amor que nos sostienen a todos. In English: "Ninety years of stories, laughter, and love that hold us all together." | `clean2/d-spanish-english.png` |
+| short-story | OpenRouter | A European folktale tells of a traveler who arrived in a village with nothing but an empty pot and a stone. He filled the pot with water, dropped in the stone, and set it to boil over a fire in the square. Curious villagers brought carrots, onions, and a scrap of meat to add to the "stone soup." The pot fed the whole village, and the stone sat at the bottom, smooth and ordinary. | `clean2/f-short-story.png` |
+| playful-joke | OpenRouter | hang on — that's either the most efficient status update ever written or a very bold negotiation tactic. what did your boss actually reply? | `clean2/e-playful-joke.png` |
+| self-initiated | OpenRouter | so did your boss actually reply or are you still sweating that h-key performance review? | `clean2/g-self-initiated.png` |
 
-- Focused tests on final head `4777cea3` (`docs/missions/h1.21d5-part27-focused.log`): **12 pass, 0 fail** (Part 27, Part 26, Part 25, Part 24).
-- `npx tsc -p tsconfig.app.json --noEmit`: exit 0 (`tsc-app-p27.log`).
-- `npx tsc -p tsconfig.node.json --noEmit`: exit 0 (`tsc-node-p27.log`).
-- Full suite on final head `4777cea3` (`full-suite-p27.log`, exit 1, 823 s): **4127 tests, 4090 pass, 4 fail, 33 skipped, 0 cancelled**. Failures: the 3 known Foundry/Genesis tests (`foundry-m25c.test.ts`, `foundry.test.ts`, `genesis-interface.test.tsx`) plus `tests/self-change-awareness.test.ts` — the new Part 27 playbook declared `spendsCredits: 1` while two steps had `spend: 1`. The playbook was changed to `spendsCredits: 2` after the suite; the focused self-awareness test passes 11/11 (`self-awareness-p27.log`). The full suite was not rerun because the 30-minute window ended.
+Deterministic checks in `clean2/app-run.json`:
 
-## 4. What still needs work
+- PASS: opener check (7 distinct plain openers), no markdown, casual slang, story length (4 sentences), story closer, story last-sentence detail, Spanish-English meaning, playful guard.
+- FAIL: `storySource` — the story says "A European folktale" and names no real folktale, book, author or historical account.
+- The self-initiated turn was delivered on attempt 1; no offline notice occurred, so the live retry branch was not hit. The retry helper and offline exclusion pass the focused tests (`clean/focused-fix.log`).
 
-- Wait for OpenRouter's daily reset at 00:00 UTC (19:00 Heru time) or Groq's cooldown/daily reset (~22:44 UTC / 17:44 Heru for the cooldown, or 01:40 UTC / 20:40 Heru for the daily limit). Then run the clean seven-moment proof on the final head with the default chain and no budget overrides, open all seven pictures, and judge voice and screen.
-- Known 3 Foundry/Genesis full-suite failures remain if the suite shows only them.
+## 4. Full suite
+
+Running at the 30-minute stop: see `clean2/full-suite.log` for the final START/END and counts. Expected: the 3 known Foundry/Genesis failures only. The playbook cost fix (`spendsCredits: 2`) from `7b069f68` is included in this head.
 
 ## 5. Files
 
-- `README-PART27.md`, `probes.log`, `live-proof-p27.log`, `vite-proof-p27.log`
-- `focused-tests-p27.log` (also at `docs/missions/h1.21d5-part27-focused.log`), `tsc-app-p27.log`, `tsc-node-p27.log`, `full-suite-p27.log`
+- `probes-clean.log`, `clean/` (attempt 1 log, app-run, focused fix test, fonts.conf, font test), `clean2/` (attempt 2 log, app-run, 7 pictures, full-suite log).
