@@ -99,6 +99,52 @@ test("Part 27 short story: round-2 f fails on length and interpretation; round-1
   assert.match(storyLengthProblem(quotedFive) ?? "", /5 sentences/i);
 });
 
+const CLEAN2_STORY =
+  "A European folktale tells of a traveler who arrived in a village with nothing but an empty pot and a stone. He filled the pot with water, dropped in the stone, and set it to boil over a fire in the square. Curious villagers brought carrots, onions, and a scrap of meat to add to the \"stone soup.\" The pot fed the whole village, and the stone sat at the bottom, smooth and ordinary.";
+
+test("Part 27 story source: a generic label is rejected; a real named source or an honest admission passes", () => {
+  assert.match(learnedStorySourceProblem(CLEAN2_STORY) ?? "", /does not name the real source/i);
+  assert.match(learnedStorySourceProblem(CLEAN2_STORY) ?? "", /generic label/i);
+  const generic = voiceHeld(CLEAN2_STORY, { story: true, learnedStory: true });
+  assert.equal(generic.pass, false);
+  assert.match(generic.reason, /generic label/i);
+
+  assert.match(
+    learnedStorySourceProblem("In European Folktales, a traveler arrives with an empty pot and a stone.") ?? "",
+    /generic label/i,
+  );
+  assert.match(
+    learnedStorySourceProblem("I read a Japanese folktale about a fisherman who rescued a crab.") ?? "",
+    /generic label/i,
+  );
+  assert.match(
+    learnedStorySourceProblem("I once heard a story about a stone soup.") ?? "",
+    /does not name the real source/i,
+  );
+
+  const named = [
+    "I read it in Angela Carter's The Bloody Chamber.",
+    "I heard it from my grandmother, who told it every winter.",
+    "I read it in the Brothers Grimm tale \"The Frog Prince.\"",
+    "From the Huainanzi, a 2nd century BCE Chinese text.",
+    "I heard it from Herodotus' Histories.",
+  ];
+  for (const line of named) {
+    assert.equal(learnedStorySourceProblem(line), null, `a named real source passes: ${line}`);
+  }
+
+  const honest = [
+    "I can't place where I read it, so I won't guess the source.",
+    "I can't place where I heard it, so I won't invent a source.",
+    "I don't know where I read it.",
+    "I can't name the source, but the story stuck with me.",
+    "I can't place it.",
+  ];
+  for (const line of honest) {
+    assert.equal(learnedStorySourceProblem(line), null, `an honest admission passes: ${line}`);
+  }
+});
+
 test("Part 27 retry helper: an offline notice retries with a 12 s wait up to 4 attempts and is never a proof line", () => {
   const offline = { provider: "offline" };
   const offlineText = "I'm in offline mode right now — all AI providers are unreachable or unconfigured.";

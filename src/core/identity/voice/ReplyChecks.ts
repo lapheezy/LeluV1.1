@@ -377,7 +377,14 @@ export function slangLeakProblem(answer: string): string | null {
 }
 
 const NO_SOURCE_ADMISSION =
-  /\b(?:can'?t|cannot|don'?t|do not|unable to)\b[^.!?\n]{0,60}\b(?:place|remember|recall|say)\b[^.!?\n]{0,60}\b(?:where|source|book|read|heard)\b|\b(?:where i (?:read|heard)|my source)\b[^.!?\n]{0,40}\b(?:can'?t|cannot|unknown|unclear|forgotten|escapes?)\b/i;
+  /\b(?:can'?t|cannot|don'?t|do not|unable to)\b[^.!?\n]{0,60}\b(?:place|name|remember|recall|say|know)\b[^.!?\n]{0,60}\b(?:where|source|book|title|author|read|heard)\b|\b(?:can'?t|cannot|unable to)\s+(?:place|name|remember|recall)\s+(?:it|that|this|the (?:source|book|title|author|story|tale|collection))\b|\b(?:where i (?:read|heard)|my source)\b[^.!?\n]{0,40}\b(?:can'?t|cannot|don'?t know|unknown|unclear|forgotten|escapes?)\b/i;
+
+/**
+ * Generic labels that name a category or region, not a real source.
+ * "A European folktale" and "a Japanese folktale" are labels, not sources.
+ */
+const GENERIC_SOURCE_LABEL =
+  /\b(?:(?:a|an|the|this|that|some|one|any)\s+(?:(?:old|ancient|traditional|classic|famous|well-known|popular|simple|short|lovely|beautiful|timeless|old-time)\s+)?(?:(?:European|Asian|African|Japanese|Chinese|Russian|Irish|Scottish|Welsh|English|French|German|Italian|Spanish|Greek|Roman|Nordic|Scandinavian|Persian|Arabian|Indian|Native American|Jewish|Mexican|Korean|Vietnamese|Filipino|Hawaiian|Celtic|Egyptian|Latin American)\s+)?(?:folk\s?tale|folk\s?story|fairy\s?tale|fairy\s?story|tall\s?tale|legend|myth|fable|parable|bedtime\s+story|old\s+story|old\s+tale)|(?:European|Asian|African|Japanese|Chinese|Russian|Irish|Scottish|Welsh|English|French|German|Italian|Spanish|Greek|Roman|Nordic|Scandinavian|Persian|Arabian|Indian|Native American|Jewish|Mexican|Korean|Vietnamese|Filipino|Hawaiian|Celtic|Egyptian|Latin American)\s+(?:folktales|folk\s?tales|folk\s?stories|fairy\s?tales|legends|myths|fables)|(?:a|an|some|one)\s+(?:story|tale)\s+(?:i|that i|someone)\s+(?:once\s+)?(?:read|heard))\b/gi;
 
 const NAMED_SOURCE_PATTERNS: ReadonlyArray<RegExp> = [
   // "I read in Herodotus' Histories", "from the Brothers Grimm", "by Aesop"
@@ -388,9 +395,11 @@ const NAMED_SOURCE_PATTERNS: ReadonlyArray<RegExp> = [
   // "In Plato's Republic, Book II" — a named work opened with "In"
   /\bIn\s+[A-Z][\w'’.-]+(?:['’]s)?\s+[A-Z][\w'’.-]+/,
   // well-known named sources
-  /\b(?:Aesop|Aesop'?s|Grimm|Brothers Grimm|Herodotus|Virgil|Ovid|Homer|Bidpai|Panchatantra|Arabian Nights|One Thousand and One Nights|Iliad|Odyssey|Aeneid|Metamorphoses|Talmud|Bible|Quran|Mahabharata|Ramayana|Tolstoy|Chekhov|Poe|Hawthorne|Melville|Twain|Dickens|Plato|Republic|Aristotle|Sophocles|Euripides|Cicero|Livy|Tacitus|Plutarch|Confucius|Zhuangzi|Laozi)\b/,
+  /\b(?:Aesop|Aesop'?s|Grimm|Brothers Grimm|Andersen|Hans Christian Andersen|Herodotus|Virgil|Ovid|Homer|Bidpai|Panchatantra|Arabian Nights|One Thousand and One Nights|Iliad|Odyssey|Aeneid|Metamorphoses|Talmud|Bible|Quran|Mahabharata|Ramayana|Tolstoy|Chekhov|Poe|Hawthorne|Melville|Twain|Dickens|Plato|Republic|Aristotle|Sophocles|Euripides|Cicero|Livy|Tacitus|Plutarch|Confucius|Zhuangzi|Laozi|Huainanzi|Chaucer|Boccaccio|Shakespeare|Kipling|Kafka|Borges|Calvino|Angela Carter|Isaac Bashevis Singer|Rumi|Masnavi|Jataka|Hitopadesha|Nasreddin|Mulla Nasruddin)\b/,
   // "read the story of [Proper Name]"
   /\b(?:read|heard)\s+(?:the\s+)?(?:story|tale|fable|account|parable|myth|legend)\s+of\s+[A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,5}/,
+  // "I heard it from my grandmother" — a personal teller
+  /\b(?:heard|read)\b[^.!?\n]{0,60}\bfrom\s+(?:my|our)\s+(?:grand(?:mother|father|parent|ma|pa)|mother|father|mum|mom|aunt|uncle|teacher|neighbou?r)\b/i,
   // "read Herodotus"
   /\b(?:read|heard)\s+[A-Z][\w'’.-]+/,
 ];
@@ -418,13 +427,18 @@ export function playfulAdviceProblem(answer: string): string | null {
   return null;
 }
 
-/** A learned story names its real source, or plainly says she cannot place it. */
+/** A learned story names a real, specific source, or plainly says she cannot place it. */
 export function learnedStorySourceProblem(answer: string): string | null {
   const text = answer.replace(/\s+/g, " ").trim();
   if (!text) return "the learned story is empty";
   if (NO_SOURCE_ADMISSION.test(text)) return null;
-  if (NAMED_SOURCE_PATTERNS.some((pattern) => pattern.test(text))) return null;
-  return "does not name the real source of the learned story (a named folktale, book, author or historical account) and does not admit it cannot place where it read it";
+  const generic = text.match(GENERIC_SOURCE_LABEL);
+  const withoutGeneric = text.replace(GENERIC_SOURCE_LABEL, " ");
+  if (NAMED_SOURCE_PATTERNS.some((pattern) => pattern.test(withoutGeneric))) return null;
+  if (generic) {
+    return `does not name the real source of the learned story — "${generic[0].trim()}" is a generic label, not a specific book and author, publication, named collection or teller; name a real source or say plainly that she cannot place where she read or heard it`;
+  }
+  return "does not name the real source of the learned story (a specific book and author, publication, named collection or teller) and does not admit it cannot place where it read or heard it";
 }
 
 /** The short phrase a line opens with, normalised for collision checks. */
@@ -738,7 +752,7 @@ export function voiceCorrection(reason: string, moves?: readonly string[]): stri
     `("let me know if", "want more detailed", "if you need help", "just say what you'd like"); ` +
     `and when someone is hurting, do not give advice or a list of fixes; name the specific thing that happened. ` +
     `Never repeat a full sentence or clause of five or more words from their message; answer from your own side in one or two short gentle sentences, naming at most one concrete detail and giving fresh warmth in your own words. ` +
-    `A story must name the real source she knows (a named folktale, book, author or historical account), keep only to what that source says, add no invented detail, stay to four sentences at most, and stop after the events and one small concrete detail: the last sentence must be a detail from the story itself, never an explanation such as "Plato uses it to ask...", "This story shows...", "The moral is..." or "the author uses it to..."; no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. If she cannot name the source, she says plainly that she cannot place where she read it. ` +
+    `A story must name a real, specific source she knows — a book and author, a publication, or a named collection or teller (for example Aesop's fables, the Brothers Grimm, the Huainanzi or Herodotus), never a generic label such as "a European folktale" or "an old folk tale", and never an invented title, author or collection — keep only to what that source says, add no invented detail, stay to four sentences at most, and stop after the events and one small concrete detail: the last sentence must be a detail from the story itself, never an explanation such as "Plato uses it to ask...", "This story shows...", "The moral is..." or "the author uses it to..."; no lesson, no moral, no "reminding me", no "the story lingered", no "in unexpected ways", and no question as the last sentence. If she cannot place where she read or heard it, she says plainly that she cannot place it and offers no generic label as the source. ` +
     `Write plain text only: no markdown, no **, no *, no #, no backticks and no bullet dashes. ` +
     `A casual turn needs one or two real everyday slang terms (for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr or kind of a whole thing), but slang never appears in technical, serious, story or other-language turns. ` +
     `When another language is requested, start with the requested line in that language itself, then return to English; never put an English opener or slang in front of it. After the requested line, give the English meaning or a short English reflection in real English words; never give a phonetic respelling such as "feh-LEES no-VEN-ta" and never leave out the English part. ` +
