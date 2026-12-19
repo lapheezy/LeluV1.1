@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Capture Neko's X display (:99.0) to raw BGRA frames for the low-rate fallback.
+"""Capture Neko's X display (:99.0) to raw BGRA frames for the phone stream.
 
 Run inside the Neko rootfs/proot with the image's python3 (libX11 is present).
-Writes /tmp/neko-frames/frame.bgra atomically about 1.4 times a second; the
-frames-publish.mjs process turns each raw frame into frame.jpg with sharp.
+Captures up to 20 times a second; writes /tmp/neko-frames/frame.bgra only when
+the screen changed (fast CRC32 comparison), so idle time costs no encode.
+frames-publish.mjs turns each new raw frame into a 960x540 JPEG.
 """
 import ctypes
 import os
 import time
+import zlib
 
 WIDTH, HEIGHT = 1280, 720
 OUT_DIR = os.environ.get("NEKO_FRAME_DIR", "/tmp/neko-frames")
 OUT = os.path.join(OUT_DIR, "frame.bgra")
 TMP = OUT + ".tmp"
-INTERVAL = float(os.environ.get("NEKO_FRAME_INTERVAL", "0.7"))
+INTERVAL = float(os.environ.get("NEKO_FRAME_INTERVAL", "0.05"))
 
 os.makedirs(OUT_DIR, exist_ok=True)
 x11 = ctypes.CDLL("libX11.so.6")
@@ -30,6 +32,7 @@ if not display:
     raise SystemExit("cannot open X display")
 root = x11.XDefaultRootWindow(display)
 next_t = time.monotonic()
+last_hash = None
 while True:
     img = x11.XGetImage(display, root, 0, 0, WIDTH, HEIGHT, 0xFFFFFFFF, 2)
     if img:
@@ -40,10 +43,14 @@ while True:
         bpl = ctypes.c_int.from_address(img + 44).value
         nbytes = bpl * HEIGHT
         buf = (ctypes.c_char * nbytes).from_address(data_ptr)
-        with open(TMP, "wb") as f:
-            f.write(buf)
-        os.replace(TMP, OUT)
+        raw = bytes(buf)
         x11.XDestroyImage(img)
+        digest = zlib.crc32(raw) & 0xFFFFFFFF
+        if digest != last_hash:
+            last_hash = digest
+            with open(TMP, "wb") as f:
+                f.write(raw)
+            os.replace(TMP, OUT)
     next_t += INTERVAL
     sleep = next_t - time.monotonic()
     if sleep > 0:

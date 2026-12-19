@@ -1,0 +1,93 @@
+{
+  "capturedAt": "2026-12-19T20:14:01.151Z",
+  "mode": "phone touch (Playwright iPhone viewport 390x844, hasTouch, isMobile)",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "hasTouch": true,
+    "isMobile": true
+  },
+  "layout": {
+    "[data-lelu-browser]": {
+      "x": 1,
+      "y": 50,
+      "w": 388,
+      "h": 793
+    },
+    ".lbr-page": {
+      "x": 1,
+      "y": 184,
+      "w": 388,
+      "h": 659
+    },
+    "[data-neko-stage]": {
+      "x": 1,
+      "y": 184,
+      "w": 388,
+      "h": 659
+    },
+    ".lbr-neko-live-wrap": {
+      "x": 1,
+      "y": 184,
+      "w": 388,
+      "h": 570
+    },
+    ".lbr-neko-input": {
+      "x": 1,
+      "y": 184,
+      "w": 388,
+      "h": 570
+    },
+    "[data-neko-keyboard]": {
+      "x": 1,
+      "y": 754,
+      "w": 388,
+      "h": 89
+    }
+  },
+  "frame": {
+    "naturalWidth": 960,
+    "naturalHeight": 540,
+    "fit": "cover",
+    "jpegBytes": 19667,
+    "jpegQuality": 55,
+    "source": "Neko Xvfb 1280x720, captured up to 20 fps, unchanged screens skipped, sharp resize 960x540"
+  },
+  "stream": {
+    "endpoint": "/neko/stream.mjpeg",
+    "contentType": "multipart/x-mixed-replace; boundary=neko_frame",
+    "measuredFps": 15.6,
+    "sampleSeconds": 5
+  },
+  "input": {
+    "endpoint": "/api/neko/input",
+    "transport": "XTest on Neko X display via rootfs bridge",
+    "inPageRoundTripMs": [
+      18.2,
+      11.3,
+      12.3,
+      8.4,
+      11.9
+    ],
+    "medianRoundTripMs": 11.9
+  },
+  "tap": {
+    "target": "Freebuff email box on Neko screen",
+    "screenPoint": {
+      "x": 640,
+      "y": 600
+    },
+    "tapToFrameChangeMs": 167
+  },
+  "typing": {
+    "field": "LELU Neko keyboard field",
+    "submitted": "heru.phone.test+neko@example.com",
+    "fieldClearedAfterSubmit": "",
+    "submitToFrameChangeMs": 170,
+    "proofPicture": "docs/missions/cosmos-infinite/evidence/wp06/22-neko-phone-typed-email.jpg"
+  },
+  "result": {
+    "atLeast5fps": true,
+    "tapUnderHalfSecond": true
+  }
+}

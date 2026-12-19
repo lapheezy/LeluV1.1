@@ -936,10 +936,22 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
         {pendingAccess && signInStage ? (
           <div ref={stageRef} className="lbr-neko-stage" data-signin-stage data-signin-source={pendingSource} style={{ paddingRight: SIGNIN_CARD_W + 10 }}>
             {mode === "neko" && nekoUrl ? (
-              <div className="lbr-neko-live-wrap">
-                <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
-                {nekoFrames ? <NekoFrameView /> : null}
-              </div>
+              <>
+                <div className="lbr-neko-signin-bar" data-neko-signin-bar>
+                  <span>Sign in on the live screen</span>
+                  <button type="button" className="lbr-chip lbr-chip-primary" onClick={retryPendingAccess} disabled={resumingAccess}>{resumingAccess ? "Checking Neko…" : "I've signed in — retry"}</button>
+                  <button type="button" className="lbr-chip" onClick={cancelPendingAccess}>Cancel</button>
+                </div>
+                {nekoFrames ? (
+                  <NekoFrameView>
+                    <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+                  </NekoFrameView>
+                ) : (
+                  <div className="lbr-neko-live-wrap">
+                    <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+                  </div>
+                )}
+              </>
             ) : active?.url ? (
               <iframe
                 key={`${active.id}:${active.url}:${active.nonce}:signin`}
@@ -973,10 +985,15 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
           </div>
         ) : mode === "neko" && nekoUrl ? (
           <div className="lbr-neko-stage" data-neko-stage>
-            <div className="lbr-neko-live-wrap">
-              <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
-              {nekoFrames ? <NekoFrameView /> : null}
-            </div>
+            {nekoFrames ? (
+              <NekoFrameView>
+                <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+              </NekoFrameView>
+            ) : (
+              <div className="lbr-neko-live-wrap">
+                <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+              </div>
+            )}
           </div>
         ) : active?.url && active.dormant ? (
           <div className="lbr-idle" data-lelu-browser-idle data-dormant>

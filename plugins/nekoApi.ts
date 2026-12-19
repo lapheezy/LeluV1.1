@@ -8,7 +8,7 @@
 
 import net from "node:net";
 import { request as httpRequest } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 
 interface ConnectLikeReq {
   method?: string;
@@ -23,7 +23,11 @@ interface ConnectLikeRes {
   statusCode?: number;
   headersSent?: boolean;
   setHeader: (name: string, value: string) => void;
-  end: (body: string) => void;
+  end: (body: string | Buffer) => void;
+  write?: (chunk: string | Buffer) => boolean;
+  flushHeaders?: () => void;
+  destroyed?: boolean;
+  writableEnded?: boolean;
 }
 
 type EnvReader = (key: string) => string | undefined;
@@ -184,19 +188,56 @@ function attachNekoProxy(middlewares: { use: (path: string, handler: Handler) =>
   middlewares.use("/neko", (req, res, next) => {
     const original = req.originalUrl ?? req.url ?? "";
     const localPath = req.url ?? "";
+    const frameFile = env("NEKO_FRAME_FILE") || "/tmp/neko-frames/frame.jpg";
     if (localPath === "/frame.jpg" || localPath.startsWith("/frame.jpg?")) {
-      // Low-rate JPEG fallback captured from Neko's X display.
+      // Newest JPEG fallback captured from Neko's X display (already 960x540).
       try {
-        const frame = readFileSync(env("NEKO_FRAME_FILE") || "/tmp/neko-frames/frame.jpg");
+        const frame = readFileSync(frameFile);
         res.statusCode = 200;
         res.setHeader("Content-Type", "image/jpeg");
         res.setHeader("Cache-Control", "no-store, max-age=0");
         res.setHeader("X-Neko-Frame", "fallback");
         res.setHeader("Content-Length", String(frame.byteLength));
-        (res as unknown as { end: (body: unknown) => void }).end(frame);
+        res.end(frame);
       } catch {
         sendJson(res, { ok: false, error: "Neko frame fallback is not ready" }, 503);
       }
+      return;
+    }
+    if (localPath === "/stream.mjpeg" || localPath.startsWith("/stream.mjpeg?")) {
+      // Multipart MJPEG: push each new JPEG as soon as the publisher writes it.
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "multipart/x-mixed-replace; boundary=neko_frame");
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Neko-Frame", "fallback-stream");
+      res.flushHeaders?.();
+      let lastKey = "";
+      let closed = false;
+      const stop = () => {
+        closed = true;
+        clearInterval(timer);
+      };
+      (req as unknown as { on?: (event: string, cb: () => void) => void }).on?.("close", stop);
+      (req as unknown as { on?: (event: string, cb: () => void) => void }).on?.("aborted", stop);
+      const timer = setInterval(() => {
+        if (closed || res.destroyed || res.writableEnded) return stop();
+        try {
+          const info = statSync(frameFile);
+          const key = `${info.ino}:${info.mtimeMs}:${info.size}`;
+          if (key === lastKey) return;
+          const jpeg = readFileSync(frameFile);
+          if (!jpeg.length) return;
+          lastKey = key;
+          const head = `--neko_frame\r\nContent-Type: image/jpeg\r\nContent-Length: ${jpeg.byteLength}\r\n\r\n`;
+          res.write?.(head);
+          res.write?.(jpeg);
+          res.write?.("\r\n");
+        } catch {
+          // stream starts once the first frame file exists
+        }
+      }, 15);
       return;
     }
     if (original === "/neko") {
@@ -300,6 +341,78 @@ export function createNekoApi(env: EnvReader): {
         void nekoInspectNow(cdp)
           .then((snapshot) => sendJson(res, snapshot, snapshot.ok ? 200 : 502))
           .catch((error) => sendJson(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 502));
+      });
+      middlewares.use("/api/neko/input", (req, res, next) => {
+        if (req.method !== "POST") return next();
+        // Input is for the phone: allowed on loopback or when public join is on
+        // (the preview is already gated). Disable with NEKO_INPUT_ENABLED=false.
+        const allowed = isLoopback(req) || env("NEKO_ALLOW_PUBLIC_JOIN") === "true";
+        if (!allowed || env("NEKO_INPUT_ENABLED") === "false") {
+          return sendJson(res, { ok: false, error: "Neko input is not enabled for remote clients" }, 403);
+        }
+        void readBody(req).then(async (body) => {
+          if (body.length > 4096) return sendJson(res, { ok: false, error: "input request is too large" }, 413);
+          let raw: Record<string, unknown>;
+          try {
+            raw = JSON.parse(body || "{}") as Record<string, unknown>;
+          } catch {
+            return sendJson(res, { ok: false, error: "invalid input JSON" }, 400);
+          }
+          const type = String(raw.type ?? "");
+          const clamp = (value: unknown, hi: number) => Math.max(0, Math.min(hi, Math.round(Number(value) || 0)));
+          const payload: Record<string, unknown> = { type };
+          if (type === "move" || type === "down" || type === "click" || type === "scroll") {
+            payload.x = clamp(raw.x, 1279);
+            payload.y = clamp(raw.y, 719);
+            if (type === "down" || type === "click") payload.button = clamp(raw.button ?? 1, 1) || 1;
+            if (type === "scroll") {
+              payload.delta_y = Math.max(-800, Math.min(800, Number(raw.deltaY ?? raw.delta_y) || 0));
+              payload.delta_x = Math.max(-800, Math.min(800, Number(raw.deltaX ?? raw.delta_x) || 0));
+            }
+          } else if (type === "up") {
+            payload.button = clamp(raw.button ?? 1, 1) || 1;
+          } else if (type === "key") {
+            const key = String(raw.key ?? "").slice(0, 32);
+            if (!key) return sendJson(res, { ok: false, error: "a key is required" }, 400);
+            payload.key = key;
+          } else if (type === "type") {
+            const text = String(raw.text ?? "").slice(0, 512);
+            if (!text) return sendJson(res, { ok: true, count: 0 });
+            payload.text = text;
+          } else {
+            return sendJson(res, { ok: false, error: "unknown input type" }, 400);
+          }
+          // The text goes only to the local X display bridge. It is never logged
+          // or stored here; the caller clears its field right after sending.
+          const socketPath = env("NEKO_INPUT_SOCKET") || "/tmp/neko-input.sock";
+          const result = await new Promise<{ ok: boolean; error?: string; count?: number }>((resolve) => {
+            let settled = false;
+            const finish = (value: { ok: boolean; error?: string; count?: number }) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              try { conn.destroy(); } catch { /* closed */ }
+              resolve(value);
+            };
+            const conn = net.createConnection(socketPath);
+            const timer = setTimeout(() => finish({ ok: false, error: "input bridge timed out" }), 3000);
+            let data = "";
+            conn.on("connect", () => conn.write(`${JSON.stringify(payload)}\n`));
+            conn.on("data", (chunk) => {
+              data += String(chunk);
+              if (!data.includes("\n")) return;
+              try {
+                const reply = JSON.parse(data.split("\n", 1)[0]) as { ok?: boolean; error?: string; count?: number };
+                finish({ ok: Boolean(reply.ok), error: reply.error, count: reply.count });
+              } catch {
+                finish({ ok: false, error: "input bridge returned a bad reply" });
+              }
+            });
+            conn.on("error", () => finish({ ok: false, error: "input bridge is not available" }));
+          });
+          if (!result.ok) return sendJson(res, { ok: false, error: result.error ?? "input failed" }, result.error?.includes("timed out") ? 504 : 503);
+          sendJson(res, result.count === undefined ? { ok: true } : { ok: true, count: result.count });
+        });
       });
       middlewares.use("/api/neko/status", (req, res, next) => {
         if ((req.method ?? "GET") !== "GET") {
