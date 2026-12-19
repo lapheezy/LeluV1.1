@@ -13,7 +13,7 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 | WP03 Public YouTube multimodal workflow | PASS with blocked parts | `WP03-YOUTUBE-MULTIMODAL.md`; `evidence/wp03/01`–`06`; channel/video JSON probes; tests 9/9. Blocked: keyed search, private history/OAuth, transcripts, embedded/synchronized playback (`06-youtube-embed-bot-wall.png`) |
 | WP04 Multi-operation workspace | PASS for drag + reload persistence; resize NOT VERIFIED | `WP04-MULTI-OPERATION.md`; `evidence/wp04/01`, `02`, `03`, `04-window-before-drag.png`, `05-window-after-drag.png`, `probe.json`; focused tests 37/37 |
 | WP05 Visual repair loop | PASS | `WP05-VISUAL-REPAIR-LOOP.md`; `evidence/wp05/01`–`04`, `probe.json`; loop tests 6/6 |
-| WP06 Freebuff / browser auth / recovery | PASS public read, pause contrast, stale-pause clear, bridge-drop stop + recovery; BLOCKED Neko/session expiry | `WP06-FREEBUFF-NEKO.md`; `evidence/wp06/00`–`11`, `probe.json`; auth tests 4/4 |
+| WP06 Freebuff / browser auth / recovery | PASS public read, pause contrast, stale-pause clear, bridge-drop stop + recovery; Neko live BLOCKED (no container runtime here), Neko workflow complete in code + tests 7/7; Freebuff session BLOCKED (Heru signs in) | `WP06-FREEBUFF-NEKO.md`; `evidence/wp06/00`–`13`, `probe.json`, `neko-live-attempt.txt`, `neko-status.json`; auth tests 4/4; Neko auth tests 7/7 (focused run 21/21) |
 | WP07 Bounded continuous execution | PASS core + live workspace control | `WP07-CONTINUOUS-EXECUTION.md`; `evidence/wp07/01-continuous-loop-running.png`; tests 6/6 |
 | WP08 Acceptance matrix | PASS (this document) | — |
 
@@ -34,7 +34,7 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 | Browser bridge drop mid-read | PASS | Server stopped (`HTTP:000`), "Read for Lélu" stopped cleanly with no pause card and displayed "Could not read the page directly (Failed to fetch), and my server-side reader is unavailable." `evidence/wp06/10-bridge-dropped-no-stale-pause.png` |
 | Recovery after bridge drop | PASS | Server restarted (`HTTP:200`), reopened Browser on `https://freebuff.com/`, clicked "Read for Lélu"; recovered and read the public page. `evidence/wp06/11-bridge-recovered-read.png` |
 | Freebuff authenticated session / session expiry | BLOCKED | `https://freebuff.com/account` step "Sign in to Freebuff" needs the user; no session exists to expire |
-| Neko live browser | BLOCKED | `/api/neko/status` `configured:false, reachable:false`; needs reachable m1k1o/neko + UDP 52000–52100 |
+| Neko live browser | BLOCKED live; workflow code + tests PASS | Workspace cannot run Neko: `docker`/`dockerd` not found, `CapEff 0`, sudo blocked, Neko releases have no binary assets, no Chromium/Xvfb/GStreamer (`evidence/wp06/neko-live-attempt.txt`). `/api/neko/status` = `configured:false, reachable:false` (`evidence/wp06/neko-status.json`). No Neko screenshot exists. Code: `/api/neko/inspect`, `NekoSignInGate.ts`, pause beside live Neko view, retry confirm, expiry; deploy kit `deploy/neko/` (profile volume, Caddy HTTPS, UDP 52000–52100, `install.sh`, `README.md`). Tests `cosmos-infinite-neko-auth.test.ts` 7/7. Needs Heru to deploy Neko and sign in to Freebuff inside Neko |
 | Interrupted continuous-run recovery | PASS | Reload after cycle 1 left snapshot `running` cycle 1 history `[1]`; UI showed interrupted status + "Resume bounded work" (`evidence/wp07/01-continuous-loop-interrupted.png`); resume continued at cycle 2 and finished cycle 6 history `[1,2,3,4,5,6]` no repeats (`evidence/wp07/02-continuous-loop-resumed.png`) |
 | YouTube public channel/video metadata | PASS | `evidence/wp03/channel-nasa.json`, `video-dQw4w9WgXcQ.json` |
 | YouTube keyed search | BLOCKED | `YOUTUBE_API_KEY` not set; `/api/knowledge/providers` `youtube.configured:false` |
@@ -62,7 +62,7 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 - Signing in to Freebuff or any gated site (`https://freebuff.com/account`).
 - YouTube Data API key or OAuth for private history/transcripts.
 - News provider key, calendar connector, music connector.
-- Reachable Neko service if live remote browser rendering is required.
+- Deploying Neko on a Docker server with UDP 52000–52100 open and a public HTTPS name (`deploy/neko/README.md`), then signing in to Freebuff himself inside the live Neko view when LÉLU shows the pause card.
 
 ## Technically impossible here
 - LÉLU signing in as the user or storing credentials (by design).
@@ -87,6 +87,12 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
   - Older playbooks lack `id/title/why` or use unsupported step kinds: `cosmos-creative-runtime-integration.json`, `h1-37-reference-led-development.json`, `h1-58-render-and-verify-product.json`, `h1-58-round33-shoulder-edge.json`.
 - Other pre-existing failures (15): provider credential workflow, handbag nodes, component source order, GenesisInterface placeholder overlay, GenesisInterface living-scene controls, model path outside src/tests, Universe composer send path, chat window expandable tab, V2 committed evidence sync, vest 11-stage workflow, pendant 11-stage workflow, streaming write coalescing, finished-turn durability (x2), skipping remembered answer.
 - Typecheck exit 0 on final head; focused mission suites 40/40 pass.
+
+## Neko window (2026-12-19)
+- Commits: `0495f4c3` (Neko sign-in pause + inspect + tests), `63136802` (deploy kit: profile volume, Caddy, install.sh, README).
+- Live attempt BLOCKED: `evidence/wp06/neko-live-attempt.txt`, `evidence/wp06/neko-status.json`.
+- Focused tests: `tests/cosmos-infinite-neko-auth.test.ts` 7/7; with `cosmos-infinite-browser-auth` and `auth-gate`: 21/21 pass. Typecheck exit 0.
+- New pictures: none for Neko (no live Neko service here). No existing picture was changed.
 
 ## Last visual fixes on clean head `0f12cc62`
 - Browser page overflow fixed in `browser.css` (clip page, fit pause/reader/idle, cap summary).

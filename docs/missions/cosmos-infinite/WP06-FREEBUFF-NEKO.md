@@ -1,6 +1,6 @@
 # WP06 — Freebuff, browser auth wall, disconnect and recovery
 
-**State: PASS for public Freebuff read, sign-in-wall pause and bridge-drop recovery; Neko BLOCKED (unconfigured); session expiry BLOCKED (no user session).**
+**State: PASS for public Freebuff read, sign-in-wall pause and bridge-drop recovery; Neko live service BLOCKED in this workspace (code + deployment kit complete, not run live); Freebuff authenticated session BLOCKED (needs Heru to sign in).**
 
 ## No-credential browser paths (cloud browser, real app)
 - Opened the in-app Browser from the Command Palette (`evidence/wp06/00-browser-module-open.png`).
@@ -38,3 +38,31 @@
 - Pause card: heading "LÉLU needs you to sign in" no longer overlaps the pink "Sign in to Freebuff" line; the reader is clipped inside the page box and the pause panel covers it. Picture: `evidence/wp06/12-auth-pause-clean.png` (footer `LÉLU 0f12cc6`).
 - Recovered read: the big title now sits below the toolbar row, not over it. Picture: `evidence/wp06/13-bridge-recovered-clean.png` (footer `LÉLU 0f12cc6`).
 - Bounded work clean-head picture: `evidence/wp07/03-continuous-loop-clean.png` shows running cycle 2 with Stop button and footer `LÉLU 0f12cc6`.
+
+## Neko live attempt and complete Neko workflow (2026-12-19)
+
+### Step 1 — try to run a real Neko service in this workspace: BLOCKED
+- `docker info` → `docker: command not found`; `dockerd` → `dockerd: command not found`; `CapEff: 0000000000000000`; `sudo -n true` → `no new privileges flag is set`.
+- Neko GitHub releases v3.2.0, v3.1.6, v3.1.5, v3.1.0, v3.0.0 have **no binary assets**, so the "release binary + local Chromium/Xvfb" route has no binary to download.
+- No local Chromium, Xvfb, Java or GStreamer (`command -v` → not found); `apt-get -s install xvfb` → `E: Unable to locate package xvfb`. Only Playwright `chromium_headless_shell` and `ffmpeg` are present.
+- Exact commands and output: `evidence/wp06/neko-live-attempt.txt`.
+- Live `/api/neko/status`: `{"configured":false,"reachable":false,"service":"m1k1o/neko",...}` — saved as `evidence/wp06/neko-status.json`.
+- Therefore nothing was written to `.env.local` (no real Neko URL or password exists here), the dev server was not pointed at Neko, and **no Neko screenshot exists**. The Neko live view, Neko-driven Freebuff navigation, WebRTC video and the live pause-beside-Neko picture stay **BLOCKED** until Neko runs on a server that can reach it.
+
+### Step 3 — Neko workflow complete in code (verified by tests, not live)
+- `plugins/nekoApi.ts`: new `GET /api/neko/inspect` reads the current page in Neko's Chromium through `NEKO_CDP_URL` (default `http://127.0.0.1:9222`) and returns `{ok,url,title,text}`; loopback only (403 otherwise); never returns cookies or passwords.
+- `src/core/browser/NekoSignInGate.ts`: `assessNekoAccess` reuses `AuthGate.assessAccess` on a Neko snapshot; `confirmNekoSession` confirms a signed-in page or keeps the pause; `nekoSessionExpired` detects "session expired / signed out". No credential type exists.
+- `GenesisBrowserPanel.tsx`: after `/api/neko/navigate` succeeds, LÉLU inspects Neko's page. If it is a sign-in wall (Freebuff account, expired session), she parks the read in `AuthorizationQueue` and shows the pause card **"LÉLU needs you to sign in"** beside the live Neko view (`.lbr-neko-stage` + `.lbr-auth-pause-side`), so Heru signs in himself inside Neko. **"I've signed in — retry"** reads Neko's page again; only a readable non-wall page confirms the session ("Signed in — session confirmed in Neko.").
+- `src/app/scene/genesis/browser/browser.css`: side-by-side Neko stage and pause card layout; the live Neko iframe stays visible.
+- Deployment kit `deploy/neko/`: `docker-compose.yml` now runs `ghcr.io/m1k1o/neko/chromium:latest`, attaches named volume `neko-chromium-profile` at `/home/neko/.config/chromium` (fixed owner via `neko-profile-init`), publishes UDP 52000–52100, binds HTTP and DevTools to localhost, sets `NEKO_WEBRTC_NAT1TO1`, and puts Caddy HTTPS in front. `Caddyfile`, `.env.example`, `install.sh` (one command, generates passwords on the server, mode 600, never prints them) and `README.md` (VPS steps, env values, exact `VITE_NEKO_URL=https://<NEKO_DOMAIN>`, handoff, troubleshooting).
+- Tests `tests/cosmos-infinite-neko-auth.test.ts` 7/7: detect wall, pause holds no credential, confirm signed-in page, retry-before-sign-in keeps pause, session expiry returns to pause, unreadable page is not signed in, `/api/neko/inspect` loopback guard. Focused run with `cosmos-infinite-browser-auth` and `auth-gate`: 21/21 pass.
+
+### What Heru must do (exact handoff)
+1. On a server that can run Docker (for example the Contabo VPS in `docs/deploy/CONTABO_RUNBOOK.md`), follow `deploy/neko/README.md`: `NEKO_DOMAIN=neko.your-domain.example NEKO_ACME_EMAIL=you@example.com bash install.sh`. Passwords are generated on that server in `.env`; never paste them in chat.
+2. Copy `VITE_NEKO_URL=https://<NEKO_DOMAIN>`, `NEKO_PASSWORD`, `NEKO_ADMIN_PASSWORD` and (same host) `NEKO_CDP_URL=http://127.0.0.1:9222` into LÉLU's server env, restart LÉLU, confirm `/api/neko/status` shows `configured:true, reachable:true`.
+3. Open `https://freebuff.com/account` in LÉLU's Browser in Neko live mode. When the pause card "LÉLU needs you to sign in" appears, **sign in to Freebuff yourself inside the live Neko view beside it** (Freebuff email/code or password — typed on the Neko screen, never in chat). Press **"I've signed in — retry"** so LÉLU confirms the session by reading the signed-in page in Neko, then check the active project and branch on that page.
+
+### Still BLOCKED / not verified live
+- Live Neko service, WebRTC video over UDP 52000–52100 from this cloud preview, Neko-driven `https://freebuff.com/` and `/account` pages, screenshot of Neko inside LÉLU, and the live pause card beside Neko: **BLOCKED** by the workspace limits above (no Docker/root/X11/GStreamer/Neko binary; no Neko service to connect to).
+- Freebuff authenticated session and session expiry: **BLOCKED** — needs Heru's sign-in inside Neko once Neko runs.
+- `deploy/neko/install.sh` and compose were not executed here (no Docker); syntax-checked with `bash -n` only.
