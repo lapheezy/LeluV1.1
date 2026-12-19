@@ -6,15 +6,21 @@
  * intentionally never returns passwords or ICE/network secrets.
  */
 
+import net from "node:net";
+import { request as httpRequest } from "node:http";
+
 interface ConnectLikeReq {
   method?: string;
   url?: string;
+  originalUrl?: string;
+  headers?: Record<string, string | string[] | undefined>;
   socket?: { remoteAddress?: string };
   on?: (event: string, cb: (chunk?: unknown) => void) => void;
 }
 
 interface ConnectLikeRes {
   statusCode?: number;
+  headersSent?: boolean;
   setHeader: (name: string, value: string) => void;
   end: (body: string) => void;
 }
@@ -70,7 +76,7 @@ interface CdpSnapshotResult {
  * in himself, that the page is no longer a login screen. Never returns cookies.
  */
 async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
-  let targets: Array<{ id?: string; type?: string; url?: string; webSocketDebuggerUrl?: string }> = [];
+  let targets: Array<{ id?: string; type?: string; url?: string; title?: string; webSocketDebuggerUrl?: string }> = [];
   try {
     const response = await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) });
     if (!response.ok) return { ok: false, error: `Neko DevTools returned HTTP ${response.status}` };
@@ -80,6 +86,24 @@ async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
   }
   const page = targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl && !/^(devtools|chrome|about):/i.test(t.url ?? ""));
   if (!page?.webSocketDebuggerUrl) return { ok: false, error: "Neko's browser has no open page to inspect" };
+
+  const fallback = async (): Promise<CdpSnapshotResult> => {
+    // Title and URL come from Neko's own target list (real Chromium state). The
+    // page text is a best-effort server fetch of that exact URL, because some
+    // Chromium builds ignore Runtime.evaluate on the page socket.
+    let text = "";
+    if (page.url && /^https?:/i.test(page.url)) {
+      try {
+        const response = await fetch(page.url, {
+          signal: AbortSignal.timeout(4000),
+          headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/155 Safari/537.36" },
+        });
+        const html = await response.text();
+        text = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
+      } catch { /* no text; title still classifies a sign-in wall */ }
+    }
+    return { ok: Boolean(page.title || page.url), url: page.url ?? "", title: page.title ?? "", text };
+  };
 
   const expression = "JSON.stringify({url:location.href,title:document.title,text:(document.body?.innerText||'').slice(0,4000)})";
   const read = new Promise<CdpSnapshotResult>((resolve) => {
@@ -92,7 +116,7 @@ async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
       resolve(value);
     };
     const socket = new WebSocket(page.webSocketDebuggerUrl!);
-    const timer = setTimeout(() => done({ ok: false, error: "Neko DevTools timed out" }), 5000);
+    const timer = setTimeout(() => done({ ok: false, error: "Neko DevTools timed out" }), 2000);
     socket.addEventListener("open", () => {
       socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
     });
@@ -110,7 +134,8 @@ async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
     });
     socket.addEventListener("error", () => done({ ok: false, error: "Neko DevTools connection failed" }));
   });
-  return read;
+  const result = await read;
+  return result.ok ? result : fallback();
 }
 
 type Handler = (req: ConnectLikeReq, res: ConnectLikeRes, next: () => void) => void;
@@ -135,20 +160,102 @@ function validHttpUrl(value: string): boolean {
   }
 }
 
+interface ServerLike {
+  prependListener?: (event: string, listener: (...args: unknown[]) => void) => void;
+}
+
+/**
+ * Serve the Neko web client under /neko/ on LÉLU's own origin (HTTP + websocket
+ * upgrade), so one public preview port is enough for the live view on a phone.
+ * Neko's client JS derives its API and websocket base from location.pathname, so
+ * serving it at /neko/ keeps its /api/ws and relative ./assets paths working.
+ */
+function attachNekoProxy(middlewares: { use: (path: string, handler: Handler) => void }, httpServer: ServerLike | undefined, env: EnvReader): void {
+  const target = () => {
+    const raw = env("NEKO_PROXY_TARGET") || "http://127.0.0.1:8080";
+    try {
+      const u = new URL(raw);
+      return { host: u.hostname, port: Number(u.port || 80) };
+    } catch {
+      return { host: "127.0.0.1", port: 8080 };
+    }
+  };
+  middlewares.use("/neko", (req, res, next) => {
+    const original = req.originalUrl ?? req.url ?? "";
+    if (original === "/neko") {
+      res.statusCode = 302;
+      res.setHeader("Location", "/neko/");
+      res.end("");
+      return;
+    }
+    const t = target();
+    let path = req.url || "/";
+    if (!path.startsWith("/")) path = "/" + path;
+    path = path.replace(/^\/{2,}/, "/");
+    const headers: Record<string, string | string[] | undefined> = { ...(req.headers ?? {}), host: `${t.host}:${t.port}` };
+    const proxyReq = httpRequest({ hostname: t.host, port: t.port, path, method: req.method, headers }, (proxyRes) => {
+      res.statusCode = proxyRes.statusCode ?? 502;
+      for (const [key, value] of Object.entries(proxyRes.headers)) {
+        if (value !== undefined) res.setHeader(key, value as never);
+      }
+      proxyRes.pipe(res as never);
+    });
+    proxyReq.on("error", () => {
+      if (!res.headersSent) sendJson(res, { ok: false, error: "Neko is not reachable" }, 502);
+      else res.end?.("");
+    });
+    (req as unknown as { pipe?: (d: unknown) => void }).pipe?.(proxyReq);
+    void next;
+  });
+  if (httpServer?.prependListener) {
+    httpServer.prependListener("upgrade", (rawReq, rawSocket, head) => {
+      const req = rawReq as ConnectLikeReq;
+      const socket = rawSocket as net.Socket;
+      const url = req.url ?? "";
+      if (!url.startsWith("/neko")) return;
+      const t = target();
+      let path = url.slice("/neko".length) || "/";
+      if (!path.startsWith("/")) path = "/" + path;
+      path = path.replace(/^\/{2,}/, "/");
+      const upstream = net.connect(t.port, t.host, () => {
+        const lines: string[] = [];
+        for (const [key, value] of Object.entries(req.headers ?? {})) {
+          if (key.toLowerCase() === "host") continue;
+          if (Array.isArray(value)) value.forEach((v) => lines.push(`${key}: ${v}`));
+          else if (value !== undefined) lines.push(`${key}: ${value}`);
+        }
+        upstream.write(`${req.method || "GET"} ${path} HTTP/1.1\r\nHost: ${t.host}:${t.port}\r\n${lines.join("\r\n")}\r\n\r\n`);
+        const extra = head as Buffer | undefined;
+        if (extra && extra.length) upstream.write(extra);
+        upstream.pipe(socket);
+        socket.pipe(upstream);
+      });
+      upstream.on("error", () => socket.destroy());
+      socket.on("error", () => upstream.destroy());
+    });
+  }
+}
+
 export function createNekoApi(env: EnvReader): {
-  attach: (middlewares: { use: (path: string, handler: Handler) => void }) => void;
+  attach: (middlewares: { use: (path: string, handler: Handler) => void }, httpServer?: ServerLike) => void;
 } {
   return {
-    attach(middlewares) {
-      // The client URL with the join credentials, for the owner's own Browser panel on
-      // this machine only. A remote request gets the plain URL and must log in itself.
+    attach(middlewares, httpServer) {
+      attachNekoProxy(middlewares, httpServer, env);
+      // The client URL with the join credentials. With NEKO_PUBLIC_URL=/neko the
+      // iframe joins through LÉLU's own origin (works on the phone preview port).
       middlewares.use("/api/neko/client", (req, res, next) => {
         if ((req.method ?? "GET") !== "GET") return next();
         const url = configuredUrl(env);
         if (!url) return sendJson(res, { configured: false }, 404);
         const pwd = env("NEKO_PASSWORD") ?? "";
-        const local = isLoopback(req) && pwd;
-        sendJson(res, { configured: true, url: local ? `${url}/?usr=lelu&pwd=${encodeURIComponent(pwd)}` : url, autoJoin: Boolean(local) });
+        // Remote preview/phone clients get the join URL only when the operator
+        // explicitly enables public join (LÉLU's own preview is already gated).
+        const publicJoin = env("NEKO_ALLOW_PUBLIC_JOIN") === "true";
+        const local = (isLoopback(req) || publicJoin) && pwd;
+        const publicBase = (env("NEKO_PUBLIC_URL") ?? "").trim().replace(/\/$/, "");
+        const base = publicBase || url;
+        sendJson(res, { configured: true, url: local ? `${base}/?usr=lelu&pwd=${encodeURIComponent(pwd)}` : base, autoJoin: Boolean(local) });
       });
       middlewares.use("/api/neko/navigate", (req, res, next) => {
         if (req.method !== "POST") return next();

@@ -388,10 +388,10 @@ export default defineConfig(({ mode, command }) => {
       {
         name: "neko-api",
         configureServer(server: any) {
-          nekoApi.attach(server.middlewares);
+          nekoApi.attach(server.middlewares, server.httpServer);
         },
         configurePreviewServer(server: any) {
-          nekoApi.attach(server.middlewares);
+          nekoApi.attach(server.middlewares, server.httpServer);
         },
       },
 

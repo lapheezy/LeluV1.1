@@ -24,7 +24,13 @@ export interface NekoSnapshot {
 
 /** What a Neko snapshot looks like in the shape assessAccess expects. */
 export function nekoSnapshotToPage(snapshot: NekoSnapshot): BrowserPage {
-  const text = (snapshot.text ?? "").trim();
+  const rawText = (snapshot.text ?? "").trim();
+  const title = (snapshot.title ?? "").trim();
+  // When the DevTools evaluation is unavailable, /api/neko/inspect still returns
+  // Neko's real title and URL. Only an auth-looking title (for example
+  // "Sign in to Freebuff") stands in for missing body text; an unrelated title
+  // such as "404" must stay unreadable, not become "signed in".
+  const text = rawText || (/sign\s*in|log\s*in|login|sign-in|auth/i.test(title) ? title : "");
   const base = {
     url: snapshot.url ?? "",
     title: snapshot.title ?? "",
