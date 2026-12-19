@@ -11,3 +11,4 @@
 - At 01:40:02Z, auto-started run `internal-mxtqv3bn-br5815` was **still running** and waiting on the model. No file had been written in its isolated copy, and the Vite log showed no provider error or empty-choice entry. It had not reached awaiting approval by the stop, so no auto-started awaiting-approval screenshot exists.
 - Providers were not out of quota at 01:26Z: OpenRouter HTTP 200 `"Hello!"` (779 ms) and Groq `openai/gpt-oss-120b` HTTP 200 `"Hello!"` (243 ms). The manual run used Groq `qwen/qwen3.8-27b`; the auto run's many-minute wait on the model is the blocker.
 - HONEST NOTE for the next window: this evidence is appended at 01:41Z.
+- At 01:41:00Z the Vite log showed `OpenRouter replied HTTP 200 with an empty choice after one retry (model nvidia/nemotron-3-ultra-550b-a55b:free...)` and `Skipping OpenRouter during failure cooldown`; the auto run was still running on its fallback at 01:41Z.
