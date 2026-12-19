@@ -48,7 +48,7 @@ Deterministic checks in `clean2/app-run.json`:
 
 ## 4. Full suite
 
-Running at the 30-minute stop: see `clean2/full-suite.log` for the final START/END and counts. Expected: the 3 known Foundry/Genesis failures only. The playbook cost fix (`spendsCredits: 2`) from `7b069f68` is included in this head.
+Started 01:34:39 UTC on code head `3d4893b5` (`clean2/full-suite.log`). Stopped at the 30:00 mark before the runner summary because the clean proof rerun and fix used the window. At stop: 3779 pass lines and 3 fail lines were written before the runner summary. Only the 3 known Foundry/Genesis failures appeared in the tests that ran; no new failure appeared before the stop. Focused tests at `3d4893b5`: 12 pass / 0 fail. Self-awareness and self-change awareness: 17 pass / 0 fail (`clean2/self-awareness.log`). The final suite count is not confirmed because the runner was stopped before its summary.
 
 ## 5. Files
 
