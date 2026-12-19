@@ -1,0 +1,112 @@
+{
+ "job": "D97 organic strand-web slime vest with declared hardware",
+ "clock_start": "2026-12-19T23:15:00Z",
+ "geometry": {
+  "type": "declared assembly: gel web + sternum module + 2 chest discs",
+  "width_mm": 405.0,
+  "top_mm": 500.0,
+  "gel_round_radius_mm": 7.2,
+  "shell_arc_deg": 180,
+  "drip_count": 12,
+  "mask_holes": 37
+ },
+ "bodies": [
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 39296,
+   "volume_mm3": 953391.7,
+   "bounds_min": [
+    -203.0,
+    65.63,
+    -210.0
+   ],
+   "bounds_max": [
+    203.0,
+    500.0,
+    7.0
+   ],
+   "name": "gel_web"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 540,
+   "volume_mm3": 107264.0,
+   "bounds_min": [
+    -30.0,
+    214.0,
+    6.5
+   ],
+   "bounds_max": [
+    30.0,
+    336.0,
+    21.5
+   ],
+   "name": "sternum_module"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 192,
+   "volume_mm3": 18824.7,
+   "bounds_min": [
+    -180.34,
+    342.5,
+    -87.04
+   ],
+   "bounds_max": [
+    -142.64,
+    385.5,
+    -45.81
+   ],
+   "name": "chest_disc_left"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 192,
+   "volume_mm3": 18824.7,
+   "bounds_min": [
+    142.64,
+    342.5,
+    -87.04
+   ],
+   "bounds_max": [
+    180.34,
+    385.5,
+    -45.81
+   ],
+   "name": "chest_disc_right"
+  }
+ ],
+ "saved_component_count": 4,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  406.0,
+  434.37,
+  231.5
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d97-vest-web/vest-web-d97.stl",
+ "stl_sha256": "10b7b3f007ed40b27c4f9a581b0b8d1deb879e29511f337c05f8e5e907474804",
+ "stl_bytes": 2011084,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d97-vest-web/D97-vest-front.png",
+  "three-quarter": "docs/missions/h1-59/evidence/step8d97-vest-web/D97-vest-three-quarter.png",
+  "top": "docs/missions/h1-59/evidence/step8d97-vest-web/D97-vest-top.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d97-vest-web/D97-vest-front-vs-reference.png"
+ },
+ "seconds": 9.43
+}
