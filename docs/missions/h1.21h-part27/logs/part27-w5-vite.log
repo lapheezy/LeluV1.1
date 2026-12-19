@@ -1,0 +1,230 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU 0c524b5 on h1-21g-lelu-c2 (development) at 2026-12-19T01:49:54.242Z
+
+  VITE v8.1.5  ready in 4906 ms
+
+  ➜  Local:   http://localhost:3001/
+  ➜  Network: http://10.90.194.140:3001/
+[AIProviderRegistry] Skipping OpenRouter during failure cooldown. {
+  retryInMs: 29986,
+  reason: 'OpenRouter replied HTTP 200 with an empty choice after one retry (model nvidia/nemotron-3-ultra-550b-a55b:free, model answered nvidia/nemotron-3-ultra-550b-a55b:free, choices 1, finish_reason length, message present, spent 6000 completion token(s) of 6000 requested): \n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '{"id":"gen-1797645820-grt91zix83k9NNFMoMuY","object":"chat.completion","created":1797645820,"model":"nvidia/nemotron-3-ultra-5',
+  credentialRefused: false
+}
+[AIProviderRegistry] Skipping OpenRouter during failure cooldown. {
+  retryInMs: 5417,
+  reason: 'OpenRouter replied HTTP 200 with an empty choice after one retry (model nvidia/nemotron-3-ultra-550b-a55b:free, model answered nvidia/nemotron-3-ultra-550b-a55b:free, choices 1, finish_reason length, message present, spent 6000 completion token(s) of 6000 requested): \n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '{"id":"gen-1797645820-grt91zix83k9NNFMoMuY","object":"chat.completion","created":1797645820,"model":"nvidia/nemotron-3-ultra-5',
+  credentialRefused: false
+}
+[AIProviderRegistry] Skipping Groq during failure cooldown. {
+  retryInMs: 24166,
+  reason: 'Groq replied 429 for model qwen/qwen3.8-27b: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 1000, Requested 97. Please try again in 5.82s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.',
+  credentialRefused: false
+}
+[AIProviderRegistry] Half-open recovery: OpenRouter gets one real attempt although its cooldown had 5s left. {
+  provider: 'OpenRouter',
+  reason: 'OpenRouter replied HTTP 200 with an empty choice after one retry (model nvidia/nemotron-3-ultra-550b-a55b:free, model answered nvidia/nemotron-3-ultra-550b-a55b:free, choices 1, finish_reason length, message present, spent 6000 completion token(s) of 6000 requested): \n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '\n' +
+    '         \n' +
+    '{"id":"gen-1797645820-grt91zix83k9NNFMoMuY","object":"chat.completion","created":1797645820,"model":"nvidia/nemotron-3-ultra-5'
+}

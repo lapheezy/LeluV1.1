@@ -1,0 +1,72 @@
+{
+ "runId": "internal-mxtrky4p-w22hlh",
+ "startedAt": 1797645273289,
+ "finishedAt": 1797645396837,
+ "trigger": {
+  "kind": "manual-goal",
+  "at": 1797645273286,
+  "taskFieldEmpty": true,
+  "pressed": true
+ },
+ "status": "failed",
+ "error": "no real diff",
+ "summary": "No real diff: plugins/integration/opencode.ts match the project unchanged, so there is nothing to approve or apply.",
+ "issue": "baseUrl() silently returns empty string when OPENCODE_BASE_URL is unset, causing downstream fetch calls to use a relative URL instead of failing fast.",
+ "plan": "baseUrl() silently returns an empty string when OPENCODE_BASE_URL is unset, causing downstream fetch calls to use a relative URL; change it to throw a descriptive error so callers fail fast.",
+ "filesChanged": [],
+ "revisions": 1,
+ "provider": "Groq",
+ "model": "qwen/qwen3.8-27b",
+ "diff": 0,
+ "patch": 0,
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1310ms",
+   "command": "npx tsx scripts/syntax-check.mjs plugins/integration/opencode.ts",
+   "exitCode": 0,
+   "durationMs": 1310
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ run includes task code in request body (1.684982ms) | ▶ OpenCode server adapter | ✖ an unset base URL reports not_configured and contacts nothing (1.901939ms) | ✖ a task is refused, not redirected to another engine, when unconfigured (0.748875ms) | ✔ a configured but unreachable server is unavailable, with the real error (1.45498ms) | ✔ a reachable server's health is reported as contacted (1.079566ms) · acceptance refused [no-test-file]: No test command passed, so no assertion was proven to run.",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/OpenCodeBackend.test.ts tests/opencode-integration.test.ts",
+   "exitCode": 1,
+   "durationMs": 1061
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 56193ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 56193
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1337ms",
+   "command": "npx tsx scripts/syntax-check.mjs plugins/integration/opencode.ts",
+   "exitCode": 0,
+   "durationMs": 1337
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 887ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/OpenCodeBackend.test.ts tests/opencode-integration.test.ts",
+   "exitCode": 0,
+   "durationMs": 887
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 53567ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 53567
+  }
+ ]
+}
