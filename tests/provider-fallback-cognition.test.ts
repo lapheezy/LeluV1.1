@@ -134,7 +134,7 @@ test("when every provider fails, the answer says so instead of inventing one", a
   assert.ok(text.length > 0, "an exhausted chain returned nothing at all");
   // The one thing that must never happen: content presented as a model's
   // answer when no model answered.
-  assert.match(text, /offline|unreachable|unconfigured|can't generate|cannot generate/i);
+  assert.match(text, /no model provider|none is configured|out of quota|rate limit|unreachable/i);
   assert.notEqual(result.response?.provider, "Only", "a failed provider was credited with the answer");
 });
 
@@ -188,7 +188,7 @@ test("cognition receives a real provider failure, records it, and yields safely"
     // And nothing was fabricated: the recorded decision is the honest
     // offline account, and no tool was credited with running.
     const decisions = cycles.map((cycle) => cycle.decision).join(" ");
-    assert.match(decisions, /offline|unreachable|unconfigured|can't generate|cannot generate/i);
+    assert.match(decisions, /no model provider|none is configured|out of quota|rate limit|unreachable/i);
     assert.equal(
       cycles.some((cycle) => cycle.executed.length > 0),
       false,

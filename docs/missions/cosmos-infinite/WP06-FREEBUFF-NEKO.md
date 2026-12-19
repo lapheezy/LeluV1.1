@@ -149,3 +149,11 @@
 - Remote WebRTC video/audio on the phone is unchanged: still needs real TURN credentials (`NEKO_WEBRTC_ICESERVERS_JSON`) or public UDP 52000. This view is MJPEG with input and no audio.
 - Freebuff's "Verify you are human" and the real account sign-in still need Heru inside the live view.
 - The XTest bridge drives the one shared Neko display; it is protected only by the preview gate and `NEKO_ALLOW_PUBLIC_JOIN`. Set `NEKO_INPUT_ENABLED=false` to disable it.
+
+## Honest provider-failure notice and retry (2026-12-19)
+
+LÉLU no longer says "offline mode" when only model providers fail. Only the Local / offline toggle uses that wording. On provider failure the notice says no model provider answered, names the providers and error codes (for example `Groq (429)`), and says the app is online and memory, tools and history still work. `ProviderResolver` retries a rate-limited or cooled-down chain twice inside the turn budget (700 ms, then 1800 ms). Response metadata and logs carry `providerDiagnostics`; the Execution logs panel shows it. Key-shaped text is redacted.
+
+Proof (Playwright, mocked 429 on `/api/model/*` in the test browser only):
+- `evidence/wp06/23-provider-honest-notice.png` — honest notice after 4 chain calls
+- `evidence/wp06/24-provider-recovered-answer.png` — real answer `blue` after the mock was removed
