@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { assessNekoAccess, confirmNekoSession, nekoSessionExpired } from "../src/core/browser/NekoSignInGate.ts";
 import { AuthorizationQueue } from "../src/core/browser/AuthGate.ts";
 import { createNekoApi } from "../plugins/nekoApi.ts";
+
+const read = (relative: string) => readFileSync(new URL(relative, import.meta.url), "utf8");
 
 const WALL = {
   ok: true,
@@ -90,4 +93,35 @@ test("the server exposes /api/neko/inspect only on loopback", async () => {
   status = res.statusCode;
   assert.equal(status, 403);
   assert.match(body, /only available on this machine/i);
+});
+
+test("the Neko sign-in session lives in Neko's named Chromium profile volume, not in LÉLU", () => {
+  const compose = read("../deploy/neko/docker-compose.yml");
+  // Named volume mounted at Chromium's profile directory: a Freebuff sign-in survives
+  // a Neko restart/redeploy, and LÉLU reload or dev-server restart cannot touch it.
+  assert.match(compose, /neko-chromium-profile:\/home\/neko\/\.config\/chromium/);
+  assert.match(compose, /^volumes:\n(?:.*\n)*?\s+neko-chromium-profile:/m);
+  assert.doesNotMatch(compose, /tmpfs|emptyDir/);
+  // No LÉLU auth/Neko source writes credentials to browser storage or cookies.
+  for (const path of ["../src/core/browser/AuthGate.ts", "../src/core/browser/NekoSignInGate.ts", "../plugins/nekoApi.ts"]) {
+    const source = read(path);
+    assert.doesNotMatch(source, /localStorage|sessionStorage|document\.cookie/);
+    assert.doesNotMatch(source, /type=["']password["']|<input[^>]+password/i);
+  }
+  // The deploy script generates passwords on the server, never commits them.
+  const install = read("../deploy/neko/install.sh");
+  assert.match(install, /NEKO_USER_PASSWORD=\$\(openssl rand -hex 16\)/);
+  assert.match(install, /chmod 600 \.env/);
+  assert.match(read("../.gitignore"), /^\.env\.local$/m);
+});
+
+test("the sign-in card follows Heru's rule on both browser paths", () => {
+  const panel = read("../src/app/scene/genesis/GenesisBrowserPanel.tsx");
+  assert.match(panel, /Type your username and password in the browser window\. LÉLU never sees or stores them\./);
+  assert.match(panel, /data-signin-open-browser/);
+  assert.match(panel, /I've signed in — retry/);
+  // Both paths use the same card with the browser window beside it.
+  assert.match(panel, /data-signin-stage/);
+  assert.match(panel, /data-signin-page/);
+  assert.match(panel, /data-neko-pause=/);
 });

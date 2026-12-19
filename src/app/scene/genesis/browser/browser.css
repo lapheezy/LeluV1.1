@@ -45,6 +45,9 @@
 .lbr-page .lbr-neko-stage > iframe { position: relative; inset: auto; flex: 1 1 auto; min-width: 0; width: auto; height: 100%; }
 .lbr-auth-pause.lbr-auth-pause-side { position: relative; inset: auto; flex: 0 0 clamp(240px, 34%, 340px); width: auto; height: 100%; z-index: 2; padding: 14px 16px 20px; border-right: 1px solid rgba(196, 181, 253, 0.25); }
 .lbr-auth-pause-side h2 { font-size: clamp(20px, 2.4cqi, 28px); }
+.lbr-page[data-mode="signin"] { background: #05070f; }
+.lbr-chip-primary { background: linear-gradient(135deg, #7c3aed, #db2777); border-color: transparent; color: #fff; height: 36px; padding: 0 16px; font-size: 13px; }
+.lbr-page .lbr-neko-stage > iframe[data-signin-page] { flex: 1 1 auto; }
 .lbr-auth-pause { position: absolute; inset: 0; height: 100%; box-sizing: border-box; z-index: 20; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 14px clamp(16px, 8cqi, 120px) 24px; background: #0b0820 !important; color: #f1f5f9; }
 .lbr-auth-pause h2 { font: 700 clamp(24px, 4cqi, 38px)/1.1 "Fraunces", Georgia, serif; margin: 0; color: #f5f3ff !important; }
 .lbr-auth-pause p { max-width: 620px; margin: 0; line-height: 1.55; }

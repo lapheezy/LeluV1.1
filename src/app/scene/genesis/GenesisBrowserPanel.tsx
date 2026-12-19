@@ -336,6 +336,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   const setCurrent = useCallback((url: string) => {
     // A new address cancels an old sign-in pause; the pause belongs to the page that raised it.
     setPendingAccess(null);
+    setSignInStage(false);
     setTabs((all) => {
       const id = all.some((t) => t.id === activeIdRef.current) ? activeIdRef.current : all[0]?.id;
       return all.map((t) => {
@@ -483,6 +484,33 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   const [pendingAccess, setPendingAccess] = useState<PendingAccess | null>(null);
   const [pendingSource, setPendingSource] = useState<"reader" | "neko">("reader");
   const [resumingAccess, setResumingAccess] = useState(false);
+  // After Heru presses the sign-in button, the Browser window shows the real
+  // sign-in page beside the card so he types his own username and password there.
+  const [signInStage, setSignInStage] = useState(false);
+  const clearPendingAccess = useCallback(() => {
+    setPendingAccess(null);
+    setSignInStage(false);
+  }, []);
+  // Heru's rule: one clear button opens (or brings to the front) the Browser window
+  // on the sign-in page. The Browser window is the one place to type credentials;
+  // LÉLU has no username or password field and never sees or stores them.
+  const openSignInBrowser = useCallback(() => {
+    if (!pendingAccess) return;
+    const module = genesis.state.modules["browser"];
+    if (!module || module.presentation === "closed" || module.presentation === "minimized") {
+      genesis.openModule("browser");
+    }
+    genesis.raiseModule("browser");
+    const target = pendingAccess.url || activeTab?.url || "";
+    if (activeTab && target && activeTab.url !== target) {
+      patchTab(activeTab.id, { url: target, title: hostOf(target), view: "page", reader: undefined, embeddable: undefined, dormant: false, loaded: false, nonce: activeTab.nonce + 1 });
+      setAddress(target);
+    } else if (activeTab && activeTab.view !== "page") {
+      patchTab(activeTab.id, { view: "page" });
+    }
+    if (pendingSource === "neko" && nekoStatus === "reachable") setMode("neko");
+    setSignInStage(true);
+  }, [activeTab, genesis, nekoStatus, patchTab, pendingAccess, pendingSource]);
   // Retry: for the public reader this re-fetches the page; for the Neko path it
   // reads Neko's own page again to confirm the session Heru created himself.
   const retryPendingAccess = useCallback(async () => {
@@ -494,7 +522,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
         const confirmation = confirmNekoSession(snapshot, pendingAccess.url);
         if (confirmation.ok) {
           AuthorizationQueue.getInstance().cancel(pendingAccess.id);
-          setPendingAccess(null);
+          clearPendingAccess();
           setSummary(confirmation.reason);
         } else {
           setSummary(confirmation.reason);
@@ -503,7 +531,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
       }
       const resumed = await AuthorizationQueue.getInstance().resume(pendingAccess.id);
       if (resumed.ok) {
-        setPendingAccess(null);
+        clearPendingAccess();
         setSummary("Access granted — reading it now.");
       } else {
         setSummary(resumed.reason);
@@ -511,7 +539,12 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
     } finally {
       setResumingAccess(false);
     }
-  }, [inspectNekoPage, pendingAccess, pendingSource]);
+  }, [clearPendingAccess, inspectNekoPage, pendingAccess, pendingSource]);
+  const cancelPendingAccess = useCallback(() => {
+    if (pendingAccess) AuthorizationQueue.getInstance().cancel(pendingAccess.id);
+    clearPendingAccess();
+    setSummary("Paused read cancelled.");
+  }, [clearPendingAccess, pendingAccess]);
   const [research, setResearch] = useState<LiveResearch | null>(null);
 
   useEffect(() => {
@@ -830,65 +863,70 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
       ) : null}
 
       {/* The page. NEKO mode is the LIVE Neko virtual browser session (m1k1o/neko). */}
-      <div className="lbr-page" data-mode={mode}>
-        {pendingAccess && !(mode === "neko" && pendingSource === "neko") ? (
-          <div className="lbr-auth-pause" data-lelu-auth-pause role="alertdialog" aria-label="Sign-in needed">
+      <div className="lbr-page" data-mode={signInStage && pendingAccess ? "signin" : mode}>
+        {pendingAccess && !signInStage ? (
+          <div className="lbr-auth-pause" data-lelu-auth-pause data-signin-card role="alertdialog" aria-label="Sign-in needed">
             <span className="lbr-eyebrow">Paused · sign-in needed</span>
             <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
             <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
-            <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
-              LÉLU cannot sign in for you and does not store passwords or sessions. Sign in on the site in your own browser, then retry.
+            <p data-signin-rule style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>
+              Type your username and password in the browser window. LÉLU never sees or stores them.
             </p>
-            {pendingAccess.signInUrl ? (
-              <a className="lbr-chip" href={pendingAccess.signInUrl} target="_blank" rel="noreferrer">Open {hostOf(pendingAccess.signInUrl)} to sign in ↗</a>
-            ) : null}
+            <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
+              Press the button to open the Browser window on the sign-in page. When you have typed your details there, press retry.
+            </p>
             <div className="lbr-quick">
-              <button type="button" className="lbr-chip" disabled={resumingAccess} onClick={retryPendingAccess}>
+              <button type="button" className="lbr-chip lbr-chip-primary" data-signin-open-browser onClick={openSignInBrowser}>
+                Open the Browser window to sign in
+              </button>
+            </div>
+            <div className="lbr-quick">
+              <button type="button" className="lbr-chip" data-signin-retry disabled={resumingAccess} onClick={retryPendingAccess}>
                 {resumingAccess ? "Checking access…" : "I've signed in — retry"}
               </button>
-              <button
-                type="button"
-                className="lbr-chip"
-                onClick={() => {
-                  AuthorizationQueue.getInstance().cancel(pendingAccess.id);
-                  setPendingAccess(null);
-                  setSummary("Paused read cancelled.");
-                }}
-              >
+              <button type="button" className="lbr-chip" onClick={cancelPendingAccess}>
                 Cancel
               </button>
             </div>
           </div>
         ) : null}
-        {mode === "neko" && nekoUrl ? (
-          <div className="lbr-neko-stage" data-neko-stage data-neko-paused={pendingAccess && pendingSource === "neko" ? "true" : "false"}>
-            <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
-            {pendingAccess && pendingSource === "neko" ? (
-              <div className="lbr-auth-pause lbr-auth-pause-side" data-lelu-auth-pause data-neko-pause role="alertdialog" aria-label="Sign-in needed">
-                <span className="lbr-eyebrow">Paused · sign in inside Neko</span>
-                <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
-                <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
-                <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
-                  Sign in yourself inside the live Neko view beside this card. LÉLU cannot sign in for you and never asks for, types or stores your password. When you are signed in, press retry.
-                </p>
-                <div className="lbr-quick">
-                  <button type="button" className="lbr-chip" data-neko-retry disabled={resumingAccess} onClick={retryPendingAccess}>
-                    {resumingAccess ? "Checking Neko…" : "I've signed in — retry"}
-                  </button>
-                  <button
-                    type="button"
-                    className="lbr-chip"
-                    onClick={() => {
-                      AuthorizationQueue.getInstance().cancel(pendingAccess.id);
-                      setPendingAccess(null);
-                      setSummary("Paused read cancelled.");
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
+        {pendingAccess && signInStage ? (
+          <div className="lbr-neko-stage" data-signin-stage data-signin-source={pendingSource}>
+            {mode === "neko" && nekoUrl ? (
+              <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+            ) : active?.url ? (
+              <iframe
+                key={`${active.id}:${active.url}:${active.nonce}:signin`}
+                src={active.url}
+                data-signin-page
+                title="Browser sign-in page"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             ) : null}
+            <div className="lbr-auth-pause lbr-auth-pause-side" data-lelu-auth-pause data-neko-pause={pendingSource === "neko" ? "true" : undefined} data-signin-side role="alertdialog" aria-label="Sign-in needed">
+              <span className="lbr-eyebrow">Paused · sign in in the browser window</span>
+              <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
+              <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
+              <p data-signin-rule style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>
+                Type your username and password in the browser window. LÉLU never sees or stores them.
+              </p>
+              <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
+                {pendingSource === "neko" ? "The live Neko view beside this card is the browser window. " : "The page beside this card is the browser window. "}
+                When you have typed your details and the page shows you are signed in, press retry.
+              </p>
+              <div className="lbr-quick">
+                <button type="button" className="lbr-chip" data-signin-retry data-neko-retry={pendingSource === "neko" ? "true" : undefined} disabled={resumingAccess} onClick={retryPendingAccess}>
+                  {resumingAccess ? (pendingSource === "neko" ? "Checking Neko…" : "Checking access…") : "I've signed in — retry"}
+                </button>
+                <button type="button" className="lbr-chip" onClick={cancelPendingAccess}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : mode === "neko" && nekoUrl ? (
+          <div className="lbr-neko-stage" data-neko-stage>
+            <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
           </div>
         ) : active?.url && active.dormant ? (
           <div className="lbr-idle" data-lelu-browser-idle data-dormant>
