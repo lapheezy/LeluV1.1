@@ -88,6 +88,13 @@ Sign-in stays removed from LÉLU's app. No LangGraph/LangChain/Anthropic/paid AP
 - Other pre-existing failures (15): provider credential workflow, handbag nodes, component source order, GenesisInterface placeholder overlay, GenesisInterface living-scene controls, model path outside src/tests, Universe composer send path, chat window expandable tab, V2 committed evidence sync, vest 11-stage workflow, pendant 11-stage workflow, streaming write coalescing, finished-turn durability (x2), skipping remembered answer.
 - Typecheck exit 0 on final head; focused mission suites 40/40 pass.
 
+## Sign-in rule window (2026-12-19)
+- Commit `77d46bff` (card rule + open-browser button on both paths), `15767bbe` (compact card above the fold), `9e33c3cd` (raise/grow Browser without remounting so pause state survives), plus docs.
+- Real app: nav [15-signin-card-browser-button.png](evidence/wp06/15-signin-card-browser-button.png) (card with rule text + visible "Open the Browser window to sign in", footer `LÉLU 9e33c3c`); [16-browser-opened-on-signin-page.png](evidence/wp06/16-browser-opened-on-signin-page.png) (button pressed: Browser window 902×556 on the freebuff sign-in URL with side card; LÉLU password inputs 0; in-app iframe blank because freebuff refuses embedding).
+- Credential grep: `evidence/wp06/auth-paths-no-credential-fields.txt` — no credential input/form and no credential storage in AuthGate/NekoSignInGate/nekoApi; only `<input>` is the Browser address bar.
+- Tests: neko-auth 9/9 (incl. compose profile volume + card rule), browser-auth 4/4, auth-gate 10/10 → focused 23/23. Typecheck exit 0.
+- Still BLOCKED: live Neko (no Docker/root/X11/Neko binary here), live WebRTC, Neko sign-in persistence after Neko restart, and a typeable in-app sign-in page (freebuff.com refuses embedding; Neko live is the path that renders it).
+
 ## Neko window (2026-12-19)
 - Commits: `0495f4c3` (Neko sign-in pause + inspect + tests), `63136802` (deploy kit: profile volume, Caddy, install.sh, README).
 - Live attempt BLOCKED: `evidence/wp06/neko-live-attempt.txt`, `evidence/wp06/neko-status.json`.
