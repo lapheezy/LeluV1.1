@@ -1,0 +1,22 @@
+{
+ "runId": "internal-mxtroqf1-ray9zm",
+ "startedAt": 1797645449917,
+ "finishedAt": 1797646153690,
+ "trigger": {
+  "kind": "manual-goal",
+  "at": 1797645449914,
+  "taskFieldEmpty": true,
+  "pressed": true
+ },
+ "status": "blocked",
+ "error": "every reasoning rung failed — Local (on-device) skipped=not available | Groq skipped=in failure cooldown: Groq replied 429 for model qwen/qwen3.8-27b: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 1000, Requested 97. Please try again in 5.82s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried. | OpenRouter unknown: OpenRouter replied HTTP 200 with an empty choice after one retry (model nvidia/nemotron-3-ultra-550b-a55b:free, model answered nvidia/nemotron-3-ultra-550b-a55b:free, choices 1, finish_reason length, message present, spent 6000 completion token(s) of 6000 requested): \n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n    ",
+ "summary": "LÉLU's reasoning could not produce a change: every reasoning rung failed — Local (on-device) skipped=not available | Groq skipped=in failure cooldown: Groq replied 429 for model qwen/qwen3.8-27b: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 1000, Requested 97. Please try again in 5.82s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried. | OpenRouter unknown: OpenRouter replied HTTP 200 with an empty choice after one retry (model nvidia/nemotron-3-ultra-550b-a55b:free, model answered nvidia/nemotron-3-ultra-550b-a55b:free, choices 1, finish_reason length, message present, spent 6000 completion token(s) of 6000 requested): \n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n    ",
+ "issue": "The toggle method sets expanded to a constant true instead of inverting the current value, so collapsing never works.",
+ "plan": "Change the toggle assignment from a fixed true to the negation of the current expanded state.",
+ "filesChanged": [],
+ "revisions": 0,
+ "provider": "",
+ "model": "",
+ "diff": 0,
+ "patch": 0
+}
