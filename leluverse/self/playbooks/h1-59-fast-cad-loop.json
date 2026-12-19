@@ -77,6 +77,11 @@
       "id": "pendant-declared-assembly",
       "script": "docs/missions/h1-59/engine/job_d94.py",
       "why": "Build pendant as declared assembly of 7 closed bodies (body, bezel, bail ring, 4 pads), no whole-pendant boolean union. Use spec values from PendantSpecification.ts and p4 pendant-spec.json. Render upright front/back along Z and side along X with global depth sort and BGR copper colour; open pictures."
+    },
+    {
+      "id": "vest-looks-d96",
+      "script": "docs/missions/h1-59/engine/job_d96.py",
+      "why": "Look-first slime vest: smooth bent gel shell from reference reading, upright ortho renders on light background, BGR lime green, open pictures and check."
     }
   ]
 }
