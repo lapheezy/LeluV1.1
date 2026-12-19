@@ -43,7 +43,7 @@
 .lbr-page iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
 .lbr-neko-stage { position: relative; display: flex; gap: 10px; width: 100%; height: 100%; background: #05070f; }
 .lbr-page .lbr-neko-stage > iframe { position: relative; inset: auto; flex: 1 1 auto; min-width: 0; width: auto; height: 100%; }
-.lbr-auth-pause.lbr-auth-pause-side { position: relative; inset: auto; flex: 0 0 clamp(240px, 34%, 340px); width: auto; height: 100%; z-index: 2; padding: 14px 16px 20px; border-right: 1px solid rgba(196, 181, 253, 0.25); }
+.lbr-auth-pause.lbr-auth-pause-side { position: relative; inset: auto; flex: 0 0 clamp(240px, 34%, 340px); width: auto; height: 100%; z-index: 5001; padding: 14px 16px 20px; border-right: 1px solid rgba(196, 181, 253, 0.25); }
 .lbr-auth-pause-side h2 { font-size: clamp(20px, 2.4cqi, 28px); }
 .lbr-page[data-mode="signin"] { background: #05070f; }
 .lbr-chip-primary { background: linear-gradient(135deg, #7c3aed, #db2777); border-color: transparent; color: #fff; height: 36px; padding: 0 16px; font-size: 13px; }

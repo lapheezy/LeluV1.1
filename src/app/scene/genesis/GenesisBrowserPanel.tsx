@@ -500,18 +500,19 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
     const presentation = module?.presentation;
     if (!module || presentation === "closed" || presentation === "minimized") {
       genesis.openModule("browser");
-    } else {
-      // Bring the existing window to the front WITHOUT changing presentation:
-      // a presentation change remounts the panel and would lose the live pause state.
-      genesis.raiseModule("browser");
-      if (presentation === "inline" && typeof window !== "undefined") {
-        const width = Math.min(980, Math.max(320, window.innerWidth - 24));
-        const height = Math.min(600, Math.max(260, window.innerHeight - 96));
-        if (module.size && (module.size.width < width - 40 || module.size.height < height - 40)) {
-          genesis.resizeModule("browser", { width, height });
-        }
+    } else if (presentation === "inline" && typeof window !== "undefined") {
+      const width = Math.min(980, Math.max(320, window.innerWidth - 24));
+      const height = Math.min(600, Math.max(260, window.innerHeight - 96));
+      if (module.size && (module.size.width < width - 40 || module.size.height < height - 40)) {
+        genesis.resizeModule("browser", { width, height });
       }
     }
+    // Bring the existing window ABOVE every decoration (the LÉLU companion
+    // hologram is fixed at z 145) without changing presentation (a remount
+    // would drop the live pause state). The sign-in card then sits above all
+    // art, and in Neko mode it stays in the flex column beside the live video.
+    const keepPresentation = module && presentation !== "closed" && presentation !== "minimized" ? presentation : "inline";
+    genesis.applyModuleLayout({ browser: { presentation: keepPresentation, zIndex: 5000 } });
     const target = pendingAccess.url || activeTab?.url || "";
     if (activeTab && target && activeTab.url !== target) {
       patchTab(activeTab.id, { url: target, title: hostOf(target), view: "page", reader: undefined, embeddable: undefined, dormant: false, loaded: false, nonce: activeTab.nonce + 1 });
