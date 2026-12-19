@@ -56,6 +56,63 @@ async function nekoNavigateNow(cdp: string, target: string): Promise<{ ok: boole
   await Promise.all(tabs.filter((t) => t.type === "page" && t.id !== created.id).map((t) => fetch(`${cdp}/json/close/${t.id}`, { signal: AbortSignal.timeout(4000) }).catch(() => undefined)));
   return { ok: true, detail: "opened in Neko" };
 }
+interface CdpSnapshotResult {
+  ok: boolean;
+  url?: string;
+  title?: string;
+  text?: string;
+  error?: string;
+}
+
+/**
+ * Read the page Neko's Chromium currently shows through its DevTools endpoint.
+ * Used to detect a sign-in wall in the Neko path and to confirm, after Heru signs
+ * in himself, that the page is no longer a login screen. Never returns cookies.
+ */
+async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
+  let targets: Array<{ id?: string; type?: string; url?: string; webSocketDebuggerUrl?: string }> = [];
+  try {
+    const response = await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) });
+    if (!response.ok) return { ok: false, error: `Neko DevTools returned HTTP ${response.status}` };
+    targets = (await response.json()) as typeof targets;
+  } catch (error) {
+    return { ok: false, error: `Neko DevTools is not reachable: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const page = targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl && !/^(devtools|chrome|about):/i.test(t.url ?? ""));
+  if (!page?.webSocketDebuggerUrl) return { ok: false, error: "Neko's browser has no open page to inspect" };
+
+  const expression = "JSON.stringify({url:location.href,title:document.title,text:(document.body?.innerText||'').slice(0,4000)})";
+  const read = new Promise<CdpSnapshotResult>((resolve) => {
+    let settled = false;
+    const done = (value: CdpSnapshotResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { socket.close(); } catch { /* closed */ }
+      resolve(value);
+    };
+    const socket = new WebSocket(page.webSocketDebuggerUrl!);
+    const timer = setTimeout(() => done({ ok: false, error: "Neko DevTools timed out" }), 5000);
+    socket.addEventListener("open", () => {
+      socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+    });
+    socket.addEventListener("message", (event) => {
+      try {
+        const message = JSON.parse(String(event.data)) as { id?: number; result?: { result?: { value?: string } } };
+        if (message.id !== 1) return;
+        const raw = message.result?.result?.value;
+        const parsed = raw ? (JSON.parse(raw) as { url?: string; title?: string; text?: string }) : null;
+        if (!parsed) return done({ ok: false, error: "Neko's page returned no text" });
+        done({ ok: true, url: parsed.url ?? page.url ?? "", title: parsed.title ?? "", text: parsed.text ?? "" });
+      } catch (error) {
+        done({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      }
+    });
+    socket.addEventListener("error", () => done({ ok: false, error: "Neko DevTools connection failed" }));
+  });
+  return read;
+}
+
 type Handler = (req: ConnectLikeReq, res: ConnectLikeRes, next: () => void) => void;
 
 function sendJson(res: ConnectLikeRes, payload: unknown, status = 200): void {
@@ -111,6 +168,14 @@ export function createNekoApi(env: EnvReader): {
             sendJson(res, { ok: false, detail: error instanceof Error ? error.message : String(error) }, 502);
           }
         });
+      });
+      middlewares.use("/api/neko/inspect", (req, res, next) => {
+        if ((req.method ?? "GET") !== "GET") return next();
+        if (!isLoopback(req)) return sendJson(res, { ok: false, error: "Neko inspection is only available on this machine" }, 403);
+        const cdp = (env("NEKO_CDP_URL") || "http://127.0.0.1:9222").replace(/\/$/, "");
+        void nekoInspectNow(cdp)
+          .then((snapshot) => sendJson(res, snapshot, snapshot.ok ? 200 : 502))
+          .catch((error) => sendJson(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 502));
       });
       middlewares.use("/api/neko/status", (req, res, next) => {
         if ((req.method ?? "GET") !== "GET") {

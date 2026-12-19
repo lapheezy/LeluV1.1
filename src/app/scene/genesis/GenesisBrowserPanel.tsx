@@ -32,6 +32,7 @@ import MultiChatStore from "../../../core/multichat/MultiChatStore";
 import { bindMessage, ownerForTask } from "../../../core/multichat/TurnOwnership";
 import BrowserTool from "../../../core/browser/BrowserTool";
 import { assessAccess, AuthorizationQueue, type PendingAccess } from "../../../core/browser/AuthGate";
+import { assessNekoAccess, confirmNekoSession, type NekoSnapshot } from "../../../core/browser/NekoSignInGate";
 import { getEnvironment } from "../../../core/Environment";
 import AgentEventBus, { type AgentEvent, type AgentResultItem } from "../../../core/agent/AgentEvents";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
@@ -272,6 +273,16 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   // Chromium: Google, ChatGPT and other sites that refuse embedding render there).
   const [nekoClient, setNekoClient] = useState<string | null>(null);
   const [nekoNav, setNekoNav] = useState<{ url: string; ok: boolean; detail: string } | null>(null);
+  // Read the page Neko's Chromium currently shows (through the server, never exposing cookies).
+  const inspectNekoPage = useCallback(async (): Promise<NekoSnapshot> => {
+    try {
+      const response = await fetch("/api/neko/inspect", { signal: AbortSignal.timeout(7000) });
+      const payload = (await response.json().catch(() => ({ ok: false }))) as NekoSnapshot;
+      return { ...payload, ok: Boolean(response.ok && payload.ok) };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }, []);
   useEffect(() => {
     if (mode !== "neko" || nekoClient) return;
     void fetch("/api/neko/client")
@@ -282,14 +293,35 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   useEffect(() => {
     if (mode !== "neko" || !current || !/^https?:/i.test(current)) return;
     let live = true;
-    void fetch("/api/neko/navigate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: current }) })
-      .then((r) => r.json() as Promise<{ ok: boolean; detail: string }>)
-      .then((j) => live && setNekoNav({ url: current, ok: j.ok, detail: j.detail }))
-      .catch((e) => live && setNekoNav({ url: current, ok: false, detail: String(e) }));
+    void (async () => {
+      try {
+        const response = await fetch("/api/neko/navigate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: current }) });
+        const j = (await response.json().catch(() => ({}))) as { ok?: boolean; detail?: string };
+        const ok = response.ok && Boolean(j.ok);
+        if (!live) return;
+        setNekoNav({ url: current, ok, detail: j.detail ?? "" });
+        if (!ok) return;
+        // Let Chromium render the page, then check whether it is a sign-in wall
+        // (Freebuff account, expired session). If it is, pause beside the live view.
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        if (!live) return;
+        const snapshot = await inspectNekoPage();
+        if (!live || !snapshot.ok) return;
+        const verdict = assessNekoAccess(snapshot);
+        if (verdict.verdict === "auth-required") {
+          const pending = AuthorizationQueue.getInstance().request({ ...verdict, url: snapshot.url || current });
+          setPendingSource("neko");
+          setPendingAccess(pending);
+          setSummary(verdict.reason);
+        }
+      } catch (error) {
+        if (live) setNekoNav({ url: current, ok: false, detail: error instanceof Error ? error.message : String(error) });
+      }
+    })();
     return () => {
       live = false;
     };
-  }, [mode, current]);
+  }, [inspectNekoPage, mode, current]);
   useEffect(() => {
     try {
       KvStore.getInstance().set(TABS_KEY, { tabs: tabs.map(({ reader: _r, slow: _s, embeddable: _e, hintDismissed: _h, dormant: _d, ...t }) => t), activeId });
@@ -449,7 +481,37 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   const [reading, setReading] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
   const [pendingAccess, setPendingAccess] = useState<PendingAccess | null>(null);
+  const [pendingSource, setPendingSource] = useState<"reader" | "neko">("reader");
   const [resumingAccess, setResumingAccess] = useState(false);
+  // Retry: for the public reader this re-fetches the page; for the Neko path it
+  // reads Neko's own page again to confirm the session Heru created himself.
+  const retryPendingAccess = useCallback(async () => {
+    if (!pendingAccess) return;
+    setResumingAccess(true);
+    try {
+      if (pendingSource === "neko") {
+        const snapshot = await inspectNekoPage();
+        const confirmation = confirmNekoSession(snapshot, pendingAccess.url);
+        if (confirmation.ok) {
+          AuthorizationQueue.getInstance().cancel(pendingAccess.id);
+          setPendingAccess(null);
+          setSummary(confirmation.reason);
+        } else {
+          setSummary(confirmation.reason);
+        }
+        return;
+      }
+      const resumed = await AuthorizationQueue.getInstance().resume(pendingAccess.id);
+      if (resumed.ok) {
+        setPendingAccess(null);
+        setSummary("Access granted — reading it now.");
+      } else {
+        setSummary(resumed.reason);
+      }
+    } finally {
+      setResumingAccess(false);
+    }
+  }, [inspectNekoPage, pendingAccess, pendingSource]);
   const [research, setResearch] = useState<LiveResearch | null>(null);
 
   useEffect(() => {
@@ -590,6 +652,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
       const assessment = assessAccess(result);
       if (assessment.verdict === "auth-required") {
         const pending = AuthorizationQueue.getInstance().request(assessment);
+        setPendingSource("reader");
         setPendingAccess(pending);
         setSummary(assessment.reason);
         return;
@@ -768,7 +831,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
 
       {/* The page. NEKO mode is the LIVE Neko virtual browser session (m1k1o/neko). */}
       <div className="lbr-page" data-mode={mode}>
-        {pendingAccess ? (
+        {pendingAccess && !(mode === "neko" && pendingSource === "neko") ? (
           <div className="lbr-auth-pause" data-lelu-auth-pause role="alertdialog" aria-label="Sign-in needed">
             <span className="lbr-eyebrow">Paused · sign-in needed</span>
             <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
@@ -780,25 +843,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
               <a className="lbr-chip" href={pendingAccess.signInUrl} target="_blank" rel="noreferrer">Open {hostOf(pendingAccess.signInUrl)} to sign in ↗</a>
             ) : null}
             <div className="lbr-quick">
-              <button
-                type="button"
-                className="lbr-chip"
-                disabled={resumingAccess}
-                onClick={async () => {
-                  setResumingAccess(true);
-                  try {
-                    const resumed = await AuthorizationQueue.getInstance().resume(pendingAccess.id);
-                    if (resumed.ok) {
-                      setPendingAccess(null);
-                      setSummary("Access granted — reading it now.");
-                    } else {
-                      setSummary(resumed.reason);
-                    }
-                  } finally {
-                    setResumingAccess(false);
-                  }
-                }}
-              >
+              <button type="button" className="lbr-chip" disabled={resumingAccess} onClick={retryPendingAccess}>
                 {resumingAccess ? "Checking access…" : "I've signed in — retry"}
               </button>
               <button
@@ -816,7 +861,35 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
           </div>
         ) : null}
         {mode === "neko" && nekoUrl ? (
-          <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+          <div className="lbr-neko-stage" data-neko-stage data-neko-paused={pendingAccess && pendingSource === "neko" ? "true" : "false"}>
+            <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+            {pendingAccess && pendingSource === "neko" ? (
+              <div className="lbr-auth-pause lbr-auth-pause-side" data-lelu-auth-pause data-neko-pause role="alertdialog" aria-label="Sign-in needed">
+                <span className="lbr-eyebrow">Paused · sign in inside Neko</span>
+                <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
+                <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
+                <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
+                  Sign in yourself inside the live Neko view beside this card. LÉLU cannot sign in for you and never asks for, types or stores your password. When you are signed in, press retry.
+                </p>
+                <div className="lbr-quick">
+                  <button type="button" className="lbr-chip" data-neko-retry disabled={resumingAccess} onClick={retryPendingAccess}>
+                    {resumingAccess ? "Checking Neko…" : "I've signed in — retry"}
+                  </button>
+                  <button
+                    type="button"
+                    className="lbr-chip"
+                    onClick={() => {
+                      AuthorizationQueue.getInstance().cancel(pendingAccess.id);
+                      setPendingAccess(null);
+                      setSummary("Paused read cancelled.");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
         ) : active?.url && active.dormant ? (
           <div className="lbr-idle" data-lelu-browser-idle data-dormant>
             <h2>{active.title || host}</h2>
