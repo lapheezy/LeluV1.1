@@ -51,7 +51,7 @@ class ChatExpandStore {
   }
 
   get(): ChatExpandState {
-    return this.state;
+    return { ...this.state };
   }
 
   set(expanded: boolean): void {
