@@ -1,2 +1,2 @@
-status at 2026-12-19T00:26:44Z: full suite still running on head a4a42f4e; check-marks so far: 1080
+status at 2026-12-19T00:29:38Z: full suite still running on head a4a42f4e; check-marks so far: 2887 of about 4269 tests
 SUITE_EXIT not present yet
