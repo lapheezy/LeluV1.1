@@ -21,6 +21,9 @@ export NEKO_PUBLIC_URL="${NEKO_PUBLIC_URL:-/neko}"
 # Allows the iframe to auto-join as the non-admin user from the gated preview
 # (Heru's phone). Set to false to require the Neko password on every remote browser.
 export NEKO_ALLOW_PUBLIC_JOIN="${NEKO_ALLOW_PUBLIC_JOIN:-true}"
+# Low-rate JPEG fallback (/neko/frame.jpg) shown over the Neko iframe when WebRTC is blocked.
+export NEKO_FRAME_FALLBACK="${NEKO_FRAME_FALLBACK:-true}"
+export NEKO_FRAME_FILE="${NEKO_FRAME_FILE:-/tmp/neko-frames/frame.jpg}"
 export NEKO_PASSWORD="$NEKO_MEMBER_MULTIUSER_USER_PASSWORD"
 export NEKO_ADMIN_PASSWORD="$NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD"
 

@@ -34,6 +34,7 @@ import { bindMessage, ownerForTask } from "../../../core/multichat/TurnOwnership
 import BrowserTool from "../../../core/browser/BrowserTool";
 import { assessAccess, AuthorizationQueue, type PendingAccess } from "../../../core/browser/AuthGate";
 import { assessNekoAccess, confirmNekoSession, type NekoSnapshot } from "../../../core/browser/NekoSignInGate";
+import NekoFrameView from "./neko/NekoFrameView";
 import { getEnvironment } from "../../../core/Environment";
 import AgentEventBus, { type AgentEvent, type AgentResultItem } from "../../../core/agent/AgentEvents";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
@@ -273,6 +274,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   // whatever address is current inside Neko's own browser (it is a separate, real
   // Chromium: Google, ChatGPT and other sites that refuse embedding render there).
   const [nekoClient, setNekoClient] = useState<string | null>(null);
+  const [nekoFrames, setNekoFrames] = useState(false);
   const [nekoNav, setNekoNav] = useState<{ url: string; ok: boolean; detail: string } | null>(null);
   // Read the page Neko's Chromium currently shows (through the server, never exposing cookies).
   const inspectNekoPage = useCallback(async (): Promise<NekoSnapshot> => {
@@ -287,8 +289,11 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   useEffect(() => {
     if (mode !== "neko" || nekoClient) return;
     void fetch("/api/neko/client")
-      .then((r) => r.json() as Promise<{ url?: string }>)
-      .then((j) => setNekoClient(j.url ?? null))
+      .then((r) => r.json() as Promise<{ url?: string; frameFallback?: boolean }>)
+      .then((j) => {
+        setNekoClient(j.url ?? null);
+        setNekoFrames(Boolean(j.frameFallback));
+      })
       .catch(() => setNekoClient(null));
   }, [mode, nekoClient]);
   useEffect(() => {
@@ -931,7 +936,10 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
         {pendingAccess && signInStage ? (
           <div ref={stageRef} className="lbr-neko-stage" data-signin-stage data-signin-source={pendingSource} style={{ paddingRight: SIGNIN_CARD_W + 10 }}>
             {mode === "neko" && nekoUrl ? (
-              <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+              <div className="lbr-neko-live-wrap">
+                <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+                {nekoFrames ? <NekoFrameView /> : null}
+              </div>
             ) : active?.url ? (
               <iframe
                 key={`${active.id}:${active.url}:${active.nonce}:signin`}
@@ -965,7 +973,10 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
           </div>
         ) : mode === "neko" && nekoUrl ? (
           <div className="lbr-neko-stage" data-neko-stage>
-            <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+            <div className="lbr-neko-live-wrap">
+              <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
+              {nekoFrames ? <NekoFrameView /> : null}
+            </div>
           </div>
         ) : active?.url && active.dormant ? (
           <div className="lbr-idle" data-lelu-browser-idle data-dormant>

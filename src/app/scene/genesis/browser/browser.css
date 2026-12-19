@@ -43,6 +43,9 @@
 .lbr-page iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
 .lbr-neko-stage { position: relative; display: flex; gap: 10px; width: 100%; height: 100%; box-sizing: border-box; background: #05070f; }
 .lbr-page .lbr-neko-stage > iframe { position: relative; inset: auto; flex: 1 1 auto; min-width: 0; width: auto; height: 100%; }
+.lbr-neko-live-wrap { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden; background: #000; }
+.lbr-neko-live-wrap > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.lbr-neko-live-wrap > img.lbr-neko-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; z-index: 2; }
 .lbr-auth-pause.lbr-auth-pause-side { position: relative; inset: auto; flex: 0 0 clamp(240px, 34%, 340px); width: auto; height: 100%; z-index: 5001; padding: 14px 16px 20px; border-right: 1px solid rgba(196, 181, 253, 0.25); }
 .lbr-auth-pause-side h2 { font-size: clamp(20px, 2.4cqi, 28px); }
 .lbr-page[data-mode="signin"] { background: #05070f; }

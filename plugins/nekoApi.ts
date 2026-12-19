@@ -8,6 +8,7 @@
 
 import net from "node:net";
 import { request as httpRequest } from "node:http";
+import { readFileSync } from "node:fs";
 
 interface ConnectLikeReq {
   method?: string;
@@ -182,6 +183,22 @@ function attachNekoProxy(middlewares: { use: (path: string, handler: Handler) =>
   };
   middlewares.use("/neko", (req, res, next) => {
     const original = req.originalUrl ?? req.url ?? "";
+    const localPath = req.url ?? "";
+    if (localPath === "/frame.jpg" || localPath.startsWith("/frame.jpg?")) {
+      // Low-rate JPEG fallback captured from Neko's X display.
+      try {
+        const frame = readFileSync(env("NEKO_FRAME_FILE") || "/tmp/neko-frames/frame.jpg");
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "image/jpeg");
+        res.setHeader("Cache-Control", "no-store, max-age=0");
+        res.setHeader("X-Neko-Frame", "fallback");
+        res.setHeader("Content-Length", String(frame.byteLength));
+        (res as unknown as { end: (body: unknown) => void }).end(frame);
+      } catch {
+        sendJson(res, { ok: false, error: "Neko frame fallback is not ready" }, 503);
+      }
+      return;
+    }
     if (original === "/neko") {
       res.statusCode = 302;
       res.setHeader("Location", "/neko/");
@@ -255,7 +272,7 @@ export function createNekoApi(env: EnvReader): {
         const local = (isLoopback(req) || publicJoin) && pwd;
         const publicBase = (env("NEKO_PUBLIC_URL") ?? "").trim().replace(/\/$/, "");
         const base = publicBase || url;
-        sendJson(res, { configured: true, url: local ? `${base}/?usr=lelu&pwd=${encodeURIComponent(pwd)}` : base, autoJoin: Boolean(local) });
+        sendJson(res, { configured: true, url: local ? `${base}/?usr=lelu&pwd=${encodeURIComponent(pwd)}` : base, autoJoin: Boolean(local), frameFallback: env("NEKO_FRAME_FALLBACK") === "true" });
       });
       middlewares.use("/api/neko/navigate", (req, res, next) => {
         if (req.method !== "POST") return next();
