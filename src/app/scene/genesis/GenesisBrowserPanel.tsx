@@ -21,6 +21,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { LayoutGroup, motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import { chatWindowId, useGenesis, useGenesisState } from "./GenesisCore";
 import KvStore from "../../../core/storage/KvStore";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
@@ -487,6 +488,33 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
   // After Heru presses the sign-in button, the Browser window shows the real
   // sign-in page beside the card so he types his own username and password there.
   const [signInStage, setSignInStage] = useState(false);
+  // The sign-in card is rendered in a portal above every decoration (the LÉLU
+  // companion hologram is fixed at z 145, above module windows). It is anchored
+  // to the right side of the stage so it sits BESIDE the live video / page,
+  // never over it, and its retry/cancel buttons are always on top and clickable.
+  const SIGNIN_CARD_W = 320;
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [cardBox, setCardBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  useEffect(() => {
+    if (!signInStage || !pendingAccess) {
+      setCardBox(null);
+      return;
+    }
+    const measure = () => {
+      const node = stageRef.current;
+      if (!node) return;
+      const r = node.getBoundingClientRect();
+      setCardBox({ left: Math.max(0, r.right - SIGNIN_CARD_W), top: Math.max(0, r.top), width: SIGNIN_CARD_W, height: Math.max(120, r.height) });
+    };
+    measure();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (observer && stageRef.current) observer.observe(stageRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [pendingAccess, signInStage]);
   const clearPendingAccess = useCallback(() => {
     setPendingAccess(null);
     setSignInStage(false);
@@ -901,7 +929,7 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
           </div>
         ) : null}
         {pendingAccess && signInStage ? (
-          <div className="lbr-neko-stage" data-signin-stage data-signin-source={pendingSource}>
+          <div ref={stageRef} className="lbr-neko-stage" data-signin-stage data-signin-source={pendingSource} style={{ paddingRight: SIGNIN_CARD_W + 10 }}>
             {mode === "neko" && nekoUrl ? (
               <iframe src={nekoClient ?? nekoUrl} data-neko-live={nekoNav?.ok ? nekoNav.url : ""} data-neko-nav={nekoNav ? (nekoNav.ok ? "ok" : "failed") : ""} title="Neko virtual browser (m1k1o/neko)" allow="clipboard-read; clipboard-write; fullscreen; autoplay; camera; microphone" />
             ) : active?.url ? (
@@ -913,26 +941,27 @@ export default function GenesisBrowserPanel({ onClose: _onClose }: GenesisBrowse
                 referrerPolicy="no-referrer-when-downgrade"
               />
             ) : null}
-            <div className="lbr-auth-pause lbr-auth-pause-side" data-lelu-auth-pause data-neko-pause={pendingSource === "neko" ? "true" : undefined} data-signin-side role="alertdialog" aria-label="Sign-in needed">
-              <span className="lbr-eyebrow">Paused · sign in in the browser window</span>
-              <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
-              <p data-signin-rule style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>
-                Type your username and password in the browser window. LÉLU never sees or stores them.
-              </p>
-              <div className="lbr-quick lbr-quick-left">
-                <button type="button" className="lbr-chip lbr-chip-primary" data-signin-retry data-neko-retry={pendingSource === "neko" ? "true" : undefined} disabled={resumingAccess} onClick={retryPendingAccess}>
-                  {resumingAccess ? (pendingSource === "neko" ? "Checking Neko…" : "Checking access…") : "I've signed in — retry"}
-                </button>
-                <button type="button" className="lbr-chip" onClick={cancelPendingAccess}>
-                  Cancel
-                </button>
-              </div>
-              <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
-              <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
-                {pendingSource === "neko" ? "The live Neko view beside this card is the browser window. " : "The page beside this card is the browser window. "}
-                When you have typed your details and the page shows you are signed in, press retry.
-              </p>
-            </div>
+            {cardBox && typeof document !== "undefined" ? createPortal(
+              <div className="lbr-auth-pause lbr-auth-pause-side" style={{ position: "fixed", inset: "auto", left: cardBox.left, top: cardBox.top, width: cardBox.width, height: cardBox.height, zIndex: 2147483000 }} data-lelu-auth-pause data-neko-pause={pendingSource === "neko" ? "true" : undefined} data-signin-side role="alertdialog" aria-label="Sign-in needed">
+                <span className="lbr-eyebrow">Paused · sign in in the browser window</span>
+                <h2 style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff", textShadow: "0 1px 2px rgba(0,0,0,0.55)" }}>LÉLU needs you to sign in</h2>
+                <p data-signin-rule style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>
+                  Type your username and password in the browser window. LÉLU never sees or stores them.
+                </p>
+                <div className="lbr-quick lbr-quick-left">
+                  <button type="button" className="lbr-chip lbr-chip-primary" data-signin-retry data-neko-retry={pendingSource === "neko" ? "true" : undefined} disabled={resumingAccess} onClick={retryPendingAccess}>
+                    {resumingAccess ? (pendingSource === "neko" ? "Checking Neko…" : "Checking access…") : "I've signed in — retry"}
+                  </button>
+                  <button type="button" className="lbr-chip" onClick={cancelPendingAccess}>
+                    Cancel
+                  </button>
+                </div>
+                <p style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}>{pendingAccess.reason}</p>
+                <p className="lbr-muted" style={{ color: "#cbd5e1", WebkitTextFillColor: "#cbd5e1" }}>
+                  {pendingSource === "neko" ? "The live Neko view beside this card is the browser window. " : "The page beside this card is the browser window. "}
+                  When you have typed your details and the page shows you are signed in, press retry.
+                </p>
+              </div>, document.body) : null}
           </div>
         ) : mode === "neko" && nekoUrl ? (
           <div className="lbr-neko-stage" data-neko-stage>
