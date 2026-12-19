@@ -35,14 +35,32 @@ Vite rebuilt from head `8be893a` (`[build] LÉLU 8be893a ... at 2026-12-19T00:06
 ## Checks on final head `a4a42f4e`
 
 - `npx tsc -b --force`: **exit 0** (`part26-logs/part26-tsc.txt`).
-- `npm test` started in the background at ~00:19:45Z on head `a4a42f4e`; at the hard stop it had **not finished**, so no full-suite totals or exit status exist for this window. Progress log: `part26-logs/part26-full-partial.txt`.
-- No code or test edits were made by hand in this window; the only source commit is LÉLU's own applied commit `a4a42f4e`. The 14 inherited failures were not re-measured because the suite did not finish.
+- `npm test`: started 00:19:45Z on head `a4a42f4e` and finished 00:33:07Z (second window). **4270 tests, 4223 pass, 14 fail, 33 skipped, exit 1** (`part26-logs/part26-full.txt`).
+- The 14 failures are exactly the inherited set from `docs/missions/h1.21h-part20/README.md`; no new failure:
+  1. no workflow hands a provider credential to a build
+  2. the coat and catsuit handbags are their own nodes
+  3. the three sources are ordered per component, not per source
+  4. GenesisInterface does not render the placeholder overlay UI
+  5. GenesisInterface renders interactive controls for the living scene
+  6. the Universe composer passes documents to GenesisChat's real send path
+  7. each chat window owns one expandable control tab
+  8. V2's committed evidence matches the source as it is now
+  9. journal entries are well-formed and name playbooks that exist
+  10. every playbook step is runnable or an explicit instruction, and its script exists
+  11. the deltas do land, on their own, without anyone flushing
+  12. a finished turn is durable immediately, not in 250ms
+  13. streaming writes are coalesced, and a finished turn is durable
+  14. skipping is a remembered, first-class answer
+- The test count is 4269 + 1: the new test from LÉLU's applied commit `a4a42f4e` (`tests/measure-behaviour-no-arg.test.ts`) passes. No code or test edits were made by hand; the only source commit in this window pair is `a4a42f4e`.
 
 ## Slowest step
 
-Slowest completed step: the auto-started run `internal-mxtnyiy6-b6jon3`, about 11m50s (00:13:08Z to 00:24:59Z), including OpenRouter empty-answer retries/cooldown and 4 syntax-failing revision loops. The full suite was still running at the 25:00 stop (started 00:19:45Z; expected about 12–13 minutes alone, slower while the live run was active).
+Slowest step: the full suite, about 13m22s (00:19:45Z to 00:33:07Z, slower while the live run was active). The auto-started run `internal-mxtnyiy6-b6jon3` took about 11m50s (00:13:08Z to 00:24:59Z), including OpenRouter empty-answer retries/cooldown and 4 syntax-failing revision loops.
+
+## Second window — live auto-start proof attempt
+
+_See the end of this file for the second-window result._
 
 ## Needs from Heru
 
-- Another window to finish the full suite on `a4a42f4e` and confirm only the 14 inherited failures.
 - The auto-run provider behavior: OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` still returns empty choices at 6000 tokens on real selection prompts, and the resulting edit left a syntax error at `chatExpand.ts:89` across 4 revisions; Groq `openai/gpt-oss-120b` hit its daily token limit (TPD) during selection.
