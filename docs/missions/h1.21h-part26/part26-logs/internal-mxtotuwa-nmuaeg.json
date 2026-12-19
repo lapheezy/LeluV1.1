@@ -1,0 +1,23 @@
+{
+ "runId": "internal-mxtotuwa-nmuaeg",
+ "startedAt": 1797640650154,
+ "finishedAt": 1797640769709,
+ "trigger": {
+  "kind": "manual-goal",
+  "at": 1797640650151,
+  "taskFieldEmpty": true,
+  "pressed": true
+ },
+ "status": "awaiting-approval",
+ "summary": "Verified 1 file(s) in an isolated copy; application needs an authorized apply.real-project.",
+ "issue": "baseUrl() returns empty string when OPENCODE_BASE_URL is unset, silently producing relative URLs instead of failing fast.",
+ "plan": "baseUrl() silently returns an empty string when OPENCODE_BASE_URL is unset, producing broken relative URLs; change it to throw a descriptive error so the failure is immediate and clear.",
+ "filesChanged": [
+  "plugins/integration/opencode.ts"
+ ],
+ "revisions": 1,
+ "provider": "Groq",
+ "model": "qwen/qwen3.8-27b",
+ "diff": 0,
+ "patch": 0
+}

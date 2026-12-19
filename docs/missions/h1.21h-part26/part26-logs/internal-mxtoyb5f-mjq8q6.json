@@ -1,0 +1,23 @@
+{
+ "runId": "internal-mxtoyb5f-mjq8q6",
+ "startedAt": 1797640857843,
+ "finishedAt": 1797640915048,
+ "trigger": {
+  "kind": "manual-goal",
+  "at": 1797640857840,
+  "taskFieldEmpty": true,
+  "pressed": true
+ },
+ "status": "awaiting-approval",
+ "summary": "Verified 1 file(s) in an isolated copy; application needs an authorized apply.real-project.",
+ "issue": "getState returns the internal mutable state object, allowing callers to modify it directly",
+ "plan": "Return a shallow copy in get() to prevent external mutation of internal state",
+ "filesChanged": [
+  "src/app/scene/genesis/chat/chatExpand.ts"
+ ],
+ "revisions": 0,
+ "provider": "Groq",
+ "model": "openai/gpt-oss-120b",
+ "diff": 1,
+ "patch": 242
+}

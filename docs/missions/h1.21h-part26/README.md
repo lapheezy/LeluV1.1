@@ -59,8 +59,24 @@ Slowest step: the full suite, about 13m22s (00:19:45Z to 00:33:07Z, slower while
 
 ## Second window — live auto-start proof attempt
 
-_See the end of this file for the second-window result._
+Second window clock: started 2026-12-19T00:31:05Z, hard stop 2026-12-19T00:56:05Z. Vite rebuilt on head `0a2f1b03` (`[build] LÉLU 0a2f1b0 on h1-21g-lelu-c2 (development) at 2026-12-19T00:35:00.199Z`), log `part26-logs/part26-w2-vite.log`.
+
+### Probes (one call each)
+
+- OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free`, `reasoning_effort: low`, `max_tokens: 3000`: HTTP 200, 1386 ms, `"Hello!"`.
+- Groq `openai/gpt-oss-120b`, `max_tokens: 3000`: HTTP 200, 391 ms, `"Hello!"`.
+- Raw bodies: `part26-logs/part26-w2-probe-openrouter-raw.txt`, `part26-logs/part26-w2-probe-groq-raw.txt`, summary `part26-logs/part26-w2-probe-summary.txt`.
+
+### Runs in the page (no reload after the first start)
+
+1. `internal-mxtorbic-1505uo`: failed with `no edits` (issue: `LOOK_ALIASES` case-sensitive matching; provider Groq `qwen/qwen3.8-27b`).
+2. `internal-mxtotuwa-nmuaeg`: reached **awaiting your approval** on `plugins/integration/opencode.ts` with the task field empty, but its diff was empty (`diff: []`, `patch: ""`) and the page said `(no diff)`. `Approve and apply 1 file(s)` was pressed once; the app refused: `Run "internal-mxtotuwa-nmuaeg" has no changed files to apply.` No commit happened, and this run was the newest run (no newer active run existed). Screenshot: `part26-w2-before-approve.png`.
+3. `internal-mxtoyb5f-mjq8q6`: reached awaiting approval on `src/app/scene/genesis/chat/chatExpand.ts` with a real 242-byte patch (`return this.state` → `return { ...this.state }`) from Groq `openai/gpt-oss-120b`, task field empty. Screenshot: `part26-w2-awaiting-approval-apply.png`. `Approve and apply 1 file(s)` was pressed once with no reload. Result: `Applied 1 file(s) and committed d3248d75` (`d3248d750138c31fb82ddd2522a6e86884893504`), approval `local-dev:owner (local-development, ui-press)`. No 409.
+4. Auto-started run `internal-mxtp0yu8-k22jkr`: Vite log line `[self-engineering] auto cycle triggered at 2026-12-19T00:43:01.828Z after commit d3248d750138c31fb82ddd2522a6e86884893504 (run internal-mxtoyb5f-mjq8q6); task field empty, no button pressed`. The page showed `next cycle started by the loop after commit d3248d75 — she is choosing and reading`, task field empty, only the two normal buttons visible. Groq `openai/gpt-oss-120b` hit its daily token limit again at 00:43 (`Rate limit reached ... tokens per day (TPD): Limit 200000, Used 199193 ... try again in 7m17s`). The auto run edited `src/core/avatar/outfitCommand.ts` in its isolated copy at 00:43:31Z, then waited a long time on the model. Screenshot while it was still running: `part26-w2-auto-in-progress.png`.
+
+_Second-window outcome is appended at the very end of this file just before the stop._
 
 ## Needs from Heru
 
-- The auto-run provider behavior: OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` still returns empty choices at 6000 tokens on real selection prompts, and the resulting edit left a syntax error at `chatExpand.ts:89` across 4 revisions; Groq `openai/gpt-oss-120b` hit its daily token limit (TPD) during selection.
+- The auto-run provider behavior: OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` still returns empty choices at 6000 tokens on real selection prompts, and Groq `openai/gpt-oss-120b` hits its daily token limit (TPD) during selection.
+- A run can show `awaiting your approval` with `(no diff)` / empty `patch`, and then the apply refuses with `has no changed files to apply` (`internal-mxtotuwa-nmuaeg`); the run file still lists `filesChanged` and `status: awaiting-approval`.
