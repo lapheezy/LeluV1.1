@@ -124,3 +124,28 @@
 - Pictures: `evidence/wp06/20-neko-frame-fallback.jpg` (captured Neko desktop on Freebuff sign-in) and `evidence/wp06/21-app-neko-frame-fallback.png` (remote preview browser inside LÉLU's Browser showing the live low-rate Neko view). Stats: `evidence/wp06/neko-frame-fallback.json`.
 - `/api/neko/status` remains `configured:true, reachable:true, httpStatus:200`.
 - **Honest limit:** this phone view is a low-rate JPEG fallback (~1.4 fps), not WebRTC video; it has no audio. For full WebRTC video, supply reachable TURN credentials or expose UDP 52000. Freebuff authenticated session still needs Heru to sign in inside the Neko view.
+
+## Phone input and faster frame stream (2026-12-19, third window)
+
+### Defect 1 fixed: real touch and typing in LÉLU's own Neko view
+- Heru's iPhone taps did nothing because the old frame overlay had `pointer-events:none` and relied on the cross-origin Neko iframe. Neko v3's client JS in the unpacked rootfs sends mouse/key input only over its **WebRTC data channel** (`control/move`, `control/buttondown`, `control/keydown`, `control/scroll`); there is no HTTP mouse/keyboard input API in this running Neko. The iframe cannot deliver input when WebRTC has no path to the phone.
+- Added `deploy/neko/rootless/neko-input-daemon.py` + `input.sh`: a Unix-socket bridge inside the Neko rootfs that turns JSON commands into real XTest events on Neko's Xvfb display `:99.0` (libXtst is already in the image, as is `xdotool`). Neko's Chromium receives them like a local mouse and keyboard. `frames.sh` starts it.
+- `plugins/nekoApi.ts` adds `POST /api/neko/input` (`move`, `down`, `up`, `click`, `scroll`, `key`, `type`) and forwards to `/tmp/neko-input.sock`. Coordinates are clamped to 1280×720, text to 512 chars, and the body is never logged or stored. Enabled on loopback or when `NEKO_ALLOW_PUBLIC_JOIN=true`; can be turned off with `NEKO_INPUT_ENABLED=false`.
+- `NekoFrameView.tsx` now shows the frame and a transparent input layer above it. It maps touch/pointer coordinates from the displayed image to Neko's screen (desktop `contain`, phone `cover`), sends move/down/up for taps and drags, sends wheel as scroll buttons, and adds a keyboard bar under the frame: text field + Send, Enter, Tab, Backspace, Paste. Submitting sends the text as key events and clears the field immediately; LÉLU never reads or stores it. Paste reads the phone clipboard on the button press and types it in one go, or focuses the field if the browser refuses clipboard access.
+- Phone layout: the Neko panel fills the Browser page (measured 388×570 frame area + 388×89 keyboard bar inside a 390×844 viewport). On phones the frame uses `object-fit: cover` so the centred sign-in form is large instead of a thin strip between black bars; the side sign-in card is hidden and replaced by a compact retry/cancel strip. Desktop keeps `contain` and the side card.
+
+### Defect 2 fixed: speed from ~1.4 fps to 15.6 fps
+- `frames-capture.py`: one long-lived loop, XGetImage on `:99.0` up to 20 times a second, CRC32 comparison writes the raw frame only when the screen changed.
+- `frames-publish.mjs`: polls the raw file every 8 ms, swaps R/B, resizes to 960×540, encodes JPEG quality 55, writes atomically. Frame size ~19.7 KB; encode 30–50 ms.
+- `plugins/nekoApi.ts`: new `/neko/stream.mjpeg` (`multipart/x-mixed-replace; boundary=neko_frame`) pushes each new JPEG as soon as it is written; `/neko/frame.jpg` remains as a fallback. `NekoFrameView.tsx` uses the MJPEG stream and falls back to polling every 90 ms if the image errors.
+- Measured in a real phone-sized Playwright browser (390×844, `hasTouch`, `isMobile`, iPhone UA) through LÉLU's proxy: **15.6 fps** on `/neko/stream.mjpeg` over 5 s, **tap-to-frame-change 167 ms**, **submit-to-frame-change 170 ms**, **input round trip median 11.9 ms**. Full JSON: `evidence/wp06/neko-phone-latency.json`. The current Freebuff login page animates continuously, so unchanged-screen skips rarely fire on it; the skip is still active for static screens.
+
+### Touch proof in the real app
+- Playwright touch flow: open `http://127.0.0.1:3002/`, open Browser from the Command Palette, press **Neko live**, tap the Freebuff email box on the Neko picture, focus LÉLU's **Type here for Neko…** field, type `heru.phone.test+neko@example.com`, press Enter. LÉLU's field cleared to `""` right away.
+- A fresh `/neko/frame.jpg` from Neko's desktop shows the typed text in Freebuff's email box: `evidence/wp06/22-neko-phone-typed-email.jpg`. The phone view shows the same text inside LÉLU: `evidence/wp06/22-app-neko-phone-typed-email.png`. This is a real state change in Neko's Chromium, not a click counter.
+- Tests: Neko/auth/browser focused suite 23/23 pass, self-awareness suite 11/11 pass, `npx tsc -b --force` exit 0, `bash -n` on changed scripts passes.
+
+### What still does not work
+- Remote WebRTC video/audio on the phone is unchanged: still needs real TURN credentials (`NEKO_WEBRTC_ICESERVERS_JSON`) or public UDP 52000. This view is MJPEG with input and no audio.
+- Freebuff's "Verify you are human" and the real account sign-in still need Heru inside the live view.
+- The XTest bridge drives the one shared Neko display; it is protected only by the preview gate and `NEKO_ALLOW_PUBLIC_JOIN`. Set `NEKO_INPUT_ENABLED=false` to disable it.
