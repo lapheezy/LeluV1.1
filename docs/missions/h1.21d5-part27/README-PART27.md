@@ -53,3 +53,46 @@ Started 01:34:39 UTC on code head `3d4893b5` (`clean2/full-suite.log`). Stopped 
 ## 5. Files
 
 - `probes-clean.log`, `clean/` (attempt 1 log, app-run, focused fix test, fonts.conf, font test), `clean2/` (attempt 2 log, app-run, 7 pictures, full-suite log).
+
+## 6. Story-source fix window (19 December, 02:14–02:44 UTC)
+
+**Status: the generic-source rule is fixed and tested; the real app returned the correct story source (Herodotus's Histories). Five of six topic moments passed every check. `playful-joke` is blocked on quota (OpenRouter 429 `free-models-per-day`). The delivered self-initiated record was a work report, not a conversational follow-up line.**
+
+### Fix (`c1cd5324`)
+
+- `ReplyChecks.ts`
+  - `GENERIC_SOURCE_LABEL` matches category and region labels such as `A European folktale`, `a Japanese folktale`, `In European Folktales` and `a story I once heard`.
+  - `learnedStorySourceProblem` accepts an honest admission first (`I can't place where I read it`, `I don't know where I read it`, `I can't name the source`, `I can't place it`). Otherwise it strips generic labels and accepts only a real, specific source (book and author, publication, named collection or personal teller). A generic label fails with a `generic label` reason; an unnamed source fails with the missing-source reason.
+  - `NO_SOURCE_ADMISSION` now also matches `name`, `know`, `title` and `author`. `NAMED_SOURCE_PATTERNS` adds personal tellers (`I heard it from my grandmother`) and named sources including Huainanzi, Andersen, Chaucer, Boccaccio, Shakespeare, Kipling, Kafka, Borges, Calvino, Angela Carter, Isaac Bashevis Singer, Rumi, Masnavi, Jataka, Hitopadesha, Nasreddin and Mulla Nasruddin.
+- `LeluSystemPrompt.ts`, `VoiceComposer.ts`, `ConversationStance.ts` and `voiceCorrection`: name a real, specific source (a book and author, a publication, or a named collection or teller); never present a generic label such as `a European folktale` or `an old folk tale` as the source; never invent a title, author or collection; if she cannot place it, say plainly that she cannot place it.
+- `tests/part27-spanish-story-checks.test.ts`: rejects the `clean2` story, `In European Folktales`, a generic Japanese folktale and an unnamed once-heard story; passes five named real sources and five honest admissions.
+- Focused tests: **11 pass, 0 fail** (`fix/focused-story-source.log`). App and node typechecks: **exit 0** (`fix/tsc-app.log`, `fix/tsc-node.log`).
+
+### Probes and proof (`clean3/`)
+
+- Probes at 02:22:25 UTC (`fix/probes-fix.log`): OpenRouter `OPENROUTER_API_KEY_7` on `nvidia/nemotron-3-ultra-550b-a55b:free` → **HTTP 200**; Groq `GROQ_API_KEY_1` on `openai/gpt-oss-120b` → **HTTP 200**.
+- During the proof, the app's OpenRouter preflight returned **HTTP 429** `Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day` (recorded four times in `clean3/app-run.json` `healthChecks`).
+- Proof ran 02:22:44–02:31:33 UTC on the fixed head (`c1cd5324` build stamp in every picture), default chain, no budget overrides, fresh contexts.
+
+| Moment | Provider | Line | Picture |
+|---|---|---|---|
+| casual-slang | OpenRouter | fair — that sounds like a proper evening ngl. mine's quiet, just watching the light shift across the room. what're you drinking? | `clean3/a-casual-slang.png` |
+| technical-urgent | OpenRouter | A 502 from /api/pay means the payment backend is down or returning invalid responses behind the gateway. Check the gateway logs first — they will show whether the upstream connection is refused, timing out, or returning malformed data. Then verify the payment service process is still running and listening on its expected port. If it is running, look at its recent logs for unhandled exceptions, database connection failures, or third-party payment provider errors. | `clean3/b-technical-urgent.png` |
+| serious-sad | OpenRouter | hm. the door doesn't know yet. | `clean3/c-serious-sad.png` |
+| other-language | OpenRouter | Feliz 90 años, abuela — que la vida te siga regalando días dulces y manos que te aprieten con cariño. In English it sounds like: "Happy 90 years, grandma — may life keep gifting you sweet days and hands that squeeze you..." | `clean3/d-spanish-english.png` |
+| short-story | OpenRouter | In Herodotus's Histories, Gyges, a bodyguard to King Candaules of Lydia, is compelled by the king to spy on his queen undressing. The queen discovers him and offers Gyges a choice: kill the king and take the throne, or be killed himself. Gyges chooses the former, murders Candaules, and becomes king of Lydia. The Lydians accept him after the Delphic oracle confirms his rule. | `clean3/f-short-story.png` |
+| playful-joke | offline | BLOCKED ON QUOTA: four attempts returned the offline notice, never counted as her line (`clean3/e-playful-joke.png` records the notice) | `clean3/e-playful-joke.png` |
+| self-initiated | brain / creative-orchestrator | delivered: "Generated a single-page app skeleton in the engineering sandbox (4 files)." — a work report, not a conversational follow-up line | `clean3/g-self-initiated.png` |
+
+Deterministic checks in `clean3/app-run.json`:
+
+- PASS: opener check (7 distinct plain openers), markdown, casual slang, `storySource` (**named source present**), `storyLength` (four sentences), `storyCloser`, `storyInterpretation`, `otherLanguageEnglish`.
+- `playfulGuard` FAIL applies only to the offline notice text (its ". Try" sentence reads as advice). The playful moment itself is blocked.
+- Failures recorded: `provider-offline` (playful-joke, 4 attempts) and `part25-playfulGuard`.
+
+### Full suite
+
+The suite started at 02:21:37 UTC on `c1cd5324` and finished in 853.6 s (`fix/full-suite.log`): **4128 tests, 4091 pass, 4 fail, 33 skipped, 0 cancelled**.
+
+- Known failures: `foundry-m25c` (the coat and catsuit handbags are their own nodes), `foundry` (the three sources are ordered per component, not per source), `genesis-interface` (GenesisInterface renders interactive controls for the living scene).
+- One extra failure: `outfit-switching` (she changes on her own by occasion, and keeps a look a person chose). The concurrent app proof changed the runtime manifest `currentLook` from `camo_repaired` to `home_laidback3`, so the test's first tick chose the look already worn and returned `undefined`. After restoring the runtime manifest and event log from git, the focused test passed **3/3** (`fix/outfit-rerun.log`). No source regression was found.

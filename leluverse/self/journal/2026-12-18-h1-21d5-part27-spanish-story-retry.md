@@ -5,6 +5,7 @@ by: Buffy (Codebuff), with LÉLU
 commits:
   - 4777cea3
   - 3d4893b5
+  - c1cd5324
 playbooks: h1-21d5-part27-spanish-story-retry
 ---
 
@@ -89,3 +90,69 @@ When OpenRouter resets at 00:00 UTC (19:00 Heru time) or Groq is available
 again (cooldown ~22:44 UTC / daily reset ~01:40 UTC), rerun the seven-moment
 proof on the final head with the default chain and no budget overrides. Judge
 the voice and open all seven pictures.
+
+## Fix window (19 December, 02:14–02:44 UTC)
+
+Heru asked me to fix the story source rule after `clean2` showed “A European
+folktale” offered as the source.
+
+- `ReplyChecks.ts`: `GENERIC_SOURCE_LABEL` names category and region labels
+  such as “a European folktale”, “a Japanese folktale” and “In European
+  Folktales”. `learnedStorySourceProblem` now returns pass for an honest
+  admission (“I can't place where I read it”, “I don't know where I read it”,
+  “I can't name the source”, “I can't place it”). Otherwise it strips generic
+  labels and accepts only a real, specific source: a book and author, a
+  publication, a named collection or a personal teller. A generic label fails
+  with a message that says it is a generic label, and an unnamed source fails
+  with the normal source message. The admission pattern now also matches
+  “name”, “know”, “title” and “author”. The named-source list adds Huainanzi,
+  Andersen, Chaucer, Boccaccio, Shakespeare, Kipling, Kafka, Borges, Calvino,
+  Angela Carter, Isaac Bashevis Singer, Rumi, Masnavi, Jataka, Hitopadesha,
+  Nasreddin and Mulla Nasruddin.
+- `LeluSystemPrompt.ts`, `VoiceComposer.ts`, `ConversationStance.ts` and
+  `voiceCorrection` now ask for a real, specific source, forbid generic labels
+  and invented sources, and allow an honest “I cannot place it”.
+- `tests/part27-spanish-story-checks.test.ts` adds the `clean2` story as a
+  rejected generic label, `In European Folktales`, a generic Japanese folktale,
+  an unnamed “once heard a story”, five named-real-source cases and five honest
+  admission cases.
+- Focused tests at `c1cd5324`: 11 pass, 0 fail. App and node typechecks: exit 0.
+  Committed and pushed in `c1cd5324`.
+
+### Proof `clean3` (02:22:44–02:31:33 UTC)
+
+Probes at 02:22:25 UTC: OpenRouter `OPENROUTER_API_KEY_7` on
+`nvidia/nemotron-3-ultra-550b-a55b:free` returned **200**; Groq
+`GROQ_API_KEY_1` on `openai/gpt-oss-120b` returned **200**. During the proof,
+OpenRouter health preflight returned **429** `Rate limit exceeded:
+free-models-per-day` four times.
+
+Five topic moments came back real on OpenRouter in fresh contexts: casual-slang,
+technical-urgent, serious-sad, other-language and short-story. The short story
+was 4 sentences, ended on a story detail, and named **Herodotus's Histories**;
+`storySource`, `storyLength`, `storyCloser`, `storyInterpretation`,
+`otherLanguageEnglish`, opener check, markdown and casual slang all passed.
+
+`playful-joke` was **blocked on quota**: all four attempts returned the offline
+notice; the harness recorded `provider-offline` and did not count the notice as
+her line. The `playfulGuard` failure applies only to that notice text.
+
+The self-initiated moment delivered on attempt 1 with provider `brain` and
+model `creative-orchestrator`, but its text was “Generated a single-page app
+skeleton in the engineering sandbox (4 files).” That is a work report, not a
+conversational follow-up line. The clean2 run had the real follow-up line; this
+run does not.
+
+Evidence: `docs/missions/h1.21d5-part27/clean3/` (seven screenshots and
+`app-run.json`) and `fix/` (probes, logs).
+
+### Full suite
+
+The suite started at 02:21:37 UTC on `c1cd5324`, finished in 853.6 s, and
+recorded **4128 tests, 4091 pass, 4 fail, 33 skipped, 0 cancelled**
+(`fix/full-suite.log`). The 3 known failures are `foundry-m25c`, `foundry` and
+`genesis-interface`. The extra failure was `outfit-switching`: the concurrent
+proof changed the runtime manifest `currentLook` from `camo_repaired` to
+`home_laidback3`, so the first self-change tick chose the look already worn.
+After restoring the runtime manifest and event log from git, the focused test
+passed 3/3 (`fix/outfit-rerun.log`). No source regression was found.

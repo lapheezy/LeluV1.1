@@ -1,0 +1,11 @@
+✔ chat sentences become outfit commands; talk about clothes does not (3.314131ms)
+✔ a chat request switches her look through the real wardrobe, coat ↔ catsuit (144.447316ms)
+✔ she changes on her own by occasion, and keeps a look a person chose (144.914393ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 543.206936
