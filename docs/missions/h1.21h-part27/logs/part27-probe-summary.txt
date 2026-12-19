@@ -1,0 +1,2 @@
+OPENROUTER {"status":200,"ms":985,"finish_reason":"stop","content":"Hello!","error":null}
+GROQ {"status":200,"ms":221,"finish_reason":"stop","content":"Hello!","error":null}

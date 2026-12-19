@@ -1,0 +1,54 @@
+✔ a validated run is written to the real project and reads back identically (7.589731ms)
+✔ a target that changed since the run started is refused, not overwritten (2.395675ms)
+✔ a failure halfway through restores every file written before it (2.802489ms)
+✔ a completed apply can be reverted from its backups (2.321526ms)
+✔ an objective that creates a file that does not exist is no longer refused (19.650091ms)
+✔ an unparseable reply is kept and recovered by one bounded repair call (3.966182ms)
+✔ a truncated reply is classified as truncation, not as a permission failure (1.538276ms)
+✔ an edit that starts or ends mid-line is refused, not staged (0.381235ms)
+✔ a refused first edit set is fed back and repaired, not fatal (2.908187ms)
+✔ an edit that returns from module scope is refused before it is applied (0.468799ms)
+✔ an edit that uses a name above its declaration is refused with the declaration line (1.019022ms)
+✔ an anchored edit inside the function still applies (0.459963ms)
+▶ the gate compares an existing test file before and after
+  ✔ refuses the cbf1d0aa rewrite and names each removed assertion and test case (3.391424ms)
+  ✔ refuses an existing assertion changed in place, naming the old assertion (0.707427ms)
+  ✔ accepts an extended test file that keeps every old case and adds a new one (1.944689ms)
+  ✔ accepts a new test file with no before bytes (0.841388ms)
+✔ the gate compares an existing test file before and after (8.897365ms)
+▶ the cycle trigger is recorded
+  ✔ records an automatic start after a commit with its time (15.038298ms)
+✔ the cycle trigger is recorded (15.285792ms)
+▶ the workflow stops for a human decision on a rewritten test file
+  ✔ refuses the run, names the removed assertions, and uses no revision (3.209993ms)
+✔ the workflow stops for a human decision on a rewritten test file (3.419806ms)
+▶ an empty choice with finish_reason length is a lane refusal
+  ✔ records what it spent, halves the next ask and does not choose that lane the same way again (1.954748ms)
+✔ an empty choice with finish_reason length is a lane refusal (3.130023ms)
+▶ the fallback rung gets its own model and its own affordable tokens
+  ✔ does not end the run on a Groq empty choice when OpenRouter can answer, and never asks it for 6000 when it can afford 397 (28.434023ms)
+✔ the fallback rung gets its own model and its own affordable tokens (28.614611ms)
+▶ the workflow sizes every rung from the ledger, not only the chosen lane
+  ✔ sends a 397-token OpenRouter fallback next to the chosen Groq ask (5.598374ms)
+  ✔ does not treat an unlisted test file as existing when it is created (18.444579ms)
+✔ the workflow sizes every rung from the ledger, not only the chosen lane (24.308321ms)
+▶ a run with no real diff never enters awaiting approval
+  ✔ fails with 'no real diff' and lists no changed files when the revision restores the original bytes (18.965827ms)
+  ✔ still reaches awaiting approval when the edit changes the file for real (2.123535ms)
+✔ a run with no real diff never enters awaiting approval (22.520978ms)
+✔ a verified change stops at the owner's approval and is never applied (12.946463ms)
+✔ a real check failure is read, and one revision is driven by it (3.156763ms)
+✔ an edit to a file larger than the prompt window keeps the whole file (10.332278ms)
+✔ no relevant test file is a failure, not a green run (2.027504ms)
+✔ a model that chooses a path outside src/ or tests/ fails without writing anything (1.000206ms)
+✔ a provider refusal is Blocked with its real reason, not a crash (0.861537ms)
+✔ an edit whose search text does not match exactly once is rejected (2.365258ms)
+ℹ tests 31
+ℹ suites 7
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1608.824244
+FOCUSED_EXIT=0

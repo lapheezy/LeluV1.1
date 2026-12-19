@@ -1,0 +1,31 @@
+▶ a run with no real diff never enters awaiting approval
+  ✖ fails with 'no real diff' and lists no changed files when the revision restores the original bytes (18.723182ms)
+  ✔ still reaches awaiting approval when the edit changes the file for real (1.704889ms)
+✖ a run with no real diff never enters awaiting approval (21.780729ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.555711
+
+✖ failing tests:
+
+test at tests/h1-21h-part26-empty-diff-approval.test.ts:1:2853
+✖ fails with 'no real diff' and lists no changed files when the revision restores the original bytes (18.723182ms)
+  AssertionError [ERR_ASSERTION]: a run with an empty diff must never ask for approval
+      at TestContext.<anonymous> (/workspace/chats/cca064cd57735e6e7a228777/tests/h1-21h-part26-empty-diff-approval.test.ts:162:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'awaiting-approval',
+    expected: 'awaiting-approval',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+OLD_EXIT=1

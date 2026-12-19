@@ -1,0 +1,100 @@
+{
+ "runId": "internal-mxtq0ggg-9w3at2",
+ "startedAt": 1797642637648,
+ "finishedAt": 1797642905191,
+ "trigger": {
+  "kind": "manual-goal",
+  "at": 1797642637647,
+  "taskFieldEmpty": true,
+  "pressed": true
+ },
+ "status": "failed",
+ "error": "checks failed: test, test, test",
+ "summary": "The change did not pass its checks after 2 revision(s): test, test, test.",
+ "issue": "LOOK_ALIASES lookup is case-sensitive, causing \"Casual\" and \"casual\" to resolve differently",
+ "plan": "Normalize input to lowercase before alias lookup in the command parser to fix case-sensitive LOOK_ALIASES matching",
+ "filesChanged": [
+  "src/core/avatar/outfitCommand.ts",
+  "tests/setup.test.ts",
+  "tests/a-setup.test.ts"
+ ],
+ "revisions": 2,
+ "provider": "OpenRouter",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "diff": 3,
+ "patch": 1632,
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1230ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/core/avatar/outfitCommand.ts",
+   "exitCode": 0,
+   "durationMs": 1230
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ chat sentences become outfit commands; talk about clothes does not (3.22953ms) | ✖ a chat request switches her look through the real wardrobe, coat ↔ catsuit (0.805852ms) | ✖ she changes on her own by occasion, and keeps a look a person chose (0.395883ms) | ℹ tests 3 | ℹ suites 0 | ℹ pass 1 · acceptance refused [no-test-file]: No test command passed, so no assertion was proven to run.",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/outfit-switching.test.ts",
+   "exitCode": 1,
+   "durationMs": 823
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 54164ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 54164
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1340ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/core/avatar/outfitCommand.ts tests/setup.test.ts",
+   "exitCode": 0,
+   "durationMs": 1340
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ chat sentences become outfit commands; talk about clothes does not (3.171471ms) | ✖ a chat request switches her look through the real wardrobe, coat ↔ catsuit (0.790864ms) | ✖ she changes on her own by occasion, and keeps a look a person chose (0.436479ms) | ℹ tests 3 | ℹ suites 0 | ℹ pass 1 · acceptance refused [no-test-file]: No test command passed, so no assertion was proven to run.",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/outfit-switching.test.ts",
+   "exitCode": 1,
+   "durationMs": 669
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 55672ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 55672
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1306ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/core/avatar/outfitCommand.ts tests/setup.test.ts tests/a-setup.test.ts",
+   "exitCode": 0,
+   "durationMs": 1306
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "✔ chat sentences become outfit commands; talk about clothes does not (3.161252ms) | ✖ a chat request switches her look through the real wardrobe, coat ↔ catsuit (0.885652ms) | ✖ she changes on her own by occasion, and keeps a look a person chose (0.390152ms) | ℹ tests 3 | ℹ suites 0 | ℹ pass 1 · acceptance refused [no-test-file]: No test command passed, so no assertion was proven to run.",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/outfit-switching.test.ts",
+   "exitCode": 1,
+   "durationMs": 711
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 54353ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 54353
+  }
+ ]
+}

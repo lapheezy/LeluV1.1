@@ -1,0 +1,73 @@
+{
+ "runId": "internal-mxtprc27-juixy5",
+ "startedAt": 1797642212047,
+ "finishedAt": 1797642334649,
+ "trigger": {
+  "kind": "manual-goal",
+  "at": 1797642212040,
+  "taskFieldEmpty": true,
+  "pressed": true
+ },
+ "status": "awaiting-approval",
+ "summary": "Verified 1 file(s) in an isolated copy; application needs an authorized apply.real-project.",
+ "issue": "baseUrl() only strips one trailing slash, so a URL ending in multiple slashes still produces a double-slash in constructed URLs.",
+ "plan": "Change the regex in baseUrl() from /\\/$/ to /\\/+$/ so that all trailing slashes are stripped, not just one, preventing double-slash URLs when OPENCODE_BASE_URL ends with multiple slashes",
+ "filesChanged": [
+  "plugins/integration/opencode.ts"
+ ],
+ "revisions": 1,
+ "provider": "Groq",
+ "model": "qwen/qwen3.8-27b",
+ "diff": 1,
+ "patch": 304,
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 0ms",
+   "command": "(no files)",
+   "exitCode": 0,
+   "durationMs": 0
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 710ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/OpenCodeBackend.test.ts",
+   "exitCode": 0,
+   "durationMs": 710
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 52687ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 52687
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1347ms",
+   "command": "npx tsx scripts/syntax-check.mjs plugins/integration/opencode.ts",
+   "exitCode": 0,
+   "durationMs": 1347
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 651ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/OpenCodeBackend.test.ts",
+   "exitCode": 0,
+   "durationMs": 651
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 54494ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 54494
+  }
+ ]
+}
