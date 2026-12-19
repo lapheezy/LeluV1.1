@@ -4455,6 +4455,41 @@ export async function runInternalEngineering(
     const diff = await copy.diff(filesChanged);
     const patch = diff.map((entry) => entry.patch).join("\n");
     record({ actor: "lelu-tool-execution", action: "diff.produced", detail: `${diff.length} file(s), ${diff.reduce((sum, entry) => sum + entry.addedLines, 0)} added / ${diff.reduce((sum, entry) => sum + entry.removedLines, 0)} removed line(s).` });
+    /*
+     * A RUN WITH NO REAL DIFF IS NOT APPROVABLE (PART 26, THIRD WINDOW).
+     *
+     * `currentFiles` lists what was staged, not what actually changed: a
+     * revision that replaces lines with the same bytes (a confirmation) leaves
+     * the copy equal to the project. The page then showed awaiting approval
+     * with `(no diff)`, and the applier — which reads `diff` — refused with
+     * "has no changed files to apply". The state and the apply check must
+     * agree: an empty diff is a failed run with nothing to approve.
+     */
+    if (diff.length === 0) {
+      const staged = filesChanged.join(", ") || "no files";
+      record({
+        actor: "automated-validation",
+        action: "diff.empty",
+        detail: `The copy matches the project byte for byte (staged: ${staged}); there is no real diff to approve or apply.`,
+      });
+      return result({
+        status: "failed",
+        summary: `No real diff: ${staged} match the project unchanged, so there is nothing to approve or apply.`,
+        error: "no real diff",
+        failure: { kind: "no-edits", detail: `no real diff for ${staged}` },
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        filesChanged: [],
+        revisions,
+        diff,
+        patch,
+        baseHashes: {},
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
     record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the approval boundary; nothing was applied to the real project." });
 
     const approval: ApprovalRequest = {
