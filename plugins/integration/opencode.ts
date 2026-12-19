@@ -30,7 +30,7 @@ import type { AdapterHealth } from "../../src/core/integration/protocol.ts";
 const DEFAULT_TIMEOUT_MS = 8_000;
 const DISPATCH_TIMEOUT_MS = 120_000;
 
-function baseUrl(): string {
+export function baseUrl(): string {
   const raw = process.env.OPENCODE_BASE_URL?.trim();
   return raw ? raw.replace(/\/+$/, "") : "";
 }
