@@ -362,6 +362,11 @@
       "id": "pendant-bevel-p162",
       "script": "docs/missions/h1-59/engine/job_p162.py",
       "why": "P162 surface only on the accepted P161 outline: frame outer fillet 0.8, inner fillet 0.5, flat face z 3.95; hmesh gained dpoly2 (inner edge distance) and dz wall rings (frame seg 0.09 grid 0.10 27 rings, wall step 0.292; max single-edge dz 0.652 on the fillet); satin copper roughness 0.35, white background; glass inner oval groove 1.2 mm in, 0.4 deep; outline/glass/emblem/bail unchanged (mean 0.097, max 0.593); 55 watertight; guard pass. Gotchas: networkx missing so trimesh fix_normals fails when a mesh is not watertight (wrap in try); long wall slab needs dz rows or the side render shows steps; frame is slow (~110 s)."
+    },
+    {
+      "id": "pendant-height-p164",
+      "script": "docs/missions/h1-59/engine/job_p164.py",
+      "why": "P164 P163 bail U top moved to 40.0: tab 5.0 x 2.2, outer r2.2, base fillet 0.6 at body top 30.75, bore 2.6 x 6.2 y 33.0..39.2; ring torus wire 1.0 OD 3.6 centre (0,34.8,1.9) bottom 33.0 z gap 0.3; chain 63 links (1+31+31), 31 per strand pitch 2.0, link1 at (0,37.6,1.9) Q plane, strands z 1.9, strand rise 62.38; height 40.0; photo mean 0.097 max 0.593; 73 watertight; guard pass. Gotchas: height guard tolerance 0.1; update bore test points and link shadows when bail moves; chain_ring_hits stays >0 because link1 hooks the ring by design."
     }
   ]
 }
