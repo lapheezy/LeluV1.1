@@ -347,6 +347,11 @@
       "id": "pendant-polygon-p156",
       "script": "docs/missions/h1-59/engine/job_p156.py",
       "why": "P156 body = P152 clean averaged copper contour + Douglas-Peucker 1.0 mm (9 vertices), side corners r2.5, tip circle r1.2 tangent to lower edges (keeps y0), shoulder bends r0.8, neck 4.4 y32.5..34; width 19.38; glass = P149 teardrop uniform scale 0.767, min gap 1.200, top gap 8.856, side 1.484, corner max 3.596; emblem 0.84 margin 0.605; overall 22.0; 55 watertight; guard pass. Gotchas: fillet lowers a sharp tip (use explicit tangent circle); anchor glass above the inset tip or it sticks out of the V; guard key dp_vertices collides with a vector name, use dp_vertex_count."
+    },
+    {
+      "id": "pendant-one-scale-p157",
+      "script": "docs/missions/h1-59/engine/job_p157.py",
+      "why": "P157 one photo scale: copper bail base to tip (1336.4..3067 px) = 34.0 mm -> 0.019646 mm/px, origin x 935.0; same scale+origin for P152 clean copper body (DP 1.0 mm, 9 vertices, corners r2.5/r1.2, neck 4.4 y32.5..34) and P149 black glass contour in pixels (V<80 blob, mirror, sigma 6 px), no fit/clip; glass 15.953 wide, y 1.866..28.939; gaps top 5.061, tip 1.866, side 1.209, corner max 1.943, min 0.664 at y16.67; emblem 1.04 margin 0.650; overall 22.0; 55 watertight; guard pass. Gotcha: guard key dp_vertex_count gets overwritten by a vector later, use another key or patch JSON."
     }
   ]
 }
