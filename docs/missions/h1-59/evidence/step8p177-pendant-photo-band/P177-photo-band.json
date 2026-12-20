@@ -1,0 +1,97 @@
+{
+ "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+ "scale_mm_per_px": 0.019646,
+ "widest_row_y_mm": 9.75,
+ "rows": [
+  {
+   "y": 3,
+   "photo_copper_outer_half_mm": 3.12,
+   "photo_inner_rim_half_mm": 1.69,
+   "photo_band_mm": 1.43,
+   "body_contour_band_mm": 1.44,
+   "diff_mm": 0.01,
+   "note": ""
+  },
+  {
+   "y": 6,
+   "photo_copper_outer_half_mm": 6.01,
+   "photo_inner_rim_half_mm": 4.7,
+   "photo_band_mm": 1.32,
+   "body_contour_band_mm": 1.22,
+   "diff_mm": 0.1,
+   "note": ""
+  },
+  {
+   "y": 9,
+   "photo_copper_outer_half_mm": 8.86,
+   "photo_inner_rim_half_mm": 7.11,
+   "photo_band_mm": 1.75,
+   "body_contour_band_mm": 1.54,
+   "diff_mm": 0.21,
+   "note": ""
+  },
+  {
+   "y": 12,
+   "photo_copper_outer_half_mm": 11.04,
+   "photo_inner_rim_half_mm": 9.23,
+   "photo_band_mm": 1.81,
+   "body_contour_band_mm": 1.36,
+   "diff_mm": 0.45,
+   "note": "row crosses side lug/strip, photo band not usable"
+  },
+  {
+   "y": 15,
+   "photo_copper_outer_half_mm": 9.17,
+   "photo_inner_rim_half_mm": 7.8,
+   "photo_band_mm": 1.38,
+   "body_contour_band_mm": 0.96,
+   "diff_mm": 0.42,
+   "note": "row crosses side lug/strip, photo band not usable"
+  },
+  {
+   "y": 18,
+   "photo_copper_outer_half_mm": 8.13,
+   "photo_inner_rim_half_mm": 7.01,
+   "photo_band_mm": 1.12,
+   "body_contour_band_mm": 0.94,
+   "diff_mm": 0.18,
+   "note": ""
+  },
+  {
+   "y": 21,
+   "photo_copper_outer_half_mm": 6.8,
+   "photo_inner_rim_half_mm": 5.68,
+   "photo_band_mm": 1.12,
+   "body_contour_band_mm": 1.27,
+   "diff_mm": 0.15,
+   "note": ""
+  },
+  {
+   "y": 24,
+   "photo_copper_outer_half_mm": 5.09,
+   "photo_inner_rim_half_mm": 3.91,
+   "photo_band_mm": 1.18,
+   "body_contour_band_mm": 1.23,
+   "diff_mm": 0.05,
+   "note": ""
+  },
+  {
+   "y": 27,
+   "photo_copper_outer_half_mm": 3.06,
+   "photo_inner_rim_half_mm": 1.91,
+   "photo_band_mm": 1.16,
+   "body_contour_band_mm": 1.22,
+   "diff_mm": 0.06,
+   "note": ""
+  },
+  {
+   "y": 9.8,
+   "photo_copper_outer_half_mm": 10.77,
+   "photo_inner_rim_half_mm": 9.29,
+   "photo_band_mm": 1.47,
+   "body_contour_band_mm": 2.64,
+   "diff_mm": 1.17,
+   "note": "row crosses side lug/strip, photo band not usable"
+  }
+ ]
+}

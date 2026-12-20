@@ -407,6 +407,11 @@
       "id": "pendant-even-band-p175",
       "script": "docs/missions/h1-59/engine/job_p175.py",
       "why": "P175 = P174 geometry committed: P158 body with widest corners (+-10.18, 9.88) rounded r 4.0 (move 0.491 mm), top corners and bottom tip kept sharp (photo wins); glass T.buffer(-1.9) width 14.916 top 28.083 corner r 1.9; band min 1.898 median 1.90 max 3.493; emblem P169 scaled 14.916/15.953=0.93499 ratio 0.702 margin 0.893; real groove 0.5x0.3; bail 4.6x1.5 hole 3.0 bent 0.9; ring 3.4; halo 0.35; photo mean 0.101 max 0.593 (limits 0.15/0.8); 73 watertight; guard pass. Gotchas: photo glass trace and body trace cross, keep body master; do not round the sharp top/bottom corners (moves >0.65 mm and breaks seat/height); glass_top_ok compares with Gb.bounds[3] not the -1.9 target."
+    },
+    {
+      "id": "pendant-photo-band-p178",
+      "script": "docs/missions/h1-59/engine/job_p178.py",
+      "why": "P178 pendant: glass = photo glass contour 15.953 wide top 28.939 tip 1.866; body = photo body T union smooth graph x = glass hw(y) + photo band(y) (1.43 y3, 1.32 y6, 1.75 y9, 1.38 y15, 1.12 y18, 1.12 y21, 1.18 y24, 1.16 y27; floor 1.12, window 2.2..27.9); band rows within 0.15 of photo, horizontal 1.119..1.707; emblem P169 exact ratio 0.702 margin 1.584; body-to-photo mean 0.079 max 0.593; 40.0 x 9.5, 73 watertight; guard pass. Gotchas: photo band is measured as horizontal row width difference, not normal distance; normal offset by band value overshoots on sloped sides; widest row and lug band wider (lug is copper)."
     }
   ]
 }
