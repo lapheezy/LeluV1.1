@@ -107,6 +107,11 @@
       "id": "vest-membrane-d101",
       "script": "docs/missions/h1-59/engine/job_d101.py",
       "why": "Thick gel membrane vest: heightfield with rounded hole edges, big oval holes, fat drips, front/back seam-welded loop, declared hardware; Gouraud translucent lime render."
+    },
+    {
+      "id": "vest-maskfit-d102",
+      "script": "docs/missions/h1-59/engine/job_d102.py",
+      "why": "Gel membrane vest authored from reference mask: cut real mask holes, keep outer silhouette, shoulder bands bridge front/back, mid-grey wet-look render."
     }
   ]
 }
