@@ -66,3 +66,10 @@ Notes:
 - In Reader view, the same panel shows only plain extracted text: "FREEBUFF.COM · READER VIEW Sign in to Freebuff ... Continue with Google Continue with GitHub or Email Continue". It has no Cloudflare checkbox and cannot pass the human check.
 - Therefore the human check must be done in the live Neko view, not Reader view.
 - The Neko Chromium profile is persistent on disk, so a Freebuff sign-in completed inside Neko survives Chromium restarts as long as the rootfs profile directory is kept. Signing in on Heru's own phone browser does not copy cookies into Neko's separate server-side Chromium. The practical order is: use Neko live for the Freebuff sign-in now that the check passes, keep that profile, and use Heru's own phone browser for sites that work fine there.
+
+## Live view restored — 2026-12-20 21:18 UTC
+
+- Neko's Chromium (same desktop flags and `/home/neko/.config/chromium` profile), the frame/input bridge, Neko on :8080 and Vite on :3002 were still running. The old localhost.run tunnel (`d2c8d39bf61359.app.lhr.life`) had stopped and answered 502.
+- A new localhost.run tunnel was started: `ssh -R 80:127.0.0.1:3002 nokey@localhost.run`. New public URL: `https://b6c3adc04248ea.app.lhr.life/`.
+- Vite on :3002 was restarted with the new tunnel hostname in `LELU_ALLOWED_HOSTS` (plus the preview hostnames). `GET /`, `/neko/`, `/neko/frame.jpg`, `/neko/stream.mjpeg`, `/api/neko/status`, `/api/neko/client` and `/api/neko/inspect` all answered 200 over the public URL.
+- The page in Neko is `https://freebuff.com/login`, title "Sign in to Freebuff", with the Cloudflare "Verify you are human" checkbox visible in the live frame.
