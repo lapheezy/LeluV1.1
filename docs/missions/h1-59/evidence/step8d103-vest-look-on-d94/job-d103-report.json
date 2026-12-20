@@ -13,8 +13,10 @@
   "fresh front / three-quarter / top / front-vs-reference renders at ppm 2.0"
  ],
  "kept_from_source": [
-  "outer outline, deep scoop neck, shoulders, armholes, open sides/back",
-  "hole layout, bands, drip positions and lengths, hardware part geometry"
+  "outer outline, deep scoop neck, shoulder points, armholes, open sides/back",
+  "hole layout and bands",
+  "fat drip positions and lengths with bulb tips (from the D96 gel mesh)",
+  "note: the D96 gel mesh carries no separate hardware; hardware is a remaining gap"
  ],
  "geometry": {
   "watertight": true,
