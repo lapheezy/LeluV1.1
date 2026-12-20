@@ -50,5 +50,9 @@ open(p, "w").write("".join(out))
 PY
 fi
 
+# Use normal desktop browser settings for Chromium (persistent profile,
+# desktop user agent, SwiftShader WebGL, en-US, America/New_York).
+bash "$(dirname "$0")/desktop-chromium.sh"
+
 echo "unpacked into $ROOT (extracted size: $(du -sh "$ROOT" | cut -f1))"
 echo "next: bash deploy/neko/rootless/run.sh"

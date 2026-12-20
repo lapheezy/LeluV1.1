@@ -1,0 +1,67 @@
+# Neko desktop Chromium and Cloudflare human check — 2026-12-20
+
+## Result
+
+The Cloudflare "Verify you are human" check on `https://freebuff.com/login` **passed** in Neko's Chromium after the launch was changed to normal desktop-browser settings. One tap through the input bridge (`POST /api/neko/input` at Neko screen pixel 509,292) changed the widget to a green check with the text **"Success!"**. The result was still "Success!" after waiting 20 seconds (frame captured 19:59:22 UTC).
+
+Earlier, with the old flags (`--bwsi`, `--disable-gpu`, `--disable-software-rasterizer`, `--force-dark-mode`, `--disable-file-system`), the same tap produced "Verification failed. Retry".
+
+Pictures:
+
+- `neko-desktop-before-tap-2026-12-20.jpg` — sign-in page with the empty Cloudflare checkbox in the new desktop Chromium.
+- `neko-desktop-after-tap-20s-2026-12-20.jpg` — same page 20 seconds after the tap, widget shows "Success!".
+- `neko-app-browser-panel-login-2026-12-20.png` — LÉLU phone Browser panel showing the live Neko desktop view of the sign-in page.
+- `neko-app-browser-panel-neko-live-2026-12-20.png` — LÉLU phone Browser panel in Reader view showing plain text of the same page (no Cloudflare box, not interactive).
+
+## Chromium launch settings used
+
+Written to `$HOME/neko-root/etc/neko/supervisord/chromium.conf` by `deploy/neko/rootless/desktop-chromium.sh`.
+
+Environment added for the Chromium program:
+
+- `TZ="America/New_York"`
+- `LANG="en_US.UTF-8"`
+- `LANGUAGE="en_US"`
+- existing `HOME="/home/neko"`, `USER="neko"`, `DISPLAY=":99.0"`
+
+Flags passed to `/usr/bin/chromium` (supervisord command, with the user agent quoted as one argument):
+
+```text
+--no-sandbox
+--window-position=0,0
+--display=:99.0
+--user-data-dir=/home/neko/.config/chromium
+--user-agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36"
+--lang=en-US
+--accept-lang=en-US,en
+--no-first-run
+--no-default-browser-check
+--start-maximized
+--enable-gpu
+--ignore-gpu-blocklist
+--use-gl=angle
+--use-angle=swiftshader
+--enable-unsafe-swiftshader
+--enable-webgl
+--disable-dev-shm-usage
+--hide-crash-restore-bubble
+--remote-debugging-address=127.0.0.1
+--remote-debugging-port=9222
+--remote-allow-origins=*
+```
+
+Notes:
+
+- The persistent profile directory is `/home/neko/.config/chromium` (inside the rootfs at `$HOME/neko-root/home/neko/.config/chromium`; about 153 MB with existing history/cookies). `--bwsi` was removed so the profile is not treated as a guest/browse-without-sign-in session.
+- Removed old flags: `--bwsi`, `--force-dark-mode`, `--disable-file-system`, `--disable-gpu`, `--disable-software-rasterizer`.
+- No automation flags: no `--enable-automation`, no `--headless`, no HeadlessChrome in the user agent, no `--mute-audio`. `--remote-debugging-port=9222` is kept only for LÉLU's localhost `/api/neko/inspect` and `/api/neko/navigate` bridge.
+- Chromium version: `155.0.8059.79`. Output of `/json/version` confirmed `User-Agent` is the full desktop string above.
+- Neko's wrapper adds its own flags before these: `--show-component-extension-options --enable-gpu-rasterization --no-default-browser-check --disable-pings --media-router=0 --disable-dev-shm-usage --enable-remote-extensions --load-extension=` and then `--no-sandbox`.
+- After editing `chromium.conf`, `supervisorctl reread` and `supervisorctl update chromium` were required; killing Chromium alone restarted it with the old cached flags (observed).
+
+## App Browser panel
+
+- In Neko live mode, LÉLU's phone Browser panel shows the real Neko Chromium desktop with the Neko input bar (`Type here for Neko...`, Send/Tab/Backspace/Paste). The Cloudflare widget had not painted in the first captured frame right after opening, then appears in the live frame.
+- In Reader view, the same panel shows only plain extracted text: "FREEBUFF.COM · READER VIEW Sign in to Freebuff ... Continue with Google Continue with GitHub or Email Continue". It has no Cloudflare checkbox and cannot pass the human check.
+- Therefore the human check must be done in the live Neko view, not Reader view.
+- The Neko Chromium profile is persistent on disk, so a Freebuff sign-in completed inside Neko survives Chromium restarts as long as the rootfs profile directory is kept. Signing in on Heru's own phone browser does not copy cookies into Neko's separate server-side Chromium. The practical order is: use Neko live for the Freebuff sign-in now that the check passes, keep that profile, and use Heru's own phone browser for sites that work fine there.
