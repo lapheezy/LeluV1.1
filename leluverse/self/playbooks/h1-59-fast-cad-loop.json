@@ -307,6 +307,11 @@
       "id": "pendant-bail-open-vchain-p148",
       "script": "docs/missions/h1-59/engine/job_p148.py",
       "why": "P148 pendant: bail 5.0 wide y 34..40, 2.0 thick, outer capsule r 2.5, oval bore 3.8x4.6 at y 37.0; link 1 outer 3.2x2.4 wire 0.6 flat XY at (0,37,0) in bore (clearance 0.67-0.7); hole visible 80.3%; V strands 22+22 links at 10 deg, outer 3.2x2.4 wire 0.6 pitch 2.0 (touch), alternate 90 deg; link-link and link-ring intersection 0.0; ring kept P145; pendant 40.0, depth 9.5, frame 1.6, 55 watertight; strand rise 44.64 < 60 (only failed guard, committed per brief)."
+    },
+    {
+      "id": "vest-mask-trace-v125",
+      "script": "docs/missions/h1-58/engine/job_v125.py",
+      "why": "V125 vest: trace outer contour (300 pts) and all holes (60 pts, >=50 px2, >=2 mm from edge) from right panel of lelu-vest-mask-clean.png; scale 0.6532 mm/px to width 405 mm; 20 holes, largest 10656.5 mm2, smallest 22.2 mm2; 12 mm thick, top lip r 6, holes open through, band clipped at 6.5 mm; watertight 1 shell 0 nm edges; outline match mean 0.69 / max 4.60 mm; guard pass."
     }
   ]
 }
