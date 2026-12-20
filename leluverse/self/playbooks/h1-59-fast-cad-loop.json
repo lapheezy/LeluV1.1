@@ -382,6 +382,11 @@
       "id": "pendant-emblem-fill-p167",
       "script": "docs/missions/h1-59/engine/job_p167.py",
       "why": "P167 emblem sized from glass: W 7.976 T 28.939 B 1.866; apex y T-1.2=27.74, base y 13.9, circle centre (0,15.85); lines 0.75; fit k 0.945 on 0.92W base half and 0.80W circle radius to keep 0.6 margin (margin 0.616); width 14.62 = 0.916 of glass; glow weighted 0.72 bottom to 1.32 top; photo ratio measured 0.70 (568/812 px); height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: brief numbers (0.92W base + circle bottom 1.0 above glass bottom) cannot fit inside the teardrop with 0.6 margin; keep lines/margin fixed and scale k."
+    },
+    {
+      "id": "pendant-emblem-size-p168",
+      "script": "docs/missions/h1-59/engine/job_p168.py",
+      "why": "P168 emblem at photo size: circle centre (0,15.10) r 5.60, triangle base corners +-5.60 y 15.10, apex (0,22.80), vertical to circle bottom, inner arc rx4.80 ry2.41 y12.58; lines 0.75; corner width 11.20 = 0.702 of glass (outer 0.749); margin 1.584; apex 22.8; glow top-weighted; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: update both spec dict and guard keys for circle_r/base_half when changing emblem constants."
     }
   ]
 }
