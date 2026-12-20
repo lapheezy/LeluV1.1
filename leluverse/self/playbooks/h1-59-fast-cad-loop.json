@@ -137,6 +137,11 @@
       "id": "vest-layout2-d107",
       "script": "docs/missions/h1-59/engine/job_d107.py",
       "why": "Front gel panel from layout-d107.json only: mirrored B-spline outline, 12 exact ellipse holes, 14 bulb-tip drips, rounded sternum module, discs and buckles, 12 mm panel with 6 mm lips, wet render plus neck/lip zoom."
+    },
+    {
+      "id": "vest-sdf-d108",
+      "script": "docs/missions/h1-59/engine/job_d108.py",
+      "why": "Front gel panel from the clean mask via 8x signed distance field, Gaussian smoothing (~8 mm), 0.5 mm level set, 12 mm extrusion with 6 mm rounded lips, wet render plus neck/lip zoom."
     }
   ]
 }
