@@ -357,6 +357,11 @@
       "id": "pendant-top-3075-p161",
       "script": "docs/missions/h1-59/engine/job_p161.py",
       "why": "P161 raw photo copper contour (0.5 px smoothing, no simplification, 2000 pts, scale 0.019646 mm/px) with raw rows to y 29.9 then straight flare to flat top 4.6 wide at y 30.75 (photo copper top); bail seated 0.2 mm; tabs strip centre 15.30, module centre 12.15, outer +-11.0; glass raw 15.953 wide; emblem 1.04 margin 0.650; photo distance mean 0.097 max 0.593; frame gaps 0.857..2.613; overall 22.0; 55 watertight; guard pass. Gotcha: extend raw rows to 29.9 or the flare cuts the photo copper (max 0.754)."
+    },
+    {
+      "id": "pendant-bevel-p162",
+      "script": "docs/missions/h1-59/engine/job_p162.py",
+      "why": "P162 surface only on the accepted P161 outline: frame outer fillet 0.8, inner fillet 0.5, flat face z 3.95; hmesh gained dpoly2 (inner edge distance) and dz wall rings (frame seg 0.09 grid 0.10 27 rings, wall step 0.292; max single-edge dz 0.652 on the fillet); satin copper roughness 0.35, white background; glass inner oval groove 1.2 mm in, 0.4 deep; outline/glass/emblem/bail unchanged (mean 0.097, max 0.593); 55 watertight; guard pass. Gotchas: networkx missing so trimesh fix_normals fails when a mesh is not watertight (wrap in try); long wall slab needs dz rows or the side render shows steps; frame is slow (~110 s)."
     }
   ]
 }
