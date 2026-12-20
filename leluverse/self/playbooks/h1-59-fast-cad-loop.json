@@ -207,6 +207,11 @@
       "id": "pendant-watertight-p126",
       "script": "docs/missions/h1-59/engine/job_p126.py",
       "why": "P125 pendant body with clean boundary walls (strict triangle filter, dome tip erosion pair, largest-shell cleanup); five watertight bodies 40.0 x 25.0 x 9.5 mm and four opened renders."
+    },
+    {
+      "id": "pendant-shape-p127",
+      "script": "docs/missions/h1-59/engine/job_p127.py",
+      "why": "P127 pendant: 34 mm shield-teardrop body (tip r1.2, straight sides, widest 25 at y24, top arc r9), flat-faced bezel with 0.6 groove, glass dome +1.2 with reflection band, bail above top y34..40, ring OD 6 in open air; five watertight bodies 40.0 x 25.0 x 9.5 mm."
     }
   ]
 }

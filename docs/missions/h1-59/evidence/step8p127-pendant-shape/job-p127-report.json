@@ -1,0 +1,195 @@
+{
+ "job": "P127 pendant: shield-teardrop body 34 mm, flat-faced bezel, black glass dome, bail above top, jumper ring in open air",
+ "clock_start": "2026-12-20T15:32:11Z",
+ "spec": {
+  "height_mm": 40.0,
+  "body_height_mm": 34.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "widest_y_mm": 24.0,
+  "top_arc_radius_mm": 9.0,
+  "tip_radius_mm": 1.2,
+  "frame_mm": 1.6,
+  "gap_mm": 0.6,
+  "back_plate_mm": 1.1,
+  "bail": {
+   "width_mm": 8.5,
+   "height_mm": 6.0,
+   "y_range_mm": [
+    34.0,
+    40.0
+   ],
+   "thick_mm": 3.0,
+   "wall_mm": 1.2,
+   "bore_mm": [
+    6.0,
+    1.8
+   ],
+   "centre_y_mm": 37.0
+  },
+  "jumper_ring": {
+   "wire_mm": 1.8,
+   "od_mm": 6.0,
+   "centre_y_mm": 34.6,
+   "centre_z_mm": 3.8
+  },
+  "inset": {
+   "rim_z_mm": 3.55,
+   "crown_mm": 1.2,
+   "top_z_mm": 4.75
+  },
+  "bezel": {
+   "flat_width_mm": 0.9,
+   "outer_chamfer_mm": 0.5,
+   "inner_step_mm": 0.5,
+   "flat_top_z_mm": 3.95,
+   "groove_floor_z_mm": 3.45
+  },
+  "frame_top_z_mm": 4.75,
+  "back_z_mm": -4.75,
+  "materials": {
+   "copper": "C110, roughness 0.28 warm specular #c67c42, polished edge",
+   "black": "glossy #0b0b0e, roughness 0.03, tight specular + reflection band upper third"
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-frame",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 23768,
+   "volume_mm3": 1336.16,
+   "bounds_min": [
+    -12.533,
+    0.0,
+    -3.65
+   ],
+   "bounds_max": [
+    12.533,
+    34.0,
+    3.95
+   ]
+  },
+  {
+   "name": "part-black-inset",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 37880,
+   "volume_mm3": 2384.46,
+   "bounds_min": [
+    -10.28,
+    3.474,
+    -3.65
+   ],
+   "bounds_max": [
+    10.28,
+    31.8,
+    4.75
+   ]
+  },
+  {
+   "name": "part-back-plate",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 16432,
+   "volume_mm3": 531.53,
+   "bounds_min": [
+    -12.533,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    12.533,
+    34.0,
+    -3.65
+   ]
+  },
+  {
+   "name": "part-bail",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 5768,
+   "volume_mm3": 136.61,
+   "bounds_min": [
+    -4.25,
+    34.0,
+    -1.5
+   ],
+   "bounds_max": [
+    4.25,
+    40.0,
+    1.5
+   ]
+  },
+  {
+   "name": "part-jumper-ring",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 2048,
+   "volume_mm3": 33.15,
+   "bounds_min": [
+    -3.0,
+    31.6,
+    2.9
+   ],
+   "bounds_max": [
+    3.0,
+    37.6,
+    4.7
+   ]
+  }
+ ],
+ "overall_bounds": {
+  "min": [
+   -12.533,
+   0.0,
+   -4.75
+  ],
+  "max": [
+   12.533,
+   40.0,
+   4.75
+  ]
+ },
+ "guard": {
+  "height_mm": 40.0,
+  "width_mm": 25.07,
+  "depth_mm": 9.5,
+  "height_ok": true,
+  "width_ok": true,
+  "depth_ok": true,
+  "frame_mm": 1.6,
+  "frame_ok": true,
+  "bodies": 5,
+  "all_watertight": true,
+  "no_crystals_no_gem_drops": true,
+  "pass": true
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8p127-pendant-shape/P127-front.png",
+  "side": "docs/missions/h1-59/evidence/step8p127-pendant-shape/P127-side.png",
+  "three_quarter": "docs/missions/h1-59/evidence/step8p127-pendant-shape/P127-three-quarter.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8p127-pendant-shape/P127-front-vs-reference.png"
+ },
+ "seconds": 20.06
+}
