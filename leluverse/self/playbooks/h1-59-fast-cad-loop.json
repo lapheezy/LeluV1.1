@@ -402,6 +402,11 @@
       "id": "vest-hardware-v127",
       "script": "docs/missions/h1-58/engine/job_v127.py",
       "why": "V127 vest: V126 gel tubes + top-third 2.5 mm gaussian outer smoothing (jag 16.68->5.61 deg); 5 hardware parts sunk 0.05 mm into gel top: 2 chest discs d52x8 black + lime annulus r26..32, centre module 24x70x10 r6 with 14x18 leaf recess 0.5 and 3 lime dots, 2 waist boxes 34x66x12 r5; parts snapped to nearest gel inside 10 mm edge when target in a hole (chest L -120,443; R 126,439; waist L -148,175; R 160,231; module 0,333); guard pass (405, 20 holes, 5 parts gap 0, 11 bodies watertight, 0 non-manifold). Gotchas: paint order must split kinds==0 vs kinds>0; contours need align_closed to same point count."
+    },
+    {
+      "id": "pendant-even-band-p175",
+      "script": "docs/missions/h1-59/engine/job_p175.py",
+      "why": "P175 = P174 geometry committed: P158 body with widest corners (+-10.18, 9.88) rounded r 4.0 (move 0.491 mm), top corners and bottom tip kept sharp (photo wins); glass T.buffer(-1.9) width 14.916 top 28.083 corner r 1.9; band min 1.898 median 1.90 max 3.493; emblem P169 scaled 14.916/15.953=0.93499 ratio 0.702 margin 0.893; real groove 0.5x0.3; bail 4.6x1.5 hole 3.0 bent 0.9; ring 3.4; halo 0.35; photo mean 0.101 max 0.593 (limits 0.15/0.8); 73 watertight; guard pass. Gotchas: photo glass trace and body trace cross, keep body master; do not round the sharp top/bottom corners (moves >0.65 mm and breaks seat/height); glass_top_ok compares with Gb.bounds[3] not the -1.9 target."
     }
   ]
 }
