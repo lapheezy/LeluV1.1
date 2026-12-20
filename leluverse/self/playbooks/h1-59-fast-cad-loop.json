@@ -297,6 +297,11 @@
       "id": "pendant-ring-p145",
       "script": "docs/missions/h1-59/engine/job_p145.py",
       "why": "P145 pendant: ring only changed to wire 1.0, OD 3.4 (major 1.2, minor 0.5), centre (0,34.2,2.1), z 1.6..2.6, 0.4 mm gap to bail face; bail hole visible 100% (covered 0.000 of the bore window), ring/bail intersection 0.0; bail 4.4, depth 9.5, frame 1.6, ten watertight; guard pass."
+    },
+    {
+      "id": "pendant-chain-p146",
+      "script": "docs/missions/h1-59/engine/job_p146.py",
+      "why": "P146 pendant: add copper chain 21 oval links outer 3.0x2.2, wire 0.55 (tube r 0.275), centreline stadium straight 0.8 end radius 0.825, pitch 1.9 (tangent contact, gap 0.000), alternate ZY/XY planes at z 2.1, first link centre 35.5 through the ring hole (ring clearance 0.103), link 2 tangent on ring top; link-link and link-ring intersection 0.0, 0 inside hits; pendant 40.0 tall, bail 4.4, depth 9.5, frame 1.6; 31 watertight bodies; chain span 41.0, top y 75.0 (90 mm not possible with 21 links of 3.0); guard pass."
     }
   ]
 }
