@@ -56,6 +56,7 @@ Notes:
 - Removed old flags: `--bwsi`, `--force-dark-mode`, `--disable-file-system`, `--disable-gpu`, `--disable-software-rasterizer`.
 - No automation flags: no `--enable-automation`, no `--headless`, no HeadlessChrome in the user agent, no `--mute-audio`. `--remote-debugging-port=9222` is kept only for LÉLU's localhost `/api/neko/inspect` and `/api/neko/navigate` bridge.
 - Chromium version: `155.0.8059.79`. Output of `/json/version` confirmed `User-Agent` is the full desktop string above.
+- Runtime check in a temporary Neko tab (closed afterwards): `navigator.userAgent` = the desktop string above, `navigator.webdriver` = `false`, `navigator.language` = `en-US`, `Intl` timezone = `America/New_York`, WebGL renderer = `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`.
 - Neko's wrapper adds its own flags before these: `--show-component-extension-options --enable-gpu-rasterization --no-default-browser-check --disable-pings --media-router=0 --disable-dev-shm-usage --enable-remote-extensions --load-extension=` and then `--no-sandbox`.
 - After editing `chromium.conf`, `supervisorctl reread` and `supervisorctl update chromium` were required; killing Chromium alone restarted it with the old cached flags (observed).
 
