@@ -1,0 +1,55 @@
+{
+ "job": "D103 wet gel look on existing D96 / h1-58 gel vest geometry",
+ "clock_start": "2026-12-20T12:31:31Z",
+ "source_geometry": {
+  "file": "docs/missions/h1-59/evidence/step8d96-vest-looks/vest-gel-d96.stl",
+  "sha256": "f26bde0da50e6cb2220f15080d1eb946c6d3085cfec939c3222834d4b7933985",
+  "origin": "h1-58 web vest outline geometry as built in D97 (step8d96-vest-looks/vest-gel-d96.stl); D85 moulded STL renders as torn shards",
+  "note": "D94 commit 567ddb20 contains only the pendant job; no step8d94-vest directory exists. The vest geometry from h1-58/D85 is reused unchanged."
+ },
+ "changes_on_top_of_source": [
+  "wet translucent green shader: deep green base, transmission glow, broad sheen + tight lip specular, grazing edge glow",
+  "mid-grey background [105,108,102], gel alpha 0.90",
+  "fresh front / three-quarter / top / front-vs-reference renders at ppm 2.0"
+ ],
+ "kept_from_source": [
+  "outer outline, deep scoop neck, shoulders, armholes, open sides/back",
+  "hole layout, bands, drip positions and lengths, hardware part geometry"
+ ],
+ "geometry": {
+  "watertight": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 5700,
+  "volume_mm3": 1408512.3,
+  "bounds_min": [
+   -203.0,
+   59.6,
+   -214.26
+  ],
+  "bounds_max": [
+   203.0,
+   499.98,
+   8.0
+  ]
+ },
+ "overall_bbox_mm": [
+  406.0,
+  440.38,
+  222.26
+ ],
+ "saved_component_count": 1,
+ "all_components_watertight": true,
+ "stl": "docs/missions/h1-59/evidence/step8d103-vest-look-on-d94/vest-gel-d103.stl",
+ "stl_sha256": "f26bde0da50e6cb2220f15080d1eb946c6d3085cfec939c3222834d4b7933985",
+ "stl_bytes": 285084,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d103-vest-look-on-d94/D103-vest-front.png",
+  "three-quarter": "docs/missions/h1-59/evidence/step8d103-vest-look-on-d94/D103-vest-three-quarter.png",
+  "top": "docs/missions/h1-59/evidence/step8d103-vest-look-on-d94/D103-vest-top.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d103-vest-look-on-d94/D103-vest-front-vs-reference.png"
+ },
+ "seconds": 2.61
+}

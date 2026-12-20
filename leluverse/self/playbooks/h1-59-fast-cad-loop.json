@@ -112,6 +112,11 @@
       "id": "vest-maskfit-d102",
       "script": "docs/missions/h1-59/engine/job_d102.py",
       "why": "Gel membrane vest authored from reference mask: cut real mask holes, keep outer silhouette, shoulder bands bridge front/back, mid-grey wet-look render."
+    },
+    {
+      "id": "vest-look-on-existing-d103",
+      "script": "docs/missions/h1-59/engine/job_d103.py",
+      "why": "Look-only pass: load the existing D96 h1-58 gel vest STL unchanged and render wet translucent green on mid-grey (front, three-quarter, top, front vs reference)."
     }
   ]
 }
