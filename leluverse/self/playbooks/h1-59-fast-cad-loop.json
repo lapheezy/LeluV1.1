@@ -272,6 +272,11 @@
       "id": "pendant-full-lower-p139",
       "script": "docs/missions/h1-59/engine/job_p139.py",
       "why": "P139 pendant: fuller lower body from 3 Beziers (0,0)-(9.6,18)-(9.8,26.5)-(3,34), r1.2 tip, widest 20.0, width 19.45 at y18 and 15.84 at y11.3; emblem refit to 0.80 scale (margin 0.726, x +-5.49, y 11.1..22.9, line 0.44 mm); side parts follow, module overlap 1.735 keeps overall 25.08; 10 watertight bodies, guard pass."
+    },
+    {
+      "id": "pendant-trace-photo-p141",
+      "script": "docs/missions/h1-59/engine/job_p141.py",
+      "why": "P141 pendant: trace body outline from reference photo copper blob (largest blob, holes filled, right half mirrored about centre line, ring rows replaced by fitted upper line, module band interpolated, 200 pts, sigma 8 px). Photo ratio 0.6513, body 34.0 mm tall, 22.14 mm wide, scale 0.019647 mm/px, rotation 0; saved P141-outline-trace.json. Overlay match mean 0.022 / max 0.334 mm. Emblem 0.94, margin 0.612; 10 watertight; guard pass."
     }
   ]
 }
