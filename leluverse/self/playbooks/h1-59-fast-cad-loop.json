@@ -197,6 +197,11 @@
       "id": "vest-wet-d123",
       "script": "docs/missions/h1-59/engine/job_d123.py",
       "why": "D121 meshes with 0.8 mm noise plus 1.2 mm dimples relief faded at edges, Blinn-Phong wet shading, beveled raised parts, and 8 px/mm renders from a 24 px/mm 3x supersampled raster."
+    },
+    {
+      "id": "vest-smooth-edge-d124",
+      "script": "docs/missions/h1-59/engine/job_d124.py",
+      "why": "Rebuild the gel mesh from a 0.15 mm signed distance field with marching squares and 3 Chaikin passes, 0.6 mm boundary and 6 mm lip; same D123 relief, material, parts and render."
     }
   ]
 }
