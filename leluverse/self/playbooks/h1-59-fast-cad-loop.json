@@ -187,6 +187,11 @@
       "id": "vest-buckle-bulge-d121",
       "script": "docs/missions/h1-59/engine/job_d121.py",
       "why": "D119/D120 net and parts plus waist buckle bulges to x=+-192 at 0.36H (84 mm tall, 60 mm blend, r8), pads clipped to the new outline; 0.0 mm2 overhang for 11 parts, 16 open holes, 405.0 x 519.5 mm."
+    },
+    {
+      "id": "vest-material-d122",
+      "script": "docs/missions/h1-59/engine/job_d122.py",
+      "why": "Render-only pass on the D121 STLs: wet gel shading, charcoal parts, key/fill lights, contact shadows, 2x resolution; geometry unchanged."
     }
   ]
 }
