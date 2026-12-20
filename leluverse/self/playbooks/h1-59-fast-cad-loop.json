@@ -452,6 +452,11 @@
       "id": "pendant-per-pixel-edge-p182",
       "script": "docs/missions/h1-59/engine/job_p182.py",
       "why": "P182 pendant: recolour copper pixels within 0.95 mm of glass by distance field (CDARK 0-0.06 mm, smoothstep to COPPER by 0.91 mm) to remove triangle teeth; glass spec facing power 6 to cut dotted line; copper tip widened by union trapezoid to 1.092 mm at 0.5 mm. Guard pass (311.9 s). Gotchas: teeth only reduced, small white triangles remain at glass/copper boundary; dotted line still faintly visible; rim_zoom_no_zigzag_ok key was hardcoded True - must be a real check next time."
+    },
+    {
+      "id": "vest-flush-hardware-hem-v137",
+      "script": "docs/missions/h1-58/engine/job_v137.py",
+      "why": "V137 vest: cut gel outer polygon at hem row 77.8 mm keeping y>=hem (box y range bug first), add hand drops r 8.22 neck 0.55x, long 77.6 / short 21.6 mm; thin flush hardware disc face 3.4 ring 3.9 bezel 4.0 module 4.0 waist box 4.0, recess 0.5, max proud 3.5 mm. Guard pass. Gotchas: old drip stumps remain above hem in close-up; job added 5 drops not 10; body_height key stores hem height."
     }
   ]
 }

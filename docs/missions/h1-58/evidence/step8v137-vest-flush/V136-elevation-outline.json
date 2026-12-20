@@ -1,0 +1,68 @@
+{
+ "source": "refpack-02-front-elevation-standalone.jpg",
+ "reflection_cut_row_px": 1100,
+ "scale_mm_per_px": 0.48329,
+ "outer_w_px": 838.0,
+ "outer_h_px": 1085.0,
+ "width_mm": 405.0,
+ "total_height_mm": 524.4,
+ "hem_row_px": 937,
+ "body_height_mm": 446.1,
+ "holes_total": 38,
+ "holes_left": 19,
+ "hole_sizes_mm_big5": [
+  [
+   49.8,
+   86.0
+  ],
+  [
+   40.2,
+   74.2
+  ],
+  [
+   31.7,
+   77.9
+  ],
+  [
+   27.1,
+   73.9
+  ],
+  [
+   28.6,
+   65.6
+  ]
+ ],
+ "drip_count": 10,
+ "drop_radius_mm": 8.22,
+ "drip_long_mm": 77.6,
+ "drip_short_mm": 21.6,
+ "drip_roots_px": [
+  272,
+  324,
+  376,
+  492,
+  575
+ ],
+ "hardware_mm": {
+  "chest-disc-l": [
+   -129.5,
+   395.1
+  ],
+  "chest-disc-r": [
+   138.7,
+   393.6
+  ],
+  "centre-module": [
+   2.2,
+   247.4
+  ],
+  "waist-box-l": [
+   -175.4,
+   170.6
+  ],
+  "waist-box-r": [
+   172.1,
+   170.6
+  ]
+ }
+}
