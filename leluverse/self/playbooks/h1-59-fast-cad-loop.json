@@ -247,6 +247,11 @@
       "id": "pendant-shield-p134",
       "script": "docs/missions/h1-59/engine/job_p134.py",
       "why": "P134 pendant: shield outline from 2 cubic Beziers (0,0)-(9.6,27)-(3.0,34) mirrored, widest at shoulder y 27, straight sides, x scaled 1.0338 to 20.0 mm, r1.0 tip, neck 6.29; emblem redesigned (apex 22, base +-5.5, circle r5 y15) auto-fit 0.46 (lines 0.28 mm, margin 1.55); six watertight bodies, guard pass."
+    },
+    {
+      "id": "pendant-dome-p135",
+      "script": "docs/missions/h1-59/engine/job_p135.py",
+      "why": "P135 pendant: domed top Bezier (9.6,27)-(9.8,31.6)-(6.8,34)-(3.0,34) above the straight-sided shield, neck 7.11, widest 20.0, body 34; emblem margin lowered to 0.8 mm, auto-fit 0.58 (lines 0.35 mm, margin 0.832); six watertight bodies, guard pass."
     }
   ]
 }
