@@ -117,6 +117,11 @@
       "id": "vest-look-on-existing-d103",
       "script": "docs/missions/h1-59/engine/job_d103.py",
       "why": "Look-only pass: load the existing D96 h1-58 gel vest STL unchanged and render wet translucent green on mid-grey (front, three-quarter, top, front vs reference)."
+    },
+    {
+      "id": "vest-netfit-front-d104",
+      "script": "docs/missions/h1-59/engine/job_d104.py",
+      "why": "Front-only fused gel panel from the saved h1-58 net mask layout: smooth contours, real band widths, 12 mm rounded thickness, D96 bend, sternum and chest disc pads, wet green render beside reference."
     }
   ]
 }
