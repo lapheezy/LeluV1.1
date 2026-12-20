@@ -1,0 +1,174 @@
+{
+ "job": "P126 pendant body watertight: copper teardrop frame, black dome inset, bail, jumper ring, back plate",
+ "clock_start": "2026-12-20T15:27:09Z",
+ "spec": {
+  "height_mm": 40.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "top_arc_radius_mm": 12.5,
+  "frame_mm": 1.6,
+  "gap_mm": 0.6,
+  "back_plate_mm": 1.1,
+  "bail": {
+   "width_mm": 8.5,
+   "thick_mm": 3.0,
+   "bore_mm": 1.8,
+   "centre_y_mm": 37.0
+  },
+  "jumper_ring": {
+   "wire_mm": 1.8,
+   "od_mm": 5.0,
+   "centre_y_mm": 35.2
+  },
+  "inset": {
+   "rim_z_mm": 3.0,
+   "crown_mm": 1.2
+  },
+  "frame_top_z_mm": 4.75,
+  "back_z_mm": -4.75,
+  "materials": {
+   "copper": "C110, roughness 0.28 warm specular #c67c42",
+   "black": "glossy #0b0b0e, roughness 0.05, tight hot highlight"
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-frame",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 18240,
+   "volume_mm3": 1267.08,
+   "bounds_min": [
+    -12.5,
+    0.0,
+    -3.65
+   ],
+   "bounds_max": [
+    12.5,
+    40.0,
+    4.75
+   ]
+  },
+  {
+   "name": "part-black-inset",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 43976,
+   "volume_mm3": 3652.16,
+   "bounds_min": [
+    -10.3,
+    2.583,
+    -3.65
+   ],
+   "bounds_max": [
+    10.3,
+    37.8,
+    4.2
+   ]
+  },
+  {
+   "name": "part-back-plate",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 26368,
+   "volume_mm3": 779.46,
+   "bounds_min": [
+    -12.5,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    12.5,
+    40.0,
+    -3.65
+   ]
+  },
+  {
+   "name": "part-bail",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 5024,
+   "volume_mm3": 109.46,
+   "bounds_min": [
+    -4.25,
+    34.0,
+    -1.5
+   ],
+   "bounds_max": [
+    4.25,
+    40.0,
+    1.5
+   ]
+  },
+  {
+   "name": "part-jumper-ring",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 2048,
+   "volume_mm3": 25.25,
+   "bounds_min": [
+    -2.5,
+    32.7,
+    -0.9
+   ],
+   "bounds_max": [
+    2.5,
+    37.7,
+    0.9
+   ]
+  }
+ ],
+ "overall_bounds": {
+  "min": [
+   -12.5,
+   0.0,
+   -4.75
+  ],
+  "max": [
+   12.5,
+   40.0,
+   4.75
+  ]
+ },
+ "guard": {
+  "height_mm": 40.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "height_ok": true,
+  "width_ok": true,
+  "depth_ok": true,
+  "frame_mm": 1.6,
+  "frame_ok": true,
+  "bodies": 5,
+  "all_watertight": true,
+  "no_crystals_no_gem_drops": true,
+  "pass": true
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8p126-pendant-watertight/P126-front.png",
+  "side": "docs/missions/h1-59/evidence/step8p126-pendant-watertight/P126-side.png",
+  "three_quarter": "docs/missions/h1-59/evidence/step8p126-pendant-watertight/P126-three-quarter.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8p126-pendant-watertight/P126-front-vs-reference.png"
+ },
+ "seconds": 22.81
+}

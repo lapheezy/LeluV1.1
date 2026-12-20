@@ -202,6 +202,11 @@
       "id": "vest-smooth-edge-d124",
       "script": "docs/missions/h1-59/engine/job_d124.py",
       "why": "Rebuild the gel mesh from a 0.15 mm signed distance field with marching squares and 3 Chaikin passes, 0.6 mm boundary and 6 mm lip; same D123 relief, material, parts and render."
+    },
+    {
+      "id": "pendant-watertight-p126",
+      "script": "docs/missions/h1-59/engine/job_p126.py",
+      "why": "P125 pendant body with clean boundary walls (strict triangle filter, dome tip erosion pair, largest-shell cleanup); five watertight bodies 40.0 x 25.0 x 9.5 mm and four opened renders."
     }
   ]
 }
