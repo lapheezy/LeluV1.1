@@ -152,6 +152,11 @@
       "id": "vest-voronoi-d110",
       "script": "docs/missions/h1-59/engine/job_d110.py",
       "why": "Front gel panel as Voronoi cells from mirrored real hole centres: clip cells to mirrored mask outline, shrink 11 mm, 3 mm SDF blur, 0.5 mm level set, 12 mm panel with 6 mm lips, symmetry check and wet render."
+    },
+    {
+      "id": "vest-outline-round-d111",
+      "script": "docs/missions/h1-59/engine/job_d111.py",
+      "why": "D110 Voronoi net with a 9 mm disc opening on the mirrored outline only, 12 mm/9 mm disc closing on the gel to round junctions, 0.25 mm raster, 3 mm SDF blur, 12 mm panel with 6 mm lips."
     }
   ]
 }
