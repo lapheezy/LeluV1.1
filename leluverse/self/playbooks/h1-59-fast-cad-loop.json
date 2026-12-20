@@ -237,6 +237,11 @@
       "id": "pendant-neck-p132",
       "script": "docs/missions/h1-59/engine/job_p132.py",
       "why": "P132 pendant: Bezier outline (0,0)-(11.9,20.5)-(11.0,29.2)-(3.5,34.0) mirrored with flat 7.13 mm neck at y 34, x scaled 1.019 to widest 25.0 mm, tip r1.0; frame, glass, plate, bail, ring and emblem follow the outline (emblem auto-fit 0.60); six watertight bodies, guard pass."
+    },
+    {
+      "id": "pendant-slim-p133",
+      "script": "docs/missions/h1-59/engine/job_p133.py",
+      "why": "P133 pendant: slim 20 mm wide outline from P132 Beziers x-scaled 0.8152, shoulder smoothed above y 26, neck 6.17 mm, bail 7.0 and ring kept, emblem auto-fit at 0.46 (margin 1.51); six watertight bodies 40.0 x 20.0 x 9.5 mm, guard pass."
     }
   ]
 }
