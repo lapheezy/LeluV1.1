@@ -257,6 +257,11 @@
       "id": "pendant-sides-p136",
       "script": "docs/missions/h1-59/engine/job_p136.py",
       "why": "P136 pendant: added left 4.5x18 mm EEG SENSOR copper strip tilted 14.6 deg on the frame and right 8x14x3 mm module with two r1.2 slotted screws; text is a render overlay; 10 watertight bodies, overall 28.31 x 40.0 x 9.5 mm, guard pass."
+    },
+    {
+      "id": "pendant-side-fit-p137",
+      "script": "docs/missions/h1-59/engine/job_p137.py",
+      "why": "P137 pendant: 3x13 mm tilted EEG strip pressed 1.15 mm into the frame with EEG SENSOR cut 0.2 mm into the mesh (0.07 mm grid), 5.5x9 mm tilted module pressed 1.2 mm in with two r0.85 screws with 0.3 mm deep slots; 10 watertight bodies, overall 23.77 x 40.0 x 9.5 mm, guard pass."
     }
   ]
 }
