@@ -132,6 +132,11 @@
       "id": "vest-layout-d106",
       "script": "docs/missions/h1-59/engine/job_d106.py",
       "why": "Build the front gel panel from the given mm layout file: mirrored B-spline outline, 36 ellipse holes shrunk to keep 14 mm bands, 14 bulb-tip drips, sternum pad, discs and buckles, smooth 6 mm lips, wet render beside reference."
+    },
+    {
+      "id": "vest-layout2-d107",
+      "script": "docs/missions/h1-59/engine/job_d107.py",
+      "why": "Front gel panel from layout-d107.json only: mirrored B-spline outline, 12 exact ellipse holes, 14 bulb-tip drips, rounded sternum module, discs and buckles, 12 mm panel with 6 mm lips, wet render plus neck/lip zoom."
     }
   ]
 }

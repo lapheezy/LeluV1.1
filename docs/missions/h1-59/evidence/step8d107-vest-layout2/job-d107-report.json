@@ -1,0 +1,161 @@
+{
+ "job": "D107 front gel panel from fixed layout",
+ "clock_start": "2026-12-20T13:10:13Z",
+ "layout": {
+  "file": "docs/missions/h1-59/evidence/step8d107-vest-layout2/layout-d107.json",
+  "sha256": "429f0127449930e6ef6393099b57f6e8ba31dea6f6dd29b1686b9802051a2b93",
+  "width_mm": 405.0,
+  "height_mm": 430.0
+ },
+ "geometry": {
+  "width_mm": 405.0,
+  "thickness_mm": 12.0,
+  "lip_radius_mm": 6.0,
+  "holes": 12,
+  "holes_shrunk": 0,
+  "holes_moved": 0,
+  "drips": 14,
+  "hardware_bodies": 5,
+  "dropped_debris_faces": 0,
+  "surface_grid_mm": 1.5,
+  "x_scale_for_405": 1.01578
+ },
+ "bodies": [
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 176484,
+   "volume_mm3": 1071472.7,
+   "bounds_min": [
+    -202.54,
+    -20.71,
+    -6.09
+   ],
+   "bounds_max": [
+    202.46,
+    404.76,
+    6.09
+   ],
+   "name": "gel_panel"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 44,
+   "volume_mm3": 33349.8,
+   "bounds_min": [
+    -19.3,
+    184.0,
+    5.0
+   ],
+   "bounds_max": [
+    19.3,
+    280.0,
+    14.0
+   ],
+   "name": "sternum_module"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 256,
+   "volume_mm3": 10514.8,
+   "bounds_min": [
+    86.34,
+    280.7,
+    4.5
+   ],
+   "bounds_max": [
+    124.94,
+    319.3,
+    13.5
+   ],
+   "name": "chest_disc_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 256,
+   "volume_mm3": 10514.8,
+   "bounds_min": [
+    -124.94,
+    280.7,
+    4.5
+   ],
+   "bounds_max": [
+    -86.34,
+    319.3,
+    13.5
+   ],
+   "name": "chest_disc_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 44,
+   "volume_mm3": 11701.6,
+   "bounds_min": [
+    166.59,
+    126.0,
+    5.0
+   ],
+   "bounds_max": [
+    190.97,
+    174.0,
+    15.0
+   ],
+   "name": "waist_buckle_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 44,
+   "volume_mm3": 11701.6,
+   "bounds_min": [
+    -190.97,
+    126.0,
+    5.0
+   ],
+   "bounds_max": [
+    -166.59,
+    174.0,
+    15.0
+   ],
+   "name": "waist_buckle_L"
+  }
+ ],
+ "saved_component_count": 6,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  425.46,
+  21.09
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d107-vest-layout2/vest-front-d107.stl",
+ "stl_sha256": "5dedf35ed61e38f88fb41cbf3cfb7ced64d9adae6648d106f85611ab74601d7f",
+ "stl_bytes": 8856484,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d107-vest-layout2/D107-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d107-vest-layout2/D107-vest-front-vs-reference.png",
+  "zoom": "docs/missions/h1-59/evidence/step8d107-vest-layout2/D107-zoom-neck-lip.png"
+ },
+ "seconds": 32.05
+}
