@@ -172,6 +172,11 @@
       "id": "vest-shoulders-height-d116",
       "script": "docs/missions/h1-59/engine/job_d116.py",
       "why": "D110 Voronoi net with the outline above 0.62H replaced by the raised shoulder curve in the H frame; 30 holes, height 0.94H, guard passed."
+    },
+    {
+      "id": "vest-hardware-d117",
+      "script": "docs/missions/h1-59/engine/job_d117.py",
+      "why": "D116 gel net plus separate watertight hardware STLs (module, studs, leaf, discs with lime rings, buckles with tongues); parts searched up to 25 mm for an on-gel spot."
     }
   ]
 }
