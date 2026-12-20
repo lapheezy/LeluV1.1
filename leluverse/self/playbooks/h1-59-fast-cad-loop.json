@@ -282,6 +282,11 @@
       "id": "pendant-side-angle-p142",
       "script": "docs/missions/h1-59/engine/job_p142.py",
       "why": "P142 pendant: side parts follow sloping frame edges. Strip 2.6x11.0x1.1 r0.6 at y 23.72 (frame 10.5 wide), angle 31.72 deg from vertical, x -8.81..-1.27, overlap min 1.237; module 5.0x8.0x2.4 r0.6 at y 15.0, angle -13.94 deg, x 5.63..12.16, inset 2.8 (overlap 1.677) so max outside 2.437 <= 2.5; screws r0.85 0.3 proud, slot 0.3 deep along axis +-2.2; largest side-part distance to outline 2.437 mm; ten watertight; guard pass."
+    },
+    {
+      "id": "pendant-bail-fix-p143",
+      "script": "docs/missions/h1-59/engine/job_p143.py",
+      "why": "P143 pendant: flat neck 5.6 mm wide y 33..34 with smoothstep blend from y 30.2 (below 30.2 = P141 outline); bail 5.6 wide y 33..40, 3.0 thick, top r 2.8, base fillet r 1.2, bore 2.4x3.0 at 36.6; ring unchanged wire 1.2 OD 4.6 at (0,34.6,2.5), z gap 0.4, intersection 0.0; neck 5.6, depth 9.5, frame 1.6, ten watertight; guard pass."
     }
   ]
 }
