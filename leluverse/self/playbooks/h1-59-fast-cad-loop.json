@@ -212,6 +212,11 @@
       "id": "pendant-shape-p127",
       "script": "docs/missions/h1-59/engine/job_p127.py",
       "why": "P127 pendant: 34 mm shield-teardrop body (tip r1.2, straight sides, widest 25 at y24, top arc r9), flat-faced bezel with 0.6 groove, glass dome +1.2 with reflection band, bail above top y34..40, ring OD 6 in open air; five watertight bodies 40.0 x 25.0 x 9.5 mm."
+    },
+    {
+      "id": "pendant-spline-p128",
+      "script": "docs/missions/h1-59/engine/job_p128.py",
+      "why": "P128 pendant: closed cubic spline teardrop (14 mirrored right-half points, y stretched to 34 mm), flat bezel with stronger polished rim, narrow 7 mm bail with 1.5 mm fillet skirt above the body, 1.4 mm wire 5.4 mm OD ring through the bore in front; five watertight bodies 40.0 x 25.0 x 9.5 mm."
     }
   ]
 }
