@@ -222,6 +222,11 @@
       "id": "pendant-emblem-p129",
       "script": "docs/missions/h1-59/engine/job_p129.py",
       "why": "P129 pendant: P128 body plus raised luminous emblem on the black glass (triangle, circle, cross, lower arc, baseline; 0.7 mm lines, 0.25 proud, cyan-to-violet, 2 mm glow halo); emblem scaled 0.62 to keep 1.5 mm clear black margin; glass crown 0.95 so depth stays 9.5 mm; six watertight bodies."
+    },
+    {
+      "id": "pendant-outline-p130",
+      "script": "docs/missions/h1-59/engine/job_p130.py",
+      "why": "P130 pendant: body outline from three cubic Bezier segments mirrored, bottom point rounded r1.0, glass/frame/plate follow the new outline, emblem kept at 0.62, 1.4 mm wire 5.4 mm ring at z 1.9..3.3 centre (0,34.9) in front of the bail with a soft drop shadow; six watertight bodies, guard pass."
     }
   ]
 }
