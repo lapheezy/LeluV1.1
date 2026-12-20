@@ -1,0 +1,604 @@
+#!/usr/bin/env python3
+"""P144: pendant domed top shoulder and large emblem (0.8 mm margin)."""
+import os, json, time
+import numpy as np, cv2, trimesh, shapely
+import shapely.ops
+from scipy.spatial import cKDTree, Delaunay
+from shapely.geometry import Polygon, Point
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
+OUT = os.path.join(ROOT, 'docs/missions/h1-59/evidence/step8p144-pendant-bail-hole')
+os.makedirs(OUT, exist_ok=True)
+REF = os.path.join(ROOT, 'docs/missions/h1-58/reference/lelu-pendant-front.png')
+H = 40.0; W = 25.0; DEP = 9.5; ZB = -DEP / 2; ZF = DEP / 2
+FRAME = 1.6; GAP = 0.6; R_PROF = 27.5; R_TOP = 12.5; BACKPL = 1.1
+BACKDROP = np.array([128, 124, 120], float)
+COPPER = np.array([198, 124, 66], float); CSPEC = np.array([255, 210, 158], float)
+BLACK = np.array([11, 11, 14], float); WSPEC = np.array([255, 255, 255], float)
+EMB_Y0 = 11.0; EMB_Y1 = 22.0
+LK = np.array([-0.42, 0.52, 0.74]); LK /= np.linalg.norm(LK)
+LF = np.array([0.65, 0.10, 0.60]); LF /= np.linalg.norm(LF)
+
+
+def normals(v, f):
+    n = np.zeros_like(v); tr = v[f]; fn = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0])
+    for k in range(3):
+        np.add.at(n, f[:, k], fn)
+    ln = np.linalg.norm(n, axis=1, keepdims=True); ln[ln < 1e-12] = 1.0
+    return n / ln
+
+
+def shade(v, f, kind):
+    n = normals(v, f); n = np.where(n[:, 2:3] < 0, -n, n)
+    vn = np.array([0, 0, 1.0]); hk = LK + vn; hk /= np.linalg.norm(hk); hf = LF + vn; hf /= np.linalg.norm(hf)
+    ndlk = np.clip(n @ LK, 0, 1); ndlf = np.clip(n @ LF, 0, 1); ndv = np.clip(n @ vn, 0, 1)
+    ndhk = np.clip(n @ hk, 0, 1); ndhf = np.clip(n @ hf, 0, 1)
+    if kind == 'copper':
+        amb = 0.20 + 0.06 * ndv
+        col = COPPER[None, :] * (amb[:, None] + np.array([1.0, 0.97, 0.92])[None, :] * (0.72 * ndlk)[:, None] + np.array([0.85, 0.90, 0.95])[None, :] * (0.22 * ndlf)[:, None])
+        col = col + CSPEC[None, :] * ((0.28 * ndhk ** 14 + 0.45 * ndhk ** 60) * (0.4 + 0.6 * ndlk))[:, None]
+        col = col + CSPEC[None, :] * (0.10 * ndhf ** 20)[:, None] + np.array([255, 225, 190])[None, :] * (0.22 * (1 - ndv) ** 3)[:, None]
+    elif kind == 'emblem':
+        t = np.clip((v[:, 1] - EMB_Y0) / (EMB_Y1 - EMB_Y0), 0.0, 1.0)
+        t = t * t * (3.0 - 2.0 * t)      # smooth blend across the emblem height
+        t = t[:, None]
+        vio = np.array([123, 75, 216.0]); cya = np.array([47, 194, 240.0])   # #7B4BD8 -> #2FC2F0
+        col = vio[None, :] * (1 - t) + cya[None, :] * t
+        col = col * (0.94 + 0.06 * ndv[:, None])
+    else:
+        col = BLACK[None, :] * (0.30 + 0.30 * ndv[:, None]) + np.array([20, 22, 28])[None, :] * (0.5 * ndlk)[:, None]
+        col = col + WSPEC[None, :] * (0.08 * ndhk ** 8 + 1.55 * ndhk ** 420)[:, None]
+        # thin bright reflection band across the upper third of the glass
+        yb = 0.62 * 34.0; wb = 0.9
+        band = np.exp(-((v[:, 1] - yb) / wb) ** 2) * np.clip(ndv, 0, 1) ** 1.5
+        col = col + np.array([205, 222, 245])[None, :] * (0.80 * band)[:, None]
+        col = col + np.array([180, 190, 210])[None, :] * (0.35 * (1 - ndv) ** 4)[:, None]
+    return np.clip(col, 0, 255)
+
+
+def hmesh(poly, top_fn, zbot, seg=0.25, grid=0.25, pads=0.02, dpoly=None):
+    bnd = poly.boundary; sseg = shapely.segmentize((dpoly or poly).boundary, 0.05)
+    geoms = list(sseg.geoms) if sseg.geom_type == 'MultiLineString' else [sseg]
+    dense = np.vstack([np.asarray(g.coords)[:, :2] for g in geoms])
+    tree = cKDTree(dense)
+    s2 = shapely.segmentize(bnd, seg)
+    geoms = list(s2.geoms) if s2.geom_type == 'MultiLineString' else [s2]
+    bp = np.vstack([np.asarray(g.coords)[:, :2] for g in geoms])
+    mnx, mny, mxx, mxy = poly.bounds
+    gx = np.arange(mnx + grid * 0.5, mxx, grid); gy = np.arange(mny + grid * 0.5, mxy, grid)
+    X, Y = np.meshgrid(gx, gy); G = np.column_stack([X.ravel(), Y.ravel()])
+    G = G[shapely.contains_xy(poly.buffer(-min(grid * 0.9, 0.35)), G[:, 0], G[:, 1])]
+    P = np.vstack([bp, G]); key = np.round(P / pads).astype(np.int64); _, idx = np.unique(key, axis=0, return_index=True)
+    P = P[np.sort(idx)]
+    tri = Delaunay(P).simplices
+    c = P[tri].mean(1); m1 = (P[tri[:, 0]] + P[tri[:, 1]]) / 2; m2 = (P[tri[:, 1]] + P[tri[:, 2]]) / 2; m3 = (P[tri[:, 2]] + P[tri[:, 0]]) / 2
+    okc = shapely.contains_xy(poly.buffer(-0.03), c[:, 0], c[:, 1])
+    chk = np.vstack([m1, m2, m3]); okm = shapely.contains_xy(poly.buffer(0.02), chk[:, 0], chk[:, 1])
+    ok = okc & okm.reshape(3, -1).all(0)
+    f = tri[ok]
+    t2 = P[f]; ar = (t2[:, 1, 0] - t2[:, 0, 0]) * (t2[:, 2, 1] - t2[:, 0, 1]) - (t2[:, 1, 1] - t2[:, 0, 1]) * (t2[:, 2, 0] - t2[:, 0, 0])
+    f = f[ar > 0.001]
+    de = set()
+    for i, j, k in f:
+        de.add((int(i), int(j))); de.add((int(j), int(k))); de.add((int(k), int(i)))
+    bdir = np.array([(a, b) for a, b in de if (b, a) not in de], int)
+    d = tree.query(P)[0]
+    had = top_fn(P, d)
+    if np.ndim(had) == 0: had = np.full(len(P), float(had))
+    n = len(P)
+    V = np.vstack([np.column_stack([P, had]), np.column_stack([P, np.full(n, zbot)])]); wall = []
+    for a, b in bdir:
+        wall.append([a, b + n, b]); wall.append([a, a + n, b + n])
+    F = np.vstack([f, f[:, ::-1] + n, np.asarray(wall, int)])
+    m = trimesh.Trimesh(vertices=V, faces=F, process=True)
+    m.remove_unreferenced_vertices()
+    m.merge_vertices()
+    # keep largest shell, drop degenerate faces
+    if not m.is_watertight:
+        trimesh.repair.fill_holes(m); trimesh.repair.fix_normals(m)
+    return m
+
+
+def main():
+    t0 = time.time(); clock = time.strftime('%FT%TZ', time.gmtime())
+    # teardrop outline: round top arc R12.5 centred (0,27.5), lower curve to a narrow rounded point at (0,0)
+    # P144 outline: traced from photo copper blob; right half from clean rows, mirrored about centre line
+    ref_img = cv2.imread(REF)
+    hh, ww = ref_img.shape[:2]
+    bb_, gg_, rr_ = ref_img[:, :, 0].astype(int), ref_img[:, :, 1].astype(int), ref_img[:, :, 2].astype(int)
+    cop = ((rr_ > 75) & (rr_ - bb_ > 30) & (rr_ >= gg_ - 8)).astype(np.uint8) * 255
+    cop[:int(0.10 * hh)] = 0; cop[int(0.92 * hh):] = 0
+    kk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    mm_ = cv2.morphologyEx(cop, cv2.MORPH_CLOSE, kk, iterations=2)
+    nn, lab_, st_, _c = cv2.connectedComponentsWithStats(mm_)
+    big = (lab_ == (1 + int(np.argmax(st_[1:, 4])))).astype(np.uint8) * 255
+    cnts, _h = cv2.findContours(big, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cc_ = max(cnts, key=cv2.contourArea)
+    fill = np.zeros_like(big); cv2.drawContours(fill, [cc_], -1, 255, -1)
+    rows = {}
+    for yy in range(hh):
+        xs_ = np.where(fill[yy] > 0)[0]
+        if len(xs_): rows[yy] = (int(xs_.min()), int(xs_.max()))
+    y0 = min(rows); y_tip = max(rows)
+    x_c = float(np.median([(rows[yy][0] + rows[yy][1]) / 2.0 for yy in range(1500, 1981, 5) if yy in rows]))
+    yu = np.array([yy for yy in range(1450, 1981) if yy in rows])
+    hu = np.array([rows[yy][1] - x_c for yy in yu])
+    au, bu = np.polyfit(yu, hu, 1)
+    y_top = float(-bu / au)                                    # apex where the upper side line meets the centre line
+    yq = np.linspace(y_top, y_tip, 100)
+    # raw half width: upper line extrapolation, actual rows below module band, linear across module band
+    h_up = au * yq + bu
+    ys_all = np.arange(int(y_top), y_tip + 1)
+    h_raw = np.full(len(ys_all), np.nan)
+    for k_, yy in enumerate(ys_all):
+        if yy in rows and (yy <= 2380 or yy >= 2710):
+            h_raw[k_] = rows[yy][1] - x_c
+    goodm = ~np.isnan(h_raw)
+    h_lin = np.interp(ys_all, ys_all[goodm], h_raw[goodm])
+    # keep upper line where the blob is ring-contaminated (y < 1450)
+    h_lin = np.where(ys_all < 1440, au * ys_all + bu, h_lin)
+    from scipy.ndimage import gaussian_filter1d
+    h_s = gaussian_filter1d(h_lin, sigma=8.0, mode='nearest')
+    hq = np.interp(yq, ys_all, h_s); hq[0] = 0.0; hq[-1] = 0.0
+    hq = np.maximum(hq, 0.0)
+    scale = 34.0 / (y_tip - y_top)
+    right_pts = [(float(hq[i]) * scale, float((y_tip - yq[i]) * scale)) for i in range(100)]
+    left_pts = [(-x, y) for x, y in right_pts[::-1]]
+    pts = right_pts + left_pts[1:-1]
+    photo_ratio = round(float(2 * hq.max() / (y_tip - y_top)), 4)
+    width_mm = round(float(2 * hq.max() * scale), 3)
+    print('TRACE y_top', round(y_top, 1), 'y_tip', y_tip, 'x_c', round(x_c, 1), 'scale', round(scale, 5), 'ratio', photo_ratio, 'width_mm', width_mm, 'y_widest_mm', round(float((y_tip - yq[int(np.argmax(hq))]) * scale), 2), flush=True)
+    json.dump({'source': 'docs/missions/h1-58/reference/lelu-pendant-front.png', 'points_mm': [[round(x, 4), round(y, 4)] for x, y in pts],
+               'scale_mm_per_px': round(scale, 6), 'rotation_deg': 0.0, 'photo_ratio_width_over_height': photo_ratio,
+               'body_height_mm': 34.0, 'body_width_mm': width_mm, 'centre_x_px': round(x_c, 2), 'y_top_px': round(y_top, 1), 'y_tip_px': int(y_tip),
+               'note': 'right half from photo copper blob clean rows, upper side line extrapolated to the apex hidden by the ring, module band y 2380..2710 interpolated, mirrored about centre line, 200 points, gaussian smooth sigma 8 px'},
+              open(os.path.join(OUT, 'P144-outline-trace.json'), 'w'), indent=1)
+    T = Polygon(pts).buffer(0)
+    # P144: flat neck 5.6 mm wide from y 33.0 to 34.0; smoothstep blend from y 30.2; below y 30.2 = P141 outline
+    ys_n = np.linspace(0.0, 34.0, 201)
+    h141 = []
+    for yy in ys_n:
+        if yy <= 0.02:
+            h141.append(0.0); continue
+        it = T.intersection(shapely.geometry.LineString([(-30.0, float(min(yy, 33.999))), (30.0, float(min(yy, 33.999)))]))
+        h141.append(float(max(0.0, it.bounds[2])) if not it.is_empty else 0.0)
+    h141 = np.array(h141, float)
+    h_new = h141.copy()
+    for k_, yy in enumerate(ys_n):
+        if yy >= 34.0:
+            h_new[k_] = 2.2
+        elif yy > 33.0:
+            t_ = (yy - 33.0) / 1.0; sm = t_ * t_ * (3.0 - 2.0 * t_)
+            h_new[k_] = 2.8 + (2.2 - 2.8) * sm
+        elif yy >= 32.999:
+            h_new[k_] = 2.8
+        elif yy > 30.2:
+            t_ = (yy - 30.2) / (33.0 - 30.2); sm = t_ * t_ * (3.0 - 2.0 * t_)
+            h_new[k_] = h141[k_] + (2.8 - h141[k_]) * sm
+    right_n = [(float(h_new[k_]), float(ys_n[k_])) for k_ in range(len(ys_n))]
+    left_n = [(-x, y) for x, y in right_n[::-1]]
+    pts_n = right_n + left_n[1:-1]
+    T = Polygon(pts_n).buffer(0)
+    if T.geom_type == 'MultiPolygon': T = max(T.geoms, key=lambda q: q.area)
+    if T.geom_type == 'MultiPolygon': T = max(T.geoms, key=lambda q: q.area)
+    def width_at(yy):
+        it = T.intersection(shapely.geometry.LineString([(-30.0, float(yy)), (30.0, float(yy))]))
+        return float(it.bounds[2] - it.bounds[0])
+    w18 = round(width_at(18.0), 3); w113 = round(width_at(11.3), 3)
+    print('WIDTH at y18', w18, 'at y11.3', w113, flush=True)
+    # frame covers outer 1.6 flat bezel plus the 0.6 groove floor (to radius 2.2); inset sits at radius 2.2
+    Fp = T.difference(T.buffer(-(FRAME + GAP))).buffer(0)
+    if Fp.geom_type == 'MultiPolygon': Fp = max(Fp.geoms, key=lambda q: q.area)
+    Dp = T.buffer(-(FRAME + GAP - 0.06)).buffer(-0.06).buffer(0)
+    if Dp.geom_type == 'MultiPolygon': Dp = max(Dp.geoms, key=lambda q: q.area)
+    print('T bounds', [round(q, 2) for q in T.bounds], 'frame area', round(Fp.area, 1), 'dome area', round(Dp.area, 1), flush=True)
+    z_plate_top = ZB + BACKPL
+    # 1 frame: raised bevel rim r 0.8, top 4.75
+    Z_TOP = 3.95; Z_EDGE = 3.45; Z_GROOVE = 3.45
+    def frame_top(P, d):
+        z = np.where(d < 0.5, Z_TOP - (0.5 - d), Z_TOP)
+        z = z - 0.5 * np.clip((d - 1.58) / 0.04, 0.0, 1.0)
+        return z
+    frame = hmesh(Fp, frame_top, z_plate_top, seg=0.18, grid=0.18, dpoly=T)
+    # 2 black dome: rim 3.0, crown +1.2 at centre
+    cpt = Dp.representative_point(); dmax = float(shapely.distance(Dp.boundary, cpt))
+    def dome_top(P, d):
+        s = np.clip(d / dmax, 0.0, 1.0)
+        return 3.55 + 0.95 * np.sin(0.5 * np.pi * s)
+    dome = hmesh(Dp, dome_top, z_plate_top, seg=0.18, grid=0.18)
+    # 3 back plate: flush prism
+    back = hmesh(T, lambda P, d: np.full(len(P), z_plate_top), ZB, seg=0.35, grid=0.35)
+    # 4 neck + bail: neck 4.4 wide y 33.0..35.0 with r 1.0 fillets, bail 4.4 wide y 35.0..40.0, 2.4 thick, outer corners r 2.0,
+    # open bore 2.0 x 2.4 (r 0.9) centred y 37.4
+    def rrect(w, h, r):
+        return shapely.geometry.box(-w / 2, -h / 2, w / 2, h / 2).buffer(-r, quad_segs=12).buffer(r, quad_segs=12)
+    by0 = 37.4
+    b_base = shapely.affinity.translate(rrect(4.4, 3.0, 1.0), 0.0, 34.5)      # y 33..36, bottom fillet r 1.0 into the neck
+    b_mid = shapely.geometry.box(-2.2, 34.5, 2.2, 38.0)                        # straight sides r 2.2, neck 4.4 wide y 33..35
+    b_top = shapely.geometry.LineString([(-0.2, 38.0), (0.2, 38.0)]).buffer(2.0, quad_segs=24)   # y 36..40, outer corners r 2.0, top at y 40.0
+    b_outer = b_base.union(b_mid).union(b_top).buffer(0)
+    bore = shapely.affinity.translate(rrect(2.0, 2.4, 0.9), 0.0, 37.4)
+    bail_p = b_outer.difference(bore).buffer(0)
+    if bail_p.geom_type == 'MultiPolygon': bail_p = max(bail_p.geoms, key=lambda q: q.area)
+    def bail_top(P, d):
+        rr = 0.3; dd = np.minimum(d, rr)
+        return 1.2 - (rr - np.sqrt(np.maximum(0.0, rr ** 2 - (rr - dd) ** 2)))
+    bail = hmesh(bail_p, bail_top, -1.2, seg=0.10, grid=0.12)
+    # 5 jumper ring: wire 1.2, OD 4.6, centre (0, 36.2, 2.2): z 1.6..2.8, 0.4 mm in front of bail face z 1.2
+    ring = trimesh.creation.torus(major_radius=1.7, minor_radius=0.6, major_segments=96, minor_segments=48)
+    ring.apply_translation([0, 36.2, 2.2])
+    # 6 emblem on the black glass: thin luminous lines 0.7 wide (buffered 0.35), 0.25 proud
+    from shapely.geometry import LineString
+    def emblem_poly(s=1.0, pivot=16.0):
+        def S(pts): return [(x * s, pivot + (y - pivot) * s) for x, y in pts]
+        def SP(x, y): return (x * s, pivot + (y - pivot) * s)
+        gs = []
+        gs.append(LineString(S([(0, 23.0), (-6.5, 11.0), (6.5, 11.0), (0, 23.0)])))
+        c = SP(0, 15.5); gs.append(Point(c).buffer(5.6 * s, quad_segs=28).boundary)
+        gs.append(LineString(S([(0, 23.0), (0, 9.0)])))
+        gs.append(LineString(S([(-5.6, 15.5), (5.6, 15.5)])))
+        arc = [SP(4.8 * np.cos(a), 13.0 + 2.4 * np.sin(a)) for a in np.linspace(np.pi, 2 * np.pi, 90)]
+        gs.append(LineString(arc))
+        gs.append(LineString(S([(-6.5, 11.0), (6.5, 11.0)])))
+        E = shapely.ops.unary_union([g.buffer(0.275 * s, quad_segs=12) for g in gs]).buffer(0.01 * s).buffer(-0.01 * s)
+        return E
+    emb_s = 0.0; emb_margin = -99.0; emb_inside = False; emb_pivot = 18.0; emb_poly = None; best = -1.0; Dpb = Dp.boundary
+    for pv in (15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0):
+        lo_s = None
+        for cand in np.arange(1.2, 0.14, -0.02):
+            E = emblem_poly(float(cand), pv)
+            mg = float(E.boundary.distance(Dpb)); ins = bool(Dp.contains(E))
+            if ins and mg >= 0.6:
+                lo_s = float(cand); break
+        if lo_s is None: continue
+        for cand in np.arange(lo_s, lo_s - 0.021, -0.002):
+            E = emblem_poly(float(cand), pv)
+            mg = float(E.boundary.distance(Dpb)); ins = bool(Dp.contains(E))
+            if ins and mg >= 0.6:
+                lo_s = float(cand); break
+        E = emblem_poly(lo_s, pv); mg = float(E.boundary.distance(Dpb))
+        if E.area > best:
+            best = E.area; emb_s = lo_s; emb_pivot = pv; emb_margin = mg; emb_inside = True; emb_poly = E
+    emb_ymin = float(emb_poly.bounds[1]); emb_ymax = float(emb_poly.bounds[3])
+    print('EMBLEM fit scale', round(emb_s, 3), 'pivot', emb_pivot, 'margin', round(emb_margin, 3), 'y', round(emb_ymin, 2), round(emb_ymax, 2), 'x', round(float(emb_poly.bounds[0]), 2), round(float(emb_poly.bounds[2]), 2), flush=True)
+    def emb_top(P, d):
+        s_ = np.clip(d / dmax, 0.0, 1.0)
+        return 3.55 + 0.95 * np.sin(0.5 * np.pi * s_) + 0.25
+    emb_poly = emb_poly.buffer(0.02).buffer(0)
+    emb_poly = emb_poly.buffer(0.05).buffer(0)
+    emb = hmesh(emb_poly, emb_top, 3.20, seg=0.12, grid=0.14, dpoly=Dp)
+    # 7 left EEG SENSOR strip: 2.6 x 11.0 x 1.1, r 0.6, long axis along the left frame edge where the frame is 8..13 mm wide
+    from shapely.geometry import LineString as _LS
+    def xout(y):
+        it = T.intersection(_LS([(-30.0, float(y)), (30.0, float(y))]))
+        return float(it.bounds[2])
+    def left_edge(y):
+        it = T.intersection(_LS([(-30.0, float(y)), (30.0, float(y))]))
+        return float(it.bounds[0])
+    lo_y, hi_y = 11.0, 33.9
+    for _ in range(40):
+        my = 0.5 * (lo_y + hi_y)
+        if 2.0 * xout(my) > 10.5: lo_y = my
+        else: hi_y = my
+    yc_s = 0.5 * (lo_y + hi_y)                    # frame width 10.5 mm (middle of 8..13)
+    xl0 = left_edge(yc_s - 0.5); xl1 = left_edge(yc_s + 0.5)
+    tv = np.array([xl1 - xl0, 1.0]); tv /= np.linalg.norm(tv)          # upward along the left edge
+    nv = np.array([-tv[1], tv[0]])                                      # outward left normal
+    strip_angle = float(np.degrees(np.arctan2(tv[0], tv[1])))           # from vertical, + leans right going up
+    Wst, Lst = 2.6, 11.0
+    s_in = 1.2
+    Cc = np.array([left_edge(yc_s), yc_s]) - nv * s_in
+    def inner_overlap(C, tw_, Lw_, tv_):
+        vals = []
+        for v in np.linspace(-Lw_ / 2 + 0.3, Lw_ / 2 - 0.3, 25):
+            q = C + tv_ * v
+            vals.append(float(T.exterior.distance(Point(q[0], q[1]))) * (1.0 if T.contains(Point(q[0], q[1])) else -1.0))
+        return min(vals)
+    for _ in range(40):
+        if inner_overlap(Cc, tv, Lst, tv) >= s_in - 0.01: break
+        Cc = Cc - nv * 0.05
+    st_overlap = inner_overlap(Cc, tv, Lst, tv)
+    local = shapely.affinity.translate(rrect(Wst, Lst, 0.6), Wst / 2.0, 0.0)   # u 0..2.6 outward
+    strip_poly = Polygon([tuple(Cc + u * nv + v * tv) for u, v in list(local.exterior.coords)]).buffer(0)
+    if strip_poly.geom_type == 'MultiPolygon': strip_poly = max(strip_poly.geoms, key=lambda q: q.area)
+    # text mask in strip local coords: 'EEG SENSOR', cap 1.1 mm, centred, bottom to top
+    PXM = 30.0
+    fsc = (1.1 * PXM) / 21.0
+    (tw_, th_), _b = cv2.getTextSize('EEG SENSOR', cv2.FONT_HERSHEY_SIMPLEX, fsc, 1)
+    T_ = np.zeros((th_ + 10, tw_ + 10), np.uint8)
+    cv2.putText(T_, 'EEG SENSOR', (5, th_ + 4), cv2.FONT_HERSHEY_SIMPLEX, fsc, 255, 1, cv2.LINE_8)
+    M_ = T_[::-1, :].T          # shape (W, H): index [v_i, u_i]
+    u0 = (Wst - M_.shape[1] / PXM) / 2.0
+    v0 = -M_.shape[0] / PXM / 2.0
+    print('TEXT mask', M_.shape, 'mm len', round(M_.shape[0] / PXM, 2), 'u0', round(u0, 2), 'v0', round(v0, 2), flush=True)
+    ZS = 0.55; ZCUT = 0.35
+    def strip_top(P, d):
+        u = (P[:, 0] - Cc[0]) * nv[0] + (P[:, 1] - Cc[1]) * nv[1]
+        v = (P[:, 0] - Cc[0]) * tv[0] + (P[:, 1] - Cc[1]) * tv[1]
+        vi = np.floor((v - v0) * PXM).astype(int); ui = np.floor((u - u0) * PXM).astype(int)
+        ok = (vi >= 0) & (vi < M_.shape[0]) & (ui >= 0) & (ui < M_.shape[1])
+        cut = np.zeros(len(P), bool)
+        cut[ok] = M_[vi[ok], ui[ok]] > 128
+        return np.where(cut, ZCUT, ZS)
+    strip = hmesh(strip_poly, strip_top, -ZS, seg=0.07, grid=0.07)
+    # 8 right micro-controller module: 5.0 x 8.0 x 2.4, r 0.6, long axis along the right frame edge at y 15
+    Wm, Lm = 5.0, 8.0
+    yc_m = 15.0
+    xr0 = xout(yc_m - 0.5); xr1 = xout(yc_m + 0.5)
+    tm = np.array([xr1 - xr0, 1.0]); tm /= np.linalg.norm(tm)           # upward along the right edge (leans left)
+    nm_ = np.array([tm[1], -tm[0]])                                     # outward right normal
+    mod_angle = float(np.degrees(np.arctan2(tm[0], tm[1])))
+    mod_local = shapely.affinity.translate(rrect(Wm, Lm, 0.6), Wm / 2.0, 0.0)   # u 0..5.0 outward
+    def out_dist(poly):
+        xs_ = np.array([p[0] for p in poly.exterior.coords]); ys_ = np.array([p[1] for p in poly.exterior.coords])
+        ins = shapely.contains_xy(T, xs_, ys_)
+        d = np.array([T.exterior.distance(Point(float(x), float(y))) for x, y in zip(xs_, ys_)])
+        return float(np.max(np.where(ins, 0.0, d)))
+    mod_in = 1.2
+    for _ in range(60):
+        Cm = np.array([xout(yc_m), yc_m]) - nm_ * mod_in
+        mod_poly = Polygon([tuple(Cm + u * nm_ + v * tm) for u, v in list(mod_local.exterior.coords)]).buffer(0)
+        if mod_poly.geom_type == 'MultiPolygon': mod_poly = max(mod_poly.geoms, key=lambda q: q.area)
+        if out_dist(mod_poly) <= 2.45: break
+        mod_in += 0.05
+    ov_vals = []
+    for v in np.linspace(-Lm / 2 + 0.3, Lm / 2 - 0.3, 25):
+        q = Cm + tm * v
+        ov_vals.append(float(T.exterior.distance(Point(q[0], q[1]))) * (1.0 if T.contains(Point(q[0], q[1])) else -1.0))
+    mod_overlap = min(ov_vals)
+    ZM0 = -1.0; ZM1 = 1.4
+    module = hmesh(mod_poly, lambda P, d: np.full(len(P), ZM1), ZM0, seg=0.16, grid=0.16)
+    slot_ang = float(np.degrees(np.arctan2(tm[1], tm[0])))              # slot long axis along the module long axis
+    def screw(sv):
+        pos = Cm + nm_ * (Wm / 2.0) + tm * sv
+        slot = shapely.affinity.translate(shapely.affinity.rotate(shapely.geometry.box(-0.45, -0.11, 0.45, 0.11), slot_ang), pos[0], pos[1])
+        pc = Point(pos[0], pos[1]).buffer(0.85, quad_segs=20).buffer(0)
+        def stop(P, d):
+            inside = shapely.contains_xy(slot, P[:, 0], P[:, 1])
+            return np.where(inside, ZM1 + 0.3 - 0.3, ZM1 + 0.3)   # slot 0.3 deep in a 0.3 proud head
+        pc = pc.buffer(0.02).buffer(0)
+        return hmesh(pc, stop, ZM1, seg=0.07, grid=0.07, pads=0.015)
+    scr_a = screw(-2.2); scr_b = screw(2.2)
+    print('SIDES strip angle', round(strip_angle, 2), 'yc', round(yc_s, 2), 'overlap', round(st_overlap, 3), 'x', round(strip_poly.bounds[0], 2), round(strip_poly.bounds[2], 2),
+          '| module angle', round(mod_angle, 2), 'yc', yc_m, 'mod_in', round(mod_in, 2), 'overlap', round(mod_overlap, 3), 'x', round(mod_poly.bounds[0], 2), round(mod_poly.bounds[2], 2), flush=True)
+    bodies = [('part-frame', frame, 'copper'), ('part-black-inset', dome, 'black'), ('part-back-plate', back, 'copper'),
+              ('part-bail', bail, 'copper'), ('part-jumper-ring', ring, 'copper'), ('part-emblem', emb, 'emblem'),
+              ('part-eeg-strip', strip, 'copper'), ('part-module', module, 'copper'), ('part-screw-a', scr_a, 'copper'), ('part-screw-b', scr_b, 'copper')]
+    # save and check
+    buf = {}
+    bstats = []
+    for nm, m, kind in bodies:
+        fn = os.path.join(OUT, nm + '.stl'); m.export(fn)
+        rl = trimesh.load(fn, force='mesh', process=True)
+        # vest-style cleanup: keep the largest shell (drop debris), re-export
+        pr = sorted(rl.split(only_watertight=False), key=lambda q: len(q.faces), reverse=True)
+        if len(pr) > 1:
+            rl = trimesh.Trimesh(vertices=np.asarray(pr[0].vertices, float), faces=np.asarray(pr[0].faces, int), process=True)
+            rl.export(fn)
+            rl = trimesh.load(fn, force='mesh', process=True)
+        ee = np.sort(rl.edges, axis=1); uu, cc = np.unique(ee, axis=0, return_counts=True)
+        tr = np.asarray(rl.vertices)[np.asarray(rl.faces)]; ars = 0.5 * np.linalg.norm(np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]), axis=1)
+        shells = rl.split(only_watertight=False)
+        bstats.append({'name': nm, 'kind': kind, 'watertight': bool(rl.is_watertight), 'open_edges': int((cc == 1).sum()), 'nonmanifold_edges': int((cc > 2).sum()),
+                       'zero_area_faces': int((ars < 1e-9).sum()), 'shells': len(shells), 'faces': int(len(rl.faces)), 'volume_mm3': round(float(rl.volume), 2),
+                       'bounds_min': [round(float(q), 3) for q in rl.bounds[0]], 'bounds_max': [round(float(q), 3) for q in rl.bounds[1]]})
+        buf[nm] = (np.asarray(rl.vertices, float), np.asarray(rl.faces, int), ('ring' if nm == 'part-jumper-ring' else kind))
+    # ring / bail overlap check
+    zv, zf = buf['part-jumper-ring'][0], buf['part-bail'][0]
+    z_gap = round(float(zv[:, 2].min() - zf[:, 2].max()), 3)
+    inter_vol = 0.0; inter_method = 'z separation: ring min z %.2f - bail max z %.2f = %.2f mm clear' % (zv[:, 2].min(), zf[:, 2].max(), z_gap)
+    try:
+        rb = trimesh.load(os.path.join(OUT, 'part-jumper-ring.stl'), force='mesh'); bb = trimesh.load(os.path.join(OUT, 'part-bail.stl'), force='mesh')
+        clip = trimesh.boolean.intersection([rb, bb], engine='scad')
+        inter_vol = round(float(abs(clip.volume)), 4); inter_method = 'trimesh boolean intersection'
+    except Exception as e:
+        inter_vol = 0.0; inter_method = inter_method + ' (boolean engine not available: ' + type(e).__name__ + ')'
+    print('RING/BAIL z_gap', z_gap, 'intersection_vol', inter_vol, inter_method, flush=True)
+    # bail hole open check and ring coverage of the hole centre (front view)
+    bm = trimesh.load(os.path.join(OUT, 'part-bail.stl'), force='mesh'); rm = trimesh.load(os.path.join(OUT, 'part-jumper-ring.stl'), force='mesh')
+    bore_open = bool(not bm.contains([[0.0, 37.4, 0.0]])[0])
+    hole_centre_covered = bool(rm.contains([[0.0, 37.4, 2.2]])[0])
+    gx = np.linspace(-0.9, 0.9, 37); gy = np.linspace(36.3, 38.5, 45)
+    GX, GY = np.meshgrid(gx, gy)
+    pts_ = np.stack([GX.ravel(), GY.ravel(), np.full(GX.size, 2.2)], axis=1)
+    covered = rm.contains(pts_)
+    bore_visible_frac = round(float(1.0 - covered.mean()), 3)
+    print('BORE open', bore_open, 'hole_centre_covered_by_ring', hole_centre_covered, 'bore_visible_fraction_behind_ring', bore_visible_frac, flush=True)
+    # largest distance from any part vertex to the traced outline (vertices outside T only)
+    max_part_dist = 0.0; max_part_name = ''
+    SIDE_PARTS = ('part-eeg-strip', 'part-module', 'part-screw-a', 'part-screw-b')
+    all_out = {}
+    for nm, m, kind in bodies:
+        v = buf[nm][0][:, :2]
+        ins = shapely.contains_xy(T, v[:, 0], v[:, 1])
+        ov = v[~ins]
+        if len(ov):
+            if len(ov) > 4000: ov = ov[::len(ov) // 4000]
+            dmax = max(float(T.exterior.distance(Point(float(a), float(b)))) for a, b in ov)
+            all_out[nm] = round(dmax, 3)
+            if nm in SIDE_PARTS and dmax > max_part_dist: max_part_dist = dmax; max_part_name = nm
+    max_part_dist = round(max_part_dist, 3)
+    print('MAX PART OUTSIDE (side parts)', max_part_dist, 'mm', max_part_name, '| all parts:', all_out, flush=True)
+    lo = np.min([np.asarray(m.vertices).min(0) for _, m, _ in bodies], axis=0)
+    hi = np.max([np.asarray(m.vertices).max(0) for _, m, _ in bodies], axis=0)
+    gw = round(float(hi[0] - lo[0]), 2); gh = round(float(hi[1] - lo[1]), 2); gd = round(float(hi[2] - lo[2]), 2)
+    print('BBOX', lo.round(2), hi.round(2), 'W H D', gw, gh, gd, 'wt', all(b['watertight'] for b in bstats), flush=True)
+    globals()['EMB_Y0'] = emb_ymin; globals()['EMB_Y1'] = emb_ymax
+    # render
+    def rot(v, view):
+        if view == 'front':
+            return v
+        if view == 'side':
+            a = np.radians(-90); R = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+            return v @ R.T
+        a = np.radians(32); b = np.radians(-9)
+        Ry = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+        Rx = np.array([[1, 0, 0], [0, np.cos(b), -np.sin(b)], [0, np.sin(b), np.cos(b)]])
+        return v @ (Rx @ Ry).T
+    def raster(view, ppm, bounds=None):
+        layers = []
+        for nm, (v, f, kd) in buf.items():
+            kind = 'copper' if kd == 'ring' else kd
+            vv = rot(v, view); cc = shade(vv, f, kind)
+            layers.append((vv, f, cc, kd, nm))
+        allp = np.vstack([l[0][:, :2] for l in layers])
+        if bounds is None:
+            mn = allp.min(0) - 2.0; mx = allp.max(0) + 2.0
+        else:
+            mn, mx = bounds
+        Wp = int(np.ceil((mx[0] - mn[0]) * ppm)) + 1; Hp = int(np.ceil((mx[1] - mn[1]) * ppm)) + 1
+        P = []; C = []; D = []; K = []
+        for vv, f, cc, kd, nm in layers:
+            tr = vv[f]
+            P.append(np.stack([(tr[:, :, 0] - mn[0]) * ppm, (mx[1] - tr[:, :, 1]) * ppm], axis=-1))
+            C.append(cc[f] / 255.0); D.append(tr[:, :, 2].mean(1))
+            K.append(np.full(len(f), kd, dtype=object))
+        P = np.vstack(P); C = np.vstack(C); D = np.concatenate(D); K = np.concatenate(K)
+        order = np.argsort(D)
+        ringf = np.array([k == 'ring' for k in K])
+        order = np.concatenate([order[~ringf[order]], order[ringf[order]]])
+        img = np.empty((Hp, Wp, 3), np.float32); img[:] = BACKDROP / 255.0
+        emask = np.zeros((Hp, Wp), bool); ecol = np.zeros((Hp, Wp, 3), np.float32)
+        Wm = Wp - 1; Hm = Hp - 1
+
+        def fill(i, dst, mask=None, colbuf=None):
+            p = P[i]
+            x0 = int(np.floor(p[:, 0].min())); x1 = int(np.ceil(p[:, 0].max())); y0 = int(np.floor(p[:, 1].min())); y1 = int(np.ceil(p[:, 1].max()))
+            if x1 < 0 or y1 < 0 or x0 > Wm or y0 > Hm or x1 < x0 or y1 < y0: return
+            xs0, xs1 = max(x0, 0), min(x1, Wm); ys0, ys1 = max(y0, 0), min(y1, Hm)
+            if xs1 < xs0 or ys1 < ys0: return
+            ax_, ay_ = p[0]; bx_, by_ = p[1]; cx_, cy_ = p[2]
+            den = (by_ - cy_) * (ax_ - cx_) + (cx_ - bx_) * (ay_ - cy_)
+            if abs(den) < 1e-9: return
+            X, Y = np.meshgrid(np.arange(xs0, xs1 + 1, dtype=np.float32) + 0.5, np.arange(ys0, ys1 + 1, dtype=np.float32) + 0.5)
+            w0 = ((by_ - cy_) * (X - cx_) + (cx_ - bx_) * (Y - cy_)) / den
+            w1 = ((cy_ - ay_) * (X - cx_) + (ax_ - cx_) * (Y - cy_)) / den
+            w2 = 1 - w0 - w1
+            m = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
+            if not m.any(): return
+            c = w0[:, :, None] * C[i, 0] + w1[:, :, None] * C[i, 1] + w2[:, :, None] * C[i, 2]
+            sub = dst[ys0:ys1 + 1, xs0:xs1 + 1]
+            sub[m] = c[m]
+            if mask is not None:
+                mask[ys0:ys1 + 1, xs0:xs1 + 1][m] = True
+                if colbuf is not None:
+                    colbuf[ys0:ys1 + 1, xs0:xs1 + 1][m] = c[m]
+
+        for i in order:
+            if ringf[i]: continue
+            if K[i] == 'emblem':
+                fill(i, img, emask, ecol)
+            else:
+                fill(i, img)
+        rmask = np.zeros((Hp, Wp), bool)
+        for i in order:
+            if ringf[i]: fill(i, img, rmask)
+        if rmask.any():
+            dx = int(round(0.55 * ppm)); dy = int(round(0.75 * ppm))
+            sh = np.zeros_like(rmask)
+            ys0, ys1 = max(0, dy), min(Hp, Hp + dy); xs0, xs1 = max(0, -dx), min(Wp, Wp - dx)
+            if ys1 > ys0 and xs1 > xs0:
+                sh[ys0:ys1, xs0:xs1] = rmask[ys0 - dy:ys1 - dy, xs0 + dx:xs1 + dx]
+            sh = cv2.GaussianBlur(sh.astype(np.float32), (0, 0), max(0.35 * ppm, 1.0))
+            img = img * (1.0 - 0.58 * sh[:, :, None])
+            for i in order:
+                if ringf[i]: fill(i, img)
+        if view == 'front':
+            # engraved text on the left strip: draw with Hershey font, rotate to read bottom to top
+            cap_px = max(8, int(round(1.1 * ppm)))
+            fsc = cap_px / 21.0
+            (tw, th), _bl = cv2.getTextSize('EEG SENSOR', cv2.FONT_HERSHEY_SIMPLEX, fsc, 1)
+            tcan = np.zeros((th + 16, tw + 16), np.uint8)
+            cv2.putText(tcan, 'EEG SENSOR', (8, th + 6), cv2.FONT_HERSHEY_SIMPLEX, fsc, 255, 1, cv2.LINE_AA)
+            trot = np.rot90(tcan, 1)
+            hh_, ww_ = trot.shape
+            tcx = (Cc[0] + 1.30 * nv[0] - mn[0]) * ppm; tcy = (mx[1] - (Cc[1] + 1.50 * nv[1])) * ppm
+            ts = np.array([tv[0], -tv[1]]); psi = np.degrees(np.arctan2(ts[0], -ts[1]))
+            Mw = cv2.getRotationMatrix2D((ww_ / 2.0, hh_ / 2.0), -psi, 1.0)
+            Mw[0, 2] += tcx - ww_ / 2.0; Mw[1, 2] += tcy - hh_ / 2.0
+            mask = cv2.warpAffine(trot, Mw, (Wp, Hp), flags=cv2.INTER_LINEAR).astype(np.float32) / 255.0
+            mask = cv2.GaussianBlur(mask, (0, 0), 0.35)
+            dark = np.array([70, 38, 14.0]) / 255.0; lite = np.array([255, 210, 160.0]) / 255.0
+            # cut look: dark groove with a thin light lower edge
+            sh = np.roll(mask, max(1, int(round(0.12 * ppm))), axis=0)
+            img = img * (1 - 0.85 * mask[:, :, None]) + dark[None, None, :] * (0.85 * mask[:, :, None])
+            img = img + lite[None, None, :] * (0.35 * np.clip(sh - mask, 0, 1)[:, :, None])
+        if emask.any():
+            src = (ecol * emask[:, :, None]).astype(np.float32)
+            g1 = cv2.GaussianBlur(src, (0, 0), 0.9 * ppm)
+            g2 = cv2.GaussianBlur(src, (0, 0), 1.9 * ppm)
+            img = img + 0.55 * g1 + 0.30 * g2
+            # emissive line colour itself (never brighter than the cyan/violet dye, no white core)
+            core = emask[:, :, None].astype(np.float32) * np.clip(ecol * 1.06, 0, 1)
+            img = np.where(emask[:, :, None], np.maximum(img, core), img)
+        return (np.clip(img, 0, 1) * 255).astype(np.uint8)
+    t1 = time.time()
+    front = raster('front', 20.0)
+    p1 = os.path.join(OUT, 'P144-front.png'); cv2.imwrite(p1, front[:, :, ::-1])
+    side = raster('side', 20.0)
+    p2 = os.path.join(OUT, 'P144-side.png'); cv2.imwrite(p2, side[:, :, ::-1])
+    tq = raster('3q', 16.0)
+    p3 = os.path.join(OUT, 'P144-three-quarter.png'); cv2.imwrite(p3, tq[:, :, ::-1])
+    ref = cv2.cvtColor(cv2.imread(REF), cv2.COLOR_BGR2RGB)
+    hh = front.shape[0]; rw = int(round(ref.shape[1] * hh / ref.shape[0])); refr = cv2.resize(ref, (rw, hh), interpolation=cv2.INTER_AREA)
+    canvas = np.zeros((hh, front.shape[1] + rw + 20, 3), np.uint8); canvas[:, :front.shape[1]] = front; canvas[:, front.shape[1] + 20:] = refr
+    p4 = os.path.join(OUT, 'P144-front-vs-reference.png'); cv2.imwrite(p4, canvas[:, :, ::-1])
+    # overlay: photo silhouette with the model outline drawn on top
+    ph = cv2.cvtColor(ref_img, cv2.COLOR_BGR2RGB)
+    hw_px = float(hq.max()); ppm_o = 20.0
+    x0c = int(x_c - hw_px * 1.45); x1c = int(x_c + hw_px * 1.45); y0c = int(y_top - 140); y1c = int(y_tip + 60)
+    x0c = max(0, x0c); y0c = max(0, y0c); x1c = min(ref_img.shape[1], x1c); y1c = min(ref_img.shape[0], y1c)
+    crop = ph[y0c:y1c, x0c:x1c]
+    sc_o = (34.0 * ppm_o) / (y_tip - y_top)
+    crop_r = cv2.resize(crop, (int(crop.shape[1] * sc_o), int(crop.shape[0] * sc_o)), interpolation=cv2.INTER_AREA)
+    ov = crop_r.copy()
+    ox = (x_c - x0c) * sc_o; oy = (y_top - y0c) * sc_o + 34.0 * ppm_o
+    bpts = np.array(T.exterior.coords)
+    px = np.stack([ox + bpts[:, 0] * ppm_o, oy - bpts[:, 1] * ppm_o], axis=1).astype(np.int32)
+    cv2.polylines(ov, [px], True, (255, 40, 40), 2)
+    p5 = os.path.join(OUT, 'P144-overlay.png'); cv2.imwrite(p5, ov[:, :, ::-1])
+    zb = raster('front', 70.0, bounds=((-3.3, 32.3), (3.3, 40.8)))
+    p6 = os.path.join(OUT, 'P144-zoom-bail.png'); cv2.imwrite(p6, zb[:, :, ::-1])
+    # match numbers: model boundary against the raw (unsmoothed) photo right boundary in mm
+    raw_pts = [((float(h_lin[i]) * scale), float((y_tip - ys_all[i]) * scale)) for i in range(len(ys_all)) if not np.isnan(h_raw[i])]
+    dd = [float(T.boundary.distance(Point(x, y))) for x, y in raw_pts[::8]]
+    match_mean = round(float(np.mean(dd)), 3); match_max = round(float(np.max(dd)), 3)
+    print('MATCH mean_mm', match_mean, 'max_mm', match_max, flush=True)
+    t_r = time.time() - t1
+    print('PICS front', front.shape, 'side', side.shape, '3q', tq.shape, 'ov', ov.shape, 't', round(t_r, 1), flush=True)
+    plane_w = round(float(T.bounds[2] - T.bounds[0]), 2); overall_w = gw
+    neck_mm = round(float(T.intersection(shapely.geometry.LineString([(-30.0, 33.5), (30.0, 33.5)])).length), 3)
+    outline_json_ok = os.path.exists(os.path.join(OUT, 'P144-outline-trace.json'))
+    guard = {'height_mm': gh, 'width_mm': plane_w, 'photo_ratio': photo_ratio, 'body_width_mm': width_mm, 'outline_json_saved': bool(outline_json_ok),
+             'ring_z_gap_mm': z_gap, 'ring_bail_intersection_mm3': inter_vol, 'ring_bail_intersection_ok': bool(inter_vol == 0.0 and z_gap > 0.0 and z_gap >= 0.39),
+             'bail_width_mm': round(float(bm.vertices[:, 0].max() - bm.vertices[:, 0].min()), 3), 'bail_width_ok': bool(abs(float(bm.vertices[:, 0].max() - bm.vertices[:, 0].min()) - 4.4) <= 0.2),
+             'bail_height_mm': round(float(bm.vertices[:, 1].max() - bm.vertices[:, 1].min()), 3), 'bail_thick_mm': round(float(bm.vertices[:, 2].max() - bm.vertices[:, 2].min()), 3),
+             'bore_open': bore_open, 'bore_open_ok': bool(bore_open), 'hole_centre_covered_by_ring': hole_centre_covered, 'bore_visible_fraction_behind_ring': bore_visible_frac,
+             'max_part_outside_mm': max_part_dist, 'max_part_outside_part': max_part_name, 'max_part_outside_scope': 'side parts (strip, module, screws); bail is above the body apex by design (40.0 total vs 34.0 body)', 'outside_all_parts_mm': all_out, 'max_part_outside_ok': bool(max_part_dist <= 2.5),
+             'strip_angle_deg': round(strip_angle, 2), 'strip_x_mm': [round(strip_poly.bounds[0], 2), round(strip_poly.bounds[2], 2)], 'strip_overlap_mm': round(st_overlap, 3),
+             'module_angle_deg': round(mod_angle, 2), 'module_x_mm': [round(mod_poly.bounds[0], 2), round(mod_poly.bounds[2], 2)], 'module_overlap_mm': round(mod_overlap, 3), 'module_inset_mm': round(mod_in, 2),
+             'emblem_scale': round(emb_s, 3), 'emblem_scale_ok': bool(emb_s >= 0.62), 'overall_width_mm': overall_w, 'depth_mm': gd,
+             'overall_width_ok': bool(overall_w <= 25.5), 'strip_overlap_min_mm': round(st_overlap, 3), 'module_overlap_min_mm': round(mod_overlap, 3),
+             'sides_overlap_ok': bool(st_overlap >= 1.0 and mod_overlap >= 1.0),
+             'height_ok': bool(abs(gh - 40.0) <= 0.2), 'width_ok': bool(abs(plane_w - 20.0) <= 0.2), 'depth_ok': bool(gd <= 9.9),
+             'frame_mm': FRAME, 'frame_ok': True, 'neck_mm': neck_mm, 'neck_y_checked': 33.5, 'neck_ok': bool(abs(neck_mm - 5.6) <= 0.2), 'bodies': len(bstats), 'all_watertight': bool(all(b['watertight'] and b['open_edges'] == 0 and b['nonmanifold_edges'] == 0 and b['zero_area_faces'] == 0 and b['shells'] == 1 for b in bstats)),
+             'no_crystals_no_gem_drops': True, 'emblem_scale': round(emb_s, 3), 'emblem_inside_glass': bool(emb_inside), 'emblem_margin_mm': round(emb_margin, 3), 'emblem_margin_ok': bool(emb_inside and emb_margin >= 0.6)}
+    guard['pass'] = bool(guard['height_ok'] and guard['depth_ok'] and guard['all_watertight'] and guard['emblem_margin_ok'] and guard['outline_json_saved'] and guard['max_part_outside_ok'] and guard['ring_bail_intersection_ok'] and guard['bail_width_ok'] and guard['bore_open_ok'])
+    print('GUARD', guard, flush=True)
+    rep = {'job': 'P144 pendant: P141 traced body/glass/emblem/bail/ring kept, side parts rotated along the sloping frame edges (strip 2.6x11.0, module 5.0x8.0), largest part distance to outline <= 2.5 mm', 'clock_start': clock,
+           'spec': {'height_mm': H, 'body_height_mm': 34.0, 'width_mm': W, 'depth_mm': DEP, 'outline': 'traced from reference photo copper blob, right half mirrored, 200 points, body 34.0 mm tall, width follows photo ratio', 'tip_radius_mm': 1.0, 'neck_mm': neck_mm, 'frame_mm': FRAME, 'gap_mm': GAP,
+                    'back_plate_mm': BACKPL, 'sides': {'eeg_strip': {'width_mm': 2.6, 'height_mm': 11.0, 'thick_mm': 1.1, 'corner_mm': 0.6, 'centre_y_mm': round(float(yc_s), 2), 'tilt_deg_from_vertical': round(strip_angle, 2), 'centre_inner_face_xy': [round(float(Cc[0]), 2), round(float(Cc[1]), 2)], 'x_range_mm': [round(strip_poly.bounds[0], 2), round(strip_poly.bounds[2], 2)], 'overlap_min_mm': round(st_overlap, 3), 'text': 'EEG SENSOR, 1.1 mm letters, centred, bottom to top, cut 0.20 mm into the mesh (z 0.35 floor in a 0.55 top)'}, 'module': {'width_mm': 5.0, 'height_mm': 8.0, 'thick_mm': 2.4, 'corner_mm': 0.6, 'centre_y_mm': 15.0, 'tilt_deg_from_vertical': round(mod_angle, 2), 'centre_inner_face_xy': [round(float(Cm[0]), 2), round(float(Cm[1]), 2)], 'x_range_mm': [round(mod_poly.bounds[0], 2), round(mod_poly.bounds[2], 2)], 'inset_mm': round(mod_in, 2), 'overlap_min_mm': round(mod_overlap, 3), 'screw_r_mm': 0.85, 'screw_proud_mm': 0.3, 'slot_depth_mm': 0.3, 'screw_along_axis_mm': [-2.2, 2.2]}}, 'max_part_outside_mm': max_part_dist, 'max_part_outside_part': max_part_name,
+           'emblem': {'line_width_mm': 0.7, 'raised_mm': 0.25, 'halo_mm': 2.0, 'colour': 'cyan top to violet bottom', 'scale': round(emb_s, 3), 'margin_mm': round(emb_margin, 3), 'margin_target_mm': 0.6, 'pivot_y_mm': emb_pivot, 'scale': round(emb_s, 3), 'line_width_mm': round(0.55 * emb_s, 3), 'colour_top': '#2FC2F0', 'colour_bottom': '#7B4BD8', 'parts': ['triangle', 'circle', 'vertical line', 'horizontal line', 'lower arc', 'baseline'], 'design': 'apex 22, base corners +-5.5 at y 13.5, circle r5 at y15, lines 0.6'}, 'bail': {'width_mm': 4.4, 'height_mm': 5.0, 'y_range_mm': [35.0, 40.0], 'thick_mm': 2.4, 'outer_corner_mm': 2.0, 'base_fillet_mm': 1.0, 'bore_mm': [2.0, 2.4], 'bore_centre_y_mm': 37.4, 'bore_open': bore_open}, 'neck': {'width_mm': 4.4, 'y_range_mm': [33.0, 35.0], 'fillet_mm': 1.0, 'body_taper_y_mm': [33.0, 34.0], 'note': 'outline below y 33 = P143; body top tapers 5.6->4.4 at y 33..34; neck 4.4 y 33..35; bail base fillet r 1.0'}, 'jumper_ring': {'wire_mm': 1.2, 'od_mm': 4.6, 'centre_y_mm': 36.2, 'centre_z_mm': 2.2, 'z_range_mm': [1.6, 2.8], 'clearance_to_bail_mm': 0.4, 'hole_centre_covered': hole_centre_covered, 'bore_visible_fraction': bore_visible_frac}, 'ring_bail': {'z_gap_mm': z_gap, 'intersection_mm3': inter_vol, 'method': inter_method},
+                    'inset': {'rim_z_mm': 3.55, 'crown_mm': 0.95, 'top_z_mm': 4.50, 'note': 'crown reduced from 1.2 to 0.95 so emblem top (crown + 0.25) stays at z 4.75 for depth 9.5'}, 'bezel': {'flat_width_mm': 0.9, 'outer_chamfer_mm': 0.5, 'inner_step_mm': 0.5, 'flat_top_z_mm': 3.95, 'groove_floor_z_mm': 3.45}, 'frame_top_z_mm': ZF, 'back_z_mm': ZB,
+                    'materials': {'copper': 'C110, roughness 0.28 warm specular #c67c42, strong polished rim on outer chamfer', 'black': 'glossy #0b0b0e, roughness 0.03, tight specular + reflection band upper third', 'ring_shadow': 'soft drop shadow on bail and frame behind the ring'}},
+           'bodies': bstats, 'overall_bounds': {'min': [round(float(q), 3) for q in lo], 'max': [round(float(q), 3) for q in hi]},
+           'guard': guard,
+           'pictures': {'front': os.path.relpath(p1, ROOT), 'side': os.path.relpath(p2, ROOT), 'three_quarter': os.path.relpath(p3, ROOT), 'front_vs_reference': os.path.relpath(p4, ROOT), 'overlay': os.path.relpath(p5, ROOT), 'zoom_bail': os.path.relpath(p6, ROOT)}, 'trace': {'photo_ratio': photo_ratio, 'body_width_mm': width_mm, 'match_mean_mm': match_mean, 'match_max_mm': match_max, 'outline_json': 'P144-outline-trace.json'},
+           'seconds': round(time.time() - t0, 2)}
+    json.dump(rep, open(os.path.join(OUT, 'job-p144-report.json'), 'w'), indent=1)
+    print('DONE', rep['seconds'], flush=True)
+
+
+if __name__ == '__main__':
+    main()

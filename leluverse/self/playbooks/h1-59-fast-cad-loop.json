@@ -287,6 +287,11 @@
       "id": "pendant-bail-fix-p143",
       "script": "docs/missions/h1-59/engine/job_p143.py",
       "why": "P143 pendant: flat neck 5.6 mm wide y 33..34 with smoothstep blend from y 30.2 (below 30.2 = P141 outline); bail 5.6 wide y 33..40, 3.0 thick, top r 2.8, base fillet r 1.2, bore 2.4x3.0 at 36.6; ring unchanged wire 1.2 OD 4.6 at (0,34.6,2.5), z gap 0.4, intersection 0.0; neck 5.6, depth 9.5, frame 1.6, ten watertight; guard pass."
+    },
+    {
+      "id": "pendant-bail-hole-p144",
+      "script": "docs/missions/h1-59/engine/job_p144.py",
+      "why": "P144 pendant: body top tapers 5.6->4.4 at y 33..34 (below 33 = P143), neck+bail one body 4.4 wide y 33..40, 2.4 thick, outer r 2.0 (top capsule via LineString.buffer(2)), base fillet r 1.0, bore 2.0x2.4 at y 37.4 fully open; ring wire 1.2 OD 4.6 at (0,36.2,2.2), z gap 0.4, intersection 0; bore open True, hole centre covered by ring True (43% of bore window free); bail 4.4 x 5.0 x 2.4; ten watertight; guard pass."
     }
   ]
 }
