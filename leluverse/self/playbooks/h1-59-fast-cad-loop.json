@@ -457,6 +457,11 @@
       "id": "vest-flush-hardware-hem-v137",
       "script": "docs/missions/h1-58/engine/job_v137.py",
       "why": "V137 vest: cut gel outer polygon at hem row 77.8 mm keeping y>=hem (box y range bug first), add hand drops r 8.22 neck 0.55x, long 77.6 / short 21.6 mm; thin flush hardware disc face 3.4 ring 3.9 bezel 4.0 module 4.0 waist box 4.0, recess 0.5, max proud 3.5 mm. Guard pass. Gotchas: old drip stumps remain above hem in close-up; job added 5 drops not 10; body_height key stores hem height."
+    },
+    {
+      "id": "pendant-closed-glass-copper-join-p183",
+      "script": "docs/missions/h1-59/engine/job_p183.py",
+      "why": "P183 pendant: frame polygon T minus Gs shrunk 0.08 mm (overlap), frame gap measured on Fp.interiors[0] to glass; per-pixel join recolours all outside pixels within 0.95 mm, inside lip 0.14 mm, kills white rim pixels; smooth taper tip 1.092 mm at 0.5 mm; rim zoom _ss=3 supersample. Guard pass. Gotchas: frame_min_gap in P182 was band margin not gap; 3x SS on full views takes >15 min, use SS=1 full, 3 rim zoom; job ~10 min."
     }
   ]
 }
