@@ -232,6 +232,11 @@
       "id": "pendant-drop-p131",
       "script": "docs/missions/h1-59/engine/job_p131.py",
       "why": "P131 pendant: narrower Bezier drop outline (0,0)-(12.2,20)-(5.4,32.9)-(0,34), x scaled 1.0089 so widest width is 25.0 mm, body 34.0 mm, r1.0 rounded tip; bail, ring and emblem follow the new outline (emblem auto-fits at 0.58); six watertight bodies, guard pass."
+    },
+    {
+      "id": "pendant-neck-p132",
+      "script": "docs/missions/h1-59/engine/job_p132.py",
+      "why": "P132 pendant: Bezier outline (0,0)-(11.9,20.5)-(11.0,29.2)-(3.5,34.0) mirrored with flat 7.13 mm neck at y 34, x scaled 1.019 to widest 25.0 mm, tip r1.0; frame, glass, plate, bail, ring and emblem follow the outline (emblem auto-fit 0.60); six watertight bodies, guard pass."
     }
   ]
 }
