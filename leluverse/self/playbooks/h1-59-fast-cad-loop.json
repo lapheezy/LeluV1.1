@@ -317,6 +317,11 @@
       "id": "pendant-glass-trace-p149",
       "script": "docs/missions/h1-59/engine/job_p149.py",
       "why": "P149 pendant body outline from black glass inset only (V<80, largest blob, fill holes, right half mirrored, sigma 6 px), offset +1.6 mm, 200 pts, 34.0 mm body; width 21.06 mm, ratio 0.6194, widest y 13.86; guard pass (40.0 total, depth 9.5, frame 1.6, 55 watertight, outline outside glass+1.6 max 0.053); screw slot 0.29 mm fixes non-manifold edge."
+    },
+    {
+      "id": "pendant-shoulders-p150",
+      "script": "docs/missions/h1-59/engine/job_p150.py",
+      "why": "P150 pendant outline from P141 copper trace: lower body to widest point (11.072, 13.74), straight shoulder line to 4.4 mm neck corner (2.2, 33.0), neck 4.4 y 33..34, mirrored, 200 pts, sigma 1 px; strip y 18.36..29.08 and module y 10.52..19.48 touch ranges; width 22.01, ratio 0.6474, widest 40% up; guard pass (40.0 total, 34.0 body, 55 watertight, depth 9.5, frame 1.6)."
     }
   ]
 }
