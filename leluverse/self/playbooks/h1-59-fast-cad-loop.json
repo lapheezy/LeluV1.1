@@ -147,6 +147,11 @@
       "id": "vest-sdf-mirror-d109",
       "script": "docs/missions/h1-59/engine/job_d109.py",
       "why": "Mirror the mask right half, 7 mm disc opening, SDF blur 10 mm, 0.5 mm level set, 12 mm panel with 6 mm lips, symmetry check and wet render."
+    },
+    {
+      "id": "vest-voronoi-d110",
+      "script": "docs/missions/h1-59/engine/job_d110.py",
+      "why": "Front gel panel as Voronoi cells from mirrored real hole centres: clip cells to mirrored mask outline, shrink 11 mm, 3 mm SDF blur, 0.5 mm level set, 12 mm panel with 6 mm lips, symmetry check and wet render."
     }
   ]
 }
