@@ -432,6 +432,11 @@
       "id": "pendant-glass-bottom-p180",
       "script": "docs/missions/h1-59/engine/job_p180.py",
       "why": "P180 pendant: photo glass bottom arc R 0.9 mm, lowest glass 1.87 mm above copper tip; fillet Gp.buffer(-0.45).buffer(0.45), dev to photo 0.036 mm; copper COPPER [176,122,85] #B07A55; groove rim as smooth antialiased distance-field closed curve 0.5 mm wide (CDARK) instead of per-vertex band; keep _gw on Gs_photo for band; new picture P180-zoom-glass-bottom.png; guard pass (band rows ok, glass 15.953 top 28.903, emblem 0.702, body-photo 0.079/0.593, total 40.0, watertight). Gotcha: job takes 244 s (render 233 s), run in background; do not pkill with pattern matching own command."
+    },
+    {
+      "id": "vest-photo-net-v132",
+      "script": "docs/missions/h1-58/engine/job_v132.py",
+      "why": "V132 vest: gel strands along mask centre lines. Rasterise mask at 1 mm/px, Zhang-Suen thin, dilate skeleton radius 9 px (~19-20 mm strands, measured main width 20.0 p75), intersect with mask plus keep zones (top 16% shoulders + r 40 mm at 5 hardware seats), round corners r 2.1. Cross section HALF 6 ROUND_R 4.0 (edge 4 mm), mesh seg 0.65 grid 0.75. Smooth vertex normals in render. 16 melt blobs r 2.8 at hole bottoms. Hole count 16 openings + 5 seats = 21 (reported, not forced). Guard pass: 405.0 x 532.4, thickness 12.0, strand 20.0, edge 4.0, 0 corners < 2 mm, watertight 54 bodies 0 non-manifold. Gotchas: measure strand width only on main strands outside keep zones (p75); keep zones need literal seat centres before targets is defined; raster net leaves ~1 mm steps in side view."
     }
   ]
 }
