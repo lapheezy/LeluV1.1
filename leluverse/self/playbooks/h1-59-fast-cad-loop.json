@@ -277,6 +277,11 @@
       "id": "pendant-trace-photo-p141",
       "script": "docs/missions/h1-59/engine/job_p141.py",
       "why": "P141 pendant: trace body outline from reference photo copper blob (largest blob, holes filled, right half mirrored about centre line, ring rows replaced by fitted upper line, module band interpolated, 200 pts, sigma 8 px). Photo ratio 0.6513, body 34.0 mm tall, 22.14 mm wide, scale 0.019647 mm/px, rotation 0; saved P141-outline-trace.json. Overlay match mean 0.022 / max 0.334 mm. Emblem 0.94, margin 0.612; 10 watertight; guard pass."
+    },
+    {
+      "id": "pendant-side-angle-p142",
+      "script": "docs/missions/h1-59/engine/job_p142.py",
+      "why": "P142 pendant: side parts follow sloping frame edges. Strip 2.6x11.0x1.1 r0.6 at y 23.72 (frame 10.5 wide), angle 31.72 deg from vertical, x -8.81..-1.27, overlap min 1.237; module 5.0x8.0x2.4 r0.6 at y 15.0, angle -13.94 deg, x 5.63..12.16, inset 2.8 (overlap 1.677) so max outside 2.437 <= 2.5; screws r0.85 0.3 proud, slot 0.3 deep along axis +-2.2; largest side-part distance to outline 2.437 mm; ten watertight; guard pass."
     }
   ]
 }
