@@ -242,6 +242,11 @@
       "id": "pendant-slim-p133",
       "script": "docs/missions/h1-59/engine/job_p133.py",
       "why": "P133 pendant: slim 20 mm wide outline from P132 Beziers x-scaled 0.8152, shoulder smoothed above y 26, neck 6.17 mm, bail 7.0 and ring kept, emblem auto-fit at 0.46 (margin 1.51); six watertight bodies 40.0 x 20.0 x 9.5 mm, guard pass."
+    },
+    {
+      "id": "pendant-shield-p134",
+      "script": "docs/missions/h1-59/engine/job_p134.py",
+      "why": "P134 pendant: shield outline from 2 cubic Beziers (0,0)-(9.6,27)-(3.0,34) mirrored, widest at shoulder y 27, straight sides, x scaled 1.0338 to 20.0 mm, r1.0 tip, neck 6.29; emblem redesigned (apex 22, base +-5.5, circle r5 y15) auto-fit 0.46 (lines 0.28 mm, margin 1.55); six watertight bodies, guard pass."
     }
   ]
 }
