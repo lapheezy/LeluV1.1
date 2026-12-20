@@ -1,0 +1,331 @@
+{
+ "job": "V127 vest: V126 tubes + 5 hardware parts on the gel + 2.5 mm top-third shoulder smoothing",
+ "spec": {
+  "chest_discs": {
+   "diameter_mm": 52,
+   "thickness_mm": 8,
+   "black_face_r_mm": 26,
+   "lime_ring_outer_r_mm": 32,
+   "lime_ring_inner_r_mm": 26,
+   "count": 2,
+   "target_xy": [
+    [
+     -120,
+     430.0
+    ],
+    [
+     120,
+     430.0
+    ]
+   ]
+  },
+  "centre_module": {
+   "w_mm": 24,
+   "h_mm": 70,
+   "thick_mm": 10,
+   "corner_r_mm": 6,
+   "leaf_mark_mm": [
+    14,
+    18
+   ],
+   "leaf_recess_mm": 0.5,
+   "lime_dots": 3,
+   "dot_r_mm": 1.8,
+   "target_xy": [
+    0,
+    333.3
+   ]
+  },
+  "waist_boxes": {
+   "w_mm": 34,
+   "h_mm": 66,
+   "thick_mm": 12,
+   "corner_r_mm": 5,
+   "count": 2,
+   "target_xy": [
+    [
+     -168,
+     193.5
+    ],
+    [
+     168,
+     193.5
+    ]
+   ]
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-gel",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 156136,
+   "volume_mm3": 871740.18,
+   "bounds_min": [
+    -202.5,
+    0.0,
+    -6.0
+   ],
+   "bounds_max": [
+    202.5,
+    537.55,
+    6.0
+   ]
+  },
+  {
+   "name": "chest-disc-l-face",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 288,
+   "volume_mm3": 16968.18,
+   "bounds_min": [
+    -145.98,
+    417.09,
+    5.95
+   ],
+   "bounds_max": [
+    -93.98,
+    469.09,
+    13.95
+   ]
+  },
+  {
+   "name": "chest-disc-l-ring",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 8744.63,
+   "bounds_min": [
+    -151.98,
+    411.09,
+    5.95
+   ],
+   "bounds_max": [
+    -87.98,
+    475.09,
+    13.95
+   ]
+  },
+  {
+   "name": "chest-disc-r-face",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 288,
+   "volume_mm3": 16968.18,
+   "bounds_min": [
+    100.1,
+    413.2,
+    5.95
+   ],
+   "bounds_max": [
+    152.1,
+    465.2,
+    13.95
+   ]
+  },
+  {
+   "name": "chest-disc-r-ring",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 8744.63,
+   "bounds_min": [
+    94.1,
+    407.2,
+    5.95
+   ],
+   "bounds_max": [
+    158.1,
+    471.2,
+    13.95
+   ]
+  },
+  {
+   "name": "centre-module",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 348,
+   "volume_mm3": 16573.12,
+   "bounds_min": [
+    -12.0,
+    298.28,
+    5.95
+   ],
+   "bounds_max": [
+    12.0,
+    368.28,
+    15.95
+   ]
+  },
+  {
+   "name": "waist-box-l",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 26667.79,
+   "bounds_min": [
+    -164.7,
+    142.26,
+    5.95
+   ],
+   "bounds_max": [
+    -130.7,
+    208.26,
+    17.95
+   ]
+  },
+  {
+   "name": "waist-box-r",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 26667.79,
+   "bounds_min": [
+    142.87,
+    197.95,
+    5.95
+   ],
+   "bounds_max": [
+    176.87,
+    263.95,
+    17.95
+   ]
+  },
+  {
+   "name": "centre-dot-1",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    -1.8,
+    315.48,
+    15.87
+   ],
+   "bounds_max": [
+    1.8,
+    319.08,
+    16.37
+   ]
+  },
+  {
+   "name": "centre-dot-2",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    -1.8,
+    308.48,
+    15.87
+   ],
+   "bounds_max": [
+    1.8,
+    312.08,
+    16.37
+   ]
+  },
+  {
+   "name": "centre-dot-3",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    -1.8,
+    301.48,
+    15.87
+   ],
+   "bounds_max": [
+    1.8,
+    305.08,
+    16.37
+   ]
+  }
+ ],
+ "guard": {
+  "width_mm": 405.0,
+  "width_ok": true,
+  "thickness_mm": 12.0,
+  "hole_count_built": 20,
+  "hole_count_ok": true,
+  "hardware_parts": 5,
+  "hardware_bodies": 7,
+  "hardware_parts_ok": true,
+  "part_embed_mm": 0.05,
+  "hardware_gaps_mm": {
+   "chest-disc-l": 0.0,
+   "chest-disc-r": 0.0,
+   "centre-module": 0.0,
+   "waist-box-l": 0.0,
+   "waist-box-r": 0.0
+  },
+  "gaps_ok": true,
+  "all_bodies_watertight": true,
+  "bodies": 11,
+  "nonmanifold_total": 0,
+  "top_smoothing_mm": 2.5,
+  "top_jag_mean_deg_raw": 16.68,
+  "top_jag_mean_deg_new": 5.61,
+  "pass": true
+ },
+ "pictures": {
+  "front": "V127-front.png",
+  "three_quarter": "V127-three-quarter.png",
+  "side": "V127-side.png",
+  "front_vs_reference": "V127-front-vs-reference.png",
+  "zooms": {
+   "chest-disc-l": "V127-zoom-chest-disc-l.png",
+   "chest-disc-r": "V127-zoom-chest-disc-r.png",
+   "centre-module": "V127-zoom-centre-module.png",
+   "waist-box-l": "V127-zoom-waist-box-l.png",
+   "waist-box-r": "V127-zoom-waist-box-r.png"
+  },
+  "overlay": "V127-overlay.png"
+ },
+ "seconds": 10.7
+}
