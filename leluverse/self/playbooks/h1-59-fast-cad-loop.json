@@ -337,6 +337,11 @@
       "id": "pendant-short-neck-p154",
       "script": "docs/missions/h1-59/engine/job_p154.py",
       "why": "P154 landmark body: tip r1.2, widest 9.86 at y20, top corner 6.0 at y27, neck 2.2 at y32.5..34, smoothstep profile; glass = inset 1.6 + circle cap R5 apex 30.9; band frame 1.600..1.600; emblem scale 0.72 margin 0.708; overall width 22.0; 55 watertight; guard pass."
+    },
+    {
+      "id": "pendant-rhombus-p155",
+      "script": "docs/missions/h1-59/engine/job_p155.py",
+      "why": "P155 rounded rhombus body: tip r1.2 at (0,0), side corners +-9.86 at y20 r3.0, straight edges, neck 4.4 y32.5..34; width 19.71, widest 20.14; glass = P149 teardrop clipped to 1.6 inset (frame 1.6 all round); emblem scale 0.70 margin 0.614; overall 22.0; 55 watertight; guard pass. Note: do not name a variable frame_top (clashes with frame mesh function)."
     }
   ]
 }
