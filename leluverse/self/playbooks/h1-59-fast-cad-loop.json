@@ -102,6 +102,11 @@
       "id": "vest-gel-d100",
       "script": "docs/missions/h1-59/engine/job_d100.py",
       "why": "Gel vest as union of swept round tubes, closed front/back loop, tapered drips, declared sternum/discs/buckles hardware, Gouraud translucent lime render."
+    },
+    {
+      "id": "vest-membrane-d101",
+      "script": "docs/missions/h1-59/engine/job_d101.py",
+      "why": "Thick gel membrane vest: heightfield with rounded hole edges, big oval holes, fat drips, front/back seam-welded loop, declared hardware; Gouraud translucent lime render."
     }
   ]
 }
