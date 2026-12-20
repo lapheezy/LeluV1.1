@@ -302,6 +302,11 @@
       "id": "pendant-chain-p146",
       "script": "docs/missions/h1-59/engine/job_p146.py",
       "why": "P146 pendant: add copper chain 21 oval links outer 3.0x2.2, wire 0.55 (tube r 0.275), centreline stadium straight 0.8 end radius 0.825, pitch 1.9 (tangent contact, gap 0.000), alternate ZY/XY planes at z 2.1, first link centre 35.5 through the ring hole (ring clearance 0.103), link 2 tangent on ring top; link-link and link-ring intersection 0.0, 0 inside hits; pendant 40.0 tall, bail 4.4, depth 9.5, frame 1.6; 31 watertight bodies; chain span 41.0, top y 75.0 (90 mm not possible with 21 links of 3.0); guard pass."
+    },
+    {
+      "id": "pendant-bail-open-vchain-p148",
+      "script": "docs/missions/h1-59/engine/job_p148.py",
+      "why": "P148 pendant: bail 5.0 wide y 34..40, 2.0 thick, outer capsule r 2.5, oval bore 3.8x4.6 at y 37.0; link 1 outer 3.2x2.4 wire 0.6 flat XY at (0,37,0) in bore (clearance 0.67-0.7); hole visible 80.3%; V strands 22+22 links at 10 deg, outer 3.2x2.4 wire 0.6 pitch 2.0 (touch), alternate 90 deg; link-link and link-ring intersection 0.0; ring kept P145; pendant 40.0, depth 9.5, frame 1.6, 55 watertight; strand rise 44.64 < 60 (only failed guard, committed per brief)."
     }
   ]
 }
