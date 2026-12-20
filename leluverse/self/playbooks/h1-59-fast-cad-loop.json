@@ -227,6 +227,11 @@
       "id": "pendant-outline-p130",
       "script": "docs/missions/h1-59/engine/job_p130.py",
       "why": "P130 pendant: body outline from three cubic Bezier segments mirrored, bottom point rounded r1.0, glass/frame/plate follow the new outline, emblem kept at 0.62, 1.4 mm wire 5.4 mm ring at z 1.9..3.3 centre (0,34.9) in front of the bail with a soft drop shadow; six watertight bodies, guard pass."
+    },
+    {
+      "id": "pendant-drop-p131",
+      "script": "docs/missions/h1-59/engine/job_p131.py",
+      "why": "P131 pendant: narrower Bezier drop outline (0,0)-(12.2,20)-(5.4,32.9)-(0,34), x scaled 1.0089 so widest width is 25.0 mm, body 34.0 mm, r1.0 rounded tip; bail, ring and emblem follow the new outline (emblem auto-fits at 0.58); six watertight bodies, guard pass."
     }
   ]
 }
