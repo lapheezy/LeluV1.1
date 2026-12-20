@@ -352,6 +352,11 @@
       "id": "pendant-one-scale-p157",
       "script": "docs/missions/h1-59/engine/job_p157.py",
       "why": "P157 one photo scale: copper bail base to tip (1336.4..3067 px) = 34.0 mm -> 0.019646 mm/px, origin x 935.0; same scale+origin for P152 clean copper body (DP 1.0 mm, 9 vertices, corners r2.5/r1.2, neck 4.4 y32.5..34) and P149 black glass contour in pixels (V<80 blob, mirror, sigma 6 px), no fit/clip; glass 15.953 wide, y 1.866..28.939; gaps top 5.061, tip 1.866, side 1.209, corner max 1.943, min 0.664 at y16.67; emblem 1.04 margin 0.650; overall 22.0; 55 watertight; guard pass. Gotcha: guard key dp_vertex_count gets overwritten by a vector later, use another key or patch JSON."
+    },
+    {
+      "id": "pendant-top-3075-p161",
+      "script": "docs/missions/h1-59/engine/job_p161.py",
+      "why": "P161 raw photo copper contour (0.5 px smoothing, no simplification, 2000 pts, scale 0.019646 mm/px) with raw rows to y 29.9 then straight flare to flat top 4.6 wide at y 30.75 (photo copper top); bail seated 0.2 mm; tabs strip centre 15.30, module centre 12.15, outer +-11.0; glass raw 15.953 wide; emblem 1.04 margin 0.650; photo distance mean 0.097 max 0.593; frame gaps 0.857..2.613; overall 22.0; 55 watertight; guard pass. Gotcha: extend raw rows to 29.9 or the flare cuts the photo copper (max 0.754)."
     }
   ]
 }
