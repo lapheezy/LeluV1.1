@@ -372,6 +372,11 @@
       "id": "pendant-bail-strap-p165",
       "script": "docs/missions/h1-59/engine/job_p165.py",
       "why": "P165 thin strap bail: 4.6 wide x 1.5 thick, base 30.75, top round r2.3 at y40.0, one round hole 3.0 diameter at y37.0 (35.5..38.5) open through, no slot; ring torus wire 0.9 OD 3.4 centre (0,34.6,1.5) top 36.3 passes through hole, z gap 0.3; chain 63 links, link1 at (0,37.35,1.5), rise 62.38; photo mean 0.097 max 0.593; 73 watertight; guard pass. Gotchas: ring_seat_ok replaced by ring_top_through_hole_ok; bore test points and hole window must follow the round hole."
+    },
+    {
+      "id": "pendant-copper-p166",
+      "script": "docs/missions/h1-59/engine/job_p166.py",
+      "why": "P166 material pass: copper #8B5A3C rough 0.42 metallic 1.0, recess #5C3626 next to glass / under bail foot / behind strip+module / in EEG letters, patina #6B4A32 lower third of frame, bright bevel rim; glass #05070B with #16202C dome highlight rough 0.15; chain wire 0.7 (ch_rr 0.35, ch_R 0.95, ch_hs 0.4) outer 2.6x3.4, 63 links, rise 62.48; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: recess tone works on unrotated world vertices before layering; text dark colour uses CDARK."
     }
   ]
 }
