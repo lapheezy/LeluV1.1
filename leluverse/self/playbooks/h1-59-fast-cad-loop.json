@@ -177,6 +177,11 @@
       "id": "vest-hardware-d117",
       "script": "docs/missions/h1-59/engine/job_d117.py",
       "why": "D116 gel net plus separate watertight hardware STLs (module, studs, leaf, discs with lime rings, buckles with tongues); parts searched up to 25 mm for an on-gel spot."
+    },
+    {
+      "id": "vest-pads-rings-d119",
+      "script": "docs/missions/h1-59/engine/job_d119.py",
+      "why": "D116 net with five fused gel pads placed in the pre-rescale frame, hardware at exact centres, lime rings r26..32 on the disc face; 16 open holes, zero overhang."
     }
   ]
 }
