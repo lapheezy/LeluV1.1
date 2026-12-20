@@ -162,6 +162,11 @@
       "id": "vest-outline20-d112",
       "script": "docs/missions/h1-59/engine/job_d112.py",
       "why": "Voronoi net with 20 mm disc opening on the outline only (hem/drips restored), Chaikin-smoothed cells inset 11 mm with round joins, holes under 25 mm dropped, no closing on gel, 0.25 mm raster."
+    },
+    {
+      "id": "vest-shoulders-d113",
+      "script": "docs/missions/h1-59/engine/job_d113.py",
+      "why": "Voronoi net with hand-set shoulder curve above y=340 blended into the mask contour, per-cell adaptive inset up to 11 mm keeping holes >=25 mm across, small cells merged, no closing/opening on gel."
     }
   ]
 }
