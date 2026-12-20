@@ -127,6 +127,11 @@
       "id": "vest-smooth-contours-d105",
       "script": "docs/missions/h1-59/engine/job_d105.py",
       "why": "Smooth D104 front panel: 4x mask, periodic B-spline outlines ~40 control points, 12 mm panel with 6 mm lip radius, 70x110 sternum pad with two cut voids, one watertight body, wet green render with neck/lip zoom."
+    },
+    {
+      "id": "vest-layout-d106",
+      "script": "docs/missions/h1-59/engine/job_d106.py",
+      "why": "Build the front gel panel from the given mm layout file: mirrored B-spline outline, 36 ellipse holes shrunk to keep 14 mm bands, 14 bulb-tip drips, sternum pad, discs and buckles, smooth 6 mm lips, wet render beside reference."
     }
   ]
 }
