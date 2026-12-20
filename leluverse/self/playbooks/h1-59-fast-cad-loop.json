@@ -387,6 +387,11 @@
       "id": "pendant-emblem-size-p168",
       "script": "docs/missions/h1-59/engine/job_p168.py",
       "why": "P168 emblem at photo size: circle centre (0,15.10) r 5.60, triangle base corners +-5.60 y 15.10, apex (0,22.80), vertical to circle bottom, inner arc rx4.80 ry2.41 y12.58; lines 0.75; corner width 11.20 = 0.702 of glass (outer 0.749); margin 1.584; apex 22.8; glow top-weighted; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: update both spec dict and guard keys for circle_r/base_half when changing emblem constants."
+    },
+    {
+      "id": "vest-round-gel-v126",
+      "script": "docs/missions/h1-58/engine/job_v126.py",
+      "why": "V126 vest: mask trace as V125, contours smoothed gaussian 1.5 mm (outer 1.0 mm spacing, holes 0.8 mm), rescale to 405 mm; double-face tube mesh half 6.0 round r 5.5 both sides (edge wall 1.0 mm), seg 1.25 grid 1.6; lime gel material base #A8D400 transmission 0.55 rough 0.18 IOR 1.45 SSS 0.35 #C8E86A clearcoat, grey bg; renders 10 s; guard pass (405, 12.0, 20 holes, r5.5/5.5, watertight, 0 non-manifold). Gotchas: overlay needs np.asarray(poly.exterior.coords) not .xy; preview renderer is approximate, real PBR recipe is in report JSON."
     }
   ]
 }
