@@ -217,6 +217,11 @@
       "id": "pendant-spline-p128",
       "script": "docs/missions/h1-59/engine/job_p128.py",
       "why": "P128 pendant: closed cubic spline teardrop (14 mirrored right-half points, y stretched to 34 mm), flat bezel with stronger polished rim, narrow 7 mm bail with 1.5 mm fillet skirt above the body, 1.4 mm wire 5.4 mm OD ring through the bore in front; five watertight bodies 40.0 x 25.0 x 9.5 mm."
+    },
+    {
+      "id": "pendant-emblem-p129",
+      "script": "docs/missions/h1-59/engine/job_p129.py",
+      "why": "P129 pendant: P128 body plus raised luminous emblem on the black glass (triangle, circle, cross, lower arc, baseline; 0.7 mm lines, 0.25 proud, cyan-to-violet, 2 mm glow halo); emblem scaled 0.62 to keep 1.5 mm clear black margin; glass crown 0.95 so depth stays 9.5 mm; six watertight bodies."
     }
   ]
 }
