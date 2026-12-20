@@ -167,6 +167,11 @@
       "id": "vest-shoulders-d113",
       "script": "docs/missions/h1-59/engine/job_d113.py",
       "why": "Voronoi net with hand-set shoulder curve above y=340 blended into the mask contour, per-cell adaptive inset up to 11 mm keeping holes >=25 mm across, small cells merged, no closing/opening on gel."
+    },
+    {
+      "id": "vest-shoulders-height-d116",
+      "script": "docs/missions/h1-59/engine/job_d116.py",
+      "why": "D110 Voronoi net with the outline above 0.62H replaced by the raised shoulder curve in the H frame; 30 holes, height 0.94H, guard passed."
     }
   ]
 }

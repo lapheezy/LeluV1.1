@@ -1,0 +1,304 @@
+{
+ "job": "D114 D110 Voronoi net, outline above y=340 replaced by hand-set shoulder curve",
+ "clock_start": "2026-12-20T14:14:42Z",
+ "mask": {
+  "file": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+  "mirror_axis_px": 339.0,
+  "right_half_centres": 16
+ },
+ "voronoi": {
+  "centres_total": 32,
+  "centres_mm": [
+   [
+    160.8,
+    28.9
+   ],
+   [
+    -160.8,
+    28.9
+   ],
+   [
+    157.3,
+    198.2
+   ],
+   [
+    -157.3,
+    198.2
+   ],
+   [
+    89.2,
+    190.5
+   ],
+   [
+    -89.2,
+    190.5
+   ],
+   [
+    141.6,
+    209.3
+   ],
+   [
+    -141.6,
+    209.3
+   ],
+   [
+    160.1,
+    291.5
+   ],
+   [
+    -160.1,
+    291.5
+   ],
+   [
+    66.1,
+    303.0
+   ],
+   [
+    -66.1,
+    303.0
+   ],
+   [
+    175.4,
+    320.2
+   ],
+   [
+    -175.4,
+    320.2
+   ],
+   [
+    4.1,
+    354.8
+   ],
+   [
+    -4.1,
+    354.8
+   ],
+   [
+    130.9,
+    312.1
+   ],
+   [
+    -130.9,
+    312.1
+   ],
+   [
+    6.8,
+    406.2
+   ],
+   [
+    -6.8,
+    406.2
+   ],
+   [
+    161.2,
+    416.1
+   ],
+   [
+    -161.2,
+    416.1
+   ],
+   [
+    61.5,
+    399.2
+   ],
+   [
+    -61.5,
+    399.2
+   ],
+   [
+    172.0,
+    453.9
+   ],
+   [
+    -172.0,
+    453.9
+   ],
+   [
+    112.9,
+    429.4
+   ],
+   [
+    -112.9,
+    429.4
+   ],
+   [
+    113.6,
+    482.9
+   ],
+   [
+    -113.6,
+    482.9
+   ],
+   [
+    146.8,
+    479.0
+   ],
+   [
+    -146.8,
+    479.0
+   ]
+  ],
+  "shrink_mm": 11.0,
+  "band_mm_expected": 22.0,
+  "cells": 32,
+  "holes_kept": 30,
+  "holes_dropped": [
+   {
+    "index": 2,
+    "centre": [
+     157.3,
+     198.2
+    ],
+    "reason": "cell vanished after 11 mm shrink",
+    "cell_area": 740.3
+   },
+   {
+    "index": 3,
+    "centre": [
+     -157.3,
+     198.2
+    ],
+    "reason": "cell vanished after 11 mm shrink",
+    "cell_area": 740.3
+   }
+  ]
+ },
+ "shoulder_change": {
+  "H_mm": 552.7,
+  "y_split_mm": 342.7,
+  "curve_fraction_H": [
+   [
+    0.0,
+    0.856
+   ],
+   [
+    44,
+    0.872
+   ],
+   [
+    85,
+    0.888
+   ],
+   [
+    118,
+    0.91
+   ],
+   [
+    144,
+    0.928
+   ],
+   [
+    170,
+    0.936
+   ],
+   [
+    195,
+    0.928
+   ],
+   [
+    213,
+    0.9
+   ]
+  ],
+  "curve_mm": [
+   [
+    0.0,
+    473.1
+   ],
+   [
+    44,
+    482.0
+   ],
+   [
+    85,
+    490.8
+   ],
+   [
+    118,
+    503.0
+   ],
+   [
+    144,
+    512.9
+   ],
+   [
+    170,
+    517.3
+   ],
+   [
+    195,
+    512.9
+   ],
+   [
+    213,
+    497.4
+   ]
+  ],
+  "armhole_to_mask_x_at_split_mm": 202.5
+ },
+ "smoothing": {
+  "sdf_blur_mm": 3.0,
+  "level_set_mm": 0.5,
+  "opening": "none",
+  "raster_mm": 0.5
+ },
+ "symmetry": {
+  "max_mirror_deviation_mm": 0.0,
+  "limit_mm": 0.2,
+  "pass": true
+ },
+ "geometry": {
+  "width_mm": 405.0,
+  "height_mm": 519.5,
+  "depth_mm": 12.0,
+  "centre_x_mm": 0.0,
+  "thickness_mm": 12.0,
+  "lip_radius_mm": 6.0,
+  "holes_in_final_mask": 30,
+  "dropped_debris_faces": 0,
+  "surface_grid_mm": 1.5
+ },
+ "mesh": {
+  "watertight": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 175556,
+  "volume_mm3": 740896.6,
+  "bounds_min": [
+   -202.5,
+   -1.66,
+   -6.0
+  ],
+  "bounds_max": [
+   202.5,
+   517.84,
+   6.0
+  ]
+ },
+ "saved_component_count": 1,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  519.5,
+  12.0
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d116-vest-height/vest-front-d110.stl",
+ "stl_sha256": "2115ae057bc7fb9d18a1b6299d2f095d6d707c6fe40827e8455b80cbdabaca9e",
+ "stl_bytes": 8777884,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d116-vest-height/D116-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d116-vest-height/D116-vest-front-vs-reference.png",
+  "zoom": "docs/missions/h1-59/evidence/step8d116-vest-height/D116-zoom-shoulder-strap.png"
+ },
+ "guard": {
+  "height_min_mm": 508.5,
+  "height_mm": 519.5,
+  "height_pass": true,
+  "holes_min": 26,
+  "holes": 30,
+  "holes_pass": true
+ },
+ "seconds": 32.07
+}
