@@ -392,6 +392,11 @@
       "id": "vest-round-gel-v126",
       "script": "docs/missions/h1-58/engine/job_v126.py",
       "why": "V126 vest: mask trace as V125, contours smoothed gaussian 1.5 mm (outer 1.0 mm spacing, holes 0.8 mm), rescale to 405 mm; double-face tube mesh half 6.0 round r 5.5 both sides (edge wall 1.0 mm), seg 1.25 grid 1.6; lime gel material base #A8D400 transmission 0.55 rough 0.18 IOR 1.45 SSS 0.35 #C8E86A clearcoat, grey bg; renders 10 s; guard pass (405, 12.0, 20 holes, r5.5/5.5, watertight, 0 non-manifold). Gotchas: overlay needs np.asarray(poly.exterior.coords) not .xy; preview renderer is approximate, real PBR recipe is in report JSON."
+    },
+    {
+      "id": "pendant-emblem-a-p169",
+      "script": "docs/missions/h1-59/engine/job_p169.py",
+      "why": "P169 emblem A over circle: circle (0,15.10) r 5.60; triangle apex (0,22.80), base corners +-5.00 at y 11.50, base line y 11.50; arc rx 4.80 ry 2.00 at base y; vertical apex to circle bottom 9.50; lines 0.75; margin 1.584; width 11.20 = 0.702 of glass (outer 0.749); vspan 9.13..23.17 vs photo 9.47..22.77; glow equal along whole shape cyan #2FC2F0 to violet #7B4BD8; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: EMB_Y0/Y1 are reset from emblem bounds after build, so color span follows the emblem automatically."
     }
   ]
 }
