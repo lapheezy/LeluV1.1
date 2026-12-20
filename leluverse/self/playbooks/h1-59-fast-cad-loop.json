@@ -427,6 +427,11 @@
       "id": "vest-round-strands-v131",
       "script": "docs/missions/h1-58/engine/job_v131.py",
       "why": "V131 vest: gel as thick rounded strands. Photo numbers: strand width 19.6 mm, hole-edge thickness 8.5 mm. Smooth silhouette: outer buffer(-1.2).buffer(1.2) then gaussian 2.2 mm; each hole buffer(-0.6).buffer(0.6) then gaussian 1.0 mm. tube_mesh HALF 6 ROUND_R 5.5 seg 0.8 grid 0.9 gives 12 mm at strand centre and about 1 mm at edge. Keep 22 holes (17+5), hardware at photo centres, bezels, rings, leaf, 12 drip balls, 12 cores. Guard: width 405.0, height 537.03, thickness 12.0, 0 sharp convex corners (min r 2.73 mm), gel edge max dev 1.076 mm, watertight 38 bodies 0 non-manifold. Gotchas: buffer(-2.2) splits the web; gaussian on small holes closes one opening; use gentler radii."
+    },
+    {
+      "id": "pendant-glass-bottom-p180",
+      "script": "docs/missions/h1-59/engine/job_p180.py",
+      "why": "P180 pendant: photo glass bottom arc R 0.9 mm, lowest glass 1.87 mm above copper tip; fillet Gp.buffer(-0.45).buffer(0.45), dev to photo 0.036 mm; copper COPPER [176,122,85] #B07A55; groove rim as smooth antialiased distance-field closed curve 0.5 mm wide (CDARK) instead of per-vertex band; keep _gw on Gs_photo for band; new picture P180-zoom-glass-bottom.png; guard pass (band rows ok, glass 15.953 top 28.903, emblem 0.702, body-photo 0.079/0.593, total 40.0, watertight). Gotcha: job takes 244 s (render 233 s), run in background; do not pkill with pattern matching own command."
     }
   ]
 }
