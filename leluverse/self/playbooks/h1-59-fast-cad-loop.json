@@ -262,6 +262,11 @@
       "id": "pendant-side-fit-p137",
       "script": "docs/missions/h1-59/engine/job_p137.py",
       "why": "P137 pendant: 3x13 mm tilted EEG strip pressed 1.15 mm into the frame with EEG SENSOR cut 0.2 mm into the mesh (0.07 mm grid), 5.5x9 mm tilted module pressed 1.2 mm in with two r0.85 screws with 0.3 mm deep slots; 10 watertight bodies, overall 23.77 x 40.0 x 9.5 mm, guard pass."
+    },
+    {
+      "id": "pendant-emblem-colour-p138",
+      "script": "docs/missions/h1-59/engine/job_p138.py",
+      "why": "P138 pendant: emblem refit (apex 23, base +-6.5 at 11, circle r5.6 at 15.5, 0.55 lines, margin 0.6) auto-fit scale 0.56 pivot 21 margin 0.682, line 0.31 mm; smooth cyan #2FC2F0 to violet #7B4BD8 glow, no white core; 10 watertight bodies, guard pass."
     }
   ]
 }
