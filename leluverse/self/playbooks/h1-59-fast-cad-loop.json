@@ -377,6 +377,11 @@
       "id": "pendant-copper-p166",
       "script": "docs/missions/h1-59/engine/job_p166.py",
       "why": "P166 material pass: copper #8B5A3C rough 0.42 metallic 1.0, recess #5C3626 next to glass / under bail foot / behind strip+module / in EEG letters, patina #6B4A32 lower third of frame, bright bevel rim; glass #05070B with #16202C dome highlight rough 0.15; chain wire 0.7 (ch_rr 0.35, ch_R 0.95, ch_hs 0.4) outer 2.6x3.4, 63 links, rise 62.48; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: recess tone works on unrotated world vertices before layering; text dark colour uses CDARK."
+    },
+    {
+      "id": "pendant-emblem-fill-p167",
+      "script": "docs/missions/h1-59/engine/job_p167.py",
+      "why": "P167 emblem sized from glass: W 7.976 T 28.939 B 1.866; apex y T-1.2=27.74, base y 13.9, circle centre (0,15.85); lines 0.75; fit k 0.945 on 0.92W base half and 0.80W circle radius to keep 0.6 margin (margin 0.616); width 14.62 = 0.916 of glass; glow weighted 0.72 bottom to 1.32 top; photo ratio measured 0.70 (568/812 px); height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: brief numbers (0.92W base + circle bottom 1.0 above glass bottom) cannot fit inside the teardrop with 0.6 margin; keep lines/margin fixed and scale k."
     }
   ]
 }
