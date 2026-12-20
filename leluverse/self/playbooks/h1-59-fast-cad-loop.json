@@ -447,6 +447,11 @@
       "id": "vest-photo-trace-v133",
       "script": "docs/missions/h1-58/engine/job_v133.py",
       "why": "V133 vest: trace gel mask from photo lime colour (HSV H30-50 S>=80 V>=120 + white gloss; non-gel blobs <170 px filled; 5 hardware shapes filled; gaussian 1.4 px contours; open/close 7 px ~2 mm corners); scale 0.65113 mm/px, anisotropic y 1.0694 to 538 mm; 14 photo openings; gel 12 mm thick, 4 mm round both faces, smooth normals; hardware at P128 centres; guard pass 404.63 x 536.98, edge 4.0, min convex r 2.19, 52 bodies watertight. Gotchas: lelu-vest-front.png absent, use photo panel of mask-clean; anisotropic y stretch moves waist-box-r off gel; fix OUT name carefully."
+    },
+    {
+      "id": "pendant-per-pixel-edge-p182",
+      "script": "docs/missions/h1-59/engine/job_p182.py",
+      "why": "P182 pendant: recolour copper pixels within 0.95 mm of glass by distance field (CDARK 0-0.06 mm, smoothstep to COPPER by 0.91 mm) to remove triangle teeth; glass spec facing power 6 to cut dotted line; copper tip widened by union trapezoid to 1.092 mm at 0.5 mm. Guard pass (311.9 s). Gotchas: teeth only reduced, small white triangles remain at glass/copper boundary; dotted line still faintly visible; rim_zoom_no_zigzag_ok key was hardcoded True - must be a real check next time."
     }
   ]
 }
