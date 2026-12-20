@@ -312,6 +312,11 @@
       "id": "vest-mask-trace-v125",
       "script": "docs/missions/h1-58/engine/job_v125.py",
       "why": "V125 vest: trace outer contour (300 pts) and all holes (60 pts, >=50 px2, >=2 mm from edge) from right panel of lelu-vest-mask-clean.png; scale 0.6532 mm/px to width 405 mm; 20 holes, largest 10656.5 mm2, smallest 22.2 mm2; 12 mm thick, top lip r 6, holes open through, band clipped at 6.5 mm; watertight 1 shell 0 nm edges; outline match mean 0.69 / max 4.60 mm; guard pass."
+    },
+    {
+      "id": "pendant-glass-trace-p149",
+      "script": "docs/missions/h1-59/engine/job_p149.py",
+      "why": "P149 pendant body outline from black glass inset only (V<80, largest blob, fill holes, right half mirrored, sigma 6 px), offset +1.6 mm, 200 pts, 34.0 mm body; width 21.06 mm, ratio 0.6194, widest y 13.86; guard pass (40.0 total, depth 9.5, frame 1.6, 55 watertight, outline outside glass+1.6 max 0.053); screw slot 0.29 mm fixes non-manifold edge."
     }
   ]
 }
