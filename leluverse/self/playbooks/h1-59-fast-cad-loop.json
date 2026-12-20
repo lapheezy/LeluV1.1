@@ -182,6 +182,11 @@
       "id": "vest-pads-rings-d119",
       "script": "docs/missions/h1-59/engine/job_d119.py",
       "why": "D116 net with five fused gel pads placed in the pre-rescale frame, hardware at exact centres, lime rings r26..32 on the disc face; 16 open holes, zero overhang."
+    },
+    {
+      "id": "vest-buckle-bulge-d121",
+      "script": "docs/missions/h1-59/engine/job_d121.py",
+      "why": "D119/D120 net and parts plus waist buckle bulges to x=+-192 at 0.36H (84 mm tall, 60 mm blend, r8), pads clipped to the new outline; 0.0 mm2 overhang for 11 parts, 16 open holes, 405.0 x 519.5 mm."
     }
   ]
 }
