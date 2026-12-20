@@ -417,6 +417,11 @@
       "id": "vest-rings-v130",
       "script": "docs/missions/h1-58/engine/job_v130.py",
       "why": "V130 vest: hole count 17 real openings + 5 hardware seats = 22; fill 3 hardware cut-out holes (chest L 1404.6, chest R 833.6, module 3351.1 mm2) + 2 waist seat pads 34x66 r5 (2222.3 mm2 each); hardware 0 move/0 gap at photo centres (-124.6,410.8),(162.0,389.3),(10.2,246.9),(-182.6,149.1),(167.7,142.1); dark charcoal bezel r32..33.2 top 10.0 #2E2E31 under lime ring r26..32 top 9.5 1.5 proud; leaf 1.0 proud; gel #6FA82A trans 0.82 rough 0.12 clearcoat 1.0; 12 drip balls r5.0 from lelu-vest-drips.json x centres (+-2.8 mm window) + 12 dark cores r2.2 #346218; 405.0 x 12.0 x 537.6; 38 bodies watertight 0 non-manifold; guard pass. Gotchas: gel tube_mesh can yield 2 shells -> keep main shell; drip x window must be narrow (+-2.8 mm) to split close pairs; paint order core, lime, hardware."
+    },
+    {
+      "id": "pendant-glass-glow-p179",
+      "script": "docs/missions/h1-59/engine/job_p179.py",
+      "why": "P179 pendant: glass base multiplied 0.22 at rim to 1.0 at 2.8 mm inside; emblem glow = 4 gaussian layers (0.30/0.80/2.10/4.60 mm) with wide layers faded by rim mask; dome mesh seg/grid 0.09 dz 0.15 for smooth glass wall; new picture P179-zoom-glass-rim.png; guard pass (band max diff 0.149, glass 15.953 top 28.939, emblem ratio 0.702, body-photo mean 0.079 max 0.593, total 40.0, watertight). Gotcha: finer dome makes job take ~220 s (render 209 s), run in background, do not use 0.07 grid."
     }
   ]
 }
