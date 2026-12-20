@@ -192,6 +192,11 @@
       "id": "vest-material-d122",
       "script": "docs/missions/h1-59/engine/job_d122.py",
       "why": "Render-only pass on the D121 STLs: wet gel shading, charcoal parts, key/fill lights, contact shadows, 2x resolution; geometry unchanged."
+    },
+    {
+      "id": "vest-wet-d123",
+      "script": "docs/missions/h1-59/engine/job_d123.py",
+      "why": "D121 meshes with 0.8 mm noise plus 1.2 mm dimples relief faded at edges, Blinn-Phong wet shading, beveled raised parts, and 8 px/mm renders from a 24 px/mm 3x supersampled raster."
     }
   ]
 }
