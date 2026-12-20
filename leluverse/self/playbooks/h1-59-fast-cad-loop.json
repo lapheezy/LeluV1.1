@@ -252,6 +252,11 @@
       "id": "pendant-dome-p135",
       "script": "docs/missions/h1-59/engine/job_p135.py",
       "why": "P135 pendant: domed top Bezier (9.6,27)-(9.8,31.6)-(6.8,34)-(3.0,34) above the straight-sided shield, neck 7.11, widest 20.0, body 34; emblem margin lowered to 0.8 mm, auto-fit 0.58 (lines 0.35 mm, margin 0.832); six watertight bodies, guard pass."
+    },
+    {
+      "id": "pendant-sides-p136",
+      "script": "docs/missions/h1-59/engine/job_p136.py",
+      "why": "P136 pendant: added left 4.5x18 mm EEG SENSOR copper strip tilted 14.6 deg on the frame and right 8x14x3 mm module with two r1.2 slotted screws; text is a render overlay; 10 watertight bodies, overall 28.31 x 40.0 x 9.5 mm, guard pass."
     }
   ]
 }
