@@ -322,6 +322,11 @@
       "id": "pendant-shoulders-p150",
       "script": "docs/missions/h1-59/engine/job_p150.py",
       "why": "P150 pendant outline from P141 copper trace: lower body to widest point (11.072, 13.74), straight shoulder line to 4.4 mm neck corner (2.2, 33.0), neck 4.4 y 33..34, mirrored, 200 pts, sigma 1 px; strip y 18.36..29.08 and module y 10.52..19.48 touch ranges; width 22.01, ratio 0.6474, widest 40% up; guard pass (40.0 total, 34.0 body, 55 watertight, depth 9.5, frame 1.6)."
+    },
+    {
+      "id": "pendant-glass-shape-p151",
+      "script": "docs/missions/h1-59/engine/job_p151.py",
+      "why": "P151 P150 body kept; glass = P149 teardrop scaled x 1.05332 y 1.00136, clipped to body inset 1.6; frame min 1.76, corner max 2.98 at y 13.41, top gap 1.95, bottom 2.11; emblem scale 0.94 margin 0.646; back plate on glass; guard pass."
     }
   ]
 }
