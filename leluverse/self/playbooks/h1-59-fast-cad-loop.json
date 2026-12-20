@@ -332,6 +332,11 @@
       "id": "pendant-clean-body-p153",
       "script": "docs/missions/h1-59/engine/job_p153.py",
       "why": "P153 clean P152 body y-scaled to 34.0 (19.72 wide, widest 29.9%); glass = body inset 1.6 (frame 1.600..1.600 square-on); strip along y 10.2..20.9 outer x -11.0, module at y 12.05 outer x +11.0 -> overall 22.0; emblem scale 1.04 margin 0.652; 55 watertight; guard pass."
+    },
+    {
+      "id": "pendant-short-neck-p154",
+      "script": "docs/missions/h1-59/engine/job_p154.py",
+      "why": "P154 landmark body: tip r1.2, widest 9.86 at y20, top corner 6.0 at y27, neck 2.2 at y32.5..34, smoothstep profile; glass = inset 1.6 + circle cap R5 apex 30.9; band frame 1.600..1.600; emblem scale 0.72 margin 0.708; overall width 22.0; 55 watertight; guard pass."
     }
   ]
 }
