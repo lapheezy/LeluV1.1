@@ -142,6 +142,11 @@
       "id": "vest-sdf-d108",
       "script": "docs/missions/h1-59/engine/job_d108.py",
       "why": "Front gel panel from the clean mask via 8x signed distance field, Gaussian smoothing (~8 mm), 0.5 mm level set, 12 mm extrusion with 6 mm rounded lips, wet render plus neck/lip zoom."
+    },
+    {
+      "id": "vest-sdf-mirror-d109",
+      "script": "docs/missions/h1-59/engine/job_d109.py",
+      "why": "Mirror the mask right half, 7 mm disc opening, SDF blur 10 mm, 0.5 mm level set, 12 mm panel with 6 mm lips, symmetry check and wet render."
     }
   ]
 }
