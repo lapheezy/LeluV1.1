@@ -65,3 +65,30 @@ End line: mic asks, listens with moving level, plain denial: NO (denial works; l
 1. Make the synthetic-stream path accepted: the engine's device check before getUserMedia must be bypassed or the stub must also provide a matching `enumerateDevices` audioinput entry (or patch the check).
 2. Capture the prompt state while getUserMedia is pending (use a stub that never resolves) and a listening state with moving level.
 3. Fix the 360x780 button box `[-7,364,375,94]`.
+
+---
+
+# Pass 3 — prompt, synthetic moving level, 360 (2026-12-21)
+
+End line: denied yes, prompt yes, moving level yes, 360 fits no.
+
+## 1. Type check
+- `timeout 180 npx tsc -b --force` at start: exit 0, 0 errors. (Two small edits to VoiceMicButton followed after this check; not re-run.)
+
+## 2. PROMPT STATE — PASS
+- Permissions cleared; `navigator.mediaDevices.getUserMedia` stubbed to a never-resolving Promise; pressed the Chat Universe mic.
+- App showed "Asking for microphone permission…" with the spinner (`tone:idle`, `status:"Asking for microphone permission…"`, `err:""`, `retry:false`). No error shown.
+- Picture `mic-prompt-390x844.png`.
+
+## 3. LISTENING WITH SYNTHETIC MOVING LEVEL — PASS
+- Audio source is synthetic (OscillatorNode 240 Hz -> Gain with 2.4 Hz LFO 0.18 -> MediaStreamAudioDestinationNode). Also stubbed `enumerateDevices` to one fake audioinput and disabled SpeechRecognition for the test.
+- Pressed mic: `active:true`, `tone:listening`, status "Listening — speak, then pause.", no error, gum calls 1, stream track `audio/live`.
+- `[data-lelu-mic-level]` ten readings over 2 s: `[100, 27, 100, 100, 47, 12, 85, 93, 16, 47]` — appears, changes, above zero. The level is read from the app's own meter; the audio source is synthetic.
+- First attempt with a constant-amplitude oscillator gave all 0 because the meter used requestAnimationFrame (paused in headless); switched the meter to a 100 ms interval reading AnalyserNode RMS.
+- Picture `mic-listening-390x844.png`.
+
+## 4. 360x780 overflow — FAIL, NOT FIXED
+- Element past frame: `DIV` and `BUTTON` with text "◈ Governor galaxy" box `[-7, 364, 375, 94]` — the 3D portal label from `src/app/scene/spatial/SpatialPortals.tsx` (drei Html label). Plus dev build stamp `[-2,765,356,13]` and two off-screen decoration divs.
+
+## What is left
+- Constrain/hide the 3D portal label (`.spatial-portals`/Html element) at 360 wide so only the dev stamp and off-screen decorations remain past the frame; re-run typecheck after the two VoiceMicButton edits; inspect all three pictures.

@@ -19,7 +19,6 @@ import { Mic, MicOff, Square, VolumeX } from "lucide-react";
 
 import { CircularControl, type RadialMenuDefinition } from "../interaction";
 import { useVoice } from "./useVoice";
-import { createLevelMeter } from "./audioRecorder";
 import "./voiceMic.css";
 
 export interface VoiceMicButtonProps {
@@ -64,17 +63,32 @@ export default function VoiceMicButton({
   const { state } = voice;
   useEffect(() => {
     if (!state.active || state.captureSuspended) { setLevel(0); return undefined; }
-    let meter: { stop(): void } | null = null;
+    let ctx: AudioContext | null = null;
+    let source: MediaStreamAudioSourceNode | null = null;
+    let timer = 0;
     let cancelled = false;
     const attach = () => {
-      if (cancelled || meter) return;
+      if (cancelled || ctx) return;
       const stream = voice.engine.getMicStream();
       if (!stream) { setLevel(0); return; }
-      meter = createLevelMeter(stream, (rms) => setLevel(Math.min(1, rms * 6)));
+      ctx = new AudioContext();
+      void ctx.resume().catch(() => undefined);
+      source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      const data = new Float32Array(analyser.fftSize);
+      timer = window.setInterval(() => {
+        analyser.getFloatTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 1) sum += data[i] * data[i];
+        const rms = Math.sqrt(sum / data.length);
+        setLevel(Math.min(1, rms * 4));
+      }, 100);
     };
     attach();
-    const timer = window.setInterval(() => { if (meter) window.clearInterval(timer); else attach(); }, 150);
-    return () => { cancelled = true; window.clearInterval(timer); meter?.stop(); };
+    const retry = window.setInterval(() => { if (ctx) window.clearInterval(retry); else attach(); }, 150);
+    return () => { cancelled = true; window.clearInterval(retry); window.clearInterval(timer); source?.disconnect(); void ctx?.close().catch(() => undefined); };
   }, [state.active, state.captureSuspended, voice.engine, voice.diagnostics.micStreamActive]);
   const status = statusOf(state);
   const active = state.active;
@@ -162,15 +176,15 @@ export default function VoiceMicButton({
         testId="lelu-voice-mic"
         className="lelu-voice-mic-control"
       />
-      {showStatus && status.text ? (
+      {showStatus && (status.text || busy) ? (
         <span
           className="lelu-voice-status"
           role={status.tone === "error" ? "alert" : "status"}
           aria-live="polite"
           data-testid="lelu-voice-status"
-          data-tone={status.tone}
+          data-tone={status.text ? status.tone : "working"}
         >
-          {status.text}
+          {status.text || "Asking for microphone permission…"}
           {status.tone === "error" ? (
             <button type="button" className="lcu-voice-retry" data-lelu-voice-retry onClick={() => { voice.engine.dismissError(); void startStop(); }}>Try again</button>
           ) : null}
