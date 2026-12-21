@@ -14,6 +14,8 @@ Branch mission/vest-pendant-looks; base head d95354a9. Pendant bail only. Emblem
 - Strap width **2.32 mm**; thickness **0.62 mm**; fold height above ring **0.97 mm**; gap to ring left **0.35 mm**, right **0.35 mm**.
 - Tip hole diameter **0.84 mm**; centre **0.45 mm** below tip point.
 
+Render, job, STL files and images commit: 2cf867e5 (the README was accidentally included in that commit too; this report commit records the final file).
+
 ## Check numbers (job pass: True)
 - All bodies watertight **True**; open edges **0**; non-manifold **0**; bodies **70** — PASS
 - Strap thickness deviation **0.0 mm** (limit <=0.02) — PASS
