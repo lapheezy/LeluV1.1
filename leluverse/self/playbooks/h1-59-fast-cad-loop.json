@@ -502,6 +502,11 @@
    "id": "vest-hem-mask-drops-v139",
    "script": "docs/missions/h1-58/engine/job_v139.py",
    "why": "V139 vest: hem band outline straight from the elevation mask as one closed curve with 10 drops included, smoothed (sigma 2.0) and mirrored; no bar/pins/balls; 10 drops measured mask vs built (root >= 0.55 bulb, min 0.863), hem edge gap to mask 0.976 mm <= 1.0; 495 x 466 kept, 38/19, full length 548.0; guard PASS, job 66 s."
+  },
+  {
+   "id": "vest-smooth-drops-v140",
+   "script": "docs/missions/h1-58/engine/job_v140.py",
+   "why": "V140 vest: V139 mask hem kept; 10 drops rebuilt as smooth single-bulb profiles from mask root/narrowest/bulb/length (256 pts, round tip, fillet); widest 1 per drop, roundness 0.188 mm; but mask-outline gap 6.66 mm > 1.0 at outer drops because raw mask has bead+pinch; not committed."
   }
  ]
 }
