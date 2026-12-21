@@ -102,3 +102,39 @@ Machine-readable results: `checks-chat-universe.json`.
 ## Verdict
 - Chat Universe at 390x844: clean visible surface, hit table pass, tap→mount pass.
 - Still unverified: workspace, Browser panel, Cosmos.
+
+
+---
+
+# Run 4 — WORKSPACE only, 390x844 dpr 3 (2026-12-21 ~20:50–20:53 UTC)
+
+## Picture
+- `workspace-390x844.png` — NOT clean at 390x844: the variant tab row at the top overlaps its labels ("Raindrop", "Liquid workspace", "Ribbon thread", "Live workspace", "Chat + browser", "Freestyle" print over each other), the "LÉLU / CHAT UNIVERSE" header sits under the Live link badge, and the companion figure shows through at the right edge. The chat card below ("Say something to start this chat.") is one opaque surface, but the header/tab area is text over text.
+
+## ElementFromPoint, 390x844 dpr 3 (view box 0,0 390x844)
+| Point | got | hit |
+|---|---|---|
+| 195,422 | SECTION.ts-chat.lq | true |
+| 98,211 | DIV.lcu-thread.lst-thread | true |
+| 293,211 | DIV.lcu-thread.lst-thread | true |
+| 98,633 | DIV.ts-canvas | true |
+| 293,633 | DIV.ts-canvas | true |
+| 195,211 | DIV.lcu-thread.lst-thread | true |
+| 293,422 | SECTION.ts-chat.lq | true |
+| 98,422 | SECTION.ts-chat.lq | true |
+| 195,633 | DIV.ts-canvas | true |
+Pass: true (9/9 inside the visible top view).
+
+## Panel and layers
+- Top view: module window box 0,0 390x844, background `rgba(11, 5, 29, 0.97)` (97 %), gradient 0.98, Chat Universe layers `.lcu-main`, `.lcu-head`, `.lcu-rail` all `hidden`. Pass for opacity/layer hiding.
+
+## Tap log (same page, 390x844 dpr 3)
+- tap "Chat controls" — 2026-12-21T20:50:04.441Z, vw 390, vh 844, dpr 3
+- tap "Chat workspace" — 2026-12-21T20:50:05.182Z, vw 390, vh 844, dpr 3
+- mount "Chat workspace" — 2026-12-21T20:50:05.183Z, vw 390, vh 844, dpr 3
+Pass: true.
+Machine-readable results: `checks-workspace.json`.
+
+## Verdict
+- Workspace at 390x844: NOT clean. Hit table, panel opacity and tap→mount pass, but the variant tab labels overlap each other and the LÉLU header sits under the Live link badge at 390 wide. Needs a layout fix for the tab row and header on phones.
+- Still unverified: Browser panel, Cosmos.
