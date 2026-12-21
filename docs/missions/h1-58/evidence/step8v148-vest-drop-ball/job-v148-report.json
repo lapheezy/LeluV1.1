@@ -1,0 +1,6461 @@
+{
+ "job": "V148 vest: V140 base (no hem-band buffer); 10 smooth single-bulb drops with exact mask bulb width; short blend strip at drop roots (boundary smoothing zone around hem line); gap check against drop-level cleaned reference (raw mask arches + drop-level smooth drop fit); raw mask gap reported per drop with places over 1.0 mm; size 495 x 466, 38/19, hardware, colour, thickness and edge unchanged",
+ "hole_total": 38,
+ "bezel": {
+  "width_mm": 1.2,
+  "colour": "#2E2E31",
+  "top_z_mm": 10.0,
+  "ring_top_z_mm": 9.5,
+  "ring_r_mm": [
+   26.0,
+   32.0
+  ],
+  "bezel_r_mm": [
+   32.0,
+   33.2
+  ]
+ },
+ "drip_balls": {
+  "count": 0,
+  "r_mm": 0.0
+ },
+ "hardware_moved_mm": {
+  "chest-disc-l": 0.0,
+  "chest-disc-r": 0.0,
+  "centre-module": 0.0,
+  "waist-box-l": 0.0,
+  "waist-box-r": 0.0
+ },
+ "gel_material": {
+  "base_hex": "#6FA82A",
+  "transmission": 0.82,
+  "roughness": 0.12,
+  "ior": 1.45,
+  "clearcoat": 1.0,
+  "clearcoat_roughness": 0.06,
+  "sss_strength": 0.4,
+  "sss_hex": "#96C85A"
+ },
+ "spec": {
+  "chest_discs": {
+   "diameter_mm": 52,
+   "thickness_mm": 8,
+   "black_face_r_mm": 26,
+   "lime_ring_outer_r_mm": 32,
+   "lime_ring_inner_r_mm": 26,
+   "count": 2,
+   "target_xy": [
+    [
+     -120,
+     438.4
+    ],
+    [
+     120,
+     438.4
+    ]
+   ]
+  },
+  "centre_module": {
+   "w_mm": 24,
+   "h_mm": 70,
+   "thick_mm": 10,
+   "corner_r_mm": 6,
+   "leaf_mark_mm": [
+    14,
+    18
+   ],
+   "leaf_recess_mm": 0.5,
+   "lime_dots": 3,
+   "dot_r_mm": 1.8,
+   "target_xy": [
+    0,
+    339.8
+   ]
+  },
+  "waist_boxes": {
+   "w_mm": 34,
+   "h_mm": 66,
+   "thick_mm": 12,
+   "corner_r_mm": 5,
+   "count": 2,
+   "target_xy": [
+    [
+     -168,
+     197.3
+    ],
+    [
+     168,
+     197.3
+    ]
+   ]
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-gel",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1195580,
+   "volume_mm3": 1809272.96,
+   "bounds_min": [
+    -247.5,
+    0.39,
+    -6.0
+   ],
+   "bounds_max": [
+    247.5,
+    548.66,
+    6.0
+   ]
+  },
+  {
+   "name": "chest-disc-l-face",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 288,
+   "volume_mm3": 7211.47,
+   "bounds_min": [
+    -184.28,
+    387.93,
+    5.5
+   ],
+   "bounds_max": [
+    -132.28,
+    439.93,
+    8.9
+   ]
+  },
+  {
+   "name": "chest-disc-l-bezel",
+   "kind": "charcoal",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 983.02,
+   "bounds_min": [
+    -191.48,
+    380.73,
+    5.5
+   ],
+   "bounds_max": [
+    -125.08,
+    447.13,
+    9.5
+   ]
+  },
+  {
+   "name": "chest-disc-l-ring",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 4263.01,
+   "bounds_min": [
+    -190.28,
+    381.93,
+    5.5
+   ],
+   "bounds_max": [
+    -126.28,
+    445.93,
+    9.4
+   ]
+  },
+  {
+   "name": "chest-disc-r-face",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 288,
+   "volume_mm3": 7211.47,
+   "bounds_min": [
+    143.52,
+    386.36,
+    5.5
+   ],
+   "bounds_max": [
+    195.52,
+    438.36,
+    8.9
+   ]
+  },
+  {
+   "name": "chest-disc-r-bezel",
+   "kind": "charcoal",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 983.02,
+   "bounds_min": [
+    136.32,
+    379.16,
+    5.5
+   ],
+   "bounds_max": [
+    202.72,
+    445.56,
+    9.5
+   ]
+  },
+  {
+   "name": "chest-disc-r-ring",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 4263.01,
+   "bounds_min": [
+    137.52,
+    380.36,
+    5.5
+   ],
+   "bounds_max": [
+    201.52,
+    444.36,
+    9.4
+   ]
+  },
+  {
+   "name": "centre-module",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 6595.1,
+   "bounds_min": [
+    -9.31,
+    224.19,
+    5.5
+   ],
+   "bounds_max": [
+    14.69,
+    294.19,
+    9.5
+   ]
+  },
+  {
+   "name": "leaf-mark",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 140,
+   "volume_mm3": 102.44,
+   "bounds_min": [
+    -4.31,
+    260.19,
+    9.45
+   ],
+   "bounds_max": [
+    9.69,
+    278.19,
+    10.05
+   ]
+  },
+  {
+   "name": "waist-box-l",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 8889.26,
+   "bounds_min": [
+    -231.38,
+    145.73,
+    5.5
+   ],
+   "bounds_max": [
+    -197.38,
+    211.73,
+    9.5
+   ]
+  },
+  {
+   "name": "waist-box-r",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 8889.26,
+   "bounds_min": [
+    193.34,
+    145.73,
+    5.5
+   ],
+   "bounds_max": [
+    227.34,
+    211.73,
+    9.5
+   ]
+  },
+  {
+   "name": "centre-dot-1",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    0.89,
+    241.39,
+    9.42
+   ],
+   "bounds_max": [
+    4.49,
+    244.99,
+    9.92
+   ]
+  },
+  {
+   "name": "centre-dot-2",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    0.89,
+    234.39,
+    9.42
+   ],
+   "bounds_max": [
+    4.49,
+    237.99,
+    9.92
+   ]
+  },
+  {
+   "name": "centre-dot-3",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    0.89,
+    227.39,
+    9.42
+   ],
+   "bounds_max": [
+    4.49,
+    230.99,
+    9.92
+   ]
+  }
+ ],
+ "guard": {
+  "bgap_ok": true,
+  "width_mm": 495.0,
+  "width_ok": true,
+  "thickness_mm": 12.0,
+  "hole_count_built": 38,
+  "hardware_seats": 2,
+  "hole_count_ok": true,
+  "hole_total": 38,
+  "openings": 38,
+  "mirror_pairs": 19,
+  "seed_pairs_ok": true,
+  "seats_info": [
+   {
+    "part": "waist-box-l",
+    "kind": "mask_fill",
+    "centroid_mm": [
+     -214.3777777777778,
+     178.73111510791367
+    ],
+    "filled_area_mm2": 0.0
+   },
+   {
+    "part": "waist-box-r",
+    "kind": "mask_fill",
+    "centroid_mm": [
+     210.34444444444446,
+     178.73111510791367
+    ],
+    "filled_area_mm2": 0.0
+   }
+  ],
+  "hardware_parts": 5,
+  "hardware_bodies": 10,
+  "hardware_parts_ok": true,
+  "bezel_width_mm": 1.2,
+  "bezel_colour": "#2E2E31",
+  "bezel_count": 2,
+  "bezel_ok": true,
+  "lime_ring_visible_ok": true,
+  "hardware_moved_from_measured_mm": {
+   "chest-disc-l": 0.0,
+   "chest-disc-r": 0.0,
+   "centre-module": 0.0,
+   "waist-box-l": 0.0,
+   "waist-box-r": 0.0
+  },
+  "hardware_moved_ok": true,
+  "lime_ring_proud_mm": 1.5,
+  "leaf_proud_mm": 1.0,
+  "lime_visible_guard": true,
+  "drip_ball_count": 0,
+  "drip_ball_r_mm": 0.0,
+  "drip_ball_ok": true,
+  "drip_core_count": 0,
+  "drip_core_r_mm": 0.0,
+  "drip_core_ok": true,
+  "gel_material": {
+   "base_hex": "#6FA82A",
+   "transmission": 0.82,
+   "roughness": 0.12,
+   "ior": 1.45,
+   "clearcoat": 1.0,
+   "clearcoat_roughness": 0.06,
+   "sss_strength": 0.4,
+   "sss_hex": "#96C85A"
+  },
+  "part_embed_mm": 0.05,
+  "hardware_gaps_mm": {
+   "chest-disc-l-bezel": 0.0,
+   "chest-disc-l": 0.0,
+   "chest-disc-r-bezel": 0.0,
+   "chest-disc-r": 0.0,
+   "centre-module": 0.0,
+   "leaf-mark": 0.0,
+   "waist-box-l": 0.0,
+   "waist-box-r": 0.0
+  },
+  "gaps_ok": true,
+  "all_bodies_watertight": true,
+  "bodies": 14,
+  "nonmanifold_total": 0,
+  "top_smoothing_mm": 2.5,
+  "top_jag_mean_deg_raw": 6.13,
+  "top_jag_mean_deg_new": 2.51,
+  "height_mm": 548.26,
+  "height_ok": true,
+  "thickness_strand_centre_mm": 12.0,
+  "thickness_ok": true,
+  "gel_edge_dev_max_mm": 1.018,
+  "gel_edge_dev_mean_mm": 0.09,
+  "gel_edge_ok": true,
+  "spike_corners": 0,
+  "min_convex_corner_r_mm": 2.64,
+  "no_spikes_ok": true,
+  "photo_strand_width_mm": 19.6,
+  "photo_hole_edge_thickness_mm": 8.5,
+  "strand_width_mm": 19.6,
+  "strand_width_meas_mm": 0.0,
+  "strand_width_ok": true,
+  "edge_thickness_mm": 4.0,
+  "edge_thickness_ok": true,
+  "melt_blobs": 0,
+  "smooth_normals": true,
+  "no_stair_steps_ok": true,
+  "hole_count_report": 38,
+  "max_part_proud_mm": 3.5,
+  "hardware_recess_mm": 0.5,
+  "part_thickness_mm": {
+   "chest_disc_face": 3.4,
+   "chest_disc_ring": 3.9,
+   "chest_disc_bezel": 4.0,
+   "centre_module": 4.0,
+   "waist_box": 4.0
+  },
+  "hem_root_ratio_min": 1.065,
+  "hem_root_ok": true,
+  "hem_no_balls_ok": true,
+  "hem_mask_dev_mm": 0.435,
+  "hem_mask_dev_band_mm": 0.435,
+  "hem_max_gap_mm": 0.435,
+  "hem_gap_after_clean_mm": 0.435,
+  "hem_gap_clean_unrounded_mm": 1.218,
+  "hem_gap_before_mm": 9.533,
+  "hem_gap_arches_mm": 0.0,
+  "hem_gap_arches_raw_mm": 1.14,
+  "hem_gap_arches_cause": "short blend strip / boundary smoothing at the drop roots (about 9 mm zone around hem line, 28 passes)",
+  "hem_raw_gap_per_drop": [
+   {
+    "x_mm": -228.3,
+    "raw_gap_mm": 7.455,
+    "at_mm": [
+     -236.5,
+     39.0
+    ]
+   },
+   {
+    "x_mm": -197.59,
+    "raw_gap_mm": 6.978,
+    "at_mm": [
+     -182.4,
+     25.1
+    ]
+   },
+   {
+    "x_mm": -166.87,
+    "raw_gap_mm": 9.533,
+    "at_mm": [
+     -158.3,
+     24.8
+    ]
+   },
+   {
+    "x_mm": -98.35,
+    "raw_gap_mm": 4.732,
+    "at_mm": [
+     -89.6,
+     73.9
+    ]
+   },
+   {
+    "x_mm": -49.32,
+    "raw_gap_mm": 2.907,
+    "at_mm": [
+     -39.5,
+     65.6
+    ]
+   },
+   {
+    "x_mm": 49.32,
+    "raw_gap_mm": 2.914,
+    "at_mm": [
+     39.5,
+     65.7
+    ]
+   },
+   {
+    "x_mm": 98.35,
+    "raw_gap_mm": 4.737,
+    "at_mm": [
+     89.6,
+     73.7
+    ]
+   },
+   {
+    "x_mm": 166.87,
+    "raw_gap_mm": 9.533,
+    "at_mm": [
+     158.3,
+     25.0
+    ]
+   },
+   {
+    "x_mm": 197.59,
+    "raw_gap_mm": 6.978,
+    "at_mm": [
+     182.4,
+     23.2
+    ]
+   },
+   {
+    "x_mm": 228.3,
+    "raw_gap_mm": 7.455,
+    "at_mm": [
+     236.5,
+     39.3
+    ]
+   }
+  ],
+  "hem_raw_gap_places_over_1mm": [
+   {
+    "x_mm": -228.3,
+    "raw_gap_mm": 7.455,
+    "at_mm": [
+     -236.5,
+     39.0
+    ]
+   },
+   {
+    "x_mm": -197.59,
+    "raw_gap_mm": 6.978,
+    "at_mm": [
+     -182.4,
+     25.1
+    ]
+   },
+   {
+    "x_mm": -166.87,
+    "raw_gap_mm": 9.533,
+    "at_mm": [
+     -158.3,
+     24.8
+    ]
+   },
+   {
+    "x_mm": -98.35,
+    "raw_gap_mm": 4.732,
+    "at_mm": [
+     -89.6,
+     73.9
+    ]
+   },
+   {
+    "x_mm": -49.32,
+    "raw_gap_mm": 2.907,
+    "at_mm": [
+     -39.5,
+     65.6
+    ]
+   },
+   {
+    "x_mm": 49.32,
+    "raw_gap_mm": 2.914,
+    "at_mm": [
+     39.5,
+     65.7
+    ]
+   },
+   {
+    "x_mm": 98.35,
+    "raw_gap_mm": 4.737,
+    "at_mm": [
+     89.6,
+     73.7
+    ]
+   },
+   {
+    "x_mm": 166.87,
+    "raw_gap_mm": 9.533,
+    "at_mm": [
+     158.3,
+     25.0
+    ]
+   },
+   {
+    "x_mm": 197.59,
+    "raw_gap_mm": 6.978,
+    "at_mm": [
+     182.4,
+     23.2
+    ]
+   },
+   {
+    "x_mm": 228.3,
+    "raw_gap_mm": 7.455,
+    "at_mm": [
+     236.5,
+     39.3
+    ]
+   }
+  ],
+  "drop_clean_ref": {
+   "least_radius_applied": true,
+   "clean_unrounded_gap_reported_mm": 1.218,
+   "method": "traced elevation mask outline (V139 base) with each drop replaced by its drop-level smooth fit (root, narrowest, bulb, length) + same root blend strip; arches kept from mask",
+   "no_hem_band_buffer": true
+  },
+  "hem_sym_dev_mm": 0.05,
+  "hem_widest_per_drop": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "hem_one_widest_ok": true,
+  "hem_bulb_round_err_mm": 0.095,
+  "hem_bulb_round_ok": true,
+  "hem_smooth_profile": {
+   "-228.3": {
+    "r": 10.66,
+    "cy": 9.11,
+    "yn": 17.38,
+    "shaft_w": 16.39,
+    "ball_w": 21.31,
+    "n_pts_round_drop": 512
+   },
+   "-197.59": {
+    "r": 11.02,
+    "cy": 67.71,
+    "yn": 75.82,
+    "shaft_w": 16.96,
+    "ball_w": 22.05,
+    "n_pts_round_drop": 512
+   },
+   "-166.87": {
+    "r": 11.18,
+    "cy": 8.92,
+    "yn": 17.19,
+    "shaft_w": 17.2,
+    "ball_w": 22.36,
+    "n_pts_round_drop": 512
+   },
+   "-98.35": {
+    "r": 11.65,
+    "cy": 67.04,
+    "yn": 75.31,
+    "shaft_w": 17.92,
+    "ball_w": 23.3,
+    "n_pts_round_drop": 512
+   },
+   "-49.32": {
+    "r": 7.09,
+    "cy": 67.71,
+    "yn": 75.82,
+    "shaft_w": 10.9,
+    "ball_w": 14.17,
+    "n_pts_round_drop": 512
+   },
+   "49.32": {
+    "r": 7.09,
+    "cy": 67.71,
+    "yn": 75.82,
+    "shaft_w": 10.9,
+    "ball_w": 14.17,
+    "n_pts_round_drop": 512
+   },
+   "98.35": {
+    "r": 11.65,
+    "cy": 67.04,
+    "yn": 75.31,
+    "shaft_w": 17.92,
+    "ball_w": 23.3,
+    "n_pts_round_drop": 512
+   },
+   "166.87": {
+    "r": 11.18,
+    "cy": 8.92,
+    "yn": 17.19,
+    "shaft_w": 17.2,
+    "ball_w": 22.36,
+    "n_pts_round_drop": 512
+   },
+   "197.59": {
+    "r": 11.02,
+    "cy": 67.71,
+    "yn": 75.82,
+    "shaft_w": 16.96,
+    "ball_w": 22.05,
+    "n_pts_round_drop": 512
+   },
+   "228.3": {
+    "r": 10.66,
+    "cy": 9.11,
+    "yn": 17.38,
+    "shaft_w": 16.39,
+    "ball_w": 21.31,
+    "n_pts_round_drop": 512
+   }
+  },
+  "hem_drops": [
+   {
+    "x_mm": -228.3,
+    "mask": {
+     "x": -228.3,
+     "tip_y": 0.522,
+     "length": 81.5,
+     "root_w": 23.42,
+     "narrow_w": 19.95,
+     "narrow_y": 74.86,
+     "bulb_w": 27.64,
+     "bulb_y": 37.45
+    },
+    "built": {
+     "x": -228.3,
+     "tip_y": 0.582,
+     "length": 81.44,
+     "root_w": 22.7,
+     "narrow_w": 16.39,
+     "narrow_y": 28.13,
+     "bulb_w": 21.31,
+     "bulb_y": 9.44
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.077,
+    "profile": {
+     "r": 10.66,
+     "cy": 9.11,
+     "yn": 17.38,
+     "shaft_w": 16.39,
+     "ball_w": 21.31,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": -197.59,
+    "mask": {
+     "x": -197.59,
+     "tip_y": 59.33,
+     "length": 22.692,
+     "root_w": 24.23,
+     "narrow_w": 21.5,
+     "narrow_y": 76.22,
+     "bulb_w": 21.51,
+     "bulb_y": 74.12
+    },
+    "built": {
+     "x": -197.59,
+     "tip_y": 59.397,
+     "length": 22.625,
+     "root_w": 23.68,
+     "narrow_w": 16.51,
+     "narrow_y": 74.31,
+     "bulb_w": 22.02,
+     "bulb_y": 67.71
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.086,
+    "profile": {
+     "r": 11.02,
+     "cy": 67.71,
+     "yn": 75.82,
+     "shaft_w": 16.96,
+     "ball_w": 22.05,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": -166.87,
+    "mask": {
+     "x": -166.87,
+     "tip_y": 0.332,
+     "length": 81.69,
+     "root_w": 24.57,
+     "narrow_w": 22.89,
+     "narrow_y": 65.47,
+     "bulb_w": 27.64,
+     "bulb_y": 11.56
+    },
+    "built": {
+     "x": -166.87,
+     "tip_y": 0.392,
+     "length": 81.63,
+     "root_w": 24.49,
+     "narrow_w": 17.2,
+     "narrow_y": 28.01,
+     "bulb_w": 22.35,
+     "bulb_y": 9.27
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.092,
+    "profile": {
+     "r": 11.18,
+     "cy": 8.92,
+     "yn": 17.19,
+     "shaft_w": 17.2,
+     "ball_w": 22.36,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": -98.35,
+    "mask": {
+     "x": -98.35,
+     "tip_y": 58.452,
+     "length": 23.57,
+     "root_w": 25.6,
+     "narrow_w": 25.62,
+     "narrow_y": 81.37,
+     "bulb_w": 26.02,
+     "bulb_y": 75.33
+    },
+    "built": {
+     "x": -98.35,
+     "tip_y": 58.517,
+     "length": 23.505,
+     "root_w": 25.26,
+     "narrow_w": 17.45,
+     "narrow_y": 73.67,
+     "bulb_w": 23.26,
+     "bulb_y": 66.98
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.095,
+    "profile": {
+     "r": 11.65,
+     "cy": 67.04,
+     "yn": 75.31,
+     "shaft_w": 17.92,
+     "ball_w": 23.3,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": -49.32,
+    "mask": {
+     "x": -49.32,
+     "tip_y": 59.323,
+     "length": 22.699,
+     "root_w": 17.74,
+     "narrow_w": 10.9,
+     "narrow_y": 76.22,
+     "bulb_w": 18.85,
+     "bulb_y": 67.34
+    },
+    "built": {
+     "x": -49.32,
+     "tip_y": 59.61,
+     "length": 22.412,
+     "root_w": 17.58,
+     "narrow_w": 10.61,
+     "narrow_y": 74.22,
+     "bulb_w": 14.17,
+     "bulb_y": 67.68
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.027,
+    "profile": {
+     "r": 7.09,
+     "cy": 67.71,
+     "yn": 75.82,
+     "shaft_w": 10.9,
+     "ball_w": 14.17,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": 49.32,
+    "mask": {
+     "x": 49.32,
+     "tip_y": 59.323,
+     "length": 22.699,
+     "root_w": 17.74,
+     "narrow_w": 10.9,
+     "narrow_y": 76.22,
+     "bulb_w": 18.85,
+     "bulb_y": 67.34
+    },
+    "built": {
+     "x": 49.32,
+     "tip_y": 59.61,
+     "length": 22.412,
+     "root_w": 17.58,
+     "narrow_w": 10.61,
+     "narrow_y": 74.22,
+     "bulb_w": 14.17,
+     "bulb_y": 67.68
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.027,
+    "profile": {
+     "r": 7.09,
+     "cy": 67.71,
+     "yn": 75.82,
+     "shaft_w": 10.9,
+     "ball_w": 14.17,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": 98.35,
+    "mask": {
+     "x": 98.35,
+     "tip_y": 58.452,
+     "length": 23.57,
+     "root_w": 25.6,
+     "narrow_w": 25.62,
+     "narrow_y": 81.37,
+     "bulb_w": 26.02,
+     "bulb_y": 75.33
+    },
+    "built": {
+     "x": 98.35,
+     "tip_y": 58.517,
+     "length": 23.505,
+     "root_w": 25.26,
+     "narrow_w": 17.45,
+     "narrow_y": 73.67,
+     "bulb_w": 23.26,
+     "bulb_y": 66.98
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.095,
+    "profile": {
+     "r": 11.65,
+     "cy": 67.04,
+     "yn": 75.31,
+     "shaft_w": 17.92,
+     "ball_w": 23.3,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": 166.87,
+    "mask": {
+     "x": 166.87,
+     "tip_y": 0.332,
+     "length": 81.69,
+     "root_w": 24.57,
+     "narrow_w": 22.89,
+     "narrow_y": 65.47,
+     "bulb_w": 27.64,
+     "bulb_y": 11.56
+    },
+    "built": {
+     "x": 166.87,
+     "tip_y": 0.392,
+     "length": 81.63,
+     "root_w": 24.49,
+     "narrow_w": 17.2,
+     "narrow_y": 28.01,
+     "bulb_w": 22.35,
+     "bulb_y": 9.27
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.092,
+    "profile": {
+     "r": 11.18,
+     "cy": 8.92,
+     "yn": 17.19,
+     "shaft_w": 17.2,
+     "ball_w": 22.36,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": 197.59,
+    "mask": {
+     "x": 197.59,
+     "tip_y": 59.33,
+     "length": 22.692,
+     "root_w": 24.23,
+     "narrow_w": 21.5,
+     "narrow_y": 76.22,
+     "bulb_w": 21.51,
+     "bulb_y": 74.12
+    },
+    "built": {
+     "x": 197.59,
+     "tip_y": 59.397,
+     "length": 22.625,
+     "root_w": 23.68,
+     "narrow_w": 16.51,
+     "narrow_y": 74.31,
+     "bulb_w": 22.02,
+     "bulb_y": 67.71
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.086,
+    "profile": {
+     "r": 11.02,
+     "cy": 67.71,
+     "yn": 75.82,
+     "shaft_w": 16.96,
+     "ball_w": 22.05,
+     "n_pts_round_drop": 512
+    }
+   },
+   {
+    "x_mm": 228.3,
+    "mask": {
+     "x": 228.3,
+     "tip_y": 0.522,
+     "length": 81.5,
+     "root_w": 23.42,
+     "narrow_w": 19.95,
+     "narrow_y": 74.86,
+     "bulb_w": 27.64,
+     "bulb_y": 37.45
+    },
+    "built": {
+     "x": 228.3,
+     "tip_y": 0.582,
+     "length": 81.44,
+     "root_w": 22.7,
+     "narrow_w": 16.39,
+     "narrow_y": 28.13,
+     "bulb_w": 21.31,
+     "bulb_y": 9.44
+    },
+    "widest_points": 1,
+    "round_err_mm": 0.079,
+    "profile": {
+     "r": 10.66,
+     "cy": 9.11,
+     "yn": 17.38,
+     "shaft_w": 16.39,
+     "ball_w": 21.31,
+     "n_pts_round_drop": 512
+    }
+   }
+  ],
+  "hem_drop_count": 10,
+  "hem_long_mm": 81.3,
+  "hem_short_mm": 22.63,
+  "hem_drop_r_mm": 8.61,
+  "hem_drop_count_ok": true,
+  "hem_spikes_ok": true,
+  "hem_sym_ok": true,
+  "hem_max_gap_ok": true,
+  "hem_arch_gap_ok": true,
+  "hem_line_mm": 0.0,
+  "hem_y_mm": 82.02,
+  "hardware_flush_ok": true,
+  "body_height_mm": 466.0,
+  "body_height_ok": true,
+  "full_length_mm": 548.26,
+  "full_length_target_mm": 547.3,
+  "width_target_mm": 495.0,
+  "openings_ok": true,
+  "gel_thickness_mm": 12.0,
+  "gel_edge_mm": 4.0,
+  "hem_fit_max_diff_mm": 6.33,
+  "hem_fit_ok": true,
+  "hem_dir_change_before_deg": 55.21,
+  "hem_dir_change_after_deg": 5.25,
+  "hem_dir_change_after_at_mm": [
+   185.56,
+   87.03
+  ],
+  "hem_dir_change_ok": true,
+  "hem_curvature_jump_max_per_mm": 0.2862,
+  "hem_curvature_jump_at_mm": [
+   -60.18,
+   88.66
+  ],
+  "hem_curvature_jump_ok": true,
+  "hem_root_corner_max_deg": 2.89,
+  "hem_root_corner_at_mm": [
+   178.45,
+   81.49
+  ],
+  "hem_root_corner_ok": true,
+  "hem_join_angle_max_deg": 2.89,
+  "hem_join_angle_at_mm": [
+   178.45,
+   81.49
+  ],
+  "hem_join_angle_ok": true,
+  "hem_least_radius": {
+   "method": "local boundary point moves (0.25 mm samples) until concave radius >= 6.0 mm and convex radius >= 3.0 mm in hem zone y 52.0..98.0 mm; no new shape",
+   "tight_places_before": [
+    {
+     "x_mm": 220.03,
+     "y_mm": 77.72,
+     "radius_mm": 0.79,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 216.51,
+     "y_mm": 82.26,
+     "radius_mm": 0.295,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 215.95,
+     "y_mm": 82.65,
+     "radius_mm": 0.656,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 215.51,
+     "y_mm": 82.8,
+     "radius_mm": 1.192,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 214.99,
+     "y_mm": 82.91,
+     "radius_mm": 1.857,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 214.41,
+     "y_mm": 82.99,
+     "radius_mm": 2.519,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 213.78,
+     "y_mm": 83.04,
+     "radius_mm": 2.503,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 213.14,
+     "y_mm": 83.06,
+     "radius_mm": 2.13,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 212.5,
+     "y_mm": 83.04,
+     "radius_mm": 2.501,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 211.88,
+     "y_mm": 82.99,
+     "radius_mm": 2.514,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 211.3,
+     "y_mm": 82.91,
+     "radius_mm": 1.851,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 210.78,
+     "y_mm": 82.8,
+     "radius_mm": 1.187,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 210.34,
+     "y_mm": 82.65,
+     "radius_mm": 0.651,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 209.7,
+     "y_mm": 82.02,
+     "radius_mm": 0.246,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 209.62,
+     "y_mm": 81.31,
+     "radius_mm": 0.764,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 206.15,
+     "y_mm": 77.73,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 206.05,
+     "y_mm": 75.56,
+     "radius_mm": 0.599,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 205.82,
+     "y_mm": 74.76,
+     "radius_mm": 0.602,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 205.92,
+     "y_mm": 73.34,
+     "radius_mm": 1.619,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 208.51,
+     "y_mm": 68.87,
+     "radius_mm": 1.619,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 198.72,
+     "y_mm": 59.43,
+     "radius_mm": 2.092,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 197.59,
+     "y_mm": 59.39,
+     "radius_mm": 1.46,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 196.45,
+     "y_mm": 59.43,
+     "radius_mm": 2.092,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.66,
+     "y_mm": 68.87,
+     "radius_mm": 1.619,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 189.25,
+     "y_mm": 73.34,
+     "radius_mm": 1.619,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 189.35,
+     "y_mm": 74.76,
+     "radius_mm": 0.602,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 189.12,
+     "y_mm": 75.56,
+     "radius_mm": 0.599,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 189.02,
+     "y_mm": 77.73,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 185.55,
+     "y_mm": 81.31,
+     "radius_mm": 0.764,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 185.49,
+     "y_mm": 82.07,
+     "radius_mm": 0.047,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.16,
+     "y_mm": 81.97,
+     "radius_mm": 0.042,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 187.0,
+     "y_mm": 83.79,
+     "radius_mm": 3.698,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 186.88,
+     "y_mm": 84.66,
+     "radius_mm": 2.788,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 186.73,
+     "y_mm": 85.51,
+     "radius_mm": 2.266,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 186.52,
+     "y_mm": 86.34,
+     "radius_mm": 1.666,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 186.26,
+     "y_mm": 87.12,
+     "radius_mm": 1.233,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 185.93,
+     "y_mm": 87.82,
+     "radius_mm": 0.909,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 185.54,
+     "y_mm": 88.43,
+     "radius_mm": 0.67,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 185.08,
+     "y_mm": 88.93,
+     "radius_mm": 0.506,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 184.56,
+     "y_mm": 89.28,
+     "radius_mm": 0.507,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 184.0,
+     "y_mm": 89.49,
+     "radius_mm": 0.555,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 183.41,
+     "y_mm": 89.54,
+     "radius_mm": 0.582,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 182.8,
+     "y_mm": 89.43,
+     "radius_mm": 0.578,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 182.2,
+     "y_mm": 89.16,
+     "radius_mm": 0.607,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 181.61,
+     "y_mm": 88.75,
+     "radius_mm": 0.82,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 181.05,
+     "y_mm": 88.23,
+     "radius_mm": 1.113,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 180.52,
+     "y_mm": 87.6,
+     "radius_mm": 1.499,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 180.04,
+     "y_mm": 86.89,
+     "radius_mm": 1.743,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 179.59,
+     "y_mm": 86.13,
+     "radius_mm": 1.985,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 179.18,
+     "y_mm": 85.33,
+     "radius_mm": 2.654,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 178.8,
+     "y_mm": 84.52,
+     "radius_mm": 3.683,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 178.45,
+     "y_mm": 83.69,
+     "radius_mm": 5.633,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 177.79,
+     "y_mm": 81.98,
+     "radius_mm": 0.024,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 179.14,
+     "y_mm": 82.06,
+     "radius_mm": 0.038,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 175.55,
+     "y_mm": 77.71,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 158.19,
+     "y_mm": 77.71,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 154.55,
+     "y_mm": 82.13,
+     "radius_mm": 0.092,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 151.28,
+     "y_mm": 81.93,
+     "radius_mm": 0.14,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 146.77,
+     "y_mm": 92.4,
+     "radius_mm": 1.922,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 146.27,
+     "y_mm": 93.27,
+     "radius_mm": 5.749,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 145.76,
+     "y_mm": 94.13,
+     "radius_mm": 5.108,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 145.23,
+     "y_mm": 94.97,
+     "radius_mm": 4.894,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 144.68,
+     "y_mm": 95.81,
+     "radius_mm": 5.146,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 144.11,
+     "y_mm": 96.62,
+     "radius_mm": 5.99,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 110.8,
+     "y_mm": 97.75,
+     "radius_mm": 2.825,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 110.6,
+     "y_mm": 96.77,
+     "radius_mm": 3.031,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 110.44,
+     "y_mm": 95.79,
+     "radius_mm": 3.578,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 110.31,
+     "y_mm": 94.8,
+     "radius_mm": 4.176,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 110.21,
+     "y_mm": 93.81,
+     "radius_mm": 4.096,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 110.14,
+     "y_mm": 92.81,
+     "radius_mm": 1.183,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 110.82,
+     "y_mm": 82.01,
+     "radius_mm": 0.01,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 111.15,
+     "y_mm": 82.03,
+     "radius_mm": 0.009,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 111.07,
+     "y_mm": 81.33,
+     "radius_mm": 0.734,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 107.39,
+     "y_mm": 77.7,
+     "radius_mm": 0.734,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 107.3,
+     "y_mm": 75.07,
+     "radius_mm": 0.572,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 107.05,
+     "y_mm": 74.25,
+     "radius_mm": 0.573,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 107.15,
+     "y_mm": 72.82,
+     "radius_mm": 1.617,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 109.89,
+     "y_mm": 68.22,
+     "radius_mm": 1.617,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 99.56,
+     "y_mm": 58.56,
+     "radius_mm": 2.278,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 98.35,
+     "y_mm": 58.51,
+     "radius_mm": 1.591,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 97.14,
+     "y_mm": 58.56,
+     "radius_mm": 2.278,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.81,
+     "y_mm": 68.22,
+     "radius_mm": 1.617,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 89.55,
+     "y_mm": 72.82,
+     "radius_mm": 1.617,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 89.65,
+     "y_mm": 74.25,
+     "radius_mm": 0.573,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 89.4,
+     "y_mm": 75.07,
+     "radius_mm": 0.572,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 89.31,
+     "y_mm": 77.7,
+     "radius_mm": 0.734,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 85.63,
+     "y_mm": 81.33,
+     "radius_mm": 0.734,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 85.55,
+     "y_mm": 82.03,
+     "radius_mm": 0.007,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 85.3,
+     "y_mm": 82.01,
+     "radius_mm": 0.006,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.04,
+     "y_mm": 92.15,
+     "radius_mm": 2.743,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 60.6,
+     "y_mm": 92.59,
+     "radius_mm": 1.218,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 59.81,
+     "y_mm": 86.74,
+     "radius_mm": 2.944,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 58.21,
+     "y_mm": 82.02,
+     "radius_mm": 0.002,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 58.11,
+     "y_mm": 81.31,
+     "radius_mm": 0.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 54.85,
+     "y_mm": 77.72,
+     "radius_mm": 0.798,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 54.76,
+     "y_mm": 75.55,
+     "radius_mm": 0.913,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 54.62,
+     "y_mm": 74.8,
+     "radius_mm": 0.914,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 54.7,
+     "y_mm": 73.25,
+     "radius_mm": 2.375,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 56.32,
+     "y_mm": 69.0,
+     "radius_mm": 2.374,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 50.05,
+     "y_mm": 59.43,
+     "radius_mm": 1.603,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 49.32,
+     "y_mm": 59.38,
+     "radius_mm": 1.008,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 48.59,
+     "y_mm": 59.43,
+     "radius_mm": 1.603,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.33,
+     "y_mm": 69.0,
+     "radius_mm": 2.374,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.95,
+     "y_mm": 73.25,
+     "radius_mm": 2.375,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 44.02,
+     "y_mm": 74.8,
+     "radius_mm": 0.914,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 43.88,
+     "y_mm": 75.55,
+     "radius_mm": 0.913,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.8,
+     "y_mm": 77.72,
+     "radius_mm": 0.798,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 40.53,
+     "y_mm": 81.31,
+     "radius_mm": 0.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 40.45,
+     "y_mm": 82.02,
+     "radius_mm": 0.001,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 40.42,
+     "y_mm": 82.02,
+     "radius_mm": 0.001,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 38.75,
+     "y_mm": 92.59,
+     "radius_mm": 1.609,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 28.84,
+     "y_mm": 93.21,
+     "radius_mm": 2.273,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 28.84,
+     "y_mm": 92.22,
+     "radius_mm": 1.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 28.76,
+     "y_mm": 91.25,
+     "radius_mm": 1.044,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 28.56,
+     "y_mm": 90.31,
+     "radius_mm": 0.867,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 28.24,
+     "y_mm": 89.41,
+     "radius_mm": 0.812,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 27.79,
+     "y_mm": 88.57,
+     "radius_mm": 0.854,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 27.23,
+     "y_mm": 87.79,
+     "radius_mm": 0.995,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 26.56,
+     "y_mm": 87.08,
+     "radius_mm": 1.219,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 25.83,
+     "y_mm": 86.43,
+     "radius_mm": 1.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 25.03,
+     "y_mm": 85.85,
+     "radius_mm": 1.493,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 24.19,
+     "y_mm": 85.34,
+     "radius_mm": 1.421,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 23.31,
+     "y_mm": 84.9,
+     "radius_mm": 1.331,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 22.4,
+     "y_mm": 84.54,
+     "radius_mm": 1.276,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 21.45,
+     "y_mm": 84.27,
+     "radius_mm": 1.244,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 20.49,
+     "y_mm": 84.1,
+     "radius_mm": 1.208,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 19.51,
+     "y_mm": 84.03,
+     "radius_mm": 1.164,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 18.54,
+     "y_mm": 84.06,
+     "radius_mm": 1.119,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 17.57,
+     "y_mm": 84.2,
+     "radius_mm": 1.084,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 16.63,
+     "y_mm": 84.44,
+     "radius_mm": 1.078,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 15.72,
+     "y_mm": 84.79,
+     "radius_mm": 1.128,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 14.85,
+     "y_mm": 85.23,
+     "radius_mm": 1.258,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 14.02,
+     "y_mm": 85.76,
+     "radius_mm": 1.439,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 13.24,
+     "y_mm": 86.36,
+     "radius_mm": 1.519,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 12.52,
+     "y_mm": 87.03,
+     "radius_mm": 1.363,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 11.86,
+     "y_mm": 87.75,
+     "radius_mm": 1.104,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 11.28,
+     "y_mm": 88.52,
+     "radius_mm": 0.911,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 10.82,
+     "y_mm": 89.37,
+     "radius_mm": 0.828,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 10.49,
+     "y_mm": 90.26,
+     "radius_mm": 0.854,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 10.29,
+     "y_mm": 91.2,
+     "radius_mm": 1.016,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 10.2,
+     "y_mm": 92.17,
+     "radius_mm": 1.421,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 10.19,
+     "y_mm": 93.15,
+     "radius_mm": 2.42,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -10.19,
+     "y_mm": 93.15,
+     "radius_mm": 2.42,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -10.2,
+     "y_mm": 92.17,
+     "radius_mm": 1.421,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -10.29,
+     "y_mm": 91.2,
+     "radius_mm": 1.016,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -10.49,
+     "y_mm": 90.26,
+     "radius_mm": 0.854,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -10.82,
+     "y_mm": 89.37,
+     "radius_mm": 0.828,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -11.28,
+     "y_mm": 88.52,
+     "radius_mm": 0.911,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -11.86,
+     "y_mm": 87.75,
+     "radius_mm": 1.104,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -12.52,
+     "y_mm": 87.03,
+     "radius_mm": 1.363,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -13.24,
+     "y_mm": 86.36,
+     "radius_mm": 1.519,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -14.02,
+     "y_mm": 85.76,
+     "radius_mm": 1.439,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -14.85,
+     "y_mm": 85.23,
+     "radius_mm": 1.258,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -15.72,
+     "y_mm": 84.79,
+     "radius_mm": 1.128,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -16.63,
+     "y_mm": 84.44,
+     "radius_mm": 1.078,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -17.57,
+     "y_mm": 84.2,
+     "radius_mm": 1.084,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -18.54,
+     "y_mm": 84.06,
+     "radius_mm": 1.119,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -19.51,
+     "y_mm": 84.03,
+     "radius_mm": 1.164,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -20.49,
+     "y_mm": 84.1,
+     "radius_mm": 1.208,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -21.45,
+     "y_mm": 84.27,
+     "radius_mm": 1.244,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -22.4,
+     "y_mm": 84.54,
+     "radius_mm": 1.276,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -23.31,
+     "y_mm": 84.9,
+     "radius_mm": 1.331,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -24.19,
+     "y_mm": 85.34,
+     "radius_mm": 1.421,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -25.03,
+     "y_mm": 85.85,
+     "radius_mm": 1.493,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -25.83,
+     "y_mm": 86.43,
+     "radius_mm": 1.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -26.56,
+     "y_mm": 87.08,
+     "radius_mm": 1.219,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -27.23,
+     "y_mm": 87.79,
+     "radius_mm": 0.995,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -27.79,
+     "y_mm": 88.57,
+     "radius_mm": 0.854,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -28.24,
+     "y_mm": 89.41,
+     "radius_mm": 0.812,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -28.56,
+     "y_mm": 90.31,
+     "radius_mm": 0.867,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -28.76,
+     "y_mm": 91.25,
+     "radius_mm": 1.044,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -28.84,
+     "y_mm": 92.22,
+     "radius_mm": 1.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -28.84,
+     "y_mm": 93.21,
+     "radius_mm": 2.273,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -38.75,
+     "y_mm": 92.59,
+     "radius_mm": 1.609,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -40.42,
+     "y_mm": 82.02,
+     "radius_mm": 0.001,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -40.45,
+     "y_mm": 82.02,
+     "radius_mm": 0.001,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -40.53,
+     "y_mm": 81.31,
+     "radius_mm": 0.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -43.8,
+     "y_mm": 77.72,
+     "radius_mm": 0.798,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -43.88,
+     "y_mm": 75.55,
+     "radius_mm": 0.913,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -44.02,
+     "y_mm": 74.8,
+     "radius_mm": 0.914,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -43.95,
+     "y_mm": 73.25,
+     "radius_mm": 2.375,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -42.33,
+     "y_mm": 69.0,
+     "radius_mm": 2.374,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -48.59,
+     "y_mm": 59.43,
+     "radius_mm": 1.603,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -49.32,
+     "y_mm": 59.38,
+     "radius_mm": 1.008,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -50.05,
+     "y_mm": 59.43,
+     "radius_mm": 1.603,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -56.32,
+     "y_mm": 69.0,
+     "radius_mm": 2.374,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -54.7,
+     "y_mm": 73.25,
+     "radius_mm": 2.375,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -54.62,
+     "y_mm": 74.8,
+     "radius_mm": 0.914,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -54.76,
+     "y_mm": 75.55,
+     "radius_mm": 0.913,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -54.85,
+     "y_mm": 77.72,
+     "radius_mm": 0.798,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -58.11,
+     "y_mm": 81.31,
+     "radius_mm": 0.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -58.21,
+     "y_mm": 82.02,
+     "radius_mm": 0.002,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -59.81,
+     "y_mm": 86.74,
+     "radius_mm": 2.944,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -60.6,
+     "y_mm": 92.59,
+     "radius_mm": 1.218,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.04,
+     "y_mm": 92.15,
+     "radius_mm": 2.743,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -85.3,
+     "y_mm": 82.01,
+     "radius_mm": 0.006,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -85.55,
+     "y_mm": 82.03,
+     "radius_mm": 0.007,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -85.63,
+     "y_mm": 81.33,
+     "radius_mm": 0.734,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -89.31,
+     "y_mm": 77.7,
+     "radius_mm": 0.734,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -89.4,
+     "y_mm": 75.07,
+     "radius_mm": 0.572,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -89.65,
+     "y_mm": 74.25,
+     "radius_mm": 0.573,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -89.55,
+     "y_mm": 72.82,
+     "radius_mm": 1.617,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -86.81,
+     "y_mm": 68.22,
+     "radius_mm": 1.617,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -97.14,
+     "y_mm": 58.56,
+     "radius_mm": 2.278,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -98.35,
+     "y_mm": 58.51,
+     "radius_mm": 1.591,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -99.56,
+     "y_mm": 58.56,
+     "radius_mm": 2.278,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.89,
+     "y_mm": 68.22,
+     "radius_mm": 1.617,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -107.15,
+     "y_mm": 72.82,
+     "radius_mm": 1.617,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -107.05,
+     "y_mm": 74.25,
+     "radius_mm": 0.573,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -107.3,
+     "y_mm": 75.07,
+     "radius_mm": 0.572,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -107.39,
+     "y_mm": 77.7,
+     "radius_mm": 0.734,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -111.07,
+     "y_mm": 81.33,
+     "radius_mm": 0.734,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -111.15,
+     "y_mm": 82.03,
+     "radius_mm": 0.009,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -110.82,
+     "y_mm": 82.01,
+     "radius_mm": 0.01,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -110.14,
+     "y_mm": 92.81,
+     "radius_mm": 1.183,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -110.21,
+     "y_mm": 93.81,
+     "radius_mm": 4.096,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -110.31,
+     "y_mm": 94.8,
+     "radius_mm": 4.176,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -110.44,
+     "y_mm": 95.79,
+     "radius_mm": 3.578,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -110.6,
+     "y_mm": 96.77,
+     "radius_mm": 3.031,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -110.8,
+     "y_mm": 97.75,
+     "radius_mm": 2.825,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -144.11,
+     "y_mm": 96.62,
+     "radius_mm": 5.99,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -144.68,
+     "y_mm": 95.81,
+     "radius_mm": 5.146,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -145.23,
+     "y_mm": 94.97,
+     "radius_mm": 4.894,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -145.76,
+     "y_mm": 94.13,
+     "radius_mm": 5.108,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -146.27,
+     "y_mm": 93.27,
+     "radius_mm": 5.749,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -146.77,
+     "y_mm": 92.4,
+     "radius_mm": 1.922,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -151.28,
+     "y_mm": 81.93,
+     "radius_mm": 0.14,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -154.55,
+     "y_mm": 82.13,
+     "radius_mm": 0.092,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -158.19,
+     "y_mm": 77.71,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -175.55,
+     "y_mm": 77.71,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -179.14,
+     "y_mm": 82.06,
+     "radius_mm": 0.038,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -177.79,
+     "y_mm": 81.98,
+     "radius_mm": 0.024,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -178.45,
+     "y_mm": 83.69,
+     "radius_mm": 5.633,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -178.8,
+     "y_mm": 84.52,
+     "radius_mm": 3.683,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -179.18,
+     "y_mm": 85.33,
+     "radius_mm": 2.654,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -179.59,
+     "y_mm": 86.13,
+     "radius_mm": 1.985,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -180.04,
+     "y_mm": 86.89,
+     "radius_mm": 1.743,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -180.52,
+     "y_mm": 87.6,
+     "radius_mm": 1.499,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -181.05,
+     "y_mm": 88.23,
+     "radius_mm": 1.113,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -181.61,
+     "y_mm": 88.75,
+     "radius_mm": 0.82,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -182.2,
+     "y_mm": 89.16,
+     "radius_mm": 0.607,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -182.8,
+     "y_mm": 89.43,
+     "radius_mm": 0.578,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -183.41,
+     "y_mm": 89.54,
+     "radius_mm": 0.582,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -184.0,
+     "y_mm": 89.49,
+     "radius_mm": 0.555,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -184.56,
+     "y_mm": 89.28,
+     "radius_mm": 0.507,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -185.08,
+     "y_mm": 88.93,
+     "radius_mm": 0.506,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -185.54,
+     "y_mm": 88.43,
+     "radius_mm": 0.67,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -185.93,
+     "y_mm": 87.82,
+     "radius_mm": 0.909,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -186.26,
+     "y_mm": 87.12,
+     "radius_mm": 1.233,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -186.52,
+     "y_mm": 86.34,
+     "radius_mm": 1.666,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -186.73,
+     "y_mm": 85.51,
+     "radius_mm": 2.266,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -186.88,
+     "y_mm": 84.66,
+     "radius_mm": 2.788,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -187.0,
+     "y_mm": 83.79,
+     "radius_mm": 3.698,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -187.16,
+     "y_mm": 81.97,
+     "radius_mm": 0.042,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -185.49,
+     "y_mm": 82.07,
+     "radius_mm": 0.047,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -185.55,
+     "y_mm": 81.31,
+     "radius_mm": 0.764,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -189.02,
+     "y_mm": 77.73,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -189.12,
+     "y_mm": 75.56,
+     "radius_mm": 0.599,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -189.35,
+     "y_mm": 74.76,
+     "radius_mm": 0.602,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -189.25,
+     "y_mm": 73.34,
+     "radius_mm": 1.619,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -186.66,
+     "y_mm": 68.87,
+     "radius_mm": 1.619,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -196.45,
+     "y_mm": 59.43,
+     "radius_mm": 2.092,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -197.59,
+     "y_mm": 59.39,
+     "radius_mm": 1.46,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -198.72,
+     "y_mm": 59.43,
+     "radius_mm": 2.092,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.51,
+     "y_mm": 68.87,
+     "radius_mm": 1.619,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -205.92,
+     "y_mm": 73.34,
+     "radius_mm": 1.619,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -205.82,
+     "y_mm": 74.76,
+     "radius_mm": 0.602,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -206.05,
+     "y_mm": 75.56,
+     "radius_mm": 0.599,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -206.15,
+     "y_mm": 77.73,
+     "radius_mm": 0.763,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -209.62,
+     "y_mm": 81.31,
+     "radius_mm": 0.764,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -209.7,
+     "y_mm": 82.02,
+     "radius_mm": 0.246,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -210.34,
+     "y_mm": 82.65,
+     "radius_mm": 0.651,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -210.78,
+     "y_mm": 82.8,
+     "radius_mm": 1.187,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -211.3,
+     "y_mm": 82.91,
+     "radius_mm": 1.851,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -211.88,
+     "y_mm": 82.99,
+     "radius_mm": 2.514,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -212.5,
+     "y_mm": 83.04,
+     "radius_mm": 2.501,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -213.14,
+     "y_mm": 83.06,
+     "radius_mm": 2.13,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -213.78,
+     "y_mm": 83.04,
+     "radius_mm": 2.503,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -214.41,
+     "y_mm": 82.99,
+     "radius_mm": 2.519,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -214.99,
+     "y_mm": 82.91,
+     "radius_mm": 1.857,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -215.51,
+     "y_mm": 82.8,
+     "radius_mm": 1.192,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -215.95,
+     "y_mm": 82.65,
+     "radius_mm": 0.656,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -216.51,
+     "y_mm": 82.26,
+     "radius_mm": 0.295,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -220.03,
+     "y_mm": 77.72,
+     "radius_mm": 0.79,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -236.57,
+     "y_mm": 77.72,
+     "radius_mm": 0.79,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -239.99,
+     "y_mm": 82.09,
+     "radius_mm": 0.057,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -237.91,
+     "y_mm": 81.96,
+     "radius_mm": 0.052,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -238.62,
+     "y_mm": 92.42,
+     "radius_mm": 2.56,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 238.62,
+     "y_mm": 92.42,
+     "radius_mm": 2.56,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 237.91,
+     "y_mm": 81.96,
+     "radius_mm": 0.052,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 239.99,
+     "y_mm": 82.09,
+     "radius_mm": 0.057,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 236.57,
+     "y_mm": 77.72,
+     "radius_mm": 0.79,
+     "type": "concave",
+     "limit_mm": 6.0
+    }
+   ],
+   "tight_places_after": [
+    {
+     "x_mm": 219.69,
+     "y_mm": 77.08,
+     "radius_mm": 2.899,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 209.86,
+     "y_mm": 81.65,
+     "radius_mm": 0.976,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 209.21,
+     "y_mm": 80.74,
+     "radius_mm": 1.814,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.62,
+     "y_mm": 80.12,
+     "radius_mm": 2.166,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 206.23,
+     "y_mm": 77.73,
+     "radius_mm": 1.007,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 206.03,
+     "y_mm": 75.73,
+     "radius_mm": 2.779,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 205.98,
+     "y_mm": 75.42,
+     "radius_mm": 2.883,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 205.95,
+     "y_mm": 73.39,
+     "radius_mm": 1.805,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 206.88,
+     "y_mm": 71.57,
+     "radius_mm": 4.276,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 207.2,
+     "y_mm": 71.13,
+     "radius_mm": 5.962,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 207.66,
+     "y_mm": 70.51,
+     "radius_mm": 2.435,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 207.97,
+     "y_mm": 70.02,
+     "radius_mm": 2.971,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.45,
+     "y_mm": 68.91,
+     "radius_mm": 1.839,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.59,
+     "y_mm": 67.67,
+     "radius_mm": 2.427,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.59,
+     "y_mm": 67.41,
+     "radius_mm": 2.457,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.57,
+     "y_mm": 67.14,
+     "radius_mm": 2.733,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.5,
+     "y_mm": 66.61,
+     "radius_mm": 2.849,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.45,
+     "y_mm": 66.39,
+     "radius_mm": 2.109,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.34,
+     "y_mm": 65.94,
+     "radius_mm": 2.038,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.2,
+     "y_mm": 65.5,
+     "radius_mm": 2.925,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 208.0,
+     "y_mm": 65.01,
+     "radius_mm": 2.936,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 207.89,
+     "y_mm": 64.79,
+     "radius_mm": 2.585,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 207.78,
+     "y_mm": 64.57,
+     "radius_mm": 2.497,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 207.37,
+     "y_mm": 63.91,
+     "radius_mm": 2.408,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 207.04,
+     "y_mm": 63.46,
+     "radius_mm": 2.58,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 206.67,
+     "y_mm": 63.02,
+     "radius_mm": 2.589,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 206.25,
+     "y_mm": 62.58,
+     "radius_mm": 2.608,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 205.76,
+     "y_mm": 62.14,
+     "radius_mm": 2.637,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 189.41,
+     "y_mm": 62.14,
+     "radius_mm": 2.637,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 188.92,
+     "y_mm": 62.58,
+     "radius_mm": 2.608,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 188.5,
+     "y_mm": 63.02,
+     "radius_mm": 2.589,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 188.13,
+     "y_mm": 63.46,
+     "radius_mm": 2.58,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.8,
+     "y_mm": 63.91,
+     "radius_mm": 2.408,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.39,
+     "y_mm": 64.57,
+     "radius_mm": 2.497,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.28,
+     "y_mm": 64.79,
+     "radius_mm": 2.585,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.17,
+     "y_mm": 65.01,
+     "radius_mm": 2.936,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.97,
+     "y_mm": 65.5,
+     "radius_mm": 2.925,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.83,
+     "y_mm": 65.94,
+     "radius_mm": 2.038,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.72,
+     "y_mm": 66.39,
+     "radius_mm": 2.109,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.67,
+     "y_mm": 66.61,
+     "radius_mm": 2.849,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.6,
+     "y_mm": 67.14,
+     "radius_mm": 2.733,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.58,
+     "y_mm": 67.41,
+     "radius_mm": 2.457,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.58,
+     "y_mm": 67.67,
+     "radius_mm": 2.427,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.72,
+     "y_mm": 68.91,
+     "radius_mm": 1.839,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.2,
+     "y_mm": 70.02,
+     "radius_mm": 2.971,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.51,
+     "y_mm": 70.51,
+     "radius_mm": 2.435,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 187.97,
+     "y_mm": 71.13,
+     "radius_mm": 5.962,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 188.29,
+     "y_mm": 71.57,
+     "radius_mm": 4.276,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 189.22,
+     "y_mm": 73.39,
+     "radius_mm": 1.805,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 189.19,
+     "y_mm": 75.42,
+     "radius_mm": 2.883,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 189.14,
+     "y_mm": 75.73,
+     "radius_mm": 2.779,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 188.94,
+     "y_mm": 77.73,
+     "radius_mm": 1.007,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 186.81,
+     "y_mm": 79.9,
+     "radius_mm": 2.987,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 185.68,
+     "y_mm": 81.58,
+     "radius_mm": 0.242,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 186.38,
+     "y_mm": 82.46,
+     "radius_mm": 0.814,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 178.46,
+     "y_mm": 81.58,
+     "radius_mm": 0.938,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 177.71,
+     "y_mm": 80.02,
+     "radius_mm": 2.888,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 175.9,
+     "y_mm": 77.07,
+     "radius_mm": 2.903,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 175.48,
+     "y_mm": 74.51,
+     "radius_mm": 5.319,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 157.84,
+     "y_mm": 77.07,
+     "radius_mm": 2.814,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 154.56,
+     "y_mm": 81.12,
+     "radius_mm": 4.813,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 151.53,
+     "y_mm": 83.15,
+     "radius_mm": 2.924,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 150.87,
+     "y_mm": 83.88,
+     "radius_mm": 2.692,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 111.05,
+     "y_mm": 81.68,
+     "radius_mm": 0.497,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 108.95,
+     "y_mm": 79.31,
+     "radius_mm": 5.553,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 107.5,
+     "y_mm": 77.74,
+     "radius_mm": 0.992,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 107.31,
+     "y_mm": 76.41,
+     "radius_mm": 5.35,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 107.3,
+     "y_mm": 75.63,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 107.27,
+     "y_mm": 75.26,
+     "radius_mm": 2.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 107.22,
+     "y_mm": 74.94,
+     "radius_mm": 2.946,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 107.08,
+     "y_mm": 73.83,
+     "radius_mm": 1.788,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 108.35,
+     "y_mm": 70.75,
+     "radius_mm": 5.504,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 109.05,
+     "y_mm": 69.83,
+     "radius_mm": 2.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.83,
+     "y_mm": 68.27,
+     "radius_mm": 1.845,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.97,
+     "y_mm": 66.7,
+     "radius_mm": 2.708,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.95,
+     "y_mm": 66.47,
+     "radius_mm": 2.994,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.92,
+     "y_mm": 66.2,
+     "radius_mm": 2.882,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.89,
+     "y_mm": 66.01,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.84,
+     "y_mm": 65.74,
+     "radius_mm": 2.461,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.79,
+     "y_mm": 65.51,
+     "radius_mm": 2.988,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.45,
+     "y_mm": 64.49,
+     "radius_mm": 2.891,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.35,
+     "y_mm": 64.26,
+     "radius_mm": 2.084,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.21,
+     "y_mm": 63.99,
+     "radius_mm": 2.968,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 109.08,
+     "y_mm": 63.76,
+     "radius_mm": 2.164,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 108.79,
+     "y_mm": 63.3,
+     "radius_mm": 2.451,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 108.46,
+     "y_mm": 62.84,
+     "radius_mm": 2.575,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 108.08,
+     "y_mm": 62.38,
+     "radius_mm": 2.601,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 107.65,
+     "y_mm": 61.92,
+     "radius_mm": 2.634,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 89.05,
+     "y_mm": 61.92,
+     "radius_mm": 2.634,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 88.62,
+     "y_mm": 62.38,
+     "radius_mm": 2.601,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 88.24,
+     "y_mm": 62.84,
+     "radius_mm": 2.575,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 87.91,
+     "y_mm": 63.3,
+     "radius_mm": 2.451,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 87.62,
+     "y_mm": 63.76,
+     "radius_mm": 2.164,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 87.49,
+     "y_mm": 63.99,
+     "radius_mm": 2.968,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 87.35,
+     "y_mm": 64.26,
+     "radius_mm": 2.084,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 87.25,
+     "y_mm": 64.49,
+     "radius_mm": 2.891,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.91,
+     "y_mm": 65.51,
+     "radius_mm": 2.988,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.86,
+     "y_mm": 65.74,
+     "radius_mm": 2.461,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.8,
+     "y_mm": 66.01,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.78,
+     "y_mm": 66.2,
+     "radius_mm": 2.882,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.75,
+     "y_mm": 66.47,
+     "radius_mm": 2.994,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.73,
+     "y_mm": 66.7,
+     "radius_mm": 2.708,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 86.87,
+     "y_mm": 68.27,
+     "radius_mm": 1.845,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 87.65,
+     "y_mm": 69.83,
+     "radius_mm": 2.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 88.35,
+     "y_mm": 70.75,
+     "radius_mm": 5.504,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 89.62,
+     "y_mm": 73.83,
+     "radius_mm": 1.788,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 89.47,
+     "y_mm": 74.94,
+     "radius_mm": 2.946,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 89.43,
+     "y_mm": 75.26,
+     "radius_mm": 2.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 89.4,
+     "y_mm": 75.63,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 89.39,
+     "y_mm": 76.41,
+     "radius_mm": 5.35,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 89.2,
+     "y_mm": 77.74,
+     "radius_mm": 0.992,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 87.75,
+     "y_mm": 79.31,
+     "radius_mm": 5.553,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 86.68,
+     "y_mm": 80.14,
+     "radius_mm": 2.185,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 85.81,
+     "y_mm": 81.14,
+     "radius_mm": 1.254,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 85.44,
+     "y_mm": 82.87,
+     "radius_mm": 2.712,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 58.24,
+     "y_mm": 82.0,
+     "radius_mm": 1.436,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 58.0,
+     "y_mm": 81.21,
+     "radius_mm": 1.179,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 57.12,
+     "y_mm": 80.07,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 56.51,
+     "y_mm": 79.54,
+     "radius_mm": 5.698,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 54.95,
+     "y_mm": 77.77,
+     "radius_mm": 1.045,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 54.76,
+     "y_mm": 75.91,
+     "radius_mm": 2.698,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 54.73,
+     "y_mm": 73.21,
+     "radius_mm": 2.638,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 55.36,
+     "y_mm": 71.43,
+     "radius_mm": 5.982,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 56.11,
+     "y_mm": 69.71,
+     "radius_mm": 2.956,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 56.18,
+     "y_mm": 69.48,
+     "radius_mm": 2.985,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 56.28,
+     "y_mm": 69.04,
+     "radius_mm": 2.86,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 56.35,
+     "y_mm": 68.64,
+     "radius_mm": 2.743,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 56.38,
+     "y_mm": 68.38,
+     "radius_mm": 2.07,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 56.4,
+     "y_mm": 67.93,
+     "radius_mm": 2.881,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 55.78,
+     "y_mm": 64.3,
+     "radius_mm": 2.576,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 55.59,
+     "y_mm": 63.86,
+     "radius_mm": 2.565,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 55.38,
+     "y_mm": 63.41,
+     "radius_mm": 2.543,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 55.13,
+     "y_mm": 62.97,
+     "radius_mm": 2.404,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 54.85,
+     "y_mm": 62.53,
+     "radius_mm": 2.326,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 54.52,
+     "y_mm": 62.09,
+     "radius_mm": 2.417,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 54.06,
+     "y_mm": 61.55,
+     "radius_mm": 2.874,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 53.79,
+     "y_mm": 61.29,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 52.87,
+     "y_mm": 60.58,
+     "radius_mm": 2.824,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 52.03,
+     "y_mm": 60.15,
+     "radius_mm": 2.836,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 51.36,
+     "y_mm": 59.91,
+     "radius_mm": 2.117,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 49.85,
+     "y_mm": 59.63,
+     "radius_mm": 2.928,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 48.8,
+     "y_mm": 59.63,
+     "radius_mm": 2.928,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 47.28,
+     "y_mm": 59.91,
+     "radius_mm": 2.117,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 46.61,
+     "y_mm": 60.15,
+     "radius_mm": 2.836,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 45.77,
+     "y_mm": 60.58,
+     "radius_mm": 2.824,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 44.85,
+     "y_mm": 61.29,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 44.58,
+     "y_mm": 61.55,
+     "radius_mm": 2.874,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 44.12,
+     "y_mm": 62.09,
+     "radius_mm": 2.417,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.8,
+     "y_mm": 62.53,
+     "radius_mm": 2.326,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.51,
+     "y_mm": 62.97,
+     "radius_mm": 2.404,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.27,
+     "y_mm": 63.41,
+     "radius_mm": 2.543,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.05,
+     "y_mm": 63.86,
+     "radius_mm": 2.565,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.87,
+     "y_mm": 64.3,
+     "radius_mm": 2.576,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.24,
+     "y_mm": 67.93,
+     "radius_mm": 2.881,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.27,
+     "y_mm": 68.38,
+     "radius_mm": 2.07,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.3,
+     "y_mm": 68.64,
+     "radius_mm": 2.743,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.36,
+     "y_mm": 69.04,
+     "radius_mm": 2.86,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.47,
+     "y_mm": 69.48,
+     "radius_mm": 2.985,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 42.53,
+     "y_mm": 69.71,
+     "radius_mm": 2.956,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.29,
+     "y_mm": 71.43,
+     "radius_mm": 5.982,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 43.91,
+     "y_mm": 73.21,
+     "radius_mm": 2.638,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 43.88,
+     "y_mm": 75.91,
+     "radius_mm": 2.698,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 43.7,
+     "y_mm": 77.77,
+     "radius_mm": 1.045,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 42.14,
+     "y_mm": 79.54,
+     "radius_mm": 5.698,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 41.52,
+     "y_mm": 80.07,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 40.64,
+     "y_mm": 81.21,
+     "radius_mm": 1.174,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 40.41,
+     "y_mm": 82.07,
+     "radius_mm": 3.253,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -40.41,
+     "y_mm": 82.07,
+     "radius_mm": 3.253,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -40.64,
+     "y_mm": 81.21,
+     "radius_mm": 1.174,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -41.52,
+     "y_mm": 80.07,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -42.14,
+     "y_mm": 79.54,
+     "radius_mm": 5.698,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -43.7,
+     "y_mm": 77.77,
+     "radius_mm": 1.045,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -43.88,
+     "y_mm": 75.91,
+     "radius_mm": 2.698,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -43.91,
+     "y_mm": 73.21,
+     "radius_mm": 2.638,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -43.29,
+     "y_mm": 71.43,
+     "radius_mm": 5.982,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -42.53,
+     "y_mm": 69.71,
+     "radius_mm": 2.956,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -42.47,
+     "y_mm": 69.48,
+     "radius_mm": 2.985,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -42.36,
+     "y_mm": 69.04,
+     "radius_mm": 2.86,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -42.3,
+     "y_mm": 68.64,
+     "radius_mm": 2.743,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -42.27,
+     "y_mm": 68.38,
+     "radius_mm": 2.07,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -42.24,
+     "y_mm": 67.93,
+     "radius_mm": 2.881,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -42.87,
+     "y_mm": 64.3,
+     "radius_mm": 2.576,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -43.05,
+     "y_mm": 63.86,
+     "radius_mm": 2.565,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -43.27,
+     "y_mm": 63.41,
+     "radius_mm": 2.543,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -43.51,
+     "y_mm": 62.97,
+     "radius_mm": 2.404,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -43.8,
+     "y_mm": 62.53,
+     "radius_mm": 2.326,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -44.12,
+     "y_mm": 62.09,
+     "radius_mm": 2.417,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -44.58,
+     "y_mm": 61.55,
+     "radius_mm": 2.874,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -44.85,
+     "y_mm": 61.29,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -45.77,
+     "y_mm": 60.58,
+     "radius_mm": 2.824,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -46.61,
+     "y_mm": 60.15,
+     "radius_mm": 2.836,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -47.28,
+     "y_mm": 59.91,
+     "radius_mm": 2.117,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -48.8,
+     "y_mm": 59.63,
+     "radius_mm": 2.928,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -49.85,
+     "y_mm": 59.63,
+     "radius_mm": 2.928,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -51.36,
+     "y_mm": 59.91,
+     "radius_mm": 2.117,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -52.03,
+     "y_mm": 60.15,
+     "radius_mm": 2.836,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -52.87,
+     "y_mm": 60.58,
+     "radius_mm": 2.824,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -53.79,
+     "y_mm": 61.29,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -54.06,
+     "y_mm": 61.55,
+     "radius_mm": 2.874,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -54.52,
+     "y_mm": 62.09,
+     "radius_mm": 2.417,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -54.85,
+     "y_mm": 62.53,
+     "radius_mm": 2.326,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -55.13,
+     "y_mm": 62.97,
+     "radius_mm": 2.404,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -55.38,
+     "y_mm": 63.41,
+     "radius_mm": 2.543,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -55.59,
+     "y_mm": 63.86,
+     "radius_mm": 2.565,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -55.78,
+     "y_mm": 64.3,
+     "radius_mm": 2.576,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -56.4,
+     "y_mm": 67.93,
+     "radius_mm": 2.881,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -56.38,
+     "y_mm": 68.38,
+     "radius_mm": 2.07,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -56.35,
+     "y_mm": 68.64,
+     "radius_mm": 2.743,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -56.28,
+     "y_mm": 69.04,
+     "radius_mm": 2.86,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -56.18,
+     "y_mm": 69.48,
+     "radius_mm": 2.985,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -56.11,
+     "y_mm": 69.71,
+     "radius_mm": 2.956,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -55.36,
+     "y_mm": 71.43,
+     "radius_mm": 5.982,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -54.73,
+     "y_mm": 73.21,
+     "radius_mm": 2.638,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -54.76,
+     "y_mm": 75.91,
+     "radius_mm": 2.698,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -54.95,
+     "y_mm": 77.77,
+     "radius_mm": 1.045,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -56.51,
+     "y_mm": 79.54,
+     "radius_mm": 5.698,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -57.12,
+     "y_mm": 80.07,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -58.0,
+     "y_mm": 81.21,
+     "radius_mm": 1.179,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -58.24,
+     "y_mm": 82.0,
+     "radius_mm": 1.436,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -85.44,
+     "y_mm": 82.87,
+     "radius_mm": 2.712,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -85.81,
+     "y_mm": 81.14,
+     "radius_mm": 1.254,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.68,
+     "y_mm": 80.14,
+     "radius_mm": 2.185,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -87.75,
+     "y_mm": 79.31,
+     "radius_mm": 5.553,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -89.2,
+     "y_mm": 77.74,
+     "radius_mm": 0.992,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -89.39,
+     "y_mm": 76.41,
+     "radius_mm": 5.35,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -89.4,
+     "y_mm": 75.63,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -89.43,
+     "y_mm": 75.26,
+     "radius_mm": 2.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -89.47,
+     "y_mm": 74.94,
+     "radius_mm": 2.946,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -89.62,
+     "y_mm": 73.83,
+     "radius_mm": 1.788,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -88.35,
+     "y_mm": 70.75,
+     "radius_mm": 5.504,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -87.65,
+     "y_mm": 69.83,
+     "radius_mm": 2.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.87,
+     "y_mm": 68.27,
+     "radius_mm": 1.845,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.73,
+     "y_mm": 66.7,
+     "radius_mm": 2.708,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.75,
+     "y_mm": 66.47,
+     "radius_mm": 2.994,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.78,
+     "y_mm": 66.2,
+     "radius_mm": 2.882,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.8,
+     "y_mm": 66.01,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.86,
+     "y_mm": 65.74,
+     "radius_mm": 2.461,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -86.91,
+     "y_mm": 65.51,
+     "radius_mm": 2.988,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -87.25,
+     "y_mm": 64.49,
+     "radius_mm": 2.891,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -87.35,
+     "y_mm": 64.26,
+     "radius_mm": 2.084,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -87.49,
+     "y_mm": 63.99,
+     "radius_mm": 2.968,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -87.62,
+     "y_mm": 63.76,
+     "radius_mm": 2.164,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -87.91,
+     "y_mm": 63.3,
+     "radius_mm": 2.451,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -88.24,
+     "y_mm": 62.84,
+     "radius_mm": 2.575,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -88.62,
+     "y_mm": 62.38,
+     "radius_mm": 2.601,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -89.05,
+     "y_mm": 61.92,
+     "radius_mm": 2.634,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -107.65,
+     "y_mm": 61.92,
+     "radius_mm": 2.634,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -108.08,
+     "y_mm": 62.38,
+     "radius_mm": 2.601,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -108.46,
+     "y_mm": 62.84,
+     "radius_mm": 2.575,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -108.79,
+     "y_mm": 63.3,
+     "radius_mm": 2.451,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.08,
+     "y_mm": 63.76,
+     "radius_mm": 2.164,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.21,
+     "y_mm": 63.99,
+     "radius_mm": 2.968,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.35,
+     "y_mm": 64.26,
+     "radius_mm": 2.084,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.45,
+     "y_mm": 64.49,
+     "radius_mm": 2.891,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.79,
+     "y_mm": 65.51,
+     "radius_mm": 2.988,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.84,
+     "y_mm": 65.74,
+     "radius_mm": 2.461,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.89,
+     "y_mm": 66.01,
+     "radius_mm": 2.466,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.92,
+     "y_mm": 66.2,
+     "radius_mm": 2.882,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.95,
+     "y_mm": 66.47,
+     "radius_mm": 2.994,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.97,
+     "y_mm": 66.7,
+     "radius_mm": 2.708,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.83,
+     "y_mm": 68.27,
+     "radius_mm": 1.845,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -109.05,
+     "y_mm": 69.83,
+     "radius_mm": 2.431,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -108.35,
+     "y_mm": 70.75,
+     "radius_mm": 5.504,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -107.08,
+     "y_mm": 73.83,
+     "radius_mm": 1.788,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -107.22,
+     "y_mm": 74.94,
+     "radius_mm": 2.946,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -107.27,
+     "y_mm": 75.26,
+     "radius_mm": 2.798,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -107.3,
+     "y_mm": 75.63,
+     "radius_mm": 2.542,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -107.31,
+     "y_mm": 76.41,
+     "radius_mm": 5.35,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -107.5,
+     "y_mm": 77.74,
+     "radius_mm": 0.992,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -108.95,
+     "y_mm": 79.31,
+     "radius_mm": 5.553,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -111.05,
+     "y_mm": 81.68,
+     "radius_mm": 0.497,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -150.87,
+     "y_mm": 83.88,
+     "radius_mm": 2.692,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -151.53,
+     "y_mm": 83.15,
+     "radius_mm": 2.924,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -154.56,
+     "y_mm": 81.12,
+     "radius_mm": 4.813,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -157.84,
+     "y_mm": 77.07,
+     "radius_mm": 2.814,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -175.48,
+     "y_mm": 74.51,
+     "radius_mm": 5.319,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -175.9,
+     "y_mm": 77.07,
+     "radius_mm": 2.903,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -177.71,
+     "y_mm": 80.02,
+     "radius_mm": 2.888,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -178.46,
+     "y_mm": 81.58,
+     "radius_mm": 0.938,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.38,
+     "y_mm": 82.46,
+     "radius_mm": 0.814,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -185.68,
+     "y_mm": 81.58,
+     "radius_mm": 0.242,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.81,
+     "y_mm": 79.9,
+     "radius_mm": 2.987,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -188.94,
+     "y_mm": 77.73,
+     "radius_mm": 1.007,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -189.14,
+     "y_mm": 75.73,
+     "radius_mm": 2.779,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -189.19,
+     "y_mm": 75.42,
+     "radius_mm": 2.883,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -189.22,
+     "y_mm": 73.39,
+     "radius_mm": 1.805,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -188.29,
+     "y_mm": 71.57,
+     "radius_mm": 4.276,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -187.97,
+     "y_mm": 71.13,
+     "radius_mm": 5.962,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -187.51,
+     "y_mm": 70.51,
+     "radius_mm": 2.435,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -187.2,
+     "y_mm": 70.02,
+     "radius_mm": 2.971,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.72,
+     "y_mm": 68.91,
+     "radius_mm": 1.839,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.58,
+     "y_mm": 67.67,
+     "radius_mm": 2.427,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.58,
+     "y_mm": 67.41,
+     "radius_mm": 2.457,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.6,
+     "y_mm": 67.14,
+     "radius_mm": 2.733,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.67,
+     "y_mm": 66.61,
+     "radius_mm": 2.849,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.72,
+     "y_mm": 66.39,
+     "radius_mm": 2.109,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.83,
+     "y_mm": 65.94,
+     "radius_mm": 2.038,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -186.97,
+     "y_mm": 65.5,
+     "radius_mm": 2.925,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -187.17,
+     "y_mm": 65.01,
+     "radius_mm": 2.936,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -187.28,
+     "y_mm": 64.79,
+     "radius_mm": 2.585,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -187.39,
+     "y_mm": 64.57,
+     "radius_mm": 2.497,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -187.8,
+     "y_mm": 63.91,
+     "radius_mm": 2.408,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -188.13,
+     "y_mm": 63.46,
+     "radius_mm": 2.58,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -188.5,
+     "y_mm": 63.02,
+     "radius_mm": 2.589,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -188.92,
+     "y_mm": 62.58,
+     "radius_mm": 2.608,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -189.41,
+     "y_mm": 62.14,
+     "radius_mm": 2.637,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -205.76,
+     "y_mm": 62.14,
+     "radius_mm": 2.637,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -206.25,
+     "y_mm": 62.58,
+     "radius_mm": 2.608,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -206.67,
+     "y_mm": 63.02,
+     "radius_mm": 2.589,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -207.04,
+     "y_mm": 63.46,
+     "radius_mm": 2.58,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -207.37,
+     "y_mm": 63.91,
+     "radius_mm": 2.408,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -207.78,
+     "y_mm": 64.57,
+     "radius_mm": 2.497,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -207.89,
+     "y_mm": 64.79,
+     "radius_mm": 2.585,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.0,
+     "y_mm": 65.01,
+     "radius_mm": 2.936,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.2,
+     "y_mm": 65.5,
+     "radius_mm": 2.925,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.34,
+     "y_mm": 65.94,
+     "radius_mm": 2.038,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.45,
+     "y_mm": 66.39,
+     "radius_mm": 2.109,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.5,
+     "y_mm": 66.61,
+     "radius_mm": 2.849,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.57,
+     "y_mm": 67.14,
+     "radius_mm": 2.733,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.59,
+     "y_mm": 67.41,
+     "radius_mm": 2.457,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.59,
+     "y_mm": 67.67,
+     "radius_mm": 2.427,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -208.45,
+     "y_mm": 68.91,
+     "radius_mm": 1.839,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -207.97,
+     "y_mm": 70.02,
+     "radius_mm": 2.971,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -207.66,
+     "y_mm": 70.51,
+     "radius_mm": 2.435,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -207.2,
+     "y_mm": 71.13,
+     "radius_mm": 5.962,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -206.88,
+     "y_mm": 71.57,
+     "radius_mm": 4.276,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -205.95,
+     "y_mm": 73.39,
+     "radius_mm": 1.805,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -205.98,
+     "y_mm": 75.42,
+     "radius_mm": 2.883,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -206.03,
+     "y_mm": 75.73,
+     "radius_mm": 2.779,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -206.23,
+     "y_mm": 77.73,
+     "radius_mm": 1.007,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -208.62,
+     "y_mm": 80.12,
+     "radius_mm": 2.166,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -209.21,
+     "y_mm": 80.74,
+     "radius_mm": 1.814,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -209.86,
+     "y_mm": 81.65,
+     "radius_mm": 0.976,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -219.69,
+     "y_mm": 77.08,
+     "radius_mm": 2.899,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -236.52,
+     "y_mm": 74.69,
+     "radius_mm": 5.804,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -236.91,
+     "y_mm": 77.08,
+     "radius_mm": 3.023,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -239.08,
+     "y_mm": 81.49,
+     "radius_mm": 0.6,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": -238.48,
+     "y_mm": 82.96,
+     "radius_mm": 1.904,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": -238.2,
+     "y_mm": 85.46,
+     "radius_mm": 5.934,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 238.2,
+     "y_mm": 85.46,
+     "radius_mm": 5.934,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 238.48,
+     "y_mm": 82.96,
+     "radius_mm": 1.904,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 239.08,
+     "y_mm": 81.49,
+     "radius_mm": 0.6,
+     "type": "convex",
+     "limit_mm": 3.0
+    },
+    {
+     "x_mm": 236.91,
+     "y_mm": 77.08,
+     "radius_mm": 3.023,
+     "type": "concave",
+     "limit_mm": 6.0
+    },
+    {
+     "x_mm": 236.52,
+     "y_mm": 74.69,
+     "radius_mm": 5.804,
+     "type": "concave",
+     "limit_mm": 6.0
+    }
+   ],
+   "count_before": 292,
+   "count_after": 344,
+   "iterations": 259,
+   "max_point_move_mm": 1.218,
+   "points_moved_over_0p01mm": 5604,
+   "convex_sign": 1.0
+  },
+  "hem_nubs_rule": "any bump on hem edge photo does not have: opening disk r 1.5 mm, removed component extent > 0.5 mm and area > 0.002 mm2",
+  "hem_nubs_before": [
+   {
+    "x_mm": 186.03,
+    "y_mm": 81.27,
+    "length_mm": 2.01,
+    "area_mm2": 0.29
+   },
+   {
+    "x_mm": 110.92,
+    "y_mm": 81.55,
+    "length_mm": 1.13,
+    "area_mm2": 0.014
+   },
+   {
+    "x_mm": -110.92,
+    "y_mm": 81.55,
+    "length_mm": 1.13,
+    "area_mm2": 0.014
+   },
+   {
+    "x_mm": -186.03,
+    "y_mm": 81.27,
+    "length_mm": 2.01,
+    "area_mm2": 0.29
+   },
+   {
+    "x_mm": -239.01,
+    "y_mm": 81.4,
+    "length_mm": 1.14,
+    "area_mm2": 0.009
+   },
+   {
+    "x_mm": 239.01,
+    "y_mm": 81.4,
+    "length_mm": 1.14,
+    "area_mm2": 0.009
+   }
+  ],
+  "hem_nubs_after": [],
+  "hem_nub_count_before": 6,
+  "hem_nub_count_after": 0,
+  "hem_nubs_ok": true,
+  "opening_balls_before": [
+   {
+    "hole": 1,
+    "x_mm": -75.41,
+    "y_mm": 292.73,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 2,
+    "x_mm": 75.41,
+    "y_mm": 292.73,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 3,
+    "x_mm": -66.0,
+    "y_mm": 395.05,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 4,
+    "x_mm": 66.0,
+    "y_mm": 395.05,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 5,
+    "x_mm": -123.37,
+    "y_mm": 190.85,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 6,
+    "x_mm": 123.37,
+    "y_mm": 190.85,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 7,
+    "x_mm": -145.53,
+    "y_mm": 292.19,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 8,
+    "x_mm": 145.53,
+    "y_mm": 292.19,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 9,
+    "x_mm": -42.41,
+    "y_mm": 460.08,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 10,
+    "x_mm": 42.41,
+    "y_mm": 460.08,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 11,
+    "x_mm": -176.19,
+    "y_mm": 342.0,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 12,
+    "x_mm": 176.19,
+    "y_mm": 342.0,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 13,
+    "x_mm": -174.8,
+    "y_mm": 463.16,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 14,
+    "x_mm": 174.8,
+    "y_mm": 463.16,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 15,
+    "x_mm": -108.15,
+    "y_mm": 354.99,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 16,
+    "x_mm": 108.15,
+    "y_mm": 354.99,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 17,
+    "x_mm": -175.96,
+    "y_mm": 222.6,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 18,
+    "x_mm": 175.96,
+    "y_mm": 222.6,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 19,
+    "x_mm": -52.0,
+    "y_mm": 152.57,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 20,
+    "x_mm": 52.0,
+    "y_mm": 152.57,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 21,
+    "x_mm": -158.72,
+    "y_mm": 505.91,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 22,
+    "x_mm": 158.72,
+    "y_mm": 505.91,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 23,
+    "x_mm": -173.6,
+    "y_mm": 285.92,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 24,
+    "x_mm": 173.6,
+    "y_mm": 285.92,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 25,
+    "x_mm": -119.7,
+    "y_mm": 451.75,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 26,
+    "x_mm": 119.7,
+    "y_mm": 451.75,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 27,
+    "x_mm": -93.82,
+    "y_mm": 489.71,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 28,
+    "x_mm": 93.82,
+    "y_mm": 489.71,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 29,
+    "x_mm": -178.92,
+    "y_mm": 165.26,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 30,
+    "x_mm": 178.92,
+    "y_mm": 165.26,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 31,
+    "x_mm": -198.09,
+    "y_mm": 227.57,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 32,
+    "x_mm": 198.09,
+    "y_mm": 227.57,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 33,
+    "x_mm": -49.31,
+    "y_mm": 123.57,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 34,
+    "x_mm": 49.31,
+    "y_mm": 123.57,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 35,
+    "x_mm": -212.76,
+    "y_mm": 265.27,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 36,
+    "x_mm": 212.76,
+    "y_mm": 265.27,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 37,
+    "x_mm": -9.48,
+    "y_mm": 462.55,
+    "diameter_mm": 5.6
+   },
+   {
+    "hole": 38,
+    "x_mm": 9.48,
+    "y_mm": 462.55,
+    "diameter_mm": 5.6
+   }
+  ],
+  "opening_balls_after": [],
+  "opening_ball_count_before": 38,
+  "opening_ball_count_after": 0,
+  "opening_balls_ok": true,
+  "hem_drop_profiles": [
+   {
+    "x_mm": -228.3,
+    "heights_from_root_mm": [
+     0.0,
+     8.94,
+     17.88,
+     26.81,
+     35.75,
+     44.69,
+     53.63,
+     62.56,
+     71.5,
+     80.44
+    ],
+    "widths_mm": [
+     22.7,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     21.21,
+     7.18
+    ],
+    "ball_w_mm": 21.21,
+    "shaft_w_mm": 16.39,
+    "waist_y_mm": 17.38,
+    "ball_top_from_tip_mm": 15.5,
+    "ratio_ball_over_shaft": 1.29
+   },
+   {
+    "x_mm": -197.59,
+    "heights_from_root_mm": [
+     0.0,
+     2.4,
+     4.81,
+     7.21,
+     9.61,
+     12.02,
+     14.42,
+     16.82,
+     19.23,
+     21.63
+    ],
+    "widths_mm": [
+     23.68,
+     19.65,
+     16.98,
+     16.51,
+     18.12,
+     21.31,
+     21.96,
+     20.52,
+     16.71,
+     7.53
+    ],
+    "ball_w_mm": 21.96,
+    "shaft_w_mm": 16.96,
+    "waist_y_mm": 75.82,
+    "ball_top_from_tip_mm": 15.13,
+    "ratio_ball_over_shaft": 1.29
+   },
+   {
+    "x_mm": -166.87,
+    "heights_from_root_mm": [
+     0.0,
+     8.96,
+     17.92,
+     26.88,
+     35.84,
+     44.79,
+     53.75,
+     62.71,
+     71.67,
+     80.63
+    ],
+    "widths_mm": [
+     24.49,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     22.25,
+     7.53
+    ],
+    "ball_w_mm": 22.25,
+    "shaft_w_mm": 17.2,
+    "waist_y_mm": 17.19,
+    "ball_top_from_tip_mm": 15.5,
+    "ratio_ball_over_shaft": 1.29
+   },
+   {
+    "x_mm": -98.35,
+    "heights_from_root_mm": [
+     0.0,
+     2.5,
+     5.0,
+     7.5,
+     10.0,
+     12.51,
+     15.01,
+     17.51,
+     20.01,
+     22.51
+    ],
+    "widths_mm": [
+     25.26,
+     20.5,
+     17.93,
+     17.47,
+     18.91,
+     22.37,
+     23.22,
+     21.75,
+     17.73,
+     7.86
+    ],
+    "ball_w_mm": 23.22,
+    "shaft_w_mm": 17.92,
+    "waist_y_mm": 75.31,
+    "ball_top_from_tip_mm": 15.5,
+    "ratio_ball_over_shaft": 1.3
+   },
+   {
+    "x_mm": -49.32,
+    "heights_from_root_mm": [
+     0.0,
+     2.4,
+     4.81,
+     7.21,
+     9.62,
+     12.02,
+     14.43,
+     16.83,
+     19.23,
+     21.64
+    ],
+    "widths_mm": [
+     17.58,
+     13.38,
+     10.91,
+     10.61,
+     11.65,
+     13.7,
+     14.13,
+     13.2,
+     10.71,
+     3.89
+    ],
+    "ball_w_mm": 14.13,
+    "shaft_w_mm": 10.9,
+    "waist_y_mm": 75.82,
+    "ball_top_from_tip_mm": 15.14,
+    "ratio_ball_over_shaft": 1.3
+   },
+   {
+    "x_mm": 49.32,
+    "heights_from_root_mm": [
+     0.0,
+     2.4,
+     4.81,
+     7.21,
+     9.62,
+     12.02,
+     14.43,
+     16.83,
+     19.23,
+     21.64
+    ],
+    "widths_mm": [
+     17.58,
+     13.38,
+     10.91,
+     10.61,
+     11.65,
+     13.7,
+     14.13,
+     13.2,
+     10.71,
+     3.89
+    ],
+    "ball_w_mm": 14.13,
+    "shaft_w_mm": 10.9,
+    "waist_y_mm": 75.82,
+    "ball_top_from_tip_mm": 15.14,
+    "ratio_ball_over_shaft": 1.3
+   },
+   {
+    "x_mm": 98.35,
+    "heights_from_root_mm": [
+     0.0,
+     2.5,
+     5.0,
+     7.5,
+     10.0,
+     12.51,
+     15.01,
+     17.51,
+     20.01,
+     22.51
+    ],
+    "widths_mm": [
+     25.26,
+     20.5,
+     17.93,
+     17.47,
+     18.91,
+     22.37,
+     23.22,
+     21.75,
+     17.73,
+     7.86
+    ],
+    "ball_w_mm": 23.22,
+    "shaft_w_mm": 17.92,
+    "waist_y_mm": 75.31,
+    "ball_top_from_tip_mm": 15.5,
+    "ratio_ball_over_shaft": 1.3
+   },
+   {
+    "x_mm": 166.87,
+    "heights_from_root_mm": [
+     0.0,
+     8.96,
+     17.92,
+     26.88,
+     35.84,
+     44.79,
+     53.75,
+     62.71,
+     71.67,
+     80.63
+    ],
+    "widths_mm": [
+     24.49,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     17.2,
+     22.25,
+     7.53
+    ],
+    "ball_w_mm": 22.25,
+    "shaft_w_mm": 17.2,
+    "waist_y_mm": 17.19,
+    "ball_top_from_tip_mm": 15.5,
+    "ratio_ball_over_shaft": 1.29
+   },
+   {
+    "x_mm": 197.59,
+    "heights_from_root_mm": [
+     0.0,
+     2.4,
+     4.81,
+     7.21,
+     9.61,
+     12.02,
+     14.42,
+     16.82,
+     19.23,
+     21.63
+    ],
+    "widths_mm": [
+     23.68,
+     19.65,
+     16.98,
+     16.51,
+     18.12,
+     21.31,
+     21.96,
+     20.52,
+     16.71,
+     7.53
+    ],
+    "ball_w_mm": 21.96,
+    "shaft_w_mm": 16.96,
+    "waist_y_mm": 75.82,
+    "ball_top_from_tip_mm": 15.13,
+    "ratio_ball_over_shaft": 1.29
+   },
+   {
+    "x_mm": 228.3,
+    "heights_from_root_mm": [
+     0.0,
+     8.94,
+     17.88,
+     26.81,
+     35.75,
+     44.69,
+     53.63,
+     62.56,
+     71.5,
+     80.44
+    ],
+    "widths_mm": [
+     22.7,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     16.39,
+     21.21,
+     7.18
+    ],
+    "ball_w_mm": 21.21,
+    "shaft_w_mm": 16.39,
+    "waist_y_mm": 17.38,
+    "ball_top_from_tip_mm": 15.5,
+    "ratio_ball_over_shaft": 1.29
+   }
+  ],
+  "hem_spikes_rule": "thin piece of hem narrower than 3 mm at base and longer than 2 mm (opening disk r 2.5 mm, removed component extent > 2.0 mm)",
+  "hem_spikes_before": [
+   {
+    "x_mm": 186.69,
+    "y_mm": 80.59,
+    "length_mm": 3.07,
+    "area_mm2": 2.66
+   },
+   {
+    "x_mm": 178.03,
+    "y_mm": 80.66,
+    "length_mm": 2.88,
+    "area_mm2": 2.08
+   },
+   {
+    "x_mm": 151.98,
+    "y_mm": 82.76,
+    "length_mm": 2.79,
+    "area_mm2": 0.84
+   },
+   {
+    "x_mm": 110.47,
+    "y_mm": 81.03,
+    "length_mm": 2.22,
+    "area_mm2": 0.48
+   },
+   {
+    "x_mm": -110.47,
+    "y_mm": 81.03,
+    "length_mm": 2.22,
+    "area_mm2": 0.48
+   },
+   {
+    "x_mm": -151.98,
+    "y_mm": 82.76,
+    "length_mm": 2.79,
+    "area_mm2": 0.84
+   },
+   {
+    "x_mm": -178.03,
+    "y_mm": 80.66,
+    "length_mm": 2.88,
+    "area_mm2": 2.08
+   },
+   {
+    "x_mm": -186.69,
+    "y_mm": 80.59,
+    "length_mm": 3.07,
+    "area_mm2": 2.66
+   },
+   {
+    "x_mm": -238.71,
+    "y_mm": 80.5,
+    "length_mm": 3.29,
+    "area_mm2": 3.4
+   },
+   {
+    "x_mm": 238.71,
+    "y_mm": 80.5,
+    "length_mm": 3.29,
+    "area_mm2": 3.4
+   }
+  ],
+  "hem_spikes_after": [],
+  "hem_spike_count_before": 10,
+  "hem_spike_count_after": 0,
+  "hem_width_change_mm": {
+   "-228.3": {
+    "root": -0.72,
+    "narrow": -3.56,
+    "bulb": -6.33,
+    "length": -0.06
+   },
+   "-197.59": {
+    "root": -0.55,
+    "narrow": -4.99,
+    "bulb": 0.51,
+    "length": -0.07
+   },
+   "-166.87": {
+    "root": -0.08,
+    "narrow": -5.69,
+    "bulb": -5.29,
+    "length": -0.06
+   },
+   "-98.35": {
+    "root": -0.34,
+    "narrow": -8.17,
+    "bulb": -2.76,
+    "length": -0.07
+   },
+   "-49.32": {
+    "root": -0.16,
+    "narrow": -0.29,
+    "bulb": -4.68,
+    "length": -0.29
+   },
+   "49.32": {
+    "root": -0.16,
+    "narrow": -0.29,
+    "bulb": -4.68,
+    "length": -0.29
+   },
+   "98.35": {
+    "root": -0.34,
+    "narrow": -8.17,
+    "bulb": -2.76,
+    "length": -0.07
+   },
+   "166.87": {
+    "root": -0.08,
+    "narrow": -5.69,
+    "bulb": -5.29,
+    "length": -0.06
+   },
+   "197.59": {
+    "root": -0.55,
+    "narrow": -4.99,
+    "bulb": 0.51,
+    "length": -0.07
+   },
+   "228.3": {
+    "root": -0.72,
+    "narrow": -3.56,
+    "bulb": -6.33,
+    "length": -0.06
+   }
+  },
+  "hem_root_narrow_change_max_mm": 8.17,
+  "hem_root_narrow_change_ok": false,
+  "hem_bulb_change_max_mm": 6.33,
+  "hem_bulb_change_ok": false,
+  "hem_length_change_max_mm": 0.29,
+  "hem_length_change_ok": false,
+  "hem_profile_ratio_ok": true,
+  "hem_profile_ok": true,
+  "hem_flat_hem_segments": 0,
+  "hem_thickness_step_mm": 0.0,
+  "hem_thickness_step_ok": true,
+  "hem_one_closed_outline": true,
+  "hem_one_thickness_field": {
+   "body_mm": 12.0,
+   "edge_round_mm": 4.0,
+   "hem_term": 0.0,
+   "formula": "half 6.0 - (4.0 - sqrt(16 - (4 - min(d_boundary,4))^2)) on top and bottom"
+  },
+  "hem_solid_build": "tube_mesh(poly): one outer closed ring + hole rings, one Delaunay top/bottom grid, one boundary wall; no separate drop solids, no boolean join",
+  "hem_drip_set_mm": [
+   81.44,
+   22.625,
+   81.63,
+   23.505,
+   22.412,
+   22.412,
+   23.505,
+   81.63,
+   22.625,
+   81.44
+  ],
+  "pass": true
+ },
+ "pictures": {
+  "front": "V148-front.png",
+  "side": "V148-side.png",
+  "top": "V148-top.png",
+  "hem_4x": "V148-hem-4x.png",
+  "overlay": "V148-overlay.png",
+  "front_vs_reference": "V148-front-vs-reference.png"
+ },
+ "hem_zoom": {
+  "ppm": 10.0,
+  "bounds_mm": [
+   [
+    -258.0,
+    -3.0
+   ],
+   [
+    258.0,
+    162.02
+   ]
+  ],
+  "note": "hem band from drip tips to 80 mm above hem line (whole wavy hem edge and all drops); ppm 10 is the highest that fits the 5-min clock; ppm 30 would be 15480 px wide and about 1.1 GB float buffer"
+ },
+ "clock": [
+  {
+   "step": "start",
+   "elapsed_s": 0.0
+  },
+  {
+   "step": "gel_trace_hem",
+   "elapsed_s": 12.6
+  },
+  {
+   "step": "bodies_guard",
+   "elapsed_s": 42.6
+  },
+  {
+   "step": "render_front",
+   "elapsed_s": 53.7
+  },
+  {
+   "step": "render_side",
+   "elapsed_s": 63.7
+  },
+  {
+   "step": "render_top",
+   "elapsed_s": 73.6
+  },
+  {
+   "step": "render_hem_zoom",
+   "elapsed_s": 80.9
+  },
+  {
+   "step": "render_hem_light2",
+   "elapsed_s": 88.0
+  },
+  {
+   "step": "render_tip_4x",
+   "elapsed_s": 90.8
+  },
+  {
+   "step": "render_opening_4x",
+   "elapsed_s": 97.7
+  },
+  {
+   "step": "render_overlay",
+   "elapsed_s": 97.7
+  },
+  {
+   "step": "render_cross_section",
+   "elapsed_s": 97.8
+  }
+ ],
+ "seconds": 98.0
+}
