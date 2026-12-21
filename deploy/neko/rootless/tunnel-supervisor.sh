@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Keep a public link to the app alive. localhost.run drops the session after
-# about 10 minutes, so this loop watches the link and starts a new tunnel
-# within a few seconds of a drop, then writes the live URL to:
+# Keep a stable public link to the app alive under the Pinggy free tunnel.
+# Pinggy free tunnels last 60 minutes; this loop starts a tunnel, publishes its
+# URL, checks it every 15 s, and restarts it when it drops or nears expiry.
+# Writes the live URL to:
 #   - /tmp/lelu-public-link.txt (read by GET /api/public-link)
 #   - <docs dir>/live-link.txt
 #   - the LIVE LINK line in <docs dir>/README.md
-# It prints each URL change. Run it in the background with nohup.
+# Run in the background with nohup.
 set -uo pipefail
 
 PORT="${PORT:-3002}"
@@ -30,17 +31,18 @@ publish() {
   echo "$(date -u +%FT%TZ) LIVE $url"
 }
 
-echo "$(date -u +%FT%TZ) supervisor started for port $PORT"
+echo "$(date -u +%FT%TZ) supervisor started (pinggy) for port $PORT"
 while true; do
   : > "$LOG"
   ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-      -o ServerAliveInterval=15 -o ServerAliveCountMax=2 -o ExitOnForwardFailure=yes \
-      -R "80:127.0.0.1:$PORT" nokey@localhost.run >> "$LOG" 2>&1 &
+      -o ServerAliveInterval=20 -o ServerAliveCountMax=2 -o ExitOnForwardFailure=yes \
+      -o BatchMode=yes -p 443 -R0:127.0.0.1:$PORT free.pinggy.io >> "$LOG" 2>&1 &
   SSH_PID=$!
 
   URL=""
   for _ in $(seq 1 40); do
-    URL=$(grep -oE 'https://[a-z0-9]+\.app\.lhr\.life' "$LOG" | tail -n 1)
+    URL=$(grep -oE 'https://[a-z0-9-]+\.run\.pinggy-free\.link' "$LOG" | head -n 1)
+    [ -z "$URL" ] && URL=$(grep -oE 'https://[a-z0-9-]+\.free\.pinggy\.net' "$LOG" | head -n 1)
     [ -n "$URL" ] && break
     kill -0 "$SSH_PID" 2>/dev/null || break
     sleep 0.5
@@ -55,16 +57,18 @@ while true; do
   fi
 
   publish "$URL"
+  started=$(date +%s)
   fails=0
   while kill -0 "$SSH_PID" 2>/dev/null; do
     sleep 15
-    code=$(curl -s -m 12 -A "$UA" -o /dev/null -w '%{http_code}' "$URL/" 2>/dev/null || echo 000)
+    code=$(curl -s -m 12 -A "$UA" -H 'X-Pinggy-No-Screen: 1' -o /dev/null -w '%{http_code}' "$URL/" 2>/dev/null || echo 000)
     case "$code" in
       000|5*) fails=$((fails + 1)) ;;
       *) fails=0 ;;
     esac
-    if [ "$fails" -ge 2 ]; then
-      echo "$(date -u +%FT%TZ) link failing (HTTP $code), restarting tunnel"
+    now=$(date +%s)
+    if [ "$fails" -ge 2 ] || [ $((now - started)) -ge 3540 ]; then
+      echo "$(date -u +%FT%TZ) link failing (HTTP $code) or near expiry, restarting tunnel"
       break
     fi
   done

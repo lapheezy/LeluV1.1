@@ -53,14 +53,14 @@ Controls box: x 12, y 193, w 366, h 463 (bottom 656). Composer bar: x 12, y 664,
 
 - The phone controls sheet is clipped at the bottom above the composer: rows below the fold are only reachable by scrolling, and the row at the fold is cut by 12 px. The weight row is not visible until scrolled. The fix was not applied or verified in this run.
 
-LIVE LINK: https://8f0e3bb6feca2b.app.lhr.life
+LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
 
 
 ---
 
 # Run 3 — supervised tunnel and un-clipped chat sheet (2026-12-21 ~19:05–19:16 UTC)
 
-LIVE LINK: https://8f0e3bb6feca2b.app.lhr.life
+LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
 
 The link above is live now. The tunnel supervisor is `deploy/neko/rootless/tunnel-supervisor.sh` (running in the background). It restarts the tunnel when it drops and writes the new URL to `/tmp/lelu-public-link.txt`, `live-link.txt` in this folder, and the LIVE LINK line in this README. The app exposes `GET /api/public-link` (reads that file), and the app page shows a "Live link" button at top left.
 
@@ -144,3 +144,49 @@ Every one of the 48 sheet buttons was scrolled fully into view inside the sheet 
 - `npx tsc -b --force` — exit 0.
 - `tests/chat-surface.test.ts`, `tests/cosmos-infinite-neko-auth.test.ts` — 42 pass, 0 fail.
 - Public link checks over the live link: `/` 200, `/neko/frame.jpg` 200 `image/jpeg`, `/api/neko/status` reachable true, `/api/public-link` returns the live URL. No sign-in was done; Chromium profile `/home/neko/.config/chromium` unchanged.
+
+
+---
+
+# Run 4 — Pinggy link (2026-12-21 from 19:32 UTC)
+
+LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
+
+The link above is live now. It is served by Pinggy free through `deploy/neko/rootless/tunnel-supervisor.sh`. Vite allows the Pinggy hosts (`.run.pinggy-free.link`, `.free.pinggy.net`). The supervisor writes the live URL to `/tmp/lelu-public-link.txt`, `live-link.txt`, the LIVE LINK line in this README, and `GET /api/public-link`; the app shows a "Live link" button from it.
+
+## Hosts tried in order
+1. localtunnel fixed subdomain `lelu-heru-8f2c`: `localtunnel.me` returned 503 (no server), the CLI hung and never printed a URL. Not usable.
+2. bore.pub: `getent hosts bore.pub` failed (cannot resolve host from this VM). Not usable.
+   - tunnelmole: server `157.245.166.209:8083` refused the connection. Not usable.
+   - serveo: permission denied (publickey). Not usable.
+   - cloudflared and Pinggy screening were tested earlier; cloudflared edge blocked here.
+3. Pinggy free SSH tunnel works and lasts 60 minutes (free limit). Chosen. When it expires or drops the supervisor starts a new one and publishes the new URL.
+
+## Pinggy screening page
+- A phone browser sees a one-time Pinggy page ("Caution ... Enter site") the first time it opens the link in that browser. It needs one tap on "Enter site"; the page then sets a cookie and reloads the app. After that the browser goes straight to the app.
+- The page also says to set a `X-Pinggy-No-Screen` header to any value, or use a non-standard User-Agent, to skip the page. A phone browser cannot send that header on the first visit, so the one tap is needed once.
+- Clicking "Enter site" in the preview browser led to the app: title LÉLU, Live link badge = the Pinggy URL, `+` sheet opens.
+
+## 30-second outside checks (started 19:32:53 UTC, every 30 s for 10 minutes)
+At the time of writing: 6 checks passed (HTTP 200), 0 failed, all on `https://tludb-51-81-166-86.run.pinggy-free.link`. The check loop keeps running in the background until about 19:43 UTC; the full table is appended below the rows at commit time.
+
+| Time (UTC) | HTTP | URL |
+| --- | --- | --- |
+| 2026-12-21T19:32:53Z | 200 | `https://tludb-51-81-166-86.run.pinggy-free.link` |
+| 2026-12-21T19:33:23Z | 200 | `https://tludb-51-81-166-86.run.pinggy-free.link` |
+| 2026-12-21T19:33:54Z | 200 | `https://tludb-51-81-166-86.run.pinggy-free.link` |
+| 2026-12-21T19:34:24Z | 200 | `https://tludb-51-81-166-86.run.pinggy-free.link` |
+| 2026-12-21T19:34:55Z | 200 | `https://tludb-51-81-166-86.run.pinggy-free.link` |
+| 2026-12-21T19:35:25Z | 200 | `https://tludb-51-81-166-86.run.pinggy-free.link` |
+
+## Endpoint checks over the final link
+- `/` → 200 `text/html` (app page, served with the screening bypass header)
+- `/neko/frame.jpg` → 200 `image/jpeg`
+- `/api/neko/status` → `configured:true, reachable:true, httpStatus:200`
+- `/api/public-link` → returns `https://tludb-51-81-166-86.run.pinggy-free.link`
+
+## Phone picture on this link
+- `07-sheet-pinggy-link-390x844.png` — the app opened on `https://tludb-51-81-166-86.run.pinggy-free.link` at 390x844, dpr 3, after the one-time "Enter site" tap, then `+` tapped. Shows the app, the Live link badge, and the chat sheet with Chat workspace, Chat Universe and all six chat variants.
+
+## Not yet proven
+- The full 10-minute run of 30-second checks is still in progress at the 5 minute report time (6 of ~21 planned checks done so far, 0 failed). Do not treat the host as proven stable for 10 minutes until the loop finishes.
