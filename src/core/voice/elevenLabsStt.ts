@@ -87,10 +87,11 @@ export async function transcribeWithElevenLabs(audio: Blob, language?: string): 
     ok?: boolean; text?: unknown; model?: unknown; usage?: ReportedUsage; error?: unknown; upstreamStatus?: unknown;
   };
   const usage = data.usage ?? { characterCost: null, fiatCostUsd: null };
+  const accepted = response.ok && data.ok !== false && typeof data.text === "string";
   await gate.settle(reservation, {
     operation: "stt",
     model: typeof data.model === "string" ? data.model : undefined,
-    ok: response.ok && data.ok === true,
+    ok: accepted,
     latencyMs: Date.now() - started,
     rateLimited: response.status === 429 || data.upstreamStatus === 429,
     // `results` carries ElevenLabs' reported character cost for this call.
@@ -98,8 +99,8 @@ export async function transcribeWithElevenLabs(audio: Blob, language?: string): 
     usage: usage.fiatCostUsd !== null ? { cost: usage.fiatCostUsd } : undefined,
     error: response.ok ? undefined : String(data.error ?? `HTTP ${response.status}`),
   });
-  if (!response.ok || data.ok !== true) {
-    throw new TranscriptionError(String(data.error ?? `ElevenLabs transcription failed (${response.status}).`), response.status);
+  if (!accepted) {
+    throw new TranscriptionError(String(data.error ?? `Speech to text failed (${response.status}).`), response.status);
   }
   return normalizeHerName(typeof data.text === "string" ? data.text.trim() : "");
 }

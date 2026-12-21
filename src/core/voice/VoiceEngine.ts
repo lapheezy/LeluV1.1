@@ -2157,8 +2157,11 @@ class VoiceEngine {
     console.error("[VoiceEngine] Whisper fallback error:", msg);
     // The person spoke and nothing could transcribe it: say so (on screen).
     // The microphone keeps listening; the next utterance is tried afresh.
-    this.noteFailure({ kind: "transcription-failure", message: "I couldn't make out what you said — transcription failed. Please say it again." });
-    if (this._state.active && !this.isSpeaking()) this.updateState({ ...this._state, phase: "listening" });
+    this.noteFailure({ kind: "transcription-failure", message: "I could not hear words. Try again." });
+    // Never leave the mic stuck on after a failed transcription.
+    this.stopWhisperFallback();
+    this.stop();
+    this.setError("I could not hear words. Try again.", "service");
   }
 
   /* ---------------------------------------------------------

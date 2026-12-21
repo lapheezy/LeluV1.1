@@ -42,7 +42,7 @@ function statusOf(state: ReturnType<typeof useVoice>["state"]): {
     return { text: "Listening — speak, then pause.", tone: "listening" };
   }
   if (state.active && state.phase === "processing") {
-    return { text: "Transcribing your voice…", tone: "working" };
+    return { text: "Hearing your words…", tone: "working" };
   }
   if (state.active && state.phase === "responding") {
     return { text: "LÉLU is answering…", tone: "working" };

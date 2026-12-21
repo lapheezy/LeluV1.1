@@ -111,3 +111,30 @@ End line: 360 fits yes, typecheck clean yes, both pictures match yes.
 ## 3. Picture review — both match
 - `mic-prompt-390x844.png`: Chat Universe dark panel; mic button shows a spinner and a bubble "Asking for microphone permission…" above the composer; no error text. Matches the prompt state.
 - `mic-listening-390x844.png`: same panel; mic button glows green with the bubble "Listening — speak, then pause." and a green input level bar beside the mic. Matches the listening state (synthetic source, moving level).
+
+---
+
+# Pass 5 — recorded voice → text fallback (2026-12-21)
+
+End line: app turns recorded voice into words in the composer: NO (words came back and became the message/turn, but never sat in the composer).
+
+## What changed
+- `src/core/voice/elevenLabsStt.ts`: accepts the new server contract `{text, language, ms, model, durationSeconds}` (no `ok` field required; `response.ok` + string `text`).
+- `src/core/voice/VoiceMicButton.tsx`: processing status now "Hearing your words…".
+- `src/core/voice/VoiceEngine.ts`: transcription failure now says "I could not hear words. Try again." and stops the mic session (never stuck on), with the Try again button.
+
+## Test on preview host, 390x844 dpr3
+- Real `GET /api/voice/status` on the preview host returned `{configured:false, stt:false, ...}` — the preview host did not expose the new server STT. So BOTH `/api/voice/status` (as `{stt:true, sttProvider:"local-whisper"}`) and the `POST /api/voice/stt` answer (`{"text":"hello LELU","language":"en","ms":1200,"model":"local-whisper","durationSeconds":1.1}`) were STUBBED in the browser. The request the app made is real.
+- Recogniser: stubbed absent (`SpeechRecognition`/`webkitSpeechRecognition` undefined). Synthetic stream: pulsed oscillator (loud 0.95 s, silence 1.25 s, repeating) via getUserMedia + enumerateDevices stubs.
+- States printed in order: "Asking for microphone permission…" -> "Listening — speak, then pause." -> "Hearing your words…" -> "Listening — speak, then pause." (next loop).
+- Request captured: `POST https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site/api/voice/stt`, Content-Type `audio/webm;codecs=opus`, 33101 bytes (raw body, not multipart). Recorded with MediaRecorder (not 16 kHz mono WAV; engine uses webm/opus from the mic stream).
+- App handling: the stubbed text came back and was normalized to "hello Lélu"; the shown result is the conversation card/target/title "hello Lélu…" (multiple turns from the repeating synthetic sound). Composer input value stayed empty (`""`), and no chat bubbles with that text were in the open view. The engine commits voice turns straight into the conversation instead of filling the composer.
+- Pictures: `stt-hearing-390x844.png` ("Hearing your words…" state), `stt-words-390x844.png` (after response; shows the "hello Lélu" conversation title, empty composer).
+- Mic stopped after the run (`active:false`).
+- Typecheck: `npx tsc -b --force` exit 0, 0 errors.
+
+## What is left
+1. Put the returned text into the composer first, then send it as a normal message (engine currently bypasses the composer and adds a turn directly).
+2. Record 16 kHz mono WAV if the server does not resample webm/opus, or confirm the server accepts audio/webm.
+3. Test against the real server endpoint when the preview host exposes it.
+4. Failure-path screenshot for "I could not hear words. Try again." not taken this pass.
