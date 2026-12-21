@@ -252,3 +252,40 @@ Summary: Chat Universe clean at 390x844: NO.
 
 ## What is left
 - Header needs the same phone layout as the workspace: title row below the Live link badge, icon row on its own row, logo not clipped; hide scene/backdrop labels behind the Universe panel; clean bottom dock spacing.
+
+---
+
+# Run 10 — Chat Universe phone header fixed at 390x844 dpr 3
+
+Summary: Chat Universe clean at 390x844: YES. Picture clean: YES (no text on text).
+
+## CSS added (max-width 520px)
+- `.lcu` opaque `#0c0322`; `.lcu-main` top padding 57px; `.lcu-head` wraps; `.lcu-hero` (portrait) becomes its own full-width row; `.lcu-title` own row with 8px margin above/below; `.lcu-menu` + `.lcu-head-tools` form the icon row with 8px gaps; `.lelu-phase-hud` hidden; `.lcu-bottom` bottom padding +30px.
+
+## Boxes (390x844 dpr3)
+- Badge: `[8, 8, 71, 41]` (bottom y=49). Next row (portrait/head) starts at y=57: gap 8 px. Pass.
+- Logo/portrait `.lcu-hero`: `[12, 57, 366, 84]` — left 12 ≥ 8, top 57 ≥ 0, right 378 < 390. Pass.
+- Title `.lcu-title`: `[12, 157, 366, 53]` — 16 px below portrait, 16 px above icon row. Pass.
+- Icon row (union of icons): `[12, 226, 324, 42]` (`.lcu-head` container is `[12, 57, 366, 193]` and holds portrait/title). Icons:
+  - Open navigation `[12, 226, 42, 42]`
+  - Mode `[62, 226, 42, 42]`
+  - Evolution trail `[112, 226, 42, 42]`
+  - Neural `[162, 227, 74, 40]`
+  - New chat `[244, 226, 42, 42]`
+  - Close `[294, 226, 42, 42]`
+  - Gaps between icons: 8 px each.
+- Chat list `.lcu-grid`: `[12, 398, 366, 282]`.
+- Dock `.lcu-dock`: `[10, 762, 370, 52]`.
+- Footer build line: `[-2, 829, 386, 13]`. Dock gap above footer: 15 px (≥ 12). Pass.
+
+## Overlapping pairs
+- Between badge, icon row (union), each icon, logo, title, chat list, dock: none (0 pairs, worst 0 px). Pass.
+
+## Scene labels
+- Visible in the frame: none. Two `SHAMAN` nodes remain in the DOM at y = -15189 (off screen, scrolled above); the phase HUD is hidden; `.lcu` is opaque so nothing shows behind the chat list. Pass.
+
+## Picture
+- `chat-universe-390x844-v3.png`: clean. Badge alone on top; portrait, title, icon row, timeline, filters and chat list in their own rows; no text on text; no scene labels behind the list; dock 15 px above the footer line.
+
+## Note
+- First CSS insert left an extra `}` and broke the Vite CSS build (boot error screen); removed the extra brace and reloaded clean.

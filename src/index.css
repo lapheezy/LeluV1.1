@@ -1374,4 +1374,17 @@ html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail * {
   .ts .tx-variants button { flex: 0 0 auto !important; width: auto !important; white-space: nowrap !important; min-height: 44px !important; padding: 0 12px !important; font-size: 12px !important; position: static !important; }
   /* Companion figure: hide at phone width so it never gets cut by the edge. */
   .ts-avatar, [data-lelu-companion], [data-lelu-hero-host] { display: none !important; }
+
+  /* Chat Universe phone header: badge row alone, then portrait, title, icon row. */
+  .lcu { background: #0c0322 !important; }
+  .lcu .lcu-main { padding-top: 57px !important; }
+  .lcu .lcu-head { flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; min-height: 0 !important; }
+  .lcu .lcu-hero { position: static !important; order: 0; flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; height: 84px !important; top: auto !important; right: auto !important; border-radius: 16px; }
+  .lcu .lcu-title { order: 1; flex: 0 0 100% !important; margin: 8px 0 !important; }
+  .lcu .lcu-title h1 { font-size: 24px !important; }
+  .lcu .lcu-menu { order: 2; }
+  .lcu .lcu-head-tools { order: 2; flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; gap: 8px !important; align-items: center !important; justify-content: flex-start !important; }
+  .lcu .lcu-head-tools > * { flex: 0 0 auto !important; }
+  .lelu-phase-hud, .lcu [class*="scene"], .lcu [class*="label"] { display: none !important; }
+  .lcu .lcu-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 30px) !important; }
 }
