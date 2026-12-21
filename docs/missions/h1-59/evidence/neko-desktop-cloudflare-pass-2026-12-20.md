@@ -73,3 +73,12 @@ Notes:
 - A new localhost.run tunnel was started: `ssh -R 80:127.0.0.1:3002 nokey@localhost.run`. New public URL: `https://b6c3adc04248ea.app.lhr.life/`.
 - Vite on :3002 was restarted with the new tunnel hostname in `LELU_ALLOWED_HOSTS` (plus the preview hostnames). `GET /`, `/neko/`, `/neko/frame.jpg`, `/neko/stream.mjpeg`, `/api/neko/status`, `/api/neko/client` and `/api/neko/inspect` all answered 200 over the public URL.
 - The page in Neko is `https://freebuff.com/login`, title "Sign in to Freebuff", with the Cloudflare "Verify you are human" checkbox visible in the live frame.
+
+## Live view restored after the cloud session ended — 2026-12-21 15:18 UTC
+
+- The cloud session had ended, so every process was gone (Neko proot, Chromium, frame bridge, Vite, tunnel). `$HOME/neko-root`, `$HOME/proot`, `$HOME/neko-secrets.env` and the profile at `$HOME/neko-root/home/neko/.config/chromium` were still on disk. `node_modules` was gone and was reinstalled with `npm ci` from the lockfile.
+- Started Neko with `deploy/neko/rootless/run.sh`, then the frame/input bridge with `deploy/neko/rootless/frames.sh`, then Vite on :3002 with `deploy/neko/rootless/proxy.sh` and `LELU_ALLOWED_HOSTS` holding the new tunnel host and the preview hosts.
+- Chromium's first start failed: the profile still had stale `SingletonLock -> u94ca7ulz1-9447` from the previous session and Chromium reported the profile in use. Fixed with `supervisorctl stop chromium`, `rm -f .../chromium/Singleton*`, `supervisorctl start chromium`. No flag or profile change. `/json/version` shows `Chrome/155.0.8059.79` and the full desktop user agent.
+- New localhost.run tunnel to 127.0.0.1:3002: `https://c6720c32bac14a.app.lhr.life/`. The old `b6c3adc04248ea` link answers 502 and is dead.
+- Opened `https://freebuff.com/login` in Neko's Chromium with `POST /api/neko/navigate` on loopback. No sign-in was done.
+- Checks over the public URL: `/` 200, `/neko/` 200, `/neko/frame.jpg` 200 (JPEG 960x540, 18 KB), `/neko/stream.mjpeg` streaming, `/api/neko/status` 200 (`reachable:true`), `/api/neko/client` 200 (`autoJoin:true`, `frameFallback:true`), `/api/neko/inspect` 200 (`url:https://freebuff.com/login`, title "Sign in to Freebuff"). The public frame shows the sign-in page with the Cloudflare checkbox.
