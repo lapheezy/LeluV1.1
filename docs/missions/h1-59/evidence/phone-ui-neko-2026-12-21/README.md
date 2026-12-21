@@ -260,3 +260,18 @@ Also loaded the app through `https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-
 - Chat workspace, Chat Universe, one chat variant with its thread list, an opened thread, Cosmos, workspace, Browser panel with Neko live, back to chat: no confirmed pictures.
 - 9-point table for the workspace tabs and thread rows: not done. Only the 48-button sheet table is done on the preview host.
 - Chat run "open freebuff in neko" with the reply text and Browser panel picture: not done this run.
+
+
+---
+
+# Run 7 — background tap-through script (2026-12-21 ~20:05–20:20 UTC)
+
+## What exists
+- Standalone script `scripts/tap-through-preview.mjs`: Playwright, 390x844, dpr 3, touch on, reduced motion, CSS animations and transitions disabled. It has a 240 s total budget, a 20 s marker wait per step, writes each picture as it happens, and writes `tap-through.json` after every step with one row per step (step name, clicked selector, ms waited, picture, pass, 9-point elementFromPoint results for tabs and thread rows).
+- Steps: home, + sheet at bottom, Chat workspace, thread list, one thread opened, Chat Universe, one chat variant with its thread list, Cosmos, workspace, Browser panel with Neko live, back to chat, chat run "open freebuff in neko" with reply text, Browser panel picture and `/api/neko/inspect`.
+- Script and partial JSON/log are in this folder.
+
+## Status: 0 of 12 steps done
+- The script did not start its taps. Headless Chromium could not launch in this VM: the Playwright browser needs system libraries that are not on the host, and the Neko-root libraries crash it (stack smashing). Playwright could not attach to Neko's running Chromium on :9222 either.
+- `tap-through.json` is partial with zero rows; `tap-through.log` has the launch error.
+- Still proven from earlier runs on the preview host: the `+` sheet at the bottom picture (`12-plus-sheet-bottom-preview-390x844.png`) and its 48/48 sheet button 9-point table.
