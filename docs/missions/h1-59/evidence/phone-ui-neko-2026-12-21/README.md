@@ -54,3 +54,93 @@ Controls box: x 12, y 193, w 366, h 463 (bottom 656). Composer bar: x 12, y 664,
 - The phone controls sheet is clipped at the bottom above the composer: rows below the fold are only reachable by scrolling, and the row at the fold is cut by 12 px. The weight row is not visible until scrolled. The fix was not applied or verified in this run.
 
 LIVE LINK: https://8f0e3bb6feca2b.app.lhr.life
+
+
+---
+
+# Run 3 — supervised tunnel and un-clipped chat sheet (2026-12-21 ~19:05–19:16 UTC)
+
+LIVE LINK: https://8f0e3bb6feca2b.app.lhr.life
+
+The link above is live now. The tunnel supervisor is `deploy/neko/rootless/tunnel-supervisor.sh` (running in the background). It restarts the tunnel when it drops and writes the new URL to `/tmp/lelu-public-link.txt`, `live-link.txt` in this folder, and the LIVE LINK line in this README. The app exposes `GET /api/public-link` (reads that file), and the app page shows a "Live link" button at top left.
+
+## Tunnel attempts
+- cloudflared 2026.12.2 was installed and tried (quick tunnel, QUIC and `--protocol http2`). The Cloudflare edge is blocked from this VM: QUIC UDP fails and TCP 7844 gets `connection refused`; the public URL returns Cloudflare 530. Not usable.
+- Pinggy free SSH tunnel connects, but every response is its own 15 KB warning/landing HTML page (even `/api/neko/status`), so the app and its API do not work through it. Not usable.
+- localhost.run connects and serves the app. It drops after a few minutes, so it runs under the supervisor.
+- Vite now allows the whole `.app.lhr.life` domain (`LELU_ALLOWED_HOSTS=.app.lhr.life,...`), so a rotated host is not rejected with 403.
+
+## Outside link checks (every 30 s, 9 checks, 19:11:35–19:15:53 UTC)
+- Checks: 9. Failed: 0. Longest time the checked URL stayed up: 4 min 18 s (all 9 checks returned HTTP 200 on `https://8f0e3bb6feca2b.app.lhr.life`).
+- The first supervised URL (`6428684334f25e`) lasted from 19:02:14 to the 19:04:36 check (a 502 at 19:04:36); the supervisor started the next URL at 19:04:50. That host first got 403 because Vite did not allow it; fixed by the `.app.lhr.life` allow rule around 19:09. Since 19:04:50 this URL has stayed up (9/9 checks 200 and still up after the checks).
+- The supervisor restarts a dropped tunnel within about 15–30 s and the new URL appears in `/api/public-link`, `live-link.txt` and this README. A fixed hostname is not possible on the free tunnels available here: the address changes when the supervisor restarts, so use the "Live link" button in the app or `GET /api/public-link`.
+
+## Sheet fix (phone)
+File: `src/app/scene/genesis/home/coreChat.css`. On phone width the chat sheet is taller (`max-height: calc(100dvh - 320px)`) and has 16 px bottom padding so the last row keeps a clear gap above the composer.
+
+Pictures:
+- `05-sheet-bottom-390x844.png` — chat sheet scrolled to its bottom at 390x844, dpr 3, touch emulation, touch on, `+` tapped. Last row "Chat Universe (original backdrop)" and the hint are fully visible; gap to composer 86 px; no partial row.
+- `06-sheet-bottom-375x667.png` — same at 375x667. Last row fully visible; gap to composer 100 px; no partial row.
+
+Layout at bottom:
+- 390x844: controls box 12,104,366x552; composer bar 12,664,366x56; last visible button bottom 578; gap 86 px; partial rows at bottom: none.
+- 375x667: controls box 12,104,351x375; composer bar 12,487,351x56; last visible button bottom 387; gap 100 px; partial rows at bottom: none.
+
+## Hit table (elementFromPoint at centre + 8 points at 25%/75% inside each button)
+Every one of the 48 sheet buttons was scrolled fully into view inside the sheet and tested at 9 points, at both sizes. All 48 hit themselves (or a child) at all 9 points, at 390x844 and at 375x667: 9/9, zero misses. Every button is 44 px tall on touch.
+
+| Sheet button | Size | Hits 390x844 | Hits 375x667 |
+| --- | --- | --- | --- |
+| Photos & video | 129x44 | 9/9 | 9/9 |
+| Camera | 85x44 | 9/9 | 9/9 |
+| Documents | 107x44 | 9/9 | 9/9 |
+| 3D file | 78x44 | 9/9 | 9/9 |
+| Chat workspace | 118x44 | 9/9 | 9/9 |
+| Chat Universe | 106x44 | 9/9 | 9/9 |
+| Neural Map V1 knowledge | 183x44 | 9/9 | 9/9 |
+| Neural Map V2 architecture | 192x44 | 9/9 | 9/9 |
+| Neural Map V3 agents | 161x44 | 9/9 | 9/9 |
+| Creative objects | 119x44 | 9/9 | 9/9 |
+| Raindrop | 76x44 | 9/9 | 9/9 |
+| Liquid workspace | 126x44 | 9/9 | 9/9 |
+| Ribbon thread | 107x44 | 9/9 | 9/9 |
+| Live workspace | 114x44 | 9/9 | 9/9 |
+| Chat + browser | 113x44 | 9/9 | 9/9 |
+| Freestyle | 78x44 | 9/9 | 9/9 |
+| Auto (LÉLU decides) | 144x44 | 9/9 | 9/9 |
+| Lightweight | 92x44 | 9/9 | 9/9 |
+| Full weight | 87x44 | 9/9 | 9/9 |
+| Primary Cosmos | 120x44 | 9/9 | 9/9 |
+| Celestial astrology | 132x44 | 9/9 | 9/9 |
+| Volcanic core | 103x44 | 9/9 | 9/9 |
+| Hurricane / cyclone | 137x44 | 9/9 | 9/9 |
+| Underwater bioluminescence | 195x44 | 9/9 | 9/9 |
+| Valley / forest | 104x44 | 9/9 | 9/9 |
+| Urban neon | 92x44 | 9/9 | 9/9 |
+| Hand-drawn doodle | 140x44 | 9/9 | 9/9 |
+| Liquid prism | 96x44 | 9/9 | 9/9 |
+| Spring | 62x44 | 9/9 | 9/9 |
+| Summer | 73x44 | 9/9 | 9/9 |
+| Autumn | 69x44 | 9/9 | 9/9 |
+| Winter | 63x44 | 9/9 | 9/9 |
+| Aurora | 63x44 | 9/9 | 9/9 |
+| Street comic / halftone | 157x44 | 9/9 | 9/9 |
+| Kemet geometric | 124x44 | 9/9 | 9/9 |
+| Quantum / science | 133x44 | 9/9 | 9/9 |
+| Holographic HUD | 126x44 | 9/9 | 9/9 |
+| Sacred geometry | 125x44 | 9/9 | 9/9 |
+| Digital rain | 87x44 | 9/9 | 9/9 |
+| Retro Terminal | 109x44 | 9/9 | 9/9 |
+| Switch to the OG experience | 191x44 | 9/9 | 9/9 |
+| Original LÉLU Core | 142x44 | 9/9 | 9/9 |
+| Original LÉLU Inner Sky | 168x44 | 9/9 | 9/9 |
+| LÉLU System UI | 117x44 | 9/9 | 9/9 |
+| Neural Map (standalone) | 168x44 | 9/9 | 9/9 |
+| LÉLU's Room | 102x44 | 9/9 | 9/9 |
+| Dashboard Home | 126x44 | 9/9 | 9/9 |
+| Chat Universe (original backdrop) | 221x44 | 9/9 | 9/9 |
+
+## Checks
+- `npx tsc -b --force` — exit 0.
+- `tests/chat-surface.test.ts`, `tests/cosmos-infinite-neko-auth.test.ts` — 42 pass, 0 fail.
+- Public link checks over the live link: `/` 200, `/neko/frame.jpg` 200 `image/jpeg`, `/api/neko/status` reachable true, `/api/public-link` returns the live URL. No sign-in was done; Chromium profile `/home/neko/.config/chromium` unchanged.
