@@ -157,3 +157,49 @@ Machine-readable results: `checks-workspace.json`.
 
 ## Verdict
 - Top row and tab row clean at 390x844: NO / not proven. Layout fixes need another pass.
+
+---
+
+# Run 6 — drawn workspace at 390x844 dpr 3 (2026-12-21 ~21:00–21:04 UTC)
+
+## One-line summary
+badge clear of the title: NO · tab labels separate: YES · companion inside the frame: NO (still visible at right edge) · both pictures taken: YES.
+
+## 1. Build check
+- `npx tsc -b --force` with 180 s budget: exit 0, 0 errors.
+
+## 2. Drawn-screen wait
+- Reloaded at 390x844 dpr 3, tapped + then Chat workspace; variant tab row and composer appeared after 24310 ms. Pass (under 60 s).
+
+## 3. Picture workspace-390x844-fixed.png
+- Visible: opaque workspace panel; variant tabs in two clean rows (Raindrop, Liquid workspace, Ribbon thread / Live workspace, Chat + browser, Freestyle), 44 px pills; chat card "Say something to start this chat."; BUT "LÉLU / CHAT UNIVERSE" header still sits under the Live link badge (reads "LU"), and the companion figure is still visible at the right edge, cut by the frame.
+
+## 4. Boxes (390x844 dpr 3, from the drawn screen)
+- Live link badge: `[8, 8, 71, 41]`
+- New chat title: no visible "New chat" title in the drawn workspace (only a hidden composer hint box `[-206, 785, 54, 15]`). The visible top title is `.tx-mark` "LÉLU Chat Universe": box `[10, 20, 190, 29]`, measured in the follow-up check at the tab's own 384x733 viewport.
+- Badge vs title: overlap = true, gap = 0 px (both x and y). Pass = **false**. (CSS padding-left on `[data-lelu-module-chrome]` did not move the thread header; `.tx-mark` is inside `.ts-head`, not the chrome row.)
+- Variant tabs (first measurement, 390x844):
+  | label | pill box | label box | label inside | height |
+  |---|---|---|---|---|
+  | Raindrop | 14,72 69x44 | 23,87 51x14 | true | 44 |
+  | Liquid workspace | 87,72 117x44 | 96,87 99x14 | true | 44 |
+  | Ribbon thread | 207,72 98x44 | 216,87 80x14 | true | 44 |
+  | Live workspace | 14,120 105x44 | 23,135 87x14 | true | 44 |
+  | Chat + browser | 123,120 104x44 | 132,135 86x14 | true | 44 |
+  | Freestyle | 231,120 70x44 | 240,135 52x14 | true | 44 |
+- Overlap pairs: none. Worst overlap: 0 px. Tab labels pass = **true**.
+
+## 5. Companion figure
+- Visible in the picture at the right edge (roughly x 315–390, y 380–480), cut by the frame. The selector list `[data-lelu-companion], [data-lelu-hero-host], .ts-avatar, .lch-hero-lelu` found no matching visible element; elementFromPoint at 360,430 returned `SECTION.ts-chat.lq`. So hiding rule did not hit the actual figure element. Companion inside the frame: **false / not fixed**.
+
+## 6. Picture chat-universe-390x844-fixed.png
+- Taken after reload, + then Chat Universe; sheet closed (`sheet:false`), `.lcu` present with title "Chat Universe ∞". Not visually inspected before the clock.
+
+## Tap log (drawn workspace run)
+- tap "Chat controls" 21:01:35.099Z → tap "Chat workspace" 21:01:35.823Z → mount "Chat workspace" 21:01:35.824Z, vw 390, vh 844, dpr 3. Pass.
+Machine-readable: `checks-layout-drawn.json`.
+
+## What is left
+- Move `.tx-mark` below the Live link badge (gap >= 8 px): the header is inside the thread stage, so add top padding/margin to `.ts .tx-head` large enough to clear the badge (about 44 px + 8 px).
+- Find and hide the actual companion figure element at <=520 px.
+- Inspect `chat-universe-390x844-fixed.png`.
