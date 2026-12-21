@@ -34,3 +34,34 @@ End line: does the mic hear a recorded voice in the phone browser: NOT PROVEN th
 2. Fix the 360x780 button that extends past the frame (box `[-7,364,375,94]`).
 3. Run the fake-mic WAV test in a Chromium launched with fake media flags and print captured RMS/peak and the app's `[data-lelu-mic-level]` values.
 4. Check WebKit/iPhone Safari emulation if a WebKit browser is available.
+
+---
+
+# Pass 2 — voice stubs on preview host, 390x844 dpr3 (2026-12-21, partial)
+
+End line: mic asks, listens with moving level, plain denial: NO (denial works; listening not proven; prompt state not reached).
+
+## What changed
+- The real Universe mic is `src/core/voice/VoiceMicButton.tsx` (not `VoiceToggle.tsx`). Added there: wrapper attribute `[data-lelu-voice-toggle]`, moving `[data-lelu-mic-level]` bar, and `[data-lelu-voice-retry]` "Try again" button in the error status. Styles in `src/core/voice/voiceMic.css`.
+
+## 1. DENIED CASE — PASS
+- clearPermissions + CDP microphone denied, pressed the Chat Universe mic.
+- App showed: "Microphone permission denied." with a "Try again" button (`retry:true`, `tone:error`).
+- Picture `mic-denied-390x844.png` taken from that state.
+
+## 2. AUDIO CASE WITH SYNTHETIC STREAM — FAIL
+- Permission granted; replaced `navigator.mediaDevices.getUserMedia` with a function returning a MediaStream from OscillatorNode -> Gain (LFO 2.2 Hz) -> MediaStreamAudioDestinationNode. Source is synthetic; the app's own meter is what would be measured.
+- Pressing the mic produced the error "No microphone was found on this device." (`active:false`, `tone:error`, no `[data-lelu-mic-level]` element). Levels: null x10. The engine's own device check/NotFound path rejected the stream before a session stayed active.
+- Picture `mic-listening-390x844.png` therefore shows the error state, not a moving level. Silent/absent capture: fail.
+
+## 3. PROMPT CASE — FAIL (not captured waiting)
+- Restored original getUserMedia, clearPermissions + permission prompt, pressed mic; the app still went straight to "No microphone was found on this device." (the cloud preview browser has no real capture device, and headless does not hold a prompt).
+- Picture `mic-prompt-390x844.png` shows the error state, not a waiting state.
+
+## 4. 360x780 overflow — NOT FIXED
+- The button at `[-7,364,375,94]` was not changed this pass. Still open.
+
+## What is left
+1. Make the synthetic-stream path accepted: the engine's device check before getUserMedia must be bypassed or the stub must also provide a matching `enumerateDevices` audioinput entry (or patch the check).
+2. Capture the prompt state while getUserMedia is pending (use a stub that never resolves) and a listening state with moving level.
+3. Fix the 360x780 button box `[-7,364,375,94]`.

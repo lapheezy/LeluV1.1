@@ -14,11 +14,12 @@
  * ==========================================================
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mic, MicOff, Square, VolumeX } from "lucide-react";
 
 import { CircularControl, type RadialMenuDefinition } from "../interaction";
 import { useVoice } from "./useVoice";
+import { createLevelMeter } from "./audioRecorder";
 import "./voiceMic.css";
 
 export interface VoiceMicButtonProps {
@@ -59,7 +60,22 @@ export default function VoiceMicButton({
 }: VoiceMicButtonProps) {
   const voice = useVoice();
   const [busy, setBusy] = useState(false);
+  const [level, setLevel] = useState(0);
   const { state } = voice;
+  useEffect(() => {
+    if (!state.active || state.captureSuspended) { setLevel(0); return undefined; }
+    let meter: { stop(): void } | null = null;
+    let cancelled = false;
+    const attach = () => {
+      if (cancelled || meter) return;
+      const stream = voice.engine.getMicStream();
+      if (!stream) { setLevel(0); return; }
+      meter = createLevelMeter(stream, (rms) => setLevel(Math.min(1, rms * 6)));
+    };
+    attach();
+    const timer = window.setInterval(() => { if (meter) window.clearInterval(timer); else attach(); }, 150);
+    return () => { cancelled = true; window.clearInterval(timer); meter?.stop(); };
+  }, [state.active, state.captureSuspended, voice.engine, voice.diagnostics.micStreamActive]);
   const status = statusOf(state);
   const active = state.active;
   const speaking = state.phase === "speaking";
@@ -127,7 +143,13 @@ export default function VoiceMicButton({
       data-state={status.tone}
       data-active={active ? "true" : "false"}
       data-context={context}
+      data-lelu-voice-toggle=""
     >
+      {active ? (
+        <span className="lcu-mic-level" data-lelu-mic-level={Math.round(level * 100)} title={`Input level ${Math.round(level * 100)}%`} aria-label={`Microphone input level ${Math.round(level * 100)}%`}>
+          <i style={{ height: `${Math.max(6, Math.min(100, Math.round(level * 140)))}%` }} />
+        </span>
+      ) : null}
       <CircularControl
         label={label}
         icon={icon}
@@ -149,6 +171,9 @@ export default function VoiceMicButton({
           data-tone={status.tone}
         >
           {status.text}
+          {status.tone === "error" ? (
+            <button type="button" className="lcu-voice-retry" data-lelu-voice-retry onClick={() => { voice.engine.dismissError(); void startStop(); }}>Try again</button>
+          ) : null}
         </span>
       ) : null}
     </span>
