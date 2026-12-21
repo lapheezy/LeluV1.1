@@ -1,9 +1,10 @@
 {
   "drawn": true,
-  "waitedMs": 24310,
-  "measure": {
-    "innerWidth": 384,
-    "innerHeight": 733,
+  "waitedMs": 51976,
+  "workspace": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "dpr": 3,
     "badge": [
       8,
       8,
@@ -12,110 +13,30 @@
     ],
     "mark": [
       10,
-      20,
-      190,
+      14,
+      196,
       29
     ],
-    "markText": "LÉLUChat Universe",
-    "newChatTitleExists": true,
-    "newChatBox": [
-      -206,
-      674,
-      54,
-      15
-    ],
+    "gap": -36,
     "overlap": true,
-    "gapXY": [
-      0,
-      0
+    "headerPass": false,
+    "padTop": null,
+    "companionsVisible": [
+      [
+        312,
+        370,
+        76,
+        104
+      ]
     ],
-    "badgeTitlePass": false,
-    "rightEdgeHits": [
-      {
-        "at": [
-          360,
-          430
-        ],
-        "chain": [
-          "SECTION.ts-chat.lq",
-          "DIV.ts-canvas",
-          "DIV.ts",
-          "DIV.tw-host",
-          "DIV.lst-stage",
-          "DIV.lcu-win-body.lst-root"
-        ]
-      },
-      {
-        "at": [
-          350,
-          450
-        ],
-        "chain": [
-          "SECTION.ts-chat.lq",
-          "DIV.ts-canvas",
-          "DIV.ts",
-          "DIV.tw-host",
-          "DIV.lst-stage",
-          "DIV.lcu-win-body.lst-root"
-        ]
-      },
-      {
-        "at": [
-          370,
-          400
-        ],
-        "chain": [
-          "DIV.",
-          "DIV.",
-          "DIV.",
-          "BODY.",
-          "HTML."
-        ]
-      }
-    ]
+    "rightEdgeCanvases": 1,
+    "tabCount": 6,
+    "tabOverlaps": 0
   },
-  "log": [
-    {
-      "type": "route",
-      "to": "/",
-      "ts": "2026-12-21T21:01:11.602Z",
-      "ms": 0,
-      "vw": 390,
-      "vh": 844,
-      "dpr": 3
-    },
-    {
-      "type": "tap",
-      "label": "Chat controls",
-      "route": "/",
-      "ts": "2026-12-21T21:01:35.099Z",
-      "vw": 390,
-      "vh": 844,
-      "dpr": 3
-    },
-    {
-      "type": "tap",
-      "label": "Chat workspace",
-      "route": "/",
-      "ts": "2026-12-21T21:01:35.823Z",
-      "vw": 390,
-      "vh": 844,
-      "dpr": 3
-    },
-    {
-      "type": "mount",
-      "route": "/",
-      "component": "Chat workspace",
-      "ts": "2026-12-21T21:01:35.824Z",
-      "vw": 390,
-      "vh": 844,
-      "dpr": 3
-    }
-  ],
   "chatUniverse": {
-    "lcu": true,
+    "lcu": false,
     "sheet": false,
-    "title": "Chat Universe ∞",
-    "body": "Live link HEARTBEAT · IDLE MATRIX · ROUTING & PROCESSING CHAINS Input Cognition Memory Tool Provider Result Response Local (on-d… OpenRouter Groq Cerebras Mistral Fireworks Anthropic Gemini NERVE · INFORMATION PROPAGATIO"
+    "title": "",
+    "visibleText": "Live link LÉLU 699158d+dirty · mission/h1-59-universal-visual-engineering · development · built 2026-12-21 20:21Z ◈ Governor galaxy 🏙 Nova Haven 🏙 Skyreach 🏙"
   }
 }

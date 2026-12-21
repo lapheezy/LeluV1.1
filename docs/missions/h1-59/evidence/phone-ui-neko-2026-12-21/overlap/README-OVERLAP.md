@@ -203,3 +203,22 @@ Machine-readable: `checks-layout-drawn.json`.
 - Move `.tx-mark` below the Live link badge (gap >= 8 px): the header is inside the thread stage, so add top padding/margin to `.ts .tx-head` large enough to clear the badge (about 44 px + 8 px).
 - Find and hide the actual companion figure element at <=520 px.
 - Inspect `chat-universe-390x844-fixed.png`.
+
+---
+
+# Run 7 — companion found by listing; fixes corrected after clock (2026-12-21 ~21:05–21:11 UTC)
+
+## Companion element found by listing (x >= 300, width <= 140, height <= 200)
+- Canvas (`data-engine="three.js r185"`, no class) box `[306, 315, 56, 76]` inside `div[data-testid="lelu-companion-character"][data-renderer="3d"]` box `[306, 315, 76, 104]`, inside `div[data-testid="lelu-companion"]` box `[306, 315, 76, 104]`, a direct child of `#root` (not inside `.ts`).
+- The first CSS rule scoped to `.ts [data-testid="lelu-companion"]` missed because the element is outside `.ts`; corrected in the file to `[data-testid="lelu-companion"] { display:none !important; }` at max-width 480 px.
+
+## Header fix correction
+- Measured `.tx-mark` box `[10, 14, 196, 29]`, badge `[8, 8, 71, 41]`, gap -36 px (overlap true). `.tx-head` is the container, not `.ts-head`. Corrected in the file to `.ts .tx-head { padding-top: 52px !important; }`.
+- Both corrections were made at the 5 minute mark and are NOT yet verified with a fresh 390x844 capture or numbers.
+
+## Pictures
+- `workspace-390x844-fixed.png` — re-captured this run but before the corrected rules took effect: still shows the badge over "LÉLU", companion canvas still at the right edge (it measured visible). Not clean yet.
+- `chat-universe-390x844-fixed.png` — re-captured this run but the Chat Universe did not open (`lcu:false`): the picture shows Home. Not valid.
+
+## Summary
+header gap: -36 px (fail, corrected rule unverified) · companion hidden: NO (corrected rule unverified) · both pictures clean: NO.

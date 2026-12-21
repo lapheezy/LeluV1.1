@@ -1366,7 +1366,8 @@ html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail * {
   /* Keep the Live link badge clear of the module title row. */
   [data-lelu-module-window] [data-lelu-module-chrome] { padding-left: 102px !important; }
   /* Thread header sits below the badge row with a clear gap. */
-  .ts .tx-head { padding-top: 12px !important; }
+  .ts .tx-head { padding-top: 52px !important; }
+  [data-testid="lelu-companion"] { display: none !important; }
   /* Variant tabs wrap into their own rows, each 44 px tall, one label per tab. */
   .ts .tx-row { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 6px !important; overflow: visible !important; }
   .ts .tx-variants { display: flex !important; flex-wrap: wrap !important; overflow: visible !important; width: 100% !important; max-width: 100% !important; gap: 4px !important; padding: 4px !important; border-radius: 16px !important; box-sizing: border-box !important; }
