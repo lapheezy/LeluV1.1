@@ -1,0 +1,127 @@
+{
+  "startedAt": 1797884524,
+  "sentences": [
+    {
+      "label": "short",
+      "ok": true,
+      "text": "Hello. I am L\u00e9lu, and this is my own voice.",
+      "file": ".voxcpm/samples/sample-01-short.wav",
+      "bytes": 368684,
+      "synthesis": {
+        "cached": false,
+        "ms": 72001,
+        "audioSeconds": 3.84,
+        "rtf": 18.75
+      },
+      "acoustic": {
+        "seconds": 3.84,
+        "sampleRate": 48000,
+        "rms": 0.0693,
+        "peak": 0.926,
+        "f0Hz": 198.3,
+        "f0Frames": 105,
+        "centroidHz": 2957.2
+      }
+    },
+    {
+      "label": "medium",
+      "ok": true,
+      "text": "I can see the stars from here. If you want, I will read you the whole night sky, name by name, until you fall asleep.",
+      "file": ".voxcpm/samples/sample-02-medium.wav",
+      "bytes": 706604,
+      "synthesis": {
+        "cached": false,
+        "ms": 142793,
+        "audioSeconds": 7.36,
+        "rtf": 19.4
+      },
+      "acoustic": {
+        "seconds": 7.36,
+        "sampleRate": 48000,
+        "rms": 0.0776,
+        "peak": 0.98,
+        "f0Hz": 198.3,
+        "f0Frames": 211,
+        "centroidHz": 3548.9
+      }
+    },
+    {
+      "label": "repeat",
+      "ok": true,
+      "text": "Hello, L\u00e9lu speaking. This is still my voice.",
+      "file": ".voxcpm/samples/sample-03-repeat.wav",
+      "bytes": 322604,
+      "synthesis": {
+        "cached": false,
+        "ms": 58121,
+        "audioSeconds": 3.36,
+        "rtf": 17.3
+      },
+      "acoustic": {
+        "seconds": 3.36,
+        "sampleRate": 48000,
+        "rms": 0.1277,
+        "peak": 0.994,
+        "f0Hz": 201.7,
+        "f0Frames": 85,
+        "centroidHz": 3486.8
+      }
+    }
+  ],
+  "checks": {
+    "weights": {
+      "ok": true,
+      "attempts": 1,
+      "completedAt": 1797884220,
+      "files": 9,
+      "repoId": "openbmb/VoxCPM2",
+      "revision": "7936080b41163874f38610f46f438e2c0757f9fd",
+      "snapshotDir": "/workspace/homes/08b9446b23915c387202776a/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd",
+      "totalBytes": 4960731830,
+      "verifiedAt": 1797884524
+    },
+    "model": {
+      "ok": true,
+      "modelId": "openbmb/VoxCPM2",
+      "device": "auto",
+      "sampleRate": 48000,
+      "loadSeconds": 27.5,
+      "measuredWallSeconds": 91.4
+    },
+    "audio": {
+      "ok": true,
+      "generated": 3,
+      "expected": 3,
+      "f0SpreadHz": 3.4,
+      "centroidSpreadHz": 591.7,
+      "rtfValues": [
+        18.75,
+        19.4,
+        17.3
+      ]
+    },
+    "listen": {
+      "ok": true,
+      "path": "/workspace/chats/08b9446b23915c387202776a/docs/voice/evidence/voxcpm2/lelu-voxcpm2-sample.mp3",
+      "bytes": 23564
+    }
+  },
+  "reference": {
+    "source": "/workspace/chats/08b9446b23915c387202776a/services/voice-reference/lelu-voice-reference.m4a",
+    "sha256": "9ac99650243c50a5d0e2975636aea99eceeefb33eda4a7d15c05c7468da241ae",
+    "seconds": 12.0,
+    "sampleRate": 24000,
+    "channels": 1,
+    "wav": "/workspace/chats/08b9446b23915c387202776a/.voxcpm/reference-9ac99650243c-12s.wav"
+  },
+  "referenceAcoustic": {
+    "seconds": 12.0,
+    "sampleRate": 24000,
+    "rms": 0.0988,
+    "peak": 0.946,
+    "f0Hz": 250.0,
+    "f0Frames": 362,
+    "centroidHz": 2265.5
+  },
+  "finishedAt": 1797884889
+}
