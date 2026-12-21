@@ -467,6 +467,11 @@
       "id": "pendant-smooth-outline-coverage-aa-p185",
       "script": "docs/missions/h1-59/engine/job_p185.py",
       "why": "P185 pendant: closed cubic spline display outlines for glass, copper outer, bail at 0.02 mm; 8x8 sub-point coverage AA; emblem_width_ok fixed to photo 10.51; copper shadow #6B472F; 4x rim and outer-edge zooms. Guard pass. Gotchas: teeth still visible because jagged mesh fill remains at cov=1 and side-strip/back-plate outlines not included; guard has no tooth key."
+    },
+    {
+      "id": "pendant-per-part-pil-layers-p188",
+      "script": "docs/missions/h1-59/engine/job_p188.py",
+      "why": "P188 pendant: one 4x L-mode PIL mask per part layer (73 layers incl 63 chain links), BOX downsample, painter-order composite img=img*(1-a)+layer_colour*a; smooth-ring/union silhouette masks removed; bail hole from mesh bore. Guard failed: raster-to-raster layer deviation not meaningful; teeth remain at frame/glass join drawn at 1x. Outer silhouette and bail hole fixed."
     }
   ]
 }
