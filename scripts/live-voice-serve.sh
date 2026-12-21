@@ -54,13 +54,14 @@ echo "[live-voice] MOSS worker READY on 127.0.0.1:${MOSS_PORT}"
 
 # 1b. Local Whisper STT worker, warm, cores 2-3 ---------------------------
 STT_PORT="${STT_PORT:-8790}"
-STT_SERVER_MODEL="${STT_SERVER_MODEL:-base.en}"
+STT_SERVER_MODEL="${STT_MODEL:-${STT_SERVER_MODEL:-distil-small.en}}"
 export STT_BASE_URL="http://127.0.0.1:${STT_PORT}"
+export STT_MODEL="$STT_SERVER_MODEL"
 export STT_MODEL_ID="faster-whisper-${STT_SERVER_MODEL}"
 if [ "$(curl -s --max-time 2 "http://127.0.0.1:${STT_PORT}/health" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("state"))' 2>/dev/null || true)" != "READY" ]; then
-  echo "[live-voice] starting local Whisper STT (${STT_SERVER_MODEL}) on cores 2-3 (port ${STT_PORT})…"
-  STT_HOST=127.0.0.1 STT_PORT="$STT_PORT" STT_THREADS=2 OMP_NUM_THREADS=2 STT_MODEL_ID="$STT_SERVER_MODEL" HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
-    nohup taskset -c 2-3 .venv-stt/bin/python services/stt/server.py --warmup \
+  echo "[live-voice] starting local Whisper STT (${STT_SERVER_MODEL}) on all 4 cores, 4 threads (port ${STT_PORT})…"
+  STT_HOST=127.0.0.1 STT_PORT="$STT_PORT" STT_THREADS=4 OMP_NUM_THREADS=4 STT_MODEL="$STT_SERVER_MODEL" HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+    nohup taskset -c 0-3 .venv-stt/bin/python services/stt/server.py --warmup \
     > "$RUN_DIR/stt-worker.log" 2>&1 &
   for _ in $(seq 1 45); do
     [ "$(curl -s --max-time 2 "http://127.0.0.1:${STT_PORT}/health" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("state"))' 2>/dev/null || true)" = "READY" ] && break

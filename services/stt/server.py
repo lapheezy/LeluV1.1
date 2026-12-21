@@ -57,7 +57,7 @@ def decode_16k(body: bytes, suffix: str) -> np.ndarray:
 
 HOST = os.environ.get("STT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("STT_PORT", "8790"))
-MODEL_ID = os.environ.get("STT_MODEL_ID", "base.en")
+MODEL_ID = os.environ.get("STT_MODEL") or os.environ.get("STT_MODEL_ID") or "small.en"
 THREADS = int(os.environ.get("STT_THREADS", "2"))
 MAX_BYTES = int(os.environ.get("STT_MAX_BYTES", str(25 * 1024 * 1024)))
 MAX_SECONDS = int(os.environ.get("STT_MAX_SECONDS", "60"))
@@ -110,6 +110,8 @@ class Engine:
             "error": self.error,
             "engine": "faster-whisper",
             "model": MODEL_ID,
+            "modelEnv": "STT_MODEL",
+            "available": ["small.en", "base.en", "distil-small.en"],
             "device": "cpu",
             "computeType": "int8",
             "threads": THREADS,

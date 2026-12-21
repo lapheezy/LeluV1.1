@@ -1,0 +1,1 @@
+{"ok": true, "state": "READY", "ready": true, "error": null, "engine": "faster-whisper", "model": "small.en", "modelEnv": "STT_MODEL", "available": ["small.en", "base.en", "distil-small.en"], "device": "cpu", "computeType": "int8", "threads": 2, "loadSeconds": 2.17, "selftest": {"ms": 2926, "language": "en"}, "last": null, "generated": 0, "maxSeconds": 60, "maxBytes": 26214400}
