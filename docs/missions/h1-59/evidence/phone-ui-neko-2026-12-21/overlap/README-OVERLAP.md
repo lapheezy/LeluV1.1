@@ -222,3 +222,13 @@ Machine-readable: `checks-layout-drawn.json`.
 
 ## Summary
 header gap: -36 px (fail, corrected rule unverified) · companion hidden: NO (corrected rule unverified) · both pictures clean: NO.
+
+---
+
+# Run 8 — verify only (390x844 dpr 3)
+
+- Summary: header gap 10 px, companion gone yes, picture clean yes.
+- `.tx-head` computed padding-top: 52px.
+- Live link badge box: `[8, 8, 71, 41]`. `.tx-mark` box: `[10, 60, 196, 29]`. Gap between badge bottom (y=49) and header top (y=60): **10 px**, overlap false. Pass.
+- Right-edge list (x >= 300, width <= 140, visible): 44 elements, none is a canvas or `[data-testid^="lelu-companion"]`. Both `[data-testid="lelu-companion"]` divs: display none, box `[0,0,0,0]`. Companion gone: pass.
+- Picture `workspace-390x844-verify.png`: the LÉLU / CHAT UNIVERSE title is clear of the Live link badge, and no figure is cut at the right edge.
