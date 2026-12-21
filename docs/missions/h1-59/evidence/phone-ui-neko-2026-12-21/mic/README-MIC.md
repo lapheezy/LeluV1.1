@@ -92,3 +92,22 @@ End line: denied yes, prompt yes, moving level yes, 360 fits no.
 
 ## What is left
 - Constrain/hide the 3D portal label (`.spatial-portals`/Html element) at 360 wide so only the dev stamp and off-screen decorations remain past the frame; re-run typecheck after the two VoiceMicButton edits; inspect all three pictures.
+
+---
+
+# Pass 4 — 360 portal label, typecheck, picture review (2026-12-21)
+
+End line: 360 fits yes, typecheck clean yes, both pictures match yes.
+
+## 1. 360x780 fix — PASS
+- CSS `@media (max-width: 480px) { [data-portal-select] { display: none !important; } }` hides the 3D portal labels.
+- At 360x780: document.scrollWidth = 360, frame = 360. Portal labels visible: 0.
+- Every element past frame: dev build stamp `[-2,765,356,13]` and two off-screen decoration DIVs (`[-216,-468,792,1716]`, `[-241,-479,842,1739]`). Only those remain. Pass.
+- Picture `home-360x780-fixed.png`: Home on the Earth scene, header controls fit, composer and orb centered, no cut portal label, no horizontal scroll. Machine data: `checks-360-fixed.json`.
+
+## 2. Typecheck — PASS
+- `timeout 180 npx tsc -b --force` after the two VoiceMicButton edits: exit 0, 0 errors.
+
+## 3. Picture review — both match
+- `mic-prompt-390x844.png`: Chat Universe dark panel; mic button shows a spinner and a bubble "Asking for microphone permission…" above the composer; no error text. Matches the prompt state.
+- `mic-listening-390x844.png`: same panel; mic button glows green with the bubble "Listening — speak, then pause." and a green input level bar beside the mic. Matches the listening state (synthetic source, moving level).
