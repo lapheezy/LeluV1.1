@@ -36,6 +36,7 @@ import * as Icons from "lucide-react";
 import { useGenesis } from "../../GenesisCore";
 import MultiChatStore from "../../../../../core/multichat/MultiChatStore";
 import VoiceEngine from "../../../../../core/voice/VoiceEngine";
+import { createLevelMeter } from "../../../../../core/voice/audioRecorder";
 import { useVoice } from "../../../../../core/voice/useVoice";
 import { voiceStatus } from "../../../../../core/voice/voiceStatus";
 
@@ -69,6 +70,21 @@ export default function VoiceToggle({ conversationId }: { conversationId: string
     justEnded,
   });
   const [dismissed, setDismissed] = useState<string | null>(null);
+  const [level, setLevel] = useState(0);
+  useEffect(() => {
+    if (!state.active || state.captureSuspended) { setLevel(0); return undefined; }
+    let meter: { stop(): void } | null = null;
+    let cancelled = false;
+    const attach = () => {
+      if (cancelled || meter) return;
+      const stream = VoiceEngine.getInstance().getMicStream();
+      if (!stream) { setLevel(0); return; }
+      meter = createLevelMeter(stream, (rms) => setLevel(Math.min(1, rms * 6)));
+    };
+    attach();
+    const timer = window.setInterval(() => { if (meter) window.clearInterval(timer); else attach(); }, 150);
+    return () => { cancelled = true; window.clearInterval(timer); meter?.stop(); };
+  }, [state.active, state.captureSuspended, diagnostics.micStreamActive]);
   const capture = state.active ? (state.captureSuspended ? "suspended" : "live") : "off";
   const error = !state.active && state.error && state.error !== dismissed ? state.error : null;
   return (
@@ -89,6 +105,11 @@ export default function VoiceToggle({ conversationId }: { conversationId: string
         >
           <Icons.Square size={15} fill="currentColor" aria-hidden />
         </button>
+      ) : null}
+      {state.active ? (
+        <span className="lcu-mic-level" data-lelu-mic-level={Math.round(level * 100)} title={`Input level ${Math.round(level * 100)}%`} aria-label={`Microphone input level ${Math.round(level * 100)}%`}>
+          <i style={{ height: `${Math.max(6, Math.min(100, Math.round(level * 140)))}%` }} />
+        </span>
       ) : null}
       <button
         type="button"
@@ -116,6 +137,7 @@ export default function VoiceToggle({ conversationId }: { conversationId: string
       {error ? (
         <span id="lcu-voice-error" className="lcu-voice-error" role="alert" data-lelu-voice-error={state.errorKind ?? "error"}>
           <span>{error}</span>
+          <button type="button" className="lcu-voice-retry" onClick={() => { setDismissed(error); void VoiceEngine.getInstance().toggle(); }}>Try again</button>
           <button type="button" aria-label="Dismiss" onClick={() => setDismissed(error)}>
             <Icons.X size={14} />
           </button>

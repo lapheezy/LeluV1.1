@@ -1,0 +1,163 @@
+{
+  "origin": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site",
+  "home390": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "past": [
+      {
+        "tag": "DIV",
+        "cls": "",
+        "box": [
+          -2,
+          829,
+          386,
+          13
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "box": [
+          -234,
+          -506,
+          858,
+          1857
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "box": [
+          -787,
+          -141,
+          1964,
+          1126
+        ]
+      }
+    ]
+  },
+  "denied": {
+    "err": "",
+    "retry": false,
+    "status": ""
+  },
+  "listening": {
+    "granted": null,
+    "levels": [
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      },
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      },
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      },
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      },
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      },
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      },
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      },
+      {
+        "level": null,
+        "phase": null,
+        "capture": null,
+        "status": "",
+        "err": ""
+      }
+    ],
+    "secure": true,
+    "micDevices": 1
+  },
+  "home360": {
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "past": [
+      {
+        "tag": "DIV",
+        "cls": "",
+        "box": [
+          -2,
+          765,
+          356,
+          13
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "box": [
+          -216,
+          -468,
+          792,
+          1716
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "box": [
+          -689,
+          -31,
+          1739,
+          842
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "box": [
+          -7,
+          364,
+          375,
+          94
+        ]
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "box": [
+          -7,
+          364,
+          375,
+          94
+        ]
+      }
+    ]
+  }
+}

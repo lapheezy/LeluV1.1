@@ -863,6 +863,11 @@ class VoiceEngine {
     return this._diagnostics;
   }
 
+  /** The live microphone stream held by the active session (for the visible level meter). */
+  getMicStream(): MediaStream | null {
+    return this.mediaStream;
+  }
+
   /**
    * Static capability snapshot — what this browser/runtime can do,
    * independent of whether voice is currently active. Distinct from
