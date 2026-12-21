@@ -77,7 +77,7 @@ const pgrep = (pattern) => {
 };
 
 (async () => {
-  const args = ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"];
+  const args = ["--no-sandbox", "--autoplay-policy=no-user-gesture-required", "--disable-dev-shm-usage", "--disable-gpu", "--disable-software-rasterizer"];
   // CPU note: this container has no GPU, so Chromium renders LÉLU's 3D scene
   // in software. Run the browser (and server) on cores 0-1 and VoxCPM2 alone on
   // cores 2-3 (LIVE_WORKER_CORES). Measured: with the browser on ONE core its

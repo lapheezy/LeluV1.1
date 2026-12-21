@@ -1,0 +1,100 @@
+2026-12-21T21:42:18.125Z pw:browser [pid=32341][err] [1221/214218.124402:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.125Z pw:browser [pid=32341][err] [1221/214218.124633:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.125Z pw:browser [pid=32341][err] [1221/214218.124843:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.125Z pw:browser [pid=32341][err] [1221/214218.125052:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.129Z pw:browser [pid=32341][err] [1221/214218.128850:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.129Z pw:browser [pid=32341][err] [1221/214218.129071:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.129Z pw:browser [pid=32341][err] [1221/214218.129301:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.130Z pw:browser [pid=32341][err] [1221/214218.129560:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.130Z pw:browser [pid=32341][err] [1221/214218.129769:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.130Z pw:browser [pid=32341][err] [1221/214218.129976:INFO:CONSOLE:11] "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.130Z pw:browser [pid=32341][err] [1221/214218.130167:INFO:CONSOLE:11] "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (11)
+2026-12-21T21:42:18.136Z pw:browser [pid=32341][err] [1221/214218.136015:INFO:CONSOLE:4118] "Uncaught (in promise) Error: THREE.WebGLRenderer: Error creating WebGL context.", source: http://127.0.0.1:4173/assets/boot-vendor-C1irOnBs.js (4118)
+2026-12-21T21:42:18.329Z pw:browser [pid=32341][err] [1221/214218.329383:INFO:CONSOLE:419] "[scene-mount] GenesisV1Workspace UNMOUNT", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (419)
+2026-12-21T21:42:40.089Z pw:browser [pid=32341][err] [1221/214240.089680:INFO:CONSOLE:417] "[VoiceEngine] Browser recognizer heard speech but returned nothing — switching to Whisper.", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:42:50.157Z pw:browser [pid=32341][err] [1221/214250.157727:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":10031,"voicedMs":0,"spoke":false,"ms":10064,"peak":0,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":9770}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:42:54.754Z pw:browser [pid=32341][err] [1221/214254.754473:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":4598,"voicedMs":1400,"spoke":true,"ms":4595,"peak":0.1908,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":731}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:42:58.054Z pw:browser [pid=32341][err] [1221/214258.054505:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":3291,"voicedMs":900,"spoke":true,"ms":3293,"peak":0.2205,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":731}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:43:00.137Z pw:browser [pid=32341][err] [1221/214300.137583:INFO:CONSOLE:1] "🟢 [9:43:00 PM] [ReasoningResolver] Selected "Ground the answer in the conversation/context already attached to this request." with confidence 0.75.", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.138Z pw:browser [pid=32341][err] [1221/214300.137684:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.138Z pw:browser [pid=32341][err] [1221/214300.137815:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.138Z pw:browser [pid=32341][err] [1221/214300.137841:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146228:INFO:CONSOLE:1] "🟢 [9:43:00 PM] [ProviderResolver] Model routing decision", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146367:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146437:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146497:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146523:INFO:CONSOLE:1] "🟢 [9:43:00 PM] [ProviderResolver] Trying OpenRouter", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146556:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146587:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.146Z pw:browser [pid=32341][err] [1221/214300.146697:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.157Z pw:browser [pid=32341][err] [1221/214300.156577:INFO:CONSOLE:1] "🟢 [9:43:00 PM] [ProviderResolver] Request budget", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.157Z pw:browser [pid=32341][err] [1221/214300.156725:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.157Z pw:browser [pid=32341][err] [1221/214300.156785:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.157Z pw:browser [pid=32341][err] [1221/214300.156817:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.251856:INFO:CONSOLE:1] "🔴 [9:43:00 PM] [ProviderResolver] OpenRouter failed; falling back to the next provider.", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.251895:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.251923:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.251956:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.251980:INFO:CONSOLE:1] "🟢 [9:43:00 PM] [ProviderResolver] Trying Groq", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.251999:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.252022:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.252Z pw:browser [pid=32341][err] [1221/214300.252045:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.258Z pw:browser [pid=32341][err] [1221/214300.258450:INFO:CONSOLE:1] "🟢 [9:43:00 PM] [ProviderResolver] Request budget enforced before send", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.258Z pw:browser [pid=32341][err] [1221/214300.258767:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.259Z pw:browser [pid=32341][err] [1221/214300.259026:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.259Z pw:browser [pid=32341][err] [1221/214300.259248:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.259Z pw:browser [pid=32341][err] [1221/214300.259437:INFO:CONSOLE:1] "🟢 [9:43:00 PM] [ProviderResolver] Request budget", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.262Z pw:browser [pid=32341][err] [1221/214300.259695:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.262Z pw:browser [pid=32341][err] [1221/214300.260503:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:00.262Z pw:browser [pid=32341][err] [1221/214300.260636:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:01.549Z pw:browser [pid=32341][err] [1221/214301.549703:INFO:CONSOLE:1] "🟢 [9:43:01 PM] [ProviderResolver] Groq generated response", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:01.550Z pw:browser [pid=32341][err] [1221/214301.550662:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:01.550Z pw:browser [pid=32341][err] [1221/214301.550876:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:01.551Z pw:browser [pid=32341][err] [1221/214301.550988:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:08.094Z pw:browser [pid=32341][err] [1221/214308.094420:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":10031,"voicedMs":0,"spoke":false,"ms":10037,"peak":0,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":10031}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:43:15.684Z pw:browser [pid=32341][err] [1221/214315.684463:INFO:CONSOLE:1] "[AIProviderRegistry] Skipping OpenRouter during failure cooldown. [object Object]", source: http://127.0.0.1:4173/assets/AIProviderRegistry-DDQmp2f8.js (1)
+2026-12-21T21:43:15.685Z pw:browser [pid=32341][err] [1221/214315.685764:INFO:CONSOLE:1] "🟢 [9:43:15 PM] [ProviderResolver] Model routing decision", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.686Z pw:browser [pid=32341][err] [1221/214315.686493:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.687Z pw:browser [pid=32341][err] [1221/214315.687126:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.687Z pw:browser [pid=32341][err] [1221/214315.687691:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.688Z pw:browser [pid=32341][err] [1221/214315.688235:INFO:CONSOLE:1] "🟢 [9:43:15 PM] [ProviderResolver] Trying Groq", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.688Z pw:browser [pid=32341][err] [1221/214315.688705:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.689Z pw:browser [pid=32341][err] [1221/214315.689644:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.689Z pw:browser [pid=32341][err] [1221/214315.689711:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.691Z pw:browser [pid=32341][err] [1221/214315.691068:INFO:CONSOLE:1] "🟢 [9:43:15 PM] [ProviderResolver] Request kept; some references were shortened", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.691Z pw:browser [pid=32341][err] [1221/214315.691751:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.692Z pw:browser [pid=32341][err] [1221/214315.691814:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.693Z pw:browser [pid=32341][err] [1221/214315.692446:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.693Z pw:browser [pid=32341][err] [1221/214315.693009:INFO:CONSOLE:1] "🟢 [9:43:15 PM] [ProviderResolver] Request budget", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.695Z pw:browser [pid=32341][err] [1221/214315.695381:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.696Z pw:browser [pid=32341][err] [1221/214315.695455:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.696Z pw:browser [pid=32341][err] [1221/214315.695487:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.696Z pw:browser [pid=32341][err] [1221/214315.696691:INFO:CONSOLE:1] "🟢 [9:43:15 PM] [ProviderResolver] Budget refused the call before dispatch.", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.696Z pw:browser [pid=32341][err] [1221/214315.696750:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.696Z pw:browser [pid=32341][err] [1221/214315.696776:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:15.696Z pw:browser [pid=32341][err] [1221/214315.696806:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+{
+ "label": "moss-speaker1",
+ "messages": [
+  "29.82s user: ...to bring them tribute from the temple to guide them here. My only wish is to...",
+  "36.33s assistant: Here’s a possible ending:\n\n“My only wish is to see them reach the sanctuary unharmed, the temple’s tribute lighting thei"
+ ],
+ "turns": [
+  "...to bring them tribute from the temple to guide  → spoke"
+ ],
+ "bargeIns": 0,
+ "holds": 0,
+ "holdsResumed": 0,
+ "tracks": [
+  {
+   "at": 0.07,
+   "kind": "audio",
+   "readyState": "ended"
+  }
+ ]
+}
+2026-12-21T21:43:15.785Z pw:browser [pid=32341] <gracefully close start>
+2026-12-21T21:43:15.846Z pw:browser [pid=32341] <process did exit: exitCode=0, signal=null>
+2026-12-21T21:43:15.846Z pw:browser [pid=32341] starting temporary directories cleanup
+2026-12-21T21:43:15.851Z pw:browser [pid=32341] finished temporary directories cleanup
+2026-12-21T21:43:15.851Z pw:browser [pid=32341] <gracefully close end>
