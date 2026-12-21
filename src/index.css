@@ -1322,3 +1322,40 @@ body:has(.lsh-backdrop) [data-spatial-nav-tab] {
 [data-portal-select] {
   pointer-events: none !important;
 }
+
+/* Single opaque surface at a time (2026-12-21, phone report).
+   Module windows (NEW CHAT, Chat workspace, variants, Cosmos, Browser) used
+   the theme's see-through glass panel over the Chat Universe, so the Earth,
+   header and chat rows read through the top panel. Make the top window
+   opaque and hide the surface underneath until it closes. */
+[data-lelu-module-window] {
+  background-color: rgba(11, 5, 29, 0.97) !important;
+  background-image: linear-gradient(180deg, rgba(18, 8, 44, 0.98), rgba(9, 4, 24, 0.98)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-lelu-module-window] .genesis-window-frame,
+[data-lelu-module-window] .lcu-win-body,
+[data-lelu-module-window] .lcu-win-body .lst-root,
+[data-lelu-module-window] .lst-root {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* While a module window is open, the Chat Universe behind it is hidden and
+   takes no taps: one surface at a time. */
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-main,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-head,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail-scrim,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-timeline,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-filters,
+html:has([data-lelu-module-window]:not([aria-hidden])) .cosmos-workspace,
+html:has([data-lelu-module-window]:not([aria-hidden])) .cw {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-main *,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail * {
+  pointer-events: none !important;
+}
