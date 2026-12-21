@@ -1,53 +1,54 @@
-# Phone tabs and chat-to-Neko — 2026-12-21
+# Phone taps and Neko link — 2026-12-21 (run 2)
 
-Reported by Heru at 13:20 ET from the Freebuff iPhone app: tabs overlap on iPhone, a tap on a thread does not open it, and LÉLU says she opens Freebuff in Neko but nothing opens.
+New public link: **https://23b8ceee74874f.app.lhr.life/**
 
-## What was measured at 390x844 before the fix (real browser, signed-in preview)
+Checked over the public link:
+- `/` → HTTP 200
+- `/neko/frame.jpg` → HTTP 200, `image/jpeg`
+- `/api/neko/status` → `configured:true, reachable:true, httpStatus:200`
+- Neko inspect: URL `https://freebuff.com/login`, title `Sign in to Freebuff`. No sign-in was done; same Chromium profile `/home/neko/.config/chromium`.
 
-Home / first screen buttons (x, y, w, h):
+The old link `https://cf2d53072192b0.app.lhr.life/` said "No tunnel here". The tunnel was restarted to port 3002 and Vite was restarted with the new hostname in `LELU_ALLOWED_HOSTS`.
 
-- Chat controls `+`: 18, 672, 40x40 — under 44 px
-- Send: 306, 672, 66x40 — height under 44 px
-- Spatial button: 0, 377, 24x91 — width under 44 px
-- Minimize Genesis: 116, 16, 34x34 — under 44 px
-- Enter fullscreen: 340, 16, 34x34 — under 44 px
-- Command Palette: 158, 18, 174x30 — height under 44 px
-- Sign in: 276, 803, 67x25 — under 44 px
-- Dismiss sign-in: 347, 803, 26x23 — under 44 px
-- "Your workspace ↓" pill: 124, 570, 142x28 — height under 44 px
+## Pictures (all 390x844, device scale factor 3, touch on, iPhone mobile flag)
 
-Chat controls sheet (opened with `+`), chips rendered in a wrapped grid with no box overlap in this sheet, but each chip was about 35-40 px tall (under 44 px):
-"Chat workspace", "Chat Universe", Neural Map V1/V2/V3, "Creative objects", Raindrop, Liquid workspace, Ribbon thread, Live workspace, Chat + browser, Freestyle, Auto, Lightweight.
+1. `01-home-390x844.png` — first screen (home) after load. No tap.
+2. `02-plus-sheet-390x844.png` — one real touch tap on the chat `+` button. The sheet shows Chat workspace, Chat Universe and the six chat variants (Raindrop, Liquid workspace, Ribbon thread, Live workspace, Chat + browser, Freestyle), all inside the 390 px width.
+3. `03-chat-workspace-first-tap-390x844.png` — one real touch tap on "Chat workspace" in the sheet. The Thread workspace opened on the first tap (one module window, sheet closed), showing Chat / Thread / Research tabs and "Composing the thread...".
 
-The browser run could not complete tap-by-tap screenshots of chat, thread open, cosmos, workspace and browser at 390x844: the cloud browser session timed out on the page. The picture saved here is the first screen with the chat controls sheet open, after the fix.
+## Measured boxes and elementFromPoint (sheet at scrollTop 0)
 
-## What changed
+Controls box: x 12, y 193, w 366, h 463 (bottom 656). Composer bar: x 12, y 664, w 366, h 56. Gap 8 px; the sheet ends above the composer.
 
-Phone tap targets and tab rows (CSS / menu):
+| Tab | Box (x, y, w, h) | In screen | Hit test |
+| --- | --- | --- | --- |
+| Chat workspace | 26, 351, 118, 44 | yes | all 9 points hit the tab |
+| Chat Universe | 150, 351, 106, 44 | yes | all 9 points hit the tab |
+| Raindrop | 26, 574, 76, 44 | yes | all 9 points hit the tab |
+| Liquid workspace | 108, 574, 126, 44 | yes | all 9 points hit the tab |
+| Ribbon thread | 241, 574, 107, 44 | yes | all 9 points hit the tab |
+| Live workspace | 26, 624, 114, 44 | yes | 6 points hit; bottom 3 points at y 657 hit `DIV.ccx` (z 515) |
+| Chat + browser | 146, 624, 113, 44 | yes | 6 points hit; bottom 3 points at y 657 hit `DIV.ccx` (z 515) |
+| Freestyle | 266, 624, 78, 44 | yes | 6 points hit; bottom 3 points at y 657 hit `DIV.ccx` (z 515) |
 
-- `src/app/scene/genesis/home/homeComposition.css`: grouped module tabs `.hc-tabs` wrap, stay inside the screen and scroll sideways if needed; buttons are at least 44x44.
-- `src/app/scene/genesis/layout/workspaceBar.css`: window tabs `.lws-tab` are 44 px tall and at least 44 px wide and use `touch-action: manipulation`.
-- `src/app/scene/genesis/chat/thread/thread.css`: thread variant tabs `.tx-variants` stay on one scrollable row; each variant button is at least 44x44.
-- `src/app/scene/genesis/GenesisMobileMenu.tsx`: the close button is 44x44.
+- No tab boxes overlap each other. No tab is wider than the screen. Every tab is at least 44 px tall.
+- The sheet is scrollable (content 1472 px, visible 463 px). Rows below y 656 are outside the scroll clip: the weight row (Auto / Lightweight / Full weight, y 697) is hit at `FORM.ccx-bar` (z auto) or the canvas until the sheet is scrolled. The last visible row bottom 12 px (y 657) is clipped at the sheet edge, so `elementFromPoint` returns `DIV.ccx`. Taps on the centre of those tabs still hit the tab.
+- Touch target sizes: every button in the sheet is 44 px tall (under touch emulation).
 
-Chat action "open <site> in neko":
+## What was verified with a real touch tap
 
-- `src/core/router/SurfaceResolver.ts`: before ordinary surface commands, a command with Neko and an open/visit verb (for example "open freebuff in neko") now resolves a real URL (Freebuff, Google, YouTube, Wikipedia, GitHub, or a domain/URL in the text), calls `POST /api/neko/navigate`, and only if that returns `ok: true` opens the Browser panel (`open_panel` through `UIActionBus` plus `genesis-show-surface`) and sends the URL to the panel (`genesis-browser-goto`). The reply says "Opened <site> in Neko — the page loaded and the Browser panel is open." only on success. On failure it says "I couldn't open <site> in Neko — <reason>."
-- `plugins/nekoApi.ts`: `nekoNavigateNow` now waits for the new page to load (reads the real title and URL through DevTools, rejects a Chromium error page, 12 s limit). It returns `opened in Neko: <title>` only after the page loaded.
+- Tap `+` opens the chat controls sheet.
+- One tap on Chat workspace opens the Thread workspace.
 
-## Checks run
+## What was NOT verified (stopped over the 5 minute clock)
 
-- `npx tsc -b --force` — exit 0, no errors.
-- `tests/chat-surface.test.ts` and `tests/cosmos-infinite-neko-auth.test.ts` — 42 pass, 0 fail.
-- `POST /api/neko/navigate {"url":"https://freebuff.com/login"}` — `{"ok":true,"detail":"opened in Neko: Sign in to Freebuff","url":"https://freebuff.com/login"}` in about 0.6 s (after Vite restart). `/api/neko/inspect` shows URL `https://freebuff.com/login`, title `Sign in to Freebuff`.
-- No sign-in was done. Chromium profile `/home/neko/.config/chromium` is unchanged.
+- Each chat variant tapped (Raindrop, Liquid workspace, Ribbon thread, Live workspace, Chat + browser, Freestyle) and its thread list.
+- A thread row tapped and its messages opened.
+- Cosmos view and workspace view as separate states.
+- Browser panel with the Neko live view by tap.
+- End-to-end chat run of "open freebuff in neko" with the reply text and Browser panel picture. In the last run the cloud browser timed out before sending; the earlier run's navigation was verified by API call (`POST /api/neko/navigate` returned `ok:true`, "opened in Neko: Sign in to Freebuff" in 0.6 s), and `/api/neko/inspect` confirms `https://freebuff.com/login`.
+- The reported user agent stayed the cloud browser's desktop Chrome; viewport 390x844, dpr 3 and touch were applied.
 
-## What is not verified
+## Known fault still present
 
-- No real tap-through screenshots of chat, an opened thread, Cosmos, workspace, and browser at 390x844 or 375x667 / 360x780.
-- No real chat typing run of "open freebuff in neko" with a picture of the Browser panel showing the Freebuff page and the reply text. The server navigation and the reply path logic are implemented and navigation was verified by direct API call, but the full chat UI run was not captured.
-- The overlap Heru sees on iPhone was not reproduced as overlapping boxes in the cloud browser; the fixes cover the tab rows above and the tap-target sizes.
-
-## Picture
-
-`after-home-390x844.png` — first screen after the fix at 390x844, chat controls sheet open.
+- The phone controls sheet is clipped at the bottom above the composer: rows below the fold are only reachable by scrolling, and the row at the fold is cut by 12 px. The weight row is not visible until scrolled. The fix was not applied or verified in this run.
