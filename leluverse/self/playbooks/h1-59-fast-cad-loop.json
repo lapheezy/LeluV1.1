@@ -462,6 +462,11 @@
       "id": "pendant-closed-glass-copper-join-p183",
       "script": "docs/missions/h1-59/engine/job_p183.py",
       "why": "P183 pendant: frame polygon T minus Gs shrunk 0.08 mm (overlap), frame gap measured on Fp.interiors[0] to glass; per-pixel join recolours all outside pixels within 0.95 mm, inside lip 0.14 mm, kills white rim pixels; smooth taper tip 1.092 mm at 0.5 mm; rim zoom _ss=3 supersample. Guard pass. Gotchas: frame_min_gap in P182 was band margin not gap; 3x SS on full views takes >15 min, use SS=1 full, 3 rim zoom; job ~10 min."
+    },
+    {
+      "id": "pendant-smooth-outline-coverage-aa-p185",
+      "script": "docs/missions/h1-59/engine/job_p185.py",
+      "why": "P185 pendant: closed cubic spline display outlines for glass, copper outer, bail at 0.02 mm; 8x8 sub-point coverage AA; emblem_width_ok fixed to photo 10.51; copper shadow #6B472F; 4x rim and outer-edge zooms. Guard pass. Gotchas: teeth still visible because jagged mesh fill remains at cov=1 and side-strip/back-plate outlines not included; guard has no tooth key."
     }
   ]
 }
