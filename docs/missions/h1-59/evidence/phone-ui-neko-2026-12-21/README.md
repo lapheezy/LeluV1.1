@@ -52,3 +52,5 @@ Controls box: x 12, y 193, w 366, h 463 (bottom 656). Composer bar: x 12, y 664,
 ## Known fault still present
 
 - The phone controls sheet is clipped at the bottom above the composer: rows below the fold are only reachable by scrolling, and the row at the fold is cut by 12 px. The weight row is not visible until scrolled. The fix was not applied or verified in this run.
+
+LIVE LINK: https://8f0e3bb6feca2b.app.lhr.life

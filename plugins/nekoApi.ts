@@ -337,6 +337,20 @@ export function createNekoApi(env: EnvReader): {
         const base = publicBase || url;
         sendJson(res, { configured: true, url: local ? `${base}/?usr=lelu&pwd=${encodeURIComponent(pwd)}` : base, autoJoin: Boolean(local), frameFallback: env("NEKO_FRAME_FALLBACK") === "true" });
       });
+      // Live public link held by the tunnel supervisor (deploy/neko/rootless/tunnel-supervisor.sh).
+      // The supervisor writes the URL to a file; this endpoint returns it so the app page can show it.
+      middlewares.use("/api/public-link", (req, res, next) => {
+        if ((req.method ?? "GET") !== "GET") return next();
+        const file = env("LELU_PUBLIC_LINK_FILE") || "/tmp/lelu-public-link.txt";
+        try {
+          const url = readFileSync(file, "utf8").trim().split(/\s+/)[0] ?? "";
+          if (!/^https:\/\//.test(url)) return sendJson(res, { ok: false, url: "", detail: "No live link yet" }, 404);
+          const updatedAt = statSync(file).mtime.toISOString();
+          return sendJson(res, { ok: true, url, updatedAt });
+        } catch {
+          return sendJson(res, { ok: false, url: "", detail: "No live link yet" }, 404);
+        }
+      });
       middlewares.use("/api/neko/navigate", (req, res, next) => {
         if (req.method !== "POST") return next();
         if (!isLoopback(req)) return sendJson(res, { ok: false, detail: "Neko navigation is only available on this machine" }, 403);
