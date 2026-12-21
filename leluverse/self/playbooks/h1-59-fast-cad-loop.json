@@ -477,6 +477,11 @@
       "id": "pendant-smooth-masks-emblem-4x-p190",
       "script": "docs/missions/h1-59/engine/job_p190.py",
       "why": "P190 pendant: smooth 0.02 mm boundary splines from shapely union of projected triangles for every part, emblem front mask from smooth emboss loops, guard limit 2 px4 with over0.5 and over2.0 counts, 4x emblem zoom. Guard failed: max 2.809 px4 part-chain-40, 5375 over 2.0 px4 (pixel-centre to curve measurement effect)."
+    },
+    {
+      "id": "pendant-guard-marching-squares-p191",
+      "script": "docs/missions/h1-59/engine/job_p191.py",
+      "why": "P191 pendant: guard measured from marching-squares 0.5-contour boundary points on the 4x mask to projected outline segments (exact point-to-segment), visible-only via painter-order occlusion; spline sigma 0.02 mm for parts >3 mm, 0.01 mm for chain links and screws; chain-bend 4x zoom. Guard PASS: 73 layers max 1.862 px4 part-chain-19, 0 over 2.0 px4. No geometry/colour change."
     }
   ]
 }
