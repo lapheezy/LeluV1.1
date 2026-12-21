@@ -472,6 +472,11 @@
       "id": "pendant-per-part-pil-layers-p188",
       "script": "docs/missions/h1-59/engine/job_p188.py",
       "why": "P188 pendant: one 4x L-mode PIL mask per part layer (73 layers incl 63 chain links), BOX downsample, painter-order composite img=img*(1-a)+layer_colour*a; smooth-ring/union silhouette masks removed; bail hole from mesh bore. Guard failed: raster-to-raster layer deviation not meaningful; teeth remain at frame/glass join drawn at 1x. Outer silhouette and bail hole fixed."
+    },
+    {
+      "id": "pendant-smooth-masks-emblem-4x-p190",
+      "script": "docs/missions/h1-59/engine/job_p190.py",
+      "why": "P190 pendant: smooth 0.02 mm boundary splines from shapely union of projected triangles for every part, emblem front mask from smooth emboss loops, guard limit 2 px4 with over0.5 and over2.0 counts, 4x emblem zoom. Guard failed: max 2.809 px4 part-chain-40, 5375 over 2.0 px4 (pixel-centre to curve measurement effect)."
     }
   ]
 }
