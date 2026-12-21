@@ -487,6 +487,11 @@
    "id": "pendant-screw-a-round-head-p197",
    "script": "docs/missions/h1-59/engine/job_p197.py",
    "why": "P197 pendant: only part-screw-a head rebuilt from coarse polygon union to true cylinder radius 0.864 mm centre 8.50,9.85, 512 segments, 0.05 mm top rim round, same slot/colour/position/height; raster outline drawn as exact 512-pt circle. P191 guard PASS: 73 layers max 1.862 px4, 0 over 2.0, 73 watertight, 0 non-manifold; screw A roundness 0.0000 mm, 0 steps; tris 1944->10254. Screw B untouched."
+  },
+  {
+   "id": "pendant-screw-b-round-head-p198",
+   "script": "docs/missions/h1-59/engine/job_p198.py",
+   "why": "P198 pendant: only part-screw-b head rebuilt to true cylinder radius 0.8393 mm, 512 segments, 0.05 mm top rim round, same slot/colour/position/height; screw A and all else untouched. Guard PASS: 73 layers max 1.862 px4, 0 over 2.0, 73 watertight, 0 non-manifold; screw B roundness 0.0000 mm, 0 steps; tris 1956->10254."
   }
  ]
 }
