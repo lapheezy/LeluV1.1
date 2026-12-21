@@ -492,6 +492,11 @@
    "id": "pendant-screw-b-round-head-p198",
    "script": "docs/missions/h1-59/engine/job_p198.py",
    "why": "P198 pendant: only part-screw-b head rebuilt to true cylinder radius 0.8393 mm, 512 segments, 0.05 mm top rim round, same slot/colour/position/height; screw A and all else untouched. Guard PASS: 73 layers max 1.862 px4, 0 over 2.0, 73 watertight, 0 non-manifold; screw B roundness 0.0000 mm, 0 steps; tris 1956->10254."
+  },
+  {
+   "id": "vest-495x466-clean-hem-v138",
+   "script": "docs/missions/h1-58/engine/job_v138.py",
+   "why": "V138 vest: Heru size 495 wide x 466 body, one scale per axis; 38 openings / 19 exact mirror pairs; clean straight hem at y 81.94 with 10 hand drops (2 long 81.3, 8 short 22.63, r 8.61), old drips/stumps/balls removed; hardware moved with body, thin plates 3.4-4.0, recess 0.5, max proud 3.5. Guard PASS; job 64 s."
   }
  ]
 }
