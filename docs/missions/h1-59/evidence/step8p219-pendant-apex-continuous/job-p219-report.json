@@ -1,0 +1,654 @@
+{
+ "job": "P219 pendant apex continuous, 3q/top views, photo edge comparison; emblem P213 unchanged",
+ "job_id": "P219",
+ "clock_start": "2026-12-21T21:53:17Z",
+ "reference": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+ "scale_mm_per_px": 0.019646,
+ "origin_px": {
+  "x_c": 935.0,
+  "y_tip": 3067.0
+ },
+ "path_source": "attached pendant-emblem-p212-geometry.md eight symmetric strokes",
+ "spec": {
+  "emblem": {
+   "source": "photo band mask contours, approxPolyDP epsilon 0.02 mm, square-top straight-side extruded polygons",
+   "bounds_mm": [
+    -4.97,
+    9.519,
+    4.97,
+    23.238
+   ],
+   "holes": 12
+  },
+  "glass": {
+   "base_rgb": [
+    4,
+    6,
+    11
+   ],
+   "inner_lens_rim_offset_mm": 1.25
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-frame",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.000507768652,
+   "shells": 1,
+   "faces": 313300,
+   "volume_mm3": -475.51,
+   "bounds_min": [
+    -9.525,
+    0.0,
+    -3.65
+   ],
+   "bounds_max": [
+    9.525,
+    30.7,
+    3.95
+   ]
+  },
+  {
+   "name": "part-black-inset",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.001097507072,
+   "shells": 1,
+   "faces": 247064,
+   "volume_mm3": -1917.66,
+   "bounds_min": [
+    -7.976,
+    1.737,
+    -3.65
+   ],
+   "bounds_max": [
+    7.976,
+    28.81,
+    4.5
+   ]
+  },
+  {
+   "name": "part-back-plate",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.000576857343,
+   "shells": 1,
+   "faces": 23284,
+   "volume_mm3": -312.99,
+   "bounds_min": [
+    -7.976,
+    1.737,
+    -4.75
+   ],
+   "bounds_max": [
+    7.976,
+    28.81,
+    -3.65
+   ]
+  },
+  {
+   "name": "part-bail",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 9.36e-09,
+   "shells": 1,
+   "faces": 476,
+   "volume_mm3": 19.17,
+   "bounds_min": [
+    -1.62,
+    31.2,
+    3.125
+   ],
+   "bounds_max": [
+    1.62,
+    39.2,
+    5.675
+   ]
+  },
+  {
+   "name": "part-jumper-ring",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00941468726,
+   "shells": 1,
+   "faces": 2048,
+   "volume_mm3": 5.07,
+   "bounds_min": [
+    -2.025,
+    28.725,
+    4.0
+   ],
+   "bounds_max": [
+    2.025,
+    32.775,
+    4.8
+   ]
+  },
+  {
+   "name": "part-emblem",
+   "kind": "emblem",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 3.0904e-08,
+   "shells": 1,
+   "faces": 10008,
+   "volume_mm3": 50.34,
+   "bounds_min": [
+    -4.97,
+    9.519,
+    3.2
+   ],
+   "bounds_max": [
+    4.97,
+    23.238,
+    4.75
+   ]
+  },
+  {
+   "name": "part-eeg-strip",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.001771410406,
+   "shells": 1,
+   "faces": 23092,
+   "volume_mm3": -31.19,
+   "bounds_min": [
+    -11.0,
+    10.308,
+    -0.55
+   ],
+   "bounds_max": [
+    -5.835,
+    21.326,
+    0.55
+   ]
+  },
+  {
+   "name": "part-module",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.001649965859,
+   "shells": 1,
+   "faces": 14452,
+   "volume_mm3": -11.61,
+   "bounds_min": [
+    9.119,
+    9.457,
+    2.0
+   ],
+   "bounds_max": [
+    10.949,
+    14.32,
+    4.045
+   ]
+  },
+  {
+   "name": "part-chain-01",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.001931366983,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 1.19,
+   "bounds_min": [
+    -0.986,
+    37.033,
+    5.705
+   ],
+   "bounds_max": [
+    0.986,
+    39.467,
+    6.255
+   ]
+  },
+  {
+   "name": "part-chain-02",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941611019,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -2.964,
+    38.626,
+    4.05
+   ],
+   "bounds_max": [
+    -0.231,
+    42.013,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-03",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941854119,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -0.735,
+    36.948,
+    4.05
+   ],
+   "bounds_max": [
+    2.635,
+    39.752,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-04",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941773172,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    0.228,
+    38.626,
+    4.05
+   ],
+   "bounds_max": [
+    2.967,
+    42.013,
+    4.75
+   ]
+  }
+ ],
+ "overall_bounds": {
+  "min": [
+   -11.0,
+   0.0,
+   -4.75
+  ],
+  "max": [
+   10.949,
+   42.013,
+   6.255
+  ]
+ },
+ "checks": {
+  "pass": false,
+  "render_vs_photo_IoU": 0.4299,
+  "iou_limit": 0.9,
+  "edge_ramp_straight_max_px_40ppm": 1.249,
+  "edge_ramp_straight_max_mm": 0.0312,
+  "edge_ramp_limit_px": 1.5,
+  "worst_straight_edge_yx": [
+   132,
+   227
+  ],
+  "feature_coverage": {
+   "left_outer_triangle_side": 0.875,
+   "right_outer_triangle_side": 0.875,
+   "horizontal_base_line": 1.0,
+   "vertical_centre_line": 1.0,
+   "circle_full_360": 0.85,
+   "inner_slant_left": 1.0,
+   "inner_slant_right": 1.0
+  },
+  "feature_max_dist_mm": {
+   "left_outer_triangle_side": 0.2913,
+   "right_outer_triangle_side": 0.2728,
+   "horizontal_base_line": 0.0051,
+   "vertical_centre_line": 0.0,
+   "circle_full_360": 0.1426,
+   "inner_slant_left": 0.0181,
+   "inner_slant_right": 0.0
+  },
+  "feature_metric": "skeleton points nearest photo feature line; emb_poly distance <= 0.08 mm for >=90% of 40 samples",
+  "features_ok": false,
+  "mirror_symmetry_max_dev_mm": 0.0,
+  "mirror_limit_mm": 0.05,
+  "all_watertight": true,
+  "bodies": 12,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_sliver_faces": 0,
+  "emblem_inside_glass": true,
+  "emblem_margin_mm": 2.148,
+  "margin_limit_mm": 2.0,
+  "emblem_bounds_mm": [
+   -4.97,
+   9.519,
+   4.97,
+   23.238
+  ],
+  "emblem_area_mm2": 37.004,
+  "emblem_holes": 12,
+  "glass_sample_rgb": [
+   35,
+   22,
+   15
+  ],
+  "glass_luminance": 24.3,
+  "glass_near_black": true,
+  "photo_contours": 0,
+  "approx_epsilon_mm": 0.02,
+  "straightness_mm": {
+   "left_outer_side": 0.0,
+   "right_outer_side": 0.0,
+   "bottom_edge": 0.0,
+   "vertical_centre": 0.0,
+   "crossbar": 0.0,
+   "inner_left": 0.0,
+   "inner_right": 0.0
+  },
+  "straightness_limit_mm": 0.02,
+  "width_evenness_mm": {
+   "left_outer_side": 0.0,
+   "right_outer_side": 0.0,
+   "bottom_edge": 0.0,
+   "vertical_centre": 0.0,
+   "crossbar": 0.0,
+   "inner_left": 0.0,
+   "inner_right": 0.0
+  },
+  "width_evenness_limit_mm": 0.01,
+  "stroke_widths_mm": {
+   "left_outer_side": 0.4126,
+   "right_outer_side": 0.4126,
+   "bottom_edge": 0.4126,
+   "vertical_centre": 0.4126,
+   "crossbar": 0.4126,
+   "inner_left": 0.4126,
+   "inner_right": 0.4126,
+   "circle": 0.4126
+  },
+  "stroke_width_target_mm": 0.4125,
+  "stroke_width_limit_mm": 0.01,
+  "junction_gaps_mm": {
+   "apex": 0.0,
+   "bottom_left": 0.0,
+   "bottom_right": 0.0,
+   "crossbar_left": 0.0,
+   "crossbar_right": 0.0,
+   "crossbar_vertical": 0.0,
+   "inner_point": 0.0,
+   "inner_left_bottom": 0.0,
+   "inner_right_bottom": 0.0
+  },
+  "junction_limit_mm": 0.05,
+  "overshoot_max_mm": 0.0,
+  "circle_centre_mm": [
+   0.0,
+   14.3615
+  ],
+  "circle_radius_mm": 4.1159,
+  "circle_centre_radius_err_mm": 0.0,
+  "circle_roundness_err_mm": 0.0,
+  "openings_count": 12,
+  "openings_report_only": true,
+  "bail_measurements": {
+   "ring_outer_diameter_mm": 4.05,
+   "ring_tube_diameter_mm": 0.8,
+   "ring_centre_above_tip_mm": 0.0,
+   "ring_plane": "XY picture plane",
+   "strap_width_mm": 3.24,
+   "strap_thickness_mm": 0.375,
+   "strap_fold_height_above_ring_mm": 0.875,
+   "strap_ring_gap_left_mm": 0.5,
+   "strap_ring_gap_right_mm": 0.5,
+   "tip_hole_diameter_mm": 0.0,
+   "tip_hole_centre_below_tip_mm": 0.0
+  },
+  "strap_thickness_dev_mm": 0.0,
+  "strap_ring_gap_mm": {
+   "side_a": 0.5,
+   "side_b": 0.5
+  },
+  "ring_tip_intersection": false,
+  "ring_tip_hole_gap_mm": -0.4,
+  "through_hole_clear_width_mm": 1.0,
+  "ring_roundness_dev_mm": 0.0,
+  "bail_ok": false,
+  "straight_edge_ramps_px": [
+   [
+    "left_side_15",
+    1.249,
+    -0.701,
+    20.696
+   ],
+   [
+    "right_side_15",
+    0.876,
+    0.701,
+    20.696
+   ],
+   [
+    "bottom_15",
+    0.801,
+    -3.273,
+    9.725
+   ],
+   [
+    "left_side_50",
+    0.857,
+    -2.338,
+    16.179
+   ],
+   [
+    "right_side_50",
+    0.962,
+    2.338,
+    16.179
+   ],
+   [
+    "bottom_50",
+    0.808,
+    0.0,
+    9.725
+   ],
+   [
+    "vertical_20.0",
+    0.806,
+    0.0,
+    20.0
+   ],
+   [
+    "vertical_21.0",
+    0.8,
+    0.0,
+    21.0
+   ],
+   [
+    "crossbar_-1.0",
+    0.812,
+    -1.0,
+    11.984
+   ],
+   [
+    "crossbar_+1.0",
+    0.812,
+    1.0,
+    11.984
+   ]
+  ],
+  "junction_ramps_report_only_px": {
+   "apex": 0.818,
+   "inner_point": 1.022,
+   "crossbar_left": 9.9,
+   "crossbar_right": 9.9,
+   "bottom_left": 9.9,
+   "bottom_right": 9.9
+  },
+  "circle_chord_error_mm": 1e-05,
+  "circle_segments": 1440,
+  "geom_ok": true,
+  "iou_is_report_only": true,
+  "p216_measurements": {
+   "apex_point_mm": [
+    0.0,
+    30.75
+   ],
+   "ring_centre_mm": [
+    0.0,
+    30.75
+   ],
+   "ring_outer_diameter_mm": 4.05,
+   "ring_tube_diameter_mm": 0.8,
+   "ring_centre_above_apex_mm": 0.0,
+   "ring_plane": "XY picture plane",
+   "strap_width_mm": 3.24,
+   "strap_thickness_mm": 0.375,
+   "fold_lowest_above_ring_centre_mm": 0.538,
+   "fold_inner_to_ring_tube_mm": 0.5,
+   "apex_tab_width_at_ring_centre_mm": 0.9
+  },
+  "apex_no_hole_no_wing": true,
+  "apex_tab_width_at_ring_centre_mm": 0.9,
+  "apex_free_gap_left_mm": 1.625,
+  "apex_free_gap_right_mm": 1.625,
+  "ring_lower_arc_coin_height_crossings_mm": [
+   0.8,
+   0.8
+  ],
+  "fold_lowest_above_ring_centre_mm": 0.538,
+  "fold_lowest_photo_diff_mm": 0.118,
+  "fold_ring_gap_left_mm": 0.5,
+  "fold_ring_gap_right_mm": 0.5,
+  "fold_ring_gap_diff_mm": 0.0,
+  "strap_width_to_ring_od_ratio": 0.8,
+  "photo_ratio": 0.63,
+  "ratio_diff": 0.17,
+  "overlay_diffs_mm": {
+   "apex_point": 0.0,
+   "ring_centre": 0.0,
+   "ring_outer_radius": 0.0,
+   "ring_tube": 0.0,
+   "strap_width": 0.0,
+   "fold_lowest": 0.0
+  },
+  "tip_hole_diameter_mm": 0.0,
+  "p219_fold_longest_flat_mm": 0.0,
+  "p219_fold_corner_radius_mm": 1.62,
+  "p219_fold_round_ok": true,
+  "p219_apex_slices_mm": [
+   [
+    27.0,
+    6.195
+   ],
+   [
+    27.5,
+    5.481
+   ],
+   [
+    28.0,
+    4.833
+   ],
+   [
+    28.5,
+    4.029
+   ],
+   [
+    29.0,
+    3.21
+   ],
+   [
+    29.5,
+    2.391
+   ],
+   [
+    30.0,
+    1.573
+   ],
+   [
+    30.5,
+    0.754
+   ]
+  ],
+  "p219_apex_slice_drops_mm": [
+   0.714,
+   0.648,
+   0.804,
+   0.819,
+   0.819,
+   0.818,
+   0.819
+  ],
+  "p219_apex_max_drop_mm": 0.819,
+  "p219_apex_width_smooth_ok": false,
+  "p219_apex_join_step_mm": 0.0001,
+  "p219_apex_join_angle_change_deg": 3.93,
+  "p219_apex_join_ok": true,
+  "p219_front_link_tube_mm": 0.55,
+  "p219_front_link_outer_face_mm": 2.45,
+  "p219_front_link_ok": true,
+  "p219_ring_top_arc_hidden_deg": 106.4,
+  "p219_ring_top_arc_visible_deg": 73.7,
+  "p219_arc_hidden_ok": true,
+  "p219_silhouette_offsets_px": {
+   "strap_L_33.5": 40.0,
+   "strap_R_33.5": 30.0,
+   "strap_L_35.0": 23.0,
+   "strap_R_35.0": 33.0,
+   "strap_L_36.5": 35.0,
+   "strap_R_36.5": 23.0,
+   "ring_outer_left": 14.0,
+   "ring_outer_right": 4.0,
+   "fold_lowest": 19.92
+  },
+  "p219_silhouette_mean_offset_px": 24.66,
+  "p219_silhouette_ok": false,
+  "p219_photo_fold_lowest_y_mm": 31.591,
+  "p219_chain_front_crossing_mm": 1.4,
+  "p219_note": "P219 own checks: apex slices/join, 3q/top fills, photo edge landmarks, fold round end, link size, ring arc; pass includes all"
+ },
+ "clock": {
+  "elapsed_s": 80.0,
+  "step_seconds": {
+   "front_40ppm": 47.2,
+   "emblem_40ppm": 21.7
+  },
+  "slowest_step": "front_40ppm",
+  "slowest_seconds": 47.2,
+  "limit_minutes": 5
+ },
+ "pictures": {
+  "front_40px_per_mm": "docs/missions/h1-59/evidence/step8p219-pendant-apex-continuous/P219-front.png",
+  "emblem_photo_vs_render": "docs/missions/h1-59/evidence/step8p219-pendant-apex-continuous/P219-emblem-photo-vs-render.png",
+  "emblem_zoom_4x": "docs/missions/h1-59/evidence/step8p219-pendant-apex-continuous/P219-emblem-zoom.png",
+  "edge_ramp": "docs/missions/h1-59/evidence/step8p219-pendant-apex-continuous/P219-edge-ramp.png"
+ },
+ "seconds": 80.0
+}
