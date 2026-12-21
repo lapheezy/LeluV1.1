@@ -583,12 +583,14 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     // TTS route falls back to Piper, then to an honest 503, if it is down).
     const worker = speechWorkers && (!usable || resolveVoiceProvider(readEnv) === "voxcpm") ? WORKER_VOICE_ID : null;
     const local = usable || worker ? null : localVoiceId();
+    const localStt = readSecret(readEnv, ["STT_BASE_URL"]);
     sendJson(res, {
       configured: usable || Boolean(worker) || Boolean(local),
-      stt: usable,
+      stt: usable || Boolean(localStt),
       voiceId: worker ?? local ?? voiceId,
       modelId,
-      sttModelId,
+      sttModelId: localStt ? readSecret(readEnv, ["STT_MODEL_ID"]) || "faster-whisper-base.en" : sttModelId,
+      ...(localStt ? { sttProvider: "local-whisper", localStt: true } : {}),
       ...(worker ? { provider: "speech-worker", localVoice: true, workerRtf: lastWorkerRtf() } : {}),
       ...(local ? { provider: "local-piper", localVoice: true } : {}),
       ...(keyCount > 0 && !spend.allowed ? { spend: spend.code } : {}),
@@ -797,7 +799,8 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     if (!admit(req, res, "stt", STT_LIMIT)) return;
     void (async () => {
       const { keyCount, sttModelId } = voiceConfig();
-      if (keyCount === 0) {
+      const localStt = readSecret(readEnv, ["STT_BASE_URL"]);
+      if (keyCount === 0 && !localStt) {
         sendJson(res, { ok: false, error: "ElevenLabs is not configured." }, 503);
         return;
       }
@@ -815,6 +818,23 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       }
       if (audio.byteLength < 200) {
         sendJson(res, { ok: false, error: "No audio to transcribe." }, 400);
+        return;
+      }
+      // Local Whisper worker (services/stt/server.py): used when STT_BASE_URL is set.
+      // It is free and needs no key; its JSON { text, language, ms, model } is relayed as-is.
+      if (localStt) {
+        try {
+          const query = new URL(req.url ?? "/", "http://localhost").search;
+          const upstream = await fetch(`${localStt.replace(/\/+$/, "")}/api/voice/stt${query}`, {
+            method: "POST",
+            headers: { "content-type": type },
+            body: audio,
+          });
+          const payload = (await upstream.json()) as Record<string, unknown>;
+          sendJson(res, payload, upstream.status);
+        } catch (error) {
+          sendJson(res, { ok: false, error: `Local STT failed: ${(error as Error).message}` }, 502);
+        }
         return;
       }
       const lang = new URL(req.url ?? "/", "http://localhost").searchParams.get("lang") ?? "";

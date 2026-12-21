@@ -20,6 +20,7 @@ PORT="${PORT:-4173}"
 MOSS_PORT="${MOSS_PORT:-8789}"
 RUN_DIR="${LELU_RUN_DIR:-/tmp/lelu-live-voice}"
 mkdir -p "$RUN_DIR"
+# missing .venv-stt is reported below; the app/worker still start
 export PATH="$HOME/.bun/bin:$HOME/.local/bin:/tmp/vtools:$PATH"
 
 # Keys: only the ones the app allowlist passes (Groq/Cerebras); never print them.
@@ -50,6 +51,31 @@ if [ "$(curl -s --max-time 2 "http://127.0.0.1:${MOSS_PORT}/health" | python3 -c
   exit 1
 fi
 echo "[live-voice] MOSS worker READY on 127.0.0.1:${MOSS_PORT}"
+
+# 1b. Local Whisper STT worker, warm, cores 2-3 ---------------------------
+STT_PORT="${STT_PORT:-8790}"
+STT_SERVER_MODEL="${STT_SERVER_MODEL:-base.en}"
+export STT_BASE_URL="http://127.0.0.1:${STT_PORT}"
+export STT_MODEL_ID="faster-whisper-${STT_SERVER_MODEL}"
+if [ "$(curl -s --max-time 2 "http://127.0.0.1:${STT_PORT}/health" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("state"))' 2>/dev/null || true)" != "READY" ]; then
+  echo "[live-voice] starting local Whisper STT (${STT_SERVER_MODEL}) on cores 2-3 (port ${STT_PORT})…"
+  STT_HOST=127.0.0.1 STT_PORT="$STT_PORT" STT_THREADS=2 OMP_NUM_THREADS=2 STT_MODEL_ID="$STT_SERVER_MODEL" HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+    nohup taskset -c 2-3 .venv-stt/bin/python services/stt/server.py --warmup \
+    > "$RUN_DIR/stt-worker.log" 2>&1 &
+  for _ in $(seq 1 45); do
+    [ "$(curl -s --max-time 2 "http://127.0.0.1:${STT_PORT}/health" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("state"))' 2>/dev/null || true)" = "READY" ] && break
+    sleep 1
+  done
+fi
+if [ "$(curl -s --max-time 2 "http://127.0.0.1:${STT_PORT}/health" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("state"))' 2>/dev/null || true)" != "READY" ]; then
+  echo "[live-voice] ERROR: local STT is not READY. See $RUN_DIR/stt-worker.log" >&2
+  tail -n 5 "$RUN_DIR/stt-worker.log" >&2 || true
+  exit 1
+fi
+if [ ! -x .venv-stt/bin/python ]; then
+  echo "[live-voice] NOTE: .venv-stt is missing; run: uv venv .venv-stt --python 3.12 && uv pip install --python .venv-stt/bin/python faster-whisper imageio-ffmpeg" >&2
+fi
+echo "[live-voice] local Whisper STT READY on 127.0.0.1:${STT_PORT} (model ${STT_SERVER_MODEL}, public route /api/voice/stt)"
 
 # 2. App, cores 0-1, pointing at MOSS -------------------------------------
 if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "http://127.0.0.1:${PORT}/" || true)" != "200" ]; then
@@ -98,4 +124,13 @@ for path in / /api/voice/status /api/neko/status; do
   echo "[live-voice]   ${path}: HTTP/bytes = ${out}"
   head -c 220 "$RUN_DIR/check$(echo "$path" | tr '/' '_').body" 2>/dev/null; echo
 done
-echo "[live-voice] worker log: $RUN_DIR/moss-worker.log · app log: $RUN_DIR/app.log · tunnel log: $TUNNEL_LOG"
+# Local STT through the public link: POST a short WAV (services/stt/sample.wav)
+STT_SAMPLE="${STT_SAMPLE:-services/stt/sample.wav}"
+if [ -f "$STT_SAMPLE" ]; then
+  out="$(curl -sS -H 'X-Pinggy-No-Screen: true' -H 'Content-Type: audio/wav' --data-binary "@${STT_SAMPLE}" --max-time 40 -o "$RUN_DIR/check_stt.body" -w '%{http_code} %{size_download}' "${URL}/api/voice/stt" 2>"$RUN_DIR/check.err" || echo "FAIL $(cat "$RUN_DIR/check.err" 2>/dev/null)")"
+  echo "[live-voice]   POST /api/voice/stt: HTTP/bytes = ${out}"
+  head -c 260 "$RUN_DIR/check_stt.body" 2>/dev/null; echo
+else
+  echo "[live-voice]   POST /api/voice/stt: skipped (no sample at $STT_SAMPLE)"
+fi
+echo "[live-voice] worker log: $RUN_DIR/moss-worker.log · stt log: $RUN_DIR/stt-worker.log · app log: $RUN_DIR/app.log · tunnel log: $TUNNEL_LOG"

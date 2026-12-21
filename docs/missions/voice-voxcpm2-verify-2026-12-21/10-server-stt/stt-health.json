@@ -1,0 +1,1 @@
+{"ok": true, "state": "READY", "ready": true, "error": null, "engine": "faster-whisper", "model": "base.en", "device": "cpu", "computeType": "int8", "threads": 2, "loadSeconds": 0.92, "selftest": {"ms": 981, "language": "en"}, "last": null, "generated": 0, "maxSeconds": 60, "maxBytes": 26214400}
