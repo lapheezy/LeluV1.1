@@ -190,3 +190,33 @@ At the time of writing: 6 checks passed (HTTP 200), 0 failed, all on `https://tl
 
 ## Not yet proven
 - The full 10-minute run of 30-second checks is still in progress at the 5 minute report time (6 of ~21 planned checks done so far, 0 failed). Do not treat the host as proven stable for 10 minutes until the loop finishes.
+
+
+---
+
+# Run 5 — loading state, manifest, Pinggy phone pass (2026-12-21 ~19:42–19:48 UTC)
+
+LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
+
+## Loading state (fixed)
+`index.html` now ships an inline dark loading screen (spinner + "LÉLU is loading…") inside `#root` with its own `<style>` in `<head>`, so it shows from the first HTML byte until React replaces it on the first draw. Verified during a Vite restart: the HTML returned while Vite was compiling contains `lelu-boot` and "LÉLU is loading". Verified over the Pinggy link: the served HTML contains the same loader.
+
+## Manifest (valid)
+`GET /manifest.webmanifest` over the Pinggy link returns:
+- `HTTP/1.1 200 OK`
+- `Content-Type: application/manifest+json`
+- `Content-Length: 1156`
+- body is valid JSON: `name` "LÉLU", 3 icons, `display` standalone.
+
+The manifest file `public/manifest.webmanifest` was already valid; the index.html link to it is unchanged.
+
+## Phone pass over the Pinggy link (390x844, dpr 3, touch on)
+Pictures saved:
+- `08-home-pinggy-390x844.png` — the app opened on the Pinggy link after the one-time "Enter site" tap. Home draws with the Live link badge.
+- `09-plus-sheet-bottom-pinggy-390x844.png` — `+` tapped for real and the chat sheet scrolled to the bottom. Last row and hint fully visible with gap above the composer.
+
+## What did NOT get proven in this run (stopped at the 5 minute clock)
+- The browser script timed out on the heavy workspace screen after the two pictures above. Not captured this run: Chat workspace / Chat Universe / a chat variant with thread lists, one thread opened with messages, Cosmos, workspace, Browser panel with Neko live, back to chat.
+- The 9-point elementFromPoint table over this Pinggy link for those views and thread rows is not in this run. The earlier sheet hit table (Run 3, 48/48 at 9/9 on both 390x844 and 375x667) still stands; the sheet was not changed.
+- Chat run "open freebuff in neko" with the reply text and Browser panel picture was not captured this run.
+- Right-hand provider rail at 1024 wide: I could not reproduce an overflow at 1024x768 (`document.documentElement.scrollWidth` = 1024; only off-screen decorative divs with no text). No fix applied.
