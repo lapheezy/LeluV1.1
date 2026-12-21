@@ -497,6 +497,11 @@
    "id": "vest-495x466-clean-hem-v138",
    "script": "docs/missions/h1-58/engine/job_v138.py",
    "why": "V138 vest: Heru size 495 wide x 466 body, one scale per axis; 38 openings / 19 exact mirror pairs; clean straight hem at y 81.94 with 10 hand drops (2 long 81.3, 8 short 22.63, r 8.61), old drips/stumps/balls removed; hardware moved with body, thin plates 3.4-4.0, recess 0.5, max proud 3.5. Guard PASS; job 64 s."
+  },
+  {
+   "id": "vest-hem-mask-drops-v139",
+   "script": "docs/missions/h1-58/engine/job_v139.py",
+   "why": "V139 vest: hem band outline straight from the elevation mask as one closed curve with 10 drops included, smoothed (sigma 2.0) and mirrored; no bar/pins/balls; 10 drops measured mask vs built (root >= 0.55 bulb, min 0.863), hem edge gap to mask 0.976 mm <= 1.0; 495 x 466 kept, 38/19, full length 548.0; guard PASS, job 66 s."
   }
  ]
 }
