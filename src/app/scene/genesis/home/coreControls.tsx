@@ -3,6 +3,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { registerControlsSection } from "./CoreChat";
+import { emitUiEvent } from "../../../../core/UiEventLog";
 import { currentTheme, setTheme, themes } from "../../../../core/worlds/cosmosTheme";
 import { subscribeWorlds, activeWorld } from "../../../../core/worlds/WorldStore";
 import { ORIGINAL_SCREENS, setExperience } from "../../../../core/experience/ExperienceMode";
@@ -12,7 +13,10 @@ import { describePerformance, getPerformance, setPerformanceMode, subscribePerfo
 
 function PerformanceSection() {
   const perf = useSyncExternalStore(subscribePerformance, getPerformance, getPerformance);
-  const pick = (mode: PerformanceModeId) => setPerformanceMode(mode, "owner", mode === "auto" ? "LÉLU adjusts to this device" : "chosen in the controls");
+  const pick = (mode: PerformanceModeId) => {
+    setPerformanceMode(mode, "owner", mode === "auto" ? "LÉLU adjusts to this device" : "chosen in the controls");
+    emitUiEvent({ type: "mount", component: `Weight · ${mode}` });
+  };
   return (
     <>
       <div className="ccx-grid" role="radiogroup" aria-label="Weight">
