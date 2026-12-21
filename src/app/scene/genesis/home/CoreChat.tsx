@@ -130,7 +130,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
             <h4>Open, inside the Cosmos</h4>
             <div className="ccx-grid">
               <button type="button" data-open="workspace" onClick={() => openWorkspace()}>Chat workspace</button>
-              <button type="button" data-open="universe" onClick={() => { setControls(false); setUniverseOpen(true); logMount("Chat Universe"); }}>Chat Universe</button>
+              <button type="button" data-open="universe" onClick={() => { Object.keys(genesis.state.modules || {}).forEach((mid) => genesis.closeModule(mid)); setControls(false); setUniverseOpen(true); logMount("Chat Universe"); }}>Chat Universe</button>
               <button type="button" data-open="v1" onClick={() => showMap("v1")}>Neural Map · V1 knowledge</button>
               <button type="button" data-open="v2" onClick={() => showMap("v2")}>Neural Map · V2 architecture</button>
               <button type="button" data-open="v3" onClick={() => showMap("v3")}>Neural Map · V3 agents</button>

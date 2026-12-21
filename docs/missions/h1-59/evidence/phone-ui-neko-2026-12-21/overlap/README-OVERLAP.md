@@ -232,3 +232,23 @@ header gap: -36 px (fail, corrected rule unverified) · companion hidden: NO (co
 - Live link badge box: `[8, 8, 71, 41]`. `.tx-mark` box: `[10, 60, 196, 29]`. Gap between badge bottom (y=49) and header top (y=60): **10 px**, overlap false. Pass.
 - Right-edge list (x >= 300, width <= 140, visible): 44 elements, none is a canvas or `[data-testid^="lelu-companion"]`. Both `[data-testid="lelu-companion"]` divs: display none, box `[0,0,0,0]`. Companion gone: pass.
 - Picture `workspace-390x844-verify.png`: the LÉLU / CHAT UNIVERSE title is clear of the Live link badge, and no figure is cut at the right edge.
+
+---
+
+# Run 9 — Chat Universe at 390x844 dpr 3 (attempt 1, NOT clean)
+
+Summary: Chat Universe clean at 390x844: NO.
+
+## Change tried
+- Chat Universe sheet item now closes open module windows before opening the Universe (`CoreChat.tsx`), so the Universe layer is no longer hidden under the chat workspace module. Result: module window gone, `.lcu` visible with header "Chat Universe ∞" and the chat list (New chat, Engineering).
+
+## Numbers (390x844 dpr3)
+- Variant tab row: absent (`null`) — no variant tabs drawn over the Universe; labels: none.
+- Universe content (`.lcu-timeline`): `[12, 90, 366, 90]`.
+- Icon row (`.lcu-head`): `[12, 10, 366, 70]`.
+- Logo (`.lcu-hero`): `[96, -4, 242, 98]`. Overlaps: icon row vs logo `242x70`; timeline vs logo `242x4`.
+- elementFromPoint at centre and 8 inner points: 9/9 inside `.lcu` (cards, art, timeline, bottom dock), 0/9 on tabs or icons. Pass.
+- Picture `chat-universe-390x844-v2.png`: NOT clean. Text on text at the top: "Live link" badge over the "Chat Universe ∞" title, round icons over the title/portrait; faint scene labels ("ATMOSPHERE", background words) show through behind the list; the timeline slider and filter buttons crowd the content; bottom dock overlaps the footer line.
+
+## What is left
+- Header needs the same phone layout as the workspace: title row below the Live link badge, icon row on its own row, logo not clipped; hide scene/backdrop labels behind the Universe panel; clean bottom dock spacing.
