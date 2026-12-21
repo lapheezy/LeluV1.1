@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>// LÉLU runtime key bridge — see plugins/runtimeKeyBridge.ts.
+// Publishes unprefixed provider keys onto the __LELU_*__ channel the
+// providers already read. VITE_-named keys are never overridden here.
+(function () {
+  var g = typeof globalThis !== 'undefined' ? globalThis : window;
+  g["__LELU_SUPABASE_URL__"] = "https://nrehsldbfxthspikaxvr.supabase.co/";
+  g["__LELU_SUPABASE_PUBLISHABLE_KEY__"] = "sb_publishable_hb-9gS-K2ycoSf-Y6EbUdA_3s-XNeLV";
+})();</script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>LÉLU</title>
+
+    <!-- PWA / iOS home-screen -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LÉLU" />
+    <meta name="description" content="LÉLU — your living intelligence system. Voice, vision, memory, and cognition in one environment." />
+    <script type="module" crossorigin src="/assets/index-D7yx50Fe.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-1pWShDL2.css">
+  <script>
+// LÉLU runtime key bridge — see plugins/runtimeKeyBridge.ts.
+// Publishes unprefixed provider keys onto the __LELU_*__ channel the
+// providers already read. VITE_-named keys are never overridden here.
+(function () {
+  var g = typeof globalThis !== 'undefined' ? globalThis : window;
+  g["__LELU_SUPABASE_URL__"] = "https://nrehsldbfxthspikaxvr.supabase.co/";
+  g["__LELU_SUPABASE_PUBLISHABLE_KEY__"] = "sb_publishable_hb-9gS-K2ycoSf-Y6EbUdA_3s-XNeLV";
+})();
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
