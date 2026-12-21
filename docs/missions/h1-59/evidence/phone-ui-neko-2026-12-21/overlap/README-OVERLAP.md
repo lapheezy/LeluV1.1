@@ -138,3 +138,22 @@ Machine-readable results: `checks-workspace.json`.
 ## Verdict
 - Workspace at 390x844: NOT clean. Hit table, panel opacity and tap→mount pass, but the variant tab labels overlap each other and the LÉLU header sits under the Live link badge at 390 wide. Needs a layout fix for the tab row and header on phones.
 - Still unverified: Browser panel, Cosmos.
+
+---
+
+# Run 5 — phone layout fixes at 390x844 (2026-12-21 ~20:56–20:59 UTC)
+
+## Changes written
+- `src/app/scene/genesis/LeluSignInGate.tsx`: component now always returns null (LÉLU has no sign-in; SIGN IN bar removed).
+- `src/index.css` phone rules (max-width 520px): reserve left padding on `[data-lelu-module-chrome]` for the Live link badge, wrap `.tx-variants` into 44 px rows, push `.tx-head` down, hide `.ts-avatar` / companion hooks.
+
+## Checks NOT passed / not completed (5 minute clock)
+- Typecheck did not finish before the clock (first run had one unused state error, fixed in the file; the rerun timed out at 60 s), so the build is unconfirmed.
+- The measurement script found only the Live link badge (badge box 8,8 71x41); the module window/tab DOM was not mounted at measure time, so top-row boxes, variant tab boxes, header box and gap are NOT measured. Top pass true is only for the single badge (invalid as full proof); tab pass true is vacuous; header gap not measurable (null).
+- SIGN IN text check: `signinExists: false` (pass).
+- Tap log: tap "Chat controls" 20:57:42.015Z, tap "Chat workspace" 20:57:42.786Z, mount "Chat workspace" 20:57:42.787Z, vw 390, vh 844, dpr 3 (pass).
+- `workspace-390x844-fixed.png` is NOT fixed yet: the picture still shows the Live link badge over the "New chat" pill, no header/tab row drawn yet ("Composing the thread…" empty state), and the companion figure still visible at the right edge. So the CSS fixes did not take effect in this capture.
+- `chat-universe-390x844-fixed.png` was NOT taken.
+
+## Verdict
+- Top row and tab row clean at 390x844: NO / not proven. Layout fixes need another pass.

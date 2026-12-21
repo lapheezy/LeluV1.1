@@ -129,6 +129,8 @@ export default function LeluSignInGate() {
   // Already signed in, answered, closed by the person, or still working it
   // out — say nothing.
   if (authState.session || dismissed) return null;
+  // LÉLU has no sign-in: never show a SIGN IN bar or card.
+  return null;
   // Say nothing until persistence has actually answered. Showing the
   // unconfigured message while still connecting is how a working deployment
   // got told it had none.
