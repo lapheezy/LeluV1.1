@@ -126,8 +126,8 @@
 
 /* ---------------- groups (tabs) ---------------- */
 .hc-group { display: flex; flex-direction: column; gap: 6px; }
-.hc-tabs { display: flex; gap: 4px; padding: 2px; border-radius: 999px; background: rgba(20, 6, 40, 0.5); border: 1px solid rgba(255, 210, 255, 0.16); align-self: flex-start; }
-.hc-tabs button { border: 0; background: none; color: var(--ink-2, #e9d5ff); font-size: 11.5px; padding: 4px 10px; border-radius: 999px; min-height: 28px; }
+.hc-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px; border-radius: 16px; background: rgba(20, 6, 40, 0.5); border: 1px solid rgba(255, 210, 255, 0.16); align-self: flex-start; max-width: 100%; box-sizing: border-box; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hc-tabs button { border: 0; background: none; color: var(--ink-2, #e9d5ff); font-size: 12px; padding: 8px 12px; border-radius: 999px; min-height: 44px; min-width: 44px; flex-shrink: 0; touch-action: manipulation; }
 .hc-tabs button[aria-selected="true"] { background: rgba(192, 132, 252, 0.4); color: #fff; }
 .hc-tabpanel { flex: 1 1 auto; min-height: 0; display: flex; }
 .hc-tabpanel > * { flex: 1 1 auto; min-height: 0; }

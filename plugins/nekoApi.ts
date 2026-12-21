@@ -65,7 +65,29 @@ async function nekoNavigateNow(cdp: string, target: string): Promise<{ ok: boole
   // server restarts, and tabs piled up (7 open, measured). One page at a time in her one shared browser.
   const tabs = (await (await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) })).json().catch(() => [])) as { id: string; type: string }[];
   await Promise.all(tabs.filter((t) => t.type === "page" && t.id !== created.id).map((t) => fetch(`${cdp}/json/close/${t.id}`, { signal: AbortSignal.timeout(4000) }).catch(() => undefined)));
-  return { ok: true, detail: "opened in Neko" };
+  // Wait for the page to really load (a real title or URL, no chrome-error page).
+  // The reply must say "opened" only after this succeeds.
+  const deadline = Date.now() + 12000;
+  let loaded = false;
+  let title = "";
+  let finalUrl = "";
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 500));
+    type Target = { id?: string; type?: string; url?: string; title?: string };
+    let list: Target[] = [];
+    try {
+      list = (await (await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(3000) })).json()) as Target[];
+    } catch { continue; }
+    const page = list.find((t) => t.id === created.id) ?? list.find((t) => t.type === "page");
+    title = page?.title ?? "";
+    finalUrl = page?.url ?? "";
+    if (/chrome-error:|^about:(blank|newtab)/i.test(finalUrl)) {
+      return { ok: false, detail: "Neko's browser showed an error page" };
+    }
+    if (title && finalUrl && /^https?:/i.test(finalUrl)) { loaded = true; break; }
+  }
+  if (!loaded) return { ok: false, detail: "Neko's browser did not finish loading the page in time" };
+  return { ok: true, detail: `opened in Neko: ${title}` };
 }
 interface CdpSnapshotResult {
   ok: boolean;
