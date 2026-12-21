@@ -507,6 +507,11 @@
    "id": "vest-smooth-drops-v140",
    "script": "docs/missions/h1-58/engine/job_v140.py",
    "why": "V140 vest: V139 mask hem kept; 10 drops rebuilt as smooth single-bulb profiles from mask root/narrowest/bulb/length (256 pts, round tip, fillet); widest 1 per drop, roundness 0.188 mm; but mask-outline gap 6.66 mm > 1.0 at outer drops because raw mask has bead+pinch; not committed."
+  },
+  {
+   "id": "pendant-lug-bail-emblem-p199",
+   "script": "docs/missions/h1-59/engine/job_p199.py",
+   "why": "P199 pendant: right side rebuilt as small raised rounded copper lug 2.4x4.6 mm with two 0.38 mm recessed pin holes and copper rims, slotted screws removed; top bail rebuilt as folded strap loop (3.1 mm wide, 2.3 mm deep, 0.70 mm wall, top 38.8 mm) with large ring OD 4.4 mm wire 0.80 mm whose top passes through the fold, chain 2x31 links wire 0.70 mm with YZ end links through the fold; middle glass near-black glossy with inner lens rim 1.25 mm inside, emblem triangle apex 22.7 base 10.5 half 4.5 circle c 14.1 r 4.4 line 0.45 cyan-violet glow. Gotchas: PIL fill of buffered LineString must clear interior rings (otherwise whole glass/lens is filled brown); hmesh with holes not watertight, use extrude_polygon for emblem with one zero-area sliver; job ~120 s, slowest front 61 s."
   }
  ]
 }
