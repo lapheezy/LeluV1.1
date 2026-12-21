@@ -47,3 +47,24 @@ No point returned a layer below or the Chat Universe.
 ## Tap log after the CSS change
 - Preview-host page log shows `route → /` then `tap "Chat workspace"` then `mount "Chat workspace"` in the same millisecond (entry timestamp 20:30:15.348Z / .349Z, vw 1024, vh 693, dpr 1 on preview host). The new run navigated through the preview host with DOM clicks; the per-item sheet list and first 3 thread rows were NOT tapped before the clock.
 - Saved machine-readable results: `checks-newchat.json`.
+
+
+---
+
+# Run 2 — remaining views (2026-12-21 ~20:39–20:45 UTC)
+
+## Before picture
+- `before-new-chat-390x844.png` is still NOT in the folder. The attached screenshot is not on the workspace disk (`shots/c4-workspace.png` not found); copy it into this folder from the chat upload when available.
+
+## What ran before the 5 minute clock
+- `chat-universe-390x844.png` — 390x844 dpr 3 picture of the Chat Universe view taken on the preview host. NOT yet inspected or verified; no 1024 picture and no elementFromPoint table for Chat Universe (the cloud browser timed out while resizing/capturing).
+- Tap log for the Chat Universe sheet item: NOT captured this run.
+- workspace view: NOT done (no pictures, no table, no log).
+- Browser panel: NOT done.
+- Cosmos: NOT done.
+- 20-point opacity/contrast sample on NEW CHAT and close-up over Earth/chat rows: NOT done.
+- Tap log for every sheet item and first 3 thread rows: NOT done.
+
+## Status after run 2
+- NEW CHAT: clean (9/9 at both sizes, 97 % opaque, tap→mount logged) — from run 1.
+- Chat Universe, workspace, Browser panel, Cosmos: unverified.
