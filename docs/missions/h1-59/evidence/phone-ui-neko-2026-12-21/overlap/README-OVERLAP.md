@@ -68,3 +68,37 @@ No point returned a layer below or the Chat Universe.
 ## Status after run 2
 - NEW CHAT: clean (9/9 at both sizes, 97 % opaque, tap→mount logged) — from run 1.
 - Chat Universe, workspace, Browser panel, Cosmos: unverified.
+
+
+---
+
+# Run 3 — Chat Universe only, 390x844 dpr 3, no resizing (2026-12-21 ~20:46–20:49 UTC)
+
+## Picture
+- `chat-universe-390x844.png` — one clean opaque dark surface: New chat header, Chat / Thread / Research tabs, "Composing the thread…", composer; no text over text, no Earth or chat rows reading through, no sidebar.
+- Earlier picture from the prior pass (same file, before this run) showed overlapping tab labels ("Liquid workspace" over "Ribbon thread" / "Live workspace" / "Chat + browser"). That picture was replaced by this run's 390x844 capture.
+
+## ElementFromPoint, 390x844 dpr 3 (view box 0,0 384x733)
+Top view is the module window on top of `.lcu` (`.lcu` points all returned a DIV outside `.lcu`, so the first test against `.lcu` failed because the window covers it). Tested against the visible top view:
+| Point | got | hit |
+|---|---|---|
+| 192,367 | SECTION.ts-chat.lq | true |
+| 96,183 | DIV.ts-canvas | true |
+| 288,183 | DIV.ts-canvas | true |
+| 96,550 | DIV.ts-canvas | true |
+| 288,550 | DIV.ts-canvas | true |
+| 192,183 | DIV.ts-canvas | true |
+| 288,367 | SECTION.ts-chat.lq | true |
+| 96,367 | SECTION.ts-chat.lq | true |
+| 192,550 | DIV.ts-canvas | true |
+Pass: true (9/9 inside the view, none in a layer below).
+
+## Tap log (same page, 390x844 dpr 3)
+- tap "Chat Universe" — 2026-12-21T20:47:43.397Z, vw 390, vh 844, dpr 3
+- mount "Chat Universe" — 2026-12-21T20:47:43.397Z, vw 390, vh 844, dpr 3
+Pass: true (tap then mount, same millisecond).
+Machine-readable results: `checks-chat-universe.json`.
+
+## Verdict
+- Chat Universe at 390x844: clean visible surface, hit table pass, tap→mount pass.
+- Still unverified: workspace, Browser panel, Cosmos.

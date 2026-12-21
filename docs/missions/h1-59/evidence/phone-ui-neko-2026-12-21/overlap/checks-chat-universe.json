@@ -1,0 +1,158 @@
+{
+  "top": "module-window",
+  "box": [
+    0,
+    0,
+    384,
+    733
+  ],
+  "table": [
+    {
+      "at": [
+        192,
+        367
+      ],
+      "hit": true,
+      "got": "SECTION.ts-chat.lq",
+      "chain": [
+        "SECTION.ts-chat.lq",
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage"
+      ]
+    },
+    {
+      "at": [
+        96,
+        183
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas",
+      "chain": [
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage",
+        "DIV.lcu-win-body.lst-root"
+      ]
+    },
+    {
+      "at": [
+        288,
+        183
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas",
+      "chain": [
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage",
+        "DIV.lcu-win-body.lst-root"
+      ]
+    },
+    {
+      "at": [
+        96,
+        550
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas",
+      "chain": [
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage",
+        "DIV.lcu-win-body.lst-root"
+      ]
+    },
+    {
+      "at": [
+        288,
+        550
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas",
+      "chain": [
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage",
+        "DIV.lcu-win-body.lst-root"
+      ]
+    },
+    {
+      "at": [
+        192,
+        183
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas",
+      "chain": [
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage",
+        "DIV.lcu-win-body.lst-root"
+      ]
+    },
+    {
+      "at": [
+        288,
+        367
+      ],
+      "hit": true,
+      "got": "SECTION.ts-chat.lq",
+      "chain": [
+        "SECTION.ts-chat.lq",
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage"
+      ]
+    },
+    {
+      "at": [
+        96,
+        367
+      ],
+      "hit": true,
+      "got": "SECTION.ts-chat.lq",
+      "chain": [
+        "SECTION.ts-chat.lq",
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage"
+      ]
+    },
+    {
+      "at": [
+        192,
+        550
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas",
+      "chain": [
+        "DIV.ts-canvas",
+        "DIV.ts",
+        "DIV.tw-host",
+        "DIV.lst-stage",
+        "DIV.lcu-win-body.lst-root"
+      ]
+    }
+  ],
+  "pass": true,
+  "insideLcu": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ]
+}
