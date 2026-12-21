@@ -39,3 +39,6 @@ Branch mission/vest-pendant-looks; base head 572236ab. Bail only. Emblem P213, g
 
 ## Slowest step
 - Front 40 px/mm render, **150.4 s** (job elapsed 185.2 s). Session ran past the 5-minute clock.
+
+## Visual note (looked at images)
+The ring now sits around the apex point and the rounded fold reaches down over the ring top tube; it reads better than P214. The front 4x render still shows the strap front as a broad slab, so the open gap is not visible from straight front. The 3/4 view is shaded and shows the fold and ring, but the two strap layers are hard to separate by eye; the top view was generated from the same STL parts.
