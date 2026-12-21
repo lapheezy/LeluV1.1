@@ -512,6 +512,11 @@
    "id": "pendant-lug-bail-emblem-p199",
    "script": "docs/missions/h1-59/engine/job_p199.py",
    "why": "P199 pendant: right side rebuilt as small raised rounded copper lug 2.4x4.6 mm with two 0.38 mm recessed pin holes and copper rims, slotted screws removed; top bail rebuilt as folded strap loop (3.1 mm wide, 2.3 mm deep, 0.70 mm wall, top 38.8 mm) with large ring OD 4.4 mm wire 0.80 mm whose top passes through the fold, chain 2x31 links wire 0.70 mm with YZ end links through the fold; middle glass near-black glossy with inner lens rim 1.25 mm inside, emblem triangle apex 22.7 base 10.5 half 4.5 circle c 14.1 r 4.4 line 0.45 cyan-violet glow. Gotchas: PIL fill of buffered LineString must clear interior rings (otherwise whole glass/lens is filled brown); hmesh with holes not watertight, use extrude_polygon for emblem with one zero-area sliver; job ~120 s, slowest front 61 s."
+  },
+  {
+   "id": "pendant-emblem-straight-p200",
+   "script": "docs/missions/h1-59/engine/job_p200.py",
+   "why": "P200 pendant: exact straight triangle (separate flat-capped segment strips), one straight vertical line and a true circle annulus with geometry checks (side dev <=0.10 mm, vertical <=0.10 mm, roundness <=0.05 mm, base tilt <=0.2 deg); emblem overlay with per-shape pixel gaps; lug photo-measured 1.75x4.85 mm proud 0.35 mm hole 0.26 mm overlapping bezel; bail folded strap loop rotated 20 deg to show fold and right opening, crown rounded across X via subdivided top, chain end links sideways through opening; bail silhouette photo vs render max dev <=0.15 mm. Gotcha: buffer of a closed line with mitre spikes the apex; use separate flat-capped segment strips. Extrude has no width-centre vertices; subdivide before warping the top crown."
   }
  ]
 }
