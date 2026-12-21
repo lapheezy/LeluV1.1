@@ -571,6 +571,67 @@ middlewares.use("/api/ai", (req, res) => {
   })();
 });
 
+// Neko new-session routes: the current public tunnel link, the live JPEG frame, and
+// the UI event log. All three are open and read/write only to this machine's session files.
+const NEKO_SESSION_DIR = process.env.NEKO_SESSION_DIR || "/tmp/neko-session";
+const NEKO_LINK_FILE = path.join(NEKO_SESSION_DIR, "public-link.txt");
+const NEKO_FRAME_FILE = path.join(NEKO_SESSION_DIR, "frame.jpg");
+const uiLog: { at: number; event: string; detail?: unknown }[] = [];
+function handleNekoSessionRoutes(req: IncomingMessage, res: ServerResponse): boolean {
+  const pathname = (req.url ?? "").split("?")[0];
+  if (pathname === "/api/public-link" && (req.method ?? "GET") === "GET") {
+    let link = "";
+    try { link = readFileSync(NEKO_LINK_FILE, "utf8").trim(); } catch { link = ""; }
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(JSON.stringify({ link: link || null, ok: Boolean(link) }));
+    return true;
+  }
+  if (pathname === "/neko/frame.jpg" && (req.method ?? "GET") === "GET") {
+    if (!existsSync(NEKO_FRAME_FILE)) {
+      res.statusCode = 503;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ ok: false, error: "no frame yet" }));
+      return true;
+    }
+    const stat = statSync(NEKO_FRAME_FILE);
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Content-Length", String(stat.size));
+    res.setHeader("Cache-Control", "no-store");
+    createReadStream(NEKO_FRAME_FILE).pipe(res);
+    return true;
+  }
+  if (pathname === "/api/ui-log") {
+    if ((req.method ?? "GET") === "GET") {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify({ ok: true, entries: uiLog.slice(-200) }));
+      return true;
+    }
+    if (req.method === "POST") {
+      void readRequestBody(req).then((body) => {
+        let event = "unknown";
+        let detail: unknown = undefined;
+        try {
+          const parsed = JSON.parse(body || "{}") as { event?: unknown; detail?: unknown };
+          if (typeof parsed.event === "string") event = parsed.event.slice(0, 200);
+          detail = parsed.detail;
+        } catch { event = body.slice(0, 200) || "empty"; }
+        uiLog.push({ at: Date.now(), event, detail });
+        if (uiLog.length > 500) uiLog.splice(0, uiLog.length - 500);
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify({ ok: true, count: uiLog.length }));
+      });
+      return true;
+    }
+  }
+  return false;
+}
+
 const accessGate = createAccessGate((key) => process.env[key], console.log, { runtime: "node-server" });
 const STARTED_AT = Date.now();
 const VERSION = (() => {
@@ -604,6 +665,7 @@ const server = createServer((req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "same-origin");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  if (handleNekoSessionRoutes(req, res)) return;
   accessGate.handle(req, res, () => {
     /*
      * `/api/health` answers with the SAME liveness JSON as `/healthz`.
