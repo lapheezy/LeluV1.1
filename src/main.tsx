@@ -9,6 +9,7 @@ import App from "./App";
 import "./App.css";
 import "./index.css";
 import Sentinel from "./core/sentinel/Sentinel";
+import { initUiEventLog } from "./core/UiEventLog";
 
 // Real runtime error observation — Sentinel already existed as the
 // system's error/event log (feeding CapabilityManifest and, from here
@@ -34,6 +35,8 @@ window.addEventListener("unhandledrejection", (event) => {
     { stack: reason instanceof Error ? reason.stack : undefined },
   );
 });
+
+initUiEventLog();
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(

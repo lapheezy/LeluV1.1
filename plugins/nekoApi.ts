@@ -8,7 +8,7 @@
 
 import net from "node:net";
 import { request as httpRequest } from "node:http";
-import { readFileSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, renameSync, statSync } from "node:fs";
 
 interface ConnectLikeReq {
   method?: string;
@@ -324,6 +324,51 @@ export function createNekoApi(env: EnvReader): {
       attachNekoProxy(middlewares, httpServer, env);
       // The client URL with the join credentials. With NEKO_PUBLIC_URL=/neko the
       // iframe joins through LÉLU's own origin (works on the phone preview port).
+      // Phone UI event log: one JSON line per tap/route error, capped at 2 MB with rotation.
+      middlewares.use("/api/ui-log", (req, res, next) => {
+        const file = env("LELU_UI_LOG_FILE") || "/tmp/lelu-ui-log.jsonl";
+        const method = req.method ?? "GET";
+        if (method === "GET") {
+          let lines: string[] = [];
+          try {
+            lines = readFileSync(file, "utf8").split("\n").filter(Boolean);
+          } catch {
+            lines = [];
+          }
+          const entries = lines.slice(-200).map((line) => { try { return JSON.parse(line) as unknown; } catch { return null; } }).filter((e) => e !== null);
+          sendJson(res, { ok: true, count: entries.length, entries });
+          return;
+        }
+        if (method === "POST") {
+          void readBody(req).then((body) => {
+            if (body.length > 64 * 1024) { sendJson(res, { ok: false, error: "log request is too large" }, 413); return; }
+            let raw: unknown;
+            try { raw = JSON.parse(body || "{}"); } catch { sendJson(res, { ok: false, error: "invalid JSON" }, 400); return; }
+            const src = raw && typeof raw === "object" ? (raw as { events?: unknown }).events : undefined;
+            const items: unknown[] = Array.isArray(src) ? src : Array.isArray(raw) ? raw : raw && typeof raw === "object" ? [raw] : [];
+            const clean = items.slice(0, 100).map((item) => {
+              const e = item as Record<string, unknown>;
+              const o: Record<string, unknown> = {};
+              const str = (k: string, max: number) => { if (typeof e[k] === "string" && e[k]) o[k] = (e[k] as string).slice(0, max); };
+              str("type", 24); str("label", 60); str("route", 160); str("from", 160); str("to", 160);
+              str("component", 80); str("error", 200); str("ts", 40);
+              if (typeof e.ms === "number" && Number.isFinite(e.ms)) o.ms = Math.round(e.ms);
+              for (const k of ["vw", "vh", "dpr"] as const) if (typeof e[k] === "number" && Number.isFinite(e[k])) o[k] = e[k];
+              return o;
+            }).filter((e) => Object.keys(e).length > 0);
+            if (clean.length > 0) {
+              try {
+                if (existsSync(file) && statSync(file).size > 2 * 1024 * 1024) renameSync(file, `${file}.1`);
+                appendFileSync(file, clean.map((e) => JSON.stringify(e)).join("\n") + "\n");
+              } catch { /* log write failure must not break the app */ }
+            }
+            sendJson(res, { ok: true, count: clean.length });
+          });
+          return;
+        }
+        next();
+      });
+
       middlewares.use("/api/neko/client", (req, res, next) => {
         if ((req.method ?? "GET") !== "GET") return next();
         const url = configuredUrl(env);
