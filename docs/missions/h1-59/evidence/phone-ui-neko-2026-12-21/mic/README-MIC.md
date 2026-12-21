@@ -138,3 +138,33 @@ End line: app turns recorded voice into words in the composer: NO (words came ba
 2. Record 16 kHz mono WAV if the server does not resample webm/opus, or confirm the server accepts audio/webm.
 3. Test against the real server endpoint when the preview host exposes it.
 4. Failure-path screenshot for "I could not hear words. Try again." not taken this pass.
+
+---
+
+# Pass 6 — words in composer, real server format, failure (2026-12-21)
+
+End line: words in composer yes, webm accepted unknown (server unreachable), failure message no (not captured).
+
+## 1. WORDS IN THE COMPOSER — PASS
+- `VoiceEngine` now offers a finished recorded transcript to the composer via `onComposerTranscript`; `ChatUniverse` sets its draft from it, focuses the message box, and the engine stops (mic off). The transcript is NOT committed as a turn.
+- Test at 390x844 dpr3 on the preview host: recogniser stubbed absent, synthetic pulsed stream, `/api/voice/status` and `/api/voice/stt` STUBBED (preview host real status was stt:false). Stub text `{"text":"hello LELU"}`.
+- States: "Asking for microphone permission…" -> "Listening — speak, then pause." -> "Hearing your words…" -> idle. Composer value: `"hello Lélu"` (the existing name normaliser rewrites LELU -> Lélu). Mic `active:false`.
+- Picture `stt-words-composer-390x844.png`: the words are visible in the message box, cursor after them, mic off, Send enabled. Matches.
+
+## 2. REAL SERVER, REAL FORMAT — NOT PROVEN
+- Captured real app request: `POST https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site/api/voice/stt`, `Content-Type: audio/webm;codecs=opus`, 27289 bytes. Saved the exact body to /tmp/clip.webm (27289 bytes).
+- `curl -X POST -H 'Content-Type: audio/webm' --data-binary @/tmp/clip.webm https://jbuww-15-204-142-8.free.pinggy.net/api/voice/stt` -> `HTTP_STATUS=000`, curl error 52 "Empty reply from server". `GET /api/voice/status` on the same host also returned 000/empty. The tunnel did not answer from this VM, so the server's acceptance of webm is NOT proven.
+- App still sends `audio/webm;codecs=opus` (MediaRecorder). No 16 kHz mono WAV recorder was added, because the server answer is unknown.
+
+## 3. FAILURE STATE — NOT CAPTURED
+- Code path: transcription failure sets "I could not hear words. Try again." and stops the session.
+- Attempted with `/api/voice/stt`, `/api/audio/transcriptions` and `**/audio/transcriptions` stubbed to 500. After 16 s the app stayed at "Listening — speak, then pause." with no error and mic active; no failure picture was produced. Mic was stopped manually afterwards (`active:false`).
+- `stt-failure-390x844.png` does NOT exist.
+
+## Typecheck
+- `npx tsc -b --force` exit 0, 0 errors.
+
+## What is left
+1. Confirm the real server URL is reachable, then POST the saved /tmp/clip.webm again; if webm is rejected, record 16 kHz mono WAV.
+2. Make the 500 path surface "I could not hear words. Try again." reliably and capture it.
+3. Inspect the failure picture when it exists.

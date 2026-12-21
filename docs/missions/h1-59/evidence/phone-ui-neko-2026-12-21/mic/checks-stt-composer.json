@@ -1,0 +1,45 @@
+{
+  "origin": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site",
+  "statusStubbed": true,
+  "sttStubbed": true,
+  "composerState": {
+    "active": "false",
+    "tone": "idle",
+    "status": "",
+    "retry": false,
+    "composer": "hello Lélu"
+  },
+  "captured": {
+    "url": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site/api/voice/stt",
+    "method": "POST",
+    "contentType": "audio/webm;codecs=opus",
+    "bytes": 27289
+  },
+  "states": [
+    "Asking for microphone permission…",
+    "Listening — speak, then pause.",
+    "Hearing your words…",
+    ""
+  ],
+  "composerOk": true,
+  "afterComposer": {
+    "active": "false",
+    "tone": "idle",
+    "status": "",
+    "retry": false,
+    "composer": "hello Lélu"
+  },
+  "fail": {
+    "shown": false,
+    "states": [
+      "Asking for microphone permission…",
+      "Listening — speak, then pause."
+    ],
+    "final": {
+      "active": "true",
+      "tone": "listening",
+      "status": "Listening — speak, then pause.",
+      "retry": false
+    }
+  }
+}

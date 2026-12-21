@@ -745,6 +745,7 @@ class VoiceEngine {
 
   private readonly stateListeners = new Set<StateListener>();
   private readonly interimListeners = new Set<InterimListener>();
+  private readonly composerTranscriptListeners = new Set<(text: string) => void>();
   private readonly turnListeners = new Set<TurnListener>();
   private readonly diagnosticsListeners = new Set<DiagnosticsListener>();
   private readonly utteranceListeners = new Set<UtteranceListener>();
@@ -945,6 +946,14 @@ class VoiceEngine {
     this.stateListeners.add(listener);
     return () => {
       this.stateListeners.delete(listener);
+    };
+  }
+
+  /** A finished recorded transcript, offered to the composer for the person to read, fix and send. */
+  onComposerTranscript(listener: (text: string) => void): () => void {
+    this.composerTranscriptListeners.add(listener);
+    return () => {
+      this.composerTranscriptListeners.delete(listener);
     };
   }
 
@@ -2119,6 +2128,16 @@ class VoiceEngine {
           return;
         }
         this.emitInterim("");
+        // Recorded transcription (server Whisper / Scribe): show the words in
+        // the composer so the person can read and fix them before sending.
+        if (provenance.source === "elevenlabs-scribe" || provenance.source === "groq-whisper") {
+          for (const listener of this.composerTranscriptListeners) {
+            try { listener(heard); } catch { /* listener must not break voice */ }
+          }
+          this.stopWhisperFallback();
+          this.stop();
+          return;
+        }
         // BARGE-IN on the recording path. The loop keeps listening while she
         // speaks; what it hears is either the user (she stops, their words
         // become the next turn) or her own voice coming back through the mic
