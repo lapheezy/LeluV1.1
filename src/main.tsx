@@ -35,11 +35,18 @@ window.addEventListener("unhandledrejection", (event) => {
   );
 });
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+const root = ReactDOM.createRoot(document.getElementById("root")!);
+root.render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
 );
+// Let the boot screen's inline watcher clear its timer and remove itself.
+try {
+  (window as unknown as { __leluMarkBooted?: () => void }).__leluMarkBooted?.();
+} catch {
+  /* boot watcher absent */
+}
 
 // PWA: register the service worker (app shell + Web Push) in production builds.
 // Base-aware so it also works when the app is served under a GitHub Pages

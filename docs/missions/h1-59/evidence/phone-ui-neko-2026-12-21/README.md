@@ -53,14 +53,14 @@ Controls box: x 12, y 193, w 366, h 463 (bottom 656). Composer bar: x 12, y 664,
 
 - The phone controls sheet is clipped at the bottom above the composer: rows below the fold are only reachable by scrolling, and the row at the fold is cut by 12 px. The weight row is not visible until scrolled. The fix was not applied or verified in this run.
 
-LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
+LIVE LINK (fallback only): https://rrjvb-51-81-166-86.run.pinggy-free.link
 
 
 ---
 
 # Run 3 — supervised tunnel and un-clipped chat sheet (2026-12-21 ~19:05–19:16 UTC)
 
-LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
+LIVE LINK (fallback only): https://rrjvb-51-81-166-86.run.pinggy-free.link
 
 The link above is live now. The tunnel supervisor is `deploy/neko/rootless/tunnel-supervisor.sh` (running in the background). It restarts the tunnel when it drops and writes the new URL to `/tmp/lelu-public-link.txt`, `live-link.txt` in this folder, and the LIVE LINK line in this README. The app exposes `GET /api/public-link` (reads that file), and the app page shows a "Live link" button at top left.
 
@@ -150,7 +150,7 @@ Every one of the 48 sheet buttons was scrolled fully into view inside the sheet 
 
 # Run 4 — Pinggy link (2026-12-21 from 19:32 UTC)
 
-LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
+LIVE LINK (fallback only): https://rrjvb-51-81-166-86.run.pinggy-free.link
 
 The link above is live now. It is served by Pinggy free through `deploy/neko/rootless/tunnel-supervisor.sh`. Vite allows the Pinggy hosts (`.run.pinggy-free.link`, `.free.pinggy.net`). The supervisor writes the live URL to `/tmp/lelu-public-link.txt`, `live-link.txt`, the LIVE LINK line in this README, and `GET /api/public-link`; the app shows a "Live link" button from it.
 
@@ -196,7 +196,7 @@ At the time of writing: 6 checks passed (HTTP 200), 0 failed, all on `https://tl
 
 # Run 5 — loading state, manifest, Pinggy phone pass (2026-12-21 ~19:42–19:48 UTC)
 
-LIVE LINK: https://tludb-51-81-166-86.run.pinggy-free.link
+LIVE LINK (fallback only): https://rrjvb-51-81-166-86.run.pinggy-free.link
 
 ## Loading state (fixed)
 `index.html` now ships an inline dark loading screen (spinner + "LÉLU is loading…") inside `#root` with its own `<style>` in `<head>`, so it shows from the first HTML byte until React replaces it on the first draw. Verified during a Vite restart: the HTML returned while Vite was compiling contains `lelu-boot` and "LÉLU is loading". Verified over the Pinggy link: the served HTML contains the same loader.
@@ -220,3 +220,43 @@ Pictures saved:
 - The 9-point elementFromPoint table over this Pinggy link for those views and thread rows is not in this run. The earlier sheet hit table (Run 3, 48/48 at 9/9 on both 390x844 and 375x667) still stands; the sheet was not changed.
 - Chat run "open freebuff in neko" with the reply text and Browser panel picture was not captured this run.
 - Right-hand provider rail at 1024 wide: I could not reproduce an overflow at 1024x768 (`document.documentElement.scrollWidth` = 1024; only off-screen decorative divs with no text). No fix applied.
+
+
+---
+
+# Run 6 — boot error screen, preview-host checks, first taps on preview host (2026-12-21 ~19:55–20:01 UTC)
+
+## How Heru opens the app from the Freebuff app
+1. Open this chat in the Freebuff iPhone app.
+2. Open the Browser / preview panel in the chat and open the preview app. It uses the owner's signed session, so the app, `/api/*` and the Neko frame all use the preview host's same origin.
+3. If it says the preview is private: open it from the Browser panel inside Freebuff while signed in as the project owner. Do not paste the preview URL into Safari or open it elsewhere; those have no signed session.
+
+The Pinggy link is only a fallback. It rotated at 19:56:03 UTC to https://rrjvb-51-81-166-86.run.pinggy-free.link and can drop again.
+
+## Fix 1 — boot screen no longer hangs (proven)
+`index.html` now watches the entry module and has a 12 second timer. If `/src/main.tsx` fails, it retries the module twice, then shows "LÉLU could not start. Check the connection." with a Reload button. `src/main.tsx` clears the timer and removes the boot screen after the first render.
+
+Proof on the preview host, 390x844, dpr 3:
+- `10-boot-error-preview-390x844.png` — `/src/main.tsx` blocked: error text shown, Reload button present (box 97x44 at 146,435).
+- `11-app-after-reload-preview-390x844.png` — module unblocked and page reloaded: app drawn and `#lelu-boot` removed.
+
+## Fix 2 — preview host works same origin
+Checked against Vite on :3002 with the preview host as `Host` header:
+- `/` → 200 text/html
+- `/api/neko/status` → 200, reachable true, Neko web client true
+- `/api/public-link` → 200 JSON (fallback link only)
+- `/neko/frame.jpg` → 200 image/jpeg
+- `POST /api/neko/navigate` `{"url":"https://freebuff.com/login"}` → 200 `{"ok":true,"detail":"opened in Neko: Sign in to Freebuff"}`
+- `/manifest.webmanifest` → 200 application/manifest+json
+
+Also loaded the app through `https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site/` in the signed Browser panel: 200, title "LÉLU".
+
+## Fix 3 — taps on preview host (390x844, dpr 3, touch on)
+- `12-plus-sheet-bottom-preview-390x844.png` — `+` tapped for real and sheet scrolled to bottom on the preview host.
+- Sheet 9-point elementFromPoint table on the preview host: 48 buttons, all 48 hit at 9/9 (no misses).
+- `13-chat-workspace-preview-390x844.png` — saved after tapping Chat workspace, but the follow-up inspection timed out; not verified as the workspace.
+
+## Not proven in this run (stopped at the 5 minute clock)
+- Chat workspace, Chat Universe, one chat variant with its thread list, an opened thread, Cosmos, workspace, Browser panel with Neko live, back to chat: no confirmed pictures.
+- 9-point table for the workspace tabs and thread rows: not done. Only the 48-button sheet table is done on the preview host.
+- Chat run "open freebuff in neko" with the reply text and Browser panel picture: not done this run.

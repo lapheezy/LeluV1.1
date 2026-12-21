@@ -27,6 +27,45 @@
   </head>
   <body>
     <div id="root"><div id="lelu-boot" role="status" aria-live="polite"><span class="boot-ring" aria-hidden="true"></span><span>LÉLU is loading…</span><small>The page comes up in a moment.</small></div></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.tsx" id="lelu-entry"></script>
+    <script>
+      (function () {
+        var done = false;
+        function boot() { return document.getElementById("lelu-boot"); }
+        function fail() {
+          if (done) return;
+          var b = boot();
+          if (!b) return;
+          b.innerHTML = '<span style="text-align:center;padding:0 20px;font-size:17px">LÉLU could not start. Check the connection.</span><button id="lelu-reload" type="button" style="margin-top:4px;padding:12px 24px;min-height:44px;border-radius:999px;border:0;background:#e879f9;color:#160428;font:600 15px system-ui,sans-serif;cursor:pointer">Reload</button>';
+          var r = document.getElementById("lelu-reload");
+          if (r) r.addEventListener("click", function () { location.reload(); });
+        }
+        window.__leluMarkBooted = function () {
+          done = true;
+          var b = boot();
+          if (b && b.parentNode) b.parentNode.removeChild(b);
+        };
+        setTimeout(fail, 12000);
+        var retries = 0;
+        function watch(el) {
+          el.addEventListener("error", function () {
+            if (done) return;
+            if (retries >= 2) { fail(); return; }
+            retries += 1;
+            var original = el.getAttribute("src") || "/src/main.tsx";
+            var clean = original.split("?")[0];
+            var next = document.createElement("script");
+            next.type = "module";
+            next.id = "lelu-entry-retry-" + retries;
+            next.src = clean + "?boot-retry=" + retries + "-" + Date.now();
+            watch(next);
+            el.parentNode.removeChild(el);
+            document.body.appendChild(next);
+          });
+        }
+        var entry = document.getElementById("lelu-entry");
+        if (entry) watch(entry);
+      })();
+    </script>
   </body>
 </html>
