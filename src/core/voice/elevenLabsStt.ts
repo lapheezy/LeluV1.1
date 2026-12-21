@@ -77,11 +77,12 @@ export async function transcribeWithElevenLabs(audio: Blob, language?: string): 
       method: "POST",
       headers: { "Content-Type": audio.type || "audio/webm" },
       body: audio,
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(10_000),
     });
   } catch (error) {
-    await gate.settle(reservation, { operation: "stt", ok: false, latencyMs: Date.now() - started, error: (error as Error).message });
-    throw new TranscriptionError(`ElevenLabs transcription unreachable: ${(error as Error).message}`);
+    const timeout = (error as Error)?.name === "TimeoutError" || (error as Error)?.name === "AbortError";
+    await gate.settle(reservation, { operation: "stt", ok: false, latencyMs: Date.now() - started, error: timeout ? "timeout after 10 s" : (error as Error).message });
+    throw new TranscriptionError(timeout ? "Speech to text timed out after 10 s." : `Speech to text unreachable: ${(error as Error).message}`);
   }
   const data = (await response.json().catch(() => ({}))) as {
     ok?: boolean; text?: unknown; model?: unknown; usage?: ReportedUsage; error?: unknown; upstreamStatus?: unknown;

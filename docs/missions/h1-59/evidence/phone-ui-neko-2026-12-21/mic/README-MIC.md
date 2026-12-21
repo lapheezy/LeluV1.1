@@ -168,3 +168,31 @@ End line: words in composer yes, webm accepted unknown (server unreachable), fai
 1. Confirm the real server URL is reachable, then POST the saved /tmp/clip.webm again; if webm is rejected, record 16 kHz mono WAV.
 2. Make the 500 path surface "I could not hear words. Try again." reliably and capture it.
 3. Inspect the failure picture when it exists.
+
+---
+
+# Pass 7 — STT failure handling and 500 capture (2026-12-21)
+
+End line: timeout fires UNKNOWN (not observed live), failure picture taken YES.
+
+## Change
+- `src/core/voice/elevenLabsStt.ts`: fetch timeout for `/api/voice/stt` set to 10 s (`AbortSignal.timeout(10_000)`); timeout is wrapped as a TranscriptionError.
+- `src/core/voice/VoiceEngine.ts`: a `TranscriptionError` (timeout, 4xx, 5xx, unreachable) is no longer retried through the slow Whisper relay; it goes straight to `onTranscriptionError`, which shows "I could not hear words. Try again.", stops the whisper loop and the session (mic off).
+- Format unchanged: no WAV recorder added.
+
+## 500 case — PASS
+- Stubbed `/api/voice/status` as `{stt:true}` and `/api/voice/stt` as HTTP 500; recogniser absent; synthetic pulsed stream; pressed mic in Chat Universe at 390x844 dpr3.
+- Real app request during the test: `POST .../api/voice/stt`, `Content-Type: audio/webm;codecs=opus`, 26323 bytes — the app still sends webm/opus.
+- States: "Asking for microphone permission…" -> "Listening — speak, then pause." -> "Hearing your words…" -> "I could not hear words. Try again." (with Try again button). Total 2477 ms from press to error.
+- State after error: `active:false`, `tone:error`, `retry:true`, composer empty. Mic off.
+- Picture `stt-failure-390x844.png`: Chat Universe panel, red-outlined mic-off button, a bubble "I could not hear words. Try again." with a "Try again" button above the composer, and a toast "Lélu Voice — I could not hear words. Try again.". The bubble is narrow (large words wrap over four lines) but no text overlaps; readable.
+
+## Timeout case — NOT OBSERVED
+- A never-answering `/api/voice/stt` stub (route handler that never fulfills) was tried twice; the cloud preview browser stalled before printing any timeout measurement (script hit its limit both times, no JSON written). The 10 s timeout code is in place and typechecked, but I did not see it fire live. No number for the timeout fire.
+
+## Typecheck
+- `npx tsc -b --force` exit 0, 0 errors.
+
+## What is left
+- Re-run the never-answering stub in a fresh browser tab and print the time until "I could not hear words. Try again." (expected about 10 s) and confirm the mic is off.
+- Optional: widen the error bubble at phone width so the text wraps less.

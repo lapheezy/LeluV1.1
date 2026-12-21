@@ -45,7 +45,7 @@ import {
   summarizeOutcomes,
   type TurnSpeechOutcome,
 } from "./speechOutcome";
-import { elevenLabsSttReady, transcribeWithElevenLabs } from "./elevenLabsStt";
+import { elevenLabsSttReady, transcribeWithElevenLabs, TranscriptionError } from "./elevenLabsStt";
 import UsageBudgetGate, { BudgetExhaustedError, budgetNotice } from "../observability/UsageBudgetGate";
 
 /* ---------------------------------------------------------
@@ -2011,7 +2011,7 @@ class VoiceEngine {
           provenance: { source: "elevenlabs-scribe", final: true, at: Date.now() },
         };
       } catch (error) {
-        if (error instanceof BudgetExhaustedError) throw error;
+        if (error instanceof BudgetExhaustedError || error instanceof TranscriptionError) throw error;
         console.warn("[VoiceEngine] ElevenLabs transcription failed; using Whisper.", (error as Error).message);
       }
     }
