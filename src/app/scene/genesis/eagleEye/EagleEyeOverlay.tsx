@@ -58,6 +58,7 @@ import {
   type ProjectedMarker,
 } from "./projection";
 import { WorldSvgLabelShield } from "../worldLabelGuard";
+import { getEarthViewState, subscribeEarthView } from "./earthView";
 
 const KINDS: Array<ActivityKind | "all"> = ["all", "chat", "agent", "job", "task", "error", "commit"];
 const STATES: Array<ActivityState | "all"> = ["all", "running", "waiting", "done", "failed"];
@@ -116,6 +117,7 @@ export default function EagleEyeOverlay() {
   const projectedArch = useArchProjection();
   const arch = useSyncExternalStore(subscribeArchitecture, getArchitectureSnapshot, getArchitectureSnapshot);
   const archUi = useSyncExternalStore(subscribeArchUi, getArchUi, getArchUi);
+  const earthView = useSyncExternalStore(subscribeEarthView, getEarthViewState, getEarthViewState);
   const [panelMode, setPanelMode] = useState<PanelMode>("none");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ActivityFilter>(DEFAULT_FILTER);
@@ -225,9 +227,25 @@ export default function EagleEyeOverlay() {
 
   if (windowOpen) return null;
 
+  // The Earth status caption shows while the camera is close to the secondary
+  // Earth and no panel is open (so it can never collide with a panel). While
+  // the viewer is on the Earth, the core's DOM markers step aside: the Earth's
+  // own Eagle Eye markers are real 3D geometry.
+  const earthFocused = earthView.zoomT > 0.15;
+  const showEarthCaption = earthFocused && panelMode === "none";
+
   return (
     <div
       data-lelu-eagle-eye-overlay
+      data-earth-zoom={earthView.zoomT.toFixed(2)}
+      data-earth-markers={earthView.markerCount}
+      data-earth-planes={earthView.planeCount}
+      data-earth-ships={earthView.shipCount}
+      data-earth-px={earthView.earthRadiusPx}
+      data-core-px={earthView.coreRadiusPx}
+      data-earth-activity={earthView.activityCount}
+      data-earth-source={earthView.source}
+      data-earth-freshness={earthView.freshness}
       style={{ position: "fixed", inset: 0, zIndex: 19, pointerEvents: "none", fontFamily: "inherit" }}
     >
       <WorldSvgLabelShield />
@@ -380,9 +398,49 @@ export default function EagleEyeOverlay() {
         </button>
       </div>
 
+      {/* Eagle Eye Earth source + freshness + counts while zoomed on the Earth. */}
+      {showEarthCaption ? (
+        <div
+          data-testid="eagle-eye-earth-status"
+          data-zoom={earthView.zoomT.toFixed(2)}
+          data-markers={earthView.markerCount}
+          data-planes={earthView.planeCount}
+          data-ships={earthView.shipCount}
+          data-earth-px={earthView.earthRadiusPx}
+          data-core-px={earthView.coreRadiusPx}
+          data-activity={earthView.activityCount}
+          data-source={earthView.source}
+          data-freshness={earthView.freshness}
+          data-time-scale={earthView.timeLabel}
+          title={`${earthView.source} — ${earthView.freshness} — ${earthView.timeLabel}`}
+          style={{
+            position: "fixed",
+            top: Math.round(readoutBottom + 8),
+            left: 12,
+            right: "auto",
+            maxWidth: "calc(100% - 24px)",
+            boxSizing: "border-box",
+            pointerEvents: "none",
+            zIndex: 5,
+            padding: "5px 10px",
+            borderRadius: 12,
+            border: "1px solid rgba(94,234,212,0.35)",
+            background: "rgba(2,8,23,0.78)",
+            color: "#ccfbf1",
+            fontSize: 10,
+            lineHeight: 1.35,
+            overflowWrap: "anywhere",
+          }}
+        >
+          <span style={{ fontWeight: 800, letterSpacing: "0.08em", color: "#5eead4" }}>◉ Eagle Eye Earth</span>
+          {" · "}
+          {earthView.markerCount} markers · {earthView.planeCount} planes · {earthView.shipCount} ships · {earthView.freshness}
+        </div>
+      ) : null}
+
       {/* Architecture nodes around the core. Small, colour-coded by layer;
           grey/dashed when unavailable; tap any node to inspect it. */}
-      {orderedNodes.map(({ marker, node }) => {
+      {!earthFocused && orderedNodes.map(({ marker, node }) => {
         const layer = ARCH_LAYERS[node.layer];
         const selected = archUi.selectedId === node.id;
         const statusColor = STATUS_COLOR[node.status];
@@ -437,7 +495,7 @@ export default function EagleEyeOverlay() {
       })}
 
       {/* Activity markers on / near the core. Only the marker button takes pointer events. */}
-      {orderedMarkers.map(({ marker, item }) => {
+      {!earthFocused && orderedMarkers.map(({ marker, item }) => {
         const color = item.kind === "error" || item.state === "failed" ? STATE_COLOR.failed : KIND_COLOR[item.kind];
         const selected = item.id === selectedId;
         return (
@@ -541,10 +599,54 @@ export default function EagleEyeOverlay() {
             </span>
             <button
               type="button"
+              data-testid="ee-fly-earth"
+              aria-label="Fly the camera to the secondary Earth"
+              onClick={() => window.dispatchEvent(new Event("eagle-eye-fly-earth"))}
+              style={{
+                marginLeft: "auto",
+                minHeight: 28,
+                padding: "3px 9px",
+                borderRadius: 999,
+                border: "1px solid rgba(94,234,212,0.5)",
+                background: "rgba(13,148,136,0.22)",
+                color: "#5eead4",
+                fontSize: 10,
+                fontWeight: 800,
+                cursor: "pointer",
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                fontFamily: "inherit",
+              }}
+            >
+              ◉ Earth
+            </button>
+            <button
+              type="button"
+              data-testid="ee-fly-core"
+              aria-label="Fly the camera back to the core"
+              onClick={() => window.dispatchEvent(new Event("eagle-eye-fly-core"))}
+              style={{
+                minHeight: 28,
+                padding: "3px 9px",
+                borderRadius: 999,
+                border: "1px solid rgba(103,232,249,0.4)",
+                background: "rgba(8,145,178,0.18)",
+                color: "#a5f3fc",
+                fontSize: 10,
+                fontWeight: 800,
+                cursor: "pointer",
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                fontFamily: "inherit",
+              }}
+            >
+              ◎ Core
+            </button>
+            <button
+              type="button"
               aria-label="Close Eagle Eye Core panel"
               onClick={() => setPanelMode("none")}
               style={{
-                marginLeft: "auto",
                 width: 30,
                 height: 30,
                 borderRadius: 999,

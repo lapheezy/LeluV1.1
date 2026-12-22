@@ -41,6 +41,7 @@ import {
   UnderwaterEffect,
   CountryBoundaryLayer,
 } from "./PlanetExplorer";
+import EagleEyeEarth3D from "../eagleEye/EagleEyeEarth3D";
 
 // ── Explosion particles ──
 
@@ -223,7 +224,18 @@ function ShockwaveRing({ active, progress }: { active: boolean; progress: number
 
 // ── HIGH-QUALITY EARTH PLANET ──
 
-export function TestPlanet() {
+export function TestPlanet({
+  center = [0, 1.15, 0],
+  scale = 1,
+  secondary = false,
+}: {
+  /** World position of the Earth centre. */
+  center?: [number, number, number];
+  /** Extra scale on top of the lifecycle scale (secondary Earth is small). */
+  scale?: number;
+  /** Secondary Earth: keeps the surface and adds Eagle Eye 3D, skips LOD/civ. */
+  secondary?: boolean;
+} = {}) {
   const groupRef = useRef<Group>(null);
   const surfaceRef = useRef<Mesh>(null);
   const cloudsRef = useRef<Mesh>(null);
@@ -267,6 +279,11 @@ export function TestPlanet() {
   // (see ./planetTextureSource — this was 1.8 s of synchronous boot work).
   const low = phoneBudgetActive();
   const texSize = low ? 512 : 1024;
+  // A secondary Earth is small on screen: a lighter sphere keeps the phone
+  // triangle budget and reads smoothly at ~70-150 px.
+  const surfaceSegments = secondary && low ? 16 : low ? 24 : 64;
+  const shellSegments = secondary && low ? 12 : low ? 16 : 48;
+  const lightSegments = secondary && low ? 12 : low ? 16 : 48;
   const surfaceTexture = useMemo(() => createPlanetTexture("earth", texSize, "rgb(15,60,120)"), [texSize]);
   const cloudTexture = useMemo(() => createPlanetTexture("clouds", texSize), [texSize]);
   const cityLightsTexture = useMemo(() => createPlanetTexture("cityLights", texSize), [texSize]);
@@ -349,9 +366,9 @@ export function TestPlanet() {
   });
 
   return (
-    <group position={[0, 1.15, 0]}>
+    <group position={center}>
       {/* Main planet group (scales with lifecycle) */}
-      <group ref={groupRef} scale={[planetScale, planetScale, planetScale]}>
+      <group ref={groupRef} scale={[planetScale * scale, planetScale * scale, planetScale * scale]}>
         {/* Surface sphere with procedural Earth texture */}
         {/*
           Segment counts are a MEASURED cost, not a taste.
@@ -363,8 +380,33 @@ export function TestPlanet() {
           and the terminator smooth at every camera distance the scene uses and
           removes roughly three quarters of that geometry.
         */}
-        <mesh ref={surfaceRef} renderOrder={150}>
-          <sphereGeometry args={[2.0, low ? 24 : 64, low ? 24 : 64]} />
+        <mesh
+          ref={surfaceRef}
+          renderOrder={150}
+          onClick={
+            secondary
+              ? (event) => {
+                  event.stopPropagation();
+                  window.dispatchEvent(new Event("eagle-eye-fly-earth"));
+                }
+              : undefined
+          }
+          onPointerOver={
+            secondary
+              ? () => {
+                  document.body.style.cursor = "pointer";
+                }
+              : undefined
+          }
+          onPointerOut={
+            secondary
+              ? () => {
+                  document.body.style.cursor = "default";
+                }
+              : undefined
+          }
+        >
+          <sphereGeometry args={[2.0, surfaceSegments, surfaceSegments]} />
           <meshStandardMaterial
             map={surfaceTexture}
             emissive={isSunset ? new Color(0.4, 0.15, 0.05) : new Color(0x050a15)}
@@ -379,7 +421,7 @@ export function TestPlanet() {
         {/* Cloud sphere */}
         {showClouds && (
           <mesh ref={cloudsRef} renderOrder={152}>
-            <sphereGeometry args={[2.03, low ? 16 : 48, low ? 16 : 48]} />
+            <sphereGeometry args={[2.03, shellSegments, shellSegments]} />
             <meshStandardMaterial
               map={cloudTexture}
               transparent
@@ -393,7 +435,7 @@ export function TestPlanet() {
         {/* City lights (visible on dark side) */}
         {showCityLights && (
           <mesh ref={cityLightsRef} renderOrder={153}>
-            <sphereGeometry args={[2.01, low ? 16 : 48, low ? 16 : 48]} />
+            <sphereGeometry args={[2.01, lightSegments, lightSegments]} />
             <meshBasicMaterial
               map={cityLightsTexture}
               transparent
@@ -407,7 +449,7 @@ export function TestPlanet() {
         {/* Night-side warm glow */}
         {showNightGlow && (
           <mesh ref={nightGlowRef} renderOrder={154}>
-            <sphereGeometry args={[2.06, low ? 12 : 32, low ? 12 : 32]} />
+            <sphereGeometry args={[2.06, secondary && low ? 10 : low ? 12 : 32, secondary && low ? 10 : low ? 12 : 32]} />
             <meshBasicMaterial
               color={new Color(0.8, 0.5, 0.2)}
               transparent
@@ -420,7 +462,7 @@ export function TestPlanet() {
 
         {/* Atmosphere (rim glow) */}
         <mesh ref={atmosphereRef} renderOrder={160}>
-          <sphereGeometry args={[2.2, low ? 16 : 40, low ? 16 : 40]} />
+          <sphereGeometry args={[2.2, secondary && low ? 12 : low ? 16 : 40, secondary && low ? 12 : low ? 16 : 40]} />
           <meshBasicMaterial
             color={atmosphereColor}
             transparent
@@ -450,7 +492,7 @@ export function TestPlanet() {
             detail sub-pixel at phone size. The planet surface, clouds,
             atmosphere and city lights stay; the tiny civilization meshes do
             not mount on a phone-sized measured device. */}
-        {!low && (
+        {!low && !secondary && (
           <>
             {/* 3D Cities (buildings on surface) */}
             <PlanetCities
@@ -491,16 +533,21 @@ export function TestPlanet() {
             <AtlantisWorld />
           </>
         )}
+
+        {/* Eagle Eye on the secondary Earth: 3D activity markers, links,
+            planes and ships moving along real routes. Same canvas, same
+            camera, no new context. */}
+        {secondary && <EagleEyeEarth3D radius={2.0} />}
       </group>
 
       {/* Camera-facing surface patch — streams biome/street LOD as you zoom in */}
-      {!low && <PlanetSurfaceLOD />}
+      {!low && !secondary && <PlanetSurfaceLOD />}
 
       {/* Real country border lines (streamed GeoJSON) at planet/continent scale */}
-      {!low && <CountryBoundaryLayer />}
+      {!low && !secondary && <CountryBoundaryLayer />}
 
       {/* Blue depth haze when the camera dives below the ocean surface */}
-      <UnderwaterEffect />
+      {!secondary && <UnderwaterEffect />}
 
       {/* Explosion effects (outside planet group, don't scale with it) */}
       <ExplosionParticles active={isExplosion} progress={(progress - 0.3) / 0.5} />
@@ -510,7 +557,10 @@ export function TestPlanet() {
           hemisphere clearly lit as the Earth (day side) while the far side stays
           dark for city lights and night glow. */}
       <directionalLight position={[6, 5, 8]} intensity={2.8} color="#fff4e6" />
-      <ambientLight intensity={isSunset ? 0.24 : 0.22} color="#4f78b8" />
+      {/* The secondary Earth is small and off to the side: a soft fill from the
+          viewer side keeps its oceans and continents readable at world view. */}
+      {secondary ? <directionalLight position={[-2, 3, 4]} intensity={1.7} color="#dbeafe" /> : null}
+      <ambientLight intensity={secondary ? 0.42 : isSunset ? 0.24 : 0.22} color="#4f78b8" />
     </group>
   );
 }

@@ -66,6 +66,9 @@ import {
   scaleFromDistance,
 } from "./cosmos/CosmosScales";
 
+import { getEarthWorld }
+  from "./eagleEye/earthView";
+
 import { useSpatialCamera }
   from "../spatial/useSpatialCamera";
 
@@ -323,7 +326,14 @@ export default function GenesisCameraController({
      * anything. Now it only runs near the planet it exists to serve, only when
      * no reveal or hand owns the camera, and only while it still has work.
      */
+    // While the viewer is looking at the secondary Eagle Eye Earth, the core
+    // planet-following drift must not pull the target back to the core.
+    const earth = getEarthWorld();
+    const viewingSecondaryEarth =
+      earth.radius > 0 &&
+      controls.target.distanceTo(earth.center) < controls.target.distanceTo(PLANET_CENTER);
     if (
+      !viewingSecondaryEarth &&
       !cameraHeld.current &&
       // M22.12 one flight at a time: a flight owns the target until it lands.
       !cameraFlightActive() &&

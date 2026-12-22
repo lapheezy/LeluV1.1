@@ -7,7 +7,7 @@
  * ==========================================================
  */
 
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useRef } from "react";
 import { Group } from "three";
 
@@ -19,8 +19,11 @@ import CoreMemoryVeins from "./CoreMemoryVeins";
 import CoreAtmosphere from "../systems/CoreAtmosphere";
 import CosmosPhaseLight from "../systems/CosmosPhaseLight";
 import CosmicField from "./CosmicField";
+import LifeEvolutionVisualizer from "./LifeEvolutionVisualizer";
+import GenesisCore from "../materials/GenesisCore";
 
 import { TestPlanet } from "./DebugPlanet";
+import { EARTH_SCALE, earthLocalCenter } from "../eagleEye/earthPlacement";
 import EagleEyeArchitecture3D from "../eagleEye/EagleEyeArchitecture3D";
 
 import { useGenesisScene } from "../useGenesisScene";
@@ -38,6 +41,10 @@ export default function GenesisRenderer() {
   void renderProfile;
   const low = phoneBudgetActive();
   const coreGroupRef = useRef<Group>(null);
+  // Portrait keeps the secondary Earth below the core; wide screens put it
+  // to the right. The core stays the main object on every screen.
+  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height));
+  const earthCenter = earthLocalCenter(aspect);
   // The SCENE context, which never changes identity.
   //
   // This read `engineRuntime` from useGenesis(), whose value is rebuilt
@@ -83,9 +90,15 @@ export default function GenesisRenderer() {
       </group>
 
       <group ref={coreGroupRef} name="BlueGenesisCore" position={[0, 1.15, 0]}>
-        {/* The Earth surface is the visible Core body in the Genesis world.
-            The old plasma-cell shader mesh is not drawn on top of it; the
-            glow ring, orbit lines and emission keep the LÉLU Core identity. */}
+        {/* The transforming LÉLU Core is the main object of the screen: the
+            ONE morphing shader body (ocean/plasma/electric/crystal/halo/bio),
+            its internal life motes, glow ring, orbit lines and emission. */}
+        <GenesisCore>
+          {/* Internal life motes: 24 small meshes, kept off the lower scene
+              budget (phone / measured-slow desktop) so the core stays the
+              hero inside the triangle and draw-call budget. */}
+          {!low && <LifeEvolutionVisualizer />}
+        </GenesisCore>
         <CoreOrbitalRings />
         <CoreEmission />
         <CoreAtmosphere />
@@ -95,8 +108,9 @@ export default function GenesisRenderer() {
         <CosmosPhaseLight />
       </group>
 
-      {/* ═══ TEST PLANET — lifecycle-connected, surrounds Core (r=2.0 vs Core r=0.9) ═══ */}
-      <TestPlanet />
+      {/* ═══ EAGLE EYE EARTH — secondary, smaller globe beside the core.
+              Zooming in on it shows 3D Eagle Eye markers, planes and ships. ═══ */}
+      <TestPlanet center={earthCenter} scale={EARTH_SCALE} secondary />
 
       {/* Authored spatial objects — the live SpatialSceneGraph drawn with
           this same renderer, in the default Genesis world as well as v2. */}
