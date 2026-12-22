@@ -1,0 +1,230 @@
+{
+  "tag": "before",
+  "windowMs": 5031,
+  "totalSelfMs": 5340,
+  "topSelf": [
+    {
+      "fn": "(idle) @ :0",
+      "selfMs": 4638
+    },
+    {
+      "fn": "(program) @ :0",
+      "selfMs": 414
+    },
+    {
+      "fn": "getBoundingClientRect @ :0",
+      "selfMs": 38
+    },
+    {
+      "fn": "zd @ boot-vendor-D3SdoWg1.js:9",
+      "selfMs": 9
+    },
+    {
+      "fn": "update @ index-CXuDo0Yz.js:2",
+      "selfMs": 8
+    },
+    {
+      "fn": "nl @ boot-vendor-D3SdoWg1.js:8",
+      "selfMs": 8
+    },
+    {
+      "fn": "now @ :0",
+      "selfMs": 8
+    },
+    {
+      "fn": "Vx @ boot-vendor-D3SdoWg1.js:4118",
+      "selfMs": 7
+    },
+    {
+      "fn": "setItem @ :0",
+      "selfMs": 7
+    },
+    {
+      "fn": "print @ index-CXuDo0Yz.js:525",
+      "selfMs": 6
+    },
+    {
+      "fn": "b7 @ index-CXuDo0Yz.js:1356",
+      "selfMs": 6
+    },
+    {
+      "fn": "iK @ index-CXuDo0Yz.js:1009",
+      "selfMs": 6
+    },
+    {
+      "fn": "update @ index-CXuDo0Yz.js:296",
+      "selfMs": 6
+    },
+    {
+      "fn": "Qe @ boot-vendor-D3SdoWg1.js:4125",
+      "selfMs": 5
+    },
+    {
+      "fn": "(garbage collector) @ :0",
+      "selfMs": 5
+    },
+    {
+      "fn": "runCycle @ index-CXuDo0Yz.js:747",
+      "selfMs": 4
+    },
+    {
+      "fn": "get @ index-CXuDo0Yz.js:2",
+      "selfMs": 4
+    },
+    {
+      "fn": "g @ spatialPresence-Bd3BDr0l.js:1",
+      "selfMs": 4
+    },
+    {
+      "fn": "clear @ :0",
+      "selfMs": 4
+    },
+    {
+      "fn": "fetch @ :0",
+      "selfMs": 4
+    },
+    {
+      "fn": "sn @ boot-vendor-D3SdoWg1.js:4125",
+      "selfMs": 3
+    },
+    {
+      "fn": "(anon) @ index-CXuDo0Yz.js:1009",
+      "selfMs": 3
+    },
+    {
+      "fn": "querySelectorAll @ :0",
+      "selfMs": 3
+    },
+    {
+      "fn": "observe @ index-CXuDo0Yz.js:1355",
+      "selfMs": 2
+    },
+    {
+      "fn": "lq @ index-CXuDo0Yz.js:1038",
+      "selfMs": 2
+    }
+  ],
+  "topTotal": [
+    {
+      "fn": "(root) @ :0",
+      "totalMs": 5340
+    },
+    {
+      "fn": "(idle) @ :0",
+      "totalMs": 4638
+    },
+    {
+      "fn": "(program) @ :0",
+      "totalMs": 414
+    },
+    {
+      "fn": "D @ boot-vendor-D3SdoWg1.js:1",
+      "totalMs": 120
+    },
+    {
+      "fn": "_u @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 96
+    },
+    {
+      "fn": "ud @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 96
+    },
+    {
+      "fn": "ku @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 62
+    },
+    {
+      "fn": "Au @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 62
+    },
+    {
+      "fn": "Oc @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 57
+    },
+    {
+      "fn": "So @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 41
+    },
+    {
+      "fn": "s @ domProbes-C2wE2Zt5.js:1",
+      "totalMs": 39
+    },
+    {
+      "fn": "dc @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 38
+    },
+    {
+      "fn": "getBoundingClientRect @ :0",
+      "totalMs": 38
+    },
+    {
+      "fn": "i @ domProbes-C2wE2Zt5.js:1",
+      "totalMs": 37
+    },
+    {
+      "fn": "(anon) @ domProbes-C2wE2Zt5.js:1",
+      "totalMs": 37
+    },
+    {
+      "fn": "Ru @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 34
+    },
+    {
+      "fn": "vu @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 34
+    },
+    {
+      "fn": "runCycle @ index-CXuDo0Yz.js:747",
+      "totalMs": 23
+    },
+    {
+      "fn": "update @ index-CXuDo0Yz.js:296",
+      "totalMs": 23
+    },
+    {
+      "fn": "(anon) @ EngineTick-SN0McKBO.js:1",
+      "totalMs": 23
+    },
+    {
+      "fn": "(anon) @ index-CXuDo0Yz.js:317",
+      "totalMs": 23
+    },
+    {
+      "fn": "u @ EngineTick-SN0McKBO.js:1",
+      "totalMs": 23
+    },
+    {
+      "fn": "Ai @ boot-vendor-D3SdoWg1.js:4125",
+      "totalMs": 18
+    },
+    {
+      "fn": "nl @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 18
+    },
+    {
+      "fn": "Bu @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 18
+    },
+    {
+      "fn": "_l @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 18
+    },
+    {
+      "fn": "update @ index-CXuDo0Yz.js:2",
+      "totalMs": 16
+    },
+    {
+      "fn": "runCycle @ index-CXuDo0Yz.js:772",
+      "totalMs": 16
+    },
+    {
+      "fn": "(anon) @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 15
+    },
+    {
+      "fn": "ml @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 14
+    }
+  ],
+  "longTasks": null
+}

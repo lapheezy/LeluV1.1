@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ args: ["--no-sandbox","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"] });
+const ctx = await browser.newContext({ viewport:{width:1024,height:659} });
+await ctx.addInitScript(() => { try { localStorage.setItem("lelu.lelu.auth.skipped.v1","true"); } catch {} });
+const page = await ctx.newPage();
+await page.goto("http://127.0.0.1:4173/", { waitUntil:"domcontentloaded" });
+await page.waitForTimeout(8000);
+const info = await page.evaluate(() => [...document.querySelectorAll("canvas")].map(c => { let p=c, chain=[]; for(let i=0;i<5&&p;i++){chain.push(p.tagName+"."+String(p.className).slice(0,40)+"#"+(p.id||"")); p=p.parentElement;} const r=c.getBoundingClientRect(); return { size:[c.width,c.height], rect:[Math.round(r.width),Math.round(r.height)], style:c.getAttribute("style")?.slice(0,140), parentStyle:c.parentElement?.getAttribute("style")?.slice(0,140), chain, data:Object.fromEntries(Object.entries(c.dataset)) }; }));
+console.log(JSON.stringify(info,null,1));
+console.log("profiles", await page.evaluate(() => [...document.querySelectorAll("[data-render-profile]")].map(e => e.getAttribute("data-render-profile"))));
+console.log("phonebudget? canvas hidden?", await page.evaluate(() => ({ bodyClass: document.body.className, rootAttrs: [...document.documentElement.attributes].map(a => a.name+"="+a.value) })));
+await browser.close();
