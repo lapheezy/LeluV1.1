@@ -1,0 +1,38 @@
+{
+  "id": "eagle-eye-earth-audit",
+  "title": "Audit and design the Eagle Eye Earth-to-street mission without building it",
+  "why": "The Earth-to-street mission needs a verified baseline, a licence-first repo gate, a compatibility matrix and an integration design before any camera layer is written. This procedure records the order and the read-only checks.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "baseline",
+      "title": "Write the baseline before any change",
+      "kind": "note",
+      "why": "Record branch, full HEAD SHA, `git status --porcelain`, and resolve H1.23: `git show -s --format='%H%n%ci%n%s' b9c55008`, `git merge-base --is-ancestor b9c55008 HEAD`, `git branch -r --contains b9c55008`, `git cat-file -t`, and check none of this branch's commits touch its files. State what CORE and Eagle Eye do today."
+    },
+    {
+      "id": "repo-gate",
+      "title": "Judge each repo from its licence file, manifests and source",
+      "kind": "note",
+      "why": "GitHub API `/repos/<owner>/<name>` for spdx_id, pushed_at, stars, archived; `/git/trees/<branch>?recursive=1`; raw `package.json`, `requirements.txt`, `LICENSE`, and the actual adapter/status/cache files. Never the README. Record 404s as REJECT (unverifiable). Check conflicts: LangChain/LangGraph, Anthropic, mandatory paid API."
+    },
+    {
+      "id": "feed-check",
+      "title": "Read-only real feed check, no auth bypass",
+      "kind": "note",
+      "why": "curl the official FL511 paths (`/`, `/cctv`, `/map`, POST `/List/GetData/Cameras`, `/map/Cctv/1`) and record the status code (403 CloudFront here). Query the public ArcGIS mirror FeatureServer (count, counties, roads, sample rows with lat/lon/IMAGE/TIMESTAMP max). Fetch each IMAGE URL with curl headers and record HTTP code, content-type, bytes, Last-Modified; refetch one after 20 s and compare SHA-1. Probe Mapillary without a token and KartaView's public API. Save raw output under `docs/audits/.../evidence/`."
+    },
+    {
+      "id": "design",
+      "title": "Write the design against the existing CORE files",
+      "kind": "note",
+      "why": "Zoom ladder from altitude on the one Three.js camera; geohash-prefix index and cluster-by-level; viewport query flow; status state machine from our own probes only (historical labelled separately, never live); street viewer as an overlay layer; KartaView then Mapillary; existing `earth.*` tools on `EarthCore` vs new `EarthCameraTools`; cache TTLs; exact files under src/core/earth/cameras, plugins/earthCamerasApi.ts, server.ts, eagleEye/earth. List only-Heru questions (Cesium, basemap source, FL511 list source, Mapillary token, street viewer placement, snapshot-only acceptance)."
+    },
+    {
+      "id": "commit-and-stop",
+      "title": "Commit audit + matrix + design + journal + playbook as one step, push, then stop",
+      "kind": "note",
+      "why": "Run `npx tsc -b --force` (docs only should still exit 0), commit with the why-style message and footer, `cloud_git push` branch `freebuff/eagle-eye-core`, and end the turn with the baseline SHAs, decisions, feed result, commits, shot paths and the design questions."
+    }
+  ]
+}
