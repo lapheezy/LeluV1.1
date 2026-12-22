@@ -26,6 +26,7 @@ import { parseSpatialNavCommand } from "../../../core/router/spatialNavCommand";
 import { parseAvatarPresenceCommand } from "../../../core/router/avatarPresenceCommand";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import { dispatchBrowserGoto } from "./GenesisChatSurface";
+import { cameraOwner } from "./cameraOwnership";
 import {
   flyCosmosScale,
   scaleFromPhrase,
@@ -689,6 +690,10 @@ export default class ExplorationController {
   }
 
   private navigateToWaypoint(index: number): void {
+    // A framed view (e.g. the Eagle Eye Earth zoom) is a cinematic claim: the
+    // ambient waypoint timer must not fly the camera away from it. The claim
+    // lasts until the user takes the camera (cameraOwnership.ts).
+    if (cameraOwner() === "cinematic") return;
     const wp = WAYPOINTS[index];
     if (!wp) return;
     this.dispatchNavigate(
