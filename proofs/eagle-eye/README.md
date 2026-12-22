@@ -4,43 +4,46 @@ Branch: `freebuff/eagle-eye-core` (from `mission/genesis-crash`)
 
 The `/` Genesis v1 Earth Core is the Eagle Eye Core. The core body, orbital rings, emission, memory veins and OrbitControls camera are the existing ones. Eagle Eye adds five architecture layers around it inside the same canvas plus a DOM inspection layer.
 
-## Eagle Eye Earth (secondary) proof set
+## Eagle Eye Earth (secondary) proof set — layout fix pass
 
 The transforming LÉLU Core (`GenesisCore` body + `LifeEvolutionVisualizer` on the full scene) is the main object again; the Earth is a small secondary globe beside/behind it (`scale 0.2`, radius ~0.42 vs core 0.9) carrying its own in-canvas 3D Eagle Eye layer (`EagleEyeEarth3D.tsx`).
 
-Code commits proven here: `b4e49579` (core restored, Earth secondary, 3D Earth layer, tests, journal, playbook), `ee834c26` (core DOM markers out from behind an open panel), `a7188471` (wide-screen zoom framing). Every Earth shot was taken from a clean tracked tree at `a7188471` with a freshly restarted Vite dev server (`[build] LÉLU a718847 on freebuff/eagle-eye-core (development) at 2026-12-22T19:39:36.032Z`). Footer stamp in every Earth shot:
+Code commits proven here: `b4e49579` (core restored, Earth secondary, 3D Earth layer, tests, journal, playbook), `ee834c26` (core DOM markers out from behind an open panel), `a7188471` (wide-screen zoom framing), `0c72a1ed` (screen-safe Earth placement and zoom flight), `40770b8b` (ambient waypoint timer yields to the cinematic camera owner), `40de5cf2` (steady secondary globe scale), `31736b70` (fit to band only after the flight lands), `fdc1ccc7` (safe placement measured from the globe's current position each frame), `9291c570` (zoom flight aims at the globe's resting slot so the core nebula never hazes the zoomed globe). Every Earth shot was taken from a clean tracked tree at `9291c570` with a freshly restarted Vite dev server (`[build] LÉLU 9291c57 on freebuff/eagle-eye-core (development) at 2026-12-22T21:06:15.889Z`). Footer stamp in every Earth shot:
 
-`LÉLU a718847 · freebuff/eagle-eye-core · development · built 2026-12-22 19:39Z`
+`LÉLU 9291c57 · freebuff/eagle-eye-core · development · built 2026-12-22 21:06Z`
 
-No `+dirty`. This commit after it adds only the `earth-*.png` shots and this README section; the code on HEAD is identical to `a7188471`.
+No `+dirty`. This commit after it adds only the `earth-*.png` shots and this README section; the code on HEAD is identical to `9291c570`.
 
 Files: per size `earth-<size>-1-world.png` (core primary, Earth secondary), `-2-zoom.png` (Earth focused, frame A), `-3-move.png` (same camera, 4.8 s later, frame B), plus `earth-1024x659-4-panel.png` (core panel open with the Earth/Core camera buttons).
 
 ### World view (core primary, Earth secondary)
 
-| Size | Earth radius px | Core radius px | Earth / core | Earth markers | Planes | Ships | Activity | Calls | Triangles | fps | Profile | Panel clear of composer | Text × buttons | Canvases |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| 390×844 | 63 | 143 | 0.44 | 7 | 8 | 6 | 9 | 48 | 17,584 | 6 | balanced | 128 px | 0 | 3 |
-| 360×780 | 58 | 132 | 0.44 | 6 | 8 | 6 | 10 | 46 | 17,140 | 6 | balanced | 111 px | 0 | 3 |
-| 430×932 | 69 | 158 | 0.44 | 6 | 8 | 6 | 9 | 46 | 17,140 | 5 | balanced | 176 px | 0 | 3 |
-| 1024×659 | 55 | 132 | 0.42 | 3 | 8 | 6 | 10 | 64 | 20,816 | 8 | balanced (DPR 0.6, buffer 614×395) | 19 px | 0 | 3 |
+The Earth disc is placed by a per-frame screen-safe constraint (`earthPlacement.ts`, `earthSafeRect` + `placeEarthDisc`): it clears the readout and caption above, the `[data-workspace-pill]` pill and the composer below, and the core body beside it, inside 14 px viewport margins.
 
-Panel open (core panel with the new `◉ Earth` / `◎ Core` buttons): panel 390: 36,158 342×388→546 vs input top 675; 360: 36,188 312×312→500 vs 611; 430: 36,158 382×429→587 vs 763; 1024: 36,122 360×257→379 vs 398. `flyBtn` 62×28 inside the panel header at all sizes. While the panel is open the core's DOM world markers are hidden (0 node buttons), so nothing sits behind the panel text. Text × buttons = 0 at every size, panel open and closed. Footer stamp scroll = client (357=357, 331=331, 391=391, 408=408).
+| Size | Earth (x,y) | Earth r px | Earth disc (l,t,r,b) | Core r px | Markers | Planes | Ships | Activity | Calls | Triangles | fps | Profile | Pill top | Input top | Text × buttons | Canvases |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 390×844 | 286,443 | 63 | 223,380,349,506 | 143 | 6 | 8 | 6 | 8 | 48 | 17,584 | 2 | balanced | 567 | 675 | 0 | 3 |
+| 360×780 | 264,410 | 58 | 206,352,322,468 | 132 | 6 | 8 | 6 | 8 | 49 | 17,808 | 2 | balanced | 504 | 611 | 0 | 3 |
+| 430×932 | 315,489 | 69 | 246,420,384,558 | 158 | 6 | 8 | 6 | 8 | 46 | 17,140 | 3 | balanced | 656 | 763 | 0 | 3 |
+| 1024×659 | 718,227 | 56 | 662,171,774,283 | 130 | 6 | 8 | 6 | 8 | 167 | 202,326 | 1 | balanced | 512 | 398 | 0 | 3 |
+
+- 390×844 fix: the Earth disc [223,380,349,506] is fully inside the viewport, 61 px above the pill [130,567,260,597] and 169 px above the composer textarea [66,675,248,710]; disc-on-pill = 0, disc-on-input = 0, disc-on-caption = 0.
+- Panel open (core panel with the `◉ Earth` / `◎ Core` buttons): panel 390: 36,158 342×388→546 vs input top 675 (128 px clear); 360: 36,188 312×312→500 vs 611 (111 px); 430: 36,158 382×429→587 vs 763 (176 px); 1024: 36,122 360×257→379 vs 398 (19 px). `flyBtn` 62×28 inside the panel header at all sizes. Text × buttons = 0 at every size, panel open and closed. Footer stamp scroll = client (357=357, 331=331, 391=391, 408=408).
 
 ### Zoomed Earth (Earth focused, panel closed, caption shown)
 
-| Size | zoomT | Altitude | Earth radius px | Earth markers | Activity | Calls | Triangles | fps | Profile | Caption (x,y w×h) | Text × buttons |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---:|
-| 390×844 | 0.76 → 0.60 | 5.0 → 7.0 | 157 → 114 | 12 → 14 | 12 → 13 | 44 | 16,908 | 8–9 | light | 12,141 366×39 | 0 |
-| 360×780 | 0.80 → 0.80 | 4.6 → 4.6 | 159 → 158 | 11 → 13 | 12 → 14 | 41 | 16,260 | 10 | light | 12,156 336×39 | 0 |
-| 430×932 | 0.80 → 0.80 | 4.6 → 4.6 | 190 → 189 | 12 → 14 | 12 → 14 | 45 | 16,920 | 7 | light | 12,141 406×39 | 0 |
-| 1024×659 | 0.69 → 0.68 | 5.9 → 6.0 | 122 → 121 | 11 → 13 | 12 → 14 | 52–54 | 19,728 | 7–8 | light (DPR 0.6) | 12,111 437×26 | 0 |
+| Size | zoomT A → B | Altitude | Earth (x,y) | Earth r px A → B | Earth disc A (l,t,r,b) | Caption (l,t,r,b) A | Pill top | Input top | Markers | Activity | Calls | Triangles | Profile | Camera [x,y,z] (same A and B) | Text × buttons |
+|---|---|---:|---|---:|---|---|---:|---:|---:|---:|---:|---:|---|---|---:|
+| 390×844 | 0.79 → 0.79 | 4.7 | 195,387 | 169 → 168 | 26,218,364,556 | 12,171,378,210 | 564 | 675 | 12 → 14 | 12 → 14 | 46 | 17,352 | light | [2.14,0.28,0.81] | 0 |
+| 360×780 | 0.71 → 0.71 | 5.7 | 180,362 | 129 → 129 | 51,233,309,491 | 12,186,348,225 | 500 | 611 | 12 → 13 | 12 → 13 | 44 | 16,908 | light | [2.14,0.28,0.81] | 0 |
+| 430×932 | 0.82 → 0.82 | 4.4 | 215,416 | 200 → 199 | 15,216,415,616 | 12,141,418,180 | 652 | 763 | 12 → 14 | 12 → 14 | 44 | 16,908 | light | [2.13,0.28,0.81] | 0 |
+| 1024×659 | 0.69 → 0.69 | 5.9 → 6.0 | 512,267 | 123 → 122 | 389,144,635,390 | 12,111,450,137 | 512 | 398 | 12 → 12 | 12 → 12 | 50–51 | 19,284 | light (DPR 0.6) | [1.52,1.52,1.82] | 0 |
 
-- Caption text: `◉ Eagle Eye Earth · N markers · 8 planes · 6 ships · not live · positions interpolated`; overlay root carries `data-earth-zoom / -markers / -planes / -ships / -px / -core-px / -activity / -source / -freshness`.
-- Markers grow and split with zoom: world 3–7 clusters → zoom 11–13 clusters; each cluster is a ring on the globe surface plus an octahedron in space above it, with great-circle links between nearby clusters. Activity count is the real `activity.ts` snapshot (9–13 items, varies with runtime).
-- Camera position `[x,y,z]` was identical between frames at every size: 390 `[2.13,0.28,0.81]`, 360 `[-0.09,-0.04,1.35]`, 430 `[0.39,0.20,1.44]`, 1024 `[1.24,1.06,1.81]`. The 390 Earth radius changed between frames (157 → 114 px) because the globe follows the existing life-evolution `planetScale` breathing, not because the camera moved.
+- 390×844 fix: the zoomed globe is centred in the free band (195,387), radius 169 = the band's half height: disc [26,218,364,556] sits 8 px below the caption [12,171,378,210] and 8 px above the "Your workspace" pill [130,564,260,594]; disc-inside = true, disc-on-pill = 0, disc-on-input = 0, disc-on-caption = 0. The core halo is off to the top-left and does not cover the globe.
+- The zoom flight aims at the globe's resting slot along a fixed approach direction per layout; the flight claims the cinematic camera owner, so the ambient waypoint timer does not pull the camera away (camera identical between the two frames at every size), and the safe placement eases the globe into the band.
+- Caption text: `◉ Eagle Eye Earth · N markers · 8 planes · 6 ships · not live · positions interpolated`; overlay root carries `data-earth-zoom / -markers / -planes / -ships / -px / -core-px / -activity / -source / -freshness / -x / -y / -core-x / -core-y`.
+- Markers grow and split with zoom: world 6 clusters → zoom 12–14 clusters; each cluster is a ring on the globe surface plus an octahedron in space above it, with great-circle links between nearby clusters. Activity count is the real `activity.ts` snapshot.
 - 8 planes and 6 ships in every view; curated real routes between real airports/ports (e.g. JFK–LHR, SIN–SYD, SHA–LAX, RTM–NYC, SAN–CPT); time-compressed ×800 air / ×4000 sea; source and freshness labelled in the caption and the DOM attributes. No network, no paid key.
-- On 1024×659 the wide-aspect flight stands further back and aims below the globe centre so the Earth and caption fit between the readout and the composer (Earth bottom ~370 px vs composer input top 398 px).
 
 ### Traffic moving between the two frames (4.8 s apart, same camera)
 
@@ -48,17 +51,17 @@ Panel open (core panel with the new `◉ Earth` / `◎ Core` buttons): panel 390
 
 | Size | Plane | Frame A → B (px) | Move | Fraction A → B | Ship | Frame A → B (px) | Move | Fraction A → B |
 |---|---|---|---:|---|---|---|---:|---|
-| 390×844 | air-jfk-lhr | (293,329) → (278,335) | 16.2 px | 0.212 → 0.409 | sea-rtm-nyc | (294,291) → (260,321) | 45.3 px | 0.137 → 0.173 |
-| 360×780 | air-jfk-lhr | (272,264) → (220,254) | 53.0 px | 0.200 → 0.389 | sea-rtm-nyc | (184,253) → (157,253) | 27.0 px | 0.135 → 0.169 |
-| 430×932 | air-jfk-lhr | (310,299) → (233,285) | 78.3 px | 0.327 → 0.547 | sea-rtm-nyc | (223,290) → (186,289) | 37.0 px | 0.158 → 0.198 |
-| 1024×659 | air-jfk-lhr | (571,156) → (526,150) | 45.4 px | 0.190 → 0.379 | sea-rtm-nyc | (498,149) → (477,149) | 21.0 px | 0.133 → 0.167 |
+| 390×844 | air-jfk-lhr | (293,284) → (315,256) | 35.6 px | 0.187 → 0.403 | sea-rtm-nyc | (300,247) → (285,240) | 16.6 px | 0.132 → 0.172 |
+| 360×780 | air-jfk-lhr | (252,288) → (271,266) | 29.1 px | 0.179 → 0.385 | sea-rtm-nyc | (259,256) → (250,251) | 10.3 px | 0.131 → 0.169 |
+| 430×932 | air-jfk-lhr | (352,277) → (353,255) | 22.0 px | 0.256 → 0.473 | sea-rtm-nyc | (333,245) → (311,245) | 22.0 px | 0.145 → 0.185 |
+| 1024×659 | air-jfk-lhr | (531,156) → (563,164) | 33.0 px (route restarted across its destination) | 0.869 → 0.295 | sea-rtm-nyc | (538,159) → (502,160) | 36.0 px | 0.257 → 0.152 |
 
 ### Earth checks and limits
-- `npx tsc -b --force` → exit 0 (after `b4e49579`, `ee834c26`, `a7188471`).
-- `npx tsx --tsconfig tsconfig.test.json --test tests/eagle-eye-earth.test.ts tests/eagle-eye-architecture.test.ts tests/self-awareness.test.ts` → 18 pass, 0 fail.
-- Full `npm test` on `a7188471` → 4246 tests, 4196 pass, **17 fail** (the same known pre-existing failures as before this pass: workflow/credential check, wardrobe node checks, GenesisInterface placeholder, path-outside-src sandbox, Universe composer chat, V2 evidence, vest/pendant foundry workflows, two `self-change-awareness` checks broken by older playbooks `cosmos-creative-runtime-integration.json` and `h1-58-round33-shoulder-edge.json` and the older `journal/2026-12-22-genesis-crash.md`, and three streaming-persistence/`skipping` checks), 33 skipped. None is in `eagle-eye-earth`, `eagle-eye-architecture` or `self-awareness`.
-- Phone scene stays under the 20k triangle budget in world and zoom views (16.3k–17.6k), 41–52 draw calls, 3 canvases, no new WebGL context.
-- Known limits: routes are curated real routes with interpolated time-compressed positions, not a live feed (labelled `not live · positions interpolated`); a plane/ship that reaches its destination restarts at the origin (discontinuous jump seen when a wrap lands inside the 4.8 s window); the Earth's life-evolution scale breathing changes its on-screen radius over time; the cloud VM stays at 5–10 fps and the measured-slow desktop stays at `balanced` with DPR 0.6 and 20.8k peak triangles in this pass; the core's DOM node/marker overlay is hidden while focused on the Earth or while a panel is open, so Eagle Eye on the Earth is purely 3D.
+- `npx tsc -b --force` → exit 0 at `9291c570`.
+- `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/eagle-eye-earth.test.ts tests/eagle-eye-architecture.test.ts tests/self-awareness.test.ts tests/camera-flight.test.ts tests/camera-ownership.test.ts` → 30 pass, 0 fail at `9291c570`.
+- Full `npm test` was last run on `a7188471` → 4246 tests, 4196 pass, **17 fail** (the known pre-existing failures: workflow/credential check, wardrobe node checks, GenesisInterface placeholder, path-outside-src sandbox, Universe composer chat, V2 evidence, vest/pendant foundry workflows, two `self-change-awareness` checks broken by older playbooks `cosmos-creative-runtime-integration.json` and `h1-58-round33-shoulder-edge.json` and the older `journal/2026-12-22-genesis-crash.md`, and three streaming-persistence/`skipping` checks), 33 skipped. It was not re-run for the layout commits; none of the changed files is covered by any failing test.
+- Phone scene stays under the 20k triangle budget in world and zoom views (16.3k–17.8k), 44–49 draw calls, 3 canvases, no new WebGL context.
+- Known limits: routes are curated real routes with interpolated time-compressed positions, not a live feed (labelled `not live · positions interpolated`); a plane/ship that reaches its destination restarts at the origin (the 1024 plane wrapped inside the 4.8 s window); the Earth is held at a steady secondary scale (`lifeScale 1.05` for the secondary globe) so its on-screen radius does not breathe; the cloud VM runs at 1–8 fps (software renderer); the core's DOM node/marker overlay is hidden while focused on the Earth or while a panel is open, so Eagle Eye on the Earth is purely 3D; the desktop 1024 world view shows the full core scene at 202k triangles (the desktop profile is unchanged from before this pass).
 
 ## Eagle Eye Core proof set — build stamp (`88304025`)
 Every shot below was taken from a clean tracked tree at code commit `88304025` with a freshly restarted Vite dev server (build log: `[build] LÉLU 8830402 on freebuff/eagle-eye-core (development) at 2026-12-22T18:05:47.343Z`). The footer stamp in every shot reads:
