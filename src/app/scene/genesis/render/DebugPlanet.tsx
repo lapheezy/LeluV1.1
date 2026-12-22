@@ -500,7 +500,7 @@ export function TestPlanet({
   });
 
   return (
-    <group ref={safeRef} position={center}>
+    <group ref={safeRef} position={center} userData={{ __earthBase: center }}>
       {/* Main planet group (scales with lifecycle) */}
       <group ref={groupRef} scale={[lifeScale * scale, lifeScale * scale, lifeScale * scale]}>
         {/* Surface sphere with procedural Earth texture */}

@@ -259,6 +259,18 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       const center = new Vector3();
       node.updateWorldMatrix(true, false);
       node.getWorldPosition(center);
+      // Frame the Earth at its resting slot, not where the screen-safe
+      // placement has currently nudged it: while the camera roams, that nudge
+      // can leave the globe beside or inside the core's nebula, so the flight
+      // would end with the core haze in front of the globe.
+      let host: Object3D | null = node.parent;
+      while (host && !host.userData.__earthBase) host = host.parent;
+      const baseSlot = host?.userData.__earthBase as [number, number, number] | undefined;
+      if (host && host.parent && baseSlot) {
+        center.set(baseSlot[0], baseSlot[1], baseSlot[2]);
+        host.parent.updateWorldMatrix(true, false);
+        host.parent.localToWorld(center);
+      }
       const scale = new Vector3();
       node.getWorldScale(scale);
       const worldRadius = radius * scale.x;
