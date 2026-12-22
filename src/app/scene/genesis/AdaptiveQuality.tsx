@@ -104,7 +104,8 @@ export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) 
     // A wide desktop measured slow reuses the low scene; it may also drop its
     // drawing buffer below DPR_MIN (to 0.6) so the fill cost fits that scene.
     // A narrow phone keeps its own floor untouched.
-    const floor = mobile ? DPR_MIN : phoneBudgetActive() ? Math.min(DPR_MIN, 0.6) : DPR_MIN;
+    const narrow = typeof window !== "undefined" && window.innerWidth <= 720;
+    const floor = mobile || narrow ? DPR_MIN : phoneBudgetActive() ? Math.min(DPR_MIN, 0.6) : DPR_MIN;
     let next = dpr.current;
     if (slow.current >= 2) next = Math.max(floor, dpr.current - 0.25);
     else if (fast.current >= 4) next = Math.min(DPR_MAX, dpr.current + 0.25);
