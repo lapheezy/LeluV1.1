@@ -93,9 +93,11 @@ export function WorldSvgLabelShield() {
         const r = b.getBoundingClientRect();
         return r.width > 10 && r.height > 10 && getComputedStyle(b).visibility !== "hidden";
       });
-      const labels = document.querySelectorAll<SVGTextElement>("svg text");
+      const labels = document.querySelectorAll<HTMLElement>("svg text, .lelu-visual-interface div, .lelu-visual-interface span, .lelu-visual-interface p");
       for (const el of labels) {
+        const isSvgText = el instanceof SVGElement;
         if (el.closest("button") || el.closest("[data-world-label-guard]")) continue;
+        if (!isSvgText && (el.children.length > 0 || (el.textContent || "").trim().length < 2)) continue;
         const r = el.getBoundingClientRect();
         let hide = false;
         if (r.width > 0 && r.height > 0) {
