@@ -2,8 +2,8 @@
 date: 2026-12-22
 title: "The real H1-59 pendant and vest now live in the Cosmos, and the light Cosmos runs at 60 fps"
 by: Freebuff
-commits: [8d08b5a0, a067d4f2]
-playbooks: []
+commits: 8d08b5a0, a067d4f2
+playbooks:
 ---
 
 Heru asked for two things after the backup and self-engineering pass: the real

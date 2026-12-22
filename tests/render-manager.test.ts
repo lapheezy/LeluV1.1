@@ -322,7 +322,7 @@ test("the world animates only when the device can AND the budget allows", () => 
   assert.match(scene, /const canPaintAtAll = !softwareGL \|\| Boolean\(perfWorld\);/);
   assert.match(
     scene,
-    /const frameloop: Frameloop = paintWorld\s*\?\s*budgetedFrameloop\s*:\s*staticWorld\s*\?\s*"demand"\s*:\s*"never";/,
+    /const frameloop: Frameloop = paintWorld\s*\?\s*budgetedFrameloop\s*:\s*(?:staticWorld \|\| assetWorld|staticWorld)\s*\?\s*"demand"\s*:\s*"never";/,
     "the frameloop stays derived from the budget, never from a literal",
   );
 });

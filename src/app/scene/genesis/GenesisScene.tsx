@@ -711,16 +711,19 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
    */
   const forceWorld = Boolean(perfWorld);
   const showAssets = assetObjects > 0;
-  const canPaintAtAll = !softwareGL || Boolean(perfWorld) || showAssets;
-  const paintWorld = canPaintAtAll && (forceWorld || (profile !== "light" && !(softwareGL && showAssets)));
+  const canPaintAtAll = !softwareGL || Boolean(perfWorld);
+  const paintWorld = canPaintAtAll && (forceWorld || profile !== "light");
   // `demand` only where the BUDGET would let it paint at all: a covered or
   // hidden world stays "never", because the budget remains the one authority
   // on suspending. This changes the cadence, never the right to draw.
   // (Freebuff M17 COE WP06: take the frames away from a slow machine, not the world.)
-  const staticWorld = canPaintAtAll && (measuredLight || (showAssets && profile === "light")) && budgetedFrameloop !== "never";
+  const staticWorld = canPaintAtAll && measuredLight && budgetedFrameloop !== "never";
+  /* Real H1-59 objects in the Cosmos on a software renderer: paint one frame
+     per change (demand), never a continuous loop. */
+  const assetWorld = softwareGL && showAssets && budgetedFrameloop !== "never";
   const frameloop: Frameloop = paintWorld
     ? budgetedFrameloop
-    : staticWorld
+    : staticWorld || assetWorld
       ? "demand"
       : "never";
   // Adaptive resolution: the ratio starts device-appropriate and follows

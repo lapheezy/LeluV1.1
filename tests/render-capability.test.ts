@@ -342,9 +342,15 @@ test("the scene re-reads capability on viewport and orientation changes, coalesc
     scene,
     /const staticWorld = canPaintAtAll && measuredLight && budgetedFrameloop !== "never";/,
   );
+  // Real H1-59 objects on a software renderer paint on demand, still only
+  // when the budget would let the world paint at all.
   assert.match(
     scene,
-    /const frameloop: Frameloop = paintWorld\s*\?\s*budgetedFrameloop\s*:\s*staticWorld\s*\?\s*"demand"\s*:\s*"never";/,
+    /const assetWorld = softwareGL && showAssets && budgetedFrameloop !== "never";/,
+  );
+  assert.match(
+    scene,
+    /const frameloop: Frameloop = paintWorld\s*\?\s*budgetedFrameloop\s*:\s*(?:staticWorld \|\| assetWorld|staticWorld)\s*\?\s*"demand"\s*:\s*"never";/,
   );
   assert.match(scene, /readRenderOverride\(window\.location\.search\)/, "the override is configuration");
   assert.ok(CAPABILITY_RECHECK_MS > 0);
