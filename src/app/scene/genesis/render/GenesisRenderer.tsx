@@ -21,6 +21,7 @@ import CosmosPhaseLight from "../systems/CosmosPhaseLight";
 import CosmicField from "./CosmicField";
 
 import { TestPlanet } from "./DebugPlanet";
+import EagleEyeArchitecture3D from "../eagleEye/EagleEyeArchitecture3D";
 
 import { useGenesisScene } from "../useGenesisScene";
 import SpatialLayer from "../spatial/SpatialLayer";
@@ -83,6 +84,9 @@ export default function GenesisRenderer() {
         <CoreOrbitalRings />
         <CoreEmission />
         <CoreAtmosphere />
+        {/* Eagle Eye: layered 3D architecture around the existing core.
+            Same canvas, same camera, light geometry only. */}
+        <EagleEyeArchitecture3D />
         <CosmosPhaseLight />
       </group>
 

@@ -2,9 +2,10 @@
  * ==========================================================
  * EAGLE EYE — CORE PROJECTION STORE
  *
- * Screen positions for activity markers around the Earth core,
- * written by the in-canvas probe (same WebGL context, no new
- * renderer) and read by the DOM overlay. Plain store, no React.
+ * Screen positions for activity markers and architecture
+ * nodes around the Earth core, written by the in-canvas probe
+ * (same WebGL context, no new renderer) and read by the DOM
+ * overlay. Plain store, no React.
  * ==========================================================
  */
 
@@ -39,6 +40,31 @@ export function subscribeProjection(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
+  };
+}
+
+let archNodes: ProjectedMarker[] = [];
+const archListeners = new Set<() => void>();
+
+export function setProjectedArchNodes(next: ProjectedMarker[]): void {
+  archNodes = next;
+  for (const listener of archListeners) {
+    try {
+      listener();
+    } catch {
+      /* contained */
+    }
+  }
+}
+
+export function getProjectedArchNodes(): ProjectedMarker[] {
+  return archNodes;
+}
+
+export function subscribeArchProjection(listener: () => void): () => void {
+  archListeners.add(listener);
+  return () => {
+    archListeners.delete(listener);
   };
 }
 
