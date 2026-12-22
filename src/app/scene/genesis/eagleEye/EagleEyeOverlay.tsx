@@ -230,17 +230,18 @@ export default function EagleEyeOverlay() {
 
   if (windowOpen) return null;
 
-  // The Earth status caption shows while the camera is close to the body or
-  // while the ONE body is in its EARTH or MERGED look, and no panel is open
-  // (so it can never collide with a panel). In those looks the core's DOM
-  // markers step aside: the Eagle Eye markers on the body are real 3D geometry.
-  const earthFocused = earthView.zoomT > 0.15;
+  // The Earth status caption shows while the ONE body is in its EARTH or
+  // MERGED look and no panel is open (so it can never collide with a panel).
+  // In those looks the core's DOM markers step aside: the Eagle Eye markers
+  // on the body are real 3D geometry on the same mesh. (The Earth is no longer
+  // a second, smaller globe, so the old "zoomT" test no longer decides this:
+  // the body is the core itself and is always large in view.)
   const bodyOnEarth = bodyView.mode !== "core";
-  const showEarthCaption = (earthFocused || bodyOnEarth) && panelMode === "none";
+  const showEarthCaption = bodyOnEarth && panelMode === "none";
   // Core DOM markers step aside while an Eagle Eye panel is open: the panel
   // sits over the world, so marker buttons behind its text would only peek
   // through the translucent surface and read as overlaps.
-  const coreMarkersHidden = earthFocused || panelMode !== "none" || bodyOnEarth;
+  const coreMarkersHidden = panelMode !== "none" || bodyOnEarth;
 
   return (
     <div

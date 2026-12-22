@@ -485,8 +485,12 @@ export default class GenesisCoreMaterial extends ShaderMaterial {
           // Merged: the living core energy reads through the Earth surface
           // (peaks between the two ends, zero at pure core and pure earth).
           float mergeBand = clamp(4.0 * earthMix * (1.0 - earthMix), 0.0, 1.0);
-          vec3 mergedGlow = (uGlowColor * 0.62 + plasmaHot * plasmaHeat * 0.85 + oceanLight * caustic * 0.35) * (0.40 + fresnel * 0.55);
-          color = mix(color, earthCol, earthMix);
+          // Merged reads as the Earth first: the surface takes over quickly so
+          // the continents stay readable, then the core's living light sits on
+          // top as veins and a limb halo instead of washing the globe out.
+          float earthWeight = smoothstep(0.0, 0.72, earthMix);
+          vec3 mergedGlow = (uGlowColor * 0.30 + plasmaHot * plasmaHeat * 0.38 + oceanLight * caustic * 0.22) * (0.22 + fresnel * 0.9);
+          color = mix(color, earthCol, earthWeight);
           color += mergedGlow * mergeBand;
 
           // Gentle HDR compression, then a saturation lift so blended states
