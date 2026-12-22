@@ -233,6 +233,10 @@ export default function EagleEyeOverlay() {
   // own Eagle Eye markers are real 3D geometry.
   const earthFocused = earthView.zoomT > 0.15;
   const showEarthCaption = earthFocused && panelMode === "none";
+  // Core DOM markers step aside while an Eagle Eye panel is open: the panel
+  // sits over the world, so marker buttons behind its text would only peek
+  // through the translucent surface and read as overlaps.
+  const coreMarkersHidden = earthFocused || panelMode !== "none";
 
   return (
     <div
@@ -440,7 +444,7 @@ export default function EagleEyeOverlay() {
 
       {/* Architecture nodes around the core. Small, colour-coded by layer;
           grey/dashed when unavailable; tap any node to inspect it. */}
-      {!earthFocused && orderedNodes.map(({ marker, node }) => {
+      {!coreMarkersHidden && orderedNodes.map(({ marker, node }) => {
         const layer = ARCH_LAYERS[node.layer];
         const selected = archUi.selectedId === node.id;
         const statusColor = STATUS_COLOR[node.status];
@@ -495,7 +499,7 @@ export default function EagleEyeOverlay() {
       })}
 
       {/* Activity markers on / near the core. Only the marker button takes pointer events. */}
-      {!earthFocused && orderedMarkers.map(({ marker, item }) => {
+      {!coreMarkersHidden && orderedMarkers.map(({ marker, item }) => {
         const color = item.kind === "error" || item.state === "failed" ? STATE_COLOR.failed : KIND_COLOR[item.kind];
         const selected = item.id === selectedId;
         return (
