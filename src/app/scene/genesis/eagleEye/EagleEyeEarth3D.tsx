@@ -264,7 +264,13 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       const dir = camera.position.clone().sub(center);
       if (dir.lengthSq() < 1e-6) dir.set(0, 0.15, 1);
       dir.normalize();
-      const pos = center.clone().addScaledVector(dir, worldRadius * 4.6);
+      // Wide screens have less free height between the readout and the chat
+      // bar, so stand a little further back and aim below the globe centre to
+      // sit it in that band (portrait keeps the closer, centred framing).
+      const wide = window.innerWidth / Math.max(1, window.innerHeight) > 1.2;
+      const dist = worldRadius * (wide ? 5.9 : 4.6);
+      const drop = wide ? dist * 0.11 : 0;
+      const pos = center.clone().addScaledVector(dir, dist);
       // A deliberate view of the Earth holds the camera: the autonomous
       // ambient drift must not fly away from it right after arrival.
       claimCinematicCamera();
@@ -272,7 +278,7 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
         new CustomEvent("cosmos-navigate", {
           detail: {
             pos: { x: pos.x, y: pos.y, z: pos.z },
-            lookAt: { x: center.x, y: center.y, z: center.z },
+            lookAt: { x: center.x, y: center.y - drop, z: center.z },
           },
         }),
       );
