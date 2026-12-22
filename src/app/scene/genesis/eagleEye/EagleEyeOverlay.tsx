@@ -57,6 +57,7 @@ import {
   subscribeProjection,
   type ProjectedMarker,
 } from "./projection";
+import { WorldSvgLabelShield } from "../worldLabelGuard";
 
 const KINDS: Array<ActivityKind | "all"> = ["all", "chat", "agent", "job", "task", "error", "commit"];
 const STATES: Array<ActivityState | "all"> = ["all", "running", "waiting", "done", "failed"];
@@ -229,6 +230,7 @@ export default function EagleEyeOverlay() {
       data-lelu-eagle-eye-overlay
       style={{ position: "fixed", inset: 0, zIndex: 19, pointerEvents: "none", fontFamily: "inherit" }}
     >
+      <WorldSvgLabelShield />
       <style>{
         "@keyframes ee-pulse{0%,100%{box-shadow:0 0 0 0 rgba(103,232,249,0.55)}50%{box-shadow:0 0 0 7px rgba(103,232,249,0)}}" +
         ".ee-marker{transition:transform 90ms linear}" +

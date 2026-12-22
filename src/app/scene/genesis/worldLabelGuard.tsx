@@ -72,3 +72,50 @@ export default function WorldLabelGuard({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/**
+ * World SVG labels (the VisualInterface overlay) also sit in the world layer.
+ * Hide a label while it overlaps the fixed UI band, an open Eagle Eye panel,
+ * or any visible button, so no world text ever sits behind a button. Icons
+ * inside buttons are skipped, and style is restored as soon as it is clear.
+ */
+export function WorldSvgLabelShield() {
+  useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    const tick = (time: number) => {
+      raf = requestAnimationFrame(tick);
+      if (time - last < 120) return;
+      last = time;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const buttons = Array.from(document.querySelectorAll<HTMLElement>("button")).filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.width > 10 && r.height > 10 && getComputedStyle(b).visibility !== "hidden";
+      });
+      const labels = document.querySelectorAll<SVGTextElement>("svg text");
+      for (const el of labels) {
+        if (el.closest("button") || el.closest("[data-world-label-guard]")) continue;
+        const r = el.getBoundingClientRect();
+        let hide = false;
+        if (r.width > 0 && r.height > 0) {
+          if (isInFixedUiBand(r, vw, vh)) hide = true;
+          else {
+            for (const b of buttons) {
+              const c = b.getBoundingClientRect();
+              if (r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1) {
+                hide = true;
+                break;
+              }
+            }
+          }
+        }
+        const next = hide ? "hidden" : "visible";
+        if (el.style.visibility !== next) el.style.visibility = next;
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return null;
+}
