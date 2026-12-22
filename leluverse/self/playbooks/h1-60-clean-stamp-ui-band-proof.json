@@ -14,7 +14,7 @@
       "id": "label-band-guard",
       "title": "Hide drei Html world labels while their live rectangle overlaps fixed chrome",
       "kind": "note",
-      "why": "Wrap world labels in WorldLabelGuard. Each 60 ms rAF check compares the label rect with the header/readout strip, the bottom composer strip (narrow and wide limits), and the live rects of the Eagle Eye panels. Set visibility hidden and pointer-events none while blocked; restore when clear. This changes no camera or scene content."
+      "why": "Wrap world labels in WorldLabelGuard. Each 60 ms rAF check compares the label rect with the header/readout strip, the bottom composer strip (narrow and wide limits), and the live rects of the Eagle Eye panels. Set visibility hidden and pointer-events none while blocked; restore when clear. WorldSvgLabelShield does the same for svg text and leaf .lelu-visual-interface HUD text that overlaps any visible button or fixed UI band. This changes no camera or scene content."
     },
     {
       "id": "slow-desktop-reuses-low-scene",
@@ -26,7 +26,7 @@
       "id": "full-readout-and-dynamic-panel",
       "title": "Let the now line wrap in full and position panels from the readout's measured bottom",
       "kind": "note",
-      "why": "No ellipsis or line clamp on the now line; count gets flex-shrink 0 and max-content width. ResizeObserver publishes readout bottom; panel top = max(122, bottom + 10), panel max-height = 100dvh - (top + 280), and marker suppression uses the same top."
+      "why": "No ellipsis or line clamp on the now line; count gets flex-shrink 0 and max-content width. ResizeObserver publishes readout bottom; panel top = max(122, bottom + 10), panel max-height = 100dvh - (top + 280), and marker suppression uses the same top. BuildStamp font is clamp(6.8px, 2vw, 9px) so the full stamp fits at 360 and 390."
     },
     {
       "id": "live-dom-layout-proof",

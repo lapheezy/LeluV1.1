@@ -2,7 +2,7 @@
 date: 2026-12-22
 title: "Eagle Eye proof pass: clean build stamp, world labels out of the UI band, slow-desktop lean scene, full phone readout"
 by: Freebuff
-commits: []
+commits: ["044c29ba", "ef2f83c0", "f554f89b", "88304025"]
 playbooks: ["h1-60-clean-stamp-ui-band-proof"]
 ---
 
@@ -30,9 +30,16 @@ Verification so far (cloud VM, Chromium, ANGLE Intel UHD, dev build):
 - 1024×659, clean base: readout 12,62 863×41, now "Waiting · Engineering" client = scroll = 821×15, count "9/9", panel 36,122 360×257 (bottom 379) vs composer input top 398 → 19 px clear.
 - Phone budget is unchanged for narrow screens (same low branches as before; no new layer, context, camera or agent).
 
+Follow-up fixes in this same pass:
+- `src/app/BuildStamp.tsx`: the footer stamp was 408 px wide in `white-space: nowrap` and clipped at 360/390. Font size is now `clamp(6.8px, 2vw, 9px)`, so the full label fits at 360 (331 px box, scroll = client), 390 (357 px), 430 (391 px) and desktop (408 px).
+- `AdaptiveQuality.tsx`: the 0.6 DPR floor is only for a wide lean desktop; narrow viewports (≤720 px) and mobile keep `DPR_MIN` (0.75 on mobile).
+- `worldLabelGuard.tsx`: added `WorldSvgLabelShield`, mounted in `EagleEyeOverlay`. Every 120 ms it hides SVG world labels (`svg text`) and leaf `.lelu-visual-interface` HUD text that overlap a fixed UI band, an open Eagle Eye panel, or any visible button, and restores them when clear. This removed the last 8 (360) and 4 (1024) live-DOM text-behind-button hits found by the proof check.
+- Final clean proof build: code commit `88304025` (pushed), tracked tree clean, Vite restarted at 18:05:47 UTC, log `[build] LÉLU 8830402 on freebuff/eagle-eye-core`. All 15 `eagle-core-*` shots retaken at stamp `LÉLU 8830402 · freebuff/eagle-eye-core · development · built 2026-12-22 18:05Z` (no `+dirty`). A later evidence-only commit adds the PNGs and `proofs/eagle-eye/README.md`; code is unchanged.
+- Final numbers: 390×844 36 calls/15,064 tris/fps 7–17, now 174×75 = scroll, count 41×13, panel bottom 561 vs input 675 (113 clear), overlaps 0; 360×780 37 calls/15,592 tris/fps 6–12, panel 500 vs 611 (111 clear); 430×932 37 calls/15,288 tris/fps 5–10, panel 602 vs 763 (161 clear); 1024×659 52–56 calls/17,656–18,784 tris, DPR 0.6 (614×395), fps 4–13 (final 10), panel 379 vs input 398 (19 clear), overlaps 0.
+
 Known limits:
 - The VM GPU/ANGLE is the bottleneck; the lean desktop reaches 6–12 fps, not 60. On a capable desktop the profile never leaves `full`, so the full scene stays.
 - The low scene composes fewer leaves and skips portals/deep cosmos on a measured-slow desktop; that is the intended trade for frame rate.
 - A full clean-stamp proof retake and final phone fps numbers are recorded in the proof commit that adds the shots.
 
-Files: `src/app/scene/genesis/worldLabelGuard.tsx`, `phoneBudget.ts`, `AdaptiveQuality.tsx`, `GenesisController.tsx`, `render/GenesisRenderer.tsx`, `cosmos/CosmosLayer.tsx`, `cosmos/CosmosRooms3D.tsx`, `eagleEye/EagleEyeOverlay.tsx`, `spatial/SpatialPortals.tsx`; this journal; `leluverse/self/playbooks/h1-60-clean-stamp-ui-band-proof.json`.
+Files: `src/app/scene/genesis/worldLabelGuard.tsx`, `phoneBudget.ts`, `AdaptiveQuality.tsx`, `GenesisController.tsx`, `render/GenesisRenderer.tsx`, `cosmos/CosmosLayer.tsx`, `cosmos/CosmosRooms3D.tsx`, `eagleEye/EagleEyeOverlay.tsx`, `spatial/SpatialPortals.tsx`, `src/app/BuildStamp.tsx`; this journal; `leluverse/self/playbooks/h1-60-clean-stamp-ui-band-proof.json`.
