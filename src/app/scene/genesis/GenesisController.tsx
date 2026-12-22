@@ -28,6 +28,8 @@ import GenesisRenderer
 
 import GenesisCameraController
   from "./GenesisCameraController";
+import EagleEyeProbe
+  from "./eagleEye/EagleEyeProbe";
 
 const CosmosLayer = lazy(() => import("./cosmos/CosmosLayer"));
 const InterfaceSceneLayer = lazy(() => import("./interface/InterfaceSceneLayer"));
@@ -52,6 +54,10 @@ export default function GenesisController() {
     );  return (
     <>
       <GenesisRenderer />
+
+      {/* Eagle Eye: projects current activity onto the existing core.
+          Draws nothing; uses the same canvas and camera. */}
+      <EagleEyeProbe />
 
       <GenesisPlayground navigator={navigator} />
       <GenesisWorkspace navigator={navigator} />

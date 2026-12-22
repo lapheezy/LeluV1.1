@@ -67,6 +67,9 @@ import useVisual
 import CosmosSkyBackdrop
   from "./CosmosSkyBackdrop";
 
+import EagleEyeOverlay
+  from "./eagleEye/EagleEyeOverlay";
+
 import { useUniverseOpen }
   from "./chat/universe/universeOpen";
 
@@ -763,6 +766,10 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
           </ReactSuspense>
         </CoreHoldGesture>
       </div>
+
+      {/* Eagle Eye over the OG core: activity markers, now readout and
+          filter. A DOM layer only — the camera path is untouched. */}
+      <EagleEyeOverlay />
 
       {/* Phase indicator so the user can see lifecycle transitions */}
       <CosmosPhaseHUD />
