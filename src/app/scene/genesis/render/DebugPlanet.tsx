@@ -426,7 +426,10 @@ export function TestPlanet({
     if (!rect) return;
     const s = safeScratch;
     parent.updateWorldMatrix(true, false);
-    s.base.set(center[0], center[1], center[2]);
+    // Work from where the Earth IS (not the base centre): every correction is
+    // a small move from the current position, so no frame can overshoot and
+    // send the globe flying off screen.
+    s.base.copy(g.position);
     parent.localToWorld(s.base);
     const k = 1 - Math.exp(-10 * Math.max(0.001, delta));
     s.ndc.copy(s.base).applyMatrix4(camera.matrixWorldInverse);
@@ -465,7 +468,7 @@ export function TestPlanet({
       if (zoomed && !cameraFlightActive()) {
         const maxR = Math.max(1, Math.min((rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2));
         if (rPx > maxR) {
-          const grow = rPx / maxR;
+          const grow = Math.min(2, rPx / maxR);
           s.base.sub(camera.position).multiplyScalar(grow).add(camera.position);
           s.ndc.copy(s.base).project(camera);
           px = (s.ndc.x * 0.5 + 0.5) * size.width;
@@ -477,24 +480,22 @@ export function TestPlanet({
         }
       }
       const [tx, ty] = placeEarthDisc(px, py, rPx, rect, core, zoomed);
+      // Move the world point so its projection lands on the target pixel.
       // Pixels → world at the Earth's camera-space depth (camDepth, not NDC z).
-      // Two passes: the shift is small but the projection is perspective.
       const fov = (camera as unknown as { fov?: number }).fov ?? 50;
       const worldPerPx = (camDepth * 2 * Math.tan((fov * Math.PI) / 360)) / Math.max(1, size.height);
-      for (let pass = 0; pass < 2; pass += 1) {
-        s.target
-          .copy(s.base)
-          .addScaledVector(s.right, (tx - px) * worldPerPx)
-          .addScaledVector(s.up, -(ty - py) * worldPerPx);
-        s.ndc.copy(s.target).project(camera);
-        px = (s.ndc.x * 0.5 + 0.5) * size.width;
-        py = (-s.ndc.y * 0.5 + 0.5) * size.height;
-        if (Math.abs(tx - px) < 0.75 && Math.abs(ty - py) < 0.75) break;
-      }
+      const clampPx = Math.max(size.width, size.height) * 0.5;
+      const dx = Math.max(-clampPx, Math.min(clampPx, tx - px));
+      const dy = Math.max(-clampPx, Math.min(clampPx, ty - py));
+      s.target
+        .copy(s.base)
+        .addScaledVector(s.right, dx * worldPerPx)
+        .addScaledVector(s.up, -dy * worldPerPx);
       parent.worldToLocal(s.target);
       g.position.lerp(s.target, k);
       return;
     }
+    // Behind the camera or degenerate: come back to the base slot.
     g.position.lerp(s.local.set(center[0], center[1], center[2]), k);
   });
 
