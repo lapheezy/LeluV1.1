@@ -22,7 +22,7 @@ Build: clean tracked tree at `152fd0f5`, Vite restarted (`[build] LÉLU 152fd0f 
 
 `LÉLU 152fd0f · freebuff/eagle-eye-core · development · built 2026-12-22 22:03Z`
 
-No `+dirty`. This commit after it adds only the `body-*.png` shots, this README section, the journal entry, a correction note in the integration design, and a one-line regex update in `tests/body-mode.test.ts` that matches the polished shader line; the application code on HEAD is identical to `152fd0f5`.
+No `+dirty`. This commit after it adds only the `body-*.png` shots, this README section, the journal entry, a correction note in the integration design, a one-line regex update in `tests/body-mode.test.ts` that matches the polished shader line, and `registerBodyTools` in the workforce registrar probe (`tests/workforce-registration-integrity.test.ts`); the application code on HEAD is identical to `152fd0f5`.
 
 ### Panel switch (Core / Earth / Merge buttons) and state readout — one session, no reload between states
 
