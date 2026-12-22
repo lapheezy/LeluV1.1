@@ -1,9 +1,21 @@
 /* Lightweight mode (<html data-lelu-weight="light">, set by PerformanceModeBridge): the expensive layers go.
    Glass blur is the costliest effect on weak GPUs; ambient animation keeps the GPU and CPU busy for nothing. */
+/* The standard property is a rule of its own: the CSS minifier keeps the last
+   of two equivalent-looking declarations, and with both in one block it kept
+   only the -webkit- one — which does NOT override an inline backdrop-filter in
+   Chromium. Measured at 1024x659: 6.4 fps before the fix, blur still active. */
+html[data-lelu-weight="light"] :where(*),
+html[data-lelu-weight="light"] :where(*)::before,
+html[data-lelu-weight="light"] :where(*)::after {
+  backdrop-filter: none !important;
+  /* Filter blur (the 26 px hurricane spiral, the orb glow, drop-shadows) is
+     the other software-rasteriser cost: measured 22 -> 59.6 rAF fps at
+     1024x659 when the remaining filters were off. */
+  filter: none !important;
+}
 html[data-lelu-weight="light"] *,
 html[data-lelu-weight="light"] *::before,
 html[data-lelu-weight="light"] *::after {
-  backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   animation-duration: 0.001s !important;
   animation-iteration-count: 1 !important;

@@ -1,0 +1,736 @@
+{
+  "tag": "after",
+  "at": "2026-12-22T21:18:30.360Z",
+  "steps": {
+    "home": {
+      "rafFps": 60.5,
+      "worstGapMs": 50,
+      "heapMB": 43.4,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "102x139",
+          "connected": true
+        }
+      ],
+      "longTasks": 3,
+      "longTaskMs": 1018,
+      "worstLongTaskMs": 427,
+      "wallMs": 2181,
+      "result": {
+        "title": "LÉLU"
+      }
+    },
+    "chat-universe-open": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 43.8,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "102x139",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "wallMs": 3726,
+      "result": {
+        "chatUniverse": 1
+      }
+    },
+    "build-pendant": {
+      "rafFps": 60.5,
+      "worstGapMs": 17,
+      "heapMB": 41,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "102x139",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "alloc": {
+        "samples": 2,
+        "totalMB": 0.1,
+        "top": [
+          {
+            "fn": "(IDLE_EXTERNAL) @ :0",
+            "mb": 0.1
+          },
+          {
+            "fn": "query @ :5598",
+            "mb": 0
+          },
+          {
+            "fn": "(root) @ :0",
+            "mb": 0
+          },
+          {
+            "fn": "(anon) @ :1",
+            "mb": 0
+          },
+          {
+            "fn": "evaluate @ :305",
+            "mb": 0
+          },
+          {
+            "fn": "callMatchedElements @ :1",
+            "mb": 0
+          },
+          {
+            "fn": "querySelectorAll @ :6911",
+            "mb": 0
+          },
+          {
+            "fn": "_queryEngineAll @ :6959",
+            "mb": 0
+          },
+          {
+            "fn": "queryAll @ :6980",
+            "mb": 0
+          },
+          {
+            "fn": "query @ :5413",
+            "mb": 0
+          },
+          {
+            "fn": "_cached @ :5379",
+            "mb": 0
+          },
+          {
+            "fn": "(anon) @ :5417",
+            "mb": 0
+          }
+        ]
+      },
+      "wallMs": 2135,
+      "result": {
+        "sent": false
+      }
+    },
+    "spawn-pendant": {
+      "rafFps": 60.9,
+      "worstGapMs": 17,
+      "heapMB": 40.7,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "102x139",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "alloc": {
+        "samples": 0,
+        "totalMB": 0,
+        "top": [
+          {
+            "fn": "(root) @ :0",
+            "mb": 0
+          }
+        ]
+      },
+      "wallMs": 2157,
+      "result": {
+        "chat": {
+          "sent": false
+        },
+        "cosmos": null
+      }
+    },
+    "build-chair": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 41.5,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "102x139",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "alloc": {
+        "samples": 0,
+        "totalMB": 0,
+        "top": [
+          {
+            "fn": "(root) @ :0",
+            "mb": 0
+          }
+        ]
+      },
+      "wallMs": 2126,
+      "result": {
+        "sent": false
+      }
+    },
+    "spawn-chair": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 41.8,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "102x139",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "alloc": {
+        "samples": 0,
+        "totalMB": 0,
+        "top": [
+          {
+            "fn": "(root) @ :0",
+            "mb": 0
+          }
+        ]
+      },
+      "wallMs": 2105,
+      "result": {
+        "chat": {
+          "sent": false
+        },
+        "cosmos": null
+      }
+    },
+    "env-cosmos": {
+      "rafFps": 60.5,
+      "worstGapMs": 33,
+      "heapMB": 41.7,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "102x139",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "wallMs": 5660,
+      "result": {
+        "ok": true
+      }
+    },
+    "env-chat-universe": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 40.6,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "311x156",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "alloc": {
+        "samples": 18,
+        "totalMB": 0.6,
+        "top": [
+          {
+            "fn": "e.createElement @ boot-vendor-D3SdoWg1.js:1",
+            "mb": 0.1
+          },
+          {
+            "fn": "Q @ HomeComposition-DknRGN2_.js:1",
+            "mb": 0
+          },
+          {
+            "fn": "Od @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "mp @ boot-vendor-D3SdoWg1.js:9",
+            "mb": 0
+          },
+          {
+            "fn": "h @ index-CokBdXXT.js:1356",
+            "mb": 0
+          },
+          {
+            "fn": "oi @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "ci @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "ii @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "d @ GenesisSurfaceController-DLezmLAR.js:1",
+            "mb": 0
+          },
+          {
+            "fn": "_s @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "Ot @ boot-vendor-D3SdoWg1.js:4125",
+            "mb": 0
+          },
+          {
+            "fn": "rn @ boot-vendor-D3SdoWg1.js:4125",
+            "mb": 0
+          }
+        ]
+      },
+      "wallMs": 5695,
+      "result": {
+        "ok": true
+      }
+    },
+    "env-work": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 40.7,
+      "contextsCreated": 2,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "311x156",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "wallMs": 5733,
+      "result": {
+        "ok": true
+      }
+    },
+    "env-genesis-scene": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 45,
+      "contextsCreated": 3,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 2,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "120x170",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "alloc": {
+        "samples": 19,
+        "totalMB": 0.6,
+        "top": [
+          {
+            "fn": "cs @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0.1
+          },
+          {
+            "fn": "dc @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "(anon) @ RotatingRoom-olMqyD59.js:1",
+            "mb": 0
+          },
+          {
+            "fn": "ut @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "l @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "(anon) @ index-CokBdXXT.js:317",
+            "mb": 0
+          },
+          {
+            "fn": "C @ LeluCharacter-DW8srpu6.js:2",
+            "mb": 0
+          },
+          {
+            "fn": "dx @ boot-vendor-D3SdoWg1.js:4118",
+            "mb": 0
+          },
+          {
+            "fn": "useState @ boot-vendor-D3SdoWg1.js:8",
+            "mb": 0
+          },
+          {
+            "fn": "map @ :0",
+            "mb": 0
+          },
+          {
+            "fn": "(anon) @ SpatialNav-B-Mm_YVV.js:1",
+            "mb": 0
+          },
+          {
+            "fn": "uS @ boot-vendor-D3SdoWg1.js:4118",
+            "mb": 0
+          }
+        ]
+      },
+      "wallMs": 5660,
+      "result": {
+        "ok": true
+      }
+    },
+    "env-chat-workspace": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 45.3,
+      "contextsCreated": 3,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 2,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "120x170",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "wallMs": 5620,
+      "result": {
+        "ok": true
+      }
+    },
+    "soak-10-switches": {
+      "rafFps": 61,
+      "worstGapMs": 17,
+      "heapMB": 47.8,
+      "contextsCreated": 3,
+      "contextsLost": 0,
+      "sites": [
+        {
+          "site": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613)",
+          "count": 2,
+          "type": "webgl2",
+          "size": "300x150"
+        },
+        {
+          "site": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DW8srpu6.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958)",
+          "count": 1,
+          "type": "webgl2",
+          "size": "300x150"
+        }
+      ],
+      "canvases": [
+        {
+          "size": "1024x659",
+          "connected": true
+        },
+        {
+          "size": "120x170",
+          "connected": true
+        }
+      ],
+      "longTasks": 4,
+      "longTaskMs": 1086,
+      "worstLongTaskMs": 427,
+      "wallMs": 30150,
+      "result": [
+        {
+          "label": "Cosmos",
+          "ok": true
+        },
+        {
+          "label": "Chat Universe",
+          "ok": true
+        },
+        {
+          "label": "Work",
+          "ok": true
+        },
+        {
+          "label": "Genesis Scene",
+          "ok": true
+        },
+        {
+          "label": "Chat workspace",
+          "ok": true
+        },
+        {
+          "label": "Cosmos",
+          "ok": true
+        },
+        {
+          "label": "Chat Universe",
+          "ok": true
+        },
+        {
+          "label": "Work",
+          "ok": true
+        },
+        {
+          "label": "Genesis Scene",
+          "ok": true
+        },
+        {
+          "label": "Chat workspace",
+          "ok": true
+        }
+      ]
+    }
+  },
+  "errors": []
+}

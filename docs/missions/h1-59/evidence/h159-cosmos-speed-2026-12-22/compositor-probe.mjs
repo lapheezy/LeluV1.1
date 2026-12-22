@@ -1,5 +1,7 @@
 /** Find what costs compositor frames at 1024x659: toggle CSS effects and canvases, measure rAF fps. */
 import { chromium } from "playwright";
+import { writeFileSync } from "node:fs";
+const TAG = process.argv[2] ?? "before";
 const BASE = "http://127.0.0.1:4173/";
 const browser = await chromium.launch({ args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader", "--enable-precise-memory-info"] });
 const ctx = await browser.newContext({ viewport: { width: 1024, height: 659 }, deviceScaleFactor: 1 });
@@ -41,5 +43,6 @@ out.noCanvas = await fps();
 await page.evaluate(() => { const s = document.createElement("style"); s.textContent = `body * { visibility: hidden }`; document.head.appendChild(s); });
 await page.waitForTimeout(400);
 out.hiddenAll = await fps();
-console.log(JSON.stringify(out, null, 1));
+writeFileSync(`docs/missions/h1-59/evidence/h159-cosmos-speed-2026-12-22/compositor-${TAG}.json`, JSON.stringify({ tag: TAG, at: new Date().toISOString(), ...out }, null, 2));
+console.log(JSON.stringify({ tag: TAG, baseline: out.baseline, noBackdrop: out.noBackdrop, noCanvas: out.noCanvas, backdrop: out.counts.backdrop, animated: out.counts.animated, filters: out.counts.filters }, null, 1));
 await browser.close();

@@ -28,7 +28,14 @@ import { useEffect, useRef } from "react";
 
 import { sampleCosmosAtmosphere } from "./cosmos/CosmosAtmosphere";
 import { getSceneRenderBudget } from "./SceneRenderBudget";
-import { getSceneRenderManager, skyPaintInterval } from "./SceneRenderManager";
+import { getSceneRenderManager, skyPaintCadence } from "./SceneRenderManager";
+import { getWebglCapability } from "../../../core/runtime/webglCapability";
+
+/** A software rasteriser repaints the whole window for one sky change: keep the sky alive, slowly. */
+function softwareBudget(): boolean {
+  const renderer = getWebglCapability()?.renderer ?? "";
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
+}
 
 function clamp255(value: number): number {
   return Math.max(0, Math.min(255, Math.round(value)));
@@ -182,6 +189,7 @@ export default function CosmosSkyBackdrop() {
 
     let frame = 0;
     let lastPaint = 0;
+    let lastBackground = "";
     const budget = getSceneRenderBudget();
     const tick = () => {
       // Covered by the full-screen chat, or the user is typing on a phone:
@@ -197,7 +205,11 @@ export default function CosmosSkyBackdrop() {
        * million gradient interpolations a minute that nobody can see are
        * main-thread time the chat was waiting on.
        */
-      const cadence = skyPaintInterval(getSceneRenderManager().profile());
+      /* On a software rasteriser every full-screen gradient change costs the
+         whole window a repaint. The sky still moves — at 1 fps instead of
+         12.5 — and only when its colour actually changed. */
+      const slow = softwareBudget();
+      const cadence = skyPaintCadence(getSceneRenderManager().profile(), slow);
       if (cadence > 0) {
         const at = performance.now();
         if (at - lastPaint < cadence) {
@@ -210,15 +222,21 @@ export default function CosmosSkyBackdrop() {
       frame += 1;
 
       if (skyRef.current) {
-        skyRef.current.style.background =
-          `radial-gradient(130% 100% at 50% 8%, ${sky.top} 0%, ${sky.mid} 55%, ${sky.bottom} 100%)`;
+        const next = `radial-gradient(130% 100% at 50% 8%, ${sky.top} 0%, ${sky.mid} 55%, ${sky.bottom} 100%)`;
+        if (skyRef.current.style.background !== next && lastBackground !== next) {
+          lastBackground = next;
+          skyRef.current.style.background = next;
+        }
       }
       if (sunsetRef.current) {
         sunsetRef.current.style.opacity = String(sky.sunset);
       }
 
       // TV static snow — redraw at ~30fps (real snow is coarse and flickery).
-      if (ctx && image && sky.static > 0.02 && frame % 2 === 0) {
+      // Nearly invisible snow (below 0.15) is not worth a full-screen canvas
+      // upload on a software rasteriser; the canvas keeps its last frame.
+      const snowFloor = slow ? 0.15 : 0.02;
+      if (ctx && image && sky.static > snowFloor && frame % 2 === 0) {
         fillStaticNoise(image.data);
         ctx.putImageData(image, 0, 0);
       }

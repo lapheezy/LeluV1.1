@@ -1,0 +1,230 @@
+{
+  "tag": "after",
+  "windowMs": 5031,
+  "totalSelfMs": 5275,
+  "topSelf": [
+    {
+      "fn": "(idle) @ :0",
+      "selfMs": 4167
+    },
+    {
+      "fn": "(program) @ :0",
+      "selfMs": 612
+    },
+    {
+      "fn": "getBoundingClientRect @ :0",
+      "selfMs": 55
+    },
+    {
+      "fn": "update @ index-DqYvkjzR.js:2",
+      "selfMs": 54
+    },
+    {
+      "fn": "(garbage collector) @ :0",
+      "selfMs": 52
+    },
+    {
+      "fn": "update @ index-DqYvkjzR.js:296",
+      "selfMs": 23
+    },
+    {
+      "fn": "d @ LeluCharacter-CcVigr2F.js:2",
+      "selfMs": 12
+    },
+    {
+      "fn": "querySelectorAll @ :0",
+      "selfMs": 12
+    },
+    {
+      "fn": "e.useLayoutEffect @ boot-vendor-D3SdoWg1.js:1",
+      "selfMs": 11
+    },
+    {
+      "fn": "So @ boot-vendor-D3SdoWg1.js:8",
+      "selfMs": 10
+    },
+    {
+      "fn": "zd @ boot-vendor-D3SdoWg1.js:9",
+      "selfMs": 6
+    },
+    {
+      "fn": "tq @ index-DqYvkjzR.js:1038",
+      "selfMs": 6
+    },
+    {
+      "fn": "(anon) @ index-DqYvkjzR.js:2",
+      "selfMs": 6
+    },
+    {
+      "fn": "ZG @ index-DqYvkjzR.js:1009",
+      "selfMs": 6
+    },
+    {
+      "fn": "mp @ boot-vendor-D3SdoWg1.js:9",
+      "selfMs": 5
+    },
+    {
+      "fn": "print @ index-DqYvkjzR.js:525",
+      "selfMs": 5
+    },
+    {
+      "fn": "setItem @ :0",
+      "selfMs": 5
+    },
+    {
+      "fn": "viewport @ :0",
+      "selfMs": 5
+    },
+    {
+      "fn": "uniform2f @ :0",
+      "selfMs": 5
+    },
+    {
+      "fn": "getAll @ index-DqYvkjzR.js:2",
+      "selfMs": 5
+    },
+    {
+      "fn": "bAe @ index-DqYvkjzR.js:1366",
+      "selfMs": 5
+    },
+    {
+      "fn": "Cr @ boot-vendor-D3SdoWg1.js:8",
+      "selfMs": 4
+    },
+    {
+      "fn": "rn @ boot-vendor-D3SdoWg1.js:8",
+      "selfMs": 4
+    },
+    {
+      "fn": "get @ index-DqYvkjzR.js:2",
+      "selfMs": 4
+    },
+    {
+      "fn": "setAttribute @ :0",
+      "selfMs": 4
+    }
+  ],
+  "topTotal": [
+    {
+      "fn": "(root) @ :0",
+      "totalMs": 5275
+    },
+    {
+      "fn": "(idle) @ :0",
+      "totalMs": 4167
+    },
+    {
+      "fn": "(program) @ :0",
+      "totalMs": 612
+    },
+    {
+      "fn": "D @ boot-vendor-D3SdoWg1.js:1",
+      "totalMs": 157
+    },
+    {
+      "fn": "_u @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 126
+    },
+    {
+      "fn": "ud @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 126
+    },
+    {
+      "fn": "(anon) @ index-DqYvkjzR.js:317",
+      "totalMs": 101
+    },
+    {
+      "fn": "u @ EngineTick-DljP6KlD.js:1",
+      "totalMs": 100
+    },
+    {
+      "fn": "(anon) @ EngineTick-DljP6KlD.js:1",
+      "totalMs": 99
+    },
+    {
+      "fn": "update @ index-DqYvkjzR.js:296",
+      "totalMs": 98
+    },
+    {
+      "fn": "ku @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 96
+    },
+    {
+      "fn": "Au @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 94
+    },
+    {
+      "fn": "Oc @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 85
+    },
+    {
+      "fn": "update @ index-DqYvkjzR.js:2",
+      "totalMs": 70
+    },
+    {
+      "fn": "s @ domProbes-C2wE2Zt5.js:1",
+      "totalMs": 66
+    },
+    {
+      "fn": "So @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 66
+    },
+    {
+      "fn": "dc @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 62
+    },
+    {
+      "fn": "Nu @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 55
+    },
+    {
+      "fn": "(anon) @ domProbes-C2wE2Zt5.js:1",
+      "totalMs": 55
+    },
+    {
+      "fn": "getBoundingClientRect @ :0",
+      "totalMs": 55
+    },
+    {
+      "fn": "i @ domProbes-C2wE2Zt5.js:1",
+      "totalMs": 54
+    },
+    {
+      "fn": "(garbage collector) @ :0",
+      "totalMs": 52
+    },
+    {
+      "fn": "Ru @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 30
+    },
+    {
+      "fn": "vu @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 30
+    },
+    {
+      "fn": "d @ LeluCharacter-CcVigr2F.js:2",
+      "totalMs": 28
+    },
+    {
+      "fn": "Ai @ boot-vendor-D3SdoWg1.js:4125",
+      "totalMs": 24
+    },
+    {
+      "fn": "runCycle @ index-DqYvkjzR.js:747",
+      "totalMs": 21
+    },
+    {
+      "fn": "Hi @ boot-vendor-D3SdoWg1.js:4125",
+      "totalMs": 19
+    },
+    {
+      "fn": "(anon) @ boot-vendor-D3SdoWg1.js:8",
+      "totalMs": 19
+    },
+    {
+      "fn": "sq @ index-DqYvkjzR.js:1044",
+      "totalMs": 19
+    }
+  ],
+  "longTasks": null
+}
