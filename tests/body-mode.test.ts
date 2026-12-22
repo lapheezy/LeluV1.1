@@ -221,7 +221,7 @@ test("the Earth look is part of the body shader, not a separate mesh material", 
   const shader = read("src/app/scene/genesis/materials/GenesisCoreMaterial.ts");
   assert.match(shader, /uEarthMix: \{ value: 0 \}/);
   assert.match(shader, /uniform sampler2D uEarthMap/);
-  assert.match(shader, /color = mix\(color, earthCol, earthMix\)/, "Earth surface blends on the same fragment");
+  assert.match(shader, /color = mix\(color, earthCol, earthWeight\)/, "Earth surface blends on the same fragment");
   assert.match(shader, /float mergeBand = clamp\(4\.0 \* earthMix \* \(1\.0 - earthMix\)/, "merged look is a blend band");
 });
 

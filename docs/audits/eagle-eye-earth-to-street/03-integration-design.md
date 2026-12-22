@@ -2,6 +2,8 @@
 
 Nothing here is built yet. It says how pieces 3–6 fit into the existing CORE without replacing it. All paths are exact files in this repo.
 
+> **Correction (Heru, 2026-12-22), applies to every mention of a second Earth below:** the Earth and the LÉLU core are ONE object. There is no separate `TestPlanet` globe beside the core any more. The one body (`GenesisCoreBody`, r=0.9) has three looks — CORE, EARTH and MERGED — morphed on the same mesh by `uEarthMix` (see `materials/GenesisCoreMaterial.ts`, `body/bodyState.ts`, `core/world/bodyMode.ts`; proof in `proofs/eagle-eye/README.md`, section "ONE BODY: core / earth / merged"). Eagle Eye markers, planes and ships are children of that body and fade in with the Earth mix; the Earth-to-street ladder below is built on that one body, not on a second globe.
+
 ## 0. Decisions the design rests on
 
 - **One engine by default: Three.js (already in CORE).** The Earth is the existing `TestPlanet` globe with its safe placement. No Cesium unless Heru says yes (see §11).

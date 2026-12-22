@@ -4,7 +4,81 @@ Branch: `freebuff/eagle-eye-core` (from `mission/genesis-crash`)
 
 The `/` Genesis v1 Earth Core is the Eagle Eye Core. The core body, orbital rings, emission, memory veins and OrbitControls camera are the existing ones. Eagle Eye adds five architecture layers around it inside the same canvas plus a DOM inspection layer.
 
+## ONE BODY: core / earth / merged — Heru's correction (proof set)
+
+> Supersedes the "Eagle Eye Earth (secondary)" pass below. There is no second globe any more.
+
+Heru's correction: the Earth and the LÉLU core are ONE object. `GenesisRenderer.tsx` no longer mounts `<TestPlanet ... secondary />` (the old `DebugPlanet` planet renderer stays in the tree only as legacy code kept alive by `tests/render-architecture.test.ts`; it is not imported by the scene). The ONE body is the existing mesh `GenesisCoreBody` (icosahedron r=0.9 inside `GenesisCore`). It carries both looks in its own shader (`GenesisCoreMaterial`: `uEarthMix`, `uEarthMap`, `uSunDir`; equirect lookup + day/night + atmosphere rim on the same surface) and it morphs between them on the same mesh. `EagleEyeEarth3D` is now a child of that mesh (`radius={0.9}`), hidden with zero markers/planes/ships in the CORE look and faded in with the Earth mix for EARTH and MERGED. The old `eagle-eye-fly-earth` / `eagle-eye-fly-core` camera flights and the `ee-fly-earth` / `ee-fly-core` panel buttons are gone.
+
+| Look | Earth mix | What you see |
+|---|---:|---|
+| CORE (`ee-mode-core`) | 0 | the transforming LÉLU core with the Eagle Eye architecture markers (DOM nodes) |
+| MERGED (`ee-mode-merged`) | 0.58 | Earth surface with the core's living light over and inside it; markers, planes, ships |
+| EARTH (`ee-mode-earth`) | 1 | the same body as the Earth: continents, oceans, sun-lit, atmosphere rim; markers, planes, ships |
+
+One store moves all three paths: `src/app/scene/genesis/body/bodyState.ts`. Panel buttons (`setBodyMode(mode, "panel")`), chat (`ExplorationController.parseCommand` → `parseBodyModeCommand` → `setBodyMode(mode, "chat")`), and the new `body.mode` tool (`src/core/world/BodyTools.ts`, wired in `ToolDispatcher` + `Bootstrap`, dispatches `lelu-set-body-mode` which the store answers with source `tool`). Morph curve: `stepBodyMorph` in `src/core/world/bodyMode.ts` (exponential ease, tau = 0.36 s, clamped 0.1 s frame step, snaps when within 0.001, never overshoots). Readout: `window.__leluBody`, `window.__leluEarthView`, overlay root `data-body-mode / -mix / -target-mix / -morphing / -meshes / -world / -source`.
+
+Build: clean tracked tree at `152fd0f5`, Vite restarted (`[build] LÉLU 152fd0f on freebuff/eagle-eye-core (development) at 2026-12-22T22:03:30.119Z`, `proofs/eagle-eye/dev.log`). Footer stamp in every shot here:
+
+`LÉLU 152fd0f · freebuff/eagle-eye-core · development · built 2026-12-22 22:03Z`
+
+No `+dirty`. This commit after it adds only the `body-*.png` shots, this README section, the journal entry, a correction note in the integration design, and a one-line regex update in `tests/body-mode.test.ts` that matches the polished shader line; the application code on HEAD is identical to `152fd0f5`.
+
+### Panel switch (Core / Earth / Merge buttons) and state readout — one session, no reload between states
+
+Each state: open the Eagle Eye panel from the readout, click the mode button, wait until `__leluBody.morphing === false`, close the panel, read the DOM/store and shoot. `bodyMeshes` is counted live from the scene (`userData.planetBody === true` on meshes) every 150 ms.
+
+| Size | State | Source | Mode (store = overlay) | Earth mix | Body meshes | World / scene | Body node | Markers | Planes | Ships | Calls | Triangles | fps | Profile |
+|---|---|---|---|---:|---:|---|---|---:|---:|---:|---:|---:|---:|---|
+| 390×844 | core | init | core = core | 0.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 0 | 0 | 0 | 32 | 13,020 | 8 | balanced |
+| 390×844 | earth | tool (see note) | earth = earth | 1.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 14 | 8 | 6 | 39 | 15,156 | 12 | balanced |
+| 390×844 | merged | panel | merged = merged | 0.58 | 1 | GenesisWorld / genesis | GenesisCoreBody | 11 | 8 | 6 | 42 | 15,812 | 11 | balanced |
+| 360×780 | core | panel | core = core | 0.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 0 | 0 | 0 | 33 | 13,244 | 10 | balanced |
+| 360×780 | earth | panel | earth = earth | 1.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 17 | 8 | 6 | 39 | 15,156 | 7 | light |
+| 360×780 | merged | panel | merged = merged | 0.58 | 1 | GenesisWorld / genesis | GenesisCoreBody | 13 | 8 | 6 | 38 | 14,940 | 9 | light |
+| 430×932 | core | panel | core = core | 0.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 0 | 0 | 0 | 38 | 14,460 | 6 | balanced |
+| 430×932 | earth | panel | earth = earth | 1.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 21 | 8 | 6 | 38 | 14,940 | 9 | light |
+| 430×932 | merged | panel | merged = merged | 0.58 | 1 | GenesisWorld / genesis | GenesisCoreBody | 21 | 8 | 6 | 38 | 14,940 | 7 | light |
+| 1024×659 | core | panel | core = core | 0.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 0 | 0 | 0 | 40 | 14,916 | 6 | light |
+| 1024×659 | earth | panel | earth = earth | 1.00 | 1 | GenesisWorld / genesis | GenesisCoreBody | 21 | 8 | 6 | 45 | 16,604 | 15 | light |
+| 1024×659 | merged | panel | merged = merged | 0.58 | 1 | GenesisWorld / genesis | GenesisCoreBody | 21 | 8 | 6 | 42 | 15,732 | 13 | light |
+
+- Overlay root and store agree in every row (`data-body-mode` = `__leluBody.mode`, `data-body-mix` = rounded `__leluBody.earthMix`, `data-body-meshes` = 1, `data-body-world` = `GenesisWorld`). Body mesh count is 1 in every state at every size; the scene has no second planet node.
+- Caption `[data-testid="eagle-eye-earth-status"]`: absent in CORE (the core's DOM architecture nodes show instead: 32 / 32 / 0 / 23 visible at readout time), present in EARTH and MERGED with `◉ Eagle Eye Earth · <EARTH|MERGED> body · N markers · 8 planes · 6 ships · curated routes · not live · positions interpolated`. Markers are zero in CORE because the Earth layer is hidden with the Earth mix (`node.visible = showEarthLayer`, counts published as 0).
+- Mid-morph frame `body-390x844-morph.png`: `earthMix 0.42`, `morphing true`, source `tool`, mode `earth`; the frame was caught by dispatching the same `lelu-set-body-mode` event the `body.mode` executor fires (the panel button path was still mid-morph 0.38–0.47 in the chat run and 0.39 in the 390 merged retake). No pop: the intermediate frames show the core surface fading into the Earth surface, the same silhouette (r=0.9) and the same camera.
+- Note (390 earth row): the EARTH state in the 390 run was reached through the tool bridge right after the mid-morph frame; the EARTH state at 360 / 430 / 1024 and the MERGED state at all sizes were reached by panel clicks. The 390 merged shot was re-taken in a clean session (reload clears the chat card; core → panel Merge, 0.39 mid → 0.58 settled) so the whole body is visible.
+- Camera: no mode switch moves the camera. The ambient Cosmos camera keeps roaming on its own (camera positions in the readouts differ between states), which is why body pixel radius varies per shot; no shot was retouched.
+
+### Chat switch — same session, 390×844, no reload between commands
+
+Typed into the Cosmos composer (`Talk to LÉLU…`) and sent. `parseCommand` consumes the phrase (returns true) and sets the body mode with source `chat`; the message also continues to LÉLU's normal reply path (offline reply is unrelated to the switch).
+
+| Command typed | Before | Mid-morph read (`morphing: true`) | Settled | Source | Body meshes | Markers | Planes | Ships | Calls | Triangles | fps | Profile | Shot |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `show me the Earth` | core | earth, mix 0.81 | earth, mix 1.00 | chat | 1 | 20 | 8 | 6 | 43 | 16,100 | 6 | light | `body-chat-1-earth.png` |
+| `back to the core` | earth | core, mix 0.26 | core, mix 0.00 | chat | 1 | 0 | 0 | 0 | 46 | 16,932 | 6 | light | `body-chat-2-core.png` |
+| `merge them` | core | merged, mix 0.47 | merged, mix 0.58 | chat | 1 | 16 | 8 | 6 | 47 | 17,172 | 8 | light | `body-chat-3-merged.png` |
+| `Earth and core together` | core | merged, mix 0.43 | merged, mix 0.58 | chat | 1 | 20 | 8 | 6 | 49 | 17,904 | 10 | light | `body-chat-4-together.png` |
+
+Every chat command changed the same store the panel moves (`window.__leluBody.source === "chat"`, `bodyMeshes === 1`), and the overlay root attributes followed (`data-body-mode` = `earth` / `core` / `merged` / `merged`, `data-body-meshes` = 1). The chat card at the bottom of the chat shots is LÉLU's normal reply bubble, not part of the body proof.
+
+### Shots
+
+- `body-390x844-core.png`, `body-390x844-earth.png`, `body-390x844-merged.png`, `body-390x844-morph.png` (mid-morph)
+- `body-360x780-core.png`, `-earth.png`, `-merged.png`
+- `body-430x932-core.png`, `-earth.png`, `-merged.png`
+- `body-1024x659-core.png`, `-earth.png`, `-merged.png`, `body-1024x659-panel.png` (panel open, Core / Earth / Merge buttons, Earth active)
+- `body-chat-1-earth.png`, `body-chat-2-core.png`, `body-chat-3-merged.png`, `body-chat-4-together.png` (chat-driven switch at 390×844)
+
+### Tests and checks (at `152fd0f5`)
+- `npx tsc -b --force` → exit 0.
+- `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/body-mode.test.ts tests/eagle-eye-earth.test.ts tests/eagle-eye-architecture.test.ts tests/render-architecture.test.ts` → 34 tests, 34 pass, 0 fail. New `tests/body-mode.test.ts` covers: the four commands and variants (accents, punctuation, "please LÉLU,"), unrelated chat not swallowed, targets (core 0 < merged 0.58 < earth 1), merge band 0 at both ends and ~1 at 0.5, morph monotonic / no overshoot / no first-frame pop / exact landing / stalled-frame clamp, panel+chat+tool driving one store and settling on the target, the `body.mode` tool definition + executor, ONE body mounted (no `<TestPlanet>`, no `DebugPlanet` import in `GenesisRenderer`, no secondary placement, the mesh tagged `planetBody: true`, exactly one `EagleEyeEarth3D radius={0.9}` child, icosahedron radius 0.9), no fly-to-second-globe events or `__earthBase`, Earth look in the body shader (`uEarthMix`, `uEarthMap`, blended `earthCol`, merged band), and panel/chat/tool all calling the one store + caption "curated routes" + overlay `data-body-*` attributes.
+- Existing suite: the same known 17 pre-existing failures as before this change (listed in the superseded section below); none of the changed files is covered by a failing test. The old `tests/eagle-eye-earth.test.ts` "secondary globe" and "safe band" tests were replaced because Heru's correction removed the second globe (the `earthPlacement.ts` helpers are still exported for legacy use and still compile).
+- Still open / limits: the cloud VM software renderer runs at 6–15 fps here, so the 1.2 s nominal morph takes a few seconds of wall-clock and the mid-morph values captured vary (0.39–0.92); the background Cosmos "world" orbs (purple/blue/green discs that were already around the core before this pass) are decorative environment objects, not planet bodies and not counted in `bodyMeshes`; the Earth texture is the existing procedural map (not satellite imagery); routes are curated real routes with interpolated time-compressed positions (`not live · positions interpolated`); ships are mostly hidden behind the globe at world view (counted 6, visible ones are the ones on the near hemisphere).
+
 ## Eagle Eye Earth (secondary) proof set — layout fix pass
+
+> Historical. Superseded by "ONE BODY: core / earth / merged" above: the second globe described here was removed by Heru's correction.
 
 The transforming LÉLU Core (`GenesisCore` body + `LifeEvolutionVisualizer` on the full scene) is the main object again; the Earth is a small secondary globe beside/behind it (`scale 0.2`, radius ~0.42 vs core 0.9) carrying its own in-canvas 3D Eagle Eye layer (`EagleEyeEarth3D.tsx`).
 
