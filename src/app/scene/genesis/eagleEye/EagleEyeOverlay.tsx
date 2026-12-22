@@ -59,6 +59,8 @@ import {
 } from "./projection";
 import { WorldSvgLabelShield } from "../worldLabelGuard";
 import { getEarthViewState, subscribeEarthView } from "./earthView";
+import { getBodyViewState, setBodyMode, subscribeBody } from "../body/bodyState";
+import { BODY_MODES, BODY_MODE_BUTTON, BODY_MODE_LABEL } from "../../../../core/world/bodyMode";
 
 const KINDS: Array<ActivityKind | "all"> = ["all", "chat", "agent", "job", "task", "error", "commit"];
 const STATES: Array<ActivityState | "all"> = ["all", "running", "waiting", "done", "failed"];
@@ -118,6 +120,7 @@ export default function EagleEyeOverlay() {
   const arch = useSyncExternalStore(subscribeArchitecture, getArchitectureSnapshot, getArchitectureSnapshot);
   const archUi = useSyncExternalStore(subscribeArchUi, getArchUi, getArchUi);
   const earthView = useSyncExternalStore(subscribeEarthView, getEarthViewState, getEarthViewState);
+  const bodyView = useSyncExternalStore(subscribeBody, getBodyViewState, getBodyViewState);
   const [panelMode, setPanelMode] = useState<PanelMode>("none");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ActivityFilter>(DEFAULT_FILTER);
@@ -227,16 +230,17 @@ export default function EagleEyeOverlay() {
 
   if (windowOpen) return null;
 
-  // The Earth status caption shows while the camera is close to the secondary
-  // Earth and no panel is open (so it can never collide with a panel). While
-  // the viewer is on the Earth, the core's DOM markers step aside: the Earth's
-  // own Eagle Eye markers are real 3D geometry.
+  // The Earth status caption shows while the camera is close to the body or
+  // while the ONE body is in its EARTH or MERGED look, and no panel is open
+  // (so it can never collide with a panel). In those looks the core's DOM
+  // markers step aside: the Eagle Eye markers on the body are real 3D geometry.
   const earthFocused = earthView.zoomT > 0.15;
-  const showEarthCaption = earthFocused && panelMode === "none";
+  const bodyOnEarth = bodyView.mode !== "core";
+  const showEarthCaption = (earthFocused || bodyOnEarth) && panelMode === "none";
   // Core DOM markers step aside while an Eagle Eye panel is open: the panel
   // sits over the world, so marker buttons behind its text would only peek
   // through the translucent surface and read as overlaps.
-  const coreMarkersHidden = earthFocused || panelMode !== "none";
+  const coreMarkersHidden = earthFocused || panelMode !== "none" || bodyOnEarth;
 
   return (
     <div
@@ -254,6 +258,13 @@ export default function EagleEyeOverlay() {
       data-earth-activity={earthView.activityCount}
       data-earth-source={earthView.source}
       data-earth-freshness={earthView.freshness}
+      data-body-mode={bodyView.mode}
+      data-body-mix={bodyView.earthMix.toFixed(2)}
+      data-body-target-mix={bodyView.targetMix.toFixed(2)}
+      data-body-morphing={bodyView.morphing ? "true" : "false"}
+      data-body-meshes={bodyView.bodyMeshes}
+      data-body-world={bodyView.world}
+      data-body-source={bodyView.source}
       style={{ position: "fixed", inset: 0, zIndex: 19, pointerEvents: "none", fontFamily: "inherit" }}
     >
       <WorldSvgLabelShield />
@@ -420,6 +431,8 @@ export default function EagleEyeOverlay() {
           data-source={earthView.source}
           data-freshness={earthView.freshness}
           data-time-scale={earthView.timeLabel}
+          data-body-mode={bodyView.mode}
+          data-body-mix={bodyView.earthMix.toFixed(2)}
           title={`${earthView.source} — ${earthView.freshness} — ${earthView.timeLabel}`}
           style={{
             position: "fixed",
@@ -442,7 +455,9 @@ export default function EagleEyeOverlay() {
         >
           <span style={{ fontWeight: 800, letterSpacing: "0.08em", color: "#5eead4" }}>◉ Eagle Eye Earth</span>
           {" · "}
-          {earthView.markerCount} markers · {earthView.planeCount} planes · {earthView.shipCount} ships · {earthView.freshness}
+          <span data-testid="eagle-eye-body-mode">{BODY_MODE_LABEL[bodyView.mode]} body</span>
+          {" · "}
+          {earthView.markerCount} markers · {earthView.planeCount} planes · {earthView.shipCount} ships · curated routes · {earthView.freshness}
         </div>
       ) : null}
 
@@ -605,51 +620,46 @@ export default function EagleEyeOverlay() {
             <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#a5f3fc", flexShrink: 0 }}>
               Eagle Eye Core
             </span>
-            <button
-              type="button"
-              data-testid="ee-fly-earth"
-              aria-label="Fly the camera to the secondary Earth"
-              onClick={() => window.dispatchEvent(new Event("eagle-eye-fly-earth"))}
-              style={{
-                marginLeft: "auto",
-                minHeight: 28,
-                padding: "3px 9px",
-                borderRadius: 999,
-                border: "1px solid rgba(94,234,212,0.5)",
-                background: "rgba(13,148,136,0.22)",
-                color: "#5eead4",
-                fontSize: 10,
-                fontWeight: 800,
-                cursor: "pointer",
-                flexShrink: 0,
-                whiteSpace: "nowrap",
-                fontFamily: "inherit",
-              }}
+            {/* Three-way control for the ONE body: Core / Earth / Merge.
+                The same store is moved by LÉLU's chat commands and tool. */}
+            <div
+              role="group"
+              aria-label="Body look"
+              data-testid="ee-body-modes"
+              style={{ display: "flex", gap: 6, marginLeft: "auto", flexShrink: 0 }}
             >
-              ◉ Earth
-            </button>
-            <button
-              type="button"
-              data-testid="ee-fly-core"
-              aria-label="Fly the camera back to the core"
-              onClick={() => window.dispatchEvent(new Event("eagle-eye-fly-core"))}
-              style={{
-                minHeight: 28,
-                padding: "3px 9px",
-                borderRadius: 999,
-                border: "1px solid rgba(103,232,249,0.4)",
-                background: "rgba(8,145,178,0.18)",
-                color: "#a5f3fc",
-                fontSize: 10,
-                fontWeight: 800,
-                cursor: "pointer",
-                flexShrink: 0,
-                whiteSpace: "nowrap",
-                fontFamily: "inherit",
-              }}
-            >
-              ◎ Core
-            </button>
+              {BODY_MODES.map((mode) => {
+                const active = bodyView.mode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    data-testid={`ee-mode-${mode}`}
+                    data-mode={mode}
+                    data-active={active ? "true" : "false"}
+                    aria-pressed={active}
+                    aria-label={`Show the body as ${BODY_MODE_LABEL[mode]}`}
+                    onClick={() => setBodyMode(mode, "panel")}
+                    style={{
+                      minHeight: 28,
+                      padding: "3px 9px",
+                      borderRadius: 999,
+                      border: `1px solid ${active ? "rgba(94,234,212,0.9)" : "rgba(103,232,249,0.4)"}`,
+                      background: active ? "rgba(13,148,136,0.55)" : "rgba(8,145,178,0.18)",
+                      color: active ? "#ecfeff" : "#a5f3fc",
+                      fontSize: 10,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      flexShrink: 0,
+                      whiteSpace: "nowrap",
+                      fontFamily: "inherit",
+                    }}
+                  >
+                    {BODY_MODE_BUTTON[mode]}
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               aria-label="Close Eagle Eye Core panel"

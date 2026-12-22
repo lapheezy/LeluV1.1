@@ -7,7 +7,7 @@
  * ==========================================================
  */
 
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { Group } from "three";
 
@@ -22,8 +22,6 @@ import CosmicField from "./CosmicField";
 import LifeEvolutionVisualizer from "./LifeEvolutionVisualizer";
 import GenesisCore from "../materials/GenesisCore";
 
-import { TestPlanet } from "./DebugPlanet";
-import { EARTH_SCALE, earthLocalCenter } from "../eagleEye/earthPlacement";
 import EagleEyeArchitecture3D from "../eagleEye/EagleEyeArchitecture3D";
 
 import { useGenesisScene } from "../useGenesisScene";
@@ -41,10 +39,6 @@ export default function GenesisRenderer() {
   void renderProfile;
   const low = phoneBudgetActive();
   const coreGroupRef = useRef<Group>(null);
-  // Portrait keeps the secondary Earth below the core; wide screens put it
-  // to the right. The core stays the main object on every screen.
-  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height));
-  const earthCenter = earthLocalCenter(aspect);
   // The SCENE context, which never changes identity.
   //
   // This read `engineRuntime` from useGenesis(), whose value is rebuilt
@@ -108,9 +102,10 @@ export default function GenesisRenderer() {
         <CosmosPhaseLight />
       </group>
 
-      {/* ═══ EAGLE EYE EARTH — secondary, smaller globe beside the core.
-              Zooming in on it shows 3D Eagle Eye markers, planes and ships. ═══ */}
-      <TestPlanet center={earthCenter} scale={EARTH_SCALE} secondary />
+      {/* There is ONE body: the LÉLU core mesh above carries both looks (core
+          and Earth) and merges them. Eagle Eye's markers, planes and ships
+          live on that same mesh (see GenesisCore → EagleEyeEarth3D). No
+          second globe is mounted here. */}
 
       {/* Authored spatial objects — the live SpatialSceneGraph drawn with
           this same renderer, in the default Genesis world as well as v2. */}

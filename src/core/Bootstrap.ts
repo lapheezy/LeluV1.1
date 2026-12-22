@@ -46,6 +46,7 @@ import { registerSelfTools } from "./cognition/SelfTools";
 import { registerAsreTools } from "./asre/AsreTools";
 import { registerFoundryTools } from "./asre/foundry/FoundryTools";
 import { registerWorldTools } from "./world/WorldTools";
+import { registerBodyTools } from "./world/BodyTools";
 import { registerAgenticTools } from "./agentic/AgenticTools";
 import { registerInterfaceTools } from "./interface/InterfaceTools";
 import { registerEnvironmentTools } from "./orchestrator/EnvironmentTools";
@@ -259,6 +260,8 @@ export default class Bootstrap {
       // Character Foundry: reference intelligence, versions, Cycles renders (local, zero spend)
       registerFoundryTools();
       registerWorldTools();
+      // One body, three looks: the `body.mode` tool (core / earth / merged).
+      registerBodyTools();
       // Capability ledger (server authority shared by every session/device):
       // applies its cached snapshot, then hydrates. Loaded lazily — no
       // cold-start cost beyond a dynamic import.

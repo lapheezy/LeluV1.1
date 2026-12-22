@@ -37,6 +37,14 @@ export interface EarthViewState {
   timeLabel: string;
   /** Camera world position, for proving the same camera between frames. */
   camera: [number, number, number];
+  /** Look of the ONE body: core | earth | merged. */
+  bodyMode: "core" | "earth" | "merged";
+  /** Earth mix currently on the body mesh (0 = core, 1 = earth). */
+  bodyMix: number;
+  /** Planet-body meshes found in the live scene (must be 1). */
+  bodyMeshes: number;
+  /** Name of the world group that holds the body. */
+  world: string;
 }
 
 export const DEFAULT_EARTH_VIEW: EarthViewState = {
@@ -56,6 +64,10 @@ export const DEFAULT_EARTH_VIEW: EarthViewState = {
   freshness: "",
   timeLabel: "",
   camera: [0, 0, 0],
+  bodyMode: "core",
+  bodyMix: 0,
+  bodyMeshes: 0,
+  world: "GenesisWorld",
 };
 
 let state: EarthViewState = DEFAULT_EARTH_VIEW;

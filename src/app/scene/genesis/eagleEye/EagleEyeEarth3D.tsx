@@ -62,8 +62,7 @@ import {
   type RouteDef,
 } from "./earthRoutes";
 import { setEarthViewState, setEarthWorld } from "./earthView";
-import { earthApproachDir } from "./earthPlacement";
-import { claimCinematicCamera } from "../cameraOwnership";
+import { getBodyViewState, getEarthMix } from "../body/bodyState";
 
 const MAX_MARKERS = 32;
 const TRAIL_SEGMENTS = 10;
@@ -151,8 +150,8 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
 
   const planeGeometry = useMemo(() => makePlaneGeometry(), []);
   const shipGeometry = useMemo(() => makeShipGeometry(), []);
-  const planeMaterial = useMemo(() => new MeshBasicMaterial({ toneMapped: false }), []);
-  const shipMaterial = useMemo(() => new MeshBasicMaterial({ toneMapped: false }), []);
+  const planeMaterial = useMemo(() => new MeshBasicMaterial({ toneMapped: false, transparent: true }), []);
+  const shipMaterial = useMemo(() => new MeshBasicMaterial({ toneMapped: false, transparent: true }), []);
   const markerAboveGeometry = useMemo(() => new OctahedronGeometry(1, 0), []);
   const markerRingGeometry = useMemo(() => new RingGeometry(0.58, 1, 10), []);
   const markerAboveMaterial = useMemo(
@@ -250,69 +249,10 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
     setUsage(surfaceRef.current);
   }, []);
 
-  // The camera can be asked to frame the Earth (click the globe or use the
-  // Earth button in the Eagle Eye panel) or return to the core.
-  useEffect(() => {
-    const flyToEarth = () => {
-      const node = anchor.current;
-      if (!node) return;
-      const center = new Vector3();
-      node.updateWorldMatrix(true, false);
-      node.getWorldPosition(center);
-      // Frame the Earth at its resting slot, not where the screen-safe
-      // placement has currently nudged it: while the camera roams, that nudge
-      // can leave the globe beside or inside the core's nebula, so the flight
-      // would end with the core haze in front of the globe.
-      let host: Object3D | null = node.parent;
-      while (host && !host.userData.__earthBase) host = host.parent;
-      const baseSlot = host?.userData.__earthBase as [number, number, number] | undefined;
-      if (host && host.parent && baseSlot) {
-        center.set(baseSlot[0], baseSlot[1], baseSlot[2]);
-        host.parent.updateWorldMatrix(true, false);
-        host.parent.localToWorld(center);
-      }
-      const scale = new Vector3();
-      node.getWorldScale(scale);
-      const worldRadius = radius * scale.x;
-      // Approach from the viewer's side along a fixed direction per layout,
-      // never from wherever the roaming ambient camera happens to be: from
-      // the far side the core sits between the camera and the Earth.
-      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      const wide = aspect > 1.2;
-      const dirArr = earthApproachDir(aspect);
-      const dir = new Vector3(dirArr[0], dirArr[1], dirArr[2]);
-      // Wide screens have less free height between the readout and the chat
-      // bar, so stand a little further back; the screen-safe placement keeps
-      // the globe centred in the free band on every layout.
-      const dist = worldRadius * (wide ? 5.9 : 4.6);
-      const pos = center.clone().addScaledVector(dir, dist);
-      // A deliberate view of the Earth holds the camera: the autonomous
-      // ambient drift must not fly away from it right after arrival.
-      claimCinematicCamera();
-      window.dispatchEvent(
-        new CustomEvent("cosmos-navigate", {
-          detail: {
-            pos: { x: pos.x, y: pos.y, z: pos.z },
-            lookAt: { x: center.x, y: center.y, z: center.z },
-          },
-        }),
-      );
-    };
-    const flyToCore = () => {
-      claimCinematicCamera();
-      window.dispatchEvent(
-        new CustomEvent("cosmos-navigate", {
-          detail: { pos: { x: 0, y: 0, z: 5 }, lookAt: { x: 0, y: 0, z: 0 } },
-        }),
-      );
-    };
-    window.addEventListener("eagle-eye-fly-earth", flyToEarth);
-    window.addEventListener("eagle-eye-fly-core", flyToCore);
-    return () => {
-      window.removeEventListener("eagle-eye-fly-earth", flyToEarth);
-      window.removeEventListener("eagle-eye-fly-core", flyToCore);
-    };
-  }, [camera, radius]);
+  // There is no camera flight to a "second globe" any more: the layer lives
+  // on the ONE body mesh at the core's centre, and the body's look (core /
+  // earth / merged) is chosen through the body store. The camera stays where
+  // the viewer left it.
 
   // Scratch objects — no per-frame allocations.
   const dummy = useMemo(() => new Object3D(), []);
@@ -352,6 +292,10 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       coreY: -1,
       coreRadiusPx: -1,
       activityCount: -1,
+      bodyMode: getBodyViewState().mode,
+      bodyMix: -1,
+      bodyMeshes: -1,
+      world: "",
     },
   });
 
@@ -484,6 +428,26 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
     const zoomT = Math.max(0, Math.min(1, (WORLD_ALTITUDE - altitude) / (WORLD_ALTITUDE - CITY_ALTITUDE)));
     const elapsed = state.clock.elapsedTime;
 
+    /* ---------------- look of the ONE body (core / earth / merged) ---------------- */
+    // The layer is a child of the body mesh. It is invisible and reports zero
+    // markers / planes / ships in the CORE look, then fades in with the Earth
+    // mix so the EARTH and MERGED looks carry the same Eagle Eye layer.
+    const body = getBodyViewState();
+    const earthMix = getEarthMix();
+    const showEarthLayer = earthMix > 0.02;
+    node.visible = showEarthLayer;
+    if (showEarthLayer) {
+      const fade = Math.min(1, Math.max(0.3, earthMix));
+      markerAboveMaterial.opacity = 0.95 * fade;
+      markerSurfaceMaterial.opacity = 0.72 * fade;
+      linkMaterial.opacity = 0.34 * fade;
+      trailMaterial.opacity = 0.95 * fade;
+      planeMaterial.opacity = fade;
+      shipMaterial.opacity = fade;
+    } else {
+      runtime.current.lastClusters = 0;
+    }
+
     /* --------------------------- traffic --------------------------- */
     const planeMesh = planesRef.current;
     const shipMesh = shipsRef.current;
@@ -498,7 +462,7 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       kind: "air" | "sea",
       baseColor: Color,
     ) => {
-      if (!mesh) return;
+      if (!mesh || !showEarthLayer) return;
       const sizeWorld = dist * (kind === "air" ? 0.022 : 0.018);
       const sizeLocal = sizeWorld / worldScale;
       const lift = kind === "air" ? 1.045 : 1.004;
@@ -543,14 +507,14 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
 
     placeMovers(planeMesh, airPlans, "air", PLANE_COLOR);
     placeMovers(shipMesh, seaPlans, "sea", SHIP_COLOR);
-    if (trail) {
+    if (trail && showEarthLayer) {
       trailPos.needsUpdate = true;
       trailCol.needsUpdate = true;
     }
 
     /* --------------------------- markers --------------------------- */
     const nowMs = typeof performance !== "undefined" ? performance.now() : elapsed * 1000;
-    if (nowMs - runtime.current.lastMarkerAt > 260) {
+    if (showEarthLayer && nowMs - runtime.current.lastMarkerAt > 260) {
       runtime.current.lastMarkerAt = nowMs;
       refreshMarkers(zoomT, dist, worldScale, radius);
     }
@@ -598,9 +562,13 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       const next = {
         zoomT: Math.round(zoomT * 100) / 100,
         altitude: Math.round(altitude * 10) / 10,
-        markerCount: runtime.current.lastClusters,
-        planeCount: AIR_ROUTES.length,
-        shipCount: SEA_ROUTES.length,
+        markerCount: showEarthLayer ? runtime.current.lastClusters : 0,
+        planeCount: showEarthLayer ? AIR_ROUTES.length : 0,
+        shipCount: showEarthLayer ? SEA_ROUTES.length : 0,
+        bodyMode: body.mode,
+        bodyMix: Math.round(earthMix * 100) / 100,
+        bodyMeshes: body.bodyMeshes,
+        world: body.world,
         earthRadiusPx,
         earthX,
         earthY,
@@ -613,6 +581,12 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
         next.zoomT !== last.zoomT ||
         next.altitude !== last.altitude ||
         next.markerCount !== last.markerCount ||
+        next.planeCount !== last.planeCount ||
+        next.shipCount !== last.shipCount ||
+        next.bodyMode !== last.bodyMode ||
+        next.bodyMix !== last.bodyMix ||
+        next.bodyMeshes !== last.bodyMeshes ||
+        next.world !== last.world ||
         next.earthRadiusPx !== last.earthRadiusPx ||
         next.earthX !== last.earthX ||
         next.earthY !== last.earthY ||

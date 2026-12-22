@@ -1,8 +1,11 @@
 import {
   Color,
+  DataTexture,
   FrontSide,
   NormalBlending,
+  RGBAFormat,
   ShaderMaterial,
+  Vector3,
 } from "three";
 
 import type { EngineWeights } from "../engines/EngineBus";
@@ -155,6 +158,11 @@ export default class GenesisCoreMaterial extends ShaderMaterial {
         uStateCrystal: { value: 0 },
         uStateHalo: { value: 1 },
         uStateBio: { value: 0 },
+        // ONE body, three looks: 0 = the LÉLU core, 1 = the Earth, in between = merged.
+        // The Earth map is the same procedural map the old separate globe used.
+        uEarthMix: { value: 0 },
+        uEarthMap: { value: new DataTexture(new Uint8Array([20, 70, 130, 255]), 1, 1, RGBAFormat) },
+        uSunDir: { value: new Vector3(6, 5, 8).normalize() },
       },
       vertexShader: `
         uniform float uTime;
@@ -173,11 +181,14 @@ export default class GenesisCoreMaterial extends ShaderMaterial {
         uniform float uStateElectric;
         uniform float uStateCrystal;
         uniform float uStateBio;
+        uniform float uEarthMix;
 
         varying vec3 vNormal;
         varying vec3 vPosition;
         varying vec3 vWorldPosition;
         varying float vField;
+        varying vec2 vEarthUv;
+        varying vec3 vWorldNormal;
 
         float hash(vec3 p) {
           p = fract(p * 0.3183099 + 0.1);
@@ -243,6 +254,20 @@ export default class GenesisCoreMaterial extends ShaderMaterial {
 
           float displacement = undulation + spike + bumps + crystal * 0.45 * uStateCrystal;
 
+          // The Earth look sits on the SAME sphere: calm its surface so the
+          // continents read cleanly, while the merged look keeps some life.
+          float earthMix = clamp(uEarthMix, 0.0, 1.0);
+          displacement *= 1.0 - earthMix * 0.82;
+
+          // Smooth sphere direction drives both the equirectangular map lookup
+          // and the day/night term (independent of the low-poly facets).
+          vec3 sphereDir = normalize(position);
+          vEarthUv = vec2(
+            atan(sphereDir.z, sphereDir.x) / 6.2831853 + 0.5,
+            asin(clamp(sphereDir.y, -1.0, 1.0)) / 3.14159265 + 0.5
+          );
+          vWorldNormal = normalize(mat3(modelMatrix) * sphereDir);
+
           p += normal * displacement;
           vNormal = normalize(normalMatrix * normal);
           vPosition = position;
@@ -272,11 +297,16 @@ export default class GenesisCoreMaterial extends ShaderMaterial {
         uniform float uStateBio;
         uniform vec3 uCoreColor;
         uniform vec3 uGlowColor;
+        uniform float uEarthMix;
+        uniform sampler2D uEarthMap;
+        uniform vec3 uSunDir;
 
         varying vec3 vNormal;
         varying vec3 vPosition;
         varying vec3 vWorldPosition;
         varying float vField;
+        varying vec2 vEarthUv;
+        varying vec3 vWorldNormal;
 
         float hash(vec3 p) {
           return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
@@ -441,6 +471,24 @@ export default class GenesisCoreMaterial extends ShaderMaterial {
           // Breathing light — the same heartbeat every layer shares.
           color *= 0.84 + 0.16 * sin(t * 2.2 + vField * 6.0) * (0.5 + activity * 0.5) + activity * 0.08;
 
+          // ---- THE SAME BODY AS THE EARTH (0 = core, 1 = earth) ----
+          // Continents and oceans from the procedural Earth map, lit by the
+          // scene's sun direction with a blue atmosphere rim on the limb.
+          float earthMix = clamp(uEarthMix, 0.0, 1.0);
+          vec3 earthTex = texture2D(uEarthMap, vEarthUv).rgb;
+          vec3 worldN = normalize(vWorldNormal);
+          float sun = max(dot(worldN, normalize(uSunDir)), 0.0);
+          float daylight = 0.24 + 0.98 * sun;
+          vec3 earthCol = earthTex * daylight;
+          earthCol += vec3(0.20, 0.46, 1.0) * fresnel * 0.62;
+          earthCol += earthTex * 0.10;
+          // Merged: the living core energy reads through the Earth surface
+          // (peaks between the two ends, zero at pure core and pure earth).
+          float mergeBand = clamp(4.0 * earthMix * (1.0 - earthMix), 0.0, 1.0);
+          vec3 mergedGlow = (uGlowColor * 0.62 + plasmaHot * plasmaHeat * 0.85 + oceanLight * caustic * 0.35) * (0.40 + fresnel * 0.55);
+          color = mix(color, earthCol, earthMix);
+          color += mergedGlow * mergeBand;
+
           // Gentle HDR compression, then a saturation lift so blended states
           // stay vivid instead of washing toward white.
           color = color / (1.0 + max(color, vec3(0.0)) * 0.45);
@@ -448,7 +496,9 @@ export default class GenesisCoreMaterial extends ShaderMaterial {
           color = mix(vec3(lum), color, 1.22);
           color = clamp(color, vec3(0.02), vec3(1.0));
 
-          float alpha = clamp(0.88 + fresnel * 0.08 + activity * 0.05 - uInstability * 0.05, 0.74, 0.97);
+          float coreAlpha = clamp(0.88 + fresnel * 0.08 + activity * 0.05 - uInstability * 0.05, 0.74, 0.97);
+          // The Earth look is a solid globe (the core look keeps its soft edge).
+          float alpha = mix(coreAlpha, 0.995, smoothstep(0.05, 0.5, earthMix));
           gl_FragColor = vec4(color, alpha);
         }
       `,

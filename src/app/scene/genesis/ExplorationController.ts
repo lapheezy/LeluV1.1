@@ -23,6 +23,8 @@
 import KvStore from "../../../core/storage/KvStore";
 import EarthCore from "../../../core/earth/EarthCore";
 import { parseSpatialNavCommand } from "../../../core/router/spatialNavCommand";
+import { parseBodyModeCommand } from "../../../core/world/bodyMode";
+import { setBodyMode } from "./body/bodyState";
 import { parseAvatarPresenceCommand } from "../../../core/router/avatarPresenceCommand";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import { dispatchBrowserGoto } from "./GenesisChatSurface";
@@ -170,6 +172,16 @@ export default class ExplorationController {
     // Normalize so "LÉLU" and "Lelu" match identically.
     const lower = text.trim().toLowerCase().replace(/[éèêë]/g, "e");
 
+    // ONE body, three looks. "show me the Earth", "back to the core",
+    // "merge them", "Earth and core together" move the same body mesh that
+    // the Eagle Eye panel's Core / Earth / Merge buttons move, through the
+    // same store (bodyState). No camera flight, no second globe.
+    const bodyModeCmd = parseBodyModeCommand(lower);
+    if (bodyModeCmd) {
+      setBodyMode(bodyModeCmd, "chat");
+      return true;
+    }
+
     // "show me the spatial bar" is the router's Spatial bar command, not a place.
     if (parseSpatialNavCommand(lower) !== null) return false;
     // "show me all of you", "come here", "walk to the studio" are her presence
@@ -237,17 +249,10 @@ export default class ExplorationController {
     // All of these execute REAL spatial actions through the canonical
     // EarthCore runtime — never fake "done" responses.
 
-    // Open Earth.
-    if (
-      lower === "show earth" ||
-      lower === "open earth" ||
-      lower === "take me to earth" ||
-      lower === "go to earth" ||
-      lower === "show me the earth" ||
-      lower === "show me earth" ||
-      lower === "earth view" ||
-      lower === "show the earth"
-    ) {
+    // "show earth" / "earth view" / "show me the earth" / "go to earth" are
+    // handled above: they switch the ONE body to its EARTH look (bodyState).
+    // The Earth Core runtime still needs activating so place queries work.
+    if (lower === "earth core") {
       EarthCore.getInstance().activate();
       this.dispatchShowSurface("earth");
       return true;
@@ -417,6 +422,7 @@ export default class ExplorationController {
     ) {
       this.dispatchSetScene("genesis");
       window.setTimeout(() => flyCosmosScale("planet"), 160);
+      setBodyMode("earth", "chat");
       EarthCore.getInstance().activate();
       this.dispatchShowSurface("earth");
       return true;

@@ -24,13 +24,16 @@
  * ==========================================================
  */
 
-import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, type ReactNode } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Mesh } from "three";
 
 import { useGenesis } from "../GenesisCore";
 import GenesisCoreMaterial from "./GenesisCoreMaterial";
 import { phoneBudgetActive } from "../phoneBudget";
+import { createPlanetTexture } from "../render/planetTextureSource";
+import EagleEyeEarth3D from "../eagleEye/EagleEyeEarth3D";
+import { publishBodyRuntime, tickBodyMorph } from "../body/bodyState";
 
 interface GenesisCoreProps {
   children?: ReactNode;
@@ -64,12 +67,48 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
   const { engineRuntime, openPanel, state } = useGenesis();
 
   const mesh = useRef<Mesh>(null);
+  const scene = useThree((s) => s.scene);
+  const runtimePublish = useRef({ at: -1 });
 
   const material = useMemo(() => new GenesisCoreMaterial(), []);
+  // ONE body, three looks: the Earth surface texture is the same procedural
+  // map the old separate globe drew (generated off the main thread). It is
+  // sampled by this mesh's own material when the body is in its Earth or
+  // merged look, so there is no second globe anywhere in the scene.
+  const earthTexture = useMemo(
+    () => createPlanetTexture("earth", phoneBudgetActive() ? 512 : 1024, "rgb(15,60,120)"),
+    [],
+  );
+  useEffect(() => {
+    material.uniforms.uEarthMap.value = earthTexture;
+    material.needsUpdate = true;
+    return () => {
+      earthTexture.dispose();
+    };
+  }, [material, earthTexture]);
 
   useFrame((_, delta) => {
     if (!mesh.current) {
       return;
+    }
+
+    // ---- ONE body look: ease the Earth mix and write it to the surface ----
+    const earthMix = tickBodyMorph(delta);
+    material.uniforms.uEarthMix.value = earthMix;
+    material.depthWrite = earthMix > 0.01;
+    const nowMs = typeof performance !== "undefined" ? performance.now() : 0;
+    if (nowMs - runtimePublish.current.at > 150) {
+      runtimePublish.current.at = nowMs;
+      let bodyMeshes = 0;
+      scene.traverse((object) => {
+        if ((object.userData as { planetBody?: boolean }).planetBody) bodyMeshes += 1;
+      });
+      publishBodyRuntime({
+        bodyMeshes,
+        world: scene.getObjectByName("GenesisWorld")?.name ?? "GenesisWorld",
+        activeScene: state.activeScene,
+        bodyNode: mesh.current.name,
+      });
     }
 
     const visualState = engineRuntime?.getEngineBus().getVisualState();
@@ -144,6 +183,7 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
     <mesh
       ref={mesh}
       name="GenesisCoreBody"
+      userData={{ planetBody: true }}
       renderOrder={201}
       material={material}
       onClick={(event) => {
@@ -174,6 +214,10 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
     >
       <icosahedronGeometry args={[0.9, phoneBudgetActive() ? 6 : 64]} />
       {children}
+      {/* Eagle Eye on the SAME body: activity markers on the surface, planes
+          and ships moving round it. It fades in with the Earth mix, so the
+          pure core look stays the core and Earth / merged carry the layer. */}
+      <EagleEyeEarth3D radius={0.9} />
     </mesh>
   );
 }
