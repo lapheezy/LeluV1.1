@@ -106,7 +106,6 @@ import {
   subscribeWebglCapability,
 } from "../../../core/runtime/webglCapability";
 
-import { useHomeStore } from "./home/useHomeLive";
 import { IS_DEV }
   from "../../../core/env/buildEnv";
 
@@ -264,8 +263,9 @@ function CosmosPhaseHUD() {
    * repainting) while the workspace is in front.
    */
   const narrow = useNarrowScreen(719);
-  const immersive = useHomeStore().immersive;
-  const shown = !narrow || immersive;
+  // Phones keep this readout hidden: it sits behind the composer/mic bar in
+  // the landing view, and the compact phone chrome has no clear row for it.
+  const shown = !narrow;
 
   useEffect(() => {
     if (!shown) return;

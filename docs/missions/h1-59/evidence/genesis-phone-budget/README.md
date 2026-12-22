@@ -9,6 +9,7 @@ Proof runs used Chromium mobile emulation with iPhone UA at the requested viewpo
 - [Genesis 390×844 DPR 3](genesis-390x844-dpr3.png)
 - [Genesis 360×780 DPR 3](genesis-360x780-dpr3.png)
 - [Genesis 430×932 DPR 3](genesis-430x932-dpr3.png)
+- [Desktop Earth 1024×659](earth-desktop-1024x659.png)
 
 ## Phone layout checks
 
@@ -23,6 +24,14 @@ Header overlap fix: the ambient captions in `VisualInterface.tsx` (`.lelu-vi-eye
 | 430×932 | 44 px (top 8 → bottom 52) | x 12, y 752, 406×56; bottom 808 |
 
 All three clean pictures show 0 visible `HEARTBEAT`/`TOOLS` ambient text nodes behind buttons.
+
+Caption fix: `CosmosPhaseHUD` (the `ATMOSPHERE` / phase name readout) is now hidden below 720 px. In the refreshed 360×780 and 390×844 pictures, no `ATMOSPHERE`/`Storm` text sits under the mic bar: `.lelu-phase-hud` has `display: none`, and 0 visible text nodes intersect the composer box. Composer positions stay x 12, y 600, 336×56 (360×780) and x 12, y 664, 366×56 (390×844).
+
+## Earth texture check (phone vs desktop)
+
+- Desktop at 1024×659 shows the same pink/white patches on the planet as the phone at the same camera, so the phone texture reduction did not break the map.
+- Procedural earth surface pixels at 512 and 1024 have 0 pink pixels and use the same land/ocean colours; the patch pattern comes from the shared scene look, not from the 512 map.
+- Texture size: phone 512×512, desktop 1024×1024. Before and after this check: unchanged (no texture change needed).
 
 ## Before and after
 
