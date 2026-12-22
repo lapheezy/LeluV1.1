@@ -2,7 +2,7 @@
 date: 2026-12-22
 title: "Eagle Eye Earth becomes secondary; zooming in shows real 3D traffic and markers on the Earth"
 by: Freebuff
-commits: []
+commits: ["b4e49579", "ee834c26", "a7188471"]
 playbooks: ["eagle-eye-earth-secondary-3d-proof"]
 ---
 
@@ -22,6 +22,8 @@ What was done:
 - `tests/eagle-eye-earth.test.ts`: pure checks for placement (Earth smaller than core, clear of core body), route sanity, lat/lon round-trip, slerp, clustering growth with zoom.
 
 What went wrong: after flying to the Earth the camera drifted away ~2 s later — the autonomous ambient drift (`ExplorationController`) kept firing `planet-navigate` waypoints because a programmatic flight does not make the camera "user". Fix: the Earth/Core camera buttons claim a cinematic camera hold (`claimCinematicCamera`) before dispatching `cosmos-navigate`, so the deliberate view is kept until the user touches the camera. Also the LifeEvolutionVisualizer's 24 separate meshes pushed the phone scene to 70 draw calls and 21.5k triangles; it is now mounted only when not on the lower scene budget (phone now 46-47 calls, ~17.2k triangles).
+
+Two more small fixes came out of the proof run: the core's DOM node/marker overlay could sit behind an open Eagle Eye panel (now hidden while a panel is open or the Earth is focused), and on wide screens the zoomed Earth crossed the composer (the wide-aspect flight now stands further back and aims under the globe centre).
 
 Verified (browser, dev server on 3002, cloud VM GPU): clean-stamp proof shots at 390x844, 360x780, 430x932, 1024x659 in `proofs/eagle-eye/earth-*` — see `proofs/eagle-eye/README.md` for the numbers table (Earth vs core screen radius, marker count per zoom, traffic counts, calls/triangles/fps, layout checks).
 
