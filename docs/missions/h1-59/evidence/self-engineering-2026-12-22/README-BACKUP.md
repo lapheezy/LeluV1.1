@@ -39,5 +39,8 @@ Pictures: `backup-0-creative-base.png`, `backup-1-chat-base.png`,
 `backup-4-exported.png`, `backup-5-chat-after.png`,
 `backup-5-creative-after.png`, `backup-5-project-after.png`,
 `backup-5-memory-panel.png`, `backup-6-settings-restore.png`,
-`backup-7-restored-status.png`, `backup-8-after-restore.png`,
-`backup-9-bad-*.png`.
+`backup-9-bad-edited-value.png`, `backup-9-bad-empty.png`,
+`backup-9-bad-foreign-json.png`, `backup-9-bad-truncated.png`.
+The restore status text and the after-restore record comparison are in
+`backup-roundtrip.json`; the status screenshot timed out on the reload, so
+there is no picture for it.
