@@ -39,6 +39,7 @@ import {
 import SolarSystem from "./SolarSystem";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
+import { phoneBudgetActive } from "../phoneBudget";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -776,8 +777,10 @@ export default function CosmosLayer() {
 
       {/* ─── USER OBJECTS ─── */}
       {/* What was built and placed here: real objects with their own ids,
-          transforms and motion, drawn from their own construction. */}
-      <CosmosObjectsLayer />
+          transforms and motion, drawn from their own construction.
+          Phone budget: one composed object can hold 1,300+ meshes and 270k
+          triangles; it is not mounted on a phone-sized measured device. */}
+      {!phoneBudgetActive() && <CosmosObjectsLayer />}
 
       {/* ─── EXISTING ENTITY LAYER ─── */}
       {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (

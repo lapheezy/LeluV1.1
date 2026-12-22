@@ -21,10 +21,11 @@
  */
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, Color, Group, MeshBasicMaterial } from "three";
 
 import { useGenesisScene } from "../useGenesisScene";
+import { phoneBudgetActive } from "../phoneBudget";
 
 interface RingSeed {
   radius: number;
@@ -49,6 +50,7 @@ export default function CoreOrbitalRings() {
   // Stable scene context: the rings only need the runtime getter, so they
   // must not re-render when the universe publishes (see useGenesisScene).
   const scene = useGenesisScene("CoreOrbitalRings");
+  const low = phoneBudgetActive();
   const root = useRef<Group>(null);
   const ringsRef = useRef<(Group | null)[]>([]);
 
@@ -68,6 +70,8 @@ export default function CoreOrbitalRings() {
       })),
     [],
   );
+
+  useEffect(() => () => rings.forEach(({ material }) => material.dispose()), [rings]);
 
   const white = useMemo(() => new Color("#ffffff"), []);
 
@@ -118,23 +122,25 @@ export default function CoreOrbitalRings() {
           rotation={[seed.tiltX, seed.tiltY, seed.tiltZ]}
         >
           <mesh material={material} raycast={() => null}>
-            <torusGeometry args={[seed.radius, seed.thickness, 12, 180]} />
+            <torusGeometry args={[seed.radius, seed.thickness, low ? 6 : 12, low ? 40 : 180]} />
           </mesh>
-          {/* tiny spark travelling the ring */}
-          <mesh
-            raycast={() => null}
-            position={[Math.cos(sparkPhase) * seed.radius, 0, Math.sin(sparkPhase) * seed.radius]}
-          >
-            <sphereGeometry args={[0.022, 8, 8]} />
-            <meshBasicMaterial
-              color="#ffffff"
-              transparent
-              opacity={0.85}
-              blending={AdditiveBlending}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
+          {/* tiny spark travelling the ring (desktop only on phone budget) */}
+          {!low && (
+            <mesh
+              raycast={() => null}
+              position={[Math.cos(sparkPhase) * seed.radius, 0, Math.sin(sparkPhase) * seed.radius]}
+            >
+              <sphereGeometry args={[0.022, 8, 8]} />
+              <meshBasicMaterial
+                color="#ffffff"
+                transparent
+                opacity={0.85}
+                blending={AdditiveBlending}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+          )}
         </group>
       ))}
     </group>

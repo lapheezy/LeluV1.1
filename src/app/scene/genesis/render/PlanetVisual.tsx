@@ -25,6 +25,7 @@ import {
 } from "three";
 import WorldLifecycle from "../engines/WorldLifecycle";
 import { WorldPhase } from "../engines/EngineDomains";
+import { phoneBudgetActive } from "../phoneBudget";
 
 // ── Seeded RNG ──
 
@@ -42,6 +43,7 @@ function mulberry32(a: number) {
 
 function OceanLayer({ visible, opacity }: { visible: boolean; opacity: number }) {
   const meshRef = useRef<Mesh>(null);
+  const low = phoneBudgetActive();
 
   useFrame(() => {
     if (!meshRef.current) return;
@@ -51,7 +53,7 @@ function OceanLayer({ visible, opacity }: { visible: boolean; opacity: number })
 
   return (
     <mesh ref={meshRef} renderOrder={100} visible={visible}>
-      <sphereGeometry args={[1.01, 48, 48]} />
+      <sphereGeometry args={[1.01, low ? 20 : 48, low ? 20 : 48]} />
       <meshStandardMaterial
         color={new Color(0x0a3d6b)}
         emissive={new Color(0x051a33)}
@@ -70,6 +72,7 @@ function OceanLayer({ visible, opacity }: { visible: boolean; opacity: number })
 
 function ContinentLayer({ visible, opacity }: { visible: boolean; opacity: number }) {
   const meshRef = useRef<Mesh>(null);
+  const low = phoneBudgetActive();
 
   useFrame(() => {
     if (!meshRef.current) return;
@@ -79,7 +82,7 @@ function ContinentLayer({ visible, opacity }: { visible: boolean; opacity: numbe
 
   return (
     <mesh ref={meshRef} renderOrder={101} visible={visible}>
-      <sphereGeometry args={[1.015, 48, 48]} />
+      <sphereGeometry args={[1.015, low ? 20 : 48, low ? 20 : 48]} />
       <meshStandardMaterial
         color={new Color(0x1a7a35)}
         emissive={new Color(0x0a3518)}
@@ -98,6 +101,7 @@ function ContinentLayer({ visible, opacity }: { visible: boolean; opacity: numbe
 
 function AtmosphereLayer({ visible, opacity }: { visible: boolean; opacity: number }) {
   const meshRef = useRef<Mesh>(null);
+  const low = phoneBudgetActive();
 
   useFrame(() => {
     if (!meshRef.current) return;
@@ -107,7 +111,7 @@ function AtmosphereLayer({ visible, opacity }: { visible: boolean; opacity: numb
 
   return (
     <mesh ref={meshRef} renderOrder={110} visible={visible}>
-      <sphereGeometry args={[1.2, 32, 32]} />
+      <sphereGeometry args={[1.2, low ? 14 : 32, low ? 14 : 32]} />
       <meshBasicMaterial
         color={new Color(0x4488ff)}
         transparent
@@ -125,6 +129,7 @@ function AtmosphereLayer({ visible, opacity }: { visible: boolean; opacity: numb
 
 function CloudLayer({ visible, opacity }: { visible: boolean; opacity: number }) {
   const meshRef = useRef<Mesh>(null);
+  const low = phoneBudgetActive();
 
   useFrame((_, delta) => {
     if (!meshRef.current) return;
@@ -136,7 +141,7 @@ function CloudLayer({ visible, opacity }: { visible: boolean; opacity: number })
 
   return (
     <mesh ref={meshRef} renderOrder={105} visible={visible}>
-      <sphereGeometry args={[1.06, 32, 32]} />
+      <sphereGeometry args={[1.06, low ? 14 : 32, low ? 14 : 32]} />
       <meshBasicMaterial
         color={new Color(0xffffff)}
         transparent
@@ -156,7 +161,7 @@ function CityLightsLayer({ visible }: { visible: boolean }) {
   const positions = useMemo(() => {
     const rng = mulberry32(99);
     const pts: [number, number, number][] = [];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < (phoneBudgetActive() ? 8 : 30); i++) {
       const theta = rng() * Math.PI * 2;
       const phi = Math.acos(2 * rng() - 1);
       const r = 1.02;
@@ -189,16 +194,17 @@ function CityLightsLayer({ visible }: { visible: boolean }) {
 // ── SUN (distant star) ──
 
 function SunObject({ visible }: { visible: boolean }) {
+  const low = phoneBudgetActive();
   return (
     <group position={[60, 30, 50]} visible={visible}>
       {/* Sun body */}
       <mesh>
-        <sphereGeometry args={[2.5, 24, 24]} />
+        <sphereGeometry args={[2.5, low ? 10 : 24, low ? 10 : 24]} />
         <meshBasicMaterial color={new Color(1.0, 0.95, 0.7)} />
       </mesh>
       {/* Sun glow */}
       <mesh>
-        <sphereGeometry args={[4.5, 24, 24]} />
+        <sphereGeometry args={[4.5, low ? 10 : 24, low ? 10 : 24]} />
         <meshBasicMaterial
           color={new Color(1.0, 0.85, 0.3)}
           transparent

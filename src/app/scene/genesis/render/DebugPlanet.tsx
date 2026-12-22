@@ -34,6 +34,7 @@ import {
   PlanetFloatingCities,
 } from "./PlanetCivilization";
 import { lifecycleView, type LifecycleView } from "./lifecycleView";
+import { phoneBudgetActive } from "../phoneBudget";
 import {
   PlanetSurfaceLOD,
   AtlantisWorld,
@@ -265,9 +266,16 @@ export function TestPlanet() {
 
   // Procedural textures: usable at once, filled in off the main thread
   // (see ./planetTextureSource — this was 1.8 s of synchronous boot work).
-  const surfaceTexture = useMemo(() => createPlanetTexture("earth", 1024, "rgb(15,60,120)"), []);
-  const cloudTexture = useMemo(() => createPlanetTexture("clouds", 1024), []);
-  const cityLightsTexture = useMemo(() => createPlanetTexture("cityLights", 1024), []);
+  const low = phoneBudgetActive();
+  const texSize = low ? 512 : 1024;
+  const surfaceTexture = useMemo(() => createPlanetTexture("earth", texSize, "rgb(15,60,120)"), [texSize]);
+  const cloudTexture = useMemo(() => createPlanetTexture("clouds", texSize), [texSize]);
+  const cityLightsTexture = useMemo(() => createPlanetTexture("cityLights", texSize), [texSize]);
+  useEffect(() => () => {
+    surfaceTexture.dispose();
+    cloudTexture.dispose();
+    cityLightsTexture.dispose();
+  }, [surfaceTexture, cloudTexture, cityLightsTexture]);
 
   // Phase-driven values
   const isRebirth = phase === WorldPhase.REBIRTH;
@@ -357,7 +365,7 @@ export function TestPlanet() {
           removes roughly three quarters of that geometry.
         */}
         <mesh ref={surfaceRef} renderOrder={150}>
-          <sphereGeometry args={[2.0, 64, 64]} />
+          <sphereGeometry args={[2.0, low ? 24 : 64, low ? 24 : 64]} />
           <meshStandardMaterial
             map={surfaceTexture}
             emissive={isSunset ? new Color(0.4, 0.15, 0.05) : new Color(0x050a15)}
@@ -372,7 +380,7 @@ export function TestPlanet() {
         {/* Cloud sphere */}
         {showClouds && (
           <mesh ref={cloudsRef} renderOrder={152}>
-            <sphereGeometry args={[2.03, 48, 48]} />
+            <sphereGeometry args={[2.03, low ? 16 : 48, low ? 16 : 48]} />
             <meshStandardMaterial
               map={cloudTexture}
               transparent
@@ -386,7 +394,7 @@ export function TestPlanet() {
         {/* City lights (visible on dark side) */}
         {showCityLights && (
           <mesh ref={cityLightsRef} renderOrder={153}>
-            <sphereGeometry args={[2.01, 48, 48]} />
+            <sphereGeometry args={[2.01, low ? 16 : 48, low ? 16 : 48]} />
             <meshBasicMaterial
               map={cityLightsTexture}
               transparent
@@ -400,7 +408,7 @@ export function TestPlanet() {
         {/* Night-side warm glow */}
         {showNightGlow && (
           <mesh ref={nightGlowRef} renderOrder={154}>
-            <sphereGeometry args={[2.06, 32, 32]} />
+            <sphereGeometry args={[2.06, low ? 12 : 32, low ? 12 : 32]} />
             <meshBasicMaterial
               color={new Color(0.8, 0.5, 0.2)}
               transparent
@@ -413,7 +421,7 @@ export function TestPlanet() {
 
         {/* Atmosphere (rim glow) */}
         <mesh ref={atmosphereRef} renderOrder={160}>
-          <sphereGeometry args={[2.2, 40, 40]} />
+          <sphereGeometry args={[2.2, low ? 16 : 40, low ? 16 : 40]} />
           <meshBasicMaterial
             color={atmosphereColor}
             transparent
@@ -438,52 +446,59 @@ export function TestPlanet() {
           </mesh>
         )}
 
-        {/* ── CIVILIZATION LAYERS ── */}
+        {/* ── CIVILIZATION LAYERS ──
+            Phone budget: these add ~1,300 meshes and ~250k triangles for
+            detail sub-pixel at phone size. The planet surface, clouds,
+            atmosphere and city lights stay; the tiny civilization meshes do
+            not mount on a phone-sized measured device. */}
+        {!low && (
+          <>
+            {/* 3D Cities (buildings on surface) */}
+            <PlanetCities
+              visible={showCivilization}
+              planetRadius={2.0}
+              opacity={civilizationOpacity}
+            />
 
-        {/* 3D Cities (buildings on surface) */}
-        <PlanetCities
-          visible={showCivilization}
-          planetRadius={2.0}
-          opacity={civilizationOpacity}
-        />
+            {/* Population (people dots) */}
+            <PlanetPopulation
+              visible={showPopulation}
+              planetRadius={2.0}
+              opacity={isCollapse ? 0.4 : 0.7}
+            />
 
-        {/* Population (people dots) */}
-        <PlanetPopulation
-          visible={showPopulation}
-          planetRadius={2.0}
-          opacity={isCollapse ? 0.4 : 0.7}
-        />
+            {/* Vehicles (moving dots) */}
+            <PlanetVehicles
+              visible={showVehicles}
+              planetRadius={2.0}
+              opacity={civilizationOpacity * 0.8}
+            />
 
-        {/* Vehicles (moving dots) */}
-        <PlanetVehicles
-          visible={showVehicles}
-          planetRadius={2.0}
-          opacity={civilizationOpacity * 0.8}
-        />
+            {/* Weather systems */}
+            <PlanetWeather
+              visible={showWeather}
+              planetRadius={2.0}
+              opacity={civilizationOpacity * 0.6}
+            />
 
-        {/* Weather systems */}
-        <PlanetWeather
-          visible={showWeather}
-          planetRadius={2.0}
-          opacity={civilizationOpacity * 0.6}
-        />
+            {/* Floating cities above planet */}
+            <PlanetFloatingCities
+              visible={showFloatingCities}
+              planetRadius={2.0}
+              opacity={civilizationOpacity * 0.9}
+            />
 
-        {/* Floating cities above planet */}
-        <PlanetFloatingCities
-          visible={showFloatingCities}
-          planetRadius={2.0}
-          opacity={civilizationOpacity * 0.9}
-        />
-
-        {/* Atlantis — fixed discoverable underwater city on the surface */}
-        <AtlantisWorld />
+            {/* Atlantis — fixed discoverable underwater city on the surface */}
+            <AtlantisWorld />
+          </>
+        )}
       </group>
 
       {/* Camera-facing surface patch — streams biome/street LOD as you zoom in */}
-      <PlanetSurfaceLOD />
+      {!low && <PlanetSurfaceLOD />}
 
       {/* Real country border lines (streamed GeoJSON) at planet/continent scale */}
-      <CountryBoundaryLayer />
+      {!low && <CountryBoundaryLayer />}
 
       {/* Blue depth haze when the camera dives below the ocean surface */}
       <UnderwaterEffect />

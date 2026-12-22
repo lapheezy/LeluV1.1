@@ -30,6 +30,7 @@ import { Mesh } from "three";
 
 import { useGenesis } from "../GenesisCore";
 import GenesisCoreMaterial from "./GenesisCoreMaterial";
+import { phoneBudgetActive } from "../phoneBudget";
 
 interface GenesisCoreProps {
   children?: ReactNode;
@@ -171,7 +172,7 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
         document.body.style.cursor = "default";
       }}
     >
-      <icosahedronGeometry args={[0.9, 64]} />
+      <icosahedronGeometry args={[0.9, phoneBudgetActive() ? 6 : 64]} />
       {children}
     </mesh>
   );

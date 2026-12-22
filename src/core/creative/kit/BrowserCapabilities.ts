@@ -35,6 +35,8 @@ export interface BrowserCapabilities {
   paths: { render3d: "webgpu" | "webgl2" | "export-only"; video: "webcodecs" | "mediarecorder" | "unavailable"; videoCodec: string | null; audio: "offline-audio" | "none"; raster: "offscreen" | "canvas" | "svg-only"; save: "file-system-access" | "download" | "none" };
 }
 
+import { getWebglCapability } from "../../runtime/webglCapability";
+
 const yes = (detail?: string): CapabilityAnswer => ({ available: true, detail });
 const no = (detail?: string): CapabilityAnswer => ({ available: false, detail });
 const g = globalThis as unknown as Record<string, unknown> & { navigator?: Navigator & Record<string, unknown>; document?: Document };
@@ -47,19 +49,12 @@ export const VIDEO_CODECS: Array<{ id: "vp9" | "vp8" | "av1"; webcodecs: string;
 ];
 
 function webglProbe(kind: "webgl2" | "webgl"): { answer: CapabilityAnswer; renderer?: string } {
-  try {
-    const doc = g.document;
-    const canvas: HTMLCanvasElement | OffscreenCanvas | null = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(1, 1) : doc ? doc.createElement("canvas") : null;
-    if (!canvas) return { answer: no("no canvas") };
-    const gl = canvas.getContext(kind) as WebGLRenderingContext | null;
-    if (!gl) return { answer: no(`${kind} context refused`) };
-    const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return { answer: yes(renderer), renderer };
-  } catch (error) {
-    return { answer: no(error instanceof Error ? error.message : "probe failed") };
-  }
+  // Shared live capability: no throwaway context, so phones keep their few
+  // WebGL slots for the world and for LÉLU.
+  const capability = getWebglCapability();
+  if (!capability) return { answer: no("WebGL capability not measured yet") };
+  if (!capability.webgl) return { answer: no(`${kind} context refused`) };
+  return { answer: yes(capability.renderer), renderer: capability.renderer };
 }
 
 export async function probeCapabilities(): Promise<BrowserCapabilities> {

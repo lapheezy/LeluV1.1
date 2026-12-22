@@ -69,6 +69,8 @@ import GenesisV2CameraRig from "./GenesisV2CameraRig";
 import LeluV2Presence from "./LeluV2Presence";
 import WorldScene from "./WorldScene";
 import AdaptiveQuality from "./AdaptiveQuality";
+import SceneResourceDisposer, { suppressForceContextLoss } from "./SceneResourceDisposer";
+import { phoneBudgetActive } from "./phoneBudget";
 import SceneFrameGovernor, { useSceneFrameloop, type Frameloop } from "./SceneFrameGovernor";
 import { paintsContinuousFrames, useRenderManager } from "./SceneRenderManager";
 import { IS_DEV } from "../../../core/env/buildEnv";
@@ -300,7 +302,9 @@ export default function GenesisV2Scene3D(_props: GenesisV2Scene3DProps) {
       gl={{ antialias: true, alpha: true }}
       dpr={dpr}
       frameloop={frameloop}
+      onCreated={({ gl }) => suppressForceContextLoss(gl)}
     >
+      <SceneResourceDisposer />
       {/* pixel ratio follows measured frame rate (up to the display's own, e.g. 4K) */}
       <AdaptiveQuality onChange={setDpr} />
       {/* yield the GPU to the conversation (paused under full-screen chat) */}
@@ -327,18 +331,26 @@ export default function GenesisV2Scene3D(_props: GenesisV2Scene3DProps) {
             (Creation Studio, Research Lab, Vault) and their beams are NOT in
             her world any more: this is her room (owner, 2026-11-20). */}
         <SpatialLayer />
-        {/* The creative engine's actual geometry — garment, sleeve, pendant,
-            stone, chair — drawn from the same store the tools write to. */}
-        <CreativeObjects3D />
+        {/* Phone budget: the garment/avatar/room set holds the Forge GLB
+            (1,300+ meshes, ~266k triangles) and the rotating room; it is not
+            mounted on a phone-sized measured device. The spatial layer and
+            cosmos stay. */}
+        {!phoneBudgetActive() && (
+          <>
+            {/* The creative engine's actual geometry — garment, sleeve, pendant,
+                stone, chair — drawn from the same store the tools write to. */}
+            <CreativeObjects3D />
 
-        {/* LÉLU — the exact saved avatar, present in the world and driven
-            by the real agent activity (listening/thinking/speaking/
-            working/rendering/searching), with her own warm light. */}
-        <LeluV2Presence />
+            {/* LÉLU — the exact saved avatar, present in the world and driven
+                by the real agent activity (listening/thinking/speaking/
+                working/rendering/searching), with her own warm light. */}
+            <LeluV2Presence />
 
-        {/* LÉLUVERSE: the environment she is in (her circular room by default),
-            its objects with live physics, and her wearables — persisted server-side. */}
-        <WorldScene />
+            {/* LÉLUVERSE: the environment she is in (her circular room by default),
+                its objects with live physics, and her wearables — persisted server-side. */}
+            <WorldScene />
+          </>
+        )}
       </ContextBridge>
     </Canvas>
   );

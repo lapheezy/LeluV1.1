@@ -29,9 +29,11 @@ import { useGenesisScene } from "../useGenesisScene";
 import SpatialLayer from "../spatial/SpatialLayer";
 import CreativeObjects3D from "../cosmos/CreativeObjects3D";
 import SpatialPortals from "../../spatial/SpatialPortals";
+import { phoneBudgetActive } from "../phoneBudget";
 
 export default function GenesisRenderer() {
   const root = useRef<Group>(null);
+  const low = phoneBudgetActive();
   const coreGroupRef = useRef<Group>(null);
   // The SCENE context, which never changes identity.
   //
@@ -101,7 +103,7 @@ export default function GenesisRenderer() {
     {/* Creative objects render in the default Genesis world too, from the same
         store. A sibling of the rotating world (like the portal ring) so a
         garment stays where the person put it instead of orbiting the Core. */}
-    <CreativeObjects3D />
+    {!low && <CreativeObjects3D />}
 
     {/* The portal ring: the registry's identities drawn in this same canvas,
         so a portal a person or an agent created is a place in the world — not
@@ -113,7 +115,7 @@ export default function GenesisRenderer() {
         rotating parent drifts out of the view axis — measured: eleven portals
         on screen, projected up to 770px to the right of where they were
         framed. Outside that rotation the ring stays where the camera put it. */}
-    <SpatialPortals />
+    {!low && <SpatialPortals />}
     </>
   );
 }

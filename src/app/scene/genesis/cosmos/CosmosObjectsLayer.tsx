@@ -28,6 +28,7 @@ import { NeuralView } from "../neural/neuralView";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
+import { hasWebglContext } from "../../../../core/runtime/webglCapability";
 import type { Object3D as ThreeObject } from "three";
 import { Box3, Frustum, Group, Matrix4, MeshStandardMaterial, PerspectiveCamera, Plane, Raycaster, Sphere, Vector2, Vector3 } from "three";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
@@ -585,7 +586,7 @@ function ObjectCameraBridge() {
         connected: canvas.isConnected,
         size: [canvas.clientWidth, canvas.clientHeight],
         isOurs: canvas === gl.domElement,
-        hasContext: Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl")),
+        hasContext: canvas === gl.domElement || hasWebglContext(canvas),
       }));
       return {
         wiring: {
