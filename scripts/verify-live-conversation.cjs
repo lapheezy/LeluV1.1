@@ -84,12 +84,40 @@ const pgrep = (pattern) => {
   // audio thread starved and whole utterances reached the page as silence;
   // sharing the worker's cores slowed VoxCPM2 ~8x; disabling WebGL instead
   // makes the app retry WebGLRenderer creation in a loop.
+  // --soft-webgl: let the headless shell draw the 3D body with SwiftShader
+  // (software WebGL). Without it WebGL is off and the app retries
+  // WebGLRenderer creation every frame; on a wide desktop viewport that loop
+  // saturates the page's main thread and the voice loop never reaches STT.
+  if (flag("soft-webgl")) {
+    for (const a of ["--disable-gpu", "--disable-software-rasterizer"]) {
+      const i = args.indexOf(a);
+      if (i >= 0) args.splice(i, 1);
+    }
+    args.push("--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl");
+  }
   if (flag("deny")) args.push("--deny-permission-prompts", "--use-fake-device-for-media-stream");
   else if (!flag("no-device")) {
     args.push("--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream");
     if (mic) args.push(`--use-file-for-fake-audio-capture=${mic}%noloop`);
   }
-  const contextOptions = flag("mobile") ? { ...devices["iPhone 13"] } : { viewport: { width: 1440, height: 900 } };
+  // --phone android|iphone: exact 390x844 CSS viewport with a phone user agent
+  // (Chromium in this container: a phone SIZE, not a physical phone).
+  const phoneProfile = opt("phone");
+  const contextOptions = phoneProfile
+    ? {
+        userAgent:
+          phoneProfile === "android"
+            ? "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+            : "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1",
+        viewport: { width: 390, height: 844 },
+        screen: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 1,
+      }
+    : flag("mobile")
+      ? { ...devices["iPhone 13"] }
+      : { viewport: { width: 1440, height: 900 } };
   if (!flag("deny") && !flag("no-device")) contextOptions.permissions = ["microphone"];
   const executablePath = process.env.PW_CHROMIUM ?? (fs.existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
   const browser = await chromium.launch({ args, ...(executablePath ? { executablePath } : {}) });
@@ -354,6 +382,13 @@ const pgrep = (pattern) => {
 
   // Watch: every message as it appears and grows, every phase and status.
   const seen = [];
+  // --stop-after-turns N: end the session once N assistant replies have
+  // finished PLAYING (their media/pcm "ended" event fired) and the page is
+  // listening again, so a long capture file does not have to run to its end.
+  const stopAfterTurns = Number(opt("stop-after-turns", "0"));
+  let repliedTurns = 0;
+  let stopStableSince = null;
+  let lastMediaEnded = 0;
   let lastKey = "";
   let shotHearing = false;
   let shotHeld = false;
@@ -378,6 +413,27 @@ const pgrep = (pattern) => {
         prior.lastGrew = +((Date.now() - t0) / 1000).toFixed(2);
       }
     });
+    if (stopAfterTurns > 0) {
+      const [mEvents, pEvents] = await Promise.all([media(), pcm()]);
+      const ended = mEvents.filter((e) => e.event === "ended").length + pEvents.filter((e) => e.event === "ended").length;
+      if (ended > lastMediaEnded) {
+        lastMediaEnded = ended;
+        stopStableSince = null;
+      }
+      const assistantsNow = list.slice(atLoad.length).filter((m) => m.role === "assistant" && m.text.trim().length > 0).length;
+      const idle = !d.audioPlaying && !d.userSpeaking && !d.speechHeld && st.status !== "speaking" && state?.phase === "listening";
+      if (assistantsNow >= stopAfterTurns && ended >= assistantsNow && idle) {
+        if (stopStableSince === null) {
+          stopStableSince = Date.now();
+          repliedTurns = assistantsNow;
+        } else if (Date.now() - stopStableSince >= 5000) {
+          log("stop-after-turns", { assistants: assistantsNow, ended });
+          break;
+        }
+      } else {
+        stopStableSince = null;
+      }
+    }
     if (st.status === "hearing" && !shotHearing) (shotHearing = true, await shot("02-hearing"));
     if (d.speechHeld && !shotHeld) (shotHeld = true, await shot("04-held-for-barge-in"));
     if (st.status === "speaking" && shotSpeaking < 3 && !timeline.some((e) => e.kind === "screenshot" && Date.now() - t0 - e.t * 1000 < 8000 && /speaking/.test(e.file))) {
@@ -406,7 +462,11 @@ const pgrep = (pattern) => {
     label,
     base: BASE,
     input: flag("no-device") ? "no capture device" : flag("deny") ? "permission denied" : mic ? `injected audio file, synthetic test speaker (not a physical microphone): ${path.basename(mic)}` : "none",
-    viewport: flag("mobile") ? "iPhone 13 emulation (Chromium), not a physical phone" : "desktop 1440x900",
+    viewport: phoneProfile
+      ? `390x844 ${phoneProfile} profile (Chromium, phone user agent), not a physical phone`
+      : flag("mobile")
+        ? "iPhone 13 emulation (Chromium), not a physical phone"
+        : "desktop 1440x900",
     webgl: "enabled (software rendering, no GPU in this container)",
     microphoneTaps: 1,
     scenario,

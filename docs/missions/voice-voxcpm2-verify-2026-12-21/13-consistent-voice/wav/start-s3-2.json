@@ -1,0 +1,13 @@
+{
+ "phase": "start",
+ "label": "s3",
+ "text": "Hello, Lélu speaking. This is still my voice.",
+ "rep": 2,
+ "file": "start-s3-2.wav",
+ "bytes": 291884,
+ "wallMs": 95926,
+ "synthesisMs": 95917,
+ "audioSeconds": 3.04,
+ "rtf": 31.55,
+ "cached": "0"
+}

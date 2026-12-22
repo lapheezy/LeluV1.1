@@ -1,0 +1,760 @@
+{
+ "model": "microsoft/wavlm-base-plus-sv + librosa YIN/MFCC fingerprint",
+ "reference": "services/voice-reference/lelu-voice-reference.m4a",
+ "heldOut": [
+  "12-30 s",
+  "30-48 s"
+ ],
+ "ceilingHerOwnRecording": 0.9651,
+ "rows": {
+  "after-s1-3.wav": {
+   "phase": "after",
+   "label": "s1",
+   "rep": 3,
+   "seconds": 3.2,
+   "speakerSimilarityToReference": 0.8654,
+   "f0MedianHz": 219.1,
+   "f0IqrHz": 62.6,
+   "centroidMedianHz": 2472.3,
+   "mfccMean": [
+    -277.636,
+    13.803,
+    -32.29,
+    -5.721,
+    8.872,
+    -7.211,
+    2.207,
+    5.645,
+    2.584,
+    -3.526,
+    -14.926,
+    -2.952,
+    -0.943,
+    -6.249,
+    2.028,
+    -0.717,
+    -10.828,
+    5.478,
+    -19.0,
+    6.186
+   ],
+   "mfccStd": [
+    163.783,
+    45.32,
+    40.13,
+    24.343,
+    21.016,
+    13.457,
+    16.618,
+    13.251,
+    12.943,
+    10.131,
+    12.898,
+    11.462,
+    7.467,
+    10.956,
+    8.332,
+    6.963,
+    7.461,
+    5.691,
+    12.145,
+    7.128
+   ]
+  },
+  "after-s2-3.wav": {
+   "phase": "after",
+   "label": "s2",
+   "rep": 3,
+   "seconds": 7.04,
+   "speakerSimilarityToReference": 0.9035,
+   "f0MedianHz": 257.9,
+   "f0IqrHz": 79.4,
+   "centroidMedianHz": 3076.0,
+   "mfccMean": [
+    -240.021,
+    8.591,
+    -33.92,
+    -17.345,
+    19.71,
+    -7.945,
+    12.872,
+    6.983,
+    5.054,
+    -9.665,
+    -14.621,
+    2.381,
+    4.608,
+    -8.471,
+    -2.561,
+    8.16,
+    -4.209,
+    3.426,
+    -15.463,
+    5.528
+   ],
+   "mfccStd": [
+    88.686,
+    33.316,
+    22.968,
+    24.788,
+    17.763,
+    11.372,
+    15.801,
+    15.376,
+    15.829,
+    11.737,
+    12.952,
+    10.857,
+    8.323,
+    11.256,
+    8.72,
+    12.048,
+    12.687,
+    11.884,
+    12.913,
+    9.882
+   ]
+  },
+  "after-s3-3.wav": {
+   "phase": "after",
+   "label": "s3",
+   "rep": 3,
+   "seconds": 3.04,
+   "speakerSimilarityToReference": 0.9135,
+   "f0MedianHz": 202.1,
+   "f0IqrHz": 114.9,
+   "centroidMedianHz": 2917.1,
+   "mfccMean": [
+    -219.143,
+    13.149,
+    -26.809,
+    -8.602,
+    12.541,
+    -8.874,
+    2.788,
+    9.954,
+    6.357,
+    2.866,
+    -15.934,
+    3.518,
+    -3.67,
+    -6.829,
+    5.149,
+    1.096,
+    -6.071,
+    4.027,
+    -17.388,
+    2.229
+   ],
+   "mfccStd": [
+    89.986,
+    40.322,
+    26.419,
+    22.654,
+    17.552,
+    13.325,
+    19.742,
+    14.951,
+    12.705,
+    12.17,
+    13.464,
+    10.285,
+    6.806,
+    10.735,
+    7.824,
+    8.87,
+    7.791,
+    6.537,
+    10.501,
+    6.415
+   ]
+  },
+  "start-s1-1.wav": {
+   "phase": "start",
+   "label": "s1",
+   "rep": 1,
+   "seconds": 4.0,
+   "speakerSimilarityToReference": 0.9169,
+   "f0MedianHz": 245.3,
+   "f0IqrHz": 80.2,
+   "centroidMedianHz": 2585.3,
+   "mfccMean": [
+    -245.995,
+    26.883,
+    -43.838,
+    -21.009,
+    20.534,
+    -8.357,
+    9.604,
+    8.484,
+    10.361,
+    -3.156,
+    -15.191,
+    2.285,
+    -5.131,
+    -4.118,
+    1.591,
+    6.955,
+    -5.963,
+    2.14,
+    -15.617,
+    3.373
+   ],
+   "mfccStd": [
+    99.983,
+    38.232,
+    24.875,
+    20.429,
+    20.071,
+    11.145,
+    15.462,
+    13.703,
+    11.387,
+    12.134,
+    11.462,
+    11.796,
+    7.915,
+    9.091,
+    7.455,
+    7.509,
+    9.084,
+    6.138,
+    10.652,
+    7.68
+   ]
+  },
+  "start-s1-2.wav": {
+   "phase": "start",
+   "label": "s1",
+   "rep": 2,
+   "seconds": 4.0,
+   "speakerSimilarityToReference": 0.8628,
+   "f0MedianHz": 297.3,
+   "f0IqrHz": 82.2,
+   "centroidMedianHz": 2415.5,
+   "mfccMean": [
+    -320.885,
+    5.158,
+    -45.833,
+    -13.583,
+    4.793,
+    -9.226,
+    -7.134,
+    1.502,
+    0.171,
+    -12.421,
+    -15.236,
+    -6.917,
+    -2.045,
+    -10.36,
+    5.089,
+    2.668,
+    1.209,
+    5.683,
+    -12.406,
+    15.899
+   ],
+   "mfccStd": [
+    142.538,
+    36.802,
+    36.473,
+    24.737,
+    20.48,
+    16.4,
+    17.596,
+    13.259,
+    16.105,
+    11.776,
+    11.606,
+    13.215,
+    9.641,
+    12.306,
+    13.295,
+    16.073,
+    17.359,
+    15.672,
+    15.92,
+    18.605
+   ]
+  },
+  "start-s2-1.wav": {
+   "phase": "start",
+   "label": "s2",
+   "rep": 1,
+   "seconds": 8.0,
+   "speakerSimilarityToReference": 0.9268,
+   "f0MedianHz": 218.4,
+   "f0IqrHz": 57.5,
+   "centroidMedianHz": 3124.8,
+   "mfccMean": [
+    -235.13,
+    8.148,
+    -33.583,
+    -15.611,
+    19.85,
+    -8.291,
+    15.961,
+    7.918,
+    8.141,
+    -6.066,
+    -15.425,
+    -0.172,
+    -1.599,
+    -3.629,
+    -1.246,
+    6.706,
+    -11.713,
+    -0.29,
+    -19.398,
+    2.454
+   ],
+   "mfccStd": [
+    96.377,
+    34.027,
+    24.838,
+    28.146,
+    21.369,
+    13.128,
+    17.277,
+    12.73,
+    14.14,
+    11.693,
+    12.935,
+    12.433,
+    8.248,
+    9.986,
+    8.082,
+    8.349,
+    9.027,
+    7.913,
+    10.631,
+    7.77
+   ]
+  },
+  "start-s2-2.wav": {
+   "phase": "start",
+   "label": "s2",
+   "rep": 2,
+   "seconds": 7.04,
+   "speakerSimilarityToReference": 0.9331,
+   "f0MedianHz": 205.1,
+   "f0IqrHz": 60.4,
+   "centroidMedianHz": 2757.1,
+   "mfccMean": [
+    -210.89,
+    19.74,
+    -29.548,
+    -9.298,
+    19.354,
+    -6.151,
+    13.627,
+    11.957,
+    10.594,
+    -2.168,
+    -18.777,
+    -0.122,
+    -1.222,
+    -3.699,
+    -2.25,
+    8.362,
+    -8.277,
+    -0.211,
+    -19.842,
+    2.083
+   ],
+   "mfccStd": [
+    78.697,
+    35.551,
+    23.866,
+    26.918,
+    22.412,
+    12.703,
+    13.843,
+    14.123,
+    13.261,
+    11.204,
+    14.516,
+    11.464,
+    7.93,
+    9.177,
+    8.218,
+    8.355,
+    7.914,
+    7.312,
+    9.136,
+    7.829
+   ]
+  },
+  "start-s3-1.wav": {
+   "phase": "start",
+   "label": "s3",
+   "rep": 1,
+   "seconds": 4.32,
+   "speakerSimilarityToReference": 0.9345,
+   "f0MedianHz": 199.5,
+   "f0IqrHz": 64.4,
+   "centroidMedianHz": 2851.6,
+   "mfccMean": [
+    -261.096,
+    7.168,
+    -32.376,
+    -11.028,
+    21.018,
+    -6.697,
+    5.769,
+    5.125,
+    -0.074,
+    -2.762,
+    -15.307,
+    1.043,
+    1.469,
+    -9.249,
+    4.67,
+    -1.903,
+    -13.192,
+    3.045,
+    -19.649,
+    3.731
+   ],
+   "mfccStd": [
+    84.951,
+    48.058,
+    30.495,
+    24.686,
+    17.615,
+    14.582,
+    14.928,
+    14.462,
+    11.195,
+    10.601,
+    12.168,
+    11.066,
+    8.763,
+    9.577,
+    7.854,
+    8.391,
+    8.169,
+    6.998,
+    9.932,
+    6.489
+   ]
+  },
+  "start-s3-2.wav": {
+   "phase": "start",
+   "label": "s3",
+   "rep": 2,
+   "seconds": 3.04,
+   "speakerSimilarityToReference": 0.8593,
+   "f0MedianHz": 277.9,
+   "f0IqrHz": 80.3,
+   "centroidMedianHz": 3002.1,
+   "mfccMean": [
+    -249.016,
+    -8.488,
+    -25.821,
+    -1.876,
+    11.281,
+    -9.022,
+    -2.463,
+    -1.657,
+    1.474,
+    -4.93,
+    -11.01,
+    -3.585,
+    1.871,
+    -11.506,
+    0.216,
+    3.03,
+    -11.072,
+    9.905,
+    -9.057,
+    13.87
+   ],
+   "mfccStd": [
+    125.927,
+    35.852,
+    25.629,
+    23.766,
+    15.533,
+    14.724,
+    15.52,
+    16.999,
+    11.375,
+    10.875,
+    11.583,
+    9.011,
+    8.498,
+    10.241,
+    8.978,
+    8.35,
+    11.259,
+    12.158,
+    13.753,
+    20.446
+   ]
+  }
+ },
+ "checks": {
+  "s1": {
+   "renders": [
+    "after-s1-3.wav",
+    "start-s1-1.wav",
+    "start-s1-2.wav"
+   ],
+   "wavlmPairwise": [
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-1.wav",
+     "cosine": 0.9179
+    },
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-2.wav",
+     "cosine": 0.9154
+    },
+    {
+     "a": "start-s1-1.wav",
+     "b": "start-s1-2.wav",
+     "cosine": 0.9607
+    }
+   ],
+   "mfccCosine": [
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-1.wav",
+     "cosine": 0.9913
+    },
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-2.wav",
+     "cosine": 0.9959
+    },
+    {
+     "a": "start-s1-1.wav",
+     "b": "start-s1-2.wav",
+     "cosine": 0.9867
+    }
+   ],
+   "pitch": [
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-1.wav",
+     "deltaHz": 26.2,
+     "deltaSemitones": 1.96
+    },
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-2.wav",
+     "deltaHz": 78.2,
+     "deltaSemitones": 5.28
+    },
+    {
+     "a": "start-s1-1.wav",
+     "b": "start-s1-2.wav",
+     "deltaHz": 52.0,
+     "deltaSemitones": 3.33
+    }
+   ],
+   "centroid": [
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-1.wav",
+     "deltaHz": 113.0
+    },
+    {
+     "a": "after-s1-3.wav",
+     "b": "start-s1-2.wav",
+     "deltaHz": -56.8
+    },
+    {
+     "a": "start-s1-1.wav",
+     "b": "start-s1-2.wav",
+     "deltaHz": -169.8
+    }
+   ]
+  },
+  "s2": {
+   "renders": [
+    "after-s2-3.wav",
+    "start-s2-1.wav",
+    "start-s2-2.wav"
+   ],
+   "wavlmPairwise": [
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-1.wav",
+     "cosine": 0.9869
+    },
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-2.wav",
+     "cosine": 0.9672
+    },
+    {
+     "a": "start-s2-1.wav",
+     "b": "start-s2-2.wav",
+     "cosine": 0.9889
+    }
+   ],
+   "mfccCosine": [
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-1.wav",
+     "cosine": 0.9982
+    },
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-2.wav",
+     "cosine": 0.9951
+    },
+    {
+     "a": "start-s2-1.wav",
+     "b": "start-s2-2.wav",
+     "cosine": 0.9972
+    }
+   ],
+   "pitch": [
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-1.wav",
+     "deltaHz": -39.5,
+     "deltaSemitones": -2.88
+    },
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-2.wav",
+     "deltaHz": -52.8,
+     "deltaSemitones": -3.97
+    },
+    {
+     "a": "start-s2-1.wav",
+     "b": "start-s2-2.wav",
+     "deltaHz": -13.3,
+     "deltaSemitones": -1.09
+    }
+   ],
+   "centroid": [
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-1.wav",
+     "deltaHz": 48.8
+    },
+    {
+     "a": "after-s2-3.wav",
+     "b": "start-s2-2.wav",
+     "deltaHz": -318.9
+    },
+    {
+     "a": "start-s2-1.wav",
+     "b": "start-s2-2.wav",
+     "deltaHz": -367.7
+    }
+   ]
+  },
+  "s3": {
+   "renders": [
+    "after-s3-3.wav",
+    "start-s3-1.wav",
+    "start-s3-2.wav"
+   ],
+   "wavlmPairwise": [
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-1.wav",
+     "cosine": 0.9613
+    },
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-2.wav",
+     "cosine": 0.9468
+    },
+    {
+     "a": "start-s3-1.wav",
+     "b": "start-s3-2.wav",
+     "cosine": 0.9416
+    }
+   ],
+   "mfccCosine": [
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-1.wav",
+     "cosine": 0.9973
+    },
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-2.wav",
+     "cosine": 0.9889
+    },
+    {
+     "a": "start-s3-1.wav",
+     "b": "start-s3-2.wav",
+     "cosine": 0.9933
+    }
+   ],
+   "pitch": [
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-1.wav",
+     "deltaHz": -2.6,
+     "deltaSemitones": -0.22
+    },
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-2.wav",
+     "deltaHz": 75.8,
+     "deltaSemitones": 5.51
+    },
+    {
+     "a": "start-s3-1.wav",
+     "b": "start-s3-2.wav",
+     "deltaHz": 78.4,
+     "deltaSemitones": 5.74
+    }
+   ],
+   "centroid": [
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-1.wav",
+     "deltaHz": -65.5
+    },
+    {
+     "a": "after-s3-3.wav",
+     "b": "start-s3-2.wav",
+     "deltaHz": 85.0
+    },
+    {
+     "a": "start-s3-1.wav",
+     "b": "start-s3-2.wav",
+     "deltaHz": 150.5
+    }
+   ]
+  },
+  "longAnswerStartEnd-after-s2-3.wav": {
+   "wavlmCosine": 0.8857,
+   "mfccCosine": 0.9955,
+   "firstHalfF0Hz": 274.5,
+   "secondHalfF0Hz": 239.1,
+   "pitchDeltaHz": -35.4,
+   "pitchDeltaSemitones": -2.39,
+   "centroidDeltaHz": 80.1
+  },
+  "longAnswerStartEnd-start-s2-1.wav": {
+   "wavlmCosine": 0.9511,
+   "mfccCosine": 0.9975,
+   "firstHalfF0Hz": 219.8,
+   "secondHalfF0Hz": 217.7,
+   "pitchDeltaHz": -2.1,
+   "pitchDeltaSemitones": -0.17,
+   "centroidDeltaHz": 176.6
+  },
+  "longAnswerStartEnd-start-s2-2.wav": {
+   "wavlmCosine": 0.9253,
+   "mfccCosine": 0.9963,
+   "firstHalfF0Hz": 206.2,
+   "secondHalfF0Hz": 200.6,
+   "pitchDeltaHz": -5.6,
+   "pitchDeltaSemitones": -0.48,
+   "centroidDeltaHz": 92.0
+  }
+ }
+}

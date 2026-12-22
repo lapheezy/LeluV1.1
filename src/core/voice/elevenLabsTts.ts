@@ -58,8 +58,11 @@ export function getLastSynthesis(): typeof lastSynthesis {
 const TTS_HEADER_TIMEOUT_MS = 15_000;
 /** Seconds of speech per character of text (measured on her voice, ~0.07). */
 const SPEECH_SECONDS_PER_CHAR = 0.08;
-/** Never wait longer than this for one sentence, however slow the worker. */
-const TTS_HEADER_TIMEOUT_CAP_MS = 300_000;
+/** Never wait longer than this for one sentence, however slow the worker.
+ *  VoxCPM2 on a CPU (RTF 21-26 measured) needs ~2 s per character of speech,
+ *  so a 130-character sentence takes ~4 minutes; the server allows up to the
+ *  same 10 minutes (plugins/voxApi.ts speechTimeoutMs, scaled by workerRtf). */
+const TTS_HEADER_TIMEOUT_CAP_MS = 600_000;
 
 /**
  * How long to wait for a sentence's response headers.
@@ -300,7 +303,23 @@ let synthesising = 0;
  * and the first waited 38 s behind it. Against such a worker the next request
  * is sent when the previous one has been answered, so it arrives in order.
  */
+let statusPending: Promise<boolean> | null = null;
+function statusKnown(): Promise<boolean> {
+  if (statusCache !== null) return Promise.resolve(statusCache.configured);
+  if (!statusPending) statusPending = elevenLabsReady().finally(() => (statusPending = null));
+  return statusPending;
+}
+
 function fillAhead(): void {
+  // The worker's pace is not known yet (first reply of the page): ask before
+  // sending more than one sentence. Without this the first reply sent ALL its
+  // sentences at once; against a slow worker the second waited behind the
+  // first, counted that wait against the relay timeout, and lost its sentence
+  // (measured: "Nice imagery." 53 s, next sentence timed out at 167 s).
+  if (statusCache === null) {
+    void statusKnown().then(() => fillAhead()).catch(() => undefined);
+    return;
+  }
   const serial = (statusCache?.workerRtf ?? 0) > 1;
   for (const segment of queue.slice(0, SYNTHESIS_AHEAD)) {
     if (segment.audio) continue;

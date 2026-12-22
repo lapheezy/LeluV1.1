@@ -1,0 +1,13 @@
+{
+ "phase": "after",
+ "label": "s3",
+ "text": "Hello, Lélu speaking. This is still my voice.",
+ "rep": 3,
+ "file": "after-s3-3.wav",
+ "bytes": 291884,
+ "wallMs": 47442,
+ "synthesisMs": 47433,
+ "audioSeconds": 3.04,
+ "rtf": 15.6,
+ "cached": "0"
+}

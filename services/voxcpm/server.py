@@ -575,16 +575,18 @@ class Engine:
         return buffer.getvalue()
 
     def wav_for(
-        self, text: str, cfg_value: "float | None" = None, timesteps: "int | None" = None, cancelled=None
+        self, text: str, cfg_value: "float | None" = None, timesteps: "int | None" = None, cancelled=None,
+        use_cache: bool = True,
     ) -> "tuple[bytes, dict]":
         """Synthesise `text` in her voice and return a complete WAV."""
         cfg_value = self.config.cfg_value if cfg_value is None else float(cfg_value)
         timesteps = self.config.timesteps if timesteps is None else int(timesteps)
         self.prepare_reference()
         key = self._cache_key(text, cfg_value, timesteps)
-        cached = self._cache_get(key)
-        if cached is not None:
-            return cached, {"cached": True, "ms": 0, "audioSeconds": None, "rtf": None}
+        if use_cache:
+            cached = self._cache_get(key)
+            if cached is not None:
+                return cached, {"cached": True, "ms": 0, "audioSeconds": None, "rtf": None}
 
         model = self.ensure_model()
         with self._generation_lock.turn(cancelled):
@@ -609,7 +611,8 @@ class Engine:
         }
         self.generated += 1
         self.last = {"text": text[:120], "chars": len(text), **meta, "at": int(time.time() * 1000)}
-        self._cache_put(key, audio)
+        if use_cache:
+            self._cache_put(key, audio)
         return audio, meta
 
     # Her reference, encoded once. VoxCPM.generate() builds this prompt cache
@@ -920,6 +923,8 @@ class Handler(BaseHTTPRequestHandler):
         stream = bool(body.get("stream")) and response_format == "pcm"
         cfg_value = body.get("cfg_value")
         timesteps = body.get("inference_timesteps")
+        # nocache: render the same text afresh (voice-consistency measurement); default keeps the LRU.
+        nocache = body.get("nocache") is True
 
         if not self.engine.acquire():
             self._json(
@@ -938,7 +943,7 @@ class Handler(BaseHTTPRequestHandler):
             if stream:
                 self._speech_stream(text, cfg_value, timesteps)
                 return
-            audio, meta = self.engine.wav_for(text, cfg_value, timesteps, cancelled=self._client_gone)
+            audio, meta = self.engine.wav_for(text, cfg_value, timesteps, cancelled=self._client_gone, use_cache=not nocache)
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
             self.send_header("Content-Length", str(len(audio)))
