@@ -29,6 +29,18 @@ want = {
     # Chromium's headless shell also links these two; without them the browser
     # exits with "libXrender.so.1 => not found" before a page can load.
     "libxrender1", "libxi6",
+    # Full chromium headless shell closure (added on the 2026-12-22 full check).
+    "libglib2.0-0t64", "libdbus-1-3", "libx11-6", "libxext6", "libgbm1",
+    "libxcb1", "libffi8", "libpcre2-8-0", "libselinux1", "libmount1",
+    "libbsd0", "libmd0", "libxau6", "libxdmcp6", "libwayland-server0",
+    "libdrm2", "libdrm-intel1", "libdrm-amdgpu1", "libdrm-radeon1",
+    "libexpat1", "libbz2-1.0", "liblzma5", "libzstd1", "libcap2",
+    "libgcrypt20", "libgpg-error0", "liblz4-1", "libsystemd0", "libudev1",
+    "libwayland-client0", "libwayland-egl1", "libegl1", "libgl1",
+    "libglvnd0", "libglx0", "libopengl0", "libxml2",
+    "libxcb-randr0", "libxcb-shm0", "libxcb-util1", "libxcb-image0",
+    "libxcb-keysyms1", "libxcb-render0", "libxcb-shape0", "libxcb-xfixes0",
+    "libxcb-xkb1", "libxkbcommon-x11-0",
 }
 found = {}
 for comp in ("main", "universe"):
