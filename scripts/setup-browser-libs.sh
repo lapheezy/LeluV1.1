@@ -41,6 +41,8 @@ want = {
     "libxcb-randr0", "libxcb-shm0", "libxcb-util1", "libxcb-image0",
     "libxcb-keysyms1", "libxcb-render0", "libxcb-shape0", "libxcb-xfixes0",
     "libxcb-xkb1", "libxkbcommon-x11-0",
+    # Fonts: this image has no system fonts, so text renders blank in Chromium.
+    "fonts-dejavu-core", "fontconfig-config",
 }
 found = {}
 for comp in ("main", "universe"):
@@ -70,6 +72,12 @@ fi
 
 LIBDIR="$PREFIX/root/usr/lib/x86_64-linux-gnu"
 if [ "${1:-}" = "--env" ]; then
+  FONTDIR="$PREFIX/root/usr/share/fonts/truetype"
+  if [ -d "$FONTDIR" ]; then
+    mkdir -p "$PREFIX/fontcache"
+    printf '%s\n' '<?xml version="1.0"?>' '<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">' '<fontconfig>' "  <dir>$FONTDIR</dir>" "  <cachedir>$PREFIX/fontcache</cachedir>" '</fontconfig>' > "$PREFIX/fonts.conf"
+    echo "export FONTCONFIG_FILE=\"$PREFIX/fonts.conf\""
+  fi
   echo "export LD_LIBRARY_PATH=\"$LIBDIR\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}\""
 else
   echo

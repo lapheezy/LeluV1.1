@@ -1,0 +1,18 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+const errs = [];
+page.on("console", (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 180)); });
+page.on("pageerror", (e) => errs.push("PAGEERROR " + String(e).slice(0, 180)));
+await page.goto(process.env.URL ?? "http://127.0.0.1:5173/", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(9000);
+console.log("title", await page.title());
+console.log("gate", await page.evaluate(() => !!document.querySelector("[data-lelu-signin-gate]")));
+const txt = await page.evaluate(() => document.body.innerText.slice(0, 2500));
+console.log("TEXT:", txt);
+const btns = await page.evaluate(() => [...document.querySelectorAll("button,[role=button],a")].slice(0, 120).map((b) => ({ t: (b.innerText || b.getAttribute("aria-label") || b.title || "").trim().slice(0, 40), a: b.getAttribute("aria-label") })).filter((b) => b.t || b.a));
+console.log("BUTTONS:", JSON.stringify(btns, null, 0).slice(0, 3500));
+await page.screenshot({ path: process.env.SHOT ?? "docs/missions/h1-59/evidence/full-app-check-2026-12-22/probe-390.png" });
+console.log("ERRS", errs.slice(0, 10));
+await browser.close();
