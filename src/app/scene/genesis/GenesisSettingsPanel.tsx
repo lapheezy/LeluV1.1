@@ -11,7 +11,7 @@
  * ==========================================================
  */
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import GenesisWindowFrame from "./GenesisWindowFrame";
 import { useGenesisState, type GenesisPanel } from "./GenesisCore";
 import AIService from "../../../core/AIService";
@@ -28,6 +28,7 @@ import ProactiveCore, {
 } from "../../../core/proactive/ProactiveCore";
 import type { LocalRuntimeStatus } from "../../../core/runtime/local/LocalRuntimeTypes";
 import SupabasePersistence, { type SupabaseAuthState } from "../../../core/persistence/SupabasePersistence";
+import { createAppBackup, restoreAppBackup } from "../../../core/persistence/AppBackup";
 import { getEnvironment } from "../../../core/Environment";
 import VoiceEngine from "../../../core/voice/VoiceEngine";
 import UsageSection from "./UsageSection";
@@ -261,10 +262,13 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
       document.querySelector(`[data-settings-section="${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
-  const { openPanel, clearConversation, state } = useGenesisState();
+  const { openPanel, clearConversation } = useGenesisState();
   const [memoryCount, setMemoryCount] = useState<number | null>(null);
   const [avatarName, setAvatarName] = useState<string>("Lélu");
   const [exported, setExported] = useState(false);
+  const [backupNotice, setBackupNotice] = useState<string | null>(null);
+  const [backupError, setBackupError] = useState<string | null>(null);
+  const restoreInput = useRef<HTMLInputElement>(null);
   const [proactiveSettings, setProactiveSettings] = useState<ProactiveSettings>(() =>
     ProactiveCore.getInstance().getSettings(),
   );
@@ -337,28 +341,49 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
     setAvatarName(AvatarStore.getInstance().get().identity.name);
   }, []);
 
-  function exportAll() {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      conversations: state.messages,
-      memories: memoryCount,
-      agents: AgentStore.getInstance().list(),
-      projects: ProjectStore.getInstance().list(),
-      sketches: SketchStore.getInstance().list(),
-      renders: RenderStore.getInstance().list(),
-      videos: VideoStore.getInstance().list(),
-      avatar: AvatarStore.getInstance().get(),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  async function exportAll() {
+    setBackupError(null);
+    setBackupNotice(null);
+    const made = await createAppBackup();
+    if (!made.ok) {
+      setBackupError(made.error);
+      return;
+    }
+    const blob = new Blob([made.text], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "lelu-export.json";
+    anchor.download = `lelu-backup-${new Date(made.backup.createdAt).toISOString().slice(0, 10)}.json`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
     setExported(true);
+    setBackupNotice(
+      `Backup made: ${made.backup.counts.localKeys} local records and ${made.backup.counts.memories} memories.`,
+    );
+  }
+
+  async function restoreFromFile(file: File | null | undefined) {
+    setBackupError(null);
+    setBackupNotice(null);
+    if (!file) return;
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setBackupError("The backup file could not be read.");
+      return;
+    }
+    const restored = await restoreAppBackup(text);
+    if (!restored.ok) {
+      setBackupError(restored.error);
+      return;
+    }
+    setBackupNotice(
+      `Backup restored: ${restored.report.localKeys} local records and ${restored.report.memories} memories back to the moment of the backup. Reloading…`,
+    );
+    window.setTimeout(() => window.location.reload(), 700);
   }
 
   function clearCreativeData() {
@@ -736,8 +761,37 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
                 fontFamily: "inherit",
               }}
             >
-              {exported ? "✓ Exported" : "⬇ Export all local data (JSON)"}
+              {exported ? "✓ Backup made" : "⬇ Export backup (JSON)"}
             </button>
+            <button
+              type="button"
+              data-lelu-restore-backup
+              onClick={() => restoreInput.current?.click()}
+              style={{
+                border: "1px solid rgba(125, 211, 252, 0.4)",
+                borderRadius: 8,
+                background: "rgba(34, 211, 238, 0.12)",
+                color: "white",
+                padding: "7px 12px",
+                fontSize: 12,
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              ⬆ Restore from backup…
+            </button>
+            <input
+              ref={restoreInput}
+              data-lelu-restore-input
+              type="file"
+              accept="application/json,.json"
+              style={{ display: "none" }}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                void restoreFromFile(file);
+              }}
+            />
             <button
               type="button"
               onClick={clearCreativeData}
@@ -755,6 +809,16 @@ export default function GenesisSettingsPanel({ onClose }: GenesisSettingsPanelPr
               Reset creative data
             </button>
           </div>
+          {backupNotice ? (
+            <div data-lelu-backup-status="ok" style={{ marginTop: 8, fontSize: 11.5, color: "#86efac", lineHeight: 1.5 }}>
+              {backupNotice}
+            </div>
+          ) : null}
+          {backupError ? (
+            <div data-lelu-backup-status="error" role="alert" style={{ marginTop: 8, fontSize: 11.5, color: "#fca5a5", lineHeight: 1.5 }}>
+              {backupError}
+            </div>
+          ) : null}
         </div>
 
         <div data-settings-section="engine" data-cl-current={sectionOn("engine")} style={{ border: "1px solid rgba(34, 211, 238, 0.25)", borderRadius: 14, padding: 12 }}>
