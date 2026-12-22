@@ -15,13 +15,10 @@ import Cosmos from "../environment/Cosmos";
 import StarField from "../environment/stars/StarField";
 import CoreEmission from "./CoreEmission";
 import CoreOrbitalRings from "./CoreOrbitalRings";
-import LifeEvolutionVisualizer from "./LifeEvolutionVisualizer";
 import CoreMemoryVeins from "./CoreMemoryVeins";
 import CoreAtmosphere from "../systems/CoreAtmosphere";
 import CosmosPhaseLight from "../systems/CosmosPhaseLight";
-import GenesisCore from "../materials/GenesisCore";
 import CosmicField from "./CosmicField";
-import CoreToPlanet from "./CoreToPlanet";
 
 import { TestPlanet } from "./DebugPlanet";
 
@@ -80,11 +77,9 @@ export default function GenesisRenderer() {
       </group>
 
       <group ref={coreGroupRef} name="BlueGenesisCore" position={[0, 1.15, 0]}>
-        {/* Core ↔ Planet transition driven by WorldLifecycle */}
-        <CoreToPlanet coreRef={coreGroupRef} />
-        <GenesisCore>
-          <LifeEvolutionVisualizer />
-        </GenesisCore>
+        {/* The Earth surface is the visible Core body in the Genesis world.
+            The old plasma-cell shader mesh is not drawn on top of it; the
+            glow ring, orbit lines and emission keep the LÉLU Core identity. */}
         <CoreOrbitalRings />
         <CoreEmission />
         <CoreAtmosphere />

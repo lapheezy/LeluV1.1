@@ -27,39 +27,10 @@ All three clean pictures show 0 visible `HEARTBEAT`/`TOOLS` ambient text nodes b
 
 Caption fix: `CosmosPhaseHUD` (the `ATMOSPHERE` / phase name readout) is now hidden below 720 px. In the refreshed 360×780 and 390×844 pictures, no `ATMOSPHERE`/`Storm` text sits under the mic bar: `.lelu-phase-hud` has `display: none`, and 0 visible text nodes intersect the composer box. Composer positions stay x 12, y 600, 336×56 (360×780) and x 12, y 664, 366×56 (390×844).
 
-## Earth texture check (phone vs desktop)
+## Earth look and texture check (phone vs desktop)
 
-- Desktop at 1024×659 shows the same pink/white patches on the planet as the phone at the same camera, so the phone texture reduction did not break the map.
-- Procedural earth surface pixels at 512 and 1024 have 0 pink pixels and use the same land/ocean colours; the patch pattern comes from the shared scene look, not from the 512 map.
-- Texture size: phone 512×512, desktop 1024×1024. Before and after this check: unchanged (no texture change needed).
+- Cause of the pink and white planet: the LÉLU Core mesh (`GenesisCoreMaterial` shader) was drawn over the Earth. Its mixed state colours are halo `#c9b8ff`, crystal `#bfefff`, plasma `#ff7a1a`, bio violet `vec3(0.55, 0.2, 0.6)` and dark ocean `vec3(0.01, 0.14, 0.32)`; the mix rendered lavender/pink/white membranes with dark navy blocks. The Earth map itself has 0 pink pixels at both 512 and 1024.
+- Fix: the Core plasma shader body and the legacy `PlanetVisual` layers are no longer drawn in the Genesis world. The Earth sphere (`TestPlanet`) is the visible planet: 512 map on phone, 1024 on desktop, unchanged; sRGB map colour, white cloud wisps at 0.5 opacity, fixed front-right sun (intensity 2.8) and blue ambient (0.22) for a clear day side and dark night side. The orbit lines, glow ring, emission and atmosphere are kept.
+- Result: 390×844, 360×780 and 1024×659 pictures show Earth with blue oceans, green and brown land, white cloud wisps, a lit day side and dark night side. Phone texture size 512×512; desktop 1024×1024 (unchanged).
+- Desktop purple grain: this is `CosmosSkyBackdrop` TV-static snow (atmosphere phase "static"), a full-viewport background canvas. The phone uses the same component and shows the same grain. It is not the deep-cosmos 3D layer and does not hide the planet, so it was left unchanged.
 
-## Before and after
-
-| Measure | Before 390×844 | After 390×844 | Before 360×780 | After 360×780 |
-|---|---:|---:|---:|---:|
-| JS heap | ~344–412 MiB | ~117–124 MiB | ~251 MiB | ~110 MiB |
-| Triangles | 205,798 | 19.5k–22k | 196,132 | 16,780 |
-| Draw calls | 151 | 51–58 | 110 | 38 |
-| WebGL contexts | 6 (4 probes) | 2 (0 lost) | 6 (4 probes) | 2 (0 lost) |
-| Textures | 12 created / 0 deleted | 12 created / 2 deleted on load | — | 10 created / 1 deleted on load |
-| FPS | 1–2 | 4 | 1–2 | 2 |
-
-Measured DPR after adaptive quality was 0.75 (limit ≤1.5). Phone budget is met: heap ≤200 MiB, triangles ≤100,000, draw calls ≤80.
-
-## Three-minute run
-
-- 390×844 DPR 3, 217 s total, two scene switches (`genesis` → `genesisv2` → `genesis`).
-- 0 page errors, 0 context losses.
-- End state in Genesis v1: 51 draw calls, 19,524 triangles, 123.8 MiB heap, 4 textures.
-- Scene switch target on phone: `genesisv2` 16 draw calls / 4,038 triangles.
-
-## Texture disposal after three scene switches
-
-- Created 39, deleted 18, alive 21.
-- Alive 21 = **16 renderer-internal textures** (third-party `THREE.WebGLState` creates 4 helper textures per WebGLRenderer; 4 contexts = 16) + **4 active scene material textures** + **1 active companion look texture** in `LeluRigRenderer`.
-- No texture from an unmounted scene stays alive. Old scene textures are disposed on unmount; the remaining textures belong to the renderer's own state and the active scene/companion. Renderer-internal textures are left in place.
-- Instrumented trace of the surviving textures: 12 internal, 4 active scene, 1 companion on a 3-context run; all old-scene material textures were deleted.
-
-## Desktop check
-
-At 1024×659 desktop with normal renderer, `phoneBudgetActive()` is `false`, `genesisv2` renders 196 draw calls / 462,561 triangles (phone: 16 / 4,038), and Genesis v1 renders 147 draw calls / 213,352 triangles including the heavy deep-cosmos Group; only narrow, low-memory or software-renderer devices get the reduced scene. Phone budget numbers are unchanged by the layout fix.

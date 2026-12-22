@@ -38,7 +38,6 @@ import { phoneBudgetActive } from "../phoneBudget";
 import {
   PlanetSurfaceLOD,
   AtlantisWorld,
-  PlanetSun,
   UnderwaterEffect,
   CountryBoundaryLayer,
 } from "./PlanetExplorer";
@@ -308,8 +307,8 @@ export function TestPlanet() {
 
   // Atmosphere
   const atmosphereOpacity = (() => {
-    if (phase === WorldPhase.CORE_SEED) return 0.02;
-    if (phase === WorldPhase.FORMATION) return 0.02 + progress * 0.08;
+    if (phase === WorldPhase.CORE_SEED) return 0.12;
+    if (phase === WorldPhase.FORMATION) return 0.12 + progress * 0.08;
     if (isCollapse) return 0.15 * (1 - progress);
     if (isSunset) return 0.15 + progress * 0.08;
     if (isRebirth) return 0.05;
@@ -324,8 +323,8 @@ export function TestPlanet() {
       : new Color(0.3, 0.6, 1.0);
 
   // Clouds
-  const showClouds = phase !== WorldPhase.CORE_SEED && phase !== WorldPhase.REBIRTH;
-  const cloudOpacity = isCollapse ? 0.3 * (1 - progress) : 0.35;
+  const showClouds = phase !== WorldPhase.REBIRTH;
+  const cloudOpacity = isCollapse ? 0.35 * (1 - progress) : 0.5;
 
   // City lights
   const showCityLights = phase === WorldPhase.FULL_WORLD || phase === WorldPhase.SUNSET ||
@@ -372,7 +371,7 @@ export function TestPlanet() {
             emissiveIntensity={isSunset ? 0.15 + progress * 0.1 : 0.05}
             metalness={0.1}
             roughness={0.7}
-            transparent
+            transparent={surfaceOpacity < 1}
             opacity={surfaceOpacity}
           />
         </mesh>
@@ -507,9 +506,11 @@ export function TestPlanet() {
       <ExplosionParticles active={isExplosion} progress={(progress - 0.3) / 0.5} />
       <ShockwaveRing active={isExplosion} progress={(progress - 0.3) / 0.5} />
 
-      {/* Directional sunlight — orbits the planet on the persistent day/night clock */}
-      <PlanetSun />
-      <ambientLight intensity={isSunset ? 0.15 : 0.12} color={new Color(0.2, 0.25, 0.4)} />
+      {/* Directional sunlight from the upper front-right keeps the camera-facing
+          hemisphere clearly lit as the Earth (day side) while the far side stays
+          dark for city lights and night glow. */}
+      <directionalLight position={[6, 5, 8]} intensity={2.8} color="#fff4e6" />
+      <ambientLight intensity={isSunset ? 0.24 : 0.22} color="#4f78b8" />
     </group>
   );
 }

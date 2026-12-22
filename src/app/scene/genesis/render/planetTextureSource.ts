@@ -14,7 +14,7 @@
  * later mount. The pixels are identical to the synchronous version.
  * ==========================================================
  */
-import { CanvasTexture } from "three";
+import { CanvasTexture, SRGBColorSpace } from "three";
 
 import { cityLightsPixels, cloudPixels, earthSurfacePixels } from "./PlanetTextures";
 import type { PlanetTextureKind } from "./planetTextures.worker";
@@ -110,6 +110,7 @@ export function createPlanetTexture(kind: PlanetTextureKind, size: number, place
     ctx.fillRect(0, 0, size, size);
   }
   const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
   void planetPixels(kind, size)
     .then((pixels) => {
       if (!ctx) return;
