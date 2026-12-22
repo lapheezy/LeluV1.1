@@ -31,9 +31,9 @@ export default function BuildStamp() {
         padding: "1px 4px",
         borderRadius: 3,
         maxWidth: "calc(100vw - 12px)",
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
+        textAlign: "right",
+        whiteSpace: "normal",
+        overflowWrap: "anywhere",
       }}
     >
       {buildLabel(info)}

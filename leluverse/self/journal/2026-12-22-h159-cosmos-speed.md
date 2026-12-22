@@ -2,7 +2,7 @@
 date: 2026-12-22
 title: "The real H1-59 pendant and vest now live in the Cosmos, and the light Cosmos runs at 60 fps"
 by: Freebuff
-commits: 8d08b5a0, a067d4f2
+commits: 8d08b5a0, a067d4f2, 7c6777a7, ffec65e1, 025af5c5, 42ac66fb
 playbooks:
 ---
 
@@ -43,3 +43,8 @@ reproduce in this flow (46.5 MB baseline); no leak was seen.
 To redo: `node scripts/cosmos/build-h159-assets.mjs` rebuilds the Cosmos
 assets; evidence and steps are in
 `docs/missions/h1-59/evidence/h159-cosmos-speed-2026-12-22/README.md`.
+
+Follow-up (proof shots): the earlier proof shots were built from a dirty tree
+(stamp 5b97807+dirty). The build stamp also cut off at 360 px with an ellipsis,
+so BuildStamp now wraps on narrow screens and every shot shows the full commit
+stamp. Clean-stamp proof shots are re-taken per size.
