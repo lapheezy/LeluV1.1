@@ -36,6 +36,26 @@ def ffmpeg_exe() -> str:
     return _FFMPEG
 
 
+def sniff_suffix(body: bytes, claimed: str) -> str:
+    """Container from the bytes themselves, not from the label a browser sent.
+
+    Safari records audio/mp4 but a Blob built without the recorder's own mimeType
+    is labelled audio/webm. ffmpeg would often still probe it; naming the real
+    container (.mp4 vs .webm) makes decode independent of that label.
+    """
+    if len(body) >= 12 and body[4:8] == b"ftyp":
+        return ".mp4"
+    if body[:4] == b"\x1aE\xdf\xa3":
+        return ".webm"
+    if body[:4] == b"RIFF" and body[8:12] == b"WAVE":
+        return ".wav"
+    if body[:4] == b"OggS":
+        return ".ogg"
+    if body[:3] == b"ID3" or body[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"):
+        return ".mp3"
+    return claimed
+
+
 def decode_16k(body: bytes, suffix: str) -> np.ndarray:
     """Decode WAV/WebM/MP3 bytes to 16 kHz mono float32 with ffmpeg (no PyAV needed)."""
     fd, path = tempfile.mkstemp(prefix="lelu-stt-", suffix=suffix)
@@ -66,6 +86,7 @@ ALLOWED = {
     "audio/webm": ".webm", "video/webm": ".webm",
     "audio/mpeg": ".mp3", "audio/mp4": ".mp4", "audio/m4a": ".m4a",
     "audio/ogg": ".ogg", "application/octet-stream": ".bin",
+    "audio/aac": ".aac", "audio/3gpp": ".3gp",
 }
 
 
@@ -125,7 +146,7 @@ class Engine:
 
     def transcribe(self, body: bytes, suffix: str, language: str | None) -> dict:
         t0 = time.perf_counter()
-        audio = decode_16k(body, suffix)
+        audio = decode_16k(body, sniff_suffix(body, suffix))
         with self.lock:
             segs, info = self.model.transcribe(
                 audio,
@@ -139,6 +160,7 @@ class Engine:
             ms = int((time.perf_counter() - t0) * 1000)
             self.count += 1
             out = {
+                "ok": True,
                 "text": text,
                 "language": info.language,
                 "ms": ms,
