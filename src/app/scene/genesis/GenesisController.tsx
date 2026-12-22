@@ -63,14 +63,13 @@ export default function GenesisController() {
       <GenesisWorkspace navigator={navigator} />
       <GenesisCameraController navigator={navigator} />
 
-      {/* Phone budget: the deep-cosmos entity/room/user-object layer is
-          dropped on a phone-sized measured device. The main cosmos (stars,
-          aurora, backdrop, Core, worlds) stays in GenesisRenderer. */}
-      {!phoneBudgetActive() && (
-        <Suspense fallback={null}>
-          <CosmosLayer />
-        </Suspense>
-      )}
+      {/* Phone budget: the heavy deep-cosmos decor (galaxies, nebulae,
+          rooms, cities) is dropped on a phone-sized measured device, but the
+          Cosmos is still mounted in its lean form: the user's real objects
+          (H1-59 pendant and vest, low-detail STL) are never hidden. */}
+      <Suspense fallback={null}>
+        <CosmosLayer lean={phoneBudgetActive()} />
+      </Suspense>
 
       {/* LÉLU-composed environment + 3D objects (interface orchestration) */}
       <Suspense fallback={null}>

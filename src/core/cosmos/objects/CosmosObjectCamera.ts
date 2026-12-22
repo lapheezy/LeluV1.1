@@ -69,6 +69,8 @@ export function partExtent(shape: string, size: Record<string, number>): Vec3 {
     case "cone":
     case "capsule":
       return [Math.max(size.radius ?? w, 1e-4), Math.max(size.height ?? h, 1e-4) / 2, Math.max(size.radius ?? d, 1e-4)];
+    case "asset":
+      return [Math.max(size.width ?? 0.5, 1e-4) / 2, Math.max(size.height ?? 0.5, 1e-4) / 2, Math.max(size.depth ?? 0.5, 1e-4) / 2];
     case "torus":
       return [
         Math.max((size.radius ?? 0.1) + (size.tube ?? 0.02), 1e-4),

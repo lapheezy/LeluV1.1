@@ -26,6 +26,7 @@ import { conversationOf, isImplicitReference, messagesOf, rememberCosmosReferent
 import { persistedObject, snapshotOf, verifyObjectOperation, type ObjectSnapshot, type OperationExpectation } from "./verification";
 import type { BuildProgram } from "../../creative/kit/build";
 import type { Scene3DProgram } from "../../creative/kit/Scene3D";
+import { assetScene, findCosmosAsset } from "./CosmosH159Assets";
 
 /** The part of RouterContext the object tools need: this conversation, and its messages. */
 type ToolContext = { request?: { conversationId?: string; messages?: Array<{ role?: string; content?: unknown }> } } | undefined;
@@ -189,6 +190,30 @@ export const COSMOS_OBJECT_EXECUTORS: CosmosExecutor[] = [
       const artifact = latest?.artifactId ?? named;
       const found = buildOf(artifact);
       if (!found) {
+        // A real H1-59 asset (P222 pendant, D103 vest) is its own geometry
+        // source: no Studio build needed, the STL files are the parts.
+        const asset = findCosmosAsset(artifact);
+        if (asset) {
+          const assetResult = store.spawn({
+            name: s(args, "name") || asset.name,
+            description: asset.description,
+            domain: asset.domain,
+            builder: asset.builder,
+            params: { assetId: asset.id, source: asset.source, files: asset.parts.map((p) => p.url).join(",") },
+            scene: assetScene(asset),
+            partCount: asset.parts.length,
+            source: null,
+            frame: { position: vec(args.position) ?? asset.position, scale: n(args, "scale") ?? asset.scale },
+            motion: s(args, "motion") ? { kind: s(args, "motion") as CosmosObject["motion"]["kind"] } : { kind: "spin", speed: 0.05, axis: "y" },
+            place: (s(args, "place") || "cosmos") as CosmosObject["place"],
+          });
+          if (!assetResult.ok) return bad(`Nothing spawned: ${assetResult.reason}.`);
+          const placed = store.get(assetResult.value.id);
+          if (!placed) return bad("The object was created but is not in the Cosmos — nothing to report as placed.");
+          const tris = asset.parts.reduce((sum, p) => sum + p.triangles, 0);
+          const lowTris = asset.parts.reduce((sum, p) => sum + p.lowTriangles, 0);
+          return ok(`In the Cosmos: ${describeObject(placed)} — loaded from the real H1-59 files (${asset.parts.length} part${asset.parts.length === 1 ? "" : "s"}, ${tris} triangles on desktop, ${lowTris} on the phone budget).`, { objectId: placed.id, assetId: asset.id, assetSource: asset.source, triangles: tris, lowTriangles: lowTris });
+        }
         const studio = StudioStore.getInstance();
         const any = studio.get(artifact) ?? studio.resolve(artifact);
         return bad(!any
@@ -659,7 +684,7 @@ export const COSMOS_OBJECT_EXECUTORS: CosmosExecutor[] = [
 ];
 
 export const COSMOS_OBJECT_TOOLS: ToolDefinition[] = [
-  def("cosmos.object.spawn", "Put an Object in the Cosmos", "Take a constructed artifact and make it a real, independent object in the Cosmos: its own id, position, scale, motion and parent. Runs locally; no model, no server.", 1, ["WRITE"], { artifact: "string", name: "string", position: "number[3]", scale: "number", group: "string", place: "string", motion: "string" }),
+  def("cosmos.object.spawn", "Put an Object in the Cosmos", "Take a constructed artifact, or a real H1-59 asset (P222 pendant, D103 vest), and make it a real, independent object in the Cosmos: its own id, position, scale, motion and parent. Runs locally; no model, no server.", 1, ["WRITE"], { artifact: "string", name: "string", position: "number[3]", scale: "number", group: "string", place: "string", motion: "string" }),
   def("cosmos.object.position", "Move an Object", "Move, rotate or rescale an object in the Cosmos: to a position, next to / left of / right of / in front of / behind / above / below / closer to / farther from another object (`near` + `relation`), or one step left/right/forward/backward/up/down (`direction`). Moving never attaches, detaches or regroups. A name several objects answer to is refused with the candidates, not guessed. Local and immediate.", 1, ["WRITE"], { object: "string", position: "number[3]", rotation: "number[3]", scale: "number", relative: "boolean", near: "string", relation: "string", side: "string", direction: "string", degree: "string", distance: "number" }),
   def("cosmos.object.transform", "Rotate or Resize an Object", "The same operation as cosmos.object.position, for rotation and scale.", 1, ["WRITE"], { object: "string", rotation: "number[3]", scale: "number", position: "number[3]", relative: "boolean" }),
   def("cosmos.object.animate", "Float, Spin or Pause Objects", "Give an object a motion (spin, orbit, bob, drift) or stop it, and pause or resume every floating object at once.", 1, ["WRITE"], { object: "string", motion: "string", speed: "number", axis: "string", paused: "boolean", all: "boolean" }),
