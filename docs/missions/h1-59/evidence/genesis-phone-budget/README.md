@@ -8,6 +8,21 @@ Proof runs used Chromium mobile emulation with iPhone UA at the requested viewpo
 
 - [Genesis 390×844 DPR 3](genesis-390x844-dpr3.png)
 - [Genesis 360×780 DPR 3](genesis-360x780-dpr3.png)
+- [Genesis 430×932 DPR 3](genesis-430x932-dpr3.png)
+
+## Phone layout checks
+
+The old 360×780 picture was broken by the proof capture, not by an app breakpoint: the capture script forced `#root > div { width: 360px; height: 780px; position: absolute; }`. In this view the app has no 360 px or 780 px layout rule (the nearby `max-height: 760px` rule does not apply at 780 px). A clean 360×780 capture shows the header, Earth framing, mic bar, composer and companion in place.
+
+Header overlap fix: the ambient captions in `VisualInterface.tsx` (`.lelu-vi-eyebrow` and `.lelu-vi-caption`) are hidden below 720 px, so no ambient text sits behind the compass button, Command Palette pill, composer or companion. Desktop keeps the captions.
+
+| Size | Header height | Composer position (x, y, width, height; bottom) |
+|---|---:|---|
+| 360×780 | 44 px (top 8 → bottom 52) | x 12, y 600, 336×56; bottom 656 |
+| 390×844 | 44 px (top 8 → bottom 52) | x 12, y 664, 366×56; bottom 720 |
+| 430×932 | 44 px (top 8 → bottom 52) | x 12, y 752, 406×56; bottom 808 |
+
+All three clean pictures show 0 visible `HEARTBEAT`/`TOOLS` ambient text nodes behind buttons.
 
 ## Before and after
 
@@ -38,4 +53,4 @@ Measured DPR after adaptive quality was 0.75 (limit ≤1.5). Phone budget is met
 
 ## Desktop check
 
-At 1024×659 desktop with normal renderer, `phoneBudgetActive()` is `false`, `genesisv2` renders 196 draw calls / 462,561 triangles (phone: 16 / 4,038), and Genesis v1 renders 147 draw calls / 213,352 triangles including the heavy deep-cosmos Group; only narrow, low-memory or software-renderer devices get the reduced scene.
+At 1024×659 desktop with normal renderer, `phoneBudgetActive()` is `false`, `genesisv2` renders 196 draw calls / 462,561 triangles (phone: 16 / 4,038), and Genesis v1 renders 147 draw calls / 213,352 triangles including the heavy deep-cosmos Group; only narrow, low-memory or software-renderer devices get the reduced scene. Phone budget numbers are unchanged by the layout fix.
