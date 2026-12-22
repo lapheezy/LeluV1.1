@@ -15,7 +15,7 @@
  * ==========================================================
  */
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { useGenesisActions, type GenesisPanel } from "../GenesisCore";
 import { NeuralView } from "../neural/neuralView";
 import {
@@ -121,6 +121,27 @@ export default function EagleEyeOverlay() {
   // A real subsystem window (or the Neural Map) opens above the scene.
   // Hide the Eagle Eye layer while one is visible so it never covers its buttons.
   const [windowOpen, setWindowOpen] = useState(false);
+  // The readout grows when the real "now" line wraps (long activity titles
+  // must read in full). Measure its live bottom so panels and markers always
+  // begin below it and stay clear of the composer.
+  const readoutRef = useRef<HTMLButtonElement>(null);
+  const [readoutBottom, setReadoutBottom] = useState(122);
+  useEffect(() => {
+    const el = readoutRef.current;
+    if (!el) return;
+    const measure = () => {
+      const bottom = Math.round(el.getBoundingClientRect().bottom);
+      if (bottom > 0) setReadoutBottom((value) => (Math.abs(value - bottom) < 1 ? value : bottom));
+    };
+    measure();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [windowOpen]);
   useEffect(() => {
     const check = () => {
       const open = [...document.querySelectorAll("[data-lelu-module-window], [data-neural-map-view]")].some((el) => {
@@ -150,8 +171,11 @@ export default function EagleEyeOverlay() {
   // composer and mic bar at the bottom, and the workspace pill between them.
   const vw = typeof window !== "undefined" ? window.innerWidth : 1024;
   const vh = typeof window !== "undefined" ? window.innerHeight : 659;
+  const panelTop = Math.max(122, readoutBottom + 10);
+  const uiTop = Math.max(126, panelTop);
+  const panelMaxHeight = `max(150px, min(46vh, calc(100dvh - ${panelTop + 280}px)))`;
   const inChrome = (x: number, y: number): boolean => {
-    if (y < 118) return true;
+    if (y < uiTop) return true;
     if (vw <= 720) return y > vh - 195;
     if (y > vh - 285 && y < vh - 195 && x > vw * 0.16 && x < vw * 0.84) return true;
     return y > vh - 155 && x > vw * 0.38 && x < vw * 0.62;
@@ -166,7 +190,7 @@ export default function EagleEyeOverlay() {
     }
     // Far-side markers first so near-side markers paint over them.
     return rows.sort((a, b) => Number(b.marker.behind) - Number(a.marker.behind));
-  }, [projected, shownIds, itemById, vw, vh]);
+  }, [projected, shownIds, itemById, vw, vh, uiTop]);
 
   const orderedNodes = useMemo(() => {
     const rows: Array<{ marker: ProjectedMarker; node: ArchNode }> = [];
@@ -176,7 +200,7 @@ export default function EagleEyeOverlay() {
       if (node) rows.push({ marker, node });
     }
     return rows.sort((a, b) => Number(b.marker.behind) - Number(a.marker.behind));
-  }, [projectedArch, nodeById, vw, vh]);
+  }, [projectedArch, nodeById, vw, vh, uiTop]);
 
   const openCore = () => {
     setPanelMode((mode) => (mode === "core" ? "none" : "core"));
@@ -224,13 +248,14 @@ export default function EagleEyeOverlay() {
           left: 12,
           right: 12,
           display: "flex",
-          alignItems: "center",
+          alignItems: "flex-start",
           gap: 8,
           pointerEvents: "none",
           zIndex: 5,
         }}
       >
         <button
+          ref={readoutRef}
           type="button"
           data-testid="eagle-eye-readout"
           aria-expanded={panelMode === "core"}
@@ -269,34 +294,37 @@ export default function EagleEyeOverlay() {
             }}
           />
           <span style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: "1 1 auto", lineHeight: 1.15, gap: 1 }}>
-            <span
-              style={{
-                fontSize: 9,
-                fontWeight: 800,
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
-                color: "#a5f3fc",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Eagle Eye
+            <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+              <span
+                style={{
+                  fontSize: 9,
+                  fontWeight: 800,
+                  letterSpacing: "0.16em",
+                  textTransform: "uppercase",
+                  color: "#a5f3fc",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Eagle Eye
+              </span>
+              <span aria-hidden style={{ marginLeft: "auto", fontSize: 10, color: "#a5f3fc", flexShrink: 0 }}>
+                {panelMode === "core" ? "▴" : "▾"}
+              </span>
             </span>
             <span
               data-testid="eagle-eye-now"
+              title={nowLine(shown)}
               style={{
                 fontSize: 11.5,
                 color: "rgba(226,240,255,0.92)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                overflowWrap: "anywhere",
+                whiteSpace: "normal",
+                lineHeight: 1.3,
                 minWidth: 0,
               }}
             >
               {nowLine(shown)}
             </span>
-          </span>
-          <span aria-hidden style={{ marginLeft: "auto", fontSize: 10, color: "#a5f3fc", flexShrink: 0 }}>
-            {panelMode === "core" ? "▴" : "▾"}
           </span>
         </button>
 
@@ -333,12 +361,16 @@ export default function EagleEyeOverlay() {
           <span
             data-testid="eagle-eye-count"
             style={{
+              flexShrink: 0,
+              minWidth: "max-content",
+              fontVariantNumeric: "tabular-nums",
               fontSize: 10,
               fontWeight: 700,
               padding: "1px 6px",
               borderRadius: 999,
               background: "rgba(103,232,249,0.2)",
               color: "#a5f3fc",
+              whiteSpace: "nowrap",
             }}
           >
             {shown.length}/{items.length}
@@ -474,7 +506,8 @@ export default function EagleEyeOverlay() {
           aria-label="Eagle Eye Core architecture"
           style={{
             position: "fixed",
-            top: "calc(env(safe-area-inset-top, 0px) + 110px)",
+            top: panelTop,
+            maxHeight: panelMaxHeight,
             display: "flex",
             flexDirection: "column",
             boxSizing: "border-box",
@@ -638,7 +671,8 @@ export default function EagleEyeOverlay() {
           aria-label="Eagle Eye activity filter and list"
           style={{
             position: "fixed",
-            top: "calc(env(safe-area-inset-top, 0px) + 110px)",
+            top: panelTop,
+            maxHeight: panelMaxHeight,
             display: "flex",
             flexDirection: "column",
             boxSizing: "border-box",

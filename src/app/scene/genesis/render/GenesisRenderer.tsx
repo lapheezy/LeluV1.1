@@ -28,9 +28,14 @@ import SpatialLayer from "../spatial/SpatialLayer";
 import CreativeObjects3D from "../cosmos/CreativeObjects3D";
 import SpatialPortals from "../../spatial/SpatialPortals";
 import { phoneBudgetActive } from "../phoneBudget";
+import { useRenderProfile } from "../SceneRenderManager";
 
 export default function GenesisRenderer() {
   const root = useRef<Group>(null);
+  // Re-render the world when the measured render profile changes, so every
+  // layer re-reads the low-scene budget instead of keeping heavy geometry.
+  const renderProfile = useRenderProfile();
+  void renderProfile;
   const low = phoneBudgetActive();
   const coreGroupRef = useRef<Group>(null);
   // The SCENE context, which never changes identity.

@@ -43,9 +43,14 @@ import GenesisWorkspace
 import GenesisNavigator
   from "./GenesisNavigator";
 import { phoneBudgetActive } from "./phoneBudget";
+import { useRenderProfile } from "./SceneRenderManager";
 
 export default function GenesisController() {
-
+  // Same measured profile subscription as the renderer: a slow desktop drops
+  // the deep-cosmos layer exactly as a phone already does.
+  const renderProfile = useRenderProfile();
+  void renderProfile;
+  const lean = phoneBudgetActive();
 
   const navigator =
     useMemo(
@@ -66,7 +71,7 @@ export default function GenesisController() {
       {/* Phone budget: the deep-cosmos entity/room/user-object layer is
           dropped on a phone-sized measured device. The main cosmos (stars,
           aurora, backdrop, Core, worlds) stays in GenesisRenderer. */}
-      {!phoneBudgetActive() && (
+      {!lean && (
         <Suspense fallback={null}>
           <CosmosLayer />
         </Suspense>

@@ -6,8 +6,18 @@
  */
 import { useEffect, useState } from "react";
 import { getWebglCapability } from "../../../core/runtime/webglCapability";
+import { getSceneRenderManager } from "./SceneRenderManager";
 
 const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+/**
+ * A desktop whose paint rate was measured slow drops to the same low scene the
+ * phone budget already uses (fewer segments, no deep-cosmos or portal layers).
+ * It stays there for the life of the page: the first slow measurement is the
+ * evidence, and restoring the heavy layers would only make it slow again.
+ * A capable desktop never sets this and keeps the full scene.
+ */
+let leanAfterSlow = false;
 
 export function phoneBudgetActive(): boolean {
   if (typeof window === "undefined") return false;
@@ -16,7 +26,13 @@ export function phoneBudgetActive(): boolean {
   const lowEnd = (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
   const renderer = getWebglCapability()?.renderer ?? "";
   const software = Boolean(renderer && SOFTWARE_GL.test(renderer));
-  return narrow || lowEnd || software;
+  if (narrow || lowEnd || software) return true;
+  try {
+    if (getSceneRenderManager().profile() !== "full") leanAfterSlow = true;
+  } catch {
+    /* the render manager is unavailable: no measurement, no lean mode */
+  }
+  return leanAfterSlow;
 }
 
 /** React form: updates when the measured viewport crosses the phone width. */
@@ -27,9 +43,16 @@ export function usePhoneBudget(): boolean {
     read();
     window.addEventListener("resize", read);
     window.addEventListener("orientationchange", read);
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = getSceneRenderManager().subscribe(read);
+    } catch {
+      /* manager unavailable */
+    }
     return () => {
       window.removeEventListener("resize", read);
       window.removeEventListener("orientationchange", read);
+      unsubscribe();
     };
   }, []);
   return active;

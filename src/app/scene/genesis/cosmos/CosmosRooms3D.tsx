@@ -23,6 +23,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
+import WorldLabelGuard from "../worldLabelGuard";
 import { AdditiveBlending, Color, type Group } from "three";
 import CosmosNavigation, { type NavNode, type NavigationState } from "../../../../core/cosmos/CosmosNavigation";
 import SpatialObjects, { type SpatialObject } from "../../../../core/cosmos/SpatialObjects";
@@ -135,6 +136,7 @@ function DestinationRing({ node, current, focused }: { node: NavNode; current: b
       </mesh>
 
       <Html position={[0, radius + 0.28, 0]} center distanceFactor={26} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
         <div
           style={{
             color: focused ? "#f0f9ff" : current ? "#e0f2fe" : "rgba(203, 213, 225, 0.72)",
@@ -150,6 +152,7 @@ function DestinationRing({ node, current, focused }: { node: NavNode; current: b
           {node.level === "room" ? "⬡ " : ""}
           {node.label}
         </div>
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -204,6 +207,7 @@ function PlacedRecord({ object, room }: { object: SpatialObject; room: NavNode |
         />
       </mesh>
       <Html position={[0, 0.26, 0]} center distanceFactor={30} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
         <div
           style={{
             color: `#${color.getHexString()}`,
@@ -217,6 +221,7 @@ function PlacedRecord({ object, room }: { object: SpatialObject; room: NavNode |
         >
           {object.title.length > 26 ? `${object.title.slice(0, 24)}…` : object.title}
         </div>
+        </WorldLabelGuard>
       </Html>
     </group>
   );
