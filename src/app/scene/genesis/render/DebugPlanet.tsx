@@ -43,6 +43,7 @@ import {
   CountryBoundaryLayer,
 } from "./PlanetExplorer";
 import EagleEyeEarth3D from "../eagleEye/EagleEyeEarth3D";
+import { cameraFlightActive } from "../cameraFlight";
 import {
   earthSafeRect,
   placeEarthDisc,
@@ -461,7 +462,7 @@ export function TestPlanet({
       // scale grows while the camera holds still. Ease the Earth back along
       // the camera's line of sight until the whole disc fits the band, so it
       // is never clipped by the viewport or covered by the dock/caption.
-      if (zoomed) {
+      if (zoomed && !cameraFlightActive()) {
         const maxR = Math.max(1, Math.min((rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2));
         if (rPx > maxR) {
           const grow = rPx / maxR;
