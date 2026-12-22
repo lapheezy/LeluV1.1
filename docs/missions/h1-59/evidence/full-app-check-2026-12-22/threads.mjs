@@ -30,12 +30,13 @@ for (let i = 0; i < marks.length; i++) {
   const t0 = Date.now();
   const nw = page.locator('button[aria-label="New chat"]').first();
   if (await nw.count()) { await nw.click({ force: true }); await page.waitForTimeout(1200); }
-  const box = page.locator("[data-lelu-composer] textarea, [data-lelu-composer] input, [data-lelu-composer] [contenteditable=true]").first();
+  const box = page.locator("[data-lelu-composer] textarea").first();
+  await box.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
   await box.click({ force: true }).catch(() => {});
   await box.fill(marks[i]).catch(async () => { await page.keyboard.type(marks[i]); });
-  const send = page.locator('[data-lelu-composer] button[aria-label^="Send"]').first();
-  await send.click({ force: true }).catch(() => {});
-  await page.waitForTimeout(6000);
+  out.chats.push({ draft: await box.inputValue().catch(() => "?"), disabled: await box.isDisabled().catch(() => null) });
+  await box.press("Enter").catch(() => {});
+  await page.waitForTimeout(5000);
   const state = await page.evaluate(() => ({
     text: (document.body.innerText || "").replace(/\s+/g, " ").slice(0, 600),
     cards: [...document.querySelectorAll(".lcu-card, .lcu-orbit, .lcu-dock-item")].map((e) => e.innerText.replace(/\s+/g, " ").slice(0, 40)),
@@ -70,9 +71,9 @@ try {
   const names = ["WORKSPACE-RED-11", "WORKSPACE-BLUE-22"];
   out.projects.created = [];
   for (const n of names) {
-    if (await create.count()) { await create.click({ force: true }).catch(() => {}); await page.waitForTimeout(800); }
-    const inp = page.locator('input[type=text], input:not([type])').first();
-    if (await inp.count()) { await inp.fill(n).catch(() => {}); await page.keyboard.press("Enter").catch(() => {}); await page.waitForTimeout(1200); }
+    const inp = page.locator('input[type=text]:not([hidden]), input:not([type]):not([hidden])').first();
+    if (await inp.count()) { await inp.fill(n).catch(() => {}); await page.waitForTimeout(300); }
+    if (await create.count()) { await create.click({ force: true }).catch(() => {}); await page.waitForTimeout(2500); }
     out.projects.created.push({ name: n, visible: (await page.evaluate(() => document.body.innerText)).includes(n) });
     await page.screenshot({ path: `${OUT}/workspace-${n}.png` });
   }

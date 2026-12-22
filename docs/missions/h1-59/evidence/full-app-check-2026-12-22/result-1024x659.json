@@ -1,0 +1,666 @@
+{
+  "profile": "desktop-1024x659",
+  "size": "1024x659",
+  "dpr": 1,
+  "at": "2026-12-22T17:18:05.358Z",
+  "features": {
+    "home_core": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-home_core.png",
+      "controls": [
+        "Environments — touch for every place in LÉLU",
+        "Expand creative objects",
+        "Chat controls",
+        "Talk to LÉLU (cosmos-core)"
+      ],
+      "metrics": {
+        "rafFps": 4.1,
+        "worstGapMs": 383,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 37.9,
+        "contexts": 2,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "102x139"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z ATMOSPHERE Deep Black Space HEARTBEAT · IDLE MATRIX "
+      },
+      "newErrors": [],
+      "newReqFail": [],
+      "newApiBad": []
+    },
+    "chat": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-chat.png",
+      "composerValue": "Hello LÉLU, this is a check.",
+      "sendEnabled": true,
+      "metrics": {
+        "rafFps": 11.8,
+        "worstGapMs": 300,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 39.9,
+        "contexts": 2,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "102x139"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z ATMOSPHERE Core Colors sunset 0.34 HEARTBEAT · IDLE "
+      },
+      "newErrors": [],
+      "newReqFail": [],
+      "newApiBad": []
+    },
+    "cosmos": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-cosmos.png",
+      "metrics": {
+        "rafFps": 31.4,
+        "worstGapMs": 217,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 42.2,
+        "contexts": 2,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "102x139"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z ATMOSPHERE Sunset sunset 0.98 static 0.05 HEARTBEAT "
+      },
+      "newErrors": [
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      ],
+      "newReqFail": [],
+      "newApiBad": [
+        "503 /api/knowledge/relay?provider=youtube&path=%2Fyoutube%2Fv3%2Fsearch%3Fpart%3Dsnippet%26q%3DLatest%2Bfrontier%2",
+        "503 /api/knowledge/relay?provider=arxiv&path=%2Fapi%2Fquery%3Fsearch_query%3Dall%3ALatest%2520frontier%2520model%2",
+        "503 /api/knowledge/relay?provider=news&path=%2Fv2%2Feverything%3Fq%3DLatest%2520frontier%2520model%2520architectur"
+      ]
+    },
+    "genesis_scene": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-genesis_scene.png",
+      "dialogs": [],
+      "metrics": {
+        "rafFps": 59.5,
+        "worstGapMs": 33,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 42,
+        "contexts": 3,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z GENESIS V2 ⌃ ⟲ Reset ◉ LÉLU ◍ Orbit − + ⛶ ▾ DRAG ORB"
+      },
+      "newErrors": [],
+      "newReqFail": [
+        "/api/knowledge/relay?provider=arxiv&path=%2Fapi%2Fquery%3Fsearch_query%3Dall%3ALatest%2520frontier%2520model%2 net::ERR_ABORTED",
+        "/api/knowledge/relay?provider=news&path=%2Fv2%2Feverything%3Fq%3DLatest%2520frontier%2520model%2520architectur net::ERR_ABORTED"
+      ],
+      "newApiBad": []
+    },
+    "chat_universe": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-chat_universe.png",
+      "panel": 1,
+      "newChatButton": 1,
+      "cards": 7,
+      "metrics": {
+        "rafFps": 60.2,
+        "worstGapMs": 17,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 44,
+        "contexts": 3,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [
+          "Chat Universe"
+        ],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z GENESIS V2 ⌃ ⟲ Reset ◉ LÉLU ◍ Orbit − + ⛶ ▾ DRAG ORB"
+      },
+      "newErrors": [],
+      "newReqFail": [],
+      "newApiBad": []
+    },
+    "thread_workspace": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-thread_workspace.png",
+      "composer": 2,
+      "threadMarkers": 2,
+      "metrics": {
+        "rafFps": 59.9,
+        "worstGapMs": 17,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 44.8,
+        "contexts": 3,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [
+          "Chat Universe"
+        ],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z GENESIS V2 ⌃ ⟲ Reset ◉ LÉLU ◍ Orbit − + ⛶ ▾ DRAG ORB"
+      },
+      "newErrors": [
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      ],
+      "newReqFail": [],
+      "newApiBad": [
+        "503 /api/engineer/status"
+      ]
+    },
+    "workspace": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-workspace.png",
+      "workspaceMarkers": 2,
+      "text": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z GENESIS V2 ⌃ ⟲ Reset ◉ LÉLU ◍ Orbit − + ⛶ ▾ DRAG ORBIT · 2-FINGER PAN · ",
+      "metrics": {
+        "rafFps": 59.8,
+        "worstGapMs": 17,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 44.3,
+        "contexts": 3,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z GENESIS V2 ⌃ ⟲ Reset ◉ LÉLU ◍ Orbit − + ⛶ ▾ DRAG ORB"
+      },
+      "newErrors": [],
+      "newReqFail": [],
+      "newApiBad": []
+    },
+    "neural_map": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-neural_map.png",
+      "mapNodes": 25,
+      "metrics": {
+        "rafFps": 60.4,
+        "worstGapMs": 17,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 49.1,
+        "contexts": 3,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [
+          "Chat Universe"
+        ],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z GENESIS V2 ⌃ ⟲ Reset ◉ LÉLU ◍ Orbit − + ⛶ ▾ DRAG ORB"
+      },
+      "newErrors": [],
+      "newReqFail": [],
+      "newApiBad": []
+    },
+    "eagle_eye": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-eagle_eye.png",
+      "eagleEye": 1,
+      "metrics": {
+        "rafFps": 3.5,
+        "worstGapMs": 617,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 44.9,
+        "contexts": 4,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z ATMOSPHERE Deep Black Space static 0.18 rainbow 0.99"
+      },
+      "newErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      ],
+      "newReqFail": [],
+      "newApiBad": [
+        "400 https://geocoding-api.open-meteo.com/v1/search?latitude=0.0000&longitude=10.0000&count=1&language=en&format=js",
+        "503 /api/engineer/status"
+      ]
+    },
+    "voice_mic": {
+      "loaded": false,
+      "why": "Error: mic button not found",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-voice_mic.png",
+      "micLabels": [],
+      "metrics": {
+        "rafFps": 4.6,
+        "worstGapMs": 367,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 37.5,
+        "contexts": 2,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z ATMOSPHERE Core Colors HEARTBEAT · IDLE MATRIX · ROU"
+      },
+      "newErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "newReqFail": [
+        "http://localhost:11434/v1/models net::ERR_CONNECTION_REFUSED",
+        "http://localhost:8080/v1/models net::ERR_CONNECTION_REFUSED",
+        "http://localhost:1234/v1/models net::ERR_CONNECTION_REFUSED",
+        "http://localhost:8000/v1/models net::ERR_CONNECTION_REFUSED"
+      ],
+      "newApiBad": [
+        "503 /api/engineer/status",
+        "400 https://geocoding-api.open-meteo.com/v1/search?latitude=0.0000&longitude=10.0000&count=1&language=en&format=js"
+      ]
+    },
+    "creative_objects": {
+      "loaded": true,
+      "why": "",
+      "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-creative_objects.png",
+      "dock": {
+        "text": [],
+        "storeKeys": [
+          "lelu.lelu.reflection.last.v1",
+          "lelu.lelu.selfstudy.objectives.v1",
+          "lelu.lelu.proactive.suggestions.v1",
+          "lelu.lelu.background.v1",
+          "lelu.notifications.history.v1",
+          "lelu.memory.healing.v1",
+          "lelu.lelu.self.v1",
+          "lelu.identity.v1",
+          "lelu.persistence.lelu.selfdev.engineering-memory.v1",
+          "lelu.lelu.wp18.neural.v1",
+          "lelu.provider-health.v1",
+          "lelu.lelu.executive.probe"
+        ],
+        "creativeStored": null
+      },
+      "metrics": {
+        "rafFps": 2.3,
+        "worstGapMs": 917,
+        "paintedFrames": null,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "fpsNow": null,
+        "heapMB": 330.9,
+        "contexts": 2,
+        "lost": 0,
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "120x170"
+        ],
+        "dialog": [],
+        "title": "LÉLU d3c54ad · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 16:40Z ATMOSPHERE Core Colors sunset 0.44 HEARTBEAT · IDLE "
+      },
+      "newErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "newReqFail": [
+        "http://localhost:11434/v1/models net::ERR_CONNECTION_REFUSED",
+        "http://localhost:8080/v1/models net::ERR_CONNECTION_REFUSED",
+        "http://localhost:1234/v1/models net::ERR_CONNECTION_REFUSED",
+        "http://localhost:8000/v1/models net::ERR_CONNECTION_REFUSED"
+      ],
+      "newApiBad": [
+        "503 /api/engineer/status",
+        "400 https://geocoding-api.open-meteo.com/v1/search?latitude=0.0000&longitude=10.0000&count=1&language=en&format=js"
+      ]
+    }
+  },
+  "errors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "reqFail": [
+    "http://localhost:11434/v1/models net::ERR_CONNECTION_REFUSED",
+    "http://localhost:8080/v1/models net::ERR_CONNECTION_REFUSED",
+    "http://localhost:1234/v1/models net::ERR_CONNECTION_REFUSED",
+    "http://localhost:8000/v1/models net::ERR_CONNECTION_REFUSED",
+    "/api/knowledge/relay?provider=arxiv&path=%2Fapi%2Fquery%3Fsearch_query%3Dall%3ALatest%2520frontier%2520model%2 net::ERR_ABORTED",
+    "/api/knowledge/relay?provider=news&path=%2Fv2%2Feverything%3Fq%3DLatest%2520frontier%2520model%2520architectur net::ERR_ABORTED"
+  ],
+  "apiBad": [
+    "503 /api/engineer/status",
+    "503 /api/knowledge/relay?provider=youtube&path=%2Fyoutube%2Fv3%2Fsearch%3Fpart%3Dsnippet%26q%3DLatest%2Bfrontier%2",
+    "503 /api/knowledge/relay?provider=arxiv&path=%2Fapi%2Fquery%3Fsearch_query%3Dall%3ALatest%2520frontier%2520model%2",
+    "503 /api/knowledge/relay?provider=news&path=%2Fv2%2Feverything%3Fq%3DLatest%2520frontier%2520model%2520architectur",
+    "400 https://geocoding-api.open-meteo.com/v1/search?latitude=0.0000&longitude=10.0000&count=1&language=en&format=js",
+    "503 /api/knowledge/relay?provider=youtube&path=%2Fyoutube%2Fv3%2Fsearch%3Fpart%3Dsnippet%26q%3DProcedural%2Benviro",
+    "503 /api/knowledge/relay?provider=arxiv&path=%2Fapi%2Fquery%3Fsearch_query%3Dall%3AProcedural%2520environment%2520",
+    "503 /api/knowledge/relay?provider=news&path=%2Fv2%2Feverything%3Fq%3DProcedural%2520environment%2520generation%252"
+  ],
+  "crashes": [],
+  "booted": true,
+  "bootMs": 647,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "soak": {
+    "seconds": 184,
+    "switches": [
+      {
+        "label": "Cosmos",
+        "ok": true,
+        "why": "",
+        "wallMs": 8693,
+        "heapMB": 331.1,
+        "fps": 1.2,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat Universe",
+        "ok": true,
+        "why": "",
+        "wallMs": 10586,
+        "heapMB": 332.5,
+        "fps": 0.6,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Work",
+        "ok": true,
+        "why": "",
+        "wallMs": 12004,
+        "heapMB": 333.5,
+        "fps": 1.9,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Genesis Scene",
+        "ok": true,
+        "why": "",
+        "wallMs": 8651,
+        "heapMB": 335.6,
+        "fps": 59.7,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat workspace",
+        "ok": true,
+        "why": "",
+        "wallMs": 8749,
+        "heapMB": 338.2,
+        "fps": 60.1,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Cosmos",
+        "ok": true,
+        "why": "",
+        "wallMs": 8997,
+        "heapMB": 334.4,
+        "fps": 3.1,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat Universe",
+        "ok": true,
+        "why": "",
+        "wallMs": 8863,
+        "heapMB": 335.8,
+        "fps": 1.2,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Work",
+        "ok": true,
+        "why": "",
+        "wallMs": 8859,
+        "heapMB": 334.6,
+        "fps": 2.5,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Genesis Scene",
+        "ok": true,
+        "why": "",
+        "wallMs": 8718,
+        "heapMB": 338,
+        "fps": 60.4,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat workspace",
+        "ok": true,
+        "why": "",
+        "wallMs": 9029,
+        "heapMB": 338.3,
+        "fps": 59.8,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Cosmos",
+        "ok": true,
+        "why": "",
+        "wallMs": 8969,
+        "heapMB": 336.1,
+        "fps": 16.9,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat Universe",
+        "ok": true,
+        "why": "",
+        "wallMs": 8782,
+        "heapMB": 336.7,
+        "fps": 4.4,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Work",
+        "ok": true,
+        "why": "",
+        "wallMs": 8817,
+        "heapMB": 336.6,
+        "fps": 1.2,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Genesis Scene",
+        "ok": true,
+        "why": "",
+        "wallMs": 8629,
+        "heapMB": 336.9,
+        "fps": 59.9,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat workspace",
+        "ok": true,
+        "why": "",
+        "wallMs": 8863,
+        "heapMB": 340.7,
+        "fps": 59.8,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Cosmos",
+        "ok": true,
+        "why": "",
+        "wallMs": 10305,
+        "heapMB": 338,
+        "fps": 1.9,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat Universe",
+        "ok": true,
+        "why": "",
+        "wallMs": 10070,
+        "heapMB": 339.3,
+        "fps": 3.1,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Work",
+        "ok": true,
+        "why": "",
+        "wallMs": 8801,
+        "heapMB": 337.4,
+        "fps": 1.9,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Genesis Scene",
+        "ok": true,
+        "why": "",
+        "wallMs": 8654,
+        "heapMB": 339.3,
+        "fps": 59.9,
+        "tri": null,
+        "calls": null
+      },
+      {
+        "label": "Chat workspace",
+        "ok": true,
+        "why": "",
+        "wallMs": 8905,
+        "heapMB": 342.9,
+        "fps": 59.5,
+        "tri": null,
+        "calls": null
+      }
+    ],
+    "newErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "alive": true,
+    "contexts": 9,
+    "lost": 0,
+    "heapMB": 337.8,
+    "longTasks": {
+      "count": 57,
+      "ms": 43027
+    },
+    "shot": "docs/missions/h1-59/evidence/full-app-check-2026-12-22/1024x659-soak-end.png"
+  }
+}

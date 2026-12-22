@@ -26,16 +26,7 @@ for (const s of sizes) {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => (document.querySelector("#root")?.children.length ?? 0) > 0, { timeout: 45000 }).catch(() => {});
   await page.waitForTimeout(9000);
-  // close any restored panel, then go to LÉLU CORE via Environments
-  for (const lbl of ["Close", "Close panel", "Close Projects"]) {
-    const b = page.locator(`button[aria-label^="${lbl}"]`).first();
-    if (await b.isVisible().catch(() => false)) await b.click({ force: true }).catch(() => {});
-  }
-  await page.keyboard.press("Escape").catch(() => {});
-  await page.locator('button[aria-label^="Environments"]').first().click({ force: true }).catch(() => {});
-  await page.waitForTimeout(900);
-  const core = page.locator('[data-lelu-radial-menu] button[aria-label="LÉLU CORE"]').first();
-  if (await core.count()) { await core.click({ force: true }).catch(() => {}); await page.waitForTimeout(3000); }
+  // fresh context lands on the immersive Cosmos core with CoreChat and its mic
   await page.screenshot({ path: `${OUT}/${s.id}-core-home.png` });
   rec.homeLabels = await page.evaluate(() => [...document.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).filter((l) => /Talk to|Send|mic|voice|creative/i.test(l)));
   rec.coreText = await page.evaluate(() => (document.body.innerText || "").replace(/\s+/g, " ").slice(0, 200));
