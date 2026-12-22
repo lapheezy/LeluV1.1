@@ -62,6 +62,7 @@ import {
   type RouteDef,
 } from "./earthRoutes";
 import { setEarthViewState, setEarthWorld } from "./earthView";
+import { earthApproachDir } from "./earthPlacement";
 import { claimCinematicCamera } from "../cameraOwnership";
 
 const MAX_MARKERS = 32;
@@ -261,15 +262,17 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       const scale = new Vector3();
       node.getWorldScale(scale);
       const worldRadius = radius * scale.x;
-      const dir = camera.position.clone().sub(center);
-      if (dir.lengthSq() < 1e-6) dir.set(0, 0.15, 1);
-      dir.normalize();
+      // Approach from the viewer's side along a fixed direction per layout,
+      // never from wherever the roaming ambient camera happens to be: from
+      // the far side the core sits between the camera and the Earth.
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const wide = aspect > 1.2;
+      const dirArr = earthApproachDir(aspect);
+      const dir = new Vector3(dirArr[0], dirArr[1], dirArr[2]);
       // Wide screens have less free height between the readout and the chat
-      // bar, so stand a little further back and aim below the globe centre to
-      // sit it in that band (portrait keeps the closer, centred framing).
-      const wide = window.innerWidth / Math.max(1, window.innerHeight) > 1.2;
+      // bar, so stand a little further back; the screen-safe placement keeps
+      // the globe centred in the free band on every layout.
       const dist = worldRadius * (wide ? 5.9 : 4.6);
-      const drop = wide ? dist * 0.11 : 0;
       const pos = center.clone().addScaledVector(dir, dist);
       // A deliberate view of the Earth holds the camera: the autonomous
       // ambient drift must not fly away from it right after arrival.
@@ -278,7 +281,7 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
         new CustomEvent("cosmos-navigate", {
           detail: {
             pos: { x: pos.x, y: pos.y, z: pos.z },
-            lookAt: { x: center.x, y: center.y - drop, z: center.z },
+            lookAt: { x: center.x, y: center.y, z: center.z },
           },
         }),
       );
@@ -331,6 +334,10 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       planeCount: -1,
       shipCount: -1,
       earthRadiusPx: -1,
+      earthX: -1,
+      earthY: -1,
+      coreX: -1,
+      coreY: -1,
       coreRadiusPx: -1,
       activityCount: -1,
     },
@@ -542,7 +549,13 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       screen.width = size.width;
       screen.height = size.height;
       const earthRadiusPx = Math.round(projectedRadius(centerWorld, worldRadius));
+      ndcCenter.copy(centerWorld).project(camera);
+      const earthX = Math.round((ndcCenter.x * 0.5 + 0.5) * size.width);
+      const earthY = Math.round((-ndcCenter.y * 0.5 + 0.5) * size.height);
       const coreRadiusPx = Math.round(projectedRadius(coreCenter, 0.9));
+      ndcCenter.copy(coreCenter).project(camera);
+      const coreX = Math.round((ndcCenter.x * 0.5 + 0.5) * size.width);
+      const coreY = Math.round((-ndcCenter.y * 0.5 + 0.5) * size.height);
       // Projected screen positions of every plane and ship, for the proof: two
       // frames a few seconds apart must show them at new coordinates.
       const traffic: Array<{ id: string; kind: string; fraction: number; x: number; y: number }> = [];
@@ -577,6 +590,10 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
         planeCount: AIR_ROUTES.length,
         shipCount: SEA_ROUTES.length,
         earthRadiusPx,
+        earthX,
+        earthY,
+        coreX,
+        coreY,
         coreRadiusPx,
         activityCount: items.length,
       };
@@ -585,6 +602,10 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
         next.altitude !== last.altitude ||
         next.markerCount !== last.markerCount ||
         next.earthRadiusPx !== last.earthRadiusPx ||
+        next.earthX !== last.earthX ||
+        next.earthY !== last.earthY ||
+        next.coreX !== last.coreX ||
+        next.coreY !== last.coreY ||
         next.coreRadiusPx !== last.coreRadiusPx ||
         next.activityCount !== last.activityCount;
       if (changed) {

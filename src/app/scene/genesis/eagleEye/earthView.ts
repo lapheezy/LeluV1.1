@@ -23,6 +23,12 @@ export interface EarthViewState {
   shipCount: number;
   /** On-screen pixel radius of the secondary Earth. */
   earthRadiusPx: number;
+  /** On-screen pixel centre of the secondary Earth. */
+  earthX: number;
+  earthY: number;
+  /** On-screen pixel centre of the primary core body. */
+  coreX: number;
+  coreY: number;
   /** On-screen pixel radius of the primary core body. */
   coreRadiusPx: number;
   activityCount: number;
@@ -40,6 +46,10 @@ export const DEFAULT_EARTH_VIEW: EarthViewState = {
   planeCount: 0,
   shipCount: 0,
   earthRadiusPx: 0,
+  earthX: 0,
+  earthY: 0,
+  coreX: 0,
+  coreY: 0,
   coreRadiusPx: 0,
   activityCount: 0,
   source: "",

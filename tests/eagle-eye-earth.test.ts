@@ -15,7 +15,9 @@ import {
 import {
   CORE_RADIUS,
   EARTH_WORLD_RADIUS,
+  clampDiscIntoRect,
   earthLocalCenter,
+  earthSafeRect,
   isWideEarth,
 } from "../src/app/scene/genesis/eagleEye/earthPlacement";
 
@@ -62,6 +64,33 @@ test("lat/lon round-trips and slerp stays on the unit sphere", () => {
   assert.ok(Math.abs(back.lon + 0.4543) < 0.01);
   const mid = slerpUnit(latLonToUnit(40.64, -73.78), latLonToUnit(51.47, -0.45), 0.5);
   assert.ok(Math.abs(Math.hypot(mid[0], mid[1], mid[2]) - 1) < 1e-6);
+});
+
+test("secondary Earth stays inside the free screen band (readout / caption / pill / composer)", () => {
+  // Measured 390x844 phone layout: readout bottom 163, Earth caption bottom 210,
+  // "Your workspace" pill top 566, composer input top 675.
+  const rect = earthSafeRect({ width: 390, height: 844, readoutBottom: 163, captionBottom: 210, pillTop: 566, inputTop: 675 });
+  assert.equal(rect.left, 14);
+  assert.equal(rect.right, 376);
+  assert.equal(rect.top, 218);
+  assert.equal(rect.bottom, 558);
+  // An Earth sitting on the pill (old fault: centre 285,599, r 45, drifted camera) is lifted into the band.
+  const [x, y] = clampDiscIntoRect(285, 599, 45, rect);
+  assert.ok(y + 45 <= rect.bottom, "disc bottom clears the pill");
+  assert.ok(y - 45 >= rect.top, "disc top clears the caption");
+  assert.ok(x - 45 >= rect.left && x + 45 <= rect.right, "disc stays inside the viewport");
+  // Zoomed Earth (390: centre 188,421, r 152) is lifted so its bottom clears the pill.
+  const [zx, zy] = clampDiscIntoRect(188, 421, 152, rect);
+  assert.ok(zy + 152 <= rect.bottom && zy - 152 >= rect.top, "zoomed Earth fits between caption and pill");
+  assert.ok(Math.abs(zx - 188) < 1, "zoomed Earth keeps its horizontal centre");
+  // A disc larger than the band is centred on it instead of escaping the viewport.
+  const [ox, oy] = clampDiscIntoRect(10, 20, 400, rect);
+  assert.equal(ox, (rect.left + rect.right) / 2);
+  assert.equal(oy, (rect.top + rect.bottom) / 2);
+  // Without a pill (wide screen) the composer is still the lower limit.
+  const wide = earthSafeRect({ width: 1024, height: 659, readoutBottom: 103, pillTop: undefined, inputTop: 398 });
+  assert.equal(wide.top, 111);
+  assert.equal(wide.bottom, 390);
 });
 
 test("activity markers cluster at world view and grow with zoom", () => {

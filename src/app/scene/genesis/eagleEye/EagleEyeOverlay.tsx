@@ -246,6 +246,10 @@ export default function EagleEyeOverlay() {
       data-earth-planes={earthView.planeCount}
       data-earth-ships={earthView.shipCount}
       data-earth-px={earthView.earthRadiusPx}
+      data-earth-x={earthView.earthX}
+      data-earth-y={earthView.earthY}
+      data-core-x={earthView.coreX}
+      data-core-y={earthView.coreY}
       data-core-px={earthView.coreRadiusPx}
       data-earth-activity={earthView.activityCount}
       data-earth-source={earthView.source}

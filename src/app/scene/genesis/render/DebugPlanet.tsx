@@ -15,13 +15,14 @@
  */
 
 import { useRef, useState, useEffect, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   Group,
   Mesh,
   Color,
   AdditiveBlending,
   DoubleSide,
+  Vector3,
 } from "three";
 import WorldLifecycle from "../engines/WorldLifecycle";
 import { WorldPhase, type WorldPhaseType } from "../engines/EngineDomains";
@@ -42,6 +43,11 @@ import {
   CountryBoundaryLayer,
 } from "./PlanetExplorer";
 import EagleEyeEarth3D from "../eagleEye/EagleEyeEarth3D";
+import {
+  earthSafeRect,
+  placeEarthDisc,
+  type EarthSafeRect,
+} from "../eagleEye/earthPlacement";
 
 // ── Explosion particles ──
 
@@ -358,15 +364,135 @@ export function TestPlanet({
   const showFloatingCities = showCivilization;
   const civilizationOpacity = isCollapse ? (1 - progress) : 1.0;
 
+  // Screen-safe placement for the secondary Earth. The phone dock ("Your
+  // workspace" pill, composer, avatar) and the top readout leave a band the
+  // whole globe must stay inside; the ambient camera drift and the zoom
+  // flight would otherwise carry it behind that fixed UI or clip it at the
+  // edge. Each frame the disc centre is clamped to the free band and the
+  // world position is nudged along the camera axes, so the Earth stays a 3D
+  // object beside the core but is never cut by the pill or the composer.
+  const safeRef = useRef<Group>(null);
+  const safeObstacles = useRef<{ at: number; rect: EarthSafeRect | null }>({ at: -1, rect: null });
+  const safeScratch = useMemo(
+    () => ({
+      base: new Vector3(),
+      edge: new Vector3(),
+      ndc: new Vector3(),
+      target: new Vector3(),
+      right: new Vector3(),
+      up: new Vector3(),
+      local: new Vector3(),
+      coreLocal: new Vector3(),
+    }),
+    [],
+  );
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+
   // Rotation
   useFrame((_, delta) => {
-    if (!groupRef.current) return;
-    groupRef.current.rotation.y += delta * 0.06;
-    if (cloudsRef.current) cloudsRef.current.rotation.y += delta * 0.012;
+    if (groupRef.current) {
+      groupRef.current.rotation.y += delta * 0.06;
+      if (cloudsRef.current) cloudsRef.current.rotation.y += delta * 0.012;
+    }
+    const g = safeRef.current;
+    if (!secondary || !g || !g.parent) return;
+    const parent = g.parent;
+    const nowMs = typeof performance !== "undefined" ? performance.now() : 0;
+    const cache = safeObstacles.current;
+    if (cache.rect === null || nowMs - cache.at > 500) {
+      cache.at = nowMs;
+      const readout = document.querySelector('[data-testid="eagle-eye-readout"]')?.getBoundingClientRect();
+      const caption = document.querySelector('[data-testid="eagle-eye-earth-status"]')?.getBoundingClientRect();
+      const pill = document.querySelector('[data-workspace-pill]')?.getBoundingClientRect();
+      const input = document.querySelector("textarea")?.getBoundingClientRect();
+      cache.rect = earthSafeRect({
+        width: size.width,
+        height: size.height,
+        readoutBottom: readout ? readout.bottom : 0,
+        captionBottom: caption ? caption.bottom : 0,
+        pillTop: pill && pill.height > 0 ? pill.top : undefined,
+        inputTop: input && input.height > 0 ? input.top : undefined,
+      });
+    }
+    const rect = cache.rect;
+    if (!rect) return;
+    const s = safeScratch;
+    parent.updateWorldMatrix(true, false);
+    s.base.set(center[0], center[1], center[2]);
+    parent.localToWorld(s.base);
+    const k = 1 - Math.exp(-10 * Math.max(0.001, delta));
+    s.ndc.copy(s.base).applyMatrix4(camera.matrixWorldInverse);
+    const camDepth = -s.ndc.z;
+    if (camDepth > 0.05 && size.width > 0 && size.height > 0) {
+      const worldRadius = 2.0 * scale * planetScale;
+      s.right.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+      s.up.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      s.ndc.copy(s.base).project(camera);
+      let px = (s.ndc.x * 0.5 + 0.5) * size.width;
+      let py = (-s.ndc.y * 0.5 + 0.5) * size.height;
+      s.edge.copy(s.base).addScaledVector(s.right, worldRadius).project(camera);
+      const ex = (s.edge.x * 0.5 + 0.5) * size.width;
+      const ey = (-s.edge.y * 0.5 + 0.5) * size.height;
+      let rPx = Math.hypot(ex - px, ey - py);
+      // Project the primary core so the Earth can stay beside it, not behind it.
+      s.coreLocal.set(0, 1.15, 0);
+      parent.localToWorld(s.coreLocal);
+      s.ndc.copy(s.coreLocal).applyMatrix4(camera.matrixWorldInverse);
+      const coreDepth = -s.ndc.z;
+      let core: { x: number; y: number; r: number } | undefined;
+      if (coreDepth > 0.05) {
+        s.ndc.copy(s.coreLocal).project(camera);
+        const coreX = (s.ndc.x * 0.5 + 0.5) * size.width;
+        const coreY = (-s.ndc.y * 0.5 + 0.5) * size.height;
+        s.edge.copy(s.coreLocal).addScaledVector(s.right, 0.9).project(camera);
+        const coreEx = (s.edge.x * 0.5 + 0.5) * size.width;
+        const coreEy = (-s.edge.y * 0.5 + 0.5) * size.height;
+        core = { x: coreX, y: coreY, r: Math.hypot(coreEx - coreX, coreEy - coreY) };
+      }
+      const zoomed = camDepth / Math.max(0.0001, worldRadius) < 11;
+      // Zoomed in, the globe can outgrow the free band when the lifecycle
+      // scale grows while the camera holds still. Ease the Earth back along
+      // the camera's line of sight until the whole disc fits the band, so it
+      // is never clipped by the viewport or covered by the dock/caption.
+      if (zoomed) {
+        const maxR = Math.max(1, Math.min((rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2));
+        if (rPx > maxR) {
+          const grow = rPx / maxR;
+          s.base.sub(camera.position).multiplyScalar(grow).add(camera.position);
+          s.ndc.copy(s.base).project(camera);
+          px = (s.ndc.x * 0.5 + 0.5) * size.width;
+          py = (-s.ndc.y * 0.5 + 0.5) * size.height;
+          s.edge.copy(s.base).addScaledVector(s.right, worldRadius).project(camera);
+          const rx = (s.edge.x * 0.5 + 0.5) * size.width;
+          const ry = (-s.edge.y * 0.5 + 0.5) * size.height;
+          rPx = Math.hypot(rx - px, ry - py);
+        }
+      }
+      const [tx, ty] = placeEarthDisc(px, py, rPx, rect, core, zoomed);
+      // Pixels → world at the Earth's camera-space depth (camDepth, not NDC z).
+      // Two passes: the shift is small but the projection is perspective.
+      const fov = (camera as unknown as { fov?: number }).fov ?? 50;
+      const worldPerPx = (camDepth * 2 * Math.tan((fov * Math.PI) / 360)) / Math.max(1, size.height);
+      for (let pass = 0; pass < 2; pass += 1) {
+        s.target
+          .copy(s.base)
+          .addScaledVector(s.right, (tx - px) * worldPerPx)
+          .addScaledVector(s.up, -(ty - py) * worldPerPx);
+        s.ndc.copy(s.target).project(camera);
+        px = (s.ndc.x * 0.5 + 0.5) * size.width;
+        py = (-s.ndc.y * 0.5 + 0.5) * size.height;
+        if (Math.abs(tx - px) < 0.75 && Math.abs(ty - py) < 0.75) break;
+      }
+      parent.worldToLocal(s.target);
+      g.position.lerp(s.target, k);
+      return;
+    }
+    g.position.lerp(s.local.set(center[0], center[1], center[2]), k);
   });
 
   return (
-    <group position={center}>
+    <group ref={safeRef} position={center}>
       {/* Main planet group (scales with lifecycle) */}
       <group ref={groupRef} scale={[planetScale * scale, planetScale * scale, planetScale * scale]}>
         {/* Surface sphere with procedural Earth texture */}
