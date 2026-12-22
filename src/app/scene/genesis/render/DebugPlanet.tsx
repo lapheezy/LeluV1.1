@@ -325,6 +325,12 @@ export function TestPlanet({
     }
   }, [phase, progress]);
 
+  // The secondary Eagle Eye Earth keeps a steady size: the lifecycle's
+  // formation/collapse breathing stays on the primary core world, while the
+  // small Earth's zoom frame, markers and traffic must not shrink or balloon
+  // between phases (its on-screen radius stays ~55 px in world view).
+  const lifeScale = secondary ? 1.05 : planetScale;
+
   // Surface visibility
   const surfaceOpacity = phase === WorldPhase.REBIRTH ? 0.3 : 1.0;
 
@@ -425,7 +431,7 @@ export function TestPlanet({
     s.ndc.copy(s.base).applyMatrix4(camera.matrixWorldInverse);
     const camDepth = -s.ndc.z;
     if (camDepth > 0.05 && size.width > 0 && size.height > 0) {
-      const worldRadius = 2.0 * scale * planetScale;
+      const worldRadius = 2.0 * scale * lifeScale;
       s.right.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
       s.up.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
       s.ndc.copy(s.base).project(camera);
@@ -494,7 +500,7 @@ export function TestPlanet({
   return (
     <group ref={safeRef} position={center}>
       {/* Main planet group (scales with lifecycle) */}
-      <group ref={groupRef} scale={[planetScale * scale, planetScale * scale, planetScale * scale]}>
+      <group ref={groupRef} scale={[lifeScale * scale, lifeScale * scale, lifeScale * scale]}>
         {/* Surface sphere with procedural Earth texture */}
         {/*
           Segment counts are a MEASURED cost, not a taste.
