@@ -67,8 +67,16 @@ import useVisual
 import CosmosSkyBackdrop
   from "./CosmosSkyBackdrop";
 
+import EagleEyeOverlay
+  from "./eagleEye/EagleEyeOverlay";
+
 import { useUniverseOpen }
   from "./chat/universe/universeOpen";
+
+import CosmosObjectStore
+  from "../../../core/cosmos/objects/CosmosObjectStore";
+import { hasAssetParts }
+  from "../../../core/cosmos/objects/CosmosH159Assets";
 
 import SceneFrameGovernor, { useSceneFrameloop, type Frameloop }
   from "./SceneFrameGovernor";
@@ -526,6 +534,24 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
     window.location.search.includes("perf-world");
 
   const [softwareGL, setSoftwareGL] = useState(false);
+  /*
+   * A software rasteriser gets no continuous frames — but when the person
+   * places real H1-59 objects (pendant, vest) in the Cosmos, that cosmos must
+   * still be drawn. The canvas then paints ON DEMAND (one frame per change,
+   * camera move or resize), so the objects are visible without paying for a
+   * 60 fps loop on a rasteriser.
+   */
+  const [assetObjects, setAssetObjects] = useState(0);
+  useEffect(() => {
+    try {
+      const store = CosmosObjectStore.getInstance();
+      const read = () => setAssetObjects(store.list().filter((o) => o.visible && hasAssetParts(o)).length);
+      read();
+      return store.subscribe(read);
+    } catch {
+      return () => {};
+    }
+  }, []);
 
   /*
    * CAPABILITY IS EVIDENCE, AND EVIDENCE HAS A LIFETIME.
@@ -684,6 +710,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
    * exact container it was written for.
    */
   const forceWorld = Boolean(perfWorld);
+  const showAssets = assetObjects > 0;
   const canPaintAtAll = !softwareGL || Boolean(perfWorld);
   const paintWorld = canPaintAtAll && (forceWorld || profile !== "light");
   // `demand` only where the BUDGET would let it paint at all: a covered or
@@ -691,9 +718,12 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   // on suspending. This changes the cadence, never the right to draw.
   // (Freebuff M17 COE WP06: take the frames away from a slow machine, not the world.)
   const staticWorld = canPaintAtAll && measuredLight && budgetedFrameloop !== "never";
+  /* Real H1-59 objects in the Cosmos on a software renderer: paint one frame
+     per change (demand), never a continuous loop. */
+  const assetWorld = softwareGL && showAssets && budgetedFrameloop !== "never";
   const frameloop: Frameloop = paintWorld
     ? budgetedFrameloop
-    : staticWorld
+    : staticWorld || assetWorld
       ? "demand"
       : "never";
   // Adaptive resolution: the ratio starts device-appropriate and follows
@@ -763,6 +793,10 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
           </ReactSuspense>
         </CoreHoldGesture>
       </div>
+
+      {/* Eagle Eye over the OG core: activity markers, now readout and
+          filter. A DOM layer only — the camera path is untouched. */}
+      <EagleEyeOverlay />
 
       {/* Phase indicator so the user can see lifecycle transitions */}
       <CosmosPhaseHUD />

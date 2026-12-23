@@ -25,12 +25,15 @@
  */
 
 import { NeuralView } from "../neural/neuralView";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { phoneBudgetActive } from "../phoneBudget";
+import { hasAssetParts } from "../../../../core/cosmos/objects/CosmosH159Assets";
 import { hasWebglContext } from "../../../../core/runtime/webglCapability";
 import type { Object3D as ThreeObject } from "three";
-import { Box3, Frustum, Group, Matrix4, MeshStandardMaterial, PerspectiveCamera, Plane, Raycaster, Sphere, Vector2, Vector3 } from "three";
+import { Box3, DoubleSide, Frustum, Group, Matrix4, MeshStandardMaterial, PerspectiveCamera, Plane, Raycaster, Sphere, Vector2, Vector3 } from "three";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import type { CosmosObject, CosmosObjectState } from "../../../../core/cosmos/objects/CosmosObjectTypes";
 import { cosmosCameraBus, poseFor, objectBounds, type Bounds3, type CameraPose } from "../../../../core/cosmos/objects/CosmosObjectCamera";
@@ -69,6 +72,36 @@ function ndcOf(event: PointerEvent, element: HTMLCanvasElement): Vector2 {
 }
 
 /* ------------------------------------------------------------------ */
+/* a real mesh part (H1-59 STL)                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One real STL part inside a Cosmos object. The file already carries its
+ * place in the assembly (shared coordinates, normalised by the build script),
+ * so the mesh is drawn where the file says. On the phone budget the low
+ * detail file is loaded instead of the high one — the object is never hidden.
+ */
+function AssetPartMesh({ part, low }: { part: CosmosObject["scene"]["objects"][number]; low: boolean }) {
+  const asset = part.asset!;
+  const url = low && asset.low ? asset.low : asset.url;
+  const geometry = useLoader(STLLoader, url);
+  return (
+    <mesh geometry={geometry} castShadow={false} receiveShadow={false}>
+      <meshStandardMaterial
+        color={part.color}
+        metalness={part.metalness}
+        roughness={part.roughness}
+        emissive={part.emissive ? part.emissive : "#000000"}
+        emissiveIntensity={part.emissiveIntensity ?? 0}
+        transparent={(part.opacity ?? 1) < 1}
+        opacity={part.opacity ?? 1}
+        side={DoubleSide}
+      />
+    </mesh>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* one object                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -84,7 +117,18 @@ function ObjectBody({
 }) {
   const group = useRef<Group>(null);
   const [hovered, setHovered] = useState(false);
-  const objects = useMemo(() => object.scene.objects.slice(0, MAX_MESHES_PER_OBJECT), [object.scene.objects]);
+  const low = phoneBudgetActive();
+  /*
+   * Phone budget: a built object can hold 1,300+ primitive meshes, so on a
+   * lean device only the real asset parts (H1-59 pendant and vest, drawn from
+   * their low-detail STL files) are mounted. The asset objects are never
+   * hidden: they are the two things a person asked to see here.
+   */
+  const allParts = object.scene.objects;
+  const parts = useMemo(() => {
+    const picked = low ? allParts.filter((p) => Boolean(p.asset)).slice(0, 12) : allParts;
+    return picked.slice(0, MAX_MESHES_PER_OBJECT);
+  }, [allParts, low]);
   const bounds = useMemo(() => objectBounds(object), [object]);
 
   useFrame((_, delta) => {
@@ -126,7 +170,15 @@ function ObjectBody({
       onPointerOver={() => setHovered(true)}
       onPointerOut={() => setHovered(false)}
     >
-      {objects.map((part) => {
+      {parts.map((part) => {
+        if (part.asset) {
+          return (
+            <Suspense key={part.id} fallback={null}>
+              <AssetPartMesh part={part} low={low} />
+            </Suspense>
+          );
+        }
+        if (low) return null;
         const size = part.size as Record<string, number>;
         const common = { color: part.color, metalness: part.metalness, roughness: part.roughness, transparent: (part.opacity ?? 1) < 1, opacity: part.opacity ?? 1 };
         return (
@@ -944,7 +996,13 @@ export default function CosmosObjectsLayer() {
     return () => element.removeEventListener("pointerdown", onDown);
   }, [camera, gl, store]);
 
-  const visible = state.objects.filter((object) => object.visible && (object.place === "cosmos" || object.place === "gallery"));
+  const lowBudget = phoneBudgetActive();
+  const visible = state.objects.filter(
+    (object) =>
+      object.visible &&
+      (object.place === "cosmos" || object.place === "gallery") &&
+      (!lowBudget || hasAssetParts(object)),
+  );
 
   return (
     <group position={[0, 0, 0]}>

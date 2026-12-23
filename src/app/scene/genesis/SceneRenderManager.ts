@@ -343,6 +343,18 @@ export function skyPaintInterval(profile: RenderProfile): number {
   return profile === "full" ? 0 : profile === "balanced" ? 50 : 80;
 }
 
+/**
+ * The sky's repaint cadence, including the software-renderer case.
+ *
+ * On a software rasteriser one full-screen gradient change repaints the whole
+ * window, so the sky keeps moving at 1 fps instead of 12.5. Measured at
+ * 1024x659 on SwiftShader: the DOM sky's full-screen repaints held the page at
+ * 6-12 rAF fps; with the blur dropped and this cadence the page reaches ~37.
+ */
+export function skyPaintCadence(profile: RenderProfile, softwareRenderer: boolean): number {
+  return softwareRenderer ? 1000 : skyPaintInterval(profile);
+}
+
 /** The slice of `document`/`window` this manager needs, so tests can drive it. */
 export interface VisibilityHost {
   readonly hidden?: boolean;

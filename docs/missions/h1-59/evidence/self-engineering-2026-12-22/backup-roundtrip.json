@@ -1,0 +1,134 @@
+{
+  "steps": [
+    {
+      "step": "loaded",
+      "hasBaseChat": true
+    },
+    {
+      "step": "creative-after",
+      "objects": [
+        {
+          "id": "obj-product-1",
+          "name": "Oak side chair",
+          "parts": 7
+        },
+        {
+          "id": "obj-jewelry-2",
+          "name": "Copper pendant",
+          "parts": 4
+        }
+      ]
+    },
+    {
+      "step": "project-after",
+      "radial": {
+        "ok": true
+      },
+      "found": true,
+      "projects": [
+        "BACKUP-PROJ-BASE-11",
+        "Fashion",
+        "Jewelry",
+        "AFTER-BACKUP-PROJ-22"
+      ]
+    },
+    {
+      "step": "chat-after",
+      "found": true,
+      "composer": 1
+    },
+    {
+      "step": "memory-delete",
+      "panelOpened": false,
+      "deleted": false
+    }
+  ],
+  "errors": [],
+  "backup": {
+    "counts": {
+      "localKeys": 60,
+      "memories": 9
+    },
+    "checksum": "58hw-045fd67f",
+    "createdAt": 1797965451798
+  },
+  "afterChanges": {
+    "keys": 62,
+    "memoriesNow": 14,
+    "memoriesAtBackup": 8,
+    "chatHasAfter": true,
+    "chatChanged": true,
+    "projectHasAfter": true,
+    "projectsChanged": true,
+    "creativeChanged": true,
+    "memoryIdsRemoved": 0,
+    "memoryIdsAdded": 6
+  },
+  "restoreSettingsOpen": {
+    "did": {
+      "ok": true
+    },
+    "found": true
+  },
+  "restoreInputCount": 1,
+  "restoreStatus": "Backup restored: 60 local records and 9 memories back to the moment of the backup. Reloading…",
+  "afterRestore": {
+    "keys": 61,
+    "chatRestored": true,
+    "chatAfterMarkGone": true,
+    "projectsRestored": true,
+    "projectAfterGone": true,
+    "creativeRestored": true,
+    "memoriesNow": 10,
+    "backupMemoriesPresent": true,
+    "backupMemoryCount": 8,
+    "baseMemoryIdsBack": true,
+    "afterChangeMemoryStillHere": false
+  },
+  "badFiles": [
+    {
+      "label": "truncated",
+      "kind": "error",
+      "status": "This is not a valid backup file: the text is not JSON (the file is truncated or was edited).",
+      "chatUnchanged": true,
+      "projectsUnchanged": true,
+      "creativeUnchanged": true,
+      "backupMemoriesUnchanged": true,
+      "keyCountBefore": 61,
+      "keyCountAfter": 61
+    },
+    {
+      "label": "edited-value",
+      "kind": "error",
+      "status": "The backup failed its integrity check: the file is damaged or was edited. Nothing was changed.",
+      "chatUnchanged": true,
+      "projectsUnchanged": true,
+      "creativeUnchanged": true,
+      "backupMemoriesUnchanged": true,
+      "keyCountBefore": 61,
+      "keyCountAfter": 61
+    },
+    {
+      "label": "empty",
+      "kind": "error",
+      "status": "The backup file is empty. Choose a backup file made by LÉLU.",
+      "chatUnchanged": true,
+      "projectsUnchanged": true,
+      "creativeUnchanged": true,
+      "backupMemoriesUnchanged": true,
+      "keyCountBefore": 61,
+      "keyCountAfter": 61
+    },
+    {
+      "label": "foreign-json",
+      "kind": "error",
+      "status": "This is not a LÉLU backup file (format \"none\").",
+      "chatUnchanged": true,
+      "projectsUnchanged": true,
+      "creativeUnchanged": true,
+      "backupMemoriesUnchanged": true,
+      "keyCountBefore": 61,
+      "keyCountAfter": 61
+    }
+  ]
+}

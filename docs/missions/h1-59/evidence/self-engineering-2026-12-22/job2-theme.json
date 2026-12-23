@@ -1,0 +1,91 @@
+{
+  "sizes": {
+    "390x844": {
+      "before": {
+        "activeId": null,
+        "activeFamilies": null,
+        "activeName": null,
+        "worldCount": 0,
+        "rawWorlds": null
+      },
+      "after": {
+        "activeId": "world-volcano",
+        "activeFamilies": [
+          "volcano"
+        ],
+        "activeName": "Volcanic core",
+        "worldCount": 1,
+        "rawWorlds": "{\"worlds\":[{\"id\":\"world-volcano\",\"name\":\"Volcanic core\",\"families\":[\"volcano\"],\"palette\":{\"sky\":[\"#070304\",\"#2a0805\",\"#6b1a07\"],\"accent\":\"#ff6a1a\",\"glow\":\"#ffb347\",\"ink\":\"#fff1e6\"},\"layers\":[{\"id\":\"volcano-sky\",\"slot\":\"foundation\",\"kind\":\"sky\",\"label\":\"sky\",\"enabled\":true,\"opacity\":1,\"depth\":0,\"params\":{\"stars\":0.2},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-lava-field-1\",\"slot\":\"foundation\",\"kind\":\"lava-field\",\"label\":\"Basalt and lava\",\"enabled\":true,\"opacity\":1,\"depth\":1,\"params\":{\"cracks\":0.7,\"color\":\"#1a0d0b\",\"lava\":\"#ff5a12\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-volcano-2\",\"slot\":\"objects3d\",\"kind\":\"volcano\",\"label\":\"Volcano\",\"enabled\":true,\"opacity\":1,\"depth\":2,\"params\":{\"height\":18,\"radius\":20,\"z\":-34,\"lava\":\"#ff6a1a\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-embers-3\",\"slot\":\"atmosphere\",\"kind\":\"embers\",\"label\":\"embers\",\"enabled\":true,\"opacity\":1,\"depth\":3,\"params\":{\"count\":900,\"color\":\"#ffb347\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-ash-4\",\"slot\":\"atmosphere\",\"kind\":\"ash\",\"label\":\"ash\",\"enabled\":true,\"opacity\":1,\"depth\":4,\"params\":{\"count\":700,\"color\":\"#6b5d57\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-fog-5\",\"slot\":\"atmosphere\",\"kind\":\"fog\",\"label\":\"fog\",\"enabled\":true,\"opacity\":1,\"depth\":5,\"params\":{\"color\":\"#2a0d08\",\"density\":0.011},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-panel-frame-6\",\"slot\":\"spatialUI\",\"kind\":\"panel-frame\",\"label\":\"Panel frames\",\"enabled\":true,\"opacity\":1,\"depth\":6,\"params\":{\"tint\":\"#1c0905\",\"edge\":\"#ff7a2a\",\"glow\":\"#ff4d00\",\"blur\":14},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-motion-7\",\"slot\":\"motion\",\"kind\":\"motion\",\"label\":\"Motion\",\"enabled\":true,\"opacity\":1,\"depth\":7,\"params\":{\"wind\":0.6,\"parallax\":0.4},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"}],\"camera\":{\"auto\":true,\"distance\":30,\"height\":6},\"motion\":1,\"density\":1,\"quality\":\"auto\",\"mode\":\"combined\",\"updatedAt\":1797965808113}],\"active\":\"world-volcano\"}"
+      },
+      "composerFound": true,
+      "replyText": "put Cognition Memory Tool Provider Result Response ⌘K Command Palette ◎ SPATIAL core|idle|100 switch the cosmos to the volcanic core theme Done, directly (no model involved). ✓ theme (theme.set) The Cosmos and every chat variant are now in the Volcanic core theme. \"Back to the primary Cosmos\" returns. Everything above ran and was verified. Still unresolved: advance “Fash",
+      "labelsBefore": {
+        "title": "LÉLU e73bee9+dirty · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 18:05Z EAGLE EYE Running · Checki",
+        "themeWords": []
+      },
+      "ledgerKeys": [
+        "lelu.lelu.executive.probe",
+        "lelu.lelu.toolstats.v1"
+      ],
+      "themeStat": {
+        "tool": "theme.set",
+        "runs": 1,
+        "succeeded": 1,
+        "failed": 0,
+        "refused": 0,
+        "meanMs": 21,
+        "recentErrors": [],
+        "lastRunAt": 1797965808134
+      },
+      "ledgerSample": {
+        "lelu.lelu.executive.probe": "1797965809607",
+        "lelu.lelu.toolstats.v1": "[{\"tool\":\"memory.recall\",\"runs\":2,\"succeeded\":1,\"failed\":1,\"refused\":0,\"meanMs\":2,\"recentErrors\":[{\"at\":1797965801612,\"error\":\"No stored memory matches \\\"capability dispatch\\\".\"}],\"lastRunAt\":1797965801665,\"lastError\":\"No stored memory matches \\\"capability dispatch\\\".\",\"lastErrorAt\":1797965801612},{"
+      },
+      "errors": []
+    },
+    "1024x659": {
+      "before": {
+        "activeId": null,
+        "activeFamilies": null,
+        "activeName": null,
+        "worldCount": 0,
+        "rawWorlds": null
+      },
+      "after": {
+        "activeId": "world-volcano",
+        "activeFamilies": [
+          "volcano"
+        ],
+        "activeName": "Volcanic core",
+        "worldCount": 1,
+        "rawWorlds": "{\"worlds\":[{\"id\":\"world-volcano\",\"name\":\"Volcanic core\",\"families\":[\"volcano\"],\"palette\":{\"sky\":[\"#070304\",\"#2a0805\",\"#6b1a07\"],\"accent\":\"#ff6a1a\",\"glow\":\"#ffb347\",\"ink\":\"#fff1e6\"},\"layers\":[{\"id\":\"volcano-sky\",\"slot\":\"foundation\",\"kind\":\"sky\",\"label\":\"sky\",\"enabled\":true,\"opacity\":1,\"depth\":0,\"params\":{\"stars\":0.2},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-lava-field-1\",\"slot\":\"foundation\",\"kind\":\"lava-field\",\"label\":\"Basalt and lava\",\"enabled\":true,\"opacity\":1,\"depth\":1,\"params\":{\"cracks\":0.7,\"color\":\"#1a0d0b\",\"lava\":\"#ff5a12\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-volcano-2\",\"slot\":\"objects3d\",\"kind\":\"volcano\",\"label\":\"Volcano\",\"enabled\":true,\"opacity\":1,\"depth\":2,\"params\":{\"height\":18,\"radius\":20,\"z\":-34,\"lava\":\"#ff6a1a\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-embers-3\",\"slot\":\"atmosphere\",\"kind\":\"embers\",\"label\":\"embers\",\"enabled\":true,\"opacity\":1,\"depth\":3,\"params\":{\"count\":900,\"color\":\"#ffb347\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-ash-4\",\"slot\":\"atmosphere\",\"kind\":\"ash\",\"label\":\"ash\",\"enabled\":true,\"opacity\":1,\"depth\":4,\"params\":{\"count\":700,\"color\":\"#6b5d57\"},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-fog-5\",\"slot\":\"atmosphere\",\"kind\":\"fog\",\"label\":\"fog\",\"enabled\":true,\"opacity\":1,\"depth\":5,\"params\":{\"color\":\"#2a0d08\",\"density\":0.011},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-panel-frame-6\",\"slot\":\"spatialUI\",\"kind\":\"panel-frame\",\"label\":\"Panel frames\",\"enabled\":true,\"opacity\":1,\"depth\":6,\"params\":{\"tint\":\"#1c0905\",\"edge\":\"#ff7a2a\",\"glow\":\"#ff4d00\",\"blur\":14},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"},{\"id\":\"volcano-motion-7\",\"slot\":\"motion\",\"kind\":\"motion\",\"label\":\"Motion\",\"enabled\":true,\"opacity\":1,\"depth\":7,\"params\":{\"wind\":0.6,\"parallax\":0.4},\"transform\":{\"x\":0,\"y\":0,\"z\":0,\"scale\":1,\"rotation\":0},\"family\":\"volcano\"}],\"camera\":{\"auto\":true,\"distance\":30,\"height\":6},\"motion\":1,\"density\":1,\"quality\":\"auto\",\"mode\":\"combined\",\"updatedAt\":1797965830603}],\"active\":\"world-volcano\"}"
+      },
+      "composerFound": true,
+      "replyText": "n Memory Tool Provider Result Response LÉLU · CORE ⌘K Command Palette ◎ SPATIAL core|idle|100 switch the cosmos to the volcanic core theme Done, directly (no model involved). ✓ theme (theme.set) The Cosmos and every chat variant are now in the Volcanic core theme. \"Back to the primary Cosmos\" returns. Everything above ran and was verified. Still unresolved: advance “Fash",
+      "labelsBefore": {
+        "title": "LÉLU e73bee9+dirty · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 18:05Z EAGLE EYE Running · Self-s",
+        "themeWords": []
+      },
+      "ledgerKeys": [
+        "lelu.lelu.executive.probe",
+        "lelu.lelu.toolstats.v1"
+      ],
+      "themeStat": {
+        "tool": "theme.set",
+        "runs": 1,
+        "succeeded": 1,
+        "failed": 0,
+        "refused": 0,
+        "meanMs": 18,
+        "recentErrors": [],
+        "lastRunAt": 1797965830621
+      },
+      "ledgerSample": {
+        "lelu.lelu.executive.probe": "1797965831858",
+        "lelu.lelu.toolstats.v1": "[{\"tool\":\"memory.recall\",\"runs\":2,\"succeeded\":1,\"failed\":1,\"refused\":0,\"meanMs\":1,\"recentErrors\":[{\"at\":1797965824644,\"error\":\"No stored memory matches \\\"capability dispatch\\\".\"}],\"lastRunAt\":1797965824672,\"lastError\":\"No stored memory matches \\\"capability dispatch\\\".\",\"lastErrorAt\":1797965824644},{"
+      },
+      "errors": []
+    }
+  },
+  "errors": []
+}

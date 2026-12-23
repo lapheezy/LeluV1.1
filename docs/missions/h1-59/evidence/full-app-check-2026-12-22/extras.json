@@ -1,0 +1,330 @@
+[
+  {
+    "size": "360x780",
+    "errors": [],
+    "homeLabels": [
+      "Expand creative objects",
+      "Talk to LÉLU (cosmos-core)",
+      "Send to LÉLU"
+    ],
+    "coreText": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unrea",
+    "micFound": 1,
+    "voiceAfterTap": {
+      "labels": [
+        "Lélu — tap to talk, drag to move her",
+        "Retry microphone (cosmos-core)",
+        "Send to LÉLU"
+      ],
+      "status": [],
+      "body": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unreachable (/api/enginee"
+    },
+    "voiceErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "voiceServer": {
+      "status": {
+        "configured": false,
+        "stt": false,
+        "voiceId": "cgSgspJ2msm6clMCkdW9",
+        "modelId": "eleven_v3",
+        "sttModelId": "scribe_v1"
+      },
+      "vox": {
+        "available": false,
+        "chosen": null,
+        "worker": {
+          "available": false,
+          "reason": "unreachable",
+          "detail": "cannot reach worker: Unable to connect. Is the computer able to access the url?",
+          "latencyMs": 0,
+          "modelId": null,
+          "device": null,
+          "gpu": false,
+          "loaded": false,
+          "state": null,
+          "sampleRate": null,
+          "loadSeconds": null,
+          "loadError": null,
+          "referenceSeconds": null,
+          "rtf": null,
+          "checkedAt": 1797961213569
+        }
+      },
+      "models": {
+        "anthropic": false,
+        "groq": false,
+        "openrouter": false,
+        "cerebras": false,
+        "mistral": false,
+        "fireworks": false,
+        "gemini": false,
+        "githubModels": false
+      }
+    },
+    "chatControlsOpen": 1,
+    "dock": {
+      "text": [],
+      "stores": [
+        "lelu.lelu.selfstudy.objectives.v1",
+        "lelu.lelu.objective.lessons.v1",
+        "lelu.persistence.lelu.agent.objectives.v1"
+      ],
+      "creativeRaw": null,
+      "cosmosKeys": []
+    },
+    "gl": {
+      "created": 2,
+      "lost": 0
+    },
+    "allErrors": [
+      "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  },
+  {
+    "size": "390x844",
+    "errors": [],
+    "homeLabels": [
+      "Expand creative objects",
+      "Talk to LÉLU (cosmos-core)",
+      "Send to LÉLU"
+    ],
+    "coreText": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unrea",
+    "micFound": 1,
+    "voiceAfterTap": {
+      "labels": [
+        "Lélu — tap to talk, drag to move her",
+        "Retry microphone (cosmos-core)",
+        "Send to LÉLU"
+      ],
+      "status": [],
+      "body": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unreachable (/api/enginee"
+    },
+    "voiceErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "voiceServer": {
+      "status": {
+        "configured": false,
+        "stt": false,
+        "voiceId": "cgSgspJ2msm6clMCkdW9",
+        "modelId": "eleven_v3",
+        "sttModelId": "scribe_v1"
+      },
+      "vox": {
+        "available": false,
+        "chosen": null,
+        "worker": {
+          "available": false,
+          "reason": "unreachable",
+          "detail": "cannot reach worker: Unable to connect. Is the computer able to access the url?",
+          "latencyMs": 0,
+          "modelId": null,
+          "device": null,
+          "gpu": false,
+          "loaded": false,
+          "state": null,
+          "sampleRate": null,
+          "loadSeconds": null,
+          "loadError": null,
+          "referenceSeconds": null,
+          "rtf": null,
+          "checkedAt": 1797961293147
+        }
+      },
+      "models": {
+        "anthropic": false,
+        "groq": false,
+        "openrouter": false,
+        "cerebras": false,
+        "mistral": false,
+        "fireworks": false,
+        "gemini": false,
+        "githubModels": false
+      }
+    },
+    "chatControlsOpen": 1,
+    "dock": {
+      "text": [],
+      "stores": [
+        "lelu.lelu.selfstudy.objectives.v1",
+        "lelu.lelu.objective.lessons.v1",
+        "lelu.persistence.lelu.agent.objectives.v1"
+      ],
+      "creativeRaw": null,
+      "cosmosKeys": []
+    },
+    "gl": {
+      "created": 2,
+      "lost": 0
+    },
+    "allErrors": [
+      "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  },
+  {
+    "size": "430x932",
+    "errors": [],
+    "homeLabels": [
+      "Expand creative objects",
+      "Talk to LÉLU (cosmos-core)",
+      "Send to LÉLU"
+    ],
+    "coreText": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unrea",
+    "micFound": 1,
+    "voiceAfterTap": {
+      "labels": [
+        "Lélu — tap to talk, drag to move her",
+        "Retry microphone (cosmos-core)",
+        "Send to LÉLU"
+      ],
+      "status": [],
+      "body": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unreachable (/api/enginee"
+    },
+    "voiceErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "voiceServer": {
+      "status": {
+        "configured": false,
+        "stt": false,
+        "voiceId": "cgSgspJ2msm6clMCkdW9",
+        "modelId": "eleven_v3",
+        "sttModelId": "scribe_v1"
+      },
+      "vox": {
+        "available": false,
+        "chosen": null,
+        "worker": {
+          "available": false,
+          "reason": "unreachable",
+          "detail": "cannot reach worker: Unable to connect. Is the computer able to access the url?",
+          "latencyMs": 0,
+          "modelId": null,
+          "device": null,
+          "gpu": false,
+          "loaded": false,
+          "state": null,
+          "sampleRate": null,
+          "loadSeconds": null,
+          "loadError": null,
+          "referenceSeconds": null,
+          "rtf": null,
+          "checkedAt": 1797961385638
+        }
+      },
+      "models": {
+        "anthropic": false,
+        "groq": false,
+        "openrouter": false,
+        "cerebras": false,
+        "mistral": false,
+        "fireworks": false,
+        "gemini": false,
+        "githubModels": false
+      }
+    },
+    "chatControlsOpen": 1,
+    "dock": {
+      "text": [],
+      "stores": [
+        "lelu.lelu.selfstudy.objectives.v1",
+        "lelu.lelu.objective.lessons.v1",
+        "lelu.persistence.lelu.agent.objectives.v1"
+      ],
+      "creativeRaw": null,
+      "cosmosKeys": []
+    },
+    "gl": {
+      "created": 2,
+      "lost": 0
+    },
+    "allErrors": [
+      "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  },
+  {
+    "size": "1024x659",
+    "errors": [],
+    "homeLabels": [
+      "Expand creative objects",
+      "Talk to LÉLU (cosmos-core)",
+      "Send to LÉLU"
+    ],
+    "coreText": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unrea",
+    "micFound": 1,
+    "voiceAfterTap": {
+      "labels": [
+        "Lélu — tap to talk, drag to move her",
+        "Retry microphone (cosmos-core)",
+        "Send to LÉLU"
+      ],
+      "status": [],
+      "body": "LÉLU cc4d5e1 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-22 17:27Z EAGLE EYE Running · Self-study: What is causing this failure: STATIC SNAPSHOT — the engineering runtime is unreachable (/api/enginee"
+    },
+    "voiceErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "voiceServer": {
+      "status": {
+        "configured": false,
+        "stt": false,
+        "voiceId": "cgSgspJ2msm6clMCkdW9",
+        "modelId": "eleven_v3",
+        "sttModelId": "scribe_v1"
+      },
+      "vox": {
+        "available": false,
+        "chosen": null,
+        "worker": {
+          "available": false,
+          "reason": "unreachable",
+          "detail": "cannot reach worker: Unable to connect. Is the computer able to access the url?",
+          "latencyMs": 0,
+          "modelId": null,
+          "device": null,
+          "gpu": false,
+          "loaded": false,
+          "state": null,
+          "sampleRate": null,
+          "loadSeconds": null,
+          "loadError": null,
+          "referenceSeconds": null,
+          "rtf": null,
+          "checkedAt": 1797961449121
+        }
+      },
+      "models": {
+        "anthropic": false,
+        "groq": false,
+        "openrouter": false,
+        "cerebras": false,
+        "mistral": false,
+        "fireworks": false,
+        "gemini": false,
+        "githubModels": false
+      }
+    },
+    "chatControlsOpen": 1,
+    "dock": {
+      "text": [],
+      "stores": [
+        "lelu.lelu.selfstudy.objectives.v1",
+        "lelu.lelu.objective.lessons.v1",
+        "lelu.persistence.lelu.agent.objectives.v1"
+      ],
+      "creativeRaw": null,
+      "cosmosKeys": []
+    },
+    "gl": {
+      "created": 2,
+      "lost": 0
+    },
+    "allErrors": [
+      "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  }
+]

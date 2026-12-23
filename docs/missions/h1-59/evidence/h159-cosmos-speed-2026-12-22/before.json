@@ -1,0 +1,414 @@
+{
+  "at": "2026-12-22T20:31:05.813Z",
+  "tag": "before",
+  "sizes": {
+    "390x844": {
+      "home": {
+        "rafFps": 7.3,
+        "worstGapMs": 700,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "heapMB": 42.3,
+        "contexts": 2,
+        "lost": 0,
+        "sites": [
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+          },
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+          }
+        ],
+        "canvases": [
+          "390x844",
+          "390x844",
+          "102x139"
+        ],
+        "longTasks": 6,
+        "longTaskMs": 1704
+      },
+      "view": {
+        "rafFps": 5,
+        "worstGapMs": 517,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "heapMB": 55.2,
+        "contexts": 2,
+        "lost": 0,
+        "sites": [
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+          },
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+          }
+        ],
+        "canvases": [
+          "390x844",
+          "390x844",
+          "163x340"
+        ],
+        "longTasks": 10,
+        "longTaskMs": 2812
+      },
+      "beforeObjects": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "spawnPendant": {
+        "sent": true,
+        "replyText": "Not done — nothing in the Cosmos changed; the reason is below (put the P222 pendant into the Cosmos). 0 model calls. ✗ spawn (cosmos.object.spawn) Nothing spawned: no artifact matches “P222 pendant”. Build one first, or name an existing artifact. 0 of 1 steps succeeded; the failures are shown with their reasons. Still unresolved: advance “Fashion”: Functional, modular clothing: garments built from parts that detach, "
+      },
+      "afterPendant": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "spawnVest": {
+        "sent": true,
+        "replyText": "Not done — nothing in the Cosmos changed; the reason is below (put the D103 vest into the Cosmos). 0 model calls. ✗ spawn (cosmos.object.spawn) Nothing spawned: no artifact matches “D103 vest”. Build one first, or name an existing artifact. 0 of 1 steps succeeded; the failures are shown with their reasons. Open the whole conversation + Send Your workspace ↓"
+      },
+      "afterVest": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "openCosmos": {
+        "sent": true,
+        "replyText": "deterministic, so the same words always give the same model: open the Cosmos. ✓ open (cosmos.view.open) Opened the Cosmos. It is empty — build something and put it here. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "cosmosView": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "profile": {
+        "freshLoad": {
+          "rafFps": 33.6,
+          "worstGapMs": 267,
+          "statsFps": null,
+          "calls": null,
+          "triangles": null,
+          "dpr": null,
+          "buffer": null,
+          "heapMB": 41.4,
+          "contexts": 2,
+          "lost": 0,
+          "sites": [
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+            },
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+            }
+          ],
+          "canvases": [
+            "390x844",
+            "390x844",
+            "102x139"
+          ],
+          "longTasks": 2,
+          "longTaskMs": 149
+        },
+        "openButton": 1,
+        "dockOpen": {
+          "rafFps": 23.3,
+          "worstGapMs": 200,
+          "statsFps": null,
+          "calls": null,
+          "triangles": null,
+          "dpr": null,
+          "buffer": null,
+          "heapMB": 56.5,
+          "contexts": 2,
+          "lost": 0,
+          "sites": [
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+            },
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+            }
+          ],
+          "canvases": [
+            "390x844",
+            "390x844",
+            "102x139"
+          ],
+          "longTasks": 2,
+          "longTaskMs": 149
+        },
+        "chairButton": 0,
+        "afterBuild": {
+          "rafFps": 42.2,
+          "worstGapMs": 183,
+          "statsFps": null,
+          "calls": null,
+          "triangles": null,
+          "dpr": null,
+          "buffer": null,
+          "heapMB": 47.6,
+          "contexts": 2,
+          "lost": 0,
+          "sites": [
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+            },
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+            }
+          ],
+          "canvases": [
+            "390x844",
+            "390x844",
+            "102x139"
+          ],
+          "longTasks": 2,
+          "longTaskMs": 149,
+          "alloc": {
+            "samples": 0,
+            "totalMB": 0,
+            "top": [
+              {
+                "fn": "(root) @ :0",
+                "mb": 0
+              }
+            ]
+          }
+        }
+      },
+      "errors": []
+    },
+    "1024x659": {
+      "home": {
+        "rafFps": 5.9,
+        "worstGapMs": 367,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "heapMB": 42,
+        "contexts": 2,
+        "lost": 0,
+        "sites": [
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+          },
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+          }
+        ],
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "102x139"
+        ],
+        "longTasks": 4,
+        "longTaskMs": 381
+      },
+      "view": {
+        "rafFps": 10.3,
+        "worstGapMs": 283,
+        "statsFps": null,
+        "calls": null,
+        "triangles": null,
+        "dpr": null,
+        "buffer": null,
+        "heapMB": 60.4,
+        "contexts": 2,
+        "lost": 0,
+        "sites": [
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+          },
+          {
+            "type": "webgl2",
+            "size": "300x150",
+            "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+          }
+        ],
+        "canvases": [
+          "1024x659",
+          "1024x659",
+          "208x329"
+        ],
+        "longTasks": 7,
+        "longTaskMs": 857
+      },
+      "beforeObjects": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "spawnPendant": {
+        "sent": true,
+        "replyText": "Not done — nothing in the Cosmos changed; the reason is below (put the P222 pendant into the Cosmos). 0 model calls. ✗ spawn (cosmos.object.spawn) Nothing spawned: no artifact matches “P222 pendant”. Build one first, or name an existing artifact. 0 of 1 steps succeeded; the failures are shown with their reasons. Still unresolved: advance “Fashion”: Functional, modular clothing: garments built from parts that detach, "
+      },
+      "afterPendant": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "spawnVest": {
+        "sent": true,
+        "replyText": "Not done — nothing in the Cosmos changed; the reason is below (put the D103 vest into the Cosmos). 0 model calls. ✗ spawn (cosmos.object.spawn) Nothing spawned: no artifact matches “D103 vest”. Build one first, or name an existing artifact. 0 of 1 steps succeeded; the failures are shown with their reasons. Open the whole conversation + Send Your workspace ↓"
+      },
+      "afterVest": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "openCosmos": {
+        "sent": true,
+        "replyText": "deterministic, so the same words always give the same model: open the Cosmos. ✓ open (cosmos.view.open) Opened the Cosmos. It is empty — build something and put it here. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "cosmosView": {
+        "count": 0,
+        "objects": [],
+        "probe": null
+      },
+      "profile": {
+        "freshLoad": {
+          "rafFps": 4,
+          "worstGapMs": 617,
+          "statsFps": null,
+          "calls": null,
+          "triangles": null,
+          "dpr": null,
+          "buffer": null,
+          "heapMB": 47.5,
+          "contexts": 2,
+          "lost": 0,
+          "sites": [
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+            },
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+            }
+          ],
+          "canvases": [
+            "1024x659",
+            "1024x659",
+            "102x139"
+          ],
+          "longTasks": 3,
+          "longTaskMs": 278
+        },
+        "openButton": 1,
+        "dockOpen": {
+          "rafFps": 26.9,
+          "worstGapMs": 242,
+          "statsFps": null,
+          "calls": null,
+          "triangles": null,
+          "dpr": null,
+          "buffer": null,
+          "heapMB": 59.3,
+          "contexts": 2,
+          "lost": 0,
+          "sites": [
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+            },
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+            }
+          ],
+          "canvases": [
+            "1024x659",
+            "1024x659",
+            "102x139"
+          ],
+          "longTasks": 3,
+          "longTaskMs": 278
+        },
+        "chairButton": 0,
+        "afterBuild": {
+          "rafFps": 35.6,
+          "worstGapMs": 167,
+          "statsFps": null,
+          "calls": null,
+          "triangles": null,
+          "dpr": null,
+          "buffer": null,
+          "heapMB": 41.7,
+          "contexts": 2,
+          "lost": 0,
+          "sites": [
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at ve (boot-vendor-D3SdoWg1.js:4118:23322) | at new gx (boot-vendor-D3SdoWg1.js:4118:23730) | at Object.configure (boot-vendor-D3SdoWg1.js:4129:9613) | at n (boot-vendor-D3SdoWg1.js:4129:19023)"
+            },
+            {
+              "type": "webgl2",
+              "size": "300x150",
+              "stack": "at new o (LeluRigRenderer-ByL1m4nE.js:1:307) | at LeluCharacter-DC8G7c1A.js:2:3012 | at Rc (boot-vendor-D3SdoWg1.js:8:91958) | at Cl (boot-vendor-D3SdoWg1.js:8:107124)"
+            }
+          ],
+          "canvases": [
+            "1024x659",
+            "1024x659",
+            "102x139"
+          ],
+          "longTasks": 3,
+          "longTaskMs": 278,
+          "alloc": {
+            "samples": 0,
+            "totalMB": 0,
+            "top": [
+              {
+                "fn": "(root) @ :0",
+                "mb": 0
+              }
+            ]
+          }
+        }
+      },
+      "errors": []
+    }
+  }
+}

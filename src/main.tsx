@@ -8,6 +8,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./App.css";
 import "./index.css";
+import "./app/scene/genesis/performance.css";
 import Sentinel from "./core/sentinel/Sentinel";
 
 // Real runtime error observation — Sentinel already existed as the

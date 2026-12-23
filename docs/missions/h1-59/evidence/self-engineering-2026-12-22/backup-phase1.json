@@ -1,0 +1,117 @@
+{
+  "steps": [
+    {
+      "step": "initial",
+      "keys": 43,
+      "memories": 4
+    },
+    {
+      "step": "creative-base",
+      "dockActions": [
+        "build-gown",
+        "build-pendant",
+        "build-chair",
+        "tool-select",
+        "tool-move",
+        "tool-rotate",
+        "tool-scale"
+      ],
+      "keyPresent": true,
+      "objects": [
+        {
+          "id": "obj-product-1",
+          "name": "Oak side chair",
+          "parts": 7,
+          "location": "cosmos"
+        }
+      ]
+    },
+    {
+      "step": "chat-base",
+      "inChat": true,
+      "contains": true
+    },
+    {
+      "step": "project-base",
+      "radial": {
+        "ok": true
+      },
+      "found": true,
+      "projects": [
+        {
+          "id": "d8e9f68e-0b40-484c-a862-0bfe336971a7",
+          "name": "Fashion"
+        },
+        {
+          "id": "e4dcabe7-6a03-46f3-ab54-ab31f3158adb",
+          "name": "Jewelry"
+        },
+        {
+          "id": "95a9e81f-ad66-4eef-884c-f9f80cdfee2b",
+          "name": "BACKUP-PROJ-BASE-11"
+        }
+      ]
+    },
+    {
+      "step": "settings",
+      "radial": {
+        "ok": true
+      },
+      "open": true
+    },
+    {
+      "step": "backup-made",
+      "status": "Backup made: 60 local records and 9 memories."
+    }
+  ],
+  "errors": [],
+  "before": {
+    "keys": 57,
+    "memories": 8,
+    "memoryIds": [
+      "061ba714-f08c-45bb-a806-40081f30d51f",
+      "1785bb2f-cc1b-455a-8c65-b925d9a397da",
+      "347e2086-90d6-4c5b-8d9c-06e756d71550",
+      "391639f8-463d-43ac-8dab-3da221314cb6",
+      "9f1354ba-a965-452f-9e85-8a6e8822a600",
+      "bf9a06fa-5b91-4d7f-a4b9-200bd919e3f0",
+      "e6d1a0ae-baee-4b6c-894c-e7af74472ec1",
+      "lelu-identity-foundation"
+    ],
+    "chatHasBase": true,
+    "projectHasBase": true,
+    "creativeIds": [
+      {
+        "id": "obj-product-1",
+        "name": "Oak side chair",
+        "location": "cosmos"
+      }
+    ]
+  },
+  "backup": {
+    "format": "lelu.app.backup",
+    "version": 1,
+    "createdAt": 1797965451798,
+    "counts": {
+      "localKeys": 60,
+      "memories": 9
+    },
+    "checksum": "58hw-045fd67f",
+    "localKeys": 60,
+    "memories": 9,
+    "memoryIds": [
+      "061ba714-f08c-45bb-a806-40081f30d51f",
+      "1785bb2f-cc1b-455a-8c65-b925d9a397da",
+      "2cccfffa-7823-48ee-9790-c47ac2342d02",
+      "347e2086-90d6-4c5b-8d9c-06e756d71550",
+      "391639f8-463d-43ac-8dab-3da221314cb6",
+      "9f1354ba-a965-452f-9e85-8a6e8822a600",
+      "bf9a06fa-5b91-4d7f-a4b9-200bd919e3f0",
+      "e6d1a0ae-baee-4b6c-894c-e7af74472ec1",
+      "lelu-identity-foundation"
+    ],
+    "hasBaseChat": true,
+    "hasBaseProject": true,
+    "hasBaseCreative": true
+  }
+}

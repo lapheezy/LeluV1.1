@@ -158,7 +158,7 @@ test("a covered world pauses through the budget, not through its own frameloop",
   );
   assert.match(
     source,
-    /const frameloop: Frameloop = paintWorld\s*\?\s*budgetedFrameloop\s*:\s*staticWorld\s*\?\s*"demand"\s*:\s*"never";/,
+    /const frameloop: Frameloop = paintWorld\s*\?\s*budgetedFrameloop\s*:\s*(?:staticWorld \|\| assetWorld|staticWorld)\s*\?\s*"demand"\s*:\s*"never";/,
     "the canvas frameloop must come from the budget (plus the device guard), never from a local override",
   );
   assert.match(source, /frameloop=\{frameloop\}/, "the canvas takes the budgeted prop");

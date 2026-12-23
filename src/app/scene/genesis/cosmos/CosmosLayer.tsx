@@ -15,7 +15,7 @@ import { useRef, useEffect, useState, useMemo } from "react";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
-import { Group, Color, AdditiveBlending, BufferAttribute, BufferGeometry, DynamicDrawUsage, type Points } from "three";
+import { Group, Color, AdditiveBlending, BufferAttribute, BufferGeometry, DynamicDrawUsage, BackSide, type Points } from "three";
 import CosmosStore from "./CosmosStore";
 import { claimCinematicCamera } from "../cameraOwnership";
 import type {
@@ -39,7 +39,6 @@ import {
 import SolarSystem from "./SolarSystem";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
-import { phoneBudgetActive } from "../phoneBudget";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -708,7 +707,7 @@ function InfiniteBlackHoles() {
  * COSMOS LAYER — exported for GenesisController
  * ------------------------------------------------------------------ */
 
-export default function CosmosLayer() {
+export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   const [state, setState] = useState<CosmosState>(() => CosmosStore.getInstance().getState());
 
   useEffect(() => {
@@ -716,8 +715,9 @@ export default function CosmosLayer() {
   }, []);
 
   useEffect(() => {
+    if (lean) return;
     InfiniteCosmos.getInstance().preloadAround(0, 0, 0);
-  }, []);
+  }, [lean]);
 
   /*
    * Placement hazards, taken from what this scene actually draws.
@@ -739,6 +739,25 @@ export default function CosmosLayer() {
       }));
     CosmosObjectStore.getInstance().setHazards("core", hazards);
   }, [state.entities]);
+
+  /*
+   * Lean Cosmos (phone budget / software renderer): the deep decor stays
+   * unmounted, but the real objects layer is mounted, so the pendant and the
+   * vest are still drawn from their low-detail STL files.
+   */
+  if (lean) {
+    return (
+      <group position={[0, 0, 0]}>
+        {/* Dark space shell behind the objects so they read clearly over the
+            DOM sky (the deep decor is not mounted in lean mode). */}
+        <mesh scale={[80, 80, 80]} renderOrder={-100}>
+          <sphereGeometry args={[1, 16, 12]} />
+          <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
+        </mesh>
+        <CosmosObjectsLayer />
+      </group>
+    );
+  }
 
   return (
     <group position={[0, 0, 0]}>
@@ -778,9 +797,10 @@ export default function CosmosLayer() {
       {/* ─── USER OBJECTS ─── */}
       {/* What was built and placed here: real objects with their own ids,
           transforms and motion, drawn from their own construction.
-          Phone budget: one composed object can hold 1,300+ meshes and 270k
-          triangles; it is not mounted on a phone-sized measured device. */}
-      {!phoneBudgetActive() && <CosmosObjectsLayer />}
+          Mounted at every size: the layer itself keeps the phone budget
+          (built primitive-heavy objects stay off a lean device, real asset
+          parts draw from their low-detail STL files and are never hidden). */}
+      <CosmosObjectsLayer />
 
       {/* ─── EXISTING ENTITY LAYER ─── */}
       {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
