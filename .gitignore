@@ -165,3 +165,7 @@ deploy/neko/local/ca-bundle.crt
 
 # Playwright browsers installed for one capture attempt; rebuildable, never committed.
 .cache/
+
+# product-pipeline output (models are rebuilt, never committed)
+leluverse/assets/products/
+docs/missions/3d-benchmark-part1/pipeline-tmp/
