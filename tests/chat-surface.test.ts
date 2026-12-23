@@ -145,8 +145,18 @@ test("the interface leaves out Cosmos chrome while chat owns the screen", () => 
    */
   assert.match(
     ui,
-    /const navSlotMode = [^;]*surface\.chatOwnsScreen \|\| surface\.workspaceOwnsScreen\);/,
+    /const navSlotMode = [^;]*surface\.chatOwnsScreen \|\| surface\.workspaceOwnsScreen\)[^;]*!phoneMultiWindow\);/,
     "a phone surface that owns the screen must not take the dial with it",
+  );
+  /*
+   * …but a slot belongs to ONE surface. With several windows open on a phone the
+   * dial was portalled into the top window's header and covered it, so the
+   * multi-window case keeps the dial in its corner instead (WP21.5).
+   */
+  assert.match(
+    ui,
+    /const phoneMultiWindow = [^;]*openModuleWindows > 1;/,
+    "several open windows must be recognised before the dial is put in a header",
   );
   assert.match(ui, /slotMode=\{navSlotMode\}/, "the dial is not mounted into the conversation's reserved slot");
   assert.match(

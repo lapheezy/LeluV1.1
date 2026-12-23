@@ -7,7 +7,6 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useActiveWorld } from "./WorldEditor";
-import { worldVars } from "./ThreadWorld";
 import { getSceneRenderBudget } from "../genesis/SceneRenderBudget";
 import { getPerformance, subscribePerformance } from "../../../core/performance/PerformanceMode";
 import "./world.css";
@@ -18,17 +17,8 @@ export default function CosmosTheme() {
   const world = useActiveWorld();
   const perf = useSyncExternalStore(subscribePerformance, getPerformance, getPerformance);
   const light = perf.mode === "light" || perf.effective?.profile === "light";
-  // The theme's palette reaches every window (Notifications, Browser, Settings…) through <html> variables.
-  useEffect(() => {
-    const root = document.documentElement;
-    const vars = world ? worldVars(world) : {};
-    for (const k of ["--w-tint", "--w-edge", "--w-glow", "--w-ink"]) {
-      const v = (vars as Record<string, string>)[k];
-      if (v) root.style.setProperty(k, v);
-      else root.style.removeProperty(k);
-    }
-    root.dataset.leluTheme = world ? world.families[0] ?? world.id : "primary";
-  }, [world]);
+  // The palette that reaches the windows is published by ThemeVars (mounted for the whole session), so it
+  // keeps working while this drawn layer is not on screen: one theme provider, not two.
   useEffect(() => {
     const budget = getSceneRenderBudget();
     budget.setOccluded("cosmos-theme", !!world);

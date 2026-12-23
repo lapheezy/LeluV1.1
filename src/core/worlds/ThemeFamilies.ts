@@ -318,6 +318,30 @@ export const FAMILIES: ThemeFamily[] = [
       motion(1, 0.3),
     ],
   },
+  {
+    /*
+     * The Retro Terminal theme (owner): the terminal's own world, so the Cosmos can be switched into the
+     * green-on-black interface the terminal layout speaks, with the vertical hold of a phosphor screen.
+     * It is a family like every other, so it composes, saves and edits exactly as they do, and the theme
+     * reaches the windows through the same four palette variables (see app/scene/worlds/ThemeVars.tsx).
+     */
+    id: "retro-terminal",
+    label: "Retro Terminal",
+    group: "abstract",
+    description: "Phosphor green on black: a scanline grid, columns of falling glyphs and thin circuit traces, framed in hard-edged green panels.",
+    research: ["II·24"],
+    care: "Original glyph set and mono type; no film frames, logos or typefaces copied.",
+    palette: { sky: ["#000000", "#01130a", "#04240f"], accent: "#22c55e", glow: "#86efac", ink: "#dcfce7" },
+    layers: [
+      { slot: "foundation", kind: "sky", params: { stars: 0, grid: 1 } },
+      { slot: "graphics2d", kind: "glyph-rain", params: { color: "#22c55e", columns: 36 } },
+      { slot: "graphics2d", kind: "circuit", opacity: 0.22, params: { color: "#16a34a" } },
+      /* Dark phosphor panels: the ink stays the palette's light green, so text on them is readable. (An
+         `ink: 1` panel means a LIGHT panel and flips .lq text to dark — measured unreadable here.) */
+      panel("#01170c", "#22c55e", "#86efac"),
+      motion(0.5, 0.2),
+    ],
+  },
 ];
 
 export function family(id: string): ThemeFamily | undefined {

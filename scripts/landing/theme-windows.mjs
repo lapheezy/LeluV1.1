@@ -13,7 +13,7 @@ const out = {};
 for (const t of ["volcano", "winter", "primary-cosmos"]) {
   await p.evaluate(async (t) => (await import("/src/core/worlds/cosmosTheme.ts")).setTheme(t), t);
   await p.waitForTimeout(5000);
-  out[t] = await p.evaluate(() => { const f = document.querySelector('[data-lelu-module-window="notifications"] .genesis-window-frame'); const cs = f ? getComputedStyle(f) : null; return { theme: document.documentElement.dataset.leluTheme, tint: getComputedStyle(document.documentElement).getPropertyValue("--w-tint").trim(), windowBg: cs?.backgroundColor, header: (() => { const c = document.querySelector("[data-lelu-module-chrome=\"notifications\"]"); return c ? getComputedStyle(c).backgroundColor : null; })(), world: document.querySelector("[data-cosmos-theme]")?.getAttribute("data-cosmos-theme") ?? "none" }; });
+  out[t] = await p.evaluate(() => { const f = document.querySelector('[data-lelu-module-window="notifications"] .genesis-window-frame'); const cs = f ? getComputedStyle(f) : null; return { theme: document.documentElement.dataset.leluCosmosTheme, tint: getComputedStyle(document.documentElement).getPropertyValue("--w-tint").trim(), windowBg: cs?.backgroundColor, header: (() => { const c = document.querySelector("[data-lelu-module-chrome=\"notifications\"]"); return c ? getComputedStyle(c).backgroundColor : null; })(), world: document.querySelector("[data-cosmos-theme]")?.getAttribute("data-cosmos-theme") ?? "none" }; });
   await p.screenshot({ path: `${OUT}/theme-window-${t}.png` });
 }
 console.log(JSON.stringify({ ...out, errors }, null, 1));

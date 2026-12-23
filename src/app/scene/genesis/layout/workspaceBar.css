@@ -155,6 +155,18 @@
    the dial, and above the dial's layer. */
 
 
+/*
+ * The phone's multi-window bar must fit the phone.
+ *
+ * It is mounted in a full-width fixed row above the stacked/tiled windows, and the bar itself used to keep
+ * its content width (it is `flex-shrink: 0` as a sheet title bar): measured 476 px wide at x −43 on a
+ * 390 px screen, so its first and last controls hung off the display. The bar takes the row's width again
+ * and the tab strip keeps scrolling inside it.
+ */
+[data-phone-multi-bar] { max-width: 100vw; overflow: hidden; }
+[data-phone-multi-bar] .lws-compact { width: 100%; max-width: 100%; min-width: 0; flex-shrink: 1; box-sizing: border-box; }
+[data-phone-multi-bar] .lws-tabs { min-width: 0; }
+
 /* Phone divider between stacked windows: a 44px finger target with a visible grip. */
 .lws-divider { position: fixed; left: 0; right: 0; height: 40px; z-index: 2147482000; touch-action: none; display: grid; place-items: center; cursor: row-resize; }
 .lws-divider span { width: 56px; height: 5px; border-radius: 3px; background: rgba(240, 171, 252, .9); box-shadow: 0 0 10px rgba(217, 70, 239, .8); }
