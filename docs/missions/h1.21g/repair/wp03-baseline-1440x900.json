@@ -1,0 +1,127 @@
+{
+  "title": "LÉLU",
+  "innerWidth": 1440,
+  "innerHeight": 900,
+  "dpr": 1,
+  "bodyText": "",
+  "panel": null,
+  "buttons": [
+    {
+      "label": "◈ Governor galaxy",
+      "rect": {
+        "left": 710,
+        "top": 554,
+        "right": 730,
+        "bottom": 562,
+        "width": 20,
+        "height": 8
+      },
+      "clipped": false
+    },
+    {
+      "label": "Show",
+      "rect": {
+        "left": 906,
+        "top": 727,
+        "right": 926,
+        "bottom": 743,
+        "width": 20,
+        "height": 16
+      },
+      "clipped": false
+    },
+    {
+      "label": "Sign In",
+      "rect": {
+        "left": 510,
+        "top": 763,
+        "right": 540,
+        "bottom": 783,
+        "width": 30,
+        "height": 20
+      },
+      "clipped": false
+    },
+    {
+      "label": "⌘KCommand Palette",
+      "rect": {
+        "left": 1327,
+        "top": 19,
+        "right": 1382,
+        "bottom": 48,
+        "width": 55,
+        "height": 29
+      },
+      "clipped": false
+    },
+    {
+      "label": "✦",
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "width": 0,
+        "height": 0
+      },
+      "clipped": false
+    },
+    {
+      "label": "◎Spatial",
+      "rect": {
+        "left": 0,
+        "top": 436,
+        "right": 24,
+        "bottom": 464,
+        "width": 24,
+        "height": 28
+      },
+      "clipped": false
+    },
+    {
+      "label": "+",
+      "rect": {
+        "left": 426,
+        "top": 516,
+        "right": 466,
+        "bottom": 556,
+        "width": 40,
+        "height": 40
+      },
+      "clipped": false
+    },
+    {
+      "label": "Send",
+      "rect": {
+        "left": 982,
+        "top": 516,
+        "right": 1014,
+        "bottom": 556,
+        "width": 32,
+        "height": 40
+      },
+      "clipped": false
+    },
+    {
+      "label": "Your workspace ↓",
+      "rect": {
+        "left": 706,
+        "top": 768,
+        "right": 734,
+        "bottom": 782,
+        "width": 28,
+        "height": 14
+      },
+      "clipped": false
+    }
+  ],
+  "horizontalOverflow": 0,
+  "errors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+}

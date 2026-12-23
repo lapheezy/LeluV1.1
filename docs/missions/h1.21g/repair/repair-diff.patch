@@ -1,0 +1,78 @@
+diff --git a/src/app/scene/genesis/conversation/ContinuationRuntime.ts b/src/app/scene/genesis/conversation/ContinuationRuntime.ts
+index 053a142e..2c38c567 100644
+--- a/src/app/scene/genesis/conversation/ContinuationRuntime.ts
++++ b/src/app/scene/genesis/conversation/ContinuationRuntime.ts
+@@ -132,6 +132,8 @@ export default class ContinuationRuntime {
+ 
+   private readonly store = MediatedStore.getInstance();
+   private readonly pending = new Map<string, Promise<OpeningRecord>>();
++  /** One continuation per conversation at a time; a second caller awaits it. */
++  private readonly continuing = new Map<string, Promise<ContinuationResult>>();
+ 
+   public static getInstance(): ContinuationRuntime {
+     if (!ContinuationRuntime.instance) ContinuationRuntime.instance = new ContinuationRuntime();
+@@ -312,6 +314,17 @@ export default class ContinuationRuntime {
+    * with a stable id, so a re-render or a second press cannot duplicate it.
+    */
+   public async continueAfterRestore(conversationId: string): Promise<ContinuationResult> {
++    const running = this.continuing.get(conversationId);
++    if (running) {
++      const result = await running;
++      return { ...result, alreadyPresent: true };
++    }
++    const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));
++    this.continuing.set(conversationId, work);
++    return work;
++  }
++
++  private async continueAfterRestoreOnce(conversationId: string): Promise<ContinuationResult> {
+     const store = MultiChatStore.getInstance();
+     const conversation = store.get(conversationId);
+     if (!conversation) {
+@@ -327,8 +340,16 @@ export default class ContinuationRuntime {
+         problems: ["conversation not found"],
+       };
+     }
+-    const last = conversation.messages[conversation.messages.length - 1];
+-    const messageId = `h121f-cont-${conversationId}-${last?.id ?? "empty"}`;
++    // The id must be stable for the turn being continued, not for the whole
++    // conversation. H1.21G measured the old form (`...-<last message id>`):
++    // after a successful continuation the last message WAS the continuation,
++    // so a second restore computed a different id and appended again
++    // (3 messages became 5). Anchoring to the last real turn keeps the id
++    // the same on every retry, so the duplicate check below wins.
++    const lastRealTurn = [...conversation.messages]
++      .reverse()
++      .find((message) => !message.id.startsWith("h121f-cont-"));
++    const messageId = `h121f-cont-${conversationId}-${lastRealTurn?.id ?? "empty"}`;
+     const existing = conversation.messages.find((message) => message.id === messageId);
+     if (existing) {
+       return {
+@@ -344,6 +365,27 @@ export default class ContinuationRuntime {
+       };
+     }
+ 
++    // A continuation already written after this turn is the same turn: one
++    // reply per real turn. This also covers a stored id from before the
++    // anchor fix, so an upgraded conversation cannot gain one more reply.
++    const anchorIndex = lastRealTurn ? conversation.messages.indexOf(lastRealTurn) : -1;
++    const legacy = conversation.messages
++      .slice(anchorIndex + 1)
++      .find((message) => message.role === "assistant" && message.id.startsWith(`h121f-cont-${conversationId}-`));
++    if (legacy) {
++      return {
++        ok: true,
++        conversationId,
++        messageId: legacy.id,
++        text: legacy.text,
++        provider: legacy.provider ?? null,
++        model: null,
++        latencyMs: null,
++        alreadyPresent: true,
++        problems: [],
++      };
++    }
++
+     const current = this.classifyConversation(conversationId);
+     if (!current) {
+       return {

@@ -1,0 +1,33 @@
+✔ chat sentences become outfit commands; talk about clothes does not (3.756713ms)
+✔ a chat request switches her look through the real wardrobe, coat ↔ catsuit (156.602433ms)
+✔ she changes on her own by occasion, and keeps a look a person chose (147.693951ms)
+✔ Part 24 echo check: the Part 23 serious line fails on a five-word run; the Part 24 line passes (5.048477ms)
+✔ Part 24 story-closer check: the Part 23 story fails on moral, stock reflection and final question; the Part 24 story passes (1.64099ms)
+✔ Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass (1.689431ms)
+✔ Part 24 technical check: the Part 23 line fails on its casual opener; the Part 24 line opens straight with the point (1.213227ms)
+✔ Part 25 casual slang: the Part 24 a line fails; the Part 25 a line passes and slang never leaks (8.523911ms)
+✔ Part 25 markdown: the Part 24 d line fails; the Part 25 d line passes; strip makes old replies plain (1.429023ms)
+✔ Part 25 learned story: the Part 24 f line fails on a missing source; the Part 25 f line passes (2.787824ms)
+✔ Part 26 playful guard: the Groq e line fails on advice and a draft offer; round-1 e passes (5.906007ms)
+✔ Part 26 playful guard: 'Need a draft…?' and advice fail; a genuine follow-up passes (0.746942ms)
+[perf] APP_START @ 1556ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (1.439793ms)
+✔ a capability with no evidence cannot be called operational (4.690435ms)
+✔ a resolved limitation retires its recommendation and keeps its record (4.819407ms)
+✔ reconciliation is idempotent: a second pass changes nothing (2.333421ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (1.836457ms)
+✔ a verified improvement is not outstanding; a regression reopens it (4.311333ms)
+✔ the self-model no longer reports limitations the system resolved (1.307225ms)
+✔ the journal is development memory: missions, commits and evidence (0.31976ms)
+✔ her answers agree with the registry, the journal and the queue (3.349758ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.296246ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (48.010655ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2285.324635

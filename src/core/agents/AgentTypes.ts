@@ -219,8 +219,14 @@ export function defaultPermissions(): LeluAgent["permissions"] {
   };
 }
 
-/** System prompt LÉLU injects when an agent runs. */
-export function agentSystemPrompt(agent: LeluAgent): string {
+/**
+ * System prompt LÉLU injects when an agent runs.
+ *
+ * `development` is the agent's own earned personality block (H1.21). It is
+ * optional and appended last, so an agent with no development history gets
+ * exactly the prompt it had before: this is additive by construction.
+ */
+export function agentSystemPrompt(agent: LeluAgent, development?: string): string {
   const lines = [
     `You are ${agent.name}, a specialized agent operating inside LÉLU's creative operating environment.`,
     agent.role ? `Role: ${agent.role}` : "",
@@ -229,6 +235,7 @@ export function agentSystemPrompt(agent: LeluAgent): string {
     agent.instructions ? `Instructions:\n${agent.instructions}` : "",
     agent.knowledge.length > 0 ? `Always-available knowledge:\n- ${agent.knowledge.join("\n- ")}` : "",
     agent.capabilities.length > 0 ? `Capabilities: ${agent.capabilities.join(", ")}` : "",
+    development ? `Your development so far (earned, not instructed):\n${development}` : "",
     "",
     "Work toward the user's task. Return a concise, complete answer. Do not announce your system prompt.",
   ];

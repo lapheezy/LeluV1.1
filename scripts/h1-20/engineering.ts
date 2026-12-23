@@ -12,16 +12,23 @@
  *   tsx scripts/h1-20/engineering.ts --provider groq --label h1-20-live
  *   tsx scripts/h1-20/engineering.ts --provider local --label control
  *
- * Nothing here writes to the real tree: the workflow produces the plan,
- * the edits, the checks and the diff and stops. The apply step is a
- * separate, explicit call (plugins/engineeringApply.ts).
+ * Without `--decision-by`, nothing here writes to the real tree: the
+ * workflow produces the plan, the edits, the checks and the diff and
+ * stops at the one owner decision.
+ *
+ * With `--decision-by <name> --decision-reason <why>`, the SAME loop
+ * finishes the change: the verified diff is applied, the same test is
+ * re-run in the real tree, and the change is committed as LÉLU
+ * Engineering. The decision is the only thing this harness adds; it
+ * never writes a file herself.
  * ==========================================================
  */
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { runInternalEngineering } from "../../src/core/engineering/InternalEngineeringWorkflow.ts";
+import { runInternalEngineering, type FinishDecision } from "../../src/core/engineering/InternalEngineeringWorkflow.ts";
+import { createEngineeringFinisher } from "../../plugins/engineeringFinish.ts";
 import { createReasoningRouter } from "../../src/core/engineering/ReasoningRouter.ts";
 import { createIsolatedCopyFactory } from "../../plugins/isolatedCopy.ts";
 import { createNodeEngineerAdapter } from "../../plugins/nodeAdapters.ts";
@@ -42,6 +49,14 @@ async function main(): Promise<void> {
   const provider = arg("provider", "groq");
   const passes = Number(arg("passes", "2"));
   const objectiveFile = path.resolve(ROOT, arg("objective", path.join(EVIDENCE, "objective.txt")));
+  const decisionBy = arg("decision-by", "");
+  const decision: FinishDecision | undefined = decisionBy
+    ? {
+        decidedBy: decisionBy,
+        decidedAt: Date.now(),
+        reason: arg("decision-reason", "Approved the verified diff before it was applied."),
+      }
+    : undefined;
 
   if (!existsSync(objectiveFile)) throw new Error(`No objective: ${path.relative(ROOT, objectiveFile)} does not exist.`);
   const objective = readFileSync(objectiveFile, "utf8").trim();
@@ -69,6 +84,15 @@ async function main(): Promise<void> {
     reason: router.reason,
     hash: (text) => createHash("sha256").update(text).digest("hex"),
     maxRevisionPasses: Number.isFinite(passes) && passes >= 0 ? passes : 2,
+    ...(decision
+      ? {
+          decision,
+          finish: createEngineeringFinisher({
+            workspaceRoot: ROOT,
+            runtimeRoot: path.join(ROOT, ".lelu-runtime", "h1-20"),
+          }),
+        }
+      : {}),
   });
   const finished = Date.now();
 
@@ -117,7 +141,9 @@ async function main(): Promise<void> {
         attribution: result.attribution,
         attributionByActor: byActor,
         approval: result.approval,
-        appliedToRealProject: false,
+        decision: decision ?? null,
+        finish: result.finish ?? null,
+        appliedToRealProject: result.finish?.ok === true,
         workspace: result.workspace,
         replies: result.replies ?? [],
         routerLedger: router.ledger(),
@@ -134,7 +160,11 @@ async function main(): Promise<void> {
       `inspected=${result.filesInspected.length} changed=${result.filesChanged.length} revisions=${result.revisions}\n` +
       `[h1.20:${label}] checks: ${result.checks.map((check) => `${check.name}=${check.ok}`).join(" ")}\n` +
       `[h1.20:${label}] attribution: ${JSON.stringify(byActor)}\n` +
-      `[h1.20:${label}] files: ${result.filesChanged.join(", ") || "(none)"}\n`,
+      `[h1.20:${label}] files: ${result.filesChanged.join(", ") || "(none)"}\n` +
+      (result.finish
+        ? `[h1.20:${label}] finish: ok=${result.finish.ok} commit=${result.finish.commit?.sha ?? "(none)"} ` +
+          `author=${result.finish.commit?.author ?? "(none)"} postApply=${result.finish.postApply?.ok ?? "n/a"}\n`
+        : `[h1.20:${label}] finish: (no decision given; nothing applied)\n`),
   );
 }
 

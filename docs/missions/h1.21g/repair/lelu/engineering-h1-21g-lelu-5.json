@@ -1,0 +1,100 @@
+{
+ "mission": "H1.20",
+ "label": "h1-21g-lelu-5",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Make two simultaneous calls to ContinuationRuntime.continueAfterRestore for the same conversation share one provider call.\n\nDo it with three small edits in src/app/scene/genesis/conversation/ContinuationRuntime.ts, so no edit is larger than 60 lines:\n\n1. Next to the existing `private readonly pending = new Map<string, Promise<OpeningRecord>>();` field, add:\n   private readonly continuing = new Map<string, Promise<ContinuationResult>>();\n\n2. Rename the existing public method `continueAfterRestore` to `private async continueAfterRestoreOnce`. Change only its name and visibility; keep its body exactly as it is.\n\n3. Add a new public method immediately before `continueAfterRestoreOnce`:\n   public async continueAfterRestore(conversationId: string): Promise<ContinuationResult> {\n     const running = this.continuing.get(conversationId);\n     if (running) {\n       const result = await running;\n       return { ...result, alreadyPresent: true };\n     }\n     const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));\n     this.continuing.set(conversationId, work);\n     return work;\n   }\n\nDo not invent a helper that does not exist. Do not change the body of continueAfterRestoreOnce. Do not add a dependency.\n\nThen create tests/continuation-concurrency-h1-21g.test.ts with node:test. Stub AIService.speakInConversation with a short delay, call continueAfterRestore twice with Promise.all on one conversation, and assert: the provider was called once, the conversation holds one continuation message, both results name the same message id, and the second result has alreadyPresent true.",
+ "objectiveSource": "docs/missions/h1.21g/repair/lelu-objective.txt",
+ "provider": "groq",
+ "allowCloud": true,
+ "passes": 2,
+ "startedAt": "2026-12-11T21:42:38.926Z",
+ "finishedAt": "2026-12-11T21:42:42.162Z",
+ "wallMs": 3236,
+ "runId": "internal-mxjii15c-xlkqmu",
+ "status": "failed",
+ "failure": null,
+ "providerUsed": "Groq",
+ "modelUsed": "openai/gpt-oss-120b",
+ "issue": "",
+ "plan": "",
+ "filesInspected": [],
+ "filesChanged": [],
+ "checks": [],
+ "revisions": 0,
+ "diff": [],
+ "baseHashes": {},
+ "attribution": [
+  {
+   "at": 1797025358928,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Make two simultaneous calls to ContinuationRuntime.continueAfterRestore for the same conversation share one provider call.\n\nDo it with three small edits in src/app/scene/genesis/conversation/ContinuationRuntime.ts, so no edit is larger than 60 lines:\n\n1. Next to the existing `private readonly pending = new Map<string, Promise<OpeningRecord>>();` field, add:\n   private readonly continuing = new Map<string, Promise<ContinuationResult>>();\n\n2. Rename the existing public method `continueAfterRestore"
+  },
+  {
+   "at": 1797025358928,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797025359230,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1631 code files (src, plugins, scripts and root) and 417 test files listed in /workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxjii15c-xlkqmu, across 215 real directories."
+  },
+  {
+   "at": 1797025362162,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 2911
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 3,
+  "lelu-reasoning": 1
+ },
+ "approval": null,
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxjii15c-xlkqmu",
+  "root": "/workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxjii15c-xlkqmu"
+ },
+ "replies": [
+  {
+   "at": 1797025362162,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nMake two simultaneous calls to ContinuationRuntime.continueAfterRestore for the same conversation share one provider call.\n\nDo it with three small edits in src/app/scene/genesis/conversation/ContinuationRuntime.ts, so no edit is larger than 60 lines:\n\n1. Next to the existing `private readonly pending = new Map<string, Promise<OpeningRecord>>();` field, add:\n   private readonly continuing = new Map<string, Promise<ContinuationResult>>();\n\n2. Rename the existing public method `continueAfterRestore` to `private async continueAfterRestoreOnce`. Change only its name and visibility; keep its body exactly as it is.\n\n3. Add a new public method immediately before `continueAfterRestoreOnce`:\n   public async continueAfterRestore(conversationId: string): Promise<ContinuationResult> {\n     const running = this.continuing.get(conversationId);\n     if (running) {\n       const result = await running;\n       return { ...result, alreadyPresent: true };\n     }\n     const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));\n     this.continuing.set(conversationId, work);\n     return work;\n   }\n\nDo not invent a helper that does not exist. Do not change the body of continueAfterRestoreOnce. Do not add a dependency.\n\nThen create tests/continuation-concurrency-h1-21g.test.ts with node:test. Stub AIService.speakInConversation with a short delay, call continueAfterRestore twice with Promise.all on one conversation, and assert: the provider was called once, the conversation holds one continuation message, both results name the same message id, and the second result has alreadyPresent true.\n\nCANDIDATE SOURCE FILES (40 of 1631; only these are real):\nsrc/app/scene/genesis/conversation/ContinuationRuntime.ts\nscripts/h1-12/inspect-edits.ts\nscripts/h1-12/replay-salvaged-edits.ts\nsrc/app/scene/genesis/avatar/LeluBody.tsx\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/thread/ThreadMap.tsx\nsrc/app/scene/genesis/environment/stars/StarField.tsx\nsrc/app/scene/genesis/GenesisEarthMap.tsx\nsrc/app/scene/genesis/qualityLimits.ts\nsrc/app/scene/genesis/render/CosmicField.tsx\nsrc/app/scene/genesis/SceneRenderBudget.ts\nsrc/app/scene/genesis/spatial/ReconstructWorkspace.tsx\nsrc/app/scene/genesis/thrownMessage.ts\nscripts/verify-memory-recall.ts\nsrc/app/scene/genesis/engines/GrowthEngine.ts\nsrc/app/scene/genesis/GenesisNotificationCenter.tsx\nsrc/app/scene/genesis/GenesisScene.tsx\nsrc/app/scene/genesis/home/chatWorkspace.ts\nsrc/app/scene/genesis/home/homeConceptNotes.ts\nsrc/app/scene/genesis/neural/AgentWorkspace.tsx\nsrc/app/scene/genesis/useGenesisScene.ts\nsrc/app/scene/genesis/WorldScene.tsx\nsrc/app/scene/spatial/portalField.ts\nsrc/app/scene/spatial/spatialNavVisibility.ts\nsrc/providers/OpenStreetMapProvider.ts\nsrc/app/scene/genesis/chat/stage/conversationModel.ts\nsrc/app/scene/genesis/chat/stage/GalleryStage.tsx\nsrc/app/scene/genesis/chat/stage/transformActions.ts\nsrc/app/scene/genesis/chat/stage/transforms.ts\nsrc/app/scene/genesis/chat/stage/works.ts\nsrc/app/scene/genesis/cosmos/CosmosWorkspacePanel.tsx\nsrc/app/scene/genesis/cosmosLanguage/SettingsNav.tsx\nsrc/app/scene/genesis/engines/CivilizationEngine.ts\nsrc/app/scene/genesis/engines/CreationEngine.ts\nsrc/app/scene/genesis/engines/EvolutionEngine.ts\nsrc/app/scene/genesis/engines/ExistenceEngine.ts\nsrc/app/scene/genesis/engines/ExpansionEngine.ts\nsrc/app/scene/genesis/engines/InteractionEngine.ts\nsrc/app/scene/genesis/engines/MemoryEvolutionEngine.ts\nsrc/app/scene/genesis/engines/SimulationEngine.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agent-personality-h1-21.test.ts\ntests/agent-personality-h1-21a.test.ts\ntests/agent-personality-h1-21b.test.ts\ntests/agent-personality-h1-21c.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "length",
+   "truncated": true,
+   "usage": {
+    "promptTokens": 1649,
+    "completionTokens": 1200
+   },
+   "text": "{\n  \"files\": [\n    \"src/app/scene/genesis/conversation/ContinuationRuntime.ts\",\n    \"tests/continuation-concurrency-h1-21g.test",
+   "durationMs": 2911
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-11T21:42:42.162Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2911,
+   "chars": 127,
+   "finishReason": "length",
+   "truncated": true
+  }
+ ]
+}

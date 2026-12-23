@@ -427,6 +427,45 @@ export default class CognitiveLoop {
         Sentinel.getInstance().report("system_event", "warning", `Daily reflection failed (contained): ${error instanceof Error ? error.message : String(error)}`, "DailyReflection");
       }
 
+      /* ---------------- AGENT DEVELOPMENT REFLECTION ---------------- */
+      // H1.21A: reflection runs on THIS heartbeat — no second timer and no
+      // new scheduler. The scheduler only reflects an agent that has done
+      // real work since the last reading: it refuses agents with no new
+      // evidence, agents whose proposals already await the owner, and any
+      // agent inside its interval or daily ceiling. It creates PENDING
+      // proposals only; nothing is promoted here.
+      try {
+        const [{ default: AgentReflectionScheduler }, { default: MediatedStore }, { default: AgentKnowledgeExchange }] =
+          await Promise.all([
+            import("../identity/personality/AgentReflectionScheduler"),
+            import("../persistence/MediatedStore"),
+            import("../agents/AgentKnowledgeExchange"),
+          ]);
+        const store = MediatedStore.getInstance();
+        // One durable store for development, reflection bookkeeping and shared
+        // knowledge, so a claim one agent earned survives the reload another
+        // agent needs it after.
+        AgentKnowledgeExchange.configure(store);
+        const scheduler = AgentReflectionScheduler.configure(store);
+        const run = scheduler.run(
+          activeAgents.filter((agent) => agent.enabled),
+          { reason: "cognitive-cycle" },
+        );
+        if (run.reflected > 0) {
+          suggestions.push(
+            `Agent development: reflected on ${run.reflected} agent(s) — ${run.proposals} proposal(s) awaiting your review.`,
+          );
+        }
+      } catch (error) {
+        // A development reading must never take cognition down with it.
+        Sentinel.getInstance().report(
+          "system_event",
+          "warning",
+          `Agent reflection failed (contained): ${error instanceof Error ? error.message : String(error)}`,
+          "AgentReflectionScheduler",
+        );
+      }
+
       /* ---------------- API HEALTH CHECKS ---------------- */
       // Verify connected providers and update CapabilityManifest + SelfModel.
       // This runs each cycle so LÉLU always knows her actual capabilities.

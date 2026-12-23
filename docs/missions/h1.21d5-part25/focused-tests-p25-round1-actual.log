@@ -1,0 +1,47 @@
+✔ a full-screen surface pauses the scene and releases it when it closes (1.880189ms)
+✔ two occluders: the scene resumes only when both are gone (0.159329ms)
+✔ typing on a phone reduces the frame rate, then recovers after the hold (1250.014704ms)
+✔ blurring the composer ends typing immediately (0.948881ms)
+✔ typing does not throttle a desktop until its frames are measured slow — then it pauses (0.565722ms)
+✔ the canvas frameloop follows the budget mode (0.316835ms)
+✔ the transcript keeps every earlier turn and leaves the live turn to the exchange (0.552227ms)
+✔ a past exchange's images/surfaces stay attached to its reply (0.589557ms)
+✖ the transcript renders both roles, with LÉLU replies as plain text (38.470277ms)
+✔ the keyboard is detected from the visual viewport, not from 100dvh (0.775476ms)
+✔ GenesisCore actions do not depend on state or the universe tick (1.408374ms)
+✔ chat chrome reads the state-only context and the canvases take the governed frameloop (1.64643ms)
+✔ Part 24 echo check: the Part 23 serious line fails on a five-word run; the Part 24 line passes (6.393692ms)
+✔ Part 24 story-closer check: the Part 23 story fails on moral, stock reflection and final question; the Part 24 story passes (2.254572ms)
+✔ Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass (2.123646ms)
+✔ Part 24 technical check: the Part 23 line fails on its casual opener; the Part 24 line opens straight with the point (1.331841ms)
+✔ Part 25 casual slang: the Part 24 a line fails; the Part 25 a line passes and slang never leaks (12.985487ms)
+✔ Part 25 markdown: the Part 24 d line fails; the Part 25 d line passes; strip makes old replies plain (2.692545ms)
+✔ Part 25 learned story: the Part 24 f line fails on a missing source; the Part 25 f line passes (4.194534ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2770.728373
+
+✖ failing tests:
+
+test at tests/cosmos-chat-experience.test.tsx:1:4142
+✖ the transcript renders both roles, with LÉLU replies as plain text (38.470277ms)
+  AssertionError [ERR_ASSERTION]: Part 25: replies are plain text, never rendered or literal markdown
+      at TestContext.<anonymous> (/workspace/chats/2d4eb23678b614abecb0a95e/tests/cosmos-chat-experience.test.tsx:170:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '<div data-lelu-transcript="true" role="log" aria-label="Conversation history" style="display:flex;flex-direction:column;gap:14px"><div data-lelu-message="user" style="align-self:flex-end;max-width:min(84%, 560px);padding:9px 14px;border-radius:18px 18px 6px 18px;background:rgba(103, 232, 249, 0.1);border:1px solid rgba(103, 232, 249, 0.2);color:rgba(214, 236, 252, 0.96);font-size:clamp(14px, 1.2vw + 9px, 16px);line-height:1.5;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere">hi **there**</div><div data-lelu-message="assistant" class="lelu-markdown" style="align-self:stretch;color:#f4fcff;font-size:clamp(14.5px, 1.3vw + 9.5px, 16.5px);line-height:1.6;text-align:left;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(103, 232, 249, 0.22), 0 1px 2px rgba(2, 6, 23, 0.9)"><p>bold point\nsecond</p></div></div>',
+    expected: /<strong>|<li>|\*\*/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

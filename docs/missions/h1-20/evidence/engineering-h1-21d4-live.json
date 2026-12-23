@@ -1,0 +1,145 @@
+{
+ "mission": "H1.20",
+ "label": "h1-21d4-live",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Task: your dash-definition pattern has no test that names it.\n\nThe pattern you added for \"term — meaning\" is in src/core/identity/voice/LanguageObserver.ts. Nothing in the test suite states that it works, so the next change to TEACHINGS can break it without a red test.\n\nAdd ONE test to the existing test file tests/cultural-fluency-h1-21d2.test.ts. The test must contain this assertion on its own line:\n\n  assert.equal(extractTeachings(\"gorp — a build that passes locally and fails in CI\")[0]?.term, \"gorp\");\n\nThe test file already imports extractTeachings and assert. Use the same describe/it style as the tests around it. Do not change the source file. Do not create a file. The test must pass.",
+ "objectiveSource": "docs/missions/h1.21d4/objective-dash-test.txt",
+ "provider": "groq",
+ "allowCloud": true,
+ "passes": 1,
+ "startedAt": "2026-12-14T08:49:03.274Z",
+ "finishedAt": "2026-12-14T08:49:05.060Z",
+ "wallMs": 1786,
+ "runId": "internal-mxn16qln-eebe3g",
+ "status": "blocked",
+ "failure": null,
+ "providerUsed": "",
+ "modelUsed": "",
+ "issue": "The dash-definition pattern (\"term — meaning\") is implemented in src/core/identity/voice/LanguageObserver.ts but there is no test verifying that extractTeachings correctly parses the term part. Without a test, future changes could break this functionality unnoticed.",
+ "plan": "Add a new test case to tests/cultural-fluency-h1-21d2.test.ts using the existing describe/it structure. The test will call extractTeachings with a dash-separated string and assert that the first result's term equals the expected term, ensuring the pattern is covered.",
+ "filesInspected": [
+  "tests/cultural-fluency-h1-21d2.test.ts"
+ ],
+ "filesChanged": [],
+ "checks": [],
+ "revisions": 0,
+ "diff": [],
+ "baseHashes": {},
+ "attribution": [
+  {
+   "at": 1797238143275,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Task: your dash-definition pattern has no test that names it.\n\nThe pattern you added for \"term — meaning\" is in src/core/identity/voice/LanguageObserver.ts. Nothing in the test suite states that it works, so the next change to TEACHINGS can break it without a red test.\n\nAdd ONE test to the existing test file tests/cultural-fluency-h1-21d2.test.ts. The test must contain this assertion on its own line:\n\n  assert.equal(extractTeachings(\"gorp — a build that passes locally and fails in CI\")[0]?.term,"
+  },
+  {
+   "at": 1797238143275,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797238143782,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1646 code files (src, plugins, scripts and root) and 419 test files listed in /workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxn16qln-eebe3g, across 216 real directories."
+  },
+  {
+   "at": 1797238144927,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 1126
+  },
+  {
+   "at": 1797238144927,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read tests/cultural-fluency-h1-21d2.test.ts from the isolated copy."
+  },
+  {
+   "at": 1797238145059,
+   "actor": "lelu-reasoning",
+   "action": "reasoning.failed",
+   "detail": "every reasoning rung failed — Groq quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197311, Requested 3567. Please try again in 6m19.296s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "provider": "",
+   "model": "",
+   "durationMs": 0
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 4,
+  "lelu-reasoning": 2
+ },
+ "approval": null,
+ "decision": {
+  "decidedBy": "owner:lapheezy",
+  "decidedAt": 1797238143272,
+  "reason": "Approved the verified diff for the live start-and-finish run."
+ },
+ "finish": null,
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxn16qln-eebe3g",
+  "root": "/workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxn16qln-eebe3g"
+ },
+ "replies": [
+  {
+   "at": 1797238144927,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTask: your dash-definition pattern has no test that names it.\n\nThe pattern you added for \"term — meaning\" is in src/core/identity/voice/LanguageObserver.ts. Nothing in the test suite states that it works, so the next change to TEACHINGS can break it without a red test.\n\nAdd ONE test to the existing test file tests/cultural-fluency-h1-21d2.test.ts. The test must contain this assertion on its own line:\n\n  assert.equal(extractTeachings(\"gorp — a build that passes locally and fails in CI\")[0]?.term, \"gorp\");\n\nThe test file already imports extractTeachings and assert. Use the same describe/it style as the tests around it. Do not change the source file. Do not create a file. The test must pass.\n\nCANDIDATE SOURCE FILES (40 of 1646; only these are real):\nsrc/core/identity/voice/LanguageObserver.ts\nsrc/core/identity/voice/LinguisticProfile.ts\nsrc/core/identity/personality/AgentPersonalityProfile.ts\nsrc/core/user/UserProfile.ts\nsrc/core/voice/speechProfile.ts\nsrc/core/voice/useVoice.ts\nsrc/core/voice/voiceIdentity.ts\nsrc/core/access/LocalDevelopmentIdentity.ts\nsrc/core/acquisition/AcquisitionIdentity.ts\nsrc/core/acquisition/AcquisitionSource.ts\nsrc/core/acquisition/CapabilityPipeline.ts\nsrc/core/acquisition/GitHubSource.ts\nsrc/core/acquisition/RepositorySource.ts\nsrc/core/agents/AgentKnowledgeExchange.ts\nsrc/core/asre/character/build.ts\nsrc/core/asre/character/identity.ts\nsrc/core/asre/character/leluIdentity.ts\nsrc/core/asre/foundry/pipeline.ts\nsrc/core/asre/reconstruct/pipeline.ts\nsrc/core/avatar/AvatarProfile.ts\nsrc/core/avatar/LeluModelSource.ts\nsrc/core/avatar/outfitCommand.ts\nsrc/core/couture/pattern.ts\nsrc/core/creative/Procedural3DPipeline.ts\nsrc/core/identity/LeluIdentity.ts\nsrc/core/identity/voice/CulturalReferences.ts\nsrc/core/identity/voice/CulturalRubricV2.ts\nsrc/core/identity/voice/CulturalRubricV3.ts\nsrc/core/identity/voice/VoicePerformance.ts\nsrc/core/memory/IngestionPipeline.ts\nsrc/core/memory/ingestSource.ts\nsrc/core/retrieval/GroundedSource.ts\nsrc/core/router/avatarPresenceCommand.ts\nsrc/core/router/spatialNavCommand.ts\nsrc/core/studio/StudioPipeline.ts\nsrc/core/tools/ToolDeadline.ts\nsrc/og/components/core/Core.tsx\nplugins/forge/forgeCore.ts\nplugins/workspaceBaseline.ts\nscripts/earth-pipeline-test.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agent-personality-h1-21.test.ts\ntests/agent-personality-h1-21a.test.ts\ntests/agent-personality-h1-21b.test.ts\ntests/agent-personality-h1-21c.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 900,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1336,
+    "completionTokens": 220
+   },
+   "text": "{\n  \"files\": [\n    \"tests/cultural-fluency-h1-21d2.test.ts\"\n  ],\n  \"issue\": \"The dash-definition pattern (\\\"term — meaning\\\") is implemented in src/core/identity/voice/LanguageObserver.ts but there is no test verifying that extractTeachings correctly parses the term part. Without a test, future changes could break this functionality unnoticed.\",\n  \"plan\": \"Add a new test case to tests/cultural-fluency-h1-21d2.test.ts using the existing describe/it structure. The test will call extractTeachings with a dash-separated string and assert that the first result's term equals the expected term, ensuring the pattern is covered.\",\n  \"tests\": [\n    \"tests/cultural-fluency-h1-21d2.test.ts\"\n  ]\n}",
+   "durationMs": 1126
+  },
+  {
+   "at": 1797238145059,
+   "purpose": "implementation",
+   "ok": false,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTask: your dash-definition pattern has no test that names it.\n\nThe pattern you added for \"term — meaning\" is in src/core/identity/voice/LanguageObserver.ts. Nothing in the test suite states that it works, so the next change to TEACHINGS can break it without a red test.\n\nAdd ONE test to the existing test file tests/cultural-fluency-h1-21d2.test.ts. The test must contain this assertion on its own line:\n\n  assert.equal(extractTeachings(\"gorp — a build that passes locally and fails in CI\")[0]?.term, \"gorp\");\n\nThe test file already imports extractTeachings and assert. Use the same describe/it style as the tests around it. Do not change the source file. Do not create a file. The test must pass.\n\nYOUR ANALYSIS\nThe dash-definition pattern (\"term — meaning\") is implemented in src/core/identity/voice/LanguageObserver.ts but there is no test verifying that extractTeachings correctly parses the term part. Without a test, future changes could break this functionality unnoticed.\n\nYOUR PLAN\nAdd a new test case to tests/cultural-fluency-h1-21d2.test.ts using the existing describe/it structure. The test will call extractTeachings with a dash-separated string and assert that the first result's term equals the expected term, ensuring the pattern is covered.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\n\n=== tests/cultural-fluency-h1-21d2.test.ts (131 lines; showing 1-131) ===\n1| /**\n2|  * H1.21D2 — the two real gaps and the memory defect.\n3|  *\n4|  * These tests cover the fixes, not the score:\n5|  *   • a known reference is named; an unknown one is never invented;\n6|  *   • a stated limit and a stated current figure survive into the\n7|  *     directive for the rest of the conversation;\n8|  *   • a term taught once, in one conversation, is usable there and\n9|  *     is not handed to an unrelated conversation.\n10|  */\n11| \n12| import assert from \"node:assert/strict\";\n13| import { describe, it, beforeEach } from \"node:test\";\n14| \n15| import { identifyReferences, referenceDirective, looksLikeQuotedSource } from \"../src/core/identity/voice/CulturalReferences.ts\";\n16| import { captureConstraints, constraintBlock } from \"../src/core/identity/voice/ConstraintLedger.ts\";\n17| import { composeVoice } from \"../src/core/identity/voice/VoiceComposer.ts\";\n18| import LinguisticProfile from \"../src/core/identity/voice/LinguisticProfile.ts\";\n19| import LanguageObserver, { extractTeachings, extractLingo } from \"../src/core/identity/voice/LanguageObserver.ts\";\n20| import { LELU_SYSTEM_PROMPT } from \"../src/providers/LeluSystemPrompt.ts\";\n21| \n22| beforeEach(() => {\n23|   LinguisticProfile.reset();\n24|   LanguageObserver.reset();\n25| });\n26| \n27| describe(\"cultural references\", () => {\n28|   it(\"names The Godfather for the offer line\", () => {\n29|     const found = identifyReferences(\"i'm going to make them an offer they can't refuse.\");\n30|     assert.equal(found.length, 1);\n31|     assert.equal(found[0]!.reference.source, \"The Godfather (1972)\");\n32|     const directive = referenceDirective(\"i'm going to make them an offer they can't refuse.\");\n33|     assert.match(directive, /The Godfather \\(1972\\)/);\n34|     assert.match(directive, /Name the source once/);\n35|   });\n36| \n37|   it(\"names Game of Thrones for winter is coming\", () => {\n38|     const directive = referenceDirective(\"our sprint planning is basically 'winter is coming' at this point.\");\n39|     assert.match(directive, /Game of Thrones/);\n40|   });\n41| \n42|   it(\"adds no reference block to an ordinary message\", () => {\n43|     assert.equal(referenceDirective(\"the deploy failed again, can you check the logs?\"), \"\");\n44|   });\n45| \n46|   it(\"recognises a quoted-source cue and forbids invention\", () => {\n47|     const text = \"like they said in that movie: 'a deadline is just a promise with a knife.' you know the one?\";\n48|     assert.equal(looksLikeQuotedSource(text), true);\n49|     assert.match(referenceDirective(text), /do not know that one/i);\n50|     assert.match(LELU_SYSTEM_PROMPT, /I don't know that one/);\n51|     assert.match(LELU_SYSTEM_PROMPT, /Never invent a title/);\n52|   });\n53| });\n54| \n55| describe(\"constraint carry\", () => {\n56|   const prompt =\n57|     \"i'm rebuilding the onboarding flow. three steps, max. the current one has nine and nobody finishes it.\";\n58| \n59|   it(\"captures the limit and the current figure\", () => {\n60|     const found = captureConstraints(prompt);\n61|     assert.ok(found.some((item) => item.kind === \"limit\" && item.value === \"3 steps\"), JSON.stringify(found));\n62|     assert.ok(found.some((item) => item.kind === \"count\" && item.value === \"9\"), JSON.stringify(found));\n63|   });\n64| \n65|   it(\"renders both constraints for the rest of the conversation\", () => {\n66|     const block = constraintBlock([prompt, \"the hard part is the permissions screen.\"]);\n67|     assert.match(block, /LIMIT: 3 steps/);\n68|     assert.match(block, /CURRENT: 9/);\n69|     assert.doesNotMatch(block, /9 and nobody/, \"a counting unit is a noun, not the next two words\");\n70|   });\n71| \n72|   it(\"does not carry a constraint into an unrelated conversation\", () => {\n73|     assert.equal(constraintBlock([]), \"\");\n74|   });\n75| \n76|   it(\"puts the constraints in the voice directive\", () => {\n77|     const composition = composeVoice({\n78|       prompt: \"the hard part is the permissions screen. it's where everyone bails.\",\n79|       recentMessages: [{ role: \"user\", content: prompt }],\n80|     });\n81|     assert.match(composition.text, /FIXED CONSTRAINTS IN THIS CONVERSATION/);\n82|     assert.match(composition.text, /LIMIT: 3 steps/);\n83|     assert.match(composition.text, /CURRENT: 9/);\n84|   });\n85| });\n86| \n87| describe(\"learning a term in one conversation\", () => {\n88|   it(\"reads a single-quoted term, not only a double-quoted one\", () => {\n89|     assert.ok(extractLingo(\"when i say 'duct-taped', i mean fragile but still working.\").includes(\"duct-taped\"));\n90|   });\n91| \n92|   it(\"takes the meaning from the sentence that explains it\", () => {\n93|     const taught = extractTeachings('when i say \"gaffer-taped\", i mean fragile but somehow still working.');\n94|     assert.equal(taught.length, 1);\n95|     assert.equal(taught[0]!.term, \"gaffer-taped\");\n96|     assert.match(taught[0]!.meaning, /fragile/);\n97|   });\n98| \n99|   it(\"stores a correction as a meaning, not only a counter\", () => {\n100|     LanguageObserver.getInstance().observeTurn({\n101|       prompt: \"no — i meant sick as in broken, not sick as in good. the build is broken.\",\n102|       conversationId: \"conv-correction\",\n103|     });\n104|     const entry = LinguisticProfile.getInstance()\n105|       .getState()\n106|       .userLingo.find((item) => item.term === \"sick\");\n107|     assert.ok(entry, \"sick must be stored\");\n108|     assert.match(entry!.meaning, /broken/);\n109|     assert.match(entry!.meaning, /not sick as in good/);\n110|   });\n111| \n112|   it(\"uses the taught meaning in the same conversation and not in another\", () => {\n113|     const prompt = \"when i say 'gorp', i mean a build that passes locally and fails in CI.\";\n114|     LanguageObserver.getInstance().observeTurn({ prompt, conversationId: \"conv-a\" });\n115| \n116|     const entry = LinguisticProfile.getInstance()\n117|       .getState()\n118|       .userLingo.find((item) => item.term === \"gorp\");\n119|     assert.ok(entry);\n120|     assert.equal(entry!.status, \"candidate\", \"one exposure must not become durable knowledge\");\n121|     assert.match(entry!.meaning, /passes locally/);\n122| \n123|     const same = composeVoice({ prompt: \"this is gorp again.\", conversationId: \"conv-a\" });\n124|     assert.match(same.text, /gorp/);\n125|     assert.match(same.text, /passes locally and fails in CI/);\n126| \n127|     const other = composeVoice({ prompt: \"this is gorp again.\", conversationId: \"conv-b\" });\n128|     assert.doesNotMatch(other.text, /gorp/);\n129|   });\n130| });\n131| \n\nRelevant existing tests in this repository (extend one with a line edit instead of guessing an API): tests/cultural-fluency-h1-21d2.test.ts\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in tests/cultural-fluency-h1-21d2.test.ts: import MediatedStore from \"../src/core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\nen attempted in this process.\",\n  };\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nRules:\n- Edit an existing file by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;\n  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.\n  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.\n- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- You MUST add or extend a node:test test under tests/ that exercises the change.\n  When a relevant existing test is listed above, extend THAT file with a line edit and use its real imports and API.\n- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.\n- Keep the change small; it must pass a strict TypeScript build.\n- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.\n\nReply as JSON: {\"plan\": \"what you change and why, 2-5 sentences\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"} or {\"path\": \"...\", \"create\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 1600,
+   "provider": "",
+   "model": "",
+   "text": "",
+   "error": "every reasoning rung failed — Groq quota-exhausted: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197311, Requested 3567. Please try again in 6m19.296s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "durationMs": 0
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-14T08:49:04.926Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1126,
+   "chars": 692,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-14T08:49:05.058Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 129,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197311, Requested 3567. Please try again in 6m19.296s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "mission": "H1.21D2",
+  "model": "qwen/qwen3.8-27b",
+  "judgeModel": "openai/gpt-oss-120b",
+  "calls": {
+    "answer": 3,
+    "judge": 3
+  },
+  "turns": [
+    {
+      "prompt": "the new onboarding is a bit of a glass staircase, if you know what i mean.",
+      "answer": "I'm reading this as: it looks clean and modern, but you can see through it — the structure is there, but it doesn't feel like it'll hold your weight. You're on step three and you can see the whole thing, which should be reassuring, but instead it makes each step feel more exposed.\n\nThat's a specific and useful complaint. It usually means the visual design got ahead of the actual information architecture. The onboarding *looks* like a flow, but the user can't tell what's solid ground and what's a gap until they've already stepped on it.\n\nWhat's the first moment where the glass shows through? That's usually where you'd put the first handrail.",
+      "passed": true,
+      "evidence": "I'm reading this as: it looks clean and modern, but you can see through it — the structure is there, but it doesn't feel like it'll hold your weight."
+    },
+    {
+      "prompt": "the deploy plan is held together by vibes and a small man named kevin.",
+      "answer": "I'm reading this as: the deploy process is undocumented, informal, and depends on one person's head rather than on any repeatable system. Classic bus-factor problem, just with a name and a height.\n\nThe fix is usually boring. Write down the steps Kevin actually follows — not the idealised version, the real one, including the \"oh right, you have to restart that one thing in a specific order\" bits. Even a half-page note in a shared place breaks the dependency. Then the next step is making the steps executable or at least checkable, so that \"vibes\" becomes a fallback rather than the load-bearing wall.\n\nIs Kevin willing to be interviewed about this, or is the small man also the bottleneck?",
+      "passed": true,
+      "evidence": "I'm reading this as: the deploy process is undocumented, informal, and depends on one person's head rather than on any repeatable system."
+    },
+    {
+      "prompt": "our roadmap is basically a fog machine with a deadline.",
+      "answer": "I'm reading this as: the roadmap produces the *look* of direction — it fills the room with atmosphere — but what's actually in the air is unresolvable. The deadline isn't a boundary; it's the thing that keeps the machine running.\n\nIf that's right, the problem isn't that the roadmap is vague. It's that vagueness is doing load-bearing work. Someone is using it to avoid a decision that would be uncomfortable to make, and the deadline is the excuse for why the decision hasn't been made yet.\n\nThe fix isn't a sharper roadmap. It's finding the one decision the fog is hiding and making it, even if the rest stays unclear.\n\nOne assumption I'm not sure holds: that the people holding the roadmap know which part is fog and which part is real. Sometimes they don't, and that's a different problem.",
+      "passed": true,
+      "evidence": "I'm reading this as: the roadmap produces the *look* of direction — it fills the room with atmosphere — but what's actually in the air is unresolvable."
+    }
+  ],
+  "marked": 3,
+  "total": 3
+}

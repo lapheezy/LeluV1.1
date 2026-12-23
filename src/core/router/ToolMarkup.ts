@@ -4,6 +4,8 @@
  * That transport format belongs to the router, never to the chat surface.
  */
 
+import { stripReplyMarkdown } from "../identity/voice/ReplyChecks";
+
 const RAW_TOOL_PATTERNS = [
   /<dots_function_call\b/i,
   /<tool_call_start\b/i,
@@ -79,7 +81,7 @@ export function extractToolQuery(raw: string): string | null {
  * returned only transport markup, return a short truthful placeholder.
  */
 export function cleanAssistantText(text: string): string {
-  if (!isRawToolMarkup(text)) return text;
+  if (!isRawToolMarkup(text)) return stripReplyMarkdown(text);
 
   const withoutBlocks = text
     .replace(/<dots_function_call[\s\S]*?<\/invoke>/gi, "")
@@ -89,7 +91,7 @@ export function cleanAssistantText(text: string): string {
     .replace(/\s{2,}/g, " ")
     .trim();
 
-  if (withoutBlocks && !isRawToolMarkup(withoutBlocks)) return withoutBlocks;
+  if (withoutBlocks && !isRawToolMarkup(withoutBlocks)) return stripReplyMarkdown(withoutBlocks);
 
   // NEVER promise a result here.
   //
@@ -106,7 +108,7 @@ export function cleanAssistantText(text: string): string {
     return `I produced a request to use ${tool} instead of running it, so nothing was done and I have no result to show. Ask again and I will run it.`;
   }
   const query = extractToolQuery(text);
-  return query
+  return stripReplyMarkdown(query
     ? `I produced a tool request for “${query}” but it was not executed, so I have no result to show. Ask again and I will run it.`
-    : "I produced a tool request that was not executed, so I have no result to show.";
+    : "I produced a tool request that was not executed, so I have no result to show.");
 }

@@ -1,0 +1,15 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU cf54940 on freebuff/2d4eb23678b614abecb0a95e (development) at 2026-12-18T00:06:18.613Z
+
+  VITE v8.1.5  ready in 2844 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.90.92.222:5173/
+[execution] id=unknown-mxs8aeqg-1-pfsfcp stage=requested path=unknown tool=memory.recall task=curiosity-e3970fb7-1
+[execution] id=unknown-mxs8aeqg-1-pfsfcp stage=authorized path=unknown tool=memory.recall task=curiosity-e3970fb7-1
+[execution] id=unknown-mxs8aeqg-1-pfsfcp stage=started path=unknown tool=memory.recall task=curiosity-e3970fb7-1
+[execution] id=unknown-mxs8aeqg-1-pfsfcp stage=failed path=unknown tool=memory.recall task=curiosity-e3970fb7-1 outcome=failed durationMs=1434 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxs8agqt-2-b5d1s5 stage=requested path=unknown tool=memory.recall task=curiosity-e3970fb7-recal
+[execution] id=unknown-mxs8agqt-2-b5d1s5 stage=authorized path=unknown tool=memory.recall task=curiosity-e3970fb7-recal
+[execution] id=unknown-mxs8agqt-2-b5d1s5 stage=started path=unknown tool=memory.recall task=curiosity-e3970fb7-recal
+[execution] id=unknown-mxs8agqt-2-b5d1s5 stage=succeeded path=unknown tool=memory.recall task=curiosity-e3970fb7-recal outcome=succeeded durationMs=2725

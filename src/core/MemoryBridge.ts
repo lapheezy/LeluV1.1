@@ -45,6 +45,8 @@ import { LocalMemoryProvider, OgArchiveProvider, SupabaseMemoryProvider } from "
 import PersonalityMemoryProvider from "./identity/PersonalityMemoryProvider";
 import { composeVoice } from "./identity/voice/VoiceComposer";
 import LanguageObserver from "./identity/voice/LanguageObserver";
+import ConceptMemory from "./learning/ConceptMemory";
+import ContinuityLedger from "./conversation/ContinuityLedger";
 import SupabasePersistence from "./persistence/SupabasePersistence";
 import CognitiveTrace from "./cognition/CognitiveTrace";
 import {
@@ -186,7 +188,11 @@ export default class MemoryBridge {
     // Guarded: voice composition must never cost a turn.
     let voice: string | undefined;
     try {
-      const composition = composeVoice({ prompt: request.prompt, recentMessages: request.messages });
+      const composition = composeVoice({
+        prompt: request.prompt,
+        recentMessages: request.messages,
+        conversationId: request.conversationId,
+      });
       voice = composition.text;
       trace.record(
         "VOICE",
@@ -276,6 +282,7 @@ export default class MemoryBridge {
       conversation,
       cognition,
       scope,
+      request.prompt,
     );
     const context = [
       provenanceNote,
@@ -536,6 +543,7 @@ Rules:
     conversation: any,
     cognition: any,
     scope: MemoryScopeContext,
+    prompt = "",
   ): string {
     // THE ONE CHECKPOINT. Every section below is classified before it can
     // enter the payload: whose material it is, which conversation made it,
@@ -549,6 +557,7 @@ Rules:
       kind: ContextSection["kind"],
       text: string,
       labelled = false,
+      sectionScope: "current-conversation" | "persistent-user" | "session" = "current-conversation",
     ) => {
       sections.push({
         id,
@@ -559,13 +568,30 @@ Rules:
           userId: scope.userId,
           conversationId: scope.conversationId,
           sessionId: scope.sessionId,
-          scope: "current-conversation",
+          scope: sectionScope,
         },
       });
     };
 
     if (synthesized.context) {
       add("memory", "memory", synthesized.context, /\[earlier conversation|\[inferred/.test(synthesized.context));
+    }
+
+    // LEARNED CONCEPTS AND OPEN WORK (H1.21E). These are not transcript: a
+    // term the user taught is durable user knowledge, and an open promise is
+    // session work. Both are labelled with where they came from, and both
+    // fail closed — an empty result adds nothing and claims nothing.
+    try {
+      const learned = ConceptMemory.getInstance().briefingFor(prompt);
+      if (learned) add("learned", "memory", learned, false, "persistent-user");
+    } catch {
+      // a learning lookup must never block the turn
+    }
+    try {
+      const openWork = ContinuityLedger.getInstance().briefingFor(scope.conversationId);
+      if (openWork) add("open-work", "session", openWork, false, "session");
+    } catch {
+      // continuity is best-effort
     }
 
     if (reflection?.summary && reflection.memories?.length) {
@@ -768,9 +794,26 @@ Rules:
     // catchphrases, and external documents reach noteExternalContent()
     // instead — see LanguageObserver.
     try {
-      LanguageObserver.getInstance().observeTurn({ prompt, reply: response });
+      LanguageObserver.getInstance().observeTurn({ prompt, reply: response, conversationId });
     } catch (error) {
       console.warn("[MemoryBridge] language observation failed (contained)", error);
+    }
+
+    // EXPERIENTIAL LEARNING (H1.21E). A term is learned from the sentence, with
+    // or without quotation marks: its meaning, its corrections and its
+    // relations. Continuity obligations (objectives, promises, deferred tests)
+    // are recorded on the same exchange so a later turn — or a later session —
+    // can continue the work instead of asking for it again. Both are contained:
+    // learning must never be the reason a reply fails.
+    try {
+      ConceptMemory.getInstance().observeTurn({ prompt, conversationId });
+    } catch (error) {
+      console.warn("[MemoryBridge] concept learning failed (contained)", error);
+    }
+    try {
+      ContinuityLedger.getInstance().observeUserTurn({ prompt, conversationId });
+    } catch (error) {
+      console.warn("[MemoryBridge] continuity recording failed (contained)", error);
     }
 
     // "Remember this for this chat": the user scoped it to that chat. It

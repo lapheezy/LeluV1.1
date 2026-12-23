@@ -1,0 +1,182 @@
+{
+  "url": "http://127.0.0.1:3000/",
+  "steps": [
+    {
+      "name": "wp03-00-baseline-1440x900",
+      "at": "2026-12-11T21:56:54.497Z"
+    },
+    {
+      "name": "wp03-01-panel-1440x900",
+      "at": "2026-12-11T21:57:11.314Z"
+    },
+    {
+      "name": "wp03-02-after-first-restore-1440x900",
+      "at": "2026-12-11T21:57:19.175Z"
+    },
+    {
+      "name": "wp03-03-after-repeat-1440x900",
+      "at": "2026-12-11T21:57:31.024Z"
+    }
+  ],
+  "errors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "seeded": {
+    "workId": "c6acc657-fd64-4aac-9594-f6f42f1a2f3d",
+    "otherId": "0d06950a-6bf4-4062-8a0e-e20f5643ad42",
+    "active": "0d06950a-6bf4-4062-8a0e-e20f5643ad42",
+    "open": [
+      "recalibrate the greenhouse humidity sensor; it reads twelve percent too high"
+    ]
+  },
+  "panelAppeared": true,
+  "beforeRestore": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "title": "LÉLU",
+    "panelText": "Previous work availableGreenhouse calibrationComposing her opening…Try againNo, Not nowYes, Restore",
+    "panel": {
+      "left": 1092,
+      "top": 696,
+      "right": 1432,
+      "bottom": 892,
+      "width": 340,
+      "height": 196
+    },
+    "panelFits": true,
+    "buttons": [
+      {
+        "label": "Try again",
+        "rect": {
+          "left": 1107,
+          "top": 791,
+          "right": 1196,
+          "bottom": 831,
+          "width": 89,
+          "height": 40
+        },
+        "clipped": false,
+        "visible": true
+      },
+      {
+        "label": "No, Not now",
+        "rect": {
+          "left": 1307,
+          "top": 791,
+          "right": 1417,
+          "bottom": 831,
+          "width": 110,
+          "height": 40
+        },
+        "clipped": false,
+        "visible": true
+      },
+      {
+        "label": "Yes, Restore",
+        "rect": {
+          "left": 1309,
+          "top": 839,
+          "right": 1417,
+          "bottom": 879,
+          "width": 108,
+          "height": 40
+        },
+        "clipped": false,
+        "visible": true
+      }
+    ],
+    "horizontalOverflow": 0
+  },
+  "afterFirstClick": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "title": "LÉLU",
+    "panelText": null,
+    "panel": null,
+    "panelFits": null,
+    "buttons": [],
+    "horizontalOverflow": 0
+  },
+  "afterFirstCounts": {
+    "active": "c6acc657-fd64-4aac-9594-f6f42f1a2f3d",
+    "messages": [
+      {
+        "id": "u-1797026221324",
+        "role": "user",
+        "provider": null,
+        "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+      }
+    ]
+  },
+  "repeat": {
+    "counts": {
+      "before": 1,
+      "afterFirst": 2,
+      "afterSecond": 2
+    },
+    "first": {
+      "ok": true,
+      "alreadyPresent": true,
+      "messageId": "h121f-cont-c6acc657-fd64-4aac-9594-f6f42f1a2f3d-u-1797026221324",
+      "provider": "project",
+      "text": "I don't have a greenhouse humidity sensor project in my current projects (Jewelry and Fashion). Are you referring to one of those, or should this be a new project?",
+      "problems": []
+    },
+    "second": {
+      "ok": true,
+      "alreadyPresent": true,
+      "messageId": "h121f-cont-c6acc657-fd64-4aac-9594-f6f42f1a2f3d-u-1797026221324",
+      "provider": "project",
+      "text": "I don't have a greenhouse humidity sensor project in my current projects (Jewelry and Fashion). Are you referring to one of those, or should this be a new project?",
+      "problems": []
+    },
+    "continuationIds": [
+      "h121f-cont-c6acc657-fd64-4aac-9594-f6f42f1a2f3d-u-1797026221324"
+    ],
+    "messages": [
+      {
+        "id": "u-1797026221324",
+        "role": "user",
+        "provider": null,
+        "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+      },
+      {
+        "id": "h121f-cont-c6acc657-fd64-4aac-9594-f6f42f1a2f3d-u-1797026221324",
+        "role": "assistant",
+        "provider": "project",
+        "text": "I don't have a greenhouse humidity sensor project in my current projects (Jewelry and Fashion). Are you referring to one of those, or should this be a new project?"
+      }
+    ]
+  },
+  "final": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "title": "LÉLU",
+    "panelText": null,
+    "panel": null,
+    "panelFits": null,
+    "buttons": [],
+    "horizontalOverflow": 0
+  }
+}

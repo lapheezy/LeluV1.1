@@ -1,0 +1,120 @@
+--- a/src/app/scene/genesis/conversation/ContinuationRuntime.ts
++++ b/src/app/scene/genesis/conversation/ContinuationRuntime.ts
+@@ -408,28 +408,31 @@
+       .map((message) => ({ role: message.role, content: message.text.slice(0, 1200) }));
+ 
+     let result: ComposeResult;
+-    try {
+-      result = await composeLine(current.grounding, async ({ instruction }) => {
+-        return AIService.getInstance().speakInConversation({
+-          instruction,
+-          history,
+-          conversationId,
+-          purpose: "continuation",
+-        });
+-      }, "continuation");
+-    } catch (error) {
+-      result = {
+-        ok: false,
+-        text: null,
+-        provider: null,
+-        model: null,
+-        latencyMs: null,
+-        usage: null,
+-        problems: [error instanceof Error ? error.message : String(error)],
+-        attempts: 1,
+-      };
+-    }
+-
++      try {
++        result = await composeLine(current.grounding, async ({ instruction }) => {
++          return AIService.getInstance().speakInConversation({
++            instruction,
++            history,
++            conversationId,
++            purpose: "continuation",
++          });
++        }, "continuation");
++        if (!result.ok) {
++          // failed provider call, not already present
++          result = { ...result, alreadyPresent: false };
++        }
++      } catch (error) {
++        result = {
++          ok: false,
++          text: null,
++          provider: null,
++          model: null,
++          latencyMs: null,
++          usage: null,
++          problems: [error instanceof Error ? error.message : String(error)],
++          attempts: 1,
++        };
++      }
+     this.recordCall({
+       at: Date.now(),
+       purpose: "continuation",
+@@ -447,19 +450,28 @@
+       historyChars: current.grounding.historyChars,
+     });
+ 
+-    if (!result.ok || !result.text) {
+-      return {
+-        ok: false,
+-        conversationId,
+-        messageId: null,
+-        text: null,
+-        provider: result.provider,
+-        model: result.model,
+-        latencyMs: result.latencyMs,
+-        alreadyPresent: false,
+-        problems: result.problems,
+-      };
+-    }
++      if (!result.ok || !result.text) {
++        return {
++          ok: false,
++          conversationId,
++          messageId: null,
++          text: null,
++          provider: result.provider,
++          model: result.model,
++          latencyMs: result.latencyMs,
++          alreadyPresent: false,
++        return {
++          ok: false,
++          conversationId,
++          messageId: null,
++          text: null,
++          provider: result.provider,
++          model: result.model,
++          latencyMs: result.latencyMs,
++          alreadyPresent: false,
++          problems: result.problems,
++        };
++
+ 
+     const receipt = store.addMessage(conversationId, {
+       id: messageId,
+--- a/tests/continuation-idempotence-h1-21g.test.ts
++++ b/tests/continuation-idempotence-h1-21g.test.ts
+@@ -155,4 +155,18 @@
+     assert.equal(calls(), 0, "the old line already answers this turn");
+   });
+ });
+-
++test("H1.21G failed shared restore reports alreadyPresent false", async () => {
++  const { chats, id } = freshConversation();
++  const runtime = ContinuationRuntime.getInstance();
++  const ai = AIService.getInstance();
++  const original = ai.speakInConversation;
++  ai.speakInConversation = async () => ({ failed: true });
++  const [first, second] = await Promise.all([
++    runtime.continueAfterRestore(id),
++    runtime.continueAfterRestore(id),
++  ]);
++  ai.speakInConversation = original;
++  assert.equal(first.ok, false);
++  assert.equal(second.ok, false);
++  assert.equal(second.alreadyPresent, false);
++});

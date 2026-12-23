@@ -1,0 +1,9 @@
+Task: your dash-definition pattern has no test that names it.
+
+The pattern you added for "term — meaning" is in src/core/identity/voice/LanguageObserver.ts. Nothing in the test suite states that it works, so the next change to TEACHINGS can break it without a red test.
+
+Add ONE test to the existing test file tests/cultural-fluency-h1-21d2.test.ts. The test must contain this assertion on its own line:
+
+  assert.equal(extractTeachings("gorp — a build that passes locally and fails in CI")[0]?.term, "gorp");
+
+The test file already imports extractTeachings and assert. Use the same describe/it style as the tests around it. Do not change the source file. Do not create a file. The test must pass.

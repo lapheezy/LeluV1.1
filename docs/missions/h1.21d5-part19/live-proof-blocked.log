@@ -1,0 +1,37 @@
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+chat input visible; starting real turns
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-17T15:04:55.339Z: quick question about my portfolio site — the contact page sends nothin
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+reply project-question: [offline] I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversa
+  register=technical humor=none emotion=steady moves=none
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-17T15:05:35.599Z: today was rough. my landlord raised the rent and I'm completely wiped 
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+reply bad-day: [offline] I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversa
+  register=supportive humor=none emotion=steady moves=none
+sent at 2026-12-17T15:06:06.916Z: guess what — I sold my first piece today! someone actually bought the 
+reply small-win: [offline] I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversa
+  register=casual humor=none emotion=excited moves=none
+waiting for the app to start a conversation on its own...
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /workspace/chats/2d4eb23678b614abecb0a95e/scripts/h1-21d5/live-proof.mjs:269:30 {
+  log: []
+}
+
+Node.js v24.22.1

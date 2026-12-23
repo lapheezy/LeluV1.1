@@ -16,6 +16,7 @@ import GenesisWindowFrame from "./GenesisWindowFrame";
 import { genesisTheme } from "./GenesisTheme";
 import AgentStore from "../../../core/agents/AgentStore";
 import AgentRunner from "../../../core/agents/AgentRunner";
+import GenesisAgentDevelopment from "./GenesisAgentDevelopment";
 import { AGENT_TOOL_LABELS, type AgentTool, type LeluAgent, type AgentMemoryAccess } from "../../../core/agents/AgentTypes";
 import ProjectStore from "../../../core/projects/ProjectStore";
 import AIService from "../../../core/AIService";
@@ -277,6 +278,7 @@ export default function GenesisAgentsPanel({ onClose }: GenesisAgentsPanelProps)
             <button
               key={agent.id}
               type="button"
+              data-testid={`agent-select-${agent.id}`}
               onClick={() => {
                 setSelectedId(agent.id);
                 setEditing(false);
@@ -605,6 +607,9 @@ export default function GenesisAgentsPanel({ onClose }: GenesisAgentsPanelProps)
               ) : null}
             </div>
           ) : null}
+
+          {/* ---------------------------------------------- development (H1.21A) */}
+          {selected ? <GenesisAgentDevelopment agent={selected} /> : null}
 
           {/* ---------------------------------------------- activity */}
           {selected && selected.executions.length > 0 ? (

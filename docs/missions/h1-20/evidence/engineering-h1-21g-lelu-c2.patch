@@ -1,0 +1,44 @@
+--- a/src/app/scene/genesis/conversation/ContinuationRuntime.ts
++++ b/src/app/scene/genesis/conversation/ContinuationRuntime.ts
+@@ -317,7 +317,7 @@
+     const running = this.continuing.get(conversationId);
+     if (running) {
+       const result = await running;
+-      return { ...result, alreadyPresent: true };
++      return { ...result, alreadyPresent: result.ok };
+     }
+     const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));
+     this.continuing.set(conversationId, work);
+--- a/tests/continuation-idempotence-h1-21g.test.ts
++++ b/tests/continuation-idempotence-h1-21g.test.ts
+@@ -185,5 +185,29 @@
+     assert.notEqual(secondId, firstId, "different continuation ids for different turns");
+     assert.equal(chats.get(id)!.messages.filter((m) => m.id.startsWith("h121f-cont-")).length, 2);
+     assert.equal(calls(), 2, "provider called once per real turn");
+-  });
++});
++
++test("H1.21G second restore after failure reports alreadyPresent false", async () => {
++  const { chats, id } = freshConversation();
++  const runtime = ContinuationRuntime.getInstance();
++  const ai = AIService.getInstance();
++  const original = ai.speakInConversation;
++  try {
++    ai.speakInConversation = async () => ({
++      text: "",
++      provider: "test-provider",
++      model: "test-model",
++      latencyMs: 1,
++      usage: null,
++      failed: true,
++    });
++    const [first, second] = await Promise.all([
++      runtime.continueAfterRestore(id),
++      runtime.continueAfterRestore(id),
++    ]);
++    assert.equal(second.alreadyPresent, false);
++  } finally {
++    ai.speakInConversation = original;
++  }
++});
+ });

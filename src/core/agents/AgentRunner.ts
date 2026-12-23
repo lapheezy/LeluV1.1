@@ -16,7 +16,8 @@ import AgentEventBus from "../agent/AgentEvents";
 import AgentStore from "./AgentStore";
 import ProjectStore from "../projects/ProjectStore";
 import type { AIResponse, ToolLifecycleEvent } from "../../providers/AIProvider";
-import type { DelegatorId, AgentTaskScope, AgentDialogueRef } from "./AgentTypes";
+import type { DelegatorId, AgentTaskScope, AgentDialogueRef, LeluAgent } from "./AgentTypes";
+import AgentDevelopmentEngine from "../identity/personality/AgentDevelopmentEngine";
 import ConversationRegistry from "../observability/ConversationRegistry";
 import ResourcePolicy, { ResourceRefusal } from "../observability/ResourcePolicy";
 import { executiveOf } from "./ExecutiveOwnership";
@@ -210,6 +211,10 @@ export default class AgentRunner {
 
     try {
       const sentAt = Date.now();
+      // H1.21: the agent speaks from its OWN profile — its role envelope and
+      // regulation rule, plus any traits it has actually earned. The block is
+      // appended to its existing prompt; authorship is unchanged.
+      const development = this.developmentFor(agent);
       // P7: a tool-enabled supervised run must be answered by the model, never
       // claimed by a deterministic keyword/direct stage. `conversationOnly`
       // routes straight to the provider chain (same flag dialogue turns use);
@@ -219,7 +224,7 @@ export default class AgentRunner {
         ...(options.preferredProviders?.length ? { preferredProviders: options.preferredProviders } : {}),
         ...(options.taskIdOverride ? { taskIdOverride: options.taskIdOverride } : {}),
         ...(options.onToolEvent ? { onToolEvent: options.onToolEvent } : {}),
-      });
+      }, development);
       // Refused by the owner's resource policy (throttle, pause, caps, emergency
       // stop): the providers were never asked. That is a refusal with a
       // reason, not an "offline" answer — recorded as a failed task.
@@ -239,6 +244,13 @@ export default class AgentRunner {
         completedAt: Date.now(),
         executionId: execution.id,
       });
+      // Experience → evidence for THIS agent. A provider that answered
+      // "offline" produced no work by this agent, and an empty answer is not
+      // a completed task: neither is evidence about its role. Contained: a
+      // task that ran successfully is not undone because development
+      // recording failed.
+      const realAnswer = response.provider !== "offline" && response.text.trim().length > 0;
+      this.recordDevelopment(agent, task, realAnswer ? true : "degraded");
       registry.message(registryId, "out");
       registry.settle(registryId, { ok: response.provider !== "offline", error: response.provider === "offline" ? "no provider answered (offline)" : undefined, end: !options.dialogue });
       // The agent's result RETURNS to the runtime here, rather than
@@ -282,6 +294,8 @@ export default class AgentRunner {
         completedAt: Date.now(),
         error: message,
       });
+      // A failure is evidence about this agent's role, not a punishment.
+      this.recordDevelopment(agent, task, false);
       registry.settle(registryId, { ok: false, error: message, end: !options.dialogue });
       // A failure is an event too — never a silent death.
       events.emit({
@@ -334,6 +348,25 @@ export default class AgentRunner {
       // fresh identity that could see different memories than the original.
       ...(original.scope ? { scope: original.scope } : {}),
     });
+  }
+
+  /** The agent's own development block. Absence of a profile is not an error. */
+  private developmentFor(agent: LeluAgent): string | undefined {
+    try {
+      const block = AgentDevelopmentEngine.getInstance().promptBlock(agent);
+      return block.length > 0 ? block : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Record a run as evidence against the agent's own role traits. */
+  private recordDevelopment(agent: LeluAgent, task: string, ok: boolean | "degraded"): void {
+    try {
+      AgentDevelopmentEngine.getInstance().observeTaskOutcome(agent, task, ok);
+    } catch {
+      // contained: observation is never a condition of doing the work
+    }
   }
 
   /**

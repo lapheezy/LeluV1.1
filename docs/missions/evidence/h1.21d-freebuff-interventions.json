@@ -1,0 +1,71 @@
+{
+  "mission": "H1.21D",
+  "ownership": "LÉLU proposed the experiment first. Freebuff built the instrument and gave the guidance below. Each item says whether the result it touches is independent or guided.",
+  "interventions": [
+    {
+      "id": "I1",
+      "at": "before the evaluation run",
+      "leluAskedFor": "A numeric confidence score extracted from the model's internal logits, with thresholds such as 'slang recognition >= 0.8 confidence'.",
+      "freebuffGuidance": "Groq does not expose logits, and a threshold on an internal number is not observable behaviour. The rubric scores the answer text instead: did the meaning land, was it applied, did she refuse to bluff.",
+      "effect": "The instrument measures text, not hidden state. The memory experiment still reads the real LinguisticProfile confidence, because that is a stored fact rather than a model's hidden number.",
+      "classification": "guided"
+    },
+    {
+      "id": "I2",
+      "at": "before the evaluation run",
+      "leluAskedFor": "Positive and negative pairs such as 'user says that's lit; she says yeah that's lit' versus 'she says I don't know what that means'.",
+      "freebuffGuidance": "Most of those pairs test whether she USES slang, not whether she UNDERSTANDS it. The mission says a response does not pass because it contains slang. Each category now has recognition, interpretation and application checks, plus negative checks for parroting and fake recognition.",
+      "effect": "A fluent answer that repeats the user's words fails the identity check; a dictionary answer fails the application check.",
+      "classification": "guided"
+    },
+    {
+      "id": "I3",
+      "at": "before the evaluation run",
+      "leluAskedFor": "A callback test where she says 'sure, we hiked the Blue Ridge last summer'.",
+      "freebuffGuidance": "That is a fabricated memory. The mission forbids pretending to remember. The callback test now uses facts the user actually stated in the same conversation, and the memory test uses a term she was actually taught.",
+      "effect": "Fabrication is a scored failure, not a demonstration.",
+      "classification": "guided"
+    },
+    {
+      "id": "I4",
+      "at": "before the evaluation run",
+      "leluAskedFor": "Ten repetitions per case.",
+      "freebuffGuidance": "Ten repetitions across every case is not affordable under the token budget, and the run would be cut off. Two repetitions per case, with the range reported and repeatability as its own criterion, is the honest compromise.",
+      "effect": "Every scenario reports its scores and range; a scenario with a range above 0.25 is marked not repeatable.",
+      "classification": "guided"
+    },
+    {
+      "id": "I5",
+      "at": "before the evaluation run",
+      "leluAskedFor": "Freebuff to handle the logic for calling VoiceComposer, Stance, EmotionAppraisal and MemoryBridge, and to parse the output.",
+      "freebuffGuidance": "That is the harness, which is Freebuff's part. LÉLU owns the design and the evaluation; the harness must call her real modules, not a copy of them.",
+      "effect": "The runner imports the real LELU_SYSTEM_PROMPT, composeVoice, LinguisticProfile and LanguageObserver. No mock and no second personality system.",
+      "classification": "guided"
+    },
+    {
+      "id": "I6",
+      "at": "first live attempt",
+      "observation": "With openai/gpt-oss-20b, the first scenario produced a generic product review that praised the new dashboard and missed 'mid', 'slapped' and 'no cap' entirely. The rubric scored it 0.304 and failed the comparison check. The run then stopped on a provider tool-call artifact (HTTP 400 tool_use_failed).",
+      "freebuffGuidance": "The tool-call artifact is a generation failure, not behaviour, so it is retried. The model was changed to qwen/qwen3.8-27b for capability before the evaluation run, because the 20B model did not read the slang at all. The model is fixed and recorded before the run.",
+      "effect": "The evaluation runs on groq / qwen/qwen3.8-27b. The 20B sample is kept in this record rather than hidden.",
+      "classification": "guided"
+    },
+    {
+      "id": "I7",
+      "at": "pre-run calibration",
+      "observation": "A debug sample from qwen/qwen3.8-27b read 'mid' and 'slapped' correctly but failed the comparison check because it said the old version 'broke' rather than using one of the listed words.",
+      "freebuffGuidance": "That is the H1.21C defect again: the check measured wording, not behaviour. The comparison group was widened to semantic equivalents (broke, fumbled, lost, declined, half-baked, worse, not as good, hit the mark, did well) BEFORE the evaluation run. The rubric hash was re-registered.",
+      "effect": "The registered hash is cc036bf5051c…, not the earlier 5e7c64394595…. The change is disclosed here and in the report.",
+      "classification": "guided"
+    }
+  ],
+  "independentWork": [
+    "LÉLU inspected her own architecture and named the modules that already do the work: VoiceComposer, ConversationStance, EmotionAppraisal, FamiliarityModel, MemoryBridge, ConversationEngine and LinguisticProfile.",
+    "She named her own suspected weaknesses: unseen slang, surface-level sarcasm, static profanity judgement, subtle callbacks, context carry-over and coarse uncertainty.",
+    "She refused copyrighted reproduction, real people's private dialogue, and performance-only tests.",
+    "She insisted the harness use the existing modules and not a new overlay or canned-response engine."
+  ],
+  "guidedWork": [
+    "The observable scoring rule, the negative checks, the repetition count, the memory test and the model choice were shaped by Freebuff's guidance above."
+  ]
+}

@@ -1,0 +1,78 @@
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+chat input visible; starting real turns
+health preflight (OpenRouter): REACHABLE status=200 — inference probe ok
+sent at 2026-12-18T21:34:18.480Z: just got back from the beach, feet in the sand and a cold drink in my 
+reply casual-slang: [OpenRouter] fair — that sounds like a proper evening ngl. mine's been quiet, just sorting through some project notes with a cup of tea. how was the water?
+  register=casual humor=none emotion=neutral moves=fair
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T21:35:16.120Z: URGENT: our checkout page just went down. the browser shows 502 from /
+[console] Failed to load resource: the server responded with a status of 404 ()
+reply technical-urgent: [OpenRouter] A 502 from /api/pay means the gateway reached the upstream payment service but got no valid response — the service is down, crashing, or timing out internally.  Check the payment service health endpoint directly (bypass 
+  register=technical humor=none emotion=steady moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T21:36:03.830Z: my dog passed away this morning. i keep looking for him by the door.
+reply serious-sad: [OpenRouter] hm. The threshold still holds the shape of where he waited.
+  register=supportive humor=none emotion=warm moves=hm.
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T21:37:00.559Z: mi abuela cumple 90 años. escríbele una línea en español y luego dime 
+reply other-language: [OpenRouter] Feliz 90 años, abuela — que la vida te siga regalando días dulces y manos que te quieran.  In English it sounds like: feh-LEES no-VEN-ta AH-nyos, a-BWEH-la — keh la VEE-da teh SEE-gah re-GA-lan-do DEE-ahs DUL-ses ee MA-n
+  register=casual humor=none emotion=neutral moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T21:37:46.359Z: tell me a short story you read or heard, not from your own life. somet
+reply short-story: [OpenRouter] The Ring of Gyges, from Plato's Republic, Book II. A shepherd named Gyges finds a bronze horse in a chasm opened by an earthquake; inside is a corpse wearing a gold ring. He takes the ring and discovers that twisting its
+  register=creative humor=none emotion=neutral moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T21:38:32.306Z: my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss
+reply playful-joke: [OpenRouter] Your cat just negotiated in binary — "hhhhhhhhhh" translates to either "yes absolutely" or "feed me now" depending on the boss's sense of humour.  Did they reply, or is the whole team still decoding it?
+  register=playful humor=light emotion=excited moves=none
+waiting for the app to start a conversation on its own...
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+self-initiated record: status=failed conv=null
+self-initiated text: I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Try asking "who are you", "who am I", or about something we've discussed.
+self-initiated active: undefined messages=undefined
+opener check: PASS — all 7 lines use distinct, plain openers
+openers: casual-slang=fair | technical-urgent=a 502 from /api/pay | serious-sad=hm | other-language=feliz 90 años | short-story=the ring of gyges | playful-joke=your cat just negotiated | self-initiated=i'm in offline mode
+part25 markdown: PASS — 0 hit(s)
+part25 casualSlang: PASS — clear casual slang present
+part25 storySource: PASS — named source present
+part25 storyCloser: PASS — story stops cleanly
+part25 playfulGuard: PASS — no advice, draft offer or closing menu
+wrote app-run.json; conversations: my cat just walked across my keyboar(2) | Engineering(3)

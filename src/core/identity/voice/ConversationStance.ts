@@ -49,6 +49,9 @@ export interface ConversationStance {
   frustrationDetected: boolean;
   /** True when the user is asking for comfort, not analysis. */
   emotionalSupport: boolean;
+  /** True when the message describes the situation with a comparison, so any
+   *  meaning she takes from it is her reading, not a fact. */
+  inference?: boolean;
   /** The emotional reading this stance was built from, with its own confidence. */
   appraisal: EmotionalReading;
   /** Which rules fired, so the decision is auditable rather than vibes. */
@@ -68,15 +71,40 @@ const SIGNALS = {
   frustration:
     /\b(still (?:not|isn'?t|broken|failing)|again\?*|why (?:the hell|the fuck|doesn'?t this)|ffs|for fuck'?s sake|doesn'?t work|not working|broken|useless|waste of time|i already (?:said|told you)|you'?re wrong|no,? that'?s (?:wrong|not what)|stop (?:doing|giving) me)\b/i,
   support:
-    /\b(i feel|i'?m (?:sad|anxious|scared|lonely|exhausted|burnt out|burned out|overwhelmed|depressed|struggling)|my (?:dad|mom|mum|partner|wife|husband|friend) (?:died|is sick|passed)|grief|panic attack|i can'?t cope|i'?m not okay|feeling low|heartbroken)\b/i,
+    /\b(i feel|i'?m (?:sad|anxious|scared|lonely|exhausted|burnt out|burned out|overwhelmed|depressed|struggling|wiped out|drained|knackered|shattered)|rough (?:day|one|week|morning|night)|my (?:dad|mom|mum|partner|wife|husband|friend) (?:died|is sick|passed)|grief|panic attack|i can'?t cope|i'?m not okay|feeling low|heartbroken)\b/i,
   playful: /\b(lol|lmao|haha+|heh|😂|🤣|joking|kidding|meme|silly|ridiculous|funny|banter|tease)\b/i,
+  /**
+   * A joke does not need a cue word. H1.21D2 measured that "why did the
+   * developer go broke?" and "my code doesn't have bugs" were classified as
+   * ordinary questions, so the humour was switched off and she explained the
+   * joke instead of answering it.
+   */
+  // A riddle has an answer after the question mark: "why did the developer go
+  // broke? because he used up all his cache." A real "why did the build fail?"
+  // has nothing after it, so it stays a question.
+  jokeSetup: /\bwhy (?:did|does|do) (?:the|a|an|my|your|his|her|their|this|that)\b[^?\n]{0,140}\?\s+\S[^?\n]{2,200}$/i,
+  jokeReversal: /\b(?:doesn'?t|does not|don'?t|do not) have (?:bugs|problems|issues)[^.!?\n]{0,40}[.!?]\s*(?:it|they) (?:has|have)\b/i,
+  tease: /\byou(?:'re| are)? (?:an? )?(?:absolute |total |proper |right )?(?:menace|disaster|gremlin|animal|legend|nightmare)\b/i,
+  banter: /\bi hate that i like it\b/i,
+  /**
+   * The dry exaggeration that carries no cue word. H1.21D2's one humour miss:
+   * "i told the client the estimate is 'three to five weeks'. i meant three to
+   * five years." A quoted short time unit, then "i meant" a much longer one,
+   * is that joke's shape. It is a magnitude jump, not a joke list, so the same
+   * rule covers "an hour" corrected to "a year". A plain correction (weeks to
+   * weeks) does not match, and stays an ordinary correction.
+   */
+  estimateReversal:
+    /["“'](?=[^"”'\n]*\b(?:hours?|days?|weeks?|minutes?)\b)([^"”'\n]{2,80})["”'][^.!?\n]{0,40}[.!?]\s*(?:i|we) meant\s+[^.!?\n]{0,80}\b(?:years?|decades?)\b/i,
   technical:
-    /(```|^\s*\$ |\b(?:function|const|let|import|class|interface|npm|bun|git|docker|typescript|javascript|python|rust|sql|api|endpoint|stack trace|exception|null pointer|regex|css|react|convex|supabase)\b|error:|stack trace|traceback)/i,
+    /(```|^\s*\$ |\b(?:function|const|let|import|class|interface|npm|bun|git|docker|typescript|javascript|python|rust|sql|api|endpoint|stack trace|exception|null pointer|regex|css|react|convex|supabase|contact form|form submits?|submits? (?:the |a )?form|submit button|network request|devtools|console error)\b|error:|stack trace|traceback)/i,
   executive:
-    /\b(should i|which (?:one|option)|decide|decision|trade-?off|prioriti[sz]e|roadmap|hire|budget|strategy|launch|invest|risk)\b/i,
+    /\b(?:which (?:one|option)|decide|decision|trade-?off|prioriti[sz]e|roadmap|hire|budget|strategy|launch|invest|risk)\b|^(?:should i|do i)\b/i,
   creative: /\b(write|story|poem|lyrics|imagine|brainstorm|concept|design|name (?:for|it)|vibe|aesthetic|scene)\b/i,
   intellectual: /\b(why|philosoph|theory|argue|argument|assume|assumption|epistem|paradox|meaning of|ethics|framework|reasoning)\b/i,
   professional: /\b(please|kindly|regards|sincerely|meeting|client|stakeholder|deadline|report|proposal|formally|professional|colleague|manager|email to)\b/i,
+  /** The wording of a formal message, not merely its subject. */
+  formal: /\b(?:please|kindly|regards|sincerely|dear\s+\w+|to whom it may concern|best wishes)\b/i,
   elaborate: /\b(in detail|walk me through|explain (?:it |this )?(?:fully|properly|in depth)|step by step|teach me|deep dive|comprehensive|everything about)\b/i,
   briefRequest: /\b(quick(?:ly)?|tldr|tl;dr|short answer|one line|briefly|in a sentence|just tell me|keep it short|be brief|too long|shorter)\b/i,
   greeting: /^(?:hey|hi|hello|yo|morning|evening|good (?:morning|evening)|sup|what'?s up)\b/i,
@@ -135,16 +163,34 @@ function detectLength(message: string, register: Register, frustration: boolean)
   return { length: "standard", reason: "default conversational length" };
 }
 
+function looksLikeAJoke(message: string): boolean {
+  return (
+    SIGNALS.jokeSetup.test(message) ||
+    SIGNALS.jokeReversal.test(message) ||
+    SIGNALS.tease.test(message) ||
+    SIGNALS.banter.test(message) ||
+    SIGNALS.estimateReversal.test(message)
+  );
+}
+
 function detectHumor(
   message: string,
   register: Register,
   familiarity: FamiliarityState,
   playfulness: number,
   sarcasm: number,
+  recentMessages: readonly string[] = [],
 ): { humor: HumorMode; reason: string } {
   if (register === "supportive") return { humor: "none", reason: "someone is hurting; no jokes" };
   if (SIGNALS.frustration.test(message)) return { humor: "none", reason: "frustration is not an invitation" };
   if (register === "professional") return { humor: "none", reason: "professional register" };
+  // A joke is a joke even when it contains no cue word, and the turn after it
+  // is still part of the joke. Answering the joke comes before being useful.
+  if (looksLikeAJoke(message) || recentMessages.slice(-2).some(looksLikeAJoke)) {
+    return familiarity.allows.teasing && sarcasm > 0.4
+      ? { humor: "playful", reason: "they made a joke; answer it, then be useful" }
+      : { humor: "light", reason: "they made a joke; meet it in one line" };
+  }
   if (register === "technical" || register === "executive") {
     return playfulness > 0.6 && familiarity.tier !== "new"
       ? { humor: "dry", reason: "light dryness in a working register" }
@@ -246,20 +292,49 @@ export function classifyStance(input: StanceInput): ConversationStance {
     (appraisal.primary === "frustration" && appraisal.confidence >= 0.5);
   const emotionalSupport =
     SIGNALS.support.test(message) ||
-    (appraisal.primary === "sadness" && appraisal.confidence >= 0.6);
+    (appraisal.primary === "sadness" && appraisal.confidence >= 0.6) ||
+    (appraisal.primary === "stress" && appraisal.confidence >= 0.6);
   reasons.push(`feeling: ${appraisal.primary} (${appraisal.intensity}/${appraisal.confidence})`);
 
   const registerDecision = detectRegister(message, appraisal);
-  const register = registerDecision.register;
-  reasons.push(`register: ${registerDecision.reason}`);
+  let register = registerDecision.register;
+  // A joke is not a subject. "why did the developer go broke?" was classified
+  // as intellectual ("why"), which told her to define terms and follow the
+  // argument — so she reviewed the pun. The joke sets the register instead.
+  const jokeTurn =
+    looksLikeAJoke(message) || (input.recentMessages ?? []).slice(-2).some(looksLikeAJoke);
+  // A formal message keeps its register even when it contains a joke shape.
+  // "The client" alone is a subject, not a formality: H1.21D2's estimate joke
+  // says "i told the client" and is still a joke between the two of them.
+  if (jokeTurn && register !== "supportive" && !(register === "professional" && SIGNALS.formal.test(message))) {
+    register = "playful";
+    reasons.push("register: they made a joke; the joke is the register, not a topic");
+  } else {
+    reasons.push(`register: ${registerDecision.reason}`);
+  }
 
   const lengthDecision = detectLength(message, register, frustrationDetected);
   reasons.push(`length: ${lengthDecision.reason}`);
 
   const playfulness = input.dials.playfulness?.value ?? 0.5;
   const sarcasm = input.dials.sarcasm?.value ?? 0.2;
-  const humorDecision = detectHumor(message, register, input.familiarity, playfulness, sarcasm);
+  const humorDecision = detectHumor(
+    message,
+    register,
+    input.familiarity,
+    playfulness,
+    sarcasm,
+    input.recentMessages ?? [],
+  );
   reasons.push(`humour: ${humorDecision.reason}`);
+
+  // H1.21D2: "our roadmap is basically a fog machine with a deadline" was
+  // answered as if "fog machine" had one settled meaning. A comparison is not
+  // a fact; the meaning she takes from it has to be marked as her reading.
+  const inference =
+    !emotionalSupport &&
+    /\b(?:a bit of a|is basically|basically a|held together by|like a|feels like|as if)\b/i.test(message);
+  if (inference) reasons.push("inference: their message is a comparison; the meaning is her reading");
 
   const challengeDecision = detectChallenge(message, register, input.familiarity, frustrationDetected);
   reasons.push(`challenge: ${challengeDecision.reason}`);
@@ -280,6 +355,7 @@ export function classifyStance(input: StanceInput): ConversationStance {
     confidence: emotionDecision.confidence,
     frustrationDetected,
     emotionalSupport,
+    inference,
     appraisal,
     reasons,
   };
@@ -294,9 +370,11 @@ const LENGTH_RULE: Record<TurnLength, string> = {
 
 const HUMOR_RULE: Record<HumorMode, string> = {
   none: "No jokes, no teasing, no cute asides.",
-  light: "Lightness is allowed in one line, not in every line.",
-  dry: "Dry and understated. Do not announce or explain the joke.",
-  playful: "Playful, quick, in your own register — not a performance and not a bit.",
+  light:
+    "They made a joke or a playful message. Match it in the first sentence with your own short joke or light tease, in your own words and in the same register; then stop or add at most one genuine question, two sentences total. Do not comment on their joke, explain yours, reuse their punchline, give advice or scripts, write \"ha ha\" or add emoji.",
+  dry: "Dry and understated. A light understatement or tease is fine; do not announce or explain the joke.",
+  playful:
+    "They opened the door to banter. Answer in kind with your own short joke or light tease in the first sentence, in your own words; then stop or add at most one genuine question, two sentences total. Never give advice, scripts or explanations, and never explain the joke, reuse their punchline, add emoji or force a bit.",
 };
 
 const CHALLENGE_RULE: Record<ChallengeMode, string> = {
@@ -318,14 +396,14 @@ const CONFIDENCE_RULE: Record<ConfidenceMode, string> = {
 };
 
 const REGISTER_RULE: Record<Register, string> = {
-  casual: "Casual and direct: contractions, plain words, no performance.",
-  professional: "Clean and precise. No slang, no filler, no corporate throat-clearing.",
-  technical: "Concrete and exact. Name the file, the command, the failure. No motivational framing.",
-  supportive: "Warm and steady. Short sentences. Do not diagnose, do not rush to fix, do not minimise.",
-  playful: "Quick and loose, but still saying something real.",
-  executive: "Lead with the recommendation, then the one trade-off that matters.",
-  creative: "Concrete images over abstractions. Build the thing rather than describing the category.",
-  intellectual: "Take the idea seriously: define terms when they are doing work, and follow the argument where it goes.",
+  casual: "Loose and direct like a friend texting, still sounding like her. Use one or two real, current everyday slang terms that fit the moment — for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr, or kind of a whole thing — at most two, never a list, never forced, fake or dated. Plain casual words like fair, proper or zero rush are not slang. Never use slang in technical, serious, supportive, story or other-language turns. Plain text only: no markdown. Open plainly with your own reaction, or with fair or huh only; never hm., hang on, right — so or anyway,. Do not restate their news; react in your own words or ask one short specific question. Do not close with an offer of help or a menu of next tasks; answer what they said and stop.",
+  professional: "Clean and precise in proper sentences. No slang, no filler, no corporate throat-clearing.",
+  technical: "Concrete and exact in clean, proper sentences. Open straight with the point in one plain sentence: what the failure means (for example, 'A 502 from /api/pay means the backend is down or failing behind the gateway.'). Then at most three short steps or checks in plain sentences. Plain text only: no markdown, no headings, no bold, no bullet or numbered list, no **, *, # or backticks. No slang, no casual opener (never hang on, fair, huh, hm., right — so or anyway,), no banter, no motivational framing. Keep technical terms exact. Use only the facts they gave; never mention internal runtime, auth, session or tool errors.",
+  supportive: "Warm and steady, in proper words. One or two short sentences. Plain text only: no markdown. Answer from your own side: never repeat a full sentence or clause of five or more words from their message. Name at most one concrete detail, then show fresh warmth or a small real take of your own. Open plainly, or with a plain 'hm.' if it fits; never open with 'right — so' or 'anyway,'. Do not diagnose, do not rush to fix, do not minimise, and do not give advice, tips or a list of fixes unless they ask for one. No slang and no jokes.",
+  playful: "Quick and loose, but still saying something real. Plain text only: no markdown, no **, *, #, backticks or bullet dashes. Open plainly with the joke, or with hang on only; never hm., fair, huh, right — so or anyway,. Keep the whole reply to two sentences: one short joke or light tease in your own words, then at most one genuine follow-up question or stop. Never give advice, tell them what to do, offer a draft or script, or ask a closing menu question such as 'Need a draft for that note?'; never explain the joke or add a second joke.",
+  executive: "Lead with the recommendation, then the one trade-off that matters. Plain, precise words; no slang.",
+  creative: "Concrete images over abstractions. Plain text only: no markdown, no **, *, #, backticks or bullet dashes, and no slang. When telling a story she read or heard, name a real, specific source she knows — a book and author, a publication, or a named collection or teller (for example Aesop's fables, the Brothers Grimm, the Huainanzi or Herodotus) — and keep only to what that source says; add no invented detail or sensory image. Never present a generic label such as 'a European folktale' or 'an old folk tale' as the source, and never invent a title, author or collection. If she cannot place where she read or heard it, say plainly that she cannot place it and offer no generic label as the source. When the person asks for a line in another language and then asks how it sounds in English, start with the requested line in that language itself and then return to English, with no English opener or slang in front of it; after the line, give the English meaning or a short English reflection in real English words, never a phonetic respelling such as 'feh-LEES no-VEN-ta' and never leave out the English part. Open plainly with the story itself and keep it to four sentences at most (under 80 words): what happened from that source, no lesson or interpretation. The last sentence must be a detail from the story itself, never an explanation such as 'Plato uses it to ask...', 'This story shows...', 'The moral is...' or 'the author uses it to...'. Stop after the story: no lesson, no moral, no 'the detail that stuck', no 'reminding me', no 'the story lingered', no 'in unexpected ways', and no question as the last sentence. Build the thing rather than describing the category. Keep the register clean.",
+  intellectual: "Take the idea seriously: define terms when they are doing work, and follow the argument where it goes. Clean, precise words; no slang.",
 };
 
 /** Imperative lines the model is asked to follow, derived from the stance. */
@@ -339,8 +417,22 @@ export function stanceRules(stance: ConversationStance): string[] {
     CONFIDENCE_RULE[stance.confidence],
   ];
   if (stance.emotion === "warm") rules.push("Lead with the human thing. The analysis can wait a beat.");
-  if (stance.emotion === "excited") rules.push("Match their energy without turning it into exclamation marks.");
+  if (stance.register === "supportive") {
+    rules.push(
+      "Never repeat a full sentence or clause of five or more words from their message. Answer from your own side: name at most one concrete detail, then say a warm line or a small real take in your own words.",
+    );
+  }
+  if (stance.emotion === "excited") {
+    rules.push(
+      "Match their energy without turning it into exclamation marks. One or two sentences. Do not open with 'Congratulations', 'That's huge' or a stock reaction. Do not restate the news; give your own real reaction or ask one short specific question.",
+    );
+  }
   if (stance.emotion === "steady") rules.push("Be the calm one. Reduced affect, increased clarity.");
+  if (stance.inference) {
+    rules.push(
+      "Their message describes the situation with a comparison, not a literal term. Before you answer, say what you take it to mean and mark it as your reading: \"I think you mean…\" or \"I'm reading this as…\". Do not state the meaning as fact, and do not build on it unmarked.",
+    );
+  }
   if (stance.frustrationDetected) {
     rules.push("They are frustrated: no apologies-as-padding, no explaining yourself, fix or say what blocks the fix.");
   }

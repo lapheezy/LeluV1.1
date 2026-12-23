@@ -44,10 +44,24 @@ const code = (path: string) => readFileSync(path, "utf8");
 /** Configuration a build may receive: names, URLs — never a credential. */
 const NON_SECRET = /(_MODEL|_BASE_URL|_URL)$/;
 
+// Server-only deployment workflows: these SSH to the VPS to write its env or
+// TLS files. They never build a client bundle, so a secret in their env cannot
+// be compiled into the page. The guard below keeps that true.
+const SERVER_ONLY_WORKFLOWS = new Set(
+  readdirSync(".github/workflows").filter((name) => /^contabo-.*\.ya?ml$/.test(name)),
+);
+
 test("no workflow hands a provider credential to a build", () => {
   const dir = ".github/workflows";
   for (const file of readdirSync(dir).filter((name) => /\.ya?ml$/.test(name))) {
     const text = code(join(dir, file));
+    if (SERVER_ONLY_WORKFLOWS.has(file)) {
+      assert.ok(
+        !/(vite build|npm run build|bun run build|cap sync|cap add|upload-pages-artifact)/.test(text),
+        `${file}: a server-only workflow must not build a client`,
+      );
+      continue;
+    }
     for (const match of text.matchAll(/^\s*([A-Z][A-Z0-9_]*)\s*:\s*\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}/gm)) {
       const [, envName, secretName] = match;
       assert.ok(

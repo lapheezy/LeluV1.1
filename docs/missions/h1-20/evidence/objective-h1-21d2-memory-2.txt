@@ -1,0 +1,13 @@
+Second pass, diagnosis only. Do not edit any file. Reply with at most 250 words.
+
+Your first pass named the right areas and two of its claims were wrong. Freebuff checked the code:
+- extractLingo does NOT leave quotes in the term. The `QUOTED` regex captures the text inside the quotes, so "gaffer-taped" and 'duct-taped' both arrive clean. The single-quoted term is missed for a different reason.
+- observeLingo does NOT ignore an empty meaning. It accepts a meaning; the conversation path simply never passes one. Read the call site: `profile.observeLingo(term, at)` in observeTurn.
+
+Answer these four questions, with the function or line for each:
+1. Why is a single-quoted term not stored, when a double-quoted one is?
+2. Where is the meaning in the sentence "when i say gaffer-taped, i mean fragile but still working", and why does it never reach the store?
+3. The user corrects: "no — i meant sick as in broken, not sick as in good." What does the current code do with that, and what is missing?
+4. A term taught once must be usable in a later turn of the SAME conversation, and must NOT appear in an unrelated conversation. Which condition in VoiceComposer decides that today, and what is the smallest change that satisfies both halves without lowering the global durability threshold?
+
+No code. No plan for a new module. Name the mechanism.

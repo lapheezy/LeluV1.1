@@ -84,12 +84,23 @@ export default class BrowserTool {
    */
   static looksLikeBrowseRequest(input: string): boolean {
     const text = input.toLowerCase();
+    // A negated action is not a request to browse. The self-initiated
+    // instruction says "do not open with 'Congrats'" and also mentions the
+    // person's "website"; the old any-word-anywhere check opened the in-app
+    // Browser over the chat with the whole instruction as its address.
+    if (/\b(?:do not|don't|never|not)\s+(?:open|browse|visit|go to|navigate to|load|show me|read)\b/.test(text)) {
+      return false;
+    }
     const action =
-      /(^|\s)(open|browse|visit|go to|navigate to|load|show me|read|look up the (page|site|website))\b/.test(
-        text,
-      );
-    const target = /(website|web ?site|page|url|link|browser|http)/.test(text);
-    return action && target;
+      "(?:open|browse|visit|go to|navigate to|load|show me|read|look up the (?:page|site|website))";
+    const target =
+      "(?:website|web ?site|page|url|link|browser|https?:\\/\\/|www\\.|[a-z0-9-]+\\.(?:com|org|net|io|dev|ai|co))";
+    // The action and its target must sit in the same clause, not anywhere in
+    // a long instruction that happens to contain both words.
+    return (
+      new RegExp(`(^|\\s)${action}\\b[^.!?\\n]{0,60}\\b${target}`).test(text) ||
+      new RegExp(`\\b${target}[^.!?\\n]{0,40}\\b${action}\\b`).test(text)
+    );
   }
 
   /**

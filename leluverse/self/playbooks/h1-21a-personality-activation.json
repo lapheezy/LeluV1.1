@@ -1,0 +1,41 @@
+{
+  "id": "h1-21a-personality-activation",
+  "title": "Measure agent development honestly, before claiming it works",
+  "why": "H1.21A wired reflection into the cognitive loop, built role scenarios and put proposals in the Agents panel. The first real before/after measurement (65 provider calls, two answers per cell) showed the authored envelope carries the effect and the earned-trait line does not: safety +0.000, coordination −0.059, relational −0.041 against the envelope control. The procedure below is how that number was produced and how to reproduce or disprove it. The rule it enforces: develop minus envelope, never developed minus baseline, and never a mock presented as behavioural proof.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "activity",
+      "title": "Watch a real reflection run",
+      "kind": "note",
+      "why": "CognitiveLoop.runOnce() calls AgentReflectionScheduler; it reflects at most 3 agents, only ones with >=2 new observations, not inside the 6h floor or the daily ceiling of 3, and never an agent with 4+ pending proposals. A quiet cycle prints nothing — that is a refusal, not a fault."
+    },
+    {
+      "id": "unit",
+      "title": "Run the activation tests",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/agent-personality-h1-21a.test.ts — 25 tests: the no-promotion invariant, every scheduler refusal, persistence across a restart, identity immutability plus the deliberate re-baseline, cross-agent isolation, knowledge transfer and the prompt conditions."
+    },
+    {
+      "id": "measure",
+      "title": "Run the three-condition behavioural proof",
+      "kind": "tsx",
+      "script": "scripts/h121a-behavioral-proof.ts",
+      "args": ["--budget=90", "--reps=2"],
+      "spend": 1,
+      "why": "Real Groq calls (GROQ_API_KEY_1..3), paced under the 8000 tokens/minute ceiling. Writes docs/missions/evidence/h1.21a-behavioral-proof.json with every raw answer. Read developed vs envelope; a positive earned delta is the only thing that counts as development."
+    },
+    {
+      "id": "review",
+      "title": "Decide a proposal as the owner",
+      "kind": "note",
+      "why": "Agents panel -> select an agent -> Development. Evidence and contradictions are shown per proposal; Accept, Reject and Restore call the engine, and an acceptance is the only path to promotion. Verified in the running app on 2026-12-08 (revision 0 -> 1, Synthesis emerging, by owner)."
+    },
+    {
+      "id": "record",
+      "title": "Write the verdict as measured",
+      "kind": "note",
+      "why": "docs/missions/MISSION-H1.21A-PERSONALITY-ACTIVATION.md reports FAIL on 'measurably improve' and says why. Do not restate the number as a pass because the mechanism works: the mechanism is not the claim."
+    }
+  ]
+}

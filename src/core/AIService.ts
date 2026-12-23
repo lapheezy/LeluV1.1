@@ -28,12 +28,33 @@ import {
   type CapabilityResult,
 } from "./native";
 import type { AIRequest, AIResponse, MediaAttachment, ToolLifecycleEvent } from "../providers/AIProvider";
+
+export interface ReplyCheckRecord {
+  conversationId: string | null;
+  limit: string;
+  block: string;
+  first: string;
+  firstVerdict: ReplyVerdict;
+  final: string;
+  finalVerdict: ReplyVerdict;
+  regenerated: boolean;
+  correction: string | null;
+  provider: string;
+  at: number;
+}
 import { fitPlannerPrompt } from "./agentic/PlannerContextBudget";
 import type { AIIntent } from "./router/AIIntent";
 import type { ReasoningResult } from "./reasoning/ReasoningEngine";
 import type { Plan } from "./planning/PlanningEngine";
 import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
 import { currentSessionId } from "./memory/MemorySovereignty";
+import { composeVoice, NEW_THREAD_MOVES } from "./identity/voice/VoiceComposer";
+import { constraintBlock } from "./identity/voice/ConstraintLedger";
+import { answerWithCheck, bannedOpener, isOtherLanguageRequest, limitFromConstraintBlock, limitHeld, movesToAvoid, stripReplyMarkdown, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
+import { appraise } from "./identity/voice/EmotionAppraisal";
+import { classifyStance } from "./identity/voice/ConversationStance";
+import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
+import LinguisticProfile from "./identity/voice/LinguisticProfile";
 import { resolveTurnHistory } from "./memory/SharedWindowAdapter";
 import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration";
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
@@ -362,17 +383,354 @@ export default class AIService {
    * had no reply to attach to, and the chat looked as if it never finished.
    * The same channel and shape as every other reply; returns its id.
    */
+  /**
+   * COMPOSE A TURN SHE STARTS (H1.21F, WP01/WP04).
+   *
+   * An opening line, or the continuation spoken after the person restores an
+   * earlier conversation, has to come from her model through the same path a
+   * reply does: MemoryBridge.enrich (recall, voice, live state) and then
+   * AIRuntime.process (the real provider chain). H1.21E assembled the opening
+   * from stored records and dispatched an event nobody listened to, so the
+   * restore ended with no model call at all.
+   *
+   * The instruction is INTERNAL: it is not recorded as the person's turn and
+   * its text is never stored in the conversation. Only the composed line is
+   * returned, and the caller appends it as her message. Tools stay off — this
+   * is a sentence in an existing conversation, not a task run.
+   */
+  public async speakInConversation(input: {
+    instruction: string;
+    history?: ReadonlyArray<{ role: "user" | "assistant"; content: string }>;
+    conversationId?: string;
+    purpose: "opening" | "continuation";
+    /** A brand-new thread may only open with hm., huh or hang on. */
+    newThread?: boolean;
+  }): Promise<{
+    text: string;
+    provider: string;
+    model: string;
+    latencyMs: number;
+    usage: unknown;
+    failed: boolean;
+  }> {
+    const instruction = input.instruction.trim();
+    if (!instruction) throw new Error("speakInConversation needs an instruction.");
+    // HER VOICE, composed for this sentence. The provider reads it through
+    // leluSystemPrompt(request), so the line is written in her identity, not
+    // in whatever house style the chosen model has.
+    let voice: string | undefined;
+    let openingMoves: string[] = [];
+    try {
+      const profile = LinguisticProfile.getInstance().getState();
+      openingMoves = profile.expressions
+        .filter(
+          (item) =>
+            item.adopted &&
+            item.status !== "retired" &&
+            (item.kind === "reaction" || item.kind === "transition"),
+        )
+        .map((item) => item.text)
+        .filter((move) => bannedOpener(move) === null);
+      if (input.newThread) {
+        openingMoves = openingMoves.filter((move) => NEW_THREAD_MOVES.includes(move));
+      }
+      voice = composeVoice({
+        prompt: instruction,
+        recentMessages: [...(input.history ?? [])],
+        purpose: input.purpose,
+        newThread: input.newThread,
+      }).text;
+    } catch {
+      voice = undefined;
+    }
+    const request: AIRequest = {
+      messages: [...(input.history ?? []).map((turn) => ({ role: turn.role, content: turn.content })), { role: "user", content: instruction }],
+      prompt: instruction,
+      timestamp: Date.now(),
+      ...(voice ? { voice } : {}),
+      // The grounded record travels as context, already quoted. MemoryBridge's
+      // full enrichment (archive search, reflection, project sweep) is skipped
+      // here on purpose: it measured ~30 s on this build, and an opening line
+      // that arrives after the provider timeout does not exist. What must be
+      // real is the model and her identity, and both are.
+      context: `## Records for this sentence\nThese are the only facts you may use.\n${instruction}`,
+      ...(input.conversationId ? { conversationId: input.conversationId } : {}),
+    };
+    const startedAt = Date.now();
+    const response = await this.runtime.process(request);
+    const failed = response.provider === "offline" || response.metadata?.success === false;
+    let text = response.text;
+    let provider = response.provider;
+    let model = response.model;
+    const recentAssistantTurns = [...(input.history ?? [])]
+      .filter((turn) => turn.role === "assistant")
+      .map((turn) => turn.content)
+      .slice(-4);
+    const avoidMoves = movesToAvoid(recentAssistantTurns, openingMoves);
+    const availableMoves = openingMoves.filter((move) => !avoidMoves.has(move));
+    const voiceContext = { preferMove: false, moves: availableMoves };
+    const verdict = voiceHeld(text, voiceContext);
+    if (!verdict.pass && text.trim()) {
+      try {
+        const retry = await this.runtime.process({
+          ...request,
+          messages: [...request.messages, { role: "user", content: voiceCorrection(verdict.reason, availableMoves) }],
+        });
+        if (retry.text.trim() && voiceHeld(retry.text, voiceContext).pass) {
+          text = retry.text;
+          provider = retry.provider;
+          model = retry.model;
+        }
+      } catch {
+        /* keep the first line when the retry cannot run */
+      }
+    }
+    return {
+      text: stripReplyMarkdown(text),
+      provider,
+      model,
+      latencyMs: response.processingTime || Date.now() - startedAt,
+      usage: (response.metadata?.usage as unknown) ?? null,
+      failed,
+    };
+  }
+
   public deliverReply(text: string, conversationId?: string, provider = "orchestrator"): string {
     const id = crypto.randomUUID();
     if (conversationId) bindMessage(id, conversationId);
-    this.emitMessage({ id, role: "assistant", text, timestamp: Date.now(), provider, ...(conversationId ? { conversationId } : {}) });
+    this.emitMessage({ id, role: "assistant", text: stripReplyMarkdown(text), timestamp: Date.now(), provider, ...(conversationId ? { conversationId } : {}) });
     return id;
   }
 
+  /** The reply check of the last turn, per conversation (H1.21D4). */
+  private readonly lastReplyChecks = new Map<string, ReplyCheckRecord>();
+
+  /** Both replies, both verdicts and the reason, as the turn left them. */
+  public getLastReplyCheck(conversationId?: string): ReplyCheckRecord | null {
+    return this.lastReplyChecks.get(conversationId ?? "chat:unscoped") ?? null;
+  }
+
+  /**
+   * THE ONE PLACE A REPLY IS CHECKED AGAINST ITS CONVERSATION'S LIMIT.
+   *
+   * The limit comes from the constraint block of this conversation (the same
+   * block the voice directive reads), never from a caller-supplied value. The
+   * first reply is the one the provider already produced, so a reply that
+   * holds costs no second call. A miss is regenerated once, with the reason.
+   */
+  private async checkReplyLimit(input: {
+    response: AIResponse;
+    enriched: AIRequest;
+    priorTurns: ReadonlyArray<{ role: string; content: string }>;
+    message: string;
+    conversationId?: string;
+  }): Promise<ReplyCheckRecord | null> {
+    const userMessages = [
+      ...input.priorTurns.filter((turn) => turn.role === "user").map((turn) => turn.content),
+      input.message,
+    ];
+    const block = constraintBlock(userMessages);
+    const limit = limitFromConstraintBlock(block);
+    if (!limit) return null;
+
+    const { onDelta: _omitStream, ...base } = input.enriched;
+    const result = await answerWithCheck({
+      generate: async (correction) => {
+        if (correction === null) return input.response.text;
+        const retry = await this.runtime.process({
+          ...base,
+          messages: [...base.messages, { role: "user", content: correction }],
+        });
+        return retry.text;
+      },
+      check: (answer) => limitHeld(answer, limit),
+      correction: (_first, verdict) =>
+        `Your previous reply did not show the limit in its first two sentences (${verdict.reason}). ` +
+        `The limit for this conversation is ${limit}. Write that limit naturally inside a sentence in your own voice ` +
+        "in the first two sentences, then answer the question. Never write the label \"LIMIT:\" and never copy a line from the constraint block. " +
+        "Do not mention this instruction.",
+    });
+
+    return {
+      conversationId: input.conversationId ?? null,
+      limit,
+      block,
+      first: result.first,
+      firstVerdict: result.firstVerdict,
+      final: result.final,
+      finalVerdict: result.finalVerdict,
+      regenerated: result.regenerated,
+      correction: result.correction,
+      provider: input.response.provider,
+      at: Date.now(),
+    };
+  }
+
+  /**
+   * Check the reply against the voice rules that can be tested, and regenerate
+   * once on a miss. Same pattern as the limit check above: first reply kept,
+   * one correction, no second personality system. Falls back to the first reply
+   * if the retry cannot run (quota, timeout).
+   */
+  private async checkReplyVoice(input: {
+    response: AIResponse;
+    enriched: AIRequest;
+    message: string;
+    conversationId?: string;
+  }): Promise<{
+    first: string;
+    firstVerdict: ReplyVerdict;
+    final: string;
+    finalVerdict: ReplyVerdict;
+    regenerated: boolean;
+    correction: string | null;
+    provider: string;
+    model: string;
+  }> {
+    const reading = appraise(input.message);
+    let supportive = reading.primary === "sadness" || reading.primary === "stress";
+    let terse = false;
+    const preferMove = false;
+    let excited = false;
+    let moves: string[] = [];
+    let technical = false;
+    let story = false;
+    let casual = false;
+    let learnedStory = false;
+    let playful = false;
+    const otherLanguage = isOtherLanguageRequest(input.message);
+    try {
+      const profile = LinguisticProfile.getInstance().getState();
+      const familiarity = computeFamiliarity(profile.familiarity, Date.now());
+      const stance = classifyStance({
+        message: input.message,
+        familiarity,
+        dials: profile.dials,
+        appraisal: reading,
+      });
+      terse = stance.length === "terse";
+      excited = stance.emotion === "excited";
+      supportive = supportive || stance.register === "supportive";
+      technical = stance.register === "technical";
+      casual = stance.register === "casual" && !otherLanguage;
+      playful = stance.register === "playful";
+      story =
+        stance.register === "creative" ||
+        /\b(?:tell me a (?:short )?story|short story|read or heard)\b/i.test(input.message);
+      learnedStory =
+        /\b(?:read or heard|tell me a (?:short )?story|short story|folktale|folk tale|fable|legend|myth)\b/i.test(input.message);
+      const noOpenerRegister =
+        otherLanguage ||
+        stance.register === "technical" ||
+        stance.register === "executive" ||
+        stance.register === "professional" ||
+        stance.register === "creative" ||
+        stance.register === "intellectual";
+      moves = noOpenerRegister
+        ? []
+        : profile.expressions
+            .filter(
+              (item) =>
+                item.adopted &&
+                item.status !== "retired" &&
+                (item.kind === "reaction" || item.kind === "transition") &&
+                bannedOpener(item.text) === null &&
+                (stance.register === "supportive"
+                  ? item.text === "hm."
+                  : stance.register === "playful"
+                    ? item.text === "hang on"
+                    : stance.register === "casual"
+                      ? item.text !== "hm." && item.text !== "hang on"
+                      : false),
+            )
+            .map((item) => item.text);
+    } catch {
+      /* the checks still run without stance */
+    }
+    const recentAssistantTurns = [...(input.enriched.messages ?? [])]
+      .filter((message) => message.role === "assistant" && typeof message.content === "string")
+      .map((message) => (typeof message.content === "string" ? message.content : ""))
+      .filter((content) => content.trim().length > 0)
+      .slice(-4);
+    const avoidMoves = movesToAvoid(recentAssistantTurns, moves);
+    const availableMoves = moves.filter((move) => !avoidMoves.has(move));
+    let selfInitiatedThread = false;
+    if (input.conversationId) {
+      try {
+        selfInitiatedThread = (MultiChatStore.getInstance().get(input.conversationId)?.tags ?? []).includes(
+          "self-initiated",
+        );
+      } catch {
+        /* the checks still run without the conversation store */
+      }
+    }
+    const voiceContext = {
+      supportive,
+      message: input.message,
+      terse,
+      preferMove,
+      excited,
+      selfInitiatedThread,
+      technical,
+      story,
+      learnedStory,
+      casual,
+      otherLanguage,
+      playful,
+      slangBanned: supportive || technical || story || otherLanguage,
+      moves: availableMoves,
+    };
+    const first = input.response.text;
+    const firstVerdict = voiceHeld(first, voiceContext);
+    if (firstVerdict.pass) {
+      return {
+        first,
+        firstVerdict,
+        final: first,
+        finalVerdict: firstVerdict,
+        regenerated: false,
+        correction: null,
+        provider: input.response.provider,
+        model: input.response.model,
+      };
+    }
+    const correction = voiceCorrection(firstVerdict.reason, availableMoves);
+    const { onDelta: _omitStream, ...base } = input.enriched;
+    try {
+      const retry = await this.runtime.process({
+        ...base,
+        messages: [...base.messages, { role: "user", content: correction }],
+      });
+      const finalVerdict = voiceHeld(retry.text, voiceContext);
+      return {
+        first,
+        firstVerdict,
+        final: retry.text,
+        finalVerdict,
+        regenerated: true,
+        correction,
+        provider: retry.provider ?? input.response.provider,
+        model: retry.model ?? input.response.model,
+      };
+    } catch {
+      return {
+        first,
+        firstVerdict,
+        final: first,
+        finalVerdict: firstVerdict,
+        regenerated: false,
+        correction: null,
+        provider: input.response.provider,
+        model: input.response.model,
+      };
+    }
+  }
+
   private emitMessage(message: AIMessageEvent): void {
+    const clean = message.role === "assistant" ? { ...message, text: stripReplyMarkdown(message.text) } : message;
     for (const listener of this.messageListeners) {
       try {
-        listener(message);
+        listener(clean);
       } catch (error) {
         console.error("[AIService] message listener threw (contained)", error);
       }
@@ -382,9 +740,10 @@ export default class AIService {
   private emitStream(id: string, text: string, conversationId?: string): void {
     // T5: stream event emitted to all listeners.
     latencyMark("T5");
+    const clean = stripReplyMarkdown(text);
     for (const listener of this.streamListeners) {
       try {
-        listener({ id, text, conversationId });
+        listener({ id, text: clean, conversationId });
       } catch (error) {
         console.error("[AIService] stream listener threw (contained)", error);
       }
@@ -998,8 +1357,89 @@ export default class AIService {
       // and the reply is unchanged — at most one continuation every few
       // turns, never a generic offer of help.
       let replyText = response.text;
+      let replyProvider = response.provider;
       const responseIsReal =
         response.provider !== "offline" && response.metadata?.success !== false;
+
+      // THE LIMIT IS CHECKED, NOT HOPED FOR (H1.21D4).
+      //
+      // The directive asks for the conversation's limit in the first two
+      // sentences, and a fresh six-turn run still dropped it on half the
+      // turns. Here the reply itself is tested against the LIMIT line of
+      // THIS conversation's own constraint block. A miss regenerates that
+      // one reply inside the same turn, with the failure named; the first
+      // reply and both verdicts stay in the record. A passing reply costs
+      // no extra call. No account, session or credential is read here.
+      if (responseIsReal) {
+        try {
+          const check = await this.checkReplyLimit({
+            response,
+            enriched,
+            priorTurns,
+            message,
+            conversationId: options?.conversationId,
+          });
+          if (check) {
+            replyText = check.final;
+            this.lastReplyChecks.set(options?.conversationId ?? "chat:unscoped", check);
+            trace.record(
+              "RESPONSE",
+              check.regenerated
+                ? `limit check: first reply missed (${check.firstVerdict.reason}) — regenerated once, final ${check.finalVerdict.pass ? "holds" : "still misses"} "${check.limit}"`
+                : `limit check: first reply held "${check.limit}" — no regeneration`,
+              {
+                limit: check.limit,
+                limitSource: "constraint block of this conversation",
+                firstPass: check.firstVerdict.pass,
+                firstReason: check.firstVerdict.reason,
+                regenerated: check.regenerated,
+                finalPass: check.finalVerdict.pass,
+                finalReason: check.finalVerdict.reason,
+                correction: check.correction,
+              },
+            );
+          }
+        } catch (error) {
+          console.warn("[AIService] Reply limit check failed (contained)", error);
+        }
+        // THE VOICE IS CHECKED, NOT HOPED FOR. A fallback engine that opens
+        // with "That's huge", says "congrats", offers a menu of next tasks, or
+        // gives a list of fixes for a bad day gets one correction. The first
+        // reply and both verdicts stay in the trace.
+        try {
+          const voiceCheck = await this.checkReplyVoice({
+            response: { ...response, text: replyText },
+            enriched,
+            message,
+            conversationId: options?.conversationId,
+          });
+          if (voiceCheck.regenerated) {
+            replyText = voiceCheck.final;
+            replyProvider = voiceCheck.provider;
+            trace.record(
+              "RESPONSE",
+              `voice check: first reply missed (${voiceCheck.firstVerdict.reason}) — regenerated once, final ${voiceCheck.finalVerdict.pass ? "passes" : "still misses"}`,
+              {
+                firstPass: voiceCheck.firstVerdict.pass,
+                firstReason: voiceCheck.firstVerdict.reason,
+                regenerated: true,
+                finalPass: voiceCheck.finalVerdict.pass,
+                finalReason: voiceCheck.finalVerdict.reason,
+                correction: voiceCheck.correction,
+              },
+            );
+          } else if (!voiceCheck.firstVerdict.pass) {
+            trace.record("RESPONSE", `voice check: first reply missed (${voiceCheck.firstVerdict.reason}) — could not regenerate`, {
+              firstPass: false,
+              firstReason: voiceCheck.firstVerdict.reason,
+              regenerated: false,
+            });
+          }
+        } catch (error) {
+          console.warn("[AIService] Reply voice check failed (contained)", error);
+        }
+      }
+
       try {
         const bridge = TurnBridge.getInstance();
         const decision = turnPreparation?.questioning;
@@ -1018,7 +1458,7 @@ export default class AIService {
         const completion = responseIsReal
           ? bridge.completeTurn({
               message,
-              reply: response.text,
+              reply: replyText,
               ...(options?.conversationId ? { conversationId: options.conversationId } : {}),
               ...(options?.surface ? { surface: options.surface } : {}),
               ...(plan ? { plan } : {}),
@@ -1033,12 +1473,13 @@ export default class AIService {
 
       // RESPONSE-FIRST: emit the message to the UI immediately so the user
       // sees the reply before any memory/cognition work blocks the thread.
+      replyText = stripReplyMarkdown(replyText);
       this.emitMessage({
         id: streamId,
         role: "assistant",
         text: replyText,
         timestamp: Date.now(),
-        provider: response.provider,
+        provider: replyProvider,
         confidence: response.metadata?.confidence as number | undefined,
         reasoning,
         plan,
@@ -1399,6 +1840,12 @@ export default class AIService {
       taskIdOverride?: string;
       onToolEvent?: (event: ToolLifecycleEvent) => void;
     } = {},
+    /**
+     * H1.21: this agent's OWN earned development block, appended to its
+     * system prompt. Passed by AgentRunner, which owns agent lifecycle;
+     * AIService never reads personality storage itself.
+     */
+    development?: string,
   ): Promise<AIResponse> {
     const message = task.trim();
     const events = AgentEventBus.getInstance();
@@ -1424,7 +1871,7 @@ export default class AIService {
       label: `${agent.name}: ${message.slice(0, 90)}`,
     });
 
-    const systemContent = agentSystemPrompt(agent);
+    const systemContent = agentSystemPrompt(agent, development);
     const request: AIRequest = {
       messages: [
         { role: "system", content: systemContent },

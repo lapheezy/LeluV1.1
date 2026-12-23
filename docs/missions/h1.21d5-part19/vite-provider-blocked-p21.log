@@ -1,0 +1,20 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU b0c9ba5 on freebuff/2d4eb23678b614abecb0a95e (development) at 2026-12-17T16:32:16.963Z
+
+  VITE v8.1.5  ready in 1100 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.90.92.222:5173/
+[model broker] openrouter: slot 1 429; trying slot 2 — Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit
+[model broker] REFUSED provider=openrouter model=nvidia/nemotron-3-ultra-550b-a55b:free status=429 bytes=7628 messages=3 toolResults=0 prompt≈1873tok tools≈0tok system=1280tok max_tokens=600 stream=0 error="code=429 | Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit | metadata={"headers":{"X-RateLimit-Limit":""
+[execution] id=unknown-mxrs2k16-1-w6p150 stage=requested path=unknown tool=memory.recall task=curiosity-745109d6-1
+[execution] id=unknown-mxrs2k16-1-w6p150 stage=authorized path=unknown tool=memory.recall task=curiosity-745109d6-1
+[execution] id=unknown-mxrs2k16-1-w6p150 stage=started path=unknown tool=memory.recall task=curiosity-745109d6-1
+[execution] id=unknown-mxrs2k16-1-w6p150 stage=failed path=unknown tool=memory.recall task=curiosity-745109d6-1 outcome=failed durationMs=447 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxrs2ke0-2-ycj9jy stage=requested path=unknown tool=memory.recall task=curiosity-745109d6-recal
+[execution] id=unknown-mxrs2ke0-2-ycj9jy stage=authorized path=unknown tool=memory.recall task=curiosity-745109d6-recal
+[execution] id=unknown-mxrs2ke0-2-ycj9jy stage=started path=unknown tool=memory.recall task=curiosity-745109d6-recal
+[execution] id=unknown-mxrs2ke0-2-ycj9jy stage=succeeded path=unknown tool=memory.recall task=curiosity-745109d6-recal outcome=succeeded durationMs=4
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 194436, Requested 7044. Please try again in 10m39.3
+[model broker] groq: slot 2 429; trying slot 3 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 195210, Requested 6936. Please try again in 15m27.0
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=429 bytes=29638 messages=4 toolResults=0 prompt≈7328tok tools≈0tok system=2110tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 194989, Requested 7044. Please"

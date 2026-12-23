@@ -1,0 +1,100 @@
+--- a/src/app/scene/genesis/conversation/ContinuationRuntime.ts
++++ b/src/app/scene/genesis/conversation/ContinuationRuntime.ts
+@@ -317,7 +317,7 @@
+     const running = this.continuing.get(conversationId);
+     if (running) {
+       const result = await running;
+-      return { ...result, alreadyPresent: true };
++        return { ...result, alreadyPresent: result.ok };
+     }
+     const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));
+     this.continuing.set(conversationId, work);
+--- a/tests/continuation-idempotence-h1-21g-duplicate.test.ts
++++ b/tests/continuation-idempotence-h1-21g-duplicate.test.ts
+@@ -0,0 +1,36 @@
++import { describe, it } from "node:test";
++import assert from "node:assert/strict";
++import { freshConversation } from "./testHelpers";
++import ContinuationRuntime from "../src/app/scene/genesis/conversation/ContinuationRuntime";
++import AIService from "../src/app/scene/genesis/AIService";
++
++describe("ContinuationRuntime idempotence after failed shared promise", () => {
++  it("should not mark a failed continuation as already present on retry", async () => {
++    const { id } = freshConversation();
++    const runtime = ContinuationRuntime.getInstance();
++    const originalSpeak = AIService.getInstance().speakInConversation;
++    // Stub the AI service to always fail
++    AIService.getInstance().speakInConversation = async () => ({
++      text: "",
++      provider: "test-provider",
++      model: "test-model",
++      latencyMs: 1,
++      usage: null,
++      failed: true,
++    });
++    try {
++      const [first, second] = await Promise.all([
++        runtime.continueAfterRestore(id),
++        runtime.continueAfterRestore(id),
++      ]);
++      assert.strictEqual(first.ok, false);
++      assert.strictEqual(second.ok, false);
++      // The second call should report alreadyPresent as false because the
++      // shared promise failed and nothing was written.
++      assert.strictEqual(second.alreadyPresent, false);
++    } finally {
++      // Restore the original method
++      AIService.getInstance().speakInConversation = originalSpeak;
++    }
++  });
++});
+--- a/tests/testHelpers.ts
++++ b/tests/testHelpers.ts
+@@ -0,0 +1,7 @@
++export function freshConversation() {
++  // Generate a unique conversation id for testing purposes.
++  const id = `test-convo-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
++  // No need to prepopulate the store; the runtime will handle missing conversations.
++  return { id };
++}
++
+--- a/tests/continuation-idempotence-h1-21g-idempotence.test.ts
++++ b/tests/continuation-idempotence-h1-21g-idempotence.test.ts
+@@ -0,0 +1,37 @@
++import { describe, it } from "node:test";
++import assert from "node:assert/strict";
++import { freshConversation } from "./testHelpers";
++import ContinuationRuntime from "../src/app/scene/genesis/conversation/ContinuationRuntime";
++import AIService from "../src/app/scene/genesis/AIService";
++
++describe("ContinuationRuntime idempotence after failed shared promise", () => {
++  it("should not mark a failed continuation as already present on retry", async () => {
++    const { id } = freshConversation();
++    const runtime = ContinuationRuntime.getInstance();
++    const originalSpeak = AIService.getInstance().speakInConversation;
++    // Stub the AI service to always fail
++    AIService.getInstance().speakInConversation = async () => ({
++      text: "",
++      provider: "test-provider",
++      model: "test-model",
++      latencyMs: 1,
++      usage: null,
++      failed: true,
++    });
++    try {
++      const [first, second] = await Promise.all([
++        runtime.continueAfterRestore(id),
++        runtime.continueAfterRestore(id),
++      ]);
++      assert.strictEqual(first.ok, false);
++      assert.strictEqual(second.ok, false);
++      // The second call should report alreadyPresent as false because the
++      // shared promise failed and nothing was written.
++      assert.strictEqual(second.alreadyPresent, false);
++    } finally {
++      // Restore the original method
++      AIService.getInstance().speakInConversation = originalSpeak;
++    }
++  });
++});
++

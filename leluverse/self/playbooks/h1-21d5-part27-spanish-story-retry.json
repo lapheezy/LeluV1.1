@@ -1,0 +1,34 @@
+{
+  "id": "h1-21d5-part27-spanish-story-retry",
+  "title": "Run the Part 27 Spanish-English, story-limit and self-started retry checks",
+  "why": "Part 27 catches phonetic Spanish respellings, story length or interpretation endings, and generic story-source labels in code, and retries an offline notice with a probe, a 12 s wait and a fresh context with saved browser storage. The story-source rule requires a real, specific source or an honest admission that she cannot place it; generic labels such as 'a European folktale' fail. The clean3 proof passed the story-source check on Herodotus's Histories; playful-joke was blocked by OpenRouter 429 free-models-per-day and the self-initiated record was a work report, so a clean seven-moment proof still needs a provider window.",
+  "spendsCredits": 2,
+  "steps": [
+    {
+      "id": "checks",
+      "title": "Run typecheck and focused tests",
+      "kind": "note",
+      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/part27-spanish-story-checks.test.ts tests/part26-playful-guard.test.ts tests/part25-close-last-three.test.ts tests/part24-voice-hard-checks.test.ts`. At 4777cea3 and 3d4893b5 focused tests were 12 pass / 0 fail and both typechecks exited 0."
+    },
+    {
+      "id": "probe",
+      "title": "Probe OpenRouter and Groq live once",
+      "kind": "note",
+      "spend": 1,
+      "why": "Call a real small chat completion on each provider and record the exact status. In the 19 December window both OpenRouter and Groq returned 200 (`docs/missions/h1.21d5-part27/probes-clean.log`). Do not start the proof until a provider answers."
+    },
+    {
+      "id": "proof",
+      "title": "Run the seven-moment proof on the default chain",
+      "kind": "note",
+      "spend": 1,
+      "why": "Start Vite with no provider override and no budget overrides (`env -u VITE_DEFAULT_PROVIDER -u VITE_LELU_PROVIDER_RUNG_BUDGET_MS -u VITE_LELU_CHAIN_BUDGET_MS npx vite --host 0.0.0.0 --strictPort --port 5173`). In this sandbox Chromium also needs `LD_LIBRARY_PATH=$HOME/libs/usr/lib/x86_64-linux-gnu` and `FONTCONFIG_FILE` pointing at a fonts.conf with `<dir>$HOME/.fonts</dir>`, or screenshots have no text. Run `LELU_PROOF_PART=27 LELU_PROOF_OUT=docs/missions/h1.21d5-part27 node scripts/h1-21d5/live-proof.mjs`. Offline notices retry with a probe, a 12 s wait and a fresh context, up to four attempts; there is no proof line or round from an offline notice. Open all seven pictures and check the Spanish English meaning, the four-sentence story ending and the real named source (or an honest 'I can't place where I read it' admission; a generic label like 'a European folktale' fails)."
+    },
+    {
+      "id": "suite",
+      "title": "Run the full suite on the final head",
+      "kind": "note",
+      "why": "Run `npm test` on the final head in the main workspace after restoring runtime character files, once the proof is not writing to them. The only failures should be the 3 known Foundry/Genesis ones."
+    }
+  ]
+}

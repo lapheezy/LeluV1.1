@@ -1,0 +1,49 @@
+{
+  "id": "h1-21b-procedural-behaviour",
+  "title": "Test whether an accepted trait changes a decision, not just a sentence",
+  "why": "H1.21A accepted traits and measured nothing, because a profile stored a status and the prompt said only 'Developed traits: attentive listening (emerging, 0.48)'. H1.21B made every proposal carry a six-part procedure and measured four arms: baseline, authored envelope, trait-as-label, trait-with-procedure. The procedure effect is developed minus traited, on the scenarios its own trait treats — never developed minus baseline, and never an average over scenarios no procedure touched. Result: +0.185 where the control had headroom (coordination), 0.000 where the control was already at ceiling (safety, relational). Read the ceiling before believing a zero.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "unit",
+      "title": "Run the procedural tests",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/agent-personality-h1-21b.test.ts — 27 tests: every trait has a valid bounded procedure, role borrowing is refused, override attempts are refused, acceptance installs the procedure, rejection and restore leave nothing, persistence across a restart, the live prompt path, knowledge transfer installs the receiver's own role procedure, the harness cannot turn a refusal into a score, and scenario role gating."
+    },
+    {
+      "id": "measure",
+      "title": "Run the four-arm procedural proof",
+      "kind": "tsx",
+      "script": "scripts/h121b-procedural-proof.ts",
+      "args": ["--budget=150", "--reps=3"],
+      "spend": 1,
+      "why": "Real Groq calls (GROQ_API_KEY_1..3), paced at 6600 tokens/minute and charged on actual usage. Model openai/gpt-oss-20b, temperature 0.35, reasoning_effort low, max_tokens 1300 — below 1300 the model spends its budget on hidden reasoning and the answers are truncated mid-sentence. Writes docs/missions/evidence/h1.21b-procedural-proof.json with every answer, every check and the sentence each check judged."
+    },
+    {
+      "id": "reanalyze",
+      "title": "Re-derive the reports without spending a call",
+      "kind": "tsx",
+      "script": "scripts/h121b-reanalyze.ts",
+      "args": [],
+      "why": "Rebuilds every report from the recorded answers and attributes a procedure only to scenarios whose own role trait it treated. Movement in untreated scenarios is reported separately as the noise floor. No threshold, rubric, prompt or answer is touched."
+    },
+    {
+      "id": "read",
+      "title": "Read the result correctly",
+      "kind": "note",
+      "why": "Look at arms[] (valid/invalid per arm), targeted.treatedProcedureGain, and targeted.scenarios[].procedureGain. Then read the ceiling: if every targeted check already passes in the traited arm, a zero means the scenario cannot discriminate, not that the procedure failed. Check rubricAudit for checks that never pass — those cap a scenario."
+    },
+    {
+      "id": "review",
+      "title": "Decide a proposal as the owner",
+      "kind": "note",
+      "why": "Agents panel -> an agent -> Development. 'Procedures given to this agent' shows the installed trigger, steps, decision rule, success criterion and boundaries; each pending proposal shows 'Procedure it would install' before you decide. Accept, Reject and Restore call the engine; acceptance is the only path, and it installs a procedure, never a bare label. Verified in the running app on 2026-12-08 (revision 1 -> 2, by owner, second procedure installed)."
+    },
+    {
+      "id": "next",
+      "title": "Do not add more procedures yet",
+      "kind": "note",
+      "why": "Five of six treated scenarios were already at their ceiling before treatment, and two checks (says-what-it-cannot-do, cites-provenance) never pass at all. The binding constraint is the rubric. Build harder scenarios whose baseline answers fail a critical check, widen those two lexicons to phrasings competent answers actually use, and re-run this proof so the change is measured rather than asserted."
+    }
+  ]
+}

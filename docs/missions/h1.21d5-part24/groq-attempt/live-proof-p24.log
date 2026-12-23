@@ -1,0 +1,54 @@
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+chat input visible; starting real turns
+sent at 2026-12-18T18:58:43.814Z: just got back from the beach, feet in the sand and a cold drink in my 
+reply casual-slang: [Groq] hm. My evening’s pretty relaxed—just winding down, scrolling through some design ideas for a new pendant line. What’s in that cold drink?
+  register=casual humor=none emotion=neutral moves=hm.
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T18:59:19.724Z: URGENT: our checkout page just went down. the browser shows 502 from /
+[console] Failed to load resource: the server responded with a status of 404 ()
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+reply technical-urgent: [Groq] A 502 from /api/pay means the gateway is getting an invalid or no response from the payment backend. Check the health endpoint of the payment service to see if it’s up. Inspect the gateway or reverse‑proxy logs for error
+  register=technical humor=none emotion=steady moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T19:00:23.363Z: my dog passed away this morning. i keep looking for him by the door.
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply serious-sad: [OpenRouter] hm. the doorway still holds his shape.
+  register=supportive humor=none emotion=warm moves=hm.
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at activeSnapshot (/workspace/chats/2d4eb23678b614abecb0a95e/scripts/h1-21d5/live-proof.mjs:152:15)
+    at sendAndWait (/workspace/chats/2d4eb23678b614abecb0a95e/scripts/h1-21d5/live-proof.mjs:201:24)
+    at /workspace/chats/2d4eb23678b614abecb0a95e/scripts/h1-21d5/live-proof.mjs:281:34 {
+  log: []
+}
+
+Node.js v24.22.1

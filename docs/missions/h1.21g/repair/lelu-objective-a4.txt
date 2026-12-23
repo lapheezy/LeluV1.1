@@ -1,0 +1,7 @@
+Task A, fourth attempt. Your plan and your test are right. The change was refused because of the line range.
+
+THE DEFECT: in src/app/scene/genesis/conversation/ContinuationRuntime.ts, continueAfterRestore has a `running` branch that returns `{ ...result, alreadyPresent: true }`. When the shared promise FAILS, the waiting caller is told a line is already present although nothing was written.
+
+THE EDIT: one line. Find the single line in that `running` branch that contains `alreadyPresent: true`, replace that whole line with `        return { ...result, alreadyPresent: result.ok };`, and set both lineFrom and lineTo to that SAME line number. A range where lineTo is smaller than lineFrom is refused; so is a line number that does not contain the text you are replacing.
+
+THE TEST: append ONE test to tests/continuation-idempotence-h1-21g.test.ts, after the last line of the file, leaving every existing line in place. For an insertion after the last line, set lineFrom and lineTo to the last line number of the file (they must be equal). Use `freshConversation()`, `ContinuationRuntime.getInstance()`, the original `AIService.getInstance().speakInConversation` replaced by a stub that returns text: "", provider: "test-provider", model: "test-model", latencyMs: 1, usage: null, failed: true, then Promise.all of two `continueAfterRestore(id)` calls, then assert both are ok: false and the second has alreadyPresent: false. Restore the original method in a finally block.

@@ -1,0 +1,56 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU d681231 on freebuff/2d4eb23678b614abecb0a95e (development) at 2026-12-18T19:27:07.675Z
+
+  VITE v8.1.5  ready in 952 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.90.92.222:5173/
+[model broker] openrouter: slot 1 429; trying slot 2 — Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit
+[execution] id=unknown-mxtdr1v4-1-szlst2 stage=requested path=unknown tool=memory.recall task=curiosity-3483a2e2-1
+[execution] id=unknown-mxtdr1v4-1-szlst2 stage=authorized path=unknown tool=memory.recall task=curiosity-3483a2e2-1
+[execution] id=unknown-mxtdr1v4-1-szlst2 stage=started path=unknown tool=memory.recall task=curiosity-3483a2e2-1
+[execution] id=unknown-mxtdr1v4-1-szlst2 stage=failed path=unknown tool=memory.recall task=curiosity-3483a2e2-1 outcome=failed durationMs=2702 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtdr4hs-2-kl4qo8 stage=requested path=unknown tool=memory.recall task=curiosity-3483a2e2-recal
+[execution] id=unknown-mxtdr4hs-2-kl4qo8 stage=authorized path=unknown tool=memory.recall task=curiosity-3483a2e2-recal
+[execution] id=unknown-mxtdr4hs-2-kl4qo8 stage=started path=unknown tool=memory.recall task=curiosity-3483a2e2-recal
+[execution] id=unknown-mxtdr4hs-2-kl4qo8 stage=succeeded path=unknown tool=memory.recall task=curiosity-3483a2e2-recal outcome=succeeded durationMs=2170
+[execution] id=unknown-mxtdsa4t-1-eliosz stage=requested path=unknown tool=memory.recall task=curiosity-1f878d36-1
+[execution] id=unknown-mxtdsa4t-1-eliosz stage=authorized path=unknown tool=memory.recall task=curiosity-1f878d36-1
+[execution] id=unknown-mxtdsa4t-1-eliosz stage=started path=unknown tool=memory.recall task=curiosity-1f878d36-1
+[execution] id=unknown-mxtdsa4t-1-eliosz stage=failed path=unknown tool=memory.recall task=curiosity-1f878d36-1 outcome=failed durationMs=2991 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtdsd0e-2-g2tvgx stage=requested path=unknown tool=memory.recall task=curiosity-1f878d36-recal
+[execution] id=unknown-mxtdsd0e-2-g2tvgx stage=authorized path=unknown tool=memory.recall task=curiosity-1f878d36-recal
+[execution] id=unknown-mxtdsd0e-2-g2tvgx stage=started path=unknown tool=memory.recall task=curiosity-1f878d36-recal
+[execution] id=unknown-mxtdsd0e-2-g2tvgx stage=succeeded path=unknown tool=memory.recall task=curiosity-1f878d36-recal outcome=succeeded durationMs=3209
+[execution] id=unknown-mxtdu1wp-1-lxoxt7 stage=requested path=unknown tool=memory.recall task=curiosity-d5ada321-1
+[execution] id=unknown-mxtdu1wp-1-lxoxt7 stage=authorized path=unknown tool=memory.recall task=curiosity-d5ada321-1
+[execution] id=unknown-mxtdu1wp-1-lxoxt7 stage=started path=unknown tool=memory.recall task=curiosity-d5ada321-1
+[execution] id=unknown-mxtdu1wp-1-lxoxt7 stage=failed path=unknown tool=memory.recall task=curiosity-d5ada321-1 outcome=failed durationMs=3706 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtdu5f2-2-xowsfh stage=requested path=unknown tool=memory.recall task=curiosity-d5ada321-recal
+[execution] id=unknown-mxtdu5f2-2-xowsfh stage=authorized path=unknown tool=memory.recall task=curiosity-d5ada321-recal
+[execution] id=unknown-mxtdu5f2-2-xowsfh stage=started path=unknown tool=memory.recall task=curiosity-d5ada321-recal
+[execution] id=unknown-mxtdu5f2-2-xowsfh stage=succeeded path=unknown tool=memory.recall task=curiosity-d5ada321-recal outcome=succeeded durationMs=3087
+[execution] id=unknown-mxtdvpe8-1-wq6y12 stage=requested path=unknown tool=memory.recall task=curiosity-469b5bc5-1
+[execution] id=unknown-mxtdvpe8-1-wq6y12 stage=authorized path=unknown tool=memory.recall task=curiosity-469b5bc5-1
+[execution] id=unknown-mxtdvpe8-1-wq6y12 stage=started path=unknown tool=memory.recall task=curiosity-469b5bc5-1
+[execution] id=unknown-mxtdvpe8-1-wq6y12 stage=failed path=unknown tool=memory.recall task=curiosity-469b5bc5-1 outcome=failed durationMs=2072 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtdvrf2-2-vdl76w stage=requested path=unknown tool=memory.recall task=curiosity-469b5bc5-recal
+[execution] id=unknown-mxtdvrf2-2-vdl76w stage=authorized path=unknown tool=memory.recall task=curiosity-469b5bc5-recal
+[execution] id=unknown-mxtdvrf2-2-vdl76w stage=started path=unknown tool=memory.recall task=curiosity-469b5bc5-recal
+[execution] id=unknown-mxtdvrf2-2-vdl76w stage=succeeded path=unknown tool=memory.recall task=curiosity-469b5bc5-recal outcome=succeeded durationMs=1814
+[execution] id=unknown-mxtdx9an-1-9yyh0l stage=requested path=unknown tool=memory.recall task=curiosity-31ee35d9-1
+[execution] id=unknown-mxtdx9an-1-9yyh0l stage=authorized path=unknown tool=memory.recall task=curiosity-31ee35d9-1
+[execution] id=unknown-mxtdx9an-1-9yyh0l stage=started path=unknown tool=memory.recall task=curiosity-31ee35d9-1
+[execution] id=unknown-mxtdx9an-1-9yyh0l stage=failed path=unknown tool=memory.recall task=curiosity-31ee35d9-1 outcome=failed durationMs=3664 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtdxc6h-2-9tpq03 stage=requested path=unknown tool=memory.recall task=curiosity-31ee35d9-recal
+[execution] id=unknown-mxtdxc6h-2-9tpq03 stage=authorized path=unknown tool=memory.recall task=curiosity-31ee35d9-recal
+[execution] id=unknown-mxtdxc6h-2-9tpq03 stage=started path=unknown tool=memory.recall task=curiosity-31ee35d9-recal
+[execution] id=unknown-mxtdxc6h-2-9tpq03 stage=succeeded path=unknown tool=memory.recall task=curiosity-31ee35d9-recal outcome=succeeded durationMs=4882
+[execution] id=unknown-mxtdykwh-1-h325y7 stage=requested path=unknown tool=memory.recall task=curiosity-f40f1a50-1
+[execution] id=unknown-mxtdykwh-1-h325y7 stage=authorized path=unknown tool=memory.recall task=curiosity-f40f1a50-1
+[execution] id=unknown-mxtdykwh-1-h325y7 stage=started path=unknown tool=memory.recall task=curiosity-f40f1a50-1
+[execution] id=unknown-mxtdykwh-1-h325y7 stage=failed path=unknown tool=memory.recall task=curiosity-f40f1a50-1 outcome=failed durationMs=3610 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtdyoe8-2-s70ir stage=requested path=unknown tool=memory.recall task=curiosity-f40f1a50-recal
+[execution] id=unknown-mxtdyoe8-2-s70ir stage=authorized path=unknown tool=memory.recall task=curiosity-f40f1a50-recal
+[execution] id=unknown-mxtdyoe8-2-s70ir stage=started path=unknown tool=memory.recall task=curiosity-f40f1a50-recal
+[execution] id=unknown-mxtdyoe8-2-s70ir stage=succeeded path=unknown tool=memory.recall task=curiosity-f40f1a50-recal outcome=succeeded durationMs=5113

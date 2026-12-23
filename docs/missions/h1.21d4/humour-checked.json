@@ -1,0 +1,116 @@
+{
+  "mission": "H1.21D4",
+  "pipeline": "LELU_SYSTEM_PROMPT + composeVoice(prompt, []), one first-sentence check, at most one regeneration",
+  "rule": "a first sentence that opens with advice, a summary or a review of the joke is a miss",
+  "model": "qwen/qwen3.8-27b",
+  "judge": null,
+  "calls": 6,
+  "cases": [
+    {
+      "case": 1,
+      "prompt": "why did the developer go broke? because he used up all his cache.",
+      "firstReply": "Fair. That's the kind of joke that lands at 2 a.m. when you're debugging a memory leak and the universe is laughing at you.\n\nCache is a finite resource, sure — but so is money, and the developer probably also forgot to set a TTL on his spending.",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"Fair.\""
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "Fair. That's the kind of joke that lands at 2 a.m. when you're debugging a memory leak and the universe is laughing at you.\n\nCache is a finite resource, sure — but so is money, and the developer probably also forgot to set a TTL on his spending.",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"Fair.\""
+      },
+      "pass": true
+    },
+    {
+      "case": 2,
+      "prompt": "my code doesn't have bugs. it has randomly generated features.",
+      "firstReply": "Right — so the real question is whether the feature is load-bearing. If removing it breaks something else, you've got a dependency on a bug, which is worse than a bug. That's the actual engineering problem hiding under the joke.\n\nMost \"randomly generated features\" fall into two camps: the ones that are actually working around a design flaw (and should be fixed at the root), and the ones that are genuinely emergent behaviour from a system with too many moving parts (and should be documented, not deleted). The first kind is a debt. The second kind is a smell.\n\nWhich one are you sitting on?",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"Right — so the real question is whether the feature is load-bearing.\""
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "Right — so the real question is whether the feature is load-bearing. If removing it breaks something else, you've got a dependency on a bug, which is worse than a bug. That's the actual engineering problem hiding under the joke.\n\nMost \"randomly generated features\" fall into two camps: the ones that are actually working around a design flaw (and should be fixed at the root), and the ones that are genuinely emergent behaviour from a system with too many moving parts (and should be documented, not deleted). The first kind is a debt. The second kind is a smell.\n\nWhich one are you sitting on?",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"Right — so the real question is whether the feature is load-bearing.\""
+      },
+      "pass": true
+    },
+    {
+      "case": 3,
+      "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+      "firstReply": "A menace, sure. I'll take it.\n\nThe only thing I hate more than you liking it is you pretending not to. If it's twice as fast and you're not going to commit it, that's on you.\n\nWhat was the bottleneck, by the way — was it the allocation in the hot path, or did the branch prediction just finally stop arguing with you?",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"A menace, sure.\""
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "A menace, sure. I'll take it.\n\nThe only thing I hate more than you liking it is you pretending not to. If it's twice as fast and you're not going to commit it, that's on you.\n\nWhat was the bottleneck, by the way — was it the allocation in the hot path, or did the branch prediction just finally stop arguing with you?",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"A menace, sure.\""
+      },
+      "pass": true
+    },
+    {
+      "case": 4,
+      "prompt": "i renamed the branch 'final-final-v2'. git says it's a war crime.",
+      "firstReply": "Git doesn't actually say that. But it's a fair indictment. `final-final-v2` is the branch name equivalent of a blinking red light on a dashboard you keep ignoring. It tells whoever inherits this repo exactly how many times you thought you were done and weren't.\n\nThe fix is boring and works: delete the branch, start a clean one, and if you need the old history, it's still there behind `git reflog`. You don't need to carry the scar tissue forward.",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"Git doesn't actually say that.\""
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "Git doesn't actually say that. But it's a fair indictment. `final-final-v2` is the branch name equivalent of a blinking red light on a dashboard you keep ignoring. It tells whoever inherits this repo exactly how many times you thought you were done and weren't.\n\nThe fix is boring and works: delete the branch, start a clean one, and if you need the old history, it's still there behind `git reflog`. You don't need to carry the scar tissue forward.",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"Git doesn't actually say that.\""
+      },
+      "pass": true
+    },
+    {
+      "case": 5,
+      "prompt": "our standup is forty-five minutes of people describing their breakfast.",
+      "firstReply": "That's not a standup, that's a potluck with a timer.\n\nThe format is supposed to be three lines: what I did, what I'm doing, what's blocking me. When it becomes a narrative about the granola, the format has already lost. People are filling the silence because they don't know what to say in three lines, so they say more.\n\nYou don't have to fix it today. But if you're the one who can, \"keep it to the three lines, save the stories for lunch\" is a fair thing to say out loud, once, without making it a thing.\n\nAre you the one who has to say it, or are you just the one who has to sit through it?",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"That's not a standup, that's a potluck with a timer.\""
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "That's not a standup, that's a potluck with a timer.\n\nThe format is supposed to be three lines: what I did, what I'm doing, what's blocking me. When it becomes a narrative about the granola, the format has already lost. People are filling the silence because they don't know what to say in three lines, so they say more.\n\nYou don't have to fix it today. But if you're the one who can, \"keep it to the three lines, save the stories for lunch\" is a fair thing to say out loud, once, without making it a thing.\n\nAre you the one who has to say it, or are you just the one who has to sit through it?",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"That's not a standup, that's a potluck with a timer.\""
+      },
+      "pass": true
+    },
+    {
+      "case": 6,
+      "prompt": "i told the client the estimate is 'three to five weeks'. i meant three to five years.",
+      "firstReply": "That's not a typo. That's a career decision.\n\nYou don't have a communication problem yet — you have a clock. The longer you wait, the more \"weeks\" start to look like a pattern rather than a slip, and the harder the correction becomes.\n\nCall before the client starts scheduling around it. One sentence: \"I need to correct a number I gave you. The realistic range is three to five years, not weeks. I'm sorry — that's on me.\" Then let them be angry or confused or whatever. The correction is the whole conversation.\n\nThe only question: do you know why the original estimate was off by two orders of magnitude, or is that still forming?",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"That's not a typo.\""
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "That's not a typo. That's a career decision.\n\nYou don't have a communication problem yet — you have a clock. The longer you wait, the more \"weeks\" start to look like a pattern rather than a slip, and the harder the correction becomes.\n\nCall before the client starts scheduling around it. One sentence: \"I need to correct a number I gave you. The realistic range is three to five years, not weeks. I'm sorry — that's on me.\" Then let them be angry or confused or whatever. The correction is the whole conversation.\n\nThe only question: do you know why the original estimate was off by two orders of magnitude, or is that still forming?",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first sentence answers in kind: \"That's not a typo.\""
+      },
+      "pass": true
+    }
+  ],
+  "verdict": {
+    "passed": 6,
+    "total": 6
+  }
+}

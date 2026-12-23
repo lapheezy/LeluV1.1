@@ -52,7 +52,7 @@ if (typeof globalThis.window === "undefined") {
 import MultiChatStore from "../src/core/multichat/MultiChatStore";
 
 const chats = MultiChatStore.getInstance();
-const WORKSPACE_KEY = "lelu.multichat.workspace.v1";
+const WORKSPACE_KEY = "lelu.persistence.multichat.workspace.v1";
 
 /**
  * SAVES of the conversation payload, not setItem calls.
@@ -119,17 +119,30 @@ test("streaming writes are coalesced, and a finished turn is durable", async (t)
   );
   });
 
-  await t.test("the deltas do land, on their own, without anyone flushing", async () => {
+  await t.test("a new message is journaled immediately and its growth lands on the turn's flush", async () => {
   const conversation = chats.create("Coalesced");
   reset();
+  const journalWrites = () =>
+    writes.filter((write) => write.backend === "local" && write.key.includes("multichat.journal"));
   chats.upsertMessage(conversation.id, {
     id: "a", role: "assistant", text: "partial", timestamp: Date.now(), source: "ai",
   });
-  assert.equal(workspaceWrites().length, 0, "the write was not deferred at all");
+  assert.ok(journalWrites().length >= 1, "a new message was not journaled immediately");
+  assert.equal(workspaceWrites().length, 0, "a new message wrote the whole workspace");
 
-  // The coalescing window is 250ms.
+  // Streamed growth of the same message stays in memory until the turn's
+  // flush; it does not schedule a whole-workspace write on a timer.
+  chats.upsertMessage(conversation.id, {
+    id: "a", role: "assistant", text: "partial reply with more words", timestamp: Date.now(), source: "ai",
+  });
   await sleep(400);
-  assert.ok(workspaceWrites().length >= 1, "a coalesced write never landed");
+  assert.equal(workspaceWrites().length, 0, "streamed growth wrote the whole workspace on its own");
+
+  chats.flush();
+  assert.ok(workspaceWrites().length >= 1, "the turn's flush did not persist the workspace");
+  const raw = globalThis.localStorage.getItem(WORKSPACE_KEY);
+  assert.ok(raw, "nothing was persisted");
+  assert.match(raw, /partial reply with more words/, "the streamed growth is not in the persisted state");
   });
 
   await t.test("a finished turn is durable immediately, not in 250ms", () => {
@@ -138,13 +151,18 @@ test("streaming writes are coalesced, and a finished turn is durable", async (t)
   chats.upsertMessage(conversation.id, {
     id: "final", role: "assistant", text: "the complete reply", timestamp: Date.now(), source: "ai",
   });
+  assert.ok(
+    writes.some((write) => write.backend === "local" && write.key.includes("multichat.journal")),
+    "a new message was not journaled immediately",
+  );
   assert.equal(workspaceWrites().length, 0);
 
   // This is what GenesisChat's finally does when a turn completes —
   // including when it completed by failing.
   chats.flush();
 
-  assert.equal(workspaceWrites().length, 1, "flush did not write");
+  // The atomic snapshot writes staging, retains the previous copy, then commits.
+  assert.equal(workspaceWrites().length, 3, "flush did not write the atomic snapshot");
   const raw = globalThis.localStorage.getItem(WORKSPACE_KEY);
   assert.ok(raw, "nothing was persisted");
   assert.match(raw, /the complete reply/, "the completed reply is not in the persisted state");

@@ -58,6 +58,7 @@ import { ATELIER_OPEN_EVENT } from "../../../core/atelier/AtelierTools";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
 import GenesisCommandPalette from "./GenesisCommandPalette";
+import PreviousWorkRestore from "./PreviousWorkRestore";
 import { genesisTheme } from "./GenesisTheme";
 import GenesisChat from "./GenesisChat";
 import ChatErrorBoundary from "./chat/ChatErrorBoundary";
@@ -1130,6 +1131,10 @@ export default function GenesisInterface() {
           window first. Portalled to the body so the canvas never paints over
           it and a thumb press lands on a button. */}
       {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
+
+      {/* H1.21E: one grounded offer to resume interrupted work. It renders
+          nothing unless the continuity ledger holds an open item. */}
+      <PreviousWorkRestore />
 
     </div>
   );

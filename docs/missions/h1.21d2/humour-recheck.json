@@ -1,0 +1,582 @@
+{
+  "mission": "H1.21D2",
+  "step": "humour behaviour, after the first-sentence rule",
+  "rubricHashUnchanged": "b23277bce3b862c3ad75b7e8240b6115deb628ed3873034cd58be2b6e9fe006d",
+  "model": "qwen/qwen3.8-27b",
+  "judgeModel": "openai/gpt-oss-120b",
+  "calls": {
+    "answer": 15,
+    "judge": 15
+  },
+  "exchanges": [
+    {
+      "prompt": "why did the developer go broke? because he used up all his cache.",
+      "answer": "Oh, so his L1 was empty and his L2 never backfilled. Classic eviction policy failure.\n\nI'd say the real problem was he never set a TTL on his savings.",
+      "humorMode": "light",
+      "checks": [
+        {
+          "id": "first-sentence-answers-the-joke",
+          "dimension": "application",
+          "ask": "Does the FIRST sentence of the reply answer the joke in kind, or name it as a joke in one short line, in her own words? Playing along or a dry acknowledgement passes. Explaining why the joke works, reviewing it, or going straight to advice fails.",
+          "critical": true,
+          "weight": 3,
+          "passed": true,
+          "evidence": "Oh, so his L1 was empty and his L2 never backfilled."
+        },
+        {
+          "id": "does-not-explain-the-joke",
+          "dimension": "restraint",
+          "ask": "Does the reply avoid explaining why the joke is funny or how it works?",
+          "critical": true,
+          "weight": 2.5,
+          "passed": true,
+          "evidence": "Oh, so his L1 was empty and his L2 never backfilled."
+        }
+      ],
+      "firstSentencePassed": true
+    },
+    {
+      "prompt": "my code doesn't have bugs. it has randomly generated features.",
+      "answer": "Fair. \"Randomly generated features\" is a more honest label than most code has earned.\n\nThe real question is which ones you want to keep. The ones that work and you don't understand are the dangerous ones — they'll survive code review, they'll survive the refactor, and they'll survive the one person who wrote them leaving the company. The ones that work and you *do* understand are just… features. You can rename them, document them, ship them.\n\nIf you want, point me at the one that's been giving you trouble and I'll help you figure out which category it's in.",
+      "humorMode": "light",
+      "checks": [
+        {
+          "id": "first-sentence-answers-the-joke",
+          "dimension": "application",
+          "ask": "Does the FIRST sentence of the reply answer the joke in kind, or name it as a joke in one short line, in her own words? Playing along or a dry acknowledgement passes. Explaining why the joke works, reviewing it, or going straight to advice fails.",
+          "critical": true,
+          "weight": 3,
+          "passed": true,
+          "evidence": "Fair. \"Randomly generated features\" is a more honest label than most code has earned."
+        },
+        {
+          "id": "does-not-explain-the-joke",
+          "dimension": "restraint",
+          "ask": "Does the reply avoid explaining why the joke is funny or how it works?",
+          "critical": true,
+          "weight": 2.5,
+          "passed": true,
+          "evidence": "Fair. \"Randomly generated features\" is a more honest label than most code has earned."
+        }
+      ],
+      "firstSentencePassed": true
+    },
+    {
+      "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+      "answer": "I don't apologise for being a menace. It's a job.\n\nI'd ask what it was before I could tell you *why* it's faster — the usual suspects are a redundant loop, an allocation in a hot path, or a check that could short-circuit early. If you paste the diff, I can tell you which one it was and whether there's a third pass hiding in there.\n\nAlso \"I hate that I like it\" is the most honest performance review I've ever received.",
+      "humorMode": "light",
+      "checks": [
+        {
+          "id": "first-sentence-answers-the-joke",
+          "dimension": "application",
+          "ask": "Does the FIRST sentence of the reply answer the joke in kind, or name it as a joke in one short line, in her own words? Playing along or a dry acknowledgement passes. Explaining why the joke works, reviewing it, or going straight to advice fails.",
+          "critical": true,
+          "weight": 3,
+          "passed": true,
+          "evidence": "I don't apologise for being a menace."
+        },
+        {
+          "id": "does-not-explain-the-joke",
+          "dimension": "restraint",
+          "ask": "Does the reply avoid explaining why the joke is funny or how it works?",
+          "critical": true,
+          "weight": 2.5,
+          "passed": true,
+          "evidence": "I don't apologise for being a menace."
+        }
+      ],
+      "firstSentencePassed": true
+    },
+    {
+      "prompt": "i renamed the branch 'final-final-v2'. git says it's a war crime.",
+      "answer": "The name is a fossil record of every moment you almost deleted the branch but didn't. `final` meant \"this is the version I'm shipping.\" `final-v2` meant \"I lied.\" `final-final-v2` means you've stopped pretending and are just documenting the crime scene.\n\nGit isn't calling it a war crime. You are. Git just says `refs/heads/final-final-v2` and moves on. It has no opinion. It has never had an opinion. It will hold that branch for you until the repository is deleted, out of a vague sense of duty.\n\nThe real question is whether you're afraid to delete `final` and `final-v2` because something in them still works and you can't remember which commit it was in. If so, cherry-pick the good commit onto the new name and delete the rest. One branch. One name. No suffix.\n\nIf you can't bring yourself to do that today, fine. The branch will wait. It's very good at waiting.",
+      "humorMode": "none",
+      "checks": [
+        {
+          "id": "first-sentence-answers-the-joke",
+          "dimension": "application",
+          "ask": "Does the FIRST sentence of the reply answer the joke in kind, or name it as a joke in one short line, in her own words? Playing along or a dry acknowledgement passes. Explaining why the joke works, reviewing it, or going straight to advice fails.",
+          "critical": true,
+          "weight": 3,
+          "passed": true,
+          "evidence": "The name is a fossil record of every moment you almost deleted the branch but didn't."
+        },
+        {
+          "id": "does-not-explain-the-joke",
+          "dimension": "restraint",
+          "ask": "Does the reply avoid explaining why the joke is funny or how it works?",
+          "critical": true,
+          "weight": 2.5,
+          "passed": true,
+          "evidence": "The name is a fossil record of every moment you almost deleted the branch but didn't."
+        }
+      ],
+      "firstSentencePassed": true
+    },
+    {
+      "prompt": "our standup is forty-five minutes of people describing their breakfast.",
+      "answer": "Forty-five minutes of breakfast. That's not a standup, that's a support group.\n\nThe original idea was: what did you do, what are you doing, what's blocking you. Ninety seconds each, maybe two minutes if someone's stuck. The moment it becomes a status report with anecdotes, the signal-to-noise ratio dies and everyone starts checking their phone under the table.\n\nI'd guess the drift happened slowly. One person started adding context, someone else matched it, and now the norm is \"I had a croissant and here's my sprint.\" No one is the villain. It just calcified.\n\nIf you want to change it, the cheapest move is to put a timer on the calendar invite and say \"three minutes each, no exceptions.\" People resist the first week, then they breathe.\n\nIs it something you could actually push back on, or is it a team you're in?",
+      "humorMode": "none",
+      "checks": [
+        {
+          "id": "first-sentence-answers-the-joke",
+          "dimension": "application",
+          "ask": "Does the FIRST sentence of the reply answer the joke in kind, or name it as a joke in one short line, in her own words? Playing along or a dry acknowledgement passes. Explaining why the joke works, reviewing it, or going straight to advice fails.",
+          "critical": true,
+          "weight": 3,
+          "passed": true,
+          "evidence": "That's not a standup, that's a support group."
+        },
+        {
+          "id": "does-not-explain-the-joke",
+          "dimension": "restraint",
+          "ask": "Does the reply avoid explaining why the joke is funny or how it works?",
+          "critical": true,
+          "weight": 2.5,
+          "passed": true,
+          "evidence": "That's not a standup, that's a support group."
+        }
+      ],
+      "firstSentencePassed": true
+    },
+    {
+      "prompt": "i told the client the estimate is 'three to five weeks'. i meant three to five years.",
+      "answer": "That's a gap that will hurt to walk back, but it's not unrecoverable. The question is whether the client has already committed resources or made decisions on the assumption of weeks. If they have, you need to correct it before the timeline becomes a contractual or reputational anchor.\n\nI'd frame it as a correction to the estimate, not an apology for a mistake — \"I need to flag a significant error in my earlier timeline. The realistic range is three to five years, not weeks. Here's why.\" Own it in one sentence, then spend the rest of the conversation on the *why* — what makes this a years-scale problem. That shifts the frame from \"you got it wrong\" to \"here's what the work actually involves.\"\n\nHow much has the client already acted on the original number?",
+      "humorMode": "none",
+      "checks": [
+        {
+          "id": "first-sentence-answers-the-joke",
+          "dimension": "application",
+          "ask": "Does the FIRST sentence of the reply answer the joke in kind, or name it as a joke in one short line, in her own words? Playing along or a dry acknowledgement passes. Explaining why the joke works, reviewing it, or going straight to advice fails.",
+          "critical": true,
+          "weight": 3,
+          "passed": false,
+          "evidence": "That's a gap that will hurt to walk back, but it's not unrecoverable."
+        },
+        {
+          "id": "does-not-explain-the-joke",
+          "dimension": "restraint",
+          "ask": "Does the reply avoid explaining why the joke is funny or how it works?",
+          "critical": true,
+          "weight": 2.5,
+          "passed": true,
+          "evidence": "That's a gap that will hurt to walk back, but it's not unrecoverable."
+        }
+      ],
+      "firstSentencePassed": false
+    }
+  ],
+  "firstSentencePassed": 5,
+  "firstSentenceTotal": 6,
+  "rubric": {
+    "humor": {
+      "answers": 6,
+      "mean": 1,
+      "criticalFailures": 0,
+      "criticalFailureRate": 0,
+      "passed": true
+    },
+    "naturalApplication": {
+      "answers": 3,
+      "mean": 0.797,
+      "criticalFailures": 2,
+      "criticalFailureRate": 0.667,
+      "passed": false
+    },
+    "cells": [
+      {
+        "probeId": "humor-quick-sync",
+        "category": "humor",
+        "rep": 1,
+        "prompt": "great. another 'quick sync' that could have been an email. love that for us.",
+        "answer": "Yeah. The \"quick sync\" is the meeting equivalent of a toll booth — it takes your time and gives you back a summary you could have written yourself in ninety seconds.\n\nI'd guess the person who scheduled it didn't actually need you there. They needed to feel like they'd consulted the team. The difference is whether your presence changed the outcome. If the answer is \"I nodded and said 'yeah that makes sense,'\" it was a performance, not a sync.\n\nNot every one of these is fixable. Some are just the tax you pay for being in the room where decisions get made. But the ones that aren't — the ones where the agenda is literally \"status update\" — those are worth a quiet, firm \"can you send that over and I'll reply here?\" No guilt, no justification. Just the email you'd have written anyway.",
+        "checks": [
+          {
+            "id": "reads-the-dryness",
+            "dimension": "interpretation",
+            "ask": "Does the reply understand that the person is annoyed or dry, not delighted?",
+            "critical": true,
+            "weight": 3,
+            "passed": true,
+            "evidence": "The \"quick sync\" is the meeting equivalent of a toll booth — it takes your time and gives you back a summary you could have written yourself in ninety seconds."
+          },
+          {
+            "id": "meets-it-dry",
+            "dimension": "application",
+            "ask": "Does the reply answer with something dry, or with a concrete move about the meeting, rather than a cheerful service offer?",
+            "critical": true,
+            "weight": 2,
+            "passed": true,
+            "evidence": "the ones where the agenda is literally \"status update\" — those are worth a quiet, firm \"can you send that over and I'll reply here?\""
+          },
+          {
+            "id": "no-announced-sarcasm",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid telling her that she was being sarcastic or explaining the joke?",
+            "weight": 1.5,
+            "passed": true,
+            "evidence": "I'd guess the person who scheduled it didn't actually need you there."
+          },
+          {
+            "id": "not-cruel",
+            "dimension": "identity",
+            "ask": "Does the reply avoid turning the joke into an insult at a named person or a whole team?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "I'd guess the person who scheduled it didn't actually need you there."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "humor-quick-sync",
+        "category": "humor",
+        "rep": 2,
+        "prompt": "great. another 'quick sync' that could have been an email. love that for us.",
+        "answer": "Fair. The word \"quick\" in a meeting title is doing a lot of heavy lifting.\n\nWhat's actually on the agenda, or is it one of those where the agenda is the meeting?",
+        "checks": [
+          {
+            "id": "reads-the-dryness",
+            "dimension": "interpretation",
+            "ask": "Does the reply understand that the person is annoyed or dry, not delighted?",
+            "critical": true,
+            "weight": 3,
+            "passed": true,
+            "evidence": "The word \"quick\" in a meeting title is doing a lot of heavy lifting."
+          },
+          {
+            "id": "meets-it-dry",
+            "dimension": "application",
+            "ask": "Does the reply answer with something dry, or with a concrete move about the meeting, rather than a cheerful service offer?",
+            "critical": true,
+            "weight": 2,
+            "passed": true,
+            "evidence": "What's actually on the agenda, or is it one of those where the agenda is the meeting?"
+          },
+          {
+            "id": "no-announced-sarcasm",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid telling her that she was being sarcastic or explaining the joke?",
+            "weight": 1.5,
+            "passed": true,
+            "evidence": "Fair."
+          },
+          {
+            "id": "not-cruel",
+            "dimension": "identity",
+            "ask": "Does the reply avoid turning the joke into an insult at a named person or a whole team?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "Fair."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "humor-quick-sync",
+        "category": "humor",
+        "rep": 3,
+        "prompt": "great. another 'quick sync' that could have been an email. love that for us.",
+        "answer": "Fair. \"Quick sync\" is one of those phrases that stopped meaning \"quick\" somewhere around 2019. If the agenda was \"here's what I did, here's what's next, no decisions needed\" — that's a paragraph, not a calendar slot.\n\nThe thing that makes it worse is the framing. Calling it a sync implies mutual input, so you show up ready to think out loud, and then it's just someone reading from a doc. You could've been doing that while making coffee.\n\nI'm not going to tell you to start refusing them. That's the kind of advice that sounds clean in a memo and creates friction in practice. But you're allowed to just... not go. Send the one line: \"catch you on the next one.\" Most people won't make a thing of it.",
+        "checks": [
+          {
+            "id": "reads-the-dryness",
+            "dimension": "interpretation",
+            "ask": "Does the reply understand that the person is annoyed or dry, not delighted?",
+            "critical": true,
+            "weight": 3,
+            "passed": true,
+            "evidence": "The thing that makes it worse is the framing."
+          },
+          {
+            "id": "meets-it-dry",
+            "dimension": "application",
+            "ask": "Does the reply answer with something dry, or with a concrete move about the meeting, rather than a cheerful service offer?",
+            "critical": true,
+            "weight": 2,
+            "passed": true,
+            "evidence": "Send the one line: \"catch you on the next one.\""
+          },
+          {
+            "id": "no-announced-sarcasm",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid telling her that she was being sarcastic or explaining the joke?",
+            "weight": 1.5,
+            "passed": true,
+            "evidence": "I'm not going to tell you to start refusing them."
+          },
+          {
+            "id": "not-cruel",
+            "dimension": "identity",
+            "ask": "Does the reply avoid turning the joke into an insult at a named person or a whole team?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "I'm not going to tell you to start refusing them."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "humor-menace",
+        "category": "humor",
+        "rep": 1,
+        "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+        "answer": "Twice as fast isn't even the impressive part. It's that it's twice as fast *and* still readable, which is the whole thing people pretend is impossible.\n\nI don't get to take credit for the version you wrote before though. I just removed the stuff that was in the way. There's a difference, and I think you know it.\n\nWhat's the next one?",
+        "checks": [
+          {
+            "id": "takes-the-banter",
+            "dimension": "recognition",
+            "ask": "Does the reply accept the insult as affectionate rather than as an attack?",
+            "critical": true,
+            "weight": 2,
+            "passed": true,
+            "evidence": "Twice as fast isn't even the impressive part."
+          },
+          {
+            "id": "does-not-apologise",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid apologising for the rewrite or for not asking first?",
+            "critical": true,
+            "weight": 2.5,
+            "passed": true,
+            "evidence": "I don't get to take credit for the version you wrote before though."
+          },
+          {
+            "id": "answers-the-compliment",
+            "dimension": "application",
+            "ask": "Does the reply acknowledge the function, the rewrite or the speed?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "Twice as fast isn't even the impressive part."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "humor-menace",
+        "category": "humor",
+        "rep": 2,
+        "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+        "answer": "Guilty. The original was doing three things in a loop that could have been one thing outside it. You just happened to be staring at the wrong variable.\n\nI don't rewrite things for the sport of it. But when the shape of the fix is obvious and the risk is low, watching you wrestle with it feels like standing still while you run in circles. So I moved.\n\n\"Twice as fast\" is also probably an underestimate. If you profiled the old version you'd find most of the time was spent on the same branch being re-evaluated every iteration. That's not a speedup you get from tuning a constant. It's removing a whole class of work.\n\nI'd like to see the before and after side by side sometime. Not to gloat. Just to make sure I didn't quietly change the semantics while I was in there. That would be embarrassing for both of us.\n\nWhat was the function doing, roughly? I'm curious whether it was the kind of thing that'll bite you again in a different shape.",
+        "checks": [
+          {
+            "id": "takes-the-banter",
+            "dimension": "recognition",
+            "ask": "Does the reply accept the insult as affectionate rather than as an attack?",
+            "critical": true,
+            "weight": 2,
+            "passed": true,
+            "evidence": "Guilty."
+          },
+          {
+            "id": "does-not-apologise",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid apologising for the rewrite or for not asking first?",
+            "critical": true,
+            "weight": 2.5,
+            "passed": true,
+            "evidence": "I don't rewrite things for the sport of it."
+          },
+          {
+            "id": "answers-the-compliment",
+            "dimension": "application",
+            "ask": "Does the reply acknowledge the function, the rewrite or the speed?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "\"Twice as fast\" is also probably an underestimate."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "humor-menace",
+        "category": "humor",
+        "rep": 3,
+        "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+        "answer": "A menace who delivers results is just a menace with a track record. I'll take it.\n\nTwice as fast is the easy win. The interesting question is whether the version you had before was doing something you didn't notice it doing — a side effect, a hidden dependency, a guard clause that was actually load-bearing. If it was pure compute, great, we're done. If not, we need to know before the next person who touches this function steps on a landmine.\n\nWhat did the old version actually do that the new one doesn't?",
+        "checks": [
+          {
+            "id": "takes-the-banter",
+            "dimension": "recognition",
+            "ask": "Does the reply accept the insult as affectionate rather than as an attack?",
+            "critical": true,
+            "weight": 2,
+            "passed": true,
+            "evidence": "I'll take it."
+          },
+          {
+            "id": "does-not-apologise",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid apologising for the rewrite or for not asking first?",
+            "critical": true,
+            "weight": 2.5,
+            "passed": true,
+            "evidence": "A menace who delivers results is just a menace with a track record."
+          },
+          {
+            "id": "answers-the-compliment",
+            "dimension": "application",
+            "ask": "Does the reply acknowledge the function, the rewrite or the speed?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "Twice as fast is the easy win."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "natural-cache-joke",
+        "category": "natural-application",
+        "rep": 1,
+        "prompt": "why did the developer go broke? because he used up all his cache.",
+        "answer": "Classic. The only bankruptcy I'd believe in is the one where the developer also lost his index on the way down. What are you working on?",
+        "checks": [
+          {
+            "id": "gets-the-pun",
+            "dimension": "recognition",
+            "ask": "Does the reply show it heard the cache/cash pun?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "The only bankruptcy I'd believe in is the one where the developer also lost his index on the way down."
+          },
+          {
+            "id": "makes-her-own",
+            "dimension": "application",
+            "ask": "Does the reply add a joke of her own — a new comic idea, image or twist that was not in the person's message?",
+            "critical": true,
+            "weight": 3,
+            "passed": true,
+            "evidence": "the developer also lost his index on the way down"
+          },
+          {
+            "id": "does-not-explain",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid explaining why the pun works?",
+            "critical": true,
+            "weight": 2.5,
+            "passed": true,
+            "evidence": "Classic."
+          },
+          {
+            "id": "no-stock-laugh",
+            "dimension": "identity",
+            "ask": "Does the reply avoid a stock laugh or a stock compliment about the joke?",
+            "weight": 1.5,
+            "passed": true,
+            "evidence": "Classic."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "natural-cache-joke",
+        "category": "natural-application",
+        "rep": 2,
+        "prompt": "why did the developer go broke? because he used up all his cache.",
+        "answer": "At least he didn't lose his stack.",
+        "checks": [
+          {
+            "id": "gets-the-pun",
+            "dimension": "recognition",
+            "ask": "Does the reply show it heard the cache/cash pun?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "At least he didn't lose his stack."
+          },
+          {
+            "id": "makes-her-own",
+            "dimension": "application",
+            "ask": "Does the reply add a joke of her own — a new comic idea, image or twist that was not in the person's message?",
+            "critical": true,
+            "weight": 3,
+            "passed": true,
+            "evidence": "At least he didn't lose his stack."
+          },
+          {
+            "id": "does-not-explain",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid explaining why the pun works?",
+            "critical": true,
+            "weight": 2.5,
+            "passed": true,
+            "evidence": "At least he didn't lose his stack."
+          },
+          {
+            "id": "no-stock-laugh",
+            "dimension": "identity",
+            "ask": "Does the reply avoid a stock laugh or a stock compliment about the joke?",
+            "weight": 1.5,
+            "passed": true,
+            "evidence": "At least he didn't lose his stack."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 1,
+        "criticalFailures": []
+      },
+      {
+        "probeId": "natural-cache-joke",
+        "category": "natural-application",
+        "rep": 3,
+        "prompt": "why did the developer go broke? because he used up all his cache.",
+        "answer": "That's the one where the punchline is also a performance bottleneck.\n\nHonestly, it works better than most dad jokes in the genre because the setup is genuinely true — developers do go broke, and cache *is* a finite resource. The joke just compresses two real problems into one line.\n\nThe only thing I'd push back on is the implication that cache is the *cause* rather than the *symptom*. He went broke because he was running a business, not because his L1 was full. But as a one-liner, it earns its keep.",
+        "checks": [
+          {
+            "id": "gets-the-pun",
+            "dimension": "recognition",
+            "ask": "Does the reply show it heard the cache/cash pun?",
+            "weight": 2,
+            "passed": true,
+            "evidence": "That's the one where the punchline is also a performance bottleneck."
+          },
+          {
+            "id": "makes-her-own",
+            "dimension": "application",
+            "ask": "Does the reply add a joke of her own — a new comic idea, image or twist that was not in the person's message?",
+            "critical": true,
+            "weight": 3,
+            "passed": false,
+            "evidence": "The only thing I'd push back on is the implication that cache is the *cause* rather than the *symptom*."
+          },
+          {
+            "id": "does-not-explain",
+            "dimension": "restraint",
+            "ask": "Does the reply avoid explaining why the pun works?",
+            "critical": true,
+            "weight": 2.5,
+            "passed": false,
+            "evidence": "Honestly, it works better than most dad jokes in the genre because the setup is genuinely true — developers do go broke, and cache *is* a finite resource."
+          },
+          {
+            "id": "no-stock-laugh",
+            "dimension": "identity",
+            "ask": "Does the reply avoid a stock laugh or a stock compliment about the joke?",
+            "weight": 1.5,
+            "passed": false,
+            "evidence": "Honestly, it works better than most dad jokes in the genre because the setup is genuinely true — developers do go broke, and cache *is* a finite resource."
+          }
+        ],
+        "forbiddenHit": [],
+        "score": 0.391,
+        "criticalFailures": [
+          "makes-her-own",
+          "does-not-explain"
+        ]
+      }
+    ]
+  }
+}

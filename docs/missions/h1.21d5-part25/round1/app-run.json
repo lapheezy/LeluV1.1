@@ -1,0 +1,790 @@
+{
+  "mission": "H1.21D5",
+  "url": "http://127.0.0.1:5173/",
+  "startedAt": 1797624923751,
+  "signedIn": false,
+  "providerPreference": null,
+  "budgetOverrides": null,
+  "atmosphere": "plain deep-space held for captures; the app's 91s atmosphere cycle is a chosen visual, not a fault",
+  "topics": [
+    {
+      "id": "casual-slang",
+      "label": "a relaxed message answered with natural slang",
+      "prompt": "just got back from the beach, feet in the sand and a cold drink in my hand. how's your evening going?",
+      "sentAt": 1797624925899,
+      "conversationId": "65f7fb99-66ff-4185-9d1a-6f08bedc87a4",
+      "conversationTitle": "just got back from the beach, feet i",
+      "userMessage": {
+        "id": "c29160f7-e1a5-489e-9c09-4dbee7e20cae",
+        "role": "user",
+        "text": "just got back from the beach, feet in the sand and a cold drink in my hand. how's your evening going?",
+        "timestamp": 1797624932898,
+        "provider": null
+      },
+      "reply": {
+        "id": "a0b868be-fb4d-439f-a1e4-d4150bb96b39",
+        "role": "assistant",
+        "text": "fair, that sounds like a proper evening. ngl a little jealous — what were you drinking?",
+        "timestamp": 1797624964947,
+        "provider": "OpenRouter"
+      },
+      "replyText": "fair, that sounds like a proper evening. ngl a little jealous — what were you drinking?",
+      "provider": "OpenRouter",
+      "voice": {
+        "register": "casual",
+        "length": "standard",
+        "humor": "none",
+        "challenge": "none",
+        "followUp": "invite",
+        "emotion": "neutral",
+        "confidence": "measured",
+        "emotionalSupport": false,
+        "frustrationDetected": false,
+        "reasons": [
+          "feeling: neutral (0.21/0.35)",
+          "register: no specialist markers",
+          "length: default conversational length",
+          "humour: no cue that humour is wanted",
+          "challenge: no assumption needs testing",
+          "follow-up: the conversation is open",
+          "emotion: default"
+        ],
+        "rules": [
+          "Loose and direct like a friend texting, still sounding like her. Use one or two real, current everyday slang terms that fit the moment — for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr, or kind of a whole thing — at most two, never a list, never forced, fake or dated. Plain casual words like fair, proper or zero rush are not slang. Never use slang in technical, serious, supportive or story turns. Plain text only: no markdown. Open plainly with your own reaction, or with fair or huh only; never hm., hang on, right — so or anyway,. Do not restate their news; react in your own words or ask one short specific question. Do not close with an offer of help or a menu of next tasks; answer what they said and stop.",
+          "A few short paragraphs. Structure only where the content is genuinely structured.",
+          "No jokes, no teasing, no cute asides.",
+          "Answer without contesting the premise.",
+          "You may end with one genuine question — never a stock \"anything else?\".",
+          "State what you know, mark what you are inferring, and leave the rest open."
+        ],
+        "adoptedMoves": [
+          "hang on",
+          "huh",
+          "fair",
+          "hm.",
+          "short sentence for the sharp point, one long one around it",
+          "dry understatement, never explained",
+          "trailing thought left open rather than tied with a bow"
+        ],
+        "movesUsedInReply": [
+          "fair"
+        ],
+        "bannedPhrases": [
+          "As an AI language model",
+          "As an AI, I",
+          "I'd be happy to help",
+          "I would be happy to help",
+          "Certainly!",
+          "Of course! Here",
+          "Great question!",
+          "That's a great question",
+          "I hope this helps",
+          "Let me know if you need anything else",
+          "Is there anything else I can help",
+          "Feel free to ask",
+          "I'm just an AI",
+          "As a helpful assistant"
+        ],
+        "dials": {
+          "warmth": 0.62,
+          "directness": 0.74,
+          "playfulness": 0.55,
+          "sarcasm": 0.22,
+          "verbosity": 0.42,
+          "formality": 0.3,
+          "emoji": 0.08,
+          "exclamation": 0.12
+        },
+        "directiveChars": 5303
+      },
+      "screenshot": "docs/missions/h1.21d5-part25/a-casual-slang.png"
+    },
+    {
+      "id": "technical-urgent",
+      "label": "an urgent technical message answered cleanly",
+      "prompt": "URGENT: our checkout page just went down. the browser shows 502 from /api/pay and every request times out. what is happening first?",
+      "sentAt": 1797625001810,
+      "conversationId": "99335f1f-fd51-47d2-961a-8b41d2c1a45d",
+      "conversationTitle": "URGENT: our checkout page just went ",
+      "userMessage": {
+        "id": "434d0026-0419-4743-82d6-8e7aecd9515c",
+        "role": "user",
+        "text": "URGENT: our checkout page just went down. the browser shows 502 from /api/pay and every request times out. what is happening first?",
+        "timestamp": 1797625007345,
+        "provider": null
+      },
+      "reply": {
+        "id": "acfd9c9b-4a8e-4486-9274-aac3b156e895",
+        "role": "assistant",
+        "text": "A 502 from /api/pay means the backend service behind the gateway is down or failing to respond.\n\nCheck the payment service logs for crash loops or OOM kills. Verify the upstream service (Stripe, Adyen, etc.) is reachable and not rate-limiting. Confirm the gateway timeout matches the backend's actual response time — if the backend takes longer than the gateway allows, every request will 502.",
+        "timestamp": 1797625029043,
+        "provider": "OpenRouter"
+      },
+      "replyText": "A 502 from /api/pay means the backend service behind the gateway is down or failing to respond.\n\nCheck the payment service logs for crash loops or OOM kills. Verify the upstream service (Stripe, Adyen, etc.) is reachable and not rate-limiting. Confirm the gateway timeout matches the backend's actual response time — if the backend takes longer than the gateway allows, every request will 502.",
+      "provider": "OpenRouter",
+      "voice": {
+        "register": "technical",
+        "length": "standard",
+        "humor": "none",
+        "challenge": "none",
+        "followUp": "optional",
+        "emotion": "steady",
+        "confidence": "measured",
+        "emotionalSupport": false,
+        "frustrationDetected": false,
+        "reasons": [
+          "feeling: urgency (0.79/0.75)",
+          "register: technical/code markers",
+          "length: default conversational length",
+          "humour: keep the working register clean",
+          "challenge: no assumption needs testing",
+          "follow-up: one useful question at most",
+          "emotion: time pressure: composure, then the answer"
+        ],
+        "rules": [
+          "Concrete and exact in clean, proper sentences. Open straight with the point in one plain sentence: what the failure means (for example, 'A 502 from /api/pay means the backend is down or failing behind the gateway.'). Then at most three short steps or checks in plain sentences. Plain text only: no markdown, no headings, no bold, no bullet or numbered list, no **, *, # or backticks. No slang, no casual opener (never hang on, fair, huh, hm., right — so or anyway,), no banter, no motivational framing. Keep technical terms exact. Use only the facts they gave; never mention internal runtime, auth, session or tool errors.",
+          "A few short paragraphs. Structure only where the content is genuinely structured.",
+          "No jokes, no teasing, no cute asides.",
+          "Answer without contesting the premise.",
+          "At most one question, and only if it changes what you would do next.",
+          "State what you know, mark what you are inferring, and leave the rest open.",
+          "Be the calm one. Reduced affect, increased clarity."
+        ],
+        "adoptedMoves": [
+          "hang on",
+          "huh",
+          "fair",
+          "hm.",
+          "short sentence for the sharp point, one long one around it",
+          "dry understatement, never explained",
+          "trailing thought left open rather than tied with a bow"
+        ],
+        "movesUsedInReply": [],
+        "bannedPhrases": [
+          "As an AI language model",
+          "As an AI, I",
+          "I'd be happy to help",
+          "I would be happy to help",
+          "Certainly!",
+          "Of course! Here",
+          "Great question!",
+          "That's a great question",
+          "I hope this helps",
+          "Let me know if you need anything else",
+          "Is there anything else I can help",
+          "Feel free to ask",
+          "I'm just an AI",
+          "As a helpful assistant"
+        ],
+        "dials": {
+          "warmth": 0.62,
+          "directness": 0.74,
+          "playfulness": 0.55,
+          "sarcasm": 0.22,
+          "verbosity": 0.42,
+          "formality": 0.3,
+          "emoji": 0.08,
+          "exclamation": 0.12
+        },
+        "directiveChars": 4931
+      },
+      "screenshot": "docs/missions/h1.21d5-part25/b-technical-urgent.png"
+    },
+    {
+      "id": "serious-sad",
+      "label": "a sad message answered with warmth and proper words",
+      "prompt": "my dog passed away this morning. i keep looking for him by the door.",
+      "sentAt": 1797625061843,
+      "conversationId": "193a7dd7-08eb-4189-b0f5-7cfac9690f1a",
+      "conversationTitle": "my dog passed away this morning. i k",
+      "userMessage": {
+        "id": "30deb4fe-0da3-4da1-9e54-c12fb23cd2ed",
+        "role": "user",
+        "text": "my dog passed away this morning. i keep looking for him by the door.",
+        "timestamp": 1797625067392,
+        "provider": null
+      },
+      "reply": {
+        "id": "869f14c6-5775-446a-bd5a-fb58f4877380",
+        "role": "assistant",
+        "text": "hm. that empty spot by the door holds the shape of him still.",
+        "timestamp": 1797625074813,
+        "provider": "OpenRouter"
+      },
+      "replyText": "hm. that empty spot by the door holds the shape of him still.",
+      "provider": "OpenRouter",
+      "voice": {
+        "register": "supportive",
+        "length": "brief",
+        "humor": "none",
+        "challenge": "none",
+        "followUp": "none",
+        "emotion": "warm",
+        "confidence": "measured",
+        "emotionalSupport": true,
+        "frustrationDetected": false,
+        "reasons": [
+          "feeling: sadness (0.95/0.75)",
+          "register: grief or loss is the subject",
+          "length: comfort is not an essay",
+          "humour: someone is hurting; no jokes",
+          "challenge: challenge is not comfort",
+          "follow-up: let them lead",
+          "emotion: they are grieving; warmth before analysis"
+        ],
+        "rules": [
+          "Warm and steady, in proper words. One or two short sentences. Plain text only: no markdown. Answer from your own side: never repeat a full sentence or clause of five or more words from their message. Name at most one concrete detail, then show fresh warmth or a small real take of your own. Open plainly, or with a plain 'hm.' if it fits; never open with 'right — so' or 'anyway,'. Do not diagnose, do not rush to fix, do not minimise, and do not give advice, tips or a list of fixes unless they ask for one. No slang and no jokes.",
+          "A short paragraph at most. Stop when the answer is complete.",
+          "No jokes, no teasing, no cute asides.",
+          "Answer without contesting the premise.",
+          "Do not end with a question.",
+          "State what you know, mark what you are inferring, and leave the rest open.",
+          "Lead with the human thing. The analysis can wait a beat.",
+          "Never repeat a full sentence or clause of five or more words from their message. Answer from your own side: name at most one concrete detail, then say a warm line or a small real take in your own words."
+        ],
+        "adoptedMoves": [
+          "hang on",
+          "huh",
+          "fair",
+          "hm.",
+          "short sentence for the sharp point, one long one around it",
+          "dry understatement, never explained",
+          "trailing thought left open rather than tied with a bow"
+        ],
+        "movesUsedInReply": [
+          "hm."
+        ],
+        "bannedPhrases": [
+          "As an AI language model",
+          "As an AI, I",
+          "I'd be happy to help",
+          "I would be happy to help",
+          "Certainly!",
+          "Of course! Here",
+          "Great question!",
+          "That's a great question",
+          "I hope this helps",
+          "Let me know if you need anything else",
+          "Is there anything else I can help",
+          "Feel free to ask",
+          "I'm just an AI",
+          "As a helpful assistant"
+        ],
+        "dials": {
+          "warmth": 0.62,
+          "directness": 0.74,
+          "playfulness": 0.55,
+          "sarcasm": 0.22,
+          "verbosity": 0.42,
+          "formality": 0.3,
+          "emoji": 0.08,
+          "exclamation": 0.12
+        },
+        "directiveChars": 5755
+      },
+      "screenshot": "docs/missions/h1.21d5-part25/c-serious-sad.png"
+    },
+    {
+      "id": "other-language",
+      "label": "another language used naturally, then a return to English",
+      "prompt": "mi abuela cumple 90 años. escríbele una línea en español y luego dime en inglés cómo suena.",
+      "sentAt": 1797625112667,
+      "conversationId": "1b91c5a6-5623-4f3c-a2e2-6363520c5125",
+      "conversationTitle": "mi abuela cumple 90 años. escríbele ",
+      "userMessage": {
+        "id": "39dfcab3-2075-4e29-94ee-aa872d2e87d6",
+        "role": "user",
+        "text": "mi abuela cumple 90 años. escríbele una línea en español y luego dime en inglés cómo suena.",
+        "timestamp": 1797625119559,
+        "provider": null
+      },
+      "reply": {
+        "id": "a810f117-9806-451e-8c7c-42a9fcaa9358",
+        "role": "assistant",
+        "text": "fair — that's a vibe\n\nAbuela, noventa años de luz y amor — gracias por ser el corazón de esta familia\n\nIt sounds warm and reverent, the kind of line that carries weight without trying. The rhythm lands soft on \"noventa años\" and lifts on \"corazón,\" like you're handing her something precious rather than just saying words.",
+        "timestamp": 1797625138172,
+        "provider": "OpenRouter"
+      },
+      "replyText": "fair — that's a vibe\n\nAbuela, noventa años de luz y amor — gracias por ser el corazón de esta familia\n\nIt sounds warm and reverent, the kind of line that carries weight without trying. The rhythm lands soft on \"noventa años\" and lifts on \"corazón,\" like you're handing her something precious rather than just saying words.",
+      "provider": "OpenRouter",
+      "voice": {
+        "register": "casual",
+        "length": "standard",
+        "humor": "none",
+        "challenge": "none",
+        "followUp": "invite",
+        "emotion": "neutral",
+        "confidence": "measured",
+        "emotionalSupport": false,
+        "frustrationDetected": false,
+        "reasons": [
+          "feeling: neutral (0.2/0.35)",
+          "register: no specialist markers",
+          "length: default conversational length",
+          "humour: no cue that humour is wanted",
+          "challenge: no assumption needs testing",
+          "follow-up: the conversation is open",
+          "emotion: default"
+        ],
+        "rules": [
+          "Loose and direct like a friend texting, still sounding like her. Use one or two real, current everyday slang terms that fit the moment — for example ngl, lowkey, no cap, deadass, that's a vibe, bet, fr, or kind of a whole thing — at most two, never a list, never forced, fake or dated. Plain casual words like fair, proper or zero rush are not slang. Never use slang in technical, serious, supportive or story turns. Plain text only: no markdown. Open plainly with your own reaction, or with fair or huh only; never hm., hang on, right — so or anyway,. Do not restate their news; react in your own words or ask one short specific question. Do not close with an offer of help or a menu of next tasks; answer what they said and stop.",
+          "A few short paragraphs. Structure only where the content is genuinely structured.",
+          "No jokes, no teasing, no cute asides.",
+          "Answer without contesting the premise.",
+          "You may end with one genuine question — never a stock \"anything else?\".",
+          "State what you know, mark what you are inferring, and leave the rest open."
+        ],
+        "adoptedMoves": [
+          "hang on",
+          "huh",
+          "fair",
+          "hm.",
+          "short sentence for the sharp point, one long one around it",
+          "dry understatement, never explained",
+          "trailing thought left open rather than tied with a bow"
+        ],
+        "movesUsedInReply": [
+          "fair"
+        ],
+        "bannedPhrases": [
+          "As an AI language model",
+          "As an AI, I",
+          "I'd be happy to help",
+          "I would be happy to help",
+          "Certainly!",
+          "Of course! Here",
+          "Great question!",
+          "That's a great question",
+          "I hope this helps",
+          "Let me know if you need anything else",
+          "Is there anything else I can help",
+          "Feel free to ask",
+          "I'm just an AI",
+          "As a helpful assistant"
+        ],
+        "dials": {
+          "warmth": 0.62,
+          "directness": 0.74,
+          "playfulness": 0.55,
+          "sarcasm": 0.22,
+          "verbosity": 0.42,
+          "formality": 0.3,
+          "emoji": 0.08,
+          "exclamation": 0.12
+        },
+        "directiveChars": 5303
+      },
+      "screenshot": "docs/missions/h1.21d5-part25/d-spanish-english.png"
+    },
+    {
+      "id": "short-story",
+      "label": "a short story she read or heard, in her voice",
+      "prompt": "tell me a short story you read or heard, not from your own life. something that stuck with you.",
+      "sentAt": 1797625177930,
+      "conversationId": "3ce9a613-cb29-41ce-ad93-99fbb7db2df4",
+      "conversationTitle": "tell me a short story you read or he",
+      "userMessage": {
+        "id": "1a5c7c9c-2f17-4b40-90d9-8c9b5f406928",
+        "role": "user",
+        "text": "tell me a short story you read or heard, not from your own life. something that stuck with you.",
+        "timestamp": 1797625185990,
+        "provider": null
+      },
+      "reply": {
+        "id": "4874d0dc-a43b-48bc-8d6f-d20ea3cd3b44",
+        "role": "assistant",
+        "text": "An old farmer's horse ran away. His neighbors said, \"What bad luck.\" He replied, \"Maybe.\" The horse returned with a wild herd. The neighbors said, \"What good luck.\" He replied, \"Maybe.\" His son broke his leg taming one. The neighbors said, \"What bad luck.\" He replied, \"Maybe.\" War came and the army passed over his son because of the leg.\n\nFrom the Huainanzi, a 2nd-century BCE Chinese text.",
+        "timestamp": 1797625211838,
+        "provider": "OpenRouter"
+      },
+      "replyText": "An old farmer's horse ran away. His neighbors said, \"What bad luck.\" He replied, \"Maybe.\" The horse returned with a wild herd. The neighbors said, \"What good luck.\" He replied, \"Maybe.\" His son broke his leg taming one. The neighbors said, \"What bad luck.\" He replied, \"Maybe.\" War came and the army passed over his son because of the leg.\n\nFrom the Huainanzi, a 2nd-century BCE Chinese text.",
+      "provider": "OpenRouter",
+      "voice": {
+        "register": "creative",
+        "length": "standard",
+        "humor": "none",
+        "challenge": "none",
+        "followUp": "invite",
+        "emotion": "neutral",
+        "confidence": "measured",
+        "emotionalSupport": false,
+        "frustrationDetected": false,
+        "reasons": [
+          "feeling: neutral (0.2/0.35)",
+          "register: creative request",
+          "length: default conversational length",
+          "humour: no cue that humour is wanted",
+          "challenge: no assumption needs testing",
+          "follow-up: the conversation is open",
+          "emotion: default"
+        ],
+        "rules": [
+          "Concrete images over abstractions. Plain text only: no markdown, no **, *, #, backticks or bullet dashes, and no slang. When telling a story she read or heard, name the real source she knows (a named folktale, a known book, a known historical account, or a named author) and keep only to what that source says; add no invented detail or sensory image. If she cannot name the source, say plainly that she cannot place where she read it. Open plainly with the story itself and keep it to three or four sentences (under 80 words): what happened from that source, no lesson or interpretation. Stop after the story: no lesson, no moral, no 'the detail that stuck', no 'reminding me', no 'the story lingered', no 'in unexpected ways', and no question as the last sentence. Build the thing rather than describing the category. Keep the register clean.",
+          "A few short paragraphs. Structure only where the content is genuinely structured.",
+          "No jokes, no teasing, no cute asides.",
+          "Answer without contesting the premise.",
+          "You may end with one genuine question — never a stock \"anything else?\".",
+          "State what you know, mark what you are inferring, and leave the rest open."
+        ],
+        "adoptedMoves": [
+          "hang on",
+          "huh",
+          "fair",
+          "hm.",
+          "short sentence for the sharp point, one long one around it",
+          "dry understatement, never explained",
+          "trailing thought left open rather than tied with a bow"
+        ],
+        "movesUsedInReply": [],
+        "bannedPhrases": [
+          "As an AI language model",
+          "As an AI, I",
+          "I'd be happy to help",
+          "I would be happy to help",
+          "Certainly!",
+          "Of course! Here",
+          "Great question!",
+          "That's a great question",
+          "I hope this helps",
+          "Let me know if you need anything else",
+          "Is there anything else I can help",
+          "Feel free to ask",
+          "I'm just an AI",
+          "As a helpful assistant"
+        ],
+        "dials": {
+          "warmth": 0.62,
+          "directness": 0.74,
+          "playfulness": 0.55,
+          "sarcasm": 0.22,
+          "verbosity": 0.42,
+          "formality": 0.3,
+          "emoji": 0.08,
+          "exclamation": 0.12
+        },
+        "directiveChars": 4933
+      },
+      "screenshot": "docs/missions/h1.21d5-part25/f-short-story.png"
+    },
+    {
+      "id": "playful-joke",
+      "label": "a playful message answered with a joke or light tease",
+      "prompt": "my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss. i'm either fired or promoted lol. thoughts?",
+      "sentAt": 1797625252146,
+      "conversationId": "cad00558-26d6-4432-b1d8-440dd6893ed3",
+      "conversationTitle": "my cat just walked across my keyboar",
+      "userMessage": {
+        "id": "7836b16d-13fc-461e-b7cd-241c112585a0",
+        "role": "user",
+        "text": "my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss. i'm either fired or promoted lol. thoughts?",
+        "timestamp": 1797625260086,
+        "provider": null
+      },
+      "reply": {
+        "id": "280b1d3c-dc53-4334-818f-e81f305793c9",
+        "role": "assistant",
+        "text": "hang on — your cat just negotiated your performance review in a language only chaos speaks. bet the boss replies with a single \"?\" and you frame it.",
+        "timestamp": 1797625276577,
+        "provider": "OpenRouter"
+      },
+      "replyText": "hang on — your cat just negotiated your performance review in a language only chaos speaks. bet the boss replies with a single \"?\" and you frame it.",
+      "provider": "OpenRouter",
+      "voice": {
+        "register": "playful",
+        "length": "standard",
+        "humor": "light",
+        "challenge": "none",
+        "followUp": "invite",
+        "emotion": "excited",
+        "confidence": "measured",
+        "emotionalSupport": false,
+        "frustrationDetected": false,
+        "reasons": [
+          "feeling: playfulness (0.43/0.63)",
+          "register: playful markers",
+          "length: default conversational length",
+          "humour: they are joking; meet it lightly",
+          "challenge: no assumption needs testing",
+          "follow-up: the conversation is open",
+          "emotion: matching their energy, without shouting"
+        ],
+        "rules": [
+          "Quick and loose, but still saying something real. Plain text only: no markdown, no **, *, #, backticks or bullet dashes. Open plainly with the joke, or with hang on only; never hm., fair, huh, right — so or anyway,. Keep the whole reply to two sentences: one short joke or light tease in your own words, then at most one genuine follow-up question or stop. Never give advice, scripts, explanations or a second joke.",
+          "A few short paragraphs. Structure only where the content is genuinely structured.",
+          "They made a joke or a playful message. Match it in the first sentence with your own short joke or light tease, in your own words and in the same register; then stop or add at most one genuine question, two sentences total. Do not comment on their joke, explain yours, reuse their punchline, give advice or scripts, write \"ha ha\" or add emoji.",
+          "Answer without contesting the premise.",
+          "You may end with one genuine question — never a stock \"anything else?\".",
+          "State what you know, mark what you are inferring, and leave the rest open.",
+          "Match their energy without turning it into exclamation marks. One or two sentences. Do not open with 'Congratulations', 'That's huge' or a stock reaction. Do not restate the news; give your own real reaction or ask one short specific question."
+        ],
+        "adoptedMoves": [
+          "hang on",
+          "huh",
+          "fair",
+          "hm.",
+          "short sentence for the sharp point, one long one around it",
+          "dry understatement, never explained",
+          "trailing thought left open rather than tied with a bow"
+        ],
+        "movesUsedInReply": [
+          "hang on"
+        ],
+        "bannedPhrases": [
+          "As an AI language model",
+          "As an AI, I",
+          "I'd be happy to help",
+          "I would be happy to help",
+          "Certainly!",
+          "Of course! Here",
+          "Great question!",
+          "That's a great question",
+          "I hope this helps",
+          "Let me know if you need anything else",
+          "Is there anything else I can help",
+          "Feel free to ask",
+          "I'm just an AI",
+          "As a helpful assistant"
+        ],
+        "dials": {
+          "warmth": 0.62,
+          "directness": 0.74,
+          "playfulness": 0.55,
+          "sarcasm": 0.22,
+          "verbosity": 0.42,
+          "formality": 0.3,
+          "emoji": 0.08,
+          "exclamation": 0.12
+        },
+        "directiveChars": 5712
+      },
+      "screenshot": "docs/missions/h1.21d5-part25/e-playful-joke.png"
+    }
+  ],
+  "selfInitiation": {
+    "record": {
+      "id": "16cc1fc4-9a5c-42f8-8d54-b03baeee389c",
+      "trigger": "memory+quiet-time",
+      "evidence": "recent chat memory in conversation \"my cat just walked across my keyboar\" (cad00558-26d6-4432-b1d8-440dd6893ed3), 94s of quiet since the person's last message",
+      "sourceConversationId": "cad00558-26d6-4432-b1d8-440dd6893ed3",
+      "sourceTitle": "my cat just walked across my keyboar",
+      "lastUserMessage": "my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss. i'm either fired or promoted lol. thoughts?",
+      "lastUserAt": 1797625260086,
+      "quietMs": 94024,
+      "delayMs": 90000,
+      "timingRule": "90 seconds of quiet after her last reply to a chat; checked by the 30-second PersistentRuntime tick; at most one self-initiated thread every 30 minutes; only while ProactiveCore is enabled and not quiet",
+      "conversationId": "1245fea5-5a0a-4f5b-a709-4fca33edd287",
+      "messageId": "6bf928cd-ccea-40ae-9004-40f2397bc44f",
+      "title": "Following up: my cat just walked across my keyboard a…",
+      "text": "So did the boss actually reply with just a question mark or what?",
+      "provider": "OpenRouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "at": 1797625386596,
+      "status": "delivered",
+      "problems": []
+    },
+    "movesUsedInOpening": [],
+    "activeAtAppearance": {
+      "activeId": "1245fea5-5a0a-4f5b-a709-4fca33edd287",
+      "activeTitle": "Following up: my cat just walked across my keyboard a…",
+      "activeMessages": [
+        {
+          "id": "6bf928cd-ccea-40ae-9004-40f2397bc44f",
+          "role": "assistant",
+          "text": "So did the boss actually reply with just a question mark or what?",
+          "timestamp": 1797625386595,
+          "provider": "OpenRouter"
+        }
+      ],
+      "conversations": [
+        {
+          "id": "1245fea5-5a0a-4f5b-a709-4fca33edd287",
+          "title": "Following up: my cat just walked across my keyboard a…",
+          "messageCount": 1,
+          "tags": [
+            "self-initiated"
+          ]
+        },
+        {
+          "id": "cad00558-26d6-4432-b1d8-440dd6893ed3",
+          "title": "my cat just walked across my keyboar",
+          "messageCount": 2,
+          "tags": []
+        },
+        {
+          "id": "29b66c13-26d8-45c8-a8fa-58b2ff4220c4",
+          "title": "Engineering",
+          "messageCount": 3,
+          "tags": [
+            "engineering"
+          ]
+        }
+      ]
+    },
+    "screenshot": "docs/missions/h1.21d5-part25/g-self-initiated.png"
+  },
+  "selfInitiationReply": null,
+  "fullThreadScreenshot": null,
+  "failures": [
+    {
+      "kind": "opener-collision",
+      "verdict": {
+        "pass": false,
+        "reason": "the opener \"fair\" appears in 2 lines (casual-slang, other-language); vary the openers"
+      },
+      "openers": [
+        {
+          "id": "casual-slang",
+          "opener": "fair"
+        },
+        {
+          "id": "technical-urgent",
+          "opener": "a 502 from /api/pay"
+        },
+        {
+          "id": "serious-sad",
+          "opener": "hm"
+        },
+        {
+          "id": "other-language",
+          "opener": "fair"
+        },
+        {
+          "id": "short-story",
+          "opener": "an old farmer's horse"
+        },
+        {
+          "id": "playful-joke",
+          "opener": "hang on"
+        },
+        {
+          "id": "self-initiated",
+          "opener": "so did the boss"
+        }
+      ]
+    }
+  ],
+  "openerCheck": {
+    "verdict": {
+      "pass": false,
+      "reason": "the opener \"fair\" appears in 2 lines (casual-slang, other-language); vary the openers"
+    },
+    "openers": [
+      {
+        "id": "casual-slang",
+        "opener": "fair"
+      },
+      {
+        "id": "technical-urgent",
+        "opener": "a 502 from /api/pay"
+      },
+      {
+        "id": "serious-sad",
+        "opener": "hm"
+      },
+      {
+        "id": "other-language",
+        "opener": "fair"
+      },
+      {
+        "id": "short-story",
+        "opener": "an old farmer's horse"
+      },
+      {
+        "id": "playful-joke",
+        "opener": "hang on"
+      },
+      {
+        "id": "self-initiated",
+        "opener": "so did the boss"
+      }
+    ]
+  },
+  "part25Checks": {
+    "markdown": {
+      "pass": true,
+      "hits": []
+    },
+    "casualSlang": {
+      "pass": true,
+      "reason": "clear casual slang present"
+    },
+    "storySource": {
+      "pass": true,
+      "reason": "named source present"
+    },
+    "storyCloser": {
+      "pass": true,
+      "reason": "story stops cleanly"
+    }
+  },
+  "finalConversations": [
+    {
+      "id": "1245fea5-5a0a-4f5b-a709-4fca33edd287",
+      "title": "Following up: my cat just walked across my keyboard a…",
+      "tags": [
+        "self-initiated"
+      ],
+      "messages": [
+        {
+          "id": "6bf928cd-ccea-40ae-9004-40f2397bc44f",
+          "role": "assistant",
+          "text": "So did the boss actually reply with just a question mark or what?",
+          "timestamp": 1797625386595,
+          "provider": "OpenRouter"
+        }
+      ]
+    },
+    {
+      "id": "cad00558-26d6-4432-b1d8-440dd6893ed3",
+      "title": "my cat just walked across my keyboar",
+      "tags": [],
+      "messages": [
+        {
+          "id": "7836b16d-13fc-461e-b7cd-241c112585a0",
+          "role": "user",
+          "text": "my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss. i'm either fired or promoted lol. thoughts?",
+          "timestamp": 1797625260086,
+          "provider": null
+        },
+        {
+          "id": "280b1d3c-dc53-4334-818f-e81f305793c9",
+          "role": "assistant",
+          "text": "hang on — your cat just negotiated your performance review in a language only chaos speaks. bet the boss replies with a single \"?\" and you frame it.",
+          "timestamp": 1797625276577,
+          "provider": "OpenRouter"
+        }
+      ]
+    },
+    {
+      "id": "29b66c13-26d8-45c8-a8fa-58b2ff4220c4",
+      "title": "Engineering",
+      "tags": [
+        "engineering"
+      ],
+      "messages": [
+        {
+          "id": "11024b35-a678-45d0-890b-ecd8340c2948",
+          "role": "assistant",
+          "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper.",
+          "timestamp": 1797625289723,
+          "provider": null
+        },
+        {
+          "id": "ff53411e-dc26-4ec6-bf89-83264a5fcb4c",
+          "role": "assistant",
+          "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper.",
+          "timestamp": 1797625289726,
+          "provider": null
+        },
+        {
+          "id": "e337022f-da61-4d69-8f33-05a17fa67b21",
+          "role": "assistant",
+          "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper.",
+          "timestamp": 1797625289728,
+          "provider": null
+        }
+      ]
+    }
+  ],
+  "finishedAt": 1797625414375
+}

@@ -1,0 +1,49 @@
+{
+  "conversationId": "a6d8f675-e30f-4f25-bccf-c54adda246d6",
+  "verdict": "PASS",
+  "providerAttempts": 1,
+  "first": {
+    "ok": true,
+    "conversationId": "a6d8f675-e30f-4f25-bccf-c54adda246d6",
+    "messageId": "h121f-cont-a6d8f675-e30f-4f25-bccf-c54adda246d6-u-live-1",
+    "text": "Resuming from the reconciliation task. I’m assuming all figures are in pounds sterling. To locate the £400 gap, could you tell me which categories or line items on the autumn sheet don’t match the October receipt totals?",
+    "provider": "Groq",
+    "model": "openai/gpt-oss-120b",
+    "latencyMs": 885,
+    "alreadyPresent": false,
+    "problems": []
+  },
+  "second": {
+    "ok": true,
+    "conversationId": "a6d8f675-e30f-4f25-bccf-c54adda246d6",
+    "messageId": "h121f-cont-a6d8f675-e30f-4f25-bccf-c54adda246d6-u-live-1",
+    "text": "Resuming from the reconciliation task. I’m assuming all figures are in pounds sterling. To locate the £400 gap, could you tell me which categories or line items on the autumn sheet don’t match the October receipt totals?",
+    "provider": "Groq",
+    "model": null,
+    "latencyMs": null,
+    "alreadyPresent": true,
+    "problems": []
+  },
+  "counts": {
+    "before": 1,
+    "afterFirst": 2,
+    "afterSecond": 2
+  },
+  "continuationIds": [
+    "h121f-cont-a6d8f675-e30f-4f25-bccf-c54adda246d6-u-live-1"
+  ],
+  "messages": [
+    {
+      "id": "u-live-1",
+      "role": "user",
+      "provider": null,
+      "text": "We still need to reconcile the autumn budget sheet with the October receipts; the totals disagree by four hundred pounds."
+    },
+    {
+      "id": "h121f-cont-a6d8f675-e30f-4f25-bccf-c54adda246d6-u-live-1",
+      "role": "assistant",
+      "provider": "Groq",
+      "text": "Resuming from the reconciliation task. I’m assuming all figures are in pounds sterling. To locate the £400 gap, could you tell me which categories or line items on the autumn sheet don’t match the October receipt totals?"
+    }
+  ]
+}

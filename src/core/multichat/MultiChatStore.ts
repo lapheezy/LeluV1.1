@@ -30,6 +30,7 @@ import {
   type StorageIdentity,
 } from "./chatPersistence";
 import { ConversationIndex } from "./ConversationIndex";
+import { stripReplyMarkdown } from "../identity/voice/ReplyChecks";
 import type { ChatActivity } from "./TurnActivity";
 
 export interface ChatMessage {
@@ -289,6 +290,20 @@ export default class MultiChatStore {
     const replayed = this.replayJournal();
     this.recovery.replayedFromJournal = replayed;
 
+    // Old replies saved before Part 25 may carry literal markdown. Strip it
+    // once here so they display as plain text and cannot carry it forward.
+    let strippedOldMarkdown = false;
+    for (const conversation of this.cache ?? []) {
+      for (const message of conversation.messages) {
+        if (message.role !== "assistant") continue;
+        const clean = stripReplyMarkdown(message.text);
+        if (clean !== message.text) {
+          message.text = clean;
+          strippedOldMarkdown = true;
+        }
+      }
+    }
+
     const known = this.cache ?? [];
     this.activeId =
       activeId && known.some((conversation) => conversation.id === activeId)
@@ -296,8 +311,8 @@ export default class MultiChatStore {
         : known[0]?.id ?? "";
     if (!this.activeId) {
       this.ensureSeeded();
-    } else if (migratedFromLegacy || replayed > 0) {
-      // The import/replay is only complete once it is in the snapshot store.
+    } else if (migratedFromLegacy || replayed > 0 || strippedOldMarkdown) {
+      // The import/replay/cleanup is only complete once it is in the snapshot store.
       this.writer.mark(this.payload());
     }
 
@@ -888,16 +903,17 @@ export default class MultiChatStore {
     if (conversation.messages.some((item) => item.id === message.id)) {
       return this.messageReceipt(conversation.id, message.id, true, this.statusReceipt());
     }
-    conversation.messages = [...conversation.messages, message].slice(-MAX_MESSAGES);
-    conversation.updatedAt = message.timestamp || Date.now();
-    if (message.role === "user" && message.text.trim()) {
-      conversation.topic = this.detectTopic(message.text);
-      conversation.title = this.deriveTitle(conversation, message.text);
+    const saved = message.role === "assistant" ? { ...message, text: stripReplyMarkdown(message.text) } : message;
+    conversation.messages = [...conversation.messages, saved].slice(-MAX_MESSAGES);
+    conversation.updatedAt = saved.timestamp || Date.now();
+    if (saved.role === "user" && saved.text.trim()) {
+      conversation.topic = this.detectTopic(saved.text);
+      conversation.title = this.deriveTitle(conversation, saved.text);
     }
     if (id !== this.activeId) {
       conversation.unread += 1;
     }
-    return this.commitMessage(conversation, message);
+    return this.commitMessage(conversation, saved);
   }
 
   private messageReceipt(
@@ -929,22 +945,23 @@ export default class MultiChatStore {
     if (!conversation) {
       return null;
     }
-    const index = conversation.messages.findIndex((m) => m.id === message.id);
+    const saved = message.role === "assistant" ? { ...message, text: stripReplyMarkdown(message.text) } : message;
+    const index = conversation.messages.findIndex((m) => m.id === saved.id);
     const isNew = index < 0;
     if (!isNew) {
       const next = [...conversation.messages];
-      next[index] = { ...next[index], ...message };
+      next[index] = { ...next[index], ...saved };
       conversation.messages = next;
     } else {
-      conversation.messages = [...conversation.messages, message].slice(-MAX_MESSAGES);
+      conversation.messages = [...conversation.messages, saved].slice(-MAX_MESSAGES);
       if (id !== this.activeId) {
         conversation.unread += 1;
       }
     }
-    conversation.updatedAt = message.timestamp || Date.now();
-    if (message.role === "user" && message.text.trim()) {
-      conversation.topic = this.detectTopic(message.text);
-      conversation.title = this.deriveTitle(conversation, message.text);
+    conversation.updatedAt = saved.timestamp || Date.now();
+    if (saved.role === "user" && saved.text.trim()) {
+      conversation.topic = this.detectTopic(saved.text);
+      conversation.title = this.deriveTitle(conversation, saved.text);
     }
     // A NEW message is a durability point: journal it now. Growth of a message
     // that already exists is streamed text: it stays in memory and is written
@@ -952,7 +969,7 @@ export default class MultiChatStore {
     // measured at 327 ms on a large history — the exact main-thread stall the
     // coalescing window existed to prevent.
     if (isNew) {
-      return this.commitMessage(conversation, message);
+      return this.commitMessage(conversation, saved);
     }
     this.persistDeferred(conversations, [conversation]);
     return this.messageReceipt(conversation.id, message.id, false, this.statusReceipt());

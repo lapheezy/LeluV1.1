@@ -12,9 +12,20 @@
  *   5. apply it to the isolated copy
  *   6. run syntax, relevant tests and a typecheck IN THAT COPY
  *   7. read the failures
- *   8. revise the patch once, with the real failure output
+ *   8. revise the patch, with the real failure output
  *   9. produce a reviewable diff
- *  10. request owner approval — and STOP
+ *  10. ask the owner ONE question: apply this verified diff?
+ *  11. with that decision, apply it through the existing applier,
+ *      run the same check in the real tree, and commit it with
+ *      LÉLU Engineering as the author
+ *
+ * THE ONLY PERSONAL STOP
+ *
+ * A change that passes its checks is never applied by itself. It is
+ * applied only when `deps.decision` carries one owner decision. With
+ * that decision the SAME loop applies the verified diff and commits
+ * it; there is no second request, no second approval and no separate
+ * apply step for a person to run by hand.
  *
  * WHY THIS IS A MODULE AND NOT A ROUTE
  *
@@ -27,12 +38,11 @@
  *
  * WHAT IT CANNOT DO
  *
- * It has no apply path. It cannot approve itself, write to the real
- * project, commit, push or raise autonomy. Approval is a separate
- * endpoint that refuses this identity, and application stays on the
- * owner's authenticated L5 path. That is a structural property, not
- * a convention: there is no callback here that writes outside the
- * copy.
+ * It cannot approve itself, push, or raise autonomy. Without a
+ * decision it writes nothing outside the isolated copy: the finisher
+ * is injected, and no branch here calls it unless `deps.decision`
+ * exists. The commit it makes is local and ordinary; a push stays a
+ * separate, owner-started act.
  * ==========================================================
  */
 
@@ -120,9 +130,66 @@ export interface WorkflowDeps {
    * for every target, not only the ones that were read.
    */
   baselineHash?: (path: string) => string | null;
+  /**
+   * The owner's single decision. Absent = the loop stops after the checks.
+   * Present = the loop applies the verified diff, re-checks the real tree and
+   * commits it as LÉLU Engineering. The decision is never made here.
+   */
+  decision?: FinishDecision;
+  /**
+   * The transport that applies and commits. It is injected because this module
+   * has no Node APIs. It is called ONLY when `decision` exists.
+   */
+  finish?: FinishFn;
 }
 
-export type WorkflowStatus = "awaiting-approval" | "failed" | "blocked";
+export type WorkflowStatus = "awaiting-approval" | "committed" | "failed" | "blocked";
+
+/**
+ * The one decision the loop cannot make itself.
+ *
+ * It says WHO approved, WHEN, and WHY. It is passed in by the caller;
+ * the loop never creates one. When it is absent the loop stops after
+ * the checks and changes nothing outside its copy.
+ */
+export interface FinishDecision {
+  decidedBy: string;
+  decidedAt: number;
+  reason: string;
+}
+
+/** Everything the finisher needs to apply, verify and commit this run. */
+export interface FinishRequest {
+  runId: string;
+  objective: string;
+  filesChanged: string[];
+  diff: DiffEntry[];
+  baseHashes: Record<string, string | null>;
+  /** The three checks from the pass that passed, verbatim. */
+  checks: WorkflowCheck[];
+  tests: string[];
+  workspace: { id: string; root: string };
+  decision: FinishDecision;
+}
+
+export interface FinishCommit {
+  sha: string;
+  author: string;
+  message: string;
+  /** `git log -1` for this commit, as git printed it. */
+  log: string;
+}
+
+export interface FinishResult {
+  ok: boolean;
+  applied: string[];
+  /** The same test, run in the real tree after the write. */
+  postApply: CheckResult | null;
+  commit: FinishCommit | null;
+  detail: string;
+}
+
+export type FinishFn = (request: FinishRequest) => Promise<FinishResult>;
 
 export interface WorkflowCheck {
   name: "syntax" | "test" | "typecheck";
@@ -134,14 +201,18 @@ export interface WorkflowCheck {
 }
 
 export interface ApprovalRequest {
-  required: true;
+  /** True when the loop is waiting for the decision; false once it is given. */
+  required: boolean;
   requestedAt: number;
   /** What the owner is being asked to decide about. */
   subject: string;
-  /** False by construction: this workflow has no apply path. */
+  /** False by construction: the caller supplies the decision. */
   selfApproved: false;
-  /** How the owner may apply it, if they approve. */
+  /** How the loop finishes this run, if the owner approves. */
   applyVia: string;
+  /** The decision, when one was given. */
+  decidedBy?: string;
+  decision?: string;
 }
 
 export interface InternalRunResult {
@@ -163,6 +234,8 @@ export interface InternalRunResult {
   patch: string;
   attribution: AttributionEntry[];
   approval: ApprovalRequest | null;
+  /** Present only when a decision was given: the real apply and commit. */
+  finish?: FinishResult | null;
   workspace: { id: string; root: string } | null;
   summary: string;
   error?: string;
@@ -180,6 +253,8 @@ export interface InternalRunResult {
 
 export type RunFailureKind =
   | "objective"
+  /** Approved, but the apply, the real-tree check or the commit failed. */
+  | "finish"
   | "provider"
   | "truncated"
   | "malformed-output"
@@ -778,15 +853,31 @@ export function usesLaterDeclaration(
 export function applyGeneratedEdits(
   originals: Record<string, string>,
   edits: GeneratedEdit[],
-): { ok: true; files: Array<{ path: string; content: string; created: boolean }> } | { ok: false; error: string } {
+): { ok: true; files: Array<{ path: string; content: string; created: boolean }>; alreadyApplied: string[] } | { ok: false; error: string } {
   const working: Record<string, string> = { ...originals };
   const created = new Set<string>();
   const touched = new Set<string>();
+  /**
+   * EDITS THAT ARE ALREADY IN THE FILE ARE NOT APPLIED TWICE.
+   *
+   * Measured in H1.21D2: the first pass wrote the change, the revision pass
+   * re-sent the SAME line edit, and the replacement was inserted on top of
+   * itself. The file grew a duplicate pattern at line 88 ("Invalid character"),
+   * the test file held three copies of one test at lines 127-146, and the run
+   * ended on a syntax error it had created. A revision works on the CURRENT
+   * text, so "the replacement is already at the target" is a real state, not
+   * a mistake to write again. It is reported, not silently dropped.
+   */
+  const alreadyApplied: string[] = [];
   for (const [index, edit] of edits.entries()) {
     const path = normalizeProjectPath(String(edit.path ?? ""));
     if (!path) return { ok: false, error: `Edit ${index + 1} has no path.` };
     if (typeof edit.create === "string") {
       if (path in originals) {
+        if (originals[path] === edit.create) {
+          alreadyApplied.push(`${path} (whole-file content is already in place)`);
+          continue;
+        }
         return { ok: false, error: `Edit ${index + 1} would replace the whole existing file ${path}; existing files take search/replace edits.` };
       }
       if (!NEW_FILE_PATTERN.test(path) || path.split("/").includes("..")) {
@@ -932,6 +1023,16 @@ export function applyGeneratedEdits(
           error: `Edit ${index + 1} on ${path}: the replacement uses "${replaceLater.name}" before its declaration at line ${replaceLater.line}. Start the range after that declaration, or inside the function where it is already in scope.`,
         };
       }
+      /** The replacement is already at this position: a repeat, not a change. */
+      const atPosition = lines.slice(lineFrom - 1, lineFrom - 1 + replacementLines.length);
+      if (
+        replacementLines.length > 0 &&
+        atPosition.length === replacementLines.length &&
+        atPosition.every((line, position) => line === replacementLines[position])
+      ) {
+        alreadyApplied.push(`${path}:${lineFrom} (the replacement is already in the file)`);
+        continue;
+      }
       lines.splice(lineFrom - 1, lineTo - lineFrom + 1, ...replacementLines);
       working[path] = lines.join("\n");
       touched.add(path);
@@ -942,6 +1043,12 @@ export function applyGeneratedEdits(
       return { ok: false, error: `Edit ${index + 1} on ${path} needs non-empty "search" and a "replace" string.` };
     }
     const occurrences = working[path].split(edit.search).length - 1;
+    // A short replacement ("x") can occur by coincidence, so the "already
+    // applied" test needs text substantial enough to be the same edit.
+    if (occurrences === 0 && edit.replace.length >= 12 && working[path].split(edit.replace).length - 1 === 1) {
+      alreadyApplied.push(`${path} (the replacement is already in the file)`);
+      continue;
+    }
     if (occurrences !== 1) {
       /*
        * Measured in H1.8: an edit whose anchor was written from memory (the
@@ -986,7 +1093,7 @@ export function applyGeneratedEdits(
   const files = [...touched]
     .filter((path) => created.has(path) || working[path] !== originals[path])
     .map((path) => ({ path, content: working[path], created: created.has(path) }));
-  return { ok: true, files };
+  return { ok: true, files, alreadyApplied };
 }
 
 function firstLines(text: string, count = 6): string {
@@ -1025,6 +1132,13 @@ function isContextOverflow(result: ReasonResult): boolean {
 
 /** How much of the repository goes into ONE prompt. `LELU_ENGINEERING_CONTEXT_CHARS` overrides it. */
 const IMPLEMENTATION_CONTEXT_CHARS = Number(process.env.LELU_ENGINEERING_CONTEXT_CHARS ?? "10000");
+/**
+ * The completion budget for one edit set. A provider that refuses a request
+ * for size (a daily or per-minute token limit) refuses it before a token is
+ * generated, and the reservation includes this number. It is configurable so
+ * a small change can fit a small remaining budget instead of waiting a day.
+ */
+const IMPLEMENTATION_MAX_TOKENS = Number(process.env.LELU_ENGINEERING_MAX_TOKENS ?? "2400");
 
 /**
  * THE PROVIDER'S PER-MINUTE OUTPUT CEILING, NOT A STYLE CHOICE.
@@ -1269,8 +1383,15 @@ export async function runInternalEngineering(
     const candidates = rankCandidatePaths(trimmedObjective, sources);
     const selection = await ask("selection", {
       system: SELECTION_SYSTEM,
-      maxTokens: 1_200,
+      // A selection is one small JSON object. 1,200 exceeded a provider's
+      // 1,000-output-token-per-minute window and the whole run was refused
+      // before any file was read; 900 answers the same question.
+      maxTokens: 900,
       temperature: 0,
+      // H1.21G measured a selection reply cut at 127 characters with
+      // `finishReason: length`: the hidden reasoning used the whole budget.
+      // The answer is one small JSON object, so it can ask for less.
+      reasoningEffort: "low",
       prompt: [
         "OBJECTIVE",
         trimmedObjective,
@@ -1420,12 +1541,65 @@ export async function runInternalEngineering(
       const content = await copy.read(path);
       if (content !== null) originals[path] = content;
     }
-    const filesInspected = Object.keys(originals);
-    record({ actor: "lelu-tool-execution", action: "source.read", detail: `Read ${filesInspected.join(", ")} from the isolated copy.` });
 
     const issue = typeof picked.issue === "string" ? picked.issue : "";
     const analysisPlan = typeof picked.plan === "string" ? picked.plan : "";
-    const candidateTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
+    const selectedTests = stringList(picked.tests).filter((path) => TEST_FILE_PATTERN.test(path));
+    /**
+     * THE REPOSITORY'S OWN TEST FOR THIS MODULE IS PART OF THE CHANGE.
+     *
+     * Measured in H1.21D3: she changed LanguageObserver correctly, the
+     * selection named no test, and the loop asked her to write one. She had
+     * never seen `tests/cultural-fluency-h1-21d2.test.ts`, which already
+     * imports `extractTeachings`, so she guessed `noteUserInput` and
+     * `getProfile`, created a new file and the test failed on an API that does
+     * not exist. A test that already imports the changed module is found from
+     * the module's real name, not from the model's memory.
+     */
+    const probingCopy = copy;
+    const relatedTestsFor = async (modules: string[]): Promise<string[]> => {
+      const names = modules
+        .map((path) => path.split("/").pop()!.replace(/\.(ts|tsx)$/, ""))
+        .filter((name) => name.length > 2);
+      if (names.length === 0) return [];
+      const found: string[] = [];
+      for (const path of tests) {
+        if (found.length >= 2) break;
+        const content = await probingCopy.read(path);
+        if (!content) continue;
+        if (names.some((name) => new RegExp(`\\b${name}\\b`).test(content))) found.push(path);
+      }
+      return found;
+    };
+    const discoveredTests = await relatedTestsFor(chosen.filter((path) => !TEST_FILE_PATTERN.test(path)));
+    if (discoveredTests.length > 0) {
+      record({
+        actor: "lelu-tool-execution",
+        action: "test.found",
+        detail: `${discoveredTests.join(", ")} already reference the changed module; they are its real test, so she extends them instead of guessing a new API.`,
+      });
+    }
+    /** Only a test she named is read into the window; a discovered one costs
+     *  no prompt space and is added to the checks below. */
+    const candidateTests = selectedTests;
+    /**
+     * A TEST SHE NAMED IS PART OF THE CHANGE, SO IT IS PART OF THE WINDOW.
+     *
+     * Measured in H1.21D3: she named the existing 130-line test file as the
+     * test for her change but did not select it as a file to read, so she
+     * never saw one line of it. She then sent a `create` for that path, which
+     * would have replaced all 130 lines with a 6-line file. The copy passed
+     * every check, and only the applier's hash check stopped the loss.
+     * Reading a named existing test here means she edits its real lines, and
+     * a create for a path that exists is refused below instead of overwriting.
+     */
+    for (const path of candidateTests) {
+      if (path in originals) continue;
+      const content = await copy.read(path);
+      if (content !== null) originals[path] = content;
+    }
+    const filesInspected = Object.keys(originals);
+    record({ actor: "lelu-tool-execution", action: "source.read", detail: `Read ${filesInspected.join(", ")} from the isolated copy.` });
 
     /**
      * The hash of each target before this run touches it. Recorded so the
@@ -1598,6 +1772,12 @@ export async function runInternalEngineering(
       maxTokens: IMPLEMENTATION_OUTPUT_TOKENS,
       timeoutMs: 600_000,
       temperature: 0,
+      // H1.21G measured three empty implementation replies from Groq and
+      // OpenRouter on a 500-line file: the model spent the whole budget on
+      // hidden reasoning and returned no text. This reply is a structured
+      // JSON edit set, so it can ask for less reasoning; the selection step
+      // already does. Without this the run fails before any edit exists.
+      reasoningEffort: "low",
       prompt: [
         "OBJECTIVE",
         trimmedObjective,
@@ -1619,7 +1799,9 @@ export async function runInternalEngineering(
             ]
           : []),
         "",
-        candidateTests.length ? `Relevant existing tests: ${candidateTests.join(", ")}` : "No existing test was identified.",
+        selectedTests.length || discoveredTests.length
+          ? `Relevant existing tests in this repository (extend one with a line edit instead of guessing an API): ${[...new Set([...selectedTests, ...discoveredTests])].join(", ")}`
+          : "No existing test was identified.",
         "",
         moduleIndexBlock,
         "",
@@ -1642,6 +1824,7 @@ export async function runInternalEngineering(
         '- New files: {"path": "src/...ts" or "tests/...test.ts", "create": "full content"}.',
         '- To ADD lines without changing any existing line: {"path": "...", "insertAfterLine": <line>, "text": "<the new lines>"}. Use this to put a new function after an existing function: insertAfterLine is that function\'s closing-brace line.',
         "- You MUST add or extend a node:test test under tests/ that exercises the change.",
+        "  When a relevant existing test is listed above, extend THAT file with a line edit and use its real imports and API.",
         "- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.",
         "- An objective that says \"read the file\" or \"save the file\" is describing steps this caller already did: the lines are below and the edit is applied for you.",
         '- Every string value is double-quoted JSON. To put code or a file body in a string, write its line breaks as \\n; never wrap a value in backticks.',
@@ -1806,6 +1989,23 @@ export async function runInternalEngineering(
     }
     mark("implementation", "proposed");
 
+    // A create is only a create for a path that is absent. If the path exists
+    // in the copy, its real content is the thing an edit must work against.
+    for (const edit of edits) {
+      if (typeof edit.create !== "string") continue;
+      const path = normalizeProjectPath(String(edit.path ?? ""));
+      if (!path || path in originals) continue;
+      const existing = await copy.read(path);
+      if (existing !== null) {
+        originals[path] = existing;
+        record({
+          actor: "automated-validation",
+          action: "create.refused-existing",
+          detail: `${path} already exists in the copy, so a create edit cannot replace it. Its real content was added to the window instead.`,
+        });
+      }
+    }
+
     const staged = applyGeneratedEdits(originals, edits);
     /**
      * A REFUSED FIRST EDIT SET IS A FAILURE TO READ, NOT THE END OF THE RUN.
@@ -1869,6 +2069,8 @@ export async function runInternalEngineering(
     let relevantTests = [...new Set([
       ...namedTests.filter(testIsRunnable),
       ...candidateTests.filter((path) => copyTests.has(path) && relatedTest(path)),
+      // A test found from the module's real name already exercises the change.
+      ...discoveredTests.filter((path) => copyTests.has(path)).slice(0, 2),
       ...currentFiles.filter((file) => file.created && TEST_FILE_PATTERN.test(file.path)).map((file) => file.path),
     ])];
     /**
@@ -2052,6 +2254,7 @@ export async function runInternalEngineering(
         maxTokens: REVISION_OUTPUT_TOKENS,
         timeoutMs: 600_000,
         temperature: 0,
+        reasoningEffort: "low",
         prompt: [
           "OBJECTIVE",
           trimmedObjective,
@@ -2210,6 +2413,19 @@ export async function runInternalEngineering(
       }
       lastEditRefusal = "";
       mark("revision", "proposed");
+      if (reapplied.files.length === 0) {
+        // Repeating an edit that is already in the file changes nothing. It is
+        // not written again, and the next pass reads the real check output.
+        record({
+          actor: "automated-validation",
+          action: "revision.already-applied",
+          detail: reapplied.alreadyApplied.join("; ") || "The revision produced no change to the current text.",
+        });
+        lastEditRefusal =
+          "Your revision repeated an edit that is already in the file, so nothing was written again. " +
+          "The file already has that text. Read the CURRENT content above and correct only what is still wrong.";
+        continue;
+      }
       for (const file of reapplied.files) await copy.write(file.path, file.content);
       currentFiles = [
         ...currentFiles.map((file) => {
@@ -2233,22 +2449,124 @@ export async function runInternalEngineering(
     const filesChanged = currentFiles.map((file) => file.path);
     const diff = await copy.diff(filesChanged);
     const patch = diff.map((entry) => entry.patch).join("\n");
+    const baseHashes = hashBase(filesChanged);
     record({ actor: "lelu-tool-execution", action: "diff.produced", detail: `${diff.length} file(s), ${diff.reduce((sum, entry) => sum + entry.addedLines, 0)} added / ${diff.reduce((sum, entry) => sum + entry.removedLines, 0)} removed line(s).` });
-    record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the approval boundary; nothing was applied to the real project." });
 
+    const subject = `${filesChanged.length} file(s) verified in ${copy.id}`;
+    /** The one decision. Without it, the loop stops here and writes nothing. */
+    if (!deps.decision) {
+      record({ actor: "human-approval", action: "approval.requested", detail: "Stopped at the one owner decision; nothing was applied to the real project." });
+      const approval: ApprovalRequest = {
+        required: true,
+        requestedAt: now(),
+        subject,
+        selfApproved: false,
+        applyVia:
+          "An owner decision passed to this run as deps.decision. The loop then applies the verified diff, " +
+          "re-runs the same check in the real tree and commits it as LÉLU Engineering.",
+      };
+      return result({
+        status: "awaiting-approval",
+        summary: `Verified ${filesChanged.length} file(s) in an isolated copy; application needs one owner decision.`,
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        filesChanged,
+        revisions,
+        diff,
+        patch,
+        approval,
+        baseHashes,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
+    if (!deps.finish) {
+      record({ actor: "external-harness", action: "workflow.refused", detail: "A decision was given but no finisher was wired into the runtime." });
+      return result({
+        status: "blocked",
+        summary: "The owner approved this change, but this runtime has no apply-and-commit finisher, so nothing was written.",
+        error: "no finisher",
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        filesChanged,
+        revisions,
+        diff,
+        patch,
+        baseHashes,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
+
+    /*
+     * THE SAME LOOP FINISHES THE CHANGE.
+     *
+     * The window, the checks and the diff above are the ones the owner saw.
+     * The finisher writes those bytes with the existing applier, runs the same
+     * test in the real tree, and commits with LÉLU Engineering as the author.
+     * A failure at any step rolls the tree back and reports the real output.
+     */
+    let finishResult: FinishResult;
+    try {
+      const finish = await deps.finish({
+        runId,
+        objective: trimmedObjective,
+        filesChanged,
+        diff,
+        baseHashes,
+        checks: steps.slice(-3),
+        tests: relevantTests,
+        workspace: { id: copy.id, root: copy.root },
+        decision: deps.decision,
+      });
+      finishResult = finish;
+      record({
+        actor: "lelu-tool-execution",
+        action: finish.ok ? "change.finished" : "change.finish-failed",
+        detail: finish.detail.slice(0, 1_500),
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      finishResult = { ok: false, applied: [], postApply: null, commit: null, detail: message };
+      record({ actor: "lelu-tool-execution", action: "change.finish-failed", detail: message });
+    }
     const approval: ApprovalRequest = {
-      required: true,
-      requestedAt: now(),
-      subject: `${filesChanged.length} file(s) verified in ${copy.id}`,
+      required: false,
+      requestedAt: deps.decision.decidedAt,
+      subject,
       selfApproved: false,
-      applyVia:
-        "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. " +
-        "This workflow has no apply capability and cannot approve itself.",
+      applyVia: "Applied and committed by this run under the owner decision above.",
+      decidedBy: deps.decision.decidedBy,
+      decision: deps.decision.reason,
     };
-
+    if (finishResult.ok) {
+      return result({
+        status: "committed",
+        summary: `Applied ${finishResult.applied.length} file(s), re-ran the same test in the real tree and committed as LÉLU Engineering.`,
+        provider,
+        model,
+        issue,
+        plan,
+        filesInspected,
+        filesChanged,
+        revisions,
+        diff,
+        patch,
+        approval,
+        finish: finishResult,
+        baseHashes,
+        workspace: { id: copy.id, root: copy.root },
+      });
+    }
     return result({
-      status: "awaiting-approval",
-      summary: `Verified ${filesChanged.length} file(s) in an isolated copy; application needs an authorized apply.real-project.`,
+      status: "failed",
+      summary: `The approved change was not finished: ${finishResult.detail}`,
+      error: finishResult.detail,
+      failure: { kind: "finish", detail: finishResult.detail },
       provider,
       model,
       issue,
@@ -2259,7 +2577,8 @@ export async function runInternalEngineering(
       diff,
       patch,
       approval,
-      baseHashes: hashBase(filesChanged),
+      finish: finishResult,
+      baseHashes,
       workspace: { id: copy.id, root: copy.root },
     });
   } catch (error) {

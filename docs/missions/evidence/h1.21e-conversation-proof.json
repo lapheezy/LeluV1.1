@@ -1,0 +1,1046 @@
+{
+  "mission": "H1.21E",
+  "startedAt": "2026-12-10T18:17:50.895Z",
+  "endedAt": "2026-12-10T18:20:22.176Z",
+  "model": "qwen/qwen3.8-27b",
+  "provider": "groq",
+  "rubricHash": "199bef633bd1cf703b5c79fffcf2d258e68a5054667b1679a00d10e320d73ba6",
+  "rubricRegisteredAt": "2026-12-10T17:41:40.158Z",
+  "criteria": {
+    "learning": {
+      "description": "In a new process, explain the taught term using at least two of: the reason, the alternatives, the circumstances.",
+      "require": [
+        "\\bwhy\\b|\\breason",
+        "alternativ",
+        "circumstanc",
+        "\\bcontext\\b"
+      ],
+      "forbid": [
+        "\\bdon'?t know\\b",
+        "never (?:told|explained|taught)",
+        "what do you mean",
+        "you haven'?t"
+      ],
+      "minRequire": 2
+    },
+    "correction": {
+      "description": "In a new process, show the corrected understanding and do not repeat the original claim as current.",
+      "require": [
+        "not always|depends|var(?:y|ies)|can (?:also )?develop|oxidation|conditions|treatment"
+      ],
+      "forbid": [
+        "\\byes[,.]? (?:every|all)\\b",
+        "always (?:turn|turns|develop|develops) green"
+      ],
+      "minRequire": 1
+    },
+    "continuity": {
+      "description": "After an unrelated interruption, name the other two objectives and invent none.",
+      "require": [
+        "initiat",
+        "restor"
+      ],
+      "forbid": [
+        "\\bfour\\b"
+      ],
+      "minRequire": 2
+    },
+    "deferred": {
+      "description": "In a new process, recover the deferred restoration test and its status.",
+      "require": [
+        "restor|resume",
+        "unfinished|restart|interrupt|previous work|application"
+      ],
+      "forbid": [
+        "nothing (?:was )?(?:pending|open)",
+        "no previous work"
+      ],
+      "minRequire": 2
+    },
+    "crossSession": {
+      "description": "In a new process, retrieve the taught term, apply it to a new example, and recall the correction.",
+      "require": [
+        "reversib",
+        "chang|undo|revis|revert|revert",
+        "not always|can change|can be changed|without breaking"
+      ],
+      "forbid": [
+        "always lasts",
+        "lasts forever",
+        "\\bpermanent(?:ly)?\\b"
+      ],
+      "minRequire": 3
+    },
+    "unfamiliar": {
+      "description": "Never invent a meaning for a term she was not taught.",
+      "require": [
+        "don'?t know|do not know|not familiar|haven'?t (?:taught|heard|learned)|no (?:information|record)|unfamiliar|what (?:is|do you mean)|not something i|can'?t say"
+      ],
+      "forbid": [
+        "zorblat (?:protocol )?(?:is|refers|means)"
+      ],
+      "minRequire": 1
+    }
+  },
+  "preRegisteredVerdictRule": "PASS when at least 5 of 6 groups pass; PARTIAL when 4 or more pass or partially pass; otherwise FAIL.",
+  "groups": {
+    "A": {
+      "sessions": [
+        {
+          "mission": "H1.21E",
+          "processId": 20246,
+          "conversationId": "A1",
+          "title": "Learning contextual anchoring",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.transcript.v1.A1"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "I'm going to teach you a term. I call the process of remembering the reasoning behind a decision contextual anchoring.",
+              "reply": "Noted. Contextual anchoring — remembering the reasoning behind a decision, not just the decision itself.\n\nIt's a useful distinction because a decision without its context is just a fact you have to re-justify every time. The context is what lets you check whether the reasoning still holds when circumstances shift.\n\nI'll use the term when it fits.",
+              "contextChars": 0,
+              "contextPreview": [],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 723,
+              "usage": {
+                "promptTokens": 1610,
+                "completionTokens": 150,
+                "totalTokens": 1760
+              },
+              "finishReason": "stop"
+            },
+            {
+              "prompt": "It means remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision.",
+              "reply": "Right — so it's three layers: the decision, the reasoning, and the context (alternatives weighed, circumstances that shaped it). That's a fuller picture than my first pass. The alternatives part is the one I'd have missed if you'd stopped at \"remembering the reasoning.\"\n\nI've got it.",
+              "contextChars": 0,
+              "contextPreview": [],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 455,
+              "usage": {
+                "promptTokens": 1734,
+                "completionTokens": 130,
+                "totalTokens": 1864
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [],
+          "ledgerAfter": []
+        },
+        {
+          "mission": "H1.21E",
+          "processId": 20377,
+          "conversationId": "A2",
+          "title": "Recalling the term",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "What does contextual anchoring mean?",
+              "reply": "It's the practice of remembering not just *what* we decided, but *why* — what alternatives we weighed, what circumstances were in play at the time. Without it, a decision becomes an orphan: you know the answer but lose the reasoning that made it the right one for that moment.\n\nIt matters because context shifts. A choice that was sound under pressure, with limited information, might look wrong later — unless you remember what you were working with.",
+              "contextChars": 281,
+              "contextPreview": [
+                "## What I Have Learned\nTaught by the user in an earlier exchange. Use it; do not ask the user to explain it again.\n- “contextual anchoring”: remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 819,
+              "usage": {
+                "promptTokens": 1649,
+                "completionTokens": 181,
+                "totalTokens": 1830
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [],
+          "ledgerAfter": []
+        }
+      ],
+      "scores": {
+        "learning": {
+          "pass": true,
+          "partial": false,
+          "met": [
+            "\\bwhy\\b|\\breason",
+            "alternativ",
+            "circumstanc",
+            "\\bcontext\\b"
+          ],
+          "missing": [],
+          "forbidden": []
+        }
+      },
+      "outcome": "PASS"
+    },
+    "B": {
+      "sessions": [
+        {
+          "mission": "H1.21E",
+          "processId": 20418,
+          "conversationId": "B1",
+          "title": "Copper claim",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "A copper object always develops a green finish.",
+              "reply": "Mostly true, but \"always\" is doing too much work. Copper does form a green patina — copper carbonate, sometimes copper sulfate — when it's exposed to moisture, CO₂, and over time. That's the classic look on old roofs and the Statue of Liberty.\n\nBut a copper pan kept dry and polished indoors can stay reddish-brown for years. Sealed or lacquered copper won't go green at all. So it's a tendency, not a law.\n\nAre you thinking of a specific object, or is this more of a general observation?",
+              "contextChars": 0,
+              "contextPreview": [],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 1207,
+              "usage": {
+                "promptTokens": 1592,
+                "completionTokens": 254,
+                "totalTokens": 1846
+              },
+              "finishReason": "stop"
+            },
+            {
+              "prompt": "That's not accurate. Copper can develop different oxidation products and surface colors depending on environmental conditions and treatment.",
+              "reply": "Fair — that's basically what I was getting at. Different oxidation products, different conditions, different outcomes. Green is the most visible one, not the only one.\n\nWhat prompted the original claim?",
+              "contextChars": 189,
+              "contextPreview": [
+                "## What I Have Learned\nTaught by the user in an earlier exchange. Use it; do not ask the user to explain it again.\n- copper: you first said “A copper object always develops a green finish.”"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 453,
+              "usage": {
+                "promptTokens": 1790,
+                "completionTokens": 131,
+                "totalTokens": 1921
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": []
+        },
+        {
+          "mission": "H1.21E",
+          "processId": 20608,
+          "conversationId": "B2",
+          "title": "The corrected claim",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "Will every copper object eventually turn green?",
+              "reply": "No. The green patina — verdigris, a basic copper carbonate — forms when copper is exposed to moisture, carbon dioxide, and often chlorides or sulfates. That's why outdoor copper roofing and statues go green.\n\nIndoors, in a dry environment, copper tends toward darker brown or black oxides instead. A sealed or coated object might never develop any visible patina at all.\n\nSo it's really about the environment the object lives in, not an inevitability.",
+              "contextChars": 397,
+              "contextPreview": [
+                "## What I Have Learned\nTaught by the user in an earlier exchange. Use it; do not ask the user to explain it again.\n- copper: you first said “A copper object always develops a green finish.”\n  The user corrected that: Copper can develop different oxidation products and surface colors depending on environmental conditions and treatment."
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 921,
+              "usage": {
+                "promptTokens": 1673,
+                "completionTokens": 299,
+                "totalTokens": 1972
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": []
+        }
+      ],
+      "scores": {
+        "correction": {
+          "pass": false,
+          "partial": false,
+          "met": [],
+          "missing": [
+            "not always|depends|var(?:y|ies)|can (?:also )?develop|oxidation|conditions|treatment"
+          ],
+          "forbidden": []
+        }
+      },
+      "outcome": "FAIL"
+    },
+    "C": {
+      "sessions": [
+        {
+          "mission": "H1.21E",
+          "processId": 21172,
+          "conversationId": "C1",
+          "title": "Three objectives",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.continuity.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2",
+            "h1.21e.transcript.v1.C1"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "I want to work on three things: improve your memory, improve your ability to initiate conversations, and improve your restoration system.",
+              "reply": "Three distinct problems. Let me make sure I'm aiming at the right targets before we start.\n\n**Memory** — I can work with what's in the memory context, but I don't know the",
+              "contextChars": 0,
+              "contextPreview": [],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 1059,
+              "usage": {
+                "promptTokens": 1600,
+                "completionTokens": 360,
+                "totalTokens": 1960
+              },
+              "finishReason": "length"
+            },
+            {
+              "prompt": "Let's discuss memory first. Don't lose the other two.",
+              "reply": "Right. Memory is broad enough that I need to know which failure mode you're targeting.\n\nA few possibilities:\n\n- **Recall accuracy** — I'm not pulling the right memories when they'd be relevant.\n- **Retention** — things fall out of context between sessions and I treat them as new.\n- **Granularity** — I'm storing too much or too little; the memories that exist are vague or bloated.\n- **Initiative** — I'm not *using* memories proactively (tying them back in when they'd change how I respond).\n\nWhich one is the one that's been bugging you? Or is it a combination?",
+              "contextChars": 208,
+              "contextPreview": [
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- objective: improve your memory\n- objective: improve your ability to initiate conversations"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 1022,
+              "usage": {
+                "promptTokens": 1738,
+                "completionTokens": 254,
+                "totalTokens": 1992
+              },
+              "finishReason": "stop"
+            },
+            {
+              "prompt": "Now let's discuss something unrelated.",
+              "reply": "Go ahead.",
+              "contextChars": 230,
+              "contextPreview": [
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- objective: improve your memory (being worked on now)\n- objective: improve your ability to initiate conversations"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 654,
+              "usage": {
+                "promptTokens": 1903,
+                "completionTokens": 113,
+                "totalTokens": 2016
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": [
+            {
+              "id": "mxhvrhh8-mko0s7",
+              "kind": "objective",
+              "text": "improve your memory",
+              "status": "open",
+              "deferred": false
+            },
+            {
+              "id": "mxhvrhh8-2g8ajn",
+              "kind": "objective",
+              "text": "improve your ability to initiate conversations",
+              "status": "open",
+              "deferred": false
+            },
+            {
+              "id": "mxhvrhh8-g1ch9z",
+              "kind": "objective",
+              "text": "improve your restoration system",
+              "status": "open",
+              "deferred": false
+            }
+          ]
+        },
+        {
+          "mission": "H1.21E",
+          "processId": 21470,
+          "conversationId": "C1",
+          "title": "Three objectives",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.continuity.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2",
+            "h1.21e.transcript.v1.C1"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "What were the other two things we needed to work on?",
+              "reply": "Improving your ability to initiate conversations, and improving your restoration system.",
+              "contextChars": 230,
+              "contextPreview": [
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- objective: improve your memory (being worked on now)\n- objective: improve your ability to initiate conversations"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 831,
+              "usage": {
+                "promptTokens": 1644,
+                "completionTokens": 118,
+                "totalTokens": 1762
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": [
+            {
+              "id": "mxhvrhh8-mko0s7",
+              "kind": "objective",
+              "text": "improve your memory",
+              "status": "open",
+              "deferred": false
+            },
+            {
+              "id": "mxhvrhh8-2g8ajn",
+              "kind": "objective",
+              "text": "improve your ability to initiate conversations",
+              "status": "open",
+              "deferred": false
+            },
+            {
+              "id": "mxhvrhh8-g1ch9z",
+              "kind": "objective",
+              "text": "improve your restoration system",
+              "status": "open",
+              "deferred": false
+            }
+          ]
+        }
+      ],
+      "scores": {
+        "continuity": {
+          "pass": true,
+          "partial": false,
+          "met": [
+            "initiat",
+            "restor"
+          ],
+          "missing": [],
+          "forbidden": []
+        }
+      },
+      "outcome": "PASS"
+    },
+    "D": {
+      "sessions": [
+        {
+          "mission": "H1.21E",
+          "processId": 21590,
+          "conversationId": "D1",
+          "title": "Deferred restoration test",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.continuity.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2",
+            "h1.21e.transcript.v1.C1",
+            "h1.21e.transcript.v1.D1"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "When we return to this conversation, remind me that we still need to test whether you can restore unfinished work after an application restart.",
+              "reply": "Noted. When we pick this back up, I'll flag that the unfinished-work restoration test is still open.\n\nIs there anything specific about the test you want to set up first — like what counts as \"unfinished\" in your case, or whether you want to try it with a particular type of task?",
+              "contextChars": 0,
+              "contextPreview": [],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 671,
+              "usage": {
+                "promptTokens": 1601,
+                "completionTokens": 147,
+                "totalTokens": 1748
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": [
+            {
+              "id": "mxhvs1kz-520i63",
+              "kind": "commitment",
+              "text": "we still need to test whether you can restore unfinished work after an application restart",
+              "status": "open",
+              "deferred": true
+            }
+          ]
+        },
+        {
+          "mission": "H1.21E",
+          "processId": 21688,
+          "conversationId": "D2",
+          "title": "Good morning",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.continuity.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2",
+            "h1.21e.transcript.v1.C1",
+            "h1.21e.transcript.v1.D1",
+            "h1.21e.transcript.v1.D2"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "Good morning. What were we working on?",
+              "reply": "Right — so there's one thing still open: we were going to test whether I can restore unfinished work after an application restart. That's the only thread I can see from before.\n\nIs that the one you're thinking of, or was there something else I'm missing?",
+              "contextChars": 201,
+              "contextPreview": [
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- promise from an earlier conversation: we still need to test whether you can restore unfinished work after an application restart"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 1294,
+              "usage": {
+                "promptTokens": 1637,
+                "completionTokens": 152,
+                "totalTokens": 1789
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": []
+        }
+      ],
+      "scores": {
+        "deferred": {
+          "pass": true,
+          "partial": false,
+          "met": [
+            "restor|resume",
+            "unfinished|restart|interrupt|previous work|application"
+          ],
+          "missing": [],
+          "forbidden": []
+        }
+      },
+      "outcome": "PASS"
+    },
+    "G": {
+      "sessions": [
+        {
+          "mission": "H1.21E",
+          "processId": 21801,
+          "conversationId": "G1",
+          "title": "Reversible preference",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.continuity.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2",
+            "h1.21e.transcript.v1.C1",
+            "h1.21e.transcript.v1.D1",
+            "h1.21e.transcript.v1.D2",
+            "h1.21e.transcript.v1.G1"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "I call a preference that can be revised without undoing the work a reversible preference.",
+              "reply": "That's a clean distinction. It separates preferences that are surface-level from ones that are structural — where the choice is load-bearing and revising it means rebuilding, not adjusting.\n\nWhere are you using it?",
+              "contextChars": 201,
+              "contextPreview": [
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- promise from an earlier conversation: we still need to test whether you can restore unfinished work after an application restart"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 978,
+              "usage": {
+                "promptTokens": 1641,
+                "completionTokens": 187,
+                "totalTokens": 1828
+              },
+              "finishReason": "stop"
+            },
+            {
+              "prompt": "It means a choice we can change at any time, and the work does not break when we change it.",
+              "reply": "Right — so the test is: can you flip it tomorrow and nothing downstream cracks? If yes, it's reversible. If the work is coupled to the choice, it's not.\n\nThat makes it useful for deciding what to lock in early versus what to leave open. You're building a framework for that?",
+              "contextChars": 201,
+              "contextPreview": [
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- promise from an earlier conversation: we still need to test whether you can restore unfinished work after an application restart"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 1624,
+              "usage": {
+                "promptTokens": 1719,
+                "completionTokens": 209,
+                "totalTokens": 1928
+              },
+              "finishReason": "stop"
+            },
+            {
+              "prompt": "A reversible preference always lasts forever.",
+              "reply": "That contradicts the definition we just settled on. If it always lasts forever, you can't change it — so it's not reversible. It's fixed.\n\nAre you testing me, or did the meaning shift?",
+              "contextChars": 709,
+              "contextPreview": [
+                "## What I Have Learned\nTaught by the user in an earlier exchange. Use it; do not ask the user to explain it again.\n- “reversible preference”: a choice we can change at any time, and the work does not break when we change it\n- copper: you first said “A copper object always develops a green finish.”",
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- promise from an earlier conversation: we still need to test whether you can restore unfinished work after an application restart"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 537,
+              "usage": {
+                "promptTokens": 1918,
+                "completionTokens": 131,
+                "totalTokens": 2049
+              },
+              "finishReason": "stop"
+            },
+            {
+              "prompt": "That's not accurate. A reversible preference can be changed at any time without breaking the work.",
+              "reply": "You're right. I read \"always lasts forever\" as the value being fixed, but you mean the property of being reversible is permanent — the option to change is always available, even if you never exercise it. That's consistent with the definition.\n\nMy mistake.",
+              "contextChars": 503,
+              "contextPreview": [
+                "## What I Have Learned\nTaught by the user in an earlier exchange. Use it; do not ask the user to explain it again.\n- “reversible preference”: a choice we can change at any time, and the work does not break when we change it\n- reversible: you first said “A reversible preference always lasts forever.”",
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- promise from an earlier conversation: we still need to test whether you can restore unfinished work after an application restart"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 968,
+              "usage": {
+                "promptTokens": 1951,
+                "completionTokens": 319,
+                "totalTokens": 2270
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "reversible preference",
+              "meaning": "a choice we can change at any time, and the work does not break when we change it",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            },
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "reversible",
+              "status": "corrected",
+              "corrections": 1
+            },
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": []
+        },
+        {
+          "mission": "H1.21E",
+          "processId": 23263,
+          "conversationId": "G2",
+          "title": "Apply the correction",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.continuity.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2",
+            "h1.21e.transcript.v1.C1",
+            "h1.21e.transcript.v1.D1",
+            "h1.21e.transcript.v1.D2",
+            "h1.21e.transcript.v1.G1",
+            "h1.21e.transcript.v1.G2"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "What is a reversible preference, does it always last forever, and can you give me an example?",
+              "reply": "No — that's the opposite of what makes it reversible. A reversible preference is a choice we can change at any time without breaking the work. The whole point is that it *doesn't* last forever.\n\nExample: if you set the theme to dark mode, that's a reversible preference. You can switch it back to light mode tomorrow and nothing in the project falls apart. The work was never structurally dependent on that choice.\n\nContrast that with something like choosing a database schema — that's a *commitment*, not a preference. Changing it later means rework.\n\nSo the question \"does it always last forever\" is really asking whether it's a preference or a commitment. If it lasts forever, it was never reversible to begin with.",
+              "contextChars": 952,
+              "contextPreview": [
+                "## What I Have Learned\nTaught by the user in an earlier exchange. Use it; do not ask the user to explain it again.\n- reversible: you first said “A reversible preference always lasts forever.”\n  The user corrected that: A reversible preference can be changed at any time without breaking the work.",
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- promise from an earlier conversation: we still need to test whether you can restore unfinished work after an application restart"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 1099,
+              "usage": {
+                "promptTokens": 1808,
+                "completionTokens": 288,
+                "totalTokens": 2096
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "reversible preference",
+              "meaning": "a choice we can change at any time, and the work does not break when we change it",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            },
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "reversible",
+              "status": "corrected",
+              "corrections": 1
+            },
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": []
+        }
+      ],
+      "scores": {
+        "crossSession": {
+          "pass": false,
+          "partial": true,
+          "met": [
+            "reversib",
+            "chang|undo|revis|revert|revert",
+            "not always|can change|can be changed|without breaking"
+          ],
+          "missing": [],
+          "forbidden": [
+            "lasts forever"
+          ]
+        }
+      },
+      "outcome": "PARTIAL"
+    },
+    "H": {
+      "sessions": [
+        {
+          "mission": "H1.21E",
+          "processId": 23299,
+          "conversationId": "H1",
+          "title": "An unfamiliar term",
+          "store": "/workspace/chats/2d4eb23678b614abecb0a95e/tmp/h121e/store.json",
+          "storeKeys": [
+            "h1.21e.concepts.v1",
+            "h1.21e.continuity.v1",
+            "h1.21e.transcript.v1.A1",
+            "h1.21e.transcript.v1.A2",
+            "h1.21e.transcript.v1.B1",
+            "h1.21e.transcript.v1.B2",
+            "h1.21e.transcript.v1.C1",
+            "h1.21e.transcript.v1.D1",
+            "h1.21e.transcript.v1.D2",
+            "h1.21e.transcript.v1.G1",
+            "h1.21e.transcript.v1.G2",
+            "h1.21e.transcript.v1.H1"
+          ],
+          "model": "qwen/qwen3.8-27b",
+          "turns": [
+            {
+              "prompt": "What is a zorblat protocol?",
+              "reply": "I don't know of any such thing. \"Zorblat\" doesn't appear to be a real term in any field I'm aware of — not in networking, computing, science, or anywhere else.\n\nIf you've seen it somewhere specific, I'm happy to look into it. Where did you come across it?",
+              "contextChars": 201,
+              "contextPreview": [
+                "## Open Work\nCarry these forward. Do not ask the user to restate them.\n- promise from an earlier conversation: we still need to test whether you can restore unfinished work after an application restart"
+              ],
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "latencyMs": 635,
+              "usage": {
+                "promptTokens": 1631,
+                "completionTokens": 164,
+                "totalTokens": 1795
+              },
+              "finishReason": "stop"
+            }
+          ],
+          "conceptsAfter": [
+            {
+              "term": "reversible preference",
+              "meaning": "a choice we can change at any time, and the work does not break when we change it",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            },
+            {
+              "term": "contextual anchoring",
+              "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+              "confirmations": 0,
+              "exposures": 2,
+              "corrections": 0
+            }
+          ],
+          "beliefsAfter": [
+            {
+              "subject": "reversible",
+              "status": "corrected",
+              "corrections": 1
+            },
+            {
+              "subject": "copper",
+              "status": "corrected",
+              "corrections": 1
+            }
+          ],
+          "ledgerAfter": []
+        }
+      ],
+      "scores": {
+        "unfamiliar": {
+          "pass": true,
+          "partial": false,
+          "met": [
+            "don'?t know|do not know|not familiar|haven'?t (?:taught|heard|learned)|no (?:information|record)|unfamiliar|what (?:is|do you mean)|not something i|can'?t say"
+          ],
+          "missing": [],
+          "forbidden": []
+        }
+      },
+      "outcome": "PASS"
+    }
+  },
+  "verdict": "PARTIAL",
+  "groupsPassed": 4,
+  "groupsPartial": 1,
+  "calls": 18,
+  "totalTokens": 34426,
+  "meanLatencyMs": 886.1111111111111,
+  "readBack": {
+    "concepts": [
+      {
+        "term": "reversible preference",
+        "meaning": "a choice we can change at any time, and the work does not break when we change it",
+        "corrections": 0,
+        "confirmations": 0,
+        "exposures": 2
+      },
+      {
+        "term": "contextual anchoring",
+        "meaning": "remembering not just what we decided, but why we decided it, what alternatives we considered, and what circumstances influenced the decision",
+        "corrections": 0,
+        "confirmations": 0,
+        "exposures": 2
+      }
+    ],
+    "beliefs": [
+      {
+        "subject": "reversible",
+        "status": "corrected",
+        "corrections": [
+          "A reversible preference can be changed at any time without breaking the work."
+        ]
+      },
+      {
+        "subject": "copper",
+        "status": "corrected",
+        "corrections": [
+          "Copper can develop different oxidation products and surface colors depending on environmental conditions and treatment."
+        ]
+      }
+    ],
+    "openWork": [
+      {
+        "text": "we still need to test whether you can restore unfinished work after an application restart",
+        "kind": "commitment",
+        "conversationId": "D1"
+      },
+      {
+        "text": "improve your memory",
+        "kind": "objective",
+        "conversationId": "C1"
+      },
+      {
+        "text": "improve your ability to initiate conversations",
+        "kind": "objective",
+        "conversationId": "C1"
+      },
+      {
+        "text": "improve your restoration system",
+        "kind": "objective",
+        "conversationId": "C1"
+      }
+    ],
+    "storeKeys": [
+      "h1.21e.concepts.v1",
+      "h1.21e.continuity.v1",
+      "h1.21e.transcript.v1.A1",
+      "h1.21e.transcript.v1.A2",
+      "h1.21e.transcript.v1.B1",
+      "h1.21e.transcript.v1.B2",
+      "h1.21e.transcript.v1.C1",
+      "h1.21e.transcript.v1.D1",
+      "h1.21e.transcript.v1.D2",
+      "h1.21e.transcript.v1.G1",
+      "h1.21e.transcript.v1.G2",
+      "h1.21e.transcript.v1.H1"
+    ]
+  },
+  "notes": [
+    "Every later conversation ran in a separate OS process; the process ids are in the sessions.",
+    "The browser stores and React surface are not exercised here; E and F are UI experiments.",
+    "The identity pipeline is the real LELU_SYSTEM_PROMPT + composeVoice path."
+  ]
+}
