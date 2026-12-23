@@ -43,9 +43,14 @@ import GenesisWorkspace
 import GenesisNavigator
   from "./GenesisNavigator";
 import { phoneBudgetActive } from "./phoneBudget";
+import { useRenderProfile } from "./SceneRenderManager";
 
 export default function GenesisController() {
-
+  // Same measured profile subscription as the renderer: a slow desktop drops
+  // the deep-cosmos layer exactly as a phone already does.
+  const renderProfile = useRenderProfile();
+  void renderProfile;
+  const lean = phoneBudgetActive();
 
   const navigator =
     useMemo(

@@ -62,6 +62,7 @@ declare global {
 }
 
 import { DPR_MAX, DPR_MIN, DPR_START, mobile } from "./qualityLimits";
+import { phoneBudgetActive } from "./phoneBudget";
 import { getSceneRenderBudget } from "./SceneRenderBudget";
 import { getSceneRenderManager } from "./SceneRenderManager";
 
@@ -100,8 +101,13 @@ export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) 
 
     slow.current = !transitioning && fps < 40 ? slow.current + 1 : 0;
     fast.current = !transitioning && fps > 57 ? fast.current + 1 : 0;
+    // A wide desktop measured slow reuses the low scene; it may also drop its
+    // drawing buffer below DPR_MIN (to 0.6) so the fill cost fits that scene.
+    // A narrow phone keeps its own floor untouched.
+    const narrow = typeof window !== "undefined" && window.innerWidth <= 720;
+    const floor = mobile || narrow ? DPR_MIN : phoneBudgetActive() ? Math.min(DPR_MIN, 0.6) : DPR_MIN;
     let next = dpr.current;
-    if (slow.current >= 2) next = Math.max(DPR_MIN, dpr.current - 0.25);
+    if (slow.current >= 2) next = Math.max(floor, dpr.current - 0.25);
     else if (fast.current >= 4) next = Math.min(DPR_MAX, dpr.current + 0.25);
     if (next !== dpr.current && now - lastChange.current > 2000) {
       dpr.current = next;

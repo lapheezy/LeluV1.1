@@ -15,6 +15,7 @@ import { useRef, useEffect, useState, useMemo } from "react";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
+import WorldLabelGuard from "../worldLabelGuard";
 import { Group, Color, AdditiveBlending, BufferAttribute, BufferGeometry, DynamicDrawUsage, BackSide, type Points } from "three";
 import CosmosStore from "./CosmosStore";
 import { claimCinematicCamera } from "../cameraOwnership";
@@ -131,6 +132,8 @@ function LeluCore({ entity }: { entity: CosmosEntity }) {
         </mesh>
       ))}
       <Html position={[0, 1.8, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: "rgba(220, 240, 255, 0.95)",
           fontSize: "11px",
@@ -143,6 +146,8 @@ function LeluCore({ entity }: { entity: CosmosEntity }) {
         }}>
           LÉLU
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -200,6 +205,8 @@ function ShamanCore({ entity }: { entity: CosmosEntity }) {
         />
       </mesh>
       <Html position={[0, 1.3, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: "rgba(200, 220, 255, 0.9)",
           fontSize: "10px",
@@ -212,6 +219,8 @@ function ShamanCore({ entity }: { entity: CosmosEntity }) {
         }}>
           SHAMAN
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -328,6 +337,8 @@ function ExecutiveGalaxyNode({ galaxy }: { galaxy: ExecutiveGalaxy }) {
         );
       })}
       <Html position={[0, 1.2, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: `hsl(${dna.hue}, 70%, 85%)`,
           fontSize: "9px",
@@ -341,6 +352,8 @@ function ExecutiveGalaxyNode({ galaxy }: { galaxy: ExecutiveGalaxy }) {
         }}>
           {galaxy.name}
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -406,6 +419,8 @@ function AgentUniverseNode({ universe }: { universe: import("./CosmosTypes").Age
         </mesh>
       )}
       <Html position={[0, 0.35 * growthScale, 0]} center distanceFactor={25} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: `hsl(${dna.hue}, 60%, 80%)`,
           fontSize: "7px",
@@ -418,6 +433,8 @@ function AgentUniverseNode({ universe }: { universe: import("./CosmosTypes").Age
         }}>
           {universe.name}
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );

@@ -58,6 +58,7 @@ import { registerForgeTools } from "../forge/ForgeTools";
 import { registerAsreTools } from "../asre/AsreTools";
 import { registerFoundryTools } from "../asre/foundry/FoundryTools";
 import { registerWorldTools } from "../world/WorldTools";
+import { registerBodyTools } from "../world/BodyTools";
 import { registerAgenticTools } from "../agentic/AgenticTools";
 import { registerInterfaceTools } from "../interface/InterfaceTools";
 import { registerEnvironmentTools } from "../orchestrator/EnvironmentTools";
@@ -121,6 +122,7 @@ function ensureSupervisionTools(): void {
     registerAsreTools,
     registerFoundryTools,
     registerWorldTools,
+    registerBodyTools,
     registerAgenticTools,
     registerInterfaceTools,
     registerEnvironmentTools,

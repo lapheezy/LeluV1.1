@@ -19,17 +19,24 @@ import CoreMemoryVeins from "./CoreMemoryVeins";
 import CoreAtmosphere from "../systems/CoreAtmosphere";
 import CosmosPhaseLight from "../systems/CosmosPhaseLight";
 import CosmicField from "./CosmicField";
+import LifeEvolutionVisualizer from "./LifeEvolutionVisualizer";
+import GenesisCore from "../materials/GenesisCore";
 
-import { TestPlanet } from "./DebugPlanet";
+import EagleEyeArchitecture3D from "../eagleEye/EagleEyeArchitecture3D";
 
 import { useGenesisScene } from "../useGenesisScene";
 import SpatialLayer from "../spatial/SpatialLayer";
 import CreativeObjects3D from "../cosmos/CreativeObjects3D";
 import SpatialPortals from "../../spatial/SpatialPortals";
 import { phoneBudgetActive } from "../phoneBudget";
+import { useRenderProfile } from "../SceneRenderManager";
 
 export default function GenesisRenderer() {
   const root = useRef<Group>(null);
+  // Re-render the world when the measured render profile changes, so every
+  // layer re-reads the low-scene budget instead of keeping heavy geometry.
+  const renderProfile = useRenderProfile();
+  void renderProfile;
   const low = phoneBudgetActive();
   const coreGroupRef = useRef<Group>(null);
   // The SCENE context, which never changes identity.
@@ -77,17 +84,28 @@ export default function GenesisRenderer() {
       </group>
 
       <group ref={coreGroupRef} name="BlueGenesisCore" position={[0, 1.15, 0]}>
-        {/* The Earth surface is the visible Core body in the Genesis world.
-            The old plasma-cell shader mesh is not drawn on top of it; the
-            glow ring, orbit lines and emission keep the LÉLU Core identity. */}
+        {/* The transforming LÉLU Core is the main object of the screen: the
+            ONE morphing shader body (ocean/plasma/electric/crystal/halo/bio),
+            its internal life motes, glow ring, orbit lines and emission. */}
+        <GenesisCore>
+          {/* Internal life motes: 24 small meshes, kept off the lower scene
+              budget (phone / measured-slow desktop) so the core stays the
+              hero inside the triangle and draw-call budget. */}
+          {!low && <LifeEvolutionVisualizer />}
+        </GenesisCore>
         <CoreOrbitalRings />
         <CoreEmission />
         <CoreAtmosphere />
+        {/* Eagle Eye: layered 3D architecture around the existing core.
+            Same canvas, same camera, light geometry only. */}
+        <EagleEyeArchitecture3D />
         <CosmosPhaseLight />
       </group>
 
-      {/* ═══ TEST PLANET — lifecycle-connected, surrounds Core (r=2.0 vs Core r=0.9) ═══ */}
-      <TestPlanet />
+      {/* There is ONE body: the LÉLU core mesh above carries both looks (core
+          and Earth) and merges them. Eagle Eye's markers, planes and ships
+          live on that same mesh (see GenesisCore → EagleEyeEarth3D). No
+          second globe is mounted here. */}
 
       {/* Authored spatial objects — the live SpatialSceneGraph drawn with
           this same renderer, in the default Genesis world as well as v2. */}

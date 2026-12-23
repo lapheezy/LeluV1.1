@@ -1,0 +1,23 @@
+---
+date: 2026-12-22
+title: "Eagle Eye Earth-to-street, piece 2: layout faults fixed, baseline, repo gate, compatibility matrix, integration design, first real Florida feed"
+by: Freebuff
+commits: ["0c72a1ed", "40770b8b", "40de5cf2", "31736b70", "fdc1ccc7", "9291c570", "68555740"]
+playbooks: ["eagle-eye-earth-audit"]
+---
+
+Piece 2 of the Earth-to-street mission on `freebuff/eagle-eye-core`. Audit and design only; no camera layer built.
+
+What was done:
+- Layout faults from piece 1 (both at 390×844) fixed and re-shot at the clean stamp `9291c57`:
+  - World: the secondary Earth is placed by a per-frame screen-safe constraint (`render/DebugPlanet.tsx` + `eagleEye/earthPlacement.ts`: `earthSafeRect`, `placeEarthDisc`, `clampDiscIntoRect`, `earthApproachDir`). It sits at (286,443) r63, disc [223,380,349,506], 61 px above the "Your workspace" pill and 169 px above the composer; no overlap.
+  - Zoom: the globe is centred in the free band (195,387) r169, disc [26,218,364,556] — 8 px below the caption and 8 px above the pill; clear of the composer and the panel. Same figures checked at 360×780, 430×932, 1024×659.
+- Baseline written first (`docs/audits/eagle-eye-earth-to-street/00-baseline.md`): branch, full HEAD SHAs, clean `git status`, H1.23 `b9c550082946739d8088e4bace224bdc994fbfe1` (+ `2b2025441c16509325be5387ae4fe668ba5f51df`) verified present and untouched on 15 remote branches incl. `origin/mission/h1-23-chat-reliability` (tip `fb5181bf`), not an ancestor of HEAD; what CORE and Eagle Eye do today.
+- Repo gate (`01-repo-gate.md`) from code and licence files (GitHub API + raw files): Argus REJECT (MIT code, but scrapes consumer IP-camera portals); globescope EXTRACT ONLY (MIT, express only, node:sqlite; schema/status/cache pattern); openCAM REJECT (repo 404, user has no such repo); openhighways EXTRACT ONLY (MIT, UK-only feeds; `Source` ABC + `SourceCamera`/`CameraRecord`); Mapillary EXTRACT ONLY (viewer MIT, imagery CC BY-SA, token required); KartaView EXTRACT ONLY (CC BY-SA, credit "© Grab and KartaView Contributors", public API, unreachable from the VM); Cesium EXTRACT ONLY / Heru decision (Apache-2.0 engine, ion token for default imagery/terrain).
+- Compatibility matrix (`02-compatibility-matrix.md`) with the unified camera schema mapped field by field to suppliers.
+- Integration design (`03-integration-design.md`): zoom ladder L0 world → L1 continent → L2 country → L3 state → L4 city → L5 street → L6 camera as a pure function of altitude on the one existing camera; geohash-prefix index + clustering per level in a worker; debounced bbox `/api/earth/cameras` queries; status model live/stale/offline/unknown (+placeholder) from our own probes, historical as a separate axis never shown live; street viewer overlay with transitions; free street/360 sources KartaView then Mapillary; LÉLU tools (12 existing `earth.*` + 3 `deflock.*` on the separate `EarthCore`, 7 new `EarthCameraTools` + `earth.navigate target:"scene"`); cache TTLs; Florida feeds; Cesium trade-off; exact files to add/change; questions for Heru.
+- Real feed check (`04-feed-check.md`, raw `evidence/feed-check.txt`): fl511.com returns HTTP 403 (CloudFront) on every path from this VM → official list/snapshot/HLS path unproven here, not bypassed. The FL511 ArcGIS mirror returns HTTP 200: 4,057 cameras, Hillsborough 261, I-4 211, I-75 578, Dale Mabry 8, real positions, `IMAGE` = `https://images-dis.divas.cloud/DGI/chan-<n>_h.jpg`, mirror `TIMESTAMP` stale (2020–2026-07) so never used for status. FDOT DIVAS snapshots verified live: HTTP 200 image/jpeg 720×480, `Last-Modified` today 21:11–21:13 GMT for I-275, I-4, I-75 and Dale Mabry channels; one mirror channel 404. Mapillary without token → 500 code 190; KartaView API → HTTP 000 from the VM.
+
+What went wrong: the zoom flight could end with the core nebula hazing the globe because it started from wherever the screen-safe placement had nudged the globe (after an ambient camera drift that spot could sit beside the core). Fix: the flight aims at the globe's resting slot (`userData.__earthBase` on the safe group), and the safe placement then centres the disc in the band. Also the placement math initially mixed the fixed base slot with the current position and diverged; it now starts from the current world position every frame. An ambient waypoint flight could also fire between opening the panel and clicking Earth; the cinematic claim plus the early return in `ExplorationController.navigateToWaypoint` covers it.
+
+How to redo: see `leluverse/self/playbooks/eagle-eye-earth-audit.json`. Stop after pushing the audit package and wait for Heru's design answers (Cesium, basemap imagery, FL511 list source, Mapillary token, street-viewer placement, snapshot-only acceptance).

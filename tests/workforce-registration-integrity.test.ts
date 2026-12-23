@@ -20,6 +20,7 @@ import { registerAsreTools } from "../src/core/asre/AsreTools";
 import { registerFoundryTools } from "../src/core/asre/foundry/FoundryTools";
 import { registerSelfTools } from "../src/core/cognition/SelfTools";
 import { registerWorldTools } from "../src/core/world/WorldTools";
+import { registerBodyTools } from "../src/core/world/BodyTools";
 import { registerAgenticTools } from "../src/core/agentic/AgenticTools";
 import { registerInterfaceTools } from "../src/core/interface/InterfaceTools";
 import { registerEnvironmentTools } from "../src/core/orchestrator/EnvironmentTools";
@@ -53,6 +54,7 @@ const REGISTRARS: Array<[string, () => void]> = [
   ["foundry", registerFoundryTools],
   ["self", registerSelfTools],
   ["world", registerWorldTools],
+  ["body", registerBodyTools],
   ["agentic", registerAgenticTools],
   ["interface", registerInterfaceTools],
   ["environment", registerEnvironmentTools],

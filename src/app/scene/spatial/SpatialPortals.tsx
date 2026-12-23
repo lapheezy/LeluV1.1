@@ -22,6 +22,7 @@
  */
 
 import { useHomeInFront } from "../genesis/home/homePresence";
+import WorldLabelGuard from "../genesis/worldLabelGuard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
@@ -320,6 +321,7 @@ function Portal({
          * keyboard-reachable list.
          */
         <Html position={[0, spec.radius + 0.3, 0]} center distanceFactor={16} zIndexRange={[6, 0]} style={{ pointerEvents: "none" }}>
+          <WorldLabelGuard>
           <button
             type="button"
             data-portal-select={spec.id}
@@ -354,6 +356,7 @@ function Portal({
           >
             ◈ {spec.label}
           </button>
+          </WorldLabelGuard>
         </Html>
       ) : null}
       {/* The dimensional surface: what you pass through. */}
