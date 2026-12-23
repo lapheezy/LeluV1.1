@@ -1,0 +1,100 @@
+2026-12-21T21:43:49.597Z pw:browser [pid=409][err] [1221/214349.596004:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.597Z pw:browser [pid=409][err] [1221/214349.596298:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.597Z pw:browser [pid=409][err] [1221/214349.597222:INFO:CONSOLE:1] "🟢 [9:43:49 PM] [ProviderResolver] Request kept; some references were shortened", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.599Z pw:browser [pid=409][err] [1221/214349.598988:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.599Z pw:browser [pid=409][err] [1221/214349.599078:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.599Z pw:browser [pid=409][err] [1221/214349.599140:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.599Z pw:browser [pid=409][err] [1221/214349.599214:INFO:CONSOLE:1] "🟢 [9:43:49 PM] [ProviderResolver] Request budget", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.599Z pw:browser [pid=409][err] [1221/214349.599289:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.599Z pw:browser [pid=409][err] [1221/214349.599359:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.599Z pw:browser [pid=409][err] [1221/214349.599434:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.600Z pw:browser [pid=409][err] [1221/214349.600162:INFO:CONSOLE:1] "🟢 [9:43:49 PM] [ProviderResolver] Budget refused the call before dispatch.", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.601Z pw:browser [pid=409][err] [1221/214349.600786:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.602Z pw:browser [pid=409][err] [1221/214349.601532:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.602Z pw:browser [pid=409][err] [1221/214349.601725:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:43:49.814Z pw:browser [pid=409][err] [1221/214349.813720:INFO:CONSOLE:419] "[scene-mount] GenesisV1Workspace UNMOUNT", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (419)
+2026-12-21T21:44:13.127Z pw:browser [pid=409][err] [1221/214413.127127:INFO:CONSOLE:417] "[VoiceEngine] Browser recognizer heard speech but returned nothing — switching to Whisper.", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:44:23.183Z pw:browser [pid=409][err] [1221/214423.183034:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":10031,"voicedMs":0,"spoke":false,"ms":10052,"peak":0.039,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":0}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:44:26.432Z pw:browser [pid=409][err] [1221/214426.431852:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":3030,"voicedMs":1350,"spoke":true,"ms":3246,"peak":0.1496,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":731}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:44:28.582Z pw:browser [pid=409][err] [1221/214428.582683:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":2142,"voicedMs":500,"spoke":true,"ms":2138,"peak":0.1256,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":731}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:44:29.593Z pw:browser [pid=409][err] [1221/214429.593378:INFO:CONSOLE:1] "🟢 [9:44:29 PM] [ReasoningResolver] Selected "Ground the answer in the conversation/context already attached to this request." with confidence 0.75.", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.594Z pw:browser [pid=409][err] [1221/214429.594624:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.595Z pw:browser [pid=409][err] [1221/214429.594704:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.595Z pw:browser [pid=409][err] [1221/214429.594761:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.602Z pw:browser [pid=409][err] [1221/214429.602271:INFO:CONSOLE:1] "🟢 [9:44:29 PM] [ProviderResolver] Model routing decision", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.604Z pw:browser [pid=409][err] [1221/214429.603890:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.604Z pw:browser [pid=409][err] [1221/214429.603974:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.604Z pw:browser [pid=409][err] [1221/214429.604031:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.604Z pw:browser [pid=409][err] [1221/214429.604081:INFO:CONSOLE:1] "🟢 [9:44:29 PM] [ProviderResolver] Trying OpenRouter", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.607Z pw:browser [pid=409][err] [1221/214429.606610:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.607Z pw:browser [pid=409][err] [1221/214429.606717:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.607Z pw:browser [pid=409][err] [1221/214429.606757:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.617Z pw:browser [pid=409][err] [1221/214429.614746:INFO:CONSOLE:1] "🟢 [9:44:29 PM] [ProviderResolver] Request budget", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.617Z pw:browser [pid=409][err] [1221/214429.615141:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.617Z pw:browser [pid=409][err] [1221/214429.615531:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:29.617Z pw:browser [pid=409][err] [1221/214429.615838:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:35.902Z pw:browser [pid=409][err] [1221/214435.902343:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":7314,"voicedMs":1500,"spoke":true,"ms":7318,"peak":0.1534,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":731}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:44:38.103Z pw:browser [pid=409][err] [1221/214438.103206:INFO:CONSOLE:417] "[VoiceEngine] turn {"on":"audio","audioMs":2194,"voicedMs":600,"spoke":true,"ms":2195,"peak":0.1245,"threshold":0.012,"lastLevel":0,"minLevel":1,"silenceMs":731}", source: http://127.0.0.1:4173/assets/index-D7yx50Fe.js (417)
+2026-12-21T21:44:39.075Z pw:browser [pid=409][err] [1221/214439.074956:INFO:CONSOLE:1] "🟢 [9:44:39 PM] [ReasoningResolver] Selected "Ground the answer in the conversation/context already attached to this request." with confidence 0.75.", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.075Z pw:browser [pid=409][err] [1221/214439.075842:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.076Z pw:browser [pid=409][err] [1221/214439.076491:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.077Z pw:browser [pid=409][err] [1221/214439.077440:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.099848:INFO:CONSOLE:1] "🟢 [9:44:39 PM] [ProviderResolver] Model routing decision", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.099938:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.099983:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.100042:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.100071:INFO:CONSOLE:1] "🟢 [9:44:39 PM] [ProviderResolver] Trying OpenRouter", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.100127:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.100166:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.100Z pw:browser [pid=409][err] [1221/214439.100203:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.109Z pw:browser [pid=409][err] [1221/214439.109608:INFO:CONSOLE:1] "🟢 [9:44:39 PM] [ProviderResolver] Request budget", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.109Z pw:browser [pid=409][err] [1221/214439.109778:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.109Z pw:browser [pid=409][err] [1221/214439.109860:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.110Z pw:browser [pid=409][err] [1221/214439.109940:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.423Z pw:browser [pid=409][err] [1221/214439.423106:INFO:CONSOLE:1] "🔴 [9:44:39 PM] [ProviderResolver] OpenRouter failed; falling back to the next provider.", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.428Z pw:browser [pid=409][err] [1221/214439.428389:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.429Z pw:browser [pid=409][err] [1221/214439.428478:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.429Z pw:browser [pid=409][err] [1221/214439.428516:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.429Z pw:browser [pid=409][err] [1221/214439.428558:INFO:CONSOLE:1] "🟢 [9:44:39 PM] [ProviderResolver] Trying Groq", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.429Z pw:browser [pid=409][err] [1221/214439.428591:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.429Z pw:browser [pid=409][err] [1221/214439.428628:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.429Z pw:browser [pid=409][err] [1221/214439.428662:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.439Z pw:browser [pid=409][err] [1221/214439.439778:INFO:CONSOLE:1] "🟢 [9:44:39 PM] [ProviderResolver] Request budget enforced before send", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.441Z pw:browser [pid=409][err] [1221/214439.441159:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.442Z pw:browser [pid=409][err] [1221/214439.442186:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.443Z pw:browser [pid=409][err] [1221/214439.443194:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.444Z pw:browser [pid=409][err] [1221/214439.444380:INFO:CONSOLE:1] "🟢 [9:44:39 PM] [ProviderResolver] Request budget", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.445Z pw:browser [pid=409][err] [1221/214439.445270:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.446Z pw:browser [pid=409][err] [1221/214439.446188:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:39.447Z pw:browser [pid=409][err] [1221/214439.446976:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:40.578Z pw:browser [pid=409][err] [1221/214440.577679:INFO:CONSOLE:1] "🟢 [9:44:40 PM] [ProviderResolver] Groq generated response", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:40.578Z pw:browser [pid=409][err] [1221/214440.577842:INFO:CONSOLE:1] "[object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:40.578Z pw:browser [pid=409][err] [1221/214440.577910:INFO:CONSOLE:1] "Metadata: [object Object]", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+2026-12-21T21:44:40.582Z pw:browser [pid=409][err] [1221/214440.581946:INFO:CONSOLE:1] "console.groupEnd", source: http://127.0.0.1:4173/assets/ExecutionLogger--oGv9vZP.js (1)
+{
+ "label": "moss-bargein",
+ "messages": [
+  "29.42s user: Birch Canoe Slid on the Smooth Planks. Glue the sheet.",
+  "38.99s user: The Birch Canoe Slid on the Smooth Planks. Glue the sheet.",
+  "43.22s assistant: Right — so I’m gluing the sheet now. The canoe’s already on the smooth planks, and the adhesive is applied; it’ll set as"
+ ],
+ "turns": [
+  "Birch Canoe Slid on the Smooth Planks. Glue the sh → superseded",
+  "The Birch Canoe Slid on the Smooth Planks. Glue th → spoke"
+ ],
+ "bargeIns": 0,
+ "holds": 0,
+ "holdsResumed": 0,
+ "tracks": [
+  {
+   "at": 0.14,
+   "kind": "audio",
+   "readyState": "ended"
+  }
+ ]
+}
+2026-12-21T21:44:49.398Z pw:browser [pid=409] <gracefully close start>
+2026-12-21T21:44:49.457Z pw:browser [pid=409] <process did exit: exitCode=0, signal=null>
+2026-12-21T21:44:49.457Z pw:browser [pid=409] starting temporary directories cleanup
+2026-12-21T21:44:49.464Z pw:browser [pid=409] finished temporary directories cleanup
+2026-12-21T21:44:49.464Z pw:browser [pid=409] <gracefully close end>

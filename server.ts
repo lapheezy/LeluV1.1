@@ -481,6 +481,22 @@ const rssApi = createRssApi((key) => process.env[key]);
 const quad9Api = createQuad9Api((key) => process.env[key]);
 const nekoApi = createNekoApi((key) => process.env[key]);
 
+// Public HTTPS link of the detached live stack (scripts/live-voice-stack.sh writes it).
+middlewares.use("/api/public-link", (_req, res) => {
+  const linkFile = process.env.PUBLIC_LINK_FILE || "/tmp/lelu-live-voice/public-url.txt";
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const url = readFileSync(linkFile, "utf8").trim().split(/\s+/)[0];
+    if (!/^https:\/\//.test(url)) throw new Error("no public link recorded yet");
+    res.statusCode = 200;
+    res.end(JSON.stringify({ ok: true, url, updatedAt: statSync(linkFile).mtime.toISOString() }));
+  } catch (error) {
+    res.statusCode = 503;
+    res.end(JSON.stringify({ ok: false, error: error instanceof Error ? error.message : String(error) }));
+  }
+});
+
 createEngineerApi(createNodeEngineerAdapter("node-server")).attach(middlewares);
 // H1.4: LÉLU's own internal engineering workflow (receive → inspect → reason →
 // propose → verify in an isolated copy → request owner approval). It never

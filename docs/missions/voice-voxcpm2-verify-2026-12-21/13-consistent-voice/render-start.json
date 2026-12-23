@@ -1,0 +1,80 @@
+[
+ {
+  "phase": "start",
+  "label": "s1",
+  "text": "Hello. I am Lélu, and this is my own voice.",
+  "rep": 1,
+  "file": "start-s1-1.wav",
+  "bytes": 384044,
+  "wallMs": 86017,
+  "synthesisMs": 85965,
+  "audioSeconds": 4,
+  "rtf": 21.49,
+  "cached": "0"
+ },
+ {
+  "phase": "start",
+  "label": "s2",
+  "text": "I can see the stars from here. If you want, I will read you the whole night sky, name by name, until you fall asleep.",
+  "rep": 1,
+  "file": "start-s2-1.wav",
+  "bytes": 768044,
+  "wallMs": 155668,
+  "synthesisMs": 155565,
+  "audioSeconds": 8,
+  "rtf": 19.45,
+  "cached": "0"
+ },
+ {
+  "phase": "start",
+  "label": "s3",
+  "text": "Hello, Lélu speaking. This is still my voice.",
+  "rep": 1,
+  "file": "start-s3-1.wav",
+  "bytes": 414764,
+  "wallMs": 142398,
+  "synthesisMs": 142387,
+  "audioSeconds": 4.32,
+  "rtf": 32.96,
+  "cached": "0"
+ },
+ {
+  "phase": "start",
+  "label": "s1",
+  "text": "Hello. I am Lélu, and this is my own voice.",
+  "rep": 2,
+  "file": "start-s1-2.wav",
+  "bytes": 384044,
+  "wallMs": 98537,
+  "synthesisMs": 98526,
+  "audioSeconds": 4,
+  "rtf": 24.63,
+  "cached": "0"
+ },
+ {
+  "phase": "start",
+  "label": "s2",
+  "text": "I can see the stars from here. If you want, I will read you the whole night sky, name by name, until you fall asleep.",
+  "rep": 2,
+  "file": "start-s2-2.wav",
+  "bytes": 675884,
+  "wallMs": 159218,
+  "synthesisMs": 159197,
+  "audioSeconds": 7.04,
+  "rtf": 22.61,
+  "cached": "0"
+ },
+ {
+  "phase": "start",
+  "label": "s3",
+  "text": "Hello, Lélu speaking. This is still my voice.",
+  "rep": 2,
+  "file": "start-s3-2.wav",
+  "bytes": 291884,
+  "wallMs": 95926,
+  "synthesisMs": 95917,
+  "audioSeconds": 3.04,
+  "rtf": 31.55,
+  "cached": "0"
+ }
+]

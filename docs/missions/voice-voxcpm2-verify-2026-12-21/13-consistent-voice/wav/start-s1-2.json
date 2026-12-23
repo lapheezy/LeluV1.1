@@ -1,0 +1,13 @@
+{
+ "phase": "start",
+ "label": "s1",
+ "text": "Hello. I am Lélu, and this is my own voice.",
+ "rep": 2,
+ "file": "start-s1-2.wav",
+ "bytes": 384044,
+ "wallMs": 98537,
+ "synthesisMs": 98526,
+ "audioSeconds": 4,
+ "rtf": 24.63,
+ "cached": "0"
+}

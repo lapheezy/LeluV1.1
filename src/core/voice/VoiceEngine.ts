@@ -2446,7 +2446,16 @@ class VoiceEngine {
       return Math.sqrt(sum / buf.length);
     };
 
-    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
+    // WebM/Opus first (Chrome, Firefox, Android Chrome); Safari on iPhone
+    // records MP4/AAC and may only accept the codecs form. The label of the
+    // finished Blob is the recorder's OWN mimeType, never a guessed "webm".
+    const mime = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/mp4;codecs=mp4a.40.2",
+      "audio/mp4",
+    ].find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
     const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
     const parts: Blob[] = [];
     recorder.ondataavailable = (e) => {
@@ -2556,7 +2565,7 @@ class VoiceEngine {
       this.patchDiagnostics({ nonSpeechTurns: this.nonSpeechTurns });
       return null;
     }
-    return new Blob(parts, { type: mime || "audio/webm" });
+    return new Blob(parts, { type: recorder.mimeType || mime || "audio/mp4" });
   }
 
   private async recordAudioChunk(durationMs: number): Promise<Blob | null> {
@@ -2583,6 +2592,7 @@ class VoiceEngine {
         "audio/webm",
         "audio/ogg;codecs=opus",
         "audio/ogg",
+        "audio/mp4;codecs=mp4a.40.2",
         "audio/mp4",
       ];
 
@@ -2612,7 +2622,7 @@ class VoiceEngine {
           return;
         }
         const blob = new Blob(chunks, {
-          type: selectedMime || "audio/webm",
+          type: recorder.mimeType || selectedMime || "audio/mp4",
         });
         resolve(blob);
       };

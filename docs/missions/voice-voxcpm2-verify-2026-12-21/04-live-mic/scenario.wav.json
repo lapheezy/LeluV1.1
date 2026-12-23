@@ -1,0 +1,61 @@
+{
+ "spec": "sil:20,g1-head,sil:1.6,g1-tail,sil:13.7,c2,sil:13.7,c3,sil:65,f1,sil:50",
+ "totalSeconds": 179.36,
+ "timeline": [
+  {
+   "item": "sil:20",
+   "at": 0,
+   "seconds": 20
+  },
+  {
+   "item": "g1-head",
+   "at": 20,
+   "seconds": 0.93
+  },
+  {
+   "item": "sil:1.6",
+   "at": 20.93,
+   "seconds": 1.6
+  },
+  {
+   "item": "g1-tail",
+   "at": 22.53,
+   "seconds": 1.63
+  },
+  {
+   "item": "sil:13.7",
+   "at": 24.16,
+   "seconds": 13.7
+  },
+  {
+   "item": "c2",
+   "at": 37.86,
+   "seconds": 4.48
+  },
+  {
+   "item": "sil:13.7",
+   "at": 42.34,
+   "seconds": 13.7
+  },
+  {
+   "item": "c3",
+   "at": 56.04,
+   "seconds": 4
+  },
+  {
+   "item": "sil:65",
+   "at": 60.04,
+   "seconds": 65
+  },
+  {
+   "item": "f1",
+   "at": 125.04,
+   "seconds": 4.32
+  },
+  {
+   "item": "sil:50",
+   "at": 129.36,
+   "seconds": 50
+  }
+ ]
+}

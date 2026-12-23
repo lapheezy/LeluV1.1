@@ -41,8 +41,12 @@ const MAX_CHARS = 900;
  * timeout that fires mid-sentence is worse than a late one: allow 1 s/char
  * plus 90 s of slack, capped at 10 minutes.
  */
-export function speechTimeoutMs(chars: number): number {
-  return Math.min(600_000, 90_000 + chars * 1000);
+export function speechTimeoutMs(chars: number, rtf: number | null = null): number {
+  // A quality voice on a CPU (VoxCPM2, RTF 20-26 measured) needs about
+  // 0.08 s * rtf per character. The default (RTF 5) keeps the old 1 s/char;
+  // a slower worker is allowed proportionally more, still capped at 10 minutes.
+  const perCharMs = 1000 * (rtf !== null && Number.isFinite(rtf) && rtf > 5 ? rtf / 5 : 1);
+  return Math.min(600_000, 90_000 + chars * perCharMs);
 }
 
 function json(res: ServerResponse, status: number, payload: unknown): void {
@@ -140,7 +144,7 @@ export async function relayWorkerSpeech(options: {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(new Error("timeout")), speechTimeoutMs(text.length));
+  const timer = setTimeout(() => controller.abort(new Error("timeout")), speechTimeoutMs(text.length, chosen.rtf));
   // STOP: the page closes the request; the worker stops with it.
   res.on("close", () => {
     if (!res.writableFinished) controller.abort(new Error("client closed"));

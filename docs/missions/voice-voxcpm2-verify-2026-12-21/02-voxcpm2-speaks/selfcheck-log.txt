@@ -1,0 +1,158 @@
+{"event": "state", "state": "STARTING", "error": null, "peakGiB": 0.03, "rssGiB": 0.02}
+/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+{"event": "state", "state": "LOADING", "error": null, "peakGiB": 0.27, "rssGiB": 0.27}
+voxcpm_model_path: /workspace/homes/08b9446b23915c387202776a/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd, zipenhancer_model_path: None, enable_denoiser: False
+/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/nn/utils/weight_norm.py:145: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Loading AudioVAE from pytorch: /workspace/homes/08b9446b23915c387202776a/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/audiovae.pth
+Running on device: cpu, dtype: bfloat16
+Loading model from safetensors: /workspace/homes/08b9446b23915c387202776a/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/model.safetensors
+Loaded VoxCPM2Model
+{"event": "state", "state": "INITIALIZING", "error": null, "peakGiB": 10.83, "rssGiB": 6.33}
+{"event": "reference_cached", "encodeMs": 4200}
+  0%|          | 0/46 [00:00<?, ?it/s]/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/_inductor/cpp_builder.py:1496: UserWarning: Can't find Python.h in /usr/include/python3.12
+  warnings.warn(f"Can't find Python.h in {str(include_dir)}")
+/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/_inductor/cpp_builder.py:1496: UserWarning: Can't find Python.h in /usr/include/python3.12
+  warnings.warn(f"Can't find Python.h in {str(include_dir)}")
+/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/_inductor/cpp_builder.py:1496: UserWarning: Can't find Python.h in /usr/include/python3.12
+  warnings.warn(f"Can't find Python.h in {str(include_dir)}")
+  0%|          | 0/46 [00:11<?, ?it/s]
+{"event": "compile_fallback", "selftest": {"ok": false, "error": "InductorError: CppCompileError: C++ compile error\n\nCommand:\ng++ /tmp/torchinductor_fb08b9446b23915c387202776a/3l/c3lzn6nep4rog6varqmqmmcqnanslruzdrsysyufjxapmafn2zbo.main.cpp -D TORCH_INDUCTOR_CPP_WRAPPER -D STANDALONE_TORCH_HEADER -D TORCH_INDUCTOR_PRECOMPILE_HEADERS -D C10_USING_CUSTOM_GENERATED_MACROS -D CPU_CAPABILITY_AVX512 -O3 -DNDEBUG -fno-omit-frame-pointer -g1 -fno-trapping-math -funsafe-math-optimizations -ffinite-math-only -fno-signed-zeros -fno-finite-math-only -fno-unsafe-math-optimizations -fmath-errno -ffp-contract=off -fexcess-precision=fast -fno-tree-loop-vectorize -march=native -shared -fPIC -Wall -std=c++20 -Wno-unused-variable -Wno-unknown-pragmas -pedantic -fopenmp -include /tmp/torchinductor_fb08b9446b23915c387202776a/precompiled_headers/cdk6uizdog45mvskmq4oyojckn3ibfmqdag4geca6h6oun7dlxhu.h -I/usr/include/python3.12 -I/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/include -I/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -mavx512f -mavx512dq -mavx512vl -mavx512bw -mfma -mavx512vnni -mavx512vl -o /tmp/torchinductor_fb08b9446b23915c387202776a/3l/c3lzn6nep4rog6varqmqmmcqnanslruzdrsysyufjxapmafn2zbo.main.so -ltorch -ltorch_cpu -ltorch_python -lgomp -L/usr/lib/x86_64-linux-gnu -L/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/lib\n\nOutput:\n/tmp/torchinductor_fb08b9446b23915c387202776a/3l/c3lzn6nep4rog6varqmqmmcqnanslruzdrsysyufjxapmafn2zbo.main.cpp:50:10: fatal error: Python.h: No such file or directory\n   50 | #include <Python.h>\n      |          ^~~~~~~~~~\ncompilation terminated.\n\n\nSet TORCHDYNAMO_VERBOSE=1 for the full Dynamo stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n"}}
+  0%|          | 0/46 [00:00<?, ?it/s]  2%|▏         | 1/46 [00:02<01:40,  2.24s/it]  4%|▍         | 2/46 [00:04<01:41,  2.31s/it]  7%|▋         | 3/46 [00:06<01:39,  2.32s/it]  9%|▊         | 4/46 [00:09<01:40,  2.40s/it] 11%|█         | 5/46 [00:11<01:39,  2.44s/it] 13%|█▎        | 6/46 [00:14<01:44,  2.62s/it] 15%|█▌        | 7/46 [00:17<01:41,  2.60s/it] 17%|█▋        | 8/46 [00:19<01:35,  2.51s/it] 20%|█▉        | 9/46 [00:22<01:31,  2.48s/it] 20%|█▉        | 9/46 [00:24<01:39,  2.68s/it]
+{"event": "state", "state": "READY", "error": null, "peakGiB": 10.83, "rssGiB": 6.16}
+{"event": "model_ready", "ok": true, "modelId": "openbmb/VoxCPM2", "device": "auto", "sampleRate": 48000, "loadSeconds": 27.5, "measuredWallSeconds": 91.4}
+  0%|          | 0/100 [00:00<?, ?it/s]  1%|          | 1/100 [00:02<04:16,  2.59s/it]  2%|▏         | 2/100 [00:05<04:17,  2.63s/it]  3%|▎         | 3/100 [00:07<04:09,  2.57s/it]  4%|▍         | 4/100 [00:10<04:11,  2.62s/it]  5%|▌         | 5/100 [00:12<04:03,  2.57s/it]  6%|▌         | 6/100 [00:15<03:58,  2.54s/it]  7%|▋         | 7/100 [00:17<03:49,  2.47s/it]  8%|▊         | 8/100 [00:20<03:44,  2.44s/it]  9%|▉         | 9/100 [00:22<03:51,  2.55s/it] 10%|█         | 10/100 [00:25<03:42,  2.47s/it] 11%|█         | 11/100 [00:27<03:39,  2.46s/it] 12%|█▏        | 12/100 [00:29<03:32,  2.41s/it] 13%|█▎        | 13/100 [00:32<03:26,  2.37s/it] 14%|█▍        | 14/100 [00:34<03:26,  2.40s/it] 15%|█▌        | 15/100 [00:37<03:22,  2.39s/it] 16%|█▌        | 16/100 [00:39<03:21,  2.40s/it] 17%|█▋        | 17/100 [00:42<03:23,  2.46s/it] 18%|█▊        | 18/100 [00:44<03:18,  2.42s/it] 19%|█▉        | 19/100 [00:46<03:17,  2.43s/it] 20%|██        | 20/100 [00:49<03:10,  2.38s/it] 21%|██        | 21/100 [00:51<03:03,  2.33s/it] 22%|██▏       | 22/100 [00:53<03:05,  2.38s/it] 23%|██▎       | 23/100 [00:56<03:09,  2.46s/it] 23%|██▎       | 23/100 [00:58<03:14,  2.53s/it]
+{"event": "sentence", "label": "short", "cached": false, "ms": 72001, "audioSeconds": 3.84, "rtf": 18.75}
+  0%|          | 0/190 [00:00<?, ?it/s]  1%|          | 1/190 [00:02<07:38,  2.43s/it]  1%|          | 2/190 [00:04<07:45,  2.48s/it]  2%|▏         | 3/190 [00:07<07:37,  2.45s/it]  2%|▏         | 4/190 [00:09<07:34,  2.45s/it]  3%|▎         | 5/190 [00:12<07:32,  2.45s/it]  3%|▎         | 6/190 [00:14<07:33,  2.46s/it]  4%|▎         | 7/190 [00:17<07:25,  2.43s/it]  4%|▍         | 8/190 [00:19<07:18,  2.41s/it]  5%|▍         | 9/190 [00:21<07:06,  2.36s/it]  5%|▌         | 10/190 [00:23<06:55,  2.31s/it]  6%|▌         | 11/190 [00:26<06:57,  2.33s/it]  6%|▋         | 12/190 [00:28<06:56,  2.34s/it]  7%|▋         | 13/190 [00:31<06:57,  2.36s/it]  7%|▋         | 14/190 [00:33<06:51,  2.34s/it]  8%|▊         | 15/190 [00:35<06:55,  2.37s/it]  8%|▊         | 16/190 [00:38<06:59,  2.41s/it]  9%|▉         | 17/190 [00:40<06:52,  2.38s/it]  9%|▉         | 18/190 [00:43<06:52,  2.40s/it] 10%|█         | 19/190 [00:45<06:52,  2.41s/it] 11%|█         | 20/190 [00:47<06:44,  2.38s/it] 11%|█         | 21/190 [00:50<06:39,  2.36s/it] 12%|█▏        | 22/190 [00:53<07:22,  2.63s/it] 12%|█▏        | 23/190 [00:55<07:12,  2.59s/it] 13%|█▎        | 24/190 [00:58<07:01,  2.54s/it] 13%|█▎        | 25/190 [01:00<06:59,  2.55s/it] 14%|█▎        | 26/190 [01:03<07:01,  2.57s/it] 14%|█▍        | 27/190 [01:06<07:03,  2.60s/it] 15%|█▍        | 28/190 [01:08<07:02,  2.61s/it] 15%|█▌        | 29/190 [01:11<06:50,  2.55s/it] 16%|█▌        | 30/190 [01:13<06:51,  2.57s/it] 16%|█▋        | 31/190 [01:17<07:29,  2.82s/it] 17%|█▋        | 32/190 [01:21<08:28,  3.22s/it] 17%|█▋        | 33/190 [01:25<09:19,  3.56s/it] 18%|█▊        | 34/190 [01:29<09:37,  3.70s/it] 18%|█▊        | 35/190 [01:32<09:07,  3.53s/it] 19%|█▉        | 36/190 [01:37<09:51,  3.84s/it] 19%|█▉        | 37/190 [01:41<10:14,  4.01s/it] 20%|██        | 38/190 [01:44<09:23,  3.71s/it] 21%|██        | 39/190 [01:47<08:39,  3.44s/it] 21%|██        | 40/190 [01:50<07:56,  3.17s/it] 22%|██▏       | 41/190 [01:52<07:25,  2.99s/it] 22%|██▏       | 42/190 [01:55<07:06,  2.88s/it] 23%|██▎       | 43/190 [01:58<07:07,  2.91s/it] 23%|██▎       | 44/190 [02:01<06:55,  2.84s/it] 24%|██▎       | 45/190 [02:03<06:36,  2.74s/it] 24%|██▎       | 45/190 [02:05<06:45,  2.80s/it]
+{"event": "sentence", "label": "medium", "cached": false, "ms": 142793, "audioSeconds": 7.36, "rtf": 19.4}
+  0%|          | 0/88 [00:00<?, ?it/s]  1%|          | 1/88 [00:02<03:02,  2.10s/it]  2%|▏         | 2/88 [00:04<03:24,  2.37s/it]  3%|▎         | 3/88 [00:06<03:18,  2.34s/it]  5%|▍         | 4/88 [00:08<03:03,  2.19s/it]  6%|▌         | 5/88 [00:11<03:14,  2.34s/it]  7%|▋         | 6/88 [00:14<03:16,  2.40s/it]  8%|▊         | 7/88 [00:16<03:20,  2.47s/it]  9%|▉         | 8/88 [00:18<02:55,  2.20s/it] 10%|█         | 9/88 [00:20<03:02,  2.31s/it] 11%|█▏        | 10/88 [00:22<02:55,  2.25s/it] 12%|█▎        | 11/88 [00:25<02:54,  2.27s/it] 14%|█▎        | 12/88 [00:27<02:46,  2.19s/it] 15%|█▍        | 13/88 [00:29<02:37,  2.10s/it] 16%|█▌        | 14/88 [00:31<02:38,  2.14s/it] 17%|█▋        | 15/88 [00:33<02:35,  2.13s/it] 18%|█▊        | 16/88 [00:35<02:39,  2.22s/it] 19%|█▉        | 17/88 [00:38<02:50,  2.41s/it] 20%|██        | 18/88 [00:41<02:46,  2.38s/it] 22%|██▏       | 19/88 [00:43<02:40,  2.33s/it] 23%|██▎       | 20/88 [00:45<02:38,  2.34s/it] 23%|██▎       | 20/88 [00:47<02:40,  2.36s/it]
+{"event": "sentence", "label": "repeat", "cached": false, "ms": 58121, "audioSeconds": 3.36, "rtf": 17.3}
+{
+  "startedAt": 1797884524,
+  "sentences": [
+    {
+      "label": "short",
+      "ok": true,
+      "text": "Hello. I am L\u00e9lu, and this is my own voice.",
+      "file": ".voxcpm/samples/sample-01-short.wav",
+      "bytes": 368684,
+      "synthesis": {
+        "cached": false,
+        "ms": 72001,
+        "audioSeconds": 3.84,
+        "rtf": 18.75
+      },
+      "acoustic": {
+        "seconds": 3.84,
+        "sampleRate": 48000,
+        "rms": 0.0693,
+        "peak": 0.926,
+        "f0Hz": 198.3,
+        "f0Frames": 105,
+        "centroidHz": 2957.2
+      }
+    },
+    {
+      "label": "medium",
+      "ok": true,
+      "text": "I can see the stars from here. If you want, I will read you the whole night sky, name by name, until you fall asleep.",
+      "file": ".voxcpm/samples/sample-02-medium.wav",
+      "bytes": 706604,
+      "synthesis": {
+        "cached": false,
+        "ms": 142793,
+        "audioSeconds": 7.36,
+        "rtf": 19.4
+      },
+      "acoustic": {
+        "seconds": 7.36,
+        "sampleRate": 48000,
+        "rms": 0.0776,
+        "peak": 0.98,
+        "f0Hz": 198.3,
+        "f0Frames": 211,
+        "centroidHz": 3548.9
+      }
+    },
+    {
+      "label": "repeat",
+      "ok": true,
+      "text": "Hello, L\u00e9lu speaking. This is still my voice.",
+      "file": ".voxcpm/samples/sample-03-repeat.wav",
+      "bytes": 322604,
+      "synthesis": {
+        "cached": false,
+        "ms": 58121,
+        "audioSeconds": 3.36,
+        "rtf": 17.3
+      },
+      "acoustic": {
+        "seconds": 3.36,
+        "sampleRate": 48000,
+        "rms": 0.1277,
+        "peak": 0.994,
+        "f0Hz": 201.7,
+        "f0Frames": 85,
+        "centroidHz": 3486.8
+      }
+    }
+  ],
+  "checks": {
+    "weights": {
+      "ok": true,
+      "attempts": 1,
+      "completedAt": 1797884220,
+      "files": 9,
+      "repoId": "openbmb/VoxCPM2",
+      "revision": "7936080b41163874f38610f46f438e2c0757f9fd",
+      "snapshotDir": "/workspace/homes/08b9446b23915c387202776a/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd",
+      "totalBytes": 4960731830,
+      "verifiedAt": 1797884524
+    },
+    "model": {
+      "ok": true,
+      "modelId": "openbmb/VoxCPM2",
+      "device": "auto",
+      "sampleRate": 48000,
+      "loadSeconds": 27.5,
+      "measuredWallSeconds": 91.4
+    },
+    "audio": {
+      "ok": true,
+      "generated": 3,
+      "expected": 3,
+      "f0SpreadHz": 3.4,
+      "centroidSpreadHz": 591.7,
+      "rtfValues": [
+        18.75,
+        19.4,
+        17.3
+      ]
+    },
+    "listen": {
+      "ok": true,
+      "path": "/workspace/chats/08b9446b23915c387202776a/docs/voice/evidence/voxcpm2/lelu-voxcpm2-sample.mp3",
+      "bytes": 23564
+    }
+  },
+  "reference": {
+    "source": "/workspace/chats/08b9446b23915c387202776a/services/voice-reference/lelu-voice-reference.m4a",
+    "sha256": "9ac99650243c50a5d0e2975636aea99eceeefb33eda4a7d15c05c7468da241ae",
+    "seconds": 12.0,
+    "sampleRate": 24000,
+    "channels": 1,
+    "wav": "/workspace/chats/08b9446b23915c387202776a/.voxcpm/reference-9ac99650243c-12s.wav"
+  },
+  "referenceAcoustic": {
+    "seconds": 12.0,
+    "sampleRate": 24000,
+    "rms": 0.0988,
+    "peak": 0.946,
+    "f0Hz": 250.0,
+    "f0Frames": 362,
+    "centroidHz": 2265.5
+  },
+  "finishedAt": 1797884889
+}
+SELFCHECK_EXIT=0

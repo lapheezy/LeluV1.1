@@ -1,0 +1,264 @@
+{
+  "healthBefore": {
+    "ok": true,
+    "state": "READY",
+    "ready": true,
+    "stateSince": 1797885104.855,
+    "stateError": null,
+    "selftest": {
+      "text": "Hello, I am ready.",
+      "ms": 41215,
+      "audioSeconds": 1.76,
+      "rms": 0.1002,
+      "peak": 0.77,
+      "ok": true
+    },
+    "pid": 17767,
+    "memory": {
+      "peakGiB": 11.12,
+      "rssGiB": 6.69,
+      "availableGiB": 8.49
+    },
+    "engine": "voxcpm2",
+    "modelId": "openbmb/VoxCPM2",
+    "device": "auto",
+    "loaded": true,
+    "loadSeconds": 20.5,
+    "loadError": null,
+    "referenceReused": true,
+    "referenceEncodeMs": 5655,
+    "cancelMidSentence": true,
+    "compiled": "failed",
+    "threads": 4,
+    "sampleRate": 48000,
+    "reference": {
+      "source": "/workspace/chats/08b9446b23915c387202776a/services/voice-reference/lelu-voice-reference.m4a",
+      "sha256": "9ac99650243c50a5d0e2975636aea99eceeefb33eda4a7d15c05c7468da241ae",
+      "seconds": 12.0,
+      "sampleRate": 24000,
+      "channels": 1,
+      "wav": "/workspace/chats/08b9446b23915c387202776a/.voxcpm/reference-9ac99650243c-12s.wav"
+    },
+    "queueDepth": 0,
+    "maxQueue": 4,
+    "cacheEntries": 0,
+    "generated": 0,
+    "servedFromCache": 0,
+    "last": null,
+    "config": {
+      "modelId": "openbmb/VoxCPM2",
+      "device": "auto",
+      "reference": "/workspace/chats/08b9446b23915c387202776a/services/voice-reference/lelu-voice-reference.m4a",
+      "referenceSeconds": 12.0,
+      "cfgValue": 2.0,
+      "inferenceTimesteps": 8,
+      "maxChars": 900,
+      "maxQueue": 4,
+      "authRequired": false,
+      "optimize": false,
+      "allowDownload": false,
+      "minAvailableGb": 8.0
+    },
+    "hardware": {
+      "torch": "2.15.0+cpu",
+      "cuda": false,
+      "deviceName": "cpu",
+      "vramTotalGb": null,
+      "threads": 4
+    }
+  },
+  "sentences": [
+    {
+      "text": "Hello. I am L\u00e9lu, and this is my own voice.",
+      "status": 200,
+      "wallMs": 87414,
+      "bytes": 368684,
+      "synthesisMs": 87410,
+      "audioSeconds": 3.84,
+      "rtf": 22.76,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    },
+    {
+      "text": "Good evening. I am L\u00e9lu, and I am glad you are here.",
+      "status": 200,
+      "wallMs": 63203,
+      "bytes": 337964,
+      "synthesisMs": 63200,
+      "audioSeconds": 3.52,
+      "rtf": 17.95,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    },
+    {
+      "text": "The stars are bright tonight, and the air is very still.",
+      "status": 200,
+      "wallMs": 81883,
+      "bytes": 337964,
+      "synthesisMs": 81877,
+      "audioSeconds": 3.52,
+      "rtf": 23.26,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    },
+    {
+      "text": "I can hear the wind outside, and it sounds like a song.",
+      "status": 200,
+      "wallMs": 65463,
+      "bytes": 337964,
+      "synthesisMs": 65458,
+      "audioSeconds": 3.52,
+      "rtf": 18.6,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    }
+  ],
+  "cacheHit": {
+    "text": "Hello. I am L\u00e9lu, and this is my own voice.",
+    "status": 200,
+    "wallMs": 1,
+    "bytes": 368684,
+    "synthesisMs": 0,
+    "audioSeconds": null,
+    "rtf": null,
+    "cached": "1",
+    "engine": "voxcpm2",
+    "voice": "lelu-reference"
+  },
+  "queueTest": [
+    {
+      "text": "Queue probe number 1.",
+      "status": 503,
+      "wallMs": 3,
+      "body": "{\"ok\": false, \"error\": \"busy: the generation queue is full\", \"queueDepth\": 4, \"maxQueue\": 4, \"retryAfterSeconds\": 5}"
+    },
+    {
+      "text": "Queue probe number 2.",
+      "status": 200,
+      "wallMs": 110368,
+      "bytes": 153644,
+      "synthesisMs": 34033,
+      "audioSeconds": 1.6,
+      "rtf": 21.27,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    },
+    {
+      "text": "Queue probe number 3.",
+      "status": 200,
+      "wallMs": 76335,
+      "bytes": 153644,
+      "synthesisMs": 34933,
+      "audioSeconds": 1.6,
+      "rtf": 21.83,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    },
+    {
+      "text": "Queue probe number 4.",
+      "status": 200,
+      "wallMs": 41405,
+      "bytes": 138284,
+      "synthesisMs": 41397,
+      "audioSeconds": 1.44,
+      "rtf": 28.75,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    },
+    {
+      "text": "Queue probe number 5.",
+      "status": 200,
+      "wallMs": 147212,
+      "bytes": 153644,
+      "synthesisMs": 36843,
+      "audioSeconds": 1.6,
+      "rtf": 23.03,
+      "cached": "0",
+      "engine": "voxcpm2",
+      "voice": "lelu-reference"
+    }
+  ],
+  "healthAfter": {
+    "ok": true,
+    "state": "READY",
+    "ready": true,
+    "stateSince": 1797885104.855,
+    "stateError": null,
+    "selftest": {
+      "text": "Hello, I am ready.",
+      "ms": 41215,
+      "audioSeconds": 1.76,
+      "rms": 0.1002,
+      "peak": 0.77,
+      "ok": true
+    },
+    "pid": 17767,
+    "memory": {
+      "peakGiB": 11.12,
+      "rssGiB": 7.03,
+      "availableGiB": 8.13
+    },
+    "engine": "voxcpm2",
+    "modelId": "openbmb/VoxCPM2",
+    "device": "auto",
+    "loaded": true,
+    "loadSeconds": 20.5,
+    "loadError": null,
+    "referenceReused": true,
+    "referenceEncodeMs": 5655,
+    "cancelMidSentence": true,
+    "compiled": "failed",
+    "threads": 4,
+    "sampleRate": 48000,
+    "reference": {
+      "source": "/workspace/chats/08b9446b23915c387202776a/services/voice-reference/lelu-voice-reference.m4a",
+      "sha256": "9ac99650243c50a5d0e2975636aea99eceeefb33eda4a7d15c05c7468da241ae",
+      "seconds": 12.0,
+      "sampleRate": 24000,
+      "channels": 1,
+      "wav": "/workspace/chats/08b9446b23915c387202776a/.voxcpm/reference-9ac99650243c-12s.wav"
+    },
+    "queueDepth": 0,
+    "maxQueue": 4,
+    "cacheEntries": 8,
+    "generated": 8,
+    "servedFromCache": 1,
+    "last": {
+      "text": "Queue probe number 5.",
+      "chars": 21,
+      "cached": false,
+      "ms": 36843,
+      "audioSeconds": 1.6,
+      "rtf": 23.03,
+      "at": 1797885557992
+    },
+    "config": {
+      "modelId": "openbmb/VoxCPM2",
+      "device": "auto",
+      "reference": "/workspace/chats/08b9446b23915c387202776a/services/voice-reference/lelu-voice-reference.m4a",
+      "referenceSeconds": 12.0,
+      "cfgValue": 2.0,
+      "inferenceTimesteps": 8,
+      "maxChars": 900,
+      "maxQueue": 4,
+      "authRequired": false,
+      "optimize": false,
+      "allowDownload": false,
+      "minAvailableGb": 8.0
+    },
+    "hardware": {
+      "torch": "2.15.0+cpu",
+      "cuda": false,
+      "deviceName": "cpu",
+      "vramTotalGb": null,
+      "threads": 4
+    }
+  }
+}

@@ -1,0 +1,21 @@
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: EISDIR: illegal operation on a directory, read
+    at Object.readFileSync (node:fs:483:20)
+    at analyse (/workspace/chats/08b9446b23915c387202776a/scripts/live-conversation-report.cjs:24:29)
+    at Array.map (<anonymous>)
+    at Object.<anonymous> (/workspace/chats/08b9446b23915c387202776a/scripts/live-conversation-report.cjs:132:39)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5) {
+  errno: -21,
+  code: 'EISDIR',
+  syscall: 'read'
+}
+
+Node.js v24.22.1
