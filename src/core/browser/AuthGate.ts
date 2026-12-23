@@ -82,6 +82,7 @@ const KNOWN_GATED_HOSTS = [
 /** Wording that means "you are not signed in", not "this is broken". */
 const AUTH_MARKERS = [
   "sign in to continue",
+  "sign in to freebuff",
   "log in to continue",
   "please sign in",
   "please log in",
@@ -126,7 +127,8 @@ export function assessAccess(page: BrowserPage): AccessAssessment {
   if (page.status === "read" && page.text.trim().length > 0) {
     // A 200 that renders a login wall is still a login wall.
     const head = page.text.toLowerCase().slice(0, 1_500);
-    const gated = AUTH_MARKERS.some((marker) => head.includes(marker));
+    const titleSaysSignIn = /\b(sign in|log in|login)\b/i.test(page.title ?? "");
+    const gated = AUTH_MARKERS.some((marker) => head.includes(marker)) || titleSaysSignIn;
     if (gated && page.text.length < 4_000) {
       return {
         verdict: "auth-required",

@@ -45,7 +45,7 @@ import {
   summarizeOutcomes,
   type TurnSpeechOutcome,
 } from "./speechOutcome";
-import { elevenLabsSttReady, transcribeWithElevenLabs } from "./elevenLabsStt";
+import { elevenLabsSttReady, transcribeWithElevenLabs, TranscriptionError } from "./elevenLabsStt";
 import UsageBudgetGate, { BudgetExhaustedError, budgetNotice } from "../observability/UsageBudgetGate";
 
 /* ---------------------------------------------------------
@@ -745,6 +745,7 @@ class VoiceEngine {
 
   private readonly stateListeners = new Set<StateListener>();
   private readonly interimListeners = new Set<InterimListener>();
+  private readonly composerTranscriptListeners = new Set<(text: string) => void>();
   private readonly turnListeners = new Set<TurnListener>();
   private readonly diagnosticsListeners = new Set<DiagnosticsListener>();
   private readonly utteranceListeners = new Set<UtteranceListener>();
@@ -863,6 +864,11 @@ class VoiceEngine {
     return this._diagnostics;
   }
 
+  /** The live microphone stream held by the active session (for the visible level meter). */
+  getMicStream(): MediaStream | null {
+    return this.mediaStream;
+  }
+
   /**
    * Static capability snapshot — what this browser/runtime can do,
    * independent of whether voice is currently active. Distinct from
@@ -940,6 +946,14 @@ class VoiceEngine {
     this.stateListeners.add(listener);
     return () => {
       this.stateListeners.delete(listener);
+    };
+  }
+
+  /** A finished recorded transcript, offered to the composer for the person to read, fix and send. */
+  onComposerTranscript(listener: (text: string) => void): () => void {
+    this.composerTranscriptListeners.add(listener);
+    return () => {
+      this.composerTranscriptListeners.delete(listener);
     };
   }
 
@@ -1997,7 +2011,7 @@ class VoiceEngine {
           provenance: { source: "elevenlabs-scribe", final: true, at: Date.now() },
         };
       } catch (error) {
-        if (error instanceof BudgetExhaustedError) throw error;
+        if (error instanceof BudgetExhaustedError || error instanceof TranscriptionError) throw error;
         console.warn("[VoiceEngine] ElevenLabs transcription failed; using Whisper.", (error as Error).message);
       }
     }
@@ -2114,6 +2128,16 @@ class VoiceEngine {
           return;
         }
         this.emitInterim("");
+        // Recorded transcription (server Whisper / Scribe): show the words in
+        // the composer so the person can read and fix them before sending.
+        if (provenance.source === "elevenlabs-scribe" || provenance.source === "groq-whisper") {
+          for (const listener of this.composerTranscriptListeners) {
+            try { listener(heard); } catch { /* listener must not break voice */ }
+          }
+          this.stopWhisperFallback();
+          this.stop();
+          return;
+        }
         // BARGE-IN on the recording path. The loop keeps listening while she
         // speaks; what it hears is either the user (she stops, their words
         // become the next turn) or her own voice coming back through the mic
@@ -2152,8 +2176,11 @@ class VoiceEngine {
     console.error("[VoiceEngine] Whisper fallback error:", msg);
     // The person spoke and nothing could transcribe it: say so (on screen).
     // The microphone keeps listening; the next utterance is tried afresh.
-    this.noteFailure({ kind: "transcription-failure", message: "I couldn't make out what you said — transcription failed. Please say it again." });
-    if (this._state.active && !this.isSpeaking()) this.updateState({ ...this._state, phase: "listening" });
+    this.noteFailure({ kind: "transcription-failure", message: "I could not hear words. Try again." });
+    // Never leave the mic stuck on after a failed transcription.
+    this.stopWhisperFallback();
+    this.stop();
+    this.setError("I could not hear words. Try again.", "service");
   }
 
   /* ---------------------------------------------------------

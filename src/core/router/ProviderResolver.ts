@@ -13,6 +13,7 @@ import { continuationContext, isMissionResume, missionResumeContext } from "./co
 import { finalRoundGuard, flattenToolHistory } from "./finalRound";
 import { resolveFirst } from "../resolveEnv";
 import { classifyChainFailure } from "../voice/turnFailure";
+import { classifyProviderFailure, isAuthRejection } from "../AIProviderRegistry";
 import { contradictedCaptureClaims, contradictionNote, groundingNote, ungroundedClaims } from "../tools/ClaimGrounding";
 import type AIProvider from "../../providers/AIProvider";
 import type { AIMessage, AIRequest, AIResponse, ToolLifecycleEvent } from "../../providers/AIProvider";
@@ -165,7 +166,11 @@ export default class ProviderResolver {
    * Budgets are injectable so a test can prove the cut-off in
    * milliseconds instead of waiting out the production numbers.
    */
-  constructor(budget: { rungBudgetMs?: number; chainBudgetMs?: number; requestCeilingBytes?: number } = {}) {
+  /** Short waits before retrying a rate-limited or cooled-down chain. Injectable for tests. */
+  private readonly retryDelaysMs: number[];
+
+  constructor(budget: { rungBudgetMs?: number; chainBudgetMs?: number; requestCeilingBytes?: number; retryDelaysMs?: number[] } = {}) {
+    this.retryDelaysMs = budget.retryDelaysMs ?? [700, 1_800];
     // Operator overrides (defaults unchanged). A rung covers a whole tool
     // loop, so slow providers doing research can need more than 12 s.
     const configuredRung = configuredMs("LELU_PROVIDER_RUNG_BUDGET_MS");
@@ -293,21 +298,58 @@ export default class ProviderResolver {
       }
     }
 
-    const providers = await context.aiProviders.available();
+    const budgets = this.budgetsFor(context.request);
+    const chainStarted = Date.now();
+    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+    const elapsedInChain = () => Date.now() - chainStarted;
+
+    // When every provider is only resting in a cooldown (rate limit, 503,
+    // timeout — not a refused key or a declared daily reset), wait a short
+    // time and retry the same chain inside the turn budget before giving up.
+    let providers = await context.aiProviders.available();
+    let preChainRetry = 0;
+    while (providers.length === 0 && preChainRetry < this.retryDelaysMs.length) {
+      const delay = this.retryDelaysMs[preChainRetry];
+      if (budgets.chainBudgetMs - elapsedInChain() < delay + MIN_RUNG_SLICE_MS) break;
+      const cooled = context.aiProviders.enabled().filter((provider) => {
+        const failure = context.aiProviders.failure(provider.name);
+        return failure ? providerFailureRetryable(failure.reason, failure.kind, failure.retryAfterAt) : false;
+      });
+      if (cooled.length === 0) break;
+      context.logger.info(
+        "ProviderResolver",
+        `All providers are cooling down after rate limits or errors; waiting ${delay} ms and retrying the chain.`,
+        { retry: preChainRetry + 1, providers: cooled.map((provider) => provider.name) },
+      );
+      await sleep(delay);
+      throwIfStopped(context);
+      for (const provider of cooled) context.aiProviders.clearFailure(provider.name);
+      providers = await context.aiProviders.available();
+      preChainRetry += 1;
+    }
 
     if (providers.length === 0) {
+      const diagnostic = summarizeProviderDiagnostics(
+        context.aiProviders.names(),
+        [],
+        (name) => context.aiProviders.failure(name),
+      );
       context.logger.error(
         "ProviderResolver",
         "No AI providers are available.",
         {
           reason: "missing-credentials-or-provider-cooldown",
           registeredProviders: context.aiProviders.names(),
+          providerDiagnostics: diagnostic,
         },
       );
+      context.logger.error("ProviderResolver", `Provider diagnostics: ${formatProviderDiagnostics(diagnostic)}`, {
+        providerDiagnostics: diagnostic,
+      });
 
       return {
         handled: true,
-        response: this.withRealTools(this.offline(context), toolsReallyRun),
+        response: this.withRealTools(this.offline(context, false, [], diagnostic), toolsReallyRun),
       };
     }
 
@@ -364,8 +406,6 @@ export default class ProviderResolver {
     // still falls through to every other configured provider instead of
     // breaking the agent.
     const ordered = this.orderByPreference(eligible, decision.preferredProviders);
-    const chainStarted = Date.now();
-    const budgets = this.budgetsFor(context.request);
     const taskId = String(context.request.taskIdOverride ?? context.request.timestamp ?? Date.now());
     interface LaneAttempt {
       provider: string;
@@ -393,6 +433,8 @@ export default class ProviderResolver {
       ...(answer ? { answeredBy: answer.provider, model: answer.model } : {}),
     });
 
+    let chainRetry = 0;
+    chainLoop: while (true) {
     providerLoop: for (const provider of ordered) {
       // The user pressed Stop: do not start another provider.
       throwIfStopped(context);
@@ -564,7 +606,7 @@ export default class ProviderResolver {
               },
             };
           }
-          const message = error instanceof Error ? error.message : String(error);
+          const message = redactSecrets(error instanceof Error ? error.message : String(error));
           laneAttempts.push({
             provider: provider.name,
             ...(attemptModel ? { model: attemptModel } : {}),
@@ -650,22 +692,71 @@ export default class ProviderResolver {
       }
     }
 
+    // Every provider in this round failed. If the failures were rate limits
+    // or transient cooldowns (not a refused key, spent daily quota, or a
+    // declared reset time), wait a short time and try the same chain again
+    // inside the turn budget before saying no provider answered.
+    const lastFailureFor = (name: string) => {
+      const last = [...laneAttempts].reverse().find((item) => item.provider === name && item.status === "failed");
+      const record = context.aiProviders.failure(name);
+      return { reason: last?.error ?? record?.reason, kind: record?.kind, retryAfterAt: record?.retryAfterAt };
+    };
+    const retryable = ordered.filter((provider) => {
+      const failure = lastFailureFor(provider.name);
+      return providerFailureRetryable(failure.reason, failure.kind, failure.retryAfterAt);
+    });
+    const hasAuthFailure = ordered.some((provider) => isAuthRejection(lastFailureFor(provider.name).reason ?? ""));
+    if (
+      !hasAuthFailure &&
+      ordered.length > 0 &&
+      retryable.length === ordered.length &&
+      chainRetry < this.retryDelaysMs.length
+    ) {
+      const delay = this.retryDelaysMs[chainRetry];
+      if (budgets.chainBudgetMs - elapsedInChain() >= delay + MIN_RUNG_SLICE_MS) {
+        context.logger.info(
+          "ProviderResolver",
+          `All providers were rate limited or cooling down; waiting ${delay} ms and retrying the chain.`,
+          { retry: chainRetry + 1, providers: ordered.map((provider) => provider.name) },
+        );
+        await sleep(delay);
+        throwIfStopped(context);
+        for (const provider of retryable) context.aiProviders.clearFailure(provider.name);
+        chainRetry += 1;
+        continue chainLoop;
+      }
+    }
+    break chainLoop;
+    }
+
     throwIfStopped(context);
+    const diagnostic = summarizeProviderDiagnostics(
+      ordered.map((provider) => provider.name),
+      laneAttempts.filter((item) => item.status === "failed").map((item) => ({ provider: item.provider, error: item.error })),
+      (name) => context.aiProviders.failure(name),
+    );
     context.logger.error(
       "ProviderResolver",
       "All available AI providers failed.",
       {
-        attemptedProviders: providers.map((provider) => provider.name),
+        attemptedProviders: ordered.map((provider) => provider.name),
         fallbackReason: "provider-exhaustion",
+        providerDiagnostics: diagnostic,
       },
     );
+    context.logger.error("ProviderResolver", `Provider diagnostics: ${formatProviderDiagnostics(diagnostic)}`, {
+      providerDiagnostics: diagnostic,
+    });
 
-    const offlineResponse = this.withRealTools(this.offline(context, false, chainErrors), toolsReallyRun);
+    const offlineResponse = this.withRealTools(
+      this.offline(context, false, chainErrors, diagnostic),
+      toolsReallyRun,
+    );
     return {
       handled: true,
       response: {
         ...offlineResponse,
-        metadata: { ...(offlineResponse.metadata ?? {}), providerLane: lane() },
+        metadata: { ...(offlineResponse.metadata ?? {}), providerLane: lane(), providerDiagnostics: diagnostic },
       },
     };
   }
@@ -1371,7 +1462,12 @@ export default class ProviderResolver {
     };
   }
 
-  private offline(context: RouterContext, offlineMode = false, chainErrors: string[] = []): AIResponse {
+  private offline(
+    context: RouterContext,
+    offlineMode = false,
+    chainErrors: string[] = [],
+    providerDiagnostics: ProviderDiagnostic[] = [],
+  ): AIResponse {
     const started = context.started;
 
     // If knowledge tools already retrieved real data for this
@@ -1403,23 +1499,48 @@ export default class ProviderResolver {
     // Say what really happened. "Unreachable or unconfigured" was read out
     // for every failure — including a provider that was reached and simply
     // ran out of time (Mission 10.3, 18 of 20 turns).
+    // Only the explicit offline toggle may say "offline mode". A provider
+    // failure is a model failure, not an offline app: say what really
+    // happened, name the providers and their codes, and never claim the
+    // network is down unless every error really was a network error.
     const failureKind = offlineMode ? "provider-unavailable" : classifyChainFailure(chainErrors);
-    if (!offlineMode && chainErrors.length > 0 && failureKind !== "provider-unavailable") {
+    const named = providerDiagnostics
+      .slice(0, 3)
+      .map((item) => `${item.provider} (${item.code})`)
+      .join(", ");
+    const withNamed = named ? ` — ${named}` : "";
+
+    if (offlineMode) {
       return {
-        text:
-          failureKind === "provider-timeout"
-            ? "I couldn't get an answer in time — the model provider took too long to reply and the other providers are unavailable right now. Nothing was lost; ask me again."
-            : "The network failed while I was reaching the model providers. Nothing was lost; ask me again once you're back online.",
+        text: "I'm in local / offline mode right now — remote AI providers are disabled, and no local model runtime is installed yet, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Turn offline mode off in Settings → Local-first model engine, or ask \"who are you\" / \"who am I\".",
         provider: "offline",
         model: "offline",
         processingTime: Date.now() - started,
-        metadata: { success: false, reason: "all-ai-providers-failed", failureKind, offline: true },
+        metadata: {
+          success: false,
+          reason: "all-ai-providers-failed",
+          failureKind,
+          offline: true,
+          offlineMode: true,
+          identity: true,
+          memory: true,
+          providerDiagnostics,
+        },
       };
     }
+
+    let text: string;
+    if (chainErrors.length === 0) {
+      text = `No model provider is ready right now${withNamed} — none is configured, or the providers are resting after errors such as a daily quota, a rate limit, or a refused key. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
+    } else if (failureKind === "provider-timeout") {
+      text = `The model providers did not answer in time${withNamed} — they are slow or out of quota right now. The app is still online, and my memory, tools and history still work. Nothing was lost; ask me again in a moment.`;
+    } else if (failureKind === "network-failure") {
+      text = `I couldn't reach any model provider${withNamed} — the connection to them failed. The app is still online, and my memory, tools and history still work. Nothing was lost; ask me again once the providers are reachable.`;
+    } else {
+      text = `No model provider answered just now${withNamed} — they are out of quota, rate limited, or unreachable. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
+    }
     return {
-      text: offlineMode
-        ? "I'm in local / offline mode right now — remote AI providers are disabled, and no local model runtime is installed yet, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Turn offline mode off in Settings → Local-first model engine, or ask \"who are you\" / \"who am I\"."
-        : "I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Try asking \"who are you\", \"who am I\", or about something we've discussed.",
+      text,
       provider: "offline",
       model: "offline",
       processingTime: Date.now() - started,
@@ -1430,11 +1551,104 @@ export default class ProviderResolver {
         offline: true,
         identity: true,
         memory: true,
+        providerDiagnostics,
       },
     };
   }
 }
 
+
+/**
+ * Remove key-shaped tokens from an error text before it goes into metadata,
+ * logs, the registry or the chat notice. Provider errors can echo a header.
+ */
+export function redactSecrets(text: string): string {
+  return String(text ?? "")
+    .replace(/\b(?:sk|pk|rk|gsk|hf|xai|sh)[-_][A-Za-z0-9_-]{6,}\b/gi, "[redacted]")
+    .replace(/\bAIza[0-9A-Za-z_-]{10,}\b/g, "[redacted]")
+    .replace(/\b(Bearer|Token)\s+[A-Za-z0-9._-]{8,}/gi, "$1 [redacted]")
+    .replace(/\b(key|api[_-]?key|token|secret|password)\s*[:=]\s*\S+/gi, "$1=[redacted]")
+    .replace(/\bfor key\s+\S+/gi, "for key [redacted]");
+}
+
+/** What the diagnostics and logs show per provider. Never holds a key or raw body. */
+export interface ProviderDiagnostic {
+  provider: string;
+  code: string;
+  kind: string;
+}
+
+/** Read a short error code (HTTP status, quota, timeout, network) from a reason. */
+export function errorCodeOf(text: string | undefined, kind?: string): string {
+  const value = String(text ?? "");
+  const status = /\b(401|402|403|404|408|413|422|429|500|502|503|504|529)\b/.exec(value);
+  if (status) return status[1];
+  if (/free-models?-per-day|daily (?:free )?(?:limit|quota)|quota (?:exceeded|exhausted)|tokens per day|\btpd\b/i.test(value)) return "quota";
+  if (/out of credit|payment required|insufficient|billing|suspended/i.test(value)) return "billing";
+  if (/too many requests|rate limit/i.test(value)) return "429";
+  if (/wrong api key|invalid api key|invalid_api_key|incorrect api key|unauthorized|authentication failed|invalid credentials/i.test(value)) return "401";
+  if (/timed? ?out|timeout|deadline exceeded|aborted|abort error/i.test(value)) return "timeout";
+  if (/econnreset|econnrefused|enotfound|eai_again|network|fetch failed|socket hang up|dns/i.test(value)) return "network";
+  return kind && kind !== "unknown" ? kind : "unknown";
+}
+
+/**
+ * One row per attempted provider with its last error code. Built only from
+ * status codes and failure kinds — never from raw error text — so no key or
+ * provider body can leak into metadata, logs or the chat notice.
+ */
+export function summarizeProviderDiagnostics(
+  names: string[],
+  attempts: Array<{ provider: string; error?: string }>,
+  failure?: (name: string) => { reason?: string; kind?: string } | undefined,
+): ProviderDiagnostic[] {
+  const seen = new Set<string>();
+  const result: ProviderDiagnostic[] = [];
+  for (const name of names) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const last = [...attempts].reverse().find((item) => item.provider === name && item.error);
+    const record = failure?.(name);
+    const reason = last?.error ?? record?.reason;
+    if (!reason && !record) continue;
+    result.push({
+      provider: name,
+      code: errorCodeOf(reason, record?.kind),
+      kind: record?.kind ?? classifyProviderFailure(reason ?? ""),
+    });
+  }
+  return result;
+}
+
+export function formatProviderDiagnostics(items: ProviderDiagnostic[]): string {
+  return items.length > 0 ? items.map((item) => `${item.provider}=${item.code}`).join(", ") : "none";
+}
+
+/**
+ * May this failure be retried after a short wait inside the same turn?
+ * A refused key, spent daily quota, billing block, wrong model, bad request,
+ * or a provider-declared reset time in the future is not retried.
+ */
+export function providerFailureRetryable(
+  reason: string | undefined,
+  kind?: string,
+  retryAfterAt?: number,
+): boolean {
+  if (!reason && !kind) return false;
+  if (isAuthRejection(reason ?? "")) return false;
+  const resolved = kind ?? classifyProviderFailure(reason ?? "");
+  if (
+    resolved === "credential-refused" ||
+    resolved === "quota-exhausted" ||
+    resolved === "billing" ||
+    resolved === "model-not-found" ||
+    resolved === "bad-request"
+  ) {
+    return false;
+  }
+  if (retryAfterAt && retryAfterAt > Date.now()) return false;
+  return true;
+}
 
 /**
  * Did the provider refuse the REQUEST for its size, rather than fail?

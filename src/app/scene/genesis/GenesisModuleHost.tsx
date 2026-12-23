@@ -417,7 +417,12 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       const target = e.target as HTMLElement | null;
       if (target?.closest("button, input, select, textarea, a")) return;
       e.preventDefault();
-      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      // Synthetic / cancelled pointers can reject capture; a rejected capture must not abort the drag.
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      } catch {
+        /* capture unavailable for this pointer */
+      }
       if (stewardSheet) return; // a phone sheet is the screen: nothing to drag
       dragRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseX: position.x, baseY: position.y };
       gesturing.current = true;
@@ -464,7 +469,11 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       if (e.button !== 0 && e.pointerType !== "touch") return;
       e.preventDefault();
       e.stopPropagation();
-      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      } catch {
+        /* capture unavailable for this pointer */
+      }
       resizeRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseW: size.width, baseH: size.height };
       if (placement) {
         moveModule(id, { x: position.x, y: position.y });
@@ -551,7 +560,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
    * reload — the window came back through the inline host, so "restore" could
    * never be exact. `expandModule` still works on a phone: it means the sheet.
    */
-  const isExpanded = mod.presentation === "expanded" && !isMobile && !placement && zBase === undefined;
+  const isExpanded = mod.presentation === "expanded" && !isMobile;
 
   const controlButton: React.CSSProperties = {
     width: 26,

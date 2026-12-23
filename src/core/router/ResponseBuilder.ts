@@ -78,7 +78,7 @@ export default class ResponseBuilder {
   ): AIResponse {
 
     return {
-      text: "I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Try asking \"who are you\", \"who am I\", or about something we've discussed.",
+      text: "No model provider answered just now — they are out of quota, rate limited, or unreachable. The app is still online, and my memory, tools and history still work. Try asking \"who are you\", \"who am I\", or about something we've discussed, and ask me again in a moment.",
       provider: "offline",
       model: "offline",
       processingTime: Date.now() - started,

@@ -30,6 +30,7 @@
  * Organisation is the user's: no categories, nothing moved. Artwork is a
  * picture chosen from the chat's own words, never a folder.
  */
+import VoiceEngine from "../../../../../core/voice/VoiceEngine";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as Icons from "lucide-react";
 import { CHAT_WINDOW_Z, chatWindowId, conversationIdOf, useGenesis } from "../../GenesisCore";
@@ -165,6 +166,15 @@ export default function ChatUniverse() {
   const [hydrated, setHydrated] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const engine = VoiceEngine.getInstance();
+    return engine.onComposerTranscript((text) => {
+      const clean = text.trim();
+      if (!clean) return;
+      setDraft(clean.slice(0, 2000));
+      requestAnimationFrame(() => inputRef.current?.focus());
+    });
+  }, []);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

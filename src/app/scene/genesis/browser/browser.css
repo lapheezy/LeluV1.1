@@ -38,20 +38,58 @@
 .lbr-result strong { flex: 1; }
 .lbr-result button { border: 1px solid rgba(103, 232, 249, 0.35); border-radius: 8px; background: transparent; color: #cffafe; padding: 3px 8px; cursor: pointer; }
 .lbr-result p { margin: 4px 0 0; opacity: 0.75; font-size: 12px; }
-.lbr-page { flex: 1 1 auto; min-height: 0; position: relative; background: #fff; }
+.lbr-page { flex: 1 1 auto; min-height: 80px; position: relative; overflow: hidden; background: #fff; }
 .lbr-page[data-mode="neko"] { background: #05070f; }
 .lbr-page iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
-.lbr-reader { position: absolute; inset: 0; overflow-y: auto; padding: clamp(18px, 5cqi, 64px) clamp(16px, 8cqi, 120px) 60px; background: var(--lelu-window-surface, #0b0820); color: #ece6ff; }
+.lbr-neko-stage { position: relative; display: flex; flex-direction: column; gap: 0; width: 100%; height: 100%; box-sizing: border-box; background: #05070f; }
+.lbr-page .lbr-neko-stage > iframe { position: relative; inset: auto; flex: 1 1 auto; min-width: 0; width: auto; height: 100%; }
+.lbr-neko-live-wrap { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+.lbr-neko-live-wrap > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; z-index: 1; }
+.lbr-neko-live-wrap > img.lbr-neko-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; z-index: 2; }
+.lbr-neko-input { position: absolute; inset: 0; z-index: 3; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: transparent; }
+.lbr-neko-keys { display: flex; align-items: center; gap: 5px; padding: 6px 8px; background: #0b0820; border-top: 1px solid rgba(196, 170, 255, 0.22); flex-shrink: 0; width: 100%; box-sizing: border-box; }
+.lbr-neko-text { flex: 1 1 120px; min-width: 0; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(196, 170, 255, 0.3); background: rgba(255, 255, 255, 0.07); color: #fff; font: 500 16px system-ui; outline: none; }
+.lbr-neko-text:focus { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25); }
+.lbr-neko-key { height: 34px; padding: 0 9px; border-radius: 9px; border: 1px solid rgba(196, 170, 255, 0.28); background: rgba(255, 255, 255, 0.07); color: #efeaff; font: 600 12px system-ui; cursor: pointer; flex-shrink: 0; touch-action: manipulation; }
+.lbr-neko-key:active { background: rgba(168, 85, 247, 0.35); }
+.lbr-neko-status { position: absolute; right: 10px; bottom: 46px; padding: 3px 8px; border-radius: 8px; background: rgba(11, 8, 32, 0.9); color: #6ee7b7; font: 600 11px system-ui; pointer-events: none; }
+.lbr-neko-status:empty { display: none; }
+.lbr-neko-signin-bar { display: none; }
+.lbr-neko-stage[data-signin-stage] .lbr-neko-live-wrap { flex: 1 1 auto; }
+.lbr-auth-pause.lbr-auth-pause-side { position: relative; inset: auto; flex: 0 0 clamp(240px, 34%, 340px); width: auto; height: 100%; z-index: 5001; padding: 14px 16px 20px; border-right: 1px solid rgba(196, 181, 253, 0.25); }
+.lbr-auth-pause-side h2 { font-size: clamp(20px, 2.4cqi, 28px); }
+.lbr-page[data-mode="signin"] { background: #05070f; }
+.lbr-chip-primary { background: linear-gradient(135deg, #7c3aed, #db2777); border-color: transparent; color: #fff; height: 36px; padding: 0 16px; font-size: 13px; }
+.lbr-page .lbr-neko-stage > iframe[data-signin-page] { flex: 1 1 auto; }
+@media (max-width: 720px) {
+  .lbr-neko-stage[data-signin-stage] { padding-right: 0 !important; }
+  .lbr-neko-live-wrap > img.lbr-neko-frame { object-fit: cover; }
+  .lbr-auth-pause.lbr-auth-pause-side { display: none !important; }
+  .lbr-neko-signin-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; background: #0b0820; border-bottom: 1px solid rgba(196, 170, 255, 0.2); flex-shrink: 0; font: 600 11px system-ui; color: #f1f5f9; }
+  .lbr-neko-signin-bar .lbr-chip { height: 30px; padding: 0 10px; }
+  .lbr-page[data-mode="neko"], .lbr-page[data-mode="signin"] { min-height: 0; }
+  .lbr-neko-keys { flex-wrap: wrap; padding: 5px 6px; gap: 4px; }
+  .lbr-neko-text { flex-basis: 100%; order: -1; height: 38px; }
+  .lbr-neko-key { height: 34px; padding: 0 10px; font-size: 13px; }
+  .lbr-neko-status { bottom: 86px; }
+}
+.lbr-auth-pause { position: absolute; inset: 0; height: 100%; box-sizing: border-box; z-index: 20; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; padding: 10px clamp(16px, 6cqi, 90px) 14px; background: #0b0820 !important; color: #f1f5f9; }
+.lbr-auth-pause h2 { font: 700 clamp(20px, 3cqi, 28px)/1.1 "Fraunces", Georgia, serif; margin: 0; color: #f5f3ff !important; }
+.lbr-auth-pause p { font-size: 12.5px; }
+.lbr-quick-left { justify-content: flex-start !important; }
+.lbr-auth-pause p { max-width: 620px; margin: 0; line-height: 1.55; }
+.lbr-auth-pause-side p { max-width: none; }
+.lbr-reader { position: absolute; inset: 0; height: 100%; box-sizing: border-box; overflow-y: auto; padding: 12px clamp(16px, 8cqi, 120px) 40px; background: var(--lelu-window-surface, #0b0820); color: #ece6ff; }
 .lbr-reader h1 { font: 700 clamp(26px, 4.5cqi, 44px)/1.1 "Fraunces", Georgia, serif; margin: 6px 0 22px; }
 .lbr-reader p { font: 17px/1.75 Georgia, "Iowan Old Style", serif; max-width: 720px; margin: 0 0 1em; color: rgba(236, 230, 255, 0.92); }
 .lbr-eyebrow { font: 700 11px system-ui; letter-spacing: 0.2em; text-transform: uppercase; color: #f0abfc; }
 .lbr-muted { color: rgba(236, 230, 255, 0.6); }
 .lbr-slow { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: rgba(14, 10, 40, 0.94); color: #fde68a; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
-.lbr-idle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: var(--lelu-window-idle, radial-gradient(80% 60% at 50% 30%, rgba(124, 58, 237, 0.25), transparent)), var(--lelu-window-surface, #0b0820); color: #efeaff; padding: 24px; }
+.lbr-idle { position: absolute; inset: 0; display: grid; place-content: safe center; overflow-y: auto; text-align: center; gap: 6px; background: var(--lelu-window-idle, radial-gradient(80% 60% at 50% 30%, rgba(124, 58, 237, 0.25), transparent)), var(--lelu-window-surface, #0b0820); color: #efeaff; padding: 16px 24px; }
 .lbr-idle h2 { margin: 0; font: 700 34px "Fraunces", Georgia, serif; }
 .lbr-idle p { margin: 0 0 12px; opacity: 0.7; }
 .lbr-quick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.lbr-summary { margin: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(18, 12, 46, 0.92); border: 1px solid rgba(103, 232, 249, 0.22); max-height: 30%; overflow-y: auto; white-space: pre-wrap; flex-shrink: 0; }
+.lbr-summary { margin: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(18, 12, 46, 0.92); border: 1px solid rgba(103, 232, 249, 0.22); max-height: 22%; overflow-y: auto; white-space: pre-wrap; flex-shrink: 0; }
 .lbr-summary strong { display: block; color: #67e8f9; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
 .lbr-foot { margin: 0; padding: 6px 12px; font-size: 11px; color: rgba(148, 163, 184, 0.85); background: var(--lelu-window-bg, #07051a); flex-shrink: 0; }
 @container (max-width: 520px) { .lbr-foot { display: none; } .lbr-tab { min-width: 96px; } }

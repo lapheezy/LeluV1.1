@@ -23,6 +23,7 @@ import { setUniverseOpen } from "../chat/universe/universeOpen";
 import { prepareAttachments, type ChatFile } from "../chat/universe/attachments";
 import VoiceMicButton from "../../../../core/voice/VoiceMicButton";
 import { setVariant, variantFor } from "../../../../core/thread/ThreadObjects";
+import { emitUiEvent } from "../../../../core/UiEventLog";
 import { variants } from "../../../../core/thread/ThreadVariants";
 import type { ProcessedMedia } from "../../../../core/media/mediaProcessor";
 import "./coreChat.css";
@@ -34,7 +35,7 @@ export function registerControlsSection(section: ControlsSection): void {
   if (!extraSections.some((s) => s.id === section.id)) extraSections.push(section);
 }
 
-export default function CoreChat() {
+export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) {
   const genesis = useGenesis();
   const { conversations, activeConversationId } = genesis.state;
   const conversation = conversations.find((c) => c.id === activeConversationId) ?? conversations[0] ?? null;
@@ -84,20 +85,23 @@ export default function CoreChat() {
   };
 
   /** The chat workspace and the Neural Map, inside the Cosmos (shared with the dial: chatWorkspace.ts). */
-  const openWorkspace = (stage: "thread" | "conversation" = "thread") => {
+  const logMount = (component: string) => emitUiEvent({ type: "mount", component, route: `${location.pathname}${location.search}${location.hash}` });
+  const openWorkspace = (stage: "thread" | "conversation" = "thread", variantLabel?: string) => {
     setControls(false);
     openChatWorkspace(genesis, stage);
+    logMount(variantLabel ? `Chat workspace · ${variantLabel}` : "Chat workspace");
   };
   const showMap = (aspect: "v1" | "v2" | "v3") => {
     setControls(false);
     showNeuralMap(genesis, aspect);
+    logMount(`Neural Map · ${aspect.toUpperCase()}`);
   };
   const current = id ? variantFor(id) : "workspace";
 
   // Rendered at the page root: inside the interface container its z-index only counted within that
   // container, and her companion figure covered Send on a phone (measured).
   return createPortal(
-    <div className="ccx" data-core-chat data-controls={controls ? "open" : "closed"}>
+    <div className="ccx" data-core-chat data-hidden={hidden ? "" : undefined} data-controls={controls ? "open" : "closed"}>
       <span className="ccx-stem" aria-hidden />
       {lastReply || lastUser || conversation?.processing ? (
         <div className="ccx-last" aria-live="polite">
@@ -126,7 +130,7 @@ export default function CoreChat() {
             <h4>Open, inside the Cosmos</h4>
             <div className="ccx-grid">
               <button type="button" data-open="workspace" onClick={() => openWorkspace()}>Chat workspace</button>
-              <button type="button" data-open="universe" onClick={() => { setControls(false); setUniverseOpen(true); }}>Chat Universe</button>
+              <button type="button" data-open="universe" onClick={() => { Object.keys(genesis.state.modules || {}).forEach((mid) => genesis.closeModule(mid)); setControls(false); setUniverseOpen(true); logMount("Chat Universe"); }}>Chat Universe</button>
               <button type="button" data-open="v1" onClick={() => showMap("v1")}>Neural Map · V1 knowledge</button>
               <button type="button" data-open="v2" onClick={() => showMap("v2")}>Neural Map · V2 architecture</button>
               <button type="button" data-open="v3" onClick={() => showMap("v3")}>Neural Map · V3 agents</button>
@@ -137,14 +141,21 @@ export default function CoreChat() {
             <h4>Chat variant</h4>
             <div className="ccx-grid">
               {variants().map((v) => (
-                <button key={v.id} type="button" data-variant={v.id} data-on={v.id === current ? "true" : "false"} title={v.description} onClick={() => { if (id) setVariant(id, v.id); openWorkspace(); }}>
+                <button key={v.id} type="button" data-variant={v.id} data-on={v.id === current ? "true" : "false"} title={v.description} onClick={() => { if (id) setVariant(id, v.id); openWorkspace("thread", v.label); }}>
                   {v.label}
                 </button>
               ))}
             </div>
           </section>
           {extraSections.map((s) => (
-            <section key={s.id} data-section={s.id}>
+            <section key={s.id} data-section={s.id} onClick={(e) => {
+              const el = e.target instanceof Element ? e.target.closest("button") : null;
+              if (!el) return;
+              const label = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40);
+              if (s.id === "performance") logMount(`Weight · ${label}`);
+              if (s.id === "theme") logMount(`Theme · ${label}`);
+              setControls(false);
+            }}>
               <h4>{s.title}</h4>
               {s.render()}
             </section>

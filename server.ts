@@ -63,6 +63,7 @@ import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createAccessGate } from "./plugins/accessGate.ts";
 import { createIntegrationApi } from "./plugins/integrationApi.ts";
 import { createBrowseApi } from "./plugins/browseApi.ts";
+import { createYouTubeApi } from "./plugins/youtubeApi.ts";
 import { createSpendApi } from "./plugins/spendPolicy.ts";
 import { createResourceApi } from "./plugins/resourceApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
@@ -540,6 +541,7 @@ createLabApi({ root: process.cwd() }).attach(middlewares);
 // Both require a Supabase-verified signed-in user (plugins/requestGuard.ts);
 // the reader fetches through plugins/safeFetch.ts (SSRF containment).
 createBrowseApi().attach(middlewares);
+createYouTubeApi().attach(middlewares);
 // Global spending policy: status + the user's own consent (plugins/spendPolicy.ts).
 createSpendApi().attach(middlewares);
 createResourceApi().attach(middlewares);

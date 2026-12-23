@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import GenesisWindowFrame from "./GenesisWindowFrame";
 import VideoStore, { type VideoProject, type VideoAsset, type TimelineTrack } from "../../../core/creative/VideoProject";
 import RenderEngineRegistry from "../../../core/creative/RenderEngine";
+import YouTubeAnalysisWorkspace from "./youtube/YouTubeAnalysisWorkspace";
 
 const fieldStyle: CSSProperties = {
   boxSizing: "border-box",
@@ -47,6 +48,7 @@ export default function GenesisVideoPanel({ onClose }: GenesisVideoPanelProps) {
   const store = useMemo(() => VideoStore.getInstance(), []);
   const engines = useMemo(() => RenderEngineRegistry.getInstance().all(), []);
 
+  const [tab, setTab] = useState<"studio" | "youtube">("studio");
   const [projects, setProjects] = useState<VideoProject[]>(() => store.list());
   const [projectId, setProjectId] = useState<string | null>(() => store.list()[0]?.id ?? null);
   const [newTitle, setNewTitle] = useState("");
@@ -145,6 +147,15 @@ export default function GenesisVideoPanel({ onClose }: GenesisVideoPanelProps) {
       maxHeight="min(92svh, 940px)"
       elevation="focus"
     >
+      <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+        <button type="button" data-video-tab="studio" onClick={() => setTab("studio")} style={{ ...chipButton, background: tab === "studio" ? "rgba(34,211,238,0.18)" : undefined, borderColor: tab === "studio" ? "rgba(34,211,238,0.45)" : undefined }}>
+          Video projects
+        </button>
+        <button type="button" data-video-tab="youtube" onClick={() => setTab("youtube")} style={{ ...chipButton, background: tab === "youtube" ? "rgba(34,211,238,0.18)" : undefined, borderColor: tab === "youtube" ? "rgba(34,211,238,0.45)" : undefined }}>
+          YouTube analysis · public
+        </button>
+      </div>
+      {tab === "youtube" ? <YouTubeAnalysisWorkspace /> : (
       <div data-lelu-reflow="columns" style={{ display: "flex", gap: 14, minHeight: "min(72svh, 700px)" }}>
         {/* ---------------------------------------------- project list */}
         <div
@@ -441,6 +452,7 @@ export default function GenesisVideoPanel({ onClose }: GenesisVideoPanelProps) {
           </div>
         )}
       </div>
+      )}
     </GenesisWindowFrame>
   );
 }

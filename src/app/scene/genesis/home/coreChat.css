@@ -53,7 +53,12 @@
   .ccx-plus, .ccx-send { height: 44px; min-width: 44px; }
   .ccx-grid button { min-height: 44px; }
 }
-@media (max-width: 520px) { .ccx { top: auto; bottom: calc(124px + env(safe-area-inset-bottom)); } /* clear of the dial (measured overlap at 96 px) */ .ccx-stem { display: none; } .ccx-controls { order: -1; max-height: 52vh; } .ccx-last { order: -2; } }
+@media (max-width: 520px) {
+  .ccx { top: auto; bottom: calc(124px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 160px); } /* clear of the dial (measured overlap at 96 px) */
+  .ccx-stem { display: none; }
+  .ccx-controls { order: -1; max-height: calc(100dvh - 320px); padding-bottom: 16px; scroll-padding-bottom: 16px; }
+  .ccx-last { order: -2; }
+}
 
 /* While the core chat box is the first screen, a COLLAPSED creative-objects bar steps aside (measured on a
    390 px phone: the collapsed bar covered the chat box). Controls → "Creative objects" opens it. */
@@ -61,3 +66,5 @@ body:has([data-core-chat]) [data-lelu-creative-dock][data-open="false"] { displa
 /* While the dial's ring is open it is the navigation: the chat box steps back so the options read cleanly
    (measured on a 390 px phone: the inner arc lay over the composer). */
 body:has(.lelu-radial-items) .ccx { opacity: .12; pointer-events: none; transition: opacity .15s; }
+/* Keep the chat engine mounted while a workspace or module owns the screen. */
+.ccx[data-hidden] { display: none !important; pointer-events: none !important; }

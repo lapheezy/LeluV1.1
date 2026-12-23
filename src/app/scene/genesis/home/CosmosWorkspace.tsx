@@ -13,9 +13,84 @@ import { createPortal } from "react-dom";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
 import { openChatWorkspace } from "./chatWorkspace";
 import { FORMATS, SECTIONS, gatherBriefing, setWorkspaceFormat, subscribeWorkspaceFormat, workspaceFormat, type BriefItem, type SectionId } from "../../../../core/workspace/briefing";
+import { buildOpeningBriefing, type KnowledgeProviderState, type OpeningBriefing } from "../../../../core/workspace/openingBriefing";
+import { describeContinuousStatus, runContinuousExecution, type ContinuousLoopSnapshot } from "../../../../core/autonomy/ContinuousExecutionLoop";
 import "./cosmosWorkspace.css";
 
 export const WORKSPACE_OPEN_EVENT = "lelu-workspace-open";
+const CONTINUOUS_KEY = "lelu.continuous.loop.v1";
+
+function loadContinuousSnapshot(): ContinuousLoopSnapshot | null {
+  try {
+    const raw = localStorage.getItem(CONTINUOUS_KEY);
+    return raw ? (JSON.parse(raw) as ContinuousLoopSnapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Real workspace control for the bounded WP07 loop: start, see checkpoints, stop. */
+function ContinuousWorkControl() {
+  const [snapshot, setSnapshot] = useState<ContinuousLoopSnapshot | null>(loadContinuousSnapshot);
+  const [active, setActive] = useState(false);
+  const stopRef = useRef(false);
+  const runningRef = useRef(false);
+
+  const start = async (resume = false) => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    setActive(true);
+    stopRef.current = false;
+    const saved = loadContinuousSnapshot();
+    const resumeFrom = resume && saved?.status === "running" ? saved : undefined;
+    if (resumeFrom) setSnapshot({ ...resumeFrom, visibleStatus: "Resuming bounded work" });
+    try {
+      const result = await runContinuousExecution({
+        maxCycles: 6,
+        maxConsecutiveFailures: 2,
+        resumeFrom,
+        runCycle: async ({ cycle }) => {
+          if (stopRef.current) return { status: "paused", detail: "Stopped by the user", reason: "approval" };
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          if (stopRef.current) return { status: "paused", detail: "Stopped by the user", reason: "approval" };
+          const workspaceReady = Boolean(document.querySelector("[data-cosmos-workspace]"));
+          return cycle >= 6
+            ? { status: "done", detail: `Checked workspace in ${cycle} bounded cycles`, visibleStatus: "Completed bounded work" }
+            : { status: "continue", detail: `Cycle ${cycle}: workspace ${workspaceReady ? "present" : "not open"}`, visibleStatus: resumeFrom && cycle === 2 ? "Resumed from saved checkpoint" : "Working in bounded cycles" };
+        },
+        persist: (next) => {
+          try {
+            localStorage.setItem(CONTINUOUS_KEY, JSON.stringify(next));
+          } catch {
+            /* storage unavailable */
+          }
+          setSnapshot(next);
+        },
+      });
+      setSnapshot(result);
+    } finally {
+      runningRef.current = false;
+      setActive(false);
+    }
+  };
+
+  const running = active;
+  const interrupted = !active && snapshot?.status === "running";
+  return (
+    <div className="cw-loop" data-continuous-loop data-loop-status={snapshot?.status ?? "idle"} data-loop-interrupted={interrupted ? "true" : "false"}>
+      <span className="cw-loop-state" role="status">
+        {snapshot ? `${describeContinuousStatus(snapshot)}${interrupted ? " · interrupted, resume from saved checkpoint" : ""}` : "Bounded work: idle"}
+      </span>
+      {running ? (
+        <button type="button" className="cw-loop-stop" onClick={() => { stopRef.current = true; }}>Stop continuous work</button>
+      ) : snapshot?.status === "running" ? (
+        <button type="button" className="cw-loop-resume" onClick={() => void start(true)}>Resume bounded work</button>
+      ) : (
+        <button type="button" className="cw-loop-start" onClick={() => void start(false)}>Start bounded work</button>
+      )}
+    </div>
+  );
+}
 const ABSOLUTE = new Set(["orbit", "radial", "constellation", "scatter", "freeform"]);
 const FREE_KEY = "lelu.workspace.freeform.v1";
 
@@ -25,24 +100,34 @@ const ago = (t?: number) => {
   return s < 60 ? "now" : s < 3600 ? `${Math.round(s / 60)}m` : s < 86400 ? `${Math.round(s / 3600)}h` : `${Math.round(s / 86400)}d`;
 };
 
-function useBriefing(open: boolean): BriefItem[] | null {
+function useBriefing(open: boolean): { items: BriefItem[] | null; opening: OpeningBriefing | null } {
   const [items, setItems] = useState<BriefItem[] | null>(null);
+  const [opening, setOpening] = useState<OpeningBriefing | null>(null);
   useEffect(() => {
     if (!open) return;
     let live = true;
     void (async () => {
-      const journal = await fetch("/api/self/journal", { signal: AbortSignal.timeout(5000) })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j: { journal?: Array<{ file: string; date: string; title: string }> } | null) => j?.journal ?? [])
-        .catch(() => []);
+      const [journal, knowledge] = await Promise.all([
+        fetch("/api/self/journal", { signal: AbortSignal.timeout(5000) })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: { journal?: Array<{ file: string; date: string; title: string }> } | null) => j?.journal ?? [])
+          .catch(() => []),
+        fetch("/api/knowledge/providers", { signal: AbortSignal.timeout(5000) })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: { knowledge?: Record<string, KnowledgeProviderState> } | null) => j?.knowledge ?? null)
+          .catch(() => null),
+      ]);
       const got = await gatherBriefing(journal);
-      if (live) setItems(got);
+      if (live) {
+        setItems(got);
+        setOpening(buildOpeningBriefing(got, { knowledge }));
+      }
     })();
     return () => {
       live = false;
     };
   }, [open]);
-  return items;
+  return { items, opening };
 }
 
 /** Positions (0..1 of the canvas) for the absolute formats. */
@@ -87,7 +172,7 @@ export default function CosmosWorkspace() {
   const genesis = useGenesis();
   const [open, setOpen] = useState(false);
   const fmt = useSyncExternalStore(subscribeWorkspaceFormat, workspaceFormat, workspaceFormat);
-  const items = useBriefing(open);
+  const { items, opening } = useBriefing(open);
   const scroller = useRef<HTMLDivElement | null>(null);
   const [free, setFree] = useState<Record<string, [number, number]>>(() => {
     try {
@@ -193,6 +278,7 @@ export default function CosmosWorkspace() {
           <strong>In your Cosmos</strong>
           <small>{items ? counts : "LÉLU is gathering it…"}</small>
         </div>
+        <ContinuousWorkControl />
         <div className="cw-formats" role="radiogroup" aria-label="Format">
           {FORMATS.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={f.id === fmt.id} data-format-pick={f.id} data-on={f.id === fmt.id ? "true" : "false"} title={f.blurb} onClick={() => setWorkspaceFormat(f.id, "owner")}>
@@ -202,6 +288,44 @@ export default function CosmosWorkspace() {
         </div>
         {fmt.by === "lelu" ? <p className="cw-why">LÉLU arranged it this way{fmt.reason ? `: ${fmt.reason}` : ""}.</p> : null}
       </header>
+      {opening ? (
+        <section className="cw-opening" data-opening-briefing data-opening-confirmed={opening.confirmedCount} data-opening-assumed={opening.assumedCount} data-opening-missing={opening.missing.length}>
+          <div className="cw-opening-head">
+            <div>
+              <strong>Opening briefing</strong>
+              <small>{opening.summary}</small>
+            </div>
+            <div className="cw-opening-counts">
+              <span data-certainty="confirmed">{opening.confirmedCount} confirmed</span>
+              <span data-certainty="assumed">{opening.assumedCount} assumed</span>
+              <span data-certainty="unavailable">{opening.missing.length} missing</span>
+            </div>
+          </div>
+          <ol className="cw-opening-items">
+            {opening.items.slice(0, 5).map((item) => (
+              <li key={item.id} data-item-id={item.id} data-certainty={item.certainty} data-urgency={item.urgency}>
+                <button type="button" onClick={() => onOpen(item)}>
+                  <span className="cw-opening-rank">{item.urgency === "critical" ? "!" : item.urgency === "high" ? "↑" : "·"}</span>
+                  <span className="cw-opening-body">
+                    <strong>{item.title}</strong>
+                    <small>{item.tag ? `${item.tag} · ` : ""}{item.source} · score {item.score}</small>
+                  </span>
+                  <em data-certainty={item.certainty}>{item.certainty}</em>
+                </button>
+              </li>
+            ))}
+          </ol>
+          {opening.missing.length ? (
+            <ul className="cw-opening-missing" aria-label="Missing integrations">
+              {opening.missing.map((missing) => (
+                <li key={missing.id} data-missing-id={missing.id} data-state={missing.state}>
+                  <b>{missing.label}</b>: {missing.reason}{missing.dependency ? ` (needs ${missing.dependency})` : ""}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
       {!items ? null : absolute ? (
         <div className="cw-canvas" data-canvas={fmt.id} style={{ height: Math.max(620, Math.ceil(flat.length / 4) * 190 + 140) }}>
           {fmt.id === "constellation" ? (

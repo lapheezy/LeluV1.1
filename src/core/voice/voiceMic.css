@@ -78,3 +78,7 @@
   .lelu-voice-live::after,
   .lelu-voice-spinner { animation: none !important; }
 }
+
+.lcu-mic-level { display: inline-flex; align-items: flex-end; width: 8px; height: 26px; padding: 2px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; flex: 0 0 auto; }
+.lcu-mic-level i { display: block; width: 100%; border-radius: 999px; background: #34d399; transition: height 80ms linear; }
+.lcu-voice-retry { margin-left: 6px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: inherit; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; }

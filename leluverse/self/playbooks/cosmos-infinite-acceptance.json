@@ -1,0 +1,38 @@
+{
+  "id": "cosmos-infinite-acceptance",
+  "title": "Verify Cosmos Infinite workspace, visual repair loop, sign-in pause and bounded work",
+  "why": "The H1.59 acceptance mission needs real-app proof: screenshots opened by the reviewer for every repair and fault probe, no mocked pictures, honest PASS/FAIL/BLOCKED states, and no session requirement in LÉLU's app.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "typecheck",
+      "title": "Type-check the project",
+      "kind": "note",
+      "why": "Run `npm run typecheck`; it must exit 0 before any evidence is claimed."
+    },
+    {
+      "id": "focused-tests",
+      "title": "Run the mission focused tests",
+      "kind": "note",
+      "why": "Run `npx tsx --tsconfig tsconfig.test.json --test tests/cosmos-infinite-visual-loop.test.ts tests/cosmos-infinite-browser-auth.test.ts tests/cosmos-infinite-continuous-loop.test.ts tests/cosmos-infinite-opening-briefing.test.ts tests/cosmos-infinite-youtube.test.ts tests/self-awareness.test.ts`."
+    },
+    {
+      "id": "visual-probes",
+      "title": "Exercise real cloud-browser probes and save screenshots",
+      "kind": "note",
+      "why": "Start `npx vite --host 0.0.0.0 --strictPort --port 3002`, reload after source edits, capture real before/after screenshots under docs/missions/cosmos-infinite/evidence/, and open each picture before describing it."
+    },
+    {
+      "id": "signin-wall",
+      "title": "Check Freebuff public read and sign-in pause",
+      "kind": "note",
+      "why": "Open https://freebuff.com/ in the Browser and confirm public Reader text. Open https://freebuff.com/account, click Read for Lélu, confirm the `[data-lelu-auth-pause]` card appears. Never enter credentials or claim a session."
+    },
+    {
+      "id": "record",
+      "title": "Record honest matrix states and blockers",
+      "kind": "note",
+      "why": "Update docs/missions/cosmos-infinite/WP08-ACCEPTANCE.md. Use PASS only with real evidence. Name BLOCKED dependencies and NOT VERIFIED items exactly."
+    }
+  ]
+}

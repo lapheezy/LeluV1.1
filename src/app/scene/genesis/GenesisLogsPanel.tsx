@@ -25,6 +25,23 @@ interface LogRow {
   message: string;
   provider?: string;
   duration?: number;
+  metadata?: Record<string, unknown>;
+}
+
+/** Provider names and last error codes from a provider diagnostic log entry. */
+function diagnosticLine(metadata: Record<string, unknown> | undefined): string | null {
+  const rows = metadata?.providerDiagnostics;
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const parts = rows
+    .map((row) => {
+      if (!row || typeof row !== "object") return null;
+      const item = row as { provider?: unknown; code?: unknown; kind?: unknown };
+      if (typeof item.provider !== "string") return null;
+      const detail = [item.code, item.kind].filter((value) => typeof value === "string" && value).join(" · ");
+      return detail ? `${item.provider} (${detail})` : item.provider;
+    })
+    .filter(Boolean);
+  return parts.length > 0 ? `Providers: ${parts.join(", ")}` : null;
 }
 
 interface GenesisLogsPanelProps {
@@ -97,6 +114,11 @@ export default function GenesisLogsPanel({ onClose }: GenesisLogsPanelProps) {
                 {log.provider || log.duration ? (
                   <div style={{ opacity: 0.5, marginTop: 2, fontSize: 11 }}>
                     {[log.provider, log.duration ? `${log.duration}ms` : null].filter(Boolean).join(" · ")}
+                  </div>
+                ) : null}
+                {diagnosticLine(log.metadata) ? (
+                  <div style={{ color: "#fde68a", marginTop: 2, fontSize: 11, overflowWrap: "anywhere" }}>
+                    {diagnosticLine(log.metadata)}
                   </div>
                 ) : null}
               </div>

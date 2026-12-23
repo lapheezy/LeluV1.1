@@ -159,6 +159,12 @@ export default class SurfaceResolver {
       };
     }
 
+    // "open freebuff in neko" / "open https://… in neko": navigate Neko's
+    // Chromium to the page and switch the app to the Browser panel. The
+    // reply says "opened" only after /api/neko/navigate confirms the page loaded.
+    const nekoRequest = this.nekoOpenTarget(text);
+    if (nekoRequest) return this.openInNeko(context, nekoRequest);
+
     // Gate: an explicit navigation/command verb is required so ordinary
     // conversation ("what is memory?", "I like your avatar") never
     // hijacks the UI.
@@ -282,6 +288,94 @@ export default class SurfaceResolver {
     }
 
     return this.confirm(context, targets, false, openedViews, results);
+  }
+
+  /** Resolve an "open <site> in neko" style command to one real URL. */
+  private nekoOpenTarget(text: string): { url: string; label: string } | null {
+    if (!/\bneko\b/.test(text)) return null;
+    const commanded = /\b(open|show|go|load|navigate|browse|visit|take me|bring up|display)\b/.test(text);
+    if (!commanded) return null;
+    const KNOWN: Array<[RegExp, string, string]> = [
+      [/\bfreebuff(\.com)?\b/, "https://freebuff.com/login", "Freebuff"],
+      [/\bgoogle\b/, "https://www.google.com", "Google"],
+      [/\byoutube\b/, "https://www.youtube.com", "YouTube"],
+      [/\bwikipedia\b/, "https://www.wikipedia.org", "Wikipedia"],
+      [/\bgithub\b/, "https://github.com", "GitHub"],
+    ];
+    for (const [re, url, label] of KNOWN) {
+      if (re.test(text)) return { url, label };
+    }
+    const domain = text.match(/\b((?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\b(?:\/[^\s]*)?)/i)?.[1];
+    if (domain) {
+      let url = domain.startsWith("http") ? domain : `https://${domain}`;
+      if (!/^https?:\/\/[^/]+\.[^/]+/.test(url)) return null;
+      let label = url;
+      try { label = new URL(url).hostname.replace(/^www\./, ""); } catch { /* keep */ }
+      return { url, label };
+    }
+    return null;
+  }
+
+  private async openInNeko(
+    context: RouterContext,
+    request: { url: string; label: string },
+  ): Promise<BrainResult> {
+    const taskId = String(context.request.timestamp ?? Date.now());
+    const events = AgentEventBus.getInstance();
+    const base = {
+      provider: "browser",
+      model: "neko-surface-command",
+      processingTime: Date.now() - context.started,
+      metadata: { intent: "navigation", timestamp: Date.now() },
+    };
+    if (typeof window === "undefined" || typeof fetch !== "function") {
+      return { handled: true, response: { text: `I couldn't open ${request.label} in Neko — there is no browser here to reach Neko.`, ...base, metadata: { ...base.metadata, success: false } } };
+    }
+    let ok = false;
+    let detail = "";
+    try {
+      const response = await fetch("/api/neko/navigate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: request.url }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; detail?: string };
+      ok = response.ok && body.ok === true;
+      detail = body.detail ?? (ok ? "" : `Neko answered HTTP ${response.status}`);
+    } catch (error) {
+      detail = error instanceof Error ? error.message : String(error);
+    }
+    if (!ok) {
+      events.emit({ type: "tool_failed", taskId, tool: "browser", error: detail || "Neko did not open the page" } as never);
+      return {
+        handled: true,
+        response: {
+          text: `I couldn't open ${request.label} in Neko — ${detail || "Neko did not answer"}.`,
+          ...base,
+          metadata: { ...base.metadata, success: false },
+        },
+      };
+    }
+    const result = UIActionBus.getInstance().dispatch({
+      type: "open_panel",
+      target: "browser",
+      reason: `User asked to open ${request.label} in Neko.`,
+      initiatedBy: "user",
+    });
+    window.dispatchEvent(new CustomEvent("genesis-show-surface", { detail: { panel: "browser" } }));
+    window.dispatchEvent(new CustomEvent("genesis-browser-goto", { detail: { url: request.url } }));
+    events.emit({ type: "browser_opened", taskId, url: request.url });
+    events.emit({ type: "browser_navigation", taskId, url: request.url });
+    context.logger.info("SurfaceResolver", `Opened ${request.url} in Neko (panel ok=${result.ok})`);
+    return {
+      handled: true,
+      response: {
+        text: `Opened ${request.label} in Neko — the page loaded and the Browser panel is open.`,
+        ...base,
+        metadata: { ...base.metadata, success: result.ok, timestamp: Date.now() },
+      },
+    };
   }
 
   private dispatchCamera(command: Record<string, unknown>): void {

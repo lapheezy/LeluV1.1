@@ -1,0 +1,71 @@
+{
+  "origin": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site",
+  "realStatus": {
+    "configured": false,
+    "stt": false,
+    "voiceId": "cgSgspJ2msm6clMCkdW9",
+    "modelId": "eleven_v3",
+    "sttModelId": "scribe_v1"
+  },
+  "statusStubbed": true,
+  "hearingState": "Hearing your words…",
+  "sttStubbed": true,
+  "captured": {
+    "url": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site/api/voice/stt",
+    "method": "POST",
+    "contentType": "audio/webm;codecs=opus",
+    "bytes": 33101
+  },
+  "heardShot": true,
+  "wordsShot": false,
+  "final": {
+    "active": "true",
+    "tone": "working",
+    "status": "Hearing your words…",
+    "err": "",
+    "retry": false,
+    "composer": [],
+    "interim": "",
+    "msgs": []
+  },
+  "states": [
+    "Asking for microphone permission…",
+    "Listening — speak, then pause.",
+    "Hearing your words…"
+  ],
+  "final2": {
+    "active": "true",
+    "tone": "listening",
+    "status": "Listening — speak, then pause.",
+    "inputs": [
+      {
+        "v": "",
+        "ph": "Message LÉLU…"
+      }
+    ],
+    "els": [
+      {
+        "tag": "SPAN",
+        "cls": "lcu-card-title",
+        "txt": "hello Lélu hello Lélu hello Lélu hel"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "lcu-card-title",
+        "txt": "hello Lélu hello Lélu hello Lélu hel"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "lcu-target",
+        "txt": "hello Lélu hello Lélu hello Lélu hel"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "",
+        "txt": "hello Lélu hello Lélu hello Lélu hel"
+      }
+    ],
+    "bodyHit": false,
+    "snippet": ""
+  }
+}

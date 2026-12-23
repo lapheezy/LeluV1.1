@@ -1,0 +1,94 @@
+{
+  "innerWidth": 390,
+  "innerHeight": 844,
+  "dpr": 3,
+  "top": "module-window",
+  "box": [
+    0,
+    0,
+    390,
+    844
+  ],
+  "bg": "rgba(11, 5, 29, 0.97)",
+  "bgImg": "linear-gradient(rgba(18, 8, 44, 0.98), rgba(9, 4, 24, 0.98))",
+  "table": [
+    {
+      "at": [
+        195,
+        422
+      ],
+      "hit": true,
+      "got": "SECTION.ts-chat.lq"
+    },
+    {
+      "at": [
+        98,
+        211
+      ],
+      "hit": true,
+      "got": "DIV.lcu-thread.lst-thread"
+    },
+    {
+      "at": [
+        293,
+        211
+      ],
+      "hit": true,
+      "got": "DIV.lcu-thread.lst-thread"
+    },
+    {
+      "at": [
+        98,
+        633
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas"
+    },
+    {
+      "at": [
+        293,
+        633
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas"
+    },
+    {
+      "at": [
+        195,
+        211
+      ],
+      "hit": true,
+      "got": "DIV.lcu-thread.lst-thread"
+    },
+    {
+      "at": [
+        293,
+        422
+      ],
+      "hit": true,
+      "got": "SECTION.ts-chat.lq"
+    },
+    {
+      "at": [
+        98,
+        422
+      ],
+      "hit": true,
+      "got": "SECTION.ts-chat.lq"
+    },
+    {
+      "at": [
+        195,
+        633
+      ],
+      "hit": true,
+      "got": "DIV.ts-canvas"
+    }
+  ],
+  "pass": true,
+  "lcuHidden": [
+    "hidden",
+    "hidden",
+    "hidden"
+  ]
+}

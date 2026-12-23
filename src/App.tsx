@@ -22,16 +22,45 @@
  */
 
 import { BASE_URL } from "./core/env/buildEnv";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import GenesisScene from "./app/scene/genesis/GenesisScene";
 import BuildStamp from "./app/BuildStamp";
 
 const OgRoutes = lazy(() => import("./og/OgRoutes"));
 
+function PublicLinkBadge() {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    let live = true;
+    const refresh = () => {
+      fetch("/api/public-link")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { ok?: boolean; url?: string } | null) => { if (live) setUrl(j?.ok && j.url ? j.url : ""); })
+        .catch(() => undefined);
+    };
+    refresh();
+    const t = window.setInterval(refresh, 20000);
+    return () => { live = false; window.clearInterval(t); };
+  }, []);
+  if (!url) return null;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      data-lelu-public-link
+      style={{ position: "fixed", left: 8, top: 8, zIndex: 2147483600, padding: "8px 12px", borderRadius: 999, background: "rgba(20,8,44,0.82)", color: "#f5f3ff", fontSize: 12, textDecoration: "none", border: "1px solid rgba(236,200,255,0.35)" }}
+    >
+      Live link
+    </a>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter basename={BASE_URL}>
+      <PublicLinkBadge />
       <BuildStamp />
       <Routes>
         <Route path="/" element={<GenesisScene />} />

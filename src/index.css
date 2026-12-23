@@ -1322,3 +1322,79 @@ body:has(.lsh-backdrop) [data-spatial-nav-tab] {
 [data-portal-select] {
   pointer-events: none !important;
 }
+
+/* Single opaque surface at a time (2026-12-21, phone report).
+   Module windows (NEW CHAT, Chat workspace, variants, Cosmos, Browser) used
+   the theme's see-through glass panel over the Chat Universe, so the Earth,
+   header and chat rows read through the top panel. Make the top window
+   opaque and hide the surface underneath until it closes. */
+[data-lelu-module-window] {
+  background-color: rgba(11, 5, 29, 0.97) !important;
+  background-image: linear-gradient(180deg, rgba(18, 8, 44, 0.98), rgba(9, 4, 24, 0.98)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-lelu-module-window] .genesis-window-frame,
+[data-lelu-module-window] .lcu-win-body,
+[data-lelu-module-window] .lcu-win-body .lst-root,
+[data-lelu-module-window] .lst-root {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* While a module window is open, the Chat Universe behind it is hidden and
+   takes no taps: one surface at a time. */
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-main,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-head,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail-scrim,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-timeline,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-filters,
+html:has([data-lelu-module-window]:not([aria-hidden])) .cosmos-workspace,
+html:has([data-lelu-module-window]:not([aria-hidden])) .cw {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-main *,
+html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail * {
+  pointer-events: none !important;
+}
+
+
+/* Phone layout on top of the opaque workspace window (390 wide, 2026-12-21). */
+@media (max-width: 520px) {
+  /* Keep the Live link badge clear of the module title row. */
+  [data-lelu-module-window] [data-lelu-module-chrome] { padding-left: 102px !important; }
+  /* Thread header sits below the badge row with a clear gap. */
+  .ts .tx-head { padding-top: 52px !important; }
+  [data-testid="lelu-companion"] { display: none !important; }
+  /* Variant tabs wrap into their own rows, each 44 px tall, one label per tab. */
+  .ts .tx-row { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 6px !important; overflow: visible !important; }
+  .ts .tx-variants { display: flex !important; flex-wrap: wrap !important; overflow: visible !important; width: 100% !important; max-width: 100% !important; gap: 4px !important; padding: 4px !important; border-radius: 16px !important; box-sizing: border-box !important; }
+  .ts .tx-variants button { flex: 0 0 auto !important; width: auto !important; white-space: nowrap !important; min-height: 44px !important; padding: 0 12px !important; font-size: 12px !important; position: static !important; }
+  /* Companion figure: hide at phone width so it never gets cut by the edge. */
+  .ts-avatar, [data-lelu-companion], [data-lelu-hero-host] { display: none !important; }
+
+  /* Chat Universe phone header: badge row alone, then portrait, title, icon row. */
+  .lcu { background: #0c0322 !important; }
+  .lcu .lcu-main { padding-top: 57px !important; }
+  .lcu .lcu-head { flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; min-height: 0 !important; }
+  .lcu .lcu-hero { position: static !important; order: 0; flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; height: 84px !important; top: auto !important; right: auto !important; border-radius: 16px; }
+  .lcu .lcu-title { order: 1; flex: 0 0 100% !important; margin: 8px 0 !important; }
+  .lcu .lcu-title h1 { font-size: 24px !important; }
+  .lcu .lcu-menu { order: 2; }
+  .lcu .lcu-head-tools { order: 2; flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; gap: 8px !important; align-items: center !important; justify-content: flex-start !important; }
+  .lcu .lcu-head-tools > * { flex: 0 0 auto !important; }
+  .lelu-phase-hud, .lcu [class*="scene"], .lcu [class*="label"] { display: none !important; }
+  .lcu .lcu-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 30px) !important; }
+}
+
+/* Voice mic input level meter + retry button (phone browser voice). */
+.lcu-mic-level { display: inline-flex; align-items: flex-end; width: 8px; height: 26px; padding: 2px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; flex: 0 0 auto; }
+.lcu-mic-level i { display: block; width: 100%; border-radius: 999px; background: #34d399; transition: height 80ms linear; }
+.lcu-voice-retry { margin-left: 6px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: inherit; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; }
+
+/* Phone: hide 3D portal labels so they never extend past the frame. */
+@media (max-width: 480px) {
+  [data-portal-select] { display: none !important; }
+}
