@@ -1138,8 +1138,6 @@ const IMPLEMENTATION_CONTEXT_CHARS = Number(process.env.LELU_ENGINEERING_CONTEXT
  * generated, and the reservation includes this number. It is configurable so
  * a small change can fit a small remaining budget instead of waiting a day.
  */
-const IMPLEMENTATION_MAX_TOKENS = Number(process.env.LELU_ENGINEERING_MAX_TOKENS ?? "2400");
-
 /**
  * THE PROVIDER'S PER-MINUTE OUTPUT CEILING, NOT A STYLE CHOICE.
  *

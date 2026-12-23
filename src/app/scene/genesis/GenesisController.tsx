@@ -50,7 +50,6 @@ export default function GenesisController() {
   // the deep-cosmos layer exactly as a phone already does.
   const renderProfile = useRenderProfile();
   void renderProfile;
-  const lean = phoneBudgetActive();
 
   const navigator =
     useMemo(
