@@ -50,3 +50,10 @@ html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience
 }
 html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) [data-note-card] { box-shadow: inset 2px 0 0 var(--w-glow) !important; }
 html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) .lws-desktop { background: color-mix(in srgb, var(--w-tint) 75%, transparent) !important; border-color: var(--w-edge) !important; }
+/* Title bars (they read --lelu-chrome-bg) and window surfaces (--lelu-surface-bg) take the theme too. */
+html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] {
+  --lelu-chrome-bg: color-mix(in srgb, var(--w-tint) 88%, black 12%);
+  --lelu-surface-bg: color-mix(in srgb, var(--w-tint) 60%, transparent);
+  --lelu-color-accent: var(--w-glow);
+}
+html[data-lelu-theme]:not([data-lelu-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-chrome] { color: var(--w-ink, #fff); border-bottom-color: var(--w-edge) !important; }
