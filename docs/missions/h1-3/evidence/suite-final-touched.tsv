@@ -1,0 +1,14 @@
+file	status	summary
+tests/h1-2-durable-continuity.test.ts	PASS	ℹ pass 19 ℹ fail 0 
+tests/write-cascades.test.ts	PASS	ℹ pass 13 ℹ fail 0 
+tests/local-only-operation.test.ts	PASS	ℹ pass 7 ℹ fail 0 
+tests/continuous-cognition.test.ts	PASS	ℹ pass 10 ℹ fail 0 
+tests/streaming-persistence.test.ts	FAIL	ℹ pass 12 ℹ fail 3 
+tests/h1-3-provider-mediation.test.ts	PASS	ℹ pass 5 ℹ fail 0 
+tests/h1-3-sync-states.test.ts	PASS	ℹ pass 8 ℹ fail 0 
+tests/mission-44-6-security-persistence.test.ts	PASS	ℹ pass 6 ℹ fail 0 
+tests/cosmos-object-verification.test.ts	PASS	ℹ pass 11 ℹ fail 0 
+tests/neural-multiverse.test.ts	PASS	ℹ pass 26 ℹ fail 0 
+tests/authz-relationships.test.ts	PASS	ℹ pass 7 ℹ fail 0 
+tests/engineering-workspace.test.ts	PASS	ℹ pass 14 ℹ fail 0 
+tests/access-gate.test.ts	PASS	ℹ pass 9 ℹ fail 0 

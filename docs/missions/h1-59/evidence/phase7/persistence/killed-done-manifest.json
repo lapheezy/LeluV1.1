@@ -1,0 +1,318 @@
+{
+  "checkpoint": "done",
+  "project_id": "killbuild",
+  "created_utc": "2026-12-17T06:59:29.809+00:00",
+  "state_hash": "9b7e4d31680a62b1c8ad36c47b7ee863a5d21f3477063321e6c205c2db8b55c8",
+  "file_count": 44,
+  "total_bytes": 322517,
+  "files": [
+    {
+      "path": "exports/bracket-gated.stl",
+      "bytes": 51684,
+      "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+    },
+    {
+      "path": "exports/bracket.step",
+      "bytes": 35376,
+      "sha256": "8c5f080916ae3d7265dab99d2e5ad407c5f9bdb8b8f38b90c55dcc588cd75c6d"
+    },
+    {
+      "path": "exports/bracket.stl",
+      "bytes": 51684,
+      "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+    },
+    {
+      "path": "measurements/bracket-cad.json",
+      "bytes": 2427,
+      "sha256": "0c0a9cfd012e29da4170fd4b97e79cf8c1972958120f99d12fb8d852f98a7750"
+    },
+    {
+      "path": "measurements/gate-front-bottom-01-edge.json",
+      "bytes": 760,
+      "sha256": "13aa836b600ddcc6e80bff31c7b3ee298bcb61935256f66defdf4b0a82ff6c74"
+    },
+    {
+      "path": "measurements/gate-front-bottom-02-edge.json",
+      "bytes": 760,
+      "sha256": "abfc8a0caa3e39d34512f30fc721a12e96acf474ee663d9636602102db681ab2"
+    },
+    {
+      "path": "measurements/gate-front-bottom-03-edge.json",
+      "bytes": 760,
+      "sha256": "191f981cc1e8331e7448a45feebbd73b03268bc4733290d7bfeb6bd6acfb19e9"
+    },
+    {
+      "path": "measurements/gate-front-bottom-04-edge.json",
+      "bytes": 760,
+      "sha256": "f64d0a34da8a89acf2ddb4ee58d036a45748102bc4f6250ac0ec9de1c443eb09"
+    },
+    {
+      "path": "measurements/gate-front-top-01-edge.json",
+      "bytes": 754,
+      "sha256": "e06684f7c1fe6f71922c5d700637b8a32879311088ddb36c38af014eeeedc908"
+    },
+    {
+      "path": "measurements/gate-front-top-02-edge.json",
+      "bytes": 754,
+      "sha256": "5fb6f8d76a78fba8c6d99753a94caaa19631b638d507449b96314b84f97a5e0b"
+    },
+    {
+      "path": "measurements/gate-front-top-03-edge.json",
+      "bytes": 754,
+      "sha256": "39bbd4707a3d48cf264f1d955ab750bf7f0b3ab0ed4cb56c013bf174df7f9220"
+    },
+    {
+      "path": "measurements/gate-front-top-04-edge.json",
+      "bytes": 754,
+      "sha256": "b94eef6d4f3d2779c4b3d8c926c26bacea1beeea92011a01fe08104fe9ab2a9c"
+    },
+    {
+      "path": "measurements/gate-right-bottom-01-edge.json",
+      "bytes": 759,
+      "sha256": "7fbb131a392dd016f9eb9d50f0a4f7881844d2dc251640c8d3c77c75eb9ce7b4"
+    },
+    {
+      "path": "measurements/gate-right-bottom-02-edge.json",
+      "bytes": 759,
+      "sha256": "7527a557f53447d7d0e82b5f7d677b113041aeb89a81c30c6f8791b71b42a7d0"
+    },
+    {
+      "path": "measurements/gate-right-bottom-03-edge.json",
+      "bytes": 759,
+      "sha256": "af38a82cc2184299605941f22a8eb0d1c3f27c0212c3439ad9ca858a9ff33d9f"
+    },
+    {
+      "path": "measurements/gate-right-bottom-04-edge.json",
+      "bytes": 759,
+      "sha256": "047ea2febe597871fc31a83f01295dfc36c493005fb2a920ec9b1985dfc30656"
+    },
+    {
+      "path": "measurements/gate-right-top-01-edge.json",
+      "bytes": 753,
+      "sha256": "4d0c0bbaedd022cad209ff10d52aeef2ead045a9601ecb77b6e8421db046a403"
+    },
+    {
+      "path": "measurements/gate-right-top-02-edge.json",
+      "bytes": 753,
+      "sha256": "14e6a8341b8b2c6a9817f7cca258f54dcd4073f15225969cffefc3b0de59bcf7"
+    },
+    {
+      "path": "measurements/gate-right-top-03-edge.json",
+      "bytes": 753,
+      "sha256": "b0ee9da470e167848e8fbbdee7786e5c91cd6f995e89f85abf1df4aac2b283f3"
+    },
+    {
+      "path": "measurements/gate-right-top-04-edge.json",
+      "bytes": 753,
+      "sha256": "81d69e1619649b0cd291a73155ed86ae1ccb1f3ced6b7aace3a2250c48b059a3"
+    },
+    {
+      "path": "measurements/led-indicator-schematic.json",
+      "bytes": 4075,
+      "sha256": "93618862e86d2e4016a28dabc56092a558cf34e4563e6a37e201c018914003b9"
+    },
+    {
+      "path": "measurements/persist-front-render.json",
+      "bytes": 879,
+      "sha256": "c05315d29418cb36615380dff392fa9f46c366c5840482a7b2d6a420767bcf36"
+    },
+    {
+      "path": "measurements/persist-schematic-render.json",
+      "bytes": 666,
+      "sha256": "4d4327cd4fc656107badfeb3e76527523599e1677dd416c2c98bd55d0665d93d"
+    },
+    {
+      "path": "observations/gate-front-bottom-01-edge.png",
+      "bytes": 758,
+      "sha256": "3304e5d61020df99bb9280374e79e5c3afd1e7bf2cb578f6013badb5378eca2f"
+    },
+    {
+      "path": "observations/gate-front-bottom-02-edge.png",
+      "bytes": 764,
+      "sha256": "a43b90ea3b83c0c81c75c6386e2def6537d2f34d8c10bda41e028337769dee0a"
+    },
+    {
+      "path": "observations/gate-front-bottom-03-edge.png",
+      "bytes": 765,
+      "sha256": "55cdb294516deea33e864a350ade59fe588704c5a08e1496249a0392df8a68cb"
+    },
+    {
+      "path": "observations/gate-front-bottom-04-edge.png",
+      "bytes": 754,
+      "sha256": "0d793a40748625a95cb3e3b102665008fa3b02e27e7b0cb143adf60c159e2b78"
+    },
+    {
+      "path": "observations/gate-front-top-01-edge.png",
+      "bytes": 758,
+      "sha256": "3fab1456d8c58cb717a77ec77a1068b8eb0ec3d82f8e989b92d28e59a90720f0"
+    },
+    {
+      "path": "observations/gate-front-top-02-edge.png",
+      "bytes": 764,
+      "sha256": "11b2f1bb9dea81cef6beec108cd45f34b70cd06940ddc45bb2823a91a8c2e2b4"
+    },
+    {
+      "path": "observations/gate-front-top-03-edge.png",
+      "bytes": 765,
+      "sha256": "72d78af291092ff095903a5143368cabf69649fd11d1272f3fdc482cebffac55"
+    },
+    {
+      "path": "observations/gate-front-top-04-edge.png",
+      "bytes": 754,
+      "sha256": "b9892322e949b2c96c47e6d93cc089ba92c72b3d555a8c18ca85cef6c3a1e7be"
+    },
+    {
+      "path": "observations/gate-right-bottom-01-edge.png",
+      "bytes": 664,
+      "sha256": "6b117493e695e633d5b5dc0edff1ee93e60dbe833cf9e45da6ac95ff9308072f"
+    },
+    {
+      "path": "observations/gate-right-bottom-02-edge.png",
+      "bytes": 670,
+      "sha256": "183c76de92b8cfe53ca7d5d491dcabfd58c22e678fd629694472d6b1b5e704f2"
+    },
+    {
+      "path": "observations/gate-right-bottom-03-edge.png",
+      "bytes": 670,
+      "sha256": "a3a1bf97d8933d8f2080e4739d1f86cf365c60b184ce0308dcc308c1dae90063"
+    },
+    {
+      "path": "observations/gate-right-bottom-04-edge.png",
+      "bytes": 659,
+      "sha256": "d4ec0f141cb25ed06cfd158afd294d371b9ce465f8e0ecea40bfc09699dd72da"
+    },
+    {
+      "path": "observations/gate-right-top-01-edge.png",
+      "bytes": 664,
+      "sha256": "ba1862e0e1e90481a88f68e248375d90f49625d66e4e9336639a537ca43fa387"
+    },
+    {
+      "path": "observations/gate-right-top-02-edge.png",
+      "bytes": 670,
+      "sha256": "81a7b006ac749465bb0b641ca11c07b317814854e7ed6dbaa576571c2bf436cb"
+    },
+    {
+      "path": "observations/gate-right-top-03-edge.png",
+      "bytes": 670,
+      "sha256": "0210928ab3042ed8d1e4fdcba6a8148b6703e4c0a13c77ee0aa660bc34208d48"
+    },
+    {
+      "path": "observations/gate-right-top-04-edge.png",
+      "bytes": 659,
+      "sha256": "f05b61c49409f6cc62cca8af3e6a873cd5b9679d57112fe1b3edd4f757b4dbd9"
+    },
+    {
+      "path": "observations/persist-front.png",
+      "bytes": 19035,
+      "sha256": "d84e2ba9168dd3da0c4fd3eacd0f70608c0e1b25db7e03723ff2ab633c4626fe"
+    },
+    {
+      "path": "observations/persist-schematic.png",
+      "bytes": 121200,
+      "sha256": "2e3e845b16ab64aafb71bd8ef21f2686dbde042aa4833468c1201142d01c4953"
+    },
+    {
+      "path": "project.json",
+      "bytes": 190,
+      "sha256": "57baed163cc7a6c10aac08cf7bb2d0fd08702397ad4c4e715721fdf56e3f3b5b"
+    },
+    {
+      "path": "schematics/led-indicator-netlist.json",
+      "bytes": 2047,
+      "sha256": "98d0aeb173f20a93ce4f62dded1b9f9611fde09df166e33e25f982ece0193e12"
+    },
+    {
+      "path": "schematics/led-indicator.svg",
+      "bytes": 9742,
+      "sha256": "002de1fc861949b6c60ccb631244663198e20780fb383411199f74985d49cb3d"
+    }
+  ],
+  "history_tail": [
+    {
+      "utc": "2026-12-17T00:00:00.000+00:00",
+      "project": "killbuild",
+      "group": "workspace",
+      "operation": "project.create",
+      "ok": true
+    },
+    {
+      "utc": "2026-12-17T06:59:10.328+00:00",
+      "project": "killbuild",
+      "group": "workspace",
+      "operation": "checkpoint",
+      "ok": true,
+      "state_hash": "4784b8303ec670557fc2f0a4fc02fee0c47567ed74b547b61b635fba70a8830b",
+      "name": "start"
+    },
+    {
+      "utc": "2026-12-17T06:59:13.808+00:00",
+      "project": "killbuild",
+      "group": "cad",
+      "operation": "make_part",
+      "ok": true,
+      "elapsed_ms": 2429.0,
+      "tool": "build123d",
+      "tools_checked": [
+        "build123d",
+        "cadquery-ocp-novtk"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:59:19.410+00:00",
+      "project": "killbuild",
+      "group": "mesh",
+      "operation": "export_gate",
+      "ok": true,
+      "elapsed_ms": 1840.2,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:59:25.384+00:00",
+      "project": "killbuild",
+      "group": "render",
+      "operation": "mesh_png",
+      "ok": true,
+      "elapsed_ms": 1182.0,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:59:26.404+00:00",
+      "project": "killbuild",
+      "group": "draw",
+      "operation": "schematic",
+      "ok": true,
+      "elapsed_ms": 659.0,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:59:29.449+00:00",
+      "project": "killbuild",
+      "group": "render",
+      "operation": "svg_png",
+      "ok": true,
+      "elapsed_ms": 1337.0,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    }
+  ]
+}

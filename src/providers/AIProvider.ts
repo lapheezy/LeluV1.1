@@ -5,7 +5,8 @@
  * ==========================================================
  */
 
-import type { AIIntent } from "../core/router/AIIntent";
+import type { AIIntent } from "../core/router/AIIntent.ts";
+import type { CapabilityFamily } from "../core/tools/CapabilityFamilies.ts";
 
 /**
  * The output budget a conversational request asks for when nothing named one.
@@ -194,6 +195,53 @@ export interface MediaAttachment {
 
 
 
+/**
+ * P7: tool lifecycle events for a supervised run (AgentRunner -> AIService.delegate ->
+ * ProviderResolver). Observation only — the observer cannot change execution.
+ */
+export type ToolLifecycleEvent =
+  | {
+      type: "tools_offered";
+      taskId: string;
+      toolMode: "full" | "reduced" | "none";
+      offered: string[];
+      sent: string[];
+      capabilityScope?: string[];
+    }
+  | {
+      type: "tool_requested";
+      taskId: string;
+      callId: string;
+      name: string;
+      registryId: string;
+      args: Record<string, unknown>;
+      round: number;
+    }
+  | {
+      type: "tool_approval";
+      taskId: string;
+      callId: string;
+      name: string;
+      registryId: string;
+      approvalId: string;
+      status: "requested" | "approved" | "rejected";
+      reason: string;
+      detail: string;
+    }
+  | {
+      type: "tool_finished";
+      taskId: string;
+      callId: string;
+      name: string;
+      registryId: string;
+      ok: boolean;
+      status: "succeeded" | "failed" | "waiting_approval" | "rejected" | "suppressed";
+      content: string;
+      data?: unknown;
+      durationMs?: number;
+      approval?: { id?: string; status?: string; reason?: string };
+    };
+
 export interface AIRequest {
 
 
@@ -304,6 +352,29 @@ export interface AIRequest {
     string;
 
   /**
+   * The agent making this request, when an agent is (WP19 attribution and
+   * per-agent limits). Never sent to a provider.
+   */
+  agentId?:
+    string;
+
+  /**
+   * Capability families this request's agent may use. Absent means the
+   * unrestricted main LÉLU runtime; an explicit list narrows schema
+   * selection and dispatch to tools whose families intersect it.
+   * Never sent to a provider.
+   */
+  capabilityScope?:
+    CapabilityFamily[];
+
+  /**
+   * The ConversationRegistry record usage is attributed to when it differs
+   * from `conversationId` (an agent run inside a chat). Never sent to a provider.
+   */
+  usageConversationId?:
+    string;
+
+  /**
    * What the user said DURING this turn (drained steering), oldest first.
    * Part of the user's words for this turn — consent checks read it.
    * Never sent to a provider.
@@ -370,6 +441,14 @@ export interface AIRequest {
   allowTools?:
     boolean;
 
+  /**
+   * P8: a supervised agent request whose scoped tool schemas must reach the
+   * provider. Uses the default (non-conversational) request ceiling instead of
+   * the Groq TPM share, unless an explicit operator ceiling is configured.
+   */
+  toolSchemasRequired?:
+    boolean;
+
 
 
 
@@ -408,6 +487,13 @@ export interface AIRequest {
   forceIntent?:
     AIIntent;
 
+  /**
+   * WP13: an agent conversation turn. The router skips its deterministic
+   * keyword stages (direct tools, time, presence) so a model answers.
+   */
+  conversationOnly?:
+    boolean;
+
 
 
   /**
@@ -419,6 +505,20 @@ export interface AIRequest {
    */
   workload?:
     "coding";
+
+  /**
+   * P7: stable task id for approvals/events across a supervised run or a
+   * re-run after a human approval decision. Never sent to a provider.
+   */
+  taskIdOverride?:
+    string;
+
+  /**
+   * P7: optional observer for tool lifecycle events (offered schemas, requests,
+   * approvals, finished calls). Never changes execution; never sent to a provider.
+   */
+  onToolEvent?:
+    (event: ToolLifecycleEvent) => void;
 
 }
 

@@ -1,0 +1,13 @@
+DIRECTED OBJECTIVE (H1.21 section 1 — assigned by the mission, not discovered by LÉLU).
+
+Close the outstanding defect in `DevelopmentJournal.durability()`: it reports `durable: false` before the first write in a process.
+
+The report is produced by `durability()`, which combines the serving local provider's own durability answer with `this.lastPersist.ok`. `lastPersist` starts as `ok: false` with the detail "No write has been attempted in this process", so a process that has written nothing yet reports the journal as not durable even when the durable runtime file store is serving it. Any caller that asks "is my memory durable?" before recording anything is told no.
+
+The correct behaviour has to be decided from the provider and persistence lifecycle, not guessed: a journal with nothing to write yet is not a journal that failed to write, and a claim of durability must still be false when the provider cannot hold values across a process.
+
+What the fix must achieve:
+- Before any write in a fresh process, `durability().durable` reports the truth about the serving provider instead of treating an unattempted write as a failed one.
+- After a write, the answer still depends on what that write actually did: a refused or throwing write must still report durability as false, and `lastWrite` must keep saying so.
+- A provider that is not durable must never be reported as durable, before or after a write.
+- A regression test must exist in `tests/` that fails against the current behaviour and passes after the fix, and it must be checkable in a fresh process.

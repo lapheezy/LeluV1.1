@@ -1,0 +1,49 @@
+{
+ "id": "h1-5-node-server-parity",
+ "title": "Prove the internal engineering loop on node-server, and that it survives a restart",
+ "for": "LÉLU",
+ "why": "On 2026-12-02 H1.4's loop was demonstrated only through vite-dev. The actual node-server runtime is a different process with a different module loader and an owner access gate in front of it. This playbook runs the same demonstration against server.ts, then restarts the server and checks that identity, reasoning, persisted runs, workspaces and the approval boundary come back without intervention.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-02-h1-5-reconciliation.md",
+ "steps": [
+  {
+   "id": "build",
+   "title": "Build the app the server serves",
+   "kind": "note",
+   "why": "server.ts serves dist/. Run npm run build first; it exits 0 on the reconciled tree (✓ built in 4.53s)."
+  },
+  {
+   "id": "start",
+   "title": "Start node-server on loopback with the development identity",
+   "kind": "note",
+   "why": "LELU_LOCAL_DEV_IDENTITY=1 PORT=4173 npx tsx server.ts. bun is not installed in this environment, so the documented bun run serve is executed as tsx on the same entry point. The boot log must show the access gate ON and the local development identity ENABLED."
+  },
+  {
+   "id": "status",
+   "title": "Verify plugin registration, identity and the reasoning path",
+   "kind": "note",
+   "why": "GET /api/self/engineering/status must report runtime node-server, authority identity, developmentIdentity.enabled true with allowsProductionApply false, and reasoning groq configured with paidProvidersUsed []. GET /api/engineer/status must report available and identityRole owner."
+  },
+  {
+   "id": "workflow",
+   "title": "Run the full isolated workflow through node-server",
+   "kind": "tsx",
+   "script": "scripts/h1-4/demonstrate-autonomy.ts",
+   "args": ["live", "--base", "http://127.0.0.1:4173", "--out", "docs/missions/h1-5/evidence"],
+   "why": "21/21 checks: inspection, explanation, staged and verified change, attribution, awaiting-approval, self-approval refused, forwarded and non-loopback refused, and the proposed file absent from the real tree."
+  },
+  {
+   "id": "restart",
+   "title": "Restart the server and check that nothing had to be repaired",
+   "kind": "note",
+   "why": "Kill the listener on 4173, start it again with the same environment, then re-read status, list .lelu-runtime/self-engineering/runs and workspaces, and retry approve on a pre-restart run id. Identity, records, workspaces and the 403 selfApprovalRefused must all return unchanged."
+  },
+  {
+   "id": "stop",
+   "title": "Stop the server before running the full suite",
+   "kind": "note",
+   "why": "A running dev/server process starves the per-file suite runner and turns an 8-second file into a 180-second timeout. Stop it by listener PID; never by name pattern."
+  }
+ ]
+}

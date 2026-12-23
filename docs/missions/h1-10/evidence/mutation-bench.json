@@ -1,0 +1,182 @@
+{
+ "mission": "H1.10",
+ "kind": "mutation reliability benchmark (two edit forms, real file)",
+ "generatedAt": "2026-12-02T23:39:12.325Z",
+ "target": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+ "window": {
+  "from": 321,
+  "to": 440,
+  "totalLines": 646
+ },
+ "runtime": {
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "allowCloud": false,
+  "models": [
+   "qwen2.5-coder:3b",
+   "llama3.2:3b",
+   "qwen2.5:3b"
+  ]
+ },
+ "summary": [
+  {
+   "model": "qwen2.5-coder:3b",
+   "forms": [
+    {
+     "form": "exact-anchor",
+     "jsonValid": true,
+     "applied": false,
+     "parses": false,
+     "changed": false,
+     "durationMs": 12051,
+     "error": "Edit 1 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).\nThe closest real lines in src/app/scene/genesis/chat/thread/ThreadStage.tsx are:\n  line 458: // The window around the stage takes the whole screen in immersive mode (thread.css).\nQuote one of these exactly, or read the file again before editing it."
+    },
+    {
+     "form": "line-range",
+     "jsonValid": true,
+     "applied": true,
+     "parses": true,
+     "changed": true,
+     "durationMs": 9608
+    }
+   ],
+   "validEdits": 1
+  },
+  {
+   "model": "llama3.2:3b",
+   "forms": [
+    {
+     "form": "exact-anchor",
+     "jsonValid": true,
+     "applied": false,
+     "parses": false,
+     "changed": false,
+     "durationMs": 40805,
+     "error": "Edit 1 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).\nThe closest real lines in src/app/scene/genesis/chat/thread/ThreadStage.tsx are:\n  line 458: // The window around the stage takes the whole screen in immersive mode (thread.css).\nQuote one of these exactly, or read the file again before editing it."
+    },
+    {
+     "form": "line-range",
+     "jsonValid": false,
+     "applied": false,
+     "parses": false,
+     "changed": false,
+     "durationMs": 233440,
+     "error": "every reasoning rung failed — Local (on-device) failed: structured output invalid (JSON did not parse: Expected ',' or ']' after array element in JSON at position 754 (line 1 column 755)) | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)"
+    }
+   ],
+   "validEdits": 0
+  },
+  {
+   "model": "qwen2.5:3b",
+   "forms": [
+    {
+     "form": "exact-anchor",
+     "jsonValid": true,
+     "applied": false,
+     "parses": false,
+     "changed": false,
+     "durationMs": 107649,
+     "error": "no edits in the reply"
+    },
+    {
+     "form": "line-range",
+     "jsonValid": false,
+     "applied": false,
+     "parses": false,
+     "changed": false,
+     "durationMs": 189124,
+     "error": "every reasoning rung failed — Local (on-device) failed: structured output invalid (no JSON object found) | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)"
+    }
+   ],
+   "validEdits": 0
+  }
+ ],
+ "outcomes": [
+  {
+   "model": "qwen2.5-coder:3b",
+   "form": "exact-anchor",
+   "jsonValid": true,
+   "applied": false,
+   "parses": false,
+   "changed": false,
+   "error": "Edit 1 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).\nThe closest real lines in src/app/scene/genesis/chat/thread/ThreadStage.tsx are:\n  line 458: // The window around the stage takes the whole screen in immersive mode (thread.css).\nQuote one of these exactly, or read the file again before editing it.",
+   "durationMs": 12051,
+   "reply": "```json\n{\n  \"plan\": \"Add a timestamp to the draft-persistence line.\",\n  \"edits\": [\n    {\n      \"path\": \"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\n      \"search\": \"<exact whole lines to replace>\",\n      \"replace\": \"<li key={s.id} data-step-status={s.status} data-draft-persistence={s.draftPersistence ? s.draftPersistence : new Date().toISOString()}>\\n            <span>{s.status === \\\"done\\\" ? \\\"✓\\\" : s.status === \\\"failed\\\" ? \\\"✕\\\" : \\\"◌\\\"}</span> {s.label}\\n            {s.detail ? <small> {s.detail.slice(0, 60)}</small> : null}\\n          </li>\"\n    }\n  ]\n}\n```",
+   "edits": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "search": "<exact whole lines to replace>",
+     "replace": "<li key={s.id} data-step-status={s.status} data-draft-persistence={s.draftPersistence ? s.draftPersistence : new Date().toISOString()}>\n            <span>{s.status === \"done\" ? \"✓\" : s.status === \"failed\" ? \"✕\" : \"◌\"}</span> {s.label}\n            {s.detail ? <small> {s.detail.slice(0, 60)}</small> : null}\n          </li>"
+    }
+   ]
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "form": "line-range",
+   "jsonValid": true,
+   "applied": true,
+   "parses": true,
+   "changed": true,
+   "durationMs": 9608,
+   "reply": "```json\n{\n  \"plan\": \"Add a timestamp to the draft-persistence line.\",\n  \"edits\": [\n    {\n      \"path\": \"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\n      \"lineFrom\": 322,\n      \"lineTo\": 322,\n      \"replaceLines\": \"       <span className={processing ? \\\"tl-on\\\" : \\\"tl-off\\\"}>{processing ? \\\"● Running\\\" : \\\"○ Idle\\\"} {new Date().toISOString()}</span>\"\n    }\n  ]\n}\n```",
+   "edits": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lineFrom": 322,
+     "lineTo": 322,
+     "replaceLines": "       <span className={processing ? \"tl-on\" : \"tl-off\"}>{processing ? \"● Running\" : \"○ Idle\"} {new Date().toISOString()}</span>"
+    }
+   ]
+  },
+  {
+   "model": "llama3.2:3b",
+   "form": "exact-anchor",
+   "jsonValid": true,
+   "applied": false,
+   "parses": false,
+   "changed": false,
+   "error": "Edit 1 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).\nThe closest real lines in src/app/scene/genesis/chat/thread/ThreadStage.tsx are:\n  line 458: // The window around the stage takes the whole screen in immersive mode (thread.css).\nQuote one of these exactly, or read the file again before editing it.",
+   "durationMs": 40805,
+   "reply": "{\"plan\":\"Update the draft-persistence line to also record a timestamp next to it.\",\"edits\":[{\"path\":\"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\"search\":\"<exact whole lines to replace>\",\"replace\":\"<their new text>\"}]}",
+   "edits": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "search": "<exact whole lines to replace>",
+     "replace": "<their new text>"
+    }
+   ]
+  },
+  {
+   "model": "llama3.2:3b",
+   "form": "line-range",
+   "jsonValid": false,
+   "applied": false,
+   "parses": false,
+   "changed": false,
+   "error": "every reasoning rung failed — Local (on-device) failed: structured output invalid (JSON did not parse: Expected ',' or ']' after array element in JSON at position 754 (line 1 column 755)) | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)",
+   "durationMs": 233440,
+   "reply": ""
+  },
+  {
+   "model": "qwen2.5:3b",
+   "form": "exact-anchor",
+   "jsonValid": true,
+   "applied": false,
+   "parses": false,
+   "changed": false,
+   "error": "no edits in the reply",
+   "durationMs": 107649,
+   "reply": "{\"plan\":{\"edits\":[{\"path\":\"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\"search\":\"<exact whole lines to replace>\",\"replace\":\"<exact whole lines to replace>\\n\\n    timestamp: new Date(),\\n\\n\"}]}}"
+  },
+  {
+   "model": "qwen2.5:3b",
+   "form": "line-range",
+   "jsonValid": false,
+   "applied": false,
+   "parses": false,
+   "changed": false,
+   "error": "every reasoning rung failed — Local (on-device) failed: structured output invalid (no JSON object found) | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)",
+   "durationMs": 189124,
+   "reply": ""
+  }
+ ]
+}

@@ -1,0 +1,445 @@
+{
+  "kind": "p7-vest-pieces",
+  "runId": "wf_cb261240",
+  "projectId": "5ffd17f4-34df-4c9c-8a75-f41a9ba6319a",
+  "count": 13,
+  "pieces": [
+    {
+      "id": "vest-front-left",
+      "name": "vest-front-left",
+      "label": "VEST FRONT LEFT",
+      "fabric": "gel",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 93488,
+      "openingCuts": [
+        {
+          "id": "opening-01-left",
+          "openingId": "opening-01",
+          "areaMm2": 661.2,
+          "points": 35
+        },
+        {
+          "id": "opening-02-left",
+          "openingId": "opening-02",
+          "areaMm2": 570.1,
+          "points": 32
+        },
+        {
+          "id": "opening-04-left",
+          "openingId": "opening-04",
+          "areaMm2": 282.3,
+          "points": 20
+        },
+        {
+          "id": "opening-05-left",
+          "openingId": "opening-05",
+          "areaMm2": 10976,
+          "points": 160
+        },
+        {
+          "id": "opening-06-left",
+          "openingId": "opening-06",
+          "areaMm2": 1385.9,
+          "points": 42
+        },
+        {
+          "id": "opening-14-left",
+          "openingId": "opening-14",
+          "areaMm2": 1778,
+          "points": 29
+        },
+        {
+          "id": "opening-15-left",
+          "openingId": "opening-15",
+          "areaMm2": 2875.8,
+          "points": 57
+        },
+        {
+          "id": "opening-18-left",
+          "openingId": "opening-18",
+          "areaMm2": 83.1,
+          "points": 11
+        }
+      ]
+    },
+    {
+      "id": "vest-front-right",
+      "name": "vest-front-right",
+      "label": "VEST FRONT RIGHT",
+      "fabric": "gel",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 74798,
+      "openingCuts": [
+        {
+          "id": "opening-03-right",
+          "openingId": "opening-03",
+          "areaMm2": 793,
+          "points": 43
+        },
+        {
+          "id": "opening-07-right",
+          "openingId": "opening-07",
+          "areaMm2": 1088.1,
+          "points": 45
+        },
+        {
+          "id": "opening-08-right",
+          "openingId": "opening-08",
+          "areaMm2": 2349.8,
+          "points": 53
+        },
+        {
+          "id": "opening-09-right",
+          "openingId": "opening-09",
+          "areaMm2": 789.2,
+          "points": 51
+        },
+        {
+          "id": "opening-10-right",
+          "openingId": "opening-10",
+          "areaMm2": 5057.1,
+          "points": 70
+        },
+        {
+          "id": "opening-11-right",
+          "openingId": "opening-11",
+          "areaMm2": 97.3,
+          "points": 14
+        },
+        {
+          "id": "opening-12-right",
+          "openingId": "opening-12",
+          "areaMm2": 1061.5,
+          "points": 52
+        },
+        {
+          "id": "opening-13-right",
+          "openingId": "opening-13",
+          "areaMm2": 4645.8,
+          "points": 83
+        },
+        {
+          "id": "opening-14-right",
+          "openingId": "opening-14",
+          "areaMm2": 1596.9,
+          "points": 28
+        },
+        {
+          "id": "opening-16-right",
+          "openingId": "opening-16",
+          "areaMm2": 811.2,
+          "points": 36
+        },
+        {
+          "id": "opening-17-right",
+          "openingId": "opening-17",
+          "areaMm2": 2398.9,
+          "points": 49
+        }
+      ]
+    },
+    {
+      "id": "vest-back",
+      "name": "vest-back",
+      "label": "VEST BACK",
+      "fabric": "gel",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 184628,
+      "openingCuts": [
+        {
+          "id": "back-opening-01",
+          "areaMm2": 766.5,
+          "points": 12
+        },
+        {
+          "id": "back-opening-02",
+          "areaMm2": 766.7,
+          "points": 12
+        },
+        {
+          "id": "back-opening-03",
+          "areaMm2": 766.5,
+          "points": 12
+        },
+        {
+          "id": "back-opening-04",
+          "areaMm2": 766.7,
+          "points": 12
+        },
+        {
+          "id": "back-opening-05",
+          "areaMm2": 766.5,
+          "points": 12
+        },
+        {
+          "id": "back-opening-06",
+          "areaMm2": 766.7,
+          "points": 12
+        }
+      ]
+    },
+    {
+      "id": "vest-front-left-lining",
+      "name": "vest-front-left-lining",
+      "label": "VEST FRONT LEFT LINING",
+      "fabric": "lining",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 93488,
+      "openingCuts": [
+        {
+          "id": "opening-01-left",
+          "openingId": "opening-01",
+          "areaMm2": 661.2,
+          "points": 35
+        },
+        {
+          "id": "opening-02-left",
+          "openingId": "opening-02",
+          "areaMm2": 570.1,
+          "points": 32
+        },
+        {
+          "id": "opening-04-left",
+          "openingId": "opening-04",
+          "areaMm2": 282.3,
+          "points": 20
+        },
+        {
+          "id": "opening-05-left",
+          "openingId": "opening-05",
+          "areaMm2": 10976,
+          "points": 160
+        },
+        {
+          "id": "opening-06-left",
+          "openingId": "opening-06",
+          "areaMm2": 1385.9,
+          "points": 42
+        },
+        {
+          "id": "opening-14-left",
+          "openingId": "opening-14",
+          "areaMm2": 1778,
+          "points": 29
+        },
+        {
+          "id": "opening-15-left",
+          "openingId": "opening-15",
+          "areaMm2": 2875.8,
+          "points": 57
+        },
+        {
+          "id": "opening-18-left",
+          "openingId": "opening-18",
+          "areaMm2": 83.1,
+          "points": 11
+        }
+      ]
+    },
+    {
+      "id": "vest-front-right-lining",
+      "name": "vest-front-right-lining",
+      "label": "VEST FRONT RIGHT LINING",
+      "fabric": "lining",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 74798,
+      "openingCuts": [
+        {
+          "id": "opening-03-right",
+          "openingId": "opening-03",
+          "areaMm2": 793,
+          "points": 43
+        },
+        {
+          "id": "opening-07-right",
+          "openingId": "opening-07",
+          "areaMm2": 1088.1,
+          "points": 45
+        },
+        {
+          "id": "opening-08-right",
+          "openingId": "opening-08",
+          "areaMm2": 2349.8,
+          "points": 53
+        },
+        {
+          "id": "opening-09-right",
+          "openingId": "opening-09",
+          "areaMm2": 789.2,
+          "points": 51
+        },
+        {
+          "id": "opening-10-right",
+          "openingId": "opening-10",
+          "areaMm2": 5057.1,
+          "points": 70
+        },
+        {
+          "id": "opening-11-right",
+          "openingId": "opening-11",
+          "areaMm2": 97.3,
+          "points": 14
+        },
+        {
+          "id": "opening-12-right",
+          "openingId": "opening-12",
+          "areaMm2": 1061.5,
+          "points": 52
+        },
+        {
+          "id": "opening-13-right",
+          "openingId": "opening-13",
+          "areaMm2": 4645.8,
+          "points": 83
+        },
+        {
+          "id": "opening-14-right",
+          "openingId": "opening-14",
+          "areaMm2": 1596.9,
+          "points": 28
+        },
+        {
+          "id": "opening-16-right",
+          "openingId": "opening-16",
+          "areaMm2": 811.2,
+          "points": 36
+        },
+        {
+          "id": "opening-17-right",
+          "openingId": "opening-17",
+          "areaMm2": 2398.9,
+          "points": 49
+        }
+      ]
+    },
+    {
+      "id": "vest-back-lining",
+      "name": "vest-back-lining",
+      "label": "VEST BACK LINING",
+      "fabric": "lining",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 184628,
+      "openingCuts": [
+        {
+          "id": "back-opening-01",
+          "areaMm2": 766.5,
+          "points": 12
+        },
+        {
+          "id": "back-opening-02",
+          "areaMm2": 766.7,
+          "points": 12
+        },
+        {
+          "id": "back-opening-03",
+          "areaMm2": 766.5,
+          "points": 12
+        },
+        {
+          "id": "back-opening-04",
+          "areaMm2": 766.7,
+          "points": 12
+        },
+        {
+          "id": "back-opening-05",
+          "areaMm2": 766.5,
+          "points": 12
+        },
+        {
+          "id": "back-opening-06",
+          "areaMm2": 766.7,
+          "points": 12
+        }
+      ]
+    },
+    {
+      "id": "vest-shoulder-strap",
+      "name": "vest-shoulder-strap",
+      "label": "SHOULDER STRAP",
+      "fabric": "trim",
+      "cut": 2,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 1360,
+      "openingCuts": []
+    },
+    {
+      "id": "vest-neckline-trim",
+      "name": "vest-neckline-trim",
+      "label": "NECKLINE TRIM",
+      "fabric": "trim",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 8595,
+      "openingCuts": []
+    },
+    {
+      "id": "vest-armhole-trim-left",
+      "name": "vest-armhole-trim-left",
+      "label": "ARMHOLE TRIM LEFT",
+      "fabric": "trim",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 2469,
+      "openingCuts": []
+    },
+    {
+      "id": "vest-armhole-trim-right",
+      "name": "vest-armhole-trim-right",
+      "label": "ARMHOLE TRIM RIGHT",
+      "fabric": "trim",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 2734,
+      "openingCuts": []
+    },
+    {
+      "id": "vest-side-closure",
+      "name": "vest-side-closure",
+      "label": "SIDE CLOSURE",
+      "fabric": "trim",
+      "cut": 4,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 4191,
+      "openingCuts": []
+    },
+    {
+      "id": "vest-hem-drip",
+      "name": "vest-hem-drip",
+      "label": "HEM DRIP",
+      "fabric": "gel",
+      "cut": 3,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 1306,
+      "openingCuts": []
+    },
+    {
+      "id": "vest-hardware-placement",
+      "name": "vest-hardware-placement",
+      "label": "HARDWARE PLACEMENT TEMPLATE",
+      "fabric": "trim",
+      "cut": 0,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 8464,
+      "openingCuts": []
+    }
+  ]
+}

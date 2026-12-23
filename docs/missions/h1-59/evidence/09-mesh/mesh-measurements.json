@@ -1,0 +1,99 @@
+{
+  "operation": "difference",
+  "engine": "manifold",
+  "inputs": {
+    "a": {
+      "vertices": 8,
+      "triangles": 12,
+      "volume_mm3": 48000.0,
+      "area_mm2": 8800.0,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": 2,
+      "component_count": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "bounding_box_size_mm": [
+        60.0,
+        40.0,
+        20.0
+      ]
+    },
+    "b": {
+      "vertices": 258,
+      "triangles": 512,
+      "volume_mm3": 8039.247762,
+      "area_mm2": 2412.379829,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": 2,
+      "component_count": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "bounding_box_size_mm": [
+        16.0,
+        16.0,
+        40.0
+      ]
+    }
+  },
+  "result": {
+    "vertices": 264,
+    "triangles": 528,
+    "volume_mm3": 43980.376143,
+    "area_mm2": 9403.246332,
+    "watertight": true,
+    "winding_consistent": true,
+    "is_volume": true,
+    "euler_number": 0,
+    "component_count": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "manifold": true,
+    "bounding_box_size_mm": [
+      60.0,
+      40.0,
+      20.0
+    ]
+  },
+  "expected_volume_mm3": 43978.761403,
+  "volume_removed_mm3": 4019.623857,
+  "checks": {
+    "result_watertight": true,
+    "result_manifold": true,
+    "single_component": true,
+    "winding_consistent": true,
+    "volume_below_source": true,
+    "volume_matches_analytic_within_0p5pct": true
+  },
+  "reread_from_stl": {
+    "vertices": 264,
+    "triangles": 528,
+    "volume_mm3": 43980.376143,
+    "area_mm2": 9403.246332,
+    "watertight": true,
+    "winding_consistent": true,
+    "is_volume": true,
+    "euler_number": 0,
+    "component_count": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "manifold": true,
+    "bounding_box_size_mm": [
+      60.0,
+      40.0,
+      20.0
+    ]
+  },
+  "files": [
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/exports/plate.stl",
+      "bytes": 26484,
+      "sha256": "37ef97624652946a032ffef080f04bcf36db8f69d7ae3524157d4f816fd035bc"
+    }
+  ]
+}

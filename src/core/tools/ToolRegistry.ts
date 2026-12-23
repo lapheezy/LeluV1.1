@@ -23,6 +23,7 @@ import GitHubIntegration from "../engineering/GitHubIntegration";
 import SandboxFS from "../engineering/SandboxFS";
 import UIActionBus from "../cognition/UIActionBus";
 import type { CapabilityProfile } from "../creative/kit/CapabilityProfiles";
+import { capabilityFamiliesFor, type CapabilityFamily } from "./CapabilityFamilies";
 
 export type RiskLevel = 0 | 1 | 2 | 3 | 4;
 
@@ -50,6 +51,8 @@ export interface ToolDefinition {
   verificationMethod?: string;
   /** Where it runs, offline/network/credentials, limits, license, resources, fallbacks. */
   profile?: CapabilityProfile;
+  /** Capability families used by per-agent scope checks. */
+  capabilityFamilies?: CapabilityFamily[];
 }
 
 type ToolListener = (tools: ToolDefinition[]) => void;
@@ -71,8 +74,25 @@ export default class ToolRegistry {
    */
   private registerCommandCenterTools(): void {
     for (const tool of COMMAND_CENTER_TOOL_DEFINITIONS) {
-      if (!this.tools.has(tool.id)) this.tools.set(tool.id, tool);
+      if (!this.tools.has(tool.id)) this.tools.set(tool.id, this.normalize(tool));
     }
+  }
+
+  /**
+   * Attach resolved families without making them enumerable: existing
+   * registration-integrity checks compare re-registered definitions as
+   * JSON, and the metadata is derived, not authored.
+   */
+  private normalize(tool: ToolDefinition): ToolDefinition {
+    const normalized: ToolDefinition = { ...tool };
+    const families = capabilityFamiliesFor(tool);
+    Object.defineProperty(normalized, "capabilityFamilies", {
+      value: families,
+      enumerable: false,
+      configurable: true,
+      writable: true,
+    });
+    return normalized;
   }
 
   static getInstance(): ToolRegistry {
@@ -85,7 +105,7 @@ export default class ToolRegistry {
   // ---------- REGISTRATION ----------
 
   register(tool: ToolDefinition): void {
-    this.tools.set(tool.id, tool);
+    this.tools.set(tool.id, this.normalize(tool));
     this.notify();
   }
 
@@ -206,6 +226,12 @@ export default class ToolRegistry {
 
   get(toolId: string): ToolDefinition | undefined {
     return this.tools.get(toolId);
+  }
+
+  /** Resolved capability families for a registered tool. */
+  capabilityFamiliesOf(toolId: string): CapabilityFamily[] {
+    const tool = this.tools.get(toolId);
+    return tool ? capabilityFamiliesFor(tool) : [];
   }
 
   all(): ToolDefinition[] {
@@ -1343,7 +1369,7 @@ export default class ToolRegistry {
         verificationMethod: "the runtime's own capability probe",
       },
       {
-        id: "studio.list",
+        id: "studio.project.list",
         name: "List Studio Projects",
         description: "List every studio project with its kind, engine, versions and last build result.",
         category: "Studio",
@@ -1353,7 +1379,7 @@ export default class ToolRegistry {
         executionRoute: "StudioLibrary.list",
       },
       {
-        id: "studio.create",
+        id: "studio.project.create",
         name: "Create Studio Project",
         description:
           "Scaffold a new website, application or 3D/2D game in an isolated studio directory on the " +
@@ -1376,7 +1402,7 @@ export default class ToolRegistry {
         executionRoute: "StudioRuntime.tree",
       },
       {
-        id: "studio.read",
+        id: "studio.project.read",
         name: "Read Studio File",
         description: "Read a real file from a studio project.",
         category: "Studio",
@@ -1492,7 +1518,7 @@ export default class ToolRegistry {
     ];
 
     for (const tool of builtins) {
-      this.tools.set(tool.id, tool);
+      this.tools.set(tool.id, this.normalize(tool));
     }
   }
 }

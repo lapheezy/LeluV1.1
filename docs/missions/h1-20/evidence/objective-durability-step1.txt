@@ -1,0 +1,24 @@
+Make the objective cycle's observation source injectable, so the durability gap she found can be tested.
+
+In src/core/selfdev/AutonomousObjectiveCycle.ts, the exported function collectDefaultObservations currently
+reads the live registry directly:
+
+  export function collectDefaultObservations(): Observation[] {
+    ...
+    for (const provider of persistenceProviderHealth()) {
+
+Give it one optional parameter and use it instead of the direct call:
+
+  export function collectDefaultObservations(
+    health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),
+  ): Observation[]
+
+Inside the function, iterate `health` rather than calling persistenceProviderHealth() again.
+Everything else stays exactly as it is; no observation may be added, removed or reworded.
+
+Then add tests/selfdev-observations-health.test.ts using node:test which calls
+collectDefaultObservations with an injected array of TWO local providers whose durable field is false
+(each entry: id, label, kind: "local", state: "available", local: true, remote: false,
+authenticated: false, durable: false, detail) and asserts that the result contains at least one
+observation whose source is "persistence-health" and whose severity is "high".
+The test must not touch the live registry.

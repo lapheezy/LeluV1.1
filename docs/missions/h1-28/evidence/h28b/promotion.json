@@ -1,0 +1,26 @@
+{
+ "at": "2026-12-08T11:15:52.566Z",
+ "ok": false,
+ "reason": "no revision passed the complete checks within 3",
+ "revisions": [
+  {
+   "revision": 1,
+   "digest": "bc4cb2ca1c0b40ded7c7883d1c33518875e866a678d40c7e937feb8a52f3e5a0",
+   "copyId": "h28b-A1-r1-613fe1e2",
+   "chars": 4999,
+   "checks": [
+    {
+     "name": "typecheck",
+     "ok": true
+    },
+    {
+     "name": "tests",
+     "ok": false
+    }
+   ],
+   "replacementAttempts": 1,
+   "stopped": "her diagnosis was refused: Her reasoning could not run: every reasoning rung failed — Local (on-device) failed: structured output invalid (JSON did not parse: Expected ',' or '}' after property value in JSON at position 427 (line 5 column 100))"
+  }
+ ],
+ "protected": null
+}

@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+.lelu-engineering/
 node_modules
 dist
 dist-ssr
@@ -39,6 +40,10 @@ dist-ssr
 .lelu-sandbox/
 # Server-side runtime state (autonomy levels + audit) — never committed.
 .lelu-runtime/
+
+# The self-development laboratory: experiment worktrees, discovery state and
+# collected evidence. Experiments are copies; the repository is the source.
+.lelu-lab/
 .lelu-studio/
 
 
@@ -149,3 +154,14 @@ public/lelu2-evidence/
 
 # Local cache of the 39 committed reference photographs (branch integration/m16-3-wp05-reconciliation).
 reference-39/
+reference/
+# H1.58 keeps its reference intake inside the mission folder: a manifest and
+# readings, no photographs. Re-include that one path so the cache rule above
+# still hides reference caches everywhere else.
+!docs/missions/h1-58/reference/
+# P4 Reference.ts and Spec.ts are source modules, not reference caches.
+!src/core/projects/reference/
+deploy/neko/local/ca-bundle.crt
+
+# Playwright browsers installed for one capture attempt; rebuildable, never committed.
+.cache/

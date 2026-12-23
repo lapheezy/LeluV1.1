@@ -36,6 +36,12 @@ import PersistentRuntime from "./proactive/PersistentRuntime";
 import SupabasePersistence from "./persistence/SupabasePersistence";
 import { registerEarthTools } from "./earth/EarthTools";
 import { registerForgeTools } from "./forge/ForgeTools";
+import { registerReferenceTools } from "./references/ReferenceTools";
+import { registerDiagnosticsTools } from "./diagnostics/DiagnosticsTools";
+import { registerNeuralTools } from "./neural/NeuralTools";
+import { registerPerformanceTools } from "./performance/PerformanceTools";
+import { registerThemeTools } from "./worlds/ThemeTools";
+import { registerWorkspaceFormatTools } from "./workspace/WorkspaceFormatTools";
 import { registerSelfTools } from "./cognition/SelfTools";
 import { registerAsreTools } from "./asre/AsreTools";
 import { registerFoundryTools } from "./asre/foundry/FoundryTools";
@@ -45,12 +51,19 @@ import { registerInterfaceTools } from "./interface/InterfaceTools";
 import { registerEnvironmentTools } from "./orchestrator/EnvironmentTools";
 import { registerStudioTools } from "./studio/StudioTools";
 import { registerAtelierTools } from "./atelier/AtelierTools";
+import { registerWorkshopTools } from "./projects/workshop/WorkshopTools";
+import { registerFlagshipTools } from "./projects/flagship/FlagshipTools";
 import { registerCreativeKitTools } from "./creative/kit/CreativeKitTools";
 import { registerCosmosObjectTools } from "./cosmos/objects/CosmosObjectTools";
 import { registerCosmosTools } from "./cosmos/CosmosTools";
 import { registerInterfaceCompositionTools } from "./interface/InterfaceCompositionTools";
 import { registerNeuralMapTools } from "./neural/NeuralMapTools";
 import { connectNeuralMap } from "./neural/connectNeuralMap";
+import ConversationRegistry from "./observability/ConversationRegistry";
+import { registerUsageTools } from "./observability/UsageTools";
+import { registerStewardTools } from "./selfdev/NeuralMapSteward";
+import AgentEventBus from "./agent/AgentEvents";
+let registryWired = false;
 import { registerContinuityTools } from "./cognition/ContinuityTools";
 import ContinuityEngine from "./sync/ContinuityEngine";
 import SupabaseContinuityTransport from "./sync/SupabaseContinuityTransport";
@@ -226,6 +239,15 @@ export default class Bootstrap {
       registerEarthTools();
       // 3D Forge (character/asset generation through the server-side Meshy broker)
       registerForgeTools();
+      registerReferenceTools();
+      registerDiagnosticsTools();
+      registerNeuralTools();
+      registerPerformanceTools();
+      registerThemeTools();
+      registerWorkspaceFormatTools();
+      // She corrects stale self-development proposals at every start (owner: "why is LÉLU not updating
+      // and correcting it"): anything no longer true against the capability registry is closed, with why.
+      void import("./selfdev/SelfDevelopmentEngine").then((m) => { try { m.default.getInstance().reconcile(); } catch { /* non-fatal */ } }).catch(() => undefined);
       // Her self-knowledge: every change made to her (git, any coder), the journal
       // written for her, and playbooks she can run herself.
       registerSelfTools();
@@ -258,6 +280,9 @@ export default class Bootstrap {
       // Atelier: research-to-production design (directions, BOM, drawings,
       // 3D models, dossiers), every file verified from its bytes.
       registerAtelierTools();
+      // Product engines as tools: fashion/jewellery variation and the flagship package.
+      registerWorkshopTools();
+      registerFlagshipTools();
       // Creative kit + public data: generative art, Mermaid, interactive
       // charts, three.js scenes → GLB, films → WebM, public no-key data,
       // device capabilities and the tool capability catalog.
@@ -274,6 +299,10 @@ export default class Bootstrap {
       // The Neural Map (M17.2): one index over the Cosmos authorities, kept
       // live by their own change notifications, readable as tools.
       registerNeuralMapTools();
+      // WP19/WP13: usage reports, resource control in plain words, agent conversations.
+      registerUsageTools();
+      // WP14/15/17: the map's view, diagnosis, research and development cycle.
+      registerStewardTools();
       connectNeuralMap();
       // Mission continuity: the evidence-labelled self-model and the durable
       // workstream ledger, reachable through the same dispatcher as every
@@ -294,6 +323,12 @@ export default class Bootstrap {
       // Event-driven awareness. Subscribes once to the existing AgentEventBus;
       // no timer, no polling, no second bus. Idempotent across re-bootstrap.
       CognitivePulseStore.getInstance().start();
+      // WP19: tool and browser work reaches the conversation registry from
+      // the same bus (one subscription; the registry stores counts, not content).
+      if (!registryWired) {
+        registryWired = true;
+        AgentEventBus.getInstance().subscribe((e) => ConversationRegistry.getInstance().recordBusEvent(e as { type: string; taskId?: string; tool?: string }));
+      }
       // Observed provider health: ask the one broker endpoint the app already
       // trusts, and keep its timestamps. Non-blocking — a cold start must not
       // wait on a network probe, and the self-model tool refreshes explicitly.

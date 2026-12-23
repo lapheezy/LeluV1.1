@@ -1,0 +1,256 @@
+/*
+ * ==========================================================
+ * LÉLU — THE THEME REACHES THE INTERFACE (WP21 · theme integration)
+ *
+ * A theme is the world engine's active world: the environment drawn behind everything (CosmosTheme). These
+ * rules are how the same palette dresses the interface that floats over it — window bodies, title bars,
+ * window controls, text, fields, scrollbars, menus, the workspace bar, the notifications and the one dial.
+ *
+ * Three rules govern this file:
+ *   1. It reads ONLY the theme's four variables, published on <html> by ThemeVars.tsx. No window, screen,
+ *      composition or application carries theme code, and there is no second theme provider.
+ *   2. It applies only when a theme is chosen (`data-lelu-cosmos-theme` is not "primary"). With no theme every
+ *      original look stays byte-for-byte what it was.
+ *   3. It never touches the OG experience. `html[data-lelu-experience="og"]` is excluded from every rule,
+ *      so the originals keep their own appearance when requested.
+ *
+ * The window chrome is the one element that used to stay default navy: it reads
+ * `background: var(--lelu-chrome-bg, rgba(8,16,38,.82))`, and nothing ever set that variable for a world
+ * theme (only a Cosmos language set it). It is now derived from the theme's tint here, so the title bar
+ * inherits the active theme through the same variable the chrome already reads.
+ * ==========================================================
+ */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) {
+  --lelu-chrome-bg: color-mix(in srgb, var(--w-tint) 86%, #000 14%);
+  --lelu-color-text: var(--w-ink);
+  --lelu-color-accent: var(--w-glow);
+  --lelu-color-glow: var(--w-glow);
+  --lelu-border-soft: 1px solid color-mix(in srgb, var(--w-edge) 42%, transparent);
+  /* One edge colour for every themed rule, so a theme changes it in one place. */
+  --lelu-theme-edge: color-mix(in srgb, var(--w-edge) 55%, transparent);
+
+  /*
+   * THE SURFACE TOKENS. An application paints its own base surfaces (a browser's page, a chat's nebula,
+   * a reader's page) and keeps its own colours as the fallback: with no theme nothing changes, and with
+   * one the application follows the theme without knowing that themes exist.
+   */
+  --lelu-window-bg: color-mix(in srgb, var(--w-tint) 74%, #000 26%);
+  --lelu-window-bar: color-mix(in srgb, var(--w-tint) 88%, #000 12%);
+  --lelu-window-surface: color-mix(in srgb, var(--w-tint) 62%, #000 38%);
+  --lelu-window-accent: var(--w-glow);
+  --lelu-window-accent-2: var(--w-edge);
+  --lelu-window-edge: color-mix(in srgb, var(--w-edge) 42%, transparent);
+  --lelu-window-idle: radial-gradient(80% 60% at 50% 30%, color-mix(in srgb, var(--w-glow) 20%, transparent), transparent);
+  --lelu-window-bg-image:
+    radial-gradient(60% 45% at 18% 8%, color-mix(in srgb, var(--w-glow) 26%, transparent), transparent 70%),
+    radial-gradient(48% 38% at 86% 20%, color-mix(in srgb, var(--w-edge) 20%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--w-tint) 72%, #000 28%) 0%, color-mix(in srgb, var(--w-tint) 45%, #000 55%) 55%, #03020d 100%);
+}
+
+/* ---------------------------------------------------------------- chat / Freestyle ground
+
+   The Chat Universe paints its own ground behind every conversation (`.lcu-cosmos`: an opaque night colour
+   plus three violet blooms). It is the one window whose body is not a `--lelu-window-*` surface, so under a
+   theme it kept the purple night while its chrome turned — measured on the Winter theme. Retint the ground
+   only: the bubbles, marks and type keep their identity, the room they sit in follows the theme. */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lcu-cosmos {
+  background-color: color-mix(in srgb, var(--w-tint) 42%, #000 58%) !important;
+}
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lcu-cosmos::after {
+  background:
+    radial-gradient(ellipse 70% 40% at 85% 6%, color-mix(in srgb, var(--w-glow) 26%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 8% 40%, color-mix(in srgb, var(--w-edge) 24%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% 106%, color-mix(in srgb, var(--w-glow) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--w-tint) 26%, transparent), color-mix(in srgb, var(--w-tint) 52%, #000 48%) 60%, color-mix(in srgb, var(--w-tint) 38%, #000 62%)) !important;
+}
+
+/* ---------------------------------------------------------------- window body */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] .genesis-window-frame {
+  background: color-mix(in srgb, var(--w-tint) 58%, transparent) !important;
+  border-color: var(--lelu-theme-edge) !important;
+  color: var(--w-ink);
+  /* The frame's own scroller follows the theme too (a phone sheet scrolls here). */
+  scrollbar-color: color-mix(in srgb, var(--w-glow) 55%, transparent) transparent;
+}
+
+/* ---------------------------------------------------------------- title bar */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] [data-lelu-module-chrome] {
+  background: var(--lelu-chrome-bg) !important;
+  color: var(--w-ink) !important;
+  border-bottom: 1px solid var(--lelu-theme-edge) !important;
+  /* Only the Retro Terminal theme defines a UI font; every other theme keeps its own typography. */
+  font-family: var(--lelu-font-ui, inherit);
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] [data-lelu-module-chrome] :is([data-lelu-text="title"], .clc-label, .clc-title, .clc-title *, .clc-readout, .clc-kicker, .clc-folio, .clc-tag, .clc-seal, .clc-box, .clc-index) {
+  color: var(--w-ink) !important;
+}
+
+/* ---------------------------------------------------------------- window controls */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] [data-lelu-module-chrome] button {
+  color: var(--w-ink) !important;
+  border-color: var(--lelu-theme-edge) !important;
+  background: color-mix(in srgb, var(--w-glow) 9%, transparent) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] [data-lelu-module-chrome] button:hover {
+  background: color-mix(in srgb, var(--w-glow) 20%, transparent) !important;
+  border-color: var(--w-edge) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] [data-lelu-module-chrome] button[aria-pressed="true"],
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] [data-lelu-module-chrome] button[data-on="true"] {
+  background: color-mix(in srgb, var(--w-glow) 30%, transparent) !important;
+  border-color: var(--w-glow) !important;
+  color: var(--w-ink) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] :focus-visible {
+  outline: 2px solid var(--w-glow) !important;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- fields, links, dividers, scrollbars */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] :is(input, select, textarea) {
+  background: color-mix(in srgb, var(--w-tint) 52%, transparent) !important;
+  border-color: var(--lelu-theme-edge) !important;
+  color: var(--w-ink) !important;
+  caret-color: var(--w-glow);
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--w-ink) 55%, transparent) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] hr {
+  border-color: var(--lelu-theme-edge) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] * {
+  scrollbar-color: color-mix(in srgb, var(--w-glow) 50%, transparent) transparent;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--w-glow) 50%, transparent) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-lelu-module-window] ::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--w-tint) 60%, transparent) !important;
+}
+
+/* ---------------------------------------------------------------- notifications */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-note-card] {
+  box-shadow: inset 2px 0 0 var(--w-glow) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) [data-note-card] :is(a, [data-lelu-text="link"]) {
+  color: var(--w-glow) !important;
+}
+
+/* ---------------------------------------------------------------- workspace bar, menus, layout controls */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) :is(.lws-desktop, .lws-compact) {
+  background: var(--lelu-chrome-bg) !important;
+  border-color: var(--lelu-theme-edge) !important;
+  color: var(--w-ink) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) :is(.lws-tab, .lws-modes button, .lws-icon) {
+  color: var(--w-ink) !important;
+  border-color: var(--lelu-theme-edge) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) :is(.lws-tab, .lws-modes button, .lws-icon):hover {
+  background: color-mix(in srgb, var(--w-glow) 16%, transparent) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) :is(.lws-tab, .lws-modes button, .lws-icon)[data-on="true"] {
+  color: var(--w-ink) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) :is(.lws-tab-glow, .lws-mode-glow) {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--w-glow) 52%, transparent), color-mix(in srgb, var(--w-edge) 38%, transparent));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--w-glow) 40%, transparent);
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) :is(.lws-why, .lws-menu) {
+  background: var(--lelu-chrome-bg) !important;
+  border-color: var(--lelu-theme-edge) !important;
+  color: var(--w-ink) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lws-sep {
+  background: var(--lelu-theme-edge) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lws-divider span {
+  background: var(--w-glow) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--w-glow) 70%, transparent) !important;
+}
+
+/* ---------------------------------------------------------------- the one dial */
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lsn-orb-control {
+  border-color: var(--w-edge) !important;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--w-glow) 26%, transparent), color-mix(in srgb, var(--w-tint) 80%, transparent)) !important;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--w-glow) 14%, transparent),
+    0 0 34px color-mix(in srgb, var(--w-glow) 45%, transparent),
+    0 10px 26px rgb(0 0 0 / 0.55) !important;
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lsn-orb-core {
+  background:
+    radial-gradient(circle at 50% 50%, #fff 0 5%, transparent 12%),
+    conic-gradient(from 0deg, var(--w-edge), var(--w-glow), var(--w-tint), var(--w-edge));
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lsn-bar .lelu-circular-control {
+  border-color: var(--lelu-theme-edge) !important;
+  background:
+    radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / 0.12), transparent 62%),
+    color-mix(in srgb, var(--w-tint) 72%, transparent);
+}
+
+html[data-lelu-cosmos-theme]:not([data-lelu-cosmos-theme="primary"]):not([data-lelu-experience="og"]) .lsn-bar .lelu-circular-control-caption {
+  color: color-mix(in srgb, var(--w-ink) 62%, transparent) !important;
+}
+
+/* ---------------------------------------------------------------- Retro Terminal: hard edges, phosphor mono */
+
+html[data-lelu-cosmos-theme="retro-terminal"]:not([data-lelu-experience="og"]) {
+  --lelu-font-ui: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --lelu-window-radius: 2px;
+}
+
+html[data-lelu-cosmos-theme="retro-terminal"]:not([data-lelu-experience="og"]) :is(.lws-desktop, .lws-compact, .lws-menu, .lws-why) {
+  border-radius: 2px !important;
+}
+
+html[data-lelu-cosmos-theme="retro-terminal"]:not([data-lelu-experience="og"]) :is(.lws-tab, .lws-modes button, .lws-icon) {
+  border-radius: 2px !important;
+  letter-spacing: 0.02em;
+}
+
+html[data-lelu-cosmos-theme="retro-terminal"]:not([data-lelu-experience="og"]) .lws-tab-glow,
+html[data-lelu-cosmos-theme="retro-terminal"]:not([data-lelu-experience="og"]) .lws-mode-glow {
+  border-radius: 1px;
+}
+
+html[data-lelu-cosmos-theme="retro-terminal"]:not([data-lelu-experience="og"]) [data-lelu-module-window] .genesis-window-frame {
+  border-radius: 2px !important;
+}
+
+html[data-lelu-cosmos-theme="retro-terminal"]:not([data-lelu-experience="og"]) [data-lelu-module-window] .genesis-window-frame {
+  /* A phosphor screen: the theme's own scanlines over the tint. */
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
+    color-mix(in srgb, var(--w-tint) 62%, transparent) !important;
+}

@@ -1,0 +1,143 @@
+{
+  "kind": "p6-cloud-browser-capture",
+  "date": "2026-12-16",
+  "timezone": "UTC",
+  "browser": "Freebuff cloud browser (preview_playwright)",
+  "url": "https://pv-03d84718c8a2-agent37-59fc09a3-3472-4132-9181-79ee2b091f58.freebuff.site/",
+  "appBuild": "89ab3d2+dirty on mission/universal-creative-engineering-autonomy (development)",
+  "steps": [
+    {
+      "step": 1,
+      "action": "Opened LÉLU in the cloud browser",
+      "tabTitle": "LÉLU",
+      "observed": "Core scene loaded; Visual Studio opened in Render mode."
+    },
+    {
+      "step": 2,
+      "action": "Switched Visual Studio mode Render -> Spatial, tab Render",
+      "observed": "Spatial workspace showed section FORGE with text \"1 ASRE assets\" and asset button \"fj_mxqlk574_0dbde1 · Imported GLB \\\"vest-d58-unfinished-gel.glb\\\"\"."
+    },
+    {
+      "step": 3,
+      "action": "Clicked the vest Forge asset",
+      "observed": "Viewer title: IMPORTED GLB \"VEST-D58-UNFINISHED-GEL.GLB\" — Forge job fj_mxqlk574_0dbde1; viewer data-loaded=true; render shows only the grey vest shell; button \"Place in the Cosmos\" present.",
+      "screenshot": {
+        "file": "evidence/p6/shots/01-forge-library-vest.png",
+        "bytes": 740452,
+        "sha256": "32ee038f025ee460ad72e258c303439d2c61e2d528e503510d5cb639d6f19c1c"
+      }
+    },
+    {
+      "step": 4,
+      "action": "Clicked \"Place in the Cosmos\"",
+      "observed": "Render workspace message: \"Placed in the Cosmos as pl_mxqteaz9_27b1.\"; POST /api/forge/placements returned the placement for jobId fj_mxqlk574_0dbde1 in environment home.",
+      "apiFile": "evidence/p6/api/cosmos-placements.json"
+    },
+    {
+      "step": 5,
+      "action": "Command palette -> Open Genesis v2 · Transformation Lab; closed Visual Studio",
+      "observed": "Genesis V2 (LÉLU's room) showed the placed vest standing in the room next to LÉLU, lit green/lavender.",
+      "screenshot": {
+        "file": "evidence/p6/shots/02-cosmos-room-placement.png",
+        "bytes": 545928,
+        "sha256": "43b012d36686330006b225cab579782f1878d3fd8008c05cbc1b882cd39c9334"
+      }
+    },
+    {
+      "step": 6,
+      "action": "Updated placement to position [2.4,-2.55,1.2], height 2.4, rotationY 1.5707963267948966 via POST /api/forge/placements/pl_mxqteaz9_27b1/update",
+      "observed": "Placed vest moved forward; refreshed world via lelu:forge-changed event.",
+      "screenshot": {
+        "file": "evidence/p6/shots/03-cosmos-vest-close.png",
+        "bytes": 522032,
+        "sha256": "6242f7ce9aed99f82f5366f428c768026e06ef8bedb0606e0b86665d1459ca8e"
+      }
+    },
+    {
+      "step": 7,
+      "action": "Hovered the placed vest in the Cosmos room",
+      "observed": "Hover label above the vest: Imported GLB \"vest-d58-unfinished-gel.glb\" · click to stop. The vest is the only object placed by Forge; the \"CREATIVE OBJECTS 0 in cosmos\" pill is the separate CreativeObjects docks panel, not Forge placements.",
+      "screenshot": {
+        "file": "evidence/p6/shots/04-cosmos-vest-hover-label.png",
+        "bytes": 518479,
+        "sha256": "957bf6cc2ddf2eaeca118b786050b2f5f4c9d90c3bc61edc797eefdba3214e81"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "evidence/p6/shots/01-forge-library-vest.png",
+      "bytes": 740452,
+      "sha256": "32ee038f025ee460ad72e258c303439d2c61e2d528e503510d5cb639d6f19c1c"
+    },
+    {
+      "file": "evidence/p6/shots/02-cosmos-room-placement.png",
+      "bytes": 545928,
+      "sha256": "43b012d36686330006b225cab579782f1878d3fd8008c05cbc1b882cd39c9334"
+    },
+    {
+      "file": "evidence/p6/shots/03-cosmos-vest-close.png",
+      "bytes": 522032,
+      "sha256": "6242f7ce9aed99f82f5366f428c768026e06ef8bedb0606e0b86665d1459ca8e"
+    },
+    {
+      "file": "evidence/p6/shots/04-cosmos-vest-hover-label.png",
+      "bytes": 518479,
+      "sha256": "957bf6cc2ddf2eaeca118b786050b2f5f4c9d90c3bc61edc797eefdba3214e81"
+    }
+  ],
+  "finalPlacement": {
+    "id": "pl_mxqteaz9_27b1",
+    "jobId": "fj_mxqlk574_0dbde1",
+    "character": "asre_imports",
+    "label": "Imported GLB \"vest-d58-unfinished-gel.glb\"",
+    "file": "characters/asre_imports/meshes/v001_asre_import/model.glb",
+    "position": [
+      2.4,
+      -2.55,
+      1.2
+    ],
+    "rotationY": 1.5707963267948966,
+    "height": 2.4,
+    "attach": null,
+    "slot": null,
+    "environmentId": "home",
+    "createdAt": 1797466924053
+  },
+  "worldObjects": [
+    {
+      "id": "pl_mxqteaz9_27b1",
+      "jobId": "fj_mxqlk574_0dbde1",
+      "label": "Imported GLB \"vest-d58-unfinished-gel.glb\"",
+      "file": "characters/asre_imports/meshes/v001_asre_import/model.glb",
+      "position": [
+        2.4,
+        -2.55,
+        1.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "height": 2.4,
+      "environmentId": "home"
+    }
+  ],
+  "worldEnvironment": {
+    "id": "home",
+    "name": "LÉLU's room"
+  },
+  "forgeStatus": {
+    "configured": false,
+    "credential": null,
+    "usage": {
+      "jobs": 73,
+      "estimatedCredits": 243,
+      "consumedCredits": 243,
+      "byStatus": {
+        "SUCCEEDED": 67,
+        "rejected": 4,
+        "awaiting_approval": 1,
+        "FAILED": 1
+      }
+    }
+  },
+  "notes": "Forge placements persist in the git-ignored leluverse/assets/cosmos/placements.json and are snapshotted under evidence/p6/api/. The placed GLB is characters/asre_imports/meshes/v001_asre_import/model.glb (sha256 840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829), byte-identical to evidence/p6/vest-d58.glb. No black base garment was loaded or placed."
+}

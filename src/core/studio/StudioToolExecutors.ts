@@ -14,6 +14,7 @@
 import type { ToolExecutionResult, ToolExecutor } from "../tools/ToolDispatcher";
 import StudioApprovals, { PROTECTED_ACTION_LABELS } from "./StudioApprovals";
 import StudioLibrary from "./StudioLibrary";
+import ProjectStore from "../projects/ProjectStore";
 import { fetchPersistedStudioProjects } from "./StudioPersistence";
 import StudioPipeline from "./StudioPipeline";
 import StudioRuntime from "./StudioRuntime";
@@ -103,7 +104,7 @@ export const studioToolExecutors: ToolExecutor[] = [
     },
   },
   {
-    id: "studio.list",
+    id: "studio.project.list",
     parameters: { type: "object", properties: {} },
     run: async (): Promise<ToolExecutionResult> => {
       const library = StudioLibrary.getInstance();
@@ -113,7 +114,7 @@ export const studioToolExecutors: ToolExecutor[] = [
           return {
             ok: true,
             content:
-              "No studio project exists on disk yet. Use studio.create to scaffold a website, application or game " +
+              "No studio project exists on disk yet. Use studio.project.create to scaffold a website, application or game " +
               "(the runtime copies a real template onto disk).",
           };
         }
@@ -142,7 +143,7 @@ export const studioToolExecutors: ToolExecutor[] = [
         return {
           ok: true,
           content:
-            "No studio project exists yet. Use studio.create to scaffold a website, application or game " +
+            "No studio project exists yet. Use studio.project.create to scaffold a website, application or game " +
             "(the runtime copies a real template onto disk).",
         };
       }
@@ -160,13 +161,14 @@ export const studioToolExecutors: ToolExecutor[] = [
     },
   },
   {
-    id: "studio.create",
+    id: "studio.project.create",
     parameters: {
       type: "object",
       properties: {
         kind: { type: "string", enum: ["website", "application", "game"] },
         name: { type: "string", description: "Human-readable project name." },
         dimension: { type: "string", enum: ["2d", "3d"] },
+        projectId: { type: "string", description: "Workspace project id that owns this studio project." },
       },
       required: ["kind", "name"],
     },
@@ -178,6 +180,10 @@ export const studioToolExecutors: ToolExecutor[] = [
         return { ok: false, content: "kind must be website, application or game." };
       }
       if (!name.trim()) return { ok: false, content: "A project needs a name." };
+      const ownerProjectId = str(args, "projectId");
+      if (ownerProjectId && !ProjectStore.getInstance().get(ownerProjectId)) {
+        return { ok: false, content: `No project with id "${ownerProjectId}". Nothing was created.` };
+      }
 
       const recommendation = recommendEngine(requirementsFrom({ ...args, kind }));
       const created = await runtime.scaffold({ kind, name, requirements: args });
@@ -186,6 +192,7 @@ export const studioToolExecutors: ToolExecutor[] = [
       }
       const project = StudioLibrary.getInstance().create({
         name,
+        ...(ownerProjectId ? { projectId: ownerProjectId } : {}),
         kind,
         engine: recommendation.engine,
         stack: recommendation.stack,
@@ -233,7 +240,7 @@ export const studioToolExecutors: ToolExecutor[] = [
     },
   },
   {
-    id: "studio.read",
+    id: "studio.project.read",
     parameters: {
       type: "object",
       properties: {

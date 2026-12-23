@@ -1,0 +1,37 @@
+{
+ "mission": "H1.8",
+ "kind": "post-execution verification",
+ "at": "2026-12-02T20:42:51.867Z",
+ "objective": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+ "detector": {
+  "findingStillPresent": true,
+  "remainingSites": [
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:140 — window.sessionStorage.setItem(\"lelu.browser.pending-url\", url);",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:456 — const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\") !== \"false\"));",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:472 — localStorage.setItem(\"lelu.thread.immersive\", String(!v));",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:482 — const [fx, setFx] = useState<\"full\" | \"light\" | \"auto\">(() => ((typeof localStorage !== \"undefined\" && (localStorage.getItem(\"lelu.thread.fx\") as \"full\" | \"lig…",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:506 — localStorage.setItem(\"lelu.thread.fx\", next);"
+  ],
+  "directStorageCallsInChangedFiles": [
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:140 — window.sessionStorage.setItem(\"lelu.browser.pending-url\", url);",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:456 — const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\")",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:472 — localStorage.setItem(\"lelu.thread.immersive\", String(!v));",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:482 — const [fx, setFx] = useState<\"full\" | \"light\" | \"auto\">(() => ((typeof localStorage !== \"undefined\" && (localStorage.getItem(\"lelu.thread.fx",
+   "src/app/scene/genesis/chat/thread/ThreadStage.tsx:506 — localStorage.setItem(\"lelu.thread.fx\", next);"
+  ]
+ },
+ "filesChanged": [
+  "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+ ],
+ "subsystemsTouched": [
+  "src/app/scene"
+ ],
+ "herTests": {
+  "files": [],
+  "exitCode": null
+ },
+ "typecheck": {
+  "exitCode": 0
+ },
+ "resolved": false
+}

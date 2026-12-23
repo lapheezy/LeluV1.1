@@ -1,0 +1,23 @@
+{
+  "server": "vite preview (dist/, production build)",
+  "port": 4177,
+  "entryChunk": "workspacePreference-DjrZuyI7.js",
+  "mainChunk": "index-B15eirKN.js",
+  "firstStart": {
+    "indexStatus": 200,
+    "chunkStatus": 200,
+    "contentType": "text/javascript",
+    "legacyMarkerCount": 1,
+    "ownerAccessorPresent": true
+  },
+  "afterRestart": {
+    "indexStatus": 200,
+    "chunkStatus": 200,
+    "legacyMarkerCount": 1
+  },
+  "mainChunkContainsLegacyMarker": true,
+  "servedChunkSha256": "804cbbff6bb3dcb22773c8fb51b318c52e2a4f6cde42608a70a6ad47c3152202",
+  "builtChunkSha256": "804cbbff6bb3dcb22773c8fb51b318c52e2a4f6cde42608a70a6ad47c3152202",
+  "identicalAfterRestart": true,
+  "note": "The production server returns the new module as JavaScript (not the SPA fallback), with the legacy window.name marker inside it, before and after a restart; the served bytes hash equal the built file, so the running application loads the WP03 code."
+}

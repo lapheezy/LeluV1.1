@@ -1,0 +1,326 @@
+{
+  "spec": {
+    "id": "eeg-pendant",
+    "version": 5,
+    "title": "LÉLU EEG Sensor Pendant",
+    "reference": "Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark, dry EEG pads on the inner face, a coil bail and a fine chain. The reference image itself was not present in the workspace: these traits are read from the mission's written description.",
+    "reason": "Shorten the chain to 400 mm.",
+    "interpretedBy": "model",
+    "params": {
+      "teardropHeightMm": 34,
+      "teardropWidthMm": 28,
+      "shellDepthMm": 14,
+      "wallMm": 1.1,
+      "displayDiaMm": 17,
+      "sensorCount": 4,
+      "sensorPadDiaMm": 3,
+      "sensorSpacingMm": 5,
+      "bailBoreMm": 2.6,
+      "chainLengthMm": 400,
+      "chainWireMm": 1.2,
+      "batteryMah": 90,
+      "ledCount": 6
+    },
+    "quantities": [
+      {
+        "id": "q-teardrop",
+        "label": "Teardrop envelope",
+        "value": 34,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "height 34 × width 28 × depth 14",
+        "note": "read from the reference silhouette"
+      },
+      {
+        "id": "q-shell-area",
+        "label": "Copper shell area",
+        "value": 1558.3,
+        "unit": "mm²",
+        "basis": "derived",
+        "formula": "Knud Thomsen spheroid area × 0.78 teardrop factor"
+      },
+      {
+        "id": "q-shell-mass",
+        "label": "Copper shell mass",
+        "value": 15.4,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "1558.3 mm² × 1.1 mm × 8.96 g/cm³"
+      },
+      {
+        "id": "q-display",
+        "label": "Display diameter",
+        "value": 17,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "round OLED behind a dark cover glass"
+      },
+      {
+        "id": "q-bezel",
+        "label": "Bezel around the display",
+        "value": 5.5,
+        "unit": "mm",
+        "basis": "derived",
+        "formula": "(width 28 − display 17) / 2"
+      },
+      {
+        "id": "q-sensor-span",
+        "label": "Sensor field across",
+        "value": 18,
+        "unit": "mm",
+        "basis": "derived",
+        "formula": "(4 − 1) × 5 + 3"
+      },
+      {
+        "id": "q-contact-area",
+        "label": "Skin contact area",
+        "value": 0.28,
+        "unit": "cm²",
+        "basis": "derived",
+        "formula": "4 × π(3/2)²"
+      },
+      {
+        "id": "q-chain",
+        "label": "Chain length",
+        "value": 400,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "chosen so the piece sits at the sternum"
+      },
+      {
+        "id": "q-chain-mass",
+        "label": "Chain mass",
+        "value": 4.1,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "π(1.2/2)² × 400 mm × 8.96 g/cm³"
+      },
+      {
+        "id": "q-bail-bore",
+        "label": "Bail bore",
+        "value": 2.6,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "coil inner diameter"
+      },
+      {
+        "id": "q-battery",
+        "label": "Cell capacity",
+        "value": 90,
+        "unit": "mAh",
+        "basis": "assumed",
+        "formula": "3.7 V pouch behind the display"
+      },
+      {
+        "id": "q-load",
+        "label": "Average load",
+        "value": 33.4,
+        "unit": "mW",
+        "basis": "derived",
+        "formula": "MCU 8 + front end 6 + display 12 + LEDs + housekeeping 2"
+      },
+      {
+        "id": "q-runtime",
+        "label": "Runtime",
+        "value": 10,
+        "unit": "h",
+        "basis": "derived",
+        "formula": "333 mWh / 33.4 mW"
+      },
+      {
+        "id": "q-cavity",
+        "label": "Cavity volume",
+        "value": 5.32,
+        "unit": "cm³",
+        "basis": "derived",
+        "formula": "(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55"
+      },
+      {
+        "id": "q-packed",
+        "label": "Packed electronics volume",
+        "value": 4.06,
+        "unit": "cm³",
+        "basis": "derived",
+        "formula": "display stack + board + cell, each with its own clearance"
+      },
+      {
+        "id": "q-mass",
+        "label": "Total mass",
+        "value": 24.8,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "shell + display + chain + cell + board + pads"
+      },
+      {
+        "id": "q-wall",
+        "label": "Enclosure wall",
+        "value": 1.1,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "drawn copper wall either side of the cavity"
+      }
+    ],
+    "checks": [
+      {
+        "id": "ch-wall-land",
+        "claim": "The recess leaves a wall that can hold a thread and a gasket land",
+        "status": "pass",
+        "detail": "Wall 1.1 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.",
+        "blocks": true
+      },
+      {
+        "id": "ch-bail-bore",
+        "claim": "The bail bore passes the chain without trapping it",
+        "status": "pass",
+        "detail": "Bore 2.6 mm against a 1.2 mm chain wire: 2.2 × the wire, and 2 × is the minimum for free movement.",
+        "blocks": true
+      },
+      {
+        "id": "ch-sensor-field",
+        "claim": "The sensor field fits the inner face",
+        "status": "pass",
+        "detail": "Field 18 mm across 4 pads at 5 mm pitch; the inner face is 23.8 mm wide.",
+        "blocks": true
+      },
+      {
+        "id": "ch-display-fit",
+        "claim": "The display fits with a bezel on each side",
+        "status": "pass",
+        "detail": "Display 17 mm + 2 × wall 1.1 + 3 mm bezel = 22.2 mm against 28 mm width.",
+        "blocks": true
+      },
+      {
+        "id": "ch-cavity",
+        "claim": "The cavity holds the board, the cell and the display stack",
+        "status": "pass",
+        "detail": "Cavity 5.32 cm³ against a packed stack of 4.06 cm³.",
+        "blocks": true
+      },
+      {
+        "id": "ch-runtime",
+        "claim": "The cell runs the display, the radio and the sensor for a working day",
+        "status": "pass",
+        "detail": "Runtime 10 h at 33.4 mW average load from 333 mWh.",
+        "blocks": false
+      },
+      {
+        "id": "ch-mass",
+        "claim": "The pendant stays wearable on a fine chain",
+        "status": "pass",
+        "detail": "Total mass 24.8 g; above 25 g a 1.2 mm chain digs into the neck over a day.",
+        "blocks": false
+      }
+    ],
+    "components": [
+      {
+        "id": "c-shell",
+        "name": "Copper teardrop shell",
+        "role": "Enclosure, front face and display bezel",
+        "material": "C110 copper, 1.1 mm, planished then lacquered",
+        "size": "34 × 22 × 9.2 mm"
+      },
+      {
+        "id": "c-display",
+        "name": "Dark display stack",
+        "role": "Shows the illuminated LÉLU mark and state",
+        "material": "1.4 mm cover glass over a 17 mm round OLED",
+        "size": "Ø 17 mm"
+      },
+      {
+        "id": "c-mark",
+        "name": "Illuminated mark",
+        "role": "Blue edge-lit LÉLU symbol in the cover glass",
+        "material": "Laser-etched light guide, 4 LEDs",
+        "size": "12 mm glyph"
+      },
+      {
+        "id": "c-afe",
+        "name": "EEG front end",
+        "role": "Four dry-contact channels, filtered and digitised",
+        "material": "ADS1299-class AFE on a 16 × 22 mm board",
+        "size": "16 × 22 × 3.2 mm"
+      },
+      {
+        "id": "c-mcu",
+        "name": "Microcontroller and radio",
+        "role": "Sampling, BLE link, display and LED control",
+        "material": "nRF52-class SoC",
+        "size": "6 × 6 mm"
+      },
+      {
+        "id": "c-pads",
+        "name": "Dry sensor pads",
+        "role": "Skin contact through the back plate",
+        "material": "Gold-plated copper, spring-loaded",
+        "size": "Ø 3 mm × 4"
+      },
+      {
+        "id": "c-battery",
+        "name": "Pouch cell",
+        "role": "Power",
+        "material": "3.7 V LiPo, 90 mAh",
+        "size": "24 × 18 × 3.2 mm"
+      },
+      {
+        "id": "c-bail",
+        "name": "Precision bail",
+        "role": "Pendant attachment",
+        "material": "Copper coil, 1.1 mm wire",
+        "size": "Ø 2.6 mm bore"
+      },
+      {
+        "id": "c-chain",
+        "name": "Cable chain",
+        "role": "Wearing",
+        "material": "Copper, 1.2 mm cable links",
+        "size": "550 mm"
+      },
+      {
+        "id": "c-gasket",
+        "name": "Gasket and back plate",
+        "role": "Seals the cavity, carries the pads",
+        "material": "Silicone gasket, 0.6 mm; copper back plate",
+        "size": "0.6 mm land"
+      }
+    ],
+    "limitations": [
+      "A dry-contact EEG reading at the sternum is not established; the contact area and spacing are computed, the signal quality is not.",
+      "The thermal path from the display and cell to the skin is not modelled.",
+      "Water resistance is claimed by a gasket land only; no ingress test has been done."
+    ],
+    "createdAt": 1796927440999,
+    "hash": "195d8e1f"
+  },
+  "versions": [
+    {
+      "version": 1,
+      "hash": "9844569c",
+      "interpretedBy": "reference",
+      "reason": "reference"
+    },
+    {
+      "version": 2,
+      "hash": "2e9b310a",
+      "interpretedBy": "model",
+      "reason": "Widen the shell to 28 mm."
+    },
+    {
+      "version": 3,
+      "hash": "85ece51e",
+      "interpretedBy": "model",
+      "reason": "Open the shell depth to 14 mm."
+    },
+    {
+      "version": 4,
+      "hash": "55fb16e9",
+      "interpretedBy": "model",
+      "reason": "Reduce the sensor pitch to 5 mm so the field fits the inner face."
+    },
+    {
+      "version": 5,
+      "hash": "195d8e1f",
+      "interpretedBy": "model",
+      "reason": "Shorten the chain to 400 mm."
+    }
+  ]
+}

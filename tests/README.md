@@ -38,9 +38,31 @@ process, runs a real research pass, starts the continuous loops, deliberately
 does **not** stop them, and asserts the child exits by itself within 45s.
 Revert any one of those fixes and it fails — that was checked, not assumed.
 
+## Identity, admission and persistence (no account needed)
+
+Four suites cover the architecture that used to need a live Supabase account.
+All four run in `npm test`, make no network request, and need no fixture file:
+
+| file | what it pins |
+|---|---|
+| `identity-independence.test.ts` | LÉLU's role/capability table; a principal proved without Supabase; unverified, expired and service principals hold no authority; apply still needs autonomy + a live identity |
+| `lelu-session.test.ts` | LÉLU's own HMAC session: issuance, expiry, tampering, epoch revocation, allowlist removal, owner change, legacy passphrase tokens, no secret in a refusal |
+| `persistence-provider.test.ts` | the persistence provider contract; durable local reads/writes; honest `remote: false`; unconfigured cloud is not a crash |
+| `supabase-unavailable.test.ts` | boot with no Supabase makes no request; identity still works from an owner session; local-only reporting; engineering security unchanged offline |
+
+`tests/support/block-supabase.mjs` remains the network guard for any run that
+must not reach the live project; these suites need no guard because they make
+no request at all, which the boot test asserts.
+
 ## What is NOT in `npm test`
 
 `tests/autonomy-end-to-end.test.ts` — run it with `npm run test:live`.
+
+`npm run verify:hydration` is the live Supabase integration check. It needs a
+configured project and a dedicated `e2e-session.json`; without them it exits 2
+and says NOT RUN. That is a deliberate separation: the deterministic suite above
+proves the identity/admission/persistence architecture locally, and the live
+script proves real PostgREST hydration when an integration environment exists.
 
 It is documented in its own header as the live end-to-end proof: nothing is
 mocked, not the model, and it needs both a real provider credential and a
@@ -170,7 +192,9 @@ notification cannot satisfy it.
 
 `verify:hydration` needs a dev server started with `SUPABASE_URL` and
 `SUPABASE_PUBLISHABLE_KEY`, and an `e2e-session.json` for its dedicated test
-account (never the owner's). See the script header.
+account (never the owner's). See the script header. It is a LIVE integration
+check and is **not** in `npm test`: without that fixture it prints NOT RUN and
+exits 2, and 2 must be read as "not verified here", never as a pass.
 
 `verify:auth` takes two dev servers: the first configured correctly, the
 second configured with a key whose `ref` claim names a different project (the

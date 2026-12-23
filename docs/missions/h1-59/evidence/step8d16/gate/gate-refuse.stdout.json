@@ -1,0 +1,56 @@
+{
+  "file": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d4full/vest-hardware-full.stl",
+  "pass": false,
+  "body_count": 6,
+  "bead_count": 5,
+  "all_watertight": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_faces": 0,
+  "gap_min_mm": 232.808274,
+  "gap_max_mm": 392.50397,
+  "gap_worst_bead": {
+    "bead": "bead-01",
+    "gap_mm": 392.50397
+  },
+  "gaps": [
+    {
+      "bead": "bead-01",
+      "gap_mm": 392.50397
+    },
+    {
+      "bead": "bead-02",
+      "gap_mm": 381.013635
+    },
+    {
+      "bead": "bead-03",
+      "gap_mm": 247.764953
+    },
+    {
+      "bead": "bead-04",
+      "gap_mm": 232.808274
+    },
+    {
+      "bead": "bead-05",
+      "gap_mm": 391.905999
+    }
+  ],
+  "teeth_rows": 14,
+  "teeth_failing_openings": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "hash_check_ok": true
+}

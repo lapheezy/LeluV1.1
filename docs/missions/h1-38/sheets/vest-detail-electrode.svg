@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" role="img" aria-label="Detail: one electrode and its contact">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="820" fill="#0a0b0d"/>
+  <rect width="1240" height="820" fill="url(#grid)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.1">DETAIL: ONE ELECTRODE AND ITS CONTACT</text>
+  <text x="34" y="70" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.9">The node puck, the dome that touches skin, and the stack height nobody has measured.</text>
+  <line x1="34" y1="86" x2="1206" y2="86" stroke="rgba(232,228,220,0.16)"/>
+  <rect x="267.8" y="300" width="224.4" height="72.6" rx="10" fill="rgba(240,185,138,0.12)" stroke="#f0b98a" stroke-width="1.8"/>
+  <circle cx="380" cy="372.6" r="29.7" fill="rgba(125,211,252,0.20)" stroke="#7dd3fc" stroke-width="1.4"/>
+  <rect x="350.3" y="372.6" width="59.4" height="5.28" fill="#7dd3fc" fill-opacity="0.5"/>
+  <rect x="312.68" y="314.52" width="134.64" height="21.78" fill="rgba(232,228,220,0.12)" stroke="#e8e4dc" stroke-width="0.8"/>
+  <text x="380" y="270" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="middle">ONE NODE, SKIN SIDE DOWN</text>
+  <line x1="267.8" y1="288" x2="492.2" y2="288" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="380" y="282" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">PUCK Ø 34 mm ±0.3</text>
+  <line x1="516.2" y1="300" x2="516.2" y2="372.6" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="522.2" y="340.3" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">HEIGHT 11 mm ±0.3</text>
+  <line x1="350.3" y1="423.88" x2="409.7" y2="423.88" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="380" y="439.88" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">DOME Ø 9 mm ±0.2</text>
+  <line x1="243.8" y1="372.6" x2="243.8" y2="377.88" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="237.8" y="368.6" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" text-anchor="end">PROUD 0.8 mm ±0.2</text>
+  <path d="M 642.2 300 L 642.2 377.88" stroke="#7dd3fc" stroke-width="1.1" stroke-dasharray="6 5" fill="none"/>
+  <text x="650.2" y="332.3" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">STACK HEIGHT</text>
+  <text x="650.2" y="346.3" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">? mm — open (d-v-204)</text>
+  <path d="M 447.32 318.15 L 552.2 260" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="556.2" y="264" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-04 node puck</text>
+  <path d="M 405.7 375.24 L 552.2 412.6" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="556.2" y="416.6" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-05 dome</text>
+  <path d="M 335.12 325.41 L 207.8 392.6" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="203.8" y="396.6" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">V-06 node PCB</text>
+  <path d="M 301.46 336.3 L 207.8 416.6" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="203.8" y="420.6" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">V-07 flex tail</text>
+  <path d="M 350.3 381.88 L 207.8 440.6" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="203.8" y="444.6" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">V-22 liner</text>
+  <text x="760" y="150" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="start">DIMENSIONS ON THIS SHEET (SECTION 2)</text>
+  <text x="760" y="170" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-111</text>
+  <text x="880" y="170" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">34 mm ±0.3</text>
+  <text x="1160" y="170" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="187" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-112</text>
+  <text x="880" y="187" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">11 mm ±0.3</text>
+  <text x="1160" y="187" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="204" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-123</text>
+  <text x="880" y="204" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">9 mm ±0.2</text>
+  <text x="1160" y="204" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="221" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-124</text>
+  <text x="880" y="221" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">0.8 mm ±0.2</text>
+  <text x="1160" y="221" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="238" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-204</text>
+  <text x="880" y="238" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">? mm — open (d-v-204)</text>
+  <text x="1160" y="238" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">REQUIRES-MEASUREMENT</text>
+  <text x="760" y="300" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 5 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="760" y="320" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-04</text>
+  <text x="806" y="320" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Biofeedback node puck</text>
+  <text x="760" y="342" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-05</text>
+  <text x="806" y="342" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Electrode dome pair</text>
+  <text x="760" y="364" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-06</text>
+  <text x="806" y="364" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Node PCB</text>
+  <text x="760" y="386" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-07</text>
+  <text x="806" y="386" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Node flex tail</text>
+  <text x="760" y="408" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-22</text>
+  <text x="806" y="408" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Skin-contact liner patch</text>
+  <text x="34" y="802" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

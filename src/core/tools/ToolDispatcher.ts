@@ -38,6 +38,12 @@ import AutonomyGate from "../cognition/AutonomyGate";
 import ToolRegistry, { type RiskLevel, type ToolDefinition } from "./ToolRegistry";
 import { studioToolExecutors } from "../studio/StudioToolExecutors";
 import { FORGE_EXECUTORS } from "../forge/ForgeTools";
+import { REFERENCE_EXECUTORS } from "../references/ReferenceTools";
+import { DIAGNOSTICS_EXECUTORS } from "../diagnostics/DiagnosticsTools";
+import { NEURAL_EXECUTORS } from "../neural/NeuralTools";
+import { PERFORMANCE_EXECUTORS } from "../performance/PerformanceTools";
+import { THEME_EXECUTORS } from "../worlds/ThemeTools";
+import { WORKSPACE_FORMAT_EXECUTORS } from "../workspace/WorkspaceFormatTools";
 import { SELF_EXECUTORS } from "../cognition/SelfTools";
 import { ASRE_EXECUTORS } from "../asre/AsreTools";
 import { FOUNDRY_EXECUTORS } from "../asre/foundry/FoundryTools";
@@ -57,8 +63,12 @@ import { ACQUISITION_EXECUTORS } from "../orchestrator/AcquisitionTools";
 import COMMAND_CENTER_EXECUTORS from "../acquisition/CommandCenterExecutors";
 import { STUDIO_EXECUTORS } from "../studio/StudioTools";
 import { ATELIER_EXECUTORS } from "../atelier/AtelierTools";
+import { WORKSHOP_EXECUTORS } from "../projects/workshop/WorkshopTools";
+import { FLAGSHIP_EXECUTORS } from "../projects/flagship/FlagshipTools";
+import { isProductWorkflowTool, recordRefusedProductWorkflow } from "../projects/ProductWorkflow";
 // Job 2: the open-source creative kit and public data connectors — same table, same gate.
 import { CREATIVE_KIT_EXECUTORS } from "../creative/kit/CreativeKitTools";
+import { capabilityFamiliesFor, scopeAllowsFamilies, type CapabilityFamily } from "./CapabilityFamilies";
 import { COSMOS_OBJECT_EXECUTORS } from "../cosmos/objects/CosmosObjectTools";
 import EngineeringAuthorization from "../engineering/EngineeringAuthorization";
 import ApprovalGate from "../agentic/ApprovalGate";
@@ -68,6 +78,11 @@ import ToolStats from "../agentic/ToolStats";
 import MultiChatStore, { tokenizeText, type ChatConversation } from "../multichat/MultiChatStore";
 import { consentFor, findChat } from "../multichat/ChatConsent";
 import { CHAT_SCOPED } from "../multichat/ContextProvenance";
+// Mission 44: the self-development laboratory's tools join the SAME table as
+// everything else. They reach the laboratory's engine through its API, so a
+// conversation can inspect the repository, read the exact diff, run a declared
+// check and report findings without a second chat or store.
+import { LAB_EXECUTORS } from "../selfdev/lab/LabTools";
 
 export interface ToolExecutionResult {
   ok: boolean;
@@ -2652,10 +2667,11 @@ const EXECUTORS: ToolExecutor[] = [
   ...FORGE_EXECUTORS,
   ...WORLD_EXECUTORS,
   ...AGENTIC_EXECUTORS,
+  ...LAB_EXECUTORS,
 ];
 
 const BY_ID = new Map<string, ToolExecutor>(
-  [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS].map((executor) => [executor.id, executor]),
+  [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...WORKSHOP_EXECUTORS, ...FLAGSHIP_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS].map((executor) => [executor.id, executor]),
 );
 
 // Mission 8's executors are additive: an id Claude already owns keeps its
@@ -2711,9 +2727,18 @@ export function executorParameters(id: string): Record<string, unknown> | undefi
  * LÉLU gates on — and is checked against the live AutonomyGate. A tool
  * above the current level is never offered and never dispatched.
  */
-export function toolPermitted(id: string): boolean {
+export function toolScopePermitted(id: string, capabilityScope?: readonly CapabilityFamily[]): boolean {
+  if (capabilityScope === undefined) return true;
+  const definition = ToolRegistry.getInstance().get(id);
+  if (!definition) return false;
+  const families = definition.capabilityFamilies ?? capabilityFamiliesFor(definition);
+  return scopeAllowsFamilies(families, capabilityScope);
+}
+
+export function toolPermitted(id: string, capabilityScope?: readonly CapabilityFamily[]): boolean {
   const definition = ToolRegistry.getInstance().get(id);
   if (!definition || !definition.available) return false;
+  if (!toolScopePermitted(id, capabilityScope)) return false;
   if (!AutonomyGate.getInstance().can(riskToAutonomy(definition.riskLevel))) return false;
 
   // Changing the REAL project needs a human authorization, not a
@@ -2745,9 +2770,17 @@ export function toolPermitted(id: string): boolean {
 }
 
 /** The accurate reason a tool was refused. */
-function refusalReason(id: string): string {
+function refusalReason(id: string, capabilityScope?: readonly CapabilityFamily[]): string {
   const definition = ToolRegistry.getInstance().get(id);
   if (!definition) return `There is no tool named "${id}", so nothing was executed.`;
+  if (!toolScopePermitted(id, capabilityScope)) {
+    const families = definition.capabilityFamilies ?? capabilityFamiliesFor(definition);
+    return (
+      `"${id}" was NOT run: it is outside this agent's capability scope ` +
+      `(tool families: ${families.join(", ")}; agent scope: ${(capabilityScope ?? []).join(", ")}). ` +
+      `Nothing was executed.`
+    );
+  }
   if (!definition.available) {
     return `"${id}" is not available in this runtime, so it was not run.`;
   }
@@ -2902,6 +2935,34 @@ export async function dispatchToolCall(
     return { ok: false, content };
   }
 
+  // Scope is checked before an approval is consumed: a human approval can
+  // lift an autonomy level, never an agent's capability scope.
+  const capabilityScope = context?.request?.capabilityScope;
+  if (capabilityScope !== undefined && !toolScopePermitted(id, capabilityScope)) {
+    const result = { ok: false, content: refusalReason(id, capabilityScope) };
+    if (isProductWorkflowTool(id)) {
+      const args = call.arguments ?? {};
+      recordRefusedProductWorkflow({
+        projectId: typeof args.projectId === "string" ? args.projectId : "",
+        tool: id,
+        title: `Product workflow · ${id}`,
+        reason: result.content,
+        toolOrEngine: "ToolDispatcher",
+      });
+    }
+    stats.record(id, "refused", 0, result.content);
+    evidence(withReason({ approval: "refused", stage: "refused", outcome: "refused" }, result.content));
+    events.emit({
+      type: "tool_result",
+      taskId,
+      tool: id,
+      result: result.content,
+      results: [],
+      status: "error",
+    });
+    return result;
+  }
+
   // An approval is spent whenever it is presented, so it is single-use
   // even for a tool the autonomy level already allows.
   const consumed =
@@ -2909,14 +2970,25 @@ export async function dispatchToolCall(
     ApprovalGate.getInstance().consume(options.approvalId, id, call.arguments ?? {});
   const approved = consumed && approvalCanLift(id);
 
-  if (!approved && !toolPermitted(id)) {
+  if (!approved && !toolPermitted(id, capabilityScope)) {
+    const refusal = refusalReason(id, capabilityScope);
+    if (isProductWorkflowTool(id)) {
+      const args = call.arguments ?? {};
+      recordRefusedProductWorkflow({
+        projectId: typeof args.projectId === "string" ? args.projectId : "",
+        tool: id,
+        title: `Product workflow · ${id}`,
+        reason: refusal,
+        toolOrEngine: "ToolDispatcher",
+      });
+    }
     // Say WHY, accurately.
     //
     // A single "not permitted at the current autonomy level" message
     // blamed the autonomy level even when the real obstacle was a
     // missing session or a missing authorization — a true refusal with
     // a false reason, which sends the user to fix the wrong thing.
-    const result = { ok: false, content: refusalReason(id) };
+    const result = { ok: false, content: refusalReason(id, capabilityScope) };
     stats.record(id, "refused", 0, result.content);
     evidence(withReason({ approval: "refused", stage: "refused", outcome: "refused" }, result.content));
     events.emit({

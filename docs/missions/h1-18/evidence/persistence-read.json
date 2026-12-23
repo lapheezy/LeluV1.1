@@ -1,0 +1,42 @@
+{
+ "mode": "read",
+ "marker": "h1-18-mark-1796492309",
+ "totalEntries": 3,
+ "explicitEntries": 0,
+ "recoveredFromPreviousProcess": 0,
+ "recovered": null,
+ "storage": {
+  "pid": 10020,
+  "startedAt": "2026-12-05T17:38:31.358Z",
+  "node": "v24.22.1",
+  "hasWindow": false,
+  "hasLocalStorage": false,
+  "hasIndexedDB": false,
+  "persistenceProviderHealth": [
+   {
+    "id": "local",
+    "label": "This device",
+    "kind": "local",
+    "state": "available",
+    "local": true,
+    "remote": false,
+    "authenticated": false,
+    "detail": "Local persistence is in memory only for this session; no durable storage is available."
+   },
+   {
+    "id": "supabase",
+    "label": "Supabase (cloud)",
+    "kind": "cloud",
+    "state": "unconfigured",
+    "local": true,
+    "remote": false,
+    "authenticated": false,
+    "detail": "No Supabase project is configured; this domain is local-only."
+   }
+  ],
+  "persistenceProviderHealthError": null,
+  "persistDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-18-persistence",
+  "persistDirExists": true,
+  "persistDirEntries": []
+ }
+}

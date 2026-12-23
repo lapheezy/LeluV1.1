@@ -1,0 +1,473 @@
+{
+ "job": "D91 six rings seated on frozen D85 gel",
+ "d85_stl": "docs/missions/h1-59/evidence/step8d85/vest-moulded-d85.stl",
+ "d85_sha256": "c661ad9a28d697996ef3bfbfb447f64dec5816fde3037fbb2178592149bab4bc",
+ "assembly_stl": "docs/missions/h1-59/evidence/step8d91-fast/vest-d85-six-rings.stl",
+ "assembly_sha256": "07dbfb4784d20b8fb8ff564f6687f07ea0f2ae3c5129873eb060681d6d1733a1",
+ "assembly_bytes": 11963784,
+ "rings": [
+  {
+   "name": "shoulder-left-front",
+   "axis": [
+    -0.39172,
+    -0.91267,
+    0.11661
+   ],
+   "old_axis": [
+    -0.46939,
+    -0.88259,
+    -0.0266
+   ],
+   "contact_point_mm": [
+    -101.729,
+    -75.527,
+    519.902
+   ],
+   "center_mm": [
+    -102.56,
+    -77.464,
+    520.15
+   ],
+   "min_gap_mm": 0.02,
+   "max_gap_mm": 4.0647,
+   "bbox_min_mm": [
+    -110.582,
+    -81.925,
+    511.628
+   ],
+   "bbox_max_mm": [
+    -94.538,
+    -73.004,
+    528.671
+   ],
+   "major_radius_mm": 7.0,
+   "minor_radius_mm": 1.6,
+   "watertight": true,
+   "faces": 2048,
+   "min_dist_to_hole_loop_mm": 40.106
+  },
+  {
+   "name": "shoulder-left-rear",
+   "axis": [
+    -0.36502,
+    -0.92449,
+    -0.10993
+   ],
+   "old_axis": [
+    -0.46939,
+    -0.88259,
+    -0.0266
+   ],
+   "contact_point_mm": [
+    -139.543,
+    -52.868,
+    520.026
+   ],
+   "center_mm": [
+    -141.054,
+    -56.694,
+    519.571
+   ],
+   "min_gap_mm": 0.02,
+   "max_gap_mm": 7.6333,
+   "bbox_min_mm": [
+    -148.119,
+    -60.482,
+    512.134
+   ],
+   "bbox_max_mm": [
+    -133.989,
+    -52.907,
+    527.008
+   ],
+   "major_radius_mm": 6.0,
+   "minor_radius_mm": 1.5,
+   "watertight": true,
+   "faces": 2048,
+   "min_dist_to_hole_loop_mm": 16.88
+  },
+  {
+   "name": "shoulder-right-front",
+   "axis": [
+    0.49925,
+    0.86572,
+    0.0359
+   ],
+   "old_axis": [
+    0.46939,
+    0.88259,
+    0.0266
+   ],
+   "contact_point_mm": [
+    141.559,
+    71.432,
+    480.088
+   ],
+   "center_mm": [
+    142.565,
+    73.177,
+    480.161
+   ],
+   "min_gap_mm": 0.02,
+   "max_gap_mm": 3.6156,
+   "bbox_min_mm": [
+    134.91,
+    68.08,
+    471.568
+   ],
+   "bbox_max_mm": [
+    150.221,
+    78.274,
+    488.753
+   ],
+   "major_radius_mm": 7.0,
+   "minor_radius_mm": 1.6,
+   "watertight": true,
+   "faces": 2048,
+   "min_dist_to_hole_loop_mm": 58.332
+  },
+  {
+   "name": "shoulder-right-rear",
+   "axis": [
+    0.50113,
+    0.79614,
+    0.33917
+   ],
+   "old_axis": [
+    0.46939,
+    0.88259,
+    0.0266
+   ],
+   "contact_point_mm": [
+    139.4,
+    67.555,
+    499.966
+   ],
+   "center_mm": [
+    140.162,
+    68.765,
+    500.482
+   ],
+   "min_gap_mm": 0.0087,
+   "max_gap_mm": 3.044,
+   "bbox_min_mm": [
+    133.473,
+    63.654,
+    493.339
+   ],
+   "bbox_max_mm": [
+    146.851,
+    73.876,
+    507.624
+   ],
+   "major_radius_mm": 6.0,
+   "minor_radius_mm": 1.5,
+   "watertight": true,
+   "faces": 2048,
+   "min_dist_to_hole_loop_mm": 42.95
+  },
+  {
+   "name": "side-loop-left",
+   "axis": [
+    -0.99995,
+    -0.0004,
+    -0.00955
+   ],
+   "old_axis": [
+    -0.86252,
+    0.0,
+    0.50601
+   ],
+   "contact_point_mm": [
+    -178.685,
+    0.0,
+    272.625
+   ],
+   "center_mm": [
+    -182.327,
+    -0.001,
+    272.59
+   ],
+   "min_gap_mm": 0.02,
+   "max_gap_mm": 8.2757,
+   "bbox_min_mm": [
+    -184.203,
+    -9.801,
+    262.791
+   ],
+   "bbox_max_mm": [
+    -180.45,
+    9.799,
+    282.39
+   ],
+   "major_radius_mm": 8.0,
+   "minor_radius_mm": 1.8,
+   "watertight": true,
+   "faces": 2048,
+   "min_dist_to_hole_loop_mm": 47.407
+  },
+  {
+   "name": "side-loop-right",
+   "axis": [
+    0.89624,
+    0.00053,
+    -0.44357
+   ],
+   "old_axis": [
+    0.99093,
+    0.0,
+    -0.1344
+   ],
+   "contact_point_mm": [
+    189.65,
+    0.0,
+    306.745
+   ],
+   "center_mm": [
+    191.828,
+    0.001,
+    305.667
+   ],
+   "min_gap_mm": 0.0034,
+   "max_gap_mm": 9.0939,
+   "bbox_min_mm": [
+    186.483,
+    -9.799,
+    296.701
+   ],
+   "bbox_max_mm": [
+    197.172,
+    9.801,
+    314.633
+   ],
+   "major_radius_mm": 8.0,
+   "minor_radius_mm": 1.8,
+   "watertight": true,
+   "faces": 2048,
+   "min_dist_to_hole_loop_mm": 27.504
+  }
+ ],
+ "ring_clearance": [
+  {
+   "a": "shoulder-left-front",
+   "b": "shoulder-left-rear",
+   "min_clearance_mm": 27.779
+  },
+  {
+   "a": "shoulder-left-front",
+   "b": "shoulder-right-front",
+   "min_clearance_mm": 280.011
+  },
+  {
+   "a": "shoulder-left-front",
+   "b": "shoulder-right-rear",
+   "min_clearance_mm": 273.572
+  },
+  {
+   "a": "shoulder-left-front",
+   "b": "side-loop-left",
+   "min_clearance_mm": 253.647
+  },
+  {
+   "a": "shoulder-left-front",
+   "b": "side-loop-right",
+   "min_clearance_mm": 361.144
+  },
+  {
+   "a": "shoulder-left-rear",
+   "b": "shoulder-right-front",
+   "min_clearance_mm": 303.028
+  },
+  {
+   "a": "shoulder-left-rear",
+   "b": "shoulder-right-rear",
+   "min_clearance_mm": 297.489
+  },
+  {
+   "a": "shoulder-left-rear",
+   "b": "side-loop-left",
+   "min_clearance_mm": 239.598
+  },
+  {
+   "a": "shoulder-left-rear",
+   "b": "side-loop-right",
+   "min_clearance_mm": 389.503
+  },
+  {
+   "a": "shoulder-right-front",
+   "b": "shoulder-right-rear",
+   "min_clearance_mm": 5.077
+  },
+  {
+   "a": "shoulder-right-front",
+   "b": "side-loop-left",
+   "min_clearance_mm": 379.058
+  },
+  {
+   "a": "shoulder-right-front",
+   "b": "side-loop-right",
+   "min_clearance_mm": 179.124
+  },
+  {
+   "a": "shoulder-right-rear",
+   "b": "side-loop-left",
+   "min_clearance_mm": 388.847
+  },
+  {
+   "a": "shoulder-right-rear",
+   "b": "side-loop-right",
+   "min_clearance_mm": 198.084
+  },
+  {
+   "a": "side-loop-left",
+   "b": "side-loop-right",
+   "min_clearance_mm": 367.522
+  }
+ ],
+ "min_ring_clearance_mm": 5.077,
+ "assembly": {
+  "bodies": 7,
+  "components": [
+   {
+    "faces": 226986,
+    "watertight": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume": 442664.331,
+    "bounds_min": [
+     -202.5,
+     -115.627,
+     0.503
+    ],
+    "bounds_max": [
+     202.5,
+     115.126,
+     571.049
+    ]
+   },
+   {
+    "faces": 2048,
+    "watertight": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume": 349.204,
+    "bounds_min": [
+     -110.582,
+     -81.925,
+     511.628
+    ],
+    "bounds_max": [
+     -94.538,
+     -73.004,
+     528.671
+    ]
+   },
+   {
+    "faces": 2048,
+    "watertight": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume": 263.072,
+    "bounds_min": [
+     -148.119,
+     -60.482,
+     512.134
+    ],
+    "bounds_max": [
+     -133.989,
+     -52.907,
+     527.008
+    ]
+   },
+   {
+    "faces": 2048,
+    "watertight": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume": 349.204,
+    "bounds_min": [
+     134.91,
+     68.08,
+     471.568
+    ],
+    "bounds_max": [
+     150.221,
+     78.274,
+     488.753
+    ]
+   },
+   {
+    "faces": 2048,
+    "watertight": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume": 263.072,
+    "bounds_min": [
+     133.473,
+     63.654,
+     493.339
+    ],
+    "bounds_max": [
+     146.851,
+     73.876,
+     507.624
+    ]
+   },
+   {
+    "faces": 2048,
+    "watertight": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume": 505.099,
+    "bounds_min": [
+     -184.203,
+     -9.801,
+     262.791
+    ],
+    "bounds_max": [
+     -180.45,
+     9.799,
+     282.39
+    ]
+   },
+   {
+    "faces": 2048,
+    "watertight": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume": 505.099,
+    "bounds_min": [
+     186.483,
+     -9.799,
+     296.701
+    ],
+    "bounds_max": [
+     197.172,
+     9.801,
+     314.633
+    ]
+   }
+  ],
+  "gel_unchanged": true,
+  "gel_volume_mm3": 442664.331,
+  "chest_width_mm": 405.0,
+  "all_watertight": true,
+  "total_boundary_edges": 0,
+  "total_nonmanifold_edges": 0,
+  "total_zero_area_triangles": 0
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d91-fast/D91-front.png",
+  "back": "docs/missions/h1-59/evidence/step8d91-fast/D91-back.png",
+  "three-quarter": "docs/missions/h1-59/evidence/step8d91-fast/D91-three-quarter.png",
+  "closeup": "docs/missions/h1-59/evidence/step8d91-fast/D91-closeup-shoulder-left-front.png"
+ },
+ "seconds": 68.29
+}

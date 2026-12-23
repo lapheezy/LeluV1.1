@@ -1,0 +1,24 @@
+{
+ "mission": "H1.9",
+ "kind": "authorization",
+ "at": "2026-12-02T23:07:41.536Z",
+ "pid": 29929,
+ "preflight": {
+  "ready": true,
+  "reason": "Authorized by the internal engineering principal (lelu:internal-engineering), installed 2026-12-02T22:33:51.884Z over src/, tests/, plugins/, scripts/, docs/."
+ },
+ "root": {
+  "ok": true
+ },
+ "derived": {
+  "ok": true
+ },
+ "capabilities": [
+  "plan.compose",
+  "execute.project-write"
+ ],
+ "domains": [
+  "development-records"
+ ],
+ "note": "Consequential approval stays with the operator: this lease permits the isolated copy and the audited apply path only."
+}

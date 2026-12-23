@@ -1,0 +1,96 @@
+{
+  "step": "D83",
+  "base": "docs/missions/h1-59/evidence/step8d77/vest-moulded-d77.stl",
+  "base_sha256": "625c1100ca4e3a21cfbe2ba531dfe5ddbed50b92ce0f377fab4c8770fec1bf51",
+  "method": "back half (y>0) x-z warp: hem bottom remapped to front-half hem profile and side half-width remapped per z to front half; shared-side ramp y 0..3 mm; front half y<=0 untouched",
+  "front_vs_back_outline_before": {
+    "max_mm": 35.0,
+    "mean_mm": 6.5,
+    "bottom_max_mm": 96.25
+  },
+  "front_vs_back_outline_after": {
+    "max_mm": 13.0,
+    "mean_mm": 0.34,
+    "bottom_max_mm": 34.75
+  },
+  "front_half_before": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "front_half_after": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "back_half_corrected_before": {
+    "max_mm": 232.0,
+    "mean_mm": 28.66
+  },
+  "back_half_corrected_after": {
+    "max_mm": 221.0,
+    "mean_mm": 26.02
+  },
+  "full_before": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.77,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.79
+  },
+  "full_after": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.99,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.7
+  },
+  "top_view": {
+    "top_xor_mm2": 3421.375,
+    "change_bbox": {
+      "x_mm": [
+        -194.1,
+        194.1
+      ],
+      "y_mm": [
+        -1.9,
+        110.1
+      ]
+    },
+    "width_mm": 405.0,
+    "neck_depth_mm": 54.0,
+    "mirror_error_8pxmm": {
+      "mirror_max_mm": 0.217,
+      "mirror_mean_mm": 0.084,
+      "row_max_mm": 0.125,
+      "material_iou": 0.9601,
+      "outline_area_mm2": 29181.6,
+      "outline_bounds_mm": [
+        -202.56,
+        -115.69,
+        202.56,
+        115.19
+      ]
+    }
+  },
+  "cheap": {
+    "label": "D83",
+    "seconds": 2.93,
+    "watertight": true,
+    "components": 1,
+    "triangles": 226986,
+    "boundary_edges": 0,
+    "edges_gt2": 0,
+    "zero_area_triangles": 0,
+    "genus_euler": 30.0,
+    "bounds_min": [
+      -202.5,
+      -115.63,
+      0.5
+    ],
+    "bounds_max": [
+      202.5,
+      115.13,
+      571.05
+    ]
+  },
+  "kept": false,
+  "elapsed_s": 40.09,
+  "reason": "candidate did not pass keep rule"
+}

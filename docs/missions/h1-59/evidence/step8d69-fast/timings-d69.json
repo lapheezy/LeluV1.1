@@ -1,0 +1,61 @@
+{
+  "timings": [
+    {
+      "step": "before: D68 top-view differences row by row + outer/hole split + reference full outline",
+      "status": "ok",
+      "minutes": 0.395,
+      "seconds": 23.73,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.396
+    },
+    {
+      "step": "two candidates in parallel: mirror right half + local hole plugs to keep 30 holes",
+      "status": "ok",
+      "minutes": 0.072,
+      "seconds": 4.34,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.468
+    },
+    {
+      "step": "candidates A/B: top view + mirror overlay + reference overlay",
+      "status": "ok",
+      "minutes": 0.566,
+      "seconds": 33.98,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 1.034
+    },
+    {
+      "step": "shape judge picks by pictures against reference photos",
+      "status": "ok",
+      "minutes": 0.0,
+      "seconds": 0.0,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 1.034
+    },
+    {
+      "step": "finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics",
+      "status": "ok",
+      "minutes": 1.463,
+      "seconds": 87.8,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 2.498
+    },
+    {
+      "step": "timing table + slowest step",
+      "status": "ok",
+      "minutes": 0.0,
+      "seconds": 0.0,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 2.498
+    }
+  ],
+  "total_minutes": 2.498,
+  "max_step_minutes": 1.463,
+  "slowest_step": "finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics"
+}

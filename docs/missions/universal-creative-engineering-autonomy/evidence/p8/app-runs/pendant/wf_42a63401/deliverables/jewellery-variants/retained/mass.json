@@ -1,0 +1,31 @@
+{
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+  "workflowId": "wf_301b1685",
+  "variantId": "p8-pendant-retained",
+  "parent": "p8-pendant-variant",
+  "identity": {
+    "domain": "jewelry",
+    "title": "Coiled bail pendant, Mk 2"
+  },
+  "totalMassG": 7.1,
+  "limitG": 35,
+  "withinLimit": true,
+  "totalQuantity": {
+    "id": "q2-total-mass",
+    "label": "Total copper mass",
+    "value": 7.1,
+    "unit": "g",
+    "basis": "derived",
+    "formula": "collar + bezel + bail + join"
+  },
+  "massQuantities": [
+    {
+      "id": "q2-total-mass",
+      "label": "Total copper mass",
+      "value": 7.1,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "collar + bezel + bail + join"
+    }
+  ]
+}

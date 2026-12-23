@@ -14,7 +14,8 @@
  * ==========================================================
  */
 
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { experience, subscribeExperience } from "../../../../core/experience/ExperienceMode";
 import {
   Activity, AppWindow, Aperture, BarChart3, Bell, BookOpen, Box, Brain, Check, ChevronDown, ChevronRight, ChevronUp,
   Circle, CircleAlert, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudOff, CloudRain, CloudSnow, CloudSun, Code2,
@@ -26,7 +27,7 @@ import {
 } from "lucide-react";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
 import { useLeluActivity, ACTIVITY_ACCENT, type LeluActivity } from "../avatar/leluActivity";
-import { APPS, GROUPS, PRIMARY, appFor, type AppGroup } from "./homeCatalog";
+import { APPS, GROUPS, appFor, type AppGroup } from "./homeCatalog";
 import { useExecutive, useHomeStore, useNotifications, useProjects, useWeather } from "./useHomeLive";
 import { describeWeather } from "./homeWeather";
 import { launch, restoreLayout } from "./homeActions";
@@ -219,13 +220,21 @@ function NowModule({ preview }: HomeModuleProps) {
   );
 }
 
+/*
+ * The "apps" module: the original horizontal row of destinations. In the unified frontend the one dial
+ * offers every destination (Freebuff 47e9e2cd), so the row draws nothing there. In the OG experience
+ * (WP21.4) it is the original row, exactly as it was.
+ */
+const OG_APPS_ROW = ["chat", "browser", "visualstudio", "workspaces", "agents", "projects"] as const;
 function AppsModule({ preview, onOpenWindows }: HomeModuleProps) {
   const genesis = useGenesis();
   const open = useOpen(preview);
-  const primary = useMemo(() => PRIMARY.map((id) => (id === "workspaces" ? { id, label: "Workspaces", icon: "Layers" } : { id, label: appFor(id)!.label, icon: appFor(id)!.icon })), []);
+  const og = useSyncExternalStore(subscribeExperience, experience, experience) === "og";
+  if (!og) return null;
+  const row = OG_APPS_ROW.map((id) => (id === "workspaces" ? { id, label: "Workspaces", icon: "Layers" } : { id, label: appFor(id)?.label ?? id, icon: appFor(id)?.icon ?? "AppWindow" }));
   return (
-    <nav className="lch-glass lch-apps" aria-label="Apps">
-      {primary.map((app) => (
+    <nav className="lch-glass lch-apps" aria-label="Apps" data-og-apps-row>
+      {row.map((app) => (
         <button
           key={app.id}
           type="button"

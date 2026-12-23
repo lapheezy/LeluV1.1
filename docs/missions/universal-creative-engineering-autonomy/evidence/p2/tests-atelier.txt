@@ -1,0 +1,21 @@
+[perf] APP_START @ 905ms
+✔ the Atelier tools are offered to the model (1.454061ms)
+✔ brief → directions → assess → change a part → export files and documents, all verified (573.682247ms)
+✔ a cosmetic variation is refused through the tool, with the reason (0.942349ms)
+✔ inputs count as inspected only with a method and findings — a file name is not inspection (3.088828ms)
+✔ three genuinely different directions are accepted; a cosmetic variation is refused (2.540619ms)
+✔ BOM, mass and cost are calculated from the parts; unknown costs stay unknown (0.951815ms)
+✔ every design file is written and read back from its bytes; STEP is refused, not faked (18.27592ms)
+✔ interference is detected between parts that occupy the same space (0.592704ms)
+✔ changing one component propagates to the BOM, drawings, models and dossier — and the old version stays (456.394132ms)
+✔ evidence is not promoted: research + calculation, no higher; safety domains flagged for qualified review (25.313823ms)
+✔ fork and combine make new directions; originals untouched (0.984759ms)
+✔ the review deck and dossier are real files that pass read-back (241.735276ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2921.526081

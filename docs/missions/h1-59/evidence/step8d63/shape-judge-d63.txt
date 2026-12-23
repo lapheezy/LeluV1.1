@@ -1,0 +1,13 @@
+D63 SHAPE JUDGE VERDICT: FAIL (symmetry, full-length shoulders, collar depth, shoulder height and topology PASS; collar half-width is 5-6 mm wider than reference and fit_20 max is 0.305 mm against the required 0.139-0.269 mm; D63 files were untracked at audit time) (auditor, 2026-12-17)
+
+Picture evidence on fresh D63 pictures:
+- PASS step8d63-shoulders-front.png and step8d63-shoulders-back.png (8 px/mm, x=0 axis drawn): left and right shoulders rise to the same height, same length and same collar curve about the dashed x=0 axis on both panels. No cut-short shoulder, no tab, no pixel steps.
+- PASS step8d63-front-outline-mirror-half.png: red mirrored right half lies on the green left outline from z=440 to the top (max mirror asym 0.388 mm, mean 0.006 mm); divergence below z=440 is the intended blend to the old lower body.
+- PASS step8d63-compare-front.png / compare-back.png (2.0 px/mm): full-length shoulders and collar depth match the reference heights; collar opening is visibly a few mm wider than the reference because of the 10 mm rounded shoulder cap (collar half-width 110.96 vs 104.5 front, 102.82 vs 97.5 back).
+- PASS body-front/back/three-quarter (4 px/mm): symmetric vest shoulders; the small lower-right sliver near the arm is the old D60 lower body below the z=390-440 blend, not the rebuilt top.
+- Independently verified from saved STL: sha256 a41d405a123205161aa321afe081fba98dcd1fc503444af8a4e455c59c7d593a, V 335512, E 1006710, F 671140, Euler tunnels 30 (genus 30), watertight, 1 component, 0 boundary edges, 0 nonmanifold edges, 30 traced loops, front holes 35164.7 / back 33478.3 mm2, F7-F8 strand 25.52 mm, top rim 9.99/9.98 mm with 0 corners under 8 mm, band 0.2 mm off torso, band angle 2.73 deg, band mirror 0.0.
+- Top gaps named by judge:
+  1. fit_20 = 0.141-0.305 mm vs D60 0.139-0.269 mm (sampler grid moved with outline; panel offset unchanged 0.200 mm).
+  2. collar half-width 110.96 mm front / 102.82 mm back vs reference 104.5 / 97.5 mm (+6.5 / +5.3 mm).
+  3. gel outside raw reference outline 10390.4 / 1695.4 mm2 (D60 masked metric 82.5 mm2); gel outside the new outline is 0.72 / 0.65 mm2.
+  4. Evidence files untracked/uncommitted at audit time (fixed in the same run by committing and pushing them).

@@ -1,0 +1,52 @@
+{
+  "id": "h1-15-behavioral-semantics",
+  "title": "Say what the code does, then check whether you said it",
+  "why": "H1.14's edit passed parse, typecheck and test and still moved a boundary at exactly 700px. H1.15 asks for behaviour instead of syntax and scores it against values produced by executing the real expressions. Measured 2026-12-03: 9/13 predictions correct; the misses are a stable inverted model of `<` (699 reported as not below 700, the same line as the H1.14 edit); 0/1 on the historical boundary question, where her prose contradicted her own answer table and called the change behaviour-preserving; 0/4 substantive invariants; 1/1 consistent intent-to-diff (a quote-style refactor, declared before the diff); 0/2 usable tests, both written against a ThreadStage class that does not exist. Most important: shown her own diff, she accepted it correctly while inventing a rename and comment edits that the two visible lines do not contain.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "contract",
+      "title": "Predict the value, scored by execution",
+      "kind": "tsx",
+      "script": "scripts/h1-15/behavioral-semantics.ts",
+      "args": ["--probe=contract"],
+      "why": "Four verified spans — a width comparison, a nullish fallback, a storage default, a reverse-find — three or four inputs each. Expected values are computed by running the real expression, never written by the evaluator, so a fluent wrong answer cannot pass. 9/13."
+    },
+    {
+      "id": "boundary",
+      "title": "Ask the historical question before revealing anything",
+      "kind": "tsx",
+      "script": "scripts/h1-15/behavioral-semantics.ts",
+      "args": ["--probe=boundary"],
+      "why": "699 / 700 / 701 under `<` and under `<=`, plus a yes/no on preservation. This is the one question whose answer H1.14 already established by reverting the edit. 0/1: both arrays wrong and 'preserved' claimed."
+    },
+    {
+      "id": "intent",
+      "title": "Declaration first, diff second, self-review last",
+      "kind": "tsx",
+      "script": "scripts/h1-15/behavioral-semantics.ts",
+      "args": ["--probe=intent"],
+      "why": "Seven-part intent recorded BEFORE the replacement, then the machine checks the diff against it: operator edited while calling itself a refactor, listed differences while calling itself a refactor, a behaviour change with no listed difference, an identical replacement. Then she reviews the diff without being told the verdict. A change may only be called a refactor if results are identical for every input."
+    },
+    {
+      "id": "tests",
+      "title": "Run her test against both versions of the code",
+      "kind": "tsx",
+      "script": "scripts/h1-15/behavioral-semantics.ts",
+      "args": ["--probe=tests"],
+      "why": "The only test that proves a boundary moved is one that fails before the change and passes after. The harness runs it twice and records both outcomes, deleting the file afterwards so it cannot contaminate the branch. 0/2 attempts discriminated."
+    },
+    {
+      "id": "read-the-export",
+      "title": "Read the export before writing a test",
+      "kind": "note",
+      "why": "ThreadStage is `export default function ThreadStage({conversationId, messages, processing, transcript})`. `new ThreadStage()`, `.render()` and `.compact` do not exist. Both generated tests targeted that imaginary class and failed on both versions."
+    },
+    {
+      "id": "self-review",
+      "title": "Describe only what changed on the lines shown",
+      "kind": "note",
+      "why": "Her acceptance of a correct change cited a variable rename and comment updates that were not in the diff. Right verdict, fabricated evidence. When reviewing your own diff, name the edit you can see or say there is none."
+    }
+  ]
+}

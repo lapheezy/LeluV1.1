@@ -1,0 +1,130 @@
+{
+  "name": "led-indicator",
+  "title": "PHASE 7 - LED INDICATOR BOARD SCHEMATIC",
+  "components": [
+    {
+      "ref": "J1",
+      "value": "5V INPUT",
+      "footprint": "CONN-2",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "R1",
+      "value": "220R",
+      "footprint": "RES-0805",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "D1",
+      "value": "LED RED",
+      "footprint": "LED-0805",
+      "pins": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "ref": "C1",
+      "value": "100nF",
+      "footprint": "CAP-0603",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "R2",
+      "value": "10k",
+      "footprint": "RES-0603",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "C2",
+      "value": "10uF",
+      "footprint": "CAP-0805",
+      "pins": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "+5V",
+      "pins": [
+        [
+          "J1",
+          "1"
+        ],
+        [
+          "R1",
+          "1"
+        ],
+        [
+          "C1",
+          "1"
+        ],
+        [
+          "R2",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "GND",
+      "pins": [
+        [
+          "J1",
+          "2"
+        ],
+        [
+          "D1",
+          "K"
+        ],
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "C2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "name": "LED_A",
+      "pins": [
+        [
+          "R1",
+          "2"
+        ],
+        [
+          "D1",
+          "A"
+        ]
+      ]
+    },
+    {
+      "name": "N_RC",
+      "pins": [
+        [
+          "R2",
+          "2"
+        ],
+        [
+          "C2",
+          "1"
+        ]
+      ]
+    }
+  ]
+}

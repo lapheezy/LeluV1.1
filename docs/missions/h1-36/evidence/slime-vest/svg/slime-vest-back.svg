@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Rear elevation">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="copperDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b06a41"/><stop offset="100%" stop-color="#6d3520"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.38" cy="0.3" r="0.85">
+      <stop offset="0%" stop-color="#22303c"/><stop offset="58%" stop-color="#0b1116"/><stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#39c98a" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="strand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b9ffd8" stop-opacity="0.9"/><stop offset="100%" stop-color="#2fae7d" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">REAR ELEVATION</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.4">Slime vest · dimensions in mm</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU Slime Vest · v2 · 1805ba80</text>
+  <g><path d="M 270.7 120 q 69.3 -10 82.5 0 q 16.5 11.200000000000001 23.1 33.6 q 155.1 89.60000000000001 148.5 235.2 q -9.9 224 19.8 291.2 q -115.49999999999999 33.6 -214.5 0 q -141.9 -67.2 -148.5 -291.2 q -8.25 -145.6 148.5 -235.2 q 6.6000000000000005 -22.400000000000002 23.1 -33.6 q 13.200000000000001 -10 82.5 0 Z" fill="url(#gel)" stroke="rgba(185,255,216,0.65)" stroke-width="2" opacity="0.92"/><path d="M 213.6 185.8 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 312.6 185.8 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 411.6 185.8 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 213.6 317.4 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 312.6 317.4 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 411.6 317.4 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 213.6 449 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 312.6 449 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 411.6 449 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 213.6 580.5999999999999 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 312.6 580.5999999999999 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><path d="M 411.6 580.5999999999999 q 27.4 -39.33 54.8 0 q -27.4 39.33 -54.8 0 Z" fill="#050807" stroke="rgba(150,255,205,0.18)" stroke-width="0.8"/><rect x="270" y="170.4" width="140" height="168" rx="26" fill="rgba(8,22,18,0.72)" stroke="rgba(185,255,216,0.4)" stroke-width="1.2"/><g stroke="rgba(185,255,216,0.5)" stroke-width="1.6" fill="none"><path d="M 286 198.4 q 54 -14 108 0"/><path d="M 286 232 q 54 -14 108 0"/><path d="M 286 265.6 q 54 -14 108 0"/></g><rect x="248" y="556.8" width="184" height="86" rx="20" fill="rgba(8,22,18,0.78)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/><text x="340" y="592.8" text-anchor="middle" fill="rgba(201,255,227,0.8)" font-family="ui-monospace, monospace" font-size="11">LUMBAR CELL</text><text x="340" y="612.8" text-anchor="middle" fill="rgba(201,255,227,0.55)" font-family="ui-monospace, monospace" font-size="10.5">1200 mAh · 70 × 40 × 6</text><g><line x1="340" y1="254.4" x2="540" y2="243.2" stroke="rgba(232,228,220,0.4)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="340" cy="254.4" r="2.4" fill="rgba(232,228,220,0.7)"/>
+  <text x="546" y="239.2" fill="rgba(232,228,220,0.78)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">conductor ribbon spine</text></g><g><line x1="340" y1="568" x2="530" y2="579.2" stroke="rgba(232,228,220,0.4)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="340" cy="568" r="2.4" fill="rgba(232,228,220,0.7)"/>
+  <text x="536" y="575.2" fill="rgba(232,228,220,0.78)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">cell pocket, removable</text></g></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">Shows the ribbon spine and the lumbar cell pocket.</text>
+</svg>

@@ -1,0 +1,657 @@
+{
+  "job": "D69 full outer outline exact from D68",
+  "base": "docs/missions/h1-59/evidence/step8d68/vest-moulded-d68.stl",
+  "base_commit": "3d6a71e5",
+  "engine_commit": "9d30e29a",
+  "steps": {
+    "before": {
+      "cheap_check": {
+        "label": "D68 before",
+        "seconds": 1.71,
+        "watertight": true,
+        "components": 1,
+        "triangles": 211380,
+        "boundary_edges": 0,
+        "edges_gt2": 0,
+        "zero_area_triangles": 0,
+        "genus_euler": 30.0,
+        "bounds_min": [
+          -234.0,
+          -115.63,
+          0.5
+        ],
+        "bounds_max": [
+          234.0,
+          115.13,
+          571.05
+        ]
+      },
+      "analysis": {
+        "top_difference_png": "docs/missions/h1-59/evidence/step8d69-fast/D69-BEFORE-D68-outline-differences.png",
+        "mirror": {
+          "mirror_max_mm": 9.041,
+          "mirror_mean_mm": 1.259,
+          "row_max_mm": 14.75,
+          "material_iou": 0.7355,
+          "outline_area_mm2": 29231.1,
+          "outline_bounds_mm": [
+            -233.88,
+            -115.62,
+            234.12,
+            115.12
+          ]
+        },
+        "outer_edge": {
+          "row_error_max_mm": 81.5,
+          "row_error_mean_mm": 5.916,
+          "rows_over_0p2": 366,
+          "rows_total": 462,
+          "worst_row": {
+            "y_mm": 110.5,
+            "left_mm": 13.38,
+            "right_mm": 68.12
+          }
+        },
+        "hole_error": {
+          "mirror_max_mm": 22.102,
+          "mirror_mean_mm": 2.43,
+          "hole_iou_xy": 0.2003,
+          "hole_area_mm2": 4092.6
+        },
+        "reference": {
+          "reference_outline_error_max_mm": 99.653,
+          "reference_outline_error_mean_mm": 23.778,
+          "reference_own_asymmetry": {
+            "max_mm": 147.11,
+            "mean_mm": 6.6,
+            "worst_z_mm": 571.0,
+            "worst_left_mm": 72.7,
+            "worst_right_mm": 74.4,
+            "two_sided_max_mm": 50.24,
+            "two_sided_mean_mm": 6.35,
+            "two_sided_worst_z_mm": 188.0,
+            "body_max_mm": 50.24,
+            "body_mean_mm": 6.31,
+            "body_worst_z_mm": 188.0
+          },
+          "reference_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/D69-BEFORE-D68-reference-full-outline.png"
+        },
+        "seconds": 16.76
+      },
+      "top_png": "docs/missions/h1-59/evidence/step8d69-fast/D69-BEFORE-D68-top.png",
+      "mirror_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/D69-BEFORE-D68-mirror-overlay.png"
+    },
+    "candidates": {
+      "wall_seconds": 4.34,
+      "rows": [
+        {
+          "candidate": "A-right-mirror-keep-edge",
+          "plugs": [
+            {
+              "id": "F11",
+              "genus_after": 32
+            },
+            {
+              "id": "B15",
+              "genus_after": 31
+            },
+            {
+              "id": "F01c",
+              "genus_after": 30
+            }
+          ],
+          "mirror_half_genus": 33,
+          "genus": 30,
+          "components": 1,
+          "watertight": true,
+          "triangles": 227202,
+          "bounds_min": [
+            -234.0,
+            -115.627,
+            0.503
+          ],
+          "bounds_max": [
+            234.0,
+            115.126,
+            571.049
+          ],
+          "seconds": 2.3,
+          "npz": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d69-fast/candidate-A-right-mirror-keep-edge.npz",
+          "cheap": {
+            "label": "A-right-mirror-keep-edge",
+            "seconds": 1.86,
+            "watertight": true,
+            "components": 1,
+            "triangles": 227202,
+            "boundary_edges": 0,
+            "edges_gt2": 0,
+            "zero_area_triangles": 0,
+            "genus_euler": 30.0,
+            "bounds_min": [
+              -234.0,
+              -115.63,
+              0.5
+            ],
+            "bounds_max": [
+              234.0,
+              115.13,
+              571.05
+            ]
+          }
+        },
+        {
+          "candidate": "B-right-mirror-alt-trim",
+          "plugs": [
+            {
+              "id": "F13",
+              "genus_after": 32
+            },
+            {
+              "id": "B14",
+              "genus_after": 32
+            },
+            {
+              "id": "F01c",
+              "genus_after": 31
+            }
+          ],
+          "mirror_half_genus": 33,
+          "genus": 31,
+          "components": 1,
+          "watertight": true,
+          "triangles": 227482,
+          "bounds_min": [
+            -234.0,
+            -115.627,
+            0.503
+          ],
+          "bounds_max": [
+            234.0,
+            115.126,
+            571.049
+          ],
+          "seconds": 2.37,
+          "npz": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d69-fast/candidate-B-right-mirror-alt-trim.npz",
+          "cheap": {
+            "label": "B-right-mirror-alt-trim",
+            "seconds": 1.87,
+            "watertight": true,
+            "components": 1,
+            "triangles": 227482,
+            "boundary_edges": 0,
+            "edges_gt2": 0,
+            "zero_area_triangles": 1,
+            "genus_euler": 31.0,
+            "bounds_min": [
+              -234.0,
+              -115.63,
+              0.5
+            ],
+            "bounds_max": [
+              234.0,
+              115.13,
+              571.05
+            ]
+          }
+        }
+      ]
+    },
+    "candidate_pictures": {
+      "A-right-mirror-keep-edge": {
+        "top_png": "docs/missions/h1-59/evidence/step8d69-fast/A-right-mirror-keep-edge-top.png",
+        "mirror_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/A-right-mirror-keep-edge-mirror-overlay.png",
+        "mirror": {
+          "mirror_max_mm": 0.511,
+          "mirror_mean_mm": 0.173,
+          "row_max_mm": 0.5,
+          "material_iou": 0.9789,
+          "outline_area_mm2": 30154.5,
+          "outline_bounds_mm": [
+            -234.25,
+            -115.75,
+            234.25,
+            115.25
+          ]
+        },
+        "reference": {
+          "reference_outline_error_max_mm": 99.653,
+          "reference_outline_error_mean_mm": 23.778,
+          "reference_own_asymmetry": {
+            "max_mm": 147.11,
+            "mean_mm": 6.6,
+            "worst_z_mm": 571.0,
+            "worst_left_mm": 72.7,
+            "worst_right_mm": 74.4
+          },
+          "reference_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/A-right-mirror-keep-edge-reference-full-outline.png"
+        },
+        "cheap": {
+          "label": "A-right-mirror-keep-edge",
+          "seconds": 1.86,
+          "watertight": true,
+          "components": 1,
+          "triangles": 227202,
+          "boundary_edges": 0,
+          "edges_gt2": 0,
+          "zero_area_triangles": 0,
+          "genus_euler": 30.0,
+          "bounds_min": [
+            -234.0,
+            -115.63,
+            0.5
+          ],
+          "bounds_max": [
+            234.0,
+            115.13,
+            571.05
+          ]
+        },
+        "genus": 30,
+        "npz": "docs/missions/h1-59/evidence/step8d69-fast/candidate-A-right-mirror-keep-edge.npz"
+      },
+      "B-right-mirror-alt-trim": {
+        "top_png": "docs/missions/h1-59/evidence/step8d69-fast/B-right-mirror-alt-trim-top.png",
+        "mirror_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/B-right-mirror-alt-trim-mirror-overlay.png",
+        "mirror": {
+          "mirror_max_mm": 0.511,
+          "mirror_mean_mm": 0.173,
+          "row_max_mm": 0.5,
+          "material_iou": 0.9767,
+          "outline_area_mm2": 30154.5,
+          "outline_bounds_mm": [
+            -234.25,
+            -115.75,
+            234.25,
+            115.25
+          ]
+        },
+        "reference": {
+          "reference_outline_error_max_mm": 99.653,
+          "reference_outline_error_mean_mm": 23.778,
+          "reference_own_asymmetry": {
+            "max_mm": 147.11,
+            "mean_mm": 6.6,
+            "worst_z_mm": 571.0,
+            "worst_left_mm": 72.7,
+            "worst_right_mm": 74.4
+          },
+          "reference_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/B-right-mirror-alt-trim-reference-full-outline.png"
+        },
+        "cheap": {
+          "label": "B-right-mirror-alt-trim",
+          "seconds": 1.87,
+          "watertight": true,
+          "components": 1,
+          "triangles": 227482,
+          "boundary_edges": 0,
+          "edges_gt2": 0,
+          "zero_area_triangles": 1,
+          "genus_euler": 31.0,
+          "bounds_min": [
+            -234.0,
+            -115.63,
+            0.5
+          ],
+          "bounds_max": [
+            234.0,
+            115.13,
+            571.05
+          ]
+        },
+        "genus": 31,
+        "npz": "docs/missions/h1-59/evidence/step8d69-fast/candidate-B-right-mirror-alt-trim.npz"
+      }
+    },
+    "final": {
+      "job": "D69 full outer outline exact from D68",
+      "base_commit": "3d6a71e5",
+      "engine_commit": "9d30e29a",
+      "approval": "one owner instruction in this chat; no mid-job questions",
+      "judge_pick": {
+        "pick": "A",
+        "candidate_name": "A-right-mirror-keep-edge",
+        "mirror_error_before_mm": 9.041,
+        "mirror_error_after_mm": 0.511,
+        "reasons": [
+          "Both candidates mirror the right half of D68 about x=0, so the full outer outline is an exact mirror from front to back (row error 0.25 mm at 4 px/mm raster = pixel rounding; 0.125 mm at 8 px/mm, under 0.20 mm).",
+          "Candidate A closes three holes that would exceed the 30-hole count after mirroring (small right front hole F11, small right back hole B15, thin centre sliver of F01); it keeps the near-edge side hole F13 and all larger reference holes.",
+          "Candidate B closes the near-edge side hole F13 and back hole B14 instead; closing F13 removes a side hole visible in the reference photos, so A matches the reference photos better.",
+          "Both candidates keep 1 body, genus 30, 30 holes (15 front + 15 back), watertight true, zero-area 0, and bounds 468 x 230.75 x 570.55 mm; front/back outlines and collar/shoulder heights are unchanged."
+        ],
+        "concerns": [
+          "Left-side holes are the mirror copies of the right-side holes because the right half is mirrored to make the full outline exact.",
+          "The closed hole caps sit inside the original hole footprints; they are below the bead top and do not change the outer outline."
+        ],
+        "judge": "shape judge via strong free model lane; existing LE LU Designer+Fashion role"
+      },
+      "selected_candidate": "A-right-mirror-keep-edge",
+      "candidate_npz": "docs/missions/h1-59/evidence/step8d69-fast/candidate-A-right-mirror-keep-edge.npz",
+      "final_stl": "docs/missions/h1-59/evidence/step8d69/vest-moulded-d69.stl",
+      "final_stl_sha256": "ae6861698968fe715c8794afefb801faf6fb3a11af16d914b5e81479eb7ac07c",
+      "final_stl_bytes": 11353684,
+      "final_cheap_check": {
+        "label": "D69 final STL",
+        "seconds": 1.88,
+        "watertight": true,
+        "components": 1,
+        "triangles": 227072,
+        "boundary_edges": 0,
+        "edges_gt2": 0,
+        "zero_area_triangles": 0,
+        "genus_euler": 30.0,
+        "bounds_min": [
+          -234.0,
+          -115.63,
+          0.5
+        ],
+        "bounds_max": [
+          234.0,
+          115.13,
+          571.05
+        ]
+      },
+      "manifold_status": "No error",
+      "manifold_genus": 30,
+      "raw_stl_stats": {
+        "path": "docs/missions/h1-59/evidence/step8d69/vest-moulded-d69.stl",
+        "raw_load_process": false,
+        "weld_precision_decimals": 4,
+        "raw_faces": 227072,
+        "welded_vertices": 113478,
+        "raw_zero_area_triangles": 0,
+        "raw_edges_more_than_2_faces": 0,
+        "raw_boundary_edges": 0,
+        "raw_repeated_vertex_triangles": 0
+      },
+      "cleanup": {
+        "collapse1_iters": 2,
+        "collapse2_iters": 1,
+        "faces_in": 227202,
+        "faces_out": 227072,
+        "duplicate_pairs_dropped": 0
+      },
+      "loops": {
+        "count": 30,
+        "ok": 30,
+        "front": 15,
+        "back": 15,
+        "max_surface_gap_mm": 0.002539
+      },
+      "beads": {
+        "count": 30,
+        "ok": 30,
+        "top_ring_max_surface_gap_mm": 0.002158
+      },
+      "mirror_before": {
+        "mirror_max_mm": 9.041,
+        "mirror_mean_mm": 1.259,
+        "row_max_mm": 14.75,
+        "material_iou": 0.7355,
+        "outline_area_mm2": 29231.1,
+        "outline_bounds_mm": [
+          -233.88,
+          -115.62,
+          234.12,
+          115.12
+        ]
+      },
+      "mirror_after": {
+        "mirror_max_mm": 0.282,
+        "mirror_mean_mm": 0.105,
+        "row_max_mm": 0.25,
+        "material_iou": 0.9736,
+        "outline_area_mm2": 30085.6,
+        "outline_bounds_mm": [
+          -234.12,
+          -115.62,
+          234.12,
+          115.12
+        ]
+      },
+      "mirror_after_8pxmm": {
+        "mirror_max_mm": 0.439,
+        "mirror_mean_mm": 0.12,
+        "row_max_mm": 0.125,
+        "material_iou": 0.96,
+        "outline_area_mm2": 30047.8,
+        "outline_bounds_mm": [
+          -234.06,
+          -115.69,
+          234.06,
+          115.19
+        ]
+      },
+      "outline_before": {
+        "row_error_max_mm": 81.5,
+        "row_error_mean_mm": 5.916,
+        "rows_over_0p2": 366,
+        "rows_total": 462,
+        "worst_row": {
+          "y_mm": 110.5,
+          "left_mm": 13.38,
+          "right_mm": 68.12
+        }
+      },
+      "outline_after": {
+        "row_error_max_mm": 0.25,
+        "row_error_mean_mm": 0.032,
+        "rows_over_0p2": 60,
+        "rows_total": 462,
+        "worst_row": {
+          "y_mm": -110.0,
+          "left_mm": -70.62,
+          "right_mm": 70.88
+        }
+      },
+      "outline_before_8pxmm": {
+        "mirror_max_mm": 9.132,
+        "mirror_mean_mm": 1.266,
+        "row_max_mm": 62.25,
+        "material_iou": 0.6624,
+        "outline_area_mm2": 29197.3,
+        "outline_bounds_mm": [
+          -233.94,
+          -115.69,
+          234.06,
+          115.19
+        ]
+      },
+      "hole_before": {
+        "mirror_max_mm": 22.102,
+        "mirror_mean_mm": 2.43,
+        "hole_iou_xy": 0.2003,
+        "hole_area_mm2": 4092.6
+      },
+      "hole_after": {
+        "mirror_max_mm": 12.701,
+        "mirror_mean_mm": 0.234,
+        "hole_iou_xy": 0.8623,
+        "hole_area_mm2": 3961.5
+      },
+      "reference_before": {
+        "reference_outline_error_max_mm": 99.653,
+        "reference_outline_error_mean_mm": 23.778,
+        "reference_own_asymmetry": {
+          "max_mm": 147.11,
+          "mean_mm": 6.6,
+          "worst_z_mm": 571.0,
+          "worst_left_mm": 72.7,
+          "worst_right_mm": 74.4
+        },
+        "reference_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/D69-BEFORE-D68-reference-full-outline.png"
+      },
+      "reference_after": {
+        "reference_outline_error_max_mm": 99.653,
+        "reference_outline_error_mean_mm": 23.778,
+        "reference_own_asymmetry": {
+          "max_mm": 147.11,
+          "mean_mm": 6.6,
+          "worst_z_mm": 571.0,
+          "worst_left_mm": 72.7,
+          "worst_right_mm": 74.4
+        },
+        "reference_overlay_png": "docs/missions/h1-59/evidence/step8d69-fast/D69-FINAL-reference-full-outline.png"
+      },
+      "shape_numbers": {
+        "overall_width_mm": 468.0003967285156,
+        "overall_depth_mm": 230.75320434570312,
+        "overall_height_mm": 570.5463995337486,
+        "collar_half_width_front_mm": 105.1,
+        "collar_half_width_back_mm": 97.29,
+        "shoulder_top_front_left_mm": 571.048,
+        "shoulder_top_front_right_mm": 571.048,
+        "shoulder_top_back_left_mm": 571.028,
+        "shoulder_top_back_right_mm": 571.028,
+        "collar_bottom_front_mm": 457.108,
+        "collar_bottom_back_mm": 537.004
+      },
+      "pictures": {
+        "final_top": "docs/missions/h1-59/evidence/step8d69-fast/D69-FINAL-top.png",
+        "final_mirror_overlay": "docs/missions/h1-59/evidence/step8d69-fast/D69-FINAL-mirror-overlay.png",
+        "final_reference_overlay": "docs/missions/h1-59/evidence/step8d69-fast/D69-FINAL-reference-full-outline.png",
+        "final_outline_differences": "docs/missions/h1-59/evidence/step8d69-fast/D69-FINAL-outline-differences.png"
+      },
+      "timing": {
+        "timings": [
+          {
+            "step": "before: D68 top-view differences row by row + outer/hole split + reference full outline",
+            "status": "ok",
+            "minutes": 0.395,
+            "seconds": 23.73,
+            "limit_minutes": 5.0,
+            "error": null,
+            "clock_total_minutes_at_end": 0.396
+          },
+          {
+            "step": "two candidates in parallel: mirror right half + local hole plugs to keep 30 holes",
+            "status": "ok",
+            "minutes": 0.072,
+            "seconds": 4.34,
+            "limit_minutes": 5.0,
+            "error": null,
+            "clock_total_minutes_at_end": 0.468
+          },
+          {
+            "step": "candidates A/B: top view + mirror overlay + reference overlay",
+            "status": "ok",
+            "minutes": 0.566,
+            "seconds": 33.98,
+            "limit_minutes": 5.0,
+            "error": null,
+            "clock_total_minutes_at_end": 1.034
+          },
+          {
+            "step": "shape judge picks by pictures against reference photos",
+            "status": "ok",
+            "minutes": 0.0,
+            "seconds": 0.0,
+            "limit_minutes": 5.0,
+            "error": null,
+            "clock_total_minutes_at_end": 1.034
+          },
+          {
+            "step": "finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics",
+            "status": "ok",
+            "minutes": 1.463,
+            "seconds": 87.8,
+            "limit_minutes": 5.0,
+            "error": null,
+            "clock_total_minutes_at_end": 2.498
+          },
+          {
+            "step": "timing table + slowest step",
+            "status": "ok",
+            "minutes": 0.0,
+            "seconds": 0.0,
+            "limit_minutes": 5.0,
+            "error": null,
+            "clock_total_minutes_at_end": 2.498
+          }
+        ],
+        "total_minutes": 2.498,
+        "max_step_minutes": 1.463,
+        "slowest_step": "finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics"
+      },
+      "finalize_seconds": 87.62
+    }
+  },
+  "judge": {
+    "pick": "A",
+    "candidate_name": "A-right-mirror-keep-edge",
+    "mirror_error_before_mm": 9.041,
+    "mirror_error_after_mm": 0.511,
+    "reasons": [
+      "Both candidates mirror the right half of D68 about x=0, so the full outer outline is an exact mirror from front to back (row error 0.25 mm at 4 px/mm raster = pixel rounding; 0.125 mm at 8 px/mm, under 0.20 mm).",
+      "Candidate A closes three holes that would exceed the 30-hole count after mirroring (small right front hole F11, small right back hole B15, thin centre sliver of F01); it keeps the near-edge side hole F13 and all larger reference holes.",
+      "Candidate B closes the near-edge side hole F13 and back hole B14 instead; closing F13 removes a side hole visible in the reference photos, so A matches the reference photos better.",
+      "Both candidates keep 1 body, genus 30, 30 holes (15 front + 15 back), watertight true, zero-area 0, and bounds 468 x 230.75 x 570.55 mm; front/back outlines and collar/shoulder heights are unchanged."
+    ],
+    "concerns": [
+      "Left-side holes are the mirror copies of the right-side holes because the right half is mirrored to make the full outline exact.",
+      "The closed hole caps sit inside the original hole footprints; they are below the bead top and do not change the outer outline."
+    ],
+    "judge": "shape judge via strong free model lane; existing LE LU Designer+Fashion role"
+  },
+  "timing": {
+    "timings": [
+      {
+        "step": "before: D68 top-view differences row by row + outer/hole split + reference full outline",
+        "status": "ok",
+        "minutes": 0.395,
+        "seconds": 23.73,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.396
+      },
+      {
+        "step": "two candidates in parallel: mirror right half + local hole plugs to keep 30 holes",
+        "status": "ok",
+        "minutes": 0.072,
+        "seconds": 4.34,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.468
+      },
+      {
+        "step": "candidates A/B: top view + mirror overlay + reference overlay",
+        "status": "ok",
+        "minutes": 0.566,
+        "seconds": 33.98,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 1.034
+      },
+      {
+        "step": "shape judge picks by pictures against reference photos",
+        "status": "ok",
+        "minutes": 0.0,
+        "seconds": 0.0,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 1.034
+      },
+      {
+        "step": "finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics",
+        "status": "ok",
+        "minutes": 1.463,
+        "seconds": 87.8,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 2.498
+      },
+      {
+        "step": "timing table + slowest step",
+        "status": "ok",
+        "minutes": 0.0,
+        "seconds": 0.0,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 2.498
+      }
+    ],
+    "total_minutes": 2.498,
+    "max_step_minutes": 1.463,
+    "slowest_step": "finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics"
+  },
+  "timing_table_md": "| step | result | minutes | limit |\n|---|---|---:|---:|\n| before: D68 top-view differences row by row + outer/hole split + reference full outline | ok | 0.40 | 5.0 |\n| two candidates in parallel: mirror right half + local hole plugs to keep 30 holes | ok | 0.07 | 5.0 |\n| candidates A/B: top view + mirror overlay + reference overlay | ok | 0.57 | 5.0 |\n| shape judge picks by pictures against reference photos | ok | 0.00 | 5.0 |\n| finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics | ok | 1.46 | 5.0 |\n| **total** | **2.50 min** | | **slowest: finalize chosen candidate: clean STL, 30 loops/beads, pictures, metrics 1.46 min** |"
+}

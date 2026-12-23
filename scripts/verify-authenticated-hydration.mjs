@@ -18,6 +18,20 @@
  *
  * Usage: SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... vite on :5210, then
  *        node scripts/verify-authenticated-hydration.mjs [url]
+ *
+ * THIS IS A LIVE INTEGRATION CHECK, NOT PART OF `npm test`.
+ * It legitimately needs a configured integration project and a dedicated
+ * E2E account (never the owner's). Nothing in the deterministic suite
+ * depends on either any more: identity, admission, persistence and
+ * engineering authorization are covered by tests/identity-independence,
+ * tests/lelu-session, tests/persistence-provider and
+ * tests/supabase-unavailable with local fixtures.
+ *
+ * EXIT CODES
+ *   0  every check passed against the live project
+ *   1  a check ran and failed
+ *   2  NOT RUN: no integration environment / fixture session is configured.
+ *      A caller must treat 2 as "not verified here", never as a pass.
  */
 
 import { readFileSync } from "node:fs";
@@ -29,7 +43,17 @@ const PROJECT_REF = "nrehsldbfxthspikaxvr";
 const CONVERSATION = "e2e-hydration-conversation";
 const EXPECTED = 1043;
 
-const session = JSON.parse(readFileSync(`${SC}/e2e-session.json`, "utf8"));
+let session;
+try {
+  session = JSON.parse(readFileSync(`${SC}/e2e-session.json`, "utf8"));
+} catch {
+  console.log(
+    `\nNOT RUN — this live integration check needs ${SC}/e2e-session.json (a dedicated E2E account, never the owner's) ` +
+      "and a dev server configured with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.\n" +
+      "Nothing was verified here. The deterministic suite (npm test) covers the same architecture without an account.",
+  );
+  process.exit(2);
+}
 
 let failures = 0;
 const check = (name, ok, note = "") => {

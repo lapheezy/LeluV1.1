@@ -1,0 +1,7 @@
+In plugins/runtimePersistence.ts, add one public method to the class RuntimeFileStore:
+
+  public keys(): string[]
+
+It must take no arguments, call this.load() first, and return the store's current keys as a sorted string array (Array.from(this.values.keys()).sort()). Here `values` is the private Map that already holds the raw values.
+
+Do not change any existing method, field, export or behaviour. Keep the file's existing formatting and comment style. This is a read-only accessor: it must not mutate the store or write the file.

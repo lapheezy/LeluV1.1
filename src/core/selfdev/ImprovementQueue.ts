@@ -19,6 +19,13 @@
  */
 
 import KvStore from "../storage/KvStore";
+import {
+  isActiveLifecycle,
+  lifecycleFromStatus,
+  sameTopic,
+  type ImprovementLifecycle,
+  type LifecycleEvent,
+} from "./ImprovementLifecycle";
 
 export type OpportunityKind =
   | "Bug"
@@ -43,6 +50,8 @@ export type ImprovementStatus =
   | "Failed"
   | "Blocked"
   | "Rejected"
+  /** No longer true: the capability changed after it was proposed (the reason is kept in `superseded`). */
+  | "Superseded"
   | "Rolled Back";
 
 /**
@@ -75,6 +84,7 @@ export const IMPROVEMENT_STATUS_LABELS: Record<ImprovementStatus, string> = {
   Failed: "Failed",
   Blocked: "Blocked",
   Rejected: "Rejected",
+  Superseded: "No longer needed",
   "Rolled Back": "Rolled back",
 };
 
@@ -151,8 +161,50 @@ export const IMPROVEMENT_STATUSES: ImprovementStatus[] = [
   "Failed",
   "Blocked",
   "Rejected",
+  "Superseded",
   "Rolled Back",
 ];
+
+export type ProposalOrigin =
+  | { kind: "self-study"; objectiveId: string; subject: string; cycle: number; fingerprint?: string }
+  | {
+      kind: "engineering-cognition";
+      findingId: string;
+      runId: string;
+      treeDigest: string;
+      confidence: "verified" | "observed" | "speculative";
+    };
+
+export type SelfStudyOrigin = Extract<ProposalOrigin, { kind: "self-study" }>;
+
+/** Narrow a proposal origin without asserting: self-study fields only exist there. */
+export function isSelfStudyOrigin(origin: ProposalOrigin | undefined): origin is SelfStudyOrigin {
+  return origin?.kind === "self-study";
+}
+
+/**
+ * What an implemented proposal actually did.
+ *
+ * A proposal that only says "Integrated" cannot be checked later: the
+ * evidence lived in a report, and the report drifted from the code. This
+ * record keeps the measured before/after, the files and their hashes, the
+ * checks that ran and their exit codes on the proposal itself, so the
+ * claim and its measurement travel together.
+ */
+export interface ImplementationRecord {
+  findingId: string;
+  /** The delivery commit, once one exists. */
+  commit?: string;
+  files: Array<{ path: string; beforeSha256: string | null; afterSha256: string }>;
+  detector: { metric: string; before: number; after: number };
+  criteria: Array<{ metric: string; before: number; after: number; target: number; met: boolean }>;
+  checks: Array<{ name: string; command: string; exitCode: number; expectation: string; met: boolean }>;
+  tests: Array<{ file: string; total: number; passed: number; failed: number }>;
+  behavior: Record<string, boolean | number | string>;
+  evidence: string[];
+  note?: string;
+  at: number;
+}
 
 export interface ImprovementProposal {
   id: string;
@@ -175,6 +227,8 @@ export interface ImprovementProposal {
   testPlan: string;
   created: number;
   updated: number;
+  /** Why it was closed as no longer true, and when (status Superseded). */
+  superseded?: { reason: string; at: number };
   /** Version-history id of the candidate snapshot, once developed. */
   candidateSnapshotId?: string;
   /** Rollback point (sandbox snapshot id) if this was rolled back. */
@@ -186,11 +240,29 @@ export interface ImprovementProposal {
   /** Earlier runs, newest last (bounded). */
   executions?: ProposalExecution[];
   /**
-   * Where the proposal came from, when it was not the opportunity detector
-   * or the user: a self-study conclusion carries the objective it concluded,
-   * so the chain study → conclusion → proposal can be followed back.
+   * The reconciled lifecycle — orthogonal to the workflow status. It answers
+   * "does this still describe the system?", which the status alone never
+   * could: an Integrated proposal and a limitation that has since been
+   * removed both had to sit in the active list.
    */
-  origin?: { kind: "self-study"; objectiveId: string; subject: string; cycle: number; fingerprint?: string };
+  lifecycle?: ImprovementLifecycle;
+  lifecycleReason?: string;
+  /** Set when another proposal supersedes this one (a duplicate, or done). */
+  supersededBy?: string;
+  /** When a run's own checks verified the improvement. */
+  verifiedAt?: number;
+  /** Every lifecycle transition, oldest first (bounded, append-only). */
+  history?: LifecycleEvent[];
+  /**
+   * Where the proposal came from, when it was not the opportunity detector
+   * or the user. A self-study conclusion carries the objective it concluded;
+   * an engineering-cognition finding carries the run, the finding id and the
+   * digest of the code it was measured from, so the chain
+   * inspection → finding → proposal can be followed back.
+   */
+  origin?: ProposalOrigin;
+  /** Measured results, once the change has been implemented and checked. */
+  implementation?: ImplementationRecord;
   /**
    * Gate 2: the owner's decision after seeing the implemented change.
    * "returned" means: address the feedback before anything else advances.
@@ -413,6 +485,11 @@ export default class ImprovementQueue {
     }
   }
 
+  /** Close a proposal that is no longer true (the capability it targeted changed), keeping the reason. */
+  public supersede(id: string, reason: string): void {
+    this.update(id, { status: "Superseded", superseded: { reason, at: Date.now() } });
+  }
+
   public update(id: string, patch: Partial<ImprovementProposal>): void {
     this.proposals = this.proposals.map((proposal) =>
       proposal.id === id ? { ...proposal, ...patch, updated: Date.now() } : proposal,
@@ -472,6 +549,35 @@ export default class ImprovementQueue {
     this.update(id, { status });
   }
 
+  /**
+   * Close the loop on a proposal with the results that were measured.
+   *
+   * Refuses when the proposal is not in the queue: an implementation record
+   * that is attached to nothing would read as done while the queue still
+   * shows it pending.
+   */
+  public recordImplementation(
+    id: string,
+    implementation: ImplementationRecord,
+    status: ImprovementStatus = "Integrated",
+  ): boolean {
+    const proposal = this.get(id);
+    if (!proposal) return false;
+    const event: LifecycleEvent = {
+      at: implementation.at,
+      from: lifecycleFromStatus(proposal.status),
+      to: lifecycleFromStatus(status),
+      reason: `Implemented and measured: ${implementation.criteria.filter((criterion) => criterion.met).length}/${implementation.criteria.length} criteria met.`,
+      evidence: implementation.evidence.join(" · ").slice(0, 1000),
+    };
+    this.update(id, {
+      implementation,
+      status,
+      history: [...(proposal.history ?? []), event].slice(-16),
+    });
+    return true;
+  }
+
   public remove(id: string): void {
     this.proposals = this.proposals.filter((proposal) => proposal.id !== id);
     this.persist();
@@ -481,21 +587,51 @@ export default class ImprovementQueue {
     return this.proposals.filter((proposal) => proposal.status === status);
   }
 
+  /**
+   * Open work: still describes the system, not already finished, and not
+   * retired as a superseded recommendation or a historical record.
+   */
   public open(): ImprovementProposal[] {
-    return this.proposals.filter((proposal) =>
-      !["Integrated", "Rejected", "Rolled Back"].includes(proposal.status),
-    );
+    return this.proposals.filter((proposal) => {
+      if (!isActiveLifecycle(proposal.lifecycle)) return false;
+      /* Reopened work is actionable again even though its last recorded
+         workflow status is still the one it was completed with. */
+      if (proposal.lifecycle === "Reopened") return true;
+      return !["Integrated", "Recorded", "Rejected", "Rolled Back"].includes(proposal.status);
+    });
   }
 
-  /** Whether an open proposal already covers a similar title — used by
-      the opportunity detector to avoid duplicates. */
+  /** The same set as `open()`, named for what it is. */
+  public active(): ImprovementProposal[] {
+    return this.open();
+  }
+
+  /**
+   * Whether an active proposal already covers the same work. Compared by
+   * topic, not by a prefix: "Add reusable agent workflows" and "Build
+   * reusable workflows for agents" are one recommendation, not two.
+   */
   public hasOpenSimilar(title: string): boolean {
-    const key = title.toLowerCase().slice(0, 28);
-    return this.proposals.some(
-      (proposal) =>
-        !["Integrated", "Rejected", "Rolled Back"].includes(proposal.status) &&
-        proposal.title.toLowerCase().includes(key),
-    );
+    return this.open().some((proposal) => sameTopic(proposal.title, title));
+  }
+
+  /** Apply a reconciled lifecycle patch, preserving its history. */
+  public applyLifecycle(id: string, patch: Partial<ImprovementProposal>): void {
+    this.update(id, patch);
+  }
+
+  /** Historical records, retired but never deleted. */
+  public archived(): ImprovementProposal[] {
+    return this.proposals.filter((proposal) => !this.open().includes(proposal));
+  }
+
+  public lifecycleCounts(): Record<string, number> {
+    const counts: Record<string, number> = {};
+    for (const proposal of this.proposals) {
+      const key = proposal.lifecycle ?? "Unreconciled";
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
   }
 
   public statusCounts(): Record<ImprovementStatus, number> {

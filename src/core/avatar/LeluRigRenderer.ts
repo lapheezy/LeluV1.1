@@ -115,6 +115,5 @@ export default class LeluRigRenderer {
     const gl = this.gl;
     gl.deleteTexture(this.texture);
     gl.deleteProgram(this.program);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }

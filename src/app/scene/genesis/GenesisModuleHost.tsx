@@ -25,6 +25,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExt
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
 import WorkspaceBar from "./layout/WorkspaceBar";
+import { workspaceBarVisibility } from "./layout/workspaceBarVisibility";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
@@ -63,6 +64,14 @@ export type ModuleRenderer = (props: { onClose: () => void }) => ReactNode;
 export type ModuleRenderers = Record<string, ModuleRenderer | undefined>;
 
 const CHROME_HEIGHT = 40;
+/**
+ * A phone sheet's title bar is 8 px taller than a desktop window's.
+ *
+ * It carries the dial: the 44 px touch target the whole interface uses does
+ * not fit in 40 px, and a control squeezed to 36 px would be a smaller target
+ * on the one surface where a finger is the only input.
+ */
+const PHONE_CHROME_HEIGHT = 48;
 // Large enough for a finger: the resize grip must be reachable on iPhone.
 const RESIZE_HANDLE = 28;
 const MIN_WIDTH = 280;
@@ -644,7 +653,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       style={{
-        height: CHROME_HEIGHT,
+        height: compactScreen ? PHONE_CHROME_HEIGHT : CHROME_HEIGHT,
         display: "flex",
         alignItems: "center",
         gap: 8,
@@ -668,6 +677,23 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
         title={`status: ${mod.status}`}
         style={{ width: 6, height: 6, borderRadius: 999, background: STATUS_DOT[mod.status] ?? "#64748b", boxShadow: `0 0 6px ${STATUS_DOT[mod.status] ?? "#64748b"}` }}
       />
+      {/*
+        THE CONVERSATION'S RESERVED NAVIGATION SLOT.
+
+        On a phone a conversation is the whole screen: its composer, its
+        microphone, its send control and the keyboard own the bottom edge. So
+        the one dial is mounted HERE — 40 px the title bar keeps free — instead
+        of floating over those controls, and instead of disappearing while a
+        conversation is open (WP15 §3). SpatialNav portals into this element
+        (home/SpatialNav `slotMode`).
+      */}
+      {compactScreen ? (
+        <span
+          className="lelu-module-nav-slot"
+          data-lelu-nav-slot
+          style={{ width: 44, height: PHONE_CHROME_HEIGHT, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+        />
+      ) : null}
       {compactScreen ? (
         // On a phone a module is the whole screen; the chat waits underneath
         // and this brings it back in one tap. The module keeps running
@@ -685,6 +711,10 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
           <span aria-hidden>◎</span> Chat
         </button>
       ) : null}
+      {/* Pin, minimize and expand are desk affordances: a phone sheet is the
+          screen, and the space they took is the navigation's now. */}
+      {compactScreen ? null : (
+      <>
       <button
         type="button"
         title={pinned ? "Unpin — auto-arrange may tile it again" : "Pin — keep this window where it is"}
@@ -703,6 +733,8 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       </button>
       <button type="button" title="Minimize — keeps running" aria-label={`Minimize ${label}`} onClick={() => minimizeModule(id)} style={controlButton}>—</button>
       <button type="button" title={isExpanded ? "Restore window" : "Expand"} aria-label={isExpanded ? "Restore" : "Expand"} onClick={() => (isExpanded ? setModulePresentation(id, "inline") : expandModule(id))} style={controlButton}>{isExpanded ? "⊡" : "⤢"}</button>
+      </>
+      )}
       <button type="button" title="Close" aria-label={`Close ${label}`} onClick={() => closeModule(id)} style={controlButton}>✕</button>
     </div>
   );
@@ -974,6 +1006,10 @@ export default function GenesisModuleHost({
   const floating = entries.filter(([id, m]) =>
     (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
   );
+  // Minimized modules are still-running windows; the bar holds their tabs.
+  // Counting them here is the P3 fix: a sole minimized window must not hide
+  // the WorkspaceBar until another window opens.
+  const minimizedIds = entries.filter(([, m]) => m.presentation === "minimized").map(([id]) => id);
   const labelOf = (id: string) => labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id;
   const glyphOf = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.glyph ?? (conversationIdOf(id) ? "◍" : "◈");
 
@@ -1012,7 +1048,7 @@ export default function GenesisModuleHost({
         : universeDesktop
           ? { top: 84, left: 16, right: 16, bottom: 64 }
           // The home dock owns the bottom ~84px; the workspace bar sits above it.
-          : { top: 64, left: 96, right: 16, bottom: 148 },
+          : { top: 64, left: 96, right: 16, bottom: 172 }, // the window bar now sits above the dial (108px + its 44px)
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [floatKey, viewport.width, viewport.height, steward.mode, steward.focusId, steward.focusIds, steward.needs, universeOpen, layoutVersion]);
@@ -1034,6 +1070,12 @@ export default function GenesisModuleHost({
   const zBase = universeOpen ? CHAT_WINDOW_Z : APP_WINDOW_Z;
   const tabbed = new Set(plan.tabs);
   const shownIds = Object.keys(plan.placements);
+  const barView = workspaceBarVisibility({
+    compact: plan.compact,
+    layout: plan.layout,
+    floatingCount: floating.length,
+    minimizedCount: minimizedIds.length,
+  });
   const bar = (
     <WorkspaceBar
       compact={plan.compact}
@@ -1064,13 +1106,18 @@ export default function GenesisModuleHost({
             placement={plan.placements[id]}
             folded={tabbed.has(id) || !plan.placements[id]}
             zBase={zBase}
-            sheetBar={plan.compact ? bar : undefined}
+            sheetBar={barView.sheetCarried ? bar : undefined}
           />
         );
       })}
 
-      {/* Desktop: the workspace bar floats under the windows' work area. */}
-      {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "50%", bottom: universeOpen ? "calc(12px + env(safe-area-inset-bottom, 0px))" : "calc(92px + env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", pointerEvents: "auto", maxWidth: "calc(100vw - 24px)" }}>{bar}</div> : null}
+      {/* Desktop: the workspace bar floats under the windows' work area — and stays
+          visible when only minimized tabs remain (P3 fix: sole minimized window). */}
+      {barView.desktopFixed ? <div data-testid="workspace-bar-fixed" style={{ position: "fixed", zIndex: zBase + (floating.length || minimizedIds.length) + 2, left: "calc(50% + 64px)", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto", maxWidth: "calc(50vw - 76px)" }}>{bar}</div> : null}
+      {/* Phone: several windows in split/tile, or only minimized tabs left (no sheet to carry the bar). */}
+      {plan.compact && barView.compactFixed ? (
+        <div data-phone-multi-bar data-testid="workspace-bar-fixed" style={{ position: "fixed", zIndex: zBase + (floating.length || minimizedIds.length) + 3, left: 0, right: 0, top: "calc(4px + env(safe-area-inset-top, 0px))", display: "flex", justifyContent: "center", pointerEvents: "auto" }}>{bar}</div>
+      ) : null}
 
       {/* Minimized windows are tabs in the workspace bar (still running). */}
     </>

@@ -1,0 +1,579 @@
+{
+  "step": "D65",
+  "pass": true,
+  "exit_code": 0,
+  "assembly": {
+    "label": "assembly",
+    "path": "docs/missions/h1-59/evidence/step8d65/vest-assembly-d65.stl",
+    "sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+    "bodies": 31,
+    "beads": 30,
+    "expect_bodies": 31,
+    "expect_beads": 30,
+    "body_checks": [
+      {
+        "name": "shell",
+        "vertices": 319603,
+        "faces": 639322,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 627647.3518,
+        "volume_mm3": 406271.3217
+      },
+      {
+        "name": "bead_01",
+        "vertices": 1496,
+        "faces": 2992,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 6535.9203,
+        "volume_mm3": 3560.7359
+      },
+      {
+        "name": "bead_02",
+        "vertices": 1020,
+        "faces": 2040,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 3720.0822,
+        "volume_mm3": 2028.624
+      },
+      {
+        "name": "bead_03",
+        "vertices": 880,
+        "faces": 1760,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 3370.1728,
+        "volume_mm3": 1837.7353
+      },
+      {
+        "name": "bead_04",
+        "vertices": 808,
+        "faces": 1616,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 3756.7892,
+        "volume_mm3": 2044.4322
+      },
+      {
+        "name": "bead_05",
+        "vertices": 792,
+        "faces": 1584,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 3287.8613,
+        "volume_mm3": 1790.6019
+      },
+      {
+        "name": "bead_06",
+        "vertices": 764,
+        "faces": 1528,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 3303.6369,
+        "volume_mm3": 1799.6114
+      },
+      {
+        "name": "bead_07",
+        "vertices": 684,
+        "faces": 1368,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 3166.0249,
+        "volume_mm3": 1719.7198
+      },
+      {
+        "name": "bead_08",
+        "vertices": 624,
+        "faces": 1248,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2702.9744,
+        "volume_mm3": 1473.2648
+      },
+      {
+        "name": "bead_09",
+        "vertices": 580,
+        "faces": 1160,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2574.0512,
+        "volume_mm3": 1401.9146
+      },
+      {
+        "name": "bead_10",
+        "vertices": 564,
+        "faces": 1128,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2258.9349,
+        "volume_mm3": 1231.0925
+      },
+      {
+        "name": "bead_11",
+        "vertices": 564,
+        "faces": 1128,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2604.1561,
+        "volume_mm3": 1418.4806
+      },
+      {
+        "name": "bead_12",
+        "vertices": 536,
+        "faces": 1072,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2315.5332,
+        "volume_mm3": 1260.8117
+      },
+      {
+        "name": "bead_13",
+        "vertices": 520,
+        "faces": 1040,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2449.0225,
+        "volume_mm3": 1334.8195
+      },
+      {
+        "name": "bead_14",
+        "vertices": 504,
+        "faces": 1008,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2813.7251,
+        "volume_mm3": 1533.1989
+      },
+      {
+        "name": "bead_15",
+        "vertices": 480,
+        "faces": 960,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2103.9631,
+        "volume_mm3": 1146.6211
+      },
+      {
+        "name": "bead_16",
+        "vertices": 452,
+        "faces": 904,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2424.1651,
+        "volume_mm3": 1303.1878
+      },
+      {
+        "name": "bead_17",
+        "vertices": 372,
+        "faces": 744,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2007.1959,
+        "volume_mm3": 1093.8716
+      },
+      {
+        "name": "bead_18",
+        "vertices": 344,
+        "faces": 688,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1386.7337,
+        "volume_mm3": 755.876
+      },
+      {
+        "name": "bead_19",
+        "vertices": 320,
+        "faces": 640,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 2168.1533,
+        "volume_mm3": 1181.9016
+      },
+      {
+        "name": "bead_20",
+        "vertices": 316,
+        "faces": 632,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1431.5746,
+        "volume_mm3": 780.5247
+      },
+      {
+        "name": "bead_21",
+        "vertices": 312,
+        "faces": 624,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1279.2915,
+        "volume_mm3": 696.3704
+      },
+      {
+        "name": "bead_22",
+        "vertices": 300,
+        "faces": 600,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1453.6002,
+        "volume_mm3": 791.029
+      },
+      {
+        "name": "bead_23",
+        "vertices": 296,
+        "faces": 592,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1513.4473,
+        "volume_mm3": 825.3802
+      },
+      {
+        "name": "bead_24",
+        "vertices": 288,
+        "faces": 576,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1295.3016,
+        "volume_mm3": 706.0501
+      },
+      {
+        "name": "bead_25",
+        "vertices": 264,
+        "faces": 528,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1111.3721,
+        "volume_mm3": 603.2742
+      },
+      {
+        "name": "bead_26",
+        "vertices": 244,
+        "faces": 488,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 995.9683,
+        "volume_mm3": 543.1868
+      },
+      {
+        "name": "bead_27",
+        "vertices": 204,
+        "faces": 408,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 975.4622,
+        "volume_mm3": 522.319
+      },
+      {
+        "name": "bead_28",
+        "vertices": 192,
+        "faces": 384,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 1586.3101,
+        "volume_mm3": 860.2967
+      },
+      {
+        "name": "bead_29",
+        "vertices": 176,
+        "faces": 352,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 736.9042,
+        "volume_mm3": 401.9247
+      },
+      {
+        "name": "bead_30",
+        "vertices": 172,
+        "faces": 344,
+        "watertight": true,
+        "winding_consistent": true,
+        "boundary_edges": 0,
+        "edges_more_than_2_faces": 0,
+        "zero_area_triangles": 0,
+        "area_mm2": 621.6818,
+        "volume_mm3": 339.0936
+      }
+    ],
+    "raw": {
+      "path": "docs/missions/h1-59/evidence/step8d65/vest-assembly-d65.stl",
+      "raw_load_process": false,
+      "weld_precision_decimals": 4,
+      "raw_faces": 669458,
+      "welded_vertices": 334671,
+      "raw_zero_area_triangles": 0,
+      "raw_edges_more_than_2_faces": 0,
+      "raw_boundary_edges": 0,
+      "raw_repeated_vertex_triangles": 0
+    },
+    "all_watertight": true,
+    "all_zero_boundary": true,
+    "all_zero_nonmanifold": true,
+    "all_zero_area": true,
+    "raw_clean": true,
+    "pass": true
+  },
+  "gaps": [
+    {
+      "id": "F01",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F02",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F03",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F04",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F05",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F06",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F07",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F08",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F09",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F10",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F11",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F12",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F13",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F14",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "F15",
+      "panel": "front",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B01",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B02",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B03",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B04",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B05",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B06",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B07",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B08",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B09",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B10",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B11",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B12",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B13",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B14",
+      "panel": "back",
+      "gap_mm": 0.0
+    },
+    {
+      "id": "B15",
+      "panel": "back",
+      "gap_mm": 0.0
+    }
+  ],
+  "gap_max_mm": 0.0,
+  "checks": {
+    "bodies_31": true,
+    "beads_30": true,
+    "all_bodies_watertight": true,
+    "all_bodies_zero_boundary": true,
+    "all_bodies_zero_nonmanifold": true,
+    "all_bodies_zero_area": true,
+    "raw_assembly_clean": true,
+    "gaps_30_le_0_05": true,
+    "bead_volumes_ge_100": true,
+    "bead_bead_ge_1mm": true,
+    "bead_bounds_ok": true
+  },
+  "refuse": {
+    "path": "docs/missions/h1-59/evidence/step8d65/beads-d65.stl",
+    "bodies": 30,
+    "exit_code": 2,
+    "reasons": [
+      "component_count 30 (need 31)"
+    ]
+  }
+}

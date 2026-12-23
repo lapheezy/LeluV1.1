@@ -1,0 +1,2 @@
+885d8584958961e3de5e4b061d2a95ade1e5668c26cbca14b99f4f4d72aee87c  src/app/scene/genesis/GenesisCore.tsx (WP02)
+d77ec6342a3d605e154663ec93b023b28a6ddc359b702bc738ac8d6e5637390f  src/core/storage/KvStore.ts (WP02)

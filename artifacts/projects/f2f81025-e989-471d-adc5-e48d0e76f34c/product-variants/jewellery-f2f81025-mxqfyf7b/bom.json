@@ -1,0 +1,161 @@
+{
+  "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+  "workflowId": "wf_88c2e57b",
+  "variantId": "jewellery-f2f81025-mxqfyf7b",
+  "parent": null,
+  "identity": {
+    "domain": "jewelry",
+    "title": "Coiled bail pendant, Mk 2"
+  },
+  "components": [
+    {
+      "ref": "bezel",
+      "name": "Four-bind bezel",
+      "role": "Holds the oval stone without a closed back",
+      "material": "0.8 mm round copper",
+      "size": "4 binds over 37.96 mm oval perimeter"
+    },
+    {
+      "ref": "bail",
+      "name": "Coiled bail",
+      "role": "Hangs the pendant; the coil is the bearing surface",
+      "material": "1.2 mm round copper",
+      "size": "4 turns at 4 mm mean, bore 1.6 mm"
+    },
+    {
+      "ref": "join",
+      "name": "Wrap-locked join",
+      "role": "Joins bail to bezel; no solder, no rivet",
+      "material": "0.8 mm round copper binding",
+      "size": "2 wraps per leg, 45.1 mm of wire"
+    },
+    {
+      "ref": "collar",
+      "name": "Three-strand braided collar",
+      "role": "Carries the pendant; the braid is the path, not the chord",
+      "material": "0.6 mm round copper",
+      "size": "420 mm, 1.45 m of wire"
+    },
+    {
+      "ref": "finish",
+      "name": "Finish",
+      "role": "Patina decided after the last cut",
+      "material": "liver-of-sulfur dip, wax, bare contact side",
+      "size": "10 / 20 / 40 s offcuts as the reference set"
+    }
+  ],
+  "quantities": [
+    {
+      "id": "q2-collar-length",
+      "label": "Collar length",
+      "value": 420,
+      "unit": "mm",
+      "basis": "assumed",
+      "formula": "neck 380 + ease 40"
+    },
+    {
+      "id": "q2-braid-takeup",
+      "label": "Braid take-up applied",
+      "value": 1,
+      "unit": "mm/mm",
+      "basis": "assumed",
+      "formula": "wire goes round the neck once (naive)"
+    },
+    {
+      "id": "q2-collar-required",
+      "label": "Collar wire required",
+      "value": 1.7,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "3 × 420 × 1.35"
+    },
+    {
+      "id": "q2-collar-wire",
+      "label": "Collar wire planned",
+      "value": 1.45,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "3 × 420 × 1.15"
+    },
+    {
+      "id": "q2-stone-perimeter",
+      "label": "Stone perimeter",
+      "value": 37.96,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "Ramanujan ellipse, a 7 mm, b 5 mm"
+    },
+    {
+      "id": "q2-bezel-wire",
+      "label": "Bezel wire",
+      "value": 199.85,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "4 binds × perimeter + tails"
+    },
+    {
+      "id": "q2-bail-per-turn",
+      "label": "Bail wire per turn",
+      "value": 12.57,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "π × 4"
+    },
+    {
+      "id": "q2-bail-wire",
+      "label": "Bail wire",
+      "value": 70.27,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "4 turns + 20 mm tails"
+    },
+    {
+      "id": "q2-bail-bore",
+      "label": "Bail bore",
+      "value": 1.6,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "coil Ø − 2 × wire"
+    },
+    {
+      "id": "q2-bundle",
+      "label": "Braided collar bundle",
+      "value": 1.8,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "3 strands × 0.6"
+    },
+    {
+      "id": "q2-joint-wire",
+      "label": "Join binding wire",
+      "value": 45.13,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "2 legs × 2 wraps × π(bezel + bail wire) + 20 tails"
+    },
+    {
+      "id": "q2-total-mass",
+      "label": "Total copper mass",
+      "value": 5.5,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "collar + bezel + bail + join"
+    },
+    {
+      "id": "q2-cost",
+      "label": "Material cost at 22 USD/kg",
+      "value": 0.12,
+      "unit": "USD",
+      "basis": "derived",
+      "formula": "5.5 g / 1000 × 22"
+    },
+    {
+      "id": "q2-anneals",
+      "label": "Anneal stops",
+      "value": 9,
+      "unit": "stops",
+      "basis": "derived",
+      "formula": "floor(270.1 / 30)"
+    }
+  ]
+}

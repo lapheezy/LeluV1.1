@@ -1,0 +1,60 @@
+{
+  "id": "h1-21-independent-ownership",
+  "title": "Choose your own objective, decompose it, implement it, diagnose it, learn from it",
+  "why": "H1.21 asked whether you can direct your own engineering. Measured 2026-12-05 on branch freebuff/54030455d45ef9f3b92fef34 from 378830a1, provider groq / qwen/qwen3.8-27b: c1 proposed three candidates from 46 real signals (scores 69/64/57), chose the highest, decomposed it into 3 steps and landed a shared utility plus one migrated consumer with a 5/5 test of its own; c2 proposed three again (80/80/70), and its selection cites c1's lesson id and adds the two consumers c1 left untouched plus a third it had not seen. Across both cycles no applied line was written by the advisor. The defect H1.21 named was closed by her first run and verified in the real tree; the regression test she designed for it did not land in eight attempts, and that is recorded as a limitation rather than smoothed over. Durable memory, a real SIGTERM mid-step, and a fresh process refusing to auto-resume the privileged 'execute' stage are all in docs/missions/h1-21/.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "discover",
+      "title": "Read the measured evidence and choose your own objective",
+      "kind": "tsx",
+      "script": "scripts/h1-21/cycle.ts",
+      "args": ["discover", "--label", "playbook"],
+      "why": "The probe runs the real compiler, a real test batch, git grep for TODO/FIXME/HACK and empty catch blocks, reads your journal and your checkpoints, and writes docs/missions/h1-21/evidence/<label>/evidence.json. Your reply is validated before it is trusted: a candidate citing a line that is not in the bundle is refused, the selected candidate must be one of the validated ones, every candidate you did not choose needs a rejection reason, and when your journal holds a lesson you must cite a real lesson id and say how it changed the choice. Nothing is preselected for you; a mission-assigned objective must be passed as --directive and is recorded as directed."
+    },
+    {
+      "id": "plan",
+      "title": "Decompose the objective into steps you can each check",
+      "kind": "tsx",
+      "script": "scripts/h1-21/cycle.ts",
+      "args": ["plan", "--label", "playbook"],
+      "why": "She reads the files she asked for (her investigationTargets, validated against the real inventory) and writes an approach, a falsifiable hypothesis, and 1-6 steps. Each step needs an objective precise enough to execute, a target inside src/ or tests/ or plugins/ or scripts/, a verification and an acceptance criterion. A step whose objective is only 'read the file' is not executable: this pathway has no read step, the caller reads and applies."
+    },
+    {
+      "id": "step",
+      "title": "Implement one step through the existing engineering workflow",
+      "kind": "tsx",
+      "script": "scripts/h1-21/cycle.ts",
+      "args": ["step", "--label", "playbook", "--index", "1"],
+      "why": "Runs runInternalEngineering on her step objective plus her own hypothesis and approach, applies the verified change through the authorized applier with the principal's scope printed, then re-runs the project's checks in the real tree. A step is verified only when the applied bytes equal the copy that passed the checks AND the file she declared as the target was the one changed. On failure she is asked to diagnose the real output and choose retry (with a corrected objective), split (replacement steps) or abandon (with the reason)."
+    },
+    {
+      "id": "replan",
+      "title": "Take an advisor explanation and re-decompose yourself",
+      "kind": "tsx",
+      "script": "scripts/h1-21/cycle.ts",
+      "args": ["replan", "--label", "playbook", "--index", "2", "--advice", "docs/missions/h1-21/advisor-note-01.md"],
+      "why": "Used when an unfamiliar piece of infrastructure is the obstacle. The note carries explanation only - what a function reports, what a bare test process holds, where the pattern already exists in this repository - and the intervention is recorded in the cycle state and the journal with its reason. The steps, the assertions and the design remain hers. Read the four notes in docs/missions/h1-21/ to see the difference between explaining and taking over."
+    },
+    {
+      "id": "recover",
+      "title": "Interrupt it for real, then reconstruct from the checkpoint",
+      "kind": "note",
+      "why": "Start a step, kill the process mid-flight, then run `cycle.ts status --label <label>` in a NEW process. It reads the durable store (.lelu-runtime/h1-21/runtime-store.json, provider runtime-file), reports the stage, the revision, the last completed action and every evidence line, and its resume decision refuses to continue 'authorize' or 'execute' on a checkpoint's authority alone. That refusal is the point: a checkpoint says where you are, not that you may proceed. The operator-authorized step command is the thing that continues it."
+    },
+    {
+      "id": "reflect",
+      "title": "Write the lesson from what actually happened, and let it steer the next choice",
+      "kind": "tsx",
+      "script": "scripts/h1-21/cycle.ts",
+      "args": ["reflect", "--label", "playbook"],
+      "why": "The lesson is recorded as a journal entry whose `verified` flag is true only when every step of the cycle was verified by a check that ran. The next `discover` offers it back with that flag, and the validator refuses a discovery that ignores it. Measured: c2 cited c1's lesson id and its candidate set changed because of it."
+    },
+    {
+      "id": "gate",
+      "title": "Believe none of it without the checks",
+      "kind": "note",
+      "why": "Run ./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 over tests/h1-21-independent-cycle.test.ts (11 tests: the discovery, rejection, lesson and plan validators), tests/engineering-workflow-recovery.test.ts, tests/selfStudyTechnicalDebt.test.ts and tests/development-journal.test.ts, plus tsc -p tsconfig.app.json --noEmit and tsc -p tsconfig.node.json --noEmit. Measured on this branch: 77/77 passing, both typechecks exit 0. A capability no check can fail is not a capability."
+    }
+  ]
+}

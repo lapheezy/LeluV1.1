@@ -1,0 +1,50 @@
+{
+  "kind": "agent-supervision-manifest",
+  "runId": "wf_bbc91d98",
+  "recordId": "wf_bbc91d98",
+  "projectId": "68cb4e49-d93d-4c79-b739-8a42870d0205",
+  "agent": {
+    "id": "3871ab6e-caaf-40f9-8bf4-eb164bc0c571",
+    "name": "Designer",
+    "templateId": "designer",
+    "capabilityScope": [
+      "core",
+      "creative",
+      "product",
+      "flagship"
+    ]
+  },
+  "provider": "Groq",
+  "model": "openai/gpt-oss-120b",
+  "task": "Designer task for project 68cb4e49-d93d-4c79-b739-8a42870d0205: design the Slime Vest garment product package for this project. Use the flagship_product tool (Flagship Product Package) for product slime-vest with projectId 68cb4e49-d93d-4c79-b739-8a42870d0205; inspect the generated files and report them.",
+  "createdAt": "2026-12-17T01:43:14.429Z",
+  "runDir": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_bbc91d98",
+  "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_bbc91d98/run.json",
+  "files": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_bbc91d98/deliverables/flagship.product/spec.json",
+      "sha256": "b05a21ad8097eee8855e50bf56ec5f4cefb293e5f40fa74d92dda1476b13ecfe",
+      "bytes": 184336,
+      "stageId": "tool-1-flagship-product"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_bbc91d98/deliverables/flagship.product/bom.json",
+      "sha256": "d2c0b01e055af39923152d3bb059609d7314d9866064fc033f9e0cb9fe7cc361",
+      "bytes": 39415,
+      "stageId": "tool-1-flagship-product"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_bbc91d98/deliverables/flagship.product/mass.json",
+      "sha256": "332233808a8f6bff116d60d738bd035dcd03128c35b34cb63484780eec8764e5",
+      "bytes": 3221,
+      "stageId": "tool-1-flagship-product"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_bbc91d98/deliverables/flagship.product/drawing.svg",
+      "sha256": "dd5a7a35ae6cc28a812d7590d21380ab1e0f9de0a49ea42db7caefa9de397843",
+      "bytes": 14679,
+      "stageId": "tool-1-flagship-product"
+    }
+  ],
+  "corrections": []
+}

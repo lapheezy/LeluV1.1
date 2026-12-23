@@ -8,6 +8,7 @@ import glsl from "vite-plugin-glsl";
 import glslIncludes from "./plugins/glslIncludes.js";
 import { createAisBridge } from "./plugins/aisBridgePlugin.ts";
 import { engineerApiPlugin } from "./plugins/engineerApi.ts";
+import { selfEngineeringApiPlugin } from "./plugins/selfEngineeringApi.ts";
 import { createIntegrationApi } from "./plugins/integrationApi.ts";
 import { createNodeEngineerAdapter } from "./plugins/nodeAdapters.ts";
 import { createEnvApi } from "./plugins/envApi.ts";
@@ -26,10 +27,12 @@ import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
+import { createProductWorkflowApi } from "./plugins/productWorkflowApi.ts";
 import { createAiProxyApi } from "./plugins/aiProxyApi.ts";
 import { createQuad9Api } from "./plugins/quad9Plugin.ts";
 import { createNekoApi } from "./plugins/nekoApi.ts";
 import { githubApiPlugin } from "./plugins/githubApi.ts";
+import { labApiPlugin } from "./plugins/labApi.ts";
 import { voiceApiPlugin } from "./plugins/voiceApi.ts";
 import { livekitApiPlugin } from "./plugins/livekitApi.ts";
 import { voxApiPlugin } from "./plugins/voxApi.ts";
@@ -234,6 +237,12 @@ export default defineConfig(({ mode, command }) => {
       // is identical in dev and in the deployed runtime.
       engineerApiPlugin(createNodeEngineerAdapter("vite-dev")),
 
+      // H1.4: the internal engineering workflow, the same middleware the
+      // standalone runtime mounts. A run reasons with LÉLU's free Groq
+      // provider, works in an isolated copy of the tracked source, and stops
+      // at the owner's approval. It has no apply path.
+      selfEngineeringApiPlugin(createNodeEngineerAdapter("vite-dev")),
+
       // The intelligence integrations: real service probes, real OPA
       // decisions and real security scans (plugins/integrationApi.ts).
       // Same middleware the standalone server mounts, so a deployed runtime
@@ -283,6 +292,22 @@ export default defineConfig(({ mode, command }) => {
         name: "lelu-self-journal",
         configureServer(server: any) {
           createSelfJournalApi().attach(server.middlewares);
+        },
+      },
+
+      // Product workflow file bridge: product variation tools compute in the
+      // browser and write their real artefact files under artifacts/ through
+      // the same workspace root the Node runtime uses.
+      {
+        name: "lelu-product-workflow",
+        configureServer(server: any) {
+          createProductWorkflowApi({
+            workspaceRoot: process.cwd(),
+            loadEngine: async () => (await server.ssrLoadModule("/src/core/projects/ProductWorkflowEngine.ts")) as never,
+          }).attach(server.middlewares);
+        },
+        configurePreviewServer(server: any) {
+          createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(server.middlewares);
         },
       },
 
@@ -367,6 +392,13 @@ export default defineConfig(({ mode, command }) => {
       },
 
       githubApiPlugin(envReader),
+
+      // The self-development laboratory: repository authority, evidence-based
+      // discovery, isolated experiment worktrees, genealogy and experimental
+      // previews. Real git, real files, real commands — see plugins/labApi.ts
+      // for the boundary it refuses to cross (no push, no merge, no deploy).
+      labApiPlugin({ root: process.cwd() }),
+
       voiceApiPlugin(envReader),
       livekitApiPlugin(envReader),
       voxApiPlugin(envReader),
@@ -445,7 +477,12 @@ export default defineConfig(({ mode, command }) => {
       // LÉLU's workspace copies live in .lelu-sandbox. Watching them made
       // every copy and every edit she made there force a full reload of the
       // live app — ending the very chat turn doing the work.
-      watch: { ignored: ["**/.lelu-sandbox/**"] },
+      // The self-engineering workflow copies the tracked source into
+      // .lelu-runtime/self-engineering/workspaces. Watching that copy made
+      // the dev server clear its cache and full-reload in the middle of a
+      // run (it sees the copy's tsconfig.json change). The copy is runtime
+      // state, never source this server serves.
+      watch: { ignored: ["**/.lelu-sandbox/**", "**/.lelu-runtime/**"] },
       proxy: {
         "/api/ai": {
           target: "https://models.inference.ai.azure.com",

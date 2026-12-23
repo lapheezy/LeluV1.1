@@ -1,0 +1,347 @@
+{
+ "mission": "H1.20",
+ "label": "live-4",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Make the objective cycle's observation source injectable, so the durability gap she found can be tested.\n\nIn src/core/selfdev/AutonomousObjectiveCycle.ts, the exported function collectDefaultObservations currently\nreads the live registry directly:\n\n  export function collectDefaultObservations(): Observation[] {\n    ...\n    for (const provider of persistenceProviderHealth()) {\n\nGive it one optional parameter and use it instead of the direct call:\n\n  export function collectDefaultObservations(\n    health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\n  ): Observation[]\n\nInside the function, iterate `health` rather than calling persistenceProviderHealth() again.\nEverything else stays exactly as it is; no observation may be added, removed or reworded.\n\nThen add tests/selfdev-observations-health.test.ts using node:test which calls\ncollectDefaultObservations with an injected array of TWO local providers whose durable field is false\n(each entry: id, label, kind: \"local\", state: \"available\", local: true, remote: false,\nauthenticated: false, durable: false, detail) and asserts that the result contains at least one\nobservation whose source is \"persistence-health\" and whose severity is \"high\".\nThe test must not touch the live registry.",
+ "objectiveSource": "docs/missions/h1-20/evidence/objective-durability-step1.txt",
+ "provider": "groq",
+ "allowCloud": true,
+ "passes": 2,
+ "startedAt": "2026-12-05T21:05:48.543Z",
+ "finishedAt": "2026-12-05T21:07:35.475Z",
+ "wallMs": 106932,
+ "runId": "internal-mxawjjls-gca4vg",
+ "status": "awaiting-approval",
+ "failure": null,
+ "providerUsed": "Groq",
+ "modelUsed": "qwen/qwen3.8-27b",
+ "issue": "The function collectDefaultObservations in AutonomousObjectiveCycle.ts currently calls persistenceProviderHealth() directly, making it impossible to inject a mock health state for testing the durability gap. This prevents verifying that non-durable local providers correctly trigger high-severity observations.",
+ "plan": "Make the observation source injectable by adding an optional `health` parameter to `collectDefaultObservations` that defaults to `persistenceProviderHealth()`, and iterate over that parameter instead of calling the function directly. This allows tests to inject a mock array of provider health states without touching the live registry, enabling verification that non-durable local providers trigger high-severity observations.",
+ "filesInspected": [
+  "src/core/selfdev/AutonomousObjectiveCycle.ts"
+ ],
+ "filesChanged": [
+  "src/core/selfdev/AutonomousObjectiveCycle.ts",
+  "tests/selfdev-observations-health.test.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1060ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/core/selfdev/AutonomousObjectiveCycle.ts",
+   "exitCode": 0,
+   "durationMs": 1060
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "No relevant test file was identified or created — zero tests ran.",
+   "command": "(none)",
+   "exitCode": null,
+   "durationMs": 0
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 47633ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 47633
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 937ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/core/selfdev/AutonomousObjectiveCycle.ts tests/selfdev-observations-health.test.ts",
+   "exitCode": 0,
+   "durationMs": 937
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 917ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/selfdev-observations-health.test.ts",
+   "exitCode": 0,
+   "durationMs": 917
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 50622ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 50622
+  }
+ ],
+ "revisions": 0,
+ "diff": [
+  {
+   "path": "src/core/selfdev/AutonomousObjectiveCycle.ts",
+   "status": "modified",
+   "addedLines": 4,
+   "removedLines": 2,
+   "patch": "--- a/src/core/selfdev/AutonomousObjectiveCycle.ts\n+++ b/src/core/selfdev/AutonomousObjectiveCycle.ts\n@@ -204,12 +204,14 @@\n  * reader can check. Nothing is inferred here: an observation is a fact, and\n  * `identify` is where facts become a gap.\n  */\n-export function collectDefaultObservations(): Observation[] {\n+export function collectDefaultObservations(\n+  health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\n+): Observation[] {\n   const at = Date.now();\n   const observations: Observation[] = [];\n \n   try {\n-    for (const provider of persistenceProviderHealth()) {\n+    for (const provider of health) {\n       // `state: \"available\"` is not durability. H1.18's blindness came from\n       // treating it as though it were: the browser provider reported available\n       // while storing in memory. The question is answered by `durable`."
+  },
+  {
+   "path": "tests/selfdev-observations-health.test.ts",
+   "status": "added",
+   "addedLines": 52,
+   "removedLines": 0,
+   "patch": "--- a/tests/selfdev-observations-health.test.ts\n+++ b/tests/selfdev-observations-health.test.ts\n@@ -0,0 +1,52 @@\n+/**\n+ * ==========================================================\n+ * LÉLU — OBJECTIVE CYCLE OBSERVATION SOURCE INJECTION\n+ *\n+ * CATEGORY: unit. Verifies that `collectDefaultObservations` accepts\n+ * an injected health array and produces the expected persistence-health\n+ * observation without touching the live registry.\n+ * ==========================================================\n+ */\n+\n+import assert from \"node:assert/strict\";\n+import test from \"node:test\";\n+import { collectDefaultObservations } from \"../src/core/selfdev/AutonomousObjectiveCycle\";\n+\n+test(\"collectDefaultObservations uses injected health and flags non-durable local providers\", () => {\n+  const injectedHealth = [\n+    {\n+      id: \"local-1\",\n+      label: \"Local Provider 1\",\n+      kind: \"local\" as const,\n+      state: \"available\" as const,\n+      local: true,\n+      remote: false,\n+      authenticated: false,\n+      durable: false,\n+      detail: \"Test local provider 1\",\n+    },\n+    {\n+      id: \"local-2\",\n+      label: \"Local Provider 2\",\n+      kind: \"local\" as const,\n+      state: \"available\" as const,\n+      local: true,\n+      remote: false,\n+      authenticated: false,\n+      durable: false,\n+      detail: \"Test local provider 2\",\n+    },\n+  ];\n+\n+  const observations = collectDefaultObservations(injectedHealth);\n+\n+  const persistenceHealthObs = observations.filter(\n+    (obs) => obs.source === \"persistence-health\" && obs.severity === \"high\"\n+  );\n+\n+  assert.ok(\n+    persistenceHealthObs.length >= 1,\n+    \"Expected at least one high-severity persistence-health observation\"\n+  );\n+});\n+"
+  }
+ ],
+ "baseHashes": {
+  "src/core/selfdev/AutonomousObjectiveCycle.ts": "4c912b704f7293179173eb0fa560712b0b3fc3746cb05bcb06838e96b48abd30",
+  "tests/selfdev-observations-health.test.ts": null
+ },
+ "attribution": [
+  {
+   "at": 1796504748544,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Make the objective cycle's observation source injectable, so the durability gap she found can be tested.\n\nIn src/core/selfdev/AutonomousObjectiveCycle.ts, the exported function collectDefaultObservations currently\nreads the live registry directly:\n\n  export function collectDefaultObservations(): Observation[] {\n    ...\n    for (const provider of persistenceProviderHealth()) {\n\nGive it one optional parameter and use it instead of the direct call:\n\n  export function collectDefaultObservations(\n   "
+  },
+  {
+   "at": 1796504748544,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1796504748987,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1598 code files (src, plugins, scripts and root) and 406 test files listed in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/workspaces/internal-mxawjjls-gca4vg, across 212 real directories."
+  },
+  {
+   "at": 1796504749719,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 717
+  },
+  {
+   "at": 1796504749720,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read src/core/selfdev/AutonomousObjectiveCycle.ts from the isolated copy."
+  },
+  {
+   "at": 1796504751877,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 2155
+  },
+  {
+   "at": 1796504752567,
+   "actor": "lelu-reasoning",
+   "action": "change.repaired",
+   "detail": "The unparseable reply was recovered by one bounded repair call."
+  },
+  {
+   "at": 1796504752568,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote src/core/selfdev/AutonomousObjectiveCycle.ts into /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/workspaces/internal-mxawjjls-gca4vg."
+  },
+  {
+   "at": 1796504753637,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1060
+  },
+  {
+   "at": 1796504753637,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "No relevant test file was identified or created — zero tests ran.",
+   "durationMs": 0
+  },
+  {
+   "at": 1796504801270,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 47633
+  },
+  {
+   "at": 1796504802996,
+   "actor": "lelu-tool-execution",
+   "action": "test.written",
+   "detail": "Wrote tests/selfdev-observations-health.test.ts after the code passed syntax and typecheck with no test."
+  },
+  {
+   "at": 1796504803934,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 937
+  },
+  {
+   "at": 1796504804851,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/selfdev-observations-health.test.ts",
+   "durationMs": 917
+  },
+  {
+   "at": 1796504855473,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 50622
+  },
+  {
+   "at": 1796504855474,
+   "actor": "lelu-tool-execution",
+   "action": "diff.produced",
+   "detail": "2 file(s), 56 added / 2 removed line(s)."
+  },
+  {
+   "at": 1796504855474,
+   "actor": "human-approval",
+   "action": "approval.requested",
+   "detail": "Stopped at the approval boundary; nothing was applied to the real project."
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 7,
+  "lelu-reasoning": 3,
+  "automated-validation": 6,
+  "human-approval": 1
+ },
+ "approval": {
+  "required": true,
+  "requestedAt": 1796504855474,
+  "subject": "2 file(s) verified in internal-mxawjjls-gca4vg",
+  "selfApproved": false,
+  "applyVia": "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself."
+ },
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxawjjls-gca4vg",
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/workspaces/internal-mxawjjls-gca4vg"
+ },
+ "replies": [
+  {
+   "at": 1796504749719,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nMake the objective cycle's observation source injectable, so the durability gap she found can be tested.\n\nIn src/core/selfdev/AutonomousObjectiveCycle.ts, the exported function collectDefaultObservations currently\nreads the live registry directly:\n\n  export function collectDefaultObservations(): Observation[] {\n    ...\n    for (const provider of persistenceProviderHealth()) {\n\nGive it one optional parameter and use it instead of the direct call:\n\n  export function collectDefaultObservations(\n    health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\n  ): Observation[]\n\nInside the function, iterate `health` rather than calling persistenceProviderHealth() again.\nEverything else stays exactly as it is; no observation may be added, removed or reworded.\n\nThen add tests/selfdev-observations-health.test.ts using node:test which calls\ncollectDefaultObservations with an injected array of TWO local providers whose durable field is false\n(each entry: id, label, kind: \"local\", state: \"available\", local: true, remote: false,\nauthenticated: false, durable: false, detail) and asserts that the result contains at least one\nobservation whose source is \"persistence-health\" and whose severity is \"high\".\nThe test must not touch the live registry.\n\nCANDIDATE SOURCE FILES (40 of 1598; only these are real):\nsrc/core/selfdev/AutonomousObjectiveCycle.ts\nsrc/core/persistence/defaultProviders.ts\nsrc/core/persistence/LocalPersistenceProvider.ts\nsrc/core/AIProviderRegistry.ts\nsrc/core/cognition/research/observations.ts\nsrc/core/earth/EarthProviders.ts\nsrc/core/memory/providers.ts\nsrc/core/model/ProviderHealth.ts\nsrc/core/notifications/NotificationProvider.ts\nsrc/core/persistence/PersistenceProvider.ts\nsrc/core/persistence/PersistenceState.ts\nsrc/core/persistence/SupabasePersistenceProvider.ts\nsrc/core/ProviderRegistry.ts\nsrc/core/RegisterAIProviders.ts\nsrc/core/RegisterProviders.ts\nsrc/core/selfdev/CapabilityRegistry.ts\nsrc/core/selfdev/ImprovementCycle.ts\nsrc/core/selfdev/ImprovementLifecycle.ts\nsrc/og/components/core/ProcessingProvider.tsx\nsrc/providers/LocalInferenceProvider.ts\nsrc/app/scene/genesis/home/useHomeLive.ts\nsrc/app/scene/genesis/render/CoreVisualState.ts\nsrc/core/acquisition/AcquisitionSource.ts\nsrc/core/acquisition/GitHubSource.ts\nsrc/core/acquisition/RepositorySource.ts\nsrc/core/asre/reference/field.ts\nsrc/core/asre/reference/provider.ts\nsrc/core/avatar/LeluModelSource.ts\nsrc/core/avatar/outfitCommand.ts\nsrc/core/cosmos/CosmosEntityRegistry.ts\nsrc/core/creative/kit/build/Registry.ts\nsrc/core/identity/PersonalityMemoryProvider.ts\nsrc/core/identity/SupabaseIdentityProvider.ts\nsrc/core/integration/AdapterRegistry.ts\nsrc/core/memory/ingestSource.ts\nsrc/core/memory/MemoryProvider.ts\nsrc/core/multichat/chatPersistence.ts\nsrc/core/native/capabilities/lifecycle.ts\nsrc/core/native/NativeCapabilityRegistry.ts\nsrc/core/observability/ConversationRegistry.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\ntests/cognition-chat-integration.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1355,
+    "completionTokens": 158
+   },
+   "text": "{\n  \"files\": [\n    \"src/core/selfdev/AutonomousObjectiveCycle.ts\"\n  ],\n  \"issue\": \"The function collectDefaultObservations in AutonomousObjectiveCycle.ts currently calls persistenceProviderHealth() directly, making it impossible to inject a mock health state for testing the durability gap. This prevents verifying that non-durable local providers correctly trigger high-severity observations.\",\n  \"plan\": \"Modify collectDefaultObservations to accept an optional health parameter defaulting to persistenceProviderHealth(), and iterate over this parameter instead of calling the function directly. This allows tests to inject a specific array of provider health states without touching the live registry.\",\n  \"tests\": [\n    \"tests/selfdev-observations-health.test.ts\"\n  ]\n}",
+   "durationMs": 717
+  },
+  {
+   "at": 1796504751877,
+   "purpose": "implementation",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nMake the objective cycle's observation source injectable, so the durability gap she found can be tested.\n\nIn src/core/selfdev/AutonomousObjectiveCycle.ts, the exported function collectDefaultObservations currently\nreads the live registry directly:\n\n  export function collectDefaultObservations(): Observation[] {\n    ...\n    for (const provider of persistenceProviderHealth()) {\n\nGive it one optional parameter and use it instead of the direct call:\n\n  export function collectDefaultObservations(\n    health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\n  ): Observation[]\n\nInside the function, iterate `health` rather than calling persistenceProviderHealth() again.\nEverything else stays exactly as it is; no observation may be added, removed or reworded.\n\nThen add tests/selfdev-observations-health.test.ts using node:test which calls\ncollectDefaultObservations with an injected array of TWO local providers whose durable field is false\n(each entry: id, label, kind: \"local\", state: \"available\", local: true, remote: false,\nauthenticated: false, durable: false, detail) and asserts that the result contains at least one\nobservation whose source is \"persistence-health\" and whose severity is \"high\".\nThe test must not touch the live registry.\n\nYOUR ANALYSIS\nThe function collectDefaultObservations in AutonomousObjectiveCycle.ts currently calls persistenceProviderHealth() directly, making it impossible to inject a mock health state for testing the durability gap. This prevents verifying that non-durable local providers correctly trigger high-severity observations.\n\nYOUR PLAN\nModify collectDefaultObservations to accept an optional health parameter defaulting to persistenceProviderHealth(), and iterate over this parameter instead of calling the function directly. This allows tests to inject a specific array of provider health states without touching the live registry.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\n\n=== src/core/selfdev/AutonomousObjectiveCycle.ts (694 lines; showing 232-381) ===\n232|       if (!durableLocal) {\n233|         observations.push({\n234|           id: crypto.randomUUID(),\n235|           source: \"persistence-health\",\n236|           subject: `local provider ${provider.id}`,\n237|           detail: provider.detail,\n238|           severity: provider.local ? \"high\" : \"medium\",\n239|           evidence: [\n240|             `provider ${provider.id}: state=${provider.state} local=${provider.local} detail=\"${provider.detail}\"`,\n241|           ],\n242|           observedAt: at,\n243|         });\n244|       }\n245|     }\n246|   } catch (error) {\n247|     observations.push({\n248|       id: crypto.randomUUID(),\n249|       source: \"persistence-health\",\n250|       subject: \"persistence registry\",\n251|       detail: `The persistence registry failed to report: ${error instanceof Error ? error.message : String(error)}`,\n252|       severity: \"high\",\n253|       evidence: [\"persistenceProviderHealth() threw\"],\n254|       observedAt: at,\n255|     });\n256|   }\n257| \n258|   try {\n259|     const unverified = DevelopmentJournal.getInstance()\n260|       .entries()\n261|       .filter((entry) => !entry.verified && (entry.kind === \"verification\" || entry.kind === \"upgrade\"))\n262|       .slice(0, 10);\n263|     for (const entry of unverified) {\n264|       observations.push({\n265|         id: crypto.randomUUID(),\n266|         source: \"journal\",\n267|         subject: entry.title.slice(0, 120),\n268|         detail: `${entry.kind} entry ${entry.id} is recorded but no named check verified it.`,\n269|         severity: \"low\",\n270|         evidence: [`journal:${entry.id} source=${entry.source} at=${new Date(entry.at).toISOString()}`],\n271|         observedAt: at,\n272|       });\n273|     }\n274|   } catch {\n275|     // A journal that cannot be read is not a finding about the repository.\n276|   }\n277| \n278|   try {\n279|     for (const checkpoint of MissionCheckpointStore.getInstance().outstanding().slice(0, 10)) {\n280|       observations.push({\n281|         id: crypto.randomUUID(),\n282|         source: \"checkpoint\",\n283|         subject: checkpoint.objective.slice(0, 120),\n284|         detail:\n285|           `Mission ${checkpoint.objectiveId} is ${checkpoint.status} at stage \"${checkpoint.stage}\" ` +\n286|           `(last action: ${checkpoint.lastCompletedAction ?? \"none\"}).`,\n287|         severity: checkpoint.status === \"failed\" ? \"high\" : \"medium\",\n288|         evidence: [`checkpoint:${checkpoint.objectiveId} revision=${checkpoint.revision}`],\n289|         observedAt: at,\n290|       });\n291|     }\n292|   } catch {\n293|     // Same: an unreadable checkpoint store is not a repository deficiency.\n294|   }\n295| \n296|   return observations;\n297| }\n298| \n299| /**\n300|  * Expected-versus-actual rules.\n301|  *\n302|  * Deliberately few and explicit. A rule that cannot name what it expected and\n303|  * what it saw does not get to produce a deficiency, because that is how a\n304|  * detector starts inventing work.\n305|  */\n306| export function identifyDeficiencies(observations: readonly Observation[]): Deficiency[] {\n307|   const deficiencies: Deficiency[] = [];\n308| \n309|   const localNotDurable = observations.filter(\n310|     (observation) =>\n311|       observation.source === \"persistence-health\" &&\n312|       observation.subject.startsWith(\"local provider\") &&\n313|       /memory only|in memory|degraded|unavailable/i.test(observation.detail),\n314|   );\n315|   if (localNotDurable.length > 0) {\n316|     deficiencies.push({\n317|       id: crypto.randomUUID(),\n318|       observationIds: localNotDurable.map((observation) => observation.id),\n319|       expected: \"A local persistence provider that holds values across process boundaries.\",\n320|       actual: localNotDurable.map((observation) => observation.detail).join(\" \"),\n321|       summary:\n322|         \"Local persistence is not durable: work recorded in this process does not survive it, \" +\n323|         \"so the journal, engineering memory and mission checkpoints all restart empty.\",\n324|       severity: \"high\",\n325|       evidence: localNotDurable.flatMap((observation) => observation.evidence),\n326|       uncertainty: \"none\",\n327|     });\n328|   }\n329| \n330|   const unverified = observations.filter((observation) => observation.source === \"journal\");\n331|   if (unverified.length >= 2) {\n332|     deficiencies.push({\n333|       id: crypto.randomUUID(),\n334|       observationIds: unverified.map((observation) => observation.id),\n335|       expected: \"Engineering claims are backed by a named check that ran.\",\n336|       actual: `${unverified.length} journal entries are recorded without a verifying check.`,\n337|       summary: \"Engineering history contains claims that no check measured.\",\n338|       severity: \"low\",\n339|       evidence: unverified.flatMap((observation) => observation.evidence).slice(0, 10),\n340|       uncertainty: \"some\",\n341|     });\n342|   }\n343| \n344|   const stuck = observations.filter(\n345|     (observation) => observation.source === \"checkpoint\" && /failed|blocked/i.test(observation.detail),\n346|   );\n347|   if (stuck.length > 0) {\n348|     deficiencies.push({\n349|       id: crypto.randomUUID(),\n350|       observationIds: stuck.map((observation) => observation.id),\n351|       expected: \"An engineering objective either completes or records why it could not.\",\n352|       actual: `${stuck.length} objective(s) are blocked or failed without a completed recovery.`,\n353|       summary: \"Unfinished engineering objectives are holding mission state that nobody has reconciled.\",\n354|       severity: \"medium\",\n355|       evidence: stuck.flatMap((observation) => observation.evidence),\n356|       uncertainty: \"some\",\n357|     });\n358|   }\n359| \n360|   return deficiencies.sort((a, b) => severityRank(b.severity) - severityRank(a.severity));\n361| }\n362| \n363| /** A hypothesis is only allowed to exist if it names how it could be wrong. */\n364| export function formHypotheses(\n365|   deficiency: Deficiency,\n366|   investigated: { evidence: string[]; unresolved: string[] },\n367| ): Hypothesis {\n368|   const evidenceFor = [...deficiency.evidence, ...investigated.evidence];\n369|   const evidenceAgainst = [...investigated.unresolved];\n370|   const confidence =\n371|     deficiency.uncertainty === \"none\"\n372|       ? Math.min(0.9, 0.5 + evidenceFor.length * 0.1)\n373|       : Math.min(0.7, 0.3 + evidenceFor.length * 0.1);\n374| \n375|   const statement =\n376|     deficiency.summary.includes(\"not durable\")\n377|       ? \"The process has no durable local authority installed, so every store that delegates to it writes to memory.\"\n378|       : deficiency.summary.includes(\"no check measured\")\n379|         ? \"Engineering entries are being recorded from attempts rather than from checks that ran.\"\n380|         : \"Objectives are being abandoned at a stage that has no recorded recovery path.\";\n381| \n\nRelevant existing tests: tests/selfdev-observations-health.test.ts\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in src/core/selfdev/AutonomousObjectiveCycle.ts: import MediatedStore from \"../persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\nen attempted in this process.\",\n  };\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nRules:\n- Edit an existing file by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;\n  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.\n  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.\n- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- You MUST add or extend a node:test test under tests/ that exercises the change.\n- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.\n- Keep the change small; it must pass a strict TypeScript build.\n- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.\n\nReply as JSON: {\"plan\": \"what you change and why, 2-5 sentences\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"} or {\"path\": \"...\", \"create\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 2400,
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3772,
+    "completionTokens": 769
+   },
+   "text": "I need to see the function signature and the loop that calls `persistenceProviderHealth()`. Let me look at the lines just before 232.\n\nThe window starts at 232, but I need to see the function declaration and the `for` loop. Let me check what's above line 232.\n\nLooking at the code, line 232 is `if (!durableLocal) {` which is inside a loop. The function `collectDefaultObservations` must start earlier. I need to see the function signature and the `for (const provider of persistenceProviderHealth())` line.\n\nSince I can only see lines 232-381, and the function signature is above line 232, I need to make my edit based on what I can see. The `for` loop iterating over `persistenceProviderHealth()` must be just above line 232. Let me look more carefully.\n\nActually, I can see the structure:\n- Line 232: `if (!durableLocal) {` — this is inside a `for` loop\n- The `for` loop must be around line 228-231\n\nI need to see the function signature. Since I can't see it, let me use search/replace for the specific lines I need to change. But I need to know the exact lines.\n\nLet me reconsider. The objective says the function currently has:\n```\nexport function collectDefaultObservations(): Observation[] {\n```\nand\n```\nfor (const provider of persistenceProviderHealth()) {\n```\n\nI need to see those lines. They're above line 232. Let me use search/replace to find and modify them.\n\nActually, I should use the search/replace approach since I can't see the exact line numbers for the function signature and the for loop. Let me craft the edits carefully.\n\nWait - I need to be more careful. Let me re-read the instructions. I can use search/replace as a fallback. The search must be an exact, unique snippet covering whole lines.\n\nLet me use search/replace for the function signature and the for loop.\n\nFor the function signature:\n```\nexport function collectDefaultObservations(): Observation[] {\n```\nbecomes:\n```\nexport function collectDefaultObservations(\n  health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\n): Observation[] {\n```\n\nFor the for loop:\n```\nfor (const provider of persistenceProviderHealth()) {\n```\nbecomes:\n```\nfor (const provider of health) {\n```\n\nLet me do this with search/replace.\n\n{\"plan\": \"Make the observation source injectable by adding an optional `health` parameter to `collectDefaultObservations` that defaults to `persistenceProviderHealth()`, and iterate over that parameter instead of calling the function directly. This allows tests to inject a mock array of provider health states without touching the live registry, enabling verification that non-durable local providers trigger high-severity observations.\", \"edits\": [{\"path\": \"src/core/selfdev/AutonomousObjectiveCycle.ts\", \"search\": \"export function collectDefaultObservations(): Observation[] {\", \"replace\": \"export function collectDefaultObservations(\\n  health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\\n): Observation[] {\"}, {\"path\": \"src/core/selfdev/AutonomousObjectiveCycle.ts\", \"search\": \"for (const provider of persistenceProviderHealth()) {\", \"replace\": \"for (const provider of health) {\"}], \"tests\": [\"tests/selfdev-observations-health.test.ts\"]}",
+   "durationMs": 2155,
+   "outcome": "proposed"
+  },
+  {
+   "at": 1796504752567,
+   "purpose": "json-repair",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "Your previous reply could not be parsed as ONE JSON object.\nReturn ONLY the JSON object, with no prose and no code fences. Keep it compact.\n\nYour previous reply (the end of it is where it stopped):\nI need to see the function signature and the loop that calls `persistenceProviderHealth()`. Let me look at the lines just before 232.\n\nThe window starts at 232, but I need to see the function declaration and the `for` loop. Let me check what's above line 232.\n\nLooking at the code, line 232 is `if (!durableLocal) {` which is inside a loop. The function `collectDefaultObservations` must start earlier. I need to see the function signature and the `for (const provider of persistenceProviderHealth())` line.\n\nSince I can only see lines 232-381, and the function signature is above line 232, I need to make my edit based on what I can see. The `for` loop iterating over `persistenceProviderHealth()` must be just above line 232. Let me look more carefully.\n\nActually, I can see the structure:\n- Line 232: `if (!durableLocal) {` — this is inside a `for` loop\n- The `for` loop must be around line 228-231\n\nI need to see the function signature. Since I can't see it, let me use search/replace for the specific lines I need to change. But I need to know the exact lines.\n\nLet me reconsider. The objective says the function currently has:\n```\nexport function collectDefaultObservations(): Observation[] {\n```\nand\n```\nfor (const provider of persistenceProviderHealth()) {\n```\n\nI need to see those lines. They're above line 232. Let me use search/replace to find and modify them.\n\nActually, I should use the search/replace approach since I can't see the exact line numbers for the function signature and the for loop. Let me craft the edits carefully.\n\nWait - I need to be more careful. Let me re-read the instructions. I can use search/replace as a fallback. The search must be an exact, unique snippet covering whole lines.\n\nLet me use search/replace for the function signature and the for loop.\n\nFor the function signature:\n```\nexport function collectDefaultObservations(): Observation[] {\n```\nbecomes:\n```\nexport function collectDefaultObservations(\n  health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\n): Observation[] {\n```\n\nFor the for loop:\n```\nfor (const provider of persistenceProviderHealth()) {\n```\nbecomes:\n```\nfor (const provider of health) {\n```\n\nLet me do this with search/replace.\n\n{\"plan\": \"Make the observation source injectable by adding an optional `health` parameter to `collectDefaultObservations` that defaults to `persistenceProviderHealth()`, and iterate over that parameter instead of calling the function directly. This allows tests to inject a mock array of provider health states without touching the live registry, enabling verification that non-durable local providers trigger high-severity observations.\", \"edits\": [{\"path\": \"src/core/selfdev/AutonomousObjectiveCycle.ts\", \"search\": \"export function collectDefaultObservations(): Observation[] {\", \"replace\": \"export function collectDefaultObservations(\\n  health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\\n): Observation[] {\"}, {\"path\": \"src/core/selfdev/AutonomousObjectiveCycle.ts\", \"search\": \"for (const provider of persistenceProviderHealth()) {\", \"replace\": \"for (const provider of health) {\"}], \"tests\": [\"tests/selfdev-observations-health.test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 893,
+    "completionTokens": 244
+   },
+   "text": "{\n  \"plan\": \"Make the observation source injectable by adding an optional `health` parameter to `collectDefaultObservations` that defaults to `persistenceProviderHealth()`, and iterate over that parameter instead of calling the function directly. This allows tests to inject a mock array of provider health states without touching the live registry, enabling verification that non-durable local providers trigger high-severity observations.\",\n  \"edits\": [\n    {\n      \"path\": \"src/core/selfdev/AutonomousObjectiveCycle.ts\",\n      \"search\": \"export function collectDefaultObservations(): Observation[] {\",\n      \"replace\": \"export function collectDefaultObservations(\\n  health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\\n): Observation[] {\"\n    },\n    {\n      \"path\": \"src/core/selfdev/AutonomousObjectiveCycle.ts\",\n      \"search\": \"for (const provider of persistenceProviderHealth()) {\",\n      \"replace\": \"for (const provider of health) {\"\n    }\n  ],\n  \"tests\": [\n    \"tests/selfdev-observations-health.test.ts\"\n  ]\n}",
+   "durationMs": 690
+  },
+  {
+   "at": 1796504802996,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nMake the objective cycle's observation source injectable, so the durability gap she found can be tested.\n\nIn src/core/selfdev/AutonomousObjectiveCycle.ts, the exported function collectDefaultObservations currently\nreads the live registry directly:\n\n  export function collectDefaultObservations(): Observation[] {\n    ...\n    for (const provider of persistenceProviderHealth()) {\n\nGive it one optional parameter and use it instead of the direct call:\n\n  export function collectDefaultObservations(\n    health: ReturnType<typeof persistenceProviderHealth> = persistenceProviderHealth(),\n  ): Observation[]\n\nInside the function, iterate `health` rather than calling persistenceProviderHealth() again.\nEverything else stays exactly as it is; no observation may be added, removed or reworded.\n\nThen add tests/selfdev-observations-health.test.ts using node:test which calls\ncollectDefaultObservations with an injected array of TWO local providers whose durable field is false\n(each entry: id, label, kind: \"local\", state: \"available\", local: true, remote: false,\nauthenticated: false, durable: false, detail) and asserts that the result contains at least one\nobservation whose source is \"persistence-health\" and whose severity is \"high\".\nThe test must not touch the live registry.\n\nTHE CHANGE IS WRITTEN AND PASSES SYNTAX AND TYPECHECK. The only thing missing is its test.\n\nCURRENT CONTENT OF THE CHANGE:\n\n=== src/core/selfdev/AutonomousObjectiveCycle.ts ===\n/**\n * ==========================================================\n * LÉLU — AUTONOMOUS OBJECTIVE CYCLE\n *\n * H1.18 measured the gap precisely: `/api/self/engineering/run`\n * executes an objective it is handed. Nothing in her runtime\n * DECIDES that engineering attention is needed, so every mission\n * began with a person naming the work.\n *\n * This is the missing front half, in the shape the mission asks\n * for and no larger:\n *\n *   OBSERVE → IDENTIFY → INVESTIGATE → HYPOTHESIZE\n *           → PRIORITIZE → PLAN → AUTHORIZE → EXECUTE → VERIFY → LEARN\n *\n * WHAT IT REUSES (it is not a second engineering runtime)\n *\n *   observations  the real persistence health, the real development\n *                 journal, and her own mission checkpoints\n *   detectors     the caller's investigation port; in this repository\n *                 that is `RepositoryAnalyzers` (persistenceBypassSites,\n *                 silentCatchSites, structuralHotspots already exist)\n *   prioritising  `ImprovementPrioritizer.prioritize()` — the same\n *                 scorer the improvement queue uses, so an objective\n *                 discovered here is ranked the same way as one that\n *                 arrives any other way\n *   authorising   the existing `EngineeringAuthorization` gateway, by\n *                 injection: this module never calls `authorize()`\n *                 itself and never holds a grant\n *   executing     the existing internal engineering workflow, by\n *                 injection\n *\n * THE ONE RULE THAT IS STRUCTURAL\n *\n * Generation is not permission. A proposal is plain data with\n * `authorized: false` and no functions in it. `execute()` requires an\n * authorization decision produced by the authorize port DURING THIS\n * CYCLE, tracked by grant id; a hand-written `{ allowed: true }` is\n * refused because the cycle\n… [start of file above; the regions the objective is about follow]\n… [lines 1-95, selected because they match this objective]\n/**\n * ==========================================================\n * LÉLU — AUTONOMOUS OBJECTIVE CYCLE\n *\n * H1.18 measured the gap precisely: `/api/self/engineering/run`\n * executes an objective it is handed. Nothing in her runtime\n * DECIDES that engineering attention is needed, so every mission\n * began with a person naming the work.\n *\n * This is the missing front half, in the shape the mission asks\n * for and no larger:\n *\n *   OBSERVE → IDENTIFY → INVESTIGATE → HYPOTHESIZE\n *           → PRIORITIZE → PLAN → AUTHORIZE → EXECUTE → VERIFY → LEARN\n *\n * WHAT IT REUSES (it is not a second engineering runtime)\n *\n *   observations  the real persistence health, the real development\n *                 journal, and her own mission checkpoints\n *   detectors     the caller's investigation port; in this repository\n *                 that is `RepositoryAnalyzers` (persistenceBypassSites,\n *                 silentCatchSites, structuralHotspots already exist)\n *   prioritising  `ImprovementPrioritizer.prioritize()` — the same\n *                 scorer the improvement queue uses, so an objective\n *                 discovered here is ranked the same way as one that\n *                 arrives any other way\n *   authorising   the existing `EngineeringAuthorization` gateway, by\n *                 injection: this module never calls `authorize()`\n *                 itself and never holds a grant\n *   executing     the existing internal engineering workflow, by\n *                 injection\n *\n * THE ONE RULE THAT IS STRUCTURAL\n *\n * Generation is not permission. A proposal is plain data with\n * `authorized: false` and no functions in it. `execute()` requires an\n * authorization decision produced by the authorize port DURING THIS\n * CYCLE, tracked by grant id; a hand-written `{ allowed: true }` is\n * refused because the cycle never issued it. That is what Test H\n * measures, and it is a property of the code, not of a prompt.\n *\n * UNCERTAINTY IS RECORDED, NOT HIDDEN\n *\n * A hypothesis carries `uncertainty` and the evidence on both sides.\n * An observation that could not be investigated stays in the\n * transcript with `unresolved` reasons rather than being dropped, so\n * a plan built on partial knowledge says so.\n * ==========================================================\n */\n\nimport ImprovementPrioritizer, { type PriorityScore } from \"./ImprovementPrioritizer\";\nimport { persistenceProviderHealth } from \"../persistence/defaultProviders\";\nimport DevelopmentJournal from \"./DevelopmentJournal\";\nimport MissionCheckpointStore, { type MissionStage } from \"./MissionCheckpoint\";\nimport type { ImprovementProposal, OpportunityKind } from \"./ImprovementQueue\";\n\nexport type CycleStage = MissionStage;\n\nexport type ObservationSeverity = \"in\n… [full file preserved; edits apply to it]\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA real example:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nWrite ONE test file at tests/selfdev-observations-health.test.ts that exercises exactly this change.\nReply as JSON: {\"path\": \"tests/selfdev-observations-health.test.ts\", \"create\": \"full content of the test file\"}",
+   "maxTokens": 1500,
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1813,
+    "completionTokens": 425
+   },
+   "text": "{\n  \"path\": \"tests/selfdev-observations-health.test.ts\",\n  \"create\": \"/**\\n * ==========================================================\\n * LÉLU — OBJECTIVE CYCLE OBSERVATION SOURCE INJECTION\\n *\\n * CATEGORY: unit. Verifies that `collectDefaultObservations` accepts\\n * an injected health array and produces the expected persistence-health\\n * observation without touching the live registry.\\n * ==========================================================\\n */\\n\\nimport assert from \\\"node:assert/strict\\\";\\nimport test from \\\"node:test\\\";\\nimport { collectDefaultObservations } from \\\"../src/core/selfdev/AutonomousObjectiveCycle\\\";\\n\\ntest(\\\"collectDefaultObservations uses injected health and flags non-durable local providers\\\", () => {\\n  const injectedHealth = [\\n    {\\n      id: \\\"local-1\\\",\\n      label: \\\"Local Provider 1\\\",\\n      kind: \\\"local\\\" as const,\\n      state: \\\"available\\\" as const,\\n      local: true,\\n      remote: false,\\n      authenticated: false,\\n      durable: false,\\n      detail: \\\"Test local provider 1\\\",\\n    },\\n    {\\n      id: \\\"local-2\\\",\\n      label: \\\"Local Provider 2\\\",\\n      kind: \\\"local\\\" as const,\\n      state: \\\"available\\\" as const,\\n      local: true,\\n      remote: false,\\n      authenticated: false,\\n      durable: false,\\n      detail: \\\"Test local provider 2\\\",\\n    },\\n  ];\\n\\n  const observations = collectDefaultObservations(injectedHealth);\\n\\n  const persistenceHealthObs = observations.filter(\\n    (obs) => obs.source === \\\"persistence-health\\\" && obs.severity === \\\"high\\\"\\n  );\\n\\n  assert.ok(\\n    persistenceHealthObs.length >= 1,\\n    \\\"Expected at least one high-severity persistence-health observation\\\"\\n  );\\n});\\n\"\n}",
+   "durationMs": 1725
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-05T21:05:49.719Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 717,
+   "chars": 772,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-05T21:05:51.877Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 2155,
+   "chars": 3200,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-05T21:05:52.567Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 690,
+   "chars": 1052,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-05T21:06:42.996Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 1725,
+   "chars": 1698,
+   "finishReason": "stop"
+  }
+ ]
+}

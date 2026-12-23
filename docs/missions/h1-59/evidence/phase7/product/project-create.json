@@ -1,0 +1,26 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "project",
+    "create",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "project": {
+      "name": "Phase 7 Bolted Mounting Bracket",
+      "mission": "H1.59 Phase 7",
+      "discipline": "mechanical",
+      "created_utc": "2026-12-17T00:00:00.000+00:00",
+      "notes": "Small bolted mounting bracket: 120 x 60 x 16 mm plate, 14 mm through bore, 5 mm vertical corner fillets.",
+      "id": "h1-59-phase7-bracket",
+      "units": "mm"
+    },
+    "root": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/projects/h1-59-phase7-bracket"
+  },
+  "stderr_tail": ""
+}

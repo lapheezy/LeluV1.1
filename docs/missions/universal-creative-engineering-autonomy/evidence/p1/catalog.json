@@ -1,0 +1,4866 @@
+{
+  "scope": null,
+  "total": 279,
+  "count": 279,
+  "tools": [
+    {
+      "id": "agent.delegate",
+      "name": "Delegate to Agent",
+      "description": "Give one sub-task to a specialist agent and get its answer back",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "agent.list",
+      "name": "List Agents",
+      "description": "The specialist agents work can be delegated to, with their roles",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "agent.resume",
+      "name": "Resume Agent Work",
+      "description": "Continue an interrupted or failed agent task (re-routed within its executive if its agent is unavailable)",
+      "category": "Agents",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "agent.status",
+      "name": "Agent Work Status",
+      "description": "See delegated work across agents: who owns it, which executive, why it was routed there, and its status",
+      "category": "Agents",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "agents.converse",
+      "name": "Agent conversation",
+      "description": "Start a real model-backed conversation between agents (2 = direct, 3+ = group) or an agent's private self-dialogue (1), run some turns and return the transcript.",
+      "category": "System",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "ai.generate",
+      "name": "AI Generation",
+      "description": "Generate text through AI providers with fallback chain",
+      "category": "AI",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "approval.list",
+      "name": "Pending Approvals",
+      "description": "Actions waiting for the user's decision",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "artifact.create",
+      "name": "Create Workspace Artifact",
+      "description": "Make a note, diagram or table in the workspace, beside the conversation",
+      "category": "Workspace",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "artifact.edit",
+      "name": "Edit Workspace Artifact",
+      "description": "Change an artifact in the workspace — its title, text or notes, diagram nodes and connections, table rows — and show the new revision",
+      "category": "Workspace",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "artifact.read",
+      "name": "Read Workspace Artifact",
+      "description": "Read an artifact in the workspace (the one the user selected by default): a capture, a page, a note, a diagram or a table",
+      "category": "Workspace",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.character",
+      "name": "Change A Persistent Character",
+      "description": "Change LÉLU's persistent 3D character (hairstyle, clothing, accessories, materials, body proportions, pose) as a new version that keeps her identity. preview=true says which components would rebuild and why without building. Only affected components are rebuilt.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.export",
+      "name": "Export A 3D Asset",
+      "description": "File a character version or a reconstruction in the 3D Forge (inspected, zero credits) and export it with Blender (glb, obj, stl, fbx, blend) through the Forge's own export gate.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.history",
+      "name": "Character Versions",
+      "description": "A persistent character's version history: list, compare two versions (component and voxel differences), undo, redo, checkout a version, or restore an earlier version entirely or only some groups (e.g. the hairstyle).",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.job",
+      "name": "Inspect Reconstruction",
+      "description": "Inspect a reconstruction job: progress, the ranked competing hypotheses, uncertainty (evidence classes per side), geometry facts, and which additional view would help most. Always report what is OBSERVED vs INFERRED vs GENERATED; never present inferred geometry as confirmed.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.observe",
+      "name": "Add A View To A Reconstruction",
+      "description": "Refine a finished reconstruction with one more view of the same object (incremental: only touched regions change; contradictions are kept on record).",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.reconstruct",
+      "name": "Reconstruct 3D From Images",
+      "description": "Analyse one or more views of an object (front/back/left/right PNG) and reconstruct it locally: competing geometry hypotheses, a numerical voxel record with confidence and provenance, a validated GLB filed in the 3D Forge. Returns a job id. Always report what is OBSERVED vs INFERRED vs GENERATED; never present inferred geometry as confirmed.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.status",
+      "name": "Spatial Engine Status",
+      "description": "Which of LÉLU's local 3D reconstruction engines run on this machine (TS silhouette engine, TripoSR CPU, Blender). Zero spend.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.assess",
+      "name": "Assess a Design",
+      "description": "Calculate a direction's BOM, cost (unknown prices stay unknown), mass, interferences between parts, the evidence level it can honestly claim, the qualified reviews it needs, and claims without support; or compare all directions",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.component",
+      "name": "Change a Component",
+      "description": "Change, add or remove one component of one direction; the BOM, drawings, 3D models and production documents all follow (a new version; the old one is kept)",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.derive",
+      "name": "Fork or Combine Directions",
+      "description": "Make a new direction from one (fork) or several (combine) existing directions; originals are kept",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.directions",
+      "name": "Add Design Directions",
+      "description": "Add genuinely different design directions to a project — each with its own technical architecture, components (stable IDs like C-01, real mm dimensions and positions, materials, quantities, unit costs only when known, sources), function, limitations and validation needs. Cosmetic variations of the same design are refused",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.export",
+      "name": "Export Design Files and Documents",
+      "description": "Write design files for a direction — STL, OBJ, glTF (3D), DXF, orthographic/exploded/wiring/workflow SVG drawings — and production documents: a BOM spreadsheet, an engineering dossier (DOCX/PDF) and a review presentation (PPTX). Every file is re-opened and checked. STEP is not supported",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.open",
+      "name": "Open a Design Project",
+      "description": "Show a project in a Cosmos window: the directions side by side with their drawings, 3D model, BOM and evidence",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.project",
+      "name": "Start a Design Project",
+      "description": "Start an Atelier research-to-production project from the user's brief, the supplied material you actually inspected (say how and what you found; anything not inspected is recorded as not inspected) and the sources you found. Use for product, object, device or physical design requests",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.select",
+      "name": "Select a Direction",
+      "description": "Choose the direction to take forward",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.sources",
+      "name": "Add Sources",
+      "description": "Add research sources to a project (products, papers, patents, standards, suppliers, datasheets); mark ones that could not be opened as inaccessible",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "avatar.companion",
+      "name": "Companion Mode",
+      "description": "Show or hide yourself as the companion figure over the app, change your size, or change your form (embodied or hologram) and framing (full body or face); auto lets each interface choose",
+      "category": "Creative",
+      "families": [
+        "world",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "avatar.gesture",
+      "name": "Gesture",
+      "description": "Move your own 3D body: wave, dance, bow, nod/agree, shrug, make a heart, cheer, jump, look around, walk, sit on your sofa, stand up, walk off for a bit or come back",
+      "category": "Creative",
+      "families": [
+        "world",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "avatar.move",
+      "name": "Move",
+      "description": "Walk somewhere or turn toward something: in your world the person, your own spot, the Core, Studio, Lab or Vault, or step away; over the interface the left, right or middle of the screen",
+      "category": "Creative",
+      "families": [
+        "world",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "browser.capture",
+      "name": "See a Page or Your Own Interface",
+      "description": "Render a page in a real headless browser — a public site, your own running app (phone or desktop, optionally a panel), or a workspace preview — and get a screenshot plus a layout report of off-screen and covered controls",
+      "category": "Engineering",
+      "families": [
+        "engineering",
+        "research"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "browser.read",
+      "name": "Read Web Page",
+      "description": "Open a web page and read its title and text (through LÉLU's server-side reader)",
+      "category": "Research",
+      "families": [
+        "research"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": true,
+      "purpose": "read a web page",
+      "input": "URL",
+      "output": "title + text",
+      "runtime": "server",
+      "offline": false,
+      "network": "existing server",
+      "credentials": "existing configured keys only",
+      "limits": "direct read first; Firecrawl (existing 3 keys, free plan credits) only when the direct read is thin",
+      "license": "—",
+      "resources": "server request",
+      "fallbacks": [
+        "direct fetch",
+        "Firecrawl key 1 → 2 → 3"
+      ]
+    },
+    {
+      "id": "capabilities.activate",
+      "name": "Activate Capability",
+      "description": "Switch an acquired capability on. Its registered tools are offered again.",
+      "category": "Acquisition",
+      "families": [
+        "admin"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "capabilities.deactivate",
+      "name": "Deactivate Capability",
+      "description": "Switch an acquired capability off. Its registered tools stop being offered and the dispatcher refuses them.",
+      "category": "Acquisition",
+      "families": [
+        "admin"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "capabilities.list",
+      "name": "List Acquired Capabilities",
+      "description": "List the acquired-capability marketplace: provenance, licence, dependencies, registered tools, activation state and available updates.",
+      "category": "Acquisition",
+      "families": [
+        "core",
+        "admin"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "capabilities.remove",
+      "name": "Remove Capability Integration",
+      "description": "Remove an acquired capability from LÉLU's registries. Destructive and reversible only by restore; requires a named operator approval.",
+      "category": "Acquisition",
+      "families": [
+        "admin"
+      ],
+      "riskLevel": 4,
+      "permissions": [
+        "WRITE",
+        "DESTRUCTIVE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "capability.discover",
+      "name": "Discover Capabilities",
+      "description": "List the tools and agents LÉLU can use right now, whether each is ready, needs approval or is blocked (and why), and how each has performed",
+      "category": "Agency",
+      "families": [
+        "core",
+        "agents"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "description": "Conversational interaction through text",
+      "category": "Communication",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "chats.link",
+      "name": "Link Another Chat",
+      "description": "Link another chat to this one so its research can be used — when the user asks or agrees",
+      "category": "Memory",
+      "families": [
+        "memory"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "chats.list",
+      "name": "List Other Chats",
+      "description": "See the titles of the user's other chats (never their contents)",
+      "category": "Memory",
+      "families": [
+        "memory"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "chats.merge",
+      "name": "Merge Chats",
+      "description": "Create a new chat merging two or more chats (originals unchanged) — when the user asks or agrees",
+      "category": "Memory",
+      "families": [
+        "memory"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "chats.read",
+      "name": "Read Another Chat",
+      "description": "Read another chat's relevant messages — only when linked, or the user brought it up or agreed",
+      "category": "Memory",
+      "families": [
+        "memory"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "continuity.resolve",
+      "name": "Resolve a Sync Conflict",
+      "description": "Resolve one visible continuity conflict. keep_local uploads the preserved local revision conditionally; keep_cloud restores the cloud revision; merge is accepted only where the authority has a safe merge (append-only messages and additive Cosmos rooms). The original versions remain in the conflict record.",
+      "category": "Continuity",
+      "families": [
+        "continuity"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "continuity.status",
+      "name": "Read Synchronization Status",
+      "description": "Read the real local-first continuity state: pending outbox operations, confirmed cloud revisions, authentication/retry state and every unresolved conflict. A local-only result is normal; a `synced` result means a transport acknowledged that exact local revision.",
+      "category": "Continuity",
+      "families": [
+        "continuity"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.inspect",
+      "name": "Inspect a Placed Record",
+      "description": "Read the real record behind an object placed in a room (a project, task, conversation, note or link), or open it in the workspace",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.map",
+      "name": "Read the Cosmos Map",
+      "description": "Synchronise and read the live map: galaxies, agent planets, projects, open workspace views, rooms and the trail to where you are now",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.navigate",
+      "name": "Navigate Cosmos",
+      "description": "Move the avatar and camera through the cosmic environment",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.animate",
+      "name": "Float, Spin or Pause Objects",
+      "description": "Give an object a motion (spin, orbit, bob, drift) or stop it, and pause or resume every floating object at once.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.duplicate",
+      "name": "Duplicate an Object",
+      "description": "Copy an object into an independent one, optionally smaller or renamed, without touching the original.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.extract",
+      "name": "Take an Object Out",
+      "description": "Detach an object from whatever holds it. Geometry, materials, parameters, identity and revision data are preserved.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.group",
+      "name": "Group Objects",
+      "description": "Group two or more objects into a named collection. Their identities, positions and construction data are unchanged.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.integrate",
+      "name": "Put an Object Inside Another",
+      "description": "Make one object part of a larger environment or assembly (engine into chassis, chair into cabin). The child keeps its identity and can be extracted again.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.isolate",
+      "name": "Isolate an Object",
+      "description": "Show one object alone in the Cosmos, or bring everything back.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.list",
+      "name": "Every Object in the Cosmos",
+      "description": "List the objects in the Cosmos — or the trash — with their ids, positions, groups and sources.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.place",
+      "name": "Move an Object Between Workspaces",
+      "description": "Move an object between the Cosmos, the construction workspace and the gallery. It is the same object with the same id and history.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.position",
+      "name": "Move an Object",
+      "description": "Move, rotate or rescale an object in the Cosmos: to a position, next to / left of / right of / in front of / behind / above / below / closer to / farther from another object (`near` + `relation`), or one step left/right/forward/backward/up/down (`direction`). Moving never attaches, detaches or regroups. A name several objects answer to is refused with the candidates, not guessed. Local and immediate.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.redo",
+      "name": "Redo the Change",
+      "description": "Put back the change that was taken back.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.relocate",
+      "name": "Bring an Object Out",
+      "description": "Move an object to the first clear spot in front of the core's cluster — the recovery for one that a room marker or the core is standing in front of. One undo step; identity, geometry and attachments untouched. Local, no model involved.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.remove",
+      "name": "Remove an Object",
+      "description": "Take an object out of the Cosmos into the trash (restorable). Refuses to silently drop the objects inside it.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.reset",
+      "name": "Reset the Arrangement",
+      "description": "Return every object to the ring slot it was first placed in, unrotated and at scale 1. Local, reversible by moving things again.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.restore",
+      "name": "Restore an Object",
+      "description": "Put a removed object back exactly as it was.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.select",
+      "name": "Select an Object",
+      "description": "Select one object in the Cosmos — or add it to the selection — for the controls and later commands to act on. Clear it when done.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.spawn",
+      "name": "Put an Object in the Cosmos",
+      "description": "Take a constructed artifact and make it a real, independent object in the Cosmos: its own id, position, scale, motion and parent. Runs locally; no model, no server.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.split",
+      "name": "Take One Part Out as an Object",
+      "description": "Split one part of an object out as its own object — the crankshaft out of an engine, a seat out of a chair, a panel out of a garment — keeping its material and where it stood. Local and undoable.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.transform",
+      "name": "Rotate or Resize an Object",
+      "description": "The same operation as cosmos.object.position, for rotation and scale.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.undo",
+      "name": "Undo the Last Change",
+      "description": "Take back the last change to the Cosmos. Ids, geometry, relationships and provenance are restored rather than re-created.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.object.ungroup",
+      "name": "Ungroup Objects",
+      "description": "Dissolve a group; every member becomes independent again.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.openInterface",
+      "name": "Open Interface",
+      "description": "Open a panel or interface in the Genesis UI",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.view.frame",
+      "name": "Frame the Objects",
+      "description": "Move the Cosmos camera deterministically: frame everything, focus or zoom on one object or an assembly, return to the previous view or to the home view. Computed from real bounding boxes and the real viewport; no model involved.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.view.open",
+      "name": "Open the Cosmos",
+      "description": "Enter the live Cosmos with the objects in view, closing the conversation over it without losing it; or go back to the workspace. Local navigation, no model involved.",
+      "category": "COSMOS",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "cosmos.workspace",
+      "name": "Operate the Workspace",
+      "description": "Move around the cosmos and change the workspace: go to a room, open or read something, arrange windows, place a link to a real record, make or remove a room, run or pause a background task, switch project, restore the saved workspace. Actions that outlive the moment come back with an approval id instead of running.",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "couture.design",
+      "name": "Design with the Creative Engine",
+      "description": "Fashion design to sewing. action=tech-pack makes a whole outfit ready to sew in one call: true-scale patterns for each garment (wide-cargo-trousers, oversized-bomber, crossover-bralette), cutting layouts, fabric metres, bill of materials and the sewing order, delivered as a document in the chat (PDF/Word). Also: draft a single pattern from body measurements, build a simulated garment, compare textiles, build a parametric product or jewellery, inspect an object. Everything runs locally: no generation API.",
+      "category": "Creative",
+      "families": [
+        "fashion",
+        "couture",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "couture.objects",
+      "name": "Operate a Creative Object",
+      "description": "Place a creation in the Cosmos, make it float, move/rotate/scale it, take a component off and put it back, reuse it in another creation, duplicate it, take it out of the Cosmos WITHOUT deleting it, restore it, save it to the library, undo and redo. Deterministic: no model call is involved in carrying it out.",
+      "category": "Creative",
+      "families": [
+        "fashion",
+        "couture",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "creative.art",
+      "name": "Generative Art",
+      "description": "Make procedural/generative artwork on the device (flow fields, circle packing, ridgelines, constellations, Truchet, trees, mosaics, orbits) — an editable SVG, exportable as PNG. Use for 'generative art', 'procedural pattern', 'make me an abstract visual', moodboard textures. No image API.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "procedural / generative artwork",
+      "input": "style, seed, palette, density, size",
+      "output": "SVG (editable), PNG, JSON program",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "≤ 4096×4096; ~6k primitives",
+      "license": "LÉLU code (no third-party art library)",
+      "resources": "CPU, < 1 s, < 1 MB",
+      "fallbacks": [
+        "PNG via Canvas",
+        "SVG only outside a browser"
+      ]
+    },
+    {
+      "id": "creative.build",
+      "name": "Construct an Artifact",
+      "description": "Build a complete, layered, interactive artifact from validated parameters. Builders: gearbox, v8, cabin, molecule, circuit, cell, fabric, furniture, garment — every part with its layer and explanation, exported as GLB and shown in the conversation.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "construct an artifact from parameters",
+      "input": "builder (or a subject in words) + parameter overrides",
+      "output": "GLB, glTF, JSON; layered live view with steps and derivation",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "400 objects per scene; builders: gearbox, v8, cabin, molecule, circuit, cell, fabric, furniture, garment",
+      "license": "three.js — MIT",
+      "resources": "CPU for construction (< 5 ms), GPU for the live view",
+      "fallbacks": [
+        "WebGPU",
+        "WebGL2",
+        "export-only (no live view)"
+      ]
+    },
+    {
+      "id": "creative.chart",
+      "name": "Interactive Visualization",
+      "description": "Build a working interactive chart (hover tooltips, legend toggles, sortable table, cited sources) from given numbers or live public data via a data connector. Exports HTML, SVG, PNG, CSV.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "interactive data visualization",
+      "input": "labels/series (or a data connector + columns)",
+      "output": "self-contained interactive HTML, SVG, PNG, CSV",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "5,000 points, 12 series",
+      "license": "LÉLU code",
+      "resources": "CPU, milliseconds",
+      "fallbacks": [
+        "static SVG",
+        "CSV table"
+      ]
+    },
+    {
+      "id": "creative.diagram",
+      "name": "Diagram (Mermaid)",
+      "description": "Draw a diagram from Mermaid source or from nodes/edges: architecture, flowchart, sequence, class, ER, state, mind map, timeline, gantt. Exports .mmd, SVG, PNG.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "diagrams from text or structure",
+      "input": "Mermaid source or nodes/edges/groups",
+      "output": ".mmd source, SVG, PNG",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "40k characters of source",
+      "license": "Mermaid — MIT",
+      "resources": "Mermaid chunk loaded on first use",
+      "fallbacks": [
+        ".mmd source outside a browser"
+      ]
+    },
+    {
+      "id": "creative.domains",
+      "name": "Construction Domains",
+      "description": "The builders this engine has, their domains and the words that select them.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "list what can be built",
+      "input": "none",
+      "output": "builder ids, domains, labels, keywords",
+      "runtime": "browser+server",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "—",
+      "license": "—",
+      "resources": "none",
+      "fallbacks": []
+    },
+    {
+      "id": "creative.engine",
+      "name": "Engine Experience",
+      "description": "Build a complete four-stroke internal combustion engine as an interactive scene: every part, eight toggleable layers (block, piston & crank, valvetrain, fuel & ignition, intake/exhaust, cooling, lubrication, output), exploded view, labels and the animated cycle driven by real slider-crank kinematics — exported as GLB.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "an interactive four-stroke engine",
+      "input": "nothing (a fixed, complete engine program)",
+      "output": "GLB, glTF (embedded), JSON program; layered live view with the animated cycle",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "8 layers, 33 parts, 4 strokes, 720° of crankshaft",
+      "license": "three.js — MIT",
+      "resources": "GPU for the live view (one canvas); CPU for export (20–120 ms)",
+      "fallbacks": [
+        "WebGPU",
+        "WebGL2",
+        "export-only (no live view)"
+      ]
+    },
+    {
+      "id": "creative.export",
+      "name": "Export a Visual or Drawing",
+      "description": "Write a visual (svg, png, json, mmd, html, csv, glb, gltf, webm) or an Excalidraw drawing (excalidraw, svg, png) as a file, re-open it and verify it.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "write and verify a file",
+      "input": "artifact + format",
+      "output": "file bytes, SHA-256, read-back checks",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "96 MB of exports kept in memory",
+      "license": "Excalidraw — MIT (drawings)",
+      "resources": "as the medium",
+      "fallbacks": [
+        "File System Access save",
+        "download link"
+      ]
+    },
+    {
+      "id": "creative.film",
+      "name": "Short Film → WebM",
+      "description": "Assemble a short film on the device: scenes of generative art, charts, diagrams or gradients with titles, camera moves, crossfades and a synthesised soundtrack, encoded to WebM with WebCodecs (MediaRecorder fallback). No video API.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "short films",
+      "input": "scenes (visual, duration, titles, motion), transition, soundtrack",
+      "output": "WebM (VP9/VP8 + Opus), JSON program",
+      "runtime": "browser",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "90 s, 24 scenes, ≤ 1080p",
+      "license": "Mediabunny — MPL-2.0 (unmodified dependency); Web platform APIs",
+      "resources": "device CPU/GPU encoder; faster than real time with WebCodecs",
+      "fallbacks": [
+        "WebCodecs VP9",
+        "WebCodecs VP8/AV1",
+        "MediaRecorder (real time)",
+        "JSON program only (no browser)"
+      ]
+    },
+    {
+      "id": "creative.inspect",
+      "name": "Explain a Constructed System",
+      "description": "Explain one system of an artifact from its own layer notes, part notes and steps — the same text the viewer shows, so the answer cannot drift from what is on screen.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "explain one system of a construction",
+      "input": "a topic (layer or step) and optionally an artifact",
+      "output": "the layer note, its parts and their notes, the matching step",
+      "runtime": "browser+server",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "only what the artifact itself records",
+      "license": "—",
+      "resources": "none",
+      "fallbacks": [
+        "says which layers it does have instead of inventing one"
+      ]
+    },
+    {
+      "id": "creative.modify",
+      "name": "Modify a Constructed Artifact",
+      "description": "Change an existing construction through its own parameters, as a new revision of the same artifact: dependants are recomputed, valid keys and ranges enforced, and what changed is reported.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "change a construction as a new revision",
+      "input": "artifact + words or explicit parameters",
+      "output": "a new revision of the same artifact, with what changed",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "the builder's own parameter ranges",
+      "license": "three.js — MIT",
+      "resources": "CPU (< 5 ms per revision)",
+      "fallbacks": [
+        "rebuild from the previous parameters if the builder cannot honour a change"
+      ]
+    },
+    {
+      "id": "creative.scene3d",
+      "name": "3D Scene → GLB",
+      "description": "Construct a detailed 3D scene with three.js — presets (forest, city, desert, ocean, space, crystal-cave, runway) and/or objects (primitives, terrain, trees, rocks, buildings, crystals, garment forms), arrays, materials, lights, camera, animation — and export GLB/glTF.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "3D scenes and environments",
+      "input": "preset and/or objects, lights, camera, animation",
+      "output": "GLB, glTF (embedded), JSON program; live view",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "400 object groups, 4,000 instances",
+      "license": "three.js — MIT",
+      "resources": "CPU for export (20–500 ms); GPU for the live view",
+      "fallbacks": [
+        "WebGPU",
+        "WebGL2",
+        "export-only (no live view)"
+      ]
+    },
+    {
+      "id": "creator.build",
+      "name": "Build Creator Project",
+      "description": "Turn a stated objective into a real project scaffold, written through the engineering workspace runtime and validated by its real typecheck.",
+      "category": "Acquisition",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "data.query",
+      "name": "Public Data Query",
+      "description": "Retrieve structured rows from a public no-key data source (Wikipedia, Wikidata SPARQL, Crossref, arXiv, OpenAlex, USGS earthquakes, NWS forecasts, Open-Meteo, Hacker News, GitHub releases, OpenStreetMap) with a citation.",
+      "category": "Research",
+      "families": [
+        "research"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "structured public data",
+      "input": "connector id + parameters",
+      "output": "rows, columns, suggested chart, citation",
+      "runtime": "browser+server",
+      "offline": false,
+      "network": "public data (no key)",
+      "credentials": "none",
+      "limits": "per connector (rate-paced and cached client-side)",
+      "license": "per source (attribution included in every result)",
+      "resources": "1–2 HTTP requests",
+      "fallbacks": [
+        "cache",
+        "arXiv through this server's knowledge relay in the browser"
+      ]
+    },
+    {
+      "id": "data.sources",
+      "name": "Public Data Sources",
+      "description": "List the public data connectors with their parameters, limits, terms and last verification.",
+      "category": "Research",
+      "families": [
+        "research"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "list data connectors",
+      "input": "—",
+      "output": "profiles",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "—",
+      "license": "—",
+      "resources": "none",
+      "fallbacks": []
+    },
+    {
+      "id": "deflock.analyze",
+      "name": "Deflock · Camera Analysis",
+      "description": "Analyze ALPR camera density, clustering and coverage around a location (spatial analysis over real camera data)",
+      "category": "Deflock",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "deflock.cameras",
+      "name": "Deflock · ALPR Cameras",
+      "description": "Find ALPR / license-plate-reader camera infrastructure around a location or area (FoggedLens/DeFlock OpenStreetMap data)",
+      "category": "Deflock",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "deflock.route",
+      "name": "Deflock · Route Analysis",
+      "description": "Analyze a route between two points for ALPR cameras along the corridor — the DeFlock ALPR-aware routing capability",
+      "category": "Deflock",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "development.cycle",
+      "name": "Run a development cycle",
+      "description": "Observe → Diagnose → Research → Compare → Propose → Sandbox → Validate → Govern → Deliver → Learn, bounded; proposals go to the improvement queue and the Architect executive.",
+      "category": "System",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "development.decide",
+      "name": "Record the owner's decision",
+      "description": "Approve, reject, defer or request changes on one of her proposals — only when the person has said so.",
+      "category": "System",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "development.diagnose",
+      "name": "Diagnose from the Neural Map",
+      "description": "Findings from her real architecture (V2), agent society (V3) and usage registry: missing capabilities, weak dependencies, unchanged heavily-used parts, unreliable or unused agents, unaccounted usage.",
+      "category": "System",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "development.research",
+      "name": "Research repositories",
+      "description": "Search open-source repositories through the repository workforce (RepoExecutive) and report what was found, with licences and errors as returned.",
+      "category": "System",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "device.camera",
+      "name": "Camera",
+      "description": "Take a photo with the device camera",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE",
+        "SENSITIVE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "device.capabilities",
+      "name": "Device Capabilities",
+      "description": "What this browser/device can execute: WebGPU/WebGL2, OffscreenCanvas, Workers, WebCodecs, MediaRecorder, Web Audio, IndexedDB, File System Access, speech — and the path each creative tool will take.",
+      "category": "System",
+      "families": [
+        "core",
+        "device"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "measure what this device can execute",
+      "input": "—",
+      "output": "capability report + chosen paths",
+      "runtime": "browser",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "—",
+      "license": "—",
+      "resources": "< 2 s probe",
+      "fallbacks": []
+    },
+    {
+      "id": "device.clipboard",
+      "name": "Clipboard",
+      "description": "Read from or write to the system clipboard",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "device.haptics",
+      "name": "Haptic Feedback",
+      "description": "Trigger vibration feedback",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "device.microphone",
+      "name": "Microphone",
+      "description": "Record audio for voice interaction or transcription",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE",
+        "SENSITIVE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "device.notifications",
+      "name": "Notifications",
+      "description": "Send a local notification",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "device.share",
+      "name": "Share",
+      "description": "Open the system share sheet",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "device.storage",
+      "name": "Storage",
+      "description": "Estimate available device storage",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "device.tts",
+      "name": "Text to Speech",
+      "description": "Speak text aloud through the device speakers",
+      "category": "Device",
+      "families": [
+        "device"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "diagnostics.run",
+      "name": "Run diagnostics",
+      "description": "Run your own diagnostics on the open conversation and show them beside the chat: \"freestyle-chat\" (Freestyle + chat as one variant: spatial, borderless outputs, chat, coexistence, persistence, device), \"integration\" (chat + Neural Map + browser + video), \"unit\" (the project's tests), or \"full\". Every check reports PASS, FAIL, PARTIAL, BLOCKED or NOT_RUN with evidence. Use for: run a diagnostic, validate Freestyle, test borderless outputs, check chat/Neural Map/browser integration, find broken interactions, rerun.",
+      "category": "Diagnostics",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.context",
+      "name": "Earth Context",
+      "description": "Get the current Earth Core spatial context (focus, layers, selected/tracked entity, providers)",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.geocode",
+      "name": "Geocode",
+      "description": "Resolve a place name or address to coordinates",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.inspect",
+      "name": "Inspect Entity",
+      "description": "Select and inspect an entity's telemetry (altitude, speed, magnitude, …)",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.navigate",
+      "name": "Navigate to Location",
+      "description": "Fly the Earth camera to a place or coordinate and establish spatial context",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.query_entities",
+      "name": "Query Spatial Entities",
+      "description": "List current live spatial entities filtered by type and region",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.query_nearby",
+      "name": "Query Nearby",
+      "description": "Find spatial entities (aircraft, vessels, satellites, quakes, fires) near a location",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.query_radius",
+      "name": "Query Radius",
+      "description": "Spatial query constrained to a radius around a point",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.reverse_geocode",
+      "name": "Reverse Geocode",
+      "description": "Resolve coordinates to a geographic description (country/region/city/place)",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.search_place",
+      "name": "Search Place",
+      "description": "Global place search / geocoding — find countries, cities, streets, landmarks, coordinates",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.set_layer",
+      "name": "Set Earth Layer",
+      "description": "Enable or disable a data layer (aircraft, vessels, satellites, earthquakes, fires, weather, alpr)",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.show",
+      "name": "Show Earth",
+      "description": "Open the Earth Core surface and reveal the live Earth",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "earth.track",
+      "name": "Track Entity",
+      "description": "Track a selected or named entity and follow it with the camera",
+      "category": "Earth",
+      "families": [
+        "location"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "engineering.remote",
+      "name": "Remote Engineering Agent",
+      "description": "Run a bounded engineering task in an Anthropic-hosted sandbox against a disposable clone of the repository pinned to an exact commit. Returns a reviewable diff; never pushes and never touches the local working tree.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXECUTE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "environment.compose",
+      "name": "Compose Operational Environment",
+      "description": "Dynamically construct an operational presentation environment with multiple workspaces, interactive surfaces, and optional 3D cosmos objects based on user intent.",
+      "category": "Environment",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE",
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "environment.manage_workspace",
+      "name": "Manage Workspace Arrangement",
+      "description": "Control spatial layout, arrange presentation surfaces (grid, split, stack, auto), focus specific views, or lock layout.",
+      "category": "Environment",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE",
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "environment.mutate_surface",
+      "name": "Mutate Presentation Surface",
+      "description": "Revise or update an existing workspace surface in-place (updating text, diagram nodes, table rows, or focus state) without rebuilding the environment.",
+      "category": "Environment",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "environment.present_artifact",
+      "name": "Present Visual Artifact",
+      "description": "Present or render a structured visual artifact (diagram, table, document, browser, chart) directly in the active environment workspace.",
+      "category": "Environment",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "environment.restore_state",
+      "name": "Restore Environment State",
+      "description": "Restore a previously saved environment snapshot, reconstructing its exact layout and surfaces.",
+      "category": "Environment",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE",
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "environment.save_state",
+      "name": "Save Environment State",
+      "description": "Snapshot the current environment workspace layout, surfaces, and active project context for subsequent recall.",
+      "category": "Environment",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.approve",
+      "name": "Run 3D Generation",
+      "description": "Submit a planned job to Meshy, spending its estimated credits",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.dress",
+      "name": "Dress LÉLU",
+      "description": "Switch her look and swap worn pieces in one step: a slot given an item id puts that piece on and takes off whatever was in the slot; a slot given null comes off. Refused as a whole if any id is unknown, so she is never left half-dressed",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.job",
+      "name": "3D Forge Job",
+      "description": "Progress, credits and the measured inspection (mesh, texture, rig, animation) of one 3D generation job",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.library",
+      "name": "3D Asset Library",
+      "description": "Every finished, inspected 3D asset (characters, outfits, props, environments) with its job id, and what is currently placed in the Cosmos",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.look",
+      "name": "Change LÉLU's Look",
+      "description": "Switch which approved look of a character the Cosmos shows (e.g. hood_up / hood_down); empty look returns to the base rig",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.place",
+      "name": "Place 3D Asset in Cosmos",
+      "description": "Put a finished 3D asset into LÉLU's Cosmos at a position, rotation and height, or attach it to a bone of her rig (Head, Neck, Spine02, LeftHand…) so it moves with her; move, re-attach, detach or remove existing placements. Persists across sessions, never spends credits, never deletes the asset",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.plan",
+      "name": "Plan 3D Generation",
+      "description": "File a Meshy job (image-to-3d, multi-image-to-3d, text-to-3d, remesh, retexture, rigging, animation, image-to-image) with its credit estimate. Spends nothing; identical requests return the existing job",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.promote",
+      "name": "Approve 3D Asset",
+      "description": "Make a finished, inspected job the character's base mesh, rig, or a named animation — refused unless the inspection proves it fits",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.status",
+      "name": "3D Forge Status",
+      "description": "Whether 3D generation is configured, credits used, and each character's approved model, rig and animations",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.wardrobe",
+      "name": "Her Wardrobe",
+      "description": "Everything she can switch between: every approved look, and every worn slot (hair, earrings, bag, shoes, outerwear…) with the pieces registered for it and whether each is on",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.wear",
+      "name": "Wear / Remove Wearable",
+      "description": "Put a wearable component on or take it off (e.g. slot hood: worn=true is hood up, false is hood down) without changing the character model",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.ask",
+      "name": "Ask The Character Foundry",
+      "description": "Say what you want in your own words — reconstruct her, improve the face, change the hairstyle, add jewelry, render a profile, compare versions, explain a failure — and the Foundry maps the sentence to a real operation and runs it. Returns the operation it chose and what actually ran.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.compare",
+      "name": "Compare A Render To The Reference",
+      "description": "Compare a stored render of a version against the original reference photograph: silhouette overlap, landmark deltas against the measured sheet, hair strand agreement and colour distance — each with its caveat, and 'not measurable' where the build never measured the feature.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.project",
+      "name": "Character Foundry Versions",
+      "description": "A Foundry project's immutable versions: list, inspect the validation of one, restore an earlier version as a new version, and verify every stored model's hash. Nothing is overwritten or deleted.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.render",
+      "name": "Render Character Views",
+      "description": "Render named views of the persistent character with Blender Cycles (CPU): face-close-up, eyes, nose-lips, hairline, curl-detail, hair-full, jewelry, portrait-front, portrait-three-quarter, profile, rear, upper-body, full-body. The images appear in the conversation.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.status",
+      "name": "Character Foundry Status",
+      "description": "What the local Character Foundry can do on THIS machine: CPU/GPU/RAM, Blender, which reconstruction engines are adopted and which were refused for licence, account or hardware reasons. Zero spend, no account.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "github.auth",
+      "name": "GitHub Auth",
+      "description": "Authenticate with GitHub and identify the authorized account",
+      "category": "GitHub",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "github.branches",
+      "name": "GitHub Branches",
+      "description": "Create and manage branches in GitHub repositories",
+      "category": "GitHub",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "github.commits",
+      "name": "GitHub Commits",
+      "description": "List and read commits, and commit a file to a working (non-default) branch — confirmed by reading the commit back from GitHub",
+      "category": "GitHub",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "github.files",
+      "name": "GitHub Files",
+      "description": "Read files and directories in a GitHub repository at any branch or commit, via the server proxy",
+      "category": "GitHub",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "github.prs",
+      "name": "GitHub Pull Requests",
+      "description": "Create and manage pull requests",
+      "category": "GitHub",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "WRITE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "github.repos",
+      "name": "GitHub Repositories",
+      "description": "List, read, and access GitHub repositories",
+      "category": "GitHub",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.compose",
+      "name": "Compose Interfaces",
+      "description": "Make a new interface composition from interfaces, clone one, generate alternative arrangements (classic, cinematic, minimal, spatial), merge two, or split one. Sources are never changed.",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.inspect",
+      "name": "See My Interface",
+      "description": "Inspect LÉLU's own live interface: the Cosmos environment, every window (chat and tool windows) with position/size/z-order/rotation/group, how windows relate (left of, above, overlapping), the design system (fonts, type scale, palette, materials, lighting, motion, backdrop), the 3D objects she composed in the Cosmos, active workspaces, version history, and the full list of what she can change",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.list",
+      "name": "List Interfaces",
+      "description": "Every LÉLU interface (Cosmos, LÉLU's Room / Genesis V2, LÉLU System UI, Original LÉLU) and every saved interface composition, with ids.",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.open",
+      "name": "Open an Interface",
+      "description": "Open one LÉLU interface on its own, or open a composition as one continuous scrollable interface, or close it and return to the Cosmos.",
+      "category": "Cosmos",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.propose",
+      "name": "Propose an Interface Change",
+      "description": "Design a change to LÉLU's own interface — move/resize/rotate/group/arrange windows to fit the screen, change typography and fonts, palette, glass/materials/textures/window shape, lighting, motion, the backdrop environment, or create/animate 3D objects (planets, nebulae, flora, crystals, artboards, glTF models) in the Cosmos. It builds the full result in isolation and shows the user a live PREVIEW; it does NOT apply anything. The user approves or rejects it. Use for any 'change my workspace/theme/fonts/layout/environment' request. Change ONLY what the user asked for: a layout request gets window operations, not a new theme or preset. For relative placement ('X beside Y, Z above X') use one arrange op with strategy 'relations' rather than guessing coordinates. Describe the result using the Changes list this tool returns",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.recommend",
+      "name": "Recommend an Environment",
+      "description": "Suggest which interface environment and window arrangement suits a kind of work (research, coding, creative, project management, casual conversation). Advisory only",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.revert",
+      "name": "Propose Restoring a Version",
+      "description": "Propose returning the interface to an earlier saved version (see interface.inspect history). The user approves it like any change",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "interface.themes",
+      "name": "Interface Themes",
+      "description": "List saved themes and environment presets, save the current (or previewed) design as a reusable theme, propose applying a saved theme, or propose deleting one (destructive — the user must confirm)",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "kb.describe",
+      "name": "Technology Knowledge Report",
+      "description": "Report what LÉLU knows about repositories and which acquired capabilities are registered.",
+      "category": "Knowledge",
+      "families": [
+        "research"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "kb.search",
+      "name": "Search Technology Knowledge",
+      "description": "Search LÉLU's technology knowledge base (researched repositories, capabilities, licences) with the acquired fuzzy matcher. Tolerates typos.",
+      "category": "Knowledge",
+      "families": [
+        "research"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.diff",
+      "name": "Show the exact diff",
+      "description": "Show an experiment's baseline-to-current diff: files, line counts and the exact patch. This is the change as a reviewer sees it.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.discoveries",
+      "name": "Report discoveries",
+      "description": "Show the latest self-discovery, the unresolved findings across all inspections, or every recorded discovery with its priority.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.experiment",
+      "name": "Manage experiments",
+      "description": "List experiments with their ancestry, open a new isolated worktree from the current HEAD, or conclude one as verified or abandoned.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.file",
+      "name": "Read code or its genealogy",
+      "description": "Show a repository file with its real contents, or its genealogy: origin commit, last change, contributors and branches.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.history",
+      "name": "Show development history",
+      "description": "Show the laboratory journal, the git commit log, or both combined into one timeline of what was discovered, changed, verified and committed.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.preview",
+      "name": "Control the experimental preview",
+      "description": "Report, start or stop the development server of an experiment — the experiment's own working copy, on its own port.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.repository",
+      "name": "Inspect the repository",
+      "description": "Report the authorized repository's identity, branch, HEAD, remote reachability, worktrees and the scheduler's state.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "lab.verification",
+      "name": "Run or report verification",
+      "description": "Run a declared check (typecheck, syntax, tests, build) inside an experiment and report the exit code, duration and log tail, or report the recorded history.",
+      "category": "SELF_DEVELOPMENT",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "memory.cache",
+      "name": "Bounded Working Cache",
+      "description": "LÉLU's bounded LRU working cache, acquired from quick-lru: put/get/stats, expiry and eviction, with a behavioural self-test.",
+      "category": "Knowledge",
+      "families": [
+        "memory",
+        "research"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "memory.recall",
+      "name": "Recall Memory",
+      "description": "Search and retrieve memories from long-term storage",
+      "category": "Memory",
+      "families": [
+        "memory"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "memory.store",
+      "name": "Store Memory",
+      "description": "Persist important information to long-term memory",
+      "category": "Memory",
+      "families": [
+        "memory"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "mission.brief",
+      "name": "Resume Brief",
+      "description": "Read the resumable brief: every open workstream with its blockers and next safe action. With an id, read one workstream in full.",
+      "category": "Continuity",
+      "families": [
+        "continuity"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "mission.find",
+      "name": "Find One Workstream",
+      "description": "Resolve the single workstream that matches an id, title, objective, repository or branch. Use this when titles collide or the request names a state (for example, the blocked original). It returns the stable id, status, objective, provenance, project identity and the full brief for the best match, plus any alternatives. Never choose a record by title alone.",
+      "category": "Continuity",
+      "families": [
+        "continuity"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "mission.list",
+      "name": "List Workstreams",
+      "description": "Read the mission continuity ledger: open workstreams, their status, evidence, blockers, where the work lives and the next safe action. Titles can repeat after a retry; use the stable id, objective, status and provenance, and call mission_find when several records look alike.",
+      "category": "Continuity",
+      "families": [
+        "continuity"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "mission.record",
+      "name": "Open a Workstream",
+      "description": "Record a durable workstream so it survives the end of this conversation: what it is for, where it lives (repo/branch/commit), who owns it and the next safe action. Stored locally and secret-redacted.",
+      "category": "Continuity",
+      "families": [
+        "continuity"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "mission.update",
+      "name": "Advance a Workstream",
+      "description": "Record real progress on a workstream: change status, add a changed file or a decision, raise or clear a blocker, set the next safe action, or set the evidence label with its basis.",
+      "category": "Continuity",
+      "families": [
+        "continuity"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "neural.inspect",
+      "name": "Inspect in the Neural Map",
+      "description": "Read one entity of LÉLU's Neural Map: identity, state, position, typed relationships in and out, provenance, and the real tools that can act on it.",
+      "category": "Cosmos",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "neural.search",
+      "name": "Search the Neural Map",
+      "description": "Find entities in LÉLU's Neural Map (Cosmos objects, rooms, placed records, Room objects, capabilities, interfaces, compositions) by text, type or authority.",
+      "category": "Cosmos",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "neural.show",
+      "name": "Show the Neural Map",
+      "description": "Show your Neural Map beside the conversation: V1 knowledge, V2 cognitive architecture, V3 agent society. Pass `about` (text naming parts of you: a subsystem, function, agent or executive) to highlight them; only exact matches on real map nodes are highlighted, each with its evidence.",
+      "category": "Neural Map",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "neural.view",
+      "name": "What the Neural Map shows",
+      "description": "The Neural Map aspect, layout or 3D view and the selected node the person is looking at now, with its facts.",
+      "category": "System",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "performance.mode",
+      "name": "Lightweight / full weight",
+      "description": "Set how heavy you render: \"light\" (lightweight: light sky, no heavy blur or ambient motion), \"full\" (full weight at the device's own ceiling; refused on software GL) or \"auto\" (you adjust to the device: GPU, CPU, memory, screen, measured frame rate). Without `mode`, reports the current state.",
+      "category": "Performance",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "plan.create",
+      "name": "Create Plan",
+      "description": "Create a multi-step plan for a complex task",
+      "category": "Planning",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "project.apply",
+      "name": "Apply Changes To Real Project",
+      "description": "Apply the validated change set from the sandbox copy to the REAL project. Only available while the signed-in user has explicitly authorized this workspace.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 4,
+      "permissions": [
+        "WRITE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.commit",
+      "name": "Commit Applied Changes",
+      "description": "Commit the files that were actually applied to the real project. Stages only those paths. Requires the same explicit authorization as applying.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 4,
+      "permissions": [
+        "WRITE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.copy",
+      "name": "Copy Project To Sandbox",
+      "description": "Create an isolated copy of the real project in the engineering sandbox. All edits happen in the copy; the real project is never modified by an edit.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE",
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.delete",
+      "name": "Delete Project File",
+      "description": "Delete a file inside the sandbox copy. This never touches the real project.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "WRITE",
+        "DESTRUCTIVE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.diff",
+      "name": "Diff Project Copy",
+      "description": "Compare the sandbox copy against the real project and list every file that differs.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.edit",
+      "name": "Edit Project File",
+      "description": "Change part of a file inside the sandbox copy: replace one exact snippet with new text. Cheaper and safer than rewriting the whole file. This never touches the real project.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.git",
+      "name": "Inspect Project Git State",
+      "description": "Read the real repository state: 'status', 'diff' (add full:true for the patch), or 'log'. Read-only — this never commits or pushes.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.list",
+      "name": "List Project Files",
+      "description": "List files and directories inside the sandbox copy. Use '.' for the project root.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.manage",
+      "name": "Manage Projects",
+      "description": "Create, update, and organize projects",
+      "category": "Projects",
+      "families": [
+        "projects",
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "project.preview",
+      "name": "Preview a Workspace",
+      "description": "Run a workspace copy as a live app (loopback), so its changed interface can be captured before anything reaches the real project",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "project.read",
+      "name": "Read Project File",
+      "description": "Read the real contents of a file inside the sandbox copy.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.search",
+      "name": "Search Code",
+      "description": "Find text in the project or a workspace copy (read-only)",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "project.validate",
+      "name": "Validate Project Copy",
+      "description": "Run a real typecheck, test, build or inspect command INSIDE the sandbox copy and return its actual exit code and output.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "project.write",
+      "name": "Write Project File",
+      "description": "Write a file inside the sandbox copy. Supply the COMPLETE new file contents. This never touches the real project.",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "reason.evaluate",
+      "name": "Evaluate Hypotheses",
+      "description": "Evaluate competing hypotheses with confidence scoring",
+      "category": "Reasoning",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "references.apply",
+      "name": "Use a reference",
+      "description": "Make a reference a full-screen 2D workspace (the image is the environment the thread floats over), or take the active world's palette from it.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "references.for",
+      "name": "References for a visual object",
+      "description": "Which references inform a family, layer, place or planned world (e.g. family:volcano, planned:retro-video-store, character-style:cel-shaded-american-anime), and whether that target exists yet.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "references.search",
+      "name": "Search references",
+      "description": "Search the owner's local visual references by text, category (franchise, character, environment, vehicle, architecture, animation, clothing, visual-style…), franchise, or what they inform.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "references.unresolved",
+      "name": "Unresolved references",
+      "description": "Atlas entries with no usable image (blocked, no preview, PDF, logo only, mismatched) and planned targets still waiting to be built.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "reflection.run",
+      "name": "Reflect Now",
+      "description": "Evaluate recent tasks and tool failures, record lessons, and propose improvements",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.acquire",
+      "name": "Acquire Repository Capability",
+      "description": "Acquire a repository into an isolated workspace, inspect its real files, adapt the useful implementation, run the repository's own tests and prepare it for integration. A commit needs explicit authorization; canonical code is never modified without approval.",
+      "category": "Repository",
+      "families": [
+        "engineering",
+        "research"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "READ",
+        "WRITE",
+        "EXECUTE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.commit",
+      "name": "Commit Acquisition",
+      "description": "Commit the adaptation inside the acquisition to an authorized branch. Requires an explicit approval from a named operator and a server-issued grant.",
+      "category": "Acquisition",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.exec",
+      "name": "Run In Acquisition",
+      "description": "Run the acquired repository's install, test, build or typecheck command in its isolated workspace, with a scrubbed environment and a real exit code.",
+      "category": "Acquisition",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.inspect",
+      "name": "Inspect Acquired Repository",
+      "description": "Read an acquisition's real tree, manifest and licence instead of describing them from memory.",
+      "category": "Repository",
+      "families": [
+        "engineering",
+        "research"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.maintenance",
+      "name": "Maintain Acquisition Workspace",
+      "description": "Verify acquisition integrity, recover interrupted acquisitions, or clean experimental ones under the storage policy. Cleanup is destructive and requires a named approval.",
+      "category": "Acquisition",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "READ",
+        "WRITE",
+        "DESTRUCTIVE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.pipeline",
+      "name": "Acquire And Integrate Capability",
+      "description": "Run the full repository-to-capability pipeline for an objective: discover, research, acquire, adapt, connect, test, commit, register and use. Requires a named approver.",
+      "category": "Acquisition",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXECUTE",
+        "WRITE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.research",
+      "name": "Research Repositories",
+      "description": "Search real code hosts for open-source repositories that could close a capability gap, then rank them with their licence obligations and the risks they carry.",
+      "category": "Repository",
+      "families": [
+        "engineering",
+        "research"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.rollback",
+      "name": "Roll Back Acquisition",
+      "description": "Reset an acquisition to a recorded version. Destructive: requires a named operator approval.",
+      "category": "Acquisition",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 4,
+      "permissions": [
+        "WRITE",
+        "DESTRUCTIVE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.search",
+      "name": "Search Repositories",
+      "description": "Search public repositories (GitHub first) for a capability. Returns real metadata: stars, licence, language, last push.",
+      "category": "Acquisition",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "repo.status",
+      "name": "Repository Workforce Status",
+      "description": "Report what the repository workforce has acquired, which assignments exist and which capabilities are registered, including what failed.",
+      "category": "Repository",
+      "families": [
+        "engineering",
+        "research"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "research.board",
+      "name": "Research Board",
+      "description": "Research a subject from public sources (Wikipedia, Crossref, arXiv) and build a cited document with a table, chart and a mind map — every claim carries its source.",
+      "category": "Research",
+      "families": [
+        "research"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "cited research document + mind map",
+      "input": "topic",
+      "output": "Studio document (overview, table, chart, preprints, sources) + Mermaid mind map",
+      "runtime": "browser+server",
+      "offline": false,
+      "network": "public data (no key)",
+      "credentials": "none",
+      "limits": "each source's published limits (data.sources)",
+      "license": "Wikipedia CC BY-SA; Crossref metadata; arXiv terms",
+      "resources": "3–4 HTTP requests, cached",
+      "fallbacks": [
+        "builds from whichever sources answered"
+      ]
+    },
+    {
+      "id": "research.web",
+      "name": "Web Research",
+      "description": "Search Wikipedia, ArXiv, news, and other knowledge sources",
+      "category": "Research",
+      "families": [
+        "research"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": true,
+      "purpose": "prose research across knowledge providers",
+      "input": "query + focus",
+      "output": "digest with sources",
+      "runtime": "browser+server",
+      "offline": false,
+      "network": "public data (no key)",
+      "credentials": "existing configured keys only",
+      "limits": "per provider",
+      "license": "per source",
+      "resources": "several requests",
+      "fallbacks": [
+        "provider chain"
+      ]
+    },
+    {
+      "id": "resources.audit",
+      "name": "Audit LÉLU's Dependencies",
+      "description": "Check LÉLU's own dependencies for vulnerabilities, deprecation, abandonment, major versions behind, paid-API SDKs and duplicates. Findings only — nothing is replaced automatically.",
+      "category": "Acquisition",
+      "families": [
+        "resources"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "resources.control",
+      "name": "Control resources",
+      "description": "Change LÉLU's resource limits from the person's words (concurrency, hourly caps, per-agent limits, background allowance, pause/throttle/terminate a workload, emergency stop) or answer a usage question. Shows the plan; consequential changes need confirm=true.",
+      "category": "System",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "resources.discover",
+      "name": "Discover Open-Source Resources",
+      "description": "Search public sources (npm, GitHub, GitLab) for free open-source tools for a capability. No keys, no cost; GitHub's free search is rate limited.",
+      "category": "Acquisition",
+      "families": [
+        "resources"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "resources.evaluate",
+      "name": "Evaluate Resources",
+      "description": "Evaluate npm/PyPI packages or GitHub repos: license, maintenance, dependencies, size, install scripts, known vulnerabilities, local/browser/public/free-limited/local-inference/paid class, overlap with what is installed. Ranked verdicts; paid ones are blocked.",
+      "category": "Acquisition",
+      "families": [
+        "resources"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "resources.gaps",
+      "name": "Find Missing Capabilities",
+      "description": "Say exactly which capability a request needs that LÉLU does not have yet (checked against her live tools), and which installed modules could provide it without a new dependency.",
+      "category": "Acquisition",
+      "families": [
+        "resources"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "resources.register",
+      "name": "Register a Verified Capability",
+      "description": "Propose a capability whose tool has an executor and whose sandbox proof passed. It waits for the user's approval (they say \"approve capability <id>\"); once approved it is registered in the capability ledger every session and device shares. It cannot approve itself.",
+      "category": "Acquisition",
+      "families": [
+        "resources"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "resources.sandbox",
+      "name": "Test a Resource in Isolation",
+      "description": "Install a package (scripts disabled) or link an installed module into a throwaway sandbox and run a small proof of concept with no network, no secrets, no child processes and file access only inside the sandbox. probe:true proves the isolation.",
+      "category": "Acquisition",
+      "families": [
+        "resources"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "sandbox.execute",
+      "name": "Sandbox Execute",
+      "description": "Run a sandbox JavaScript file, the sandbox tests, or a syntax check in an isolated worker with a hard timeout; returns the real exit code and output",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "sandbox.read",
+      "name": "Sandbox Read",
+      "description": "Read files from the engineering sandbox",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "sandbox.write",
+      "name": "Sandbox Write",
+      "description": "Write files to the engineering sandbox",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "self.changes",
+      "name": "My Changes",
+      "description": "Every recent change to my code and assets from git (who, when, why, which of my parts), plus the journal written for me. Use this — never guess — when asked what changed in me or who changed me.",
+      "category": "Self",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "self.journal",
+      "name": "My Journal",
+      "description": "The explained lessons: what was done to me, why, what went wrong, and how I can redo it myself.",
+      "category": "Self",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "self.operational",
+      "name": "Read the Operational Self-Model",
+      "description": "Read what is true about LÉLU right now from real sources, with one evidence label per claim: VERIFIED, REPORTED, PARTIAL, BLOCKED, UNAVAILABLE, PROPOSED or SIMULATED. Use this before claiming a capability works.",
+      "category": "Continuity",
+      "families": [
+        "continuity",
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "self.playbook.run",
+      "name": "Run My Playbook",
+      "description": "Run one of my playbooks on the server. Steps that spend Meshy credits are refused unless approveSpend is true and approvedBy names the person who approved.",
+      "category": "Self",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "self.playbooks",
+      "name": "My Playbooks",
+      "description": "Procedures I can run myself (rebuild my looks, make a new look from photos, change outfits), step by step with cost.",
+      "category": "Self",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "self.run.status",
+      "name": "My Run Status",
+      "description": "Progress and output of a playbook run.",
+      "category": "Self",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "selfdev.analyze",
+      "name": "Self Analysis",
+      "description": "Analyze own architecture and identify improvements",
+      "category": "Self Development",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "spatial.portal.create",
+      "name": "Create a Spatial Portal",
+      "description": "Create a named portal in LÉLU's spatial ring that leads to one real environment. It is stored in the canonical portal registry, appears in the ring immediately and can be removed later. Only destinations that exist in the scene graph are accepted; an unknown one is refused with a reason rather than creating a portal that opens nothing",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "spatial.portal.remove",
+      "name": "Remove a Spatial Portal",
+      "description": "Remove a portal from LÉLU's spatial ring by its id (the id returned by spatial.portal.create). Built-in destinations are not portals a person created, so removing one is refused; the ring keeps its identity",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.approval",
+      "name": "Request Human Approval",
+      "description": "Ask a person to approve a protected act: production deploy, paid service, production database, auth/security change, secret management or LÉLU CORE change. This only REQUESTS; the decision is made in the Studio panel and cannot be granted by a tool.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.assets",
+      "name": "Studio Asset References",
+      "description": "Read Session 3B's forge ledger and character references. Unrun Meshy jobs are reported as awaiting approval — never as models that exist.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.build",
+      "name": "Build Studio Project",
+      "description": "Run the project's own build and report its real exit code, duration and output directory.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.compare",
+      "name": "Compare Revisions",
+      "description": "What changed between two revisions of an artifact",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.create",
+      "name": "Create a Document, Presentation or Spreadsheet",
+      "description": "Make a real artifact the user can open, revise and download: a document (exports DOCX, PDF, Markdown, HTML, TXT, RTF), a presentation (PPTX with native charts, tables and speaker notes; PDF, HTML) or a workbook (XLSX with formulas and native charts; CSV). Optionally export it at once; every exported file is re-opened and checked before it is reported. Use for 'make this into a PowerPoint', 'write a report', 'put this data in a spreadsheet', 'show the data as a chart'. Only include facts, numbers and sources you actually have",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "documents, decks, workbooks, graphs, Excalidraw drawings, visuals",
+      "input": "artifact spec",
+      "output": "artifact; DOCX/PPTX/XLSX/PDF/… for documents",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "Studio limits (blocks, slides, rows, 5k drawing elements)",
+      "license": "docx, pptxgenjs, exceljs, pdf-lib, Excalidraw, React Flow — MIT/Apache",
+      "resources": "CPU",
+      "fallbacks": []
+    },
+    {
+      "id": "studio.deploy",
+      "name": "Deploy Studio Project",
+      "description": "Prepare a deployment of the built output, or publish it where a publish target is configured. Production publishing needs a live human approval id.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXECUTE",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.engine",
+      "name": "Choose a Development Engine",
+      "description": "Decide the right engine for a website, application or game from its real requirements (dimension, targets, team, realism) and this runtime's measured capabilities. Games are not assumed to need Godot, Unity or Unreal; those are reported unavailable when their editors are.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.export",
+      "name": "Export an Artifact to a File",
+      "description": "Write an artifact revision as a file (docx, pptx, xlsx, pdf, csv, md, html, txt, rtf), re-open the written bytes and verify that its contents are really there. Reports each check, the size and the SHA-256",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.files",
+      "name": "List Studio Files",
+      "description": "List files and directories inside a studio project.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.list",
+      "name": "List Artifacts",
+      "description": "Every Creation Studio artifact (documents, presentations, spreadsheets), newest first, with its id, revision and exports",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.open",
+      "name": "Open Artifacts in Cosmos",
+      "description": "Open one or more artifacts as Cosmos windows; two or more are placed side by side (e.g. 'open the report and the spreadsheet next to each other')",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.preview",
+      "name": "Preview Studio Project",
+      "description": "Serve the project's real build output (or its backend, for an application) at a same-origin URL that can be shown inside a Cosmos window.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.project.create",
+      "name": "Create Studio Project",
+      "description": "Scaffold a new website, application or 3D/2D game in an isolated studio directory on the runtime. Real template files are copied; nothing is deployed and the real project is untouched.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.project.list",
+      "name": "List Studio Projects",
+      "description": "List every studio project with its kind, engine, versions and last build result.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.project.read",
+      "name": "Read Studio File",
+      "description": "Read a real file from a studio project.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.read",
+      "name": "Read an Artifact",
+      "description": "Read an artifact's content, revisions and exports — or re-open one of its exported files and report what the file itself contains. Use to answer questions about a document, deck or spreadsheet, to explain a chart, or before revising one",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.restore",
+      "name": "Restore a Revision",
+      "description": "Bring an earlier revision back as a new revision; nothing in between is lost",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.revise",
+      "name": "Revise an Artifact",
+      "description": "Change an existing artifact as a NEW revision (earlier revisions are kept): change a chart's type or data, add/move/remove slides or blocks, set cells or formulas, add sheets or sources, or replace the whole spec. Use for 'make the chart a line chart', 'move slide 4 to the front', 'add a column for tax'",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.test",
+      "name": "Test Studio Project",
+      "description": "Run the project's node:test suite and report how many tests passed and failed, from the test runner's own output and exit code.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.workflow",
+      "name": "Studio Development Workflow",
+      "description": "Read or advance the development workflow (understand → research → architect → generate → build → integrate → test → debug → preview → approve → deploy → maintain). A stage is only recorded with its real evidence, and stages cannot be skipped.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.write",
+      "name": "Write Studio File",
+      "description": "Write a file in an isolated studio project. A file that would expose a credential to the browser is refused, and nothing outside the project directory can be written.",
+      "category": "Studio",
+      "families": [
+        "studio"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "system.config",
+      "name": "Read Configuration Status",
+      "description": "Report which capabilities are configured and, for the ones that are not, which environment variable is missing. Names and presence only — this cannot read a secret's value. Use it when something is unavailable and you need to say why.",
+      "category": "System",
+      "families": [
+        "core",
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "task.cancel",
+      "name": "Cancel Task",
+      "description": "Stop a running or waiting task",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "task.resume",
+      "name": "Resume Task",
+      "description": "Continue a paused or interrupted task from its last completed step",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "task.start",
+      "name": "Run Multi-Step Task",
+      "description": "Execute a plan of tool / agent / reasoning steps with dependencies, retries and verification; sensitive steps wait for the user's approval",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "task.status",
+      "name": "Task Status",
+      "description": "The verified, step-by-step state of a multi-step task",
+      "category": "Agency",
+      "families": [
+        "agents"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "theme.set",
+      "name": "Theme of the Cosmos and chats",
+      "description": "Switch the Cosmos and every chat variant to a theme, or back to the primary Cosmos (\"primary-cosmos\"). Themes: primary-cosmos, celestial, volcano, hurricane, underwater, valley, urban-neon, doodle, liquid-prism, spring, summer, autumn, winter, aurora, street-comic, kemet, quantum, holo-hud, sacred-geometry, digital-rain, retro-terminal. Without `theme`, reports the current one.",
+      "category": "Worlds",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "tools.catalog",
+      "name": "Tool Capability Catalog",
+      "description": "Every registered tool with its capability families, risk, permissions and profile: what it executes, inputs/outputs, where it runs, whether it works offline or needs network/credentials, limits, license, resources and fallbacks. Scoped to the requesting agent's capability scope.",
+      "category": "System",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "discover tools by capability, family and scope",
+      "input": "optional filter and family",
+      "output": "tool metadata + profiles, scoped to the requesting agent",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "all registered tools; scope-filtered when the request carries a capabilityScope",
+      "license": "—",
+      "resources": "none",
+      "fallbacks": []
+    },
+    {
+      "id": "usage.report",
+      "name": "Usage report",
+      "description": "What LÉLU has consumed: model calls, provider-reported tokens, latency, active conversations, per agent, per model, the top conversations, current alerts and what cannot be measured.",
+      "category": "System",
+      "families": [
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workflow.author",
+      "name": "Author Workflow",
+      "description": "Create or replace a reusable workflow by describing its steps as data. Every step names an EXISTING tool; branching, retries, loops and failure handling are declared, not written as code. The definition is validated and only stored if it could really run, and it is then available to every future objective.",
+      "category": "Workflows",
+      "families": [
+        "workflow"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "workflow.list",
+      "name": "List Workflows",
+      "description": "List the reusable workflows that exist, with how many steps each has and whether it can run right now. Use this before running one.",
+      "category": "Workflows",
+      "families": [
+        "workflow"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "workflow.run",
+      "name": "Run Workflow",
+      "description": "Execute a reusable workflow by name or id. Every step runs as a real tool call and the result reports what each step actually did.",
+      "category": "Workflows",
+      "families": [
+        "workflow"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "workflow.status",
+      "name": "Workflow Execution Status",
+      "description": "Read the recorded state of a workflow execution — its steps, their inputs, outputs and failures — by invocation id, or the most recent run.",
+      "category": "Workflows",
+      "families": [
+        "workflow"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.arrange",
+      "name": "Organise My Windows",
+      "description": "Rearrange LÉLU's open windows right now, locally (no model, no approval needed: it only moves/resizes, never closes). layout: auto (fit everything readably, resolve overlaps/overflow), tile, split (side by side), focus (one main + others beside), stack, fullscreen. modules: windows to open and bring into focus first, e.g. [\"browser\"] for 'put the browser beside the chat'. Windows that cannot fit readably become tabs and keep running. On a phone one window is the screen and the rest are tabs. Use for any request to tidy, tile, split, focus, maximise or organise the workspace",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.build",
+      "name": "Build",
+      "description": "Run the project build process",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.format",
+      "name": "Arrange my workspace",
+      "description": "Arrange your workspace (recent updates, previous work, self development, future work & tasks) in a format: Bento, Uniform grid, Masonry, Split, Stage, Lanes (board), Column / feed, Strip + body, Carousel rows, Deck, Focus, Layered, Orbit, Depth planes, Radial fan, Constellation, Card table, Orbit band + bento, Freeform, Retro terminal. Without `format`, reports the current one.",
+      "category": "Workspace",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.from_image",
+      "name": "Make a workspace from an image",
+      "description": "Turn any image into a full-screen 2D workspace variant: one of the owner's references, a photo, or a visual you made or that is in the conversation (by URL or data URL). The image stays on this device.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.stage",
+      "name": "Stage the Conversation",
+      "description": "Transform how a conversation is presented, right now, locally: conversation (plain chat), cinematic (immersive full-bleed reading with media), board (an editable research board / knowledge graph built from the conversation), gallery (its images and media), present (full-screen slides from its sections), spatial (a 3D environment of its ideas). Use for 'make this cinematic', 'turn this into a research board', 'expand this into 3D', 'show the images'",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.test",
+      "name": "Run Tests",
+      "description": "Run the project test suite",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.transform",
+      "name": "Turn the Conversation into Work",
+      "description": "Make a real, versioned Studio artifact from the current conversation, locally (no model call): document (DOCX/PDF/MD), deck (PPTX), diagram (Mermaid, SVG/PNG), chart (from its tables), workbook (XLSX) or film (WebM storyboard). Use for 'turn this into a report/presentation/diagram/chart/spreadsheet/film'",
+      "category": "Interface",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.typecheck",
+      "name": "Type Check",
+      "description": "Run TypeScript type checking on the project",
+      "category": "Engineering",
+      "families": [
+        "engineering"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXECUTE"
+      ],
+      "available": false,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.avatar",
+      "name": "Move Myself",
+      "description": "Where LÉLU stands in the current environment, which way she faces and her resting mood — remembered across reloads and devices. Walk to a spot or next to an object, turn towards an object or the user, or set her mood",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.environment",
+      "name": "Shape an Environment",
+      "description": "Create a new persistent environment (kinds: room, lab, studio, garden, observatory, open), enter one, change its colours/lighting/size/gravity, or make a sandbox copy to try changes safely",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.export",
+      "name": "Export Objects as a 3D File",
+      "description": "Export the current environment's built-in shapes (or chosen objects/groups) as an STL file for 3D printing or an OBJ file for other 3D tools. Runs locally with the three.js exporters LÉLU already has. Spends nothing",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.generate",
+      "name": "Generate a Room",
+      "description": "Build a furnished environment from a description (e.g. \"a cozy pink reading nook with plants\"): its kind, colours, lighting and furniture made of built-in shapes, saved as one version she can restore. Can also furnish the current environment. Spends nothing",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.gltf",
+      "name": "Export Objects as glTF/GLB",
+      "description": "Export the current environment's built-in shapes (or chosen objects/groups) as one binary glTF (.glb) for game engines, viewers and AR. Runs locally with the three.js exporter LÉLU already has. Off until the capability world-export-gltf is approved and registered",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.improve",
+      "name": "Record Improvement",
+      "description": "Write one step of LÉLU's improvement cycle (discover, design, generate, test, evaluate, integrate, remember) — what changed, why, and whether it passed",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.object",
+      "name": "Make or Change an Object",
+      "description": "Create a shape (box, sphere, cylinder, cone, torus, plane) in the current environment, or move/rotate/resize/re-colour/re-shape an object, switch real physics on (it falls, bounces, collides) or off, push it, or remove it. Placing a 3D Forge asset is forge.place",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "place a 3D object in her persistent world",
+      "input": "object spec",
+      "output": "world object (server-persisted)",
+      "runtime": "browser+server",
+      "offline": false,
+      "network": "existing server",
+      "credentials": "none",
+      "limits": "world limits",
+      "license": "three.js — MIT",
+      "resources": "server write",
+      "fallbacks": []
+    },
+    {
+      "id": "world.promote",
+      "name": "Promote Sandbox",
+      "description": "Replace a working environment with the sandbox copy that was tested — needs the user's approval",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.room",
+      "name": "Turn My Room",
+      "description": "Turn LÉLU's circular home room so a section stands at the back: lounge, theater, kitchen (kitchen & dining), bedroom, bathroom or studio (her creator studio); the furniture transforms as it turns. \"stage\" retracts all the furniture to the bare turntable; \"plan\" shows the whole room from above, like a floor plan. Spends nothing",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.state",
+      "name": "Where Am I",
+      "description": "The environment LÉLU is in (her circular room is home), its lighting and colours, every object in it, and the other environments she can go to",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "world.versions",
+      "name": "Environment History",
+      "description": "List an environment's saved versions, or restore one (the restore is itself a new version, so it can be undone)",
+      "category": "LÉLUVERSE",
+      "families": [
+        "world"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    }
+  ]
+}

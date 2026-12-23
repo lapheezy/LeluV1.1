@@ -1,0 +1,58 @@
+{
+  "step": "D60",
+  "stl_sha256": "08eabaef0a3338e671e677f33dfed0d342d92a643fcb7e9c1355b6dcbb14c3ff",
+  "files": [
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/vest-body-d60.stl",
+      "sha256": "08eabaef0a3338e671e677f33dfed0d342d92a643fcb7e9c1355b6dcbb14c3ff"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/body-d60.json",
+      "sha256": "e359195cecc6c776681b332f7610971df692d0fd7c4529e066479bd34667e954"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/weld-check-d60.json",
+      "sha256": "f6d58b73c9bc60081a7d4e7fb4ef2f952200c59f78c222671e7351c580c31971"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/render-d60.json",
+      "sha256": "46e22e188ada5a43cc50426a2adda6dbcbb69bc8eb9be5eae5be9ee204f5cfc1"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/shape-judge-d60.txt",
+      "sha256": "3b745919cc8d70899d55e63ff27e852be537e0052c881850138ba4c594fa6432"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-compare-front.png",
+      "sha256": "339d97251b4cd0f6cb4d221f8a2c7b4fe3f40b68ca8bd14679a5d02519156cec"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-compare-back.png",
+      "sha256": "6816e53edb909c8155e9090221b426953aff1e7a555c9e2110acfec376cf942c"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-body-front.png",
+      "sha256": "459a179a3575c8bc36850d4c60b30d7365ec3ffb1f0bf4505cd377e9f6f2dbbc"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-body-back.png",
+      "sha256": "54a15fa6319723ecc01eead00b325d2abaf4c6cde203f04dd9a2bb23840ba3c0"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-body-three-quarter.png",
+      "sha256": "3bc8323195954c8d66cb7885d97ac45a7c042632bd3d0c14d67a0a31a47f2f6b"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-shoulders-front.png",
+      "sha256": "59268743e1de3ee230d66f2729fca4007a76d4a004fefd9bcc9cb15dd79bc01a"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-shoulders-back.png",
+      "sha256": "8a0d453d8ce0ea777caf19a4221cab98ecdb06d9ddbb6ebc9b163e2da262359b"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d60/pics/step8d60-f8-closeup-8px.png",
+      "sha256": "1aae4a48399f2f189867772c98caaf5282766a497048e298c9e1f7b1187b166a"
+    }
+  ]
+}

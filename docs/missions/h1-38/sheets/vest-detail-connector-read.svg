@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 608" width="800" height="608" role="img" aria-label="Detail: the connector and its strain relief read card">
+  <rect width="800" height="608" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="25" letter-spacing="2">DETAIL: THE CONNECTOR AND ITS STRAIN RELIEF</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Core module, dock recess, pogo block, cable channel</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">and the buckle that takes the load.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-114</text>
+  <text x="294" y="288" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">25 mm ±0.3</text>
+  <text x="44" y="322" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-115</text>
+  <text x="294" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">45 mm ±0.4</text>
+  <text x="44" y="356" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-116</text>
+  <text x="294" y="356" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">14 mm ±0.4</text>
+  <text x="44" y="390" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-118</text>
+  <text x="294" y="390" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">38 mm ±1</text>
+  <text x="44" y="424" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-119</text>
+  <text x="294" y="424" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">20 mm ±0.5</text>
+  <text x="44" y="458" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-205</text>
+  <text x="294" y="458" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">part (not measured)</text>
+  <text x="44" y="508" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">6 part callout(s) on the full sheet</text>
+  <text x="44" y="548" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: vest-detail-connector.svg</text></g>
+  <text x="44" y="584" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

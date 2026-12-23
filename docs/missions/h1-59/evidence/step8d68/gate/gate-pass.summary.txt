@@ -1,0 +1,9 @@
+D68 EXPORT GATE (ONE-PIECE MOULDED VEST) PASS: worker exit 0 | 1 body, 30 holes, raw 0/0
+D68 STL sha256 e89dd1850ac37728d2292e0b6d7a2f0da32b4e48408132b1102b27640e2a6d75  bytes 10569084
+worker verdict PASS reasons [] exit 0 exported_sha e89dd1850ac37728d2292e0b6d7a2f0da32b4e48408132b1102b27640e2a6d75
+component_count 1 (need 1) | watertight True | boundary 0 | nonmanifold 0 | zero_area 0 | genus 30.0
+raw saved STL: zero-area 0 | edges >2 faces 0 | boundary 0 | repeated-vertex faces 0 | faces 211380
+holes: 30 / 30 (15 front + 15 back verified on D68 STL; max loop-surface gap 0.003405 mm)
+body check: faces 211380 vertices 105632 volume 489543.1665 mm3 winding True
+worker raw zero-area 0 / raw edges >2 0; worker components 1
+ALL D68 CHECKS PASS True: True

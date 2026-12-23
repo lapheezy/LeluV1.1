@@ -1,0 +1,2 @@
+D52 SHAPE JUDGE VERDICT: FAIL (auditor, 2026-12-16)
+Visible faults: thin flat fins/ledges at top of both shoulders; chunky band edge around upper-left back holes; asymmetric notched front top edge (left lower than right); tiny sliver holes near top/right back. Three-quarter matches D49 open sides (no wrap regression). Numeric checks pass. Recommended next pass: extend band footprint to cover full torso-copied top strip, trim old top edge below band, clean band-panel junction.

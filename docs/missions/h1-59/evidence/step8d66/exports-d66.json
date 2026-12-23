@@ -1,0 +1,645 @@
+{
+  "step": {
+    "file": "exports/vest-assembly-d66.step",
+    "bytes": 129909759,
+    "sha256": "822cd84e19cf197ad1919104cd6377b5a8a0037713063db7156cda7d58862015",
+    "schema": "AP214CD",
+    "units": "mm",
+    "units_mm_in_file": true,
+    "header_ok": true,
+    "surfacecurve_mode_set": false,
+    "write_ok": true,
+    "read_back_ok": true,
+    "solids_read_back": 31,
+    "readback_total_faces": 52423,
+    "readback_total_volume_mm3": 441190.372,
+    "readback_per_solid": [
+      {
+        "index": 1,
+        "faces": 37943,
+        "volume_mm3": 404205.452
+      },
+      {
+        "index": 2,
+        "faces": 1326,
+        "volume_mm3": 3565.437
+      },
+      {
+        "index": 3,
+        "faces": 736,
+        "volume_mm3": 2047.057
+      },
+      {
+        "index": 4,
+        "faces": 712,
+        "volume_mm3": 1783.9
+      },
+      {
+        "index": 5,
+        "faces": 482,
+        "volume_mm3": 1336.296
+      },
+      {
+        "index": 6,
+        "faces": 534,
+        "volume_mm3": 1232.023
+      },
+      {
+        "index": 7,
+        "faces": 514,
+        "volume_mm3": 1256.198
+      },
+      {
+        "index": 8,
+        "faces": 650,
+        "volume_mm3": 1718.951
+      },
+      {
+        "index": 9,
+        "faces": 564,
+        "volume_mm3": 1298.614
+      },
+      {
+        "index": 10,
+        "faces": 304,
+        "volume_mm3": 828.652
+      },
+      {
+        "index": 11,
+        "faces": 330,
+        "volume_mm3": 778.688
+      },
+      {
+        "index": 12,
+        "faces": 268,
+        "volume_mm3": 856.831
+      },
+      {
+        "index": 13,
+        "faces": 270,
+        "volume_mm3": 601.792
+      },
+      {
+        "index": 14,
+        "faces": 324,
+        "volume_mm3": 792.976
+      },
+      {
+        "index": 15,
+        "faces": 234,
+        "volume_mm3": 545.15
+      },
+      {
+        "index": 16,
+        "faces": 186,
+        "volume_mm3": 337.403
+      },
+      {
+        "index": 17,
+        "faces": 966,
+        "volume_mm3": 2031.354
+      },
+      {
+        "index": 18,
+        "faces": 824,
+        "volume_mm3": 1839.09
+      },
+      {
+        "index": 19,
+        "faces": 694,
+        "volume_mm3": 1806.98
+      },
+      {
+        "index": 20,
+        "faces": 580,
+        "volume_mm3": 1472.081
+      },
+      {
+        "index": 21,
+        "faces": 530,
+        "volume_mm3": 1392.04
+      },
+      {
+        "index": 22,
+        "faces": 486,
+        "volume_mm3": 1541.934
+      },
+      {
+        "index": 23,
+        "faces": 310,
+        "volume_mm3": 1176.926
+      },
+      {
+        "index": 24,
+        "faces": 528,
+        "volume_mm3": 1423.917
+      },
+      {
+        "index": 25,
+        "faces": 432,
+        "volume_mm3": 1154.668
+      },
+      {
+        "index": 26,
+        "faces": 354,
+        "volume_mm3": 1090.323
+      },
+      {
+        "index": 27,
+        "faces": 330,
+        "volume_mm3": 752.02
+      },
+      {
+        "index": 28,
+        "faces": 304,
+        "volume_mm3": 698.148
+      },
+      {
+        "index": 29,
+        "faces": 270,
+        "volume_mm3": 704.363
+      },
+      {
+        "index": 30,
+        "faces": 262,
+        "volume_mm3": 520.892
+      },
+      {
+        "index": 31,
+        "faces": 176,
+        "volume_mm3": 400.216
+      }
+    ],
+    "named_products_in_file": 31,
+    "names_read_back_in_file": [
+      "GEL_SHELL",
+      "BEAD_F01",
+      "BEAD_F02",
+      "BEAD_F03",
+      "BEAD_F04",
+      "BEAD_F05",
+      "BEAD_F06",
+      "BEAD_F07",
+      "BEAD_F08",
+      "BEAD_F09",
+      "BEAD_F10",
+      "BEAD_F11",
+      "BEAD_F12",
+      "BEAD_F13",
+      "BEAD_F14",
+      "BEAD_F15",
+      "BEAD_B01",
+      "BEAD_B02",
+      "BEAD_B03",
+      "BEAD_B04",
+      "BEAD_B05",
+      "BEAD_B06",
+      "BEAD_B07",
+      "BEAD_B08",
+      "BEAD_B09",
+      "BEAD_B10",
+      "BEAD_B11",
+      "BEAD_B12",
+      "BEAD_B13",
+      "BEAD_B14",
+      "BEAD_B15"
+    ],
+    "expected_names": [
+      "GEL_SHELL",
+      "BEAD_F01",
+      "BEAD_F02",
+      "BEAD_F03",
+      "BEAD_F04",
+      "BEAD_F05",
+      "BEAD_F06",
+      "BEAD_F07",
+      "BEAD_F08",
+      "BEAD_F09",
+      "BEAD_F10",
+      "BEAD_F11",
+      "BEAD_F12",
+      "BEAD_F13",
+      "BEAD_F14",
+      "BEAD_F15",
+      "BEAD_B01",
+      "BEAD_B02",
+      "BEAD_B03",
+      "BEAD_B04",
+      "BEAD_B05",
+      "BEAD_B06",
+      "BEAD_B07",
+      "BEAD_B08",
+      "BEAD_B09",
+      "BEAD_B10",
+      "BEAD_B11",
+      "BEAD_B12",
+      "BEAD_B13",
+      "BEAD_B14",
+      "BEAD_B15"
+    ],
+    "simplify_tolerance_mm": 0.3,
+    "bodies": [
+      {
+        "name": "GEL_SHELL",
+        "orig_triangles": 639322,
+        "step_triangles": 37944,
+        "orig_genus": 30,
+        "step_genus": 30,
+        "loop_prisms_subtracted": 1,
+        "orig_volume_mm3": 406271.32,
+        "step_volume_mm3": 404205.45
+      },
+      {
+        "name": "BEAD_F01",
+        "orig_triangles": 2992,
+        "step_triangles": 1326,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 3560.74,
+        "step_volume_mm3": 3565.44
+      },
+      {
+        "name": "BEAD_F02",
+        "orig_triangles": 1616,
+        "step_triangles": 736,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 2044.43,
+        "step_volume_mm3": 2047.06
+      },
+      {
+        "name": "BEAD_F03",
+        "orig_triangles": 1584,
+        "step_triangles": 712,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1790.6,
+        "step_volume_mm3": 1783.9
+      },
+      {
+        "name": "BEAD_F04",
+        "orig_triangles": 1040,
+        "step_triangles": 482,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1334.82,
+        "step_volume_mm3": 1336.3
+      },
+      {
+        "name": "BEAD_F05",
+        "orig_triangles": 1128,
+        "step_triangles": 534,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1231.09,
+        "step_volume_mm3": 1232.02
+      },
+      {
+        "name": "BEAD_F06",
+        "orig_triangles": 1072,
+        "step_triangles": 514,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1260.81,
+        "step_volume_mm3": 1256.2
+      },
+      {
+        "name": "BEAD_F07",
+        "orig_triangles": 1368,
+        "step_triangles": 650,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1719.72,
+        "step_volume_mm3": 1718.95
+      },
+      {
+        "name": "BEAD_F08",
+        "orig_triangles": 904,
+        "step_triangles": 564,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1303.19,
+        "step_volume_mm3": 1298.61
+      },
+      {
+        "name": "BEAD_F09",
+        "orig_triangles": 592,
+        "step_triangles": 304,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 825.38,
+        "step_volume_mm3": 828.65
+      },
+      {
+        "name": "BEAD_F10",
+        "orig_triangles": 632,
+        "step_triangles": 330,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 780.52,
+        "step_volume_mm3": 778.69
+      },
+      {
+        "name": "BEAD_F11",
+        "orig_triangles": 384,
+        "step_triangles": 268,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 860.3,
+        "step_volume_mm3": 856.83
+      },
+      {
+        "name": "BEAD_F12",
+        "orig_triangles": 528,
+        "step_triangles": 270,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 603.27,
+        "step_volume_mm3": 601.79
+      },
+      {
+        "name": "BEAD_F13",
+        "orig_triangles": 600,
+        "step_triangles": 324,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 791.03,
+        "step_volume_mm3": 792.98
+      },
+      {
+        "name": "BEAD_F14",
+        "orig_triangles": 488,
+        "step_triangles": 234,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 543.19,
+        "step_volume_mm3": 545.15
+      },
+      {
+        "name": "BEAD_F15",
+        "orig_triangles": 344,
+        "step_triangles": 186,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 339.09,
+        "step_volume_mm3": 337.4
+      },
+      {
+        "name": "BEAD_B01",
+        "orig_triangles": 2040,
+        "step_triangles": 966,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 2028.62,
+        "step_volume_mm3": 2031.35
+      },
+      {
+        "name": "BEAD_B02",
+        "orig_triangles": 1760,
+        "step_triangles": 824,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1837.74,
+        "step_volume_mm3": 1839.09
+      },
+      {
+        "name": "BEAD_B03",
+        "orig_triangles": 1528,
+        "step_triangles": 694,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1799.61,
+        "step_volume_mm3": 1806.98
+      },
+      {
+        "name": "BEAD_B04",
+        "orig_triangles": 1248,
+        "step_triangles": 580,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1473.26,
+        "step_volume_mm3": 1472.08
+      },
+      {
+        "name": "BEAD_B05",
+        "orig_triangles": 1160,
+        "step_triangles": 530,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1401.91,
+        "step_volume_mm3": 1392.04
+      },
+      {
+        "name": "BEAD_B06",
+        "orig_triangles": 1008,
+        "step_triangles": 486,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1533.2,
+        "step_volume_mm3": 1541.93
+      },
+      {
+        "name": "BEAD_B07",
+        "orig_triangles": 640,
+        "step_triangles": 310,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1181.9,
+        "step_volume_mm3": 1176.93
+      },
+      {
+        "name": "BEAD_B08",
+        "orig_triangles": 1128,
+        "step_triangles": 528,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1418.48,
+        "step_volume_mm3": 1423.92
+      },
+      {
+        "name": "BEAD_B09",
+        "orig_triangles": 960,
+        "step_triangles": 432,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1146.62,
+        "step_volume_mm3": 1154.67
+      },
+      {
+        "name": "BEAD_B10",
+        "orig_triangles": 744,
+        "step_triangles": 354,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 1093.87,
+        "step_volume_mm3": 1090.32
+      },
+      {
+        "name": "BEAD_B11",
+        "orig_triangles": 688,
+        "step_triangles": 330,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 755.88,
+        "step_volume_mm3": 752.02
+      },
+      {
+        "name": "BEAD_B12",
+        "orig_triangles": 624,
+        "step_triangles": 304,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 696.37,
+        "step_volume_mm3": 698.15
+      },
+      {
+        "name": "BEAD_B13",
+        "orig_triangles": 576,
+        "step_triangles": 270,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 706.05,
+        "step_volume_mm3": 704.36
+      },
+      {
+        "name": "BEAD_B14",
+        "orig_triangles": 408,
+        "step_triangles": 262,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 522.32,
+        "step_volume_mm3": 520.89
+      },
+      {
+        "name": "BEAD_B15",
+        "orig_triangles": 352,
+        "step_triangles": 176,
+        "orig_genus": 1,
+        "step_genus": 1,
+        "loop_prisms_subtracted": 0,
+        "orig_volume_mm3": 401.92,
+        "step_volume_mm3": 400.22
+      }
+    ],
+    "kept_out_of_git": true,
+    "note": "Faceted STEP B-rep of all 31 D65 bodies; each body simplified at 0.30 mm with genus preserved. The D65 shell simplification closed one tunnel; the D65 loop prism for that tunnel was subtracted from the simplified shell to restore genus 30. STL/GLB/3MF carry exact D65 triangles."
+  },
+  "source_assembly": "docs/missions/h1-59/evidence/step8d65/vest-assembly-d65.stl",
+  "source_sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+  "source_triangles": 669458,
+  "source_bodies": 31,
+  "glb": {
+    "file": "exports/vest-assembly-d66.glb",
+    "bytes": 12052984,
+    "sha256": "3265d072c7ff3ee9418c1c246749a4edac87883d8264df49b22fdd95266a1d6e",
+    "convention": "Y-up metres: [x,y,z]_mm -> [x,z,-y]*0.001 m",
+    "nodes": 31,
+    "geometries": 31,
+    "node_names": [
+      "BEAD_B01",
+      "BEAD_B02",
+      "BEAD_B03",
+      "BEAD_B04",
+      "BEAD_B05",
+      "BEAD_B06",
+      "BEAD_B07",
+      "BEAD_B08",
+      "BEAD_B09",
+      "BEAD_B10",
+      "BEAD_B11",
+      "BEAD_B12",
+      "BEAD_B13",
+      "BEAD_B14",
+      "BEAD_B15",
+      "BEAD_F01",
+      "BEAD_F02",
+      "BEAD_F03",
+      "BEAD_F04",
+      "BEAD_F05",
+      "BEAD_F06",
+      "BEAD_F07",
+      "BEAD_F08",
+      "BEAD_F09",
+      "BEAD_F10",
+      "BEAD_F11",
+      "BEAD_F12",
+      "BEAD_F13",
+      "BEAD_F14",
+      "BEAD_F15",
+      "GEL_SHELL"
+    ],
+    "node_names_match": true
+  },
+  "threemf": {
+    "file": "exports/vest-assembly-d66.3mf",
+    "bytes": 8501965,
+    "sha256": "3f405290e617bde015ec9bfb56dd4df16b999cff7c602acb226efd7fec8a9d7a",
+    "units": "millimeter",
+    "objects": 31,
+    "build_items": 31,
+    "object_names": [
+      "GEL_SHELL",
+      "BEAD_F01",
+      "BEAD_F02",
+      "BEAD_F03",
+      "BEAD_F04",
+      "BEAD_F05",
+      "BEAD_F06",
+      "BEAD_F07",
+      "BEAD_F08",
+      "BEAD_F09",
+      "BEAD_F10",
+      "BEAD_F11",
+      "BEAD_F12",
+      "BEAD_F13",
+      "BEAD_F14",
+      "BEAD_F15",
+      "BEAD_B01",
+      "BEAD_B02",
+      "BEAD_B03",
+      "BEAD_B04",
+      "BEAD_B05",
+      "BEAD_B06",
+      "BEAD_B07",
+      "BEAD_B08",
+      "BEAD_B09",
+      "BEAD_B10",
+      "BEAD_B11",
+      "BEAD_B12",
+      "BEAD_B13",
+      "BEAD_B14",
+      "BEAD_B15"
+    ],
+    "names_match": true
+  },
+  "elapsed_s": 81.4
+}

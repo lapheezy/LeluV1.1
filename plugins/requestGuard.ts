@@ -5,12 +5,14 @@
  * One gate for server routes that act on the caller's behalf
  * (browse relay, knowledge relay, integration API):
  *
- *   1. identity  — the Supabase session is verified BY SUPABASE
- *                  (plugins/engineerIdentity.verifyRequestIdentity);
- *                  this server never trusts a token it parsed itself;
- *   2. role      — "admin" only from app_metadata.lelu_role, which a
- *                  user cannot set on themselves (user_metadata can be
- *                  edited by the user and is never consulted);
+ *   1. identity  — established by plugins/engineerIdentity: LÉLU's own
+ *                  signed session (verified by LÉLU) or a Supabase access
+ *                  token (verified BY SUPABASE). This server never trusts
+ *                  a token it parsed itself;
+ *   2. role      — "admin" only from a server-written claim
+ *                  (app_metadata.lelu_role) or LÉLU's admission policy
+ *                  naming the address as owner. user_metadata can be
+ *                  edited by the user and is never consulted;
  *   3. rate      — a fixed window per identity and route.
  *
  * Refusals carry a status and a reason that never includes a token,
@@ -80,8 +82,12 @@ export function createGuard(options: { verify?: IdentityVerifier; now?: () => nu
         return { ok: false, status: identity.status === 503 ? 503 : 401, reason: identity.reason };
       }
       const role = identity.identity.role ?? null;
-      if (requirement === "admin" && role !== "admin") {
-        return { ok: false, status: 403, reason: "This action needs the LÉLU administrator role (app_metadata.lelu_role = admin)." };
+      // `owner` is LÉLU's own top role (the admission policy's named owner
+      // or the holder of the owner passphrase). `admin` is the legacy
+      // Supabase claim. Both carry administration; neither is ever derived
+      // from user-editable metadata.
+      if (requirement === "admin" && role !== "admin" && role !== "owner") {
+        return { ok: false, status: 403, reason: "This action needs the LÉLU administrator or owner role." };
       }
       const taken = limiter.take(`${bucket}:${identity.identity.userId}`, limit);
       if (!taken.ok) return { ok: false, status: 429, reason: "Too many requests; try again shortly.", retryAfterSeconds: taken.retryAfterSeconds };

@@ -1,0 +1,116 @@
+{
+  "kind": "workshop-jewellery-variant",
+  "id": "jewellery-v3-retained",
+  "parent": "jewellery-v2-corrected",
+  "identity": {
+    "domain": "jewelry",
+    "title": "Coiled bail pendant, Mk 2"
+  },
+  "axes": {
+    "generation": 2,
+    "stage": "retained",
+    "version": 2,
+    "finish": "brass",
+    "configuration": "oval"
+  },
+  "changedAxes": [
+    "finish",
+    "stage"
+  ],
+  "axisChanges": {
+    "finish": {
+      "from": "oxidised",
+      "to": "brass"
+    },
+    "stage": {
+      "from": "corrected",
+      "to": "retained"
+    }
+  },
+  "classification": "retained",
+  "stage": 3,
+  "version": 2,
+  "generation": 2,
+  "accepted": true,
+  "checks": {
+    "total": 11,
+    "pass": 11,
+    "fail": 0,
+    "failures": [],
+    "blockingFailures": []
+  },
+  "mass": {
+    "totalMassG": 7.1,
+    "limitG": 35,
+    "withinLimit": true
+  },
+  "lessons": [],
+  "drawing": {
+    "view": "front",
+    "viewLabel": "Front",
+    "variant": "brass",
+    "configuration": "oval",
+    "hash": "8a00ab5b",
+    "width": 420,
+    "height": 560,
+    "geometry": [
+      {
+        "id": "q2-stone-perimeter",
+        "label": "Stone perimeter",
+        "value": 37.96,
+        "unit": "mm",
+        "source": "quantity q2-stone-perimeter"
+      },
+      {
+        "id": "drawing-q2-stone-a",
+        "label": "Stone long axis",
+        "value": 11.1,
+        "unit": "mm",
+        "source": "derived from the perimeter at a 1.4:1 ellipse"
+      },
+      {
+        "id": "drawing-q2-stone-b",
+        "label": "Stone short axis",
+        "value": 7.9,
+        "unit": "mm",
+        "source": "derived from the perimeter at a 1.4:1 ellipse"
+      },
+      {
+        "id": "q2-bezel-wire",
+        "label": "Bezel wire",
+        "value": 199.85,
+        "unit": "mm",
+        "source": "quantity q2-bezel-wire"
+      },
+      {
+        "id": "q2-bail-bore",
+        "label": "Bail bore",
+        "value": 3.6,
+        "unit": "mm",
+        "source": "quantity q2-bail-bore"
+      },
+      {
+        "id": "drawing-q2-bezel-binds",
+        "label": "Bezel binds",
+        "value": 4,
+        "unit": "binds",
+        "source": "drawing default 4 binds"
+      },
+      {
+        "id": "q2-total-mass",
+        "label": "Total mass",
+        "value": 7.1,
+        "unit": "g",
+        "source": "quantity q2-total-mass"
+      }
+    ]
+  },
+  "artifacts": {
+    "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/variant.json",
+    "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/spec.json",
+    "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/bom.json",
+    "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/mass.json",
+    "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/drawing.svg"
+  },
+  "createdAt": 1797441332793
+}

@@ -1,0 +1,28 @@
+OBJECTIVE — one new exported function and its test.
+
+Touch ONLY these two files:
+  plugins/labEngine.ts
+  tests/labEngineMarkers.test.ts   (new)
+
+1. Read plugins/labEngine.ts. Find the exported markerHits(files: string[], root: string)
+   that was added in H1.22, and note its exact parameter order and return shape.
+2. Add ONE new exported function next to it, in the same file:
+
+     export function markerTotals(files: string[], root: string): { files: number; markers: number }
+
+   It MUST reuse markerHits — no second directory scan, no second marker counter, no
+   reading of file contents itself. `markers` is the sum of every entry's count;
+   `files` is how many entries markerHits returned.
+3. Create tests/labEngineMarkers.test.ts with ONE test that:
+   - makes a temporary directory,
+   - writes a.ts containing two TODO markers,
+   - writes b.ts containing no marker,
+   - writes c.md containing a TODO marker (note: .md is not a scanned extension),
+   - asserts markerTotals(["a.ts", "b.ts", "c.md"], root) deep-equals { files: 1, markers: 2 },
+   - removes the temporary directory at the end.
+   Import the function from "../plugins/labEngine" (or the path that actually resolves).
+4. Do not modify any other file. Do not delete, skip or weaken any existing test.
+
+ACCEPTANCE (both must pass before you say it is done)
+  ./node_modules/.bin/tsc -p tsconfig.node.json --noEmit
+  ./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/labEngineMarkers.test.ts

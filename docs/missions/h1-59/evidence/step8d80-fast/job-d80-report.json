@@ -1,0 +1,56 @@
+{
+  "step": "D80",
+  "base": "docs/missions/h1-59/evidence/step8d77/vest-moulded-d77.stl",
+  "candidates": [
+    {
+      "label": "H-hem-clamp",
+      "front_max_mm": 63.0,
+      "front_mean_mm": 23.54,
+      "back_corrected_max_mm": 218.0,
+      "back_corrected_mean_mm": 39.25,
+      "components": 1,
+      "genus": 30,
+      "watertight": true,
+      "bounds": [
+        [
+          -202.5,
+          -115.627,
+          21.299
+        ],
+        [
+          202.5,
+          115.126,
+          571.049
+        ]
+      ]
+    },
+    {
+      "label": "H+narrow-bottom",
+      "front_max_mm": 151.5,
+      "front_mean_mm": 27.19,
+      "back_corrected_max_mm": 200.5,
+      "back_corrected_mean_mm": 34.69,
+      "components": 1,
+      "genus": 30,
+      "watertight": true,
+      "bounds": [
+        [
+          -202.5,
+          -115.627,
+          21.299
+        ],
+        [
+          202.5,
+          115.126,
+          571.049
+        ]
+      ]
+    }
+  ],
+  "valid": [],
+  "kept": null,
+  "reason": "Hem clamp to corrected back photo bottom profile raised 2762 vertices, moved zmin 0.5 to 21.3, and worsened front max 54.5 to 63.0 and mean 14.77 to 23.54; back corrected max only 218.0. Adding bottom side narrowing gave front max 151.5. Both failed the keep rule and were reverted.",
+  "final": "No D80 edit passed; geometry stays D77 (sha256 625c1100ca4e3a21cfbe2ba531dfe5ddbed50b92ce0f377fab4c8770fec1bf51)",
+  "front_pictures": "D77/D79 pictures copied unchanged into step8d80-fast as D80-FINAL-* because geometry did not change",
+  "slowest_step": "two hem/narrow candidates with full front/back/top metrics, about 37 s per script run"
+}

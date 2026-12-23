@@ -1,0 +1,27 @@
+Objective: finish `plugins/labEngine.ts` with ONE patch containing two edits. The shared import is already on line 41.
+
+Edit A — insert this module-private function immediately above the line `const SEVERITY_WEIGHT: Record<FindingSeverity, number> = ...` (it follows the `countPattern` function, around line 403):
+function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
+  const hits: Array<{ file: string; count: number }> = [];
+  for (const file of files) {
+    if (!/\\.(ts|tsx|mjs|js)$/.test(file)) continue;
+    let text: string;
+    try {
+      text = readFileSync(path.join(root, file), "utf8");
+    } catch {
+      continue;
+    }
+    const count = countTechnicalDebtMarkers(text.split("\\n"));
+    if (count > 0) hits.push({ file, count });
+  }
+  return hits.sort((a, b) => b.count - a.count);
+}
+
+Edit B — replace ONLY this one line (around line 877):
+    const markers = countPattern(scanned, root, /\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi);
+with exactly:
+    const markers = markerHits(scanned, root);
+
+Rules: markerHits is module-private, do NOT export it. Do NOT create or modify any test file. Do NOT touch the `const scanned` line, the `if (markers.length > 0)` block, `countPattern`, the `void countTechnicalDebtMarkers;` line, or anything else.
+
+Acceptance: `npx tsc -p tsconfig.node.json --noEmit` exits 0, `plugins/labEngine.ts` has exactly one `const markers =` line and it reads `markerHits(scanned, root)`.

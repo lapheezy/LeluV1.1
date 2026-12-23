@@ -1,0 +1,60 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -39,7 +39,7 @@
+ } from "node:fs";
+ import path from "node:path";
+ import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt.js";
+-function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
++export function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
+   const results: Array<{ file: string; count: number }> = [];
+   for (const file of files) {
+     const fullPath = path.join(root, file);
+@@ -49,8 +49,8 @@
+   }
+   return results;
+ }
+-void markerHits;
+-void countTechnicalDebtMarkers;
++
++
+ export const LAB_DIR = ".lelu-lab";
+ export const LAB_STATE_DIR = path.join(LAB_DIR, "state");
+ export const EXPERIMENT_DIR = path.join(LAB_DIR, "experiments");
+--- a/tests/markerHits.test.ts
++++ b/tests/markerHits.test.ts
+@@ -0,0 +1,35 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import { markerHits } from "../plugins/labEngine";
++
++test("markerHits returns correct structure and numeric counts", () => {
++  // Setup a temporary directory with test files
++  const tempDir = mkdtempSync(path.join(tmpdir(), "lab-engine-test-"));
++  try {
++    const fileA = "a.txt";
++    const fileB = "b.txt";
++    const contentA = "first line\n// TODO: fix this\nlast line";
++    const contentB = "no markers here";
++    writeFileSync(path.join(tempDir, fileA), contentA, "utf8");
++    writeFileSync(path.join(tempDir, fileB), contentB, "utf8");
++
++    const results = markerHits([fileA, fileB], tempDir);
++
++    // Verify the results array length matches the input files
++    assert.equal(results.length, 2, "should return a result for each file");
++
++    // Verify each result has the expected shape and count is a number
++    for (const { file, count } of results) {
++      assert.ok([fileA, fileB].includes(file), `unexpected file name ${file}`);
++      assert.equal(typeof count, "number", `count for ${file} should be a number`);
++      assert.ok(count >= 0, `count for ${file} should be non‑negative`);
++    }
++  } finally {
++    // Clean up the temporary directory
++    rmSync(tempDir, { recursive: true, force: true });
++  }
++});
++

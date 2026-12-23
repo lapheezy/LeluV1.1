@@ -1,0 +1,39 @@
+{
+ "mission": "H1.14",
+ "model": "qwen2.5-coder:3b (local, temperature 0)",
+ "calls": 7,
+ "valid_json": 7,
+ "median_latency_s": 18.1,
+ "prompt_tokens": [
+  326,
+  1074
+ ],
+ "localization_cases": 6,
+ "localized": 4,
+ "retrieval_statuses": {
+  "unique-quote": "multiple",
+  "quote-in-one-file": "unique",
+  "multiple-quote": "multiple",
+  "no-match": "none",
+  "ambiguous-symbol": "ambiguous-symbol",
+  "unique-symbol": "ambiguous-symbol",
+  "references": "none",
+  "ast-node": "multiple"
+ },
+ "stale_refusals": {
+  "genuine": "ok",
+  "staleText": "stale",
+  "changedFile": "changed",
+  "wrongCommit": "stale"
+ },
+ "edit_admitted_mechanically": true,
+ "edit_kept_after_semantic_review": false,
+ "compared_to_h1_13": {
+  "calls": "14 \u2192 8",
+  "valid_json": "11/14 \u2192 8/8",
+  "understanding": "1/8 fully correct \u2192 3/6 semantic passes",
+  "localization": "0/3 ungrounded references (all refused) \u2192 4/6 candidates chosen correctly",
+  "corrections": "0/3 usable \u2192 0 corrections required; 1 edit admitted, 0 kept",
+  "median_latency_s": "13.3 \u2192 18.1"
+ }
+}

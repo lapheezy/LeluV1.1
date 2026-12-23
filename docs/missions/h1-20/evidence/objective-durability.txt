@@ -1,0 +1,25 @@
+Fix: local persistence is reported as non-durable while a durable local provider is serving.
+
+Her own objective cycle found this, and the evidence it recorded shows what actually happened.
+persistenceProviderHealth() returned THREE entries:
+  { id: "runtime-file", kind: "local", durable: true,  detail: "Durable local file store at ..." }
+  { id: "local", label: "This device", kind: "local", durable: false, detail: "Local persistence is in memory only for this session; no durable storage is available." }
+  { id: "supabase", kind: "cloud", state: "unconfigured" }
+collectDefaultObservations() in src/core/selfdev/AutonomousObjectiveCycle.ts judged each local provider
+separately, so the in-memory fallback in that list produced a high-severity "local persistence is not
+durable" observation even though a durable local provider was installed and healthy.
+
+Change collectDefaultObservations so the local half is judged once, as a domain:
+- if ANY local provider reports durable === true, local persistence is durable and no high-severity
+  local-durability observation is emitted for the in-memory providers in the same list;
+- only when NO local provider is durable may a local provider emit that observation, and its evidence
+  must name the provider ids that were checked.
+
+Make it testable: give collectDefaultObservations an optional parameter so a caller (a test) can supply
+the health list instead of reading the live registry, defaulting to persistenceProviderHealth().
+
+Add tests/selfdev-local-durability-observation.test.ts using node:test with two cases:
+1. a health list with one durable local provider and one in-memory local provider produces NO
+   high-severity observation about local durability;
+2. a health list with only in-memory local providers produces exactly one high-severity observation
+   whose evidence names those provider ids.

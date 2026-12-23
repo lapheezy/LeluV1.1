@@ -1,0 +1,19 @@
+{
+  "pick": "A",
+  "candidate_name": "A-right-mirror-keep-edge",
+  "mirror_error_before_mm": 9.041,
+  "mirror_error_after_mm": 0.511,
+  "reasons": [
+    "Both candidates mirror the right half of D68 about x=0, so the full outer outline is an exact mirror from front to back (row error 0.25 mm at 4 px/mm raster = pixel rounding; 0.125 mm at 8 px/mm, under 0.20 mm).",
+    "Candidate A closes three holes that would exceed the 30-hole count after mirroring (small right front hole F11, small right back hole B15, thin centre sliver of F01); it keeps the near-edge side hole F13 and all larger reference holes. Candidate A passes genus 30, 1 body, watertight.",
+    "Candidate B closes F13, B14 and F01c, but its B14 plug did not close the hole (genus 31, 31 holes), so B fails the 30-hole requirement. Candidate A is the only valid candidate and also keeps the side hole F13 visible in the reference photos.",
+    "Candidate A keeps 1 body, genus 30, 30 holes (15 front + 15 back), watertight true, zero-area 0, and bounds 468 x 230.75 x 570.55 mm; front/back outlines and collar/shoulder heights are unchanged."
+  ],
+  "concerns": [
+    "Left-side holes are the mirror copies of the right-side holes because the right half is mirrored to make the full outline exact.",
+    "To keep 30 holes (15 front + 15 back), the right F11 and right B15 are closed while their left mirror holes F11m and B15m stay open; hole mirror max 12.70 mm, mean 0.23 mm, hole IoU 0.862. The outer outline is exact; the hole pattern is not symmetric.",
+    "Candidate B is invalid (genus 31, 31 holes) because its B14 plug did not close; it is kept only as the second picture candidate.",
+    "The closed hole caps sit inside the original hole footprints; they are below the bead top and do not change the outer outline."
+  ],
+  "judge": "shape judge via strong free model lane; existing LE LU Designer+Fashion role"
+}

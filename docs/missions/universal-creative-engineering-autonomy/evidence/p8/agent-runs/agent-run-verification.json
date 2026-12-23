@@ -1,0 +1,179 @@
+{
+  "kind": "p8-agent-run-verification",
+  "verifiedAt": "2026-12-17T03:02:17.807Z",
+  "runId": "wf_58ff6954",
+  "projectId": "edeba91a-356a-4ab3-b498-944d9fe45ddd",
+  "agent": {
+    "id": "06243988-a493-4ced-b9da-96105dc5c8ee",
+    "name": "Jewelry Designer",
+    "templateId": "jewelry",
+    "capabilityScope": [
+      "core",
+      "creative",
+      "couture",
+      "product",
+      "jewellery"
+    ]
+  },
+  "provider": "Groq",
+  "model": "openai/gpt-oss-120b",
+  "providerLane": {
+    "requested": [
+      "Groq",
+      "OpenRouter",
+      "Local"
+    ],
+    "ordered": [
+      "Groq",
+      "OpenRouter"
+    ],
+    "answeredBy": "Groq",
+    "attempts": [
+      {
+        "provider": "Groq",
+        "status": "succeeded",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 1339,
+        "usage": {
+          "queue_time": 0.176579838,
+          "prompt_tokens": 5325,
+          "prompt_time": 0.288163411,
+          "completion_tokens": 392,
+          "completion_time": 0.821593781,
+          "total_tokens": 5717,
+          "total_time": 1.109757192,
+          "completion_tokens_details": {
+            "reasoning_tokens": 122
+          }
+        }
+      }
+    ]
+  },
+  "defaultEnv": {
+    "requestCeilingBytes": null,
+    "providerRungBudgetMs": null,
+    "chainBudgetMs": null
+  },
+  "schemasOffered": [
+    "system_config",
+    "tools_catalog",
+    "capabilities_list",
+    "workshop_jewellery_variation",
+    "couture_design",
+    "foundry_project",
+    "creative_inspect",
+    "device_capabilities",
+    "capability_discover",
+    "atelier_project"
+  ],
+  "schemasSent": [
+    "system_config",
+    "tools_catalog",
+    "capabilities_list",
+    "workshop_jewellery_variation",
+    "couture_design",
+    "foundry_project",
+    "creative_inspect",
+    "device_capabilities",
+    "capability_discover",
+    "atelier_project"
+  ],
+  "toolCalls": [
+    {
+      "tool": "workshop_jewellery_variation",
+      "registryId": "workshop.jewellery.variation",
+      "arguments": {
+        "axes": {
+          "configuration": "oval",
+          "finish": "copper",
+          "generation": 2,
+          "stage": "attempt",
+          "version": 2
+        },
+        "id": "p8-agent-pendant",
+        "projectId": "edeba91a-356a-4ab3-b498-944d9fe45ddd"
+      },
+      "status": "succeeded",
+      "ok": true
+    }
+  ],
+  "files": 5,
+  "totalBytes": 25866,
+  "ok": true,
+  "passed": 7,
+  "total": 7,
+  "fileChecks": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/variant.json",
+      "bytes": 4174,
+      "manifestSha256": "ef234021ed9699107751ee52e462b5b1dc28849dd82f247ca4bf8406af1bbe0a",
+      "readSha256": "ef234021ed9699107751ee52e462b5b1dc28849dd82f247ca4bf8406af1bbe0a",
+      "ok": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/spec.json",
+      "bytes": 12684,
+      "manifestSha256": "a07275107c952ef43f9ae1b2b72e13590867a525fe6b79bf67667615ef138c05",
+      "readSha256": "a07275107c952ef43f9ae1b2b72e13590867a525fe6b79bf67667615ef138c05",
+      "ok": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/bom.json",
+      "bytes": 4044,
+      "manifestSha256": "b6dd250b7f8204dfc18654d4570718e46f0616592b10c9cd486ff6306ea266a4",
+      "readSha256": "b6dd250b7f8204dfc18654d4570718e46f0616592b10c9cd486ff6306ea266a4",
+      "ok": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/mass.json",
+      "bytes": 698,
+      "manifestSha256": "aa64ff56d21f402fd2a7b0013e17e03627b9d25420688ead27d84e311ba02ea6",
+      "readSha256": "aa64ff56d21f402fd2a7b0013e17e03627b9d25420688ead27d84e311ba02ea6",
+      "ok": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/drawing.svg",
+      "bytes": 4266,
+      "manifestSha256": "4463b4f68824878473f45113e36e698a4df14eec0d5cf00736f6910213210d30",
+      "readSha256": "4463b4f68824878473f45113e36e698a4df14eec0d5cf00736f6910213210d30",
+      "ok": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "proof used default operator env before and after (no LELU_REQUEST_CEILING_BYTES / rung / chain knobs)",
+      "ok": true,
+      "detail": "{\"requestCeilingBytes\":null,\"providerRungBudgetMs\":null,\"chainBudgetMs\":null}"
+    },
+    {
+      "name": "real jewellery agent run succeeded through existing lane",
+      "ok": true,
+      "detail": "wf_58ff6954 jewelry succeeded"
+    },
+    {
+      "name": "Groq was ordered first and answered the real call; OpenRouter fallback was registered and not needed",
+      "ok": true,
+      "detail": "Groq openai/gpt-oss-120b · attempts=1"
+    },
+    {
+      "name": "all 10 scoped tool schemas (including workshop_jewellery_variation) were offered and sent to the provider under default ceilings",
+      "ok": true,
+      "detail": "10/10 schemas sent"
+    },
+    {
+      "name": "the jewellery agent chose its own scoped tool call (no scripted tool list)",
+      "ok": true,
+      "detail": "workshop_jewellery_variation:succeeded"
+    },
+    {
+      "name": "delivered 5 real jewellery files (25,866 bytes) and retained draft",
+      "ok": true,
+      "detail": "5 files · 25866 bytes"
+    },
+    {
+      "name": "every agent-delivered file exists inside the run directory and matches manifest bytes + sha256",
+      "ok": true,
+      "detail": "5/5 files opened + hashed"
+    }
+  ]
+}

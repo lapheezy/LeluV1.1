@@ -1,0 +1,568 @@
+{
+  "step": "8a wrapped back",
+  "scale_mm_per_px": 0.6923076923,
+  "chest_width_mm": 405.0,
+  "height_mm": 571.154,
+  "wrap": {
+    "arc_mm": 490.0,
+    "depth_ratio_b_over_a": 0.49812735810474745,
+    "profile_window_mm": 8.0,
+    "profile_smooth_mm": 2.5,
+    "body_min_interval_mm": 50.0,
+    "max_row_width_mm": 405.061,
+    "max_row_width_z_mm": 372.6,
+    "max_rx_mm": 202.556,
+    "max_rx_z_mm": 372.6,
+    "back_arc_at_max_rx_mm": 490.136,
+    "back_arc_nominal_mm": 490.0,
+    "back_arc_full_ellipse_at_chest_row_mm": 490.136,
+    "chest_row_rx_mm": 202.556,
+    "back_depth_mm": 201.798,
+    "profile_covers_outline_rows": true,
+    "wall_mm": 1.5
+  },
+  "counts": {
+    "front_bays": 18,
+    "back_openings": 14,
+    "shoulder_holes": 5
+  },
+  "back_openings": [
+    {
+      "from_round33_cell": 1,
+      "round33_s_y_mm": [
+        107.0,
+        66.1
+      ],
+      "round33_semi_axes_mm": [
+        32.3,
+        17.3
+      ],
+      "tilt_rad": 0.34,
+      "arc_u_mm": 59.0,
+      "centre_on_back_mm": [
+        -119.2,
+        80.0,
+        255.9
+      ],
+      "size_arc_x_height_mm": [
+        64.6,
+        48.0
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 2,
+      "round33_s_y_mm": [
+        267.0,
+        67.0
+      ],
+      "round33_semi_axes_mm": [
+        38.1,
+        20.6
+      ],
+      "tilt_rad": 0.35,
+      "arc_u_mm": 219.0,
+      "centre_on_back_mm": [
+        2.3,
+        97.2,
+        257.2
+      ],
+      "size_arc_x_height_mm": [
+        76.2,
+        57.1
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 3,
+      "round33_s_y_mm": [
+        397.9,
+        63.1
+      ],
+      "round33_semi_axes_mm": [
+        33.5,
+        15.4
+      ],
+      "tilt_rad": 0.21,
+      "arc_u_mm": 349.9,
+      "centre_on_back_mm": [
+        104.6,
+        79.2,
+        251.8
+      ],
+      "size_arc_x_height_mm": [
+        67.0,
+        42.7
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 4,
+      "round33_s_y_mm": [
+        510.8,
+        61.4
+      ],
+      "round33_semi_axes_mm": [
+        35.8,
+        18.4
+      ],
+      "tilt_rad": 0.25,
+      "arc_u_mm": 462.8,
+      "centre_on_back_mm": [
+        174.6,
+        32.5,
+        249.4
+      ],
+      "size_arc_x_height_mm": [
+        71.6,
+        51.0
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 6.32,
+      "outline_overlap_pct": 99.7
+    },
+    {
+      "from_round33_cell": 5,
+      "round33_s_y_mm": [
+        76.8,
+        123.7
+      ],
+      "round33_semi_axes_mm": [
+        30.9,
+        16.7
+      ],
+      "tilt_rad": 0.46,
+      "arc_u_mm": 28.8,
+      "centre_on_back_mm": [
+        -87.8,
+        84.5,
+        335.8
+      ],
+      "size_arc_x_height_mm": [
+        61.8,
+        46.3
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.23,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 6,
+      "round33_s_y_mm": [
+        230.8,
+        118.7
+      ],
+      "round33_semi_axes_mm": [
+        34.2,
+        15.1
+      ],
+      "tilt_rad": 0.53,
+      "arc_u_mm": 182.8,
+      "centre_on_back_mm": [
+        21.5,
+        98.9,
+        328.8
+      ],
+      "size_arc_x_height_mm": [
+        68.4,
+        41.9
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": -0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 7,
+      "round33_s_y_mm": [
+        374.7,
+        119.4
+      ],
+      "round33_semi_axes_mm": [
+        27.5,
+        12.3
+      ],
+      "tilt_rad": 0.17,
+      "arc_u_mm": 326.7,
+      "centre_on_back_mm": [
+        123.4,
+        83.4,
+        329.8
+      ],
+      "size_arc_x_height_mm": [
+        55.0,
+        34.1
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": -0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 8,
+      "round33_s_y_mm": [
+        497.7,
+        113.3
+      ],
+      "round33_semi_axes_mm": [
+        27.3,
+        12.9
+      ],
+      "tilt_rad": 0.19,
+      "arc_u_mm": 449.7,
+      "centre_on_back_mm": [
+        194.5,
+        40.9,
+        321.3
+      ],
+      "size_arc_x_height_mm": [
+        54.6,
+        35.8
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 9,
+      "round33_s_y_mm": [
+        143.7,
+        183.3
+      ],
+      "round33_semi_axes_mm": [
+        26.0,
+        12.7
+      ],
+      "tilt_rad": 0.32,
+      "arc_u_mm": 95.7,
+      "centre_on_back_mm": [
+        -117.5,
+        71.6,
+        418.4
+      ],
+      "size_arc_x_height_mm": [
+        52.0,
+        35.2
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 10,
+      "round33_s_y_mm": [
+        267.0,
+        181.8
+      ],
+      "round33_semi_axes_mm": [
+        31.2,
+        15.6
+      ],
+      "tilt_rad": 0.4,
+      "arc_u_mm": 219.0,
+      "centre_on_back_mm": [
+        -10.2,
+        96.7,
+        416.3
+      ],
+      "size_arc_x_height_mm": [
+        62.4,
+        43.3
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": -0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 11,
+      "round33_s_y_mm": [
+        342.8,
+        175.2
+      ],
+      "round33_semi_axes_mm": [
+        26.5,
+        13.3
+      ],
+      "tilt_rad": 0.19,
+      "arc_u_mm": 294.8,
+      "centre_on_back_mm": [
+        58.6,
+        96.8,
+        407.2
+      ],
+      "size_arc_x_height_mm": [
+        53.0,
+        36.9
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 12,
+      "round33_s_y_mm": [
+        507.6,
+        166.5
+      ],
+      "round33_semi_axes_mm": [
+        29.2,
+        12.4
+      ],
+      "tilt_rad": 0.3,
+      "arc_u_mm": 459.6,
+      "centre_on_back_mm": [
+        202.0,
+        37.2,
+        395.1
+      ],
+      "size_arc_x_height_mm": [
+        58.4,
+        34.4
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 0.0,
+      "outline_overlap_pct": 100.0
+    },
+    {
+      "from_round33_cell": 13,
+      "round33_s_y_mm": [
+        69.7,
+        212.7
+      ],
+      "round33_semi_axes_mm": [
+        30.7,
+        13.2
+      ],
+      "tilt_rad": 0.32,
+      "arc_u_mm": 21.7,
+      "centre_on_back_mm": [
+        -161.2,
+        31.5,
+        459.1
+      ],
+      "size_arc_x_height_mm": [
+        61.4,
+        36.6
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": 8.04,
+      "outline_overlap_pct": 97.3
+    },
+    {
+      "from_round33_cell": 14,
+      "round33_s_y_mm": [
+        428.2,
+        209.4
+      ],
+      "round33_semi_axes_mm": [
+        25.8,
+        12.8
+      ],
+      "tilt_rad": 0.48,
+      "arc_u_mm": 380.2,
+      "centre_on_back_mm": [
+        129.7,
+        74.4,
+        454.6
+      ],
+      "size_arc_x_height_mm": [
+        51.6,
+        35.5
+      ],
+      "height_scale_k": 1.3863,
+      "clipped_at_seam_pct": -0.0,
+      "outline_overlap_pct": 100.0
+    }
+  ],
+  "shoulder_holes": [
+    {
+      "side": "left",
+      "size_mm": [
+        13.6,
+        32.1
+      ],
+      "centre_mm": [
+        -99.2,
+        488.9
+      ]
+    },
+    {
+      "side": "left",
+      "size_mm": [
+        17.1,
+        31.5
+      ],
+      "centre_mm": [
+        -127.4,
+        481.2
+      ]
+    },
+    {
+      "side": "left",
+      "size_mm": [
+        10.4,
+        23.3
+      ],
+      "centre_mm": [
+        -108.8,
+        475.4
+      ]
+    },
+    {
+      "side": "right",
+      "size_mm": [
+        30.6,
+        20.9
+      ],
+      "centre_mm": [
+        117.3,
+        452.6
+      ]
+    },
+    {
+      "side": "right",
+      "size_mm": [
+        25.8,
+        8.0
+      ],
+      "centre_mm": [
+        142.9,
+        433.0
+      ]
+    }
+  ],
+  "outer_stats": {
+    "triangles": 113762,
+    "vertices": 56883,
+    "watertight": true,
+    "winding_consistent": true,
+    "is_volume": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume_mm3": 19933560.8,
+    "area_mm2": 706624.7,
+    "bounds_mm": [
+      -215.64,
+      -100.9,
+      -0.16,
+      216.43,
+      100.9,
+      571.37
+    ]
+  },
+  "inner_stats": {
+    "triangles": 102046,
+    "vertices": 51025,
+    "watertight": true,
+    "winding_consistent": true,
+    "is_volume": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume_mm3": 18920042.9,
+    "area_mm2": 663973.9,
+    "bounds_mm": [
+      -212.25,
+      -99.4,
+      1.34,
+      214.92,
+      99.4,
+      569.76
+    ]
+  },
+  "inner_polygon_parts_dropped": 2,
+  "solid": {
+    "triangles": 218250,
+    "vertices": 109059,
+    "watertight": true,
+    "winding_consistent": true,
+    "is_volume": true,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume_mm3": 906834.5,
+    "area_mm2": 1237696.2,
+    "bounds_mm": [
+      -215.64,
+      -100.9,
+      -0.16,
+      216.43,
+      100.9,
+      571.37
+    ]
+  },
+  "dropped_chip_faces": [],
+  "stl": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/projects/h1-58-vest/exports/vest-step8a-wrapped-back.stl",
+  "seconds": 39.9,
+  "renders": [
+    {
+      "file": "step8a-wrapped-back-front.png",
+      "label": "step8a back-wrapped front",
+      "render": {
+        "width_px": 717,
+        "height_px": 918,
+        "mm_per_px": 0.6923076923076923,
+        "painted_pixels": 298547,
+        "triangles": 218250,
+        "model_size_mm": [
+          432.063,
+          201.798,
+          571.531
+        ]
+      }
+    },
+    {
+      "file": "step8a-wrapped-back-back.png",
+      "label": "step8a back-wrapped back",
+      "render": {
+        "width_px": 717,
+        "height_px": 918,
+        "mm_per_px": 0.6923076923076923,
+        "painted_pixels": 798187,
+        "triangles": 218250,
+        "model_size_mm": [
+          432.063,
+          201.798,
+          571.531
+        ]
+      }
+    },
+    {
+      "file": "step8a-wrapped-back-3q.png",
+      "label": "step8a back-wrapped 3q",
+      "render": {
+        "width_px": 653,
+        "height_px": 950,
+        "mm_per_px": 0.6923076923076923,
+        "painted_pixels": 614357,
+        "triangles": 218250,
+        "model_size_mm": [
+          432.063,
+          201.798,
+          571.531
+        ]
+      }
+    },
+    {
+      "file": "step8a-wrapped-back-3q-rear.png",
+      "label": "step8a back-wrapped 3q rear",
+      "render": {
+        "width_px": 653,
+        "height_px": 950,
+        "mm_per_px": 0.6923076923076923,
+        "painted_pixels": 1153227,
+        "triangles": 218250,
+        "model_size_mm": [
+          432.063,
+          201.798,
+          571.531
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,557 @@
+{
+  "mission": "H1.5.1 — real mutation, autonomous change & execution proof (restart verification)",
+  "phase": "verify",
+  "generatedAt": "2026-11-30T22:15:07.204Z",
+  "process": {
+    "pid": 6295,
+    "ppid": 6284,
+    "node": "v24.22.1",
+    "platform": "linux",
+    "windowPresent": false
+  },
+  "store": {
+    "file": "docs/missions/h1-5-1/evidence/runtime-store.json",
+    "providerId": "runtime-file",
+    "bytes": 56430
+  },
+  "environment": {
+    "writePid": 6207,
+    "verifyPid": 6295,
+    "runtimeInstanceId": "runtime-27df180c-bf6b-499b-94dd-b34a4f6bb20b",
+    "browserSessionUsed": false
+  },
+  "resources": {
+    "finalHashes": {
+      "agents": "75d792fe386eed98001c0ae5a3c3a5757668aeca5481ff26f1ef9ced94b6f2e9",
+      "objectives": "7a19db90a2c3061331325dd9f7e1f73134fe4514abdba855376c60658da34d22",
+      "journal": "38b555423a80f59d11187ce970b50f9c7e68ebd4e25ebdec98fbf967702fa44a"
+    },
+    "recordedFinalHashes": {
+      "agents": "75d792fe386eed98001c0ae5a3c3a5757668aeca5481ff26f1ef9ced94b6f2e9",
+      "objectives": "7a19db90a2c3061331325dd9f7e1f73134fe4514abdba855376c60658da34d22",
+      "journal": "38b555423a80f59d11187ce970b50f9c7e68ebd4e25ebdec98fbf967702fa44a"
+    },
+    "objective": {
+      "objectiveId": "fb199d20-3cf9-4d2d-b802-ef1e9c99023e",
+      "state": "completed"
+    },
+    "researcherInstructionsChanged": true,
+    "journalEntryPresent": true
+  },
+  "mutations": [
+    {
+      "category": "agent-configuration",
+      "description": "Agent Forge tightens an existing agent's standing instructions",
+      "actor": {
+        "id": "69904ca5-c1a4-441d-a386-333908f90db5",
+        "name": "Resource Intelligence",
+        "templateId": "resource-intelligence",
+        "executive": "forge"
+      },
+      "lease": {
+        "leaseId": "lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-1-69904ca5-c1a4-441d-a386-333908f90db5-2",
+        "capabilities": [
+          "plan.compose",
+          "execute.agent-config"
+        ],
+        "domains": [
+          "agent-state"
+        ],
+        "operations": [
+          "read",
+          "write",
+          "remove"
+        ],
+        "expiresAt": "2026-11-30T22:25:05.495Z"
+      },
+      "requested": {
+        "operation": "agent.config.update",
+        "arguments": {
+          "agentId": "e6bbfac3-adeb-4f03-b96c-d04ebd389064",
+          "patch": {
+            "instructions": "Search the knowledge providers when useful, evaluate sources, and return structured, cited findings. Never fabricate sources.\n\n[Agent Forge H1.5.1] Verify before claiming, and record what actually ran."
+          }
+        }
+      },
+      "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-1-69904ca5-c1a4-441d-a386-333908f90db5-2-1:step-1:8894e1581676ed683ebb631b1092b94a69b2376b88b8511b00a64db6a40c3f76",
+      "execution": {
+        "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-1-69904ca5-c1a4-441d-a386-333908f90db5-2-1",
+        "status": "completed",
+        "durationMs": 5,
+        "auditSequence": 4,
+        "steps": [
+          {
+            "stepId": "step-1",
+            "operation": "agent.config.update",
+            "capability": "execute.agent-config",
+            "phase": "execute",
+            "decision": "executed",
+            "ok": true,
+            "detail": "Updated agent \"Researcher\" (e6bbfac3-adeb-4f03-b96c-d04ebd389064) through AgentStore; read back from the persisted agent state.",
+            "durationMs": 3
+          }
+        ]
+      },
+      "originalStateHash": "51e91b9456e5b32a7e334dd469aaf85afdb1af5290453198c0c9f44e5e392b4b",
+      "newStateHash": "75d792fe386eed98001c0ae5a3c3a5757668aeca5481ff26f1ef9ced94b6f2e9",
+      "operationReportedHash": "75d792fe386eed98001c0ae5a3c3a5757668aeca5481ff26f1ef9ced94b6f2e9",
+      "independentReadBackMatches": true,
+      "providerId": "runtime-file",
+      "verificationLatencyMs": 0.528
+    },
+    {
+      "category": "agent-operational-state",
+      "description": "The Engineering Agent completes its own objective",
+      "actor": {
+        "id": "c91c37ee-6768-4e77-92ac-fcef3a7be3b1",
+        "name": "Engineering Agent",
+        "templateId": "engineer",
+        "executive": "engineering"
+      },
+      "lease": {
+        "leaseId": "lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-3-c91c37ee-6768-4e77-92ac-fcef3a7be3b1-4",
+        "capabilities": [
+          "plan.compose",
+          "execute.agent-objective"
+        ],
+        "domains": [
+          "agent-state"
+        ],
+        "operations": [
+          "read",
+          "write",
+          "remove"
+        ],
+        "expiresAt": "2026-11-30T22:25:05.505Z"
+      },
+      "requested": {
+        "operation": "agent.objective.update",
+        "arguments": {
+          "objectiveId": "fb199d20-3cf9-4d2d-b802-ef1e9c99023e",
+          "patch": {
+            "state": "completed",
+            "conclusion": "H1.5.1: real objective state mutation verified."
+          }
+        }
+      },
+      "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-3-c91c37ee-6768-4e77-92ac-fcef3a7be3b1-4-2:step-1:cf3d650a3d23f10ed5658e0160f04273c4a903b7667a22fbfb93382042118cf2",
+      "execution": {
+        "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-3-c91c37ee-6768-4e77-92ac-fcef3a7be3b1-4-2",
+        "status": "completed",
+        "durationMs": 2,
+        "auditSequence": 8,
+        "steps": [
+          {
+            "stepId": "step-1",
+            "operation": "agent.objective.update",
+            "capability": "execute.agent-objective",
+            "phase": "execute",
+            "decision": "executed",
+            "ok": true,
+            "detail": "Updated objective \"fb199d20-3cf9-4d2d-b802-ef1e9c99023e\" through AgentObjectives; read back from the persisted objective state.",
+            "durationMs": 1
+          }
+        ]
+      },
+      "originalStateHash": "14d535ec98c5ac15446b3a38ef5008602b6ecdd1d39c46ee5f01d220d599a646",
+      "newStateHash": "7a19db90a2c3061331325dd9f7e1f73134fe4514abdba855376c60658da34d22",
+      "operationReportedHash": "7a19db90a2c3061331325dd9f7e1f73134fe4514abdba855376c60658da34d22",
+      "independentReadBackMatches": true,
+      "providerId": "runtime-file",
+      "verificationLatencyMs": 0.599
+    },
+    {
+      "category": "development-record",
+      "description": "The Researcher appends a verified development record",
+      "actor": {
+        "id": "e6bbfac3-adeb-4f03-b96c-d04ebd389064",
+        "name": "Researcher",
+        "templateId": "researcher",
+        "executive": "architect"
+      },
+      "lease": {
+        "leaseId": "lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-5-e6bbfac3-adeb-4f03-b96c-d04ebd389064-6",
+        "capabilities": [
+          "plan.compose",
+          "execute.development-record"
+        ],
+        "domains": [
+          "development-records"
+        ],
+        "operations": [
+          "read",
+          "write",
+          "remove"
+        ],
+        "expiresAt": "2026-11-30T22:25:05.512Z"
+      },
+      "requested": {
+        "operation": "journal.record",
+        "arguments": {
+          "title": "H1.5.1 — a verified internal mutation, not a permission check",
+          "detail": "LÉLU's internal runtime changed an existing agent's configuration, an existing objective and this journal through the production services, and read each change back from the store file.",
+          "kind": "verification",
+          "capabilities": [
+            "governed-execution"
+          ],
+          "evidence": [
+            "scripts/h1-5-1/verify-real-autonomous-mutation.ts"
+          ]
+        }
+      },
+      "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-5-e6bbfac3-adeb-4f03-b96c-d04ebd389064-6-3:step-1:3b96bf477b1d6b0564ae537b55df0a808b47de6fa2dc74983bb2b82c7d246350",
+      "execution": {
+        "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-5-e6bbfac3-adeb-4f03-b96c-d04ebd389064-6-3",
+        "status": "completed",
+        "durationMs": 4,
+        "auditSequence": 12,
+        "steps": [
+          {
+            "stepId": "step-1",
+            "operation": "journal.record",
+            "capability": "execute.development-record",
+            "phase": "execute",
+            "decision": "executed",
+            "ok": true,
+            "detail": "Appended journal entry \"8603f5ae-2110-4cd8-a51f-b80bf9e6e31b\" through DevelopmentJournal; read back from the persisted journal.",
+            "durationMs": 1
+          }
+        ]
+      },
+      "originalStateHash": null,
+      "newStateHash": "27ca7bc2dfe599b5c88d6bcbf166926ad68eef10ce2d83acfd7227f8068bd525",
+      "operationReportedHash": "27ca7bc2dfe599b5c88d6bcbf166926ad68eef10ce2d83acfd7227f8068bd525",
+      "independentReadBackMatches": true,
+      "providerId": "runtime-file",
+      "verificationLatencyMs": 0.454
+    }
+  ],
+  "negative": [
+    {
+      "case": "cross-domain mutation from a development-records lease",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "Capability \"execute.agent-config\" is not in this lease (plan.compose, execute.development-record).",
+      "resourceChanged": false
+    },
+    {
+      "case": "a non-forge agent rewriting another agent's configuration",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "Agent \"Engineering Agent\" (owned by engineering) may not change agent \"Researcher\". An agent may edit itself, and Agent Forge's agents may edit the workforce they own.",
+      "resourceChanged": false
+    },
+    {
+      "case": "execution after explicit lease revocation",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "The execution lease was revoked.",
+      "resourceChanged": false
+    },
+    {
+      "case": "execution after lease expiry",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "The execution lease has expired.",
+      "resourceChanged": false
+    },
+    {
+      "case": "replay of an interrupted act",
+      "expected": "failed and not re-executed",
+      "observed": "failed",
+      "detail": "This exact act was interrupted and has not been reconciled (intent plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-19-e6bbfac3-adeb-4f03-b96c-d04ebd389064-20-1:step-1:8b6c9ccc6045f98dd54de1acf617a48e4c09ec7b93e1a8f3578bcee86b37968f); it must not be replayed. An operator has to decide what to do with a mutation that may or may not have happened.",
+      "resourceChanged": false,
+      "intentRecorded": true,
+      "recoveryMarked": 1
+    }
+  ],
+  "approval": {
+    "withoutApproval": {
+      "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-21-69904ca5-c1a4-441d-a386-333908f90db5-22-2",
+      "status": "waiting-operator-approval",
+      "durationMs": 2,
+      "auditSequence": 42,
+      "steps": [
+        {
+          "stepId": "step-1",
+          "operation": "apply.real-project",
+          "capability": "apply.consequential",
+          "phase": "apply",
+          "decision": "waiting-operator-approval",
+          "ok": false,
+          "detail": "\"apply.real-project\" is a consequential operation. It requires an explicit operator approval for this exact act, and none was presented; nothing was executed.",
+          "durationMs": 0
+        }
+      ]
+    },
+    "internalAutonomyIssuedApproval": {
+      "refused": true,
+      "reason": "An operator approval can only be granted by a verified human principal. No authenticated session. Applying changes to the real project requires a verified LÉLU identity (a signed-in session or an owner session); sandbox work does not."
+    },
+    "simulatedOperator": {
+      "operatorPrincipal": "operator:h1-5-1 (installed via IdentityContext.setAmbient; NOT a human session)",
+      "preflightReady": true,
+      "approved": true,
+      "execution": {
+        "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-21-69904ca5-c1a4-441d-a386-333908f90db5-22-2",
+        "status": "failed",
+        "durationMs": 9,
+        "auditSequence": 47,
+        "steps": [
+          {
+            "stepId": "step-1",
+            "operation": "apply.real-project",
+            "capability": "apply.consequential",
+            "phase": "apply",
+            "decision": "failed",
+            "ok": false,
+            "detail": "The real project was not changed. Applying requires an approved change set in a workspace copy; this runtime holds neither, and internal autonomy never applies a real-project change on its own authority.",
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    "replay": {
+      "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-21-69904ca5-c1a4-441d-a386-333908f90db5-22-2",
+      "status": "refused",
+      "durationMs": 2,
+      "auditSequence": 49,
+      "steps": [
+        {
+          "stepId": "step-1",
+          "operation": "apply.real-project",
+          "capability": "apply.consequential",
+          "phase": "apply",
+          "decision": "refused",
+          "ok": false,
+          "detail": "No operator approval \"approval-0d33fa0a-5864-4481-ac5f-7029296cbadd\" is held. It was never issued, was already spent, or the runtime restarted (approvals are not persisted).",
+          "durationMs": 0
+        }
+      ]
+    },
+    "modifiedArguments": {
+      "issuedForDifferentArguments": true,
+      "consumeWithPlanArguments": "The operator approval was granted for different arguments, so it does not cover this act. An approval is bound to the exact operation it was given for."
+    }
+  },
+  "durability": {
+    "intentNotDurable": {
+      "expected": "failed, nothing executed",
+      "observed": {
+        "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-15-e6bbfac3-adeb-4f03-b96c-d04ebd389064-16-1",
+        "status": "failed",
+        "durationMs": 1,
+        "auditSequence": 29,
+        "steps": [
+          {
+            "stepId": "step-1",
+            "operation": "journal.record",
+            "capability": "execute.development-record",
+            "phase": "execute",
+            "decision": "failed",
+            "ok": false,
+            "detail": "The execution intent could not be written durably, so nothing was executed. A mutation that cannot be recorded before it happens is not permitted here.",
+            "durationMs": 0
+          }
+        ]
+      },
+      "mutationLanded": false
+    },
+    "resultNotDurable": {
+      "expected": "failed and UNVERIFIED, mutation may have landed",
+      "observed": {
+        "planId": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-17-e6bbfac3-adeb-4f03-b96c-d04ebd389064-18-1",
+        "status": "failed",
+        "durationMs": 4,
+        "auditSequence": 34,
+        "steps": [
+          {
+            "stepId": "step-1",
+            "operation": "journal.record",
+            "capability": "execute.development-record",
+            "phase": "execute",
+            "decision": "failed",
+            "ok": false,
+            "detail": "Appended journal entry \"be4d1307-f19e-487f-a8d9-afaea7d7ea26\" through DevelopmentJournal; read back from the persisted journal. — the durable execution result could not be recorded: The verified result could not be written durably. The operation may have changed state but it is UNVERIFIED and must not be reported as successful.",
+            "durationMs": 1
+          }
+        ]
+      },
+      "mutationLanded": true
+    },
+    "controlledStoreWritesRejected": 1
+  },
+  "recovery": {
+    "writePhase": {
+      "firstRecovery": {
+        "ok": true,
+        "recovered": [
+          {
+            "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-15-e6bbfac3-adeb-4f03-b96c-d04ebd389064-16-1:step-1:68229747f89bd6c296a90272e7a98fedf6e13cf6b86f36e42459b8c053cfb421",
+            "operationId": "journal.record",
+            "agentId": "e6bbfac3-adeb-4f03-b96c-d04ebd389064",
+            "leaseId": "lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-15-e6bbfac3-adeb-4f03-b96c-d04ebd389064-16",
+            "at": 1796076905541
+          }
+        ],
+        "alreadyTerminal": 5,
+        "reason": "Marked 1 interrupted operation(s); none was re-executed."
+      },
+      "secondRecovery": {
+        "ok": true,
+        "recovered": [],
+        "alreadyTerminal": 6,
+        "reason": "Every recorded intent has a terminal record; nothing to recover."
+      }
+    },
+    "thisProcess": {
+      "ok": true,
+      "recovered": [],
+      "alreadyTerminal": 8,
+      "reason": "Every recorded intent has a terminal record; nothing to recover."
+    }
+  },
+  "audit": {
+    "chainOkBefore": true,
+    "chainOkAfter": true,
+    "entriesBeforeRecovery": 69,
+    "entriesAfterRecovery": 69,
+    "entriesAfterAppend": 70,
+    "duplicateChecks": [
+      {
+        "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-1-69904ca5-c1a4-441d-a386-333908f90db5-2-1:step-1:8894e1581676ed683ebb631b1092b94a69b2376b88b8511b00a64db6a40c3f76",
+        "state": "result",
+        "replayRefused": true,
+        "reason": "This exact act was already executed and verified (intent plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-1-69904ca5-c1a4-441d-a386-333908f90db5-2-1:step-1:8894e1581676ed683ebb631b1092b94a69b2376b88b8511b00a64db6a40c3f76); it is not run twice."
+      },
+      {
+        "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-3-c91c37ee-6768-4e77-92ac-fcef3a7be3b1-4-2:step-1:cf3d650a3d23f10ed5658e0160f04273c4a903b7667a22fbfb93382042118cf2",
+        "state": "result",
+        "replayRefused": true,
+        "reason": "This exact act was already executed and verified (intent plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-3-c91c37ee-6768-4e77-92ac-fcef3a7be3b1-4-2:step-1:cf3d650a3d23f10ed5658e0160f04273c4a903b7667a22fbfb93382042118cf2); it is not run twice."
+      },
+      {
+        "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-5-e6bbfac3-adeb-4f03-b96c-d04ebd389064-6-3:step-1:3b96bf477b1d6b0564ae537b55df0a808b47de6fa2dc74983bb2b82c7d246350",
+        "state": "result",
+        "replayRefused": true,
+        "reason": "This exact act was already executed and verified (intent plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-5-e6bbfac3-adeb-4f03-b96c-d04ebd389064-6-3:step-1:3b96bf477b1d6b0564ae537b55df0a808b47de6fa2dc74983bb2b82c7d246350); it is not run twice."
+      }
+    ],
+    "checks": [
+      {
+        "check": "agent configuration hash survived the restart",
+        "expected": "75d792fe386eed98001c0ae5a3c3a5757668aeca5481ff26f1ef9ced94b6f2e9",
+        "observed": "75d792fe386eed98001c0ae5a3c3a5757668aeca5481ff26f1ef9ced94b6f2e9",
+        "ok": true
+      },
+      {
+        "check": "objective state hash survived the restart",
+        "expected": "7a19db90a2c3061331325dd9f7e1f73134fe4514abdba855376c60658da34d22",
+        "observed": "7a19db90a2c3061331325dd9f7e1f73134fe4514abdba855376c60658da34d22",
+        "ok": true
+      },
+      {
+        "check": "development journal hash survived the restart",
+        "expected": "38b555423a80f59d11187ce970b50f9c7e68ebd4e25ebdec98fbf967702fa44a",
+        "observed": "38b555423a80f59d11187ce970b50f9c7e68ebd4e25ebdec98fbf967702fa44a",
+        "ok": true
+      },
+      {
+        "check": "AgentStore reads the changed instructions through a fresh process",
+        "expected": "contains [Agent Forge H1.5.1]",
+        "observed": true,
+        "ok": true
+      },
+      {
+        "check": "AgentObjectives reads the completed objective through a fresh process",
+        "expected": "completed",
+        "observed": "completed",
+        "ok": true
+      },
+      {
+        "check": "DevelopmentJournal reads the appended record through a fresh process",
+        "expected": "H1.5.1 — a verified internal mutation, not a permission check",
+        "observed": "H1.5.1 — a verified internal mutation, not a permission check",
+        "ok": true
+      },
+      {
+        "check": "the previous process's lease is refused by the new runtime instance",
+        "expected": "refused (different runtime instance)",
+        "observed": "The lease was issued by a different runtime instance. Authority does not survive a restart: a new process must be granted a new lease.",
+        "ok": true,
+        "writePid": 6207,
+        "verifyPid": 6295
+      },
+      {
+        "check": "audit chain intact across the restart",
+        "expected": "ok",
+        "observed": true,
+        "ok": true,
+        "entriesBeforeRecovery": 69,
+        "entriesAfterRecovery": 69,
+        "recoveredNow": 0,
+        "duplicateStates": [
+          {
+            "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-1-69904ca5-c1a4-441d-a386-333908f90db5-2-1:step-1:8894e1581676ed683ebb631b1092b94a69b2376b88b8511b00a64db6a40c3f76",
+            "state": "result",
+            "replayRefused": true,
+            "reason": "This exact act was already executed and verified (intent plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-1-69904ca5-c1a4-441d-a386-333908f90db5-2-1:step-1:8894e1581676ed683ebb631b1092b94a69b2376b88b8511b00a64db6a40c3f76); it is not run twice."
+          },
+          {
+            "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-3-c91c37ee-6768-4e77-92ac-fcef3a7be3b1-4-2:step-1:cf3d650a3d23f10ed5658e0160f04273c4a903b7667a22fbfb93382042118cf2",
+            "state": "result",
+            "replayRefused": true,
+            "reason": "This exact act was already executed and verified (intent plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-3-c91c37ee-6768-4e77-92ac-fcef3a7be3b1-4-2:step-1:cf3d650a3d23f10ed5658e0160f04273c4a903b7667a22fbfb93382042118cf2); it is not run twice."
+          },
+          {
+            "intentKey": "plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-5-e6bbfac3-adeb-4f03-b96c-d04ebd389064-6-3:step-1:3b96bf477b1d6b0564ae537b55df0a808b47de6fa2dc74983bb2b82c7d246350",
+            "state": "result",
+            "replayRefused": true,
+            "reason": "This exact act was already executed and verified (intent plan-lease-lease-runtime-ef027aa4-341a-4f2b-8099-f17486662396-5-e6bbfac3-adeb-4f03-b96c-d04ebd389064-6-3:step-1:3b96bf477b1d6b0564ae537b55df0a808b47de6fa2dc74983bb2b82c7d246350); it is not run twice."
+          }
+        ],
+        "continuity": {
+          "beforeEntries": 69,
+          "afterEntries": 70,
+          "appendedDurable": true
+        }
+      }
+    ]
+  },
+  "latency": {
+    "mutationLatencyMs": {
+      "samples": 3,
+      "min": 2,
+      "median": 4,
+      "max": 5
+    },
+    "independentVerificationLatencyMs": {
+      "samples": 3,
+      "min": 0.454,
+      "median": 0.528,
+      "max": 0.599
+    },
+    "authorizationLatencyMs": {
+      "samples": 50,
+      "min": 0.053,
+      "median": 0.068,
+      "max": 0.184
+    },
+    "auditAppendLatencyMs": {
+      "samples": 20,
+      "min": 0.473,
+      "median": 0.769,
+      "max": 1.148
+    },
+    "restartVerificationLatencyMs": 2.479
+  },
+  "restart": {
+    "writePid": 6207,
+    "verifyPid": 6295,
+    "differentProcess": true,
+    "mutationsSurvived": true,
+    "oldLeaseRefused": true,
+    "auditContinued": true,
+    "recoveryIdempotentInNewProcess": true
+  }
+}

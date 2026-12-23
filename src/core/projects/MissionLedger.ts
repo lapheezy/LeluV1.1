@@ -28,7 +28,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore, { type MediatedStoreSurface } from "../persistence/MediatedStore";
 import {
   redactText,
   type MissionEvidence,
@@ -340,11 +340,11 @@ export class MissionLedger {
     source: "empty",
     storageError: false,
   };
-  private readonly kv: KvStore;
+  private readonly kv: MediatedStoreSurface;
   private readonly now: () => number;
 
-  constructor(options: { kv?: KvStore; now?: () => number } = {}) {
-    this.kv = options.kv ?? KvStore.getInstance();
+  constructor(options: { kv?: MediatedStoreSurface; now?: () => number } = {}) {
+    this.kv = options.kv ?? MediatedStore.getInstance();
     this.now = options.now ?? (() => Date.now());
     this.load();
   }

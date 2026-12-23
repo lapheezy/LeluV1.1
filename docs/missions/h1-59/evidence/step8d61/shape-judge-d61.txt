@@ -1,0 +1,11 @@
+D61 BEAD SHAPE VERDICT: PASS (auditor, 2026-12-17)
+
+Picture evidence:
+- bead-set-front/back: 15 separate gold rings each; every ring follows its hole shape (round, oval, long slit, irregular); no missing or extra bead.
+- assembly-front/back: 15 gold beads sit on front hole rims and 15 on back hole rims; uniform 1.5 mm band width; no gold where there is no hole.
+- assembly-three-quarter: beads sit on gel rim, no floating or detached bead.
+- closeup-front-F07 and closeup-back-B08 (8 px/mm angled): raised gold tube wall and top band visible; follows hole outline and sits on rim.
+- Height: total tube 4.0 mm, base buried 1.0 mm, exposed 3.0 mm; wall 1.5 mm all 30 beads. Straight views make 3 mm exposed subtle; angled close-ups carry height proof.
+- Saved assembly sha256 2e3c084783bab96ae44d6f9eee0b309649d5e87aaf1a08313fba9df4b203597a: 31 bodies (1 shell + 30 beads), all watertight, 0 boundary, 0 edges >2 faces, 0 zero-area triangles.
+- 30 gaps all 0.000 mm (max 0.000 <= 0.05); bead-bead min 11.57 mm; no pair <1 mm; top-ring clearance 1.53-3.00 mm; bounds inside shell +-6 mm y/z.
+- Gate exit 0: 31 bodies, 30 beads, gaps <=0.05, rim teeth match, hash chain match (shell -> loops -> beads -> assembly -> pictures -> gate).

@@ -138,17 +138,43 @@ test("the interface leaves out Cosmos chrome while chat owns the screen", () => 
   const ui = code("src/app/scene/genesis/GenesisInterface.tsx");
   assert.match(ui, /surface\.chatOwnsScreen \|\| showHome \? null : <VisualInterface \/>/);
   assert.match(ui, /\{surface\.chatOwnsScreen \|\| showHome \? null : \(\s*<div/, "the top chrome is not drawn over the chat header");
+  /*
+   * A conversation that owns the phone screen keeps the dial — in the
+   * reserved slot its header holds — instead of losing navigation or painting
+   * it over the composer (WP15 §3).
+   */
   assert.match(
     ui,
-    /const navHidden =[\s\S]{0,500}?surface\.chatOwnsScreen[\s\S]{0,200}?surface\.workspaceOwnsScreen/,
-    "the navigation is not told that the chat owns the screen",
+    /const navSlotMode = [^;]*surface\.chatOwnsScreen \|\| surface\.workspaceOwnsScreen\)[^;]*!phoneMultiWindow\);/,
+    "a phone surface that owns the screen must not take the dial with it",
+  );
+  /*
+   * …but a slot belongs to ONE surface. With several windows open on a phone the
+   * dial was portalled into the top window's header and covered it, so the
+   * multi-window case keeps the dial in its corner instead (WP21.5).
+   */
+  assert.match(
+    ui,
+    /const phoneMultiWindow = [^;]*openModuleWindows > 1;/,
+    "several open windows must be recognised before the dial is put in a header",
+  );
+  assert.match(ui, /slotMode=\{navSlotMode\}/, "the dial is not mounted into the conversation's reserved slot");
+  assert.match(
+    readFileSync("src/app/scene/genesis/GenesisChat.tsx", "utf8"),
+    /\{isFullMobile \? <span className="lelu-cc-nav-slot" data-lelu-nav-slot \/> : null\}/,
+    "the phone conversation does not reserve the navigation slot in its header",
+  );
+  assert.match(
+    ui,
+    /const dialOnly =[\s\S]{0,400}?surface\.workspaceOwnsScreen/,
+    "a window that owns the phone screen must collapse the navigation to its dial",
   );
   assert.match(
     ui,
     /state\.activePanel !== "none"[\s\S]{0,160}?window\.innerWidth < 720/,
-    "an open application window must also hide the phone navigation",
+    "an open application window must also collapse the phone navigation",
   );
-  assert.match(ui, /hidden=\{navHidden\}/, "the spatial navigation ignores navHidden");
+  assert.match(ui, /dialOnly=\{dialOnly\}/, "the spatial navigation ignores the dial-only state");
 });
 
 /* ------------------------------ the chat ------------------------------ */
@@ -162,13 +188,22 @@ test("typing is the composer's own state, never a global dialogue phase", () => 
   assert.match(onChange, /setInput\(event\.target\.value\)/);
 });
 
-test("closing chat hides it; it is unmounted only with the whole interface", () => {
+test("closing chat hides it; the send engine outlives the minimised Cosmos", () => {
   const ui = code("src/app/scene/genesis/GenesisInterface.tsx");
+  // The send engine stays mounted (always hidden — the Chat Universe is the
+  // chat). It must ALSO survive `state.minimized`, which hides the Cosmos and
+  // not the interface: the core chat box keeps its composer on screen, and
+  // that composer's send is an event this engine is the only handler for.
+  // Until H1.23 it was unmounted there, so a send from a minimised scene
+  // cleared the draft and delivered nothing (measured in the browser).
   assert.match(
     ui,
-    // The send engine stays mounted (always hidden — the Chat Universe is
-    // the chat) and unmounts only with the whole interface.
-    /\{state\.minimized \? null : \(\s*<ChatErrorBoundary onLeave=\{handleExitChat\}>[\s\S]{0,160}<GenesisChat hidden \/>/,
+    /<ChatErrorBoundary onLeave=\{handleExitChat\}>[\s\S]{0,200}<GenesisChat hidden \/>/,
+    "the send engine must be mounted",
+  );
+  assert.ok(
+    !/\{state\.minimized \? null : \(\s*<ChatErrorBoundary/.test(ui),
+    "the send engine must not unmount when the Cosmos is minimised",
   );
   const chat = code("src/app/scene/genesis/GenesisChat.tsx");
   assert.match(chat, /display: hidden \? "none" : "flex"/);
@@ -176,6 +211,37 @@ test("closing chat hides it; it is unmounted only with the whole interface", () 
   assert.match(chat, /!hidden && shownQuestion\?\.status === "pending"/, "a question is not marked seen while hidden");
   // Re-showing does not reset a turn that is still running.
   assert.match(chat, /if \(!liveTurnsRef\.current\.has\(MultiChatStore\.getInstance\(\)\.getActiveId\(\)\)\) \{\s*setDialogueRef\.current\("listening"\);/);
+});
+
+test("a composer clears its draft only when the send engine took the words", () => {
+  // H1.23: a send with no mounted handler resolved like any other dispatch, so
+  // every composer erased what the person typed and delivered nothing. The
+  // engine now cancels the event once it has accepted the turn, and the
+  // composers send through one helper that reports whether it was accepted.
+  const universe = code("src/app/scene/genesis/chat/universe/ChatUniverse.tsx");
+  assert.match(universe, /export function dispatchUniverseSend\(/, "one shared send helper");
+  assert.match(universe, /new CustomEvent\(UNIVERSE_SEND_EVENT, \{ detail, cancelable: true \}\)/, "the send event must be cancelable to report delivery");
+  assert.match(universe, /return event\.defaultPrevented;/, "delivery is what the engine cancelled");
+
+  const chat = code("src/app/scene/genesis/GenesisChat.tsx");
+  assert.match(
+    chat,
+    /universeFilesRef\.current = files;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*event\.preventDefault\(\);\s*\n\s*retry\(/,
+    "the engine accepts the turn before it can be reported as delivered",
+  );
+  assert.ok(
+    !/if \(detail\?\.conversationId && MultiChatStore\.getInstance\(\)\.getActiveId\(\) !== detail\.conversationId\) return;/.test(chat),
+    "a message for another conversation is routed to it, never dropped",
+  );
+  assert.match(chat, /switchConversation\(detail\.conversationId\);/, "the named conversation is the destination");
+
+  for (const file of [
+    "src/app/scene/genesis/home/CoreChat.tsx",
+    "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+  ]) {
+    const src = code(file);
+    assert.match(src, /if \(!dispatchUniverseSend\(\{[^}]*\}\)\) (\{\s*setNotice\(|return;)/, `${file} must not clear a message no engine received`);
+  }
 });
 
 test("the phone chat is edge to edge: no dock inset, 100vw × 100dvh, keyboard-aware", () => {
@@ -352,7 +418,11 @@ test("the surface reads the Universe's open state from one shared store", () => 
 test("Home and the spatial nav leave the tree (not hidden) while a conversation owns the phone", () => {
   const ui = readFileSync("src/app/scene/genesis/GenesisInterface.tsx", "utf8");
   assert.match(ui, /const showHome = [^;]*!surface\.chatOwnsScreen && !surface\.workspaceOwnsScreen;/);
-  assert.match(ui, /navHidden && \(surface\.chatOwnsScreen \|\| surface\.workspaceOwnsScreen\) \? null : \(\s*<SpatialNav/);
+  assert.match(
+    ui,
+    /\{state\.minimized \? null : \(\s*<SpatialNav/,
+    "the navigation is mounted in every screen state except a minimised interface",
+  );
 });
 
 test("on a phone a conversation window is the full visual viewport; one composer; apps above the chat panel", () => {
@@ -395,9 +465,11 @@ test("Step 3 (revised M15.3): under a phone sheet LÉLU's single presence stays 
   // paused — never a hidden canvas that keeps drawing.
   const companion = readFileSync("src/app/scene/genesis/avatar/LeluCompanion.tsx", "utf8");
   assert.doesNotMatch(companion, /return null;\s*\/\/ Where she belongs/, "no unmount under a sheet");
-  assert.match(companion, /paused=\{inWorld \|\| lowPowerRest\}/, "paused only when hidden in a world, or in the measured low-power rest");
+  // WP11 adds one more hidden-and-paused state: "away", while a full-screen
+  // surface (the standalone Neural Map) covers everything.
+  assert.match(companion, /paused=\{inWorld \|\| lowPowerRest \|\| place === "away"\}/, "paused only when hidden in a world, away behind a full-screen surface, or in the measured low-power rest");
   assert.match(companion, /const lowPowerRest = restsOnStill\(\{ besidePhoneSheet: underSheet, renderProfile \}\);/, "the rest is the measured light-device rule, not every phone");
-  assert.match(companion, /visibility: inWorld \? "hidden" : "visible"/, "hidden only in a world (where she stands in the scene) — never because windows crowd");
+  assert.match(companion, /visibility: inWorld \|\| place === "away" \? "hidden" : "visible"/, "hidden only in a world (where she stands in the scene) or behind a full-screen surface — never because windows crowd");
   assert.match(companion, /underSheet \? CHAT_WINDOW_Z \+ 10/, "above the sheet, not hidden behind it");
   assert.match(companion, /const underSheet = compact && !surface\.cosmosRendered;/);
   const profile = readFileSync("src/app/scene/genesis/avatar/presentationProfile.ts", "utf8");
@@ -429,4 +501,24 @@ test("LÉLU's shared model fits its textures once at parse (the 2048² fit measu
    */
   assert.match(body, /export const SHARED_TEXTURE_LIMIT = 1024;/);
   assert.match(body, /new GLTFLoader\(\)\.parseAsync\(bytes, ""\)\.then\(async \(gltf\) => \{\s*const resized = await fitTexturesTo\(gltf\.scene, SHARED_TEXTURE_LIMIT\);/);
+});
+test("expand() restores the first-screen chat panel and preserves conversation identity", () => {
+  const core = code("src/app/scene/genesis/GenesisCore.tsx");
+  // 1. expand() uses activePanel: "none" (not "chat") for first-screen chat mount
+  assert.match(core, /expand\([\s\S]{0,1000}?activePanel:\s*"none"/, "expand restores panel=none");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1000}?activePanel:\s*"chat"/, "expand does not hardcode chat");
+  // 2. At 1024x768 with panel=none, surface resolves to home with cosmos rendered
+  const surface = surfaceAt(1024, 768, "none");
+  assert.equal(surface.mode, "home");
+  assert.equal(surface.cosmosRendered, true);
+  // 3. minimize() and expand() agree on the panel; expand spreads ...current
+  assert.match(core, /minimize\([\s\S]{0,1000}?activePanel:\s*"none"/, "minimize uses panel=none");
+  assert.match(core, /expand\([\s\S]{0,1000}?setState\([\s\S]{0,200}\.\.\.current/, "expand spreads current state");
+  // 4. Neither minimize nor expand writes conversation identity fields
+  assert.doesNotMatch(core, /minimize\([\s\S]{0,1500}?activeConversationId/, "minimize does not write activeConversationId");
+  assert.doesNotMatch(core, /minimize\([\s\S]{0,1500}?conversations:/, "minimize does not write conversations");
+  assert.doesNotMatch(core, /minimize\([\s\S]{0,1500}?messages:/, "minimize does not write messages");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1500}?activeConversationId/, "expand does not write activeConversationId");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1500}?conversations:/, "expand does not write conversations");
+  assert.doesNotMatch(core, /expand\([\s\S]{0,1500}?messages:/, "expand does not write messages");
 });

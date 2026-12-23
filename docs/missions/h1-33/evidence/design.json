@@ -1,0 +1,4454 @@
+{
+  "ranAt": "2026-12-09T18:00:53.456Z",
+  "lessonsTaught": [
+    "joint-wall",
+    "material-clearance",
+    "geometry-take-up",
+    "layer-clearance",
+    "edge-length-matching"
+  ],
+  "projects": {
+    "fashion": "54d717f7-b76f-4660-ac29-c746c0ef1cdb",
+    "jewelry": "6edf8c17-e114-4835-8189-c96aee6fcc98"
+  },
+  "revision": {
+    "finding": {
+      "id": "f-edge-finish",
+      "title": "The engine cannot price a bound edge",
+      "limitation": "evaluateFashion() sums seams and zips. An edge finished with binding is not a seam to another panel, so it contributes no quantity at all — and no check can fail on a number that is never computed. A garment whose hem and armholes are bound would be costed as if the tape did not exist.",
+      "plan": "Add an edge-finish plan to the engine: each edge states its finish, its arc length and its curve radius; the plan returns the tape cut length and its thread; a check fails while a bound edge has no planned consumable.",
+      "verification": "Same parameters, two revisions: revision 1 fails f-edge-finish with the unplanned edges named; revision 2 plans them and passes. Both runs are tests, and the Mk 2 design is accepted only after the revision is recorded on the project."
+    },
+    "before": {
+      "revision": 1,
+      "edgeFinish": {
+        "id": "f2-edge-finish",
+        "claim": "Every bound edge has a planned tape consumable",
+        "status": "fail",
+        "detail": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm",
+        "blocks": true
+      },
+      "tapePlannedM": 0
+    },
+    "after": {
+      "revision": 2,
+      "edgeFinish": {
+        "id": "f2-edge-finish",
+        "claim": "Every bound edge has a planned tape consumable",
+        "status": "pass",
+        "detail": "2 bound edge(s), 2.89 m of tape planned",
+        "blocks": true
+      },
+      "tapePlannedM": 2.89
+    },
+    "curvePlan": {
+      "revision": 2,
+      "edgeConsumables": [
+        {
+          "id": "probe-arc",
+          "name": "Probe armhole",
+          "finish": "binding",
+          "edgeMm": 231.8,
+          "cutMm": 250.34,
+          "tapeMm": 298.63,
+          "threadMm": 500.69,
+          "planned": true
+        },
+        {
+          "id": "probe-straight",
+          "name": "Probe straight edge",
+          "finish": "binding",
+          "edgeMm": 400,
+          "cutMm": 400,
+          "tapeMm": 465.2,
+          "threadMm": 864,
+          "planned": true
+        }
+      ],
+      "tapeMm": 763.83,
+      "threadMm": 1364.69,
+      "finding": null
+    }
+  },
+  "geometry": {
+    "arc200x50": {
+      "chordMm": 200,
+      "sagittaMm": 50,
+      "radiusMm": 125,
+      "angleRad": 1.8545904360032246,
+      "arcMm": 231.82380450040307
+    },
+    "arc200x0": {
+      "chordMm": 200,
+      "sagittaMm": 0,
+      "radiusMm": null,
+      "angleRad": 0,
+      "arcMm": 200
+    },
+    "ellipse14x10": 37.961368934748876
+  },
+  "steps": [
+    {
+      "label": "jewelry-mk1-attempt",
+      "project": "jewelry",
+      "result": {
+        "ok": true,
+        "message": "Attempt recorded: 3 blocking contradiction(s) — not accepted."
+      },
+      "state": {
+        "generation": 1,
+        "revision": null,
+        "title": "Lattice cuff, Mk 1",
+        "classification": "independent",
+        "accepted": false,
+        "stage": 1,
+        "checks": [
+          {
+            "id": "j-wire-reserve",
+            "status": "fail",
+            "blocks": true,
+            "detail": "planned 0.67 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m"
+          },
+          {
+            "id": "j-weave-pitch",
+            "status": "pass",
+            "blocks": true,
+            "detail": "pitch 1.1 mm vs 2 × 0.6 = 1.2 mm"
+          },
+          {
+            "id": "j-weave-coverage",
+            "status": "pass",
+            "blocks": true,
+            "detail": "3 passes × 1.2 mm = 3.6 mm of 12 mm (30%)"
+          },
+          {
+            "id": "j-gauge-family",
+            "status": "pass",
+            "blocks": true,
+            "detail": "weave 0.6 mm vs frame 1.5 mm (limit 0.8 mm)"
+          },
+          {
+            "id": "j-stone-clearance",
+            "status": "fail",
+            "blocks": true,
+            "detail": "band 12 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))"
+          },
+          {
+            "id": "j-stone-presence",
+            "status": "pass",
+            "blocks": true,
+            "detail": "stone 10 mm"
+          },
+          {
+            "id": "j-setting-catch",
+            "status": "pass",
+            "blocks": true,
+            "detail": "rise 1.4 mm vs 3 mm limit"
+          },
+          {
+            "id": "j-rivet-wall",
+            "status": "fail",
+            "blocks": true,
+            "detail": "(1.5 − 1) / 2 = 0.3 mm wall"
+          },
+          {
+            "id": "j-rivet-edge",
+            "status": "pass",
+            "blocks": true,
+            "detail": "edge distance 3.5 mm vs 3 mm"
+          },
+          {
+            "id": "j-rivet-strength",
+            "status": "pass",
+            "blocks": true,
+            "detail": "118 N available (π r² × 150 N/mm² copper shear) vs 20 N required"
+          },
+          {
+            "id": "j-clasp-fit",
+            "status": "pass",
+            "blocks": true,
+            "detail": "band 195 mm vs wrist 170 mm + 15–25 mm"
+          },
+          {
+            "id": "j-anneal-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "6 anneals at every 30 mm over 195 mm"
+          },
+          {
+            "id": "j-no-solder",
+            "status": "pass",
+            "blocks": true,
+            "detail": "frame, weave, wrap and four rivets only; solder would soften the annealed weave"
+          },
+          {
+            "id": "j-mass",
+            "status": "pass",
+            "blocks": true,
+            "detail": "11.9 g vs 35 g"
+          },
+          {
+            "id": "j-skin-statement",
+            "status": "pass",
+            "blocks": false,
+            "detail": "23.4 cm² of bare copper on the skin; care card states green marking, no nickel, dry cloth after wear — an assumption about a wearer, not a measurement"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "Weave-wire plan covers the path the wire actually travels, plus 15%",
+            "evidence": "planned 0.67 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m"
+          },
+          {
+            "title": "The band is wide enough to carry the stone, its setting and its wrap",
+            "evidence": "band 12 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))"
+          },
+          {
+            "title": "A rivet hole leaves at least 0.35 mm of wall in the frame wire",
+            "evidence": "(1.5 − 1) / 2 = 0.3 mm wall"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "weave-plan-path",
+            "target": "j-wire-reserve",
+            "accepted": true,
+            "why": "clears j-wire-reserve (planned 7.37 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m); adds 8.4 g",
+            "change": "weave wire 0.67 m → 7.4 m; the design is unchanged"
+          },
+          {
+            "id": "weave-widen-pitch",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): pitch 2.4 mm vs 2 × 0.6 = 1.2 mm",
+            "change": "pitch 1.1 → 2.4 mm"
+          },
+          {
+            "id": "weave-two-pass",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 passes × 1.2 mm = 2.4 mm of 12 mm (20%)",
+            "change": "weave passes 3 → 2"
+          },
+          {
+            "id": "stone-widen-band",
+            "target": "j-stone-clearance",
+            "accepted": true,
+            "why": "clears j-stone-clearance (band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))); adds 0 g",
+            "change": "band 12 → 13 mm; weave wire grows by 8.3%"
+          },
+          {
+            "id": "stone-smaller",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stone 8 mm",
+            "change": "stone 10 → 8 mm"
+          },
+          {
+            "id": "stone-raise-setting",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): rise 4 mm vs 3 mm limit",
+            "change": "rise 1.4 → 4.0 mm"
+          },
+          {
+            "id": "rivet-0.8",
+            "target": "j-rivet-wall",
+            "accepted": true,
+            "why": "clears j-rivet-wall ((1.5 − 0.8) / 2 = 0.4 mm wall); adds 0 g",
+            "change": "rivet 1.0 → 0.8 mm; wall 0.25 → 0.35 mm"
+          },
+          {
+            "id": "rivet-solder",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): a solder joint would soften the annealed weave and cannot be re-annealed in place",
+            "change": "removes the rivet; adds solder"
+          },
+          {
+            "id": "rivet-1.2",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "leaves j-rivet-wall failing ((1.5 − 1.2) / 2 = 0.2 mm wall)",
+            "change": "rivet 1.0 → 1.2 mm; wall 0.25 → 0.15 mm"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q-band-length",
+            "label": "Band length",
+            "value": 195,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "wrist 170 + ease 15 + overlap 10"
+          },
+          {
+            "id": "q-path-factor",
+            "label": "Weave take-up applied in the plan",
+            "value": 1,
+            "unit": "mm/mm",
+            "basis": "assumed",
+            "formula": "√(pitch² + width²) / pitch = √(1.1² + 12²) / 1.1"
+          },
+          {
+            "id": "q-path-physical",
+            "label": "Take-up the wire actually takes",
+            "value": 10.95,
+            "unit": "mm/mm",
+            "basis": "derived",
+            "formula": "√(pitch² + width²) / pitch — geometry, independent of the plan"
+          },
+          {
+            "id": "q-weave-required",
+            "label": "Weave wire required (no reserve)",
+            "value": 6.41,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.14 m per pass × 3"
+          },
+          {
+            "id": "q-weave-pass",
+            "label": "Weave wire per pass",
+            "value": 2.14,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "195 mm × 1"
+          },
+          {
+            "id": "q-weave-total",
+            "label": "Weave wire planned (with reserve)",
+            "value": 0.67,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.14 m × 3 × 1.15"
+          },
+          {
+            "id": "q-weave-mass",
+            "label": "Weave wire mass",
+            "value": 0.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "length × π(0.3)²/2 × 8.96 g/cm³"
+          },
+          {
+            "id": "q-base-wire",
+            "label": "Frame wire (1.5 mm square)",
+            "value": 450,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × (band + 30 ends)"
+          },
+          {
+            "id": "q-base-mass",
+            "label": "Frame wire mass",
+            "value": 9.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "450 mm × 2.25 mm² × 8.96 g/cm³"
+          },
+          {
+            "id": "q-binding",
+            "label": "Edge binding wire",
+            "value": 478.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × band × 1.15 corner take-up + 30 tails"
+          },
+          {
+            "id": "q-stone-wrap",
+            "label": "Stone wrap wire",
+            "value": 258.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 wraps × π(10 + 2 × 0.8) + 40 tails"
+          },
+          {
+            "id": "q-rivets",
+            "label": "Rivet wire",
+            "value": 18,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 × (1.5 + 3)"
+          },
+          {
+            "id": "q-crossings",
+            "label": "Weave crossings",
+            "value": 177,
+            "unit": "crossings",
+            "basis": "derived",
+            "formula": "band 195 / pitch 1.1"
+          },
+          {
+            "id": "q-coverage",
+            "label": "Weave coverage",
+            "value": 30,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "passes × 2d / width"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total copper mass",
+            "value": 11.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "weave + frame + binding + wrap + rivets"
+          },
+          {
+            "id": "q-cost",
+            "label": "Material cost at 22 USD/kg",
+            "value": 0.26,
+            "unit": "USD",
+            "basis": "derived",
+            "formula": "11.9 g / 1000 × 22"
+          },
+          {
+            "id": "q-anneals",
+            "label": "Anneal stops",
+            "value": 6,
+            "unit": "stops",
+            "basis": "derived",
+            "formula": "floor(195 / 30)"
+          },
+          {
+            "id": "q-rivet-wall",
+            "label": "Rivet wall thickness",
+            "value": 0.3,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(frame 1.5 − rivet 1) / 2"
+          },
+          {
+            "id": "q-width-needed",
+            "label": "Band width needed for the stone",
+            "value": 12.8,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stone + 2 × (setting + wrap)"
+          },
+          {
+            "id": "q-skin-area",
+            "label": "Skin-contact area",
+            "value": 23.4,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "band 195 × width 12"
+          }
+        ],
+        "next": {
+          "id": "correct",
+          "label": "Take the lesson and correct it",
+          "detail": "3 blocking contradiction(s) open. Freebuff's explanation is shown with each flaw."
+        },
+        "history": {
+          "passes": 1,
+          "corrections": 0,
+          "lessons": [],
+          "retentions": 0,
+          "acceptedPass": false,
+          "recordedTemperature": null,
+          "mk2Passes": 0,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": []
+      }
+    },
+    {
+      "label": "jewelry-mk1-correction",
+      "project": "jewelry",
+      "result": {
+        "ok": true,
+        "message": "Correction recorded: 15/15 checks pass."
+      },
+      "state": {
+        "generation": 1,
+        "revision": null,
+        "title": "Lattice cuff, Mk 1",
+        "classification": "guided",
+        "accepted": true,
+        "stage": 2,
+        "checks": [
+          {
+            "id": "j-wire-reserve",
+            "status": "pass",
+            "blocks": true,
+            "detail": "planned 7.98 m vs the path it travels: 2.31 m per pass × 3 = 6.94 m"
+          },
+          {
+            "id": "j-weave-pitch",
+            "status": "pass",
+            "blocks": true,
+            "detail": "pitch 1.1 mm vs 2 × 0.6 = 1.2 mm"
+          },
+          {
+            "id": "j-weave-coverage",
+            "status": "pass",
+            "blocks": true,
+            "detail": "3 passes × 1.2 mm = 3.6 mm of 13 mm (28%)"
+          },
+          {
+            "id": "j-gauge-family",
+            "status": "pass",
+            "blocks": true,
+            "detail": "weave 0.6 mm vs frame 1.5 mm (limit 0.8 mm)"
+          },
+          {
+            "id": "j-stone-clearance",
+            "status": "pass",
+            "blocks": true,
+            "detail": "band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))"
+          },
+          {
+            "id": "j-stone-presence",
+            "status": "pass",
+            "blocks": true,
+            "detail": "stone 10 mm"
+          },
+          {
+            "id": "j-setting-catch",
+            "status": "pass",
+            "blocks": true,
+            "detail": "rise 1.4 mm vs 3 mm limit"
+          },
+          {
+            "id": "j-rivet-wall",
+            "status": "pass",
+            "blocks": true,
+            "detail": "(1.5 − 0.8) / 2 = 0.4 mm wall"
+          },
+          {
+            "id": "j-rivet-edge",
+            "status": "pass",
+            "blocks": true,
+            "detail": "edge distance 3.5 mm vs 3 mm"
+          },
+          {
+            "id": "j-rivet-strength",
+            "status": "pass",
+            "blocks": true,
+            "detail": "75 N available (π r² × 150 N/mm² copper shear) vs 20 N required"
+          },
+          {
+            "id": "j-clasp-fit",
+            "status": "pass",
+            "blocks": true,
+            "detail": "band 195 mm vs wrist 170 mm + 15–25 mm"
+          },
+          {
+            "id": "j-anneal-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "6 anneals at every 30 mm over 195 mm"
+          },
+          {
+            "id": "j-no-solder",
+            "status": "pass",
+            "blocks": true,
+            "detail": "frame, weave, wrap and four rivets only; solder would soften the annealed weave"
+          },
+          {
+            "id": "j-mass",
+            "status": "pass",
+            "blocks": true,
+            "detail": "21.1 g vs 35 g"
+          },
+          {
+            "id": "j-skin-statement",
+            "status": "pass",
+            "blocks": false,
+            "detail": "25.35 cm² of bare copper on the skin; care card states green marking, no nickel, dry cloth after wear — an assumption about a wearer, not a measurement"
+          }
+        ],
+        "flaws": [],
+        "remedies": [
+          {
+            "id": "weave-plan-path",
+            "target": "j-wire-reserve",
+            "accepted": true,
+            "why": "clears j-wire-reserve (planned 7.37 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m); adds 8.4 g",
+            "change": "weave wire 0.67 m → 7.4 m; the design is unchanged"
+          },
+          {
+            "id": "weave-widen-pitch",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): pitch 2.4 mm vs 2 × 0.6 = 1.2 mm",
+            "change": "pitch 1.1 → 2.4 mm"
+          },
+          {
+            "id": "weave-two-pass",
+            "target": "j-wire-reserve",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 passes × 1.2 mm = 2.4 mm of 12 mm (20%)",
+            "change": "weave passes 3 → 2"
+          },
+          {
+            "id": "stone-widen-band",
+            "target": "j-stone-clearance",
+            "accepted": true,
+            "why": "clears j-stone-clearance (band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))); adds 0 g",
+            "change": "band 12 → 13 mm; weave wire grows by 8.3%"
+          },
+          {
+            "id": "stone-smaller",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stone 8 mm",
+            "change": "stone 10 → 8 mm"
+          },
+          {
+            "id": "stone-raise-setting",
+            "target": "j-stone-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): rise 4 mm vs 3 mm limit",
+            "change": "rise 1.4 → 4.0 mm"
+          },
+          {
+            "id": "rivet-0.8",
+            "target": "j-rivet-wall",
+            "accepted": true,
+            "why": "clears j-rivet-wall ((1.5 − 0.8) / 2 = 0.4 mm wall); adds 0 g",
+            "change": "rivet 1.0 → 0.8 mm; wall 0.25 → 0.35 mm"
+          },
+          {
+            "id": "rivet-solder",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): a solder joint would soften the annealed weave and cannot be re-annealed in place",
+            "change": "removes the rivet; adds solder"
+          },
+          {
+            "id": "rivet-1.2",
+            "target": "j-rivet-wall",
+            "accepted": false,
+            "why": "leaves j-rivet-wall failing ((1.5 − 1.2) / 2 = 0.2 mm wall)",
+            "change": "rivet 1.0 → 1.2 mm; wall 0.25 → 0.15 mm"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q-band-length",
+            "label": "Band length",
+            "value": 195,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "wrist 170 + ease 15 + overlap 10"
+          },
+          {
+            "id": "q-path-factor",
+            "label": "Weave take-up applied in the plan",
+            "value": 11.86,
+            "unit": "mm/mm",
+            "basis": "derived",
+            "formula": "√(pitch² + width²) / pitch = √(1.1² + 13²) / 1.1"
+          },
+          {
+            "id": "q-path-physical",
+            "label": "Take-up the wire actually takes",
+            "value": 11.86,
+            "unit": "mm/mm",
+            "basis": "derived",
+            "formula": "√(pitch² + width²) / pitch — geometry, independent of the plan"
+          },
+          {
+            "id": "q-weave-required",
+            "label": "Weave wire required (no reserve)",
+            "value": 6.94,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.31 m per pass × 3"
+          },
+          {
+            "id": "q-weave-pass",
+            "label": "Weave wire per pass",
+            "value": 2.31,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "195 mm × 11.86"
+          },
+          {
+            "id": "q-weave-total",
+            "label": "Weave wire planned (with reserve)",
+            "value": 7.98,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "2.31 m × 3 × 1.15"
+          },
+          {
+            "id": "q-weave-mass",
+            "label": "Weave wire mass",
+            "value": 10.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "length × π(0.3)²/2 × 8.96 g/cm³"
+          },
+          {
+            "id": "q-base-wire",
+            "label": "Frame wire (1.5 mm square)",
+            "value": 450,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × (band + 30 ends)"
+          },
+          {
+            "id": "q-base-mass",
+            "label": "Frame wire mass",
+            "value": 9.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "450 mm × 2.25 mm² × 8.96 g/cm³"
+          },
+          {
+            "id": "q-binding",
+            "label": "Edge binding wire",
+            "value": 478.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 × band × 1.15 corner take-up + 30 tails"
+          },
+          {
+            "id": "q-stone-wrap",
+            "label": "Stone wrap wire",
+            "value": 258.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 wraps × π(10 + 2 × 0.8) + 40 tails"
+          },
+          {
+            "id": "q-rivets",
+            "label": "Rivet wire",
+            "value": 18,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 × (1.5 + 3)"
+          },
+          {
+            "id": "q-crossings",
+            "label": "Weave crossings",
+            "value": 177,
+            "unit": "crossings",
+            "basis": "derived",
+            "formula": "band 195 / pitch 1.1"
+          },
+          {
+            "id": "q-coverage",
+            "label": "Weave coverage",
+            "value": 28,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "passes × 2d / width"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total copper mass",
+            "value": 21.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "weave + frame + binding + wrap + rivets"
+          },
+          {
+            "id": "q-cost",
+            "label": "Material cost at 22 USD/kg",
+            "value": 0.46,
+            "unit": "USD",
+            "basis": "derived",
+            "formula": "21.1 g / 1000 × 22"
+          },
+          {
+            "id": "q-anneals",
+            "label": "Anneal stops",
+            "value": 6,
+            "unit": "stops",
+            "basis": "derived",
+            "formula": "floor(195 / 30)"
+          },
+          {
+            "id": "q-rivet-wall",
+            "label": "Rivet wall thickness",
+            "value": 0.4,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(frame 1.5 − rivet 0.8) / 2"
+          },
+          {
+            "id": "q-width-needed",
+            "label": "Band width needed for the stone",
+            "value": 12.8,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stone + 2 × (setting + wrap)"
+          },
+          {
+            "id": "q-skin-area",
+            "label": "Skin-contact area",
+            "value": 25.35,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "band 195 × width 13"
+          }
+        ],
+        "next": {
+          "id": "attempt2",
+          "label": "Develop the second design",
+          "detail": "A different piece: no band, no rivets — a wrapped oval on a coiled bail and a braided collar."
+        },
+        "history": {
+          "passes": 2,
+          "corrections": 3,
+          "lessons": [
+            "joint-wall",
+            "material-clearance",
+            "geometry-take-up"
+          ],
+          "retentions": 0,
+          "acceptedPass": true,
+          "recordedTemperature": null,
+          "mk2Passes": 0,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": []
+      }
+    },
+    {
+      "label": "fashion-mk1-attempt",
+      "project": "fashion",
+      "result": {
+        "ok": true,
+        "message": "Attempt recorded at 5 °C: 3 blocking contradiction(s) — not accepted."
+      },
+      "state": {
+        "generation": 1,
+        "revision": null,
+        "title": "Modular winter coat, Mk 1",
+        "classification": "independent",
+        "accepted": false,
+        "stage": 1,
+        "checks": [
+          {
+            "id": "f-seam-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "12 mm allowance; flat-felled seam needs 10–20 mm"
+          },
+          {
+            "id": "f-front-closure",
+            "status": "pass",
+            "blocks": true,
+            "detail": "zip 1030 mm vs opening 1010 mm + 20 mm ends"
+          },
+          {
+            "id": "f-hood-neckline",
+            "status": "fail",
+            "blocks": true,
+            "detail": "hood neckline 660 mm vs stand 400 mm — difference 260 mm"
+          },
+          {
+            "id": "f-hood-face",
+            "status": "pass",
+            "blocks": true,
+            "detail": "face opening 840 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-hood-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2 × 330 = 660 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-collar-fit",
+            "status": "pass",
+            "blocks": true,
+            "detail": "stand 400 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "f-fit-ease",
+            "status": "pass",
+            "blocks": true,
+            "detail": "ease 160 mm"
+          },
+          {
+            "id": "f-length-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "length 1050 mm at 5 °C"
+          },
+          {
+            "id": "f-liner-clearance",
+            "status": "fail",
+            "blocks": true,
+            "detail": "liner 0 mm smaller than the shell's 1120 mm circumference"
+          },
+          {
+            "id": "f-skirt-layering",
+            "status": "fail",
+            "blocks": true,
+            "detail": "module 1120 mm vs shell hem 1120 mm — spare 0 mm"
+          },
+          {
+            "id": "f-interface-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "interface 30 mm; hood zip 420 mm; joins: front, hood, hem"
+          },
+          {
+            "id": "f-fabric-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "widest panel 560 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f-weight",
+            "status": "pass",
+            "blocks": true,
+            "detail": "1307.6 g vs 1800 g"
+          },
+          {
+            "id": "f-thread-reserve",
+            "status": "fail",
+            "blocks": false,
+            "detail": "plan 9.08 m vs required 22.55 m for 9080 mm of seam"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "Hood neckline and collar stand are the same length within 10 mm",
+            "evidence": "hood neckline 660 mm vs stand 400 mm — difference 260 mm"
+          },
+          {
+            "title": "The liner is 20–60 mm smaller in circumference than the shell",
+            "evidence": "liner 0 mm smaller than the shell's 1120 mm circumference"
+          },
+          {
+            "title": "The hem module closes over the shell's hem with 20 mm to spare",
+            "evidence": "module 1120 mm vs shell hem 1120 mm — spare 0 mm"
+          },
+          {
+            "title": "Thread plan covers two threads, stitch take-up and 15% waste",
+            "evidence": "plan 9.08 m vs required 22.55 m for 9080 mm of seam"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "hood-pleat",
+            "target": "f-hood-neckline",
+            "accepted": true,
+            "why": "clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g",
+            "change": "absorbs 270 mm of hood edge before the zip"
+          },
+          {
+            "id": "hood-recut",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm",
+            "change": "neckline 660 → 400 mm, hood 260 mm narrower across"
+          },
+          {
+            "id": "hood-extend-stand",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck",
+            "change": "stand 400 → 660 mm"
+          },
+          {
+            "id": "liner-reduce",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g",
+            "change": "liner panels 10 mm narrower each side"
+          },
+          {
+            "id": "liner-pleat",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds 27.6 g",
+            "change": "adds 35 g of pleated fabric at the spine"
+          },
+          {
+            "id": "liner-shell-ease",
+            "target": "f-liner-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): ease 220 mm",
+            "change": "ease 160 → 220 mm"
+          },
+          {
+            "id": "skirt-flare",
+            "target": "f-skirt-layering",
+            "accepted": true,
+            "why": "clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g",
+            "change": "module 1120 → 1180 mm circumference"
+          },
+          {
+            "id": "skirt-shorten-shell",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+            "change": "length 1050 → 1010 mm"
+          },
+          {
+            "id": "skirt-facing",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+            "change": "adds 20 g, changes no length"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q-bust-ease",
+            "label": "Bust ease",
+            "value": 160,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a layered coat"
+          },
+          {
+            "id": "q-body-length",
+            "label": "Shell body length",
+            "value": 1050,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "bodyLengthFor(temperature)"
+          },
+          {
+            "id": "q-half-bust",
+            "label": "Half bust (shell panel)",
+            "value": 560,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 160) / 2"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.15,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 68% used"
+          },
+          {
+            "id": "q-liner-fabric",
+            "label": "Liner face + back fabric",
+            "value": 1.8,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 5 panels, 55% used"
+          },
+          {
+            "id": "q-wadding",
+            "label": "Wadding area",
+            "value": 1.48,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "liner area × 0.98"
+          },
+          {
+            "id": "q-shell-weight",
+            "label": "Shell mass",
+            "value": 688.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.15 m² × 320 gsm"
+          },
+          {
+            "id": "q-liner-weight",
+            "label": "Liner mass",
+            "value": 450.3,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.51 m² × (180 + 40 gsm) + 1.48 m² × 80 gsm"
+          },
+          {
+            "id": "q-hardware",
+            "label": "Hardware and zips",
+            "value": 168.5,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.59 m zip × 55 g/m + 26 g pulls"
+          },
+          {
+            "id": "q-total-weight",
+            "label": "Total system mass",
+            "value": 1307.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + liner + hardware"
+          },
+          {
+            "id": "q-seam-total",
+            "label": "Total seam length",
+            "value": 9080,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "8 seam groups"
+          },
+          {
+            "id": "q-thread",
+            "label": "Thread plan",
+            "value": 9.08,
+            "unit": "m",
+            "basis": "assumed",
+            "formula": "seam 9080 mm × take-up 1 (thread used equals seam sewn)"
+          },
+          {
+            "id": "q-front-zip",
+            "label": "Front zip",
+            "value": 1030,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand 40 + 20 ends"
+          },
+          {
+            "id": "q-hem-zip",
+            "label": "Hem module zip",
+            "value": 1140,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "module circumference + 20 ends"
+          },
+          {
+            "id": "q-hood-zip",
+            "label": "Hood zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "next": {
+          "id": "correct",
+          "label": "Take the lesson and correct it",
+          "detail": "3 blocking contradiction(s) open. Freebuff's explanation is shown with each flaw."
+        },
+        "history": {
+          "passes": 1,
+          "corrections": 0,
+          "lessons": [],
+          "retentions": 0,
+          "acceptedPass": false,
+          "recordedTemperature": 5,
+          "mk2Passes": 0,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": []
+      }
+    },
+    {
+      "label": "fashion-mk1-correction",
+      "project": "fashion",
+      "result": {
+        "ok": true,
+        "message": "Correction recorded: three flaws cleared by computed remedies; the thread plan is still open."
+      },
+      "state": {
+        "generation": 1,
+        "revision": null,
+        "title": "Modular winter coat, Mk 1",
+        "classification": "guided",
+        "accepted": false,
+        "stage": 2,
+        "checks": [
+          {
+            "id": "f-seam-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "12 mm allowance; flat-felled seam needs 10–20 mm"
+          },
+          {
+            "id": "f-front-closure",
+            "status": "pass",
+            "blocks": true,
+            "detail": "zip 1030 mm vs opening 1010 mm + 20 mm ends"
+          },
+          {
+            "id": "f-hood-neckline",
+            "status": "pass",
+            "blocks": true,
+            "detail": "hood neckline 390 mm vs stand 400 mm — difference -10 mm"
+          },
+          {
+            "id": "f-hood-face",
+            "status": "pass",
+            "blocks": true,
+            "detail": "face opening 840 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-hood-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2 × 330 = 660 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-collar-fit",
+            "status": "pass",
+            "blocks": true,
+            "detail": "stand 400 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "f-fit-ease",
+            "status": "pass",
+            "blocks": true,
+            "detail": "ease 160 mm"
+          },
+          {
+            "id": "f-length-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "length 1050 mm at 5 °C"
+          },
+          {
+            "id": "f-liner-clearance",
+            "status": "pass",
+            "blocks": true,
+            "detail": "liner 20 mm smaller than the shell's 1120 mm circumference"
+          },
+          {
+            "id": "f-skirt-layering",
+            "status": "pass",
+            "blocks": true,
+            "detail": "module 1180 mm vs shell hem 1120 mm — spare 60 mm"
+          },
+          {
+            "id": "f-interface-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "interface 30 mm; hood zip 420 mm; joins: front, hood, hem"
+          },
+          {
+            "id": "f-fabric-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "widest panel 590 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f-weight",
+            "status": "pass",
+            "blocks": true,
+            "detail": "1343.6 g vs 1800 g"
+          },
+          {
+            "id": "f-thread-reserve",
+            "status": "fail",
+            "blocks": false,
+            "detail": "plan 8.87 m vs required 22.03 m for 8870 mm of seam"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "Thread plan covers two threads, stitch take-up and 15% waste",
+            "evidence": "plan 8.87 m vs required 22.03 m for 8870 mm of seam"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "hood-pleat",
+            "target": "f-hood-neckline",
+            "accepted": true,
+            "why": "clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g",
+            "change": "absorbs 270 mm of hood edge before the zip"
+          },
+          {
+            "id": "hood-recut",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm",
+            "change": "neckline 660 → 400 mm, hood 260 mm narrower across"
+          },
+          {
+            "id": "hood-extend-stand",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck",
+            "change": "stand 400 → 660 mm"
+          },
+          {
+            "id": "liner-reduce",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g",
+            "change": "liner panels 10 mm narrower each side"
+          },
+          {
+            "id": "liner-pleat",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds 27.6 g",
+            "change": "adds 35 g of pleated fabric at the spine"
+          },
+          {
+            "id": "liner-shell-ease",
+            "target": "f-liner-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): ease 220 mm",
+            "change": "ease 160 → 220 mm"
+          },
+          {
+            "id": "skirt-flare",
+            "target": "f-skirt-layering",
+            "accepted": true,
+            "why": "clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g",
+            "change": "module 1120 → 1180 mm circumference"
+          },
+          {
+            "id": "skirt-shorten-shell",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+            "change": "length 1050 → 1010 mm"
+          },
+          {
+            "id": "skirt-facing",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+            "change": "adds 20 g, changes no length"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q-bust-ease",
+            "label": "Bust ease",
+            "value": 160,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a layered coat"
+          },
+          {
+            "id": "q-body-length",
+            "label": "Shell body length",
+            "value": 1050,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "bodyLengthFor(temperature)"
+          },
+          {
+            "id": "q-half-bust",
+            "label": "Half bust (shell panel)",
+            "value": 560,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 160) / 2"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.17,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 68% used"
+          },
+          {
+            "id": "q-liner-fabric",
+            "label": "Liner face + back fabric",
+            "value": 1.8,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 5 panels, 53% used"
+          },
+          {
+            "id": "q-wadding",
+            "label": "Wadding area",
+            "value": 1.46,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "liner area × 0.98"
+          },
+          {
+            "id": "q-shell-weight",
+            "label": "Shell mass",
+            "value": 693.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.17 m² × 320 gsm"
+          },
+          {
+            "id": "q-liner-weight",
+            "label": "Liner mass",
+            "value": 442.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.48 m² × (180 + 40 gsm) + 1.46 m² × 80 gsm"
+          },
+          {
+            "id": "q-hardware",
+            "label": "Hardware and zips",
+            "value": 206.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.65 m zip × 55 g/m + 26 g pulls"
+          },
+          {
+            "id": "q-total-weight",
+            "label": "Total system mass",
+            "value": 1343.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + liner + hardware"
+          },
+          {
+            "id": "q-seam-total",
+            "label": "Total seam length",
+            "value": 8870,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "8 seam groups"
+          },
+          {
+            "id": "q-thread",
+            "label": "Thread plan",
+            "value": 8.87,
+            "unit": "m",
+            "basis": "assumed",
+            "formula": "seam 8870 mm × take-up 1 (thread used equals seam sewn)"
+          },
+          {
+            "id": "q-front-zip",
+            "label": "Front zip",
+            "value": 1030,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand 40 + 20 ends"
+          },
+          {
+            "id": "q-hem-zip",
+            "label": "Hem module zip",
+            "value": 1200,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "module circumference + 20 ends"
+          },
+          {
+            "id": "q-hood-zip",
+            "label": "Hood zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "next": {
+          "id": "retain",
+          "label": "Apply the take-up lesson to the thread plan",
+          "detail": "The principle learned on the copper weave is the same one the seam plan needs."
+        },
+        "history": {
+          "passes": 2,
+          "corrections": 3,
+          "lessons": [
+            "layer-clearance",
+            "edge-length-matching"
+          ],
+          "retentions": 0,
+          "acceptedPass": false,
+          "recordedTemperature": 5,
+          "mk2Passes": 0,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": []
+      }
+    },
+    {
+      "label": "fashion-mk1-retention",
+      "project": "fashion",
+      "result": {
+        "ok": true,
+        "message": "Take-up applied to the seam plan: 22.03 m of thread. The design is accepted."
+      },
+      "state": {
+        "generation": 1,
+        "revision": null,
+        "title": "Modular winter coat, Mk 1",
+        "classification": "retained",
+        "accepted": true,
+        "stage": 3,
+        "checks": [
+          {
+            "id": "f-seam-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "12 mm allowance; flat-felled seam needs 10–20 mm"
+          },
+          {
+            "id": "f-front-closure",
+            "status": "pass",
+            "blocks": true,
+            "detail": "zip 1030 mm vs opening 1010 mm + 20 mm ends"
+          },
+          {
+            "id": "f-hood-neckline",
+            "status": "pass",
+            "blocks": true,
+            "detail": "hood neckline 390 mm vs stand 400 mm — difference -10 mm"
+          },
+          {
+            "id": "f-hood-face",
+            "status": "pass",
+            "blocks": true,
+            "detail": "face opening 840 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-hood-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2 × 330 = 660 mm vs head 560 + 20 mm"
+          },
+          {
+            "id": "f-collar-fit",
+            "status": "pass",
+            "blocks": true,
+            "detail": "stand 400 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck"
+          },
+          {
+            "id": "f-fit-ease",
+            "status": "pass",
+            "blocks": true,
+            "detail": "ease 160 mm"
+          },
+          {
+            "id": "f-length-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "length 1050 mm at 5 °C"
+          },
+          {
+            "id": "f-liner-clearance",
+            "status": "pass",
+            "blocks": true,
+            "detail": "liner 20 mm smaller than the shell's 1120 mm circumference"
+          },
+          {
+            "id": "f-skirt-layering",
+            "status": "pass",
+            "blocks": true,
+            "detail": "module 1180 mm vs shell hem 1120 mm — spare 60 mm"
+          },
+          {
+            "id": "f-interface-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "interface 30 mm; hood zip 420 mm; joins: front, hood, hem"
+          },
+          {
+            "id": "f-fabric-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "widest panel 590 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f-weight",
+            "status": "pass",
+            "blocks": true,
+            "detail": "1343.6 g vs 1800 g"
+          },
+          {
+            "id": "f-thread-reserve",
+            "status": "pass",
+            "blocks": false,
+            "detail": "plan 22.03 m vs required 22.03 m for 8870 mm of seam"
+          }
+        ],
+        "flaws": [],
+        "remedies": [
+          {
+            "id": "hood-pleat",
+            "target": "f-hood-neckline",
+            "accepted": true,
+            "why": "clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g",
+            "change": "absorbs 270 mm of hood edge before the zip"
+          },
+          {
+            "id": "hood-recut",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm",
+            "change": "neckline 660 → 400 mm, hood 260 mm narrower across"
+          },
+          {
+            "id": "hood-extend-stand",
+            "target": "f-hood-neckline",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck",
+            "change": "stand 400 → 660 mm"
+          },
+          {
+            "id": "liner-reduce",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g",
+            "change": "liner panels 10 mm narrower each side"
+          },
+          {
+            "id": "liner-pleat",
+            "target": "f-liner-clearance",
+            "accepted": true,
+            "why": "clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds 27.6 g",
+            "change": "adds 35 g of pleated fabric at the spine"
+          },
+          {
+            "id": "liner-shell-ease",
+            "target": "f-liner-clearance",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): ease 220 mm",
+            "change": "ease 160 → 220 mm"
+          },
+          {
+            "id": "skirt-flare",
+            "target": "f-skirt-layering",
+            "accepted": true,
+            "why": "clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g",
+            "change": "module 1120 → 1180 mm circumference"
+          },
+          {
+            "id": "skirt-shorten-shell",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+            "change": "length 1050 → 1010 mm"
+          },
+          {
+            "id": "skirt-facing",
+            "target": "f-skirt-layering",
+            "accepted": false,
+            "why": "leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)",
+            "change": "adds 20 g, changes no length"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q-bust-ease",
+            "label": "Bust ease",
+            "value": 160,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a layered coat"
+          },
+          {
+            "id": "q-body-length",
+            "label": "Shell body length",
+            "value": 1050,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "bodyLengthFor(temperature)"
+          },
+          {
+            "id": "q-half-bust",
+            "label": "Half bust (shell panel)",
+            "value": 560,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 160) / 2"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.17,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 68% used"
+          },
+          {
+            "id": "q-liner-fabric",
+            "label": "Liner face + back fabric",
+            "value": 1.8,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 5 panels, 53% used"
+          },
+          {
+            "id": "q-wadding",
+            "label": "Wadding area",
+            "value": 1.46,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "liner area × 0.98"
+          },
+          {
+            "id": "q-shell-weight",
+            "label": "Shell mass",
+            "value": 693.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.17 m² × 320 gsm"
+          },
+          {
+            "id": "q-liner-weight",
+            "label": "Liner mass",
+            "value": 442.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.48 m² × (180 + 40 gsm) + 1.46 m² × 80 gsm"
+          },
+          {
+            "id": "q-hardware",
+            "label": "Hardware and zips",
+            "value": 206.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.65 m zip × 55 g/m + 26 g pulls"
+          },
+          {
+            "id": "q-total-weight",
+            "label": "Total system mass",
+            "value": 1343.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + liner + hardware"
+          },
+          {
+            "id": "q-seam-total",
+            "label": "Total seam length",
+            "value": 8870,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "8 seam groups"
+          },
+          {
+            "id": "q-thread",
+            "label": "Thread plan",
+            "value": 22.03,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "seam 8870 mm × 2 threads × 1.08 take-up × 1.15 waste = 2.48"
+          },
+          {
+            "id": "q-front-zip",
+            "label": "Front zip",
+            "value": 1030,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand 40 + 20 ends"
+          },
+          {
+            "id": "q-hem-zip",
+            "label": "Hem module zip",
+            "value": 1200,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "module circumference + 20 ends"
+          },
+          {
+            "id": "q-hood-zip",
+            "label": "Hood zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "next": {
+          "id": "attempt2",
+          "label": "Develop the second design",
+          "detail": "A different configuration on the same 30 mm interface, built from the recorded lessons — not Mk 1 renamed."
+        },
+        "history": {
+          "passes": 3,
+          "corrections": 3,
+          "lessons": [
+            "geometry-take-up",
+            "layer-clearance",
+            "edge-length-matching"
+          ],
+          "retentions": 1,
+          "acceptedPass": true,
+          "recordedTemperature": 5,
+          "mk2Passes": 0,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": []
+      }
+    },
+    {
+      "label": "fashion-mk2-attempt",
+      "project": "fashion",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 attempt recorded at 5 °C: 4 blocking contradiction(s), including the engine's missing edge-finish model — not accepted."
+      },
+      "state": {
+        "generation": 2,
+        "revision": 1,
+        "title": "Convertible storm coat, Mk 2",
+        "classification": "independent",
+        "accepted": false,
+        "stage": 1,
+        "checks": [
+          {
+            "id": "f2-length-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "length 1050 mm at 5 °C; the target's length is 1050 mm"
+          },
+          {
+            "id": "f2-storm-flap",
+            "status": "pass",
+            "blocks": true,
+            "detail": "flap 120 mm; front panels 335 and 215 mm"
+          },
+          {
+            "id": "f2-interface-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "interface 30 mm; collar zip 420 mm; hem zip 2242.1 mm for a 2222.1 mm capelet hem"
+          },
+          {
+            "id": "f2-capelet-interface",
+            "status": "fail",
+            "blocks": true,
+            "detail": "capelet hem 2222.1 mm vs shell hem 1100 mm — difference 1122.1 mm; one 30 mm interface is only standard if its parts interchange"
+          },
+          {
+            "id": "f2-capelet-cover",
+            "status": "pass",
+            "blocks": true,
+            "detail": "fall 290 mm vs shoulder radius 255 mm + 15 mm"
+          },
+          {
+            "id": "f2-capelet-gather",
+            "status": "pass",
+            "blocks": false,
+            "detail": "neck edge 400 mm gathered to a 400 mm stand = 1:1 (limit 3:1)"
+          },
+          {
+            "id": "f2-armhole-match",
+            "status": "fail",
+            "blocks": true,
+            "detail": "cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease"
+          },
+          {
+            "id": "f2-gilet-clearance",
+            "status": "pass",
+            "blocks": true,
+            "detail": "gilet 30 mm smaller than the shell's 1100 mm"
+          },
+          {
+            "id": "f2-edge-finish",
+            "status": "fail",
+            "blocks": true,
+            "detail": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm"
+          },
+          {
+            "id": "f2-tape-reserve",
+            "status": "fail",
+            "blocks": true,
+            "detail": "plan 0 m vs required 3.14 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins)"
+          },
+          {
+            "id": "f2-thread-reserve",
+            "status": "fail",
+            "blocks": false,
+            "detail": "plan 6 m vs required 14.92 m for 6004.7 mm of seam"
+          },
+          {
+            "id": "f2-fabric-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "widest panel 630 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f2-weight",
+            "status": "pass",
+            "blocks": true,
+            "detail": "1288.9 g vs 1800 g"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "The capelet hem uses the coat's hem zip length, within 40 mm",
+            "evidence": "capelet hem 2222.1 mm vs shell hem 1100 mm — difference 1122.1 mm; one 30 mm interface is only standard if its parts interchange"
+          },
+          {
+            "title": "The sleeve cap matches the armhole arc plus 10 mm of ease, within 5 mm",
+            "evidence": "cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease"
+          },
+          {
+            "title": "Every bound edge has a planned tape consumable",
+            "evidence": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm"
+          },
+          {
+            "title": "Tape plan follows each curve, plus turn-under and join allowance",
+            "evidence": "plan 0 m vs required 3.14 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins)"
+          },
+          {
+            "title": "Thread plan covers two threads, stitch take-up and 15% waste",
+            "evidence": "plan 6 m vs required 14.92 m for 6004.7 mm of seam"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "capelet-panelled",
+            "target": "f2-capelet-interface",
+            "accepted": true,
+            "why": "clears f2-capelet-interface (capelet hem 1100 mm vs shell hem 1100 mm — difference 0 mm; one 30 mm interface is only standard if its parts interchange); adds -73.5 g",
+            "change": "hem 2,033 → 1,100 mm, gathered 2.75:1 at the stand"
+          },
+          {
+            "id": "capelet-shorter-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): fall 111 mm vs shoulder radius 255 mm + 15 mm",
+            "change": "hem 2,033 → 1,100 mm, but the capelet stops above the shoulder"
+          },
+          {
+            "id": "capelet-short-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "leaves f2-capelet-interface failing (capelet hem 1531 mm vs shell hem 1100 mm — difference 431 mm; one 30 mm interface is only standard if its parts interchange)",
+            "change": "hem 2,222 → 1,531 mm and the capelet stops at the shoulder"
+          },
+          {
+            "id": "cap-arc",
+            "target": "f2-armhole-match",
+            "accepted": true,
+            "why": "clears f2-armhole-match (cap 237.38 mm (chord 200, sagitta 54.4) vs armhole 231.82 mm + 10 mm ease); adds 0 g",
+            "change": "cap sagitta 0 → 54.4 mm; cap 200 → 240.7 mm"
+          },
+          {
+            "id": "armhole-straighten",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "removes the armhole curve; the sleeve cannot hinge"
+          },
+          {
+            "id": "cap-gusset",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "adds 25 g at the underarm"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q2-bust-ease",
+            "label": "Bust ease (storm coat)",
+            "value": 140,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a coat over a gilet"
+          },
+          {
+            "id": "q2-half-bust",
+            "label": "Half bust",
+            "value": 550,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 140) / 2"
+          },
+          {
+            "id": "q2-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.3,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q2-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.1,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 70% used"
+          },
+          {
+            "id": "q2-gilet-area",
+            "label": "Gilet face + back area",
+            "value": 1.09,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "3 gilet panels + allowances"
+          },
+          {
+            "id": "q2-gilet-fabric",
+            "label": "Gilet fabric on a 1450 mm bolt",
+            "value": 1.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 3 panels"
+          },
+          {
+            "id": "q2-wadding",
+            "label": "Gilet wadding area",
+            "value": 1.07,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "gilet area × 0.98"
+          },
+          {
+            "id": "q2-armhole-arc",
+            "label": "Armhole arc",
+            "value": 231.82,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 50, R 125"
+          },
+          {
+            "id": "q2-sleeve-cap",
+            "label": "Sleeve cap arc",
+            "value": 200,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 0, R ∞"
+          },
+          {
+            "id": "q2-capelet-hem",
+            "label": "Capelet hem",
+            "value": 2222.1,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2π(r_stand + fall)"
+          },
+          {
+            "id": "q2-capelet-neck",
+            "label": "Capelet neck edge",
+            "value": 400,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2π r_stand"
+          },
+          {
+            "id": "q2-gather-ratio",
+            "label": "Neck gather ratio",
+            "value": 1,
+            "unit": ":1",
+            "basis": "derived",
+            "formula": "neck edge / stand"
+          },
+          {
+            "id": "q2-shell-mass",
+            "label": "Shell mass",
+            "value": 735.7,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.3 m² × 320 gsm"
+          },
+          {
+            "id": "q2-gilet-mass",
+            "label": "Gilet mass",
+            "value": 324.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.09 m² × (180 + 40) + wadding × 80"
+          },
+          {
+            "id": "q2-hardware",
+            "label": "Hardware, zips and tape",
+            "value": 228.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "zip 3.69 m × 55 g/m + 26 g pulls + 0 m tape × 12 g/m"
+          },
+          {
+            "id": "q2-total-weight",
+            "label": "Total system mass",
+            "value": 1288.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + gilet + hardware"
+          },
+          {
+            "id": "q2-seam-total",
+            "label": "Total seam length",
+            "value": 6004.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 seam groups, armhole from its arc"
+          },
+          {
+            "id": "q2-thread",
+            "label": "Thread plan",
+            "value": 6,
+            "unit": "m",
+            "basis": "assumed",
+            "formula": "seam 6004.7 mm × take-up 1 (thread used equals seam sewn)"
+          },
+          {
+            "id": "q2-tape",
+            "label": "Binding tape planned",
+            "value": 0,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ bound edge × 1.06 + 20 mm tails"
+          },
+          {
+            "id": "q2-tape-required",
+            "label": "Tape the curves actually need",
+            "value": 3.14,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ edge × (r+10)/r × 1.06 × 1.05 + tails"
+          },
+          {
+            "id": "q2-front-zip",
+            "label": "Front zip",
+            "value": 1025,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand + 20 ends"
+          },
+          {
+            "id": "q2-hem-zip",
+            "label": "Hem / capelet zip",
+            "value": 2242.1,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "capelet hem + 20 ends"
+          },
+          {
+            "id": "q2-collar-zip",
+            "label": "Collar zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "next": {
+          "id": "improve",
+          "label": "Improve the engine where it cannot price this design",
+          "detail": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm"
+        },
+        "history": {
+          "passes": 4,
+          "corrections": 3,
+          "lessons": [
+            "geometry-take-up",
+            "layer-clearance",
+            "edge-length-matching"
+          ],
+          "retentions": 1,
+          "acceptedPass": true,
+          "recordedTemperature": 5,
+          "mk2Passes": 1,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": {
+          "id": "f-edge-finish",
+          "title": "The engine cannot price a bound edge",
+          "limitation": "evaluateFashion() sums seams and zips. An edge finished with binding is not a seam to another panel, so it contributes no quantity at all — and no check can fail on a number that is never computed. A garment whose hem and armholes are bound would be costed as if the tape did not exist.",
+          "plan": "Add an edge-finish plan to the engine: each edge states its finish, its arc length and its curve radius; the plan returns the tape cut length and its thread; a check fails while a bound edge has no planned consumable.",
+          "verification": "Same parameters, two revisions: revision 1 fails f-edge-finish with the unplanned edges named; revision 2 plans them and passes. Both runs are tests, and the Mk 2 design is accepted only after the revision is recorded on the project."
+        },
+        "earlier": [
+          {
+            "title": "Modular winter coat, Mk 1",
+            "classification": "retained",
+            "accepted": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "fashion-mk2-improvement",
+      "project": "fashion",
+      "result": {
+        "ok": true,
+        "message": "Engine revision 2 recorded: 2 bound edge(s), 2.89 m of tape planned. Revision 1 failed on the same parameters."
+      },
+      "state": {
+        "generation": 2,
+        "revision": 1,
+        "title": "Convertible storm coat, Mk 2",
+        "classification": "independent",
+        "accepted": false,
+        "stage": 1,
+        "checks": [
+          {
+            "id": "f2-length-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "length 1050 mm at 5 °C; the target's length is 1050 mm"
+          },
+          {
+            "id": "f2-storm-flap",
+            "status": "pass",
+            "blocks": true,
+            "detail": "flap 120 mm; front panels 335 and 215 mm"
+          },
+          {
+            "id": "f2-interface-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "interface 30 mm; collar zip 420 mm; hem zip 2242.1 mm for a 2222.1 mm capelet hem"
+          },
+          {
+            "id": "f2-capelet-interface",
+            "status": "fail",
+            "blocks": true,
+            "detail": "capelet hem 2222.1 mm vs shell hem 1100 mm — difference 1122.1 mm; one 30 mm interface is only standard if its parts interchange"
+          },
+          {
+            "id": "f2-capelet-cover",
+            "status": "pass",
+            "blocks": true,
+            "detail": "fall 290 mm vs shoulder radius 255 mm + 15 mm"
+          },
+          {
+            "id": "f2-capelet-gather",
+            "status": "pass",
+            "blocks": false,
+            "detail": "neck edge 400 mm gathered to a 400 mm stand = 1:1 (limit 3:1)"
+          },
+          {
+            "id": "f2-armhole-match",
+            "status": "fail",
+            "blocks": true,
+            "detail": "cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease"
+          },
+          {
+            "id": "f2-gilet-clearance",
+            "status": "pass",
+            "blocks": true,
+            "detail": "gilet 30 mm smaller than the shell's 1100 mm"
+          },
+          {
+            "id": "f2-edge-finish",
+            "status": "fail",
+            "blocks": true,
+            "detail": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm"
+          },
+          {
+            "id": "f2-tape-reserve",
+            "status": "fail",
+            "blocks": true,
+            "detail": "plan 0 m vs required 3.14 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins)"
+          },
+          {
+            "id": "f2-thread-reserve",
+            "status": "fail",
+            "blocks": false,
+            "detail": "plan 6 m vs required 14.92 m for 6004.7 mm of seam"
+          },
+          {
+            "id": "f2-fabric-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "widest panel 630 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f2-weight",
+            "status": "pass",
+            "blocks": true,
+            "detail": "1288.9 g vs 1800 g"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "The capelet hem uses the coat's hem zip length, within 40 mm",
+            "evidence": "capelet hem 2222.1 mm vs shell hem 1100 mm — difference 1122.1 mm; one 30 mm interface is only standard if its parts interchange"
+          },
+          {
+            "title": "The sleeve cap matches the armhole arc plus 10 mm of ease, within 5 mm",
+            "evidence": "cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease"
+          },
+          {
+            "title": "Every bound edge has a planned tape consumable",
+            "evidence": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm"
+          },
+          {
+            "title": "Tape plan follows each curve, plus turn-under and join allowance",
+            "evidence": "plan 0 m vs required 3.14 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins)"
+          },
+          {
+            "title": "Thread plan covers two threads, stitch take-up and 15% waste",
+            "evidence": "plan 6 m vs required 14.92 m for 6004.7 mm of seam"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "capelet-panelled",
+            "target": "f2-capelet-interface",
+            "accepted": true,
+            "why": "clears f2-capelet-interface (capelet hem 1100 mm vs shell hem 1100 mm — difference 0 mm; one 30 mm interface is only standard if its parts interchange); adds -73.5 g",
+            "change": "hem 2,033 → 1,100 mm, gathered 2.75:1 at the stand"
+          },
+          {
+            "id": "capelet-shorter-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): fall 111 mm vs shoulder radius 255 mm + 15 mm",
+            "change": "hem 2,033 → 1,100 mm, but the capelet stops above the shoulder"
+          },
+          {
+            "id": "capelet-short-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "leaves f2-capelet-interface failing (capelet hem 1531 mm vs shell hem 1100 mm — difference 431 mm; one 30 mm interface is only standard if its parts interchange)",
+            "change": "hem 2,222 → 1,531 mm and the capelet stops at the shoulder"
+          },
+          {
+            "id": "cap-arc",
+            "target": "f2-armhole-match",
+            "accepted": true,
+            "why": "clears f2-armhole-match (cap 237.38 mm (chord 200, sagitta 54.4) vs armhole 231.82 mm + 10 mm ease); adds 0 g",
+            "change": "cap sagitta 0 → 54.4 mm; cap 200 → 240.7 mm"
+          },
+          {
+            "id": "armhole-straighten",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "removes the armhole curve; the sleeve cannot hinge"
+          },
+          {
+            "id": "cap-gusset",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "adds 25 g at the underarm"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q2-bust-ease",
+            "label": "Bust ease (storm coat)",
+            "value": 140,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a coat over a gilet"
+          },
+          {
+            "id": "q2-half-bust",
+            "label": "Half bust",
+            "value": 550,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 140) / 2"
+          },
+          {
+            "id": "q2-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.3,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q2-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.1,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 70% used"
+          },
+          {
+            "id": "q2-gilet-area",
+            "label": "Gilet face + back area",
+            "value": 1.09,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "3 gilet panels + allowances"
+          },
+          {
+            "id": "q2-gilet-fabric",
+            "label": "Gilet fabric on a 1450 mm bolt",
+            "value": 1.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 3 panels"
+          },
+          {
+            "id": "q2-wadding",
+            "label": "Gilet wadding area",
+            "value": 1.07,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "gilet area × 0.98"
+          },
+          {
+            "id": "q2-armhole-arc",
+            "label": "Armhole arc",
+            "value": 231.82,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 50, R 125"
+          },
+          {
+            "id": "q2-sleeve-cap",
+            "label": "Sleeve cap arc",
+            "value": 200,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 0, R ∞"
+          },
+          {
+            "id": "q2-capelet-hem",
+            "label": "Capelet hem",
+            "value": 2222.1,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2π(r_stand + fall)"
+          },
+          {
+            "id": "q2-capelet-neck",
+            "label": "Capelet neck edge",
+            "value": 400,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2π r_stand"
+          },
+          {
+            "id": "q2-gather-ratio",
+            "label": "Neck gather ratio",
+            "value": 1,
+            "unit": ":1",
+            "basis": "derived",
+            "formula": "neck edge / stand"
+          },
+          {
+            "id": "q2-shell-mass",
+            "label": "Shell mass",
+            "value": 735.7,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.3 m² × 320 gsm"
+          },
+          {
+            "id": "q2-gilet-mass",
+            "label": "Gilet mass",
+            "value": 324.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.09 m² × (180 + 40) + wadding × 80"
+          },
+          {
+            "id": "q2-hardware",
+            "label": "Hardware, zips and tape",
+            "value": 228.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "zip 3.69 m × 55 g/m + 26 g pulls + 0 m tape × 12 g/m"
+          },
+          {
+            "id": "q2-total-weight",
+            "label": "Total system mass",
+            "value": 1288.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + gilet + hardware"
+          },
+          {
+            "id": "q2-seam-total",
+            "label": "Total seam length",
+            "value": 6004.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 seam groups, armhole from its arc"
+          },
+          {
+            "id": "q2-thread",
+            "label": "Thread plan",
+            "value": 6,
+            "unit": "m",
+            "basis": "assumed",
+            "formula": "seam 6004.7 mm × take-up 1 (thread used equals seam sewn)"
+          },
+          {
+            "id": "q2-tape",
+            "label": "Binding tape planned",
+            "value": 0,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ bound edge × 1.06 + 20 mm tails"
+          },
+          {
+            "id": "q2-tape-required",
+            "label": "Tape the curves actually need",
+            "value": 3.14,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ edge × (r+10)/r × 1.06 × 1.05 + tails"
+          },
+          {
+            "id": "q2-front-zip",
+            "label": "Front zip",
+            "value": 1025,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand + 20 ends"
+          },
+          {
+            "id": "q2-hem-zip",
+            "label": "Hem / capelet zip",
+            "value": 2242.1,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "capelet hem + 20 ends"
+          },
+          {
+            "id": "q2-collar-zip",
+            "label": "Collar zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "next": {
+          "id": "correct2",
+          "label": "Correct the second design",
+          "detail": "4 blocking contradiction(s) open; the engine revision is recorded."
+        },
+        "history": {
+          "passes": 4,
+          "corrections": 3,
+          "lessons": [
+            "geometry-take-up",
+            "layer-clearance",
+            "edge-length-matching"
+          ],
+          "retentions": 1,
+          "acceptedPass": true,
+          "recordedTemperature": 5,
+          "mk2Passes": 1,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 1,
+          "applications": 0
+        },
+        "engineFinding": {
+          "id": "f-edge-finish",
+          "title": "The engine cannot price a bound edge",
+          "limitation": "evaluateFashion() sums seams and zips. An edge finished with binding is not a seam to another panel, so it contributes no quantity at all — and no check can fail on a number that is never computed. A garment whose hem and armholes are bound would be costed as if the tape did not exist.",
+          "plan": "Add an edge-finish plan to the engine: each edge states its finish, its arc length and its curve radius; the plan returns the tape cut length and its thread; a check fails while a bound edge has no planned consumable.",
+          "verification": "Same parameters, two revisions: revision 1 fails f-edge-finish with the unplanned edges named; revision 2 plans them and passes. Both runs are tests, and the Mk 2 design is accepted only after the revision is recorded on the project."
+        },
+        "earlier": [
+          {
+            "title": "Modular winter coat, Mk 1",
+            "classification": "retained",
+            "accepted": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "fashion-mk2-correction",
+      "project": "fashion",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 correction recorded: 11/13 checks pass, 1 blocking open — the tape and thread plans still need the principle."
+      },
+      "state": {
+        "generation": 2,
+        "revision": 2,
+        "title": "Convertible storm coat, Mk 2",
+        "classification": "guided",
+        "accepted": false,
+        "stage": 2,
+        "checks": [
+          {
+            "id": "f2-length-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "length 1050 mm at 5 °C; the target's length is 1050 mm"
+          },
+          {
+            "id": "f2-storm-flap",
+            "status": "pass",
+            "blocks": true,
+            "detail": "flap 120 mm; front panels 335 and 215 mm"
+          },
+          {
+            "id": "f2-interface-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "interface 30 mm; collar zip 420 mm; hem zip 1120 mm for a 1100 mm capelet hem"
+          },
+          {
+            "id": "f2-capelet-interface",
+            "status": "pass",
+            "blocks": true,
+            "detail": "capelet hem 1100 mm vs shell hem 1100 mm — difference 0 mm; one 30 mm interface is only standard if its parts interchange"
+          },
+          {
+            "id": "f2-capelet-cover",
+            "status": "pass",
+            "blocks": true,
+            "detail": "fall 290 mm vs shoulder radius 255 mm + 15 mm"
+          },
+          {
+            "id": "f2-capelet-gather",
+            "status": "pass",
+            "blocks": false,
+            "detail": "neck edge 1100 mm gathered to a 400 mm stand = 2.75:1 (limit 3:1)"
+          },
+          {
+            "id": "f2-armhole-match",
+            "status": "pass",
+            "blocks": true,
+            "detail": "cap 237.38 mm (chord 200, sagitta 54.4) vs armhole 231.82 mm + 10 mm ease"
+          },
+          {
+            "id": "f2-gilet-clearance",
+            "status": "pass",
+            "blocks": true,
+            "detail": "gilet 30 mm smaller than the shell's 1100 mm"
+          },
+          {
+            "id": "f2-edge-finish",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2 bound edge(s), 1.7 m of tape planned"
+          },
+          {
+            "id": "f2-tape-reserve",
+            "status": "fail",
+            "blocks": true,
+            "detail": "plan 1.7 m vs required 1.82 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins)"
+          },
+          {
+            "id": "f2-thread-reserve",
+            "status": "fail",
+            "blocks": false,
+            "detail": "plan 5.35 m vs required 13.29 m for 5348.4 mm of seam"
+          },
+          {
+            "id": "f2-fabric-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "widest panel 570 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f2-weight",
+            "status": "pass",
+            "blocks": true,
+            "detail": "1235.7 g vs 1800 g"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "Tape plan follows each curve, plus turn-under and join allowance",
+            "evidence": "plan 1.7 m vs required 1.82 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins)"
+          },
+          {
+            "title": "Thread plan covers two threads, stitch take-up and 15% waste",
+            "evidence": "plan 5.35 m vs required 13.29 m for 5348.4 mm of seam"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "capelet-panelled",
+            "target": "f2-capelet-interface",
+            "accepted": true,
+            "why": "clears f2-capelet-interface (capelet hem 1100 mm vs shell hem 1100 mm — difference 0 mm; one 30 mm interface is only standard if its parts interchange); adds -87.8 g",
+            "change": "hem 2,033 → 1,100 mm, gathered 2.75:1 at the stand"
+          },
+          {
+            "id": "capelet-shorter-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): fall 111 mm vs shoulder radius 255 mm + 15 mm",
+            "change": "hem 2,033 → 1,100 mm, but the capelet stops above the shoulder"
+          },
+          {
+            "id": "capelet-short-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "leaves f2-capelet-interface failing (capelet hem 1531 mm vs shell hem 1100 mm — difference 431 mm; one 30 mm interface is only standard if its parts interchange)",
+            "change": "hem 2,222 → 1,531 mm and the capelet stops at the shoulder"
+          },
+          {
+            "id": "cap-arc",
+            "target": "f2-armhole-match",
+            "accepted": true,
+            "why": "clears f2-armhole-match (cap 237.38 mm (chord 200, sagitta 54.4) vs armhole 231.82 mm + 10 mm ease); adds 0 g",
+            "change": "cap sagitta 0 → 54.4 mm; cap 200 → 240.7 mm"
+          },
+          {
+            "id": "armhole-straighten",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "removes the armhole curve; the sleeve cannot hinge"
+          },
+          {
+            "id": "cap-gusset",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "adds 25 g at the underarm"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q2-bust-ease",
+            "label": "Bust ease (storm coat)",
+            "value": 140,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a coat over a gilet"
+          },
+          {
+            "id": "q2-half-bust",
+            "label": "Half bust",
+            "value": 550,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 140) / 2"
+          },
+          {
+            "id": "q2-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.26,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q2-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.1,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 69% used"
+          },
+          {
+            "id": "q2-gilet-area",
+            "label": "Gilet face + back area",
+            "value": 1.09,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "3 gilet panels + allowances"
+          },
+          {
+            "id": "q2-gilet-fabric",
+            "label": "Gilet fabric on a 1450 mm bolt",
+            "value": 1.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 3 panels"
+          },
+          {
+            "id": "q2-wadding",
+            "label": "Gilet wadding area",
+            "value": 1.07,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "gilet area × 0.98"
+          },
+          {
+            "id": "q2-armhole-arc",
+            "label": "Armhole arc",
+            "value": 231.82,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 50, R 125"
+          },
+          {
+            "id": "q2-sleeve-cap",
+            "label": "Sleeve cap arc",
+            "value": 237.38,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 54.4, R 119.11"
+          },
+          {
+            "id": "q2-capelet-hem",
+            "label": "Capelet hem",
+            "value": 1100,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "cut to the shell hem = 2 × half bust"
+          },
+          {
+            "id": "q2-capelet-neck",
+            "label": "Capelet neck edge",
+            "value": 1100,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "same as the hem, gathered to the stand"
+          },
+          {
+            "id": "q2-gather-ratio",
+            "label": "Neck gather ratio",
+            "value": 2.75,
+            "unit": ":1",
+            "basis": "derived",
+            "formula": "neck edge / stand"
+          },
+          {
+            "id": "q2-shell-mass",
+            "label": "Shell mass",
+            "value": 723.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.26 m² × 320 gsm"
+          },
+          {
+            "id": "q2-gilet-mass",
+            "label": "Gilet mass",
+            "value": 324.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.09 m² × (180 + 40) + wadding × 80"
+          },
+          {
+            "id": "q2-hardware",
+            "label": "Hardware, zips and tape",
+            "value": 187.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "zip 2.57 m × 55 g/m + 26 g pulls + 1.7 m tape × 12 g/m"
+          },
+          {
+            "id": "q2-total-weight",
+            "label": "Total system mass",
+            "value": 1235.7,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + gilet + hardware"
+          },
+          {
+            "id": "q2-seam-total",
+            "label": "Total seam length",
+            "value": 5348.4,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 seam groups, armhole from its arc"
+          },
+          {
+            "id": "q2-thread",
+            "label": "Thread plan",
+            "value": 5.35,
+            "unit": "m",
+            "basis": "assumed",
+            "formula": "seam 5348.4 mm × take-up 1 (thread used equals seam sewn)"
+          },
+          {
+            "id": "q2-tape",
+            "label": "Binding tape planned",
+            "value": 1.7,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ bound edge × 1.06 + 20 mm tails"
+          },
+          {
+            "id": "q2-tape-required",
+            "label": "Tape the curves actually need",
+            "value": 1.82,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ edge × (r+10)/r × 1.06 × 1.05 + tails"
+          },
+          {
+            "id": "q2-front-zip",
+            "label": "Front zip",
+            "value": 1025,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand + 20 ends"
+          },
+          {
+            "id": "q2-hem-zip",
+            "label": "Hem / capelet zip",
+            "value": 1120,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "capelet hem + 20 ends"
+          },
+          {
+            "id": "q2-collar-zip",
+            "label": "Collar zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "next": {
+          "id": "retain2",
+          "label": "Carry the take-up principle to the tape and thread",
+          "detail": "The tape on an armhole follows the curve, not the chord — the copper lesson on a consumable that did not exist in Mk 1."
+        },
+        "history": {
+          "passes": 5,
+          "corrections": 5,
+          "lessons": [
+            "geometry-take-up",
+            "layer-clearance",
+            "edge-length-matching"
+          ],
+          "retentions": 1,
+          "acceptedPass": true,
+          "recordedTemperature": 5,
+          "mk2Passes": 2,
+          "mk2Corrections": 1,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 1,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": [
+          {
+            "title": "Modular winter coat, Mk 1",
+            "classification": "retained",
+            "accepted": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "fashion-mk2-retention",
+      "project": "fashion",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 accepted: 13/13. Tape 1.82 m, thread 13.29 m."
+      },
+      "state": {
+        "generation": 2,
+        "revision": 2,
+        "title": "Convertible storm coat, Mk 2",
+        "classification": "retained",
+        "accepted": true,
+        "stage": 3,
+        "checks": [
+          {
+            "id": "f2-length-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "length 1050 mm at 5 °C; the target's length is 1050 mm"
+          },
+          {
+            "id": "f2-storm-flap",
+            "status": "pass",
+            "blocks": true,
+            "detail": "flap 120 mm; front panels 335 and 215 mm"
+          },
+          {
+            "id": "f2-interface-standard",
+            "status": "pass",
+            "blocks": true,
+            "detail": "interface 30 mm; collar zip 420 mm; hem zip 1120 mm for a 1100 mm capelet hem"
+          },
+          {
+            "id": "f2-capelet-interface",
+            "status": "pass",
+            "blocks": true,
+            "detail": "capelet hem 1100 mm vs shell hem 1100 mm — difference 0 mm; one 30 mm interface is only standard if its parts interchange"
+          },
+          {
+            "id": "f2-capelet-cover",
+            "status": "pass",
+            "blocks": true,
+            "detail": "fall 290 mm vs shoulder radius 255 mm + 15 mm"
+          },
+          {
+            "id": "f2-capelet-gather",
+            "status": "pass",
+            "blocks": false,
+            "detail": "neck edge 1100 mm gathered to a 400 mm stand = 2.75:1 (limit 3:1)"
+          },
+          {
+            "id": "f2-armhole-match",
+            "status": "pass",
+            "blocks": true,
+            "detail": "cap 237.38 mm (chord 200, sagitta 54.4) vs armhole 231.82 mm + 10 mm ease"
+          },
+          {
+            "id": "f2-gilet-clearance",
+            "status": "pass",
+            "blocks": true,
+            "detail": "gilet 30 mm smaller than the shell's 1100 mm"
+          },
+          {
+            "id": "f2-edge-finish",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2 bound edge(s), 1.82 m of tape planned"
+          },
+          {
+            "id": "f2-tape-reserve",
+            "status": "pass",
+            "blocks": true,
+            "detail": "plan 1.82 m vs required 1.82 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins)"
+          },
+          {
+            "id": "f2-thread-reserve",
+            "status": "pass",
+            "blocks": false,
+            "detail": "plan 13.29 m vs required 13.29 m for 5348.4 mm of seam"
+          },
+          {
+            "id": "f2-fabric-width",
+            "status": "pass",
+            "blocks": true,
+            "detail": "widest panel 570 mm vs usable 1430 mm"
+          },
+          {
+            "id": "f2-weight",
+            "status": "pass",
+            "blocks": true,
+            "detail": "1237.2 g vs 1800 g"
+          }
+        ],
+        "flaws": [],
+        "remedies": [
+          {
+            "id": "capelet-panelled",
+            "target": "f2-capelet-interface",
+            "accepted": true,
+            "why": "clears f2-capelet-interface (capelet hem 1100 mm vs shell hem 1100 mm — difference 0 mm; one 30 mm interface is only standard if its parts interchange); adds -87.8 g",
+            "change": "hem 2,033 → 1,100 mm, gathered 2.75:1 at the stand"
+          },
+          {
+            "id": "capelet-shorter-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): fall 111 mm vs shoulder radius 255 mm + 15 mm",
+            "change": "hem 2,033 → 1,100 mm, but the capelet stops above the shoulder"
+          },
+          {
+            "id": "capelet-short-annulus",
+            "target": "f2-capelet-interface",
+            "accepted": false,
+            "why": "leaves f2-capelet-interface failing (capelet hem 1531 mm vs shell hem 1100 mm — difference 431 mm; one 30 mm interface is only standard if its parts interchange)",
+            "change": "hem 2,222 → 1,531 mm and the capelet stops at the shoulder"
+          },
+          {
+            "id": "cap-arc",
+            "target": "f2-armhole-match",
+            "accepted": true,
+            "why": "clears f2-armhole-match (cap 237.38 mm (chord 200, sagitta 54.4) vs armhole 231.82 mm + 10 mm ease); adds 0 g",
+            "change": "cap sagitta 0 → 54.4 mm; cap 200 → 240.7 mm"
+          },
+          {
+            "id": "armhole-straighten",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "removes the armhole curve; the sleeve cannot hinge"
+          },
+          {
+            "id": "cap-gusset",
+            "target": "f2-armhole-match",
+            "accepted": false,
+            "why": "leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)",
+            "change": "adds 25 g at the underarm"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q2-bust-ease",
+            "label": "Bust ease (storm coat)",
+            "value": 140,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen for a coat over a gilet"
+          },
+          {
+            "id": "q2-half-bust",
+            "label": "Half bust",
+            "value": 550,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(bust 960 + ease 140) / 2"
+          },
+          {
+            "id": "q2-shell-area",
+            "label": "Shell fabric area with allowances",
+            "value": 2.26,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+          },
+          {
+            "id": "q2-shell-fabric",
+            "label": "Shell fabric on a 1450 mm bolt",
+            "value": 2.1,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing, 3 strip(s), 69% used"
+          },
+          {
+            "id": "q2-gilet-area",
+            "label": "Gilet face + back area",
+            "value": 1.09,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "3 gilet panels + allowances"
+          },
+          {
+            "id": "q2-gilet-fabric",
+            "label": "Gilet fabric on a 1450 mm bolt",
+            "value": 1.05,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "first-fit packing of 3 panels"
+          },
+          {
+            "id": "q2-wadding",
+            "label": "Gilet wadding area",
+            "value": 1.07,
+            "unit": "m²",
+            "basis": "derived",
+            "formula": "gilet area × 0.98"
+          },
+          {
+            "id": "q2-armhole-arc",
+            "label": "Armhole arc",
+            "value": 231.82,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 50, R 125"
+          },
+          {
+            "id": "q2-sleeve-cap",
+            "label": "Sleeve cap arc",
+            "value": 237.38,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "arc: chord 200, sagitta 54.4, R 119.11"
+          },
+          {
+            "id": "q2-capelet-hem",
+            "label": "Capelet hem",
+            "value": 1100,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "cut to the shell hem = 2 × half bust"
+          },
+          {
+            "id": "q2-capelet-neck",
+            "label": "Capelet neck edge",
+            "value": 1100,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "same as the hem, gathered to the stand"
+          },
+          {
+            "id": "q2-gather-ratio",
+            "label": "Neck gather ratio",
+            "value": 2.75,
+            "unit": ":1",
+            "basis": "derived",
+            "formula": "neck edge / stand"
+          },
+          {
+            "id": "q2-shell-mass",
+            "label": "Shell mass",
+            "value": 723.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "2.26 m² × 320 gsm"
+          },
+          {
+            "id": "q2-gilet-mass",
+            "label": "Gilet mass",
+            "value": 324.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1.09 m² × (180 + 40) + wadding × 80"
+          },
+          {
+            "id": "q2-hardware",
+            "label": "Hardware, zips and tape",
+            "value": 188.9,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "zip 2.57 m × 55 g/m + 26 g pulls + 1.82 m tape × 12 g/m"
+          },
+          {
+            "id": "q2-total-weight",
+            "label": "Total system mass",
+            "value": 1237.2,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + gilet + hardware"
+          },
+          {
+            "id": "q2-seam-total",
+            "label": "Total seam length",
+            "value": 5348.4,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "6 seam groups, armhole from its arc"
+          },
+          {
+            "id": "q2-thread",
+            "label": "Thread plan",
+            "value": 13.29,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "seam 5348.4 mm × 2 threads × 1.08 × 1.15"
+          },
+          {
+            "id": "q2-tape",
+            "label": "Binding tape planned",
+            "value": 1.82,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ bound edge × 1.06 × (r+10)/r × 1.05 + 20 mm tails"
+          },
+          {
+            "id": "q2-tape-required",
+            "label": "Tape the curves actually need",
+            "value": 1.82,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "Σ edge × (r+10)/r × 1.06 × 1.05 + tails"
+          },
+          {
+            "id": "q2-front-zip",
+            "label": "Front zip",
+            "value": 1025,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "length − stand + 20 ends"
+          },
+          {
+            "id": "q2-hem-zip",
+            "label": "Hem / capelet zip",
+            "value": 1120,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "capelet hem + 20 ends"
+          },
+          {
+            "id": "q2-collar-zip",
+            "label": "Collar zip",
+            "value": 420,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "stand length + 20 ends"
+          }
+        ],
+        "next": null,
+        "history": {
+          "passes": 6,
+          "corrections": 5,
+          "lessons": [
+            "geometry-take-up",
+            "layer-clearance",
+            "edge-length-matching"
+          ],
+          "retentions": 2,
+          "acceptedPass": true,
+          "recordedTemperature": 5,
+          "mk2Passes": 3,
+          "mk2Corrections": 1,
+          "mk2Retentions": 1,
+          "mk2Accepted": true,
+          "improvements": 1,
+          "applications": 1
+        },
+        "engineFinding": null,
+        "earlier": [
+          {
+            "title": "Modular winter coat, Mk 1",
+            "classification": "retained",
+            "accepted": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "jewelry-mk2-attempt",
+      "project": "jewelry",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 attempt recorded: 8/11 checks pass, 3 blocking — not accepted."
+      },
+      "state": {
+        "generation": 2,
+        "revision": null,
+        "title": "Coiled bail pendant, Mk 2",
+        "classification": "independent",
+        "accepted": false,
+        "stage": 1,
+        "checks": [
+          {
+            "id": "j2-collar-length",
+            "status": "pass",
+            "blocks": true,
+            "detail": "collar 420 mm vs neck 380 mm + 20–50 mm"
+          },
+          {
+            "id": "j2-collar-takeup",
+            "status": "fail",
+            "blocks": true,
+            "detail": "plan 1.45 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m"
+          },
+          {
+            "id": "j2-bail-bore",
+            "status": "fail",
+            "blocks": true,
+            "detail": "bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm"
+          },
+          {
+            "id": "j2-bail-wire",
+            "status": "pass",
+            "blocks": true,
+            "detail": "bail wire 1.2 mm vs 1.0 mm minimum for a 14 mm stone"
+          },
+          {
+            "id": "j2-joint-wraps",
+            "status": "fail",
+            "blocks": true,
+            "detail": "2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil"
+          },
+          {
+            "id": "j2-bezel-cover",
+            "status": "pass",
+            "blocks": true,
+            "detail": "4 binds over 37.96 mm of oval perimeter; 48 mm of tails"
+          },
+          {
+            "id": "j2-pendant-depth",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2.2 mm deep vs 3 mm limit"
+          },
+          {
+            "id": "j2-anneal-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "9 anneals at every 30 mm over 270.1 mm of worked wire"
+          },
+          {
+            "id": "j2-quality-finish",
+            "status": "pass",
+            "blocks": true,
+            "detail": "file → anneal → pickle → bind → coil → wrap-lock → burnish → braid → patina → wax; a patina before the last cut is a rework"
+          },
+          {
+            "id": "j2-mass",
+            "status": "pass",
+            "blocks": true,
+            "detail": "5.5 g vs 35 g"
+          },
+          {
+            "id": "j2-skin-statement",
+            "status": "pass",
+            "blocks": false,
+            "detail": "42 cm of collar in contact; care card states green marking and no nickel — an assumption about a wearer, not a measurement"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "Collar wire plan covers the braid's path, plus reserve",
+            "evidence": "plan 1.45 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m"
+          },
+          {
+            "title": "The bail bore clears the braided collar and its clearance",
+            "evidence": "bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm"
+          },
+          {
+            "title": "The bail-to-bezel join has three contact wraps on each leg, without solder",
+            "evidence": "2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "bail-wider",
+            "target": "j2-bail-bore",
+            "accepted": true,
+            "why": "clears j2-bail-bore (bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm); adds 0.2 g",
+            "change": "bore 1.6 → 3.6 mm; adds 0.58 g"
+          },
+          {
+            "id": "collar-two-strand",
+            "target": "j2-bail-bore",
+            "accepted": false,
+            "why": "leaves j2-bail-bore failing (bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.2 mm + 0.6 mm)",
+            "change": "bundle 1.8 → 1.2 mm; changes the stated design"
+          },
+          {
+            "id": "bail-thinner",
+            "target": "j2-bail-bore",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): bail wire 0.8 mm vs 1.0 mm minimum for a 14 mm stone",
+            "change": "bore 1.6 → 2.4 mm, exactly at the limit; the bail is weaker"
+          },
+          {
+            "id": "joint-three-wraps",
+            "target": "j2-joint-wraps",
+            "accepted": true,
+            "why": "clears j2-joint-wraps (3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil); adds 0 g",
+            "change": "2 → 3 wraps; adds 60 mm of wire"
+          },
+          {
+            "id": "joint-one-wrap",
+            "target": "j2-joint-wraps",
+            "accepted": false,
+            "why": "leaves j2-joint-wraps failing (1 wrap(s) per leg, 32.6 mm of binding wire; solder would soften the annealed coil)",
+            "change": "1 wrap per leg"
+          },
+          {
+            "id": "joint-solder",
+            "target": "j2-joint-wraps",
+            "accepted": false,
+            "why": "leaves j2-joint-wraps failing (2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil)",
+            "change": "removes the wrap; adds solder"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q2-collar-length",
+            "label": "Collar length",
+            "value": 420,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "neck 380 + ease 40"
+          },
+          {
+            "id": "q2-braid-takeup",
+            "label": "Braid take-up applied",
+            "value": 1,
+            "unit": "mm/mm",
+            "basis": "assumed",
+            "formula": "wire goes round the neck once (naive)"
+          },
+          {
+            "id": "q2-collar-required",
+            "label": "Collar wire required",
+            "value": 1.7,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "3 × 420 × 1.35"
+          },
+          {
+            "id": "q2-collar-wire",
+            "label": "Collar wire planned",
+            "value": 1.45,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "3 × 420 × 1.15"
+          },
+          {
+            "id": "q2-stone-perimeter",
+            "label": "Stone perimeter",
+            "value": 37.96,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "Ramanujan ellipse, a 7 mm, b 5 mm"
+          },
+          {
+            "id": "q2-bezel-wire",
+            "label": "Bezel wire",
+            "value": 199.85,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 binds × perimeter + tails"
+          },
+          {
+            "id": "q2-bail-per-turn",
+            "label": "Bail wire per turn",
+            "value": 12.57,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "π × 4"
+          },
+          {
+            "id": "q2-bail-wire",
+            "label": "Bail wire",
+            "value": 70.27,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 turns + 20 mm tails"
+          },
+          {
+            "id": "q2-bail-bore",
+            "label": "Bail bore",
+            "value": 1.6,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "coil Ø − 2 × wire"
+          },
+          {
+            "id": "q2-bundle",
+            "label": "Braided collar bundle",
+            "value": 1.8,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "3 strands × 0.6"
+          },
+          {
+            "id": "q2-joint-wire",
+            "label": "Join binding wire",
+            "value": 45.13,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 legs × 2 wraps × π(bezel + bail wire) + 20 tails"
+          },
+          {
+            "id": "q2-total-mass",
+            "label": "Total copper mass",
+            "value": 5.5,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "collar + bezel + bail + join"
+          },
+          {
+            "id": "q2-cost",
+            "label": "Material cost at 22 USD/kg",
+            "value": 0.12,
+            "unit": "USD",
+            "basis": "derived",
+            "formula": "5.5 g / 1000 × 22"
+          },
+          {
+            "id": "q2-anneals",
+            "label": "Anneal stops",
+            "value": 9,
+            "unit": "stops",
+            "basis": "derived",
+            "formula": "floor(270.1 / 30)"
+          }
+        ],
+        "next": {
+          "id": "correct2",
+          "label": "Correct the second design",
+          "detail": "3 blocking contradiction(s) open on the pendant."
+        },
+        "history": {
+          "passes": 3,
+          "corrections": 3,
+          "lessons": [
+            "joint-wall",
+            "material-clearance",
+            "geometry-take-up"
+          ],
+          "retentions": 0,
+          "acceptedPass": true,
+          "recordedTemperature": null,
+          "mk2Passes": 1,
+          "mk2Corrections": 0,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": [
+          {
+            "title": "Lattice cuff, Mk 1",
+            "classification": "guided",
+            "accepted": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "jewelry-mk2-correction",
+      "project": "jewelry",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 correction recorded: 1 blocking open — the collar wire is still planned as a chord."
+      },
+      "state": {
+        "generation": 2,
+        "revision": null,
+        "title": "Coiled bail pendant, Mk 2",
+        "classification": "guided",
+        "accepted": false,
+        "stage": 2,
+        "checks": [
+          {
+            "id": "j2-collar-length",
+            "status": "pass",
+            "blocks": true,
+            "detail": "collar 420 mm vs neck 380 mm + 20–50 mm"
+          },
+          {
+            "id": "j2-collar-takeup",
+            "status": "fail",
+            "blocks": true,
+            "detail": "plan 1.45 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m"
+          },
+          {
+            "id": "j2-bail-bore",
+            "status": "pass",
+            "blocks": true,
+            "detail": "bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm"
+          },
+          {
+            "id": "j2-bail-wire",
+            "status": "pass",
+            "blocks": true,
+            "detail": "bail wire 1.2 mm vs 1.0 mm minimum for a 14 mm stone"
+          },
+          {
+            "id": "j2-joint-wraps",
+            "status": "pass",
+            "blocks": true,
+            "detail": "3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil"
+          },
+          {
+            "id": "j2-bezel-cover",
+            "status": "pass",
+            "blocks": true,
+            "detail": "4 binds over 37.96 mm of oval perimeter; 48 mm of tails"
+          },
+          {
+            "id": "j2-pendant-depth",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2.2 mm deep vs 3 mm limit"
+          },
+          {
+            "id": "j2-anneal-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "9 anneals at every 30 mm over 295.2 mm of worked wire"
+          },
+          {
+            "id": "j2-quality-finish",
+            "status": "pass",
+            "blocks": true,
+            "detail": "file → anneal → pickle → bind → coil → wrap-lock → burnish → braid → patina → wax; a patina before the last cut is a rework"
+          },
+          {
+            "id": "j2-mass",
+            "status": "pass",
+            "blocks": true,
+            "detail": "5.8 g vs 35 g"
+          },
+          {
+            "id": "j2-skin-statement",
+            "status": "pass",
+            "blocks": false,
+            "detail": "42 cm of collar in contact; care card states green marking and no nickel — an assumption about a wearer, not a measurement"
+          }
+        ],
+        "flaws": [
+          {
+            "title": "Collar wire plan covers the braid's path, plus reserve",
+            "evidence": "plan 1.45 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m"
+          }
+        ],
+        "remedies": [
+          {
+            "id": "bail-wider",
+            "target": "j2-bail-bore",
+            "accepted": true,
+            "why": "clears j2-bail-bore (bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm); adds 0.2 g",
+            "change": "bore 1.6 → 3.6 mm; adds 0.58 g"
+          },
+          {
+            "id": "collar-two-strand",
+            "target": "j2-bail-bore",
+            "accepted": false,
+            "why": "leaves j2-bail-bore failing (bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.2 mm + 0.6 mm)",
+            "change": "bundle 1.8 → 1.2 mm; changes the stated design"
+          },
+          {
+            "id": "bail-thinner",
+            "target": "j2-bail-bore",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): bail wire 0.8 mm vs 1.0 mm minimum for a 14 mm stone",
+            "change": "bore 1.6 → 2.4 mm, exactly at the limit; the bail is weaker"
+          },
+          {
+            "id": "joint-three-wraps",
+            "target": "j2-joint-wraps",
+            "accepted": true,
+            "why": "clears j2-joint-wraps (3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil); adds 0 g",
+            "change": "2 → 3 wraps; adds 60 mm of wire"
+          },
+          {
+            "id": "joint-one-wrap",
+            "target": "j2-joint-wraps",
+            "accepted": false,
+            "why": "leaves j2-joint-wraps failing (1 wrap(s) per leg, 32.6 mm of binding wire; solder would soften the annealed coil)",
+            "change": "1 wrap per leg"
+          },
+          {
+            "id": "joint-solder",
+            "target": "j2-joint-wraps",
+            "accepted": false,
+            "why": "leaves j2-joint-wraps failing (2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil)",
+            "change": "removes the wrap; adds solder"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q2-collar-length",
+            "label": "Collar length",
+            "value": 420,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "neck 380 + ease 40"
+          },
+          {
+            "id": "q2-braid-takeup",
+            "label": "Braid take-up applied",
+            "value": 1,
+            "unit": "mm/mm",
+            "basis": "assumed",
+            "formula": "wire goes round the neck once (naive)"
+          },
+          {
+            "id": "q2-collar-required",
+            "label": "Collar wire required",
+            "value": 1.7,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "3 × 420 × 1.35"
+          },
+          {
+            "id": "q2-collar-wire",
+            "label": "Collar wire planned",
+            "value": 1.45,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "3 × 420 × 1.15"
+          },
+          {
+            "id": "q2-stone-perimeter",
+            "label": "Stone perimeter",
+            "value": 37.96,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "Ramanujan ellipse, a 7 mm, b 5 mm"
+          },
+          {
+            "id": "q2-bezel-wire",
+            "label": "Bezel wire",
+            "value": 199.85,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 binds × perimeter + tails"
+          },
+          {
+            "id": "q2-bail-per-turn",
+            "label": "Bail wire per turn",
+            "value": 18.85,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "π × 6"
+          },
+          {
+            "id": "q2-bail-wire",
+            "label": "Bail wire",
+            "value": 95.4,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 turns + 20 mm tails"
+          },
+          {
+            "id": "q2-bail-bore",
+            "label": "Bail bore",
+            "value": 3.6,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "coil Ø − 2 × wire"
+          },
+          {
+            "id": "q2-bundle",
+            "label": "Braided collar bundle",
+            "value": 1.8,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "3 strands × 0.6"
+          },
+          {
+            "id": "q2-joint-wire",
+            "label": "Join binding wire",
+            "value": 57.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 legs × 3 wraps × π(bezel + bail wire) + 20 tails"
+          },
+          {
+            "id": "q2-total-mass",
+            "label": "Total copper mass",
+            "value": 5.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "collar + bezel + bail + join"
+          },
+          {
+            "id": "q2-cost",
+            "label": "Material cost at 22 USD/kg",
+            "value": 0.13,
+            "unit": "USD",
+            "basis": "derived",
+            "formula": "5.8 g / 1000 × 22"
+          },
+          {
+            "id": "q2-anneals",
+            "label": "Anneal stops",
+            "value": 9,
+            "unit": "stops",
+            "basis": "derived",
+            "formula": "floor(295.2 / 30)"
+          }
+        ],
+        "next": {
+          "id": "retain2",
+          "label": "Carry the take-up principle to the braid",
+          "detail": "A braid is a path: three strands over one length take more wire than the collar's chord."
+        },
+        "history": {
+          "passes": 4,
+          "corrections": 5,
+          "lessons": [
+            "joint-wall",
+            "material-clearance",
+            "geometry-take-up"
+          ],
+          "retentions": 0,
+          "acceptedPass": true,
+          "recordedTemperature": null,
+          "mk2Passes": 2,
+          "mk2Corrections": 1,
+          "mk2Retentions": 0,
+          "mk2Accepted": false,
+          "improvements": 0,
+          "applications": 0
+        },
+        "engineFinding": null,
+        "earlier": [
+          {
+            "title": "Lattice cuff, Mk 1",
+            "classification": "guided",
+            "accepted": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "jewelry-mk2-retention",
+      "project": "jewelry",
+      "result": {
+        "ok": true,
+        "message": "Mk 2 accepted: 11/11. Collar wire 1.96 m."
+      },
+      "state": {
+        "generation": 2,
+        "revision": null,
+        "title": "Coiled bail pendant, Mk 2",
+        "classification": "retained",
+        "accepted": true,
+        "stage": 3,
+        "checks": [
+          {
+            "id": "j2-collar-length",
+            "status": "pass",
+            "blocks": true,
+            "detail": "collar 420 mm vs neck 380 mm + 20–50 mm"
+          },
+          {
+            "id": "j2-collar-takeup",
+            "status": "pass",
+            "blocks": true,
+            "detail": "plan 1.96 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m"
+          },
+          {
+            "id": "j2-bail-bore",
+            "status": "pass",
+            "blocks": true,
+            "detail": "bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm"
+          },
+          {
+            "id": "j2-bail-wire",
+            "status": "pass",
+            "blocks": true,
+            "detail": "bail wire 1.2 mm vs 1.0 mm minimum for a 14 mm stone"
+          },
+          {
+            "id": "j2-joint-wraps",
+            "status": "pass",
+            "blocks": true,
+            "detail": "3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil"
+          },
+          {
+            "id": "j2-bezel-cover",
+            "status": "pass",
+            "blocks": true,
+            "detail": "4 binds over 37.96 mm of oval perimeter; 48 mm of tails"
+          },
+          {
+            "id": "j2-pendant-depth",
+            "status": "pass",
+            "blocks": true,
+            "detail": "2.2 mm deep vs 3 mm limit"
+          },
+          {
+            "id": "j2-anneal-plan",
+            "status": "pass",
+            "blocks": true,
+            "detail": "9 anneals at every 30 mm over 295.2 mm of worked wire"
+          },
+          {
+            "id": "j2-quality-finish",
+            "status": "pass",
+            "blocks": true,
+            "detail": "file → anneal → pickle → bind → coil → wrap-lock → burnish → braid → patina → wax; a patina before the last cut is a rework"
+          },
+          {
+            "id": "j2-mass",
+            "status": "pass",
+            "blocks": true,
+            "detail": "7.1 g vs 35 g"
+          },
+          {
+            "id": "j2-skin-statement",
+            "status": "pass",
+            "blocks": false,
+            "detail": "42 cm of collar in contact; care card states green marking and no nickel — an assumption about a wearer, not a measurement"
+          }
+        ],
+        "flaws": [],
+        "remedies": [
+          {
+            "id": "bail-wider",
+            "target": "j2-bail-bore",
+            "accepted": true,
+            "why": "clears j2-bail-bore (bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm); adds 0.2 g",
+            "change": "bore 1.6 → 3.6 mm; adds 0.58 g"
+          },
+          {
+            "id": "collar-two-strand",
+            "target": "j2-bail-bore",
+            "accepted": false,
+            "why": "leaves j2-bail-bore failing (bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.2 mm + 0.6 mm)",
+            "change": "bundle 1.8 → 1.2 mm; changes the stated design"
+          },
+          {
+            "id": "bail-thinner",
+            "target": "j2-bail-bore",
+            "accepted": false,
+            "why": "introduces 1 new blocking failure(s): bail wire 0.8 mm vs 1.0 mm minimum for a 14 mm stone",
+            "change": "bore 1.6 → 2.4 mm, exactly at the limit; the bail is weaker"
+          },
+          {
+            "id": "joint-three-wraps",
+            "target": "j2-joint-wraps",
+            "accepted": true,
+            "why": "clears j2-joint-wraps (3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil); adds 0 g",
+            "change": "2 → 3 wraps; adds 60 mm of wire"
+          },
+          {
+            "id": "joint-one-wrap",
+            "target": "j2-joint-wraps",
+            "accepted": false,
+            "why": "leaves j2-joint-wraps failing (1 wrap(s) per leg, 32.6 mm of binding wire; solder would soften the annealed coil)",
+            "change": "1 wrap per leg"
+          },
+          {
+            "id": "joint-solder",
+            "target": "j2-joint-wraps",
+            "accepted": false,
+            "why": "leaves j2-joint-wraps failing (2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil)",
+            "change": "removes the wrap; adds solder"
+          }
+        ],
+        "quantities": [
+          {
+            "id": "q2-collar-length",
+            "label": "Collar length",
+            "value": 420,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "neck 380 + ease 40"
+          },
+          {
+            "id": "q2-braid-takeup",
+            "label": "Braid take-up applied",
+            "value": 1.35,
+            "unit": "mm/mm",
+            "basis": "derived",
+            "formula": "path of a three-strand braid over its length = 1.35"
+          },
+          {
+            "id": "q2-collar-required",
+            "label": "Collar wire required",
+            "value": 1.7,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "3 × 420 × 1.35"
+          },
+          {
+            "id": "q2-collar-wire",
+            "label": "Collar wire planned",
+            "value": 1.96,
+            "unit": "m",
+            "basis": "derived",
+            "formula": "3 × 567 × 1.15"
+          },
+          {
+            "id": "q2-stone-perimeter",
+            "label": "Stone perimeter",
+            "value": 37.96,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "Ramanujan ellipse, a 7 mm, b 5 mm"
+          },
+          {
+            "id": "q2-bezel-wire",
+            "label": "Bezel wire",
+            "value": 199.85,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 binds × perimeter + tails"
+          },
+          {
+            "id": "q2-bail-per-turn",
+            "label": "Bail wire per turn",
+            "value": 18.85,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "π × 6"
+          },
+          {
+            "id": "q2-bail-wire",
+            "label": "Bail wire",
+            "value": 95.4,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "4 turns + 20 mm tails"
+          },
+          {
+            "id": "q2-bail-bore",
+            "label": "Bail bore",
+            "value": 3.6,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "coil Ø − 2 × wire"
+          },
+          {
+            "id": "q2-bundle",
+            "label": "Braided collar bundle",
+            "value": 1.8,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "3 strands × 0.6"
+          },
+          {
+            "id": "q2-joint-wire",
+            "label": "Join binding wire",
+            "value": 57.7,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "2 legs × 3 wraps × π(bezel + bail wire) + 20 tails"
+          },
+          {
+            "id": "q2-total-mass",
+            "label": "Total copper mass",
+            "value": 7.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "collar + bezel + bail + join"
+          },
+          {
+            "id": "q2-cost",
+            "label": "Material cost at 22 USD/kg",
+            "value": 0.16,
+            "unit": "USD",
+            "basis": "derived",
+            "formula": "7.1 g / 1000 × 22"
+          },
+          {
+            "id": "q2-anneals",
+            "label": "Anneal stops",
+            "value": 9,
+            "unit": "stops",
+            "basis": "derived",
+            "formula": "floor(295.2 / 30)"
+          }
+        ],
+        "next": null,
+        "history": {
+          "passes": 5,
+          "corrections": 5,
+          "lessons": [
+            "joint-wall",
+            "material-clearance",
+            "geometry-take-up"
+          ],
+          "retentions": 1,
+          "acceptedPass": true,
+          "recordedTemperature": null,
+          "mk2Passes": 3,
+          "mk2Corrections": 1,
+          "mk2Retentions": 1,
+          "mk2Accepted": true,
+          "improvements": 0,
+          "applications": 1
+        },
+        "engineFinding": null,
+        "earlier": [
+          {
+            "title": "Lattice cuff, Mk 1",
+            "classification": "guided",
+            "accepted": true
+          }
+        ]
+      }
+    }
+  ],
+  "finalItems": {
+    "fashion": [
+      {
+        "kind": "note",
+        "title": "Lesson applied · geometry-take-up → binding tape and seam thread on Mk 2",
+        "text": "Same principle, two new consumables: tape on a curve, and thread on a seam. No new instruction was given; the check f2-tape-reserve is the test."
+      },
+      {
+        "kind": "note",
+        "title": "Retention · geometry-take-up → binding tape on a curve",
+        "text": "The armhole edge is 231.82 mm on its arc; tape crossing it at R 159 mm is (R + 10)/R longer than the edge. Tape plan 1.82 m against 1.82 m required; thread plan 13.29 m at 2 × 1.08 × 1.15. The principle was learned on the copper weave; a bound edge is a consumable Mk 1 never had."
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 6 · fashion · retained · accepted · Mk 2 · rev 2",
+        "text": "Convertible storm coat, Mk 2 — A second modular configuration on the same 30 mm interface: a double-breasted storm shell with a two-piece set-in sleeve, a panelled capelet that uses the coat's own hem zip, and a sleeveless gilet liner that wears alone.\nchecks 13/13 · blocking 0 · temp=5\nshell fabric 2.1 m · total mass 1237.2 g · tape 1.82 m · thread 13.29 m\nclassification: retained"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The sleeve cap matches the armhole arc plus 10 mm of ease, within 5 mm",
+        "text": "Chosen: Cut the sleeve cap to the armhole's arc, plus 10 mm of ease — cap sagitta 0 → 54.4 mm; cap 200 → 240.7 mm. clears f2-armhole-match (cap 237.38 mm (chord 200, sagitta 54.4) vs armhole 231.82 mm + 10 mm ease); adds 0 g. Rejected: Straighten the armhole to the cap's 200 mm (leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease)); Add an underarm gusset instead of recutting the cap (leaves f2-armhole-match failing (cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease))"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The capelet hem uses the coat's hem zip length, within 40 mm",
+        "text": "Chosen: Cut the capelet as two panels at the coat's own hem length — hem 2,033 → 1,100 mm, gathered 2.75:1 at the stand. clears f2-capelet-interface (capelet hem 1100 mm vs shell hem 1100 mm — difference 0 mm; one 30 mm interface is only standard if its parts interchange); adds -87.8 g. Rejected: Keep the full annulus and shorten the fall to 111 mm (introduces 1 new blocking failure(s): fall 111 mm vs shoulder radius 255 mm + 15 mm); Keep the full annulus and shorten the fall to 180 mm (leaves f2-capelet-interface failing (capelet hem 1531 mm vs shell hem 1100 mm — difference 431 mm; one 30 mm interface is only standard if its parts interchange))"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 5 · fashion · corrected · not accepted · Mk 2 · rev 2",
+        "text": "Convertible storm coat, Mk 2 — A second modular configuration on the same 30 mm interface: a double-breasted storm shell with a two-piece set-in sleeve, a panelled capelet that uses the coat's own hem zip, and a sleeveless gilet liner that wears alone.\nchecks 11/13 · blocking 1 · temp=5\nshell fabric 2.1 m · total mass 1235.7 g · tape 1.7 m · thread 5.35 m\nclassification: guided"
+      },
+      {
+        "kind": "note",
+        "title": "Improvement · f-edge-finish — the engine can price a bound edge",
+        "text": "Limitation: evaluateFashion() sums seams and zips. An edge finished with binding is not a seam to another panel, so it contributes no quantity at all — and no check can fail on a number that is never computed. A garment whose hem and armholes are bound would be costed as if the tape did not exist.\n\nEvidence at revision 1: 2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm\n\nPlan: Add an edge-finish plan to the engine: each edge states its finish, its arc length and its curve radius; the plan returns the tape cut length and its thread; a check fails while a bound edge has no planned consumable.\n\nAfter revision 2: 2 bound edge(s), 2.89 m of tape planned\n\nVerification: identical parameters, two revisions — revision 1 fails f2-edge-finish, revision 2 passes. Same parameters, two revisions: revision 1 fails f-edge-finish with the unplanned edges named; revision 2 plans them and passes. Both runs are tests, and the Mk 2 design is accepted only after the revision is recorded on the project.\n\nOwnership: the limitation was found by this project's own pass and the before/after run is its evidence; the code change was written by Freebuff and is classified guided."
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Thread plan covers two threads, stitch take-up and 15% waste",
+        "text": "plan 6 m vs required 14.92 m for 6004.7 mm of seam [minor]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Tape plan follows each curve, plus turn-under and join allowance",
+        "text": "plan 0 m vs required 3.14 m (curve (r+10)/r, ×1.06 turn-under, ×1.05 joins) [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Every bound edge has a planned tape consumable",
+        "text": "2 bound edge(s) unplanned: Capelet hem 2222.1 mm; Armhole edges, both sides 463.7 mm [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The sleeve cap matches the armhole arc plus 10 mm of ease, within 5 mm",
+        "text": "cap 200 mm (chord 200, sagitta 0) vs armhole 231.82 mm + 10 mm ease [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The capelet hem uses the coat's hem zip length, within 40 mm",
+        "text": "capelet hem 2222.1 mm vs shell hem 1100 mm — difference 1122.1 mm; one 30 mm interface is only standard if its parts interchange [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 4 · fashion · attempt · not accepted · Mk 2 · rev 1",
+        "text": "Convertible storm coat, Mk 2 — A second modular configuration on the same 30 mm interface: a double-breasted storm shell with a two-piece set-in sleeve, a panelled capelet that uses the coat's own hem zip, and a sleeveless gilet liner that wears alone.\nchecks 8/13 · blocking 4 · temp=5\nshell fabric 2.1 m · total mass 1288.9 g · tape 0 m · thread 6 m\nclassification: independent"
+      },
+      {
+        "kind": "note",
+        "title": "Retention · geometry-take-up → seam thread plan",
+        "text": "Thread plan multiplied by 2 threads × 1.08 stitch take-up × 1.15 waste = 22.03 m. No further instruction was given; the same principle was applied to a different design."
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · geometry-take-up — taught by Freebuff",
+        "text": "Wire used is the path it travels, not the distance it covers\nA binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out.\nWhy: W = 12 mm, p = 1.1 mm → √(1.1² + 12²) = 12.05 mm per crossing, advancing 1.1 mm → path factor 10.96. A 195 mm band needs 195 × 10.96 = 2,137 mm per pass, not 195 mm. Three passes = 6,411 mm, plus 15% reserve = 7,372 mm. The flat plan of 0.67 m is short by 6.7 m.\nTransfers to: thread for seams, gathering, edge binding, any coiled or woven wire"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 3 · fashion · retained · accepted · Mk 1",
+        "text": "Modular winter coat, Mk 1 — One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own.\nchecks 14/14 · blocking 0 · temp=5\nshell fabric 2.05 m · total mass 1343.6 g · thread 22.03 m\nclassification: retained"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The hem module closes over the shell's hem with 20 mm to spare",
+        "text": "Chosen: Flare each hem-module panel by 30 mm — module 1120 → 1180 mm circumference. clears f-skirt-layering (module 1180 mm vs shell hem 1120 mm — spare 60 mm); adds 8.4 g. Rejected: Take 40 mm off the shell body instead (leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm)); Add a hem facing and leave the circumference alone (leaves f-skirt-layering failing (module 1120 mm vs shell hem 1120 mm — spare 0 mm))"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The liner is 20–60 mm smaller in circumference than the shell",
+        "text": "Chosen: Cut the liner 20 mm smaller in circumference — liner panels 10 mm narrower each side. clears f-liner-clearance (liner 20 mm smaller than the shell's 1120 mm circumference); adds -8.2 g. Rejected: Add 60 mm to the shell's bust ease instead (introduces 1 new blocking failure(s): ease 220 mm)"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · Hood neckline and collar stand are the same length within 10 mm",
+        "text": "Chosen: Three 45 mm pleats along the hood neckline — absorbs 270 mm of hood edge before the zip. clears f-hood-neckline (hood neckline 390 mm vs stand 400 mm — difference -10 mm); adds 0 g. Rejected: Recut the hood halves to 200 mm each (introduces 1 new blocking failure(s): 2 × 200 = 400 mm vs head 560 + 20 mm); Lengthen the collar stand to reach the hood (introduces 1 new blocking failure(s): stand 660 mm vs neck 380 + 20 mm — a longer stand gaps away from the neck)"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · layer-clearance — taught by Freebuff",
+        "text": "A layer worn inside another must be smaller, and a layer worn over must be larger\nClearance is a dimension, not a feeling. An inner layer needs 20–60 mm less circumference than the shell; an outer module needs at least 20 mm more than the edge it closes over. Cut equal and the inner layer bunches, the outer one strains.\nWhy: Shell bust circumference = 960 + 160 = 1120 mm. Liner cut at the same 1120 mm has zero clearance → bunching at the raglan. Cut at 1100 mm it has 20 mm. Hem module at 1120 mm against a 1120 mm hem has 0 mm of overlap → the zip cannot close over the shell; flaring each panel 30 mm gives 1180 mm, a 60 mm spare.\nTransfers to: any nested layer: linings, covers, sleeves inside sleeves"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · edge-length-matching — taught by Freebuff",
+        "text": "Two edges that are joined must be the same length\nA seam joins equal lengths. If a curved edge is longer than the straight edge it meets, the excess must be absorbed by pleats, darts or gathering — or the shorter edge must grow. Difference of more than about 10 mm on a neckline reads as a pucker.\nWhy: Hood neckline = 2 × 330 mm = 660 mm. Collar stand top edge = neck 380 mm + 20 mm ease = 400 mm. Difference = 260 mm. A pleat of depth d removes 2d from the joined edge, so three 45 mm pleats remove 3 × 2 × 45 = 270 mm, leaving 660 − 270 = 390 mm against 400 mm — 10 mm, inside tolerance.\nTransfers to: any join between a curved module edge and a straight frame or stand"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 2 · fashion · corrected · not accepted · Mk 1",
+        "text": "Modular winter coat, Mk 1 — One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own.\nchecks 13/14 · blocking 0 · temp=5\nshell fabric 2.05 m · total mass 1343.6 g · thread 8.87 m\nclassification: guided"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Thread plan covers two threads, stitch take-up and 15% waste",
+        "text": "plan 9.08 m vs required 22.55 m for 9080 mm of seam [minor]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The hem module closes over the shell's hem with 20 mm to spare",
+        "text": "module 1120 mm vs shell hem 1120 mm — spare 0 mm [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The liner is 20–60 mm smaller in circumference than the shell",
+        "text": "liner 0 mm smaller than the shell's 1120 mm circumference [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Hood neckline and collar stand are the same length within 10 mm",
+        "text": "hood neckline 660 mm vs stand 400 mm — difference 260 mm [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 1 · fashion · attempt · not accepted · Mk 1",
+        "text": "Modular winter coat, Mk 1 — One shell, one hem module, one reversible liner and one hood on a single 30 mm interface: the coat becomes a jacket, and the liner becomes a jacket of its own.\nchecks 10/14 · blocking 3 · temp=5\nshell fabric 2.05 m · total mass 1307.6 g · thread 9.08 m\nclassification: independent"
+      }
+    ],
+    "jewelry": [
+      {
+        "kind": "note",
+        "title": "Lesson applied · geometry-take-up → braided collar on Mk 2",
+        "text": "Same principle, a different path: a three-strand braid, not a band weave. The check j2-collar-takeup is the test; the plan was 1.45 m before the transfer."
+      },
+      {
+        "kind": "note",
+        "title": "Retention · geometry-take-up → braided collar wire",
+        "text": "Three strands over a 420 mm collar travel 1.35 × their chord. Wire plan 1.96 m against 1.7 m required. The principle was learned on the woven cuff; a braid is a new path, not the old weave."
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 5 · jewelry · retained · accepted · Mk 2",
+        "text": "Coiled bail pendant, Mk 2 — A second copper piece with a different geometry and a different join: a four-bind oval bezel, a coiled bail wrap-locked to it without solder, and a three-strand braided collar whose wire is planned on the braid's path.\nchecks 11/11 · blocking 0\ncollar wire 1.96 m · mass 7.1 g · bail bore 3.6 mm\nclassification: retained"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The bail-to-bezel join has three contact wraps on each leg, without solder",
+        "text": "Chosen: Three contact wraps on each leg — 2 → 3 wraps; adds 60 mm of wire. clears j2-joint-wraps (3 wrap(s) per leg, 57.7 mm of binding wire; solder would soften the annealed coil); adds 0 g. Rejected: One wrap and a longer tail (leaves j2-joint-wraps failing (1 wrap(s) per leg, 32.6 mm of binding wire; solder would soften the annealed coil)); Solder the bail leg instead (leaves j2-joint-wraps failing (2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil))"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The bail bore clears the braided collar and its clearance",
+        "text": "Chosen: Coil the bail over a 6 mm mean diameter — bore 1.6 → 3.6 mm; adds 0.58 g. clears j2-bail-bore (bore 3.6 mm (coil Ø 6 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm); adds 0.2 g. Rejected: Braiding two strands instead of three (leaves j2-bail-bore failing (bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.2 mm + 0.6 mm)); Use 0.8 mm wire for the bail instead (introduces 1 new blocking failure(s): bail wire 0.8 mm vs 1.0 mm minimum for a 14 mm stone)"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 4 · jewelry · corrected · not accepted · Mk 2",
+        "text": "Coiled bail pendant, Mk 2 — A second copper piece with a different geometry and a different join: a four-bind oval bezel, a coiled bail wrap-locked to it without solder, and a three-strand braided collar whose wire is planned on the braid's path.\nchecks 10/11 · blocking 1\ncollar wire 1.45 m · mass 5.8 g · bail bore 3.6 mm\nclassification: guided"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The bail-to-bezel join has three contact wraps on each leg, without solder",
+        "text": "2 wrap(s) per leg, 45.1 mm of binding wire; solder would soften the annealed coil [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The bail bore clears the braided collar and its clearance",
+        "text": "bore 1.6 mm (coil Ø 4 − 2 × 1.2) vs bundle 1.8 mm + 0.6 mm [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Collar wire plan covers the braid's path, plus reserve",
+        "text": "plan 1.45 m vs the braid's path: 3 strands × 420 mm × 1.35 = 1.7 m [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 3 · jewelry · attempt · not accepted · Mk 2",
+        "text": "Coiled bail pendant, Mk 2 — A second copper piece with a different geometry and a different join: a four-bind oval bezel, a coiled bail wrap-locked to it without solder, and a three-strand braided collar whose wire is planned on the braid's path.\nchecks 8/11 · blocking 3\ncollar wire 1.45 m · mass 5.5 g · bail bore 1.6 mm\nclassification: independent"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · A rivet hole leaves at least 0.35 mm of wall in the frame wire",
+        "text": "Chosen: Rivet at 0.8 mm — rivet 1.0 → 0.8 mm; wall 0.25 → 0.35 mm. clears j-rivet-wall ((1.5 − 0.8) / 2 = 0.4 mm wall); adds 0 g. Rejected: Solder the terminal instead of riveting (introduces 1 new blocking failure(s): a solder joint would soften the annealed weave and cannot be re-annealed in place); Drill for a heavier 1.2 mm rivet (leaves j-rivet-wall failing ((1.5 − 1.2) / 2 = 0.2 mm wall))"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · The band is wide enough to carry the stone, its setting and its wrap",
+        "text": "Chosen: Widen the band to 13 mm — band 12 → 13 mm; weave wire grows by 8.3%. clears j-stone-clearance (band 13 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6))); adds 0 g. Rejected: Set an 8 mm stone instead (introduces 1 new blocking failure(s): stone 8 mm); Keep the band and raise the setting on a 4 mm riser (introduces 1 new blocking failure(s): rise 4 mm vs 3 mm limit)"
+      },
+      {
+        "kind": "note",
+        "title": "Correction · Weave-wire plan covers the path the wire actually travels, plus 15%",
+        "text": "Chosen: Plan the weave wire by the path it travels — weave wire 0.67 m → 7.4 m; the design is unchanged. clears j-wire-reserve (planned 7.37 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m); adds 8.4 g. Rejected: Space the weave out to 2.4 mm instead (introduces 1 new blocking failure(s): pitch 2.4 mm vs 2 × 0.6 = 1.2 mm); Weave only two passes instead of three (introduces 1 new blocking failure(s): 2 passes × 1.2 mm = 2.4 mm of 12 mm (20%))"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · joint-wall — taught by Freebuff",
+        "text": "A hole in a wire must leave a wall that can hold\nA rivet hole removes material from both sides. The remaining wall is (wire − hole) / 2 and it must be at least 0.35 mm in annealed copper, or the end splits when the rivet is set.\nWhy: Frame 1.5 mm square, rivet 1.0 mm → (1.5 − 1.0)/2 = 0.25 mm wall — under the limit. A 0.8 mm rivet gives 0.35 mm and still carries π(0.4)² × 150 = 75 N in shear against the 20 N the terminal sees.\nTransfers to: rivets, eyelets and drilled holes in any wire or narrow strip"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · material-clearance — taught by Freebuff",
+        "text": "A setting needs its own width, not the band's\nThe stone does not sit on the band's width; it sits on the setting wire plus the wrap thickness on both sides. Add those before choosing a band, or the wrap has nowhere to land.\nWhy: Stone 10 mm + 2 × (setting wire 0.8 + wrap 0.6) = 12.8 mm. A 12 mm band is 0.8 mm short, so the wrap crosses the band's edge and rides up. A 13 mm band clears it with 0.2 mm to spare.\nTransfers to: any framed or wrapped element mounted on a strip"
+      },
+      {
+        "kind": "note",
+        "title": "Lesson · geometry-take-up — taught by Freebuff",
+        "text": "Wire used is the path it travels, not the distance it covers\nA binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out.\nWhy: W = 12 mm, p = 1.1 mm → √(1.1² + 12²) = 12.05 mm per crossing, advancing 1.1 mm → path factor 10.96. A 195 mm band needs 195 × 10.96 = 2,137 mm per pass, not 195 mm. Three passes = 6,411 mm, plus 15% reserve = 7,372 mm. The flat plan of 0.67 m is short by 6.7 m.\nTransfers to: thread for seams, gathering, edge binding, any coiled or woven wire"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 2 · jewelry · corrected · accepted · Mk 1",
+        "text": "Lattice cuff, Mk 1 — A woven copper cuff that holds a wrapped stone: the weave is the structure, the riveted terminal replaces the loop that always opens, and the finish is decided on offcuts before it touches the piece.\nchecks 15/15 · blocking 0\nweave 7.98 m · mass 21.1 g · 6 anneals\nclassification: guided"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · A rivet hole leaves at least 0.35 mm of wall in the frame wire",
+        "text": "(1.5 − 1) / 2 = 0.3 mm wall [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · The band is wide enough to carry the stone, its setting and its wrap",
+        "text": "band 12 mm vs 12.8 mm needed (stone 10 + 2 × (setting 0.8 + wrap 0.6)) [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Flaw · Weave-wire plan covers the path the wire actually travels, plus 15%",
+        "text": "planned 0.67 m vs the path it travels: 2.14 m per pass × 3 = 6.41 m [blocking]"
+      },
+      {
+        "kind": "note",
+        "title": "Design pass · 1 · jewelry · attempt · not accepted · Mk 1",
+        "text": "Lattice cuff, Mk 1 — A woven copper cuff that holds a wrapped stone: the weave is the structure, the riveted terminal replaces the loop that always opens, and the finish is decided on offcuts before it touches the piece.\nchecks 12/15 · blocking 3\nweave 0.67 m · mass 11.9 g · 6 anneals\nclassification: independent"
+      }
+    ]
+  },
+  "history": {
+    "fashion": {
+      "passes": 6,
+      "corrections": 5,
+      "lessons": [
+        "geometry-take-up",
+        "layer-clearance",
+        "edge-length-matching"
+      ],
+      "retentions": 2,
+      "acceptedPass": true,
+      "recordedTemperature": 5,
+      "mk2Passes": 3,
+      "mk2Corrections": 1,
+      "mk2Retentions": 1,
+      "mk2Accepted": true,
+      "improvements": 1,
+      "applications": 1
+    },
+    "jewelry": {
+      "passes": 5,
+      "corrections": 5,
+      "lessons": [
+        "joint-wall",
+        "material-clearance",
+        "geometry-take-up"
+      ],
+      "retentions": 1,
+      "acceptedPass": true,
+      "recordedTemperature": null,
+      "mk2Passes": 3,
+      "mk2Corrections": 1,
+      "mk2Retentions": 1,
+      "mk2Accepted": true,
+      "improvements": 0,
+      "applications": 1
+    }
+  },
+  "checkpoints": {
+    "fashion": {
+      "status": "active",
+      "summary": "Convertible storm coat, Mk 2 · 13/13 checks",
+      "completed": [
+        "Cut the capelet as two panels at the coat's own hem length",
+        "Cut the sleeve cap to the armhole's arc, plus 10 mm of ease"
+      ],
+      "pending": [
+        "Cut the shell: back 550 × 1050 mm, flap-side front 335 mm, under front 215 mm, 12 mm allowance.",
+        "Mark the armhole as an arc of R 125 mm over a 200 mm chord; its length is 231.82 mm, not the chord.",
+        "Cut the sleeve cap to 237.38 mm — the armhole arc plus 10 mm of ease — then set the cap in, matching the notches."
+      ],
+      "blockers": [],
+      "nextAction": "Cut the shell: back 550 × 1050 mm, flap-side front 335 mm, under front 215 mm, 12 mm allowance.",
+      "updatedAt": 1796839253511
+    },
+    "jewelry": {
+      "status": "active",
+      "summary": "Coiled bail pendant, Mk 2 · 11/11 checks",
+      "completed": [
+        "Coil the bail over a 6 mm mean diameter",
+        "Three contact wraps on each leg"
+      ],
+      "pending": [
+        "Cut 199.8 mm of 0.8 mm round for the bezel; file both ends flat.",
+        "Anneal the bezel every 30 mm — 9 stops over the worked wire — then pickle and rinse.",
+        "Bind the 14 × 10 mm oval 4 times over its 37.96 mm perimeter; keep the binds off the face."
+      ],
+      "blockers": [],
+      "nextAction": "Cut 199.8 mm of 0.8 mm round for the bezel; file both ends flat.",
+      "updatedAt": 1796839253540
+    }
+  }
+}

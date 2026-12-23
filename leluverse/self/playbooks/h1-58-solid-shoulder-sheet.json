@@ -1,0 +1,15 @@
+{
+ "id": "h1-58-solid-shoulder-sheet",
+ "title": "Build and check LÉLU's solid gel shoulder sheets",
+ "for": "LÉLU",
+ "why": "The worn vest has two broad cast gel shoulders with through-holes, not four straps. This procedure rebuilds the two shoulder sheets, measures their width, length, thickness and holes, runs the front outline/web/bay guards, and renders the front, back, three-quarter, top and above-shoulder views plus same-scale reference comparisons. It spends nothing.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-15-h1-58-round31-solid-shoulder-sheet.md",
+ "steps": [
+  {"id": "build", "title": "Rebuild the vest and read shoulder stats", "kind": "note", "why": "From docs/missions/h1-58/models run `python3 build_vest.py --width 900 --height 1125 --ss 1 --out /tmp/x.png`. Check the two shoulder sheet lines for width front/mid/back, length, thickness, joins and hole counts."},
+  {"id": "guard", "title": "Run the front guards", "kind": "note", "why": "From docs/missions/h1-58/models run `python3 ortho_measure.py /tmp/r31_ortho.png /tmp/r31_diff.png` and `python3 outline_table.py /tmp/r31_ortho.png`. Require silhouette >= 0.968, web IoU >= 0.945, bays 18/18 and back gap over 3 mm = 0."},
+  {"id": "tests", "title": "Run the 46 tests", "kind": "note", "why": "From docs/missions/h1-58/models run `python3 -m unittest test_vest_phase_b`. Require 46 tests OK."},
+  {"id": "views", "title": "Render the round-31 views", "kind": "note", "why": "Render front, back, 3q, top-all, left/right top shoulder closeups and left/right above-shoulder body-hidden views into docs/missions/h1-58/views/round31-*.png, then crop the reference shoulder photo and ortho gel mask at the same scale for round31-compare-left/right.png. Look at them: shapes must read as solid gel, not straps or torn foil."}
+ ]
+}

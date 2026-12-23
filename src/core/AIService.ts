@@ -27,7 +27,7 @@ import {
   type CapabilityStatus,
   type CapabilityResult,
 } from "./native";
-import type { AIRequest, AIResponse, MediaAttachment } from "../providers/AIProvider";
+import type { AIRequest, AIResponse, MediaAttachment, ToolLifecycleEvent } from "../providers/AIProvider";
 import { fitPlannerPrompt } from "./agentic/PlannerContextBudget";
 import type { AIIntent } from "./router/AIIntent";
 import type { ReasoningResult } from "./reasoning/ReasoningEngine";
@@ -39,7 +39,7 @@ import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration"
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
 import DeletionGuard, { type GuardStats } from "./memory/DeletionGuard";
 import DeletionLedger from "./memory/DeletionLedger";
-import { agentSystemPrompt } from "./agents/AgentTypes";
+import { agentSystemPrompt, capabilityScopeForTools } from "./agents/AgentTypes";
 import AgentStore from "./agents/AgentStore";
 import Shaman from "./agents/Shaman";
 import ProactiveCore from "./proactive/ProactiveCore";
@@ -49,6 +49,10 @@ import ExecutiveBoard, { type BoardConsultation } from "./executive/ExecutiveBoa
 import HealthIntelligence from "./caretaker/HealthIntelligence";
 import { buildCognitiveContext, formatCognitiveContext } from "./cognition/CognitiveContext";
 import CognitiveTrace from "./cognition/CognitiveTrace";
+import TurnBridge from "./conversation/TurnBridge";
+import type { Surface } from "./conversation/types";
+import ConversationRegistry from "./observability/ConversationRegistry";
+import ResourcePolicy from "./observability/ResourcePolicy";
 import SupabasePersistence from "./persistence/SupabasePersistence";
 import { markPerf } from "./perf/StartupTelemetry";
 import { mark as latencyMark, annotate as latencyAnnotate, traceError as latencyTraceError } from "./perf/LatencyProbe";
@@ -528,13 +532,57 @@ export default class AIService {
     markPerf("PROVIDER_READY");
   }
 
+  /**
+   * One conversational turn, registered in the ConversationRegistry (WP19):
+   * the chat (by the id MultiChatStore already uses) or voice session is
+   * opened, its message counts and outcome recorded. Content is never stored
+   * there. The turn itself is chatTurn, unchanged.
+   */
   public async chat(
+    prompt: string,
+    media?: MediaAttachment[],
+    context?: string,
+    options?: Parameters<AIService["chatTurn"]>[3],
+  ): Promise<AIResponse> {
+    const registry = ConversationRegistry.getInstance();
+    const id = options?.conversationId ?? "chat:unscoped";
+    const voice = options?.surface === "voice" || Boolean(options?.transcript);
+    registry.open({
+      id,
+      type: voice ? "voice" : "user-chat",
+      initiator: "user",
+      purpose: voice ? "spoken conversation" : "conversation",
+      title: voice ? `Voice · ${id}` : MultiChatStore.getInstance().get(id)?.title ?? id,
+      participants: voice ? ["service:voice"] : [],
+    });
+    if (prompt.trim()) registry.message(id, "in");
+    const sentAt = Date.now();
+    try {
+      const response = await this.chatTurn(prompt, media, context, options);
+      // A turn the owner's resource policy refused is recorded as refused, with why.
+      const refusal = ResourcePolicy.getInstance().refusalSince(sentAt, [id]);
+      if (refusal && (["offline", "error", "budget"].includes(response.provider) || response.metadata?.success === false)) {
+        registry.settle(id, { ok: false, error: `refused by resource limits (${refusal.rule}): ${refusal.message}` });
+        return { ...response, text: `I didn't send that to a model: ${refusal.message}`, metadata: { ...(response.metadata ?? {}), success: false, refusedBy: refusal.rule } as AIResponse["metadata"] };
+      }
+      if (response.text) registry.message(id, "out");
+      registry.settle(id, { ok: response.metadata?.success !== false, error: response.metadata?.success === false ? response.text : undefined });
+      return response;
+    } catch (error) {
+      registry.settle(id, { ok: false, error: error instanceof Error ? error.message : String(error) });
+      throw error;
+    }
+  }
+
+  private async chatTurn(
     prompt: string,
     media?: MediaAttachment[],
     context?: string,
     options?: {
       forceIntent?: AIIntent;
       conversationId?: string;
+      /** Which surface the turn arrived on, for cross-surface continuity. */
+      surface?: Surface;
       /**
        * How a spoken turn became text, when it did. Passed by the voice
        * engine; preserved on the memory so a later reader can tell a
@@ -833,6 +881,33 @@ export default class AIService {
       }
       conversation.record("user", message);
 
+      // WP18: the conversational bridge reads this turn before anything
+      // generates a reply — how the user prefers to collaborate, what
+      // the thread already contains if it moved surfaces, the
+      // self-challenges to her intended direction, and whether a
+      // clarification is actually worth asking. It is deterministic and
+      // calls no model; a failure here must never block the turn.
+      let turnPreparation: ReturnType<TurnBridge["prepareTurn"]> | null = null;
+      try {
+        turnPreparation = TurnBridge.getInstance().prepareTurn({
+          message,
+          ...(options?.conversationId ? { conversationId: options.conversationId } : {}),
+          ...(options?.surface ? { surface: options.surface } : {}),
+        });
+        trace.record("SELF_CONTEXT", "conversational evaluation assembled", {
+          mode: turnPreparation.mode,
+          asking: turnPreparation.questioning?.action ?? "none",
+          challenges: turnPreparation.challenges.length,
+          initiatives: turnPreparation.initiatives.length,
+          scope: turnPreparation.scope?.recommendation ?? "none",
+        });
+      } catch (error) {
+        console.warn("[AIService] Conversational preparation failed (contained)", error);
+      }
+      const contextual = [effectiveContext, turnPreparation?.context]
+        .filter((part): part is string => Boolean(part && part.trim()))
+        .join("\n\n");
+
       // TWO controllers, by design, combined at the request: one per
       // conversation (convControllers — what cancelTurn/Stop aborts) and one
       // per turn (activeTurn — the tool loop's own stop). AbortSignal.any is
@@ -848,7 +923,7 @@ export default class AIService {
         // tools here. Internal structured-output calls (reason()) leave
         // this unset and keep their pre-tool behaviour.
         allowTools: true,
-        ...(effectiveContext ? { context: effectiveContext } : {}),
+        ...(contextual ? { context: contextual } : {}),
         ...(media && media.length > 0 ? { media } : {}),
         ...(options?.forceIntent ? { forceIntent: options.forceIntent } : {}),
         timestamp: Number(taskId),
@@ -916,12 +991,52 @@ export default class AIService {
       this.emitAction("learn", "Response generated", "complete");
       agentEvents.emit({ type: "task_completed", taskId, label: message });
 
+      // WP18: a reply is the end of an action, not the end of a
+      // conversation. This measures the plan that was actually produced
+      // and returns at most one evidence-backed sentence about what
+      // follows. When there is nothing specific to say it returns null
+      // and the reply is unchanged — at most one continuation every few
+      // turns, never a generic offer of help.
+      let replyText = response.text;
+      const responseIsReal =
+        response.provider !== "offline" && response.metadata?.success !== false;
+      try {
+        const bridge = TurnBridge.getInstance();
+        const decision = turnPreparation?.questioning;
+        if (
+          decision?.action === "ask" &&
+          decision.question &&
+          response.text.includes("?") &&
+          (response.text.includes(decision.question.slice(0, 24)) || response.text.trimEnd().endsWith("?"))
+        ) {
+          // Only counted as asked when the reply really contains it.
+          bridge.noteQuestionAsked(decision, message, options?.conversationId);
+        }
+        // An offline notice or a failed turn is not a completed action:
+        // appending "what follows from it" to an error would be a false
+        // claim about work that did not happen.
+        const completion = responseIsReal
+          ? bridge.completeTurn({
+              message,
+              reply: response.text,
+              ...(options?.conversationId ? { conversationId: options.conversationId } : {}),
+              ...(options?.surface ? { surface: options.surface } : {}),
+              ...(plan ? { plan } : {}),
+            })
+          : null;
+        if (completion?.continuation) {
+          replyText = `${response.text}\n\n${completion.continuation}`;
+        }
+      } catch (error) {
+        console.warn("[AIService] Conversational completion failed (contained)", error);
+      }
+
       // RESPONSE-FIRST: emit the message to the UI immediately so the user
       // sees the reply before any memory/cognition work blocks the thread.
       this.emitMessage({
         id: streamId,
         role: "assistant",
-        text: response.text,
+        text: replyText,
         timestamp: Date.now(),
         provider: response.provider,
         confidence: response.metadata?.confidence as number | undefined,
@@ -936,7 +1051,7 @@ export default class AIService {
 
       // LÉLU's own turn joins the conversation synchronously so the NEXT
       // turn's context includes it — this must happen before return.
-      conversation.record("assistant", response.text);
+      conversation.record("assistant", replyText);
 
       // Memory consolidation, profile sync, and cognition update all run
       // AFTER the response has been delivered. They do not block the
@@ -953,7 +1068,7 @@ export default class AIService {
           // Memory consolidation ALWAYS runs — online or offline.
           await this.memory.learn(
             message,
-            response.text,
+            replyText,
             taskId,
             options?.conversationId,
             {
@@ -1273,6 +1388,17 @@ export default class AIService {
     projectContext?: string,
     /** The turn this agent runs inside (M22.1). */
     scope?: AgentTaskScope,
+    /** The ConversationRegistry record this run's usage belongs to (WP19). */
+    usageConversationId?: string,
+    /** WP13: a dialogue turn — answered by a model, never by a keyword stage. */
+    conversationOnly = false,
+    /** P7: supervised-run options (tool calling, provider lane preference, stable task id, observer). */
+    options: {
+      allowTools?: boolean;
+      preferredProviders?: string[];
+      taskIdOverride?: string;
+      onToolEvent?: (event: ToolLifecycleEvent) => void;
+    } = {},
   ): Promise<AIResponse> {
     const message = task.trim();
     const events = AgentEventBus.getInstance();
@@ -1307,6 +1433,13 @@ export default class AIService {
       prompt: message,
       timestamp: Number(taskId),
       ...(scope?.conversationId ? { conversationId: scope.conversationId } : {}),
+      // WP19: usage of this run is attributed to the agent and its registry record.
+      agentId: agent.id,
+      // Per-agent capability scope travels with the request into schema
+      // selection and dispatch. Absent only for the unrestricted main runtime.
+      capabilityScope: agent.capabilityScope ?? capabilityScopeForTools(agent.tools),
+      ...(usageConversationId ? { usageConversationId } : {}),
+      ...(conversationOnly ? { conversationOnly: true, forceIntent: "chat" as const } : {}),
       ...(() => {
         const parts: string[] = [];
         if (projectContext?.trim()) parts.push(projectContext.trim());
@@ -1326,13 +1459,19 @@ export default class AIService {
         } catch { /* contained */ }
         return parts.length > 0 ? { context: parts.join("\n\n") } : {};
       })(),
-      ...(agent.provider
-        ? {
-            preferredProviders: [agent.provider, agent.fallbackProvider].filter(
-              (name): name is string => Boolean(name),
-            ),
-          }
-        : {}),
+      ...(options.allowTools !== undefined ? { allowTools: options.allowTools } : {}),
+      ...(options.allowTools === true ? { toolSchemasRequired: true } : {}),
+      ...(options.taskIdOverride ? { taskIdOverride: options.taskIdOverride } : {}),
+      ...(options.onToolEvent ? { onToolEvent: options.onToolEvent } : {}),
+      ...(options.preferredProviders?.length
+        ? { preferredProviders: options.preferredProviders }
+        : agent.provider
+          ? {
+              preferredProviders: [agent.provider, agent.fallbackProvider].filter(
+                (name): name is string => Boolean(name),
+              ),
+            }
+          : {}),
     };
 
     try {
@@ -1593,7 +1732,7 @@ export default class AIService {
 
   public async reason(
     prompt: string,
-    options: { system?: string; model?: string; temperature?: number; maxTokens?: number; operation?: string } = {},
+    options: { system?: string; model?: string; temperature?: number; maxTokens?: number; operation?: string; signal?: AbortSignal } = {},
   ): Promise<AIResponse> {
     if (!this.initialized) {
       await this.initialize();
@@ -1619,6 +1758,7 @@ export default class AIService {
         temperature: options.temperature,
         maxTokens: options.maxTokens,
         ...(options.operation ? { operation: options.operation } : {}),
+        ...(options.signal ? { signal: options.signal } : {}),
         timestamp: Date.now(),
       });
     } catch (error) {

@@ -1,0 +1,42 @@
+{
+ "at": "2026-12-06T19:31:40.360Z",
+ "targets": [
+  "plugins/labEngine.ts",
+  "tests/labEngineMarkers.test.ts"
+ ],
+ "allowedTargets": [
+  "plugins/labEngine.ts",
+  "tests/labEngineMarkers.test.ts"
+ ],
+ "rejections": [],
+ "fileSizes": [
+  {
+   "path": "plugins/labEngine.ts",
+   "chars": 63106
+  },
+  {
+   "path": "tests/labEngineMarkers.test.ts",
+   "chars": 0
+  }
+ ],
+ "ok": false,
+ "error": "Her reasoning could not run: every reasoning rung failed — Local (on-device) timeout: This operation was aborted",
+ "refusals": [],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-06T19:31:40.345Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 300004,
+   "chars": 0,
+   "error": "This operation was aborted",
+   "failureKind": "timeout",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+  "ok": false,
+  "worker": "mesh",
+  "operation": "export_gate",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 282.72,
+  "error": {
+    "code": "export_refused",
+    "message": "vest export gate refused exports/beads-d65.stl: component_count 30 (need 1)",
+    "hint": "the model did not export; fix the listed faults and run the gate again"
+  },
+  "_exit_code": 2,
+  "_observation": {
+    "op_id": "20261217T212616-mesh-export_gate-69a877",
+    "verdict": "FAIL",
+    "revision": 41,
+    "pictures": [
+      "validation/20261217T212616-mesh-export_gate-69a877/front.png",
+      "validation/20261217T212616-mesh-export_gate-69a877/3q.png",
+      "validation/20261217T212616-mesh-export_gate-69a877/diff-vs-previous.png"
+    ],
+    "failed_checks": [
+      "operation_ok"
+    ],
+    "reasons": [
+      "operation_ok"
+    ]
+  }
+}

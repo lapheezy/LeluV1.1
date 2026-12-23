@@ -1,0 +1,53 @@
+id,repository,canonical_url,identity_status,license_spdx,license_notes,maintenance_2026_12,platform,browser_runtime,classification
+01,theatre-js/theatre,https://github.com/theatre-js/theatre,VERIFIED,Apache-2.0,@theatre/core Apache-2.0; @theatre/studio AGPL-3.0-only — must never be bundled,1.0 development moved to a private repo; public tree stale,TypeScript (web animation),yes (core),DEFERRED
+02,svgdotjs/svg.js,https://github.com/svgdotjs/svg.js,VERIFIED,MIT,zero runtime dependencies,3.2.6 (2026-07-17) active,JS/SVG DOM,yes,REJECTED WITH EVIDENCE
+03,heygen-com/hyperframes,https://github.com/heygen-com/hyperframes,VERIFIED,Apache-2.0,studio/player browser packages; rendering is headless Puppeteer + FFmpeg,very active (8577 commits),TypeScript/Node,partial (editor/player),DEFERRED
+04,OpenToonz/opentoonz,https://github.com/OpenToonz/opentoonz,VERIFIED,BSD-3-Clause,thirdparty/ per-dir licenses; mypaint brushes separate Licenses.txt,maintained,C++/Qt desktop,no,REJECTED
+05,friction2d/friction,https://github.com/friction2d/friction,VERIFIED,GPL-3.0-only,derived from enve (GPL); third-party libs listed in-app,active,C++/Qt desktop,no,REJECTED
+06,freemocap/freemocap,https://github.com/freemocap/freemocap,VERIFIED,AGPL-3.0,network copyleft reaches hosted derivatives,active (2026-11-09),TS/Electron + Python CV,no,DEFERRED
+07,synfig/synfig,https://github.com/synfig/synfig,VERIFIED,GPL-3.0,bundled artwork terms unverified per asset,active (2026-11-15),C++/GTK desktop,no,REJECTED
+08,effekseer/Effekseer,https://github.com/effekseer/Effekseer,VERIFIED,MIT,editor and runtime both MIT; WebGL port effekseer.js,active (2026-10-30),C++ core + JS/WebGL,yes (port),DEFERRED
+09,pencil2d/pencil,https://github.com/pencil2d/pencil,IDENTITY CORRECTED,GPL-2.0,pencil2d/pencil2d returns 404; canonical is pencil2d/pencil,maintained slowly,C++/Qt desktop,no,REJECTED
+10,AcademySoftwareFoundation/openvdb,https://github.com/AcademySoftwareFoundation/openvdb,VERIFIED,Apache-2.0,ASWF; DCO enforced,active (2026-10-08),C++17,no (no official WASM),REJECTED
+11,NatronGitHub/Natron,https://github.com/NatronGitHub/Natron,VERIFIED,GPL-2.0,OpenFX plugins load in-process native code,active (2026-11-26),C++/Qt desktop,no,REJECTED
+12,meta/astryx,https://github.com/meta/astryx,VERIFIED,MIT,all @astryxdesign packages MIT,v0.7.13 beta (2026-11-10),React 19 + StyleX,yes,DESIGN REFERENCE ONLY
+13,GoogleChrome/modern-web-guidance-src,https://github.com/GoogleChrome/modern-web-guidance-src,VERIFIED,Apache-2.0,source repo for modern-web-guidance npm CLI,active (2026-11-20),Node CLI + TF.js,no,DESIGN REFERENCE ONLY
+14,cathrynlavery/diagram-design,https://github.com/cathrynlavery/diagram-design,VERIFIED,MIT,THIRD_PARTY_LICENSES.md for bundled templates,active (2026-11-26),agent skill → HTML+SVG,output only,DESIGN REFERENCE ONLY
+15,LibreChat-AI/LibreChat,https://github.com/LibreChat-AI/LibreChat,IDENTITY CORRECTED,MIT,danny-avila/LibreChat redirects to LibreChat-AI; vendor/ and skill/ provenance unverified,v0.8.9-rc1; multiple 2026 critical GHSAs,Node/Next.js,yes,DESIGN REFERENCE ONLY
+16,genspark-ai/genoffice,https://github.com/genspark-ai/genoffice,VERIFIED,Apache-2.0,ee/ under proprietary GenOffice Enterprise License; extra Unicode/WordNet notices,v0.13.886 (2026-11-24),Electron + CLI,optional web mode,DESIGN REFERENCE ONLY
+17,miurla/morphic,https://github.com/miurla/morphic,VERIFIED,Apache-2.0,no SECURITY.md and no advisories found,v1.10.0 (2026-11-09),Next.js + Postgres,yes,DESIGN REFERENCE ONLY
+18,OpnForm/OpnForm,https://github.com/OpnForm/OpnForm,VERIFIED,AGPL-3.0-or-later,api/app/Enterprise proprietary; GitHub reports NOASSERTION,v2.8.7 (2026-11-27),Laravel + Nuxt,yes,REJECTED
+19,morluto/rea,https://github.com/morluto/rea,VERIFIED,MIT,installs provider deps as root; not a sandbox,very active,Node CLI + MCP,no,REJECTED
+20,hugohe3/ppt-master,https://github.com/hugohe3/ppt-master,VERIFIED,MIT,mXSS advisories fixed in 6.3.1/6.3.2; latest redacts keys,v6.10.1 (2026-11-30),Python + agent skill,no,DESIGN REFERENCE ONLY
+21,Nutlope/hallmark,https://github.com/Nutlope/hallmark,VERIFIED,MIT,no releases/tags; installer edits agent settings,active (2026-11-11),Node scripts + docs,no,DESIGN REFERENCE ONLY
+22,OpenHands/OpenHands,https://github.com/OpenHands/OpenHands,IDENTITY CORRECTED,MIT,enterprise/ PolyForm Free Trial 1.0.0; open-core,v1.48.0 (2026-12-02),TS/React + Python,yes,DESIGN REFERENCE ONLY
+23,CopilotKit/OpenBot,https://github.com/CopilotKit/OpenBot,VERIFIED,MIT,telemetry on by default; default action policy allows all,v1.2.5 (2026-12-01),Next.js + desktop,yes,DESIGN REFERENCE ONLY
+24,vercel-labs/agent-browser,https://github.com/vercel-labs/agent-browser,VERIFIED,Apache-2.0,per-platform native binaries + postinstall linker,v0.44.0 (2026-11-23),Rust CLI + Node launcher,no,DESIGN REFERENCE ONLY
+25,vercel-labs/agent-desktop,https://github.com/vercel-labs/agent-desktop,VERIFIED,Apache-2.0,needs accessibility permissions; RustSec bump in changelog,v1.3.1 (2026-11-13),Rust CLI + C lib,no,DESIGN REFERENCE ONLY
+26,addyosmani/agent-skills,https://github.com/addyosmani/agent-skills,IDENTITY CORRECTED,MIT,addyoosmani is a misspelling; canonical owner addyosmani,active (2026-11-24),Markdown + scripts,no,DESIGN REFERENCE ONLY
+27,mattpocock/skills,https://github.com/mattpocock/skills,VERIFIED,MIT,PRs restricted to collaborators,active (2026-11-29),Markdown + TS tooling,no,DESIGN REFERENCE ONLY
+28,affaan-m/ECC,https://github.com/affaan-m/ECC,VERIFIED,MIT,ECC Pro is a separate hosted product; warns of typosquats,v2.2.3 (2026-10-01),Node + Python hooks,no,DESIGN REFERENCE ONLY
+29,RooCodeInc/Roo-Code,https://github.com/RooCodeInc/Roo-Code,VERIFIED,Apache-2.0,ARCHIVED 2026-05-15; extension shut down; EOL,v3.54.0 (final),VS Code extension,no,REJECTED
+30,Aider-AI/aider,https://github.com/Aider-AI/aider,VERIFIED,Apache-2.0,dormant since 2026-05-22; no MCP,v0.86.0 / PyPI 0.86.2,Python CLI,no,DESIGN REFERENCE ONLY
+31,SWE-agent/SWE-agent,https://github.com/SWE-agent/SWE-agent,VERIFIED,MIT,superseded by mini-swe-agent,v1.1.0 (2025-05-22),Python,no,REJECTED
+32,plandex-ai/plandex,https://github.com/plandex-ai/plandex,VERIFIED,MIT,relicensed from AGPL-3.0 at v2; company wound down 2025-10,v2.2.1 (2025-07-16),Go,no,REJECTED
+33,Pythagora-io/gpt-pilot,https://github.com/Pythagora-io/gpt-pilot,VERIFIED,FSL-1.1-MIT,source-available not OSI; confirmed supply-chain compromise 2025-08 to 2026-06,abandoned,Python,no,REJECTED
+34,TabbyML/tabby,https://github.com/TabbyML/tabby,VERIFIED,Apache-2.0 (ee/ proprietary),usage statistics collected by default,v0.32.0; slowed,Rust,no,DESIGN REFERENCE ONLY
+35,aaif-goose/goose,https://github.com/aaif-goose/goose,IDENTITY CORRECTED,Apache-2.0,block/goose redirects to aaif-goose (Linux Foundation),v1.61.1 (2026-11-26),Rust desktop + CLI,no,DESIGN REFERENCE ONLY
+36,NVIDIA/auto-ontology,https://github.com/NVIDIA/auto-ontology,VERIFIED,Apache-2.0,default AUTH_SECRET/admin password; unauthenticated ingest endpoints in some services,v1.3.0 (2026-11-24),Python + Next.js,yes,DESIGN REFERENCE ONLY
+37,Zipstack/unstract,https://github.com/Zipstack/unstract,VERIFIED,AGPL-3.0,critical GHSA-ccvf-g5c7-hvqh (unauthenticated runner RCE) patched 0.203.0,v0.205.0 (2026-12-01),Python/Django + React,yes,REJECTED
+38,ucbepic/docetl,https://github.com/ucbepic/docetl,VERIFIED,MIT,LLM-key ETL; arbitrary endpoints and web fetch operators,0.3.0 (2026-06-17); commits into Nov 2026,Python,no,DESIGN REFERENCE ONLY
+39,HKUDS/DeepTutor,https://github.com/HKUDS/DeepTutor,VERIFIED,Apache-2.0,v1.7.4 was an emergency key rotation after CI artifact credential exposure,v1.7.4 (2026-11-20),Python + Next.js,yes,DESIGN REFERENCE ONLY
+40,google/elephant-goldfish-model,https://github.com/google/elephant-goldfish-model,VERIFIED,Apache-2.0,agent plugin; installs with broad tool access,EGM v0.1.1 (2026-11-06),Markdown + Python,no,DESIGN REFERENCE ONLY
+41,OpenBMB/VoxCPM,https://github.com/OpenBMB/VoxCPM,VERIFIED,Apache-2.0,weights Apache-2.0; consent required for reference/cloned audio,v2.0.3; active,Python/PyTorch,no,DEFERRED
+42,harry0703/MoneyPrinterTurbo,https://github.com/harry0703/MoneyPrinterTurbo,VERIFIED,MIT,code MIT; stock footage/TTS/fonts/music carry separate terms; sample music provenance unverified,v1.3.11 (2026-11-23),Python/MoviePy,no,DEFERRED
+43,debpalash/VoiceStudio,https://github.com/debpalash/VoiceStudio,VERIFIED,AGPL-3.0,default OmniVoice weights are NON-COMMERCIAL; unsigned Windows installer,v0.5.9-beta.12 (2026-12-01),Python + Electron,no,REJECTED
+44,anonnerdfrenzy/survival-llm,https://github.com/anonnerdfrenzy/survival-llm,IDENTITY CORRECTED,MIT,annonderfrenzy/SurvivalLLM 404; bundled library is CC BY-NC-SA 3.0 and non-commercial sources,v0.4.1 (2026-10-29),Python + local GGUF,no,REJECTED
+45,Lightning-AI/LitServe,https://github.com/Lightning-AI/LitServe,VERIFIED,Apache-2.0,no auth layer; must be fronted by a gateway,v0.2.19 (2026-09-09),Python,no,DESIGN REFERENCE ONLY
+46,cloudflare/security-audit-skill,https://github.com/cloudflare/security-audit-skill,IDENTITY CORRECTED,MIT,cloudflare/security-audit returns 404; canonical is security-audit-skill,low churn (14 commits),JS validators + Markdown skill,no,CAPABILITY EXTRACTION
+47,interplains/Zero-Breach-Toolkit,https://github.com/interplains/Zero-Breach-Toolkit,IDENTITY CORRECTED,Apache-2.0,iocs/ CC0-1.0; third-party rules DRL 1.1 / CC BY-SA; unsigned binaries,v3.0.2 (2026-11-14),Python,no,CAPABILITY EXTRACTION
+48,ZhuLinsen/daily_stock_analysis,https://github.com/ZhuLinsen/daily_stock_analysis,VERIFIED,MIT,credential sprawl across market/news/LLM providers,v3.35.0 (2026-11-16),Python/FastAPI,no,REJECTED
+49,three.js,https://github.com/mrdoob/three.js,VERIFIED IN REPO (node_modules/three),MIT,installed 0.185.1,active,JS/WebGL/WebGPU,yes,DIRECT INTEGRATION
+50,@react-three/fiber,https://github.com/pmndrs/react-three-fiber,VERIFIED IN REPO (node_modules/@react-three/fiber),MIT,installed 9.6.1,active,React renderer,yes,DIRECT INTEGRATION
+51,@excalidraw/excalidraw,https://github.com/excalidraw/excalidraw,VERIFIED IN REPO (node_modules/@excalidraw/excalidraw),MIT,installed 0.18.1; lazily loaded only when a drawing opens,active,React canvas,yes,DIRECT INTEGRATION
+52,mediabunny,https://github.com/Vanilagy/mediabunny,VERIFIED IN REPO (node_modules/mediabunny),MPL-2.0,installed 1.66.0; file-level copyleft obligations on modified files,active,JS media,yes,DIRECT INTEGRATION

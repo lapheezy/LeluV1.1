@@ -1,0 +1,52 @@
+{
+  "id": "h1-39-mass-rollup-and-fits",
+  "title": "Turn a typed mass total into a sum, and a fit into a worst case",
+  "why": "H1.38 stated 38.6 g and 1 506 g and neither could be taken apart: no bill line carried a mass, so the totals were claims. A total that cannot be computed cannot be checked, and every number downstream of it (sizing rows, mass tests, assembly checks, neck load) inherits the error. The same is true of a fit: a nominal with no tolerance is an intention. This playbook gives every bill line a mass with a basis, subtracts packaging to get the worn mass, registers the mass groups the product must account for, and worst-cases the critical fits so that a contribution nobody knows stops the stack instead of being assumed.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "mass-table",
+      "title": "Give every bill line a mass, a basis and a group",
+      "kind": "note",
+      "why": "Write the table in src/core/projects/flagship/spec/masses.ts, keyed by part ref, and merge it into the bill with withMass(). Three bases only: computed (arithmetic on nominal geometry at a stated density), estimate (a judgement about a catalogue part), unknown (an upper bound plus a measurement plan in the same shape as the dimension plans). Keep the value per unit, never per bill line: the bill multiplies by quantity, and a table that has already multiplied will disagree with the total by exactly the quantities. That mistake cost one run and showed as 61.53 g against a stated 60.79 g."
+    },
+    {
+      "id": "totals",
+      "title": "Compute the totals, never type them",
+      "kind": "note",
+      "why": "spec.massG is sumMassG(bom), spec.wornMassG is that less the packaging group, and spec.massUnknownMaxG is the sum of the upper bounds. The validator fails a package whose stated total is not the sum, a line with no group, and an unknown line with no bound or no plan. Declare requiredMassGroups so a group cannot silently vanish: a product with no packaging line has no packaging mass, and the validator says so."
+    },
+    {
+      "id": "rollup",
+      "title": "Print the rollup before you write prose",
+      "kind": "tsx",
+      "script": "scripts/h1-39/mass-report.mts",
+      "why": "Prints shipped mass, worn mass, unknown remainder and the per-group table for both products, and exits 1 on any mismatch. Read it before touching a document: the prose that follows must quote these numbers, and the heaviest group is usually a surprise (for the vest it is the gel at 49 percent, not the electronics)."
+    },
+    {
+      "id": "dependants",
+      "title": "Recompute everything that depended on the old total",
+      "kind": "note",
+      "why": "Sizing rows per size, the mass test criterion and its failure window, the end-of-line and final assembly checks, the weight-distribution paragraph, the risk text and any load figure. A stale number in a test criterion is worse than a stale number in prose: it is a pass condition nobody will question."
+    },
+    {
+      "id": "fits",
+      "title": "Worst-case the critical fits, and let them stop",
+      "kind": "note",
+      "why": "Write the stacks in spec/fits.ts and let buildToleranceStack do the arithmetic: nominal, worst case, margin, verdict. A contributor with tolerance null blocks the stack and must name the dimension row that owns the unknown. The validator refuses to publish a failed stack, which is how the bail bore was caught at 1.6 ±0.2 mm (worst case 0.15 mm against a 0.2 mm limit) and changed to 1.8 ±0.1 mm. Keep the failing case in a test so the fix cannot be undone quietly."
+    },
+    {
+      "id": "regenerate",
+      "title": "Regenerate the documents from the data",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-packages.mts",
+      "why": "Writes the mass column into the bill, the rollup table, the unknown remainder and the tolerance stack tables into both packages. The 'Validated' line is the gate: 0 blocker and 0 major. If it rose, the new rule found something real, so fix the row and not the rule."
+    },
+    {
+      "id": "gate",
+      "title": "Run the checks that cover the change",
+      "kind": "note",
+      "why": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/h1-38-specification.test.ts tests/h1-39-repairs.test.ts tests/self-awareness.test.ts. The H1.39 file recomputes every tolerance stack and checks the sums, so a typed total or a softened stack fails there. Commit locally; pushing needs the owner's word."
+    }
+  ]
+}

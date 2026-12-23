@@ -25,6 +25,8 @@ import { registerInterfaceTools } from "../src/core/interface/InterfaceTools";
 import { registerEnvironmentTools } from "../src/core/orchestrator/EnvironmentTools";
 import { registerStudioTools } from "../src/core/studio/StudioTools";
 import { registerAtelierTools } from "../src/core/atelier/AtelierTools";
+import { registerWorkshopTools } from "../src/core/projects/workshop/WorkshopTools";
+import { registerFlagshipTools } from "../src/core/projects/flagship/FlagshipTools";
 import { registerCreativeKitTools } from "../src/core/creative/kit/CreativeKitTools";
 import { registerCosmosObjectTools } from "../src/core/cosmos/objects/CosmosObjectTools";
 import { registerCosmosTools } from "../src/core/cosmos/CosmosTools";
@@ -32,6 +34,14 @@ import { registerInterfaceCompositionTools } from "../src/core/interface/Interfa
 import { registerNeuralMapTools } from "../src/core/neural/NeuralMapTools";
 import { registerCoutureTools } from "../src/core/couture/CoutureTools";
 import { registerContinuityTools } from "../src/core/cognition/ContinuityTools";
+import { registerUsageTools } from "../src/core/observability/UsageTools";
+import { registerStewardTools } from "../src/core/selfdev/NeuralMapSteward";
+import { registerReferenceTools } from "../src/core/references/ReferenceTools";
+import { registerDiagnosticsTools } from "../src/core/diagnostics/DiagnosticsTools";
+import { registerNeuralTools } from "../src/core/neural/NeuralTools";
+import { registerPerformanceTools } from "../src/core/performance/PerformanceTools";
+import { registerThemeTools } from "../src/core/worlds/ThemeTools";
+import { registerWorkspaceFormatTools } from "../src/core/workspace/WorkspaceFormatTools";
 
 // registerSelfTools starts a 10-minute refresh timer; stop it so the run can exit.
 after(() => SelfChangeAwareness.getInstance().stop());
@@ -48,13 +58,23 @@ const REGISTRARS: Array<[string, () => void]> = [
   ["environment", registerEnvironmentTools],
   ["studio", registerStudioTools],
   ["atelier", registerAtelierTools],
+  ["workshop", registerWorkshopTools],
+  ["flagship", registerFlagshipTools],
   ["creativeKit", registerCreativeKitTools],
   ["cosmosObjects", registerCosmosObjectTools],
   ["cosmos", registerCosmosTools],
   ["interfaceComposition", registerInterfaceCompositionTools],
   ["neuralMap", registerNeuralMapTools],
+  ["usage", registerUsageTools],
+  ["steward", registerStewardTools],
   ["continuity", () => void registerContinuityTools()],
   ["couture", registerCoutureTools],
+  ["references", registerReferenceTools],
+  ["diagnostics", registerDiagnosticsTools],
+  ["neural", registerNeuralTools],
+  ["performance", registerPerformanceTools],
+  ["theme", registerThemeTools],
+  ["workspace-format", registerWorkspaceFormatTools],
 ];
 
 test("re-registrations never lower a tool's risk level or swap one registrar's tool for another's", () => {

@@ -1,0 +1,134 @@
+{
+  "step": "D85",
+  "base": "docs/missions/h1-59/evidence/step8d77/vest-moulded-d77.stl",
+  "base_sha256": "625c1100ca4e3a21cfbe2ba531dfe5ddbed50b92ce0f377fab4c8770fec1bf51",
+  "method": "clean seam split: only back-only vertices (not used by any front face) move; target is the full front outline (union of front and back); hem bottom + side width warp, 85 mm taper, 8 relaxed passes",
+  "movable_back_only_verts": 53701,
+  "fixed_verts": 59734,
+  "front_vs_back_outline_before": {
+    "max_mm": 35.0,
+    "mean_mm": 6.5,
+    "bottom_max_mm": 96.25
+  },
+  "front_vs_back_outline_after": {
+    "max_mm": 11.5,
+    "mean_mm": 0.76,
+    "bottom_max_mm": 96.25
+  },
+  "full_front_vs_back_before": {
+    "max_mm": 35.0,
+    "mean_mm": 6.16,
+    "bottom_max_mm": 95.5
+  },
+  "full_front_vs_back_after": {
+    "max_mm": 11.5,
+    "mean_mm": 0.43,
+    "bottom_max_mm": 33.75
+  },
+  "front_half_before": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "front_half_after": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "back_half_corrected_before": {
+    "max_mm": 232.0,
+    "mean_mm": 28.66
+  },
+  "back_half_corrected_after": {
+    "max_mm": 221.0,
+    "mean_mm": 25.78
+  },
+  "full_before": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.77,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.79
+  },
+  "full_after": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.68,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.87
+  },
+  "top_view": {
+    "top_xor_mm2": 3175.6875,
+    "change_bbox": {
+      "x_mm": [
+        -194.4,
+        194.4
+      ],
+      "y_mm": [
+        0.6,
+        110.1
+      ]
+    },
+    "width_mm": 405.0,
+    "neck_depth_mm": 54.0,
+    "mirror_error_8pxmm": {
+      "mirror_max_mm": 0.207,
+      "mirror_mean_mm": 0.114,
+      "row_max_mm": 0.125,
+      "material_iou": 0.9613,
+      "outline_area_mm2": 29066.3,
+      "outline_bounds_mm": [
+        -202.56,
+        -115.69,
+        202.56,
+        115.19
+      ]
+    }
+  },
+  "cheap": {
+    "label": "D85",
+    "seconds": 2.77,
+    "watertight": true,
+    "components": 1,
+    "triangles": 226986,
+    "boundary_edges": 0,
+    "edges_gt2": 0,
+    "zero_area_triangles": 0,
+    "genus_euler": 30.0,
+    "bounds_min": [
+      -202.5,
+      -115.63,
+      0.5
+    ],
+    "bounds_max": [
+      202.5,
+      115.13,
+      571.05
+    ]
+  },
+  "kept": true,
+  "elapsed_s": 44.38,
+  "stl": "docs/missions/h1-59/evidence/step8d85/vest-moulded-d85.stl",
+  "stl_sha256": "c661ad9a28d697996ef3bfbfb447f64dec5816fde3037fbb2178592149bab4bc",
+  "topology": {
+    "components": 1,
+    "genus": 30,
+    "watertight": true,
+    "zero_area_triangles": 0,
+    "loop_gap_mm": 0.0,
+    "loop_gap_mean_mm": 0.0,
+    "loop_gap_before_projection_mm": 6.3089
+  },
+  "pictures": {
+    "front_sbs": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-front-vs-reference.png",
+    "front_diff": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-front-outline-difference.png",
+    "back_sbs": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-back-vs-reference.png",
+    "back_diff": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-back-outline-difference.png",
+    "three_quarter": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-three-quarter.png",
+    "top": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-top.png",
+    "mirror_overlay": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-mirror-overlay.png"
+  },
+  "back_pictures": {
+    "back_vs_reference": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-back-vs-reference-corrected.png",
+    "back_difference": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-back-outline-difference-corrected.png"
+  },
+  "outline_picture": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-back-outline-on-front-outline.png",
+  "outline_picture_before": "docs/missions/h1-59/evidence/step8d85-fast/D85-BEFORE-back-outline-on-front-outline.png",
+  "top_change_picture": "docs/missions/h1-59/evidence/step8d85-fast/D85-FINAL-top-after-change.png"
+}

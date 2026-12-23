@@ -61,7 +61,7 @@ import SelfModel from "./SelfModel";
 import StudyAgentRouter, { type Investigation } from "./StudyAgentRouter";
 import { backgroundTimeout, type BackgroundTimer } from "../runtime/BackgroundTimer";
 import { computePriority, type PriorityAdjustment } from "./Prioritization";
-import ImprovementQueue, { isSettledByOwner } from "../selfdev/ImprovementQueue";
+import ImprovementQueue, { isSelfStudyOrigin, isSettledByOwner } from "../selfdev/ImprovementQueue";
 import UsageBudgetGate from "../observability/UsageBudgetGate";
 import {
   categoryFor,
@@ -1632,13 +1632,19 @@ export default class SelfStudyEngine {
    */
   private propose(objective: StudyObjective, conclusion: StudyConclusion, tool: string): StudyConclusion {
     if (conclusion.verdict !== "change" || !conclusion.change) return conclusion;
-    const own = this.selfStudyProposals().filter((proposal) => proposal.origin?.subject === conclusion.subject);
+    const own = this.selfStudyProposals().filter((proposal) => {
+      const origin = proposal.origin;
+      return isSelfStudyOrigin(origin) && origin.subject === conclusion.subject;
+    });
 
     const open = own.find((proposal) => !CLOSED_PROPOSAL_STATUSES.includes(proposal.status));
     if (open) return { ...conclusion, proposalId: open.id, held: undefined };
 
     const rejected = own.find(
-      (proposal) => proposal.status === "Rejected" && proposal.origin?.fingerprint === conclusion.evidenceFingerprint,
+      (proposal) => {
+        const origin = proposal.origin;
+        return proposal.status === "Rejected" && isSelfStudyOrigin(origin) && origin.fingerprint === conclusion.evidenceFingerprint;
+      },
     );
     if (rejected) {
       return {
@@ -1742,7 +1748,12 @@ export default class SelfStudyEngine {
     return {
       conclusions,
       pendingProposal: pending
-        ? { id: pending.id, title: pending.title, status: pending.status, subject: pending.origin?.subject ?? "" }
+        ? {
+            id: pending.id,
+            title: pending.title,
+            status: pending.status,
+            subject: isSelfStudyOrigin(pending.origin) ? pending.origin.subject : "",
+          }
         : null,
     };
   }

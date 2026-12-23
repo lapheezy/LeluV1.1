@@ -1,0 +1,10 @@
+D85 sha256 c661ad9a28d697996ef3bfbfb447f64dec5816fde3037fbb2178592149bab4bc faces 226986 volume 442664.331
+RING shoulder-left-front center [-102.56, -77.464, 520.15] axis [-0.39172, -0.91267, 0.11661] min_gap 0.02 max_gap 4.0647 bbox [-110.582, -81.925, 511.628] [-94.538, -73.004, 528.671] hole_dist 40.106
+RING shoulder-left-rear center [-141.054, -56.694, 519.571] axis [-0.36502, -0.92449, -0.10993] min_gap 0.02 max_gap 7.6333 bbox [-148.119, -60.482, 512.134] [-133.989, -52.907, 527.008] hole_dist 16.88
+RING shoulder-right-front center [142.565, 73.177, 480.161] axis [0.49925, 0.86572, 0.0359] min_gap 0.02 max_gap 3.6156 bbox [134.91, 68.08, 471.568] [150.221, 78.274, 488.753] hole_dist 58.332
+RING shoulder-right-rear center [140.162, 68.765, 500.482] axis [0.50113, 0.79614, 0.33917] min_gap 0.0087 max_gap 3.044 bbox [133.473, 63.654, 493.339] [146.851, 73.876, 507.624] hole_dist 42.95
+RING side-loop-left center [-182.327, -0.001, 272.59] axis [-0.99995, -0.0004, -0.00955] min_gap 0.02 max_gap 8.2757 bbox [-184.203, -9.801, 262.791] [-180.45, 9.799, 282.39] hole_dist 47.407
+RING side-loop-right center [191.828, 0.001, 305.667] axis [0.89624, 0.00053, -0.44357] min_gap 0.0034 max_gap 9.0939 bbox [186.483, -9.799, 296.701] [197.172, 9.801, 314.633] hole_dist 27.504
+RING CLEARANCE min 5.077
+ASSEMBLY bodies 7 gel_unchanged True width 405.0 all_watertight True boundary 0 nonmanifold 0 zero_area 0
+DONE seconds 68.29

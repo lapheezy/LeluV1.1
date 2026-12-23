@@ -1,0 +1,261 @@
+{
+ "mission": "H1.8",
+ "kind": "source-grounded plan",
+ "at": "2026-12-02T20:37:45.536Z",
+ "pid": 29088,
+ "inspections": 2,
+ "attempts": [
+  {
+   "turn": 0,
+   "at": "2026-12-02T20:36:26.865Z",
+   "ok": true,
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "text": "PLAN\n{\n  \"rootCause\": \"ThreadStage directly accesses localStorage, bypassing MediatedStore, causing inconsistent persistence handling.\",\n  \"hypothesis\": \"Replace direct storage calls with MediatedStore API → unified persistence layer → consistent data flow and easier testing.\",\n  \"mechanism\": \"ThreadStage will import MediatedStore, use getItem/setItem methods. Remove localStorage usage. MediatedStore will be mocked in tests.\",\n  \"affectedComponents\": [\n    {\n      \"path\": \"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\n      \"change\": \"Replace localStorage calls with MediatedStore.getItem/setItem; add import; adjust typings.\",\n      \"subsystem\": \"UI\"\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"path\": \"src/core/persistence/MediatedStore.ts\",\n      \"symbol\": \"MediatedStore\",\n      \"role\": \"Provides unified storage API\"\n    }\n  ],\n  \"architecture\": \"ThreadStage (UI) depends on MediatedStore (core persistence) for all storage; MediatedStore abstracts underlying storage.\",\n  \"sequence\": [\n    \"ThreadStage mounts\",\n    \"Calls MediatedStore.getItem to load thread state\",\n    \"User actions trigger MediatedStore.setItem to persist updates\",\n    \"MediatedStore writes to underlying storage\"\n  ],\n  \"testStrategy\": [\n    {\n      \"file\": \"tests/app/scene/genesis/chat/thread/ThreadStage.test.ts\",\n      \"covers\": \"ThreadStage storage interactions\",\n      \"asserts\": \"MediatedStore.getItem called on mount; setItem called on state change; no direct localStorage usage\"\n    }\n  ],\n  \"rollback\": \"Revert ThreadStage changes; restore original localStorage calls; ensure UI still renders.\",\n  \"acceptance\": [\n    \"All direct storage calls removed\",\n    \"ThreadStage renders correctly in UI tests\",\n    \"Data persisted via MediatedStore matches prior behavior\",\n    \"No new test failures\"\n  ],\n  \"regressions\": [\n    \"Potential mismatch if MediatedStore API differs from localStorage semantics\"\n  ],\n  \"outOfScope\": [\n    \"Refactoring other components using direct storage\",\n    \"Changing MediatedStore implementation\"\n  ]\n}",
+   "error": null,
+   "parsed": "claim",
+   "observation": null
+  },
+  {
+   "turn": 1,
+   "at": "2026-12-02T20:36:39.292Z",
+   "ok": true,
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "text": "INSPECT read src/core/persistence/MediatedStore.ts",
+   "error": null,
+   "parsed": "inspect",
+   "observation": "read src/core/persistence/MediatedStore.ts (7634 chars)\n/**\n * ==========================================================\n * LÉLU — MEDIATED STORE\n *\n * The single replacement for `KvStore.getInstance()` in the\n * application domains that used to call the storage backend\n * directly.\n *\n * WHY THIS EXISTS\n * ---------------\n * H1.2 made chat history genuinely provider-mediated and left\n * seven other domains reading and writing `KvStore` directly.\n * A provider contract that only one domain uses is a contract,\n * not an architecture. This module is how the rest of the\n * application moves onto the same contract without changing\n * what it stores or where the authority lives.\n *\n * WHAT IT IS NOT\n * --------------\n * It is not a second store. It owns no map, no cache and no\n * serialisation of its own: every read and write goes to the\n * registered local provider, which already delegates to\n * KvStore. `providerId()` says which path actually served the\n * call, so a fallback is visible rather than disguised.\n *\n * MIGRATION, NOT A SECOND TRUTH\n * -----------------------------\n * The provider's key space is `persistence.<key>` inside\n * KvStore's `lelu.` namespace, so a domain key written\n * directly by an earlier build (`lelu.cosmos.objects.v1`)\n * lives at a different address than the mediated one\n * (`lelu.persistence.cosmos.objects.v1`).\n *\n * The first read of a key therefore imports the legacy value\n * into the provider and returns it. The legacy copy is NEVER\n * removed: it is the rollback copy, and keeping it is what\n * makes this migration reversible. After the import the\n * provider copy is authoritative, and every write goes there.\n *\n * `remove()` deletes both copies. That is deliberate: a delete\n * that only cleared the mediated address would let the legacy\n * copy resurrect the value on the next read.\n * ==========================================================\n */\n\nimport KvStore from \"../storage/KvStore\";\nimport PersistenceRegistry, {\n  isPersistenceStore,\n  type PersistenceProvider,\n  type PersistenceStore,\n} from \"./PersistenceProvider\";\nimport { installDefaultPersistenceProviders } from \"./defaultProviders\";\n\n/** What a domain is allowed to do with this store. */\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Test seam: drop the singleton so a new provider set is observed. */\n  public static resetForTests(): void {\n    MediatedStore.instance = null;\n  }\n\n  /** The provider that served the last call, for diagnostics and tests. */\n  public providerId(): string {\n    // The provider that actually served the call, not whichever local provider\n    // happens to be registered first: a runtime-installed store is preferred,\n    // and reporting the browser default for its writes would hide that.\n    return this.provider()?.id ?? \"kvstore-direct\";\n  }\n\n  /** True when reads and writes go through the PersistenceStore contract. */\n  public mediated(): boolean {\n    return this.provider() !== null;\n  }\n\n  private provider(): (PersistenceProvider & PersistenceStore) | null {\n    const registry = PersistenceRegistry.getInstance();\n    const candidates = registry.local();\n    // A preferred provider is a runtime-installed local authority (see\n    // PersistenceProvider.preferred). Only one is honoured; the rest keep the\n    // registration order that made the browser provider the default.\n    for (const candidate of candidates) {\n      if (candidate.preferred === true && isPersistenceStore(candidate)) return candidate;\n    }\n    for (const candidate of candidates) {\n      if (isPersistenceStore(candidate)) return candidate;\n    }\n    return null;\n  }\n\n  /**\n   * Import a legacy value into the provider the first time a key is read.\n   *\n   * Only the first mediated read of a key that the provider does not have\n   * consults the legacy address. The legacy bytes are copied, never moved.\n   */\n  private importLegacy<T>(key: string, provider: PersistenceStore): T | null {\n    if (this.legacyMisses.has(key)) return null;\n    const legacy = KvStore.getInstance().get<T>(key);\n   "
+  },
+  {
+   "turn": 2,
+   "at": "2026-12-02T20:36:52.907Z",
+   "ok": true,
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "text": "PLAN\n{\n  \"rootCause\":\"ThreadStage directly uses KvStore, bypassing MediatedStore, causing inconsistent persistence contracts.\",\n  \"hypothesis\":\"Replace KvStore calls with MediatedStore API → all reads/writes go through provider → unified persistence and easier testing.\",\n  \"mechanism\":\"MediatedStore proxies to registered provider; legacy data imported on first read, writes use provider, removal clears both copies.\",\n  \"affectedComponents\":[\n    {\n      \"path\":\"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\n      \"change\":\"Replace KvStore.getInstance().get/set/remove with MediatedStore.getInstance().get/set/remove; remove import of KvStore.\",\n      \"subsystem\":\"src/app/scene\"\n    }\n  ],\n  \"dependencies\":[\n    {\n      \"path\":\"src/core/persistence/MediatedStore.ts\",\n      \"symbol\":\"MediatedStore\",\n      \"role\":\"provides unified storage API\"\n    }\n  ],\n  \"architecture\":\"ThreadStage (scene layer) depends on MediatedStore (core persistence) for all storage; no direct KvStore dependency.\",\n  \"sequence\":[\n    \"ThreadStage mounts → calls MediatedStore.get for chat history\",\n    \"User sends message → ThreadStage calls MediatedStore.set\",\n    \"Component unmounts → MediatedStore.remove if needed\"\n  ],\n  \"testStrategy\":[\n    {\n      \"file\":\"tests/app/scene/genesis/chat/thread/ThreadStage.test.ts\",\n      \"covers\":\"ThreadStage storage interactions\",\n      \"asserts\":\"MediatedStore.getInstance().set called with correct key/value; KvStore not called\"\n    },\n    {\n      \"file\":\"tests/core/persistence/MediatedStore.test.ts\",\n      \"covers\":\"MediatedStore mediation behavior\",\n      \"asserts\":\"Legacy import occurs once; provider writes persist data\"\n    }\n  ],\n  \"rollback\":\"Revert ThreadStage changes to re‑import KvStore and restore previous direct calls.\",\n  \"acceptance\":[\n    \"No KvStore import in ThreadStage\",\n    \"All UI tests pass\",\n    \"Persistence behavior matches previous baseline\",\n    \"MediatedStore.providerId reflects correct provider\"\n  ],\n  \"regressions\":[\n    \"Potential missing provider registration in test environment\"\n  ],\n  \"outOfScope\":[\n    \"Changing provider implementations\",\n    \"Refactoring other domains still using KvStore\"\n  ]\n}",
+   "error": null,
+   "parsed": "claim",
+   "observation": null,
+   "subsystems": [
+    "src/app/scene"
+   ]
+  },
+  {
+   "turn": 3,
+   "at": "2026-12-02T20:37:05.846Z",
+   "ok": true,
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "text": "The refactor of **ThreadStage.tsx** cannot be completed by touching only the `src/app/scene` subsystem because the MediatedStore API lives in `src/core/persistence`.  \nTo satisfy the “coordinated change in at least two production subsystems” rule we must:\n\n1. **Modify `src/app/scene/genesis/chat/thread/ThreadStage.tsx`** – remove every direct call to the low‑level store (e.g., `localStorage`, `AsyncStorage`, raw Redux selectors) and replace them with calls to the public methods exposed by **MediatedStore** (`readThread`, `writeThread`, etc.). This updates the UI layer to use the shared authority.\n\n2. **Update `src/core/persistence/MediatedStore.ts`** – add the corresponding high‑level methods that ThreadStage now requires (if they do not already exist). These methods will internally perform the original storage logic, preserving behavior while exposing a clean interface.\n\n**How the two subsystems meet**\n\n- **Shared authority**: `MediatedStore` is the single point of truth for persistence.  \n- **ThreadStage** (scene layer) becomes a consumer of that authority, calling only the new API.  \n- **MediatedStore** (persistence layer) implements the API, encapsulating all direct storage interactions.  \n\nThus the change spans both the **scene** and **persistence** subsystems, meeting the coordination requirement.",
+   "error": null,
+   "parsed": null,
+   "observation": null
+  },
+  {
+   "turn": 4,
+   "at": "2026-12-02T20:37:18.229Z",
+   "ok": false,
+   "model": "openai/gpt-oss-120b",
+   "finishReason": null,
+   "text": "",
+   "error": "Groq returned no usable text.",
+   "parsed": null,
+   "observation": null
+  },
+  {
+   "turn": 5,
+   "at": "2026-12-02T20:37:30.726Z",
+   "ok": true,
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "text": "INSPECT read src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "error": null,
+   "parsed": "inspect",
+   "observation": "read src/app/scene/genesis/chat/thread/ThreadStage.tsx (31983 chars)\n/**\n * ==========================================================\n * LÉLU — THE THREAD STAGE (Mission 44.9)\n *\n * One conversation, its words and its live objects together, arranged by the\n * variant the person (or LÉLU) chose: raindrop, liquid workspace, ribbon,\n * live workspace, chat + browser, or a variant LÉLU created.\n *\n *   - objects come from ThreadObjects (summoned maps, videos, pages, research)\n *     plus the images, 3D models and spatial surfaces already in the messages;\n *   - every object is a liquid shell the person can drag by its grip, resize\n *     from its corner, rotate from its knob, collapse, close and restyle\n *     (\"Shape it\"); every change is stored as that variant's transform;\n *   - LÉLU's companion stands in the variant's reserved spot\n *     (data-lelu-preview-host), never over content;\n *   - after each move the element's real rectangle is written on it\n *     (data-measured), so what a tool reports is what the page shows.\n * ==========================================================\n */\n\nimport ThreadWorld from \"../../../worlds/ThreadWorld\";\nimport { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from \"react\";\nimport {\n  adopt,\n  DEFAULT_STYLE,\n\n  remove,\n  resetLayout,\n  setThreadConversationResolver,\n  summon,\n  setTransform,\n  setVariant,\n  subscribeThread,\n  threadContents,\n  update,\n  variantFor,\n  type LiquidStyle,\n  type ThreadObject,\n} from \"../../../../../core/thread/ThreadObjects\";\nimport { layoutThread, placed, subscribeVariants, variantById, variants, type Rect } from \"../../../../../core/thread/ThreadVariants\";\nimport type { ChatActivity } from \"../../../../../core/multichat/TurnActivity\";\nimport RaindropFeed, { type FeedEntry } from \"./RaindropFeed\";\nimport ThreadMap, { FreeformMaps } from \"./ThreadMap\";\nimport YouTubeObject from \"./YouTubeObject\";\nimport DiagnosticsObject from \"./DiagnosticsObject\";\nimport NekoLive, { useNekoAvailability } from \"../../neko/NekoLive\";\nimport \"./thread.css\";\n\nconst Model3DView = lazy(() => import(\"../Model3DView\"));\n\nexport interface ThreadMessage {\n  id: string;\n  role: \"user\" | \"assistant\";\n  text: string;\n  timestamp: number;\n  attachments?: string[];\n  models?: Array<{ name: string; format: \"glb\" | \"gltf\" | \"stl\" | \"obj\"; src: string; size: number }>;\n  activity?: ChatActivity;\n}\n\nfunction useSize<T extends Element>(): [React.RefObject<T | null>, { w: number; h: number }] {\n  const ref = useRef<T | null>(null);\n  const [size, setSize] = useState({ w: 1200, h: 800 });\n  useLayoutEffect(() => {\n    if (!ref.current) return;\n    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }));\n    ro.observe(ref.current);\n    return () => ro.disconnect();\n  }, []);\n  return [ref, size];\n}\n\n/** A web page in the thread. Live in Neko right here, in every thread format, not only in the Browser window. */\nfunction WebObject({ o, compact }: { o: ThreadObject; compact: boolean }) {\n  const neko = useNekoAvailability();\n  const [live, setLive] = useState(false);\n  return (\n    <div className=\"to-web\">\n      <b>{o.web?.title}</b>\n      <a href={o.web?.url} target=\"_blank\" rel=\"noreferrer\">\n        {o.web?.url}\n      </a>\n      {o.web?.snippet && !live ? <p>{o.web.snippet}</p> : null}\n      <div style={{ display: \"flex\", gap: 6, flexWrap: \"wrap\" }}>\n        {neko === \"reachable\" ? (\n          <button type=\"button\" data-neko-toggle onClick={() => setLive((v) => !v)}>\n            {live ? \"Close live\" : \"◉ Live here (Neko)\"}\n          </button>\n        ) : null}\n        <button type=\"button\" onClick={() => openInBrowser(o.web!.url)}>\n          Open in her browser\n        </button>\n      </div>\n      {live ? <NekoLive url={o.web!.url} height={compact ? 240 : 420} surface=\"thread-web\" /> : null}\n    </div>\n  );\n}\n\nexport function ObjectBody({ o, compact }: { o: ThreadObject; compact: boolean }): ReactNode {\n  switch (o.kind) {\n    case \"neural-map\":\n      return <ThreadMap object={o} compact={compact} />;\n    case \"youtube\":\n      return <YouTubeObject object={o} />;\n    case \"diagnostics\":\n      return <DiagnosticsObject object={o} />;\n    case \"image\":\n      return <img className=\"to-img\" src={o.ref?.src} alt={o.title} />;\n    case \"model3d\":\n      return o.ref?.src ? (\n        <Suspense fallback={<p className=\"tm-hint\">Loading model…</p>}>\n          <Model3DView model={{ name: o.ref.name ?? o.title, format: (o.ref.format ?? \"glb\") as \"glb\", src: o.ref.src, size: 0 }} />\n        </Suspense>\n      ) : null;\n    case \"web\":\n      return <WebObject o={o} compact={compact} />;\n    case \"research\":\n      return (\n        <div className=\"to-research\">\n          <b>{o.research?.query}</b>\n          <ol>\n            {(o.research?.sources ?? []).slice(0, 8).map((s) => (\n              <li key={s.url}>\n                <a href={s.url} target=\"_blank\" rel=\"norefer"
+  },
+  {
+   "turn": 6,
+   "at": "2026-12-02T20:37:45.320Z",
+   "ok": true,
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "text": "PLAN\n{\n  \"rootCause\":\"ThreadStage directly manipulates window.sessionStorage and accesses core thread stores, bypassing MediatedStore, causing inconsistent persistence and testing difficulty.\",\n  \"hypothesis\":\"Replace all direct storage interactions in ThreadStage with MediatedStore API → unified persistence layer → reliable data flow and easier unit testing.\",\n  \"mechanism\":\"Identify every `window.sessionStorage` call and any direct imports from core persistence (e.g., threadContents, update) that read/write state. Replace them with `MediatedStore.get(key)` and `MediatedStore.set(key, value)`. Update imports accordingly. Adjust unit tests to mock MediatedStore instead of sessionStorage.\",\n  \"affectedComponents\":[\n    {\n      \"path\":\"src/app/scene/genesis/chat/thread/ThreadStage.tsx\",\n      \"change\":\"Remove sessionStorage usage; replace direct thread store calls with MediatedStore API; add MediatedStore import.\",\n      \"subsystem\":\"src/app/scene\"\n    },\n    {\n      \"path\":\"src/core/persistence/MediatedStore.ts\",\n      \"change\":\"Expose `get` and `set` methods for keys used by ThreadStage (e.g., \\\"lelu.browser.pending-url\\\").\",\n      \"subsystem\":\"src/core/persistence\"\n    }\n  ],\n  \"dependencies\":[\n    {\n      \"path\":\"src/core/persistence/MediatedStore.ts\",\n      \"symbol\":\"MediatedStore\",\n      \"role\":\"central persistence interface\"\n    }\n  ],\n  \"architecture\":\"ThreadStage (scene layer) depends on MediatedStore (persistence layer). All storage reads/writes flow upward through MediatedStore, eliminating direct sessionStorage coupling.\",\n  \"sequence\":[\n    \"Search ThreadStage for sessionStorage and direct store calls.\",\n    \"Add import { MediatedStore } from '../../../core/persistence/MediatedStore';\",\n    \"Replace `window.sessionStorage.setItem('lelu.browser.pending-url', url)` with `MediatedStore.set('lelu.browser.pending-url', url)`.\",\n    \"Replace any `window.sessionStorage.getItem` usages with `MediatedStore.get`.\",\n    \"If ThreadStage reads thread state via direct core imports, wrap those calls in MediatedStore.get/set as needed.\",\n    \"Update ThreadStage unit tests to mock MediatedStore instead of sessionStorage.\",\n    \"Run full test suite; ensure no regressions.\"\n  ],\n  \"testStrategy\":[\n    {\n      \"file\":\"tests/app/scene/genesis/chat/thread/ThreadStage.test.ts\",\n      \"covers\":\"All persistence interactions in ThreadStage\",\n      \"asserts\":\"MediatedStore.set called with correct key/value when openInBrowser invoked; no sessionStorage usage; UI renders unchanged.\"\n    }\n  ],\n  \"rollback\":\"Revert ThreadStage changes and restore original sessionStorage calls if tests fail.\",\n  \"acceptance\":[\n    \"No direct sessionStorage calls remain in ThreadStage.\",\n    \"ThreadStage renders correctly in existing UI tests.\",\n    \"Data persisted via MediatedStore matches previous behavior (browser URL stored).\",\n    \"All tests pass.\"\n  ],\n  \"regressions\":[\n    \"Potential mismatch if MediatedStore implementation differs from sessionStorage semantics (e.g., expiration).\"\n  ],\n  \"outOfScope\":[\n    \"Refactoring other components that also use sessionStorage.\",\n    \"Changing MediatedStore internal storage mechanism.\"\n  ]\n}",
+   "error": null,
+   "parsed": "claim",
+   "observation": null
+  }
+ ],
+ "plan": {
+  "rootCause": "ThreadStage directly manipulates window.sessionStorage and accesses core thread stores, bypassing MediatedStore, causing inconsistent persistence and testing difficulty.",
+  "hypothesis": "Replace all direct storage interactions in ThreadStage with MediatedStore API → unified persistence layer → reliable data flow and easier unit testing.",
+  "mechanism": "Identify every `window.sessionStorage` call and any direct imports from core persistence (e.g., threadContents, update) that read/write state. Replace them with `MediatedStore.get(key)` and `MediatedStore.set(key, value)`. Update imports accordingly. Adjust unit tests to mock MediatedStore instead of sessionStorage.",
+  "affectedComponents": [
+   {
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "change": "Remove sessionStorage usage; replace direct thread store calls with MediatedStore API; add MediatedStore import.",
+    "subsystem": "src/app/scene"
+   },
+   {
+    "path": "src/core/persistence/MediatedStore.ts",
+    "change": "Expose `get` and `set` methods for keys used by ThreadStage (e.g., \"lelu.browser.pending-url\").",
+    "subsystem": "src/core/persistence"
+   }
+  ],
+  "dependencies": [
+   {
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": "MediatedStore",
+    "role": "central persistence interface"
+   }
+  ],
+  "architecture": "ThreadStage (scene layer) depends on MediatedStore (persistence layer). All storage reads/writes flow upward through MediatedStore, eliminating direct sessionStorage coupling.",
+  "sequence": [
+   "Search ThreadStage for sessionStorage and direct store calls.",
+   "Add import { MediatedStore } from '../../../core/persistence/MediatedStore';",
+   "Replace `window.sessionStorage.setItem('lelu.browser.pending-url', url)` with `MediatedStore.set('lelu.browser.pending-url', url)`.",
+   "Replace any `window.sessionStorage.getItem` usages with `MediatedStore.get`.",
+   "If ThreadStage reads thread state via direct core imports, wrap those calls in MediatedStore.get/set as needed.",
+   "Update ThreadStage unit tests to mock MediatedStore instead of sessionStorage.",
+   "Run full test suite; ensure no regressions."
+  ],
+  "testStrategy": [
+   {
+    "file": "tests/app/scene/genesis/chat/thread/ThreadStage.test.ts",
+    "covers": "All persistence interactions in ThreadStage",
+    "asserts": "MediatedStore.set called with correct key/value when openInBrowser invoked; no sessionStorage usage; UI renders unchanged."
+   }
+  ],
+  "rollback": "Revert ThreadStage changes and restore original sessionStorage calls if tests fail.",
+  "acceptance": [
+   "No direct sessionStorage calls remain in ThreadStage.",
+   "ThreadStage renders correctly in existing UI tests.",
+   "Data persisted via MediatedStore matches previous behavior (browser URL stored).",
+   "All tests pass."
+  ],
+  "regressions": [
+   "Potential mismatch if MediatedStore implementation differs from sessionStorage semantics (e.g., expiration)."
+  ],
+  "outOfScope": [
+   "Refactoring other components that also use sessionStorage.",
+   "Changing MediatedStore internal storage mechanism."
+  ],
+  "productionSubsystems": [
+   "src/app/scene",
+   "src/core/persistence"
+  ]
+ },
+ "grounding": {
+  "summary": {
+   "existingFile": 2,
+   "existingExport": 5,
+   "proposedNew": 1,
+   "unresolved": 0
+  },
+  "grounded": true,
+  "claims": [
+   {
+    "id": "claim-0",
+    "source": "prose",
+    "raw": "MediatedStore.get",
+    "kind": "existing-export",
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": "MediatedStore.get",
+    "evidence": [
+     "src/core/persistence/MediatedStore.ts: exports MediatedStore"
+    ],
+    "consumers": 0,
+    "reason": "MediatedStore.get is declared in src/core/persistence/MediatedStore.ts."
+   },
+   {
+    "id": "claim-1",
+    "source": "prose",
+    "raw": "MediatedStore.set",
+    "kind": "existing-export",
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": "MediatedStore.set",
+    "evidence": [
+     "src/core/persistence/MediatedStore.ts: exports MediatedStore"
+    ],
+    "consumers": 0,
+    "reason": "MediatedStore.set is declared in src/core/persistence/MediatedStore.ts."
+   },
+   {
+    "id": "claim-2",
+    "source": "affectedComponents",
+    "raw": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "kind": "existing-file",
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "symbol": null,
+    "evidence": [],
+    "consumers": 0,
+    "reason": "src/app/scene/genesis/chat/thread/ThreadStage.tsx exists; 0 module(s) import it."
+   },
+   {
+    "id": "claim-3",
+    "source": "affectedComponents",
+    "raw": "src/core/persistence/MediatedStore.ts",
+    "kind": "existing-file",
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": null,
+    "evidence": [
+     "src/core/agents/AgentStore.ts:15",
+     "src/core/asre/SpatialSummon.ts:41",
+     "src/core/avatar/LeluCharacterStore.ts:22"
+    ],
+    "consumers": 22,
+    "reason": "src/core/persistence/MediatedStore.ts exists; 22 module(s) import it."
+   },
+   {
+    "id": "claim-4",
+    "source": "sequence",
+    "raw": "MediatedStore.set",
+    "kind": "existing-export",
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": "MediatedStore.set",
+    "evidence": [
+     "src/core/persistence/MediatedStore.ts: exports MediatedStore"
+    ],
+    "consumers": 0,
+    "reason": "MediatedStore.set is declared in src/core/persistence/MediatedStore.ts."
+   },
+   {
+    "id": "claim-5",
+    "source": "sequence",
+    "raw": "MediatedStore.get",
+    "kind": "existing-export",
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": "MediatedStore.get",
+    "evidence": [
+     "src/core/persistence/MediatedStore.ts: exports MediatedStore"
+    ],
+    "consumers": 0,
+    "reason": "MediatedStore.get is declared in src/core/persistence/MediatedStore.ts."
+   },
+   {
+    "id": "claim-6",
+    "source": "testStrategy",
+    "raw": "tests/app/scene/genesis/chat/thread/ThreadStage.test.ts",
+    "kind": "proposed-new",
+    "path": "tests/app/scene/genesis/chat/thread/ThreadStage.test.ts",
+    "symbol": null,
+    "evidence": [],
+    "consumers": 0,
+    "reason": "A test file is written, not discovered; recorded as an addition."
+   },
+   {
+    "id": "claim-7",
+    "source": "testStrategy",
+    "raw": "MediatedStore.set",
+    "kind": "existing-export",
+    "path": "src/core/persistence/MediatedStore.ts",
+    "symbol": "MediatedStore.set",
+    "evidence": [
+     "src/core/persistence/MediatedStore.ts: exports MediatedStore"
+    ],
+    "consumers": 0,
+    "reason": "MediatedStore.set is declared in src/core/persistence/MediatedStore.ts."
+   }
+  ]
+ }
+}

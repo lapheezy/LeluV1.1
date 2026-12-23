@@ -1,0 +1,98 @@
+{
+  "step": "D64",
+  "stl_sha256": "c02c4db154592d2017bdff26fe19f8ef76007f635f7c36f272797ce2538e694c",
+  "files": [
+    {
+      "path": "docs/missions/h1-58/models/blockout_d64.py",
+      "sha256": "66d8d9d8a6bea91432c844a5977b538180935c628ab5ad3bd5c7101e3618978d"
+    },
+    {
+      "path": "docs/missions/h1-58/models/measure_d64.py",
+      "sha256": "0b5480ad85dac22e9b4728ecd6877f7837663b5c23c72573c8a196741f8b59d7"
+    },
+    {
+      "path": "docs/missions/h1-58/models/render_d64.py",
+      "sha256": "f2068a793a0eff7a8f7a68310b875a8fbbb73269b1525bdf20d7df19c4feb94f"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/body-d64.json",
+      "sha256": "2010a4509f8f23ecbb0cf4d98c874da96328a9c87e57508b8eb2445fb6dcf716"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/measure-d64.json",
+      "sha256": "81b63bdda3028c1aa3f04d370f66a664488c7cd59483bde90a8bb5fe1e98d88b"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/measure-d64.txt",
+      "sha256": "cd2112d35dcf2f39bf1df366dd582adec41c969e60cfefd7d8fb95b4d0b5eae3"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/openings-d64.csv",
+      "sha256": "26484d6b95719e12c92c11e075419d1de42c6a04893e9cede71e84eb26fcdb35"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-body-back.png",
+      "sha256": "f825627bf0ff02d00db5954ed2c8ea674698b444ee74ee847716ac4cdff3b656"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-body-front.png",
+      "sha256": "01f4390b85717c1931a31effdb9e5f9df6c58ad79aa820a4e417c67ff7ce58dd"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-body-three-quarter.png",
+      "sha256": "f1e5ca0ea0adcef0cfa884d3ad8e1d3bddba7d09fa3db626fdd8bc71386abff6"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-compare-back.png",
+      "sha256": "dd970c0b2afdc4b71be644cafad46f9bbfa77383c7ac97e85b732c752238dfc6"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-compare-front.png",
+      "sha256": "b752f895d0c49532152cc8034c2c7c24eb63a81ff1864aa1319f258b04a48da5"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-front-outline-mirror-half.png",
+      "sha256": "28c9e4275424ac0b1464abf84c60f72d99ace6b33f8d93e849d9176f38f1b0d6"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-shoulders-back.png",
+      "sha256": "64480eadda43f80db82ab570ff972fe36ad3a5b25f2601d4d6eb9de85cff4ccb"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/pics/step8d64-shoulders-front.png",
+      "sha256": "ab8be191d58b87d30f4daa58ad05385664ca792a89140b58ef0d3d60da89c225"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/ref/back-crop.png",
+      "sha256": "3c937792332d0d07f4cd64c136779148336db88c15e787b20295c5a1e4432873"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/ref/front-crop.png",
+      "sha256": "721f729e19f98b774c5432e49e3383470c19cea5e3fe2e4725e9488fd9b9ffcf"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/render-d64.json",
+      "sha256": "d118eb736b5bb5b8cbfe55056a6b3b50d667067b3279278c0366933f61b2da35"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/shape-judge-d64.txt",
+      "sha256": "593dc86f441801b8423a73045082f86432da55a6bda1590414856f56d70ba2e5"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/torso-d64.stl",
+      "sha256": "6dc3075960119fa9a134a3edb5fa5e3b00dcf028f94ea9c7de5b92daee2191d4"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/vest-body-d64-pre.stl",
+      "sha256": "c02c4db154592d2017bdff26fe19f8ef76007f635f7c36f272797ce2538e694c"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d64/vest-body-d64.stl",
+      "sha256": "c02c4db154592d2017bdff26fe19f8ef76007f635f7c36f272797ce2538e694c"
+    },
+    {
+      "path": "leluverse/self/journal/2026-12-17-h1-59-phase-8d64-collar.md",
+      "sha256": "f812c8ad66b405a35595624f552119b65d59a91c6f6234756f128ba4d1abe1fd"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+ "job": "P201 pendant emblem affine fit (partial, failed quality checks)",
+ "crop_mm": [
+  -6.6,
+  6.6,
+  8.4,
+  24.4
+ ],
+ "mask": "HSV V>105 S>85 H80..165, comps>200 px",
+ "params": {
+  "H": 8.869,
+  "W": 4.982,
+  "R": 4.529,
+  "yc": 4.808,
+  "t": 0.505,
+  "affine_half_crop_px": [
+   23.521,
+   0.14,
+   0.092,
+   -23.537,
+   171.252,
+   374.035
+  ]
+ },
+ "front_mm": {
+  "H": 8.867,
+  "W": 4.98,
+  "R": 4.527,
+  "yc": 4.806,
+  "t": 0.467,
+  "R_over_W": 0.909,
+  "note": "affine in photo pixels is nearly identity in front mm; values not reliable due fit failure"
+ },
+ "checks": {
+  "photo_fit_IoU": 0.5928,
+  "photo_fit_max_boundary_px": 214.0,
+  "crossings_inside_sides": 2,
+  "circle_bottom_below_base_mm": 0.279,
+  "required_IoU": 0.9,
+  "required_max_boundary_px": 3,
+  "pass": false
+ },
+ "why_failed": "Photo mask contains extra strokes (inner diagonals from mid-axis to base corners and outer bell/wing curves) plus glare, so the 5-shape model (straight triangle + vertical + circle) cannot reach IoU 0.90. Fit also converged to a local minimum with a too-small H and large R.",
+ "clock": "Session exceeded 5-minute visible clock; stopped per instruction and committed fitted numbers + overlay only. No mesh rebuild."
+}

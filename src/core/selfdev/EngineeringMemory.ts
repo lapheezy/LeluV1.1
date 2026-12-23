@@ -14,7 +14,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 
 export type EngineeringMemoryKind =
   | "attempt"
@@ -54,9 +54,11 @@ export function normalizeTopic(text: string): string {
 export default class EngineeringMemory {
   private static instance: EngineeringMemory | null = null;
   private entries: EngineeringMemoryEntry[];
+  private unsaved: EngineeringMemoryEntry[] = [];
 
   private constructor() {
-    this.entries = KvStore.getInstance().get<EngineeringMemoryEntry[]>(KEY) ?? [];
+    this.entries = MediatedStore.getInstance().get<EngineeringMemoryEntry[]>(KEY) ?? [];
+    this.unsaved = [];
   }
 
   public static getInstance(): EngineeringMemory {
@@ -66,11 +68,13 @@ export default class EngineeringMemory {
     return EngineeringMemory.instance;
   }
 
-  private persist(): void {
+  private persist(): boolean {
     try {
-      KvStore.getInstance().set(KEY, this.entries);
+      MediatedStore.getInstance().set(KEY, this.entries);
+      return true;
     } catch {
       // best-effort
+      return false;
     }
   }
 
@@ -81,7 +85,10 @@ export default class EngineeringMemory {
       timestamp: Date.now(),
     };
     this.entries = [entry, ...this.entries].slice(0, MAX_ENTRIES);
-    this.persist();
+    const persisted = this.persist();
+    if (!persisted) {
+      this.unsaved.push(entry);
+    }
     return entry;
   }
 
@@ -123,6 +130,11 @@ export default class EngineeringMemory {
 
   public clear(): void {
     this.entries = [];
+    this.unsaved = [];
     this.persist();
+  }
+
+  public getUnsaved(): EngineeringMemoryEntry[] {
+    return [...this.unsaved];
   }
 }

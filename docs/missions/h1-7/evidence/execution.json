@@ -1,0 +1,174 @@
+{
+ "mission": "H1.7",
+ "workPackages": [
+  "WP04 authority and execution",
+  "WP06 autonomous test engineering"
+ ],
+ "generatedAt": "2026-12-02T19:52:07.549Z",
+ "pid": 8442,
+ "objective": {
+  "selectedId": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+  "title": "Centralize localStorage access for ChatPanel",
+  "authoredBy": "lelu:engineer (objective) + her persistence-bypass detector (measurement annex)",
+  "text": "Replace direct window.localStorage calls in ChatPanel with the project's Persistence service, adding a wrapper method and updating related logic.\n\nYOUR OWN DETECTOR, RE-RUN AGAINST THE WORKING TREE AFTER YOUR CHANGE: the persistence-bypass finding persistence-bypass@src/og/components/universe/ChatPanel.tsx still reports 3 direct storage call(s):\nsrc/og/components/universe/ChatPanel.tsx:284 — return window.localStorage.getItem(draftKey) ?? \"\";\nsrc/og/components/universe/ChatPanel.tsx:288 — if (input) window.localStorage.setItem(draftKey, input);\nsrc/og/components/universe/ChatPanel.tsx:289 — else window.localStorage.removeItem(draftKey);\nYour own acceptance criterion says direct window.localStorage calls are replaced and drafts persist. Continue the work until your detector reports none of these sites, keep the draft behaviour identical, and extend your test so it fails if a direct call returns.",
+  "acceptance": [
+   "ChatPanel renders without errors in test environment",
+   "Thread messages persist across reloads via Persistence service",
+   "No console warnings about direct storage access",
+   "All existing ChatPanel tests still pass"
+  ],
+  "selectionDigest": "8bb563b8d1e8122d9e31e23a245986ae0b14f76f9bcd1a2e5af30101582d5d9e",
+  "chosenAt": "2026-12-02T19:33:47.288Z",
+  "discoveryEvidence": "docs/missions/h1-7/evidence/discovery.json"
+ },
+ "authority": {
+  "principal": "lelu:internal-engineering",
+  "principalStatus": {
+   "installed": true,
+   "principalId": "lelu:internal-engineering",
+   "issuedAt": 1796237799159,
+   "paths": [
+    "src/",
+    "tests/",
+    "plugins/",
+    "scripts/",
+    "docs/"
+   ]
+  },
+  "preflight": {
+   "ready": true,
+   "reason": "Authorized by the internal engineering principal (lelu:internal-engineering), installed 2026-12-02T18:56:39.159Z over src/, tests/, plugins/, scripts/, docs/."
+  },
+  "consequential": {
+   "allowed": false,
+   "reason": "L5+ consequential acts can only be authorized by a verified human principal. The internal engineering principal never covers them."
+  },
+  "storeInstalled": true,
+  "applyRequested": true
+ },
+ "run": {
+  "runId": "internal-mx6jjdq1-o3uawl",
+  "status": "awaiting-approval",
+  "summary": "Verified 1 file(s) in an isolated copy; application needs an authorized apply.real-project.",
+  "failure": null,
+  "provider": "Groq",
+  "model": "openai/gpt-oss-120b",
+  "revisions": 1,
+  "filesInspected": [
+   "src/og/components/universe/ChatPanel.tsx",
+   "tests/chat-panel-persistence.test.ts"
+  ],
+  "filesChanged": [
+   "src/og/components/universe/ChatPanel.tsx"
+  ],
+  "checks": [
+   {
+    "name": "syntax",
+    "ok": true,
+    "exitCode": 0,
+    "detail": "exit 0 in 0ms"
+   },
+   {
+    "name": "test",
+    "ok": true,
+    "exitCode": 0,
+    "detail": "passed in 2541ms"
+   },
+   {
+    "name": "typecheck",
+    "ok": true,
+    "exitCode": 0,
+    "detail": "exit 0 in 35205ms"
+   },
+   {
+    "name": "syntax",
+    "ok": true,
+    "exitCode": 0,
+    "detail": "exit 0 in 1261ms"
+   },
+   {
+    "name": "test",
+    "ok": true,
+    "exitCode": 0,
+    "detail": "passed in 2096ms"
+   },
+   {
+    "name": "typecheck",
+    "ok": true,
+    "exitCode": 0,
+    "detail": "exit 0 in 35602ms"
+   }
+  ],
+  "diff": [
+   "modified src/og/components/universe/ChatPanel.tsx +3/-3"
+  ],
+  "baseHashes": {
+   "src/og/components/universe/ChatPanel.tsx": "d98f8fc6d14a5b17c904d8ff03ed24bd47b542765d33f92aee066e88945cda6b"
+  },
+  "replies": [
+   {
+    "purpose": "selection",
+    "ok": true,
+    "model": "openai/gpt-oss-120b",
+    "finishReason": "stop",
+    "chars": 936,
+    "error": null
+   },
+   {
+    "purpose": "implementation",
+    "ok": true,
+    "model": "openai/gpt-oss-120b",
+    "finishReason": "stop",
+    "chars": 2630,
+    "error": null
+   },
+   {
+    "purpose": "revision",
+    "ok": true,
+    "model": "openai/gpt-oss-120b",
+    "finishReason": "stop",
+    "chars": 1045,
+    "error": null
+   }
+  ],
+  "attribution": [
+   "lelu-tool-execution: objective.received",
+   "lelu-tool-execution: workspace.copy",
+   "lelu-tool-execution: repository.inspected",
+   "lelu-reasoning: objective.analysed",
+   "lelu-tool-execution: source.read",
+   "lelu-reasoning: change.proposed",
+   "automated-validation: change.rejected",
+   "automated-validation: check.syntax",
+   "automated-validation: check.test",
+   "automated-validation: check.typecheck",
+   "lelu-reasoning: failure.read",
+   "lelu-reasoning: change.revised",
+   "lelu-tool-execution: change.restaged",
+   "automated-validation: check.syntax",
+   "automated-validation: check.test",
+   "automated-validation: check.typecheck",
+   "lelu-tool-execution: diff.produced",
+   "human-approval: approval.requested"
+  ],
+  "durationMs": 86341,
+  "persisted": ".lelu-runtime/h1-7/engineering/runs/internal-mx6jjdq1-o3uawl.json"
+ },
+ "application": {
+  "status": "completed",
+  "ok": true,
+  "detail": "Applied 1 file(s) from run internal-mx6jjdq1-o3uawl and read each one back: src/og/components/universe/ChatPanel.tsx. Backups are in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-7/engineering/backups/internal-mx6jjdq1-o3uawl.",
+  "data": null,
+  "lease": {
+   "agentId": null,
+   "capabilities": [
+    "plan.compose",
+    "execute.project-write"
+   ],
+   "expiresAt": "2026-12-02T20:02:07.522Z",
+   "ttlMs": 599990
+  }
+ },
+ "journalRecorded": true,
+ "journalError": null
+}

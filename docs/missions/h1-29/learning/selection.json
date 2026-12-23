@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-08T13:17:02.203Z",
+ "attempts": [
+  {
+   "attempt": 1,
+   "ok": true,
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "durationMs": 4372,
+   "chars": 367,
+   "usage": {
+    "promptTokens": 498,
+    "completionTokens": 78
+   },
+   "text": "{\"selected\":\"A2\",\"reason\":\"A cut-off verdict re-plans with a smaller step budget and a different prompt, and the evidence trail then says the reply was truncated when it was not.\",\"hypothesis\":\"Modify the cutOff() function to correctly count braces in JSON strings and ensure that it does not mistakenly count braces inside JSON objects as part of the reply length.\"}",
+   "error": null
+  }
+ ],
+ "selection": {
+  "selected": "A2",
+  "reason": "A cut-off verdict re-plans with a smaller step budget and a different prompt, and the evidence trail then says the reply was truncated when it was not.",
+  "hypothesis": "Modify the cutOff() function to correctly count braces in JSON strings and ensure that it does not mistakenly count braces inside JSON objects as part of the reply length."
+ },
+ "candidate": "A2",
+ "router": [
+  {
+   "at": "2026-12-08T13:17:02.202Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 4372,
+   "chars": 367,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

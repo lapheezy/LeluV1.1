@@ -1,0 +1,90 @@
+{
+ "at": "2026-12-08T11:17:54.486Z",
+ "candidate": {
+  "id": "A1",
+  "title": "A trailing newline is counted as an added line",
+  "defect": "plugins/lineDiff.ts: split() turns a trailing newline into a final empty element, so every diff of a newline-terminated file reports a phantom added line and unifiedPatch emits a phantom blank context line.",
+  "why": "Every applied change records addedLines/removedLines from this function. A phantom +1 on every file makes the record of what a change did wrong in the same way for every change, including the evidence a reviewer checks.",
+  "instruction": "A trailing newline ends the last line; it does not create an empty line. Drop only that artefact, and keep blank lines that are inside the file.",
+  "acceptance": "lineChangeCounts(\"a\\nb\", \"a\\nb\\n\") is {0,0}, a blank line inside a file is still a line, and a one-line edit produces \"@@ -1,3 +1,3 @@\" for a 3-line file.",
+  "evidence": {
+   "id": "E1",
+   "line": "plugins/lineDiff.ts:29 — probe: lineChangeCounts(\"a\\nb\", \"a\\nb\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}; lineChangeCounts(\"a\", \"a\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}"
+  },
+  "anchor": {
+   "id": "A1",
+   "evidenceId": "E1",
+   "path": "plugins/lineDiff.ts",
+   "line": 29,
+   "endLine": 31,
+   "text": "function split(text: string): string[] {\n  return text.length ? text.split(\"\\n\") : [];\n}",
+   "fileDigest": "b4161b789280bc1d0844459686f0aed4912096c309b82c2fdd94d3147ca8cda1",
+   "quoted": "function split(text: string): string[] {"
+  }
+ },
+ "revision": 1,
+ "prompt": "FILE\nplugins/lineDiff.ts\n\nWHAT IS WRONG\nA trailing newline ends the last line; it does not create an empty line. Drop only that artefact, and keep blank lines that are inside the file.\n\nTHE EXACT LINES TO REPLACE (29..31 of 140, marked >>>)\n      17 | \n      18 | type Op = { kind: \" \" | \"-\" | \"+\"; line: string };\n      19 | \n      20 | /**\n      21 |  * Above this many cells (middle-of-A lines × middle-of-B lines) the LCS\n      22 |  * table is not built and the middle is reported as one replaced block —\n      23 |  * still exact about which lines differ, only coarser. 4M cells = 16 MB.\n      24 |  */\n      25 | const MAX_LCS_CELLS = 4_000_000;\n      26 | const CONTEXT = 3;\n      27 | const MAX_PATCH_CHARS = 8000;\n      28 | \n>>>   29 | function split(text: string): string[] {\n>>>   30 |   return text.length ? text.split(\"\\n\") : [];\n>>>   31 | }\n      32 | \n      33 | function edits(a: string[], b: string[]): Op[] {\n      34 |   let start = 0;\n      35 |   while (start < a.length && start < b.length && a[start] === b[start]) start += 1;\n      36 |   let endA = a.length;\n      37 |   let endB = b.length;\n      38 |   while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {\n      39 |     endA -= 1;\n      40 |     endB -= 1;\n      41 |   }\n      42 |   const ops: Op[] = a.slice(0, start).map((line) => ({ kind: \" \", line }));\n      43 |   const midA = a.slice(start, endA);\n\nIT IS ACCEPTED WHEN\nlineChangeCounts(\"a\\nb\", \"a\\nb\\n\") is {0,0}, a blank line inside a file is still a line, and a one-line edit produces \"@@ -1,3 +1,3 @@\" for a 3-line file.\n\nTASK\nWrite the code that replaces lines 29-31 of plugins/lineDiff.ts.\nReturn ONLY the replacement code. Do not return the surrounding window.\nDo not write line numbers, a diff, a patch header or markdown fences.\nEvery name you use must already exist in the file or be imported by it; an import that does not exist is a failed change.\nKeep the replacement under 4000 characters.\n\nYOUR REPLACEMENT:",
+ "attempts": [
+  {
+   "attempt": 1,
+   "ok": true,
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "durationMs": 2250,
+   "chars": 119,
+   "usage": {
+    "promptTokens": 678,
+    "completionTokens": 31
+   },
+   "finishReason": "stop",
+   "truncated": false,
+   "text": "```typescript\nfunction split(text: string): string[] {\n  return text.split(\"\\n\").filter(line => line.length > 0);\n}\n```",
+   "error": null
+  }
+ ],
+ "acceptedAttempt": 1,
+ "replacement": "function split(text: string): string[] {\n  return text.split(\"\\n\").filter(line => line.length > 0);\n}\n",
+ "copyId": "h28c-A1-r1-613fe1e2",
+ "copyDigest": "bc4cb2ca1c0b40ded7c7883d1c33518875e866a678d40c7e937feb8a52f3e5a0",
+ "anchors": [
+  {
+   "id": "A1",
+   "evidenceId": "E1",
+   "path": "plugins/lineDiff.ts",
+   "line": 29,
+   "endLine": 31,
+   "fileDigest": "b4161b789280bc1d0844459686f0aed4912096c309b82c2fdd94d3147ca8cda1"
+  }
+ ],
+ "router": [
+  {
+   "at": "2026-12-08T11:17:52.233Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 5306,
+   "chars": 366,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T11:17:54.485Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 2250,
+   "chars": 119,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

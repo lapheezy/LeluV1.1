@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 506" width="800" height="506" role="img" aria-label="Rear elevation read card">
+  <rect width="800" height="506" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="34" letter-spacing="2">REAR ELEVATION</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Back plate, four screws in a cross pattern, four skin</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">contacts and the gasket land.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-pad-length</text>
+  <text x="294" y="288" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">16.8 mm ±0.2</text>
+  <text x="44" y="322" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-pad-width</text>
+  <text x="294" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">8 mm ±0.2</text>
+  <text x="44" y="356" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-fastener-size</text>
+  <text x="294" y="356" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">mm (not measured)</text>
+  <text x="44" y="406" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">6 part callout(s) on the full sheet</text>
+  <text x="44" y="446" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: pendant-elevation-rear.svg</text></g>
+  <text x="44" y="482" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

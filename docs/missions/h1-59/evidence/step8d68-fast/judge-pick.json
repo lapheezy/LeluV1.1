@@ -1,0 +1,19 @@
+{
+ "pick": "B",
+ "candidate_name": "B-full-patch-z440",
+ "mirror_error_before_mm": 48.303,
+ "mirror_error_after_mm": 8.898,
+ "reasons": [
+  "From straight above, B shows two full-length outer shoulder/side-wing lines that mirror about x=0 and join the chest and back continuously; the blocky left region and its missing opposite shoulder are gone.",
+  "B replaces the whole faulty shoulder/side-wing region up to z=440 mm (more complete coverage than A at z=430 mm) and keeps the accepted upper crown above it.",
+  "B is a valid one-piece solid: watertight true, 1 component, genus 30 (30 holes), zero-area triangles 0, bounds 468 x 230.76 x 570.55 mm unchanged.",
+  "Mirror error drops from 48.303 mm max / 6.036 mm mean before to 8.898 mm max / 1.274 mm mean after; both candidates reach the same 8.898 mm because the remaining mismatch is at asymmetric hole/bead cutouts, not the outer shoulder lines.",
+  "Top view overlay shows teal overlap on both shoulder lines; remaining red/green is inside the band at the asymmetric hole loops."
+ ],
+ "concerns": [
+  "Residual 8.898 mm outline mirror error comes from asymmetric hole openings/bead rims still visible in the top silhouette; the hole pattern itself must stay asymmetric per the accepted D65 loops.",
+  "Hole openings create notches at the upper band; if Heru wants the entire silhouette including hole notches to mirror exactly, hole loops would need symmetric placement, which would change the accepted 30-loop pattern.",
+  "A and B look almost the same in the low-res top view; B is preferred only for more complete region replacement through z=440."
+ ],
+ "judge": "shape judge via strong free model lane; existing LE LU Designer+Fashion role"
+}

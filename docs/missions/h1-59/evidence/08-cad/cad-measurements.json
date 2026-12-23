@@ -1,0 +1,118 @@
+{
+  "parameters": {
+    "length": 60.0,
+    "width": 40.0,
+    "height": 20.0,
+    "hole_diameter": 16.0,
+    "fillet_radius": 4.0
+  },
+  "measured_from_step": {
+    "valid": true,
+    "volume_mm3": 43704.071053,
+    "surface_area_mm2": 9238.371579,
+    "solid_count": 1,
+    "face_count": 11,
+    "edge_count": 27,
+    "bounding_box": {
+      "min_mm": [
+        -30.0,
+        -20.0,
+        -10.0
+      ],
+      "max_mm": [
+        30.0,
+        20.0,
+        10.0
+      ],
+      "size_mm": [
+        60.0,
+        40.0,
+        20.0
+      ]
+    },
+    "cylindrical_faces": [
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "axis_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "area_mm2": 125.663706
+      },
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "axis_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "area_mm2": 125.663706
+      },
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "axis_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "area_mm2": 125.663706
+      },
+      {
+        "radius_mm": 4.0,
+        "diameter_mm": 8.0,
+        "axis_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "area_mm2": 125.663706
+      },
+      {
+        "radius_mm": 8.0,
+        "diameter_mm": 16.0,
+        "axis_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "area_mm2": 1005.309649
+      }
+    ]
+  },
+  "measured_from_stl": {
+    "volume_mm3": 43705.333683,
+    "watertight": true,
+    "body_count": 1,
+    "triangle_count": 1032,
+    "bounding_box_size_mm": [
+      60.0,
+      40.0,
+      20.0
+    ]
+  },
+  "measured_hole_diameter_mm": 16.0,
+  "checks": {
+    "step_valid": true,
+    "step_volume_matches_model": true,
+    "hole_diameter_matches_request": true,
+    "stl_watertight": true,
+    "stl_volume_within_1pct": true
+  },
+  "files": [
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/exports/bracket.step",
+      "bytes": 35411,
+      "sha256": "b2a63944d31a420d0a3d0d4383b90033a08ac6db063a455be15afb560535dac7"
+    },
+    {
+      "path": ".lelu-engineering/projects/h1-59-evidence/exports/bracket.stl",
+      "bytes": 51684,
+      "sha256": "9819d49865c7d0ab34d76f9238730182628c3bb0e6f10023a4925d0aabd8ac47"
+    }
+  ],
+  "report_path": "measurements/bracket-cad.json"
+}

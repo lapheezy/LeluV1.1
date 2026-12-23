@@ -1,0 +1,319 @@
+{
+ "mission": "h1-8",
+ "runs": [
+  {
+   "runId": "internal-mx6l9gg5-u4kje7",
+   "status": "failed",
+   "revisions": 3,
+   "filesChanged": [
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+   ],
+   "checks": [
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": true,
+     "detail": "passed in 3977ms"
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 38048ms"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 1052ms"
+    },
+    {
+     "name": "test",
+     "ok": true,
+     "detail": "passed in 1528ms"
+    },
+    {
+     "name": "typecheck",
+     "ok": false,
+     "detail": "\u001b[96msrc/app/scene/genesis/chat/thread/ThreadStage.tsx\u001b[0m:\u001b[93m22\u001b[0m:\u001b[93m1\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS6133: \u001b[0m'MediatedStore' is declared but its value is never read. | \u001b[7m22\u001b[0m import MediatedStore from \"../../../../../core/persistence/MediatedStore\"; | \u001b[7m  \u001b[0m \u001b[91m~~~~~~~~~~~~~~~~~~~~~"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 961ms"
+    },
+    {
+     "name": "test",
+     "ok": true,
+     "detail": "passed in 1592ms"
+    },
+    {
+     "name": "typecheck",
+     "ok": false,
+     "detail": "\u001b[96msrc/app/scene/genesis/chat/thread/ThreadStage.tsx\u001b[0m:\u001b[93m22\u001b[0m:\u001b[93m1\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS6133: \u001b[0m'MediatedStore' is declared but its value is never read. | \u001b[7m22\u001b[0m import MediatedStore from \"../../../../../core/persistence/MediatedStore\"; | \u001b[7m  \u001b[0m \u001b[91m~~~~~~~~~~~~~~~~~~~~~"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 952ms"
+    },
+    {
+     "name": "test",
+     "ok": true,
+     "detail": "passed in 1274ms"
+    },
+    {
+     "name": "typecheck",
+     "ok": false,
+     "detail": "\u001b[96msrc/app/scene/genesis/chat/thread/ThreadStage.tsx\u001b[0m:\u001b[93m51\u001b[0m:\u001b[93m7\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS6133: \u001b[0m'_mediatedStore' is declared but its value is never read. | \u001b[7m51\u001b[0m const _mediatedStore = MediatedStore.getInstance(); | \u001b[7m  \u001b[0m \u001b[91m      ~~~~~~~~~~~~~~\u001b[0m | Found 1 error in"
+    }
+   ],
+   "summary": "The change did not pass its checks after 3 revision(s): typecheck, typecheck, typecheck.",
+   "refusals": [
+    "Edit 1 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).",
+    "Edit 1 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 2 times (it must match exactly once)."
+   ],
+   "excludedTests": [],
+   "replies": [
+    {
+     "purpose": "selection",
+     "chars": 771
+    },
+    {
+     "purpose": "implementation",
+     "chars": 1067
+    },
+    {
+     "purpose": "revision",
+     "chars": 664
+    },
+    {
+     "purpose": "revision",
+     "chars": 726
+    },
+    {
+     "purpose": "revision",
+     "chars": 775
+    }
+   ]
+  },
+  {
+   "runId": "internal-mx6lgwrz-xkbxzl",
+   "status": "failed",
+   "revisions": 3,
+   "filesChanged": [],
+   "checks": [
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": false,
+     "detail": "No relevant test file was identified or created \u2014 zero tests ran."
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 42093ms"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": false,
+     "detail": "No relevant test file was identified or created \u2014 zero tests ran."
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 34241ms"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": false,
+     "detail": "No relevant test file was identified or created \u2014 zero tests ran."
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 31808ms"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": false,
+     "detail": "No relevant test file was identified or created \u2014 zero tests ran."
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 34171ms"
+    }
+   ],
+   "summary": "The change did not pass its checks after 3 revision(s): test, test, test, test.",
+   "refusals": [
+    "Edit 2 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).",
+    "Edit 2 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).",
+    "Edit 2 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).",
+    "Edit 2 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once)."
+   ],
+   "excludedTests": [],
+   "replies": [
+    {
+     "purpose": "selection",
+     "chars": 962
+    },
+    {
+     "purpose": "implementation",
+     "chars": 2583
+    },
+    {
+     "purpose": "revision",
+     "chars": 1305
+    },
+    {
+     "purpose": "revision",
+     "chars": 1231
+    },
+    {
+     "purpose": "revision",
+     "chars": 1197
+    }
+   ]
+  },
+  {
+   "runId": "internal-mx6ll59u-4znvmj",
+   "status": "failed",
+   "revisions": 2,
+   "filesChanged": [],
+   "checks": [
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": false,
+     "detail": "No relevant test file was identified or created \u2014 zero tests ran."
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 38984ms"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": false,
+     "detail": "No relevant test file was identified or created \u2014 zero tests ran."
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 30713ms"
+    },
+    {
+     "name": "syntax",
+     "ok": true,
+     "detail": "exit 0 in 0ms"
+    },
+    {
+     "name": "test",
+     "ok": false,
+     "detail": "No relevant test file was identified or created \u2014 zero tests ran."
+    },
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "exit 0 in 30941ms"
+    }
+   ],
+   "summary": "The revision could not be generated: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 196382, Requested 4760. Please try again in 8m13.344s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were",
+   "refusals": [
+    "Edit 2 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).\nThe closest real lines in src/app/scene/genesis/chat/thread/ThreadStage.tsx are:\n  line 457: const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined",
+    "Edit 3 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text matches 0 times (it must match exactly once).\nThe closest real lines in src/app/scene/genesis/chat/thread/ThreadStage.tsx are:\n  line 483: const [fx, setFx] = useState<\"full\" | \"light\" | \"auto\">(() => ((typeof localStorage ",
+    "Edit 2 on src/app/scene/genesis/chat/thread/ThreadStage.tsx: the search text starts or ends in the middle of a line, so it would replace only part of that line and leave the rest of it to guesswork. The search must cover whole lines: begin at the start of a line (indentation is fine) and end at the "
+   ],
+   "excludedTests": [],
+   "replies": [
+    {
+     "purpose": "selection",
+     "chars": 962
+    },
+    {
+     "purpose": "implementation",
+     "chars": 1979
+    },
+    {
+     "purpose": "revision",
+     "chars": 1837
+    },
+    {
+     "purpose": "revision",
+     "chars": 1443
+    },
+    {
+     "purpose": "revision",
+     "chars": 0
+    }
+   ]
+  },
+  {
+   "runId": "internal-mx6lp1d6-zq96t6",
+   "status": "blocked",
+   "revisions": 0,
+   "filesChanged": [],
+   "checks": [],
+   "summary": "L\u00c9LU's reasoning could not produce a change: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197923, Requested 4796. Please try again in 19m34.608s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credentia",
+   "refusals": [],
+   "excludedTests": [],
+   "replies": [
+    {
+     "purpose": "selection",
+     "chars": 962
+    },
+    {
+     "purpose": "implementation",
+     "chars": 0
+    }
+   ]
+  },
+  {
+   "runId": "internal-mx6lq4qd-gx7i68",
+   "status": "failed",
+   "revisions": 0,
+   "filesChanged": [],
+   "checks": [],
+   "summary": "L\u00c9LU's reasoning could not run: Groq replied 404: The model `llama-3.1-8b-instant` does not exist or you do not have access to it.",
+   "refusals": [],
+   "excludedTests": [],
+   "replies": [
+    {
+     "purpose": "selection",
+     "chars": 0
+    }
+   ]
+  }
+ ]
+}

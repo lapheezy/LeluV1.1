@@ -1,0 +1,52 @@
+{
+  "id": "h1-12-engineering-completion",
+  "title": "Prove your own change, or say exactly why you could not",
+  "why": "H1.11 recovered 35 line edits from a truncated reply and applied all of them. This mission asked whether they were correct, and they were not: the applier is faithful (all 35 are single-line ranges; forward and reverse application give a byte-identical 646-line file), but six of them replace the wrong line, delete the declarations the component needs, and leave the blocks they opened orphaned. Two full runs, four checks each, ended in the same syntax and typecheck failures. Recording that honestly is the point: a change is not engineering until it is proven, and a failure that is measured is worth more than a claim that is not.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "record",
+      "title": "Read the run record before believing any summary",
+      "kind": "note",
+      "why": "Every call keeps prompt, text, finishReason, usage and a classified outcome. status 'failed' with checks syntax+typecheck false means nothing reached the repository, whatever the session line said."
+    },
+    {
+      "id": "replay",
+      "title": "Replay the recovered edits without spending inference",
+      "kind": "tsx",
+      "script": "scripts/h1-12/replay-salvaged-edits.ts",
+      "args": [],
+      "why": "Salvages the edits from a recorded reply, applies them forward and backwards against a git-show of the base file, and parses both. Measured on 2026-12-03: byte-identical, so the applier is not the cause, and esbuild reports the duplicate variantId that her line targeting created."
+    },
+    {
+      "id": "inspect",
+      "title": "Ask yourself what each edit does before asking anyone else",
+      "kind": "tsx",
+      "script": "scripts/h1-12/inspect-edits.ts",
+      "args": [],
+      "why": "Shows every recovered edit beside the line it actually replaced and records the answer verbatim in docs/missions/h1-12/evidence/self-inspection.json. On 2026-12-03 the answer named no wrong edit and repeated the false premise that the bypass was 'direct calls to the MediatedStore'."
+    },
+    {
+      "id": "implement",
+      "title": "Run the implementation through the governed workflow",
+      "kind": "tsx",
+      "script": "scripts/h1-12/session.ts",
+      "args": ["--stage=implement"],
+      "why": "Checks syntax, the relevant node:test file and typecheck after every reply; a change that fails them never reaches the repository. Revisions receive the real failure text and the lines the checks named."
+    },
+    {
+      "id": "tests",
+      "title": "Execute the tests the run itself created",
+      "kind": "tsx",
+      "script": "scripts/h1-12/session.ts",
+      "args": ["--stage=tests"],
+      "why": "Zero executed tests is never green, and a test file that only asserts the new implementation's internal shape does not count."
+    },
+    {
+      "id": "scope",
+      "title": "When a single reply cannot be correct, change one line, not seventy",
+      "kind": "note",
+      "why": "Measured twice: a 3B model asked to rewrite a 70-line region of a 646-line component returns the same broken answer at temperature 0, and three revisions cannot repair it. The objective that survives is one edit per reply, each one parseable on its own."
+    }
+  ]
+}

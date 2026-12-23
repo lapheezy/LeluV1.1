@@ -1,0 +1,63 @@
+{
+ "job": "D108 front gel panel from mask signed distance field",
+ "clock_start": "2026-12-20T13:16:13Z",
+ "mask": {
+  "file": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+  "upscale": 8,
+  "px_mm_at_full": 0.69231,
+  "sdf": "distanceTransform inside - outside, mm; Gaussian blur sigma 4 mm (about 8 mm smoothing)",
+  "sigma_mm": 8.0,
+  "level_set_mm": 0.5
+ },
+ "level_set": {
+  "outer_contours": 3,
+  "holes_before_cleanup": 14,
+  "holes_kept": 14,
+  "holes_dropped": []
+ },
+ "geometry": {
+  "width_mm": 405.0,
+  "height_mm": 538.72,
+  "depth_mm": 12.0,
+  "thickness_mm": 12.0,
+  "lip_radius_mm": 6.0,
+  "holes": 14,
+  "dropped_debris_faces": 292,
+  "surface_grid_mm": 1.5
+ },
+ "mesh": {
+  "watertight": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 218540,
+  "volume_mm3": 844900.2,
+  "bounds_min": [
+   -202.5,
+   0.0,
+   -6.0
+  ],
+  "bounds_max": [
+   202.5,
+   538.72,
+   6.0
+  ]
+ },
+ "saved_component_count": 1,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  538.72,
+  12.0
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d108-vest-sdf/vest-front-d108.stl",
+ "stl_sha256": "761e1126a85defe6be63986de697fb54396e99b7c7334e34ba9ef5c910bfc8d6",
+ "stl_bytes": 10927084,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d108-vest-sdf/D108-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d108-vest-sdf/D108-vest-front-vs-reference.png",
+  "zoom": "docs/missions/h1-59/evidence/step8d108-vest-sdf/D108-zoom-neck-lip.png"
+ },
+ "seconds": 149.0
+}

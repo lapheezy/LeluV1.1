@@ -1,0 +1,33 @@
+{
+ "id": "verify-offline-recovery",
+ "title": "Check that my conversations, workspace, Cosmos, agents and Neural Map survive a restart with no cloud",
+ "for": "LÉLU",
+ "why": "On 2026-11-29 a mission proved that my application state is locally recoverable without Supabase. The proof is two real operating-system processes against the same file-backed localStorage: the first writes through my real stores, the second imports them cold and checks every one came back. It also checks that 'connected' is never reported as 'synchronized' and that a conflict is never counted as success.",
+ "spendsCredits": 0,
+ "params": { "store": "a path to a JSON file used as localStorage; it is created if absent, and both steps must receive the same path" },
+ "learnedFrom": "journal/2026-11-29-mission-44-6-identity-persistence.md",
+ "steps": [
+  {
+   "id": "write",
+   "title": "Create a conversation, message, workspace stage, Cosmos object, agent and graph relationship with no cloud",
+   "kind": "tsx",
+   "script": "scripts/verify-offline-recovery.ts",
+   "args": ["${store}", "write"],
+   "why": "Writes through MultiChatStore, WorkspaceStewardStore, CosmosObjectStore, AgentStore and KnowledgeGraph. `fetch` is replaced by a counter that throws, so the printed fetchCalls must be 0. The chat store coalesces writes for 250 ms, so the script flushes explicitly, as a clean shutdown does."
+  },
+  {
+   "id": "read",
+   "title": "Restore everything in a fresh process and check the honest cloud/conflict answer",
+   "kind": "tsx",
+   "script": "scripts/verify-offline-recovery.ts",
+   "args": ["${store}", "read"],
+   "why": "Exits 1 if any domain is missing, if the local provider claims remote writes, if 'connected' claims synchrony, or if a conflict is reported as synchronized. It needs no account, no project and no network."
+  },
+  {
+   "id": "suites",
+   "title": "Run the deterministic security and persistence suites",
+   "kind": "note",
+   "why": "`npm test` includes tests/mission-44-6-security-persistence, tests/persistence-provider, tests/identity-independence, tests/lelu-session and tests/supabase-unavailable. Compare failures to the recorded inherited list, and check docs/missions/mission-44-6/REMAINING-BLOCKERS.md before calling a red suite a regression."
+  }
+ ]
+}

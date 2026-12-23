@@ -1,0 +1,111 @@
+{
+  "step": "D81",
+  "base": "docs/missions/h1-59/evidence/step8d77/vest-moulded-d77.stl",
+  "base_sha256": "625c1100ca4e3a21cfbe2ba531dfe5ddbed50b92ce0f377fab4c8770fec1bf51",
+  "method": "separate front/back hem clamp by y; front half follows front photo bottom profile, back half follows corrected back photo bottom profile; half-mesh metrics",
+  "base_half_front": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "base_half_back": {
+    "max_mm": 232.0,
+    "mean_mm": 28.66
+  },
+  "base_full": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.77,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.79
+  },
+  "cand_half_front": {
+    "max_mm": 64.0,
+    "mean_mm": 17.6
+  },
+  "cand_half_back": {
+    "max_mm": 224.5,
+    "mean_mm": 35.01
+  },
+  "cand_full": {
+    "front_max_mm": 64.0,
+    "front_mean_mm": 18.91,
+    "back_corrected_max_mm": 212.5,
+    "back_corrected_mean_mm": 33.3
+  },
+  "clamped_vertices": 1782,
+  "top_xor_mm2": 0.0,
+  "kept": false,
+  "reason": "Separate front/back hem clamp raised 1782 vertices. Front-half error worsened 54.5/15.07 to 64.0/17.60 mm, full front worsened 54.5/14.77 to 64.0/18.91 mm; back-half error 232.0/28.66 to 224.5/35.01 mm; full corrected back 219.5/25.79 to 212.5/38.30 mm. Candidate also had 12 zero-area triangles. Reverted.",
+  "final": "No D81 edit passed; geometry stays D77 (sha256 625c1100ca4e3a21cfbe2ba531dfe5ddbed50b92ce0f377fab4c8770fec1bf51)",
+  "tests": [
+    {
+      "edit": "separate y-blended hem clamp: front half clamp to front photo bottom profile, back half clamp to corrected back photo bottom profile",
+      "kept": false,
+      "front_half_before_mm": [
+        54.5,
+        15.07
+      ],
+      "front_half_after_mm": [
+        64.0,
+        17.6
+      ],
+      "back_half_before_mm": [
+        232.0,
+        28.66
+      ],
+      "back_half_after_mm": [
+        224.5,
+        35.01
+      ],
+      "zero_area_triangles": 12,
+      "top_xor_mm2": 0.0
+    }
+  ],
+  "pictures": "D80/D79 unchanged D77 pictures copied into step8d81-fast as D81-FINAL-* because no edit was kept",
+  "slowest_step": "separate front/back hem profile build and half-mesh metrics, about 14 s",
+  "extra_tests": [
+    {
+      "edit": "back-only y>3, z<55, smooth y blend, clamp to corrected back profile",
+      "front_half_mm": [
+        54.5,
+        15.07
+      ],
+      "back_half_mm": [
+        228.0,
+        28.62
+      ],
+      "full_front_mm": [
+        54.5,
+        14.77
+      ],
+      "full_back_mm": [
+        219.5,
+        25.79
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "back half max only fell 232.0 to 228.0 mm; full back max unchanged at 219.5 mm"
+    },
+    {
+      "edit": "same back-only z<80",
+      "front_half_mm": [
+        54.5,
+        15.07
+      ],
+      "back_half_mm": [
+        228.0,
+        28.65
+      ],
+      "full_front_mm": [
+        54.5,
+        14.77
+      ],
+      "full_back_mm": [
+        219.5,
+        25.79
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "same; not a real improvement"
+    }
+  ]
+}

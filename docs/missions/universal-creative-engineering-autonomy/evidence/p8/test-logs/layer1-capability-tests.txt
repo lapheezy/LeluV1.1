@@ -1,0 +1,67 @@
+[perf] APP_START @ 1602ms
+✔ a garment is an assembly of components with stable ids (183.173486ms)
+✔ a textile change alters no geometry (112.356274ms)
+✔ placing, floating, moving and rotating do not change identity (96.871544ms)
+✔ detaching a sleeve extracts real geometry and does not corrupt the parent (108.252013ms)
+✔ a component cannot be attached to an incompatible object (101.464642ms)
+✔ taking an object out of the cosmos keeps it and can be undone (99.396823ms)
+✔ state survives a reload with identity, geometry and relationships (96.488035ms)
+✔ an ambiguous reference is refused, never guessed (95.877651ms)
+✔ a duplicate has its own identity and does not share components (126.646978ms)
+✔ only an explicit delete destroys a record (79.779047ms)
+✔ patterns and product templates produce checkable parametric geometry (28.378002ms)
+✔ exports are written and re-parsed successfully (99.43778ms)
+✔ object operations never touch the network (134.302448ms)
+✔ tool calls are validated before they execute (0.789551ms)
+✔ chain mass calculation matches expected values (2.046278ms)
+[perf] APP_START @ 1403ms
+OK   [3:01:41 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:01:42 AM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [3:01:42 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":12,"toolSchemaBytes":11409,"totalBytes":15580,"estimatedTokens":3895,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","references_search","creative_inspect"]}
+OK   [3:01:42 AM] [ProviderResolver] Tool couture_design -> ok
+  metadata: {"tool":"couture_design","ok":true,"round":1}
+OK   [3:01:42 AM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":19,"activeProvider":"scripted"}
+OK   [3:01:42 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:01:42 AM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [3:01:42 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":12,"toolSchemaBytes":11409,"totalBytes":15580,"estimatedTokens":3895,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","references_search","creative_inspect"]}
+OK   [3:01:42 AM] [ProviderResolver] Tool sandbox_read -> failed
+  metadata: {"tool":"sandbox_read","ok":false,"round":1}
+OK   [3:01:42 AM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":20,"activeProvider":"scripted"}
+✔ every registered tool carries non-empty capability-family metadata (2.940295ms)
+✔ template scopes fit each job; no template gets everything (3.137033ms)
+✔ creative.build describes and profiles all nine builders (0.541139ms)
+✔ tools.catalog returns structured, scoped metadata through the real dispatcher (22.80879ms)
+✔ scope filters offered schemas and request hints without leaking engineering tools (25.921511ms)
+✔ real dispatch executes in-scope tools with structured results (17.045075ms)
+✔ out-of-scope dispatch is refused for a narrow agent, in-scope goes through, and approval cannot lift scope (1.21629ms)
+✔ request capabilityScope travels through ProviderResolver into offered schemas and dispatch (35.145926ms)
+✔ forge.approve stays gated and cannot be lifted by an agent scope (0.609905ms)
+[perf] APP_START @ 1258ms
+✔ fashion variation tool chains three variants through the real dispatcher and writes real files (24.53502ms)
+✔ jewellery variation tool chains three variants through the real dispatcher and writes real files (12.367804ms)
+✔ flagship product and variant tools run through the real dispatcher and keep the product identity (18.359733ms)
+✔ new families reach only fitting agent scopes and hints offer the new tools (11.3339ms)
+✔ out-of-scope calls to the new tools are refused through the real dispatcher, even with an approval id (3.268575ms)
+✔ templates copy the new scopes to agents (0.343401ms)
+[perf] APP_START @ 1316ms
+✔ projects A and B isolate their objects, run records and saved files (25.991901ms)
+✔ refused and invalid tools write no file and leave no half-saved object (3.130452ms)
+✔ a filesystem failure records a failed run and leaves no creative object (2.89401ms)
+✔ existing stores carry projectId links (2.789561ms)
+✔ studio.create records projectId and refuses an unknown project before saving (1.616386ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8749.244933

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Contact detail">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  
+  
+  
+  <g><rect x="70" y="180" width="580" height="360" fill="rgba(255,255,255,0.02)" stroke="rgba(232,228,220,0.12)"/><line x1="70" y1="409" x2="650" y2="409" stroke="rgba(232,228,220,0.18)" stroke-width="0.8"/><g><circle cx="75" cy="340" r="39" fill="url(#copper)" stroke="#f3d0b3" stroke-width="1.2"/>
+        <circle cx="75" cy="340" r="21.450000000000003" fill="#f0c9a4"/>
+        <circle cx="75" cy="340" r="7.800000000000001" fill="#2a150c"/>
+        <line x1="75" y1="379" x2="75" y2="409" stroke="rgba(232,228,220,0.28)" stroke-width="0.7" stroke-dasharray="2 3"/><circle cx="270" cy="340" r="39" fill="url(#copper)" stroke="#f3d0b3" stroke-width="1.2"/>
+        <circle cx="270" cy="340" r="21.450000000000003" fill="#f0c9a4"/>
+        <circle cx="270" cy="340" r="7.800000000000001" fill="#2a150c"/>
+        <line x1="270" y1="379" x2="270" y2="409" stroke="rgba(232,228,220,0.28)" stroke-width="0.7" stroke-dasharray="2 3"/><circle cx="465" cy="340" r="39" fill="url(#copper)" stroke="#f3d0b3" stroke-width="1.2"/>
+        <circle cx="465" cy="340" r="21.450000000000003" fill="#f0c9a4"/>
+        <circle cx="465" cy="340" r="7.800000000000001" fill="#2a150c"/>
+        <line x1="465" y1="379" x2="465" y2="409" stroke="rgba(232,228,220,0.28)" stroke-width="0.7" stroke-dasharray="2 3"/></g>
+  
+  <g><line x1="285.6" y1="324.4" x2="582" y2="211" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="285.6" cy="324.4" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  </g><g><line x1="75" y1="379" x2="-100.5" y2="499" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="75" cy="379" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  </g></g>
+  
+  
+</svg>

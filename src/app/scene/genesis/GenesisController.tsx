@@ -40,6 +40,7 @@ import GenesisWorkspace
 
 import GenesisNavigator
   from "./GenesisNavigator";
+import { phoneBudgetActive } from "./phoneBudget";
 
 export default function GenesisController() {
 
@@ -56,9 +57,14 @@ export default function GenesisController() {
       <GenesisWorkspace navigator={navigator} />
       <GenesisCameraController navigator={navigator} />
 
-      <Suspense fallback={null}>
-        <CosmosLayer />
-      </Suspense>
+      {/* Phone budget: the deep-cosmos entity/room/user-object layer is
+          dropped on a phone-sized measured device. The main cosmos (stars,
+          aurora, backdrop, Core, worlds) stays in GenesisRenderer. */}
+      {!phoneBudgetActive() && (
+        <Suspense fallback={null}>
+          <CosmosLayer />
+        </Suspense>
+      )}
 
       {/* LÉLU-composed environment + 3D objects (interface orchestration) */}
       <Suspense fallback={null}>

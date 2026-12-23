@@ -1,0 +1,72 @@
+{
+  "id": "h1-40-checkers-and-drawings",
+  "title": "Check a package against its own drawings, and prove each check can fail",
+  "why": "A table and a drawing drift apart silently. A bore grows to 1.8 mm in section 2 while the sheet still draws 1.6 mm; a bill gains a part no step installs; a test quotes 100 N and names nothing that carries it. None of that is visible by reading either file. This playbook turns each of those into a rule that returns findings, proves the rule fails on a deliberately broken copy, and only then trusts it on the real tree.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "model",
+      "title": "Make the sheet a data model, not markup",
+      "kind": "note",
+      "why": "Each sheet declares its id, view, file, the dimension ids it draws and the part callouts it carries, in src/core/projects/flagship/spec/PendantDrawings.ts. The renderer draws from that list and prints its table from the same list, and it throws when a leader has no row or a row has no leader. That is what makes 'the table matches the sheet' checkable instead of a promise."
+    },
+    {
+      "id": "rules",
+      "title": "Write the eight rules as pure functions",
+      "kind": "note",
+      "why": "src/core/projects/flagship/DrawingChecks.ts: drawing-to-table, bom-to-assembly, counts, evidence-classes, unsupported-measurements, missing-tolerances, electrical, structural. Each takes the package and the sheets and returns findings with a rule name, a place and a problem. No rule reads a file and no rule prints: that is what lets a test break a copy and assert the finding."
+    },
+    {
+      "id": "prove",
+      "title": "Break a copy, then run the same rule on the real tree",
+      "kind": "note",
+      "why": "tests/h1-40-checkers.test.ts does both for every rule: structuredClone the package, break one thing (a bogus dimension id, a missing step, a quantity, an observed label, a plan, a tolerance, a current, a force with no part), assert the rule reports it by name, then assert the real package is clean. A check you have never seen fail is a check you cannot trust."
+    },
+    {
+      "id": "fix",
+      "title": "Fix the source, never the rule",
+      "kind": "note",
+      "why": "When a rule fires on the real package, the package is wrong. This pass found vest blocks naming hardware instead of part refs, runtime figures that ignored an unstated 80 percent usable-cell allowance, eleven force figures with no owner, a soldered ring in the bill and a brazed ring in the component, and a 10 mm plate that cannot make a 9.5 mm deep shell. Each was fixed in the spec, and the rule stayed as it was."
+    },
+    {
+      "id": "sheets",
+      "title": "Generate the sheets, then look at every one",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-pendant-drawings.mts",
+      "why": "Writes the side, rear, band section, cavity section, point detail, bail detail and exploded sheets. Then rasterise each SVG at 2000 px and open it: labels legible, leaders ending on drawn features, nothing clipped, tables clear of the drawing. Three sheets failed that look on the first render and were relaid out."
+    },
+    {
+      "id": "gallery",
+      "title": "Build the gallery, and open it before anything else",
+      "kind": "tsx",
+      "script": "scripts/h1-38/build-gallery.mts",
+      "why": "Writes evidence/gallery/pendant-sheets.svg and vest-sheets.svg: every current sheet in package order with its file name under it, built from the sheet model so it cannot show a file that no longer exists. The SVGs embed the PNGs as data, because the rasteriser will not follow a relative path. Then rasterise them at 2000 px and open them: one picture that says whether the package is complete."
+    },
+    {
+      "id": "packages",
+      "title": "Regenerate the documents and read the gate",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-packages.mts",
+      "why": "Writes the mass column, the rollup, the tolerance stacks and the price check into both packages. The 'Validated' line is the gate: 0 blocker and 0 major. If it rose, a rule found something real."
+    },
+    {
+      "id": "price",
+      "title": "Verify one price component and say which part is a guess",
+      "kind": "note",
+      "why": "A custom part is material plus work. Cite the material source and date, show the arithmetic from the source figure to the line, and keep the line's basis as estimate unless every component is verified. For the frame: 137.2 g blank of C110 at US$10.85/lb, at the RBA rate of 0.6494, is A$5.05; the machining stays an estimate."
+    },
+    {
+      "id": "tests",
+      "title": "Check the test plan the same way",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-packages.mts",
+      "why": "src/core/projects/flagship/TestChecks.ts holds four rules: acceptance is a number with a tolerance and a unit, coverage runs both ways (every proof exists, every critical dimension and every stack is proved), status is honest (a pass cites a file that exists, a blocked row cites a blocker that is open), and every row names a step that carries it. tests/h1-41-testplan.test.ts breaks a copy for each. Plan rows live in spec/testplans.ts."
+    },
+    {
+      "id": "gate",
+      "title": "Run the checks that cover the change",
+      "kind": "note",
+      "why": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/h1-40-checkers.test.ts tests/h1-39-repairs.test.ts tests/h1-38-specification.test.ts tests/self-awareness.test.ts. Commit locally; pushing needs the owner's word."
+    }
+  ]
+}

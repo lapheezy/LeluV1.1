@@ -1,0 +1,45 @@
+{
+  "mission": "universal-creative-engineering-autonomy",
+  "piece": "P0",
+  "base_commit": "d92ec0c6b9cedf209b175d9b7c0549190faf9e92",
+  "base_branch": "integration/m16-3-wp05-reconciliation",
+  "work_branch": "mission/universal-creative-engineering-autonomy",
+  "preflight_worktree_clean": true,
+  "environment": {
+    "node": "v24.22.1",
+    "npm": "11.19.1",
+    "python3": "3.12.3",
+    "cpus": 4,
+    "ram_total": "15Gi",
+    "gpu": false
+  },
+  "checks": {
+    "npm_ci": { "exit_code": 0, "log": "npm-ci.txt" },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exit_code": 2,
+      "error_count": 9,
+      "files": [
+        "src/core/projects/flagship/Specification.ts",
+        "src/core/projects/flagship/TestChecks.ts",
+        "src/core/projects/flagship/spec/PendantSpecification.ts"
+      ],
+      "log": "typecheck.txt"
+    },
+    "tests": {
+      "command": "npm test",
+      "exit_code": 1,
+      "tests": 4186,
+      "suites": 45,
+      "pass": 4138,
+      "fail": 15,
+      "cancelled": 0,
+      "skipped": 33,
+      "todo": 0,
+      "duration_ms": 665515.938879,
+      "log": "test.txt",
+      "log_bytes": 793073,
+      "exit_file": "test-exit.txt"
+    }
+  }
+}

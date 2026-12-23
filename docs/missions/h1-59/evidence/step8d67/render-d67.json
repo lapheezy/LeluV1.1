@@ -1,0 +1,121 @@
+{
+  "step": "D67",
+  "model": "one-piece moulded vest (single closed body, D65 shell + 30 beads fused)",
+  "px_per_mm": 4.0,
+  "closeup_px_per_mm": 4.0,
+  "outline_mark": "none",
+  "hole_mark": "none",
+  "source_sha256": {
+    "d67_stl": "bd237500e11c54b454116d7787670c9040ff996c06604bacd0d4e8facdc72c49"
+  },
+  "bead_face_colour_rule": "D67 face centroid within 1.8 mm of a D65 bead vertex -> gold; else green gel",
+  "bead_gold_faces": 99439,
+  "gel_faces": 123959,
+  "pictures": [
+    {
+      "file": "docs/missions/h1-59/evidence/step8d67/pics/step8d67-model-front.png",
+      "bytes": 1076847,
+      "sha256": "d574bb3b258a37401a71b9c848acfa16167c07af7358e16ac36274bc739c4b16",
+      "view": "front",
+      "camera": {
+        "forward": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "right": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "docs/missions/h1-59/evidence/step8d67/pics/step8d67-model-back.png",
+      "bytes": 1044041,
+      "sha256": "3ae7ebbd6b46368fcc89dde504f5ca05d52ddfc5345777b2710a1cb114083cec",
+      "view": "back",
+      "camera": {
+        "forward": [
+          -0.0,
+          -1.0,
+          -0.0
+        ],
+        "right": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "docs/missions/h1-59/evidence/step8d67/pics/step8d67-model-three-quarter.png",
+      "bytes": 1160536,
+      "sha256": "75ae73775f714ed64fc691838a16963371717b2c00844620ab63afc1eb967422",
+      "view": "three-quarter",
+      "camera": {
+        "forward": [
+          -0.565,
+          0.807,
+          -0.174
+        ],
+        "right": [
+          0.819,
+          0.574,
+          -0.0
+        ],
+        "up": [
+          -0.1,
+          0.142,
+          0.985
+        ]
+      }
+    },
+    {
+      "file": "docs/missions/h1-59/evidence/step8d67/pics/step8d67-closeup-f07-merged.png",
+      "bytes": 331460,
+      "sha256": "291597125f5aeae1c64ed046211135003f60b483f12a3e92b69ed8297844a2d2",
+      "view": "closeup-F07",
+      "px_per_mm": 4.0,
+      "center_x": -105.86,
+      "center_z": 324.75,
+      "panel_px": [
+        1100,
+        850
+      ],
+      "camera": {
+        "forward": [
+          -0.366,
+          0.907,
+          -0.208
+        ],
+        "right": [
+          0.927,
+          0.375,
+          -0.0
+        ],
+        "up": [
+          -0.078,
+          0.193,
+          0.978
+        ]
+      }
+    },
+    {
+      "file": "docs/missions/h1-59/evidence/step8d67/pics/step8d67-drawing-sheet.png",
+      "bytes": 563254,
+      "sha256": "949da86993cf11cca396cd2b793a5e2cf32d9124529f21a1901d3bf21f582164",
+      "view": "drawing-sheet"
+    }
+  ]
+}

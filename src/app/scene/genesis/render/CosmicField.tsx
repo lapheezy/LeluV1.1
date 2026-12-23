@@ -35,6 +35,7 @@ import {
 
 import { useGenesisScene } from "../useGenesisScene";
 import { mobile } from "../qualityLimits";
+import { phoneBudgetActive } from "../phoneBudget";
 
 interface ParticleSeed {
   radius: number;
@@ -189,6 +190,7 @@ export default function CosmicField() {
    * loop reads live values directly.
    */
   const { getLiveUniverse, engineRuntime } = useGenesisScene("CosmicField");
+  const low = phoneBudgetActive();
   const field = useRef<Group>(null);
   const constellation = useRef<Group>(null);
   const electromagnetic = useRef<Group>(null);
@@ -290,7 +292,7 @@ export default function CosmicField() {
     return { geometry, material, position };
   }, [particleSeeds]);
 
-  const lightningSeeds = useMemo(createLightning, []);
+  const lightningSeeds = useMemo(() => (phoneBudgetActive() ? [] : createLightning()), []);
   // Initial value only: it seeds the first scale of the static rings. The
   // live value is read per frame, so nothing here needs to re-render.
   const initialCosmic = getLiveUniverse().celestial.cosmicEnergy;
@@ -311,6 +313,19 @@ export default function CosmicField() {
       fragmentShader: nebulaFragmentShader,
     })),
     [],
+  );
+
+  useEffect(
+    () => () => {
+      cloud.geometry.dispose();
+      cloud.material.dispose();
+      nebulaMaterials.forEach((material) => material.dispose());
+      lightningSeeds.forEach(({ line }) => {
+        line.geometry.dispose();
+        (line.material as LineBasicMaterial).dispose();
+      });
+    },
+    [cloud, nebulaMaterials, lightningSeeds],
   );
 
   useFrame((_, delta) => {
@@ -422,17 +437,17 @@ export default function CosmicField() {
   return (
     <group ref={field} name="ActiveCosmicVisualField" renderOrder={4}>
       <group ref={constellation} name="AstrologyConstellations">
-        {ringSeeds.slice(0, 2).map((seed, index) => (
+        {!low && ringSeeds.slice(0, 2).map((seed, index) => (
           <mesh key={`zodiac-${index}`} rotation={[seed.tilt, index * 0.31, index * 0.52]} userData={{ baseOpacity: 0.2 }}>
-            <torusGeometry args={[(seed.radius + 0.28) * NODE_SCALE, 0.006, 8, 112]} />
+            <torusGeometry args={[(seed.radius + 0.28) * NODE_SCALE, 0.006, 6, 40]} />
             <meshBasicMaterial color={index % 2 === 0 ? "#ffd778" : "#8bdcff"} transparent opacity={0.2} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         ))}
-        {Array.from({ length: 8 }, (_, index) => {
+        {!low && Array.from({ length: 8 }, (_, index) => {
           const angle = index * Math.PI / 6;
           return (
             <mesh key={`zodiac-node-${index}`} position={[Math.cos(angle) * 1.9 * NODE_SCALE, Math.sin(index * 1.7) * 0.15 * NODE_SCALE, Math.sin(angle) * 1.9 * NODE_SCALE]} userData={{ baseOpacity: 0.82 }}>
-              <sphereGeometry args={[0.034 + initialCosmic * 0.024, 10, 10]} />
+              <sphereGeometry args={[0.034 + initialCosmic * 0.024, low ? 6 : 10, low ? 6 : 10]} />
               <meshBasicMaterial color="#ffe8a3" transparent opacity={0.82} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
             </mesh>
           );
@@ -442,7 +457,7 @@ export default function CosmicField() {
       <group ref={electromagnetic} name="ElectromagneticField" position={[-4.5, 1.6, -3.5]}>
         {ringSeeds.slice(0, 2).map((seed, index) => (
           <mesh key={`emf-${index}`} rotation={[Math.PI / 2 + seed.tilt, 0, index * 0.2]} userData={{ baseOpacity: 0.18 }}>
-            <torusGeometry args={[seed.radius * AURORA_RING_SCALE, 0.009, 12, 144]} />
+            <torusGeometry args={[seed.radius * AURORA_RING_SCALE, 0.009, low ? 6 : 12, low ? 48 : 144]} />
             <meshBasicMaterial color={index % 3 === 0 ? "#4ce8ff" : "#87a8ff"} transparent opacity={0.18} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         ))}
@@ -451,7 +466,7 @@ export default function CosmicField() {
       <group ref={biofield} name="BiofieldAura" position={[5.2, -1.4, -4.5]}>
         {[1].map((index) => (
           <mesh key={`aura-${index}`} rotation={[index * 0.55, index * 0.35, index * 0.8]} userData={{ baseOpacity: 0.16 - index * 0.025 }}>
-            <torusGeometry args={[(1.88 + index * 0.17) * AURORA_RING_SCALE, 0.02, 18, 144]} />
+            <torusGeometry args={[(1.88 + index * 0.17) * AURORA_RING_SCALE, 0.02, low ? 6 : 18, low ? 48 : 144]} />
             <meshBasicMaterial color={index % 2 === 0 ? "#7dffd6" : "#82cfff"} transparent opacity={0.16 - index * 0.025} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         ))}
@@ -460,7 +475,7 @@ export default function CosmicField() {
       <group ref={galaxy} name="GalaxyFractalField" position={[-2.6, -3.6, -7.5]}>
         {[1].map((index) => (
           <mesh key={`galaxy-ring-${index}`} rotation={[index * 0.62, index * 0.33, index * 0.8]} userData={{ baseOpacity: 0.15 - index * 0.022 }}>
-            <torusGeometry args={[(2.08 + index * 0.15) * AURORA_RING_SCALE, 0.024 - index * 0.003, 16, 176]} />
+            <torusGeometry args={[(2.08 + index * 0.15) * AURORA_RING_SCALE, 0.024 - index * 0.003, low ? 6 : 16, low ? 56 : 176]} />
             <meshBasicMaterial color={index % 2 === 0 ? "#76bfff" : "#d9a7ff"} transparent opacity={0.15 - index * 0.022} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         ))}
@@ -473,7 +488,7 @@ export default function CosmicField() {
                 a fragment shader that only needs a rim and some noise burns
                 fill rate for detail nothing samples. Measured as part of the
                 228k-triangle / 147-call world at 384x661. */}
-            <sphereGeometry args={[2.75, 32, 20]} />
+            <sphereGeometry args={[2.75, low ? 14 : 32, low ? 9 : 20]} />
             <primitive object={nebulaMaterials[index]} attach="material" />
           </mesh>
         ))}
@@ -482,15 +497,17 @@ export default function CosmicField() {
       <group ref={storms} name="CosmicStorms" position={[3.4, 3.2, -9]}>
         {[1].map((index) => (
           <mesh key={`storm-${index}`} rotation={[Math.PI / 2, index * 0.7, index * 0.4]} userData={{ baseOpacity: 0.2 }}>
-            <torusGeometry args={[(2.24 + index * 0.18) * AURORA_RING_SCALE, 0.024, 16, 144]} />
+            <torusGeometry args={[(2.24 + index * 0.18) * AURORA_RING_SCALE, 0.024, low ? 6 : 16, low ? 48 : 144]} />
             <meshBasicMaterial color={index === 1 ? "#ff9fdf" : "#6beaff"} transparent opacity={0.2} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         ))}
       </group>
 
-      <group ref={lightning} name="CosmicLightning">
-        {lightningSeeds.map((seed, index) => <primitive key={`bolt-${index}`} object={seed.line} />)}
-      </group>
+      {!low && (
+        <group ref={lightning} name="CosmicLightning">
+          {lightningSeeds.map((seed, index) => <primitive key={`bolt-${index}`} object={seed.line} />)}
+        </group>
+      )}
 
       <group ref={particles} name="EnergyParticles">
         <points geometry={cloud.geometry} frustumCulled={false} raycast={() => null}>
@@ -498,7 +515,7 @@ export default function CosmicField() {
         </points>
       </group>
 
-      <group ref={glyphOrbit} name="GlyphOrbit" rotation={[0.8, 0.2, 0.4]}>
+      {!low && <group ref={glyphOrbit} name="GlyphOrbit" rotation={[0.8, 0.2, 0.4]}>
         {Array.from({ length: 6 }, (_, index) => {
           const angle = index * Math.PI / 8;
           return (
@@ -508,9 +525,9 @@ export default function CosmicField() {
             </mesh>
           );
         })}
-      </group>
+      </group>}
 
-      <group ref={humanDesign} name="HumanDesignNetwork" rotation={[0.2, 0.4, 0.1]}>
+      {!low && <group ref={humanDesign} name="HumanDesignNetwork" rotation={[0.2, 0.4, 0.1]}>
         {Array.from({ length: 6 }, (_, index) => {
           const angle = index * Math.PI * 2 / 9;
           return (
@@ -520,9 +537,9 @@ export default function CosmicField() {
             </mesh>
           );
         })}
-      </group>
+      </group>}
 
-      <group ref={creations} name="EmergentCreations">
+      {!low && <group ref={creations} name="EmergentCreations">
         {Array.from({ length: 6 }, (_, index) => {
           const angle = index * Math.PI / 4;
           return (
@@ -532,7 +549,7 @@ export default function CosmicField() {
             </mesh>
           );
         })}
-      </group>
+      </group>}
     </group>
   );
 }

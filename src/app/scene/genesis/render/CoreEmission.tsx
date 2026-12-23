@@ -18,7 +18,7 @@
  */
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -32,6 +32,7 @@ import {
 } from "three";
 
 import { useGenesisScene } from "../useGenesisScene";
+import { phoneBudgetActive } from "../phoneBudget";
 
 const PARTICLE_COUNT = 420;
 const ARC_COUNT = 14;
@@ -212,12 +213,12 @@ export default function CoreEmission() {
 
   const particles = useMemo(createParticleSystem, []);
   const arcs = useMemo(
-    () => Array.from({ length: ARC_COUNT }, (_, index) => createArc(index)),
+    () => (phoneBudgetActive() ? [] : Array.from({ length: ARC_COUNT }, (_, index) => createArc(index))),
     [],
   );
   const rings = useMemo(
     () =>
-      Array.from({ length: RING_COUNT }, (_, index) => {
+      (phoneBudgetActive() ? [] : Array.from({ length: RING_COUNT }, (_, index) => {
         const line = new Line(
           createRingGeometry(),
           new LineBasicMaterial({
@@ -235,8 +236,24 @@ export default function CoreEmission() {
           phase: index / RING_COUNT,
           speed: 0.16 + index * 0.05,
         };
-      }),
+      })),
     [],
+  );
+
+  useEffect(
+    () => () => {
+      particles.geometry.dispose();
+      particles.material.dispose();
+      arcs.forEach(({ line }) => {
+        line.geometry.dispose();
+        (line.material as LineBasicMaterial).dispose();
+      });
+      rings.forEach(({ line }) => {
+        line.geometry.dispose();
+        (line.material as LineBasicMaterial).dispose();
+      });
+    },
+    [particles, arcs, rings],
   );
 
   const white = useMemo(() => new Color("#ffffff"), []);

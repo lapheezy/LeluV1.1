@@ -239,6 +239,13 @@ export function requestCeiling(input: {
   model?: string;
   maxTokens?: number;
   limitBytes?: number;
+  /**
+   * P8: a supervised agent run where the tool schemas MUST reach the provider.
+   * The conversational Groq TPM share (10,880 B) withholds every schema before
+   * the request leaves; this profile uses the default 96,000 B ceiling instead
+   * so scoped schemas fit, while an explicit operator limit still wins above.
+   */
+  toolSchemasRequired?: boolean;
 }): BudgetCeiling {
   if (input.limitBytes && Number.isFinite(input.limitBytes) && input.limitBytes >= 4_096) {
     return { bytes: Math.floor(input.limitBytes), source: "configured", detail: "operator override" };
@@ -259,6 +266,17 @@ export function requestCeiling(input: {
       modelDetail = `${tokens} token context`;
       break;
     }
+  }
+
+  if (input.toolSchemasRequired === true) {
+    if (modelBytes !== undefined && modelBytes < DEFAULT_CEILING_BYTES) {
+      return { bytes: modelBytes, source: "model", detail: `${modelDetail} (tool-required, capped by model context)` };
+    }
+    return {
+      bytes: DEFAULT_CEILING_BYTES,
+      source: "default",
+      detail: "tool-required supervised request: default ceiling keeps scoped tool schemas",
+    };
   }
 
   if (transport !== undefined && (modelBytes === undefined || transport < modelBytes)) {
@@ -320,6 +338,8 @@ export function fitRequestBudget<
   providerOverheadBytes?: number;
   /** Set when `prompt` is already present verbatim in `messages`. */
   promptIncluded?: boolean;
+  /** P8: keep scoped tool schemas instead of applying the conversational TPM share. */
+  toolSchemasRequired?: boolean;
   /** How many of the most recent messages must survive untouched. */
   protectedTail?: number;
 }): FittedRequest<M, T> {

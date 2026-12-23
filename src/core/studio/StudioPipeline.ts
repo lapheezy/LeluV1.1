@@ -175,6 +175,7 @@ export default class StudioPipeline {
     }
 
     const stage: StudioStageRecord = {
+      projectId: input.projectId,
       phase: input.phase,
       at: Date.now(),
       ok: input.ok !== false,

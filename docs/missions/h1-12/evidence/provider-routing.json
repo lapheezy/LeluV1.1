@@ -1,0 +1,151 @@
+{
+ "mission": "H1.12",
+ "kind": "reasoning routing",
+ "at": "2026-12-03T08:31:13.959Z",
+ "policy": {
+  "policy": {
+   "order": [
+    "local",
+    "groq",
+    "openrouter"
+   ],
+   "localBaseUrl": "http://127.0.0.1:11434/v1",
+   "localModel": "qwen2.5-coder:3b",
+   "localTimeoutMs": 180000,
+   "cloudTimeoutMs": 90000,
+   "allowCloud": false
+  },
+  "providers": [
+   {
+    "backend": "local",
+    "name": "Local (on-device)",
+    "priority": 0,
+    "requiresApiKey": false,
+    "credentials": 1,
+    "inCooldown": false
+   },
+   {
+    "backend": "groq",
+    "name": "Groq",
+    "priority": 2.5,
+    "requiresApiKey": true,
+    "credentials": 3,
+    "inCooldown": false
+   },
+   {
+    "backend": "openrouter",
+    "name": "OpenRouter",
+    "priority": 2,
+    "requiresApiKey": true,
+    "credentials": 2,
+    "inCooldown": false
+   }
+  ],
+  "localModels": [
+   "qwen2.5:3b",
+   "llama3.2:3b",
+   "qwen2.5-coder:3b",
+   "qwen2.5-coder:1.5b"
+  ]
+ },
+ "ledger": [
+  {
+   "at": "2026-12-03T08:19:01.421Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 7481,
+   "chars": 385,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T08:23:05.394Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 243971,
+   "chars": 7660,
+   "finishReason": "length",
+   "truncated": true,
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T08:24:27.993Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 82591,
+   "chars": 3416,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T08:26:00.842Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 86567,
+   "chars": 678,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T08:29:49.413Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 223724,
+   "chars": 4726,
+   "finishReason": "length",
+   "truncated": true,
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  },
+  {
+   "at": "2026-12-03T08:31:08.492Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 74284,
+   "chars": 1107,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "qwen2.5-coder:3b",
+    "qwen2.5-coder:1.5b"
+   ]
+  }
+ ]
+}

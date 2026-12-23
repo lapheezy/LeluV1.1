@@ -1,0 +1,246 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "mesh",
+    "export_gate",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "mesh",
+    "operation": "export_gate",
+    "tool": {
+      "name": "trimesh+manifold3d",
+      "version": "trimesh 5.2.5, manifold3d 4.0.0",
+      "kernel": "manifold"
+    },
+    "elapsed_ms": 921.94,
+    "result": {
+      "path": "exports/bracket.stl",
+      "health": {
+        "vertices": 516,
+        "triangles": 1032,
+        "volume_mm3": 112394.144534,
+        "area_mm2": 20375.516276,
+        "watertight": true,
+        "winding_consistent": true,
+        "is_volume": true,
+        "euler_number": 0,
+        "component_count": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "manifold": true,
+        "bounding_box_size_mm": [
+          120.0,
+          60.0,
+          16.0
+        ]
+      },
+      "zero_area_triangles": 0,
+      "teeth": [
+        {
+          "view": "front",
+          "boundary": "top",
+          "span": [
+            0.0,
+            0.25
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "front",
+          "boundary": "top",
+          "span": [
+            0.25,
+            0.5
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "front",
+          "boundary": "top",
+          "span": [
+            0.5,
+            0.75
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "front",
+          "boundary": "top",
+          "span": [
+            0.75,
+            1.0
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "front",
+          "boundary": "bottom",
+          "span": [
+            0.0,
+            0.25
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "front",
+          "boundary": "bottom",
+          "span": [
+            0.25,
+            0.5
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "front",
+          "boundary": "bottom",
+          "span": [
+            0.5,
+            0.75
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "front",
+          "boundary": "bottom",
+          "span": [
+            0.75,
+            1.0
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "top",
+          "span": [
+            0.0,
+            0.25
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "top",
+          "span": [
+            0.25,
+            0.5
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "top",
+          "span": [
+            0.5,
+            0.75
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "top",
+          "span": [
+            0.75,
+            1.0
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "bottom",
+          "span": [
+            0.0,
+            0.25
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "bottom",
+          "span": [
+            0.25,
+            0.5
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "bottom",
+          "span": [
+            0.5,
+            0.75
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        },
+        {
+          "view": "right",
+          "boundary": "bottom",
+          "span": [
+            0.75,
+            1.0
+          ],
+          "max_deviation_mm": 0.0,
+          "reversals": 0,
+          "verdict": "PASS"
+        }
+      ],
+      "dest": "exports/bracket-gated.stl",
+      "verdict": "PASS",
+      "reasons": [],
+      "exported": {
+        "path": ".lelu-engineering/projects/h1-59-phase7-bracket/exports/bracket-gated.stl",
+        "bytes": 51684,
+        "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+      }
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065535-mesh-export_gate-186c35",
+      "verdict": "PASS",
+      "revision": 27,
+      "pictures": [
+        "validation/20261217T065535-mesh-export_gate-186c35/front.png",
+        "validation/20261217T065535-mesh-export_gate-186c35/3q.png",
+        "validation/20261217T065535-mesh-export_gate-186c35/diff-vs-previous.png"
+      ],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}

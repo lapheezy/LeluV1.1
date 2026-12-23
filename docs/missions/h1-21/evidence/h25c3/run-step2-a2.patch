@@ -1,0 +1,27 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -53,17 +53,15 @@
+     if (count > 0) hits.push({ file, count });
+   }
+   return hits.sort((a, b) => b.count - a.count);
+-}
+-
+-
+-export const LAB_DIR = ".lelu-lab";
+-export const LAB_STATE_DIR = path.join(LAB_DIR, "state");
++export function markerTotals(files: string[], root: string): { files: number; markers: number } {
++  const markers = markerHits(files, root).reduce((acc, hit) => acc + hit.count, 0);
++  const files = markerHits(files, root).length;
++  return { files, markers };
++  const files = markerHits(files, root).length;
+ export const EXPERIMENT_DIR = path.join(LAB_DIR, "experiments");
+-
+-const SYNC_FILE = path.join(LAB_STATE_DIR, "sync.json");
++  const markers = markerHits(files, root).reduce((acc, hit) => acc + hit.count, 0);
+ const DISCOVERY_FILE = path.join(LAB_STATE_DIR, "discoveries.json");
+-const EXPERIMENTS_FILE = path.join(LAB_STATE_DIR, "experiments.json");
+-const JOURNAL_FILE = path.join(LAB_STATE_DIR, "journal.jsonl");
++  return { files, markers };
+ const MAX_OUTPUT = 200_000;
+ 
+ /** Identity for experiment commits: this host has no configured git identity. */

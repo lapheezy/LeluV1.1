@@ -1,0 +1,145 @@
+{
+  "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+  "workflowId": "wf_deccda76",
+  "id": "eeg-pendant",
+  "title": "LÉLU EEG Sensor Pendant",
+  "massG": 58.59,
+  "wornMassG": 46.59,
+  "massUnknownMaxG": 1,
+  "requiredMassGroups": [
+    "body",
+    "chain",
+    "electronics",
+    "fixings",
+    "packaging"
+  ],
+  "engineeringMass": {
+    "lines": [
+      {
+        "ref": "PN-01",
+        "name": "Copper shell, planished",
+        "qty": 1,
+        "unitMassG": 7.99,
+        "totalG": 7.99,
+        "basis": "derived"
+      },
+      {
+        "ref": "PN-02",
+        "name": "Back plate with pad bores",
+        "qty": 1,
+        "unitMassG": 3.11,
+        "totalG": 3.11,
+        "basis": "derived"
+      },
+      {
+        "ref": "PN-03",
+        "name": "Cover glass, round, AR coated",
+        "qty": 1,
+        "unitMassG": 0.79,
+        "totalG": 0.79,
+        "basis": "derived"
+      },
+      {
+        "ref": "PN-04",
+        "name": "Round OLED, 17 mm active",
+        "qty": 1,
+        "unitMassG": 1.1,
+        "totalG": 1.1,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-05",
+        "name": "Light guide and mask",
+        "qty": 1,
+        "unitMassG": 0.4,
+        "totalG": 0.4,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-06",
+        "name": "Main board, rigid-flex",
+        "qty": 1,
+        "unitMassG": 1.9,
+        "totalG": 1.9,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-07",
+        "name": "EEG front end, ADS1299-class",
+        "qty": 1,
+        "unitMassG": 0.1,
+        "totalG": 0.1,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-08",
+        "name": "Gold-plated contact pad",
+        "qty": 4,
+        "unitMassG": 0.22,
+        "totalG": 0.88,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-09",
+        "name": "Pouch cell, 3.7 V",
+        "qty": 1,
+        "unitMassG": 1.8,
+        "totalG": 1.8,
+        "basis": "derived"
+      },
+      {
+        "ref": "PN-10",
+        "name": "Coil bail",
+        "qty": 1,
+        "unitMassG": 0.6,
+        "totalG": 0.6,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-11",
+        "name": "Cable chain",
+        "qty": 1,
+        "unitMassG": 5.6,
+        "totalG": 5.6,
+        "basis": "derived"
+      },
+      {
+        "ref": "PN-12",
+        "name": "Silicone gasket",
+        "qty": 1,
+        "unitMassG": 0.3,
+        "totalG": 0.3,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-13",
+        "name": "Magnetic latch pair",
+        "qty": 1,
+        "unitMassG": 0.5,
+        "totalG": 0.5,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-14",
+        "name": "Qi receive coil",
+        "qty": 1,
+        "unitMassG": 0.5,
+        "totalG": 0.5,
+        "basis": "estimated"
+      },
+      {
+        "ref": "PN-15",
+        "name": "Haptic micro-motor",
+        "qty": 1,
+        "unitMassG": 0.4,
+        "totalG": 0.4,
+        "basis": "estimated"
+      }
+    ],
+    "sumG": 25.97,
+    "specTotalG": 22,
+    "deltaG": 3.97,
+    "reconciled": false,
+    "note": "The bill of materials adds to 25.97 g against the specification's 22 g: a gap of 3.97 g that the parts table does not explain."
+  }
+}

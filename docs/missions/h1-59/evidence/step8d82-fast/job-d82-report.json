@@ -1,0 +1,118 @@
+{
+  "step": "D82",
+  "base": "docs/missions/h1-59/evidence/step8d77/vest-moulded-d77.stl",
+  "kept": false,
+  "final": "No D82 edit kept; geometry stays D77 (sha256 625c1100ca4e3a21cfbe2ba531dfe5ddbed50b92ce0f377fab4c8770fec1bf51)",
+  "method": "back-only smooth drip-tip length remap, target corrected back photo bottom profile, taper 85 mm, y>5 kept front unchanged",
+  "baseline_full": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.77,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.79
+  },
+  "baseline_half": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 15.07,
+    "back_half_max_mm": 232.0,
+    "back_half_mean_mm": 28.66
+  },
+  "tests": [
+    {
+      "edit": "y>5 ramp 10 dz 85 taper",
+      "front_half_mm": [
+        54.5,
+        15.07
+      ],
+      "back_half_mm": [
+        220.0,
+        25.06
+      ],
+      "full_front_mm": [
+        54.5,
+        14.77
+      ],
+      "full_back_mm": [
+        219.5,
+        25.79
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "back half max fell 232 to 220 only; full back max unchanged at 219.5 because seam vertices y<=5 still keep old low tips"
+    },
+    {
+      "edit": "y>2 ramp 3",
+      "front_half_mm": [
+        54.5,
+        15.07
+      ],
+      "back_half_mm": [
+        220.0,
+        25.06
+      ],
+      "full_front_mm": [
+        54.5,
+        14.77
+      ],
+      "full_back_mm": [
+        219.5,
+        25.79
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "same; not a lot"
+    },
+    {
+      "edit": "y>-5 ramp 8",
+      "front_half_mm": [
+        62.5,
+        16.89
+      ],
+      "back_half_mm": [
+        195.5,
+        29.09
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "front worsened"
+    },
+    {
+      "edit": "y>0 ramp 2",
+      "front_half_mm": [
+        54.5,
+        15.06
+      ],
+      "back_half_mm": [
+        220.0,
+        31.44
+      ],
+      "full_front_mm": [
+        64.5,
+        18.74
+      ],
+      "zero_area_triangles": 0,
+      "kept": false,
+      "reason": "back mean and full front worsened"
+    }
+  ],
+  "back_gap_split": {
+    "hem_z_lt_100_max_mm": 219.5,
+    "hem_rows": 198,
+    "side_and_corners_z_ge_100_max_mm": 200.5,
+    "side_and_corners_rows": 942,
+    "note": "non-hem max 200.5 mm at z~570.5 mm"
+  },
+  "top_view": {
+    "top_xor_mm2": 0.0,
+    "width_mm": 405.0,
+    "change_bbox": null
+  },
+  "topology": {
+    "genus": 30,
+    "components": 1,
+    "watertight": true,
+    "zero_area_triangles": 0
+  },
+  "pictures": "unchanged D77/D79 pictures copied into step8d82-fast as D82-FINAL-* because no edit kept",
+  "slowest_step": "two target/profile metric runs and four y-threshold variants, about 13 s per script run",
+  "clock_start": "02:08:28"
+}

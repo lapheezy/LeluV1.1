@@ -27,6 +27,7 @@ import ToolRegistry, { type ToolDefinition } from "../../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../../tools/ToolDispatcher";
 import type RouterContext from "../../router/RouterContext";
 import StudioStore, { type StudioArtifact } from "../../studio/StudioStore";
+import ProjectStore from "../../projects/ProjectStore";
 import type { DrawingSpec, VisualMedium, VisualSpec } from "../../studio/StudioTypes";
 import { ownerForTask } from "../../multichat/TurnOwnership";
 import { connectorProfiles, queryConnector, rowsToViz, type DataResult } from "../../data/PublicDataConnectors";
@@ -39,6 +40,7 @@ import { BUILDERS, BUILD_DOMAINS, builderById, builderForDomain, catalog, descri
 import type { EngineProgram } from "./EngineAssembly";
 import BrowserTool from "../../browser/BrowserTool";
 import { CAPABILITY_PROFILES, profileFor, type CapabilityProfile } from "./CapabilityProfiles";
+import { capabilityFamiliesFor, scopeAllowsFamilies } from "../../tools/CapabilityFamilies";
 
 export const VISUAL_OPEN_EVENT = "lelu-studio-open";
 
@@ -48,7 +50,20 @@ interface KitExecutor {
   run: (args: Record<string, unknown>, context: RouterContext | undefined) => Promise<ToolExecutionResult>;
 }
 
-const OBJ = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, ...(required.length ? { required } : {}) });
+const OBJ = (properties: Record<string, unknown>, required: string[] = []) => ({
+  type: "object",
+  properties: { ...properties, projectId: { type: "string", description: "Owning project id; the saved artifact records it." } },
+  ...(required.length ? { required } : {}),
+});
+
+function ownerProjectId(args: Record<string, unknown>): { ok: true; projectId?: string } | { ok: false; content: string } {
+  const projectId = s(args, "projectId");
+  if (!projectId) return { ok: true };
+  if (!ProjectStore.getInstance().get(projectId)) {
+    return { ok: false, content: `No project with id "${projectId}". Nothing was created.` };
+  }
+  return { ok: true, projectId };
+}
 const s = (args: Record<string, unknown>, k: string) => (typeof args[k] === "string" ? (args[k] as string).trim() : "");
 const EXPORT = { type: "array", items: { type: "string" }, description: "formats to write now" };
 
@@ -202,9 +217,11 @@ function latestConstruction(store: StudioStore, conversationId?: string): Studio
 }
 
 async function createVisual(medium: VisualMedium, args: Record<string, unknown>, program: Record<string, unknown>, context: RouterContext | undefined, fallbackTitle: string, extra: Partial<VisualSpec> = {}): Promise<ToolExecutionResult> {
+  const owner = ownerProjectId(args);
+  if (!owner.ok) return { ok: false, content: owner.content };
   const store = StudioStore.getInstance();
   const title = s(args, "title") || fallbackTitle;
-  const created = store.create({ kind: "visual", title, medium, program, sources: extra.sources, notes: extra.notes, links: extra.links }, { by: "lelu", conversationId: conversationOf(context) });
+  const created = store.create({ kind: "visual", title, medium, program, sources: extra.sources, notes: extra.notes, links: extra.links }, { by: "lelu", conversationId: conversationOf(context), ...(owner.projectId ? { projectId: owner.projectId } : {}) });
   if (!created.ok) return { ok: false, content: `Nothing was created: ${created.reason}.` };
   const a = created.artifact;
   announce(context, a, "created");
@@ -574,14 +591,65 @@ export const CREATIVE_KIT_EXECUTORS: KitExecutor[] = [
   },
   {
     id: "tools.catalog",
-    parameters: OBJ({ filter: { type: "string", description: "offline | no-network | browser | server | a word" } }),
-    run: async (args) => {
+    parameters: OBJ({
+      filter: { type: "string", description: "offline | no-network | browser | server | a family | a word" },
+      family: { type: "string", description: "only tools whose capability families include this family" },
+    }),
+    run: async (args, context) => {
       const f = s(args, "filter").toLowerCase();
-      const rows = Object.entries(CAPABILITY_PROFILES).filter(([id, p]) => !f
-        || (f === "offline" && p.offline) || (f === "no-network" && p.network === "none")
-        || (f === "browser" && p.runtime.includes("browser")) || (f === "server" && p.runtime.includes("server"))
-        || id.includes(f) || p.purpose.toLowerCase().includes(f));
-      return { ok: true, content: rows.map(([id, p]) => formatProfile(id, p)).join("\n"), data: Object.fromEntries(rows) };
+      const familyFilter = s(args, "family").toLowerCase();
+      const scope = context?.request?.capabilityScope;
+      // Dynamic import avoids a static cycle: ToolDispatcher imports this module's executors.
+      const { toolPermitted } = await import("../../tools/ToolDispatcher");
+      const registry = ToolRegistry.getInstance();
+      const all = registry.all().slice().sort((a, b) => a.id.localeCompare(b.id));
+      const rows = all.map((definition) => {
+        const profile = definition.profile ?? CAPABILITY_PROFILES[definition.id];
+        const families = definition.capabilityFamilies ?? capabilityFamiliesFor(definition);
+        const permitted = toolPermitted(definition.id, scope);
+        return {
+          id: definition.id,
+          name: definition.name,
+          description: definition.description,
+          category: definition.category,
+          families,
+          riskLevel: definition.riskLevel,
+          permissions: definition.permissions,
+          available: definition.available,
+          permitted,
+          hasProfile: Boolean(profile),
+          ...(profile ? { ...profile } : {}),
+        };
+      }).filter((row) => {
+        if (scope !== undefined && !scopeAllowsFamilies(row.families, scope)) return false;
+        if (familyFilter && !row.families.includes(familyFilter as never)) return false;
+        if (!f) return true;
+        return row.families.some((family) => family.includes(f))
+          || row.id.includes(f)
+          || row.name.toLowerCase().includes(f)
+          || row.description.toLowerCase().includes(f)
+          || (typeof row.purpose === "string" && row.purpose.toLowerCase().includes(f))
+          || (f === "offline" && row.offline === true)
+          || (f === "no-network" && row.network === "none")
+          || (f === "browser" && String(row.runtime ?? "").includes("browser"))
+          || (f === "server" && String(row.runtime ?? "").includes("server"));
+      });
+      const content = rows.map((row) => {
+        const profile = profileFor(row.id);
+        return profile
+          ? formatProfile(row.id, profile)
+          : `${row.id} — ${row.name}: ${row.description} [families: ${row.families.join(", ")}; permitted: ${row.permitted}]`;
+      }).join("\n");
+      return {
+        ok: true,
+        content,
+        data: {
+          scope: scope ?? null,
+          total: all.length,
+          count: rows.length,
+          tools: rows,
+        },
+      };
     },
   },
 ];
@@ -668,7 +736,7 @@ export const CREATIVE_KIT_TOOLS: ToolDefinition[] = [
   def("creative.art", "Generative Art", "Make procedural/generative artwork on the device (flow fields, circle packing, ridgelines, constellations, Truchet, trees, mosaics, orbits) — an editable SVG, exportable as PNG. Use for 'generative art', 'procedural pattern', 'make me an abstract visual', moodboard textures. No image API.", 1, ["WRITE"]),
   def("creative.diagram", "Diagram (Mermaid)", "Draw a diagram from Mermaid source or from nodes/edges: architecture, flowchart, sequence, class, ER, state, mind map, timeline, gantt. Exports .mmd, SVG, PNG.", 1, ["WRITE"]),
   def("creative.chart", "Interactive Visualization", "Build a working interactive chart (hover tooltips, legend toggles, sortable table, cited sources) from given numbers or live public data via a data connector. Exports HTML, SVG, PNG, CSV.", 1, ["WRITE"]),
-  def("creative.build", "Construct an Artifact", "Build a complete, layered, interactive artifact from validated parameters: a gear train, a bay-framed cabin, a molecular model — every part with its layer and explanation, exported as GLB and shown in the conversation.", 1, ["WRITE"]),
+  def("creative.build", "Construct an Artifact", "Build a complete, layered, interactive artifact from validated parameters. Builders: gearbox, v8, cabin, molecule, circuit, cell, fabric, furniture, garment — every part with its layer and explanation, exported as GLB and shown in the conversation.", 1, ["WRITE"]),
   def("creative.modify", "Modify a Constructed Artifact", "Change an existing construction through its own parameters, as a new revision of the same artifact: dependants are recomputed, valid keys and ranges enforced, and what changed is reported.", 1, ["WRITE"]),
   def("creative.inspect", "Explain a Constructed System", "Explain one system of an artifact from its own layer notes, part notes and steps — the same text the viewer shows, so the answer cannot drift from what is on screen.", 1, ["READ"]),
   def("creative.domains", "Construction Domains", "The builders this engine has, their domains and the words that select them.", 0, ["READ"]),
@@ -680,7 +748,7 @@ export const CREATIVE_KIT_TOOLS: ToolDefinition[] = [
   def("data.query", "Public Data Query", "Retrieve structured rows from a public no-key data source (Wikipedia, Wikidata SPARQL, Crossref, arXiv, OpenAlex, USGS earthquakes, NWS forecasts, Open-Meteo, Hacker News, GitHub releases, OpenStreetMap) with a citation.", 1, ["READ", "EXTERNAL_ACTION"]),
   def("data.sources", "Public Data Sources", "List the public data connectors with their parameters, limits, terms and last verification.", 0, ["READ"]),
   def("device.capabilities", "Device Capabilities", "What this browser/device can execute: WebGPU/WebGL2, OffscreenCanvas, Workers, WebCodecs, MediaRecorder, Web Audio, IndexedDB, File System Access, speech — and the path each creative tool will take.", 0, ["READ"]),
-  def("tools.catalog", "Tool Capability Catalog", "Every tool's profile: what it executes, inputs/outputs, where it runs, whether it works offline or needs network/credentials, limits, license, resources and fallbacks.", 0, ["READ"]),
+  def("tools.catalog", "Tool Capability Catalog", "Every registered tool with its capability families, risk, permissions and profile: what it executes, inputs/outputs, where it runs, whether it works offline or needs network/credentials, limits, license, resources and fallbacks. Scoped to the requesting agent's capability scope.", 0, ["READ"]),
 ];
 
 export function registerCreativeKitTools(): void {

@@ -1,0 +1,82 @@
+{
+  "kind": "p8-pendant-requirements",
+  "runId": "wf_42a63401",
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+  "product": "eeg-pendant",
+  "summary": "Built 7 pendant requirements from the P4 reference and product specification.",
+  "requirements": [
+    {
+      "id": "REQ-REF",
+      "text": "Use the copper bezel visible in the pendant reference; the single front photograph has no scale, so absolute mm stay unknown.",
+      "source": "P4 pendant-reference-record.json notes + measured pixels"
+    },
+    {
+      "id": "REQ-SCALE",
+      "text": "Every absolute millimetre used for design is a chosen default with its note kept; no reference measurement may be invented.",
+      "source": "pendant-spec.json fields ledger",
+      "check": "14 chosen-default fields"
+    },
+    {
+      "id": "REQ-ENVELOPE",
+      "text": "Chosen-default teardrop envelope 34 × 22 × 9.2 mm, wall 1.1 mm, copper bezel 1.6 mm, 13 params.",
+      "source": "P4 pendant-spec params + dim-bezel-width"
+    },
+    {
+      "id": "REQ-PACKAGE",
+      "text": "Deliver a flagship pendant package with spec, BOM, mass basis, dimensions (58) and drawing.",
+      "source": "P16/P7 flagship.product family eeg-pendant",
+      "check": "34 BOM lines · 34 components · 58 dimensions · 28 tests"
+    },
+    {
+      "id": "REQ-VARIANTS",
+      "text": "Deliver jewellery variations with preserved product identity and recorded lineage.",
+      "source": "P2 workshop.jewellery.variation (Copper/Second engines)"
+    },
+    {
+      "id": "REQ-3D",
+      "text": "Build a closed local 3D shell from the chosen-default envelope and export/read back STL and GLB.",
+      "source": "P8 local engineering runtime (scripts/p8-pendant-export.py)"
+    },
+    {
+      "id": "REQ-LIMITS",
+      "text": "Record open questions and limits honestly: unknown scale, no pendant STEP export, untextured GLB, shell-only mesh, medical/EEG claims not validated.",
+      "source": "P4 openQuestions + local runtime limitations"
+    }
+  ],
+  "specification": {
+    "id": "eeg-pendant",
+    "title": "LÉLU EEG Sensor Pendant",
+    "dimensions": 58,
+    "components": 34,
+    "bom": 34,
+    "tests": 28,
+    "massG": 58.59,
+    "wornMassG": 46.59,
+    "massUnknownMaxG": 1,
+    "costAud": 134.4,
+    "requiredMassGroups": [
+      "body",
+      "chain",
+      "electronics",
+      "fixings",
+      "packaging"
+    ],
+    "openQuestions": [
+      "What is the real body height? Measure the physical piece with a caliper before any metal is cut.",
+      "What does the back look like? Photograph it, because four back pads are currently an assumption.",
+      "Is the inset glass or ceramic? Test with a scratch pick and a thermal shock, or ask the maker.",
+      "How deep is the cavity? Open the back plate and measure it, or the electronics stack stays theoretical.",
+      "What is the actual mass? Weigh the piece; 46.59 g is this design's bill sum, not the original's figure.",
+      "What chain gauge and length? Measure the links and the chain on the bench.",
+      "Can a dry wall pad hold under 50 kΩ on skin? Test it on 10 subjects before committing to the electrode geometry.",
+      "Where does the radio radiate from inside a copper teardrop? Measure the antenna efficiency with the shell on.",
+      "What does the module actually contain? Photograph the open module; a port is this design's reading.",
+      "Which standard applies if it is sold as a wellness device rather than a medical one? Ask a test house and get the answer in writing."
+    ]
+  },
+  "specValidation": {
+    "ok": true,
+    "refused": false,
+    "issues": []
+  }
+}

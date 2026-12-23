@@ -1,0 +1,11 @@
+{
+  "title": "H1.58 shoulder edge guard recovery",
+  "when": "A shoulder sheet edge change must keep outline and pattern guards while lowering the ceiling.",
+  "steps": [
+    "Start from the accepted round 31 commit; carry over only the ceiling soft clamp, right hole length, and rim bead first.",
+    "Keep the sheet front-edge curve computed from the raw panel solid; store the raw solid before any panel top trim.",
+    "Trim panel top cells only in the shoulder spans below the smooth sheet edge, keeping thin neckline top lobes and checking both guard scores after each margin change.",
+    "Run ortho_measure.py and unittest test_vest_phase_b; confirm outline >= 0.9695, pattern >= 0.9467, bays 18/18, ceiling count 0.",
+    "Measure the notch metric, then open every final picture and report visual teeth separately from the metric."
+  ]
+}

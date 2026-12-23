@@ -1,0 +1,8 @@
+D85 base full-vs-back {'max_mm': 11.5, 'mean_mm': 0.43, 'bottom_max_mm': 33.75} outside outer px 2115 inside holes px 51363 edge verts 10877
+vertex map full-vs-back {'max_mm': 336.5, 'mean_mm': 1.21, 'bottom_max_mm': 73.5} outside outer px 11489 inside holes px 65153
+after outside clamp full-vs-back {'max_mm': 339.0, 'mean_mm': 1.2, 'bottom_max_mm': 72.0} outside outer px 10137 inside holes px 65355
+TOP xor 9080.3125 bbox {'x_mm': [-202.9, 202.6], 'y_mm': [-0.6, 110.1]} width 405.50010681152344 neck 54.0 cheap {'label': 'D90', 'seconds': 2.77, 'watertight': True, 'components': 1, 'triangles': 226986, 'boundary_edges': 0, 'edges_gt2': 0, 'zero_area_triangles': 342, 'genus_euler': 30.0, 'bounds_min': [-203.0, -115.63, 0.5], 'bounds_max': [202.5, 115.13, 571.05]} mirror {'mirror_max_mm': 7.407, 'mirror_mean_mm': 0.18, 'row_max_mm': 3.625, 'material_iou': 0.8844, 'outline_area_mm2': 35370.8, 'outline_bounds_mm': [-202.94, -115.69, 202.56, 115.19]}
+HALF front Base 54.5 15.07 Cand 54.5 15.07 | back Base 232.0 28.66 Cand 221.0 25.86
+FULL front {'front_max_mm': 56.0, 'front_mean_mm': 15.03} back_corr {'back_corrected_max_mm': 221.0, 'back_corrected_mean_mm': 25.99}
+OUTLINE half-vs-half 336.5 1.53 full-vs-back {'max_mm': 336.5, 'mean_mm': 1.21, 'bottom_max_mm': 73.5} outside outer px 11489 inside holes px 65153
+KEEP False front_half_ok True front_ok False elapsed 34.0

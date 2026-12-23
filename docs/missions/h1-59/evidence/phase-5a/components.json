@@ -1,0 +1,26 @@
+{
+  "source": {
+    "path": ".lelu-engineering/projects/h1-58-vest/models/vest.glb",
+    "bytes": 11138488,
+    "sha256": "705455e2ce2c009cb5a8f4eac917875d24dff62fc3d71433d9f293dfa13a2169"
+  },
+  "component_count": 125766,
+  "faces_in_largest": 810,
+  "largest_fraction": 0.0057,
+  "median_faces": 1,
+  "components_with_one_face": 120360,
+  "components_under_10_faces": 125722,
+  "triangle_count": 140918,
+  "files": [
+    {
+      "path": ".lelu-engineering/projects/h1-58-vest/observations/vest-components-front.png",
+      "bytes": 282007,
+      "sha256": "00aec1dc8dd28e755378eb32ed7829ba3223f6201f13eb59dc5c2e549b68d8b5"
+    },
+    {
+      "path": ".lelu-engineering/projects/h1-58-vest/observations/vest-components-3q.png",
+      "bytes": 281874,
+      "sha256": "ca6930ba1ba8a9d9246332334b945df7e01dde4ff6843c6589a131bb73ea7b77"
+    }
+  ]
+}

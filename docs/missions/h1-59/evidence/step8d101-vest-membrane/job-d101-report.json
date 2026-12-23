@@ -1,0 +1,233 @@
+{
+ "job": "D101 thick gel membrane vest",
+ "clock_start": "2026-12-20T00:09:39Z",
+ "geometry": {
+  "type": "single thick gel membrane with rounded hole edges + declared hardware",
+  "width_mm": 405.0,
+  "thickness_mm": 14.0,
+  "fillet_radius_mm": 7.0,
+  "bend_radius_mm": 202.5,
+  "holes": 22,
+  "drip_count": 12,
+  "hardware_bodies": 9
+ },
+ "bodies": [
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 73470,
+   "volume_mm3": 2500489.8,
+   "bounds_min": [
+    -202.5,
+    72.03,
+    -107.01
+   ],
+   "bounds_max": [
+    202.5,
+    500.0,
+    107.01
+   ],
+   "name": "gel_web"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 21647.3,
+   "bounds_min": [
+    -13.8,
+    232.2,
+    104.0
+   ],
+   "bounds_max": [
+    13.8,
+    319.8,
+    113.0
+   ],
+   "name": "sternum_module"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 12,
+   "volume_mm3": 301.0,
+   "bounds_min": [
+    -1.8,
+    249.0,
+    112.5
+   ],
+   "bounds_max": [
+    1.8,
+    287.0,
+    114.7
+   ],
+   "name": "sternum_light_bar"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 276,
+   "volume_mm3": 129.5,
+   "bounds_min": [
+    -4.9,
+    295.7,
+    112.4
+   ],
+   "bounds_max": [
+    4.9,
+    314.3,
+    113.5
+   ],
+   "name": "sternum_leaf_mark"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 15908.6,
+   "bounds_min": [
+    -159.28,
+    328.5,
+    65.3
+   ],
+   "bounds_max": [
+    -119.57,
+    371.5,
+    101.77
+   ],
+   "name": "chest_disc_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 864,
+   "volume_mm3": 1043.8,
+   "bounds_min": [
+    -154.08,
+    336.3,
+    78.23
+   ],
+   "bounds_max": [
+    -132.37,
+    363.7,
+    97.61
+   ],
+   "name": "chest_ring_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 15908.6,
+   "bounds_min": [
+    119.57,
+    328.5,
+    65.3
+   ],
+   "bounds_max": [
+    159.28,
+    371.5,
+    101.77
+   ],
+   "name": "chest_disc_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 864,
+   "volume_mm3": 1043.8,
+   "bounds_min": [
+    132.37,
+    336.3,
+    78.23
+   ],
+   "bounds_max": [
+    154.08,
+    363.7,
+    97.61
+   ],
+   "name": "chest_ring_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 9394.7,
+   "bounds_min": [
+    -199.2,
+    168.8,
+    -8.0
+   ],
+   "bounds_max": [
+    -176.8,
+    195.2,
+    8.0
+   ],
+   "name": "waist_buckle_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 9394.7,
+   "bounds_min": [
+    176.8,
+    168.8,
+    -8.0
+   ],
+   "bounds_max": [
+    199.2,
+    195.2,
+    8.0
+   ],
+   "name": "waist_buckle_R"
+  }
+ ],
+ "saved_component_count": 10,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  427.97,
+  221.71
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d101-vest-membrane/vest-membrane-d101.stl",
+ "stl_sha256": "92ab523a9c5c96c367a586de26dd76251fffc57b8b39a4d1fdad59369d1ed9e5",
+ "stl_bytes": 3830584,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d101-vest-membrane/D101-vest-front.png",
+  "three-quarter": "docs/missions/h1-59/evidence/step8d101-vest-membrane/D101-vest-three-quarter.png",
+  "top": "docs/missions/h1-59/evidence/step8d101-vest-membrane/D101-vest-top.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d101-vest-membrane/D101-vest-front-vs-reference.png"
+ },
+ "seconds": 21.97
+}

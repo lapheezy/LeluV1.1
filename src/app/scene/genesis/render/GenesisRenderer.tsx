@@ -15,13 +15,10 @@ import Cosmos from "../environment/Cosmos";
 import StarField from "../environment/stars/StarField";
 import CoreEmission from "./CoreEmission";
 import CoreOrbitalRings from "./CoreOrbitalRings";
-import LifeEvolutionVisualizer from "./LifeEvolutionVisualizer";
 import CoreMemoryVeins from "./CoreMemoryVeins";
 import CoreAtmosphere from "../systems/CoreAtmosphere";
 import CosmosPhaseLight from "../systems/CosmosPhaseLight";
-import GenesisCore from "../materials/GenesisCore";
 import CosmicField from "./CosmicField";
-import CoreToPlanet from "./CoreToPlanet";
 
 import { TestPlanet } from "./DebugPlanet";
 
@@ -29,9 +26,11 @@ import { useGenesisScene } from "../useGenesisScene";
 import SpatialLayer from "../spatial/SpatialLayer";
 import CreativeObjects3D from "../cosmos/CreativeObjects3D";
 import SpatialPortals from "../../spatial/SpatialPortals";
+import { phoneBudgetActive } from "../phoneBudget";
 
 export default function GenesisRenderer() {
   const root = useRef<Group>(null);
+  const low = phoneBudgetActive();
   const coreGroupRef = useRef<Group>(null);
   // The SCENE context, which never changes identity.
   //
@@ -78,11 +77,9 @@ export default function GenesisRenderer() {
       </group>
 
       <group ref={coreGroupRef} name="BlueGenesisCore" position={[0, 1.15, 0]}>
-        {/* Core ↔ Planet transition driven by WorldLifecycle */}
-        <CoreToPlanet coreRef={coreGroupRef} />
-        <GenesisCore>
-          <LifeEvolutionVisualizer />
-        </GenesisCore>
+        {/* The Earth surface is the visible Core body in the Genesis world.
+            The old plasma-cell shader mesh is not drawn on top of it; the
+            glow ring, orbit lines and emission keep the LÉLU Core identity. */}
         <CoreOrbitalRings />
         <CoreEmission />
         <CoreAtmosphere />
@@ -101,7 +98,7 @@ export default function GenesisRenderer() {
     {/* Creative objects render in the default Genesis world too, from the same
         store. A sibling of the rotating world (like the portal ring) so a
         garment stays where the person put it instead of orbiting the Core. */}
-    <CreativeObjects3D />
+    {!low && <CreativeObjects3D />}
 
     {/* The portal ring: the registry's identities drawn in this same canvas,
         so a portal a person or an agent created is a place in the world — not
@@ -113,7 +110,7 @@ export default function GenesisRenderer() {
         rotating parent drifts out of the view axis — measured: eleven portals
         on screen, projected up to 770px to the right of where they were
         framed. Outside that rotation the ring stays where the camera put it. */}
-    <SpatialPortals />
+    {!low && <SpatialPortals />}
     </>
   );
 }

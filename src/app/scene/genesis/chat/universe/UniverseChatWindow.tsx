@@ -31,8 +31,10 @@ import ChatMarkdown from "../ChatMarkdown";
 import StudioArtifactCards from "../../studio/StudioArtifactCards";
 import { currentActivity, subscribeActivity } from "../activityRecorder";
 import GenesisExecutionTimeline from "../../GenesisExecutionTimeline";
-import { UNIVERSE_SEND_EVENT } from "./ChatUniverse";
-import VoiceToggle from "./VoiceToggle";
+import { dispatchUniverseSend } from "./ChatUniverse";
+import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";
+import { CircularControl } from "../../../../../core/interaction";
+import { SlidersHorizontal } from "lucide-react";
 import VoiceInterim from "./VoiceInterim";
 import Model3DView from "../Model3DView";
 import SpatialSurfaces from "../SpatialSurface";
@@ -69,6 +71,7 @@ import "../stage/stage.css";
 const BoardStage = lazy(() => import("../stage/BoardStage"));
 // The making/finding environments and their Studio wiring: one lazy chunk.
 const EnvironmentStage = lazy(() => import("../stage/EnvironmentStages"));
+const ThreadStage = lazy(() => import("../thread/ThreadStage"));
 const ScenesPanel = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.ScenesPanel })));
 const VisualsPanel = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.VisualsPanel })));
 const DeckExport = lazy(() => import("../stage/EnvironmentStages").then((m) => ({ default: m.DeckExport })));
@@ -207,7 +210,8 @@ export default function UniverseChatWindow({
     const text = draft.trim();
     if (!text && attached.length === 0) return;
     if (conversation.id !== MultiChatStore.getInstance().getActiveId()) genesis.switchConversation(conversation.id);
-    window.dispatchEvent(new CustomEvent(UNIVERSE_SEND_EVENT, { detail: { text, conversationId: conversation.id, files: attached } }));
+    // Keep the words when no engine is mounted to receive them (H1.23).
+    if (!dispatchUniverseSend({ text, conversationId: conversation.id, files: attached })) return;
     setDraft("");
     setAttached([]);
   };
@@ -274,7 +278,7 @@ export default function UniverseChatWindow({
       {/* The same microphone as the Universe composer (M22.10): an open window
           replaces that composer, so without this a live voice session had no
           visible state and no stop control. */}
-      <VoiceToggle conversationId={conversation.id} />
+      <VoiceMicButton context={`chat:${conversation.id}`} showStatus />
       <button type="submit" className="lcu-send" disabled={!draft.trim() && attached.length === 0} aria-label={`Send to ${conversation.title}`}>
         Send
       </button>
@@ -332,6 +336,13 @@ export default function UniverseChatWindow({
   switch (stage) {
     case "cinematic":
       body = <CinematicStage model={model} processing={conversation.processing} />;
+      break;
+    case "thread":
+      body = (
+        <Suspense fallback={<StageLoading label="thread" />}>
+          <ThreadStage conversationId={conversation.id} messages={conversation.messages} processing={conversation.processing} transcript={thread} />
+        </Suspense>
+      );
       break;
     case "gallery":
       body = (
@@ -393,16 +404,19 @@ export default function UniverseChatWindow({
         <StageSwitcher stage={stage} onChange={setStage} counts={{ media: model.media.length, sections: model.sections.length }} />
         <span className="lcu-win-head-actions">
           {conversation.processing ? <span className="lcu-live">Active</span> : null}
-          <button
-            type="button"
-            className="lcu-win-controls-toggle"
-            aria-label="Chat controls"
-            aria-haspopup="menu"
-            aria-expanded={controlsOpen}
-            onClick={() => setControlsOpen((open) => !open)}
-          >
-            ⚙
-          </button>
+          {/* The one dial's reserved slot: navigation (and the way back to the primary Cosmos) stays one tap away inside a conversation, never over the composer. */}
+          <span className="lelu-module-nav-slot" data-lelu-nav-slot style={{ width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }} />
+          {/* The shared circular control (Freebuff's interaction system), opening this window's own controls. */}
+          <CircularControl
+            label="Chat controls"
+            icon={<SlidersHorizontal size={17} aria-hidden />}
+            size={38}
+            active={controlsOpen}
+            ariaHasPopup
+            ariaExpanded={controlsOpen}
+            onPress={() => setControlsOpen((open) => !open)}
+            testId="chat-window-controls"
+          />
         </span>
       </div>
       {autoNote && autoNote.stage === stage ? (

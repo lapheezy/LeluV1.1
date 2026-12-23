@@ -1,0 +1,128 @@
+[
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 405,
+  "c": 119,
+  "dur": 15.2,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 336,
+  "c": 125,
+  "dur": 9.4,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 453,
+  "c": 177,
+  "dur": 14.1,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 330,
+  "c": 144,
+  "dur": 10.6,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 269,
+  "c": 155,
+  "dur": 12.4,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 681,
+  "c": 210,
+  "dur": 18.8,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 399,
+  "c": 208,
+  "dur": 16.2,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "understand",
+  "ok": true,
+  "p": 371,
+  "c": 130,
+  "dur": 11.2,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "persistence",
+  "ok": true,
+  "p": 1147,
+  "c": 274,
+  "dur": 44.8,
+  "parsed": true,
+  "trunc": null
+ },
+ {
+  "probe": "diagnose",
+  "ok": true,
+  "p": 489,
+  "c": 344,
+  "dur": 40.5,
+  "parsed": false,
+  "trunc": false
+ },
+ {
+  "probe": "diagnose",
+  "ok": true,
+  "p": 511,
+  "c": 463,
+  "dur": 47.5,
+  "parsed": false,
+  "trunc": false
+ },
+ {
+  "probe": "diagnose",
+  "ok": true,
+  "p": 982,
+  "c": 352,
+  "dur": 44.1,
+  "parsed": true,
+  "trunc": false
+ },
+ {
+  "probe": "edit",
+  "ok": true,
+  "p": 1716,
+  "c": 346,
+  "dur": 25.5,
+  "parsed": false,
+  "trunc": false
+ },
+ {
+  "probe": "edit",
+  "ok": true,
+  "p": 1778,
+  "c": 227,
+  "dur": 17.0,
+  "parsed": true,
+  "trunc": false
+ }
+]

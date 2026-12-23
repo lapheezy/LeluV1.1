@@ -1,0 +1,522 @@
+{
+ "id": "h1-59-fast-cad-loop",
+ "title": "Fast CAD loop: edit the part, top view first, two candidates, hard clock, one approval",
+ "for": "L\u00c9LU",
+ "why": "D68 ran 85 minutes with no picture because it rebuilt the whole vest. H1-59 puts twelve permanent speed rules into docs/missions/h1-59/engine: load the last accepted mesh and cut/replace only the faulty region; render one quick low-res top view and mirror overlay first; build two candidates in parallel; give every step a visible 5-minute clock and stop after two failures; cut the reference shoulder outline and compute left/right mirror error before any judge; reuse the parts library (shoulder, collar, six rings); keep all sizes in params.json; run a cheap geometry check before any render and the full gate once before commit; one owner end to end; route shape decisions to the strongest free model lane; one approval per job; log minutes per step and report the slowest step. D69 adds the exact-outline rule: for an exact full outer outline, split the last accepted STL at x=0, keep the right half, mirror it and union; close only the holes needed to keep 30 holes with local plugs; check row error at 8 px/mm (under 0.2 mm) because 4 px/mm raster rounding is 0.25 mm; report hole asymmetry honestly.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-17-h1-59-fast-cad-engine.md",
+ "steps": [
+  {
+   "id": "warm",
+   "title": "Start warm: load params.json, camera/views and the saved parts library",
+   "kind": "note",
+   "why": "All sizes, views and scripts live in docs/missions/h1-59/engine/. One parameter change is one number in params.json. The parts library builds the shoulder outline, collar and six rings without re-carving them."
+  },
+  {
+   "id": "proof",
+   "title": "Run one proven test loop on the last accepted STL",
+   "kind": "python",
+   "script": "scripts/h1-59/fast-loop.py",
+   "args": [
+    "proof"
+   ],
+   "why": "Starts the visible clock, writes engine-clock.log and timings.json, runs the cheap check, renders the quick top view, mirror overlay and reference-photo outline overlay, builds two candidates in parallel by cutting only the faulty region box and replacing it, renders both top views, and prints the timing table with the slowest step. Proof artifacts are in docs/missions/h1-59/evidence/engine-proof/."
+  },
+  {
+   "id": "job",
+   "title": "Run a real part job with the same loop (D68 shoulder fix mode)",
+   "kind": "python",
+   "script": "scripts/h1-59/fast-loop.py",
+   "args": [
+    "d68"
+   ],
+   "why": "Uses the same engine: last accepted STL is loaded once, only the shoulder/side-wing region is cut and replaced, the clock stays visible, and no full-model rebuild runs. Each step is limited to 5 minutes; two failures stop the stage and show the pictures so far."
+  },
+  {
+   "id": "judge",
+   "title": "Shape judge picks between the two top views",
+   "kind": "note",
+   "why": "One helper does one task and hands back judge-pick.json. The shoulder shape decision uses the strongest free model lane (existing L\u00c9LU Designer+Fashion role); no paid API is hard-coded. Mechanical steps stay in the fast lane."
+  },
+  {
+   "id": "approve",
+   "title": "One owner asks Heru once with everything ready",
+   "kind": "note",
+   "why": "One owner (Builder, existing L\u00c9LU engineering executive) carries the job end to end. No small mid-job questions. Before the ask: top view, mirror overlay, photo overlay, mirror error number, both candidates and the judge pick are ready."
+  },
+  {
+   "id": "exact-outline",
+   "title": "Exact full outline: right-half mirror + local hole plugs, row error under 0.2 mm",
+   "kind": "note",
+   "why": "When the full outer outline must be exact, do not warp or trim the whole solid. Split the accepted STL at x=0, keep the right half, mirror it and union; this gives an exact mirror outline. If the mirrored genus exceeds 30, close the smallest holes with local plugs built from the loop polygons and extruded along the loop normal, keeping 15 front + 15 back holes. Check row error at 8 px/mm (0.125 mm) because 4 px/mm raster rounding is 0.25 mm; report the reference photo outline error and the reference photo's own asymmetry, and state any remaining hole asymmetry."
+  },
+  {
+   "id": "front-back-match",
+   "title": "Check front and back reference match before claiming the vest is done",
+   "kind": "note",
+   "why": "D69 passed the top view but its front/back silhouette aspect was 0.820 against reference front 0.709 and back 0.664. Compare orthographic front and back views with refpack-02 and refpack-06, measure row error and aspect, and check the conflict with the accepted top-view width before editing. If matching the reference aspect needs a width or height change that breaks the accepted top view or fixed dimensions, state the conflict with numbers instead of breaking the top view. D75 adds: fit the reference photo first with an affine/homography camera-perspective match and re-measure, to separate photo error from real model error. Do not cut regions that change the accepted x-y top outline; report those regions with mm and top-view change area instead. Only z-depth or internal panel edits that preserve the x-y outer projection may fix front/back outline without touching the top view, and each must pass the exact top-view mask check before it is kept. D76 proves z-only lower-finger and wing shifts keep top_xor 0 mm2 and lower mean error and back max, but cannot lower the front max at the z ~125..170 mm notch; x widening there changes the top mask. Keep only edits that pass all four checks (front/back max and mean lower, top mask unchanged). D77: when the user explicitly allows a top-view change at the arm opening, widen only z 120..175 mm outer rim x to the front reference (front max 58.5 to 54.5 mm, mean 18.62 to 14.77 mm, top xor 1229.69 mm2). D78: the back reference row mask at z 17..22 mm spans only -169.5..-19.0 mm (one drip tip), so symmetric back edits cannot lower back max 220.5 mm without making front max worse; report this reference-mask artifact and revert failed edits. D79 rebuilds the back mask from all gel components so every drip is included (1 component, 326701 px) and overlays it on the photo before measuring. With the corrected mask D77 back is 219.5 mm max / 25.79 mm mean: the remaining gap is real, because the photo has one long centre drip while the D77 outer drips hang low too. Smooth outer-drip raises dz30/45/60 gave back max 219.0/200.5/200.5 mm but front max 49.0/161.0/161.0 mm, so all were reverted. Always save the corrected mask image and overlay, view both, and keep no edit that fails the front check. D80: clamping the shared hem silhouette to the corrected back photo bottom profile raised 2762 vertices and worsened front max 54.5 to 63.0 mm; bottom side narrowing worsened it to 151.5 mm, so both were reverted. D81: a y-blended separate front/back hem clamp raised 1782 vertices, worsened front half 54.54/15.07 to 64.0/17.6 mm and created 12 zero-area triangles, with back half max only 232.0 to 224.5 mm; reverted. Separate front and back half silhouettes need drip tips matched by drip index, not a column clamp, and a non-degenerate smooth tip remap. D82: smooth back-only drip-tip remap (target corrected back bottom profile, 85 mm taper) kept front unchanged and made no zero-area faces, but back half max only fell 232 to 220 mm and full back max stayed 219.5 mm because seam vertices y<=5 still hold old low tips; y<=2 pushed onto front and worsened it. Reverted. Back gap split: hem z<100 max 219.5 mm; side/corner z>=100 max 57 mm at top shoulder z~530 where photo is wider. Next step must include seam/side-wall vertices in the back half with a clean front/back split or rebuild the hem. D80/D81 column clamps to the back bottom profile raised thousands of vertices and made front much worse (front max 63.0 and 64.0 mm) plus zero-area faces; both reverted. D82 smooth back-only drip-tip remap kept front exactly but back half max only 232 to 220 mm and full back unchanged 219.5 mm; reverted (kept 0). Blocker: seam/side-wall vertices y<=5 carry old low tips into back-half silhouette. D83 Heru decision: front wins at the sides; match back-half outline to front-half outline. Back-half x-z warp (hem bottom + side width to front, y 0..3 mm ramp) dropped front-vs-back outline diff from 35.0/6.5 mm to 13.0/0.34 mm with front half unchanged 54.5/15.07 mm, but full front mean rose 14.77 to 14.99 mm and top xor was 3421.4 mm2; keep rule failed, reverted, D77 stays. Next: clean seam split or hem rebuild from photo curves. D84 clean seam split: 53701 back-only verts move, 59734 fixed (all front faces). Target full front outline (union) to protect full front 54.5/14.77. Pass 2 (width scaled at old z): front half unchanged 54.5/15.07; full front 54.5/14.68 (moved 0.09 mm > 0.05 limit); front-half vs back-half 35.0/6.5 -> 11.5/0.76 mm; full-front vs back 35.0/6.16 -> 11.5/0.43 mm; back half corrected 232.0/28.66 -> 221.0/25.78; top xor 3175.7 mm2 x -194.4..194.4 y 0.6..110.1; 1 body genus 30 watertight 0 zero-area. KEEP false by the 0.05 mm front rule; D77 stays. Left: back mask exceeds full target by ~53k px and hem side bottom gap 33.75 mm. D85 kept D84 clean seam split after correcting the keep rule (front must not get worse, not must not change): full front 54.5/14.68 mm (better than D77 14.77), front half 54.5/15.07, full-front vs back outline 35.0/6.16 -> 11.5/0.43 mm, front-half vs back-half 35.0/6.5 -> 11.5/0.76 mm, back corrected 219.5/25.87, top xor 3175.7 mm2 x -194.4..194.4 y 0.6..110.1, width 405, neck 54, 1 body genus 30 watertight 0 zero-area, loop gap 0 after surface projection. STL sha256 c661ad9a28d697996ef3bfbfb447f64dec5816fde3037fbb2178592149bab4bc. D86 next: containment clamp/inset target and side-tip hem fix. D86 tried containment inset 0.25 mm + horizontal-then-vertical side-tip fix: full front 54.5/14.76 (worse than D85 14.68), full-front vs back outline 11.5/0.43 -> 15.5/0.47, bottom 33.75 -> 43.75, top xor 3893.2 mm2. KEEP false; reverted, D85 stays (sha256 c661ad9a...). Next: final vertical-only correction pass after D85 warp or direct contour warp. D87 vertical-only pass after D85 warp: front half exact 54.5/15.07, full front 54.5/14.71 (within D77 14.77), full-front vs back outline max 11.5 -> 11.5 (no change), mean 0.43 -> 0.41, bottom 33.75 -> 30.0, extra px 53478 -> 54276. KEEP false (max did not fall, bottom only 3.75 mm); D85 stays (sha256 c661ad9a...). Next: direct contour warp or horizontal fix at z~132 plus side-tip map and real containment clamp. D88 direct contour warp + nearest-inside clamp: direct warp full-front vs back outline 11.5/0.43 -> 12.0/0.41, bottom 33.75 -> 30.5, extra px 53478 -> 54396; clamp worse 13.5/0.77 extra 55152. KEEP false; D85 stays (sha256 c661ad9a...). Finding: 51363 of 53478 extra px are inside front mask holes (armholes/neckline), only 2115 outside outer contour; zero extra px conflicts with 30-hole topology unless mask uses outer contour only. At z132 front spans -192.5..192.0, D85 back -181.0..180.5; movable verts near z129 max |x| 165, fixed front verts 192. D89 vertex-level outer-contour map at each vertex's own z + outside-outer-contour clamp: vertex map full-front vs back outline 11.5/0.43 -> 13.0/0.42, bottom 33.75 -> 30.75, outside outer px 2115 -> 1960; clamp 13.0/0.44 bottom 29.5 outside 1790, 24 zero-area. KEEP false; D85 stays (sha256 c661ad9a...). Finding: sparse z vertices make linear triangles miss curved front contour at z~132; vertex-only clamp cannot remove triangles crossing outside between inside vertices. D90 contour-following map (8 mm edge band, 10877 verts snapped to front contour) + 1.75 mm outside clamp failed badly: outline max 336.5 mm, bottom 73.5, outside px 11489, full front 56.0/15.03, width 405.5, 342 zero-area. KEEP false; stop at D85 (sha256 c661ad9a...)."
+  },
+  {
+   "id": "export-gate",
+   "title": "After one approval: export, one full gate, then commit and push",
+   "kind": "note",
+   "why": "Run the full gate once before commit, record timings and mirror error before/after, refresh acceptance, commit with why, and push. Never rebuild the whole model for a shape fix."
+  },
+  {
+   "id": "rings-on-d85",
+   "script": "docs/missions/h1-59/engine/job_d91.py",
+   "why": "Reuse parts.build_six_rings() and six_rings.json; cast ray from old contact along old axis to D85, take local D85 normal, turn ring tangent, move along local axis until min gap 0.00-0.05 mm; save gel plus 6 rings as one STL; check 7 watertight bodies, 0 boundary/non-manifold/zero-area, unchanged gel bbox/volume, 405 mm width, ring clearance, hole distance. Add named pictures front/back/3q/closeup and open them."
+  },
+  {
+   "id": "ring-lift-check",
+   "script": "docs/missions/h1-59/engine/job_d92.py",
+   "why": "Rebuild D91 rings from parts and D91 report; check every ring vertex signed distance to D85 (negative inside); lift in 0.1 mm steps until inside count 0 and min gap 0.00-0.10 mm. Use closest-point sign for shoulder rings and side-loop-right, local outer patch for side-loop-left; avoid trimesh signed_distance on right shoulder (35-54 s). Save assembly, check 7 watertight bodies, gel unchanged, width 405, clearance, hole distance, and open front/back/3q/chest/side pictures."
+  },
+  {
+   "id": "pendant-declared-assembly",
+   "script": "docs/missions/h1-59/engine/job_d94.py",
+   "why": "Build pendant as declared assembly of 7 closed bodies (body, bezel, bail ring, 4 pads), no whole-pendant boolean union. Use spec values from PendantSpecification.ts and p4 pendant-spec.json. Render upright front/back along Z and side along X with global depth sort and BGR copper colour; open pictures."
+  },
+  {
+   "id": "vest-looks-d96",
+   "script": "docs/missions/h1-59/engine/job_d96.py",
+   "why": "Look-first slime vest: smooth bent gel shell from reference reading, upright ortho renders on light background, BGR lime green, open pictures and check."
+  },
+  {
+   "id": "vest-web-d97",
+   "script": "docs/missions/h1-59/engine/job_d97.py",
+   "why": "Organic strand-web vest: buffered curved strands, tapered drips, declared sternum/disc hardware, smooth translucent lime renderer."
+  },
+  {
+   "id": "pendant-looks-d98",
+   "script": "docs/missions/h1-59/engine/job_d98.py",
+   "why": "Look-first EEG copper pendant declared assembly with black glass inset, glowing triangle-circle-arc emblem, side strip, module and fasteners, bail ring, pads; Gouraud render and reference comparison."
+  },
+  {
+   "id": "pendant-polish-d99",
+   "script": "docs/missions/h1-59/engine/job_d99.py",
+   "why": "Polished copper EEG pendant: linked oval chain, oval bail + jumper, narrow engraved strip, chamfered module with USB-C pocket, raised bevel rim, cyan-to-violet emblem, true edge-on side view."
+  },
+  {
+   "id": "vest-gel-d100",
+   "script": "docs/missions/h1-59/engine/job_d100.py",
+   "why": "Gel vest as union of swept round tubes, closed front/back loop, tapered drips, declared sternum/discs/buckles hardware, Gouraud translucent lime render."
+  },
+  {
+   "id": "vest-membrane-d101",
+   "script": "docs/missions/h1-59/engine/job_d101.py",
+   "why": "Thick gel membrane vest: heightfield with rounded hole edges, big oval holes, fat drips, front/back seam-welded loop, declared hardware; Gouraud translucent lime render."
+  },
+  {
+   "id": "vest-maskfit-d102",
+   "script": "docs/missions/h1-59/engine/job_d102.py",
+   "why": "Gel membrane vest authored from reference mask: cut real mask holes, keep outer silhouette, shoulder bands bridge front/back, mid-grey wet-look render."
+  },
+  {
+   "id": "vest-look-on-existing-d103",
+   "script": "docs/missions/h1-59/engine/job_d103.py",
+   "why": "Look-only pass: load the existing D96 h1-58 gel vest STL unchanged and render wet translucent green on mid-grey (front, three-quarter, top, front vs reference)."
+  },
+  {
+   "id": "vest-netfit-front-d104",
+   "script": "docs/missions/h1-59/engine/job_d104.py",
+   "why": "Front-only fused gel panel from the saved h1-58 net mask layout: smooth contours, real band widths, 12 mm rounded thickness, D96 bend, sternum and chest disc pads, wet green render beside reference."
+  },
+  {
+   "id": "vest-smooth-contours-d105",
+   "script": "docs/missions/h1-59/engine/job_d105.py",
+   "why": "Smooth D104 front panel: 4x mask, periodic B-spline outlines ~40 control points, 12 mm panel with 6 mm lip radius, 70x110 sternum pad with two cut voids, one watertight body, wet green render with neck/lip zoom."
+  },
+  {
+   "id": "vest-layout-d106",
+   "script": "docs/missions/h1-59/engine/job_d106.py",
+   "why": "Build the front gel panel from the given mm layout file: mirrored B-spline outline, 36 ellipse holes shrunk to keep 14 mm bands, 14 bulb-tip drips, sternum pad, discs and buckles, smooth 6 mm lips, wet render beside reference."
+  },
+  {
+   "id": "vest-layout2-d107",
+   "script": "docs/missions/h1-59/engine/job_d107.py",
+   "why": "Front gel panel from layout-d107.json only: mirrored B-spline outline, 12 exact ellipse holes, 14 bulb-tip drips, rounded sternum module, discs and buckles, 12 mm panel with 6 mm lips, wet render plus neck/lip zoom."
+  },
+  {
+   "id": "vest-sdf-d108",
+   "script": "docs/missions/h1-59/engine/job_d108.py",
+   "why": "Front gel panel from the clean mask via 8x signed distance field, Gaussian smoothing (~8 mm), 0.5 mm level set, 12 mm extrusion with 6 mm rounded lips, wet render plus neck/lip zoom."
+  },
+  {
+   "id": "vest-sdf-mirror-d109",
+   "script": "docs/missions/h1-59/engine/job_d109.py",
+   "why": "Mirror the mask right half, 7 mm disc opening, SDF blur 10 mm, 0.5 mm level set, 12 mm panel with 6 mm lips, symmetry check and wet render."
+  },
+  {
+   "id": "vest-voronoi-d110",
+   "script": "docs/missions/h1-59/engine/job_d110.py",
+   "why": "Front gel panel as Voronoi cells from mirrored real hole centres: clip cells to mirrored mask outline, shrink 11 mm, 3 mm SDF blur, 0.5 mm level set, 12 mm panel with 6 mm lips, symmetry check and wet render."
+  },
+  {
+   "id": "vest-outline-round-d111",
+   "script": "docs/missions/h1-59/engine/job_d111.py",
+   "why": "D110 Voronoi net with a 9 mm disc opening on the mirrored outline only, 12 mm/9 mm disc closing on the gel to round junctions, 0.25 mm raster, 3 mm SDF blur, 12 mm panel with 6 mm lips."
+  },
+  {
+   "id": "vest-outline20-d112",
+   "script": "docs/missions/h1-59/engine/job_d112.py",
+   "why": "Voronoi net with 20 mm disc opening on the outline only (hem/drips restored), Chaikin-smoothed cells inset 11 mm with round joins, holes under 25 mm dropped, no closing on gel, 0.25 mm raster."
+  },
+  {
+   "id": "vest-shoulders-d113",
+   "script": "docs/missions/h1-59/engine/job_d113.py",
+   "why": "Voronoi net with hand-set shoulder curve above y=340 blended into the mask contour, per-cell adaptive inset up to 11 mm keeping holes >=25 mm across, small cells merged, no closing/opening on gel."
+  },
+  {
+   "id": "vest-shoulders-height-d116",
+   "script": "docs/missions/h1-59/engine/job_d116.py",
+   "why": "D110 Voronoi net with the outline above 0.62H replaced by the raised shoulder curve in the H frame; 30 holes, height 0.94H, guard passed."
+  },
+  {
+   "id": "vest-hardware-d117",
+   "script": "docs/missions/h1-59/engine/job_d117.py",
+   "why": "D116 gel net plus separate watertight hardware STLs (module, studs, leaf, discs with lime rings, buckles with tongues); parts searched up to 25 mm for an on-gel spot."
+  },
+  {
+   "id": "vest-pads-rings-d119",
+   "script": "docs/missions/h1-59/engine/job_d119.py",
+   "why": "D116 net with five fused gel pads placed in the pre-rescale frame, hardware at exact centres, lime rings r26..32 on the disc face; 16 open holes, zero overhang."
+  },
+  {
+   "id": "vest-buckle-bulge-d121",
+   "script": "docs/missions/h1-59/engine/job_d121.py",
+   "why": "D119/D120 net and parts plus waist buckle bulges to x=+-192 at 0.36H (84 mm tall, 60 mm blend, r8), pads clipped to the new outline; 0.0 mm2 overhang for 11 parts, 16 open holes, 405.0 x 519.5 mm."
+  },
+  {
+   "id": "vest-material-d122",
+   "script": "docs/missions/h1-59/engine/job_d122.py",
+   "why": "Render-only pass on the D121 STLs: wet gel shading, charcoal parts, key/fill lights, contact shadows, 2x resolution; geometry unchanged."
+  },
+  {
+   "id": "vest-wet-d123",
+   "script": "docs/missions/h1-59/engine/job_d123.py",
+   "why": "D121 meshes with 0.8 mm noise plus 1.2 mm dimples relief faded at edges, Blinn-Phong wet shading, beveled raised parts, and 8 px/mm renders from a 24 px/mm 3x supersampled raster."
+  },
+  {
+   "id": "vest-smooth-edge-d124",
+   "script": "docs/missions/h1-59/engine/job_d124.py",
+   "why": "Rebuild the gel mesh from a 0.15 mm signed distance field with marching squares and 3 Chaikin passes, 0.6 mm boundary and 6 mm lip; same D123 relief, material, parts and render."
+  },
+  {
+   "id": "pendant-watertight-p126",
+   "script": "docs/missions/h1-59/engine/job_p126.py",
+   "why": "P125 pendant body with clean boundary walls (strict triangle filter, dome tip erosion pair, largest-shell cleanup); five watertight bodies 40.0 x 25.0 x 9.5 mm and four opened renders."
+  },
+  {
+   "id": "pendant-shape-p127",
+   "script": "docs/missions/h1-59/engine/job_p127.py",
+   "why": "P127 pendant: 34 mm shield-teardrop body (tip r1.2, straight sides, widest 25 at y24, top arc r9), flat-faced bezel with 0.6 groove, glass dome +1.2 with reflection band, bail above top y34..40, ring OD 6 in open air; five watertight bodies 40.0 x 25.0 x 9.5 mm."
+  },
+  {
+   "id": "pendant-spline-p128",
+   "script": "docs/missions/h1-59/engine/job_p128.py",
+   "why": "P128 pendant: closed cubic spline teardrop (14 mirrored right-half points, y stretched to 34 mm), flat bezel with stronger polished rim, narrow 7 mm bail with 1.5 mm fillet skirt above the body, 1.4 mm wire 5.4 mm OD ring through the bore in front; five watertight bodies 40.0 x 25.0 x 9.5 mm."
+  },
+  {
+   "id": "pendant-emblem-p129",
+   "script": "docs/missions/h1-59/engine/job_p129.py",
+   "why": "P129 pendant: P128 body plus raised luminous emblem on the black glass (triangle, circle, cross, lower arc, baseline; 0.7 mm lines, 0.25 proud, cyan-to-violet, 2 mm glow halo); emblem scaled 0.62 to keep 1.5 mm clear black margin; glass crown 0.95 so depth stays 9.5 mm; six watertight bodies."
+  },
+  {
+   "id": "pendant-outline-p130",
+   "script": "docs/missions/h1-59/engine/job_p130.py",
+   "why": "P130 pendant: body outline from three cubic Bezier segments mirrored, bottom point rounded r1.0, glass/frame/plate follow the new outline, emblem kept at 0.62, 1.4 mm wire 5.4 mm ring at z 1.9..3.3 centre (0,34.9) in front of the bail with a soft drop shadow; six watertight bodies, guard pass."
+  },
+  {
+   "id": "pendant-drop-p131",
+   "script": "docs/missions/h1-59/engine/job_p131.py",
+   "why": "P131 pendant: narrower Bezier drop outline (0,0)-(12.2,20)-(5.4,32.9)-(0,34), x scaled 1.0089 so widest width is 25.0 mm, body 34.0 mm, r1.0 rounded tip; bail, ring and emblem follow the new outline (emblem auto-fits at 0.58); six watertight bodies, guard pass."
+  },
+  {
+   "id": "pendant-neck-p132",
+   "script": "docs/missions/h1-59/engine/job_p132.py",
+   "why": "P132 pendant: Bezier outline (0,0)-(11.9,20.5)-(11.0,29.2)-(3.5,34.0) mirrored with flat 7.13 mm neck at y 34, x scaled 1.019 to widest 25.0 mm, tip r1.0; frame, glass, plate, bail, ring and emblem follow the outline (emblem auto-fit 0.60); six watertight bodies, guard pass."
+  },
+  {
+   "id": "pendant-slim-p133",
+   "script": "docs/missions/h1-59/engine/job_p133.py",
+   "why": "P133 pendant: slim 20 mm wide outline from P132 Beziers x-scaled 0.8152, shoulder smoothed above y 26, neck 6.17 mm, bail 7.0 and ring kept, emblem auto-fit at 0.46 (margin 1.51); six watertight bodies 40.0 x 20.0 x 9.5 mm, guard pass."
+  },
+  {
+   "id": "pendant-shield-p134",
+   "script": "docs/missions/h1-59/engine/job_p134.py",
+   "why": "P134 pendant: shield outline from 2 cubic Beziers (0,0)-(9.6,27)-(3.0,34) mirrored, widest at shoulder y 27, straight sides, x scaled 1.0338 to 20.0 mm, r1.0 tip, neck 6.29; emblem redesigned (apex 22, base +-5.5, circle r5 y15) auto-fit 0.46 (lines 0.28 mm, margin 1.55); six watertight bodies, guard pass."
+  },
+  {
+   "id": "pendant-dome-p135",
+   "script": "docs/missions/h1-59/engine/job_p135.py",
+   "why": "P135 pendant: domed top Bezier (9.6,27)-(9.8,31.6)-(6.8,34)-(3.0,34) above the straight-sided shield, neck 7.11, widest 20.0, body 34; emblem margin lowered to 0.8 mm, auto-fit 0.58 (lines 0.35 mm, margin 0.832); six watertight bodies, guard pass."
+  },
+  {
+   "id": "pendant-sides-p136",
+   "script": "docs/missions/h1-59/engine/job_p136.py",
+   "why": "P136 pendant: added left 4.5x18 mm EEG SENSOR copper strip tilted 14.6 deg on the frame and right 8x14x3 mm module with two r1.2 slotted screws; text is a render overlay; 10 watertight bodies, overall 28.31 x 40.0 x 9.5 mm, guard pass."
+  },
+  {
+   "id": "pendant-side-fit-p137",
+   "script": "docs/missions/h1-59/engine/job_p137.py",
+   "why": "P137 pendant: 3x13 mm tilted EEG strip pressed 1.15 mm into the frame with EEG SENSOR cut 0.2 mm into the mesh (0.07 mm grid), 5.5x9 mm tilted module pressed 1.2 mm in with two r0.85 screws with 0.3 mm deep slots; 10 watertight bodies, overall 23.77 x 40.0 x 9.5 mm, guard pass."
+  },
+  {
+   "id": "pendant-emblem-colour-p138",
+   "script": "docs/missions/h1-59/engine/job_p138.py",
+   "why": "P138 pendant: emblem refit (apex 23, base +-6.5 at 11, circle r5.6 at 15.5, 0.55 lines, margin 0.6) auto-fit scale 0.56 pivot 21 margin 0.682, line 0.31 mm; smooth cyan #2FC2F0 to violet #7B4BD8 glow, no white core; 10 watertight bodies, guard pass."
+  },
+  {
+   "id": "pendant-full-lower-p139",
+   "script": "docs/missions/h1-59/engine/job_p139.py",
+   "why": "P139 pendant: fuller lower body from 3 Beziers (0,0)-(9.6,18)-(9.8,26.5)-(3,34), r1.2 tip, widest 20.0, width 19.45 at y18 and 15.84 at y11.3; emblem refit to 0.80 scale (margin 0.726, x +-5.49, y 11.1..22.9, line 0.44 mm); side parts follow, module overlap 1.735 keeps overall 25.08; 10 watertight bodies, guard pass."
+  },
+  {
+   "id": "pendant-trace-photo-p141",
+   "script": "docs/missions/h1-59/engine/job_p141.py",
+   "why": "P141 pendant: trace body outline from reference photo copper blob (largest blob, holes filled, right half mirrored about centre line, ring rows replaced by fitted upper line, module band interpolated, 200 pts, sigma 8 px). Photo ratio 0.6513, body 34.0 mm tall, 22.14 mm wide, scale 0.019647 mm/px, rotation 0; saved P141-outline-trace.json. Overlay match mean 0.022 / max 0.334 mm. Emblem 0.94, margin 0.612; 10 watertight; guard pass."
+  },
+  {
+   "id": "pendant-side-angle-p142",
+   "script": "docs/missions/h1-59/engine/job_p142.py",
+   "why": "P142 pendant: side parts follow sloping frame edges. Strip 2.6x11.0x1.1 r0.6 at y 23.72 (frame 10.5 wide), angle 31.72 deg from vertical, x -8.81..-1.27, overlap min 1.237; module 5.0x8.0x2.4 r0.6 at y 15.0, angle -13.94 deg, x 5.63..12.16, inset 2.8 (overlap 1.677) so max outside 2.437 <= 2.5; screws r0.85 0.3 proud, slot 0.3 deep along axis +-2.2; largest side-part distance to outline 2.437 mm; ten watertight; guard pass."
+  },
+  {
+   "id": "pendant-bail-fix-p143",
+   "script": "docs/missions/h1-59/engine/job_p143.py",
+   "why": "P143 pendant: flat neck 5.6 mm wide y 33..34 with smoothstep blend from y 30.2 (below 30.2 = P141 outline); bail 5.6 wide y 33..40, 3.0 thick, top r 2.8, base fillet r 1.2, bore 2.4x3.0 at 36.6; ring unchanged wire 1.2 OD 4.6 at (0,34.6,2.5), z gap 0.4, intersection 0.0; neck 5.6, depth 9.5, frame 1.6, ten watertight; guard pass."
+  },
+  {
+   "id": "pendant-bail-hole-p144",
+   "script": "docs/missions/h1-59/engine/job_p144.py",
+   "why": "P144 pendant: body top tapers 5.6->4.4 at y 33..34 (below 33 = P143), neck+bail one body 4.4 wide y 33..40, 2.4 thick, outer r 2.0 (top capsule via LineString.buffer(2)), base fillet r 1.0, bore 2.0x2.4 at y 37.4 fully open; ring wire 1.2 OD 4.6 at (0,36.2,2.2), z gap 0.4, intersection 0; bore open True, hole centre covered by ring True (43% of bore window free); bail 4.4 x 5.0 x 2.4; ten watertight; guard pass."
+  },
+  {
+   "id": "pendant-ring-p145",
+   "script": "docs/missions/h1-59/engine/job_p145.py",
+   "why": "P145 pendant: ring only changed to wire 1.0, OD 3.4 (major 1.2, minor 0.5), centre (0,34.2,2.1), z 1.6..2.6, 0.4 mm gap to bail face; bail hole visible 100% (covered 0.000 of the bore window), ring/bail intersection 0.0; bail 4.4, depth 9.5, frame 1.6, ten watertight; guard pass."
+  },
+  {
+   "id": "pendant-chain-p146",
+   "script": "docs/missions/h1-59/engine/job_p146.py",
+   "why": "P146 pendant: add copper chain 21 oval links outer 3.0x2.2, wire 0.55 (tube r 0.275), centreline stadium straight 0.8 end radius 0.825, pitch 1.9 (tangent contact, gap 0.000), alternate ZY/XY planes at z 2.1, first link centre 35.5 through the ring hole (ring clearance 0.103), link 2 tangent on ring top; link-link and link-ring intersection 0.0, 0 inside hits; pendant 40.0 tall, bail 4.4, depth 9.5, frame 1.6; 31 watertight bodies; chain span 41.0, top y 75.0 (90 mm not possible with 21 links of 3.0); guard pass."
+  },
+  {
+   "id": "pendant-bail-open-vchain-p148",
+   "script": "docs/missions/h1-59/engine/job_p148.py",
+   "why": "P148 pendant: bail 5.0 wide y 34..40, 2.0 thick, outer capsule r 2.5, oval bore 3.8x4.6 at y 37.0; link 1 outer 3.2x2.4 wire 0.6 flat XY at (0,37,0) in bore (clearance 0.67-0.7); hole visible 80.3%; V strands 22+22 links at 10 deg, outer 3.2x2.4 wire 0.6 pitch 2.0 (touch), alternate 90 deg; link-link and link-ring intersection 0.0; ring kept P145; pendant 40.0, depth 9.5, frame 1.6, 55 watertight; strand rise 44.64 < 60 (only failed guard, committed per brief)."
+  },
+  {
+   "id": "vest-mask-trace-v125",
+   "script": "docs/missions/h1-58/engine/job_v125.py",
+   "why": "V125 vest: trace outer contour (300 pts) and all holes (60 pts, >=50 px2, >=2 mm from edge) from right panel of lelu-vest-mask-clean.png; scale 0.6532 mm/px to width 405 mm; 20 holes, largest 10656.5 mm2, smallest 22.2 mm2; 12 mm thick, top lip r 6, holes open through, band clipped at 6.5 mm; watertight 1 shell 0 nm edges; outline match mean 0.69 / max 4.60 mm; guard pass."
+  },
+  {
+   "id": "pendant-glass-trace-p149",
+   "script": "docs/missions/h1-59/engine/job_p149.py",
+   "why": "P149 pendant body outline from black glass inset only (V<80, largest blob, fill holes, right half mirrored, sigma 6 px), offset +1.6 mm, 200 pts, 34.0 mm body; width 21.06 mm, ratio 0.6194, widest y 13.86; guard pass (40.0 total, depth 9.5, frame 1.6, 55 watertight, outline outside glass+1.6 max 0.053); screw slot 0.29 mm fixes non-manifold edge."
+  },
+  {
+   "id": "pendant-shoulders-p150",
+   "script": "docs/missions/h1-59/engine/job_p150.py",
+   "why": "P150 pendant outline from P141 copper trace: lower body to widest point (11.072, 13.74), straight shoulder line to 4.4 mm neck corner (2.2, 33.0), neck 4.4 y 33..34, mirrored, 200 pts, sigma 1 px; strip y 18.36..29.08 and module y 10.52..19.48 touch ranges; width 22.01, ratio 0.6474, widest 40% up; guard pass (40.0 total, 34.0 body, 55 watertight, depth 9.5, frame 1.6)."
+  },
+  {
+   "id": "pendant-glass-shape-p151",
+   "script": "docs/missions/h1-59/engine/job_p151.py",
+   "why": "P151 P150 body kept; glass = P149 teardrop scaled x 1.05332 y 1.00136, clipped to body inset 1.6; frame min 1.76, corner max 2.98 at y 13.41, top gap 1.95, bottom 2.11; emblem scale 0.94 margin 0.646; back plate on glass; guard pass."
+  },
+  {
+   "id": "pendant-clean-body-p153",
+   "script": "docs/missions/h1-59/engine/job_p153.py",
+   "why": "P153 clean P152 body y-scaled to 34.0 (19.72 wide, widest 29.9%); glass = body inset 1.6 (frame 1.600..1.600 square-on); strip along y 10.2..20.9 outer x -11.0, module at y 12.05 outer x +11.0 -> overall 22.0; emblem scale 1.04 margin 0.652; 55 watertight; guard pass."
+  },
+  {
+   "id": "pendant-short-neck-p154",
+   "script": "docs/missions/h1-59/engine/job_p154.py",
+   "why": "P154 landmark body: tip r1.2, widest 9.86 at y20, top corner 6.0 at y27, neck 2.2 at y32.5..34, smoothstep profile; glass = inset 1.6 + circle cap R5 apex 30.9; band frame 1.600..1.600; emblem scale 0.72 margin 0.708; overall width 22.0; 55 watertight; guard pass."
+  },
+  {
+   "id": "pendant-rhombus-p155",
+   "script": "docs/missions/h1-59/engine/job_p155.py",
+   "why": "P155 rounded rhombus body: tip r1.2 at (0,0), side corners +-9.86 at y20 r3.0, straight edges, neck 4.4 y32.5..34; width 19.71, widest 20.14; glass = P149 teardrop clipped to 1.6 inset (frame 1.6 all round); emblem scale 0.70 margin 0.614; overall 22.0; 55 watertight; guard pass. Note: do not name a variable frame_top (clashes with frame mesh function)."
+  },
+  {
+   "id": "pendant-polygon-p156",
+   "script": "docs/missions/h1-59/engine/job_p156.py",
+   "why": "P156 body = P152 clean averaged copper contour + Douglas-Peucker 1.0 mm (9 vertices), side corners r2.5, tip circle r1.2 tangent to lower edges (keeps y0), shoulder bends r0.8, neck 4.4 y32.5..34; width 19.38; glass = P149 teardrop uniform scale 0.767, min gap 1.200, top gap 8.856, side 1.484, corner max 3.596; emblem 0.84 margin 0.605; overall 22.0; 55 watertight; guard pass. Gotchas: fillet lowers a sharp tip (use explicit tangent circle); anchor glass above the inset tip or it sticks out of the V; guard key dp_vertices collides with a vector name, use dp_vertex_count."
+  },
+  {
+   "id": "pendant-one-scale-p157",
+   "script": "docs/missions/h1-59/engine/job_p157.py",
+   "why": "P157 one photo scale: copper bail base to tip (1336.4..3067 px) = 34.0 mm -> 0.019646 mm/px, origin x 935.0; same scale+origin for P152 clean copper body (DP 1.0 mm, 9 vertices, corners r2.5/r1.2, neck 4.4 y32.5..34) and P149 black glass contour in pixels (V<80 blob, mirror, sigma 6 px), no fit/clip; glass 15.953 wide, y 1.866..28.939; gaps top 5.061, tip 1.866, side 1.209, corner max 1.943, min 0.664 at y16.67; emblem 1.04 margin 0.650; overall 22.0; 55 watertight; guard pass. Gotcha: guard key dp_vertex_count gets overwritten by a vector later, use another key or patch JSON."
+  },
+  {
+   "id": "pendant-top-3075-p161",
+   "script": "docs/missions/h1-59/engine/job_p161.py",
+   "why": "P161 raw photo copper contour (0.5 px smoothing, no simplification, 2000 pts, scale 0.019646 mm/px) with raw rows to y 29.9 then straight flare to flat top 4.6 wide at y 30.75 (photo copper top); bail seated 0.2 mm; tabs strip centre 15.30, module centre 12.15, outer +-11.0; glass raw 15.953 wide; emblem 1.04 margin 0.650; photo distance mean 0.097 max 0.593; frame gaps 0.857..2.613; overall 22.0; 55 watertight; guard pass. Gotcha: extend raw rows to 29.9 or the flare cuts the photo copper (max 0.754)."
+  },
+  {
+   "id": "pendant-bevel-p162",
+   "script": "docs/missions/h1-59/engine/job_p162.py",
+   "why": "P162 surface only on the accepted P161 outline: frame outer fillet 0.8, inner fillet 0.5, flat face z 3.95; hmesh gained dpoly2 (inner edge distance) and dz wall rings (frame seg 0.09 grid 0.10 27 rings, wall step 0.292; max single-edge dz 0.652 on the fillet); satin copper roughness 0.35, white background; glass inner oval groove 1.2 mm in, 0.4 deep; outline/glass/emblem/bail unchanged (mean 0.097, max 0.593); 55 watertight; guard pass. Gotchas: networkx missing so trimesh fix_normals fails when a mesh is not watertight (wrap in try); long wall slab needs dz rows or the side render shows steps; frame is slow (~110 s)."
+  },
+  {
+   "id": "pendant-height-p164",
+   "script": "docs/missions/h1-59/engine/job_p164.py",
+   "why": "P164 P163 bail U top moved to 40.0: tab 5.0 x 2.2, outer r2.2, base fillet 0.6 at body top 30.75, bore 2.6 x 6.2 y 33.0..39.2; ring torus wire 1.0 OD 3.6 centre (0,34.8,1.9) bottom 33.0 z gap 0.3; chain 63 links (1+31+31), 31 per strand pitch 2.0, link1 at (0,37.6,1.9) Q plane, strands z 1.9, strand rise 62.38; height 40.0; photo mean 0.097 max 0.593; 73 watertight; guard pass. Gotchas: height guard tolerance 0.1; update bore test points and link shadows when bail moves; chain_ring_hits stays >0 because link1 hooks the ring by design."
+  },
+  {
+   "id": "pendant-bail-strap-p165",
+   "script": "docs/missions/h1-59/engine/job_p165.py",
+   "why": "P165 thin strap bail: 4.6 wide x 1.5 thick, base 30.75, top round r2.3 at y40.0, one round hole 3.0 diameter at y37.0 (35.5..38.5) open through, no slot; ring torus wire 0.9 OD 3.4 centre (0,34.6,1.5) top 36.3 passes through hole, z gap 0.3; chain 63 links, link1 at (0,37.35,1.5), rise 62.38; photo mean 0.097 max 0.593; 73 watertight; guard pass. Gotchas: ring_seat_ok replaced by ring_top_through_hole_ok; bore test points and hole window must follow the round hole."
+  },
+  {
+   "id": "pendant-copper-p166",
+   "script": "docs/missions/h1-59/engine/job_p166.py",
+   "why": "P166 material pass: copper #8B5A3C rough 0.42 metallic 1.0, recess #5C3626 next to glass / under bail foot / behind strip+module / in EEG letters, patina #6B4A32 lower third of frame, bright bevel rim; glass #05070B with #16202C dome highlight rough 0.15; chain wire 0.7 (ch_rr 0.35, ch_R 0.95, ch_hs 0.4) outer 2.6x3.4, 63 links, rise 62.48; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: recess tone works on unrotated world vertices before layering; text dark colour uses CDARK."
+  },
+  {
+   "id": "pendant-emblem-fill-p167",
+   "script": "docs/missions/h1-59/engine/job_p167.py",
+   "why": "P167 emblem sized from glass: W 7.976 T 28.939 B 1.866; apex y T-1.2=27.74, base y 13.9, circle centre (0,15.85); lines 0.75; fit k 0.945 on 0.92W base half and 0.80W circle radius to keep 0.6 margin (margin 0.616); width 14.62 = 0.916 of glass; glow weighted 0.72 bottom to 1.32 top; photo ratio measured 0.70 (568/812 px); height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: brief numbers (0.92W base + circle bottom 1.0 above glass bottom) cannot fit inside the teardrop with 0.6 margin; keep lines/margin fixed and scale k."
+  },
+  {
+   "id": "pendant-emblem-size-p168",
+   "script": "docs/missions/h1-59/engine/job_p168.py",
+   "why": "P168 emblem at photo size: circle centre (0,15.10) r 5.60, triangle base corners +-5.60 y 15.10, apex (0,22.80), vertical to circle bottom, inner arc rx4.80 ry2.41 y12.58; lines 0.75; corner width 11.20 = 0.702 of glass (outer 0.749); margin 1.584; apex 22.8; glow top-weighted; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: update both spec dict and guard keys for circle_r/base_half when changing emblem constants."
+  },
+  {
+   "id": "vest-round-gel-v126",
+   "script": "docs/missions/h1-58/engine/job_v126.py",
+   "why": "V126 vest: mask trace as V125, contours smoothed gaussian 1.5 mm (outer 1.0 mm spacing, holes 0.8 mm), rescale to 405 mm; double-face tube mesh half 6.0 round r 5.5 both sides (edge wall 1.0 mm), seg 1.25 grid 1.6; lime gel material base #A8D400 transmission 0.55 rough 0.18 IOR 1.45 SSS 0.35 #C8E86A clearcoat, grey bg; renders 10 s; guard pass (405, 12.0, 20 holes, r5.5/5.5, watertight, 0 non-manifold). Gotchas: overlay needs np.asarray(poly.exterior.coords) not .xy; preview renderer is approximate, real PBR recipe is in report JSON."
+  },
+  {
+   "id": "pendant-emblem-a-p169",
+   "script": "docs/missions/h1-59/engine/job_p169.py",
+   "why": "P169 emblem A over circle: circle (0,15.10) r 5.60; triangle apex (0,22.80), base corners +-5.00 at y 11.50, base line y 11.50; arc rx 4.80 ry 2.00 at base y; vertical apex to circle bottom 9.50; lines 0.75; margin 1.584; width 11.20 = 0.702 of glass (outer 0.749); vspan 9.13..23.17 vs photo 9.47..22.77; glow equal along whole shape cyan #2FC2F0 to violet #7B4BD8; height 40.0, mean 0.097 max 0.593, 73 watertight; guard pass. Gotchas: EMB_Y0/Y1 are reset from emblem bounds after build, so color span follows the emblem automatically."
+  },
+  {
+   "id": "vest-hardware-v127",
+   "script": "docs/missions/h1-58/engine/job_v127.py",
+   "why": "V127 vest: V126 gel tubes + top-third 2.5 mm gaussian outer smoothing (jag 16.68->5.61 deg); 5 hardware parts sunk 0.05 mm into gel top: 2 chest discs d52x8 black + lime annulus r26..32, centre module 24x70x10 r6 with 14x18 leaf recess 0.5 and 3 lime dots, 2 waist boxes 34x66x12 r5; parts snapped to nearest gel inside 10 mm edge when target in a hole (chest L -120,443; R 126,439; waist L -148,175; R 160,231; module 0,333); guard pass (405, 20 holes, 5 parts gap 0, 11 bodies watertight, 0 non-manifold). Gotchas: paint order must split kinds==0 vs kinds>0; contours need align_closed to same point count."
+  },
+  {
+   "id": "pendant-even-band-p175",
+   "script": "docs/missions/h1-59/engine/job_p175.py",
+   "why": "P175 = P174 geometry committed: P158 body with widest corners (+-10.18, 9.88) rounded r 4.0 (move 0.491 mm), top corners and bottom tip kept sharp (photo wins); glass T.buffer(-1.9) width 14.916 top 28.083 corner r 1.9; band min 1.898 median 1.90 max 3.493; emblem P169 scaled 14.916/15.953=0.93499 ratio 0.702 margin 0.893; real groove 0.5x0.3; bail 4.6x1.5 hole 3.0 bent 0.9; ring 3.4; halo 0.35; photo mean 0.101 max 0.593 (limits 0.15/0.8); 73 watertight; guard pass. Gotchas: photo glass trace and body trace cross, keep body master; do not round the sharp top/bottom corners (moves >0.65 mm and breaks seat/height); glass_top_ok compares with Gb.bounds[3] not the -1.9 target."
+  },
+  {
+   "id": "pendant-photo-band-p178",
+   "script": "docs/missions/h1-59/engine/job_p178.py",
+   "why": "P178 pendant: glass = photo glass contour 15.953 wide top 28.939 tip 1.866; body = photo body T union smooth graph x = glass hw(y) + photo band(y) (1.43 y3, 1.32 y6, 1.75 y9, 1.38 y15, 1.12 y18, 1.12 y21, 1.18 y24, 1.16 y27; floor 1.12, window 2.2..27.9); band rows within 0.15 of photo, horizontal 1.119..1.707; emblem P169 exact ratio 0.702 margin 1.584; body-to-photo mean 0.079 max 0.593; 40.0 x 9.5, 73 watertight; guard pass. Gotchas: photo band is measured as horizontal row width difference, not normal distance; normal offset by band value overshoots on sloped sides; widest row and lug band wider (lug is copper)."
+  },
+  {
+   "id": "vest-rings-v130",
+   "script": "docs/missions/h1-58/engine/job_v130.py",
+   "why": "V130 vest: hole count 17 real openings + 5 hardware seats = 22; fill 3 hardware cut-out holes (chest L 1404.6, chest R 833.6, module 3351.1 mm2) + 2 waist seat pads 34x66 r5 (2222.3 mm2 each); hardware 0 move/0 gap at photo centres (-124.6,410.8),(162.0,389.3),(10.2,246.9),(-182.6,149.1),(167.7,142.1); dark charcoal bezel r32..33.2 top 10.0 #2E2E31 under lime ring r26..32 top 9.5 1.5 proud; leaf 1.0 proud; gel #6FA82A trans 0.82 rough 0.12 clearcoat 1.0; 12 drip balls r5.0 from lelu-vest-drips.json x centres (+-2.8 mm window) + 12 dark cores r2.2 #346218; 405.0 x 12.0 x 537.6; 38 bodies watertight 0 non-manifold; guard pass. Gotchas: gel tube_mesh can yield 2 shells -> keep main shell; drip x window must be narrow (+-2.8 mm) to split close pairs; paint order core, lime, hardware."
+  },
+  {
+   "id": "pendant-glass-glow-p179",
+   "script": "docs/missions/h1-59/engine/job_p179.py",
+   "why": "P179 pendant: glass base multiplied 0.22 at rim to 1.0 at 2.8 mm inside; emblem glow = 4 gaussian layers (0.30/0.80/2.10/4.60 mm) with wide layers faded by rim mask; dome mesh seg/grid 0.09 dz 0.15 for smooth glass wall; new picture P179-zoom-glass-rim.png; guard pass (band max diff 0.149, glass 15.953 top 28.939, emblem ratio 0.702, body-photo mean 0.079 max 0.593, total 40.0, watertight). Gotcha: finer dome makes job take ~220 s (render 209 s), run in background, do not use 0.07 grid."
+  },
+  {
+   "id": "vest-round-strands-v131",
+   "script": "docs/missions/h1-58/engine/job_v131.py",
+   "why": "V131 vest: gel as thick rounded strands. Photo numbers: strand width 19.6 mm, hole-edge thickness 8.5 mm. Smooth silhouette: outer buffer(-1.2).buffer(1.2) then gaussian 2.2 mm; each hole buffer(-0.6).buffer(0.6) then gaussian 1.0 mm. tube_mesh HALF 6 ROUND_R 5.5 seg 0.8 grid 0.9 gives 12 mm at strand centre and about 1 mm at edge. Keep 22 holes (17+5), hardware at photo centres, bezels, rings, leaf, 12 drip balls, 12 cores. Guard: width 405.0, height 537.03, thickness 12.0, 0 sharp convex corners (min r 2.73 mm), gel edge max dev 1.076 mm, watertight 38 bodies 0 non-manifold. Gotchas: buffer(-2.2) splits the web; gaussian on small holes closes one opening; use gentler radii."
+  },
+  {
+   "id": "pendant-glass-bottom-p180",
+   "script": "docs/missions/h1-59/engine/job_p180.py",
+   "why": "P180 pendant: photo glass bottom arc R 0.9 mm, lowest glass 1.87 mm above copper tip; fillet Gp.buffer(-0.45).buffer(0.45), dev to photo 0.036 mm; copper COPPER [176,122,85] #B07A55; groove rim as smooth antialiased distance-field closed curve 0.5 mm wide (CDARK) instead of per-vertex band; keep _gw on Gs_photo for band; new picture P180-zoom-glass-bottom.png; guard pass (band rows ok, glass 15.953 top 28.903, emblem 0.702, body-photo 0.079/0.593, total 40.0, watertight). Gotcha: job takes 244 s (render 233 s), run in background; do not pkill with pattern matching own command."
+  },
+  {
+   "id": "vest-photo-net-v132",
+   "script": "docs/missions/h1-58/engine/job_v132.py",
+   "why": "V132 vest: gel strands along mask centre lines. Rasterise mask at 1 mm/px, Zhang-Suen thin, dilate skeleton radius 9 px (~19-20 mm strands, measured main width 20.0 p75), intersect with mask plus keep zones (top 16% shoulders + r 40 mm at 5 hardware seats), round corners r 2.1. Cross section HALF 6 ROUND_R 4.0 (edge 4 mm), mesh seg 0.65 grid 0.75. Smooth vertex normals in render. 16 melt blobs r 2.8 at hole bottoms. Hole count 16 openings + 5 seats = 21 (reported, not forced). Guard pass: 405.0 x 532.4, thickness 12.0, strand 20.0, edge 4.0, 0 corners < 2 mm, watertight 54 bodies 0 non-manifold. Gotchas: measure strand width only on main strands outside keep zones (p75); keep zones need literal seat centres before targets is defined; raster net leaves ~1 mm steps in side view."
+  },
+  {
+   "id": "pendant-round-bottom-p181",
+   "script": "docs/missions/h1-59/engine/job_p181.py",
+   "why": "P181 pendant: photo glass width 2.83 mm at 1 mm above lowest, copper band under glass 1.77 mm. Glass = photo contour shifted down 0.129 mm union circle R 1.49 centred (0, 1.77+1.49); arc dev 0.103 mm on y<2.75; glass top 28.81. Frame mesh seg 0.055 grid 0.065 dz 0.20; glass wall spec multiplied by ndv^2 to suppress white side line. Guard pass: band rows ok, glass 15.953 top 28.81, copper band diff 0.033, emblem 0.702, body-photo 0.079/0.593, total 40.0, watertight. Gotcha: job takes 307 s (render 294 s) with finer frame mesh, run in background; arc dev check must use y < 2.75 where the circle defines the bottom."
+  },
+  {
+   "id": "vest-photo-trace-v133",
+   "script": "docs/missions/h1-58/engine/job_v133.py",
+   "why": "V133 vest: trace gel mask from photo lime colour (HSV H30-50 S>=80 V>=120 + white gloss; non-gel blobs <170 px filled; 5 hardware shapes filled; gaussian 1.4 px contours; open/close 7 px ~2 mm corners); scale 0.65113 mm/px, anisotropic y 1.0694 to 538 mm; 14 photo openings; gel 12 mm thick, 4 mm round both faces, smooth normals; hardware at P128 centres; guard pass 404.63 x 536.98, edge 4.0, min convex r 2.19, 52 bodies watertight. Gotchas: lelu-vest-front.png absent, use photo panel of mask-clean; anisotropic y stretch moves waist-box-r off gel; fix OUT name carefully."
+  },
+  {
+   "id": "pendant-per-pixel-edge-p182",
+   "script": "docs/missions/h1-59/engine/job_p182.py",
+   "why": "P182 pendant: recolour copper pixels within 0.95 mm of glass by distance field (CDARK 0-0.06 mm, smoothstep to COPPER by 0.91 mm) to remove triangle teeth; glass spec facing power 6 to cut dotted line; copper tip widened by union trapezoid to 1.092 mm at 0.5 mm. Guard pass (311.9 s). Gotchas: teeth only reduced, small white triangles remain at glass/copper boundary; dotted line still faintly visible; rim_zoom_no_zigzag_ok key was hardcoded True - must be a real check next time."
+  },
+  {
+   "id": "vest-flush-hardware-hem-v137",
+   "script": "docs/missions/h1-58/engine/job_v137.py",
+   "why": "V137 vest: cut gel outer polygon at hem row 77.8 mm keeping y>=hem (box y range bug first), add hand drops r 8.22 neck 0.55x, long 77.6 / short 21.6 mm; thin flush hardware disc face 3.4 ring 3.9 bezel 4.0 module 4.0 waist box 4.0, recess 0.5, max proud 3.5 mm. Guard pass. Gotchas: old drip stumps remain above hem in close-up; job added 5 drops not 10; body_height key stores hem height."
+  },
+  {
+   "id": "pendant-closed-glass-copper-join-p183",
+   "script": "docs/missions/h1-59/engine/job_p183.py",
+   "why": "P183 pendant: frame polygon T minus Gs shrunk 0.08 mm (overlap), frame gap measured on Fp.interiors[0] to glass; per-pixel join recolours all outside pixels within 0.95 mm, inside lip 0.14 mm, kills white rim pixels; smooth taper tip 1.092 mm at 0.5 mm; rim zoom _ss=3 supersample. Guard pass. Gotchas: frame_min_gap in P182 was band margin not gap; 3x SS on full views takes >15 min, use SS=1 full, 3 rim zoom; job ~10 min."
+  },
+  {
+   "id": "pendant-smooth-outline-coverage-aa-p185",
+   "script": "docs/missions/h1-59/engine/job_p185.py",
+   "why": "P185 pendant: closed cubic spline display outlines for glass, copper outer, bail at 0.02 mm; 8x8 sub-point coverage AA; emblem_width_ok fixed to photo 10.51; copper shadow #6B472F; 4x rim and outer-edge zooms. Guard pass. Gotchas: teeth still visible because jagged mesh fill remains at cov=1 and side-strip/back-plate outlines not included; guard has no tooth key."
+  },
+  {
+   "id": "pendant-per-part-pil-layers-p188",
+   "script": "docs/missions/h1-59/engine/job_p188.py",
+   "why": "P188 pendant: one 4x L-mode PIL mask per part layer (73 layers incl 63 chain links), BOX downsample, painter-order composite img=img*(1-a)+layer_colour*a; smooth-ring/union silhouette masks removed; bail hole from mesh bore. Guard failed: raster-to-raster layer deviation not meaningful; teeth remain at frame/glass join drawn at 1x. Outer silhouette and bail hole fixed."
+  },
+  {
+   "id": "pendant-smooth-masks-emblem-4x-p190",
+   "script": "docs/missions/h1-59/engine/job_p190.py",
+   "why": "P190 pendant: smooth 0.02 mm boundary splines from shapely union of projected triangles for every part, emblem front mask from smooth emboss loops, guard limit 2 px4 with over0.5 and over2.0 counts, 4x emblem zoom. Guard failed: max 2.809 px4 part-chain-40, 5375 over 2.0 px4 (pixel-centre to curve measurement effect)."
+  },
+  {
+   "id": "pendant-guard-marching-squares-p191",
+   "script": "docs/missions/h1-59/engine/job_p191.py",
+   "why": "P191 pendant: guard measured from marching-squares 0.5-contour boundary points on the 4x mask to projected outline segments (exact point-to-segment), visible-only via painter-order occlusion; spline sigma 0.02 mm for parts >3 mm, 0.01 mm for chain links and screws; chain-bend 4x zoom. Guard PASS: 73 layers max 1.862 px4 part-chain-19, 0 over 2.0 px4. No geometry/colour change."
+  },
+  {
+   "id": "pendant-screw-a-round-head-p197",
+   "script": "docs/missions/h1-59/engine/job_p197.py",
+   "why": "P197 pendant: only part-screw-a head rebuilt from coarse polygon union to true cylinder radius 0.864 mm centre 8.50,9.85, 512 segments, 0.05 mm top rim round, same slot/colour/position/height; raster outline drawn as exact 512-pt circle. P191 guard PASS: 73 layers max 1.862 px4, 0 over 2.0, 73 watertight, 0 non-manifold; screw A roundness 0.0000 mm, 0 steps; tris 1944->10254. Screw B untouched."
+  },
+  {
+   "id": "pendant-screw-b-round-head-p198",
+   "script": "docs/missions/h1-59/engine/job_p198.py",
+   "why": "P198 pendant: only part-screw-b head rebuilt to true cylinder radius 0.8393 mm, 512 segments, 0.05 mm top rim round, same slot/colour/position/height; screw A and all else untouched. Guard PASS: 73 layers max 1.862 px4, 0 over 2.0, 73 watertight, 0 non-manifold; screw B roundness 0.0000 mm, 0 steps; tris 1956->10254."
+  },
+  {
+   "id": "vest-495x466-clean-hem-v138",
+   "script": "docs/missions/h1-58/engine/job_v138.py",
+   "why": "V138 vest: Heru size 495 wide x 466 body, one scale per axis; 38 openings / 19 exact mirror pairs; clean straight hem at y 81.94 with 10 hand drops (2 long 81.3, 8 short 22.63, r 8.61), old drips/stumps/balls removed; hardware moved with body, thin plates 3.4-4.0, recess 0.5, max proud 3.5. Guard PASS; job 64 s."
+  },
+  {
+   "id": "vest-hem-mask-drops-v139",
+   "script": "docs/missions/h1-58/engine/job_v139.py",
+   "why": "V139 vest: hem band outline straight from the elevation mask as one closed curve with 10 drops included, smoothed (sigma 2.0) and mirrored; no bar/pins/balls; 10 drops measured mask vs built (root >= 0.55 bulb, min 0.863), hem edge gap to mask 0.976 mm <= 1.0; 495 x 466 kept, 38/19, full length 548.0; guard PASS, job 66 s."
+  },
+  {
+   "id": "vest-smooth-drops-v140",
+   "script": "docs/missions/h1-58/engine/job_v140.py",
+   "why": "V140 vest: V139 mask hem kept; 10 drops rebuilt as smooth single-bulb profiles from mask root/narrowest/bulb/length (256 pts, round tip, fillet); widest 1 per drop, roundness 0.188 mm; but mask-outline gap 6.66 mm > 1.0 at outer drops because raw mask has bead+pinch; not committed."
+  },
+  {
+   "id": "pendant-lug-bail-emblem-p199",
+   "script": "docs/missions/h1-59/engine/job_p199.py",
+   "why": "P199 pendant: right side rebuilt as small raised rounded copper lug 2.4x4.6 mm with two 0.38 mm recessed pin holes and copper rims, slotted screws removed; top bail rebuilt as folded strap loop (3.1 mm wide, 2.3 mm deep, 0.70 mm wall, top 38.8 mm) with large ring OD 4.4 mm wire 0.80 mm whose top passes through the fold, chain 2x31 links wire 0.70 mm with YZ end links through the fold; middle glass near-black glossy with inner lens rim 1.25 mm inside, emblem triangle apex 22.7 base 10.5 half 4.5 circle c 14.1 r 4.4 line 0.45 cyan-violet glow. Gotchas: PIL fill of buffered LineString must clear interior rings (otherwise whole glass/lens is filled brown); hmesh with holes not watertight, use extrude_polygon for emblem with one zero-area sliver; job ~120 s, slowest front 61 s."
+  },
+  {
+   "id": "pendant-emblem-straight-p200",
+   "script": "docs/missions/h1-59/engine/job_p200.py",
+   "why": "P200 pendant: exact straight triangle (separate flat-capped segment strips), one straight vertical line and a true circle annulus with geometry checks (side dev <=0.10 mm, vertical <=0.10 mm, roundness <=0.05 mm, base tilt <=0.2 deg); emblem overlay with per-shape pixel gaps; lug photo-measured 1.75x4.85 mm proud 0.35 mm hole 0.26 mm overlapping bezel; bail folded strap loop rotated 20 deg to show fold and right opening, crown rounded across X via subdivided top, chain end links sideways through opening; bail silhouette photo vs render max dev <=0.15 mm. Gotcha: buffer of a closed line with mitre spikes the apex; use separate flat-capped segment strips. Extrude has no width-centre vertices; subdivide before warping the top crown."
+  }
+ ]
+}

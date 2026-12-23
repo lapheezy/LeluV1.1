@@ -1,0 +1,35 @@
+--- a/src/core/selfdev/AutonomousObjectiveCycle.ts
++++ b/src/core/selfdev/AutonomousObjectiveCycle.ts
+@@ -255,6 +255,32 @@
+     });
+   }
+ 
++  // Judge local durability as a domain: if ANY local provider is durable, no observation.
++  const localProviders = healthList.filter((p) => p.kind === "local");
++  const anyLocalDurable = localProviders.some((p) => p.durable);
++  if (!anyLocalDurable && localProviders.length > 0) {
++    observations.push({
++      id: crypto.randomUUID(),
++      source: "persistence-health",
++      subject: "local persistence",
++      detail: "Local persistence is not durable: no local provider reports durable storage.",
++      severity: "high",
++      evidence: localProviders.map((p) => `provider ${p.id}: durable=${p.durable} detail="${p.detail}"`),
++      observedAt: at,
++    });
++  }
++  } catch (error) {
++    observations.push({
++      id: crypto.randomUUID(),
++      source: "persistence-health",
++      subject: "persistence registry",
++      detail: `The persistence registry failed to report: ${error instanceof Error ? error.message : String(error)}`,
++      severity: "high",
++      evidence: ["persistenceProviderHealth() threw"],
++      observedAt: at,
++    });
++  }
++
+   try {
+     const unverified = DevelopmentJournal.getInstance()
+       .entries()

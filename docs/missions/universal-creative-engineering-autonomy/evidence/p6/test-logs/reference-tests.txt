@@ -1,0 +1,28 @@
+✔ P4 reference pack registers the 10 vest views and keeps the 5 base-only pages as excluded evidence (3398.881691ms)
+✔ P4 Spec.ts surfaces the 10 vest views, stated dimensions and measurements without changing the spec (6571.226539ms)
+✔ P4 Reference.ts refuses a tampered reference pack manifest and bad exclusion marks (13117.75296ms)
+✔ P4 Reference.ts builds the vest record with stated, measured and unknown kept apart (3357.669603ms)
+✔ P4 Reference.ts builds the pendant record with copper bezel pixels and absolute millimetres unknown (2815.257175ms)
+✔ P4 Reference.ts renders real overlay PNGs for vest and pendant (7271.865756ms)
+✔ P4 Spec.ts adapts the vest record through Spec.ts and VestSpecification.ts with provenance (3203.863888ms)
+✔ P4 Spec.ts adapts the pendant record and uses the copper bezel chosen default (2785.279068ms)
+✔ P4 Spec.ts refuses a spec that asks for a value the reference marks unknown without a chosen default (2827.856558ms)
+✔ discovery: every downloaded atlas file and every owner upload becomes an entry with a dev-server URL (1.654909ms)
+✔ retrieval: by id or code, with the owner's crop kept (0.214911ms)
+✔ categorisation and search: category, franchise, text and target (0.358236ms)
+✔ missing assets: blocked, PDF, no-preview, rate-limited, logo-only and mismatched entries are recorded, never substituted (0.241756ms)
+✔ relationships: references point at real families, layers and places, or at recorded planned targets (0.252271ms)
+✔ every committed label uses known categories and only valid targets (no relation to something that does not exist) (0.463982ms)
+✔ every owner upload is labelled; atlas labels use atlas codes (0.384105ms)
+✔ tools: search, for, unresolved report the registry; without a library they say so (0.990279ms)
+✔ the images stay local: reference/ is Git-ignored and never under public/ or in a build (0.340961ms)
+﹣ local library (only where it exists): every downloaded or uploaded file on disk is labelled (0.176196ms) # SKIP
+✔ image workspaces: a reference, a photo or her visual becomes a full-screen 2D world (no 3D), framed in the image's palette (1.441279ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 46297.925427

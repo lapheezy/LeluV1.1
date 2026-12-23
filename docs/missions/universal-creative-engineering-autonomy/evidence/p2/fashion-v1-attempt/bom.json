@@ -1,0 +1,168 @@
+{
+  "variantId": "fashion-v1-attempt",
+  "parent": null,
+  "identity": {
+    "domain": "fashion",
+    "title": "Modular winter coat, Mk 1"
+  },
+  "components": [
+    {
+      "ref": "shell",
+      "name": "Shell",
+      "role": "Outer layer; carries the interface at collar and hem",
+      "material": "320 gsm cotton-nylon ripstop",
+      "size": "560 × 950 mm back, raglan sleeve 200 × 640 mm"
+    },
+    {
+      "ref": "hood",
+      "name": "Detachable hood",
+      "role": "Cold-weather module on the same 30 mm zip as everything else",
+      "material": "320 gsm ripstop, flat-felled seam",
+      "size": "2 × 330 × 420 mm"
+    },
+    {
+      "ref": "liner",
+      "name": "Reversible liner",
+      "role": "Thermal module, buttons inside and wears face-out alone",
+      "material": "180 gsm merino / 40 gsm ripstop / 80 gsm wadding",
+      "size": "560 mm half bust, 0 mm clearance"
+    },
+    {
+      "ref": "hem",
+      "name": "Zip-off hem module",
+      "role": "Turns the coat into a jacket without a second purchase",
+      "material": "320 gsm ripstop, 30 mm zip above the hem",
+      "size": "560 × 250 mm, two panels"
+    }
+  ],
+  "quantities": [
+    {
+      "id": "q-bust-ease",
+      "label": "Bust ease",
+      "value": 160,
+      "unit": "mm",
+      "basis": "assumed",
+      "formula": "chosen for a layered coat"
+    },
+    {
+      "id": "q-body-length",
+      "label": "Shell body length",
+      "value": 950,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "bodyLengthFor(temperature)"
+    },
+    {
+      "id": "q-half-bust",
+      "label": "Half bust (shell panel)",
+      "value": 560,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "(bust 960 + ease 160) / 2"
+    },
+    {
+      "id": "q-shell-area",
+      "label": "Shell fabric area with allowances",
+      "value": 2.04,
+      "unit": "m²",
+      "basis": "derived",
+      "formula": "Σ panel areas + Σ perimeter × 12 mm × 0.75"
+    },
+    {
+      "id": "q-shell-fabric",
+      "label": "Shell fabric on a 1450 mm bolt",
+      "value": 1.95,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "first-fit packing, 3 strip(s), 67% used"
+    },
+    {
+      "id": "q-liner-fabric",
+      "label": "Liner face + back fabric",
+      "value": 1.7,
+      "unit": "m",
+      "basis": "derived",
+      "formula": "first-fit packing of 5 panels, 53% used"
+    },
+    {
+      "id": "q-wadding",
+      "label": "Wadding area",
+      "value": 1.36,
+      "unit": "m²",
+      "basis": "derived",
+      "formula": "liner area × 0.98"
+    },
+    {
+      "id": "q-shell-weight",
+      "label": "Shell mass",
+      "value": 651.2,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "2.04 m² × 320 gsm"
+    },
+    {
+      "id": "q-liner-weight",
+      "label": "Liner mass",
+      "value": 415.3,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "1.39 m² × (180 + 40 gsm) + 1.36 m² × 80 gsm"
+    },
+    {
+      "id": "q-hardware",
+      "label": "Hardware and zips",
+      "value": 163,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "2.49 m zip × 55 g/m + 26 g pulls"
+    },
+    {
+      "id": "q-total-weight",
+      "label": "Total system mass",
+      "value": 1229.5,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "shell + liner + hardware"
+    },
+    {
+      "id": "q-seam-total",
+      "label": "Total seam length",
+      "value": 8880,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "8 seam groups"
+    },
+    {
+      "id": "q-thread",
+      "label": "Thread plan",
+      "value": 8.88,
+      "unit": "m",
+      "basis": "assumed",
+      "formula": "seam 8880 mm × take-up 1 (thread used equals seam sewn)"
+    },
+    {
+      "id": "q-front-zip",
+      "label": "Front zip",
+      "value": 930,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "length − stand 40 + 20 ends"
+    },
+    {
+      "id": "q-hem-zip",
+      "label": "Hem module zip",
+      "value": 1140,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "module circumference + 20 ends"
+    },
+    {
+      "id": "q-hood-zip",
+      "label": "Hood zip",
+      "value": 420,
+      "unit": "mm",
+      "basis": "derived",
+      "formula": "stand length + 20 ends"
+    }
+  ]
+}

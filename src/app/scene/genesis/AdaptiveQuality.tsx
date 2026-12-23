@@ -21,6 +21,10 @@ export interface RenderStats {
   buffer: [number, number];
   calls: number;
   triangles: number;
+  /** Live GPU texture count (renderer.info.memory.textures). */
+  textures: number;
+  /** Live GPU geometry count (renderer.info.memory.geometries). */
+  geometries: number;
   mobile: boolean;
   /** Frames this canvas has painted since mount.
    *  A rising number means the canvas is drawing; a frozen one means the
@@ -70,6 +74,7 @@ import { getSceneRenderManager } from "./SceneRenderManager";
  */
 export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) => void }) {
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
   const frames = useRef(0);
   const since = useRef(performance.now());
   const dpr = useRef(DPR_START);
@@ -130,6 +135,8 @@ export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) 
       buffer: [gl.domElement.width, gl.domElement.height],
       calls: gl.info.render.calls,
       triangles: gl.info.render.triangles,
+      textures: gl.info.memory.textures,
+      geometries: gl.info.memory.geometries,
       mobile,
       frames: painted.current,
       mode,
@@ -144,6 +151,49 @@ export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) 
       slowSamples: manager.slowSamples(),
       lightSince: snapshot.lightSince,
     };
+
+    // Development-only weight breakdown: set window.__leluBreakdown = true.
+    if (typeof window !== "undefined" && (window as unknown as { __leluBreakdown?: boolean }).__leluBreakdown) {
+      const rows: Array<{ name: string; triangles: number; meshes: number }> = [];
+      const byPath = new Map<string, { name: string; triangles: number; meshes: number }>();
+      scene.traverse((o: any) => {
+        if (!o.isMesh && !o.isPoints && !o.isLine) return;
+        for (let cur = o; cur; cur = cur.parent) if (!cur.visible) return;
+        const g = o.geometry;
+        if (!g) return;
+        const count = g.index ? g.index.count : g.attributes?.position?.count ?? 0;
+        const per = o.isMesh ? (count / 3) * (o.isInstancedMesh ? o.count : 1) : 0;
+        const names: string[] = [];
+        let cur = o;
+        for (let i = 0; i < 8 && cur; i++) {
+          const n = cur.name || cur.type;
+          names.unshift(n);
+          cur = cur.parent;
+        }
+        const key = names.join("/");
+        const row = byPath.get(key) ?? { name: key, triangles: 0, meshes: 0 };
+        row.triangles += per;
+        row.meshes += 1;
+        byPath.set(key, row);
+      });
+      scene.children.forEach((top) => {
+        let triangles = 0;
+        let meshes = 0;
+        top.traverse((o: any) => {
+          if (!o.isMesh && !o.isPoints && !o.isLine) return;
+          meshes += 1;
+          const g = o.geometry;
+          if (!g) return;
+          const count = g.index ? g.index.count : g.attributes?.position?.count ?? 0;
+          const per = o.isMesh ? count / 3 : 0;
+          triangles += per * (o.isInstancedMesh ? o.count : 1);
+        });
+        if (meshes > 0) rows.push({ name: top.name || top.type, triangles: Math.round(triangles), meshes });
+      });
+      byPath.forEach((row) => rows.push({ name: row.name, triangles: Math.round(row.triangles), meshes: row.meshes }));
+      rows.sort((a, b) => b.triangles - a.triangles || b.meshes - a.meshes);
+      (window as unknown as { __leluBreakdownRows?: typeof rows }).__leluBreakdownRows = rows;
+    }
   });
   return null;
 }

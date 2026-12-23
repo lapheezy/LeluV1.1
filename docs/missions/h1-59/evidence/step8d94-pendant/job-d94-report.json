@@ -1,0 +1,344 @@
+{
+ "job": "D94 pendant declared assembly of 7 closed bodies",
+ "spec_source": "src/core/projects/flagship/spec/PendantSpecification.ts",
+ "params_source": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-spec.json",
+ "values": {
+  "height_mm": 40.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "bezel_width_mm": 1.6,
+  "wall_mm": 1.1,
+  "back_plate_mm": 1.1,
+  "bail_width_mm": 8.5,
+  "bail_bore_mm": 1.8,
+  "contact_dia_mm": 3.0,
+  "sensor_spacing_mm": 7.5,
+  "sensor_count": 4,
+  "bezel_thickness_mm": 1.2,
+  "bezel_overlap_mm": 0.3,
+  "recess_depth_mm": 1.4,
+  "pad_proud_mm": 0.6,
+  "pad_overlap_mm": 0.6,
+  "bail_overlap_mm": 0.8
+ },
+ "bodies": [
+  {
+   "faces": 572,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 6628.35,
+   "bounds_min": [
+    -12.5,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    12.5,
+    40.0,
+    4.75
+   ],
+   "name": "body",
+   "centroid_mm": [
+    -0.001,
+    21.309,
+    -0.054
+   ]
+  },
+  {
+   "faces": 688,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 238.636,
+   "bounds_min": [
+    -12.5,
+    0.0,
+    4.45
+   ],
+   "bounds_max": [
+    12.5,
+    40.0,
+    5.95
+   ],
+   "name": "bezel",
+   "centroid_mm": [
+    -0.001,
+    20.835,
+    5.2
+   ]
+  },
+  {
+   "faces": 244,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 116.309,
+   "bounds_min": [
+    -4.25,
+    39.2,
+    -1.2
+   ],
+   "bounds_max": [
+    4.25,
+    45.2,
+    1.2
+   ],
+   "name": "bail_ring",
+   "centroid_mm": [
+    0.0,
+    42.2,
+    0.0
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    -5.25,
+    12.5,
+    -5.35
+   ],
+   "bounds_max": [
+    -2.25,
+    15.5,
+    -4.15
+   ],
+   "name": "pad_1",
+   "centroid_mm": [
+    -3.75,
+    14.0,
+    -4.75
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    -5.25,
+    20.0,
+    -5.35
+   ],
+   "bounds_max": [
+    -2.25,
+    23.0,
+    -4.15
+   ],
+   "name": "pad_2",
+   "centroid_mm": [
+    -3.75,
+    21.5,
+    -4.75
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    2.25,
+    12.5,
+    -5.35
+   ],
+   "bounds_max": [
+    5.25,
+    15.5,
+    -4.15
+   ],
+   "name": "pad_3",
+   "centroid_mm": [
+    3.75,
+    14.0,
+    -4.75
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    2.25,
+    20.0,
+    -5.35
+   ],
+   "bounds_max": [
+    5.25,
+    23.0,
+    -4.15
+   ],
+   "name": "pad_4",
+   "centroid_mm": [
+    3.75,
+    21.5,
+    -4.75
+   ]
+  }
+ ],
+ "saved_component_count": 7,
+ "saved_components": [
+  {
+   "faces": 572,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 6628.35,
+   "bounds_min": [
+    -12.5,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    12.5,
+    40.0,
+    4.75
+   ]
+  },
+  {
+   "faces": 688,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 238.636,
+   "bounds_min": [
+    -12.5,
+    0.0,
+    4.45
+   ],
+   "bounds_max": [
+    12.5,
+    40.0,
+    5.95
+   ]
+  },
+  {
+   "faces": 244,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 116.309,
+   "bounds_min": [
+    -4.25,
+    39.2,
+    -1.2
+   ],
+   "bounds_max": [
+    4.25,
+    45.2,
+    1.2
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    -5.25,
+    12.5,
+    -5.35
+   ],
+   "bounds_max": [
+    -2.25,
+    15.5,
+    -4.15
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    -5.25,
+    20.0,
+    -5.35
+   ],
+   "bounds_max": [
+    -2.25,
+    23.0,
+    -4.15
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    2.25,
+    12.5,
+    -5.35
+   ],
+   "bounds_max": [
+    5.25,
+    15.5,
+    -4.15
+   ]
+  },
+  {
+   "faces": 192,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 8.458,
+   "bounds_min": [
+    2.25,
+    20.0,
+    -5.35
+   ],
+   "bounds_max": [
+    5.25,
+    23.0,
+    -4.15
+   ]
+  }
+ ],
+ "bezel_gap_mm": 0.0,
+ "pad_gap_mm": 0.0,
+ "bezel_overlap_mm": 0.3,
+ "pad_overlap_mm": 0.6,
+ "bail_bore_ray_clear": true,
+ "overall_bbox_mm": [
+  25.0,
+  45.2,
+  11.3
+ ],
+ "bezel_width_mm": 1.6,
+ "stl": "docs/missions/h1-59/evidence/step8d94-pendant/pendant-copper-bezel-d94.stl",
+ "stl_sha256": "d9cdffda516362d280831735b82e6f963029b4694fe40c37f1786c3316c32a8c",
+ "stl_bytes": 113684,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d94-pendant/D94-pendant-front.png",
+  "back": "docs/missions/h1-59/evidence/step8d94-pendant/D94-pendant-back.png",
+  "side": "docs/missions/h1-59/evidence/step8d94-pendant/D94-pendant-side.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d94-pendant/D94-pendant-front-vs-reference.png"
+ },
+ "seconds": 0.17
+}

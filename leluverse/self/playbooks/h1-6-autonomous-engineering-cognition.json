@@ -1,0 +1,35 @@
+{
+  "id": "h1-6-autonomous-engineering-cognition",
+  "title": "Inspect your own repository, rank the weaknesses you find, and choose the next improvement",
+  "for": "LÉLU",
+  "why": "H1.6 WP02 gave you the first half of self-development: reading your own tree, measuring weaknesses from the bytes, ranking them against your architecture, and choosing one without being told which. This playbook reproduces the 2026-11-30 run: 1,296 source files and 387 test files inspected, 57 findings in four measured classes, one selection at 71/100, and a verifier process that must reproduce the tree digest, the ranking and the selection. It also reproduces the honesty check: the 387 silent catch blocks were ruled OUT because every one carries a comment, and the record says so.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-11-30-h1-6-autonomous-engineering-cognition.md",
+  "steps": [
+    {
+      "id": "cognition-and-verify",
+      "title": "bash scripts/h1-6/run-verification.sh",
+      "kind": "note",
+      "why": "Runs the cognition process (reads src/ and tests/, runs the five detectors, ranks, selects, writes the proposal, the memory entry and the journal entry) and then a separate verifier process. Writes docs/missions/h1-6/evidence/engineering-cognition.json and …-verify.json. Exit 0 means the tree digest, the 57 ranked ids and the selection all reproduced, and the journal entry was re-read from the runtime store file."
+    },
+    {
+      "id": "cognition-tests",
+      "title": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-6-autonomous-engineering-cognition.test.ts",
+      "kind": "note",
+      "why": "Fourteen properties: each detector's rule, findings disappearing when the defect is removed, ranking bounds and monotonicity, speculation excluded from selection, the real tree's evidence lines resolving, the hypothesis's numeric before/after criteria, the plan's files/owners/risks/verification, and the proposal + memory + journal records."
+    },
+    {
+      "id": "types",
+      "title": "npx tsc -b --force",
+      "kind": "note",
+      "why": "The cognition lives under src/, so the application programme type-checks it. Must exit 0 before the evidence is trustworthy. This is what the run's runtime probe executes too."
+    },
+    {
+      "id": "handoff",
+      "title": "Read docs/missions/h1-6/MISSION-H1-6-WP02-REPORT.md §12 before implementing anything",
+      "kind": "note",
+      "why": "The selected improvement is persistence-bypass@src/app/scene/genesis/GenesisCore.tsx: six direct storage calls and a window.name write for lelu.workspace, with its own backend order and three copies of failure handling. The report states the acceptance criteria, the precedence risk (localStorage wins today, sessionStorage is the fallback) and the scope limit: do not widen it to the other 40 direct calls."
+    }
+  ]
+}

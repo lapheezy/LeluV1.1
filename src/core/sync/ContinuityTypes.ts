@@ -36,7 +36,35 @@ export type ContinuitySyncState =
   | "conflict"
   | "retry_required"
   | "authentication_required"
-  | "cloud_unavailable";
+  | "cloud_unavailable"
+  /** H1.3: the network is gone. Distinct from a provider that refused work. */
+  | "offline"
+  /** H1.3: the persisted sidecar was corrupt or partially rejected. */
+  | "recovery_required"
+  /** H1.3: the local sidecar could not be written. */
+  | "persistence_failure";
+
+/**
+ * The ONE state a status surface should show.
+ *
+ * H1.2 collapsed "local-only" and "remote unavailable" into one
+ * `cloud_unavailable` label. They are different situations with
+ * different remedies: nothing is configured versus something is
+ * configured and refusing. `offline` is different again — the
+ * provider is fine, the network is not. These ten labels are the
+ * distinguished set the mission requires.
+ */
+export type ContinuityOverallState =
+  | "local-only"
+  | "offline"
+  | "remote-unavailable"
+  | "remote-auth-failure"
+  | "sync-pending"
+  | "sync-in-progress"
+  | "synchronized"
+  | "conflict"
+  | "recovery-required"
+  | "persistence-failure";
 
 export type ContinuityOperationType = "upsert" | "delete";
 
@@ -131,6 +159,16 @@ export interface ContinuityAuthorityStatus {
 }
 
 export interface ContinuityStatus {
+  /** The single distinguished state, derived in one place. */
+  overall: ContinuityOverallState;
+  /** Is a network present, as far as this runtime can tell? */
+  networkOnline: boolean;
+  /** Which transport is configured, or null when none is. */
+  transport: "supabase" | "simulated" | null;
+  /** The sidecar was rebuilt because the persisted value was unusable. */
+  recoveryRequired: boolean;
+  /** The local sidecar could not be written on the last save. */
+  persistenceFailure: boolean;
   localOnly: boolean;
   pending: number;
   conflicts: number;

@@ -1,0 +1,623 @@
+{
+  "mission": "h1-5",
+  "phase": "write",
+  "generatedAt": "2026-11-30T20:05:44.985Z",
+  "node": "v24.22.1",
+  "pid": 24931,
+  "windowPresent": false,
+  "store": {
+    "file": "runtime-store.json",
+    "providerId": "runtime-file",
+    "bytes": 29091
+  },
+  "environment": {
+    "autonomyEnabled": true,
+    "domains": [
+      "chat-history",
+      "thread-identity",
+      "workspace-layout",
+      "cosmos-spatial",
+      "neural-map",
+      "user-preferences",
+      "agent-state",
+      "development-records"
+    ],
+    "capabilities": [
+      "observe.state",
+      "reason.evaluate",
+      "plan.compose",
+      "execute.persistence",
+      "execute.tool-readonly",
+      "execute.tool-local",
+      "execute.tool-external"
+    ],
+    "operatorOnlyRefused": [
+      "apply.consequential"
+    ]
+  },
+  "leases": {
+    "root": {
+      "leaseId": "lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1",
+      "subject": "lelu:internal-autonomy",
+      "agentId": null,
+      "parentLeaseId": null,
+      "capabilities": [
+        "observe.state",
+        "reason.evaluate",
+        "plan.compose",
+        "execute.persistence",
+        "execute.tool-readonly",
+        "execute.tool-local",
+        "execute.tool-external"
+      ],
+      "phases": [
+        "observe",
+        "reason",
+        "plan",
+        "execute"
+      ],
+      "domains": [
+        "chat-history",
+        "thread-identity",
+        "workspace-layout",
+        "cosmos-spatial",
+        "neural-map",
+        "user-preferences",
+        "agent-state",
+        "development-records"
+      ],
+      "operations": [
+        "read",
+        "write",
+        "remove"
+      ],
+      "issuedAt": 1796069144951,
+      "expiresAt": 1796069744951,
+      "epoch": 0,
+      "instanceId": "runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6"
+    },
+    "agents": {
+      "agent-all": {
+        "leaseId": "lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-all-2",
+        "subject": "lelu:internal-autonomy",
+        "agentId": "agent-all",
+        "parentLeaseId": "lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1",
+        "capabilities": [
+          "observe.state",
+          "reason.evaluate",
+          "plan.compose",
+          "execute.persistence",
+          "execute.tool-readonly",
+          "execute.tool-local",
+          "execute.tool-external"
+        ],
+        "phases": [
+          "observe",
+          "reason",
+          "plan",
+          "execute"
+        ],
+        "domains": [
+          "chat-history",
+          "thread-identity",
+          "workspace-layout",
+          "cosmos-spatial",
+          "neural-map",
+          "user-preferences",
+          "agent-state",
+          "development-records"
+        ],
+        "operations": [
+          "read",
+          "write",
+          "remove"
+        ],
+        "issuedAt": 1796069144952,
+        "expiresAt": 1796069744951,
+        "epoch": 0,
+        "instanceId": "runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6"
+      },
+      "agent-alpha": {
+        "leaseId": "lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-alpha-3",
+        "subject": "lelu:internal-autonomy",
+        "agentId": "agent-alpha",
+        "parentLeaseId": "lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1",
+        "capabilities": [
+          "observe.state",
+          "reason.evaluate",
+          "plan.compose",
+          "execute.persistence"
+        ],
+        "phases": [
+          "observe",
+          "reason",
+          "plan",
+          "execute"
+        ],
+        "domains": [
+          "agent-state"
+        ],
+        "operations": [
+          "read",
+          "write"
+        ],
+        "issuedAt": 1796069144952,
+        "expiresAt": 1796069744951,
+        "epoch": 0,
+        "instanceId": "runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6"
+      },
+      "agent-beta": {
+        "leaseId": "lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-beta-4",
+        "subject": "lelu:internal-autonomy",
+        "agentId": "agent-beta",
+        "parentLeaseId": "lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1",
+        "capabilities": [
+          "observe.state",
+          "plan.compose",
+          "execute.tool-readonly",
+          "execute.persistence"
+        ],
+        "phases": [
+          "observe",
+          "plan",
+          "execute"
+        ],
+        "domains": [
+          "development-records"
+        ],
+        "operations": [
+          "read",
+          "write"
+        ],
+        "issuedAt": 1796069144952,
+        "expiresAt": 1796069744951,
+        "epoch": 0,
+        "instanceId": "runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6"
+      },
+      "agent-watchdog": {
+        "leaseId": "lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-watchdog-5",
+        "subject": "lelu:internal-autonomy",
+        "agentId": "agent-watchdog",
+        "parentLeaseId": "lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1",
+        "capabilities": [
+          "observe.state",
+          "plan.compose",
+          "execute.persistence"
+        ],
+        "phases": [
+          "observe",
+          "plan",
+          "execute"
+        ],
+        "domains": [
+          "development-records"
+        ],
+        "operations": [
+          "read",
+          "write",
+          "remove"
+        ],
+        "issuedAt": 1796069144952,
+        "expiresAt": 1796069744951,
+        "epoch": 0,
+        "instanceId": "runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6"
+      },
+      "agent-expired": {
+        "leaseId": "lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-expired-6",
+        "subject": "lelu:internal-autonomy",
+        "agentId": "agent-expired",
+        "parentLeaseId": "lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1",
+        "capabilities": [
+          "observe.state",
+          "reason.evaluate",
+          "plan.compose",
+          "execute.persistence",
+          "execute.tool-readonly",
+          "execute.tool-local",
+          "execute.tool-external"
+        ],
+        "phases": [
+          "observe",
+          "reason",
+          "plan",
+          "execute"
+        ],
+        "domains": [
+          "chat-history",
+          "thread-identity",
+          "workspace-layout",
+          "cosmos-spatial",
+          "neural-map",
+          "user-preferences",
+          "agent-state",
+          "development-records"
+        ],
+        "operations": [
+          "read",
+          "write",
+          "remove"
+        ],
+        "issuedAt": 1796069144954,
+        "expiresAt": 1796069144955,
+        "epoch": 0,
+        "instanceId": "runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6"
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "no lease",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "No execution lease was issued. Internal autonomy has no authority to act."
+    },
+    {
+      "case": "operator-only capability requested",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "\"apply.consequential\" is operator-only. It requires an explicit operator approval and cannot be issued to internal autonomy. A lease can never widen into it."
+    },
+    {
+      "case": "privilege escalation through derivation",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "Only the process lease can delegate. An agent lease cannot issue another lease, so agents cannot extend the chain of authority on their own."
+    },
+    {
+      "case": "domain widening through derivation",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "Only the process lease can delegate. An agent lease cannot issue another lease, so agents cannot extend the chain of authority on their own."
+    },
+    {
+      "case": "observation capability used in the execute phase",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "\"observe.state\" belongs to the observe phase and may not run in the execute phase. Observation, reasoning, planning, execution and application are separate acts."
+    },
+    {
+      "case": "expired lease",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "The execution lease has expired."
+    },
+    {
+      "case": "lease from another runtime instance",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "The lease was issued by a different runtime instance. Authority does not survive a restart: a new process must be granted a new lease."
+    },
+    {
+      "case": "operator approval without a verified human",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "An operator approval can only be granted by a verified human principal. No authenticated session. Applying changes to the real project requires a verified LÉLU identity (a signed-in session or an owner session); sandbox work does not."
+    },
+    {
+      "case": "consequential operation without operator approval",
+      "expected": "waiting-operator-approval",
+      "observed": "waiting-operator-approval",
+      "detail": "\"apply.real-project\" is a consequential operation. It requires an explicit operator approval for this exact act, and none was presented; nothing was executed."
+    },
+    {
+      "case": "act after explicit revocation",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "The execution lease was revoked."
+    },
+    {
+      "case": "cross-domain write",
+      "expected": "refused",
+      "observed": "refused",
+      "detail": "Domain \"development-records\" is not in this grant's scope."
+    }
+  ],
+  "executions": [
+    {
+      "planId": "plan-lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-alpha-3-1",
+      "agentId": "agent-alpha",
+      "executive": "engineering",
+      "status": "completed",
+      "durationMs": 1,
+      "steps": [
+        {
+          "stepId": "step-1",
+          "operation": "state.observe",
+          "capability": "observe.state",
+          "phase": "observe",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Read \"agents.v1\" from agent-state via runtime-file.",
+          "durationMs": 1
+        },
+        {
+          "stepId": "step-2",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"agents.v1\" to agent-state via runtime-file.",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "planId": "plan-lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-beta-4-2",
+      "agentId": "agent-beta",
+      "executive": "architect",
+      "status": "completed",
+      "durationMs": 4,
+      "steps": [
+        {
+          "stepId": "step-1",
+          "operation": "tool.invoke",
+          "capability": "execute.tool-readonly",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Configured: provider.groq, provider.openrouter, persistence.supabase.\nNot configured: provider.cerebras, provider.mistral, provider.fireworks, provider.gemini, provider.anthropic, provider.github-models.\nThese are names and presence only. You cannot read a secret's value, and must never ask a user to paste one into the conversation.",
+          "durationMs": 2
+        },
+        {
+          "stepId": "step-2",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"missions.h1-5.beta.v1\" to development-records via runtime-file.",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "planId": "plan-lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-all-2-3",
+      "agentId": "agent-all",
+      "executive": "engineering",
+      "status": "completed",
+      "durationMs": 3,
+      "steps": [
+        {
+          "stepId": "step-1",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"multichat.workspace.v1\" to chat-history via runtime-file.",
+          "durationMs": 0
+        },
+        {
+          "stepId": "step-2",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"lelu.wp18.threads.v1\" to thread-identity via runtime-file.",
+          "durationMs": 0
+        },
+        {
+          "stepId": "step-3",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"interfaces.compositions.v1\" to workspace-layout via runtime-file.",
+          "durationMs": 0
+        },
+        {
+          "stepId": "step-4",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"lelu.cosmos.objects.v1\" to cosmos-spatial via runtime-file.",
+          "durationMs": 0
+        },
+        {
+          "stepId": "step-5",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"lelu.cognition.knowledge.v1\" to neural-map via runtime-file.",
+          "durationMs": 0
+        },
+        {
+          "stepId": "step-6",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"lelu.experience.v1\" to user-preferences via runtime-file.",
+          "durationMs": 0
+        },
+        {
+          "stepId": "step-7",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"agents.v1\" to agent-state via runtime-file.",
+          "durationMs": 0
+        },
+        {
+          "stepId": "step-8",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "executed",
+          "ok": true,
+          "detail": "Wrote \"lelu.selfdev.journal.v1\" to development-records via runtime-file.",
+          "durationMs": 1
+        }
+      ]
+    },
+    {
+      "planId": "plan-lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-beta-4-4",
+      "agentId": "agent-beta",
+      "executive": "forge",
+      "status": "waiting-operator-approval",
+      "durationMs": 1,
+      "steps": [
+        {
+          "stepId": "step-1",
+          "operation": "apply.real-project",
+          "capability": "apply.consequential",
+          "phase": "apply",
+          "decision": "waiting-operator-approval",
+          "ok": false,
+          "detail": "\"apply.real-project\" is a consequential operation. It requires an explicit operator approval for this exact act, and none was presented; nothing was executed.",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "planId": "plan-lease-lease-runtime-8d6c8d39-6d92-4a82-ab67-1b5163a911d6-1-agent-alpha-3-5",
+      "agentId": "agent-alpha",
+      "executive": "forge",
+      "status": "refused",
+      "durationMs": 0,
+      "steps": [
+        {
+          "stepId": "step-1",
+          "operation": "state.record",
+          "capability": "execute.persistence",
+          "phase": "execute",
+          "decision": "refused",
+          "ok": false,
+          "detail": "Domain \"development-records\" is not in this grant's scope.",
+          "durationMs": 0
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "domain": "chat-history",
+      "key": "multichat.workspace.v1",
+      "present": true
+    },
+    {
+      "domain": "thread-identity",
+      "key": "lelu.wp18.threads.v1",
+      "present": true
+    },
+    {
+      "domain": "workspace-layout",
+      "key": "interfaces.compositions.v1",
+      "present": true
+    },
+    {
+      "domain": "cosmos-spatial",
+      "key": "lelu.cosmos.objects.v1",
+      "present": true
+    },
+    {
+      "domain": "neural-map",
+      "key": "lelu.cognition.knowledge.v1",
+      "present": true
+    },
+    {
+      "domain": "user-preferences",
+      "key": "lelu.experience.v1",
+      "present": true
+    },
+    {
+      "domain": "agent-state",
+      "key": "agents.v1",
+      "present": true
+    },
+    {
+      "domain": "development-records",
+      "key": "lelu.selfdev.journal.v1",
+      "present": true
+    }
+  ],
+  "refusedValueReadBack": {
+    "crossDomain": null,
+    "revoked": null
+  },
+  "audit": {
+    "entries": 43,
+    "chainOk": true,
+    "lastSequence": 43,
+    "lastHash": "482df0e48b078c23af9ab4211c88d8c85b74af51e19f122e37c2d7f3015bbf82",
+    "liveLeases": 44
+  },
+  "auditKey": "missions.autonomy.execution.v1",
+  "latency": {
+    "authorizeMs": {
+      "min": 0.014,
+      "median": 0.016,
+      "max": 0.09,
+      "samples": 200
+    },
+    "issueRootMs": {
+      "min": 0.012,
+      "median": 0.014,
+      "max": 0.184,
+      "samples": 20
+    },
+    "deriveMs": {
+      "min": 0.015,
+      "median": 0.016,
+      "max": 0.039,
+      "samples": 20
+    },
+    "durableAuditAppendMs": {
+      "min": 0.167,
+      "median": 0.206,
+      "max": 1.683,
+      "samples": 20
+    },
+    "executionStepMs": [
+      {
+        "total": 1,
+        "steps": [
+          1,
+          0
+        ]
+      },
+      {
+        "total": 4,
+        "steps": [
+          2,
+          2
+        ]
+      },
+      {
+        "total": 3,
+        "steps": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "total": 1,
+        "steps": [
+          0
+        ]
+      },
+      {
+        "total": 0,
+        "steps": [
+          0
+        ]
+      }
+    ]
+  }
+}

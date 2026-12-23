@@ -1,0 +1,209 @@
+{
+  "mission": "H1.58",
+  "phase": "A",
+  "created_utc": "2026-12-13",
+  "purpose": "Every view the reconstruction needs, with its receipt state. A view is 'received' only when a file exists in this folder and is listed in `path`. A picture seen in a chat window is not a received view.",
+  "rules": [
+    "Do not draw, generate or fake a reference image.",
+    "Do not call a render, a sheet or a generated picture a reference.",
+    "A received file keeps its own name; record how it arrived in `source`.",
+    "A view with no scale reference cannot settle a proportion, only a shape."
+  ],
+  "received_files": {
+    "date": "2026-12-13",
+    "what": "Two PNGs, re-derived from docs/Lelu_Product_Concept_References_with_Descriptions.pdf at commit f0db1dce (page index 0 pendant, page index 1 vest sheet), cropped with mupdf 1.28.6 + sharp 0.35.6 at 8x, DeviceRGB, box left 1437 / top 662 / 1894 x 3904.",
+    "how_it_arrived": "The owner's original attachments could not be written to this folder. These are the same pictures re-derived from the same PDF and accepted by the owner on 2026-12-13: 'you showed the same picture at the same 1894 x 3904 frame'. A re-encode never matches byte for byte, and byte equality is not a check: the picture and its measurements are.",
+    "hashes_are_measured_not_expected": true,
+    "files": [
+      {
+        "view": "lelu-vest-sheet.png",
+        "page_index": 1,
+        "size": [1894, 3904],
+        "channels": 3,
+        "sha256": "129a689c441d185158e9ed6223e02f5284a1e35784467b1af2627389bfba02de",
+        "status": "present"
+      },
+      {
+        "view": "lelu-pendant-front.png",
+        "page_index": 0,
+        "size": [1894, 3904],
+        "channels": 3,
+        "sha256": "32834cc78881dde2848c8aeed13e76285f1f9a155907e5e9388a9760abe7f702",
+        "status": "present"
+      }
+    ],
+    "counts": {
+      "required": 13,
+      "received": 2,
+      "described_by_owner_file_missing": 0,
+      "missing": 11
+    },
+    "note": "The vest sheet is the sheet; the pendant is untouched this phase and its picture is only on record."
+  },
+  "owner_reading": {
+    "path": "docs/missions/h1-58/reference/OWNER-REFERENCE-READING.md",
+    "date": "2026-12-13",
+    "what": "Heru's agent read both pictures in his chat and wrote the reading. It is an observed reading of a picture, not a file of the picture.",
+    "pixel_measurements": 0,
+    "tags_allowed": "estimated from proportions only",
+    "note": "A described view is still missing as a file. It settles shape and layout, not size, and it cannot be used for a pixel comparison."
+  },
+  "b2_expected_files": {
+    "date": "2026-12-13",
+    "what": "Heru attached the two real reference PNGs to the chat on 2026-12-13 18:35 New York, cut from docs/Lelu_Product_Concept_References_with_Descriptions.pdf.",
+    "expected_paths": {
+      "lelu-vest-sheet.png": "1894 x 3904, re-derived from PDF page index 1; present",
+      "lelu-pendant-front.png": "1894 x 3904, re-derived from PDF page index 0; present"
+    },
+    "sha256": {
+      "lelu-vest-sheet.png": "129a689c441d185158e9ed6223e02f5284a1e35784467b1af2627389bfba02de",
+      "lelu-pendant-front.png": "32834cc78881dde2848c8aeed13e76285f1f9a155907e5e9388a9760abe7f702"
+    },
+    "why_measured": "These are the hashes of the files on disk, measured with sha256sum. They are not a claim about the owner's original bytes.",
+    "status_note": "Both views are present, so fidelity_sheet.py scores the vest against the real sheet: silhouette IoU and opening count.",
+    "status": "present-rederivation"
+  },
+  "seen_in_chat_not_on_disk": {
+    "date": "2026-12-11",
+    "items": [
+      "copper EEG pendant, front view",
+      "LÉLU Slime Vest product sheet"
+    ],
+    "record": "leluverse/self/journal/2026-12-11-h1-37-photographs-arrived.md and docs/missions/h1-37/H1-37-ACCEPTANCE.md addendum",
+    "verified_observations": 0,
+    "note": "Read by eye only. No pixel measurement, no outline trace, no scale. These are not files in this manifest and must not be counted as received."
+  },
+  "views": [
+    {
+      "id": "vest-front",
+      "product": "slime-vest",
+      "view": "front elevation, whole garment, worn or on a form",
+      "status": "described-by-owner-file-missing",
+      "path": null,
+      "source": "OWNER-REFERENCE-READING.md, Image 1 wearer shot; REFERENCE-READING-v3.md (real file, seen in chat 2026-12-13)",
+      "settles": ["cropped hem line", "opening count and size range", "strand width", "node count and placement", "core module shape"],
+      "needs": ["a scale: a ruler in frame or one stated dimension", "the full garment in frame, no crop at the hem"]
+    },
+    {
+      "id": "vest-rear",
+      "product": "slime-vest",
+      "view": "rear elevation, whole garment",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["back node count and placement", "back of the core module", "seam and closure layout"],
+      "needs": ["same scale as vest-front", "same pose or form as vest-front"]
+    },
+    {
+      "id": "vest-left",
+      "product": "slime-vest",
+      "view": "left elevation, whole garment",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["armhole depth", "side closure count and position", "body depth at chest and waist"],
+      "needs": ["same scale as vest-front", "a true side view, not a three-quarter"]
+    },
+    {
+      "id": "vest-right",
+      "product": "slime-vest",
+      "view": "right elevation, whole garment",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["armhole depth on the other side", "closure symmetry", "side silhouette"],
+      "needs": ["same scale as vest-front"]
+    },
+    {
+      "id": "vest-closeup-web-node",
+      "product": "slime-vest",
+      "view": "close-up of the strand web with one node in frame",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["opening shape and area distribution", "strand width and cross-section", "node diameter and proud height", "gel thickness at a cut edge"],
+      "needs": ["a macro lens scale, for example a ruler or a coin of known size", "the lighting must show the gel edge"]
+    },
+    {
+      "id": "vest-worn",
+      "product": "slime-vest",
+      "view": "worn on a body, front and three-quarter",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["where the hem sits on a torso", "how the gel conforms and stretches", "how the straps sit on the shoulders"],
+      "needs": ["a person or a mannequin of stated size", "the whole torso in frame"]
+    },
+    {
+      "id": "pendant-front",
+      "product": "eeg-pendant",
+      "view": "front elevation, body and window, chain included",
+      "status": "present",
+      "path": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "sha256": "32834cc78881dde2848c8aeed13e76285f1f9a155907e5e9388a9760abe7f702",
+      "source": "re-derived from the PDF at f0db1dce, page index 0, accepted by the owner; reading in REFERENCE-READING-v3.md",
+      "settles": ["teardrop outline", "window share of the height", "emblem geometry", "bail and its eyelet", "link size"],
+      "needs": ["a scale, for example a ruler or the stated body height", "a straight-on view, not a three-quarter"]
+    },
+    {
+      "id": "pendant-rear",
+      "product": "eeg-pendant",
+      "view": "rear elevation, back plate",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["contact pads: count, size, layout", "back plate seam and fasteners", "module position and port"],
+      "needs": ["same scale as pendant-front"]
+    },
+    {
+      "id": "pendant-left",
+      "product": "eeg-pendant",
+      "view": "left elevation at 1:1, wall features square on",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["left wall pad size, height and engraving", "body depth", "bail thickness"],
+      "needs": ["a side view square to the wall, not a three-quarter", "same scale as pendant-front"]
+    },
+    {
+      "id": "pendant-right",
+      "product": "eeg-pendant",
+      "view": "right elevation at 1:1, wall features square on",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["right wall module size, height and engraving", "how far it stands proud", "USB-C port position"],
+      "needs": ["a side view square to the wall", "same scale as pendant-front"]
+    },
+    {
+      "id": "pendant-macro-emblem",
+      "product": "eeg-pendant",
+      "view": "macro of the lit emblem through the glass",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["triangle, circle and bar proportions", "where cyan ends and violet starts", "halo falloff", "glass tint"],
+      "needs": ["the window fills the frame", "a known dimension in frame, for example the window width"]
+    },
+    {
+      "id": "pendant-macro-bail-chain",
+      "product": "eeg-pendant",
+      "view": "macro of the bail, eyelet, jumper ring and two links",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["bail section and width", "brazed eyelet form", "ring diameter and wire", "link oval and wire gauge"],
+      "needs": ["a macro scale", "the joint in focus"]
+    },
+    {
+      "id": "pendant-macro-usbc",
+      "product": "eeg-pendant",
+      "view": "macro of the USB-C port",
+      "status": "missing",
+      "path": null,
+      "source": null,
+      "settles": ["port size and position", "mouth and tongue form", "whether the port exists at all"],
+      "needs": ["a macro scale", "the port mouth square to the lens"]
+    }
+  ]
+}

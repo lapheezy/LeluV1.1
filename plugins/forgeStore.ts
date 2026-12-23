@@ -474,17 +474,34 @@ export class ForgeStore {
     return path.join(this.characterDir(character), "manifests", "character.json");
   }
 
+  /**
+   * Live wear state, kept apart from the approved manifest.
+   *
+   * `character.json` is tracked: it records which looks and assets were
+   * approved, and a repository is expected to hold that version. What she
+   * is wearing RIGHT NOW is not that record — it changes whenever she
+   * dresses, and writing it into the tracked file made every app run dirty
+   * the tree and broke a test that reads the same bytes. So the live value
+   * lives here and is overlaid on read; approving an asset still writes the
+   * manifest, because that is a real change to the wardrobe.
+   */
+  private liveLookPath(character: string): string {
+    return path.join(this.characterDir(character), "manifests", "live-state.json");
+  }
+
   manifest(character: string): CharacterManifest {
-    return readJson<CharacterManifest>(this.manifestFile(character), { character, active: {}, history: [] });
+    const stored = readJson<CharacterManifest>(this.manifestFile(character), { character, active: {}, history: [] });
+    const live = readJson<{ currentLook?: string | null }>(this.liveLookPath(character), {});
+    return live.currentLook === undefined ? stored : { ...stored, currentLook: live.currentLook };
   }
 
   setCurrentLook(character: string, look: string | null): CharacterManifest {
     const manifest = this.manifest(character);
     if (look !== null && !manifest.active[`look:${look}`]) throw new Error(`No approved look "${look}" for ${character}.`);
-    manifest.currentLook = look;
-    writeJsonAtomic(this.manifestFile(character), manifest);
+    mkdirSync(path.dirname(this.liveLookPath(character)), { recursive: true });
+    writeJsonAtomic(this.liveLookPath(character), { currentLook: look, changedAt: Date.now() });
     this.logEvent(character, { type: "look_changed", look });
-    return manifest;
+    return { ...manifest, currentLook: look };
   }
 
   /** The pieces she can wear, per character. Looks are look:<name> slots, not items. */

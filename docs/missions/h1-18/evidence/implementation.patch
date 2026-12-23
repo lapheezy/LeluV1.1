@@ -1,0 +1,13 @@
+--- a/src/core/thread/ThreadVariants.ts
++++ b/src/core/thread/ThreadVariants.ts
+@@ -88,9 +88,7 @@
+ export function variants(): VariantSpec[] {
+   return [...BUILT_IN_VARIANTS, ...loadCustom()];
+ }
+-export function variantById(id: string): VariantSpec {
+-  return variants().find((v) => v.id === id) ?? BUILT_IN_VARIANTS[1];
+-}
++if (typeof variantId !== 'string') throw new Error('variantId must be a string.');
+ export function subscribeVariants(l: () => void): () => void {
+   listeners.add(l);
+   return () => void listeners.delete(l);

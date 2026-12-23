@@ -1,0 +1,72 @@
+{
+  "shell": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/shell/vest-whole-grid-d18.stl",
+    "sha256": "bd89adf14cb32e631de490045f8c75e40fc0bd98678fdfd1f5ab07af30f43ac0"
+  },
+  "loops": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/shell/loops.json",
+    "sha256": "4db55c33256848c729a545573717dcd026d9cab6ba324c4361a99add4cc11349"
+  },
+  "beads": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/beads/bead-set-d18.stl",
+    "sha256": "fb9870975d3ce9d9fad43e4f478427e0c747e87cd1507c0ad40e472d27eb963b",
+    "count": 43,
+    "groups": {
+      "front_bay": 18,
+      "shoulder": 10,
+      "back_opening": 14,
+      "outline": 1
+    }
+  },
+  "assembly": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/assembly/vest-assembly-d18.stl",
+    "sha256": "929f8a984640ce37d0aaa82109e2eeaa85acfee682f052a22ec9d0a6c1e2e9e8",
+    "rehashed_at_gate": "929f8a984640ce37d0aaa82109e2eeaa85acfee682f052a22ec9d0a6c1e2e9e8"
+  },
+  "pictures": {
+    "front": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/pics/step8d18-front.png",
+      "px_per_mm": 1.5,
+      "shape": [
+        945,
+        706
+      ]
+    },
+    "back": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/pics/step8d18-back.png",
+      "px_per_mm": 1.5,
+      "shape": [
+        945,
+        706
+      ]
+    },
+    "3q": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/pics/step8d18-3q.png",
+      "px_per_mm": 1.5,
+      "shape": [
+        992,
+        649
+      ]
+    },
+    "opening-2": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/pics/step8d18-opening-2-closeup.png",
+      "px_per_mm": 1.0,
+      "crop_mm": 10.0,
+      "shape": [
+        236,
+        210
+      ],
+      "painted": 77609,
+      "crop_origin": [
+        -86.0,
+        -535.0
+      ]
+    }
+  },
+  "gate": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d18/gate/gate-d18.json",
+    "sha256": "9e33bf14cf39e4a2fed5f7feb634687a57d1d42bc4f9782da111d628fa11d449",
+    "pass_exit": 1,
+    "refuse_exit": 2
+  }
+}

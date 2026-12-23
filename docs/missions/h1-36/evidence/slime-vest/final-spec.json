@@ -1,0 +1,292 @@
+{
+  "spec": {
+    "id": "slime-vest",
+    "version": 5,
+    "title": "LÉLU Slime Vest",
+    "reference": "Translucent green gel vest built as a web of strands around flowing openings, biofeedback nodes, a removable core node at the centre, adjustable side closures and LED state indicators. The reference board itself was not present in the workspace: these traits are read from the mission's written description.",
+    "reason": "Reduce the gel thickness to 4 mm.",
+    "interpretedBy": "model",
+    "params": {
+      "vestLengthMm": 560,
+      "torsoCircumferenceMm": 980,
+      "nodeCount": 13,
+      "nodeDiaMm": 34,
+      "coreNodeDiaMm": 72,
+      "webPitchMm": 58,
+      "strandWidthMm": 17,
+      "gelThicknessMm": 4,
+      "closureCount": 4,
+      "ledZones": 6,
+      "hapticCount": 4,
+      "batteryMah": 1200
+    },
+    "quantities": [
+      {
+        "id": "q-vest-area",
+        "label": "Vest surface area",
+        "value": 4719.7,
+        "unit": "cm²",
+        "basis": "derived",
+        "formula": "56 cm × 98 cm × 0.86 (armholes and neck removed)"
+      },
+      {
+        "id": "q-open-area",
+        "label": "Open area",
+        "value": 52.7,
+        "unit": "%",
+        "basis": "derived",
+        "formula": "1 − (strand 17 / pitch 58 + 0.18)"
+      },
+      {
+        "id": "q-cells",
+        "label": "Web cells",
+        "value": 162,
+        "unit": "cells",
+        "basis": "derived",
+        "formula": "area / (pitch² × 0.866)"
+      },
+      {
+        "id": "q-gel-mass",
+        "label": "Gel mass",
+        "value": 937.8,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "4719.7 cm² × 0.4 cm × 1.05 g/cm³ × 0.47"
+      },
+      {
+        "id": "q-harness-mass",
+        "label": "Harness and conductor mass",
+        "value": 188.8,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "4 g per 100 cm² of laminated conductor ribbon"
+      },
+      {
+        "id": "q-node-mass",
+        "label": "Node mass",
+        "value": 253,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "13 × 15 g + core node 58 g"
+      },
+      {
+        "id": "q-battery",
+        "label": "Cell capacity",
+        "value": 1200,
+        "unit": "mAh",
+        "basis": "assumed",
+        "formula": "pouch cell in the lumbar pocket"
+      },
+      {
+        "id": "q-load",
+        "label": "Average load",
+        "value": 215.8,
+        "unit": "mW",
+        "basis": "derived",
+        "formula": "MCU 12 + LEDs + haptics + node front ends"
+      },
+      {
+        "id": "q-runtime",
+        "label": "Runtime",
+        "value": 20.6,
+        "unit": "h",
+        "basis": "derived",
+        "formula": "4440 mWh / 215.8 mW"
+      },
+      {
+        "id": "q-total-mass",
+        "label": "Total mass",
+        "value": 1403.6,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "gel + harness + nodes + core + cell"
+      },
+      {
+        "id": "q-core-node",
+        "label": "Core node diameter",
+        "value": 72,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "removable dock at the sternum"
+      },
+      {
+        "id": "q-strain",
+        "label": "Strain to enter the vest",
+        "value": 68,
+        "unit": "%",
+        "basis": "derived",
+        "formula": "(shoulder entry − resting circumference) / circumference + 60 % handling"
+      },
+      {
+        "id": "q-states",
+        "label": "State presentations",
+        "value": 6,
+        "unit": "states",
+        "basis": "assumed",
+        "formula": "one LED zone per proposed emotional state"
+      }
+    ],
+    "checks": [
+      {
+        "id": "ch-open-area",
+        "claim": "The web leaves enough open area to vent a moving body",
+        "status": "pass",
+        "detail": "Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.",
+        "blocks": true
+      },
+      {
+        "id": "ch-mass",
+        "claim": "The vest stays light enough to wear for an evening",
+        "status": "pass",
+        "detail": "Total mass 1403.6 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.",
+        "blocks": true
+      },
+      {
+        "id": "ch-closures",
+        "claim": "Two independent closures per side hold the vest under load",
+        "status": "pass",
+        "detail": "4 closure(s): a single buckle on each side releases the whole front when one fails.",
+        "blocks": true
+      },
+      {
+        "id": "ch-node-pitch",
+        "claim": "Nodes do not overlap the core dock",
+        "status": "pass",
+        "detail": "Core radius 36 mm + node diameter 34 mm against half the front panel.",
+        "blocks": false
+      },
+      {
+        "id": "ch-runtime",
+        "claim": "The cell runs the LEDs and haptics for an evening",
+        "status": "pass",
+        "detail": "Runtime 20.6 h from 4440 mWh at 215.8 mW.",
+        "blocks": false
+      },
+      {
+        "id": "ch-stretch",
+        "claim": "The gel can stretch over the shoulders without tearing",
+        "status": "pass",
+        "detail": "Shoulder entry needs 68 % strain; the gel's working strain is 180 %.",
+        "blocks": true
+      },
+      {
+        "id": "ch-haptic",
+        "claim": "Every haptic actuator sits on a node that can carry it",
+        "status": "pass",
+        "detail": "4 actuators across 13 nodes.",
+        "blocks": true
+      }
+    ],
+    "components": [
+      {
+        "id": "v-gel",
+        "name": "Gel web shell",
+        "role": "Structure and skin interface",
+        "material": "Platinum-cured silicone gel, 6 mm, translucent green",
+        "size": "520 mm drop"
+      },
+      {
+        "id": "v-web",
+        "name": "Flow channels",
+        "role": "Openings that let the vest move and vent",
+        "material": "Moulded voids between strands",
+        "size": "17 mm strands, 58 mm pitch"
+      },
+      {
+        "id": "v-core",
+        "name": "Core node",
+        "role": "Removable controller and hub",
+        "material": "Polycarbonate shell over a sealed board",
+        "size": "Ø 72 mm"
+      },
+      {
+        "id": "v-nodes",
+        "name": "Biofeedback nodes",
+        "role": "Proposed pulse, motion and skin-conductance sensing",
+        "material": "Silicone housing, gold contacts",
+        "size": "Ø 34 mm × 9"
+      },
+      {
+        "id": "v-haptic",
+        "name": "Haptic actuators",
+        "role": "Pulse feedback at four nodes",
+        "material": "Linear resonant actuators",
+        "size": "Ø 10 mm × 4"
+      },
+      {
+        "id": "v-led",
+        "name": "LED state zones",
+        "role": "Six proposed state presentations",
+        "material": "Diffused light guides in the strands",
+        "size": "6 zones × 4 LEDs"
+      },
+      {
+        "id": "v-closure",
+        "name": "Side closures",
+        "role": "Adjustable fit, two per side",
+        "material": "Anodised aluminium hooks and magnetic guides",
+        "size": "4 closures"
+      },
+      {
+        "id": "v-harness",
+        "name": "Conductor ribbon",
+        "role": "Power and data around the web",
+        "material": "Laminated copper ribbon in the gel",
+        "size": "22 g per 100 cm²"
+      },
+      {
+        "id": "v-battery",
+        "name": "Lumbar cell",
+        "role": "Power",
+        "material": "3.7 V LiPo, 1 200 mAh",
+        "size": "70 × 40 × 6 mm"
+      },
+      {
+        "id": "v-pogo",
+        "name": "Dock contacts",
+        "role": "Core node charging and data",
+        "material": "Gold pogo pins, magnetic alignment",
+        "size": "6 pins"
+      }
+    ],
+    "limitations": [
+      "Sensing a physiological state is proposed, not validated: no sensor is shown to read emotion.",
+      "Gel durability, tackiness and cleaning cycles are not measured.",
+      "Heat build-up under the gel at an open area of this size is not modelled."
+    ],
+    "createdAt": 1796928271419,
+    "hash": "39f8d032"
+  },
+  "versions": [
+    {
+      "version": 1,
+      "hash": "1805ba80",
+      "interpretedBy": "reference",
+      "reason": "reference"
+    },
+    {
+      "version": 2,
+      "hash": "977db28c",
+      "interpretedBy": "reading",
+      "reason": "Make the vest drop longer, to 560 mm."
+    },
+    {
+      "version": 3,
+      "hash": "e0bf61bd",
+      "interpretedBy": "model",
+      "reason": "Add four more biofeedback nodes."
+    },
+    {
+      "version": 4,
+      "hash": "fc8843dc",
+      "interpretedBy": "reading",
+      "reason": "Reduce the gel thickness to 4 mm so the extra nodes do not break the mass budget."
+    },
+    {
+      "version": 5,
+      "hash": "39f8d032",
+      "interpretedBy": "model",
+      "reason": "Reduce the gel thickness to 4 mm."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+ "job": "D122 wet gel material and light on the D121 meshes (geometry unchanged)",
+ "clock_start": "2026-12-20T14:53:49Z",
+ "source_evidence": "docs/missions/h1-59/evidence/step8d121-vest-buckle-bulge",
+ "geometry_unchanged": {
+  "gel_stl": "vest-front-d121.stl",
+  "gel_sha256": "972f1cfd7cc4cdc8034b7af774cf015436dcc17d907fde2269bfa6d9ca3f36cc",
+  "gel_vertices": 638292,
+  "gel_faces": 212764,
+  "parts": 11,
+  "width_mm": 405.0,
+  "height_mm": 519.5,
+  "open_holes": 16,
+  "holes_raw": 32,
+  "overhang_mm2": 0.0
+ },
+ "material": {
+  "gel_base_hex": "#8ec81a",
+  "gel_dark_hex": "#2f6a06",
+  "gel_thin_glow_hex": "#d6ec4a",
+  "roughness_gel": 0.15,
+  "spec_broad_pow": 9,
+  "spec_hot_pow": 160,
+  "rim_pow": 3.0,
+  "part_charcoal_hex": "#1c1c1e",
+  "roughness_part": 0.35,
+  "ring_colour_hex": "#8ecb12",
+  "thin_glow_depth_mm": 11.0
+ },
+ "light": {
+  "key_dir_to_light": [
+   -0.501,
+   0.581,
+   0.641
+  ],
+  "fill_dir_to_light": [
+   0.805,
+   0.054,
+   0.591
+  ],
+  "backdrop_rgb": [
+   34,
+   36,
+   39
+  ],
+  "contact_shadows": "part footprints shifted along -key dir onto gel top, soft 3 mm"
+ },
+ "render": {
+  "ppm_front": 4.0,
+  "ppm_d121_front": 2.0,
+  "resolution_factor": 2.0,
+  "front_px": [
+   1685,
+   2143
+  ],
+  "zoom_module_px": [
+   1459,
+   1477
+  ],
+  "zoom_drip_px": [
+   601,
+   801
+  ],
+  "triangles": 218312,
+  "seconds_front": 18.7,
+  "seconds_module": 5.7,
+  "seconds_drip": 1.8
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d122-vest-material/D122-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d122-vest-material/D122-vest-front-vs-reference.png",
+  "zoom_module": "docs/missions/h1-59/evidence/step8d122-vest-material/D122-zoom-module.png",
+  "zoom_drip": "docs/missions/h1-59/evidence/step8d122-vest-material/D122-zoom-drip.png"
+ },
+ "seconds_total": 31.98
+}

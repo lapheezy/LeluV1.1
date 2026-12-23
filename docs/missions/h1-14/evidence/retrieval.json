@@ -1,0 +1,492 @@
+{
+ "mission": "H1.14",
+ "kind": "retrieval layer behaviour",
+ "at": "2026-12-03T10:42:06.278Z",
+ "repository": {
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34",
+  "commit": "4979fc05980461399ef357427a0d16b8fe959db3",
+  "dirty": true
+ },
+ "target": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+ "requests": [
+  {
+   "name": "unique-quote",
+   "request": "quote \"const spec = variantById(variantId);\"",
+   "status": "multiple",
+   "candidates": 2,
+   "message": "2 candidates. They are listed, not chosen: the caller decides which one is meant.",
+   "spans": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "452-452",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "ThreadStage",
+      "kind": "FunctionDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "SourceFile",
+       "FunctionDeclaration"
+      ]
+     },
+     "text": "  const spec = variantById(variantId);"
+    },
+    {
+     "path": "src/core/retrieval/GroundedSource.ts",
+     "lines": "6-6",
+     "commit": "4979fc059804",
+     "fileDigest": "37ce53c310a9",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": null,
+     "ast": {
+      "kind": "SourceFile",
+      "ancestors": []
+     },
+     "text": " * `const spec = variantById(variantId);` exactly and placed it"
+    }
+   ]
+  },
+  {
+   "name": "quote-in-one-file",
+   "request": "quote \"localStorage.setItem(\\\"lelu.thread.immersive\\\"\"",
+   "status": "unique",
+   "candidates": 1,
+   "message": "exactly one span contains that text verbatim",
+   "spans": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "471-473",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "toggleImmersive",
+      "kind": "VariableDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "VariableDeclaration",
+       "ArrowFunction",
+       "Block",
+       "ExpressionStatement",
+       "CallExpression",
+       "ArrowFunction"
+      ]
+     },
+     "text": "      try {\n        localStorage.setItem(\"lelu.thread.immersive\", String(!v));\n      } catch {"
+    }
+   ]
+  },
+  {
+   "name": "multiple-quote",
+   "request": "quote \"localStorage.setItem(\"",
+   "status": "multiple",
+   "candidates": 12,
+   "message": "12 candidates. They are listed, not chosen: the caller decides which one is meant.",
+   "spans": [
+    {
+     "path": "src/app/scene/genesis/LeluV2Presence.tsx",
+     "lines": "120-120",
+     "commit": "4979fc059804",
+     "fileDigest": "935d60804e5c",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "writeLocalPlace",
+      "kind": "FunctionDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "SourceFile",
+       "FunctionDeclaration",
+       "Block",
+       "TryStatement"
+      ]
+     },
+     "text": "    window.localStorage.setItem(PLACE_KEY, JSON.stringify({ position: position.toArray(), facing, at: Date.now() }));"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "472-472",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "toggleImmersive",
+      "kind": "VariableDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "Block",
+       "ExpressionStatement",
+       "CallExpression",
+       "ArrowFunction",
+       "Block",
+       "TryStatement"
+      ]
+     },
+     "text": "        localStorage.setItem(\"lelu.thread.immersive\", String(!v));"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "506-506",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "cycleFx",
+      "kind": "VariableDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "FirstStatement",
+       "VariableDeclarationList",
+       "VariableDeclaration",
+       "ArrowFunction",
+       "Block",
+       "TryStatement"
+      ]
+     },
+     "text": "      localStorage.setItem(\"lelu.thread.fx\", next);"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+     "lines": "63-63",
+     "commit": "4979fc059804",
+     "fileDigest": "8fb9f4207af4",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "setAutoEnvironmentsOff",
+      "kind": "FunctionDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "SourceFile",
+       "FunctionDeclaration"
+      ]
+     },
+     "text": "  try { if (off) window.localStorage.setItem(AUTO_OFF_KEY, \"1\"); else window.localStorage.removeItem(AUTO_OFF_KEY); } catch { /* best-effort */ }"
+    },
+    {
+     "path": "src/app/scene/genesis/home/CosmosWorkspace.tsx",
+     "lines": "241-241",
+     "commit": "4979fc059804",
+     "fileDigest": "c5953c2a969a",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "CosmosWorkspace",
+      "kind": "FunctionDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "JsxAttributes",
+       "JsxAttribute",
+       "JsxExpression",
+       "ArrowFunction",
+       "Block",
+       "IfStatement"
+      ]
+     },
+     "text": "                    localStorage.setItem(FREE_KEY, JSON.stringify(next));"
+    },
+    {
+     "path": "src/core/native/capabilities/push.ts",
+     "lines": "126-126",
+     "commit": "4979fc059804",
+     "fileDigest": "d671faeffba3",
+     "method": "exact-quote",
+     "confidence": "exact",
+     "symbol": {
+      "name": "execute",
+      "kind": "MethodDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "VariableDeclarationList",
+       "VariableDeclaration",
+       "ObjectLiteralExpression",
+       "MethodDeclaration",
+       "Block",
+       "TryStatement"
+      ]
+     },
+     "text": "      localStorage.setItem(\"lelu-push-subscription\", JSON.stringify(record));"
+    }
+   ]
+  },
+  {
+   "name": "no-match",
+   "request": "quote \"window.sessionStorage.getItem(\\\"lelu.browser.pending-url\\\")\"",
+   "status": "none",
+   "candidates": 0,
+   "message": "no file in this repository state contains that text verbatim",
+   "spans": []
+  },
+  {
+   "name": "ambiguous-symbol",
+   "request": "symbol variantId",
+   "status": "ambiguous-symbol",
+   "candidates": 4,
+   "message": "4 declarations of variantId. A symbol declared twice is ambiguous; narrowing it is the caller's job.",
+   "spans": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "151-151",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "symbol-declaration",
+     "confidence": "exact",
+     "symbol": {
+      "name": "variantId",
+      "kind": "PropertySignature"
+     },
+     "ast": {
+      "kind": "FunctionDeclaration",
+      "ancestors": [
+       "SourceFile"
+      ]
+     },
+     "text": "function LiquidShell({ o, rect, variantId, compact, shape, hue, ribbon = false, focusPane = false }: { o: ThreadObject; rect: Rect; variantId: string; compact: boolean; shape: LiquidStyle[\"shape\"]; hue: number; ribbon?: boolean; focusPane?: boolean }) {"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "271-271",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "symbol-declaration",
+     "confidence": "exact",
+     "symbol": {
+      "name": "variantId",
+      "kind": "PropertySignature"
+     },
+     "ast": {
+      "kind": "FunctionDeclaration",
+      "ancestors": [
+       "SourceFile"
+      ]
+     },
+     "text": "function ShapePanel({ o, variantId, onClose }: { o: ThreadObject; variantId: string; onClose: () => void }) {"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "353-353",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "symbol-declaration",
+     "confidence": "exact",
+     "symbol": {
+      "name": "variantId",
+      "kind": "PropertySignature"
+     },
+     "ast": {
+      "kind": "FunctionDeclaration",
+      "ancestors": [
+       "SourceFile"
+      ]
+     },
+     "text": "function ThreadHeader({ conversationId, variantId, chips, immersive, onImmersive, showTabs, onTabs, fx, fxMode, fxMs, onFx, worldOpen, onWorld }: { conversationId: string; variantId: string; chips: ReturnType<typeof statusOf>; immersive: boolean; onImmersive: () => void; showTabs: boolean; onTabs: (…"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "451-451",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "symbol-declaration",
+     "confidence": "exact",
+     "symbol": {
+      "name": "variantId",
+      "kind": "VariableDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "SourceFile",
+       "FunctionDeclaration"
+      ]
+     },
+     "text": "  const variantId = variantFor(conversationId);"
+    }
+   ]
+  },
+  {
+   "name": "unique-symbol",
+   "request": "symbol ThreadStage",
+   "status": "ambiguous-symbol",
+   "candidates": 2,
+   "message": "2 declarations of ThreadStage. A symbol declared twice is ambiguous; narrowing it is the caller's job.",
+   "spans": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "443-644",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "symbol-declaration",
+     "confidence": "exact",
+     "symbol": {
+      "name": "ThreadStage",
+      "kind": "FunctionDeclaration"
+     },
+     "ast": {
+      "kind": "ExportKeyword",
+      "ancestors": [
+       "SourceFile",
+       "FunctionDeclaration"
+      ]
+     },
+     "text": "export default function ThreadStage({ conversationId, messages, processing, transcript }: { conversationId: string; messages: ThreadMessage[]; processing: boolean; transcript: ReactNode }) {\n  useSyncExternalStore(subscribeThread, () => variantFor(conversationId) + JSON.stringify(threadContents(conv…"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+     "lines": "74-74",
+     "commit": "4979fc059804",
+     "fileDigest": "8fb9f4207af4",
+     "method": "symbol-declaration",
+     "confidence": "exact",
+     "symbol": {
+      "name": "ThreadStage",
+      "kind": "VariableDeclaration"
+     },
+     "ast": {
+      "kind": "VariableDeclarationList",
+      "ancestors": [
+       "SourceFile",
+       "FirstStatement"
+      ]
+     },
+     "text": "const ThreadStage = lazy(() => import(\"../thread/ThreadStage\"));"
+    }
+   ]
+  },
+  {
+   "name": "references",
+   "request": "references to MediatedStore",
+   "status": "none",
+   "candidates": 0,
+   "message": "that name is not mentioned",
+   "spans": []
+  },
+  {
+   "name": "ast-node",
+   "request": "ast CallExpression containing \"requestAnimationFrame\"",
+   "status": "multiple",
+   "candidates": 3,
+   "message": "3 CallExpression node(s)",
+   "spans": [
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "484-500",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "ast-node",
+     "confidence": "structural",
+     "symbol": {
+      "name": "ThreadStage",
+      "kind": "FunctionDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "SourceFile",
+       "FunctionDeclaration"
+      ]
+     },
+     "text": "  useEffect(() => {\n    if (fx !== \"auto\") return;\n    let raf = 0;\n    const t: number[] = [];\n    const start = performance.now() + 2000;\n    const step = (now: number) => {\n      if (now >= start) t.push(now);\n      if (now - start < 2000) raf = requestAnimationFrame(step);\n      else {\n        c…"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "491-491",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "ast-node",
+     "confidence": "structural",
+     "symbol": {
+      "name": "step",
+      "kind": "VariableDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "ArrowFunction",
+       "Block",
+       "FirstStatement",
+       "VariableDeclarationList",
+       "VariableDeclaration",
+       "ArrowFunction"
+      ]
+     },
+     "text": "      if (now - start < 2000) raf = requestAnimationFrame(step);"
+    },
+    {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "498-498",
+     "commit": "4979fc059804",
+     "fileDigest": "d269e68eddab",
+     "method": "ast-node",
+     "confidence": "structural",
+     "symbol": {
+      "name": "ThreadStage",
+      "kind": "FunctionDeclaration"
+     },
+     "ast": {
+      "kind": "Block",
+      "ancestors": [
+       "SourceFile",
+       "FunctionDeclaration",
+       "Block",
+       "ExpressionStatement",
+       "CallExpression",
+       "ArrowFunction"
+      ]
+     },
+     "text": "    raf = requestAnimationFrame(step);"
+    }
+   ]
+  }
+ ],
+ "ambiguityRule": {
+  "status": "ambiguous-symbol",
+  "candidates": 4,
+  "firstCandidateSelected": false,
+  "note": "the layer returns every candidate; selection is the caller's decision"
+ },
+ "verification": {
+  "genuine": {
+   "ok": true,
+   "status": "ok",
+   "reason": "the file digest and the exact text at this range both match the retrieval"
+  },
+  "staleText": {
+   "ok": false,
+   "status": "stale",
+   "reason": "lines 452-452 no longer read as retrieved"
+  },
+  "changedFile": {
+   "ok": false,
+   "status": "changed",
+   "reason": "src/app/scene/genesis/chat/thread/ThreadStage.tsx changed since retrieval (digest 000000000000 → d269e68eddab)"
+  },
+  "wrongCommit": {
+   "ok": false,
+   "status": "stale",
+   "reason": "retrieved at commit 000000000000, now at 4979fc059804: retrieve again"
+  }
+ }
+}

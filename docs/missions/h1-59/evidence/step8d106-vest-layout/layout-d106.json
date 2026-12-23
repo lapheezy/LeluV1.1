@@ -1,0 +1,51 @@
+{
+  "name": "LELU slime vest front layout D106",
+  "units": "mm",
+  "width_mm": 405.0,
+  "height_mm": 430.0,
+  "origin": "x=0 at centre line, y=0 at the top of the hem band, y up",
+  "symmetry": "mirror every hole and outline point about x=0; define the right half only",
+  "outer_outline_right_half_ccw": [
+    [0, 300], [28, 306], [56, 318], [82, 336], [100, 356], [110, 382],
+    [128, 395], [152, 398], [172, 392],
+    [186, 372], [198, 344], [205, 312], [205, 274], [199, 238],
+    [193, 214], [188, 186], [184, 160], [178, 136], [170, 118], [160, 104],
+    [130, 96], [100, 94], [70, 92], [40, 90], [0, 90]
+  ],
+  "neckline_note": "the segment from [0,300] to [110,382] is the front neck scoop; [110,382] to [172,392] is the shoulder strap top",
+  "holes_right_half": [
+    {"id": "H01", "x": 81, "y": 387, "rx": 18, "ry": 22, "rot": 0, "note": "small round, near shoulder"},
+    {"id": "H02", "x": 113, "y": 361, "rx": 15, "ry": 18, "rot": 10, "note": "small round, upper chest"},
+    {"id": "H03", "x": 65, "y": 344, "rx": 20, "ry": 26, "rot": -8, "note": "small oval, collar side"},
+    {"id": "H04", "x": 65, "y": 284, "rx": 40, "ry": 62, "rot": 12, "note": "big upper chest oval"},
+    {"id": "H05", "x": 24, "y": 249, "rx": 26, "ry": 44, "rot": 6, "note": "tall oval beside sternum"},
+    {"id": "H06", "x": 19, "y": 310, "rx": 12, "ry": 26, "rot": 0, "note": "narrow slit above module"},
+    {"id": "H07", "x": 15, "y": 172, "rx": 10, "ry": 34, "rot": 0, "note": "narrow slit below module"},
+    {"id": "H08", "x": 89, "y": 215, "rx": 38, "ry": 55, "rot": -14, "note": "big mid oval"},
+    {"id": "H09", "x": 40, "y": 189, "rx": 30, "ry": 42, "rot": 10, "note": "mid oval beside sternum"},
+    {"id": "H10", "x": 122, "y": 284, "rx": 22, "ry": 34, "rot": 25, "note": "oval near armhole"},
+    {"id": "H11", "x": 65, "y": 142, "rx": 34, "ry": 46, "rot": -10, "note": "lower mid oval"},
+    {"id": "H12", "x": 22, "y": 120, "rx": 22, "ry": 34, "rot": 8, "note": "lower slender oval"},
+    {"id": "H13", "x": 105, "y": 129, "rx": 26, "ry": 38, "rot": 18, "note": "lower outer oval"},
+    {"id": "H14", "x": 49, "y": 69, "rx": 30, "ry": 40, "rot": 0, "note": "hem row oval"},
+    {"id": "H15", "x": 97, "y": 60, "rx": 24, "ry": 32, "rot": -12, "note": "hem row outer"},
+    {"id": "H16", "x": 8, "y": 52, "rx": 18, "ry": 26, "rot": 0, "note": "hem row centre"},
+    {"id": "H17", "x": 146, "y": 193, "rx": 14, "ry": 22, "rot": 35, "note": "small hole at side edge"},
+    {"id": "H18", "x": 139, "y": 103, "rx": 12, "ry": 20, "rot": 30, "note": "small hole at side edge low"}
+  ],
+  "drips_right_half": [
+    {"x": 8, "root_w": 22, "length": 88},
+    {"x": 33, "root_w": 26, "length": 118},
+    {"x": 58, "root_w": 24, "length": 62},
+    {"x": 82, "root_w": 28, "length": 104},
+    {"x": 108, "root_w": 22, "length": 74},
+    {"x": 130, "root_w": 20, "length": 46},
+    {"x": 150, "root_w": 18, "length": 60}
+  ],
+  "drip_note": "each drip is a smooth taper from the hem down to a bulbous tip about 1.2 times the root width; the mirror side gives 14 drips across the front",
+  "sternum_pad": {"x": 0, "y": 240, "w": 46, "h": 120, "note": "rounded slab, module sits on it; the H06/H07 slits run beside it"},
+  "chest_discs": [{"x": 118, "y": 318, "r": 20}],
+  "waist_buckles": [{"x": 176, "y": 118, "w": 26, "h": 52}],
+  "bands_mm": {"min": 14, "max": 40, "thickness": 12, "lip_radius": 6},
+  "render": {"background": "#7a7a7a", "gel_base": "#8fd21a", "gel_dark": "#3f7d05", "highlight": "#eaffb0"}
+}

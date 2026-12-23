@@ -1,0 +1,13 @@
+{
+ "source": "docs/missions/h1-59/evidence/step8d67/moulded-d67-report.json",
+ "accepted_commit": "57595861",
+ "collar_half_width_front_mm": 105.1,
+ "collar_half_width_back_mm": 97.29,
+ "shoulder_top_front_left_mm": 571.048,
+ "shoulder_top_front_right_mm": 571.048,
+ "shoulder_top_back_left_mm": 571.029,
+ "shoulder_top_back_right_mm": 571.028,
+ "collar_bottom_front_mm": 457.109,
+ "collar_bottom_back_mm": 537.004,
+ "wall_mm": 1.5
+}

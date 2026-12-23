@@ -1,0 +1,267 @@
+{
+  "kind": "product-workflow-manifest",
+  "runId": "wf_cb261240",
+  "recordId": "wf_cb261240",
+  "projectId": "5ffd17f4-34df-4c9c-8a75-f41a9ba6319a",
+  "tool": "vest.product-chain",
+  "product": "slime-vest",
+  "workflow": "vest-product-chain",
+  "createdAt": "2026-12-17T03:14:56.922Z",
+  "runDir": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240",
+  "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/run.json",
+  "files": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/inputs/vest-reference-record.json",
+      "sha256": "f45d940912dfb27f88ab1ab41aff2ff03ce4ab2a1ae6d84aedf87009f11ac8bd",
+      "bytes": 61463,
+      "stageId": "reference-input"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/inputs/vest-spec.json",
+      "sha256": "6fa37597b339ef51d1b79effc9a031b9c3ef82f1f1e8dfb0cf6542c54b3b4eae",
+      "bytes": 242170,
+      "stageId": "reference-input"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-block-params.json",
+      "sha256": "d4c21efc8664c97982382156d6f5ffecd86eb3166830f7b881c9410bbb795772",
+      "bytes": 79556,
+      "stageId": "interpretation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/requirements.json",
+      "sha256": "b64810a62ba1312acd57aaeb883b8c2eb577cb877edd8dc280f76274ae561149",
+      "bytes": 5412,
+      "stageId": "requirements"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/decomposition.json",
+      "sha256": "d304ed70357394f39a86a5dc6fef5486e7d8c34da04f3274472a824145d11d06",
+      "bytes": 2199,
+      "stageId": "decomposition"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/design-variations.json",
+      "sha256": "535b4ce944e86e7e7f53bf52251842ec719aab93dbebb8e4bcc6fc2cef2f9185",
+      "bytes": 1034,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-pattern-true-scale.svg",
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "bytes": 62226,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-pattern-true-scale.dxf",
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "bytes": 323180,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/pieces.json",
+      "sha256": "0f58cccb72288361930e41c39c2e76f217accb422319379a8ee6ec3e3c7f0fd8",
+      "bytes": 10326,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout.json",
+      "sha256": "8e812a48c549210ce15aaadcf2fe08ae73f8986e2560f72a882aac927630cb46",
+      "bytes": 537,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-gel.svg",
+      "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+      "bytes": 1650,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-lining.svg",
+      "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+      "bytes": 1047,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-trim.svg",
+      "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+      "bytes": 2305,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/bom.json",
+      "sha256": "194b02b74e7f41dd4f515821238ed13f9cc62d5069990158e8082b4dd21431e7",
+      "bytes": 2504,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/sewing-order.json",
+      "sha256": "95656c1b8ecb25ae0f1de50e3f292a396ad63fc3cedb8db535dd215b9f9463fa",
+      "bytes": 2707,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/seam-checks.json",
+      "sha256": "5da16658347d874a85b57bb52d7a0a1864c3ea119d1879cbaf53250173af4f95",
+      "bytes": 15451,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/grading.json",
+      "sha256": "a450bf549ad4ca5643af46e761f27c1f31b0e5f77ca81d0af81d63b74768fbbd",
+      "bytes": 854,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/tech-pack.md",
+      "sha256": "09bb8213dc8838d4539b9bc7511dacf58036a91b3ea1cb96c467c45a7ed7419d",
+      "bytes": 7836,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/run-logs/p6-export-attempt-1.txt",
+      "sha256": "67dac46efe9587cbc8fb8ec05863513fcd649c1b78184e83564786b60cbe307b",
+      "bytes": 1959,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-d58.stl",
+      "sha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+      "bytes": 17362384,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-d58.glb",
+      "sha256": "840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829",
+      "bytes": 6250508,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-d58.step",
+      "sha256": "8007422c5a8d81b078d5ea7cd4a098ebc91fbe76a70dcd40cd00967cb99d7545",
+      "bytes": 56458129,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-pattern-true-scale.svg",
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "bytes": 62226,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-pattern-true-scale.dxf",
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "bytes": 323180,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-pattern-true-scale.pdf",
+      "sha256": "39b07a59fc0baa17ae83ad6e405f54944e94fed21fe59e083bb30f336a726b30",
+      "bytes": 24472,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/exports-summary.json",
+      "sha256": "df46c663f554d04876ff1440e6060d4c548fd380b1c4c2db2ae701f451d3cbe7",
+      "bytes": 4326,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/slime-vest-pattern-true-scale.svg",
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "bytes": 62226,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/slime-vest-pattern-true-scale.dxf",
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "bytes": 323180,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/cutting-gel.svg",
+      "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+      "bytes": 1650,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/cutting-lining.svg",
+      "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+      "bytes": 1047,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/cutting-trim.svg",
+      "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+      "bytes": 2305,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/tech-pack.md",
+      "sha256": "ee33b20071b24a91c7f7b36caa4a64402961869b0b12edcc0576791c955554e4",
+      "bytes": 7683,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.pdf",
+      "sha256": "0d78da6d2876ee2f0d720f87fc63276ec6572207cef5250526cedad5ba88c4e9",
+      "bytes": 20970,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.docx",
+      "sha256": "fcfcddd8a4ea61e8637ac277e93bc183ed7db5aeb390abe3c2db186a57024269",
+      "bytes": 13332,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/technical-documentation.json",
+      "sha256": "883149311e346fe20775b2b03779d81a57aeb51f014159e073cda9c8119f291c",
+      "bytes": 7235,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/validation.json",
+      "sha256": "a737633717586a96914a7745c7ea4bad2ada35d2b4a13b6f86d8f583abc65774",
+      "bytes": 21869,
+      "stageId": "validation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack-rev2.pdf",
+      "sha256": "e77ef297c7c64e6c61c5996b1d0af8bb19831d7e81bce20264210ae65abfa3d5",
+      "bytes": 21767,
+      "stageId": "revision"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack-rev2.docx",
+      "sha256": "00f4220ace4d8c7342556c1a758bad98abef0f8f40b7b23d608bcb1bae8a8228",
+      "bytes": 13532,
+      "stageId": "revision"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/revision.json",
+      "sha256": "d8502aeece187e26d5da5df7853914014063a10cbec829df273659158b10c05f",
+      "bytes": 2927,
+      "stageId": "revision"
+    }
+  ],
+  "drafts": {
+    "retained": true,
+    "artifacts": [
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-pattern-true-scale.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-pattern-true-scale.dxf",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/pieces.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-gel.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-lining.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-trim.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/sewing-order.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/seam-checks.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/grading.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/tech-pack.md",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.pdf",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.docx"
+    ]
+  }
+}

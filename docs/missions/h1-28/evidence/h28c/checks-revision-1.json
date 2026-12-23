@@ -1,0 +1,30 @@
+{
+ "at": "2026-12-08T11:18:32.700Z",
+ "revision": 1,
+ "digest": "bc4cb2ca1c0b40ded7c7883d1c33518875e866a678d40c7e937feb8a52f3e5a0",
+ "check": {
+  "runId": "h28c-A1-r1c1",
+  "workspace": {
+   "id": "h28c-A1-r1c1",
+   "root": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-28/workspaces/h28c-A1-r1c1"
+  },
+  "checks": [
+   {
+    "name": "typecheck",
+    "ok": true,
+    "detail": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit → exit 0",
+    "output": ""
+   },
+   {
+    "name": "tests",
+    "ok": false,
+    "detail": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/h28-probe.ts tests/line-diff.test.ts → exit 1",
+    "output": "✔ a trailing newline is not a line (1.576048ms)\n✖ blank lines inside the file are real lines (2.081242ms)\n✔ the hunk header counts the lines that exist (0.419093ms)\n✔ two small edits far apart are two small hunks, not one 500-line block (8.11498ms)\n✔ additions, removals and identical files (0.453337ms)\n✔ the hunks rebuild the new file from the old one (0.640945ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 328.785961\n\n✖ failing tests:\n\ntest at tests/h28-probe.ts:1:391\n✖ blank lines inside the file are real lines (2.081242ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   added: 0,\n  -   added: 1,\n      removed: 0\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-28/workspaces/h28c-A1-r1c1/tests/h28-probe.ts:13:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { added: 0, removed: 0 },\n    expected: { added: 1, removed: 0 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+   }
+  ],
+  "ok": false,
+  "startedAt": 1796728674486,
+  "finishedAt": 1796728712700,
+  "output": "typecheck: exit 0\n\ntests: exit 1\n✔ a trailing newline is not a line (1.576048ms)\n✖ blank lines inside the file are real lines (2.081242ms)\n✔ the hunk header counts the lines that exist (0.419093ms)\n✔ two small edits far apart are two small hunks, not one 500-line block (8.11498ms)\n✔ additions, removals and identical files (0.453337ms)\n✔ the hunks rebuild the new file from the old one (0.640945ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 328.785961\n\n✖ failing tests:\n\ntest at tests/h28-probe.ts:1:391\n✖ blank lines inside the file are real lines (2.081242ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   added: 0,\n  -   added: 1,\n      removed: 0\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-28/workspaces/h28c-A1-r1c1/tests/h28-probe.ts:13:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { added: 0, removed: 0 },\n    expected: { added: 1, removed: 0 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+ }
+}

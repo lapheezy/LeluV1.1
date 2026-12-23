@@ -38,6 +38,8 @@ export interface SpatialSummon {
 }
 
 export const SPATIAL_SUMMON_EVENT = "lelu-spatial-summon";
+import MediatedStore from "../persistence/MediatedStore";
+
 const KEY = "lelu.spatial.surfaces.v1";
 const MAX_PER_CHAT = 6;
 
@@ -61,8 +63,7 @@ function all(): SpatialSummon[] {
   if (surfaces) return surfaces;
   surfaces = [];
   try {
-    const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(KEY);
-    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    const parsed = typeof localStorage === "undefined" ? null : (MediatedStore.getInstance().get<unknown>(KEY) as unknown);
     if (Array.isArray(parsed)) surfaces = parsed.filter(isSummon).slice(-MAX_PER_CHAT * 12);
   } catch {
     surfaces = [];
@@ -72,7 +73,7 @@ function all(): SpatialSummon[] {
 
 function persist(): void {
   try {
-    if (typeof localStorage !== "undefined") localStorage.setItem(KEY, JSON.stringify(all()));
+    if (typeof localStorage !== "undefined") MediatedStore.getInstance().set(KEY, all());
   } catch {
     // Storage is optional: the surfaces still exist for this session.
   }

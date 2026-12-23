@@ -1,0 +1,115 @@
+{
+ "job": "D93 copper-bezel EEG pendant solid model",
+ "spec_source": "src/core/projects/flagship/spec/PendantSpecification.ts",
+ "params_source": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-spec.json",
+ "values": {
+  "height_mm": 40.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "bezel_width_mm": 1.6,
+  "wall_mm": 1.1,
+  "back_plate_mm": 1.1,
+  "bail_width_mm": 8.5,
+  "bail_bore_mm": 1.8,
+  "contact_dia_mm": 3.0,
+  "sensor_spacing_mm": 7.5,
+  "sensor_count": 4,
+  "bezel_thickness_mm": 1.2,
+  "recess_depth_mm": 1.4,
+  "pad_proud_mm": 0.6
+ },
+ "stl": "docs/missions/h1-59/evidence/step8d93-pendant/pendant-copper-bezel-d93.stl",
+ "stl_sha256": "f7068e76a2330427eebc8ba60acb867536489d5cda6ac724d566f7c8a36f73bb",
+ "stl_bytes": 113284,
+ "components": [
+  {
+   "faces": 1648,
+   "watertight": false,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 191,
+   "zero_area_triangles": 0,
+   "volume": 6833.356,
+   "bounds_min": [
+    0.0,
+    0.0,
+    -5.75
+   ],
+   "bounds_max": [
+    25.0,
+    40.0,
+    5.95
+   ]
+  },
+  {
+   "faces": 240,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 116.31,
+   "bounds_min": [
+    -4.25,
+    39.0,
+    -1.2
+   ],
+   "bounds_max": [
+    4.25,
+    45.0,
+    1.2
+   ]
+  },
+  {
+   "faces": 188,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 7.048,
+   "bounds_min": [
+    -5.25,
+    20.0,
+    -5.75
+   ],
+   "bounds_max": [
+    -2.25,
+    23.0,
+    -4.75
+   ]
+  },
+  {
+   "faces": 188,
+   "watertight": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "volume": 7.048,
+   "bounds_min": [
+    -5.25,
+    12.5,
+    -5.75
+   ],
+   "bounds_max": [
+    -2.25,
+    15.5,
+    -4.75
+   ]
+  }
+ ],
+ "bodies": 4,
+ "bezel_gap_min_mm": 0.0,
+ "bezel_gap_max_mm": 0.0,
+ "bail_bore_through_hole": true,
+ "overall_bbox_mm": [
+  30.25,
+  45.0,
+  11.7
+ ],
+ "bezel_width_mm": 1.6,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d93-pendant/D93-pendant-front.png",
+  "back": "docs/missions/h1-59/evidence/step8d93-pendant/D93-pendant-back.png",
+  "side": "docs/missions/h1-59/evidence/step8d93-pendant/D93-pendant-side.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d93-pendant/D93-pendant-front-vs-reference.png"
+ },
+ "seconds": 0.28
+}

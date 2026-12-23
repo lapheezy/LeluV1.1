@@ -1,0 +1,105 @@
+{
+  "playbook": "cosmos-creative-runtime-integration",
+  "version": 1,
+  "updated": "2026-12-05",
+  "branch": "mission/cosmos-creative-runtime-integration",
+  "base_commit": "ff2e858a7a0e0f12f3ae83d5983aed5de2176b2f",
+  "base_branch": "mission/h1-17-autonomous-engineering-adaptation",
+  "brief_anchor": "22ed73210c90e60a84021180439cb906809437e3",
+  "premise_check": {
+    "requires_lelu_artifacts": true,
+    "lelu_artifacts_found": false,
+    "consequence": "no result may be attributed to LELU for this mission"
+  },
+  "environment": {
+    "node": "24.22.1",
+    "npm": "11.19.1",
+    "bun_available": false,
+    "dev_command": "npx vite --host 0.0.0.0 --strictPort --port 3000",
+    "required_env": ["LELU_ALLOWED_HOSTS=<preview hostname>"],
+    "hmr_works": false,
+    "hmr_note": "restart the dev server after source edits; verify the build stamp says +dirty",
+    "browser_automation": {
+      "real_mouse": false,
+      "dom_clicks": true,
+      "synthetic_pointer_events": true,
+      "note": "Playwright boundingBox/click/mouse hang against the animating WebGL page on this host"
+    }
+  },
+  "gates": [
+    { "id": "G1", "requirement": "latest authoritative repository state verified", "result": "PASS" },
+    { "id": "G2", "requirement": "fresh isolated clone verified", "result": "PASS" },
+    { "id": "G3", "requirement": "baseline application running", "result": "PASS" },
+    { "id": "G4", "requirement": "baseline visual evidence", "result": "PARTIAL" },
+    { "id": "G5", "requirement": "cosmos improvements", "result": "FAIL" },
+    { "id": "G6", "requirement": "workspace improvements", "result": "FAIL" },
+    { "id": "G7", "requirement": "sketching improvement", "result": "PASS" },
+    { "id": "G8", "requirement": "real 3D interaction", "result": "NOT VERIFIED" },
+    { "id": "G9", "requirement": "50+ repository inventory", "result": "PASS" },
+    { "id": "G10", "requirement": "every source accounted for", "result": "PARTIAL" },
+    { "id": "G11", "requirement": "licensing verified", "result": "PASS" },
+    { "id": "G12", "requirement": "security and supply chain", "result": "PARTIAL" },
+    { "id": "G13", "requirement": "integration decisions documented", "result": "PASS" },
+    { "id": "G14", "requirement": "LELU vs Freebuff comparison", "result": "FAIL" },
+    { "id": "G15", "requirement": "selected integrations implemented", "result": "PARTIAL" },
+    { "id": "G16", "requirement": "sketch-to-asset workflow", "result": "PARTIAL" },
+    { "id": "G17", "requirement": "scene-to-animation workflow", "result": "FAIL" },
+    { "id": "G18", "requirement": "rendering and export", "result": "FAIL" },
+    { "id": "G19", "requirement": "persistence and recovery", "result": "PARTIAL" },
+    { "id": "G20", "requirement": "chat and workspace continuity", "result": "NOT VERIFIED" },
+    { "id": "G21", "requirement": "mobile and desktop performance", "result": "NOT VERIFIED" },
+    { "id": "G22", "requirement": "regression, typecheck, build", "result": "PARTIAL" },
+    { "id": "G23", "requirement": "learning and reproduction tests", "result": "FAIL" },
+    { "id": "G24", "requirement": "independent evaluation", "result": "PARTIAL" },
+    { "id": "G25", "requirement": "all evidence and documentation", "result": "PARTIAL" }
+  ],
+  "verification": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "new_tests": { "file": "tests/sketch-selection.test.ts", "tests": 13, "pass": 13, "fail": 0 },
+    "full_suite": { "tests": 3899, "pass": 3855, "fail": 11, "skipped": 33, "failures_pre_existing": true },
+    "dependency_audit": { "critical": 1, "high": 20, "moderate": 12, "low": 2, "total": 35 },
+    "licence_gaps": { "unknown_spdx": 6, "see_license": 2 },
+    "install_scripts": ["esbuild@0.28.1", "sharp@0.32.6"]
+  },
+  "capability_added": {
+    "id": "sketch.selection.transform",
+    "surface": "Visual Studio -> Sketch",
+    "files": [
+      "src/core/creative/SketchDocument.ts",
+      "src/app/scene/genesis/GenesisSketchPanel.tsx",
+      "tests/sketch-selection.test.ts"
+    ],
+    "tools": ["select", "move", "resize about opposite corner", "nudge", "delete", "duplicate"],
+    "persistence": "SketchStore autosave to lelu.sketches.v1",
+    "dependencies_added": 0,
+    "attribution": "Freebuff (not LELU)"
+  },
+  "licence_rules": [
+    "root licence does not govern subpackages: read each package.json",
+    "@theatre/core Apache-2.0 may be bundled; @theatre/studio AGPL-3.0-only must never be bundled",
+    "GPL-2.0-only and GPL-3.0-only are incompatible in one combined work",
+    "AGPL reaches a hosted service; a separate process does not automatically remove the obligation",
+    "assets, brushes, fonts, stock footage and model weights have their own terms",
+    "a file format may be read with an independent parser; the format is not the licence"
+  ],
+  "next_actions": [
+    "LELU implements rotation + marquee selection from the API surface only, with tests",
+    "LELU reads @theatre/studio's package.json and explains the AGPL consequence in her own words",
+    "repair or consciously accept the 11 pre-existing test failures",
+    "split direct from transitive npm advisories and confirm reachability in the shipped bundle",
+    "produce a CycloneDX SBOM",
+    "design a real 3D scene surface (hierarchy, inspector, keyframes) before choosing any library",
+    "measure mobile viewport behaviour and boot cost"
+  ],
+  "restrictions_honoured": {
+    "no_production_deploy": true,
+    "no_merge_to_main": true,
+    "no_new_agent_framework": true,
+    "no_anthropic_usage": true,
+    "no_langchain_langgraph": true,
+    "no_supabase_requirement_added": true,
+    "no_unlicensed_code_imported": true,
+    "no_destructive_git_operations": true
+  }
+}

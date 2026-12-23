@@ -1,0 +1,81 @@
+{
+ "at": "2026-12-07T22:40:41.535Z",
+ "failure": "syntax, test, typecheck, test, typecheck, test, typecheck",
+ "ok": false,
+ "error": "Her reasoning could not run: every reasoning rung failed — Local (on-device) failed: structured output invalid (no JSON object found)",
+ "refusals": [],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-07T22:32:22.134Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 21876,
+   "chars": 375,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-07T22:33:29.204Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 67048,
+   "chars": 302,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-07T22:34:56.747Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 82586,
+   "chars": 462,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-07T22:36:36.150Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 66723,
+   "chars": 462,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-07T22:40:41.534Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 208362,
+   "chars": 7031,
+   "finishReason": "length",
+   "truncated": true,
+   "structured": {
+    "valid": false,
+    "error": "no JSON object found"
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ],
+   "error": "structured output invalid (no JSON object found)"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+D47 SHAPE JUDGE — FAIL
+Shoulders: FAIL — old left crumpled tab/rag still visible; right shoulder shows a rounded stub above a straight cut edge.
+Top rim: FAIL — back rim scalloped; front rim straight cut edges with sharp corners; smallest rim radii 3.03 mm front / 2.97 mm back (needs >= 8 mm).
+Fit: PASS — panel sits on torso; 20-point distance min 0.176 mm, mean 0.214 mm, max 0.291 mm.
+Passing checks: 30 holes, 1 component, watertight, 0 boundary, 0 nonmanifold, 106,682 triangles, 1.5 mm thick, outside reference outline 0.0 mm2, band outer-face angle 6.51 deg.

@@ -1,0 +1,829 @@
+{
+  "kind": "p8-pendant-workflow-verification",
+  "verifiedAt": "2026-12-17T02:57:29.638Z",
+  "runId": "wf_24b99b09",
+  "recordId": "wf_24b99b09",
+  "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+  "product": "eeg-pendant",
+  "workflow": "pendant-product-chain",
+  "ok": true,
+  "passed": 37,
+  "total": 37,
+  "runDir": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09",
+  "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/run.json",
+  "manifestPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/run-manifest.json",
+  "files": 39,
+  "totalBytes": 698657,
+  "draft": {
+    "status": "delivered",
+    "retained": true,
+    "artifacts": 26
+  },
+  "delivery": {
+    "delivered": true,
+    "artifacts": 39
+  },
+  "stageStatuses": [
+    {
+      "id": "reference-input",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 11,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "interpretation",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 6,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "requirements",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 7,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "decomposition",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 5,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "design-variations",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 10,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "component-construction",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 7,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "3d-modeling",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 8,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "technical-documentation",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 6,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "validation",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 82,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "revision",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 5,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    },
+    {
+      "id": "delivery",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "checks": 114,
+      "retryAttempts": 0,
+      "correctiveAction": null
+    }
+  ],
+  "validationChecks": 82,
+  "chosenDefaults": 14,
+  "unknowns": 20,
+  "variants": {
+    "base": {
+      "id": "p8-pendant-base",
+      "checks": {
+        "total": 11,
+        "pass": 8,
+        "fail": 3,
+        "failures": [
+          "j2-collar-takeup",
+          "j2-bail-bore",
+          "j2-joint-wraps"
+        ],
+        "blockingFailures": [
+          "j2-collar-takeup",
+          "j2-bail-bore",
+          "j2-joint-wraps"
+        ]
+      },
+      "mass": {
+        "totalMassG": 5.5,
+        "limitG": 35,
+        "withinLimit": true
+      }
+    },
+    "child": {
+      "id": "p8-pendant-variant",
+      "parent": "p8-pendant-base",
+      "changedAxes": [
+        "configuration",
+        "finish",
+        "stage"
+      ],
+      "checks": {
+        "total": 11,
+        "pass": 10,
+        "fail": 1,
+        "failures": [
+          "j2-collar-takeup"
+        ],
+        "blockingFailures": [
+          "j2-collar-takeup"
+        ]
+      },
+      "mass": {
+        "totalMassG": 5.8,
+        "limitG": 35,
+        "withinLimit": true
+      }
+    },
+    "retained": {
+      "id": "p8-pendant-retained",
+      "parent": "p8-pendant-variant",
+      "changedAxes": [
+        "stage"
+      ],
+      "checks": {
+        "total": 11,
+        "pass": 11,
+        "fail": 0,
+        "failures": [],
+        "blockingFailures": []
+      },
+      "mass": {
+        "totalMassG": 7.1,
+        "limitG": 35,
+        "withinLimit": true
+      }
+    }
+  },
+  "package": {
+    "id": "eeg-pendant",
+    "title": "LÉLU EEG Sensor Pendant",
+    "components": 34,
+    "dimensions": 58,
+    "bomLines": 34,
+    "tests": 28,
+    "massG": 58.59,
+    "wornMassG": 46.59,
+    "costAud": 134.4,
+    "openQuestions": 10
+  },
+  "model": {
+    "stl": {
+      "triangles": 524,
+      "watertight": true,
+      "is_volume": true,
+      "extents_mm": [
+        22,
+        34,
+        9.2
+      ]
+    },
+    "glb": {
+      "triangles": 524,
+      "watertight": true,
+      "extents_m": [
+        0.022,
+        0.034,
+        0.0092
+      ]
+    },
+    "pdfPages": {
+      "pendant-datasheet.pdf": 2,
+      "pendant-datasheet-rev2.pdf": 2
+    },
+    "stlSha256": "bd11d0de420f2b27ecdd9812d936425b7aa8045775332decb4ceef89d52d72fd",
+    "glbSha256": "5cac5bd4f4901c0448b717578c4b3705c89cbda8b42c2d846118471eadea03a8",
+    "massEstimateG": 11.17
+  },
+  "jsonDocs": [
+    {
+      "file": "pendant-interpretation.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    },
+    {
+      "file": "requirements.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    },
+    {
+      "file": "decomposition.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    },
+    {
+      "file": "design-variations.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    },
+    {
+      "file": "exports-summary.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    },
+    {
+      "file": "deliverables/validation.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    },
+    {
+      "file": "deliverables/technical-documentation.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    },
+    {
+      "file": "deliverables/technical-documentation-rev2.json",
+      "runId": "wf_24b99b09",
+      "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+      "ok": true
+    }
+  ],
+  "fileChecks": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/inputs/pendant-reference-record.json",
+      "bytes": 9874,
+      "manifestSha256": "b5cbaed33a4df84cc7f079526168c37dd4ae65b66232c5ccd2b4e86a0bd29839",
+      "readSha256": "b5cbaed33a4df84cc7f079526168c37dd4ae65b66232c5ccd2b4e86a0bd29839",
+      "ok": true,
+      "stageId": "reference-input",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/inputs/pendant-spec.json",
+      "bytes": 195425,
+      "manifestSha256": "5d305ea4433231b460a713e203b87545b118efc0599a4cbf1a46c0085b7a2145",
+      "readSha256": "5d305ea4433231b460a713e203b87545b118efc0599a4cbf1a46c0085b7a2145",
+      "ok": true,
+      "stageId": "reference-input",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/pendant-interpretation.json",
+      "bytes": 18064,
+      "manifestSha256": "b49f146923d48d773ceb1b06acb4eb1ca117f01267c5acdf5f1bba9568459bcf",
+      "readSha256": "b49f146923d48d773ceb1b06acb4eb1ca117f01267c5acdf5f1bba9568459bcf",
+      "ok": true,
+      "stageId": "interpretation",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/requirements.json",
+      "bytes": 3614,
+      "manifestSha256": "57db8a001401d25223e0c53f1372cf14ee5c707d25faca67ae1d71ecb7c96520",
+      "readSha256": "57db8a001401d25223e0c53f1372cf14ee5c707d25faca67ae1d71ecb7c96520",
+      "ok": true,
+      "stageId": "requirements",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/decomposition.json",
+      "bytes": 19269,
+      "manifestSha256": "317aa24f97f2affb88d01f84eb7927905dfa1280921b15669410bc23274d6cd5",
+      "readSha256": "317aa24f97f2affb88d01f84eb7927905dfa1280921b15669410bc23274d6cd5",
+      "ok": true,
+      "stageId": "decomposition",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/variant.json",
+      "bytes": 4168,
+      "manifestSha256": "832df7b4144e637748f6ec31ccb63dc799734d0b288e0de82d806fb0d398ec8a",
+      "readSha256": "832df7b4144e637748f6ec31ccb63dc799734d0b288e0de82d806fb0d398ec8a",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/spec.json",
+      "bytes": 12684,
+      "manifestSha256": "f8ce99f2bb74dcf74b0ee26ca6b9a061fce488e724990150d254ab1d7a21f677",
+      "readSha256": "f8ce99f2bb74dcf74b0ee26ca6b9a061fce488e724990150d254ab1d7a21f677",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/bom.json",
+      "bytes": 4043,
+      "manifestSha256": "3a449999df90ce257a0561e90c70c699ef77c0954bb0943821c99f31a8f62cf3",
+      "readSha256": "3a449999df90ce257a0561e90c70c699ef77c0954bb0943821c99f31a8f62cf3",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/mass.json",
+      "bytes": 697,
+      "manifestSha256": "c9a46dd99465dd669c8cb5bb7a01bc0ad2a0d137a05d792459c32e4fe13804cc",
+      "readSha256": "c9a46dd99465dd669c8cb5bb7a01bc0ad2a0d137a05d792459c32e4fe13804cc",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/drawing.svg",
+      "bytes": 4266,
+      "manifestSha256": "4463b4f68824878473f45113e36e698a4df14eec0d5cf00736f6910213210d30",
+      "readSha256": "4463b4f68824878473f45113e36e698a4df14eec0d5cf00736f6910213210d30",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/variant.json",
+      "bytes": 3689,
+      "manifestSha256": "15c6d844ce4a57eaa94045779d10f54e421ca3e6b03c5610aa176f4448bc4deb",
+      "readSha256": "15c6d844ce4a57eaa94045779d10f54e421ca3e6b03c5610aa176f4448bc4deb",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/spec.json",
+      "bytes": 12232,
+      "manifestSha256": "c71afab2a4e741df6bf21d5c982b68242e1bfe8d2ef16572cffd3e49dea80994",
+      "readSha256": "c71afab2a4e741df6bf21d5c982b68242e1bfe8d2ef16572cffd3e49dea80994",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/bom.json",
+      "bytes": 4057,
+      "manifestSha256": "c14b6b55786559540ab780571c6cf4670ce1e54597516216bb914c8dc6503b78",
+      "readSha256": "c14b6b55786559540ab780571c6cf4670ce1e54597516216bb914c8dc6503b78",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/mass.json",
+      "bytes": 713,
+      "manifestSha256": "39b537af1e800968fa0e6e75a0d6f658062fc23d00cc1265526c683a183c82b3",
+      "readSha256": "39b537af1e800968fa0e6e75a0d6f658062fc23d00cc1265526c683a183c82b3",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/drawing.svg",
+      "bytes": 4145,
+      "manifestSha256": "30ae2d14540aaf45e3186335d4c3c4dfe91a249e33dd24a1b32c2101d1bbe4f8",
+      "readSha256": "30ae2d14540aaf45e3186335d4c3c4dfe91a249e33dd24a1b32c2101d1bbe4f8",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/variant.json",
+      "bytes": 2978,
+      "manifestSha256": "d50c3a62ec808e8b21d43695a9a05431fa85365f213ef2e82deee0e382eaa0f3",
+      "readSha256": "d50c3a62ec808e8b21d43695a9a05431fa85365f213ef2e82deee0e382eaa0f3",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/spec.json",
+      "bytes": 12023,
+      "manifestSha256": "82f20aad55ed53231bd6e68899d0a11d0962a75dba9f23764e54ac5ee48e8e1a",
+      "readSha256": "82f20aad55ed53231bd6e68899d0a11d0962a75dba9f23764e54ac5ee48e8e1a",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/bom.json",
+      "bytes": 4078,
+      "manifestSha256": "b28c9e074803cfe5a2d7425b966baf8b3001a9add0f916e43f08b837e9c1cea1",
+      "readSha256": "b28c9e074803cfe5a2d7425b966baf8b3001a9add0f916e43f08b837e9c1cea1",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/mass.json",
+      "bytes": 717,
+      "manifestSha256": "c2f158e69e1b5ec7351a5acbf838d51753bd337c6b6995d31b3c3eba15175e82",
+      "readSha256": "c2f158e69e1b5ec7351a5acbf838d51753bd337c6b6995d31b3c3eba15175e82",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/drawing.svg",
+      "bytes": 4145,
+      "manifestSha256": "1432d8a152c0e8f2a7d53fe921c28d66ec3a03c2a0b1237af08b278793dde183",
+      "readSha256": "1432d8a152c0e8f2a7d53fe921c28d66ec3a03c2a0b1237af08b278793dde183",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/design-variations.json",
+      "bytes": 5085,
+      "manifestSha256": "891b9ba011b8b34152b5d502e134bce158a7542c8c8477684d75da705ee7f572",
+      "readSha256": "891b9ba011b8b34152b5d502e134bce158a7542c8c8477684d75da705ee7f572",
+      "ok": true,
+      "stageId": "design-variations",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/spec.json",
+      "bytes": 166426,
+      "manifestSha256": "66d62ea47e3756b7731814ac1c9eebd35e9f35f62f5d7d91b3524c003d75820b",
+      "readSha256": "66d62ea47e3756b7731814ac1c9eebd35e9f35f62f5d7d91b3524c003d75820b",
+      "ok": true,
+      "stageId": "component-construction",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/bom.json",
+      "bytes": 36491,
+      "manifestSha256": "f77e88a4547d4f108b64187d1ec834228ed7b7e81b04553444aa4d00ffa7518d",
+      "readSha256": "f77e88a4547d4f108b64187d1ec834228ed7b7e81b04553444aa4d00ffa7518d",
+      "ok": true,
+      "stageId": "component-construction",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/mass.json",
+      "bytes": 3248,
+      "manifestSha256": "de7fbad1ba102da2c57102df3e1a0a3aca6b4b1a1d6b06b88c7fe1a02f3d5b2d",
+      "readSha256": "de7fbad1ba102da2c57102df3e1a0a3aca6b4b1a1d6b06b88c7fe1a02f3d5b2d",
+      "ok": true,
+      "stageId": "component-construction",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/drawing.svg",
+      "bytes": 6847,
+      "manifestSha256": "a35da7ffdb85faa790c2a8e152861dc1b3423ae5ba72c7f02e0dae29f56a4369",
+      "readSha256": "a35da7ffdb85faa790c2a8e152861dc1b3423ae5ba72c7f02e0dae29f56a4369",
+      "ok": true,
+      "stageId": "component-construction",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/couture-pendant.json",
+      "bytes": 2551,
+      "manifestSha256": "00ec02d4dda3f8dc14c5718832513930119e15fad03686115005ed56eac31e1b",
+      "readSha256": "00ec02d4dda3f8dc14c5718832513930119e15fad03686115005ed56eac31e1b",
+      "ok": true,
+      "stageId": "component-construction",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/run-logs/p8-pendant-export-attempt-1.txt",
+      "bytes": 1253,
+      "manifestSha256": "72b18afa3c44ac2cc50ea603d2178457c5cf9ba5e87742af0917e2ec29f7773c",
+      "readSha256": "72b18afa3c44ac2cc50ea603d2178457c5cf9ba5e87742af0917e2ec29f7773c",
+      "ok": true,
+      "stageId": "3d-modeling",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/pendant-shell.stl",
+      "bytes": 26284,
+      "manifestSha256": "bd11d0de420f2b27ecdd9812d936425b7aa8045775332decb4ceef89d52d72fd",
+      "readSha256": "bd11d0de420f2b27ecdd9812d936425b7aa8045775332decb4ceef89d52d72fd",
+      "ok": true,
+      "stageId": "3d-modeling",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/pendant-shell.glb",
+      "bytes": 10216,
+      "manifestSha256": "5cac5bd4f4901c0448b717578c4b3705c89cbda8b42c2d846118471eadea03a8",
+      "readSha256": "5cac5bd4f4901c0448b717578c4b3705c89cbda8b42c2d846118471eadea03a8",
+      "ok": true,
+      "stageId": "3d-modeling",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/exports-summary.json",
+      "bytes": 8112,
+      "manifestSha256": "7ba2df8649ca65b65efa43a647ce864fec15597e6698bfd4c642172864578c11",
+      "readSha256": "7ba2df8649ca65b65efa43a647ce864fec15597e6698bfd4c642172864578c11",
+      "ok": true,
+      "stageId": "3d-modeling",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/technical-documentation.json",
+      "bytes": 30012,
+      "manifestSha256": "6cb636d2ed2fde5ce91000deefc6700a2a6fa55b4cc5f6db251293e794606c2e",
+      "readSha256": "6cb636d2ed2fde5ce91000deefc6700a2a6fa55b4cc5f6db251293e794606c2e",
+      "ok": true,
+      "stageId": "technical-documentation",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/technical-documentation.md",
+      "bytes": 7613,
+      "manifestSha256": "e0a95182c8150fe2ce89f42ea852dd993d26683dd93475e6126a75d3cdb2c68e",
+      "readSha256": "e0a95182c8150fe2ce89f42ea852dd993d26683dd93475e6126a75d3cdb2c68e",
+      "ok": true,
+      "stageId": "technical-documentation",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/run-logs/p8-pendant-pdf-attempt-1.txt",
+      "bytes": 884,
+      "manifestSha256": "fa67d81af03cad184a661afc1a2fbe2695d80b9abee2dda4c47e21e0e67bd1cc",
+      "readSha256": "fa67d81af03cad184a661afc1a2fbe2695d80b9abee2dda4c47e21e0e67bd1cc",
+      "ok": true,
+      "stageId": "technical-documentation",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/pendant-datasheet.pdf",
+      "bytes": 6365,
+      "manifestSha256": "73ef1ec75776334b09c226ce83350ef0cd59eeabb30747ac5630dbe73b5f0d80",
+      "readSha256": "73ef1ec75776334b09c226ce83350ef0cd59eeabb30747ac5630dbe73b5f0d80",
+      "ok": true,
+      "stageId": "technical-documentation",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/validation.json",
+      "bytes": 20864,
+      "manifestSha256": "8bfa3c0cc908ac2fa503e0fbcfdf3b94501dd89b85038166b6d67ffc8f69e5d0",
+      "readSha256": "8bfa3c0cc908ac2fa503e0fbcfdf3b94501dd89b85038166b6d67ffc8f69e5d0",
+      "ok": true,
+      "stageId": "validation",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/technical-documentation-rev2.json",
+      "bytes": 30319,
+      "manifestSha256": "b0b040ec3ce53c4b58f42b706721c47c1f6f165d6c9c41fd80067f5a87fdcdd5",
+      "readSha256": "b0b040ec3ce53c4b58f42b706721c47c1f6f165d6c9c41fd80067f5a87fdcdd5",
+      "ok": true,
+      "stageId": "revision",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/technical-documentation-rev2.md",
+      "bytes": 7804,
+      "manifestSha256": "030cfb4b2bec2a6dbd302eee7078408cfa0bae2d6b4ffae6539be13fe8da8874",
+      "readSha256": "030cfb4b2bec2a6dbd302eee7078408cfa0bae2d6b4ffae6539be13fe8da8874",
+      "ok": true,
+      "stageId": "revision",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/run-logs/p8-pendant-pdf-rev2-attempt-1.txt",
+      "bytes": 899,
+      "manifestSha256": "85985ffad4f72ac24d04cdca28ae11a36271f91d5b970895b20681ab6bd7ab54",
+      "readSha256": "85985ffad4f72ac24d04cdca28ae11a36271f91d5b970895b20681ab6bd7ab54",
+      "ok": true,
+      "stageId": "revision",
+      "insideRunDir": true
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/pendant-datasheet-rev2.pdf",
+      "bytes": 6503,
+      "manifestSha256": "26c75559c957efadfd5df41a4e1c5731e32b4a3a54fed7c317b1ed6376149547",
+      "readSha256": "26c75559c957efadfd5df41a4e1c5731e32b4a3a54fed7c317b1ed6376149547",
+      "ok": true,
+      "stageId": "revision",
+      "insideRunDir": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "run record is saved and succeeded",
+      "ok": true,
+      "detail": "wf_24b99b09 succeeded"
+    },
+    {
+      "name": "workflow kind is the pendant product chain on the same engine",
+      "ok": true,
+      "detail": "pendant-product-chain / eeg-pendant / pendant.product-chain"
+    },
+    {
+      "name": "manifest kind and ids belong to this run and project",
+      "ok": true,
+      "detail": "wf_24b99b09 · 86585a56-f924-40fd-b295-211e937c3754"
+    },
+    {
+      "name": "exactly 11 ordered stages are recorded",
+      "ok": true,
+      "detail": "reference-input → interpretation → requirements → decomposition → design-variations → component-construction → 3d-modeling → technical-documentation → validation → revision → delivery"
+    },
+    {
+      "name": "every stage record carries input, capability, tool, arguments, status, outputs, validation, errors, retries, corrective action and artifacts",
+      "ok": true,
+      "detail": "11 stages"
+    },
+    {
+      "name": "stage validation checks total",
+      "ok": true,
+      "detail": "reference-input:11 interpretation:6 requirements:7 decomposition:5 design-variations:10 component-construction:7 3d-modeling:8 technical-documentation:6 validation:82 revision:5 delivery:114"
+    },
+    {
+      "name": "no pending or skipped stages and no stage errors",
+      "ok": true,
+      "detail": "11/11"
+    },
+    {
+      "name": "validation record is saved and passed every check",
+      "ok": true,
+      "detail": "82/82 checks"
+    },
+    {
+      "name": "validation checks count matches the stage",
+      "ok": true,
+      "detail": "82 checks"
+    },
+    {
+      "name": "draft exists, is retained and was not cleared",
+      "ok": true,
+      "detail": "delivered · retained=true · 26 files"
+    },
+    {
+      "name": "delivery is true and records the manifest and record paths",
+      "ok": true,
+      "detail": "true · 39 files"
+    },
+    {
+      "name": "run artifacts match the manifest file list",
+      "ok": true,
+      "detail": "39 files"
+    },
+    {
+      "name": "every delivered file exists inside the run directory and matches manifest bytes + sha256",
+      "ok": true,
+      "detail": "39/39 files · 698657 bytes"
+    },
+    {
+      "name": "all 39 delivered files are opened and hashed",
+      "ok": true,
+      "detail": "39 files"
+    },
+    {
+      "name": "saved stage JSON documents carry this runId and projectId",
+      "ok": true,
+      "detail": "8/8 documents match"
+    },
+    {
+      "name": "P4 pendant reference record copy is byte-identical to the untouched P4 source",
+      "ok": true,
+      "detail": "b5cbaed33a4df84cc7f079526168c37dd4ae65b66232c5ccd2b4e86a0bd29839"
+    },
+    {
+      "name": "P4 pendant spec copy is byte-identical to the untouched P4 source",
+      "ok": true,
+      "detail": "5d305ea4433231b460a713e203b87545b118efc0599a4cbf1a46c0085b7a2145"
+    },
+    {
+      "name": "interpretation keeps all 14 chosen defaults with field + chosenDefault notes",
+      "ok": true,
+      "detail": "14 fields"
+    },
+    {
+      "name": "all 20 reference unknowns remain null (absolute mm unknown, no fabricated measurements)",
+      "ok": true,
+      "detail": "20 unknowns"
+    },
+    {
+      "name": "copper bezel from reference uses P4 chosen default 1.6 mm with its note",
+      "ok": true,
+      "detail": "value=1.6 origin=chosen-default"
+    },
+    {
+      "name": "P4 spec validation still passed and carries 14 fields",
+      "ok": true,
+      "detail": "14 fields"
+    },
+    {
+      "name": "three jewellery variations exist with preserved identity and lineage",
+      "ok": true,
+      "detail": "p8-pendant-base → p8-pendant-variant → p8-pendant-retained (jewelry — Coiled bail pendant, Mk 2)"
+    },
+    {
+      "name": "real jewellery defect appeared in the corrected variant",
+      "ok": true,
+      "detail": "10/11 · failures=j2-collar-takeup"
+    },
+    {
+      "name": "retained stage fixed the real defect and passes 11/11 within mass limit",
+      "ok": true,
+      "detail": "11/11 · 7.1 g <= 35 g"
+    },
+    {
+      "name": "changed axes are recorded through lineage",
+      "ok": true,
+      "detail": "child=configuration,finish,stage retained=stage"
+    },
+    {
+      "name": "retained variant drawing is real SVG",
+      "ok": true,
+      "detail": "4133 bytes"
+    },
+    {
+      "name": "flagship pendant package keeps 58 dimensions / 34 components / 34 BOM lines / 28 tests",
+      "ok": true,
+      "detail": "dimensions=58 components=34 bom=34 tests=28"
+    },
+    {
+      "name": "flagship pendant mass is 58.59 g shipped / 46.59 g worn",
+      "ok": true,
+      "detail": "58.59 g shipped / 46.59 g worn"
+    },
+    {
+      "name": "flagship pendant package drawing is SVG",
+      "ok": true,
+      "detail": "6839 bytes"
+    },
+    {
+      "name": "Couture pendant construction object exists with checks",
+      "ok": true,
+      "detail": "obj-jewelry-5 · 3 checks"
+    },
+    {
+      "name": "local runtime independently re-opens STL, GLB and both PDFs",
+      "ok": true,
+      "detail": "trimesh + pypdfium2 read-back ok"
+    },
+    {
+      "name": "STL read-back matches saved summary and chosen-default envelope 22 × 34 × 9.2 mm",
+      "ok": true,
+      "detail": "524 triangles · extents [22,34,9.2] mm"
+    },
+    {
+      "name": "GLB read-back matches 524 triangles, saved summary hash and real metre extents 0.022 × 0.034 × 0.0092 m",
+      "ok": true,
+      "detail": "524 triangles · extents [0.022,0.034,0.0092] m"
+    },
+    {
+      "name": "PDFs are real and page-read by pypdfium2",
+      "ok": true,
+      "detail": "{\"pendant-datasheet.pdf\":2,\"pendant-datasheet-rev2.pdf\":2}"
+    },
+    {
+      "name": "technical datasheet records scale limits, shell-only mesh, no STEP and untextured GLB",
+      "ok": true,
+      "detail": "all four limits present"
+    },
+    {
+      "name": "revision 2 datasheet is a real changed revision carrying validation 82/82",
+      "ok": true,
+      "detail": "rev1 73ef1ec75776… -> rev2 26c75559c957…"
+    },
+    {
+      "name": "revision stage records no design defect needed correction (documentation revision only)",
+      "ok": true,
+      "detail": "validation 82/82 checks passed; no design defect found — revision 2 appends the validation record and keeps all limits visible"
+    }
+  ]
+}

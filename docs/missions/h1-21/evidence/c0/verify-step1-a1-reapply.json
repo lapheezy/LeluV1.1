@@ -1,0 +1,17 @@
+{
+ "at": "2026-12-05T21:40:55.521Z",
+ "applied": [],
+ "hashes": {},
+ "backupDir": null,
+ "typecheck": {
+  "app": true,
+  "node": true,
+  "output": ""
+ },
+ "tests": {
+  "files": [],
+  "ok": false,
+  "output": "No test file was named in her verification or acceptance criterion."
+ },
+ "verified": false
+}

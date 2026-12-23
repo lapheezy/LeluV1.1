@@ -1,0 +1,263 @@
+[perf] APP_START @ 2918ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✖ GenesisInterface does not render the placeholder overlay UI (12.567042ms)
+✖ GenesisInterface renders interactive controls for the living scene (1.382155ms)
+[perf] APP_START @ 1281ms
+✔ nothing executes until an operator declares execution capabilities (3.808292ms)
+✔ operator-only capabilities are refused at configuration time and can never be issued (0.99523ms)
+✔ a lease names exactly what it may do and cannot be edited in place (0.982249ms)
+✔ phase separation: a lease that may observe and plan cannot execute (3.944515ms)
+✔ a lease cannot write another domain's keys (3.304617ms)
+✔ the Tool Registry's risk level decides which capability a tool needs (0.171756ms)
+✔ a read-only tool really runs; a risk-3 tool and an unknown tool do not (9.356329ms)
+✔ an agent cannot ask for more than the operator granted (1.040504ms)
+✔ two agents execute under independent leases and one revocation does not touch the other (16.344225ms)
+✔ revoking a parent lease stops the leases derived from it (0.497834ms)
+✔ expiry is measured at the moment of the act (0.808713ms)
+✔ a lease does not survive a runtime restart, and a new process lease works (0.319758ms)
+✔ the audit chain is durable, continuous across reloads, and tamper-evident (3.732977ms)
+✔ a consequential operation needs an operator approval that internal autonomy cannot issue (10.37658ms)
+✔ the internal principal never becomes a human principal (0.21844ms)
+[perf] APP_START @ 1355ms
+OK   [2:07:56 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [2:07:56 AM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [2:07:56 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":12,"toolSchemaBytes":11409,"totalBytes":15580,"estimatedTokens":3895,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","references_search","creative_inspect"]}
+OK   [2:07:56 AM] [ProviderResolver] Tool couture_design -> ok
+  metadata: {"tool":"couture_design","ok":true,"round":1}
+OK   [2:07:56 AM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":19,"activeProvider":"scripted"}
+OK   [2:07:56 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [2:07:56 AM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [2:07:56 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":12,"toolSchemaBytes":11409,"totalBytes":15580,"estimatedTokens":3895,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","references_search","creative_inspect"]}
+OK   [2:07:56 AM] [ProviderResolver] Tool sandbox_read -> failed
+  metadata: {"tool":"sandbox_read","ok":false,"round":1}
+OK   [2:07:56 AM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":20,"activeProvider":"scripted"}
+✔ every registered tool carries non-empty capability-family metadata (3.142533ms)
+✔ template scopes fit each job; no template gets everything (3.072767ms)
+✔ creative.build describes and profiles all nine builders (0.599124ms)
+✔ tools.catalog returns structured, scoped metadata through the real dispatcher (23.694695ms)
+✔ scope filters offered schemas and request hints without leaking engineering tools (26.751984ms)
+✔ real dispatch executes in-scope tools with structured results (17.232782ms)
+✔ out-of-scope dispatch is refused for a narrow agent, in-scope goes through, and approval cannot lift scope (1.244722ms)
+✔ request capabilityScope travels through ProviderResolver into offered schemas and dispatch (33.484776ms)
+✔ forge.approve stays gated and cannot be lifted by an agent scope (0.655149ms)
+[perf] APP_START @ 1165ms
+✔ projects A and B isolate their objects, run records and saved files (27.207272ms)
+✔ refused and invalid tools write no file and leave no half-saved object (3.075367ms)
+✔ a filesystem failure records a failed run and leaves no creative object (2.969787ms)
+✔ existing stores carry projectId links (2.599294ms)
+✔ studio.create records projectId and refuses an unknown project before saving (1.703553ms)
+[perf] APP_START @ 1219ms
+[AIProviderRegistry] Initializing Secondary...
+[AIProviderRegistry] Secondary initialized.
+[AIProviderRegistry] Initializing Primary...
+[AIProviderRegistry] Primary initialized.
+OK   [2:07:59 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:07:59 AM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":5}
+OK   [2:07:59 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":33,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4180,"estimatedTokens":1045,"estimation":"bytes/4","toolNames":[]}
+FAIL [2:07:59 AM] [ProviderResolver] Primary failed; falling back to the next provider.
+  metadata: {"provider":"Primary","priority":1,"fallbackReason":"rate limited","latencyMs":22}
+OK   [2:07:59 AM] [ProviderResolver] Trying Secondary
+  metadata: {"provider":"Secondary","priority":2,"promptLength":5}
+OK   [2:07:59 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Secondary","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":33,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4180,"estimatedTokens":1045,"estimation":"bytes/4","toolNames":[]}
+OK   [2:07:59 AM] [ProviderResolver] Secondary generated response
+  metadata: {"provider":"Secondary","model":"free-model","latencyMs":42,"responseLength":20,"usage":{"total_tokens":12},"activeProvider":"Secondary"}
+[AIProviderRegistry] Skipping Primary during failure cooldown. { retryInMs: 29995, reason: 'rate limited', credentialRefused: false }
+[AIProviderRegistry] Initializing Primary...
+[AIProviderRegistry] Primary initialized.
+[AIProviderRegistry] Initializing Secondary...
+[AIProviderRegistry] Secondary initialized.
+OK   [2:07:59 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:07:59 AM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":5}
+OK   [2:07:59 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":33,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4180,"estimatedTokens":1045,"estimation":"bytes/4","toolNames":[]}
+✔ ProviderResolver falls through in priority order and preserves telemetry (28.935514ms)
+✔ a user Stop is not a provider failure: no penalty, no fallback, no offline notice (2.650749ms)
+[perf] APP_START @ 1274ms
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying Slow
+  metadata: {"provider":"Slow","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Slow","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4182,"estimatedTokens":1046,"estimation":"bytes/4","toolNames":[]}
+FAIL [2:08:01 AM] [ProviderResolver] Slow failed; falling back to the next provider.
+  metadata: {"provider":"Slow","priority":1,"fallbackReason":"Slow timed out after its 0.1s budget.","latencyMs":77}
+OK   [2:08:01 AM] [ProviderResolver] Trying Fast
+  metadata: {"provider":"Fast","priority":2,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Fast","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4182,"estimatedTokens":1046,"estimation":"bytes/4","toolNames":[]}
+OK   [2:08:01 AM] [ProviderResolver] Fast generated response
+  metadata: {"provider":"Fast","model":"fast-1","latencyMs":3,"responseLength":37,"activeProvider":"Fast"}
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":3484,"totalBytes":7666,"estimatedTokens":1917,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","sandbox_read","studio_write","project_manage","project_search","sandbox_execute"]}
+OK   [2:08:01 AM] [ProviderResolver] Tool lelu_no_such_tool_for_final_round -> failed
+  metadata: {"tool":"lelu_no_such_tool_for_final_round","ok":false,"round":1}
+OK   [2:08:01 AM] [ProviderResolver] Tool lelu_no_such_tool_for_final_round -> failed
+  metadata: {"tool":"lelu_no_such_tool_for_final_round","ok":false,"round":2}
+OK   [2:08:01 AM] [ProviderResolver] Tool lelu_no_such_tool_for_final_round -> failed
+  metadata: {"tool":"lelu_no_such_tool_for_final_round","ok":false,"round":3}
+OK   [2:08:01 AM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"groq-1","latencyMs":1,"responseLength":63,"activeProvider":"Groq"}
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":3484,"totalBytes":7666,"estimatedTokens":1917,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","sandbox_read","studio_write","project_manage","project_search","sandbox_execute"]}
+OK   [2:08:01 AM] [ProviderResolver] Groq refused the request as too large; retrying with a reduced tool set.
+  metadata: {"provider":"Groq","fallbackReason":"Groq failed 429: Rate limit reached for model on tokens per minute (TPM): Limit 8000, Requested 22000."}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"REDUCED","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":3,"toolSchemaBytes":1034,"totalBytes":5216,"estimatedTokens":1304,"estimation":"bytes/4","toolNames":["project_manage","sandbox_write","sandbox_read"]}
+OK   [2:08:01 AM] [ProviderResolver] Groq refused the reduced set too; retrying without tools.
+  metadata: {"provider":"Groq","fallbackReason":"Groq failed 429: Rate limit reached for model on tokens per minute (TPM): Limit 8000, Requested 22000."}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"NONE","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4182,"estimatedTokens":1046,"estimation":"bytes/4","toolNames":[]}
+OK   [2:08:01 AM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"groq-1","latencyMs":452,"responseLength":37,"activeProvider":"Groq"}
+[AIProviderRegistry] Skipping A during failure cooldown. {
+  retryInMs: 2136200,
+  reason: '429 ... try again in 35m36.2s',
+  credentialRefused: false
+}
+[AIProviderRegistry] A declared a reset at 2026-12-17T02:43:38.004Z; not probing before it.
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":3484,"totalBytes":7666,"estimatedTokens":1917,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","sandbox_read","studio_write","project_manage","project_search","sandbox_execute"]}
+FAIL [2:08:01 AM] [ProviderResolver] Groq failed; falling back to the next provider.
+  metadata: {"provider":"Groq","priority":1,"fallbackReason":"Groq failed 429: on tokens per day (TPD): Limit 200000, Used 199144, Requested 5786.","latencyMs":2}
+FAIL [2:08:01 AM] [ProviderResolver] All available AI providers failed.
+  metadata: {"attemptedProviders":["Groq"],"fallbackReason":"provider-exhaustion"}
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":3484,"totalBytes":7666,"estimatedTokens":1917,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","sandbox_read","studio_write","project_manage","project_search","sandbox_execute"]}
+FAIL [2:08:01 AM] [ProviderResolver] Groq failed; falling back to the next provider.
+  metadata: {"provider":"Groq","priority":1,"fallbackReason":"Groq failed 401: invalid api key","latencyMs":2}
+FAIL [2:08:01 AM] [ProviderResolver] All available AI providers failed.
+  metadata: {"attemptedProviders":["Groq"],"fallbackReason":"provider-exhaustion"}
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4182,"estimatedTokens":1046,"estimation":"bytes/4","toolNames":[]}
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying First
+  metadata: {"provider":"First","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Not trying First: the fallback chain's 0s budget is spent.
+  metadata: {"provider":"First","chainElapsedMs":0}
+FAIL [2:08:01 AM] [ProviderResolver] All available AI providers failed.
+  metadata: {"attemptedProviders":["First","Second","Third"],"fallbackReason":"provider-exhaustion"}
+OK   [2:08:01 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:01 AM] [ProviderResolver] Trying Working
+  metadata: {"provider":"Working","priority":1,"promptLength":35}
+OK   [2:08:01 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Working","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":3484,"totalBytes":7666,"estimatedTokens":1917,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","sandbox_read","studio_write","project_manage","project_search","sandbox_execute"]}
+✔ a slow provider is cut off at its own budget and the next one answers (81.986936ms)
+✔ a final no-tool round replaces tool protocol history with plain evidence (15.038955ms)
+✔ flattening keeps the result text and removes only the tool envelope (0.220569ms)
+✔ tool output is delimited as untrusted data and cannot close its own boundary (0.379454ms)
+✔ a tool call with no result is reported MISSING, not as a success (0.213709ms)
+✔ a resume turn drops self-description but keeps live retrieval evidence (0.416287ms)
+✔ a request refused for its size degrades its tool set instead of dropping every tool (6.557561ms)
+✔ provider reset windows are parsed instead of guessed (0.400216ms)
+✔ a provider's declared reset keeps it out of the chain for the whole window (0.546994ms)
+✔ an exhausted credential is not half-open probed before its declared reset (0.559501ms)
+✔ a key refuses to be handed out before the provider's reset (0.483123ms)
+✔ a spent daily allowance is not retried smaller (2.720184ms)
+✔ a refusal that is not about size is not retried smaller (2.201548ms)
+✔ the rung budget never turns a user Stop into a fallback (1.546659ms)
+✔ the chain stops starting rungs once its own budget is spent (0.632707ms)
+✔ a spent daily quota is classified apart from a transient rate limit (0.175176ms)
+OK   [2:08:01 AM] [ProviderResolver] Tool lelu_no_such_tool_for_rung_test -> failed
+  metadata: {"tool":"lelu_no_such_tool_for_rung_test","ok":false,"round":1}
+OK   [2:08:01 AM] [ProviderResolver] Tool lelu_no_such_tool_for_rung_test -> failed
+  metadata: {"tool":"lelu_no_such_tool_for_rung_test","ok":false,"round":2}
+OK   [2:08:01 AM] [ProviderResolver] Working generated response
+  metadata: {"provider":"Working","model":"working-1","latencyMs":60,"responseLength":23,"activeProvider":"Working"}
+OK   [2:08:02 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [2:08:02 AM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":35}
+OK   [2:08:02 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":35,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":3484,"totalBytes":7666,"estimatedTokens":1917,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","sandbox_read","studio_write","project_manage","project_search","sandbox_execute"]}
+OK   [2:08:02 AM] [ProviderResolver] Tool lelu_no_such_tool_for_rung_test -> failed
+  metadata: {"tool":"lelu_no_such_tool_for_rung_test","ok":false,"round":1}
+FAIL [2:08:02 AM] [ProviderResolver] Primary failed after running tools; not repeating them on another provider.
+  metadata: {"provider":"Primary","ran":["lelu_no_such_tool_for_rung_test"],"fallbackReason":"Primary failed 500: upstream went away"}
+✔ a turn that keeps executing tools is not cut off by the rung deadline (186.921345ms)
+✔ a rung that already ran tools is not replayed on the next provider (7.808123ms)
+✔ a billing-suspended account classifies as billing and sits out like a spent quota (0.503255ms)
+✔ content kinds carry readable minimum widths (1.238552ms)
+✔ phone: the newest window is the full screen, the rest are tabs (nothing lost) (1.402207ms)
+✔ a phone on its side is compact too, and split puts two side by side (0.289036ms)
+✔ desktop auto: four windows tile with zero overlap, inside the screen (1.788291ms)
+✔ windows are never squashed below their readable width — extras become tabs (0.468402ms)
+✔ a valid hand-made arrangement is kept; an overlapping one is re-solved (0.566571ms)
+✔ fullscreen: the focus takes the work area, everything else waits as tabs (0.22593ms)
+✔ natural language → workspace commands, locally (3.033173ms)
+✔ workspace requests compile to the workspace tools, explicitly (never a model) (0.578972ms)
+✔ workspace tools are registered and drive the UI action bus (1.891106ms)
+✔ an over-wide measured need never collapses a split to one window (0.318087ms)
+ℹ tests 63
+ℹ suites 0
+ℹ pass 61
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13305.798447
+
+✖ failing tests:
+
+test at tests/genesis-interface.test.tsx:1:625
+✖ GenesisInterface does not render the placeholder overlay UI (12.567042ms)
+  ReferenceError [Error]: document is not defined
+      at CoreChat (/workspace/chats/03d84718c8a2f416c3834644/src/app/scene/genesis/home/CoreChat.tsx:189:5)
+      at Object.react_stack_bottom_frame (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18)
+      at renderWithHooks (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19)
+      at renderElement (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23)
+      at retryNode (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6417:31)
+      at renderNodeDestructive (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+      at renderNode (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18)
+      at renderChildrenArray (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11)
+      at retryNode (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13)
+      at renderNodeDestructive (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+
+test at tests/genesis-interface.test.tsx:1:803
+✖ GenesisInterface renders interactive controls for the living scene (1.382155ms)
+  ReferenceError [Error]: document is not defined
+      at CoreChat (/workspace/chats/03d84718c8a2f416c3834644/src/app/scene/genesis/home/CoreChat.tsx:189:5)
+      at Object.react_stack_bottom_frame (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:9808:18)
+      at renderWithHooks (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5062:19)
+      at renderElement (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5497:23)
+      at retryNode (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6417:31)
+      at renderNodeDestructive (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)
+      at renderNode (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6905:18)
+      at renderChildrenArray (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6674:11)
+      at retryNode (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6441:13)
+      at renderNodeDestructive (/workspace/chats/03d84718c8a2f416c3834644/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6367:11)

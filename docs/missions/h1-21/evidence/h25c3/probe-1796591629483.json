@@ -1,0 +1,11 @@
+{
+ "at": "2026-12-06T21:13:49.483Z",
+ "file": "plugins/labEngine.ts",
+ "find": "sum + h.count",
+ "replace": "sum + 1",
+ "test": "tests/labEngineMarkers.test.ts",
+ "exitCode": 1,
+ "restored": true,
+ "caught": true,
+ "tail": "✖ markerTotals aggregates markerHits correctly (3.188491ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 237.758118\n\n✖ failing tests:\n\ntest at tests/labEngineMarkers.test.ts:1:225\n✖ markerTotals aggregates markerHits correctly (3.188491ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n      files: 1,\n  +   markers: 1\n  -   markers: 2\n    }\n  \n      at TestContext.<anonymous> (/workspace/chats/54030455d45ef9f3b92fef34/tests/labEngineMarkers.test.ts:15:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { files: 1, markers: 1 },\n    expected: { files: 1, markers: 2 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+}

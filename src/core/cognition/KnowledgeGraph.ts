@@ -11,7 +11,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import { noteContinuityChange } from "../sync/ContinuitySignals";
 
 export const KNOWLEDGE_GRAPH_STORAGE_KEY = "lelu.cognition.knowledge.v1";
@@ -77,7 +77,7 @@ export default class KnowledgeGraph {
 
 
   private readonly storage =
-    KvStore.getInstance();
+    MediatedStore.getInstance();
 
 
   private revision =
@@ -143,7 +143,7 @@ export default class KnowledgeGraph {
   /** Read the persisted graph without creating a second live instance. */
   public static readPersistedEnvelope(): PersistedKnowledgeGraphEnvelope | null {
     try {
-      const stored = KvStore.getInstance().get<Partial<PersistedKnowledgeGraphEnvelope>>(KNOWLEDGE_GRAPH_STORAGE_KEY);
+      const stored = MediatedStore.getInstance().get<Partial<PersistedKnowledgeGraphEnvelope>>(KNOWLEDGE_GRAPH_STORAGE_KEY);
       if (!stored || !Array.isArray(stored.nodes) || !Array.isArray(stored.edges)) return null;
       return {
         version: 1,
@@ -166,7 +166,7 @@ export default class KnowledgeGraph {
   public static applyPersistedEnvelope(envelope: PersistedKnowledgeGraphEnvelope): void {
     if (!envelope || !Array.isArray(envelope.nodes) || !Array.isArray(envelope.edges)) return;
     try {
-      KvStore.getInstance().set(KNOWLEDGE_GRAPH_STORAGE_KEY, {
+      MediatedStore.getInstance().set(KNOWLEDGE_GRAPH_STORAGE_KEY, {
         version: 1,
         provenance: "local",
         revision: Math.max(0, envelope.revision),

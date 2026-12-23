@@ -31,6 +31,7 @@ import { normalizeSpec, type StudioOp } from "./StudioOps";
 import StudioStore, { type StudioArtifact } from "./StudioStore";
 import { FORMATS_BY_KIND, type ArtifactSpec, type ExportFormat } from "./StudioTypes";
 import { ownerForTask } from "../multichat/TurnOwnership";
+import ProjectStore from "../projects/ProjectStore";
 
 /**
  * The conversation this tool call belongs to. The request carries it on most
@@ -289,12 +290,17 @@ export const STUDIO_EXECUTORS: StudioExecutor[] = [
     id: "studio.create",
     parameters: OBJ({
       ...SPEC_PROPERTIES,
+      projectId: { type: "string", description: "Owning project id; the saved artifact records it." },
       export: { type: "array", items: { type: "string", enum: ALL_FORMATS }, description: "formats to write now (e.g. ['pptx','pdf']); each is verified" },
       open: { type: "boolean", description: "also open it as a Cosmos window (default false — the chat card is the surface, and the user expands it there)" },
     }, ["kind", "title"]),
     run: async (args, context) => {
+      const projectId = str(args, "projectId");
+      if (projectId && !ProjectStore.getInstance().get(projectId)) {
+        return { ok: false, content: `No project with id "${projectId}". Nothing was created.` };
+      }
       const store = StudioStore.getInstance();
-      const created = store.create(specFrom(args), { by: "lelu", conversationId: conversationOf(context) });
+      const created = store.create(specFrom(args), { by: "lelu", conversationId: conversationOf(context), ...(projectId ? { projectId } : {}) });
       if (!created.ok) return { ok: false, content: `Nothing was created: ${created.reason}.` };
       const a = created.artifact;
       announce(context, a, "created");

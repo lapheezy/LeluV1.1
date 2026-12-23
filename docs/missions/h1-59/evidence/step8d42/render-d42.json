@@ -1,0 +1,79 @@
+{
+  "shell": "docs/missions/h1-59/evidence/step8d42/shell-d42.stl",
+  "assembly": "docs/missions/h1-59/evidence/step8d42/vest-assembly-d42.stl",
+  "shell_stats": {
+    "triangles": 376812,
+    "vertices": 188322,
+    "watertight": true,
+    "components": 1,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume_mm3": 719697.249,
+    "bounds_mm": [
+      -212.28,
+      -100.9,
+      -0.01,
+      216.45,
+      100.9,
+      569.0
+    ]
+  },
+  "assembly_stats": {
+    "triangles": 498516,
+    "watertight": true,
+    "components": 43,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_triangles": 0,
+    "volume_mm3": 761987.359
+  },
+  "gate": {
+    "bead_count": 42,
+    "bead_total_volume_mm3": 42290.11,
+    "assembly_bodies": 43,
+    "shell_watertight": true,
+    "assembly_watertight": true,
+    "gate_exit": 0
+  },
+  "hem_camera": {
+    "centre_mm": [
+      0.0,
+      0.0,
+      60.0
+    ],
+    "position_mm": [
+      0.0,
+      -200.0,
+      60.0
+    ],
+    "look_direction": [
+      -0.0,
+      0.9063,
+      0.4226
+    ],
+    "up": [
+      0.0,
+      -0.4226,
+      0.9063
+    ],
+    "crop_box_mm": {
+      "x": [
+        -220.0,
+        220.0
+      ],
+      "z": [
+        0.0,
+        120.0
+      ]
+    },
+    "px_per_mm": 12.5714
+  },
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d42/pics/step8d42-assembly-front.png",
+    "docs/missions/h1-59/evidence/step8d42/pics/step8d42-assembly-back.png",
+    "docs/missions/h1-59/evidence/step8d42/pics/step8d42-assembly-3q.png",
+    "docs/missions/h1-59/evidence/step8d42/pics/step8d42-bead-set.png",
+    "docs/missions/h1-59/evidence/step8d42/pics/step8d42-hem.png"
+  ]
+}

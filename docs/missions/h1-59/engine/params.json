@@ -1,0 +1,58 @@
+{
+  "job": "h1-59-vest-fast-loop",
+  "rules": {
+    "max_step_minutes": 5,
+    "max_failures_per_stage": 2,
+    "top_view_first": true,
+    "two_candidates_parallel": true,
+    "one_approval_per_job": true
+  },
+  "owners": {
+    "job_owner": "Builder (existing LE LU engineering executive; one owner end to end)",
+    "shape_decision": "Designer + Fashion (existing LE LU creative executive; strongest free model lane, no paid API hard-coded)",
+    "helpers": "one task per helper, hand back one file"
+  },
+  "sizes_mm": {
+    "chest_width_nominal": 405.0,
+    "overall_width": 468.0,
+    "overall_height": 570.55,
+    "overall_depth": 230.75,
+    "collar_half_width_front": 105.10,
+    "collar_half_width_back": 97.29,
+    "shoulder_top_front": 571.048,
+    "shoulder_top_back": 571.029,
+    "collar_bottom_front": 457.109,
+    "collar_bottom_back": 537.003,
+    "wall_mm": 1.5,
+    "bead_wall_mm": 1.5,
+    "bead_exposed_mm": 3.0,
+    "bead_bury_mm": 1.0,
+    "bead_b07_bury_mm": 1.7,
+    "hole_count": 30,
+    "holes_front": 15,
+    "holes_back": 15,
+    "genus": 30
+  },
+  "faulty_region": {
+    "name": "shoulder and side-wing region below the accepted collar/shoulder crown",
+    "box_min": [-240.0, -130.0, 0.0],
+    "box_max": [240.0, 130.0, 452.0],
+    "note": "D67 keeps z > 452 (accepted collar/shoulder crown) byte-identical; only this region is cut and replaced."
+  },
+  "views": {
+    "top_px_per_mm": 2.0,
+    "top_frame_x": [-250.0, 250.0],
+    "top_frame_y": [-150.0, 150.0],
+    "mirror_axis": "x = 0 (collar centre line)",
+    "plan_axes": "x left-right, y front-back (+y back/up), z height"
+  },
+  "reference_overlay": {
+    "photo": "docs/missions/h1-58/reference/vest-reference-pack/refpack-07-top-down-shoulders-neckline.jpg",
+    "outline": "green gel shoulder/upper outline cut from the reference photo"
+  },
+  "inputs": {
+    "last_accepted_stl": "docs/missions/h1-59/evidence/step8d67/vest-moulded-d67.stl",
+    "last_accepted_commit": "57595861",
+    "loops_d65": "docs/missions/h1-59/evidence/step8d65/loops-d65.json"
+  }
+}

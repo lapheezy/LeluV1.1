@@ -1,0 +1,33 @@
+{"exit_code": 2, "stdout": {
+  "ok": false,
+  "worker": "mesh",
+  "operation": "export_gate",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 604.39,
+  "error": {
+    "code": "export_refused",
+    "message": "vest export gate refused models/vest.glb: watertight false; component_count 125766 (need 1); boundary_edges 385110 (need 0); is_volume false; zero_area_triangles 54 (need 0)",
+    "hint": "the model did not export; fix the listed faults and run the gate again"
+  },
+  "_exit_code": 2,
+  "_observation": {
+    "op_id": "20261215T205848-mesh-export_gate-45825c",
+    "verdict": "FAIL",
+    "revision": 9,
+    "pictures": [
+      "validation/20261215T205848-mesh-export_gate-45825c/front.png",
+      "validation/20261215T205848-mesh-export_gate-45825c/3q.png",
+      "validation/20261215T205848-mesh-export_gate-45825c/diff-vs-previous.png"
+    ],
+    "failed_checks": [
+      "operation_ok"
+    ],
+    "reasons": [
+      "operation_ok"
+    ]
+  }
+}, "stderr": ""}

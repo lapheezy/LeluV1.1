@@ -1,96 +1,281 @@
 /**
- * LÉLU — she knows what was changed in her, and can repeat it.
+ * ==========================================================
+ * LÉLU — SELF-AWARENESS, LIFECYCLE AND JOURNAL
  *
- * Git is the source (every coder's commits), the journal explains, playbooks
- * are runnable; the runner never spends credits without a named approval and
- * never runs anything outside scripts/.
+ * CATEGORY: unit (no model, no network, no browser).
+ *
+ * Pins the behaviour the mission asks for:
+ *
+ *  · a capability is operational only with implementation AND a named
+ *    check — never because it was committed or labelled;
+ *  · a resolved limitation retires its recommendation, stays readable as
+ *    history, and disappears from the active list;
+ *  · duplicates collapse; completed work is not outstanding; a regression
+ *    reopens it;
+ *  · the self-model stops reporting limitations that no longer exist;
+ *  · the journal is the memory the comparison runs against.
+ * ==========================================================
  */
+
 import assert from "node:assert/strict";
-import { execSync } from "node:child_process";
+import test from "node:test";
 import { existsSync } from "node:fs";
-import path from "node:path";
-import { test } from "node:test";
-import { areaOf, commandFor, getRun, listChanges, readJournal, readPlaybooks, resolveArgs, startRun } from "../plugins/selfJournalApi.ts";
-import { summariseChanges } from "../src/core/cognition/SelfChangeAwareness.ts";
 
-const ROOT = process.cwd();
-
-test("her change list is git itself: the newest commit, any author, is in it", () => {
-  const head = execSync("git rev-parse HEAD", { cwd: ROOT, encoding: "utf8" }).trim();
-  const changes = listChanges(ROOT, 5);
-  assert.ok(changes.length > 0);
-  assert.ok(head.startsWith(changes[0].hash));
-  assert.ok(changes[0].author && changes[0].subject);
-  // A merge that only records ancestry changes no file, so it truthfully has
-  // no area; every change that touched files names at least one.
-  for (const c of changes) assert.ok(c.files === 0 || c.areas.length > 0, c.hash);
-  assert.ok(listChanges(ROOT, 30).some((c) => c.areas.length > 0));
-  assert.equal(areaOf("leluverse/assets/characters/lelu_character/meshes/v029_look_rose_gold_sovereign/lelu.glb"), "my body and outfits (3D assets)");
-  assert.equal(areaOf("src/core/avatar/OutfitDirector.ts"), "my avatar and wardrobe behaviour");
-});
-
-test("journal entries are well-formed and name playbooks that exist", () => {
-  const journal = readJournal(ROOT);
-  const ids = new Set(readPlaybooks(ROOT).map((p) => p.id));
-  assert.ok(journal.length >= 3);
-  for (const j of journal) {
-    assert.match(j.date, /^\d{4}-\d{2}-\d{2}$/, j.file);
-    assert.ok(j.title.length > 5 && j.text.length > 100, j.file);
-    for (const p of j.playbooks) assert.ok(ids.has(p), `${j.file} names missing playbook ${p}`);
-  }
-});
-
-test("every playbook step is runnable or an explicit instruction, and its script exists", () => {
-  for (const pb of readPlaybooks(ROOT)) {
-    assert.ok(pb.id && pb.title && pb.why, pb.id);
-    for (const s of pb.steps) {
-      assert.ok(["blender", "python", "tsx", "meshy", "meshy-wait", "tool", "note"].includes(s.kind), `${pb.id}/${s.id}`);
-      if (s.script) assert.ok(existsSync(path.join(ROOT, s.script)), `${pb.id}/${s.id}: ${s.script}`);
-    }
-    const spend = pb.steps.reduce((n, s) => n + (s.spend ?? 0), 0);
-    assert.equal(pb.spendsCredits, spend, `${pb.id} declares its cost truthfully`);
-  }
-});
-
-test("the runner refuses to spend credits without a named approval", () => {
-  const pb = readPlaybooks(ROOT).find((p) => p.id === "new-look-from-photos")!;
-  const run = startRun(ROOT, pb, { params: { look: "x", photo: "p.png", dir: "d", views: "left" } }, async () => ({ code: 0, out: "" }));
-  assert.equal(run.status, "refused");
-  assert.match(run.error ?? "", /approveSpend/);
-  const half = startRun(ROOT, pb, { approveSpend: true, approvedBy: "" }, async () => ({ code: 0, out: "" }));
-  assert.equal(half.status, "refused");
-});
-
-test("the runner only runs scripts under scripts/, without a shell, and threads outputs between steps", async () => {
-  assert.throws(() => commandFor(ROOT, { id: "x", title: "x", kind: "python", script: "../etc/passwd" }, []), /scripts\//);
-  assert.throws(() => commandFor(ROOT, { id: "x", title: "x", kind: "tool", script: "scripts/foundry/m25c_crop.py" }, []), /not executed/);
-  assert.deepEqual(resolveArgs(["${dir}/a", "${task:front}"], { dir: "D" }, { front: { task: "T1" } }), ["D/a", "T1"]);
-  assert.throws(() => resolveArgs(["${missing}"], {}, {}), /missing parameter/);
-
-  const calls: string[][] = [];
-  const pb = {
-    id: "t", title: "t", why: "t", spendsCredits: 0,
-    steps: [
-      { id: "a", title: "a", kind: "python" as const, script: "scripts/foundry/m25c_crop.py", args: ["x"] },
-      { id: "b", title: "b", kind: "python" as const, script: "scripts/foundry/m25c_crop.py", args: ["${task:a}"] },
-      { id: "c", title: "c", kind: "note" as const, why: "look at it" },
-    ],
+if (typeof globalThis.window === "undefined") {
+  (globalThis as Record<string, unknown>).window = globalThis;
+}
+if (typeof localStorage === "undefined") {
+  const store: Record<string, string> = {};
+  (globalThis as Record<string, unknown>).localStorage = {
+    getItem: (key: string) => store[key] ?? null,
+    setItem: (key: string, value: string) => { store[key] = value; },
+    removeItem: (key: string) => { delete store[key]; },
+    clear: () => { for (const key of Object.keys(store)) delete store[key]; },
+    get length() { return Object.keys(store).length; },
+    key: (index: number) => Object.keys(store)[index] ?? null,
   };
-  const run = startRun(ROOT, pb, {}, async (argv) => { calls.push(argv); return { code: 0, out: "TASK abc-123\n" }; });
-  for (let i = 0; i < 50 && getRun(run.id)!.status === "running"; i++) await new Promise((r) => setTimeout(r, 5));
-  const done = getRun(run.id)!;
-  assert.equal(done.status, "done");
-  assert.deepEqual(calls[0], ["python3", "scripts/foundry/m25c_crop.py", "x"]);
-  assert.deepEqual(calls[1], ["python3", "scripts/foundry/m25c_crop.py", "abc-123"]);
-  assert.equal(done.steps[2].status, "instruction");
+}
+
+import CapabilityRegistry from "../src/core/selfdev/CapabilityRegistry";
+import ImprovementQueue, { type ImprovementProposal } from "../src/core/selfdev/ImprovementQueue";
+import SelfAwareness from "../src/core/selfdev/SelfAwareness";
+import DevelopmentJournal from "../src/core/selfdev/DevelopmentJournal";
+import SelfImprovementCycle, { STAGE_ORDER } from "../src/core/selfdev/ImprovementCycle";
+import { decideLifecycle } from "../src/core/selfdev/ImprovementLifecycle";
+import {
+  CAPABILITY_EVIDENCE,
+  RESOLVED_LIMITATIONS,
+  isVerified,
+} from "../src/core/selfdev/CapabilityEvidence";
+import SelfModel from "../src/core/cognition/SelfModel";
+
+function draft(title: string, overrides: Partial<ImprovementProposal> = {}) {
+  return {
+    title,
+    problem: "Observed during a self-awareness check.",
+    observation: "Self-awareness test.",
+    evidence: "diagnostic finding: test",
+    proposedSolution: "Fix it in the sandbox and verify.",
+    expectedBenefit: "One less limitation.",
+    dependencies: [],
+    risk: "None.",
+    requiredTools: [],
+    requiredAgents: [],
+    complexity: "low" as const,
+    kind: "Optimization" as const,
+    version: "1.0",
+    testPlan: "Run the verification.",
+    ...overrides,
+  };
+}
+
+/* ------------------------- evidence, not claims ------------------------- */
+
+test("every capability claim names implementation and verification that exist", () => {
+  assert.ok(CAPABILITY_EVIDENCE.length >= 15, "the evidence table covers the registry");
+  for (const entry of CAPABILITY_EVIDENCE) {
+    assert.ok(entry.sources.length > 0, `${entry.id}: no implementation evidence`);
+    assert.ok(entry.tests.length + entry.selfTests.length > 0, `${entry.id}: no verification evidence`);
+    for (const file of [...entry.sources, ...entry.tests]) {
+      assert.ok(existsSync(file), `${entry.id}: ${file} does not exist`);
+    }
+    assert.ok(isVerified(entry.id), `${entry.id} should count as verified`);
+  }
+  for (const resolved of RESOLVED_LIMITATIONS) {
+    assert.ok(resolved.resolvedBy.length > 0);
+    for (const file of [...resolved.sources, ...resolved.tests]) {
+      assert.ok(existsSync(file), `resolved limitation evidence missing: ${file}`);
+    }
+  }
 });
 
-test("what she is told in every conversation names the change, its author and how to redo it", () => {
-  const text = summariseChanges(
-    [{ hash: "abcdef123456", author: "someone", date: "2026-11-19T10:00:00Z", subject: "fix her coat", body: "", areas: ["my body and outfits (3D assets)"] }],
-    [{ file: "journal/x.md", date: "2026-11-19", title: "My coat", commits: [], playbooks: ["rebuild-looks"], text: "…" }],
+test("a capability with no evidence cannot be called operational", () => {
+  const snapshot = SelfAwareness.getInstance().assess();
+  for (const capability of snapshot.operational) {
+    assert.ok(capability.implemented, `${capability.id} is operational without an implementation`);
+    assert.ok(capability.tested, `${capability.id} is operational without a check`);
+  }
+  assert.ok(snapshot.unverified.length + snapshot.partial.length > 0, "not everything is claimed as operational");
+});
+
+/* ------------------------- reconciliation ------------------------------ */
+
+test("a resolved limitation retires its recommendation and keeps its record", () => {
+  const queue = ImprovementQueue.getInstance();
+  const id = "improve-reusable-workflows";
+  const seeded = queue.get(id);
+  assert.ok(seeded, "the seeded recommendation exists");
+  assert.equal(seeded!.title, "Add reusable agent workflows");
+  assert.ok(queue.open().some((proposal) => proposal.id === id), "it starts as outstanding work");
+
+  const summary = SelfAwareness.getInstance().reconcile();
+  const retired = queue.get(id)!;
+  assert.equal(retired.lifecycle, "Superseded");
+  assert.match(retired.lifecycleReason ?? "", /available and its implementation is verified/i);
+  assert.ok(!queue.open().some((proposal) => proposal.id === id), "it is no longer outstanding");
+  assert.ok(queue.get(id), "the historical record still exists");
+  assert.ok((retired.history ?? []).length >= 1, "the transition is recorded");
+  assert.ok(summary.retired.includes(id));
+
+  const snapshot = SelfAwareness.getInstance().assess();
+  assert.ok(snapshot.outdatedRecommendations.some((proposal) => proposal.id === id));
+  assert.match(snapshot.answers.resolved, /reusable/i);
+  assert.ok(!snapshot.answers.capabilities.includes("Add reusable agent workflows"));
+});
+
+test("reconciliation is idempotent: a second pass changes nothing", () => {
+  SelfAwareness.getInstance().reconcile();
+  const summary = SelfAwareness.getInstance().reconcile();
+  assert.deepEqual(summary.retired, []);
+  assert.deepEqual(summary.duplicates, []);
+  assert.deepEqual(summary.modelChanges, []);
+  assert.equal(summary.changed, false);
+});
+
+test("duplicate recommendations collapse, the oldest keeps the work", () => {
+  const queue = ImprovementQueue.getInstance();
+  const first = queue.add(draft("Reduce navigation overlap on phones"));
+  const second = queue.add(draft("Reduce navigation overlap on phones"));
+  const activeBefore = queue.open().length;
+
+  SelfAwareness.getInstance().reconcile();
+  const activeAfter = queue.open().length;
+  assert.equal(activeAfter, activeBefore - 1, "two identical recommendations became one");
+
+  const one = queue.get(first.id)!;
+  const two = queue.get(second.id)!;
+  const retired = one.lifecycle === "Superseded" ? one : two;
+  const kept = one.lifecycle === "Superseded" ? two : one;
+  assert.equal(retired.lifecycle, "Superseded");
+  assert.equal(retired.supersededBy, kept.id);
+  assert.match(retired.lifecycleReason ?? "", /duplicates/i);
+  assert.ok(queue.get(retired.id), "the duplicate is kept as history");
+});
+
+test("a verified improvement is not outstanding; a regression reopens it", () => {
+  const registry = CapabilityRegistry.getInstance();
+  const browser = registry.get("browser")!;
+  const originalStatus = browser.status;
+  const queue = ImprovementQueue.getInstance();
+
+  const proposal = queue.add(
+    draft("Browser embedding fallback", {
+      capabilityId: "browser",
+      status: "Integrated",
+      lastExecution: {
+        executionId: "self-awareness-check",
+        kind: "apply",
+        started: Date.now() - 1000,
+        finished: Date.now(),
+        filesInspected: ["src/app/scene/genesis/GenesisBrowserPanel.tsx"],
+        filesChanged: ["src/app/scene/genesis/GenesisBrowserPanel.tsx"],
+        checks: [{ name: "sandbox tests", ok: true, detail: "1/1 passed" }],
+      },
+    }),
   );
-  assert.match(text, /someone: fix her coat/);
-  assert.match(text, /playbook rebuild-looks/);
-  assert.match(text, /never guess/);
+
+  SelfAwareness.getInstance().reconcile();
+  const verified = queue.get(proposal.id)!;
+  assert.equal(verified.lifecycle, "VerifiedComplete");
+  assert.ok(verified.verifiedAt);
+  assert.ok(!queue.open().some((item) => item.id === proposal.id), "completed work is not outstanding");
+
+  try {
+    registry.update("browser", { status: "broken" });
+    const summary = SelfAwareness.getInstance().reconcile();
+    const reopened = queue.get(proposal.id)!;
+    assert.equal(reopened.lifecycle, "Reopened");
+    assert.ok(summary.reopened.includes(proposal.id));
+    assert.match(reopened.lifecycleReason ?? "", /Reopened/i);
+    assert.ok(queue.open().some((item) => item.id === proposal.id), "a real regression returns to the queue");
+  } finally {
+    registry.update("browser", { status: originalStatus });
+    SelfAwareness.getInstance().reconcile();
+  }
+});
+
+/* --------------------------- the self-model ---------------------------- */
+
+test("the self-model no longer reports limitations the system resolved", () => {
+  SelfAwareness.getInstance().reconcile();
+  const self = SelfModel.getInstance().get();
+  assert.ok(!self.limitations.includes("sandbox execution is confined to files, not a runtime"));
+  assert.ok(!self.unavailable.includes("real-time embodied avatar"));
+  assert.ok(self.limitations.length > 0, "limitations that are still true are kept");
+  assert.ok(
+    self.improvements.every((line) => !/^Improvement: Add reusable agent workflows$/.test(line)),
+    "a retired recommendation is not presented as current work",
+  );
+  assert.ok(
+    self.capabilities.some((name) => /workflow/i.test(name)),
+    "a verified capability appears in the self-model",
+  );
+});
+
+/* ------------------------------ the journal ---------------------------- */
+
+test("the journal is development memory: missions, commits and evidence", () => {
+  const journal = DevelopmentJournal.getInstance();
+  const entries = journal.entries();
+  assert.ok(entries.length > 0);
+  for (let index = 1; index < entries.length; index += 1) {
+    assert.ok(entries[index - 1].at >= entries[index].at, "newest first");
+  }
+  const mission = entries.find((entry) => entry.missionId === "mission-41");
+  assert.ok(mission, "this mission is in the journal");
+  assert.ok((mission!.evidence ?? []).length >= 2, "the mission carries its evidence");
+  assert.ok(journal.forCapability("cosmos-navigation").length >= 2, "the journal answers per capability");
+  assert.equal(journal.latest(2).length, 2);
+});
+
+/* ------------------------ the eight questions -------------------------- */
+
+test("her answers agree with the registry, the journal and the queue", () => {
+  const queue = ImprovementQueue.getInstance();
+  const snapshot = SelfAwareness.getInstance().assess();
+
+  assert.ok(snapshot.answers.capabilities.includes(String(snapshot.counts.operational)));
+  for (const capability of snapshot.operational) {
+    assert.ok(snapshot.answers.capabilities.includes(capability.name), `${capability.name} is named as operational`);
+  }
+  assert.ok(snapshot.answers.recent.length > 0);
+  assert.match(snapshot.answers.resolved, /reusable/i);
+  assert.ok(snapshot.answers.incomplete.length > 0);
+  assert.ok(snapshot.answers.outdated.length > 0);
+  assert.ok(snapshot.answers.next.length > 0);
+  assert.match(snapshot.answers.evidence, /evidence/i);
+
+  if (snapshot.nextImprovement) {
+    assert.ok(
+      queue.open().some((proposal) => proposal.id === snapshot.nextImprovement!.id),
+      "the next improvement is real outstanding work",
+    );
+  }
+  for (const proposal of snapshot.outdatedRecommendations) {
+    assert.ok(["VerifiedComplete", "Superseded"].includes(proposal.lifecycle ?? ""), "outdated means retired");
+  }
+
+  // The routed questions must land on the same answers.
+  const awareness = SelfAwareness.getInstance();
+  assert.equal(awareness.answer("which recommendations are outdated?"), snapshot.answers.outdated);
+  assert.equal(awareness.answer("what should I improve next?"), snapshot.answers.next);
+  assert.equal(awareness.answer("which limitations have been resolved?"), snapshot.answers.resolved);
+});
+
+test("a stale proposal cannot be resurrected by re-deriving its status", () => {
+  const queue = ImprovementQueue.getInstance();
+  const retired = queue.get("improve-reusable-workflows")!;
+  assert.equal(decideLifecycle(retired).lifecycle, "Superseded");
+  assert.equal(decideLifecycle(retired).changed, false);
+});
+
+/* -------------------------- the whole cycle ---------------------------- */
+
+test("the improvement cycle runs identify → reassess and executes nothing when unasked", async () => {
+  const result = await SelfImprovementCycle.getInstance().run();
+  assert.deepEqual(result.stages.map((stage) => stage.stage), STAGE_ORDER);
+  assert.deepEqual(result.executed, [], "no development starts without an explicit request");
+  assert.ok(result.verification.length > 0, "every proposal was checked against its own evidence");
+  assert.ok(result.next === null || result.next.id.length > 0);
+  assert.equal(SelfImprovementCycle.getInstance().getLastResult(), result);
 });

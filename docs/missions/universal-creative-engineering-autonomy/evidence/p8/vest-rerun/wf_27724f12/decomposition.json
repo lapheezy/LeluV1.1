@@ -1,0 +1,72 @@
+{
+  "kind": "p7-vest-decomposition",
+  "runId": "wf_27724f12",
+  "projectId": "9e2854f2-ef11-4f0c-86cd-a0f53883e5e1",
+  "summary": "Decomposed the vest job into 11 stages and 5 component groups across Couture, engineering and Studio tools.",
+  "plan": {
+    "stages": [
+      "reference-input",
+      "interpretation",
+      "requirements",
+      "decomposition",
+      "design-variations",
+      "component-construction",
+      "3d-modeling",
+      "technical-documentation",
+      "validation",
+      "revision",
+      "delivery"
+    ],
+    "components": [
+      "front panels (left + right with traced openings)",
+      "back panel (single cut with back openings)",
+      "trim and binding pieces",
+      "hardware and closures",
+      "material system (gel, lining, trim)"
+    ],
+    "transitions": [
+      {
+        "from": "component-construction",
+        "to": "3d-modeling",
+        "passes": "pattern + vestParams -> P6 local runtime D58 source model"
+      },
+      {
+        "from": "3d-modeling",
+        "to": "technical-documentation",
+        "passes": "exports + validation summary -> couture.design tech-pack"
+      },
+      {
+        "from": "technical-documentation",
+        "to": "validation",
+        "passes": "PDF/DOCX/document id -> disk read-back"
+      },
+      {
+        "from": "validation",
+        "to": "revision",
+        "passes": "validation checks -> studio.revise validation block"
+      }
+    ],
+    "tools": [
+      {
+        "stage": "component-construction",
+        "tool": "P5 Couture slimeVest + patternSheetSvg/Dxf + billOfMaterials + sewingOrder + techPack",
+        "capability": "fashion/couture"
+      },
+      {
+        "stage": "3d-modeling",
+        "tool": "P6 local engineering runtime (scripts/p6-vest-export.py)",
+        "capability": "engineering/local-runtime"
+      },
+      {
+        "stage": "technical-documentation",
+        "tool": "couture.design action=tech-pack -> StudioStore PDF/DOCX exports",
+        "capability": "fashion/couture+studio"
+      },
+      {
+        "stage": "revision",
+        "tool": "studio.revise action=addBlock -> StudioStore PDF/DOCX exports",
+        "capability": "studio/creative"
+      }
+    ]
+  }
+}

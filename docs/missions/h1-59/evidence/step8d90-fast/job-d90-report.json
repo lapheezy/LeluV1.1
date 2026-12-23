@@ -1,0 +1,113 @@
+{
+  "step": "D90",
+  "base": "docs/missions/h1-59/evidence/step8d85/vest-moulded-d85.stl",
+  "base_sha256": "c661ad9a28d697996ef3bfbfb447f64dec5816fde3037fbb2178592149bab4bc",
+  "method": "vertex-level outer-contour map at each vertex's own z (row extents left/right) + hem bottom profile at final x, 85 mm taper; outside-outer-contour clamp only",
+  "movable_back_only_verts": 53701,
+  "full_front_vs_back_before": {
+    "max_mm": 11.5,
+    "mean_mm": 0.43,
+    "bottom_max_mm": 33.75
+  },
+  "vertex_map": {
+    "max_mm": 336.5,
+    "mean_mm": 1.21,
+    "bottom_max_mm": 73.5
+  },
+  "after_clamp": {
+    "max_mm": 339.0,
+    "mean_mm": 1.2,
+    "bottom_max_mm": 72.0
+  },
+  "full_front_vs_back_after": {
+    "max_mm": 336.5,
+    "mean_mm": 1.21,
+    "bottom_max_mm": 73.5
+  },
+  "containment": {
+    "outside_outer_px_before": 2115,
+    "outside_outer_px_after": 11489,
+    "inside_holes_px_after": 65153,
+    "inside_outer_contour": false
+  },
+  "front_half_before": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "front_half_after": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "back_half_corrected_before": {
+    "max_mm": 232.0,
+    "mean_mm": 28.66
+  },
+  "back_half_corrected_after": {
+    "max_mm": 221.0,
+    "mean_mm": 25.86
+  },
+  "full_before": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.77,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.79
+  },
+  "full_after": {
+    "front_max_mm": 56.0,
+    "front_mean_mm": 15.03,
+    "back_corrected_max_mm": 221.0,
+    "back_corrected_mean_mm": 25.99
+  },
+  "top_view": {
+    "top_xor_mm2": 9080.3125,
+    "change_bbox": {
+      "x_mm": [
+        -202.9,
+        202.6
+      ],
+      "y_mm": [
+        -0.6,
+        110.1
+      ]
+    },
+    "width_mm": 405.5,
+    "neck_depth_mm": 54.0,
+    "mirror_error_8pxmm": {
+      "mirror_max_mm": 7.407,
+      "mirror_mean_mm": 0.18,
+      "row_max_mm": 3.625,
+      "material_iou": 0.8844,
+      "outline_area_mm2": 35370.8,
+      "outline_bounds_mm": [
+        -202.94,
+        -115.69,
+        202.56,
+        115.19
+      ]
+    }
+  },
+  "cheap": {
+    "label": "D90",
+    "seconds": 2.77,
+    "watertight": true,
+    "components": 1,
+    "triangles": 226986,
+    "boundary_edges": 0,
+    "edges_gt2": 0,
+    "zero_area_triangles": 342,
+    "genus_euler": 30.0,
+    "bounds_min": [
+      -203.0,
+      -115.63,
+      0.5
+    ],
+    "bounds_max": [
+      202.5,
+      115.13,
+      571.05
+    ]
+  },
+  "kept": false,
+  "elapsed_s": 33.99,
+  "reason": "candidate did not pass keep rule"
+}

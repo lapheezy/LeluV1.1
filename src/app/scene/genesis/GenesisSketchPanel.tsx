@@ -21,10 +21,18 @@ import SketchStore, {
   preloadSketchImages,
   renderDocumentToCanvas,
   exportDocument,
+  elementBounds,
+  findElementAt,
+  translateElement,
+  scaleElementAbout,
+  removeElement,
+  duplicateElement,
+  replaceElement,
   type SketchDocument,
   type SketchLayer,
   type SketchStroke,
   type SketchElement,
+  type SketchPoint,
   type SketchStrokeTool,
 } from "../../../core/creative/SketchDocument";
 import { executeToolCommand, toolCommandExamples } from "../../../core/creative/CreativeToolInterface";
@@ -54,7 +62,10 @@ const chipButton: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-const TOOLS: { id: SketchStrokeTool | "rect" | "ellipse" | "fill" | "text"; label: string; glyph: string }[] = [
+const TOOLS: { id: SketchStrokeTool | "rect" | "ellipse" | "fill" | "text" | "select"; label: string; glyph: string }[] = [
+  // Selection is a tool, not a modifier: the canvas had no way to point at
+  // something that was already drawn.
+  { id: "select", label: "Select · move · resize (V)", glyph: "⬚" },
   { id: "pencil", label: "Pencil", glyph: "✏" },
   { id: "pen", label: "Pen", glyph: "🖊" },
   { id: "brush", label: "Brush", glyph: "🖌" },
@@ -91,10 +102,24 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
   const [canvasSize, setCanvasSize] = useState({ width: 1200, height: 900 });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
   const liveStrokeRef = useRef<SketchStroke | null>(null);
   const drawingRef = useRef(false);
   const undoRef = useRef<string[]>([]);
   const redoRef = useRef<string[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** The document as of the last render, for gestures that span frames. */
+  const docRef = useRef<SketchDocument | null>(null);
+  /** The live selection gesture: what is moving, from where, around which corner. */
+  const selectionDragRef = useRef<
+    | { mode: "move"; start: SketchPoint; base: SketchElement }
+    | { mode: "scale"; start: SketchPoint; base: SketchElement; origin: SketchPoint; reach: number }
+    | null
+  >(null);
+
+  useEffect(() => {
+    docRef.current = doc;
+  }, [doc]);
 
   useEffect(() => {
     const unsub = store.subscribe((next) => setDocs(next));
@@ -212,16 +237,171 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
     };
   }
 
+  /** The selected element, wherever it lives in the document. */
+  function selectedElementOf(document: SketchDocument | null): SketchElement | null {
+    if (!document || !selectedId) return null;
+    for (const layer of document.layers) {
+      const found = layer.elements.find((element) => element.id === selectedId);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  /** Which resize corner (if any) a document-space point is grabbing. */
+  function cornerAt(box: { x: number; y: number; width: number; height: number }, point: SketchPoint): "nw" | "ne" | "sw" | "se" | null {
+    const reach = Math.max(4, 9 / zoom);
+    const corners: Array<["nw" | "ne" | "sw" | "se", number, number]> = [
+      ["nw", box.x, box.y],
+      ["ne", box.x + box.width, box.y],
+      ["sw", box.x, box.y + box.height],
+      ["se", box.x + box.width, box.y + box.height],
+    ];
+    for (const [name, x, y] of corners) {
+      if (Math.abs(point.x - x) <= reach && Math.abs(point.y - y) <= reach) return name;
+    }
+    return null;
+  }
+
+  /** Where the scale origin (the opposite corner) is for a grabbed corner. */
+  function oppositeCorner(box: { x: number; y: number; width: number; height: number }, corner: "nw" | "ne" | "sw" | "se"): SketchPoint {
+    if (corner === "nw") return { x: box.x + box.width, y: box.y + box.height };
+    if (corner === "ne") return { x: box.x, y: box.y + box.height };
+    if (corner === "sw") return { x: box.x + box.width, y: box.y };
+    return { x: box.x, y: box.y };
+  }
+
+  /** Select/move/resize. Returns true when the gesture was handled here. */
+  function beginSelection(event: ReactPointerEvent<HTMLCanvasElement>, point: SketchPoint): boolean {
+    const document_ = docRef.current;
+    if (!document_) return false;
+    const current = selectedElementOf(document_);
+    if (current) {
+      const box = elementBounds(current);
+      const corner = cornerAt(box, point);
+      if (corner) {
+        commit();
+        selectionDragRef.current = {
+          mode: "scale",
+          start: point,
+          base: current,
+          origin: oppositeCorner(box, corner),
+          reach: Math.max(8, Math.hypot(box.width, box.height) / 2),
+        };
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        return true;
+      }
+    }
+    const hit = findElementAt(document_, point.x, point.y, Math.max(4, 7 / zoom));
+    if (!hit) {
+      setSelectedId(null);
+      return true;
+    }
+    setSelectedId(hit.element.id);
+    commit();
+    selectionDragRef.current = { mode: "move", start: point, base: hit.element };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    return true;
+  }
+
+  function continueSelection(point: SketchPoint): boolean {
+    const drag = selectionDragRef.current;
+    const document_ = docRef.current;
+    if (!drag || !document_) return false;
+    if (drag.mode === "move") {
+      const next = replaceElement(document_, translateElement(drag.base, point.x - drag.start.x, point.y - drag.start.y));
+      setDoc(next);
+      return true;
+    }
+    const from = Math.hypot(drag.start.x - drag.origin.x, drag.start.y - drag.origin.y) || 1;
+    const now = Math.hypot(point.x - drag.origin.x, point.y - drag.origin.y);
+    const factor = Math.min(20, Math.max(0.1, now / from));
+    setDoc(replaceElement(document_, scaleElementAbout(drag.base, factor, drag.origin)));
+    return true;
+  }
+
+  /** Persist the gesture as one undo step and one saved revision. */
+  function finishSelection(): boolean {
+    if (!selectionDragRef.current) return false;
+    selectionDragRef.current = null;
+    const document_ = docRef.current;
+    if (document_) {
+      store.save(document_);
+      setSavedAt(new Date().toLocaleTimeString());
+    }
+    return true;
+  }
+
+  function deleteSelection() {
+    const document_ = docRef.current;
+    if (!document_ || !selectedId) return;
+    commit();
+    const next = removeElement(document_, selectedId);
+    mutate(next);
+    setSelectedId(null);
+  }
+
+  function duplicateSelection() {
+    const document_ = docRef.current;
+    if (!document_ || !selectedId) return;
+    commit();
+    const result = duplicateElement(document_, selectedId);
+    if (!result.elementId) return;
+    mutate(result.doc);
+    setSelectedId(result.elementId);
+  }
+
+  function nudgeSelection(dx: number, dy: number) {
+    const document_ = docRef.current;
+    const current = selectedElementOf(document_);
+    if (!document_ || !current) return;
+    commit();
+    mutate(replaceElement(document_, translateElement(current, dx, dy)));
+  }
+
+  function handleSurfaceKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!selectedId) return;
+    const step = event.shiftKey ? 10 : 1;
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      deleteSelection();
+    } else if (event.key === "Escape") {
+      setSelectedId(null);
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "d") {
+      event.preventDefault();
+      duplicateSelection();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      nudgeSelection(-step, 0);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      nudgeSelection(step, 0);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      nudgeSelection(0, -step);
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      nudgeSelection(0, step);
+    }
+  }
+
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!doc) {
       return;
     }
+    const point = canvasPoint(event);
+
+    // Selection is not an edit: it works even when the ACTIVE layer is
+    // locked, and it only picks from visible, unlocked layers.
+    if (tool === "select") {
+      beginSelection(event, point);
+      return;
+    }
+
     const layer = activeLayerOf(doc);
     if (!layer || layer.locked) {
       return;
     }
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    const point = canvasPoint(event);
 
     if (tool === "text") {
       const text = window.prompt("Text to place on the canvas:");
@@ -286,6 +466,10 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
+    if (tool === "select") {
+      if (selectionDragRef.current) continueSelection(canvasPoint(event));
+      return;
+    }
     if (!drawingRef.current || !liveStrokeRef.current || !doc) {
       return;
     }
@@ -301,6 +485,10 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
   }
 
   function handlePointerUp() {
+    if (tool === "select") {
+      finishSelection();
+      return;
+    }
     if (!drawingRef.current || !liveStrokeRef.current || !doc) {
       drawingRef.current = false;
       liveStrokeRef.current = null;
@@ -472,6 +660,11 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
     }
   }
 
+  const selectionBox = tool === "select" ? (() => {
+    const current = selectedElementOf(doc);
+    return current ? elementBounds(current) : null;
+  })() : null;
+
   function createDocument() {
     // A native prompt blocks the browser (and every automated acceptance
     // run) and cannot be styled on a phone. Create immediately with the
@@ -607,6 +800,11 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
             <button type="button" onClick={redo} style={chipButton} title="Redo">
               ↪ Redo
             </button>
+            {tool === "select" ? (
+              <span style={{ fontSize: 9.5, lineHeight: 1.35, opacity: 0.55, textAlign: "center" }}>
+                {selectionBox ? "drag to move · corners resize · arrows nudge" : "click a stroke to select"}
+              </span>
+            ) : null}
           </div>
 
           {/* canvas */}
@@ -626,23 +824,85 @@ export default function GenesisSketchPanel({ onClose }: GenesisSketchPanelProps)
               position: "relative",
             }}
           >
-            <canvas
-              className="lelu-sketch-surface"
-              ref={canvasRef}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerLeave={handlePointerUp}
+            <div
+              ref={surfaceRef}
+              tabIndex={0}
+              onKeyDown={handleSurfaceKeyDown}
+              onPointerDown={() => surfaceRef.current?.focus()}
+              aria-label="Sketch canvas — V to select, arrows to nudge, Delete to remove"
+              data-sketch-surface
               style={{
+                position: "relative",
                 width: doc.width * zoom,
                 height: doc.height * zoom,
+                flexShrink: 0,
                 borderRadius: 8,
                 boxShadow: "0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08)",
-                cursor: tool === "text" ? "text" : "crosshair",
-                touchAction: "none",
-                flexShrink: 0,
+                outline: "none",
               }}
-            />
+            >
+              <canvas
+                className="lelu-sketch-surface"
+                ref={canvasRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: 8,
+                  cursor: tool === "text" ? "text" : tool === "select" ? "default" : "crosshair",
+                  touchAction: "none",
+                }}
+              />
+              {/*
+                The selection is an OVERLAY, not pixels on the drawing: it is
+                never exported, never saved, and a redraw cannot leave it
+                behind. Its corners are the resize handles the pointer tests
+                for, so the box and the gesture cannot disagree.
+              */}
+              {selectionBox ? (
+                <div
+                  aria-hidden
+                  data-sketch-selection
+                  style={{
+                    position: "absolute",
+                    left: selectionBox.x * zoom,
+                    top: selectionBox.y * zoom,
+                    width: Math.max(1, selectionBox.width * zoom),
+                    height: Math.max(1, selectionBox.height * zoom),
+                    border: "1.5px dashed rgba(155, 232, 255, 0.95)",
+                    boxShadow: "0 0 0 1px rgba(2, 6, 23, 0.6)",
+                    pointerEvents: "none",
+                  }}
+                >
+                  {[
+                    { left: 0, top: 0 },
+                    { left: "100%", top: 0 },
+                    { left: 0, top: "100%" },
+                    { left: "100%", top: "100%" },
+                  ].map((corner, index) => (
+                    <span
+                      key={index}
+                      style={{
+                        position: "absolute",
+                        left: corner.left,
+                        top: corner.top,
+                        width: 8,
+                        height: 8,
+                        marginLeft: -4,
+                        marginTop: -4,
+                        borderRadius: 2,
+                        background: "#9be8ff",
+                        boxShadow: "0 0 0 1px rgba(2, 6, 23, 0.8)",
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
 
           {/* layers + export */}

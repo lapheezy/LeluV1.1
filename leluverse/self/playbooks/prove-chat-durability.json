@@ -1,0 +1,41 @@
+{
+ "id": "prove-chat-durability",
+ "title": "Kill a process mid-conversation and check the message is still there",
+ "for": "LÉLU",
+ "why": "On 2026-11-29 a mission replaced the 250 ms deferred chat write with a write-ahead journal, because the old flush cleared its dirty flag before writing and ignored a refused write. This playbook proves the promise across real processes: one writes through the real MultiChatStore over file-backed storage and is SIGKILLed without flushing, the next boots cold and reads. It also checks that a refused write is reported not-durable and still lands when storage returns, and that streamed text growth is not written per delta.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-11-29-h1-2-durable-continuity.md",
+ "steps": [
+  {
+   "id": "crash-proof",
+   "title": "Run the six two-process scenarios (single, rapid, threads, transition, storage failure, streaming growth)",
+   "kind": "tsx",
+   "script": "scripts/verify-durable-continuity.ts",
+   "args": [],
+   "why": "Each kill scenario asserts the child died by SIGKILL (exit 137) rather than exiting cleanly, then asserts a fresh process recovered the messages. It exits 1 on any loss. No network is used; the child counts fetch calls and must report 0."
+  },
+  {
+   "id": "cost",
+   "title": "Measure what durability costs at three history sizes",
+   "kind": "tsx",
+   "script": "scripts/measure-durability.ts",
+   "args": [],
+   "why": "A message commit must stay proportional to the message, not to the workspace. If addMessage p50 starts tracking history size, the journal has been bypassed and the composer will stall. It writes docs/missions/h1-2/evidence/durability-measurements.json."
+  },
+  {
+   "id": "search",
+   "title": "Measure conversation search against the pre-index scan",
+   "kind": "tsx",
+   "script": "scripts/measure-chat-search.ts",
+   "args": [],
+   "why": "Checks that the index changes speed and not answers: it asserts identical hit counts at every size and exits 1 on a mismatch."
+  },
+  {
+   "id": "suites",
+   "title": "Run the acceptance suites",
+   "kind": "note",
+   "why": "tests/h1-2-durable-continuity, tests/h1-2-engineering-status and tests/conversation-search-index. A full `npm test` does not finish inside this environment's command limit; run it where the limit is longer before claiming the whole repository is green."
+  }
+ ]
+}

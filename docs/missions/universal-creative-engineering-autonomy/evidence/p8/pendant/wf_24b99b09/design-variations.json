@@ -1,0 +1,138 @@
+{
+  "kind": "p8-pendant-design-variations",
+  "runId": "wf_24b99b09",
+  "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+  "product": "eeg-pendant",
+  "summary": {
+    "base": {
+      "id": "p8-pendant-base",
+      "parent": null,
+      "identity": {
+        "domain": "jewelry",
+        "title": "Coiled bail pendant, Mk 2"
+      },
+      "axes": {
+        "generation": 2,
+        "stage": "attempt",
+        "version": 2,
+        "finish": "copper",
+        "configuration": "oval"
+      },
+      "checks": {
+        "total": 11,
+        "pass": 8,
+        "fail": 3,
+        "failures": [
+          "j2-collar-takeup",
+          "j2-bail-bore",
+          "j2-joint-wraps"
+        ],
+        "blockingFailures": [
+          "j2-collar-takeup",
+          "j2-bail-bore",
+          "j2-joint-wraps"
+        ]
+      },
+      "mass": {
+        "totalMassG": 5.5,
+        "limitG": 35,
+        "withinLimit": true
+      },
+      "accepted": false
+    },
+    "child": {
+      "id": "p8-pendant-variant",
+      "parent": "p8-pendant-base",
+      "identity": {
+        "domain": "jewelry",
+        "title": "Coiled bail pendant, Mk 2"
+      },
+      "axes": {
+        "generation": 2,
+        "stage": "corrected",
+        "version": 2,
+        "finish": "oxidised",
+        "configuration": "round"
+      },
+      "changedAxes": [
+        "configuration",
+        "finish",
+        "stage"
+      ],
+      "checks": {
+        "total": 11,
+        "pass": 10,
+        "fail": 1,
+        "failures": [
+          "j2-collar-takeup"
+        ],
+        "blockingFailures": [
+          "j2-collar-takeup"
+        ]
+      },
+      "mass": {
+        "totalMassG": 5.8,
+        "limitG": 35,
+        "withinLimit": true
+      },
+      "accepted": false
+    },
+    "retained": {
+      "id": "p8-pendant-retained",
+      "parent": "p8-pendant-variant",
+      "identity": {
+        "domain": "jewelry",
+        "title": "Coiled bail pendant, Mk 2"
+      },
+      "axes": {
+        "generation": 2,
+        "stage": "retained",
+        "version": 2,
+        "finish": "oxidised",
+        "configuration": "round"
+      },
+      "changedAxes": [
+        "stage"
+      ],
+      "checks": {
+        "total": 11,
+        "pass": 11,
+        "fail": 0,
+        "failures": [],
+        "blockingFailures": []
+      },
+      "mass": {
+        "totalMassG": 7.1,
+        "limitG": 35,
+        "withinLimit": true
+      },
+      "accepted": true
+    },
+    "lineageOk": true,
+    "realDefect": {
+      "appearedInCorrected": [
+        "j2-collar-takeup"
+      ],
+      "fixedRetained": true,
+      "fixedBy": "existing Second.ts retained stage (braid take-up)"
+    },
+    "files": [
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/drawing.svg"
+    ]
+  },
+  "note": "P2 jewellery variation lineage: p8-pendant-base -> p8-pendant-variant -> p8-pendant-retained with the same product identity; the real j2-collar-takeup defect in the corrected variant is fixed by the engine's retained stage."
+}

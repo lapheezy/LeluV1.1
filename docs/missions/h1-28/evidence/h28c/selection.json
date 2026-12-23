@@ -1,0 +1,60 @@
+{
+ "at": "2026-12-08T11:17:52.233Z",
+ "attempts": [
+  {
+   "attempt": 1,
+   "ok": true,
+   "provider": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "durationMs": 5306,
+   "chars": 366,
+   "text": "{\"selected\":\"A1\",\"reason\":\"A trailing newline is counted as an added line, which can lead to incorrect line counts and phantom added lines in unifiedPatch, affecting the accuracy of change records and the evidence trail.\",\"hypothesis\":\"Modify the lineChangeCounts function to handle trailing newlines correctly by ensuring that they are not counted as added lines.\"}",
+   "error": null
+  }
+ ],
+ "selection": {
+  "selected": "A1",
+  "reason": "A trailing newline is counted as an added line, which can lead to incorrect line counts and phantom added lines in unifiedPatch, affecting the accuracy of change records and the evidence trail.",
+  "hypothesis": "Modify the lineChangeCounts function to handle trailing newlines correctly by ensuring that they are not counted as added lines."
+ },
+ "candidate": {
+  "id": "A1",
+  "title": "A trailing newline is counted as an added line",
+  "defect": "plugins/lineDiff.ts: split() turns a trailing newline into a final empty element, so every diff of a newline-terminated file reports a phantom added line and unifiedPatch emits a phantom blank context line.",
+  "why": "Every applied change records addedLines/removedLines from this function. A phantom +1 on every file makes the record of what a change did wrong in the same way for every change, including the evidence a reviewer checks.",
+  "instruction": "A trailing newline ends the last line; it does not create an empty line. Drop only that artefact, and keep blank lines that are inside the file.",
+  "acceptance": "lineChangeCounts(\"a\\nb\", \"a\\nb\\n\") is {0,0}, a blank line inside a file is still a line, and a one-line edit produces \"@@ -1,3 +1,3 @@\" for a 3-line file.",
+  "evidence": {
+   "id": "E1",
+   "line": "plugins/lineDiff.ts:29 — probe: lineChangeCounts(\"a\\nb\", \"a\\nb\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}; lineChangeCounts(\"a\", \"a\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}"
+  },
+  "anchor": {
+   "id": "A1",
+   "evidenceId": "E1",
+   "path": "plugins/lineDiff.ts",
+   "line": 29,
+   "endLine": 31,
+   "text": "function split(text: string): string[] {\n  return text.length ? text.split(\"\\n\") : [];\n}",
+   "fileDigest": "b4161b789280bc1d0844459686f0aed4912096c309b82c2fdd94d3147ca8cda1",
+   "quoted": "function split(text: string): string[] {"
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-08T11:17:52.233Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 5306,
+   "chars": 366,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

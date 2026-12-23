@@ -14,6 +14,7 @@
  */
 
 import KvStore from "../storage/KvStore";
+import { countTechnicalDebtMarkers } from "../utils/technicalDebt";
 
 export interface SandboxFileRecord {
   path: string;
@@ -275,13 +276,13 @@ export default class SandboxFS {
     for (const line of lines) {
       balance += (line.match(/\{/g) ?? []).length - (line.match(/\}/g) ?? []).length;
     }
-    return {
-      lines: lines.length,
-      characters: content.length,
-      sizeKB: Math.round((content.length * 2) / 1024),
-      todoCount: (content.match(/TODO|FIXME/g) ?? []).length,
-      functionCount: (content.match(/\b(function\s+\w+|=>|def\s+\w+)\b/g) ?? []).length,
-      braceBalance: balance,
-    };
+      return {
+        lines: lines.length,
+        characters: content.length,
+        todoCount: countTechnicalDebtMarkers(lines),
+        functionCount: (content.match(/\b(function\s+\w+|=>|def\s+\w+)\b/g) ?? []).length,
+        braceBalance: balance,
+        sizeKB: Math.round(content.length / 1024),
+      };
   }
 }

@@ -1,0 +1,63 @@
+{
+  "capturedAt": "2026-12-08T13:59:12.114Z",
+  "build": "LÉLU a195160+dirty · mission/h1-20-operational-autonomy · development · built 2026-12-08 13:50Z",
+  "where": "real app at https://pv-54030455d45e-agent37-b4dc3fd7-079b-444b-b959-750aa733fcff.freebuff.site/ (Vite dev server on 0.0.0.0:3010), Cloud browser, Chrome 1024×768 and 390×844",
+  "howStateWasProduced": [
+    "opened Projects from the command palette; the hub showed 2 projects (Fashion, Jewelry) and selected neither",
+    "opened Fashion; ensureDirection gave it its modular-clothing direction",
+    "clicked Develop → three times, each accepting the atelier's own first suggestion",
+    "opened Jewelry; ensureDirection gave it the copper-wirework direction",
+    "clicked Develop → once on the wrapped cabochon pendant",
+    "created 'Ceramics' (wheel-thrown stoneware, glaze tests) in the same panel: no atelier, no invented objective",
+    "reloaded the page; Projects reopened on the hub with no project selected"
+  ],
+  "projects": [
+    {
+      "name": "Jewelry",
+      "status": "active",
+      "objective": "Copper-woven and copper-wrapped pieces: forms built by hand from wire, where the wrap is the structure and the finish is part of the design.",
+      "items": 2,
+      "decisions": ["First piece: a wrapped cabochon pendant"],
+      "next": "Weave 40 mm, anneal, weave another 40 mm, and record where the first crack appears if it does.",
+      "conceptState": { "Wrapped cabochon pendant": "committed", "Woven copper band": "exploring", "Hammered cuff": "exploring" }
+    },
+    {
+      "name": "Fashion",
+      "status": "active",
+      "objective": "Functional, modular clothing: garments built from parts that detach, swap and layer, with one interface standard across the system.",
+      "items": 3,
+      "decisions": [
+        "Fix the interface before the garment",
+        "Shell: oversized bomber with a detachable hood",
+        "Cargo trousers with a zip-off lower leg"
+      ],
+      "next": "Quilt a 400 × 400 mm sample both ways and record which face pills after a wash.",
+      "conceptState": { "Modular shell system": "committed", "Zip-off lower leg": "committed", "Reversible thermal liner": "exploring" }
+    },
+    {
+      "name": "Ceramics",
+      "status": "active",
+      "objective": null,
+      "items": 0,
+      "decisions": [],
+      "next": null,
+      "conceptState": null,
+      "note": "Created after the two seeded projects, in the same list. No atelier, no direction written, no privileged ordering."
+    }
+  ],
+  "screenshots": [
+    {"file": "00-boot.png", "shows": "the app booting the dirty build of this branch"},
+    {"file": "01-hub.png", "shows": "Projects opened by the palette; sign-in sheet over it"},
+    {"file": "02-hub.png", "shows": "the hub: 2 seeded projects, both labelled with their atelier and next move, neither selected"},
+    {"file": "03-fashion-atelier.png", "shows": "Fashion opened: purpose, concepts, 3 suggestions, first move"},
+    {"file": "04-fashion-developed.png", "shows": "after Develop →: plan advanced, history entry written"},
+    {"file": "05-fashion-third-decision.png", "shows": "3 decisions, 3 records, committed concepts, next · quilted liner"},
+    {"file": "06-jewelry-atelier.png", "shows": "Jewelry: copper-wirework purpose, 1 decision, next · woven band 3-2-3"},
+    {"file": "07-jewelry-developed.png", "shows": "Jewelry after its decision (captured during the run that timed out; state verified in ui-run.json)"},
+    {"file": "08-other-project-ceramics.png", "shows": "a third project of a different craft: no atelier, no invented direction"},
+    {"file": "09-hub-after-reload.png", "shows": "after reload the hub still opens with no project selected"},
+    {"file": "10-mobile-hub-390x844.png", "shows": "390×844: single-column list then a 2-column card grid, nothing clipped"},
+    {"file": "11-mobile-fashion-390x844.png", "shows": "390×844: selected project stacks under the list"},
+    {"file": "12-mobile-atelier-390x844.png", "shows": "390×844: concept chips and a suggestion card wrap inside the panel"}
+  ]
+}

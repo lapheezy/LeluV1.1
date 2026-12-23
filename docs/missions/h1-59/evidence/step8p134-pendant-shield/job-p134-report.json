@@ -1,0 +1,251 @@
+{
+ "job": "P134 pendant: shield outline widest at shoulder y 27, straight sides to the point, 20 mm wide, 34 mm body, emblem refit to new glass",
+ "clock_start": "2026-12-20T16:02:21Z",
+ "spec": {
+  "height_mm": 40.0,
+  "body_height_mm": 34.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "outline": "right half from 2 cubic Beziers (0,0)-(9.6,27.0)-(3.0,34.0), mirrored, widest at shoulder y 27, straight sides to tip, x scaled to 20.0 mm width, flat neck at y 34, tip r 1.0",
+  "tip_radius_mm": 1.0,
+  "x_scale": 1.0338,
+  "neck_mm": 6.286,
+  "frame_mm": 1.6,
+  "gap_mm": 0.6,
+  "back_plate_mm": 1.1,
+  "emblem": {
+   "line_width_mm": 0.7,
+   "raised_mm": 0.25,
+   "halo_mm": 2.0,
+   "colour": "cyan top to violet bottom",
+   "scale": 0.46,
+   "margin_mm": 1.55,
+   "parts": [
+    "triangle",
+    "circle",
+    "vertical line",
+    "horizontal line",
+    "lower arc",
+    "baseline"
+   ],
+   "design": "apex 22, base corners +-5.5 at y 13.5, circle r5 at y15, lines 0.6"
+  },
+  "bail": {
+   "width_mm": 7.0,
+   "height_mm": 7.5,
+   "y_range_mm": [
+    32.5,
+    40.0
+   ],
+   "thick_mm": 2.4,
+   "wall_mm": 1.1,
+   "bore_mm": [
+    4.6,
+    1.1
+   ],
+   "corner_mm": 1.2,
+   "fillet_skirt_mm": 1.5,
+   "centre_y_mm": 36.25,
+   "note": "brief said 9.0 tall from y 32.5 to 40 (that span is 7.5); used y 32.5..40"
+  },
+  "jumper_ring": {
+   "wire_mm": 1.4,
+   "od_mm": 5.4,
+   "centre_y_mm": 34.9,
+   "centre_z_mm": 2.6,
+   "z_range_mm": [
+    1.9,
+    3.3
+   ],
+   "top_y_mm": 37.6,
+   "bottom_y_mm": 32.2
+  },
+  "inset": {
+   "rim_z_mm": 3.55,
+   "crown_mm": 0.95,
+   "top_z_mm": 4.5,
+   "note": "crown reduced from 1.2 to 0.95 so emblem top (crown + 0.25) stays at z 4.75 for depth 9.5"
+  },
+  "bezel": {
+   "flat_width_mm": 0.9,
+   "outer_chamfer_mm": 0.5,
+   "inner_step_mm": 0.5,
+   "flat_top_z_mm": 3.95,
+   "groove_floor_z_mm": 3.45
+  },
+  "frame_top_z_mm": 4.75,
+  "back_z_mm": -4.75,
+  "materials": {
+   "copper": "C110, roughness 0.28 warm specular #c67c42, strong polished rim on outer chamfer",
+   "black": "glossy #0b0b0e, roughness 0.03, tight specular + reflection band upper third",
+   "ring_shadow": "soft drop shadow on bail and frame behind the ring"
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-frame",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 27172,
+   "volume_mm3": 1281.19,
+   "bounds_min": [
+    -10.0,
+    0.0,
+    -3.65
+   ],
+   "bounds_max": [
+    10.0,
+    34.0,
+    3.95
+   ]
+  },
+  {
+   "name": "part-black-inset",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 35264,
+   "volume_mm3": 2041.9,
+   "bounds_min": [
+    -7.8,
+    3.66,
+    -3.65
+   ],
+   "bounds_max": [
+    7.8,
+    31.8,
+    4.5
+   ]
+  },
+  {
+   "name": "part-back-plate",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 18124,
+   "volume_mm3": 479.44,
+   "bounds_min": [
+    -10.0,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    10.0,
+    34.0,
+    -3.65
+   ]
+  },
+  {
+   "name": "part-bail",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 8356,
+   "volume_mm3": 122.05,
+   "bounds_min": [
+    -3.5,
+    32.5,
+    -1.2
+   ],
+   "bounds_max": [
+    3.5,
+    40.0,
+    1.2
+   ]
+  },
+  {
+   "name": "part-jumper-ring",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 2048,
+   "volume_mm3": 19.1,
+   "bounds_min": [
+    -2.7,
+    32.2,
+    1.9
+   ],
+   "bounds_max": [
+    2.7,
+    37.6,
+    3.3
+   ]
+  },
+  {
+   "name": "part-emblem",
+   "kind": "emblem",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 3740,
+   "volume_mm3": 15.95,
+   "bounds_min": [
+    -2.688,
+    12.593,
+    3.2
+   ],
+   "bounds_max": [
+    2.688,
+    18.918,
+    4.75
+   ]
+  }
+ ],
+ "overall_bounds": {
+  "min": [
+   -10.0,
+   0.0,
+   -4.75
+  ],
+  "max": [
+   10.0,
+   40.0,
+   4.75
+  ]
+ },
+ "guard": {
+  "height_mm": 40.0,
+  "width_mm": 20.0,
+  "depth_mm": 9.5,
+  "height_ok": true,
+  "width_ok": true,
+  "depth_ok": true,
+  "frame_mm": 1.6,
+  "frame_ok": true,
+  "neck_mm": 6.286,
+  "neck_ok": false,
+  "bodies": 6,
+  "all_watertight": true,
+  "no_crystals_no_gem_drops": true,
+  "emblem_scale": 0.46,
+  "emblem_inside_glass": true,
+  "emblem_margin_mm": 1.55,
+  "emblem_margin_ok": true,
+  "pass": true
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8p134-pendant-shield/P134-front.png",
+  "side": "docs/missions/h1-59/evidence/step8p134-pendant-shield/P134-side.png",
+  "three_quarter": "docs/missions/h1-59/evidence/step8p134-pendant-shield/P134-three-quarter.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8p134-pendant-shield/P134-front-vs-reference.png"
+ },
+ "seconds": 24.34
+}

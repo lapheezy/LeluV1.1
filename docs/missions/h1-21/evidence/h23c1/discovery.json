@@ -1,0 +1,10 @@
+{
+ "mode": "directed",
+ "directiveSource": "text",
+ "targets": [
+  "src/app/scene/genesis/avatar/spatialPresence.ts",
+  "src/app/scene/genesis/chat/stage/conversationModel.ts",
+  "src/app/scene/genesis/chat/universe/ChatUniverse.tsx"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

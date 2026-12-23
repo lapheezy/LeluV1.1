@@ -1,0 +1,151 @@
+{
+  "solid": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d3/back-panel-holes.stl",
+  "solid_faces": 22720,
+  "watertight": true,
+  "components": 1,
+  "max_step_mm": 0.0006,
+  "reversals_total": 0,
+  "max_residual_mm": 0.01948,
+  "rows": [
+    {
+      "opening": 1,
+      "width_mm": 64.6,
+      "height_mm": 47.97,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.016515,
+      "mean_residual_mm": 0.009645
+    },
+    {
+      "opening": 2,
+      "width_mm": 76.2,
+      "height_mm": 57.12,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.01948,
+      "mean_residual_mm": 0.01142
+    },
+    {
+      "opening": 3,
+      "width_mm": 67.0,
+      "height_mm": 42.7,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.017128,
+      "mean_residual_mm": 0.009464
+    },
+    {
+      "opening": 4,
+      "width_mm": 14.32,
+      "height_mm": 10.2,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.003661,
+      "mean_residual_mm": 0.002105
+    },
+    {
+      "opening": 5,
+      "width_mm": 61.8,
+      "height_mm": 46.3,
+      "rim_vertices": 359,
+      "max_step_mm": 0.0006,
+      "reversals": 0,
+      "max_residual_mm": 0.015799,
+      "mean_residual_mm": 0.009319
+    },
+    {
+      "opening": 6,
+      "width_mm": 68.4,
+      "height_mm": 41.87,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.017486,
+      "mean_residual_mm": 0.009534
+    },
+    {
+      "opening": 7,
+      "width_mm": 55.0,
+      "height_mm": 34.1,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.01406,
+      "mean_residual_mm": 0.007698
+    },
+    {
+      "opening": 8,
+      "width_mm": 20.56,
+      "height_mm": 13.47,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.005418,
+      "mean_residual_mm": 0.003388
+    },
+    {
+      "opening": 9,
+      "width_mm": 52.0,
+      "height_mm": 35.21,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.013294,
+      "mean_residual_mm": 0.007501
+    },
+    {
+      "opening": 10,
+      "width_mm": 62.4,
+      "height_mm": 43.25,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.015952,
+      "mean_residual_mm": 0.009078
+    },
+    {
+      "opening": 11,
+      "width_mm": 53.0,
+      "height_mm": 36.88,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.013549,
+      "mean_residual_mm": 0.007721
+    },
+    {
+      "opening": 12,
+      "width_mm": 21.59,
+      "height_mm": 12.71,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.005689,
+      "mean_residual_mm": 0.003435
+    },
+    {
+      "opening": 13,
+      "width_mm": 12.28,
+      "height_mm": 7.32,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.003139,
+      "mean_residual_mm": 0.001697
+    },
+    {
+      "opening": 14,
+      "width_mm": 51.6,
+      "height_mm": 35.49,
+      "rim_vertices": 384,
+      "max_step_mm": 0.0,
+      "reversals": 0,
+      "max_residual_mm": 0.013191,
+      "mean_residual_mm": 0.007485
+    }
+  ]
+}

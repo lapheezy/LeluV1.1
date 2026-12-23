@@ -1,0 +1,209 @@
+{
+  "compare": {
+    "hausdorff_a_to_b": {
+      "max_mm": 71.1555,
+      "p95_mm": 53.5737,
+      "mean_mm": 22.2288
+    },
+    "hausdorff_b_to_a": {
+      "max_mm": 92.2889,
+      "p95_mm": 43.6624,
+      "mean_mm": 16.9904
+    },
+    "hausdorff_symmetric_mm": 92.2889,
+    "volume_delta_mm3": -1393563.203,
+    "volume_delta_fraction": -0.761695,
+    "a_components": 125766,
+    "b_components": 326142,
+    "a_extents": [
+      408.435,
+      341.838,
+      227.154
+    ],
+    "b_extents": [
+      335.167,
+      412.0,
+      194.164
+    ]
+  },
+  "components": {
+    "source": {
+      "path": ".lelu-engineering/projects/h1-58-vest/models/vest.glb",
+      "bytes": 11138488,
+      "sha256": "705455e2ce2c009cb5a8f4eac917875d24dff62fc3d71433d9f293dfa13a2169"
+    },
+    "component_count": 125766,
+    "faces_in_largest": 810,
+    "largest_fraction": 0.0057,
+    "median_faces": 1,
+    "components_with_one_face": 120360,
+    "components_under_10_faces": 125722,
+    "triangle_count": 140918,
+    "files": [
+      ".lelu-engineering/projects/h1-58-vest/observations/vest-components-front.png",
+      ".lelu-engineering/projects/h1-58-vest/observations/vest-components-3q.png"
+    ]
+  },
+  "edges": {
+    "shoulder-left": {
+      "view": "front",
+      "boundary": "top",
+      "span": [
+        0.14,
+        0.32
+      ],
+      "columns": 76,
+      "max_deviation_mm": 5.7609,
+      "rms_deviation_mm": 2.4888,
+      "reversals": 6,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-shoulder-left-edge.png",
+          "bytes": 7275,
+          "sha256": "c4b59727c0a9d5f6e6f6b0825bb5cf98588aede433d7f75fcbe522e190b5ca95"
+        }
+      ]
+    },
+    "shoulder-right": {
+      "view": "front",
+      "boundary": "top",
+      "span": [
+        0.7,
+        0.86
+      ],
+      "columns": 68,
+      "max_deviation_mm": 5.7383,
+      "rms_deviation_mm": 2.6134,
+      "reversals": 5,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-shoulder-right-edge.png",
+          "bytes": 7305,
+          "sha256": "4bb19d946ed9d4cd942aa5e0b5418e1e554e93cf83c7bfbf603977c50a6fbd77"
+        }
+      ]
+    },
+    "neckline-front": {
+      "view": "front",
+      "boundary": "top",
+      "span": [
+        0.35,
+        0.65
+      ],
+      "columns": 127,
+      "max_deviation_mm": 4.4469,
+      "rms_deviation_mm": 1.7097,
+      "reversals": 29,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-neckline-front-edge.png",
+          "bytes": 7369,
+          "sha256": "f7f00c31ab3392559c57e54374119a843dddcd44391e59e10000dbc8d0477447"
+        }
+      ]
+    },
+    "chest-top-view": {
+      "view": "top",
+      "boundary": "top",
+      "span": [
+        0.05,
+        0.95
+      ],
+      "columns": 377,
+      "max_deviation_mm": 8.118,
+      "rms_deviation_mm": 2.6213,
+      "reversals": 157,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-chest-top-view-edge.png",
+          "bytes": 6026,
+          "sha256": "9cfe28ce8f05dad2fab7a86637658e88493bb3720c6ef7109f8bebcbb56350fe"
+        }
+      ]
+    },
+    "back-top-view": {
+      "view": "top",
+      "boundary": "bottom",
+      "span": [
+        0.05,
+        0.95
+      ],
+      "columns": 377,
+      "max_deviation_mm": 6.8372,
+      "rms_deviation_mm": 3.3123,
+      "reversals": 165,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-back-top-view-edge.png",
+          "bytes": 6066,
+          "sha256": "42abf18067308aeff4b1272326ec2f3eadea95cd2cecd83ed802fb88f1360384"
+        }
+      ]
+    },
+    "shoulder-left-back": {
+      "view": "back",
+      "boundary": "top",
+      "span": [
+        0.14,
+        0.32
+      ],
+      "columns": 76,
+      "max_deviation_mm": 5.7609,
+      "rms_deviation_mm": 2.4888,
+      "reversals": 6,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-shoulder-left-back-edge.png",
+          "bytes": 7292,
+          "sha256": "cb7f866b92f635ac7b319caad71de7bfa9a29c7dbb98ab2ade81adbd09f919b8"
+        }
+      ]
+    },
+    "shoulder-right-back": {
+      "view": "back",
+      "boundary": "top",
+      "span": [
+        0.7,
+        0.86
+      ],
+      "columns": 68,
+      "max_deviation_mm": 5.7675,
+      "rms_deviation_mm": 2.6313,
+      "reversals": 4,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-shoulder-right-back-edge.png",
+          "bytes": 7323,
+          "sha256": "93a3a8de6273897f89d9394de704a434f2136e913c58f5442b65a14c4deae857"
+        }
+      ]
+    },
+    "neckline-back": {
+      "view": "back",
+      "boundary": "top",
+      "span": [
+        0.35,
+        0.65
+      ],
+      "columns": 127,
+      "max_deviation_mm": 4.4469,
+      "rms_deviation_mm": 1.7097,
+      "reversals": 29,
+      "verdict": "FAIL",
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-58-vest/observations/diag-neckline-back-edge.png",
+          "bytes": 7388,
+          "sha256": "890d1150132af74dcdbd075d1a43e99d37d9265ade4bef59ff97b0dda5b43888"
+        }
+      ]
+    }
+  }
+}

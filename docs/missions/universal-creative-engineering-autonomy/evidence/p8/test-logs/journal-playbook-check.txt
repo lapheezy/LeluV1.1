@@ -1,0 +1,68 @@
+[perf] APP_START @ 1357ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (1.392755ms)
+✔ a capability with no evidence cannot be called operational (4.385335ms)
+✔ a resolved limitation retires its recommendation and keeps its record (3.745135ms)
+✔ reconciliation is idempotent: a second pass changes nothing (1.880274ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (1.515126ms)
+✔ a verified improvement is not outstanding; a regression reopens it (3.148864ms)
+✔ the self-model no longer reports limitations the system resolved (0.938935ms)
+✔ the journal is development memory: missions, commits and evidence (0.265883ms)
+✔ her answers agree with the registry, the journal and the queue (1.969777ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.282495ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (33.821101ms)
+✔ her change list is git itself: the newest commit, any author, is in it (39.519799ms)
+✖ journal entries are well-formed and name playbooks that exist (17.115098ms)
+✖ every playbook step is runnable or an explicit instruction, and its script exists (5.381805ms)
+✔ the runner refuses to spend credits without a named approval (1.876229ms)
+✔ the runner only runs scripts under scripts/, without a shell, and threads outputs between steps (7.690722ms)
+✔ what she is told in every conversation names the change, its author and how to redo it (0.56234ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2428.585166
+
+✖ failing tests:
+
+test at tests/self-change-awareness.test.ts:1:1080
+✖ journal entries are well-formed and name playbooks that exist (17.115098ms)
+  AssertionError [ERR_ASSERTION]: journal/2026-12-15-h1-58-round33-shoulder-edge-guards.md names missing playbook h1-58-cast-shoulder-sheet.json
+      at TestContext.<anonymous> (/workspace/chats/03d84718c8a2f416c3834644/tests/self-change-awareness.test.ts:39:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/self-change-awareness.test.ts:1:1487
+✖ every playbook step is runnable or an explicit instruction, and its script exists (5.381805ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(pb.id && pb.title && pb.why, pb.id)
+  
+      at TestContext.<anonymous> (/workspace/chats/03d84718c8a2f416c3834644/tests/self-change-awareness.test.ts:45:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

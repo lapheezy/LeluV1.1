@@ -1,0 +1,10 @@
+outline bounds [0.0, 0.0, 25.0, 40.0]
+built body faces 1576 bezel faces 688
+components 4
+  comp 1648 wt False bnd 0 nm 191 zero 0 vol 6833.356
+  comp 240 wt True bnd 0 nm 0 zero 0 vol 116.31
+  comp 188 wt True bnd 0 nm 0 zero 0 vol 7.048
+  comp 188 wt True bnd 0 nm 0 zero 0 vol 7.048
+bezel gap 0.0 0.0 bore_clear True
+bbox [30.25, 45.0, 11.7]
+DONE seconds 0.28

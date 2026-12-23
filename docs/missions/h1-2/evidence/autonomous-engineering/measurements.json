@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-11-29T18:38:07.441Z",
+  "queries": [
+    "spatial engine",
+    "neural memory",
+    "durable recovery snapshot",
+    "agent orbit",
+    "continuity provider conflict",
+    "workspace module window",
+    "render vector cosmos",
+    "journal measurement",
+    "cognition thread",
+    "the",
+    "spatial",
+    "conflict conflict"
+  ],
+  "measurements": [
+    {
+      "label": "small",
+      "conversations": 10,
+      "messages": 500,
+      "characters": 55039,
+      "bootMs": 6.900664,
+      "firstSearchMs": 3.798439,
+      "storeHeapBytes": 0,
+      "indexHeapBytes": 2816088,
+      "baseline": {
+        "meanMs": 1.28580245,
+        "p50Ms": 1.191008,
+        "p95Ms": 2.051634,
+        "maxMs": 3.308476
+      },
+      "indexed": {
+        "meanMs": 0.07473516666666666,
+        "p50Ms": 0.05759,
+        "p95Ms": 0.228698,
+        "maxMs": 0.29236
+      },
+      "speedupP50": 20.68081264108352,
+      "speedupMean": 17.20478467298974,
+      "hitsMatch": true,
+      "sameAnswerCount": 18945
+    },
+    {
+      "label": "medium",
+      "conversations": 60,
+      "messages": 7200,
+      "characters": 791187,
+      "bootMs": 26.484909,
+      "firstSearchMs": 34.214898,
+      "storeHeapBytes": 0,
+      "indexHeapBytes": 5829568,
+      "baseline": {
+        "meanMs": 16.5905293,
+        "p50Ms": 16.409148,
+        "p95Ms": 18.080709,
+        "maxMs": 18.771591
+      },
+      "indexed": {
+        "meanMs": 0.8104457166666665,
+        "p50Ms": 0.907508,
+        "p95Ms": 1.221084,
+        "maxMs": 1.359967
+      },
+      "speedupP50": 18.08154638857178,
+      "speedupMean": 20.470870483758294,
+      "hitsMatch": true,
+      "sameAnswerCount": 273935
+    },
+    {
+      "label": "large",
+      "conversations": 200,
+      "messages": 40000,
+      "characters": 4395303,
+      "bootMs": 129.443178,
+      "firstSearchMs": 228.16939,
+      "storeHeapBytes": 62577960,
+      "indexHeapBytes": 3494120,
+      "baseline": {
+        "meanMs": 92.28555576666666,
+        "p50Ms": 90.509614,
+        "p95Ms": 106.392525,
+        "maxMs": 110.959019
+      },
+      "indexed": {
+        "meanMs": 6.404289483333332,
+        "p50Ms": 6.31458,
+        "p95Ms": 10.576854,
+        "maxMs": 12.035732
+      },
+      "speedupP50": 14.333433735893756,
+      "speedupMean": 14.40996007548264,
+      "hitsMatch": true,
+      "sameAnswerCount": 1522055
+    }
+  ]
+}

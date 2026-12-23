@@ -1,0 +1,36 @@
+D65 EXPORT GATE PASS EXIT 0: 31 bodies / 30 beads / 30 gaps max 0.000000 mm
+assembly sha256 11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2
+raw saved assembly zero-area 0 / raw edges >2 faces 0
+body checks: 31 bodies, all watertight True, 0 boundary True, 0 non-manifold True, 0 zero-area True
+30 gaps (loop vertex to shell vertex max distance):
+  F01 front 0.000000 mm
+  F02 front 0.000000 mm
+  F03 front 0.000000 mm
+  F04 front 0.000000 mm
+  F05 front 0.000000 mm
+  F06 front 0.000000 mm
+  F07 front 0.000000 mm
+  F08 front 0.000000 mm
+  F09 front 0.000000 mm
+  F10 front 0.000000 mm
+  F11 front 0.000000 mm
+  F12 front 0.000000 mm
+  F13 front 0.000000 mm
+  F14 front 0.000000 mm
+  F15 front 0.000000 mm
+  B01 back 0.000000 mm
+  B02 back 0.000000 mm
+  B03 back 0.000000 mm
+  B04 back 0.000000 mm
+  B05 back 0.000000 mm
+  B06 back 0.000000 mm
+  B07 back 0.000000 mm
+  B08 back 0.000000 mm
+  B09 back 0.000000 mm
+  B10 back 0.000000 mm
+  B11 back 0.000000 mm
+  B12 back 0.000000 mm
+  B13 back 0.000000 mm
+  B14 back 0.000000 mm
+  B15 back 0.000000 mm
+bead-bead min 11.5637 mm; bead volume min 339.094 mm3; bounds_ok True

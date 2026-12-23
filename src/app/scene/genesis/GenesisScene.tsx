@@ -38,6 +38,7 @@ import GenesisErrorBoundary
 
 import { useSurface } from "./surface/useSurface";
 import CoreHoldGesture from "./CoreHoldGesture";
+import SceneResourceDisposer, { suppressForceContextLoss } from "./SceneResourceDisposer";
 
 import { useEffect, useRef, useState } from "react";
 import { useSceneMountLog }
@@ -98,6 +99,12 @@ import { sceneTestDisabled }
 
 import { useLeluRuntime }
   from "../../../core/runtime/useLeluRuntime";
+
+import {
+  getWebglCapability,
+  registerWebglContext,
+  subscribeWebglCapability,
+} from "../../../core/runtime/webglCapability";
 
 import { IS_DEV }
   from "../../../core/env/buildEnv";
@@ -244,8 +251,24 @@ function useNarrowScreen(maxWidth = 720): boolean {
 function CosmosPhaseHUD() {
   const [phase, setPhase] = useState(() => sampleCosmosAtmosphere(0));
   const shownRef = useRef(phase);
+  /*
+   * The readout is SCENE chrome, and a phone has room for one thing at the
+   * bottom of the world.
+   *
+   * Lifted above the navigation it landed on the dashboard's activity card
+   * (measured at 390×844: the card's lower text and the HUD occupied the same
+   * rows), and the card is what a person reads — it names what she is doing,
+   * while this repeats the atmosphere number. So on a phone it is drawn where
+   * the scene IS the screen, the immersive Cosmos, and it stops sampling (and
+   * repainting) while the workspace is in front.
+   */
+  const narrow = useNarrowScreen(719);
+  // Phones keep this readout hidden: it sits behind the composer/mic bar in
+  // the landing view, and the compact phone chrome has no clear row for it.
+  const shown = !narrow;
 
   useEffect(() => {
+    if (!shown) return;
     let raf = 0;
     let sampledAt = 0;
     const tick = () => {
@@ -273,7 +296,7 @@ function CosmosPhaseHUD() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [shown]);
 
   const phaseLabel = phase.phase
     .replace(/-/g, " ")
@@ -293,13 +316,14 @@ function CosmosPhaseHUD() {
   return (
     <div
       className="lelu-phase-hud"
+      data-shown={shown ? "true" : "false"}
       style={{
         position: "fixed",
         /* Bottom-left (see .lelu-phase-hud): top-left belongs to the dock
            rail and the Genesis chip, which this readout used to cover. */
         zIndex: 2,
         pointerEvents: "none",
-        display: "flex",
+        display: shown ? "flex" : "none",
         flexDirection: "column",
         gap: 4,
         fontFamily: "monospace",
@@ -408,25 +432,9 @@ function CosmosPhaseHUD() {
  */
 /**
  * The part of capability that CANNOT change while the page is open: which
- * renderer exists, and whether WebGL does at all. Read from one throwaway
- * context, which is then released — a second live context per resize would
- * cost exactly the GPU memory this file is trying to conserve.
+ * renderer exists, and whether WebGL does at all. Read from the LIVE world
+ * canvas (registered in onCreated) — this file creates no probe context.
  */
-function probeWebGL(): { renderer: string; webgl: boolean } {
-  try {
-    const probe = document.createElement("canvas");
-    const gl = (probe.getContext("webgl2") ?? probe.getContext("webgl")) as
-      | WebGLRenderingContext
-      | null;
-    if (!gl) return { renderer: "", webgl: false };
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return { renderer, webgl: true };
-  } catch {
-    return { renderer: "", webgl: false };
-  }
-}
 
 /**
  * The part of capability a resize or a rotation CAN change.
@@ -435,8 +443,12 @@ function probeWebGL(): { renderer: string; webgl: boolean } {
  * user's own request — and all three are re-read here rather than remembered
  * from mount.
  */
-function readCapabilityView(): { narrow: boolean; mobile: boolean; saveData: boolean } {
+function readCapabilityView(): { narrow: boolean; mobile: boolean; saveData: boolean; lowEndCpu: boolean } {
+  const nav = navigator as unknown as { hardwareConcurrency?: number; deviceMemory?: number };
   return {
+    // CPU and memory are evidence too (owner: fit the device, GPU or CPU): few threads or little memory
+    // caps the world at "balanced"; measured frame rate decides the rest.
+    lowEndCpu: (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2,
     narrow: window.innerWidth <= 720,
     mobile,
     saveData: Boolean(
@@ -546,37 +558,61 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
    */
   useEffect(() => {
     const manager = getSceneRenderManager();
-    const evidence = probeWebGL();
-    if (!evidence.webgl || SOFTWARE_GL_RENDERER.test(evidence.renderer)) {
-      setSoftwareGL(true);
-    }
+    let mounted = true;
+    let assessed = false;
 
-    const assess = (trigger: CapabilityTrigger) =>
-      manager.reassessCapability({ ...evidence, ...readCapabilityView() }, trigger);
+    const run = (evidence: { renderer: string; webgl: boolean }) => {
+      if (!mounted) return;
+      if (!evidence.webgl || SOFTWARE_GL_RENDERER.test(evidence.renderer)) {
+        setSoftwareGL(true);
+      }
+      const assess = (trigger: CapabilityTrigger) =>
+        manager.reassessCapability({ ...evidence, ...readCapabilityView() }, trigger);
 
-    assess("mount");
+      assess("mount");
+      assessed = true;
 
-    /*
-     * An EXPLICIT request to keep GPU rendering on, from configuration —
-     * never from a browser heuristic. `?perf-world` is the harness flag;
-     * `?render=gpu` is the operator's, for a machine whose GPU is real and
-     * whose frames are slow. Either way the manager refuses when there is no
-     * GPU to paint with, and a lost context still suspends through the
-     * budget, so an override cannot hide a broken canvas.
-     */
-    const requested =
-      readRenderOverride(window.location.search) ??
-      (perfWorld
-        ? {
-            profile: "full" as const,
-            reason: "development ?perf-world measurement flag",
-            source: "url:perf-world",
-          }
-        : null);
-    if (requested && !manager.setOverride(requested)) {
-      console.warn(
-        `[lélu] render override refused (${manager.getSnapshot().overrideRefused ?? "unknown"}): this device has no GPU to paint with`,
-      );
+      /*
+       * An EXPLICIT request to keep GPU rendering on, from configuration —
+       * never from a browser heuristic. `?perf-world` is the harness flag;
+       * `?render=gpu` is the operator's, for a machine whose GPU is real and
+       * whose frames are slow. Either way the manager refuses when there is no
+       * GPU to paint with, and a lost context still suspends through the
+       * budget, so an override cannot hide a broken canvas.
+       */
+      const requested =
+        readRenderOverride(window.location.search) ??
+        (perfWorld
+          ? {
+              profile: "full" as const,
+              reason: "development ?perf-world measurement flag",
+              source: "url:perf-world",
+            }
+          : null);
+      if (requested && !manager.setOverride(requested)) {
+        console.warn(
+          `[lélu] render override refused (${manager.getSnapshot().overrideRefused ?? "unknown"}): this device has no GPU to paint with`,
+        );
+      }
+
+      return assess;
+    };
+
+    let assess: ((trigger: CapabilityTrigger) => void) | undefined;
+    let unsubscribe = () => {};
+    const initial = getWebglCapability();
+    if (initial) {
+      assess = run(initial);
+    } else {
+      // Wait for the LIVE world canvas to register its context (onCreated).
+      // No throwaway probe is created while we wait.
+      unsubscribe = subscribeWebglCapability(() => {
+        const evidence = getWebglCapability();
+        if (evidence && !assess) {
+          unsubscribe();
+          assess = run(evidence);
+        }
+      });
     }
 
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -584,7 +620,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
       if (timer !== null) clearTimeout(timer);
       timer = setTimeout(() => {
         timer = null;
-        assess(trigger);
+        assessed && assess?.(trigger);
       }, CAPABILITY_RECHECK_MS);
     };
     const onResize = () => schedule("resize");
@@ -596,6 +632,8 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
     window.screen?.orientation?.addEventListener?.("change", onOrientation);
 
     return () => {
+      mounted = false;
+      unsubscribe();
       if (timer !== null) clearTimeout(timer);
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
@@ -701,8 +739,13 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
               gl={{ alpha: true, antialias: true }}
               dpr={dpr}
               frameloop={frameloop}
+              onCreated={({ gl }) => {
+                suppressForceContextLoss(gl);
+                registerWebglContext(gl.getContext(), gl.domElement);
+              }}
               style={{ width: "100%", height: "100%" }}
             >
+              <SceneResourceDisposer />
               <SceneFrameGovernor />
               <AdaptiveQuality onChange={setDpr} />
               {/* Registry + context-loss recovery for this canvas. */}

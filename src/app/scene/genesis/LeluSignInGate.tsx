@@ -40,6 +40,36 @@ export default function LeluSignInGate() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /**
+   * The card is optional, so it must be closable.
+   *
+   * It is positioned over the bottom of the workspace, which is where every
+   * chat composer lives: measured in H1.22 with `elementFromPoint`, the point
+   * in the middle of the chat's own composer resolved to this card, so the
+   * draft could not be read or reached. A question that cannot be answered
+   * without blocking the product has to be answerable by closing it.
+   */
+  const [dismissed, setDismissed] = useState(false);
+  /**
+   * H1.37: on a phone the card covered the workspace.
+   *
+   * Measured at 390 × 844 with the development panel open: the card sat over
+   * the project list and over the new design surface, which is the same
+   * defect H1.22 measured for the chat composer. The question is optional, so
+   * on a narrow viewport it becomes a 40 px pill and expands only when the
+   * person asks to sign in. Nothing about the offer changes.
+   */
+  const [narrow, setNarrow] = useState(false);
+  const [opened, setOpened] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const query = window.matchMedia("(max-width: 720px)");
+    const apply = () => setNarrow(query.matches);
+    apply();
+    query.addEventListener?.("change", apply);
+    return () => query.removeEventListener?.("change", apply);
+  }, []);
 
   useEffect(() => persistence.subscribeAuth(setAuthState), []);
 
@@ -96,8 +126,9 @@ export default function LeluSignInGate() {
     [email, password],
   );
 
-  // Already signed in, already answered, or still working it out — say nothing.
-  if (authState.session) return null;
+  // Already signed in, answered, closed by the person, or still working it
+  // out — say nothing.
+  if (authState.session || dismissed) return null;
   // Say nothing until persistence has actually answered. Showing the
   // unconfigured message while still connecting is how a working deployment
   // got told it had none.
@@ -120,6 +151,62 @@ export default function LeluSignInGate() {
    * again, because then there really is something to sign in to.
    */
   if (authState.status === "disabled") return null;
+
+  /*
+   * Narrow viewport, not yet opened: a pill in the corner, out of the way of
+   * the workspace, the composer and every panel that scrolls.
+   */
+  if (!opened) {
+    return (
+      <div
+        data-lelu-signin-gate
+        data-lelu-signin-compact
+        role="region"
+        aria-label="Sign in to LÉLU"
+        style={{
+          position: "fixed",
+          right: 12,
+          bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",
+          zIndex: layer("modal"),
+          display: "flex",
+          alignItems: "center",
+          gap: 4,
+          padding: 4,
+          borderRadius: 999,
+          border: "1px solid rgba(103, 232, 249, 0.22)",
+          background: "rgba(8, 16, 38, 0.9)",
+        }}
+      >
+        <button
+          type="button"
+          data-lelu-signin-open
+          onClick={() => setOpened(true)}
+          style={{
+            border: 0,
+            background: "transparent",
+            color: "rgba(226, 232, 240, 0.92)",
+            fontFamily: "inherit",
+            fontSize: 11,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            padding: "6px 10px",
+            cursor: "pointer",
+          }}
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          data-lelu-signin-dismiss
+          onClick={() => setDismissed(true)}
+          aria-label="Dismiss sign-in"
+          style={{ border: 0, background: "transparent", color: "inherit", fontFamily: "inherit", fontSize: 13, padding: "4px 8px", cursor: "pointer", opacity: 0.7 }}
+        >
+          ✕
+        </button>
+      </div>
+    );
+  }
 
   return (
     /**
@@ -153,7 +240,7 @@ export default function LeluSignInGate() {
     >
       <div
         style={{
-          width: workspace.compact ? "100%" : "min(92vw, 420px)",
+          width: narrow || workspace.compact ? "100%" : "min(92vw, 420px)",
           maxWidth: 420,
           maxHeight: "min(58dvh, 420px)",
           overflowY: "auto",
@@ -171,6 +258,9 @@ export default function LeluSignInGate() {
       >
         <div
           style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
             fontSize: 10.5,
             textTransform: "uppercase",
             letterSpacing: "0.22em",
@@ -178,7 +268,27 @@ export default function LeluSignInGate() {
             marginBottom: 10,
           }}
         >
-          LÉLU · cloud identity
+          <span style={{ flex: 1 }}>LÉLU · cloud identity</span>
+          <button
+            type="button"
+            data-lelu-signin-dismiss
+            onClick={() => setDismissed(true)}
+            aria-label="Dismiss sign-in"
+            title="Not now — keep using LÉLU on this device"
+            style={{
+              border: 0,
+              background: "transparent",
+              color: "inherit",
+              fontSize: 15,
+              lineHeight: 1,
+              padding: "2px 6px",
+              cursor: "pointer",
+              fontFamily: "inherit",
+              opacity: 0.85,
+            }}
+          >
+            ✕
+          </button>
         </div>
 
         <>

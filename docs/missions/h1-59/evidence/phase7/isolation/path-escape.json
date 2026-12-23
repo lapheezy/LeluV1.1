@@ -1,0 +1,46 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "mesh",
+    "inspect",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 2,
+  "response": {
+    "ok": false,
+    "worker": "mesh",
+    "operation": "inspect",
+    "tool": {
+      "name": "trimesh+manifold3d",
+      "version": "trimesh 5.2.5, manifold3d 4.0.0",
+      "kernel": "manifold"
+    },
+    "elapsed_ms": 0.28,
+    "error": {
+      "code": "path_escape",
+      "message": "'../h1-58-vest/exports/vest-assembly-d61.stl' resolves outside project 'h1-59-phase7-bracket'",
+      "hint": "use a path relative to the project root"
+    },
+    "_exit_code": 2,
+    "_observation": {
+      "op_id": "20261217T065607-mesh-inspect-58c155",
+      "verdict": "FAIL",
+      "revision": 34,
+      "pictures": [
+        "validation/20261217T065607-mesh-inspect-58c155/front.png",
+        "validation/20261217T065607-mesh-inspect-58c155/3q.png",
+        "validation/20261217T065607-mesh-inspect-58c155/diff-vs-previous.png"
+      ],
+      "failed_checks": [
+        "operation_ok"
+      ],
+      "reasons": [
+        "operation_ok"
+      ]
+    }
+  },
+  "stderr_tail": ""
+}

@@ -13,6 +13,7 @@
  * ==========================================================
  */
 import ForgeClient from "../forge/ForgeClient";
+import MediatedStore from "../persistence/MediatedStore";
 import AgentEventBus from "../agent/AgentEvents";
 import AvatarCommandBus from "./AvatarCommandBus";
 import OutfitDirector, { type OccasionSignals } from "./OutfitDirector";
@@ -48,7 +49,7 @@ export async function outfitTick(): Promise<string> {
 
 export function startOutfitAutopilot(intervalMs = 5 * 60 * 1000): void {
   OutfitDirector.install(ForgeClient);
-  const off = typeof localStorage !== "undefined" && localStorage.getItem("lelu.outfit.autopilot") === "off";
+  const off = typeof localStorage !== "undefined" && MediatedStore.getInstance().getRaw("lelu.outfit.autopilot") === "off";
   if (off || timer) return;
   timer = setInterval(() => void outfitTick().catch(() => undefined), intervalMs);
   setTimeout(() => void outfitTick().catch(() => undefined), 15_000);

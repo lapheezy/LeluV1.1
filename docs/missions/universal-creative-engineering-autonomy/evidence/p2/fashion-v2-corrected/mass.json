@@ -1,0 +1,53 @@
+{
+  "variantId": "fashion-v2-corrected",
+  "parent": "fashion-v1-attempt",
+  "identity": {
+    "domain": "fashion",
+    "title": "Modular winter coat, Mk 1"
+  },
+  "totalMassG": 1343.6,
+  "limitG": 1800,
+  "withinLimit": true,
+  "totalQuantity": {
+    "id": "q-total-weight",
+    "label": "Total system mass",
+    "value": 1343.6,
+    "unit": "g",
+    "basis": "derived",
+    "formula": "shell + liner + hardware"
+  },
+  "massQuantities": [
+    {
+      "id": "q-shell-weight",
+      "label": "Shell mass",
+      "value": 693.9,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "2.17 m² × 320 gsm"
+    },
+    {
+      "id": "q-liner-weight",
+      "label": "Liner mass",
+      "value": 442.9,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "1.48 m² × (180 + 40 gsm) + 1.46 m² × 80 gsm"
+    },
+    {
+      "id": "q-hardware",
+      "label": "Hardware and zips",
+      "value": 206.8,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "2.65 m zip × 55 g/m + 26 g pulls"
+    },
+    {
+      "id": "q-total-weight",
+      "label": "Total system mass",
+      "value": 1343.6,
+      "unit": "g",
+      "basis": "derived",
+      "formula": "shell + liner + hardware"
+    }
+  ]
+}

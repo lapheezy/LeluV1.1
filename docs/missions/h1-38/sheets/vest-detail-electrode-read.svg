@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 574" width="800" height="574" role="img" aria-label="Detail: one electrode and its contact read card">
+  <rect width="800" height="574" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="29" letter-spacing="2">DETAIL: ONE ELECTRODE AND ITS CONTACT</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">The node puck, the dome that touches skin, and the</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">stack height nobody has measured.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-111</text>
+  <text x="294" y="288" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">34 mm ±0.3</text>
+  <text x="44" y="322" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-112</text>
+  <text x="294" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">11 mm ±0.3</text>
+  <text x="44" y="356" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-123</text>
+  <text x="294" y="356" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">9 mm ±0.2</text>
+  <text x="44" y="390" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-124</text>
+  <text x="294" y="390" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">0.8 mm ±0.2</text>
+  <text x="44" y="424" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-204</text>
+  <text x="294" y="424" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">mm (not measured)</text>
+  <text x="44" y="474" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">5 part callout(s) on the full sheet</text>
+  <text x="44" y="514" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: vest-detail-electrode.svg</text></g>
+  <text x="44" y="550" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

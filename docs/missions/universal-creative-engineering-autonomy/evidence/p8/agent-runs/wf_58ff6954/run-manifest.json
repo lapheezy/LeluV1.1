@@ -1,0 +1,57 @@
+{
+  "kind": "agent-supervision-manifest",
+  "runId": "wf_58ff6954",
+  "recordId": "wf_58ff6954",
+  "projectId": "edeba91a-356a-4ab3-b498-944d9fe45ddd",
+  "agent": {
+    "id": "06243988-a493-4ced-b9da-96105dc5c8ee",
+    "name": "Jewelry Designer",
+    "templateId": "jewelry",
+    "capabilityScope": [
+      "core",
+      "creative",
+      "couture",
+      "product",
+      "jewellery"
+    ]
+  },
+  "provider": "Groq",
+  "model": "openai/gpt-oss-120b",
+  "task": "Jewelry Designer task for project edeba91a-356a-4ab3-b498-944d9fe45ddd: create the copper pendant jewellery variation for this project using the jewellery variation tool (workshop_jewellery_variation). Use generation 2, stage attempt, version 2, finish copper, configuration oval and variant id p8-agent-pendant. Inspect the result and report the files it wrote.",
+  "createdAt": "2026-12-17T02:50:09.243Z",
+  "runDir": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954",
+  "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/run.json",
+  "files": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/variant.json",
+      "sha256": "ef234021ed9699107751ee52e462b5b1dc28849dd82f247ca4bf8406af1bbe0a",
+      "bytes": 4174,
+      "stageId": "tool-1-workshop-jewellery-variation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/spec.json",
+      "sha256": "a07275107c952ef43f9ae1b2b72e13590867a525fe6b79bf67667615ef138c05",
+      "bytes": 12684,
+      "stageId": "tool-1-workshop-jewellery-variation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/bom.json",
+      "sha256": "b6dd250b7f8204dfc18654d4570718e46f0616592b10c9cd486ff6306ea266a4",
+      "bytes": 4044,
+      "stageId": "tool-1-workshop-jewellery-variation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/mass.json",
+      "sha256": "aa64ff56d21f402fd2a7b0013e17e03627b9d25420688ead27d84e311ba02ea6",
+      "bytes": 698,
+      "stageId": "tool-1-workshop-jewellery-variation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/agent-runs/wf_58ff6954/deliverables/workshop.jewellery.variation/drawing.svg",
+      "sha256": "4463b4f68824878473f45113e36e698a4df14eec0d5cf00736f6910213210d30",
+      "bytes": 4266,
+      "stageId": "tool-1-workshop-jewellery-variation"
+    }
+  ],
+  "corrections": []
+}

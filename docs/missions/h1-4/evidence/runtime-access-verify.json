@@ -1,0 +1,59 @@
+{
+  "mission": "H1.4",
+  "phase": "verify",
+  "verifiedInSeparateProcess": true,
+  "pid": 13593,
+  "storeFile": "/tmp/lelu-h1-4-access-grr5cy/runtime-store.json",
+  "providerHealth": {
+    "state": "available",
+    "local": true,
+    "remote": false,
+    "authenticated": false,
+    "detail": "Durable local file store at /tmp/lelu-h1-4-access-grr5cy/runtime-store.json."
+  },
+  "allSurvived": true,
+  "survived": [
+    {
+      "domain": "chat-history",
+      "key": "multichat.workspace.v1",
+      "survived": true
+    },
+    {
+      "domain": "thread-identity",
+      "key": "lelu.wp18.threads.v1",
+      "survived": true
+    },
+    {
+      "domain": "workspace-layout",
+      "key": "interfaces.compositions.v1",
+      "survived": true
+    },
+    {
+      "domain": "cosmos-spatial",
+      "key": "lelu.cosmos.objects.v1",
+      "survived": true
+    },
+    {
+      "domain": "neural-map",
+      "key": "lelu.cognition.knowledge.v1",
+      "survived": true
+    },
+    {
+      "domain": "user-preferences",
+      "key": "lelu.experience.v1",
+      "survived": true
+    },
+    {
+      "domain": "agent-state",
+      "key": "agents.v1",
+      "survived": true
+    },
+    {
+      "domain": "development-records",
+      "key": "lelu.selfdev.journal.v1",
+      "survived": true
+    }
+  ],
+  "grantlessReadRefused": true,
+  "generatedAt": "2026-11-30T19:21:15.720Z"
+}

@@ -1,0 +1,52 @@
+{
+  "mission": "H1.6",
+  "phase": "verify",
+  "generatedAt": "2026-11-30T23:51:51.570Z",
+  "process": {
+    "pid": 28532,
+    "node": "v24.22.1"
+  },
+  "checks": [
+    {
+      "name": "recorded selection exists",
+      "ok": true,
+      "detail": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx"
+    },
+    {
+      "name": "selected finding is still produced by the tree",
+      "ok": true,
+      "detail": "57 finding(s) reproduced"
+    },
+    {
+      "name": "selected finding's site count is unchanged",
+      "ok": true,
+      "detail": "6 vs recorded 6"
+    },
+    {
+      "name": "recorded evidence lines resolve in the files",
+      "ok": true,
+      "detail": "6/6"
+    },
+    {
+      "name": "journal entry survived in the runtime store file",
+      "ok": true,
+      "detail": "7 journal entr(ies) in docs/missions/h1-6/evidence/runtime-store.json"
+    },
+    {
+      "name": "tree digest matches the recorded run",
+      "ok": true,
+      "detail": "44211dc25a1b7040 vs 44211dc25a1b7040"
+    },
+    {
+      "name": "ranking matches",
+      "ok": true,
+      "detail": "57 ranked id(s)"
+    },
+    {
+      "name": "selection matches",
+      "ok": true,
+      "detail": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx"
+    }
+  ],
+  "verified": true
+}

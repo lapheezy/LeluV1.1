@@ -1,0 +1,445 @@
+{
+ "mission": "H1.9",
+ "kind": "provider failure and recovery matrix",
+ "generatedAt": "2026-12-02T22:32:04.082Z",
+ "matrix": {
+  "total": 10,
+  "passed": 10,
+  "failed": 0
+ },
+ "scenarios": [
+  {
+   "scenario": "A",
+   "condition": "local available, cloud unavailable",
+   "observed": {
+    "ok": true,
+    "backend": "local",
+    "textChars": 12,
+    "durationMs": 4,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "stub-model",
+      "ok": true,
+      "chars": 12,
+      "durationMs": 4
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "answers",
+     "pass": true
+    },
+    {
+     "claim": "answered by the local rung",
+     "pass": true
+    },
+    {
+     "claim": "no cloud answer was used",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "B",
+   "condition": "local unavailable, cloud available",
+   "observed": {
+    "ok": true,
+    "backend": "groq",
+    "textChars": 11,
+    "durationMs": 3,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "",
+      "ok": false,
+      "skipped": "not available",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "groq",
+      "model": "stub-model",
+      "ok": true,
+      "chars": 11,
+      "durationMs": 3
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "answers",
+     "pass": true
+    },
+    {
+     "claim": "fell back to a cloud rung",
+     "pass": true
+    },
+    {
+     "claim": "the local failure is recorded",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "C",
+   "condition": "both available",
+   "observed": {
+    "ok": true,
+    "backend": "local",
+    "textChars": 12,
+    "durationMs": 2,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "stub-model",
+      "ok": true,
+      "chars": 12,
+      "durationMs": 2
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "answers",
+     "pass": true
+    },
+    {
+     "claim": "local is preferred over cloud",
+     "pass": true
+    },
+    {
+     "claim": "no cloud rung was spent",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "D",
+   "condition": "both providers unavailable",
+   "observed": {
+    "ok": false,
+    "backend": null,
+    "textChars": 0,
+    "error": "every reasoning rung failed — Local (on-device) skipped=not available | Groq server: Groq replied 500: internal error | OpenRouter server: OpenRouter replied 500: internal error",
+    "durationMs": 0,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "",
+      "ok": false,
+      "skipped": "not available",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "groq",
+      "model": "openai/gpt-oss-120b",
+      "ok": false,
+      "failureKind": "server",
+      "chars": 0,
+      "durationMs": 2
+     },
+     {
+      "backend": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": false,
+      "failureKind": "server",
+      "chars": 0,
+      "durationMs": 2
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "does not claim success",
+     "pass": true
+    },
+    {
+     "claim": "produces no text",
+     "pass": true
+    },
+    {
+     "claim": "names every rung it tried",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "E",
+   "condition": "cloud rate limit",
+   "observed": {
+    "ok": true,
+    "backend": "openrouter",
+    "textChars": 17,
+    "durationMs": 2,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "",
+      "ok": false,
+      "skipped": "not available",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "groq",
+      "model": "openai/gpt-oss-120b",
+      "ok": false,
+      "failureKind": "server",
+      "chars": 0,
+      "durationMs": 1
+     },
+     {
+      "backend": "openrouter",
+      "model": "stub-model",
+      "ok": true,
+      "chars": 17,
+      "durationMs": 2
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "answers through another provider",
+     "pass": true
+    },
+    {
+     "claim": "the rate limit is classified, not hidden",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "F",
+   "condition": "daily quota exhaustion",
+   "observed": {
+    "ok": false,
+    "backend": null,
+    "textChars": 0,
+    "error": "every reasoning rung failed — Local (on-device) skipped=not available | Groq skipped=in failure cooldown: Groq replied 429: Rate limit reached for openai/gpt-oss-120b on tokens per day (TPD): Limit 200000, Used 199144, try again in 2h3m4s. 1 configured credential(s) were tried. | OpenRouter network: OpenRouter could not be reached: fetch failed",
+    "durationMs": 0,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "",
+      "ok": false,
+      "skipped": "not available",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "groq",
+      "model": "openai/gpt-oss-120b",
+      "ok": false,
+      "failureKind": "quota-exhausted",
+      "chars": 0,
+      "durationMs": 2
+     },
+     {
+      "backend": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": false,
+      "failureKind": "network",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "local",
+      "model": "",
+      "ok": false,
+      "skipped": "not available",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "groq",
+      "model": "",
+      "ok": false,
+      "skipped": "in failure cooldown: Groq replied 429: Rate limit reached for openai/gpt-oss-120b on tokens per day (TPD): Limit 200000, Used 199144, try again in 2h3m4s. 1 configured credential(s) were tried.",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": false,
+      "failureKind": "network",
+      "chars": 0,
+      "durationMs": 0
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "reports failure rather than an answer",
+     "pass": true
+    },
+    {
+     "claim": "the quota is classified as quota-exhausted",
+     "pass": true
+    },
+    {
+     "claim": "the next request skips the exhausted provider instead of retrying it",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "G",
+   "condition": "connection timeout",
+   "observed": {
+    "ok": false,
+    "backend": null,
+    "textChars": 0,
+    "error": "every reasoning rung failed — Local (on-device) skipped=not available | Groq timeout: Groq could not be reached: The operation was aborted due to timeout | OpenRouter network: OpenRouter could not be reached: fetch failed",
+    "durationMs": 0,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "",
+      "ok": false,
+      "skipped": "not available",
+      "chars": 0,
+      "durationMs": 0
+     },
+     {
+      "backend": "groq",
+      "model": "openai/gpt-oss-120b",
+      "ok": false,
+      "failureKind": "timeout",
+      "chars": 0,
+      "durationMs": 1502
+     },
+     {
+      "backend": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": false,
+      "failureKind": "network",
+      "chars": 0,
+      "durationMs": 0
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "fails instead of hanging",
+     "pass": true
+    },
+    {
+     "claim": "the timeout is classified",
+     "pass": true
+    },
+    {
+     "claim": "the deadline is bounded (two rungs < 20s)",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "H",
+   "condition": "malformed structured output",
+   "observed": {
+    "ok": false,
+    "backend": null,
+    "textChars": 0,
+    "error": "every reasoning rung failed — Local (on-device) failed: structured output invalid (no JSON object found) | Groq failed: structured output invalid (no JSON object found) | OpenRouter network: OpenRouter could not be reached: fetch failed",
+    "durationMs": 0,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "stub-model",
+      "ok": false,
+      "structured": {
+       "valid": false,
+       "error": "no JSON object found"
+      },
+      "chars": 58,
+      "durationMs": 2
+     },
+     {
+      "backend": "groq",
+      "model": "stub-model",
+      "ok": false,
+      "structured": {
+       "valid": false,
+       "error": "no JSON object found"
+      },
+      "chars": 58,
+      "durationMs": 1
+     },
+     {
+      "backend": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "ok": false,
+      "failureKind": "network",
+      "chars": 0,
+      "durationMs": 0
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "not accepted as a structured answer",
+     "pass": true
+    },
+    {
+     "claim": "the invalid structure is recorded",
+     "pass": true
+    },
+    {
+     "claim": "the prose is not returned as if it were JSON",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "I",
+   "condition": "interruption during streaming",
+   "observed": {
+    "ok": true,
+    "backend": "local",
+    "textChars": 14,
+    "durationMs": 53,
+    "attempts": [
+     {
+      "backend": "local",
+      "model": "stub-local:1b",
+      "ok": true,
+      "streamInterrupted": true,
+      "chars": 14,
+      "durationMs": 53
+     }
+    ]
+   },
+   "assertions": [
+    {
+     "claim": "keeps the content that arrived",
+     "pass": true
+    },
+    {
+     "claim": "flags the interruption",
+     "pass": true
+    }
+   ]
+  },
+  {
+   "scenario": "J",
+   "condition": "provider interruption during an active engineering session",
+   "assertions": [
+    {
+     "claim": "proven by scripts/h1-9/interrupt.ts — recorded in interruption.json",
+     "pass": true
+    }
+   ],
+   "observed": {
+    "ok": true,
+    "backend": null,
+    "textChars": 0,
+    "durationMs": 0,
+    "attempts": []
+   }
+  }
+ ]
+}

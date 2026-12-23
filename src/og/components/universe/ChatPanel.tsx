@@ -13,6 +13,7 @@ import {
 } from "@og/lib/conversations.functions";
 import { reportConversationCrash } from "@og/lib/conversation-admin.functions";
 import { ErrorBoundary } from "@og/components/core/ErrorBoundary";
+import MediatedStore from "../../../core/persistence/MediatedStore";
 
 function partsToText(parts: UIMessage["parts"]): string {
   return parts
@@ -49,10 +50,9 @@ function humanizeError(raw: string): string {
 const threadKey = (id: string) => `lelu:thread:${id}`;
 const checkpointKey = (id: string, n: number) => `lelu:checkpoint:${id}:${n}`;
 
-function loadLocalMessages(threadId: string): UIMessage[] | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(threadKey(threadId));
+export function loadLocalMessages(threadId: string): UIMessage[] | null {
+    try {
+    const raw = MediatedStore.getInstance().getRaw(threadKey(threadId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { at: number; messages: UIMessage[] };
     return Array.isArray(parsed?.messages) ? parsed.messages : null;
@@ -61,22 +61,20 @@ function loadLocalMessages(threadId: string): UIMessage[] | null {
   }
 }
 
-function saveLocalMessages(threadId: string, messages: UIMessage[]) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
+export function saveLocalMessages(threadId: string, messages: UIMessage[]) {
+    try {
+    MediatedStore.getInstance().setRaw(
       threadKey(threadId),
       JSON.stringify({ at: Date.now(), messages }),
     );
   } catch { /* quota — best effort */ }
 }
 
-function writeCheckpoint(threadId: string, messages: UIMessage[]) {
-  if (typeof window === "undefined") return;
-  // Rotate through 3 checkpoint slots.
+export function writeCheckpoint(threadId: string, messages: UIMessage[]) {
+    // Rotate through 3 checkpoint slots.
   try {
     const slot = Math.floor(messages.length / 5) % 3;
-    window.localStorage.setItem(
+    MediatedStore.getInstance().setRaw(
       checkpointKey(threadId, slot),
       JSON.stringify({ at: Date.now(), messages }),
     );
@@ -283,12 +281,12 @@ function ChatInner({
   const draftKey = `lelu.draft.${threadId}`;
   const [input, setInput] = useState<string>(() => {
     if (typeof window === "undefined") return "";
-    return window.localStorage.getItem(draftKey) ?? "";
+    return MediatedStore.getInstance().getRaw(draftKey) ?? "";
   });
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (input) window.localStorage.setItem(draftKey, input);
-    else window.localStorage.removeItem(draftKey);
+    if (input) MediatedStore.getInstance().setRaw(draftKey, input);
+    else MediatedStore.getInstance().remove(draftKey);
   }, [input, draftKey]);
   const busy = status === "submitted" || status === "streaming";
 

@@ -1,0 +1,73 @@
+{
+  "kind": "p7-browser-proof",
+  "capturedAt": "2026-12-17T01:55:00Z",
+  "browser": "Freebuff cloud browser (preview_playwright + preview_debug screenshot)",
+  "url": "https://pv-03d84718c8a2-agent37-59fc09a3-3472-4132-9181-79ee2b091f58.freebuff.site/",
+  "app": {
+    "name": "LÉLU",
+    "build": "7b0eb78+dirty · mission/universal-creative-engineering-autonomy · development"
+  },
+  "workflow": {
+    "action": "Opened Projects in the real app, created the project 'P7 Vest Workflow Proof' with the UI form, clicked 'Run vest workflow →' once, waited for the browser fetch to POST /api/product-workflow/run, then inspected the rendered project.",
+    "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+    "projectName": "P7 Vest Workflow Proof",
+    "runId": "wf_32c78b33",
+    "status": "succeeded",
+    "stages": 11,
+    "stageStatuses": ["succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded", "succeeded"],
+    "draft": "draft: delivered · retained=true · 14 file(s)",
+    "delivery": "delivery: 39 verified file(s)",
+    "deliveredAssetRows": 39,
+    "projectOutputItems": 39,
+    "projectRuns": 1,
+    "projectCard": "P7 Vest Workflow Proof · 40 item(s) · 0 agent(s) · active",
+    "pipeline": {
+      "next": "preview",
+      "checkpointStatus": "completed",
+      "described": "Workflow: understand ✓ → research ✓ → architect ✓ → generate ✓ → build ✓ → integrate ✓ → test ✓ → debug ✓ → preview → approve → deploy → maintain. Next: preview.",
+      "checkpoint": "checkpoint: completed · Slime Vest — unified product workflow (wf_32c78b33): 11/11 stage(s) succeeded; status succeeded. · next: Review the delivered files saved on this project."
+    },
+    "persistedAfterReload": true
+  },
+  "workspaceBarFix": {
+    "fault": "A sole minimized window hid the WorkspaceBar until another window opened.",
+    "checkedInBrowser": true,
+    "soleMinimizedState": {
+      "openFrames": 0,
+      "barKind": "desktop",
+      "barFixedVisible": true,
+      "barRect": { "x": 576, "y": 627, "width": 349.171875, "height": 50 },
+      "tabsRect": { "x": 583, "y": 635, "width": 85.40625, "height": 34 },
+      "minimizedTab": {
+        "text": "◈projects",
+        "state": "minimized",
+        "title": "projects — still running; tap to bring it in",
+        "rect": { "x": 583, "y": 635, "width": 85.40625, "height": 34 }
+      },
+      "firstModeButtonRect": { "x": 683.40625, "y": 637, "width": 29.796875, "height": 30 },
+      "overlap": false,
+      "barText": "◈ projects ✦ ▦ ◫ ◧ ❐ ⛶ ⓘ"
+    },
+    "restoredState": {
+      "action": "Clicked the minimized 'projects' tab in the WorkspaceBar.",
+      "openFrames": 1,
+      "barTabState": "shown",
+      "workflowPanelAfterReload": "wf_32c78b33",
+      "projectOutputItemsAfterReload": 39
+    },
+    "code": {
+      "visibilityHelper": "src/app/scene/genesis/layout/workspaceBarVisibility.ts",
+      "host": "src/app/scene/genesis/GenesisModuleHost.tsx",
+      "barCss": "src/app/scene/genesis/layout/workspaceBar.css (mode labels collapse to icons below 1200px so the window tabs keep their space next to the desktop bar's six layout modes)"
+    }
+  },
+  "screenshots": [
+    { "file": "evidence/p7/shots/00-projects-workflow-view.png", "shows": "Projects window in the real app: project 'P7 Vest Workflow Proof' with 40 item(s), workflow panel header succeeded, draft retained, 39 verified files, stages 1-4 succeeded." },
+    { "file": "evidence/p7/shots/01-workflow-stages-5-10.png", "shows": "Workflow stages 5-10: design variations, component construction (13 pieces, 10 BOM lines, 10 sewing steps), 3D modeling (347246 triangles, genus 30, STEP read-back ok), technical documentation, validation (92/92 checks passed)." },
+    { "file": "evidence/p7/shots/02-workflow-stages-9-11-pipeline.png", "shows": "Workflow stages 9-11 succeeded and StudioPipeline state: understand through debug advanced, next preview, checkpoint completed for wf_32c78b33." },
+    { "file": "evidence/p7/shots/03-workflow-assets.png", "shows": "Delivered assets · 39 file(s) · project output items · 39 listing the run's files with stage, byte size and sha256." },
+    { "file": "evidence/p7/shots/04-project-output-items.png", "shows": "Tail of the delivered assets and the project output items saved on the project (tech-pack PDF/DOCX, rev2 PDF/DOCX, validation.json, revision.json, etc.)." },
+    { "file": "evidence/p7/shots/05-workspacebar-sole-minimized.png", "shows": "Sole open window (Projects) minimized: no window frames remain, the fixed desktop WorkspaceBar is visible with the dashed minimized 'projects' tab and icon-only layout modes; no overlap." },
+    { "file": "evidence/p7/shots/06-workspacebar-restored.png", "shows": "Clicked the minimized tab: the Projects window is back with the persisted workflow panel (wf_32c78b33 succeeded, draft delivered retained, 39 verified files) and the bar tab is shown." }
+  ]
+}

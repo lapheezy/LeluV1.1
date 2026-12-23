@@ -1,0 +1,107 @@
+{
+  "step": "D87",
+  "base": "docs/missions/h1-59/evidence/step8d85/vest-moulded-d85.stl",
+  "base_sha256": "c661ad9a28d697996ef3bfbfb447f64dec5816fde3037fbb2178592149bab4bc",
+  "method": "D85 warp unchanged; final vertical-only correction pass at final x on back-only vertices, 85 mm taper, 8 relaxed passes, no horizontal movement",
+  "movable_back_only_verts": 53701,
+  "front_vs_back_outline_before": {
+    "max_mm": 11.5,
+    "mean_mm": 0.75,
+    "bottom_max_mm": 96.25
+  },
+  "full_front_vs_back_before": {
+    "max_mm": 11.5,
+    "mean_mm": 0.43,
+    "bottom_max_mm": 33.75
+  },
+  "full_front_vs_back_after": {
+    "max_mm": 11.5,
+    "mean_mm": 0.41,
+    "bottom_max_mm": 30.0
+  },
+  "containment": {
+    "extra_px_before": 53478,
+    "extra_px_after": 54276,
+    "inside_full_front_mask": false
+  },
+  "front_half_before": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "front_half_after": {
+    "max_mm": 54.5,
+    "mean_mm": 15.07
+  },
+  "back_half_corrected_before": {
+    "max_mm": 232.0,
+    "mean_mm": 28.66
+  },
+  "back_half_corrected_after": {
+    "max_mm": 219.5,
+    "mean_mm": 25.55
+  },
+  "full_before": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.77,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.79
+  },
+  "full_after": {
+    "front_max_mm": 54.5,
+    "front_mean_mm": 14.71,
+    "back_corrected_max_mm": 219.5,
+    "back_corrected_mean_mm": 25.85
+  },
+  "top_view": {
+    "top_xor_mm2": 3175.6875,
+    "change_bbox": {
+      "x_mm": [
+        -194.4,
+        194.4
+      ],
+      "y_mm": [
+        0.6,
+        110.1
+      ]
+    },
+    "width_mm": 405.0,
+    "neck_depth_mm": 54.0,
+    "mirror_error_8pxmm": {
+      "mirror_max_mm": 0.207,
+      "mirror_mean_mm": 0.114,
+      "row_max_mm": 0.125,
+      "material_iou": 0.9613,
+      "outline_area_mm2": 29066.3,
+      "outline_bounds_mm": [
+        -202.56,
+        -115.69,
+        202.56,
+        115.19
+      ]
+    }
+  },
+  "cheap": {
+    "label": "D87",
+    "seconds": 2.78,
+    "watertight": true,
+    "components": 1,
+    "triangles": 226986,
+    "boundary_edges": 0,
+    "edges_gt2": 0,
+    "zero_area_triangles": 0,
+    "genus_euler": 30.0,
+    "bounds_min": [
+      -202.5,
+      -115.63,
+      0.23
+    ],
+    "bounds_max": [
+      202.5,
+      115.13,
+      571.05
+    ]
+  },
+  "kept": false,
+  "elapsed_s": 40.81,
+  "reason": "candidate did not pass keep rule"
+}

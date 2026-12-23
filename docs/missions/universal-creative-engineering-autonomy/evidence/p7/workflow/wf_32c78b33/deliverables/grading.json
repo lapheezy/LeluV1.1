@@ -1,0 +1,35 @@
+{
+  "kind": "p7-vest-grading",
+  "runId": "wf_32c78b33",
+  "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+  "note": "Chest grade 385 / 405 / 425 mm by re-drafting each chest width; front trace, back panel, trim lengths and opening placement follow the chest width.",
+  "rows": [
+    {
+      "size": "S",
+      "chestWidthMm": 385,
+      "frontCombinedWidthMm": 385,
+      "backWidthMm": 385,
+      "ok": true,
+      "checksPass": 111,
+      "checksTotal": 111
+    },
+    {
+      "size": "M",
+      "chestWidthMm": 405,
+      "frontCombinedWidthMm": 405,
+      "backWidthMm": 405,
+      "ok": true,
+      "checksPass": 111,
+      "checksTotal": 111
+    },
+    {
+      "size": "L",
+      "chestWidthMm": 425,
+      "frontCombinedWidthMm": 425,
+      "backWidthMm": 425,
+      "ok": true,
+      "checksPass": 111,
+      "checksTotal": 111
+    }
+  ]
+}

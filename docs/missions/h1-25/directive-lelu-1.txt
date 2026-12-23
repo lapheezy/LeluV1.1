@@ -1,0 +1,38 @@
+OBJECTIVE — one exported function, and one test that can fail.
+
+Files you may create or change, and no others:
+  plugins/labEngine.ts            add the function; change nothing else in it
+  tests/labEngineMarkers.test.ts  a new file
+
+Every step you plan must name one of those two paths as its `target`, copied exactly.
+
+1. Read plugins/labEngine.ts. `markerHits(files: string[], root: string)` already exists there and
+   returns one entry per scanned file that contains markers, each entry `{ file, count }`.
+
+2. Add the new function directly after markerHits, with EXACTLY this signature and return shape:
+
+     export function markerTotals(files: string[], root: string): { files: number; markers: number }
+
+   - `files`   = how many entries `markerHits` returned.
+   - `markers` = the sum of those entries' `count` values.
+   - It MUST reuse `markerHits`. It must not read a file itself and must not scan a directory itself.
+
+3. tests/labEngineMarkers.test.ts must contain ONE test that uses a REAL, NON-EMPTY fixture:
+   - create a temporary directory (node:fs `mkdtempSync` with node:os `tmpdir`);
+   - write `a.ts` containing exactly two technical-debt markers;
+   - write `b.ts` containing none;
+   - write `c.md` containing one marker (`.md` is not a scanned extension);
+   - call `markerTotals(["a.ts", "b.ts", "c.md"], root)` and assert the result deep-equals
+     `{ files: 1, markers: 2 }` — count those numbers from the fixture yourself, not from the
+     function's output;
+   - delete the temporary directory in a `finally`.
+   An empty-input test on its own is not accepted: it passes even when the summation is wrong.
+   The advisor will then break the summation on purpose and run your test; it must go red.
+
+4. Do not delete, skip or weaken any existing test, and do not re-indent or reformat any existing
+   line of plugins/labEngine.ts.
+
+ACCEPTANCE — both must be shown, not asserted:
+  ./node_modules/.bin/tsc -p tsconfig.node.json --noEmit                     → exit 0
+  ./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs \
+      --test --test-concurrency=1 tests/labEngineMarkers.test.ts            → pass

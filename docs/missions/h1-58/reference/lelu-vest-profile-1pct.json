@@ -1,0 +1,517 @@
+{
+ "source": "reference/lelu-vest-sheet.png",
+ "box": [
+  618,
+  1296,
+  1242,
+  2121
+ ],
+ "height_px": 824,
+ "widths": [
+  {
+   "height_pct": 0,
+   "width_px": 15,
+   "width_over_height": 0.0182
+  },
+  {
+   "height_pct": 1,
+   "width_px": 24,
+   "width_over_height": 0.0291
+  },
+  {
+   "height_pct": 2,
+   "width_px": 51,
+   "width_over_height": 0.0619
+  },
+  {
+   "height_pct": 3,
+   "width_px": 78,
+   "width_over_height": 0.0947
+  },
+  {
+   "height_pct": 4,
+   "width_px": 450,
+   "width_over_height": 0.5461
+  },
+  {
+   "height_pct": 5,
+   "width_px": 471,
+   "width_over_height": 0.5716
+  },
+  {
+   "height_pct": 6,
+   "width_px": 468,
+   "width_over_height": 0.568
+  },
+  {
+   "height_pct": 7,
+   "width_px": 462,
+   "width_over_height": 0.5607
+  },
+  {
+   "height_pct": 8,
+   "width_px": 462,
+   "width_over_height": 0.5607
+  },
+  {
+   "height_pct": 9,
+   "width_px": 468,
+   "width_over_height": 0.568
+  },
+  {
+   "height_pct": 10,
+   "width_px": 495,
+   "width_over_height": 0.6007
+  },
+  {
+   "height_pct": 11,
+   "width_px": 507,
+   "width_over_height": 0.6153
+  },
+  {
+   "height_pct": 12,
+   "width_px": 534,
+   "width_over_height": 0.6481
+  },
+  {
+   "height_pct": 13,
+   "width_px": 534,
+   "width_over_height": 0.6481
+  },
+  {
+   "height_pct": 14,
+   "width_px": 537,
+   "width_over_height": 0.6517
+  },
+  {
+   "height_pct": 15,
+   "width_px": 534,
+   "width_over_height": 0.6481
+  },
+  {
+   "height_pct": 16,
+   "width_px": 534,
+   "width_over_height": 0.6481
+  },
+  {
+   "height_pct": 17,
+   "width_px": 534,
+   "width_over_height": 0.6481
+  },
+  {
+   "height_pct": 18,
+   "width_px": 537,
+   "width_over_height": 0.6517
+  },
+  {
+   "height_pct": 19,
+   "width_px": 537,
+   "width_over_height": 0.6517
+  },
+  {
+   "height_pct": 20,
+   "width_px": 540,
+   "width_over_height": 0.6553
+  },
+  {
+   "height_pct": 21,
+   "width_px": 540,
+   "width_over_height": 0.6553
+  },
+  {
+   "height_pct": 22,
+   "width_px": 543,
+   "width_over_height": 0.659
+  },
+  {
+   "height_pct": 23,
+   "width_px": 546,
+   "width_over_height": 0.6626
+  },
+  {
+   "height_pct": 24,
+   "width_px": 549,
+   "width_over_height": 0.6663
+  },
+  {
+   "height_pct": 25,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 26,
+   "width_px": 555,
+   "width_over_height": 0.6735
+  },
+  {
+   "height_pct": 27,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 28,
+   "width_px": 567,
+   "width_over_height": 0.6881
+  },
+  {
+   "height_pct": 29,
+   "width_px": 567,
+   "width_over_height": 0.6881
+  },
+  {
+   "height_pct": 30,
+   "width_px": 576,
+   "width_over_height": 0.699
+  },
+  {
+   "height_pct": 31,
+   "width_px": 579,
+   "width_over_height": 0.7027
+  },
+  {
+   "height_pct": 32,
+   "width_px": 582,
+   "width_over_height": 0.7063
+  },
+  {
+   "height_pct": 33,
+   "width_px": 582,
+   "width_over_height": 0.7063
+  },
+  {
+   "height_pct": 34,
+   "width_px": 582,
+   "width_over_height": 0.7063
+  },
+  {
+   "height_pct": 35,
+   "width_px": 582,
+   "width_over_height": 0.7063
+  },
+  {
+   "height_pct": 36,
+   "width_px": 582,
+   "width_over_height": 0.7063
+  },
+  {
+   "height_pct": 37,
+   "width_px": 570,
+   "width_over_height": 0.6917
+  },
+  {
+   "height_pct": 38,
+   "width_px": 570,
+   "width_over_height": 0.6917
+  },
+  {
+   "height_pct": 39,
+   "width_px": 570,
+   "width_over_height": 0.6917
+  },
+  {
+   "height_pct": 40,
+   "width_px": 570,
+   "width_over_height": 0.6917
+  },
+  {
+   "height_pct": 41,
+   "width_px": 471,
+   "width_over_height": 0.5716
+  },
+  {
+   "height_pct": 42,
+   "width_px": 573,
+   "width_over_height": 0.6954
+  },
+  {
+   "height_pct": 43,
+   "width_px": 570,
+   "width_over_height": 0.6917
+  },
+  {
+   "height_pct": 44,
+   "width_px": 564,
+   "width_over_height": 0.6845
+  },
+  {
+   "height_pct": 45,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 46,
+   "width_px": 561,
+   "width_over_height": 0.6808
+  },
+  {
+   "height_pct": 47,
+   "width_px": 561,
+   "width_over_height": 0.6808
+  },
+  {
+   "height_pct": 48,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 49,
+   "width_px": 555,
+   "width_over_height": 0.6735
+  },
+  {
+   "height_pct": 50,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 51,
+   "width_px": 561,
+   "width_over_height": 0.6808
+  },
+  {
+   "height_pct": 52,
+   "width_px": 561,
+   "width_over_height": 0.6808
+  },
+  {
+   "height_pct": 53,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 54,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 55,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 56,
+   "width_px": 561,
+   "width_over_height": 0.6808
+  },
+  {
+   "height_pct": 57,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 58,
+   "width_px": 555,
+   "width_over_height": 0.6735
+  },
+  {
+   "height_pct": 59,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 60,
+   "width_px": 549,
+   "width_over_height": 0.6663
+  },
+  {
+   "height_pct": 61,
+   "width_px": 549,
+   "width_over_height": 0.6663
+  },
+  {
+   "height_pct": 62,
+   "width_px": 546,
+   "width_over_height": 0.6626
+  },
+  {
+   "height_pct": 63,
+   "width_px": 549,
+   "width_over_height": 0.6663
+  },
+  {
+   "height_pct": 64,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 65,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 66,
+   "width_px": 546,
+   "width_over_height": 0.6626
+  },
+  {
+   "height_pct": 67,
+   "width_px": 504,
+   "width_over_height": 0.6117
+  },
+  {
+   "height_pct": 68,
+   "width_px": 498,
+   "width_over_height": 0.6044
+  },
+  {
+   "height_pct": 69,
+   "width_px": 489,
+   "width_over_height": 0.5934
+  },
+  {
+   "height_pct": 70,
+   "width_px": 486,
+   "width_over_height": 0.5898
+  },
+  {
+   "height_pct": 71,
+   "width_px": 444,
+   "width_over_height": 0.5388
+  },
+  {
+   "height_pct": 72,
+   "width_px": 444,
+   "width_over_height": 0.5388
+  },
+  {
+   "height_pct": 73,
+   "width_px": 441,
+   "width_over_height": 0.5352
+  },
+  {
+   "height_pct": 74,
+   "width_px": 444,
+   "width_over_height": 0.5388
+  },
+  {
+   "height_pct": 75,
+   "width_px": 444,
+   "width_over_height": 0.5388
+  },
+  {
+   "height_pct": 76,
+   "width_px": 447,
+   "width_over_height": 0.5425
+  },
+  {
+   "height_pct": 77,
+   "width_px": 453,
+   "width_over_height": 0.5498
+  },
+  {
+   "height_pct": 78,
+   "width_px": 456,
+   "width_over_height": 0.5534
+  },
+  {
+   "height_pct": 79,
+   "width_px": 507,
+   "width_over_height": 0.6153
+  },
+  {
+   "height_pct": 80,
+   "width_px": 543,
+   "width_over_height": 0.659
+  },
+  {
+   "height_pct": 81,
+   "width_px": 546,
+   "width_over_height": 0.6626
+  },
+  {
+   "height_pct": 82,
+   "width_px": 555,
+   "width_over_height": 0.6735
+  },
+  {
+   "height_pct": 83,
+   "width_px": 555,
+   "width_over_height": 0.6735
+  },
+  {
+   "height_pct": 84,
+   "width_px": 555,
+   "width_over_height": 0.6735
+  },
+  {
+   "height_pct": 85,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 86,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 87,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 88,
+   "width_px": 555,
+   "width_over_height": 0.6735
+  },
+  {
+   "height_pct": 89,
+   "width_px": 498,
+   "width_over_height": 0.6044
+  },
+  {
+   "height_pct": 90,
+   "width_px": 504,
+   "width_over_height": 0.6117
+  },
+  {
+   "height_pct": 91,
+   "width_px": 507,
+   "width_over_height": 0.6153
+  },
+  {
+   "height_pct": 92,
+   "width_px": 513,
+   "width_over_height": 0.6226
+  },
+  {
+   "height_pct": 93,
+   "width_px": 516,
+   "width_over_height": 0.6262
+  },
+  {
+   "height_pct": 94,
+   "width_px": 516,
+   "width_over_height": 0.6262
+  },
+  {
+   "height_pct": 95,
+   "width_px": 510,
+   "width_over_height": 0.6189
+  },
+  {
+   "height_pct": 96,
+   "width_px": 504,
+   "width_over_height": 0.6117
+  },
+  {
+   "height_pct": 97,
+   "width_px": 87,
+   "width_over_height": 0.1056
+  },
+  {
+   "height_pct": 98,
+   "width_px": 36,
+   "width_over_height": 0.0437
+  },
+  {
+   "height_pct": 99,
+   "width_px": 30,
+   "width_over_height": 0.0364
+  },
+  {
+   "height_pct": 100,
+   "width_px": 21,
+   "width_over_height": 0.0255
+  }
+ ]
+}

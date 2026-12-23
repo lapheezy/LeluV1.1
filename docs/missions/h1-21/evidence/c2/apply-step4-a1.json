@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-06T00:30:57.629Z",
+ "principal": {
+  "previousScope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "wasInstalled": true,
+  "revoked": true,
+  "scope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "issuedBy": "owner:h1-21-independent-engineering"
+ },
+ "runId": "internal-mxb3tm83-hbpn05",
+ "outcome": {
+  "ok": true,
+  "runId": "internal-mxb3tm83-hbpn05",
+  "detail": "Applied 2 file(s) from run internal-mxb3tm83-hbpn05 and read each one back: src/core/engineering/SandboxFS.ts, tests/sandboxFS.analyze.test.ts. Backups are in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxb3tm83-hbpn05.",
+  "applied": [
+   "src/core/engineering/SandboxFS.ts",
+   "tests/sandboxFS.analyze.test.ts"
+  ],
+  "hashes": {
+   "src/core/engineering/SandboxFS.ts": "8092dd0f6868d4084bd23567bd35aa094cbb1f135f1c7e0c001298b6708c362f",
+   "tests/sandboxFS.analyze.test.ts": "c6b11e883edd8320be7f8ed45fcbfba4d7ff85efcb5d75abc4a111f65749f6bb"
+  },
+  "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxb3tm83-hbpn05",
+  "rolledBack": false
+ }
+}
