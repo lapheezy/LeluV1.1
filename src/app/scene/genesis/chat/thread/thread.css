@@ -38,12 +38,13 @@
 @keyframes ts-drift { to { transform: translate3d(-420px, -210px, 0); } }
 
 /* ---------------------------------------------------- immersive frame */
-[data-lelu-module-window]:has(.lst-root[data-stage="thread"][data-immersive="true"]) {
+/* Immersive (full screen) only when the thread is the one window; in Split/Tile/Stack it keeps its slot. */
+html:not([data-lelu-multi-window="true"]) [data-lelu-module-window]:has(.lst-root[data-stage="thread"][data-immersive="true"]) {
   position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important;
   width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important;
   transform: none !important; border-radius: 0 !important; border: 0 !important; box-shadow: none !important; z-index: 490 !important;
 }
-[data-lelu-module-window]:has(.lst-root[data-stage="thread"][data-immersive="true"]) > :first-child:not([data-lelu-module-content]) { display: none !important; }
+html:not([data-lelu-multi-window="true"]) [data-lelu-module-window]:has(.lst-root[data-stage="thread"][data-immersive="true"]) > :first-child:not([data-lelu-module-content]) { display: none !important; }
 .lst-root[data-stage="thread"][data-immersive="true"] { background: #05031a; }
 .lst-root[data-stage="thread"][data-immersive="true"]:not([data-show-tabs="true"]) > .lst-bar { display: none; }
 .lst-root[data-stage="thread"] .lst-stage { padding: 0 !important; }

@@ -1047,6 +1047,18 @@ export default function GenesisModuleHost({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [floatKey, viewport.width, viewport.height, steward.mode, steward.focusId, steward.focusIds, steward.needs, universeOpen, layoutVersion]);
+  /*
+   * Several windows sharing the screen (Split / Tile / Stack): an immersive thread (Freestyle…) must stay in
+   * its own window instead of taking the whole screen over the others (measured on a phone: the Freestyle
+   * window was placed at 390×346 but its immersive rule drew it 390×844, under Notifications).
+   */
+  const multiWindow = floating.length > 1 && (plan.layout === "split" || plan.layout === "tile" || plan.layout === "stack" || plan.layout === "focus");
+  useEffect(() => {
+    const root = document.documentElement;
+    if (multiWindow) root.dataset.leluMultiWindow = "true";
+    else delete root.dataset.leluMultiWindow;
+    return () => { delete root.dataset.leluMultiWindow; };
+  }, [multiWindow]);
   lastPlacements.current = plan.placements;
 
   /* Record what the steward decided and why — visible proof, zero model calls. */
