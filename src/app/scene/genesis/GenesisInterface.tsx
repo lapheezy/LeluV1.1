@@ -110,6 +110,7 @@ const GenesisNotificationsPanel = lazy(() => import("./GenesisNotificationsPanel
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisVisualStudio = lazy(() => import("./GenesisVisualStudio"));
 // Code-split: this panel's chunk loads the first time it is opened.
+const GenesisProvidersPanel = lazy(() => import("./GenesisProvidersPanel"));
 const GenesisEarthCore = lazy(() => import("./GenesisEarthCore"));
 import GenesisCosmosPanel from "./GenesisCosmosPanel";
 import CreativeObjectsDock from "./cosmos/CreativeObjectsDock";
@@ -133,6 +134,7 @@ const GenesisEngineeringCommandPanel = lazy(() => import("./GenesisEngineeringCo
  */
 const MODULE_RENDERERS: ModuleRenderers = {
   reasoning: ({ onClose }) => <GenesisReasoningPanel onClose={onClose} />,
+  providers: ({ onClose }) => <GenesisProvidersPanel onClose={onClose} />,
   diagnostics: ({ onClose }) => <GenesisDiagnosticsPanel onClose={onClose} />,
   executive: ({ onClose }) => <GenesisExecutivePanel onClose={onClose} />,
   memory: ({ onClose }) => <GenesisMemoryPanel onClose={onClose} />,
@@ -475,8 +477,8 @@ export default function GenesisInterface() {
     // The real, currently-rendered panel set — module-hosted panels plus
     // the special-cased full-page surfaces below (chat/self-evolution/
     // cosmos aren't in MODULE_RENDERERS but do have a real mount). This
-    // is intentionally NOT the full GenesisPanel type union — "providers"
-    // and "workspaces" are type values with no renderer at all, so they
+    // is intentionally NOT the full GenesisPanel type union — "workspaces"
+    // is a type value with no renderer at all, so it
     // correctly stay unsupported rather than silently accepted.
     const supportedPanels = [...Object.keys(MODULE_RENDERERS), "chat", "self-evolution", "cosmos", "none"];
     const stewardHost = (): StewardHost => ({

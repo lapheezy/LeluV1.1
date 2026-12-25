@@ -152,6 +152,11 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 
 /* ---------- main ---------- */
 .lcu-main { grid-area: main; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+/* The Universe is a scrolling column. Its sections must keep their own height: as shrinkable flex items they
+   were squeezed to fit the phone, so the header's menu row was painted under the timeline panel and
+   scrolling never brought it back. Only the carousel wrapper may flex. */
+.lcu-main > * { flex-shrink: 0; }
+.lcu-main > .lcu-carousel-wrap { flex-shrink: 1; }
 .lcu-head { position: relative; display: flex; align-items: center; gap: 10px; min-height: 70px; }
 .lcu-menu { position: relative; z-index: 2; }
 .lcu-hero {
@@ -203,7 +208,7 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu-art[data-off="true"] { display: none; }
 .lcu-card-text { font-size: 12.5px; line-height: 1.35; color: var(--lcu-dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
 .lcu-card-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11.5px; color: var(--lcu-faint); }
-.lcu-card-new { align-items: center; justify-content: center; min-height: 150px; border-style: dashed; color: #f5d0fe; font-size: 14px; background: rgba(255, 255, 255, 0.03); }
+.lcu-card-new { display: flex !important; flex-direction: column; gap: 8px; align-items: center; justify-content: center; min-height: 150px; border-style: dashed; color: #f5d0fe; font-size: 14px; background: rgba(255, 255, 255, 0.03); }
 .lcu-unread { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f0abfc; color: #1a0430; font-weight: 700; font-size: 11px; display: grid; place-items: center; }
 .lcu-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 999px; background: rgba(167, 139, 250, 0.75); }
 .lcu-dot[data-state="working"] { background: var(--lcu-live); box-shadow: 0 0 8px var(--lcu-live); }

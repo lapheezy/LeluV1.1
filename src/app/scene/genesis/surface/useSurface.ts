@@ -26,6 +26,9 @@ export function useSurface(): Surface {
   const modules = Object.entries(state.modules)
     .filter(([id]) => id !== "chat")
     .filter(([id]) => id !== state.activeScene)
+    // Eagle Eye is the ONE 3D Earth with a control strip over it, not a window: it must not make a phone
+    // read "a workspace owns the screen" and unmount the planet it is drawn on.
+    .filter(([id]) => id !== "earth")
     .map(([, module]) => module);
   const openModuleCount = modules.filter((module) => module.presentation !== "closed").length;
   const visibleModuleCount = modules.filter((module) => module.presentation === "inline" || module.presentation === "expanded").length;
@@ -40,7 +43,7 @@ export function useSurface(): Surface {
   // it outranks the expanded chat (the chat floats above it instead).
   const systemEnvironmentActive = useVisual().state.interfaceFocus === "visual";
   return useMemo(
-    () => resolveSurface({ activePanel: state.activePanel, minimized: state.minimized, openModuleCount, visibleModuleCount, compact, chatExpanded, universeOwnsScreen, systemEnvironmentActive }),
+    () => resolveSurface({ activePanel: state.activePanel === "earth" ? "none" : state.activePanel, minimized: state.minimized, openModuleCount, visibleModuleCount, compact, chatExpanded, universeOwnsScreen, systemEnvironmentActive }),
     [state.activePanel, state.minimized, openModuleCount, visibleModuleCount, compact, chatExpanded, universeOwnsScreen, systemEnvironmentActive],
   );
 }

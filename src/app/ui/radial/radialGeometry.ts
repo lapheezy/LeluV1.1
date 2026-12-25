@@ -131,22 +131,27 @@ export function layoutRadial(input: RadialLayoutInput): RadialLayout {
     const y = anchor.y + Math.sin(angle) * r;
     return x - half >= margin && x + half <= viewport.width - margin && y - half >= margin && y + half <= viewport.height - margin;
   };
-  for (let r = radius; r <= maxRadius; r += 4) {
-    const arc = count > 1 ? step(r) * (count - 1) : 0;
-    if (arc > Math.PI * 1.5) continue;
-    for (let k = 0; k <= 36; k += 1) {
-      for (const sign of k === 0 ? [1] : [1, -1]) {
-        const centre = direction + sign * k * (Math.PI / 36);
-        const first = centre - arc / 2;
-        const angles = Array.from({ length: count }, (_, i) => (count === 1 ? centre : first + (arc * i) / (count - 1)));
-        if (angles.every((angle) => fitsAt(r, angle))) {
-          return {
-            radius: r,
-            direction: normalizeAngle(centre),
-            spread: arc,
-            fullCircle: false,
-            items: angles.map((angle) => place(anchor, r, normalizeAngle(angle), half, margin, viewport)),
-          };
+  // First look for a TIGHT fan (about a quarter turn, so the items read as one tidy arc beside the
+  // control); only when no radius gives one does the arc widen. Measured at 390x844: the smallest radius
+  // always won, so four items wrapped 160 degrees round the control and zigzagged down the screen edge.
+  for (const widest of [Math.PI * 0.55, Math.PI * 1.5]) {
+    for (let r = radius; r <= maxRadius; r += 4) {
+      const arc = count > 1 ? step(r) * (count - 1) : 0;
+      if (arc > widest) continue;
+      for (let k = 0; k <= 36; k += 1) {
+        for (const sign of k === 0 ? [1] : [1, -1]) {
+          const centre = direction + sign * k * (Math.PI / 36);
+          const first = centre - arc / 2;
+          const angles = Array.from({ length: count }, (_, i) => (count === 1 ? centre : first + (arc * i) / (count - 1)));
+          if (angles.every((angle) => fitsAt(r, angle))) {
+            return {
+              radius: r,
+              direction: normalizeAngle(centre),
+              spread: arc,
+              fullCircle: false,
+              items: angles.map((angle) => place(anchor, r, normalizeAngle(angle), half, margin, viewport)),
+            };
+          }
         }
       }
     }

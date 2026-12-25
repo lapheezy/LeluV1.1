@@ -117,6 +117,8 @@ interface FloatingWindowProps {
  * toggle, detach, close), all through the canonical module actions
  * in GenesisCore — the same actions LÉLU's structured tool calls use.
  */
+const EARTH_MODULE_ID = "earth";
+
 function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar }: FloatingWindowProps) {
   const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
   /* The active layout's design language: every window speaks it (WP03). */
@@ -1012,9 +1014,13 @@ export default function GenesisModuleHost({
   const entries = Object.entries(state.modules) as Array<[string, ModuleState]>;
   // Legacy detached state is still restored as the same inline module window;
   // it never gets a tab or an independent application surface.
+  // Eagle Eye is NOT a window: it is the ONE 3D Earth in the planet view with a thin control strip over
+  // it. A window put an opaque page between the viewer and the planet — the "separate browser".
+  const earthOpen = entries.some(([id, m]) => id === EARTH_MODULE_ID && (m.presentation === "inline" || m.presentation === "expanded"));
   const floating = entries.filter(([id, m]) =>
-    (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
+    id !== EARTH_MODULE_ID && (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
   );
+  const { closeModule: closeEarth } = useGenesisActions();
   // Minimized modules are still-running windows; the bar holds their tabs.
   // Counting them here is the P3 fix: a sole minimized window must not hide
   // the WorkspaceBar until another window opens.
@@ -1098,8 +1104,25 @@ export default function GenesisModuleHost({
     />
   );
 
+  const earthRender = renderers[EARTH_MODULE_ID];
   return (
     <>
+      {earthOpen && earthRender && !universeOpen ? (
+        <div
+          data-lelu-earth-hud
+          style={{ position: "fixed", left: 0, right: 0, height: 150, top: "calc(100dvh - 350px - env(safe-area-inset-bottom, 0px))", zIndex: zBase, pointerEvents: "none" }}
+        >
+          <Suspense fallback={null}>{earthRender({ onClose: () => closeEarth(EARTH_MODULE_ID) })}</Suspense>
+          <button
+            type="button"
+            aria-label="Close Eagle Eye"
+            onClick={() => closeEarth(EARTH_MODULE_ID)}
+            style={{ position: "absolute", right: 12, bottom: 4, zIndex: 30, pointerEvents: "auto", minHeight: 44, padding: "0 16px", borderRadius: 999, border: "1px solid rgba(103,232,249,0.5)", background: "rgba(2,8,23,0.88)", color: "#a5f3fc", font: "600 12px system-ui, sans-serif" }}
+          >
+            ✕ Eagle Eye
+          </button>
+        </div>
+      ) : null}
       {floating.map(([id, mod], index) => {
         const render = renderers[id] ?? resolve?.(id);
         if (!render) return null;

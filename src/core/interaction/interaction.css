@@ -310,6 +310,20 @@
 .lelu-radial-item:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.96); }
 .lelu-radial-item:disabled { opacity: 0.4; cursor: default; }
 
+/* Column layout (a dial at the top edge): the label sits beside its button, never under it. */
+.lelu-radial-layer[data-layout="column"] {
+  background: linear-gradient(90deg, rgba(8, 2, 22, 0.9), rgba(8, 2, 22, 0.78) 55%, rgba(8, 2, 22, 0.5));
+  pointer-events: none;
+}
+.lelu-radial-layer[data-layout="column"] .lelu-radial-caption { padding-right: 44px; padding-left: 14px; }
+.lelu-radial-layer[data-layout="column"] .lelu-radial-item-label {
+  top: 50%;
+  left: calc(100% + 10px);
+  transform: translateY(-50%);
+  max-width: 108px;
+  font-size: 12.5px;
+  text-align: left;
+}
 .lelu-radial-item-icon { display: grid; place-items: center; }
 .lelu-radial-item-icon svg { width: 22px; height: 22px; }
 .lelu-radial-item-label {

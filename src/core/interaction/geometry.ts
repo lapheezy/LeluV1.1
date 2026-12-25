@@ -164,7 +164,7 @@ export interface ArcPlacement {
 export function placeArcs(
   anchor: InteractionRect,
   viewport: InteractionSize,
-  options: { optionSize: number; inner: boolean[]; padding?: number; gap?: number },
+  options: { optionSize: number; inner: boolean[]; padding?: number; gap?: number; maxSingleRadius?: number },
 ): ArcPlacement {
   const padding = options.padding ?? 12;
   const size = options.optionSize;
@@ -220,10 +220,11 @@ export function placeArcs(
   // Prefer ONE arc for all the destinations, in their order: grow it until they fit (on a phone it grows
   // upward, into an arch). Only when no single arc can hold them do they split over several.
   {
+    const singleMax = Math.min(maxR, options.maxSingleRadius ?? maxR);
     let one = r;
-    while (capacity(one, radii.length) < outerIdx.length && one < maxR) one += 6;
-    if (capacity(Math.min(one, maxR), radii.length) >= outerIdx.length && outerIdx.length) {
-      outerRadii.push(Math.min(one, maxR));
+    while (capacity(one, radii.length) < outerIdx.length && one < singleMax) one += 6;
+    if (capacity(Math.min(one, singleMax), radii.length) >= outerIdx.length && outerIdx.length) {
+      outerRadii.push(Math.min(one, singleMax));
       caps.push(outerIdx.length);
       left = 0;
     }
@@ -275,4 +276,56 @@ export function placeArcs(
 /** A dial counts as bottom-anchored when its centre is in the lowest quarter of the screen. */
 export function isBottomAnchored(anchor: InteractionRect, viewport: InteractionSize): boolean {
   return centerOf(anchor).y > viewport.height * 0.75;
+}
+
+/** A dial counts as top-anchored when its centre is in the highest quarter of the screen. */
+export function isTopAnchored(anchor: InteractionRect, viewport: InteractionSize): boolean {
+  return centerOf(anchor).y < viewport.height * 0.25;
+}
+
+/**
+ * A dial at the TOP edge (the compass in a phone's top-left corner) opens a tidy COLUMN of options straight
+ * down from it, each label beside its button, in the order given.
+ *
+ * Measured (2026-12-25, 390x844 and 360x780): the old full circle was centred 140 px down the screen, its
+ * caption ran off the top edge and labels such as "Redo" and "Back" sat on top of each other; a mirrored
+ * fan scattered the options across the page. A column cannot overlap, reads in order, and fills a second
+ * column only when the first would run off the screen.
+ */
+export interface ColumnPlacement {
+  centerX: number;
+  centerY: number;
+  /** Offsets from (centerX, centerY), in option order. */
+  positions: Array<{ x: number; y: number }>;
+  rows: number;
+  columns: number;
+  /** Bottom of the lowest option, in viewport pixels (where a caption may start). */
+  bottom: number;
+  /** Width reserved for one column (button + label). */
+  columnWidth: number;
+}
+
+export function placeColumnFromTop(
+  anchor: InteractionRect,
+  viewport: InteractionSize,
+  options: { itemCount: number; optionSize: number; padding?: number; gap?: number },
+): ColumnPlacement {
+  const padding = options.padding ?? 12;
+  const size = options.optionSize;
+  const pitch = size + (options.gap ?? 14);
+  const columnWidth = Math.min(168, Math.max(size + 70, (viewport.width - 2 * padding) / 2));
+  const centre = centerOf(anchor);
+  const centerX = clamp(centre.x, padding + size / 2, viewport.width - padding - size / 2);
+  const centerY = centre.y;
+  const firstY = Math.max(anchor.height / 2, 8) + size / 2 + 12;
+  // Leave 88 px at the bottom for the caption.
+  const room = viewport.height - centerY - firstY - size / 2 - padding - 88;
+  const perColumn = Math.max(1, Math.floor(room / pitch) + 1);
+  const columns = Math.max(1, Math.ceil(options.itemCount / perColumn));
+  const rows = Math.min(options.itemCount, Math.ceil(options.itemCount / columns));
+  const positions = Array.from({ length: options.itemCount }, (_, index) => ({
+    x: Math.floor(index / rows) * columnWidth,
+    y: firstY + (index % rows) * pitch,
+  }));
+  return { centerX, centerY, positions, rows, columns, bottom: centerY + firstY + (rows - 1) * pitch + size / 2, columnWidth };
 }

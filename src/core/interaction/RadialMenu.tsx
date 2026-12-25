@@ -22,7 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { createPortal } from "react-dom";
 
 import { interactionState } from "./InteractionStateManager";
-import { currentViewport, placeRadial, radialOptionPositions, placeArcs, isBottomAnchored, type InteractionRect, type InteractionSize } from "./geometry";
+import { clamp, currentViewport, placeRadial, radialOptionPositions, placeArcs, placeColumnFromTop, isBottomAnchored, isTopAnchored, type InteractionRect, type InteractionSize } from "./geometry";
 import RadialMenuItem, { type RadialMenuItemSpec } from "./RadialMenuItem";
 import { INTERACTION_TOKENS } from "./tokens";
 
@@ -73,17 +73,24 @@ export default function RadialMenu({
   );
 
   // A dial at the bottom edge fans upward in arcs (geometry.placeArcs); anything else keeps the circle.
-  const arcs = useMemo(
-    () => (isBottomAnchored(anchor, viewport) ? placeArcs(anchor, viewport, { optionSize, inner: branch.items.map((i) => i.ring === "inner"), padding: INTERACTION_TOKENS.gap.edge }) : null),
-    [anchor, viewport, optionSize, branch.items],
+  // A dial at the top edge opens a column straight down from it, so nothing runs off the top of the screen.
+  const fromTop = isTopAnchored(anchor, viewport);
+  const arcs = useMemo(() => {
+    const arcOptions = { optionSize, inner: branch.items.map((i) => i.ring === "inner"), padding: INTERACTION_TOKENS.gap.edge };
+    if (isBottomAnchored(anchor, viewport)) return placeArcs(anchor, viewport, arcOptions);
+    return null;
+  }, [anchor, viewport, optionSize, branch.items]);
+  const column = useMemo(
+    () => (fromTop ? placeColumnFromTop(anchor, viewport, { itemCount: branch.items.length, optionSize, padding: INTERACTION_TOKENS.gap.edge }) : null),
+    [fromTop, anchor, viewport, branch.items.length, optionSize],
   );
   const circle = useMemo(
     () => radialOptionPositions(branch.items.length, placement.radius),
     [branch.items.length, placement.radius],
   );
-  const positions = arcs ? arcs.positions : circle;
-  const hubX = arcs ? arcs.centerX : placement.centerX;
-  const hubY = arcs ? arcs.centerY : placement.centerY;
+  const positions = column ? column.positions : arcs ? arcs.positions : circle;
+  const hubX = column ? column.centerX : arcs ? arcs.centerX : placement.centerX;
+  const hubY = column ? column.centerY : arcs ? arcs.centerY : placement.centerY;
   const outer = arcs ? arcs.rings[arcs.rings.length - 1]?.ry ?? placement.radius : placement.radius;
 
   useEffect(() => {
@@ -182,24 +189,28 @@ export default function RadialMenu({
     close();
   };
 
-  const captionTop = Math.max(
-    INTERACTION_TOKENS.gap.edge,
-    Math.min(
-      viewport.height - 44,
-      hubY - outer - optionSize / 2 - 38,
-    ),
-  );
+  // Above the ring for a ring that opens upward; below it for one that opens downward. Kept on screen
+  // sideways too: the caption is up to 260 px wide and the dial may sit in a corner.
+  const captionHalf = Math.min(260, viewport.width * 0.82) / 2;
+  const captionLeft = clamp(column || arcs ? hubX : placement.centerX, captionHalf + INTERACTION_TOKENS.gap.edge, viewport.width - captionHalf - INTERACTION_TOKENS.gap.edge);
+  const captionTop = column
+    ? Math.min(viewport.height - 12, column.bottom + 16 + 64)
+    : Math.max(
+        INTERACTION_TOKENS.gap.edge + 64,
+        Math.min(viewport.height - 44, hubY - outer - optionSize / 2 - 38),
+      );
 
   return createPortal(
     <div
       className="lelu-radial-layer"
       data-lelu-radial-menu={menu.id}
       data-menu-kind="radial"
+      data-layout={column ? "column" : arcs ? "arcs" : "circle"}
       ref={layerRef}
     >
       <div
         className="lelu-radial-caption"
-        style={{ left: placement.centerX, top: captionTop } as CSSProperties}
+        style={{ left: captionLeft, top: captionTop } as CSSProperties}
       >
         {/*
          * Dismissal lives at the top of the caption, never at the ring's
@@ -238,7 +249,7 @@ export default function RadialMenu({
         <span className="lelu-radial-hub-dot" />
       </div>
 
-      {(arcs ? arcs.rings : [{ rx: placement.radius, ry: placement.radius }]).map((r, i) => (
+      {(column ? [] : arcs ? arcs.rings : [{ rx: placement.radius, ry: placement.radius }]).map((r, i) => (
         <div
           key={i}
           className="lelu-radial-ring"
@@ -259,7 +270,7 @@ export default function RadialMenu({
         className="lelu-radial-items"
         role="menu"
         aria-label={branch.title}
-        data-layout={arcs ? "arcs" : "circle"}
+        data-layout={column ? "column" : arcs ? "arcs" : "circle"}
         style={{ left: hubX, top: hubY } as CSSProperties}
       >
         {branch.items.map((item, index) => {
