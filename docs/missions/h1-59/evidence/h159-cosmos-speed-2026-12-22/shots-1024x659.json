@@ -79,6 +79,48 @@
       "visible": true,
       "ccxLast": 0,
       "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "close-pendant": {
+      "label": "close-pendant closed",
+      "bounds": [
+        358,
+        142,
+        470,
+        344
+      ],
+      "width": 112,
+      "height": 202,
+      "band": {
+        "x0": 44,
+        "x1": 790,
+        "y0": 116,
+        "y1": 379.5
+      },
+      "problems": [],
+      "ok": true,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "close-vest": {
+      "label": "close-vest closed",
+      "bounds": [
+        290,
+        171,
+        479,
+        377
+      ],
+      "width": 189,
+      "height": 206,
+      "band": {
+        "x0": 44,
+        "x1": 790,
+        "y0": 116,
+        "y1": 379.5
+      },
+      "problems": [],
+      "ok": true,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
     }
   },
   "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z",
@@ -86,6 +128,5 @@
     "pendant": "Done locally on the Cosmos scene — no model involved: put the P222 pendant into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_1 “H1-59 P222 pendant” · 8 parts · at [-0.6, 0.4, 2.1] · scale 1.55 · moving sp",
     "vest": "Done locally on the Cosmos scene — no model involved: put the D103 vest into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_2 “H1-59 D103 vest” · 1 parts · at [0.6, -0.1, 2.1] · scale 1.28 · moving spin — l"
   },
-  "errors": [],
-  "note": "close-pendant and close-vest at 1024x659 are not taken yet"
+  "errors": []
 }
