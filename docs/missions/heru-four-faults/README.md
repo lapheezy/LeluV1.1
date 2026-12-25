@@ -1,8 +1,13 @@
-# Four faults Heru hit on iPhone Safari (2026-12-25)
+# Four faults Heru hit on iPhone Safari — proof shots (retaken 2026-12-25)
 
-Captured at 390x844 and 360x780 (touch input, mobile viewport, software WebGL reporting as a phone GPU).
-`before-*` pictures are main before the fixes; `fault*-fixed-*` are after.
-- fault1: Settings > API Status had no panel registered, so nothing opened and no API was called. Now opens a panel that calls /api/env-check and /api/provider-health.
-- fault2: .lcu-main children were shrinkable flex items, so the header menu row was squeezed under the timeline panel. Now they keep their height and the column scrolls.
-- fault3: Eagle Eye opened as an opaque window, and its open made the phone surface unmount the planet. Now it is a thin strip over the one 3D Earth; live layers are drawn on that Earth.
-- fault4: the top-left dial ring (core/interaction) now opens an ordered column; the shared radial caption is kept on screen and its fan is tighter.
+Every picture here carries the stamp `LÉLU adf0175 · main · production · built 2026-12-25 22:14Z`:
+built with `vite build` from a clean checkout of main at `adf0175` (no uncommitted files, branch `main`),
+served with `vite preview`. Taken at 390x844 and 360x780, touch input, phone viewport. (Software WebGL that
+reports a phone GPU; the microphone error is real: this machine has no microphone.)
+
+- `fault1-api-status-*`: API Status opens and names every provider with no key and the variable to set.
+- `fault2-chat-universe-*`: no floating microphone box; the notice is a row inside the composer, below the
+  list and the New Chat card. `-scrolled-`: the page scrolls freely. `-after-tool-window-left-open-`: a tool
+  window left open no longer paints its bar over the Universe.
+- `fault3-eagle-eye-on-3d-earth-*`: Eagle Eye is the one 3D Earth with markers, planes and ships; no window.
+- `fault4-dial-ordered-column-*`: the dial opens an ordered column; its caption ends above the composer.
