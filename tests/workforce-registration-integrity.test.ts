@@ -40,6 +40,7 @@ import { registerNeuralTools } from "../src/core/neural/NeuralTools";
 import { registerPerformanceTools } from "../src/core/performance/PerformanceTools";
 import { registerThemeTools } from "../src/core/worlds/ThemeTools";
 import { registerWorkspaceFormatTools } from "../src/core/workspace/WorkspaceFormatTools";
+import { registerThreadVariantTools } from "../src/core/thread/ThreadVariantTools";
 
 // registerSelfTools starts a 10-minute refresh timer; stop it so the run can exit.
 after(() => SelfChangeAwareness.getInstance().stop());
@@ -71,6 +72,7 @@ const REGISTRARS: Array<[string, () => void]> = [
   ["performance", registerPerformanceTools],
   ["theme", registerThemeTools],
   ["workspace-format", registerWorkspaceFormatTools],
+  ["thread-variant", registerThreadVariantTools],
 ];
 
 test("re-registrations never lower a tool's risk level or swap one registrar's tool for another's", () => {

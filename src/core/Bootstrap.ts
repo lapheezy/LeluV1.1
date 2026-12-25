@@ -42,6 +42,7 @@ import { registerNeuralTools } from "./neural/NeuralTools";
 import { registerPerformanceTools } from "./performance/PerformanceTools";
 import { registerThemeTools } from "./worlds/ThemeTools";
 import { registerWorkspaceFormatTools } from "./workspace/WorkspaceFormatTools";
+import { registerThreadVariantTools } from "./thread/ThreadVariantTools";
 import { registerSelfTools } from "./cognition/SelfTools";
 import { registerAsreTools } from "./asre/AsreTools";
 import { registerFoundryTools } from "./asre/foundry/FoundryTools";
@@ -243,6 +244,7 @@ export default class Bootstrap {
       registerPerformanceTools();
       registerThemeTools();
       registerWorkspaceFormatTools();
+      registerThreadVariantTools();
       // She corrects stale self-development proposals at every start (owner: "why is LÉLU not updating
       // and correcting it"): anything no longer true against the capability registry is closed, with why.
       void import("./selfdev/SelfDevelopmentEngine").then((m) => { try { m.default.getInstance().reconcile(); } catch { /* non-fatal */ } }).catch(() => undefined);

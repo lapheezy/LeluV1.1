@@ -26,6 +26,7 @@
 
 import { themeIn, PRIMARY as PRIMARY_THEME } from "../../worlds/cosmosTheme";
 import { formatIn } from "../../workspace/briefing";
+import { variantIn } from "../../thread/ThreadVariantTools";
 import { compileCreativeObjectPlan } from "../../couture/intents";
 import { getCreativeSelection } from "../../couture/selection";
 import CreativeObjects from "../../couture/objects";
@@ -256,6 +257,15 @@ export function compileDirect(prompt: string, options: { referentId?: string | n
   // borderless output", "check chat, Neural Map and browser integration", "find the broken interactions" run
   // her real diagnostics directly, so a run exists before anything is said about it.
   if (has(/\b(diagnos(?:e|tic|tics)|self-?test|validate|run (?:the )?(?:\w+ )?tests?|test (?:all|every)|find (?:the )?broken|health ?check|check\b.{0,60}\b(?:integration|interactions?|persistence|borderless))\b/i, t) && has(/\b(diagnos|freestyle|borderless|chat|neural map|browser|integration|cosmos|persistence|interactions?|tests?|outputs?)\b/i, t)) return nl("diagnostics", t);
+  // Thread style (owner, by voice too): "switch to freestyle", "show this chat as a ribbon thread",
+  // "go to the liquid workspace view", "chat and browser please" (a short reply naming a style counts; a
+  // longer sentence needs a verb, so "add a ribbon to the dress" stays fashion). Before the workspace format rule.
+  {
+    const variant = variantIn(t);
+    const asked = /\b(switch|change|turn|show|use|go|make|put|open|set|try|view|display|want|give)\b|\b(style|mode|variant|view|layout)\b/i.test(t) || t.trim().split(/\s+/).length <= 5;
+    const creating = /\b(create|new|design|invent)\b.{0,30}\bvariant\b/i.test(t);
+    if (variant && asked && !creating) return nl("threadvariant", t);
+  }
   // Her workspace's format (owner): "arrange my workspace as a card table", "show my workspace in the retro terminal format".
   {
     const fmt = formatIn(t);
@@ -728,6 +738,9 @@ function compileCommand(cmd: string, rest: string): DirectPlan | null {
       return { explicit, summary: `editable Excalidraw sketch of “${subject}”`, steps: [
         { tool: "studio.create", label: "sketch", args: { kind: "drawing", title: `Sketch — ${titleCase(subject)}`, scene: { elements: sketchElements(subject) } } },
       ] };
+    }
+    case "threadvariant": {
+      return { explicit, summary: "thread style", steps: [{ tool: "thread.variant", label: "thread style", args: { variant: variantIn(rest) ?? rest } }] };
     }
     case "wsformat": {
       return { explicit, summary: "workspace format", steps: [{ tool: "workspace.format", label: "workspace format", args: { format: formatIn(rest) ?? rest } }] };

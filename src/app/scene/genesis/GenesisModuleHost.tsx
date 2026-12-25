@@ -23,6 +23,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
+import { chatWindowId } from "./GenesisCore";
 import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
 import WorkspaceBar from "./layout/WorkspaceBar";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
@@ -998,6 +999,22 @@ export default function GenesisModuleHost({
   const steward = useSyncExternalStore(WorkspaceStewardStore.subscribe, WorkspaceStewardStore.get, WorkspaceStewardStore.get);
   const layoutVersion = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
   const lastPlacements = useRef<Record<string, StewardPlacement>>({});
+  // thread.variant (asked in words or by voice): the conversation's window opens on its thread view, so the
+  // style she switched to is on screen, wherever the request came from (the Cosmos chat box included).
+  const hostActions = useGenesisActions();
+  useEffect(() => {
+    const open = (e: Event) => {
+      const cid = (e as CustomEvent<{ conversationId?: string }>).detail?.conversationId;
+      if (!cid) return;
+      const id = chatWindowId(cid);
+      const m = state.modules[id];
+      if (!m) hostActions.openModule(id);
+      if (!m || m.presentation === "minimized" || m.presentation === "closed") hostActions.setModulePresentation(id, "inline");
+      hostActions.raiseModule(id);
+    };
+    window.addEventListener("lelu-thread-variant", open);
+    return () => window.removeEventListener("lelu-thread-variant", open);
+  }, [state.modules, hostActions]);
 
   const entries = Object.entries(state.modules) as Array<[string, ModuleState]>;
   // Legacy detached state is still restored as the same inline module window;
