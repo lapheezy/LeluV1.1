@@ -42,58 +42,33 @@
 
 import KvStore from "../storage/KvStore";
 import MediatedStore from "../persistence/MediatedStore";
+import {
+  createInternalEngineeringPrincipalRecord,
+  INTERNAL_ENGINEERING_PRINCIPAL_KEY,
+  isInternalEngineeringPrincipalRecord as isValid,
+  principalCoversPath,
+  type InternalEngineeringPrincipalRecord,
+} from "./InternalEngineeringScope";
 
-export const INTERNAL_ENGINEERING_PRINCIPAL_KEY = "lelu.engineering.principal.v1";
-export const INTERNAL_ENGINEERING_PRINCIPAL_ID = "lelu:internal-engineering";
-
-/** Exactly the acts this principal may perform. */
-export const INTERNAL_ENGINEERING_CAPABILITIES = Object.freeze([
-  "engineering.read",
-  "engineering.write",
-  "engineering.test",
-  "engineering.apply",
-] as const);
-
-/** Recorded so the limit is data, not a comment someone can drift from. */
-export const INTERNAL_ENGINEERING_EXCLUSIONS = Object.freeze([
-  "owner.l5.consequential",
-  "human.approval",
-  "secrets",
-  "unrelated-accounts",
-  "financial-assets",
-  "external-systems",
-] as const);
-
-export interface InternalEngineeringPrincipalRecord {
-  readonly principalId: string;
-  readonly kind: "internal-engineering";
-  readonly capabilities: readonly string[];
-  readonly exclusions: readonly string[];
-  readonly issuedAt: number;
-  readonly issuedBy: string;
-  readonly scope: {
-    readonly project: "own-repository";
-    /** Path prefixes this principal may write. */
-    readonly paths: readonly string[];
-  };
-}
+/*
+ * The record shape and the path rule live in `InternalEngineeringScope`, which
+ * imports nothing. The server's apply path imports the same file and reads the
+ * same record, so there is one scope rule in LÉLU, not two. H1.21H.
+ */
+export {
+  INTERNAL_ENGINEERING_CAPABILITIES,
+  INTERNAL_ENGINEERING_EXCLUSIONS,
+  INTERNAL_ENGINEERING_PRINCIPAL_ID,
+  INTERNAL_ENGINEERING_PRINCIPAL_KEY,
+  isInternalEngineeringPrincipalRecord,
+  principalCoversPath,
+  type InternalEngineeringPrincipalRecord,
+} from "./InternalEngineeringScope";
 
 export interface InstallOptions {
   issuedBy?: string;
   paths?: string[];
   now?: number;
-}
-
-function isValid(value: unknown): value is InternalEngineeringPrincipalRecord {
-  if (!value || typeof value !== "object") return false;
-  const record = value as Partial<InternalEngineeringPrincipalRecord>;
-  return (
-    record.principalId === INTERNAL_ENGINEERING_PRINCIPAL_ID &&
-    record.kind === "internal-engineering" &&
-    Array.isArray(record.capabilities) &&
-    record.capabilities.includes("engineering.apply") &&
-    Array.isArray(record.scope?.paths ?? null)
-  );
 }
 
 export default class InternalEngineeringPrincipal {
@@ -159,18 +134,7 @@ export default class InternalEngineeringPrincipal {
   public install(options: InstallOptions = {}): InternalEngineeringPrincipalRecord {
     const existing = this.current();
     if (existing) return existing;
-    const record: InternalEngineeringPrincipalRecord = Object.freeze({
-      principalId: INTERNAL_ENGINEERING_PRINCIPAL_ID,
-      kind: "internal-engineering",
-      capabilities: INTERNAL_ENGINEERING_CAPABILITIES,
-      exclusions: INTERNAL_ENGINEERING_EXCLUSIONS,
-      issuedAt: options.now ?? Date.now(),
-      issuedBy: options.issuedBy ?? "owner:capability-test-phase",
-      scope: Object.freeze({
-        project: "own-repository",
-        paths: Object.freeze([...(options.paths ?? ["src/", "tests/", "plugins/", "scripts/", "docs/"])]),
-      }),
-    });
+    const record = createInternalEngineeringPrincipalRecord(options);
     if (!this.write(record)) {
       // Refusing is the only honest answer: an authority that is only in
       // memory disappears on restart, which is the failure this principal
@@ -200,9 +164,7 @@ export default class InternalEngineeringPrincipal {
   public covers(path: string): boolean {
     const record = this.current();
     if (!record) return false;
-    const clean = path.replace(/^\.?\//, "");
-    if (clean.includes("..")) return false;
-    return record.scope.paths.some((prefix) => clean === prefix || clean.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`));
+    return principalCoversPath(record, path);
   }
 
   public revoke(): void {

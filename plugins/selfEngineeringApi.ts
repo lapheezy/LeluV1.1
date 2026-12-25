@@ -63,6 +63,16 @@ import { createReasoningRouter } from "../src/core/engineering/ReasoningRouter.t
 import type { EngineerAdapter } from "./engineerApi.ts";
 import { createIsolatedCopyFactory } from "./isolatedCopy.ts";
 import { loadEnvFilesIntoProcess } from "./loadEnvFiles.ts";
+import {
+  applyLaneUse,
+  chooseLane,
+  emptyLaneDay,
+  LANE_CANDIDATES,
+  refreshExpiredLimits,
+  renderLaneNote,
+  type LaneDay,
+  type LaneUse,
+} from "../src/core/engineering/LaneLedger.ts";
 
 interface Req {
   method?: string;
@@ -179,6 +189,37 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
     return { mode: "disabled" };
   };
 
+  /*
+   * THE DAY'S LANE LEDGER, KEYED BY MODEL (H1.21H parts 13 and 15).
+   *
+   * One provider is not one budget: one Groq model can be spent while another
+   * has its own day. The ledger is a JSON file per day and a note beside it,
+   * written under .lelu-runtime/ like every other record here. The workflow
+   * reports each lane use through a callback; the status route reads the day
+   * so the page can say which lane has room. Recording never stops a run.
+   */
+  const laneRoot = path.join(persistRoot, "lanes");
+  const laneFile = (day: string): string => path.join(laneRoot, `${day}.json`);
+  const today = (): string => new Date(now()).toISOString().slice(0, 10);
+  const readLaneDay = (day = today()): LaneDay => {
+    try {
+      const parsed = JSON.parse(readFileSync(laneFile(day), "utf8")) as LaneDay;
+      return parsed.day === day && parsed.lanes ? parsed : emptyLaneDay(day);
+    } catch {
+      return emptyLaneDay(day);
+    }
+  };
+  const writeLaneUse = (use: LaneUse): void => {
+    try {
+      const day = applyLaneUse(readLaneDay(use.day), use);
+      mkdirSync(laneRoot, { recursive: true });
+      writeFileSync(laneFile(use.day), `${JSON.stringify(day, null, 1)}\n`);
+      writeFileSync(path.join(laneRoot, `${use.day}.md`), renderLaneNote(day));
+    } catch {
+      /* A ledger fault is not a reason to lose her change. */
+    }
+  };
+
   function persistRun(run: InternalRunResult): string {
     mkdirSync(path.join(persistRoot, "runs"), { recursive: true });
     const file = path.join(persistRoot, "runs", `${run.runId}.json`);
@@ -238,11 +279,17 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               }
             }
             const groq = resolveProviderCredentials("groq");
+            /* Read-only: which lane the ledger says has room today. */
+            const laneDay = refreshExpiredLimits(readLaneDay(), now());
+            const laneChoice = chooseLane(laneDay, LANE_CANDIDATES, now());
             send(res, {
               ok: true,
               runtime: adapter.runtime,
               authority: mode.mode,
               developmentIdentity: localDevelopmentIdentityStatus(),
+              lane: laneChoice.ok
+                ? { ok: true, provider: laneChoice.provider, model: laneChoice.model, waitSeconds: 0 }
+                : { ok: false, provider: null, model: null, waitSeconds: laneChoice.waitSeconds },
               reasoning: {
                 provider: "groq",
                 // Names only: never the value, never its length.
@@ -318,7 +365,7 @@ export function createSelfEngineeringApi(options: SelfEngineeringApiOptions) {
               return;
             }
             const run = async (): Promise<InternalRunResult> =>
-              runInternalEngineering(objective, { copyFactory, reason, now });
+              runInternalEngineering(objective, { copyFactory, reason, now, lane: writeLaneUse });
             const result = queue.then(run, run);
             queue = result.catch(() => undefined);
             const finished = await result;
