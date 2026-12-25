@@ -139,8 +139,8 @@ async function closeUp(objectName, otherName, otherPos, pos, tag) {
   // Move the object into the clear band left of her companion if it is under her.
   for (let shiftPass = 0; shiftPass < 2; shiftPass++) {
     const comp = st.companion;
-    const right = comp ? Math.min(W - 12, comp.x - 8) : W - 12;
-    const left = 30;
+    const right = comp ? Math.min(W - 16, comp.x - 16) : W - 16;
+    const left = 44;
     const targetCx = (left + right) / 2;
     const cx = (b[0] + b[2]) / 2;
     if (Math.abs(cx - targetCx) < 12) break;
@@ -159,13 +159,12 @@ async function closeUp(objectName, otherName, otherPos, pos, tag) {
     const bottom = Math.min(pill ? pill.y - 8 : H - 16, bar ? bar.y - 8 : H - 16);
     const cy = (b[1] + b[3]) / 2, cx = (b[0] + b[2]) / 2;
     const w = b[2] - b[0], h = b[3] - b[1];
-    const right = comp ? Math.min(W - 12, comp.x - 8) : W - 12;
-    const left = 30;
+    const right = comp ? Math.min(W - 16, comp.x - 16) : W - 16;
+    const left = 44;
     const roomHalfW = Math.min(cx - left, right - cx);
     const roomHalfH = Math.min(cy - top, bottom - cy);
-    let k = 1;
-    if (w / 2 > roomHalfW) k = Math.min(k, (roomHalfW - 4) / (w / 2));
-    if (h / 2 > roomHalfH) k = Math.min(k, (roomHalfH - 4) / (h / 2));
+    // Fit with 12% room for the object's own spin, which widens its projected box.
+    let k = Math.min(1, (Math.max(1, roomHalfW - 6)) / ((w / 2) * 1.12), (Math.max(1, roomHalfH - 6)) / ((h / 2) * 1.12));
     log("fit", tag, "pass", pass, JSON.stringify({ b: b.map(Math.round), cx: Math.round(cx), cy: Math.round(cy), right: Math.round(right), bottom: Math.round(bottom), k: fmt(k), scale: fmt(st.frames[objectName]?.scale), comp: comp && [Math.round(comp.x), Math.round(comp.y), Math.round(comp.w), Math.round(comp.h)] }));
     if (k >= 0.999) break;
     const nextScale = fmt((st.frames[objectName]?.scale ?? 1) * k);
