@@ -405,3 +405,6 @@ html[data-lelu-universe="open"] [data-lelu-notifications] { display: none !impor
    second bar sat on top of the chat and scrolling went "under" it. Only conversation windows belong over
    the Universe; the others are hidden while it is open (still running, back when it closes). */
 html[data-lelu-universe="open"] [data-lelu-module-window]:not([data-lelu-module-window^="chat:"]):not([data-lelu-module-window^="artifact:"]):not([data-lelu-module-window^="atelier:"]) { display: none !important; }
+/* The phone workspace bar (tabs of tool windows) is the "other bar at the top": with no conversation window
+   open it only lists tool windows, which are hidden above, so it must not sit over the Universe. */
+html[data-lelu-universe="open"]:not(:has([data-lelu-module-window^="chat:"])) [data-phone-multi-bar] { display: none !important; }
