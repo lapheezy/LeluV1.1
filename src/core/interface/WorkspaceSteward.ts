@@ -219,7 +219,8 @@ function freeArrangementHolds(ws: StewardWindow[], a: Rect, viewport: { width: n
 }
 
 export function planWorkspace(input: StewardInput): StewardPlan {
-  const { viewport, mode } = input;
+  const { viewport } = input;
+  let mode = input.mode; // the phone auto-fit may change it (stack → tile when a column would squeeze a window)
   const ordered = [...input.windows].sort((x, y) => y.order - x.order); // top first
   const reasons: string[] = [];
   const placements: Record<string, StewardPlacement> = {};
@@ -264,7 +265,32 @@ export function planWorkspace(input: StewardInput): StewardPlan {
       const top2 = top + 52; // the window bar floats above them
       const H = viewport.height - top2 - 96, W = viewport.width, g = 4;
       const r = phoneRatio();
-      const set = mode === "split" ? lead.slice(0, 2) : mode === "stack" ? lead.slice(0, 3) : lead.slice(0, 4);
+      let set = mode === "split" ? lead.slice(0, 2) : mode === "stack" ? lead.slice(0, 3) : lead.slice(0, 4);
+      /*
+       * Auto-fit (owner, 2026-12-25: "if they don't fit make them fit … auto adjust it to fit iPhone always").
+       * A window never gets a slot narrower than it needs: a chat (Freestyle, Ribbon…) needs 300px, others
+       * what they measured. If side-by-side would squeeze one, the needy window goes full width on top and
+       * the rest share the row below (a pyramid); a needy window in a pyramid's bottom row moves to the top.
+       */
+      const need = (w: StewardWindow) => Math.max(w.neededWidth ?? 0, w.id.startsWith("chat:") ? 300 : 150);
+      if (mode === "stack") {
+        const col = (W - g * (set.length - 1)) / set.length;
+        const squeezed = set.filter((w) => need(w) > col);
+        if (squeezed.length) {
+          mode = set.length === 2 ? "split" : "tile";
+          set = [squeezed[0], ...set.filter((w) => w.id !== squeezed[0].id)];
+          reasons.push(`auto-fit: ${squeezed[0].label} needs ${need(squeezed[0])}px, a column is ${Math.round(col)}px — moved it full width on top`);
+        }
+      }
+      if (mode === "tile" && set.length >= 3) {
+        const bottomW = (W - g) / 2;
+        const needy = set.find((w, i) => i > 0 && need(w) > bottomW);
+        if (needy && need(set[0]) <= bottomW) {
+          set = [needy, ...set.filter((w) => w.id !== needy.id)];
+          reasons.push(`auto-fit: ${needy.label} needs ${need(needy)}px — moved it to the full-width top`);
+        }
+        if (set.length === 4 && set.filter((w) => need(w) > bottomW).length) set = set.slice(0, 3); // 2×2 would squeeze it: pyramid, 4th waits as a tab
+      }
       const rects: Rect[] = [];
       if (mode === "split") {
         const h1 = Math.round((H - g) * r);

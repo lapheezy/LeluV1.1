@@ -8,7 +8,7 @@
  * Motion animates the active tab and the layout switch.
  */
 
-import { useState, useSyncExternalStore, useEffect } from "react";
+import { useState, useSyncExternalStore, useEffect, useRef } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { useGenesisActions, useGenesisState } from "../GenesisCore";
 import WorkspaceStewardStore from "../../../../core/interface/WorkspaceStewardStore";
@@ -98,6 +98,7 @@ export default function WorkspaceBar({
               data-on={on}
               data-state={shown.includes(id) ? "shown" : minimized.includes(id) ? "minimized" : "tab"}
               className="lws-tab"
+              data-lelu-tab={id}
               onClick={() => go(id)}
               title={shown.includes(id) ? labelOf(id) : `${labelOf(id)} — still running; tap to bring it in`}
             >
@@ -148,6 +149,7 @@ export default function WorkspaceBar({
     return (
       <div className="lws lws-compact" data-lelu-workspace-bar="compact">
         <PhoneDivider onRatio={() => arrangeWorkspace(host, mode === "tile" ? "tile" : "split", [], "user")} />
+        <PhoneWindowGestures onExpand={(id) => arrangeWorkspace(host, mode === "stack" || mode === "tile" ? mode : "split", [id], "user")} onShowTab={go} />
         <button type="button" className="lws-icon" aria-label="Back to the Universe — windows keep running" onClick={() => { hideAll(); setUniverseOpen(true); }}>‹</button>
         {tabs}
         {/* M23: tap keeps the list; hold → slide → release picks a layout
@@ -186,6 +188,81 @@ export default function WorkspaceBar({
  * Phone: drag the line between stacked windows to resize them (owner, 2026-11-28). The handle is 44px
  * tall for a finger, sits on the boundary the steward laid out, and re-arranges live as it moves.
  */
+/*
+ * Phone windows (owner, 2026-12-25): "when one is too small or needs expanding she can auto expand them as we
+ * use or I click on it and it expands more or hold for expand preview of the tab".
+ *   - tap a window's title bar → it becomes the big one (top, 68% of the height); tap again → back to half
+ *   - start typing in a window shorter than 300px → it expands the same way (expands as you use it)
+ *   - hold a title bar or a window tab ~0.45s → a near-full-screen preview while held; let go → back
+ * Plain DOM listeners in the capture phase, so the title bar's drag and buttons keep working.
+ */
+const BIG = 0.68;
+function PhoneWindowGestures(props: { onExpand: (id: string) => void; onShowTab: (id: string) => void }) {
+  const cb = useRef(props);
+  cb.current = props;
+  useEffect(() => {
+    const onExpand = (id: string) => cb.current.onExpand(id);
+    const onShowTab = (id: string) => cb.current.onShowTab(id);
+    let timer: number | undefined, start: { x: number; y: number; id: string; peekEl: HTMLElement | null; tab: boolean } | null = null, peeked: HTMLElement | null = null;
+    const winOf = (id: string) => document.querySelector<HTMLElement>(`[data-lelu-module-window="${CSS.escape(id)}"]`);
+    const expand = (id: string) => {
+      const el = winOf(id);
+      const isBig = el && el.getBoundingClientRect().height > window.innerHeight * 0.5;
+      setPhoneRatio(isBig ? 0.5 : BIG);
+      onExpand(id);
+    };
+    const unpeek = () => { if (peeked) { delete peeked.dataset.leluPeek; peeked = null; document.documentElement.removeAttribute("data-lelu-peeking"); } };
+    const down = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      const chrome = t.closest<HTMLElement>("[data-lelu-module-chrome]");
+      const tab = t.closest<HTMLElement>("[data-lelu-tab]");
+      if (!chrome && !tab) return;
+      if (chrome && t.closest("button")) return; // the title bar's own buttons stay buttons
+      const id = chrome?.getAttribute("data-lelu-module-chrome") ?? tab!.getAttribute("data-lelu-tab")!;
+      start = { x: e.clientX, y: e.clientY, id, peekEl: null, tab: !!tab };
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!start) return;
+        const el = winOf(start.id);
+        if (!el) { onShowTab(start.id); return; } // a tab that waits off screen: bring it in first
+        el.dataset.leluPeek = "true"; peeked = el; start.peekEl = el;
+        document.documentElement.setAttribute("data-lelu-peeking", "true");
+        navigator.vibrate?.(10);
+      }, 450);
+    };
+    const move = (e: PointerEvent) => { if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) { window.clearTimeout(timer); if (!start.peekEl) start = null; } };
+    const up = (e: PointerEvent) => {
+      window.clearTimeout(timer);
+      if (start?.peekEl) { unpeek(); e.preventDefault(); e.stopPropagation(); }
+      else if (start && !start.tab) expand(start.id);
+      start = null;
+    };
+    const cancel = () => { window.clearTimeout(timer); unpeek(); start = null; };
+    // Expands as you use it: focusing a field in a short window makes that window the big one.
+    const focus = (e: FocusEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.matches?.("input, textarea, [contenteditable='true']")) return;
+      const win = t.closest<HTMLElement>("[data-lelu-module-window]");
+      const id = win?.getAttribute("data-lelu-module-window");
+      if (win && id && win.getBoundingClientRect().height < 300) { setPhoneRatio(BIG); onExpand(id); }
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointermove", move, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("focusin", focus, true);
+    return () => {
+      window.clearTimeout(timer); unpeek();
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointermove", move, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", cancel, true);
+      document.removeEventListener("focusin", focus, true);
+    };
+  }, []);
+  return null;
+}
+
 function PhoneDivider({ onRatio }: { onRatio: () => void }) {
   const [y, setY] = useState<number | null>(null);
   useEffect(() => {

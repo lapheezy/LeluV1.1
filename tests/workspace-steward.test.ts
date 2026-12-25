@@ -163,3 +163,18 @@ test("an over-wide measured need never collapses a split to one window", () => {
   });
   assert.deepEqual(Object.keys(plan.placements).sort(), ["browser", "chat:a"], "the named pair, not the most recent pair");
 });
+
+test("phone auto-fit: side by side never squeezes a chat below 300px; it goes full width on top", () => {
+  const plan = planWorkspace({ viewport: { width: 390, height: 844 }, mode: "stack", focusId: "settings", windows: [win("settings", 3), win("notifications", 2), win("chat:a", 1)] });
+  const chat = plan.placements["chat:a"];
+  assert.ok(chat, "the chat is placed, not left as a tab");
+  assert.ok(chat.rect.width >= 300, `chat width ${chat.rect.width}`);
+  assert.equal(chat.rect.y, Math.min(...Object.values(plan.placements).map((p) => p.rect.y)), "chat sits on top");
+  assert.ok(plan.reasons.some((r) => /auto-fit/.test(r)));
+  for (const p of Object.values(plan.placements)) assert.ok(p.rect.width >= 150, `${p.id} width ${p.rect.width}`);
+});
+
+test("phone auto-fit: a chat in a pyramid's bottom row moves to the top", () => {
+  const plan = planWorkspace({ viewport: { width: 390, height: 844 }, mode: "tile", focusId: "settings", windows: [win("settings", 3), win("chat:a", 2), win("notifications", 1)] });
+  assert.ok(plan.placements["chat:a"].rect.width >= 300);
+});

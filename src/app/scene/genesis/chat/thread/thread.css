@@ -494,3 +494,20 @@ html:has(.lst-root[data-stage="thread"][data-immersive="true"]) :is(.lcu, .lsn, 
 .dg-empty { opacity: .7; }
 [data-diag-flash="true"] { outline: 3px solid #fcd34d !important; outline-offset: 4px; transition: outline-color .3s; }
 @media (pointer: coarse) { .dg-bar button, .dg-drill, .dg-bar select { min-height: 44px; } }
+
+/* Variant tabs never shrink below their label (measured: "Raindrop" and "Liquid workspace" overlapped);
+   the row scrolls sideways instead, snapping tab by tab. */
+.tx-variants button { flex: 0 0 auto; }
+.tx-variants { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; max-width: 100%; }
+.tx-variants::-webkit-scrollbar { display: none; }
+.tx-variants button { scroll-snap-align: start; }
+.tx-row { min-width: 0; max-width: 100%; }
+
+/* Several windows on the screen: the thread header slims to one scrolling row of tabs and its buttons,
+   so the conversation keeps the space (the brand row took ~110px of a 348px window). */
+html[data-lelu-multi-window="true"] .tx-head { display: flex !important; align-items: center; gap: 6px; padding: 4px 6px !important; min-height: 0; }
+html[data-lelu-multi-window="true"] .tx-mark,
+html[data-lelu-multi-window="true"] .tx-chips { display: none !important; }
+html[data-lelu-multi-window="true"] .tx-row { flex: 1 1 auto; overflow-x: auto; justify-content: flex-start; }
+html[data-lelu-multi-window="true"] .tx-variants button { padding: 4px 9px !important; font-size: 11.5px; }
+html[data-lelu-multi-window="true"] .tx-buttons { flex: 0 0 auto; transform: scale(.82); transform-origin: right center; }

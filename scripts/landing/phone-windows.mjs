@@ -4,7 +4,7 @@ const OUT = "docs/missions/wp21_4/shots";
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })).newPage();
 const errors = []; p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-await p.goto("http://127.0.0.1:5173/", { waitUntil: "domcontentloaded" });
+await p.goto("http://127.0.0.1:5173/", { waitUntil: "domcontentloaded", timeout: 180000 });
 for (let i = 0; i < 80; i++) { if (await p.locator("[data-lelu-signin-gate]").count()) await p.evaluate(() => { const b = [...document.querySelectorAll("[data-lelu-signin-gate] button")]; (b.find((e) => /continue/i.test(e.textContent || "")) ?? b.at(-1))?.click(); }); if (await p.locator("[data-core-chat]").count()) break; await p.waitForTimeout(500); }
 await p.waitForTimeout(2000);
 for (const panel of ["notifications", "browser", "settings"]) { await p.evaluate((panel) => window.dispatchEvent(new CustomEvent("genesis-show-surface", { detail: { panel } })), panel); await p.waitForTimeout(2000); }

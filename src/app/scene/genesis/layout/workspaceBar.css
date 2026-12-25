@@ -170,3 +170,12 @@
 /* Phone divider between stacked windows: a 44px finger target with a visible grip. */
 .lws-divider { position: fixed; left: 0; right: 0; height: 40px; z-index: 2147482000; touch-action: none; display: grid; place-items: center; cursor: row-resize; }
 .lws-divider span { width: 56px; height: 5px; border-radius: 3px; background: rgba(240, 171, 252, .9); box-shadow: 0 0 10px rgba(217, 70, 239, .8); }
+
+/* Hold-to-preview on a phone: the held window grows to nearly the whole screen while the finger stays down. */
+[data-lelu-module-window][data-lelu-peek="true"] {
+  position: fixed !important; left: 6px !important; top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+  width: calc(100vw - 12px) !important; height: calc(100dvh - 12px - env(safe-area-inset-top, 0px)) !important;
+  z-index: 2000 !important; transform: none !important; box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7) !important;
+  transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease;
+}
+html[data-lelu-peeking="true"] [data-lelu-module-window]:not([data-lelu-peek="true"]) { opacity: 0.35; transition: opacity .18s; }

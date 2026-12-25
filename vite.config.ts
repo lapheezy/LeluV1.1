@@ -445,7 +445,7 @@ export default defineConfig(({ mode, command }) => {
       // LÉLU's workspace copies live in .lelu-sandbox. Watching them made
       // every copy and every edit she made there force a full reload of the
       // live app — ending the very chat turn doing the work.
-      watch: { ignored: ["**/.lelu-sandbox/**"] },
+      watch: { ignored: ["**/.lelu-sandbox/**", "**/.venv*/**", "**/.voxcpm/**"] }, // Python envs: thousands of files, and gradio's tsconfig.json there forced full reloads
       proxy: {
         "/api/ai": {
           target: "https://models.inference.ai.azure.com",
