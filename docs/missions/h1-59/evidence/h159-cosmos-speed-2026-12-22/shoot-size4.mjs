@@ -9,7 +9,7 @@
  * /cosmos scale chat commands so the framed object fits the clear area above the workspace pill.
  */
 import { chromium } from "playwright";
-import { writeFileSync, existsSync } from "node:fs";
+import { writeFileSync, readFileSync, existsSync } from "node:fs";
 
 const BASE = "http://127.0.0.1:4173/";
 const OUT = "docs/missions/h1-59/evidence/h159-cosmos-speed-2026-12-22";
@@ -103,15 +103,17 @@ function checkShot(st, label, objectName) {
   return rec;
 }
 
-async function closeBubble() {
+async function closeBubbleOnce() {
   await page.locator('button[aria-label="Chat controls"]:visible').first().click({ force: true });
   await page.waitForTimeout(300);
-  await page.locator('[data-core-controls] button[data-open="workspace"]').first().click({ force: true });
+  const wsBtn = page.locator('[data-core-controls] button[data-open="workspace"]').first();
+  // On desktop the popover button can sit outside the viewport, so fall back to a DOM click.
+  try { await wsBtn.click({ force: true }); } catch { await wsBtn.evaluate((b) => b.click()); }
   await page.waitForTimeout(1100);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(600);
   const nc = page.locator(".lcu-card-new").first();
-  if (await nc.count()) { await nc.click({ force: true }); await page.waitForTimeout(900); }
+  if (await nc.count()) { try { await nc.click({ force: true }); } catch { await nc.evaluate((b) => b.click()); } await page.waitForTimeout(900); }
   else { const nb = page.locator('button[aria-label="New chat"]').first(); if (await nb.count()) { await nb.click({ force: true }); await page.waitForTimeout(800); } }
   await page.keyboard.press("Escape");
   await page.waitForTimeout(500);
@@ -119,9 +121,21 @@ async function closeBubble() {
   await page.waitForTimeout(1300);
   return state();
 }
+async function closeBubble() {
+  let s = await closeBubbleOnce();
+  if (s.ccxLast > 0) { await page.keyboard.press("Escape"); await page.waitForTimeout(800); s = await closeBubbleOnce(); }
+  return s;
+}
 
 const rectOf = (st, sel) => st.overlays.find((r) => r.sel === sel);
+// The composer: the widest visible form.ccx-bar (a small ghost copy can exist at the same time).
+const barOf = (st) => st.overlays.filter((r) => r.sel === "form.ccx-bar").sort((a, b) => b.w * b.h - a.w * a.h)[0] ?? null;
 const fmt = (n) => Number(n.toFixed(3));
+// Desktop: the composer and the pill sit higher once the reply bubble is closed, so the clear
+// band is measured in the closed state (calibrated once) and the objects are sized to it.
+let closedBarTop = null;
+const TOP = 116;
+const deskBand = (H) => ({ top: TOP, bottom: (closedBarTop ?? Math.round(H * 0.6)) - 8 });
 
 /** Frame one object and fit it into the clear area above the pill, left of the companion. */
 async function closeUp(objectName, otherName, otherPos, pos, tag) {
@@ -150,27 +164,50 @@ async function closeUp(objectName, otherName, otherPos, pos, tag) {
     await chat(`/cosmos position ${objectName} ${fmt(fr.position[0] + dxWorld)} ${fr.position[1]} ${fr.position[2]}`);
     st = await state(); o = get(st); b = o?.bounds ?? b;
   }
-  // Scale to fit between the top bar and the pill, in the clear band.
+  // Scale to fit in the clear band. Phone: measured live (pill and composer in view).
+  // Desktop: the closed-state band, fitted around the band centre, then moved there.
   for (let pass = 0; pass < 3; pass++) {
     const pill = rectOf(st, "[data-workspace-pill]");
-    const bar = rectOf(st, "form.ccx-bar");
+    const bar = mobile ? barOf(st) : null;
     const comp = st.companion;
-    const top = 116;
-    const bottom = Math.min(pill ? pill.y - 8 : H - 16, bar ? bar.y - 8 : H - 16);
+    const top = TOP;
+    const bottom = mobile ? Math.min(pill ? pill.y - 8 : H - 16, bar ? bar.y - 8 : H - 16) : deskBand(H).bottom;
     const cy = (b[1] + b[3]) / 2, cx = (b[0] + b[2]) / 2;
     const w = b[2] - b[0], h = b[3] - b[1];
     const right = comp ? Math.min(W - 16, comp.x - 16) : W - 16;
     const left = 44;
-    const roomHalfW = Math.min(cx - left, right - cx);
-    const roomHalfH = Math.min(cy - top, bottom - cy);
+    const bandCx = (left + right) / 2;
+    const roomHalfW = mobile ? Math.min(cx - left, right - cx) : (right - left) / 2;
+    const roomHalfH = mobile ? Math.min(cy - top, bottom - cy) : (bottom - top) / 2;
     // Fit with 12% room for the object's own spin, which widens its projected box.
     let k = Math.min(1, (Math.max(1, roomHalfW - 6)) / ((w / 2) * 1.12), (Math.max(1, roomHalfH - 6)) / ((h / 2) * 1.12));
-    log("fit", tag, "pass", pass, JSON.stringify({ b: b.map(Math.round), cx: Math.round(cx), cy: Math.round(cy), right: Math.round(right), bottom: Math.round(bottom), k: fmt(k), scale: fmt(st.frames[objectName]?.scale), comp: comp && [Math.round(comp.x), Math.round(comp.y), Math.round(comp.w), Math.round(comp.h)] }));
+    log("fit", tag, "pass", pass, JSON.stringify({ b: b.map(Math.round), cx: Math.round(cx), cy: Math.round(cy), right: Math.round(right), top, bottom: Math.round(bottom), k: fmt(k), scale: fmt(st.frames[objectName]?.scale), comp: comp && [Math.round(comp.x), Math.round(comp.y), Math.round(comp.w), Math.round(comp.h)] }));
     if (k >= 0.999) break;
     const nextScale = fmt((st.frames[objectName]?.scale ?? 1) * k);
     await chat(`/cosmos scale ${objectName} ${nextScale}`);
     await page.waitForTimeout(500);
     st = await state(); o = get(st); b = o?.bounds ?? b;
+  }
+  // Desktop: place the scaled object at the centre of the closed-state band (one move).
+  if (!mobile) {
+    const band = deskBand(H);
+    const targetCx = (44 + (st.companion ? Math.min(W - 16, st.companion.x - 16) : W - 16)) / 2;
+    const targetCy = (band.top + band.bottom) / 2;
+    const dxPx = targetCx - (b[0] + b[2]) / 2, dyPx = (b[1] + b[3]) / 2 - targetCy;
+    const fr = st.frames[objectName];
+    const m = pxPerM(st, o);
+    log("place", tag, "px", Math.round(dxPx), Math.round(dyPx), "px/m", Math.round(m), "band", JSON.stringify(band));
+    for (let it = 0; fr && it < 1; it++) {
+      const cxx = (b[0] + b[2]) / 2, cyy = (b[1] + b[3]) / 2;
+      const ex = targetCx - cxx, ey = targetCy - cyy;
+      if (Math.abs(ex) <= 8 && Math.abs(ey) <= 8) break;
+      const fp = st.frames[objectName];
+      await chat(`/cosmos position ${objectName} ${fmt(fp.position[0] + ex / m)} ${fmt(fp.position[1] + ey / m)} ${fmt(fp.position[2])}`);
+      // Let the bounded camera move settle before reading the new bounds.
+      await page.waitForTimeout(700);
+      st = await state(); o = get(st); b = o?.bounds ?? b;
+      log("place", tag, "iter", it, JSON.stringify(b?.map(Math.round)), "err", Math.round(targetCx - (b[0] + b[2]) / 2), Math.round(targetCy - (b[1] + b[3]) / 2));
+    }
   }
   st = await closeBubble();
   await page.screenshot({ path: `${OUT}/${tag}-${id}.png`, timeout: 15000 });
@@ -187,14 +224,41 @@ await chat("/cosmos frame all");
 await page.waitForTimeout(1400);
 let st = await state();
 const proofFile = `${OUT}/proof-spawn-${id}.png`;
-if (existsSync(proofFile)) log("keeping existing", proofFile);
+const forceProof = process.env.FORCE_PROOF === "1";
+const ONLY = process.env.ONLY ?? "";
+if (existsSync(proofFile) && !forceProof) log("keeping existing", proofFile);
 else await page.screenshot({ path: proofFile, timeout: 15000 });
 checkShot(st, "proof-pendant", "H1-59 P222 pendant");
 checkShot(st, "proof-vest", "H1-59 D103 vest");
 log("proof", JSON.stringify({ t: Math.round((Date.now() - t0) / 1000), stamp: st.stamp, count: st.count, names: st.names, triHigh: st.triHigh, triLow: st.triLow, parts: st.parts, ccxLast: st.ccxLast, bounds: st.probe?.store?.map((o) => [o.name, o.bounds?.map(Math.round)]) }));
+if (process.env.PROOF_ONLY === "1") {
+  // Retake only the proof shot; keep the other records in the existing shots json.
+  const jf = `${OUT}/shots-${id}.json`;
+  const old = existsSync(jf) ? JSON.parse(readFileSync(jf, "utf8")) : {};
+  old.size = id; old.at = new Date().toISOString(); old.stamp = st.stamp;
+  old.shots = { ...(old.shots ?? {}), "proof-pendant": result.shots["proof-pendant"], "proof-vest": result.shots["proof-vest"] };
+  old.errors = errs.slice(0, 6);
+  writeFileSync(jf, JSON.stringify(old, null, 2));
+  log("DONE proof-only", id, "stamp", st.stamp);
+  await browser.close();
+  process.exit(0);
+}
+if (!mobile) {
+  if (ONLY) {
+    // Single-shot run: use the measured closed-state composer top (387.5 at 1024x659).
+    closedBarTop = Math.round(height * 0.588);
+    log("desktop closed layout (default)", closedBarTop);
+  } else {
+    // Measure the closed-state desktop layout: the composer and pill sit higher without the bubble.
+    const sc = await closeBubble();
+    closedBarTop = barOf(sc)?.y ?? Math.round(height * 0.588);
+    log("desktop closed layout", JSON.stringify({ bar: barOf(sc), bars: sc.overlays.filter((r) => r.sel === "form.ccx-bar"), pill: rectOf(sc, "[data-workspace-pill]"), comp: sc.companion && [Math.round(sc.companion.x), Math.round(sc.companion.y), Math.round(sc.companion.w), Math.round(sc.companion.h)] }));
+  }
+}
 
 // 2. Both together beside the Earth body: placed off the Earth's axis, then lifted clear of the
 //    companion and pill, transcript bubble closed.
+if (!ONLY || ONLY === "both") {
 await chat("/cosmos position P222 pendant 3.6 0.4 5.0");
 await chat("/cosmos position D103 vest 4.6 -0.12 5.0");
 await chat("/cosmos frame all");
@@ -204,11 +268,39 @@ st = await state();
   const pend = st.probe?.store?.find((o) => o.name === "H1-59 P222 pendant");
   const p = st.frames["H1-59 P222 pendant"];
   const pxm = height / (2 * (pend?.distance ?? 6.5) * Math.tan(((st.probe?.fov ?? 50) * Math.PI) / 180 / 2));
-  const lift = 1.15; // world metres up: clears her companion and the pill on a phone
-  await chat(`/cosmos position P222 pendant ${fmt(p.position[0])} ${fmt(p.position[1] + lift)} ${fmt(p.position[2])}`);
-  const v = st.frames["H1-59 D103 vest"];
-  await chat(`/cosmos position D103 vest ${fmt(v.position[0])} ${fmt(v.position[1] + lift)} ${fmt(v.position[2])}`);
-  log("both lift px/m", Math.round(pxm), "lift", lift);
+  if (mobile) {
+    const lift = 1.15; // world metres up: clears her companion and the pill on a phone
+    await chat(`/cosmos position P222 pendant ${fmt(p.position[0])} ${fmt(p.position[1] + lift)} ${fmt(p.position[2])}`);
+    const v = st.frames["H1-59 D103 vest"];
+    await chat(`/cosmos position D103 vest ${fmt(v.position[0])} ${fmt(v.position[1] + lift)} ${fmt(v.position[2])}`);
+    log("both lift px/m", Math.round(pxm), "lift", lift);
+  } else {
+    // Desktop: scale both into the closed-state band, then centre the pair in it.
+    const band = deskBand(height);
+    const comp = st.companion;
+    const right = comp ? Math.min(width - 16, comp.x - 16) : width - 16;
+    const boxOf = (s) => {
+      const bs = ["H1-59 P222 pendant", "H1-59 D103 vest"].map((n) => s.probe?.store?.find((o) => o.name === n)?.bounds).filter(Boolean);
+      return { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) };
+    };
+    let bx = boxOf(st);
+    const k = Math.min(1, (Math.max(1, right - 44 - 12)) / ((bx.x1 - bx.x0) * 1.12), (Math.max(1, band.bottom - band.top - 10)) / ((bx.y1 - bx.y0) * 1.22));
+    log("both desktop box", JSON.stringify(bx), "k", fmt(k), "band", JSON.stringify(band));
+    if (k < 0.999) {
+      await chat(`/cosmos scale P222 pendant ${fmt((st.frames["H1-59 P222 pendant"]?.scale ?? 1) * k)}`);
+      await chat(`/cosmos scale D103 vest ${fmt((st.frames["H1-59 D103 vest"]?.scale ?? 1) * k)}`);
+      st = await state(); bx = boxOf(st);
+    }
+    const tCx = (44 + right) / 2, tCy = (band.top + band.bottom) / 2;
+    const dxPx = tCx - (bx.x0 + bx.x1) / 2, dyPx = (bx.y0 + bx.y1) / 2 - tCy;
+    log("both desktop shift px", Math.round(dxPx), Math.round(dyPx), "px/m", Math.round(pxm));
+    if (Math.abs(dxPx) > 6 || Math.abs(dyPx) > 6) {
+      for (const n of ["H1-59 P222 pendant", "H1-59 D103 vest"]) {
+        const f = st.frames[n];
+        await chat(`/cosmos position ${n} ${fmt(f.position[0] + dxPx / pxm)} ${fmt(f.position[1] + dyPx / pxm)} ${fmt(f.position[2])}`);
+      }
+    }
+  }
 }
 st = await closeBubble();
 await page.screenshot({ path: `${OUT}/both-${id}.png`, timeout: 15000 });
@@ -216,19 +308,34 @@ checkShot(st, "both-pendant", "H1-59 P222 pendant");
 checkShot(st, "both-vest", "H1-59 D103 vest");
 log("both", JSON.stringify({ t: Math.round((Date.now() - t0) / 1000), ccxLast: st.ccxLast, coreChat: st.coreChat, cam: st.probe?.cam, store: st.probe?.store?.map((o) => [o.name, o.bounds?.map(Math.round)]), rec: [result.shots["both-pendant"], result.shots["both-vest"]] }));
 
+}
+
 // 3. Clean close-up: pendant (vest moved far away).
+if (!ONLY || ONLY === "pendant") {
 st = await closeUp("H1-59 P222 pendant", "H1-59 D103 vest", [7.5, -0.12, 6.0], [3.2, 0.4, 5.0], "close-pendant");
 checkShot(st, "close-pendant", "H1-59 P222 pendant");
 log("close-pendant", JSON.stringify({ t: Math.round((Date.now() - t0) / 1000), ccxLast: st.ccxLast, cam: st.probe?.cam, store: st.probe?.store?.map((o) => [o.name, o.bounds?.map(Math.round)]), rec: result.shots["close-pendant"], frame: st.frames["H1-59 P222 pendant"] }));
+}
 
 // 4. Clean close-up: vest (pendant moved far away).
-st = await closeUp("H1-59 D103 vest", "H1-59 P222 pendant", [-1.8, 0.4, 6.0], [3.2, -0.12, 5.0], "close-vest");
+if (!ONLY || ONLY === "vest") {
+st = await closeUp("H1-59 D103 vest", "H1-59 P222 pendant", [-1.8, 0.4, 6.0], [3.2, 0.12, 5.0], "close-vest");
 checkShot(st, "close-vest", "H1-59 D103 vest");
 log("close-vest", JSON.stringify({ t: Math.round((Date.now() - t0) / 1000), ccxLast: st.ccxLast, cam: st.probe?.cam, store: st.probe?.store?.map((o) => [o.name, o.bounds?.map(Math.round)]), rec: result.shots["close-vest"], frame: st.frames["H1-59 D103 vest"] }));
+}
 
 result.stamp = st.stamp;
 result.spawn = { pendant: spawnPendant.reply, vest: spawnVest.reply };
 result.errors = errs.slice(0, 6);
-writeFileSync(`${OUT}/shots-${id}.json`, JSON.stringify(result, null, 2));
+const jf = `${OUT}/shots-${id}.json`;
+if (ONLY && existsSync(jf)) {
+  // Single-shot run: merge this shot into the existing record, keep the others.
+  const old = JSON.parse(readFileSync(jf, "utf8"));
+  old.at = result.at; old.stamp = result.stamp;
+  old.shots = { ...(old.shots ?? {}), ...result.shots };
+  writeFileSync(jf, JSON.stringify(old, null, 2));
+} else {
+  writeFileSync(jf, JSON.stringify(result, null, 2));
+}
 log("DONE", id, "t", Math.round((Date.now() - t0) / 1000), "errors", JSON.stringify(errs.slice(0, 2)), "stamp", st.stamp);
 await browser.close();
