@@ -1,15 +1,15 @@
 {
   "size": "390x844",
-  "at": "2026-12-25T04:08:47.038Z",
+  "at": "2026-12-25T04:43:24.277Z",
   "shots": {
     "proof-pendant": {
       "label": "proof-pendant",
       "object": "H1-59 P222 pendant",
       "bounds": [
-        69,
-        305,
-        147,
-        502
+        59,
+        306,
+        159,
+        501
       ],
       "inside": true,
       "overlaps": [
@@ -26,10 +26,10 @@
       "label": "proof-vest",
       "object": "H1-59 D103 vest",
       "bounds": [
-        213,
-        376,
-        302,
-        555
+        190,
+        378,
+        307,
+        558
       ],
       "inside": true,
       "overlaps": [
