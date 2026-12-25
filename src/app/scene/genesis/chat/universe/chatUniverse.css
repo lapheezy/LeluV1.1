@@ -386,3 +386,17 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu[data-cosmos="floating"] .lcu-card > :not(.lcu-card-head):not(.lcu-card-text):not(.lcu-card-foot) { grid-area: art; width: 64px; height: 44px; min-height: 0; border-radius: 10px; overflow: hidden; }
 .lcu[data-cosmos="floating"] .lcu-card-text { min-height: 0; -webkit-line-clamp: 1; }
 .lcu[data-cosmos="floating"] .lcu-main { scroll-behavior: smooth; }
+
+/* Nothing floats over the chat. The microphone notice (core/voice/VoiceMicButton) and the generic toast
+   used to hang over the Universe as boxes: one covered the New Chat card and the chat list, a second
+   copy sat under the title. The microphone line is now an ordinary row inside the composer, above the
+   input, and toasts stay out of the Universe (the same words are in that row). */
+html[data-lelu-universe="open"] [data-lelu-notifications] { display: none !important; }
+.lcu-composer .lcu-input, .lcu-win-composer .lcu-input { flex-wrap: wrap; }
+.lcu-composer .lelu-voice-mic, .lcu-win-composer .lelu-voice-mic { display: contents; }
+.lcu-composer .lelu-voice-status, .lcu-win-composer .lelu-voice-status {
+  position: static; order: -1; flex: 1 0 100%; max-width: none; width: auto; box-sizing: border-box; margin: 0 0 6px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; pointer-events: auto; box-shadow: none; text-align: left;
+}
+.lcu-composer { align-items: flex-end; }
+.lcu-composer .lelu-voice-status, .lcu-win-composer .lelu-voice-status { padding: 4px 10px; font-size: 12px; gap: 4px 8px; }
