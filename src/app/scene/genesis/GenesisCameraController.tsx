@@ -49,6 +49,7 @@ import {
 
 import {
   cameraOwner,
+  claimCinematicCamera,
   noteUserCameraEnd,
   noteUserCameraStart,
 } from "./cameraOwnership";
@@ -91,6 +92,18 @@ export default function GenesisCameraController({
    * object out of the middle of the screen while it was being looked at.
    */
   const cameraHeld = useRef(false);
+  /*
+   * The orbit target of the latest live frame, kept outside OrbitControls:
+   * on unmount the controls ref is already null when the cleanup runs, so
+   * this is the only copy of the target left to store with the camera pose.
+   */
+  const lastTarget = useRef(new Vector3(0, 0, 0));
+  /*
+   * True once this mount has applied the remembered pose (or found none).
+   * The live-frame save must not run before that, or the canvas default
+   * (0, 0, 5) overwrites the very pose the mount is about to restore.
+   */
+  const poseRestored = useRef(false);
 
   /*
    * Spatial transitions move THIS camera through THIS OrbitControls —
@@ -170,10 +183,16 @@ export default function GenesisCameraController({
       if (remembered) {
         camera.position.set(remembered.position[0], remembered.position[1], remembered.position[2]);
         controls.target.set(remembered.target[0], remembered.target[1], remembered.target[2]);
+        /* The planet drift is autonomous-only; leaving the world for chat
+           released the claim, so re-claim it or the restored target would be
+           pulled back to the origin. The user's next drag still takes over. */
+        claimCinematicCamera();
       } else {
         controls.target.set(0, 0, 0);
       }
+      lastTarget.current.copy(controls.target);
       controls.update();
+      poseRestored.current = true;
     };
     apply();
     return () => {
@@ -190,11 +209,12 @@ export default function GenesisCameraController({
   const lastPoseSave = useRef(0);
   useEffect(
     () => () => {
-      const controls = controlsRef.current;
-      if (!controls) return;
+      // The controls ref is detached before this cleanup on unmount, so the
+      // target comes from the last live frame instead of from the ref.
+      const target = controlsRef.current?.target ?? lastTarget.current;
       rememberCameraPose({
         position: [camera.position.x, camera.position.y, camera.position.z],
-        target: [controls.target.x, controls.target.y, controls.target.z],
+        target: [target.x, target.y, target.z],
         fov: (camera as PerspectiveCamera).isPerspectiveCamera ? (camera as PerspectiveCamera).fov : undefined,
       });
     },
@@ -215,6 +235,10 @@ export default function GenesisCameraController({
 
       const targetPos = new Vector3(detail.pos.x, detail.pos.y, detail.pos.z);
       const lookAt = new Vector3(detail.lookAt.x, detail.lookAt.y, detail.lookAt.z);
+      // The destination is the pose this view will be left at: store it now,
+      // so a surface change before the next live frame still returns here.
+      rememberCameraPose({ position: [targetPos.x, targetPos.y, targetPos.z], target: [lookAt.x, lookAt.y, lookAt.z] });
+      lastTarget.current.copy(lookAt);
       flyCameraTo(camera as PerspectiveCamera, controls, targetPos, lookAt);
     }
 
@@ -375,10 +399,14 @@ export default function GenesisCameraController({
 
     controls.update();
 
+    lastTarget.current.copy(controls.target);
+
     // Keep the pose fresh for a surface that unmounts this world (chat on a
     // phone): the last live frame is the view the user expects to return to.
+    // Not before this mount has restored the remembered pose, or the canvas
+    // default (0, 0, 5) would overwrite the pose being restored.
     const now = performance.now();
-    if (now - lastPoseSave.current > 400) {
+    if (poseRestored.current && now - lastPoseSave.current > 400) {
       lastPoseSave.current = now;
       rememberCameraPose({
         position: [camera.position.x, camera.position.y, camera.position.z],
@@ -457,7 +485,9 @@ export default function GenesisCameraController({
       minDistance={0.06}
       maxDistance={1500}
       maxPolarAngle={Math.PI * 0.98}
-      target={[0, 0, 0]}
+      /* No `target` prop: OrbitControls already starts at (0, 0, 0), and a
+         prop array is re-applied on every re-render, which reset a restored
+         or framed target back to the origin. */
       onStart={() => {
         if (userCameraActive.current) return;
         userCameraActive.current = true;
