@@ -1269,7 +1269,8 @@ html[data-lelu-previewing]::after {
 
 /* Phase 2 — a conversation owns the phone screen: the build stamp must not
    sit on the composer's edge (it is diagnostics, not part of the chat). */
-body:has([data-lelu-fullscreen]) [data-lelu-build] { display: none; }
+/* Only where a composer is on screen: tool windows (API Status, Settings) keep the stamp readable. */
+body:has([data-lelu-fullscreen] [data-lelu-composer]) [data-lelu-build] { display: none; }
 
 /*
  * ---------------- immersive input routing ----------------
