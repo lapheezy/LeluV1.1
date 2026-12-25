@@ -1,0 +1,31 @@
+{
+ "spec": "sil:4,v2,sil:100,v4,sil:90",
+ "totalSeconds": 198.8,
+ "timeline": [
+  {
+   "item": "sil:4",
+   "at": 0,
+   "seconds": 4
+  },
+  {
+   "item": "v2",
+   "at": 4,
+   "seconds": 2.08
+  },
+  {
+   "item": "sil:100",
+   "at": 6.08,
+   "seconds": 100
+  },
+  {
+   "item": "v4",
+   "at": 106.08,
+   "seconds": 2.72
+  },
+  {
+   "item": "sil:90",
+   "at": 108.8,
+   "seconds": 90
+  }
+ ]
+}

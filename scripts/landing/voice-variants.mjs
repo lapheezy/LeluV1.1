@@ -27,8 +27,9 @@ let n = 0;
 // page (so in this run playback starts when the clip is complete, not at its first chunk).
 await p.route(/\/api\/voice\/tts/, async (route) => {
   const started = Date.now();
-  const res = await route.fetch();
-  const body = await res.body();
+  let res, body;
+  try { res = await route.fetch({ timeout: 300000 }); body = await res.body(); } // CPU synthesis takes ~30-60 s
+  catch (e) { log("tts-capture-failed", { error: String(e).slice(0, 160) }); return route.continue().catch(() => {}); }
   const h = res.headers();
   let file = null;
   if (body.length > 0) { n += 1; file = `audio/${LABEL}-reply-${n}.${(h["content-type"] ?? "").includes("mpeg") ? "mp3" : "wav"}`; fs.writeFileSync(path.join(OUT, file), body); }

@@ -1,0 +1,109 @@
+{
+ "label": "voxcpm2",
+ "cid": "1362c060-242e-4b91-bb3c-943358c9c187",
+ "speaker": "VoxCPM2 + Piper 'amy' reference (synthetic test speaker)",
+ "said": [
+  {
+   "id": "v2",
+   "at": 4
+  },
+  {
+   "id": "v4",
+   "at": 106.08
+  }
+ ],
+ "events": [
+  {
+   "t": null,
+   "type": "start",
+   "cid": "1362c060-242e-4b91-bb3c-943358c9c187",
+   "state": {
+    "variant": "workspace",
+    "shownTab": "workspace",
+    "theme": "primary",
+    "layout": "fullscreen",
+    "windows": 1,
+    "last": [
+     "user: Show me the V2 map and the neural network video.",
+     "assistant: Here they are."
+    ]
+   }
+  },
+  {
+   "t": 0.1,
+   "type": "mic-tapped",
+   "note": "the only tap on the microphone"
+  },
+  {
+   "t": 1.6,
+   "type": "mic-state",
+   "active": "true",
+   "tone": "listening",
+   "status": "Listening — speak, then pause."
+  },
+  {
+   "t": 2.6,
+   "type": "state",
+   "variant": "workspace",
+   "shownTab": "workspace",
+   "theme": "primary",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "user: Show me the V2 map and the neural network video.",
+    "assistant: Here they are."
+   ]
+  },
+  {
+   "t": 8.6,
+   "type": "state",
+   "variant": "ribbon",
+   "shownTab": "ribbon",
+   "theme": "primary",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "user: Show this chat as a ribbon thread.",
+    "assistant: Done, directly (no model involved).\n\n✓ thread style (thread.variant)\n  Switched the thread to Ribbon thread (it was Liquid workspace).\n\nEver"
+   ]
+  },
+  {
+   "t": 46.2,
+   "type": "shot",
+   "file": "voxcpm2-01-after-v2.png",
+   "after": "v2"
+  },
+  {
+   "t": 111.3,
+   "type": "state",
+   "variant": "ribbon",
+   "shownTab": "ribbon",
+   "theme": "volcano",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "user: Switch the cosmos to the volcano theme.",
+    "assistant: Done, directly (no model involved).\n\n✓ theme (theme.set)\n  The Cosmos and every chat variant are now in the Volcanic core theme. \"Back to th"
+   ]
+  },
+  {
+   "t": 112.6,
+   "type": "tts",
+   "status": 200,
+   "provider": "worker:lelu-reference",
+   "voice": null,
+   "engine": "voxcpm2",
+   "wholeMs": 104502,
+   "bytes": 384000,
+   "contentType": "audio/L16;rate=48000;channels=1",
+   "file": "audio/voxcpm2-reply-1.wav",
+   "said": "Switched the thread to Ribbon thread, it was Liquid workspace."
+  },
+  {
+   "t": 149.3,
+   "type": "shot",
+   "file": "voxcpm2-02-after-v4.png",
+   "after": "v4"
+  }
+ ]
+}
