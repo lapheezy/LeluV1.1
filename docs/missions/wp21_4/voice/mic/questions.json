@@ -1,0 +1,25 @@
+{
+ "speaker": "VoxCPM2 conditioned on the Piper 'amy' sample (synthetic test speaker, not a person, not LÉLU)",
+ "clips": {
+  "v1": {
+   "text": "Switch to freestyle.",
+   "seconds": 1.92
+  },
+  "v2": {
+   "text": "Show this chat as a ribbon thread.",
+   "seconds": 2.08
+  },
+  "v3": {
+   "text": "Go to the liquid workspace view.",
+   "seconds": 3.68
+  },
+  "v4": {
+   "text": "Switch the cosmos to the volcano theme.",
+   "seconds": 2.72
+  },
+  "v5": {
+   "text": "Split the windows.",
+   "seconds": 2.24
+  }
+ }
+}

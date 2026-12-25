@@ -1,0 +1,61 @@
+{
+ "spec": "sil:4,v1,sil:100,v2,sil:100,v3,sil:100,v4,sil:100,v5,sil:100",
+ "totalSeconds": 516.64,
+ "timeline": [
+  {
+   "item": "sil:4",
+   "at": 0,
+   "seconds": 4
+  },
+  {
+   "item": "v1",
+   "at": 4,
+   "seconds": 1.92
+  },
+  {
+   "item": "sil:100",
+   "at": 5.92,
+   "seconds": 100
+  },
+  {
+   "item": "v2",
+   "at": 105.92,
+   "seconds": 2.08
+  },
+  {
+   "item": "sil:100",
+   "at": 108,
+   "seconds": 100
+  },
+  {
+   "item": "v3",
+   "at": 208,
+   "seconds": 3.68
+  },
+  {
+   "item": "sil:100",
+   "at": 211.68,
+   "seconds": 100
+  },
+  {
+   "item": "v4",
+   "at": 311.68,
+   "seconds": 2.72
+  },
+  {
+   "item": "sil:100",
+   "at": 314.4,
+   "seconds": 100
+  },
+  {
+   "item": "v5",
+   "at": 414.4,
+   "seconds": 2.24
+  },
+  {
+   "item": "sil:100",
+   "at": 416.64,
+   "seconds": 100
+  }
+ ]
+}

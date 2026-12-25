@@ -45,7 +45,11 @@ elif [ -n "$GPU" ]; then
   uv pip install --python "$PY" --reinstall torch torchaudio
 else
   echo "no GPU detected — installing the CPU build of torch" >&2
-  uv pip install --python "$PY" --reinstall torch torchaudio \
+  # The locked versions: the newest torch (2.16) dropped torch.jit.script, which voxcpm 2.0.3 imports
+  # (measured 2026-12-25: "voxcpm import failed: AttributeError: module 'torch.jit' has no attribute 'script'").
+  TORCH_PIN="$(grep -E '^torch==' services/voxcpm/requirements.lock | head -1)"
+  TORCHAUDIO_PIN="$(grep -E '^torchaudio==' services/voxcpm/requirements.lock | head -1)"
+  uv pip install --python "$PY" --reinstall "${TORCH_PIN:-torch}" "${TORCHAUDIO_PIN:-torchaudio}" \
     --index-url https://download.pytorch.org/whl/cpu
 fi
 

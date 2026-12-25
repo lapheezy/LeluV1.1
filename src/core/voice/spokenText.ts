@@ -257,9 +257,30 @@ function stripMarkdown(text: string): string {
  * emoji or only a code block): the caller must not ask a provider to
  * synthesise silence.
  */
+/**
+ * A direct-execution receipt (DirectResolver) is written for the screen: a bookkeeping header, one
+ * "✓ label (tool.id)" line per step with its result indented under it, and a verification closer. Spoken
+ * aloud it was "Done, directly, no model involved. ✓ thread style, thread.variant, Switched the thread to
+ * Freestyle … Everything above ran and was verified" (measured, 2026-12-25). Her voice says the results;
+ * a failed step keeps its mark as "Couldn't:".
+ */
+export function speakableReceipt(text: string): string {
+  if (!/^[✓✗]\s.+\([a-z][\w.-]*\)\s*$/mu.test(text)) return text;
+  const kept: string[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^Done, directly \(no model involved\)\.$|^Everything above ran and was verified\.$/.test(line)) continue;
+    const step = /^([✓✗])\s.+\([a-z][\w.-]*\)\s*$/u.exec(line);
+    if (step) { if (step[1] === "✗") kept.push("Couldn't:"); continue; }
+    kept.push(line);
+  }
+  return kept.join("\n");
+}
+
 export function toSpokenText(text: string): string {
   if (!text) return "";
-  let out = stripMarkdown(text);
+  let out = stripMarkdown(speakableReceipt(text));
 
   // Emoji, before numbers: a keycap emoji is "1️⃣", not the number one.
   out = out.replace(EMOJI, " ");
