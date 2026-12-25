@@ -1,29 +1,124 @@
 {
   "size": "390x844",
-  "at": "2026-12-25T03:43:13Z",
-  "branch": "freebuff/3152c9e69b75a305609bd265 (same app code as main 97e420d0)",
-  "stamp": "LÉLU f9e72a4 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:27Z",
-  "validShots": {
-    "proof-spawn-390x844.png": {
-      "objects": 2,
-      "names": ["H1-59 P222 pendant", "H1-59 D103 vest"],
-      "parts": 9,
-      "triHigh": 15898,
-      "triLow": 3220,
-      "spawnedBy": "cosmos.object.spawn from LÉLU chat (put the P222 pendant into the cosmos; put the D103 vest into the cosmos)",
-      "chatReplyVisible": true,
+  "at": "2026-12-25T04:08:47.038Z",
+  "shots": {
+    "proof-pendant": {
+      "label": "proof-pendant",
+      "object": "H1-59 P222 pendant",
+      "bounds": [
+        69,
+        305,
+        147,
+        502
+      ],
+      "inside": true,
+      "overlaps": [
+        ".ccx-last"
+      ],
+      "companionOverlap": false,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
       "ccxLast": 1,
-      "objectBounds": {
-        "H1-59 P222 pendant": [76, 305, 143, 502],
-        "H1-59 D103 vest": [206, 376, 302, 552]
-      },
-      "note": "Chat reply bubble covers the lower part of both objects in this proof shot."
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "proof-vest": {
+      "label": "proof-vest",
+      "object": "H1-59 D103 vest",
+      "bounds": [
+        213,
+        376,
+        302,
+        555
+      ],
+      "inside": true,
+      "overlaps": [
+        ".ccx-last"
+      ],
+      "companionOverlap": true,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
+      "ccxLast": 1,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "both-pendant": {
+      "label": "both-pendant",
+      "object": "H1-59 P222 pendant",
+      "bounds": [
+        50,
+        133,
+        172,
+        353
+      ],
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "both-vest": {
+      "label": "both-vest",
+      "object": "H1-59 D103 vest",
+      "bounds": [
+        163,
+        230,
+        332,
+        407
+      ],
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "close-pendant": {
+      "label": "close-pendant",
+      "object": "H1-59 P222 pendant",
+      "bounds": [
+        49,
+        311,
+        178,
+        535
+      ],
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "close-vest": {
+      "label": "close-vest",
+      "object": "H1-59 D103 vest",
+      "bounds": [
+        28,
+        336,
+        192,
+        514
+      ],
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
     }
   },
-  "missing": {
-    "both-390x844.png": "not taken cleanly: return path reset the camera to [0,0,5] and the frame cut the pendant at the left edge; file removed",
-    "close-pendant-390x844.png": "not taken cleanly: same reason; file removed",
-    "close-vest-390x844.png": "not taken cleanly: same reason; file removed"
+  "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z",
+  "spawn": {
+    "pendant": "Done locally on the Cosmos scene — no model involved: put the P222 pendant into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_1 “H1-59 P222 pendant” · 8 parts · at [-0.6, 0.4, 2.1] · scale 1.55 · moving sp",
+    "vest": "Done locally on the Cosmos scene — no model involved: put the D103 vest into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_2 “H1-59 D103 vest” · 1 parts · at [0.6, -0.1, 2.1] · scale 1.28 · moving spin — l"
   },
-  "blocker": "On a phone, opening Chat workspace (needed to create a new empty conversation so the transcript bubble closes) unmounts the Cosmos scene; on return the camera is at [0,0,5] and the last /cosmos frame pose is lost. The in-scene camera dial did not open its radial menu under Playwright hold/Enter."
+  "errors": []
 }
