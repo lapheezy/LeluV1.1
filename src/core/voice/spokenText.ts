@@ -275,7 +275,17 @@ export function speakableReceipt(text: string): string {
     if (step) { if (step[1] === "✗") kept.push("Couldn't:"); continue; }
     kept.push(line);
   }
-  return kept.join("\n");
+  // Bookkeeping phrases inside the kept lines (measured on the layout receipt: "Done on this device, zero
+  // model calls, nothing sent anywhere … one window, s. Done locally, no model call").
+  return kept
+    .map((l) => l
+      .replace(/\s*Done on this device\s*[—-]\s*0 model calls, nothing sent anywhere\.?/g, "")
+      .replace(/\s*Done locally, no model call\.?/g, "")
+      .replace(/\s*[—-]\s*\d+ window\(s\)\.?/g, ".")
+      .replace(/"([a-z]+)"/g, "$1")
+      .trim())
+    .filter((l) => l && l !== ".")
+    .join("\n");
 }
 
 export function toSpokenText(text: string): string {

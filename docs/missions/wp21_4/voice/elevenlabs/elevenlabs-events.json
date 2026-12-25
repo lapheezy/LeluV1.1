@@ -1,0 +1,234 @@
+{
+ "label": "elevenlabs",
+ "cid": "45b716ab-dd10-4ed7-8d4d-5e7b107a5b3e",
+ "speaker": "VoxCPM2 + Piper 'amy' reference (synthetic test speaker)",
+ "said": [
+  {
+   "id": "v1",
+   "at": 6
+  },
+  {
+   "id": "v4",
+   "at": 47.92
+  },
+  {
+   "id": "v5",
+   "at": 90.64
+  }
+ ],
+ "events": [
+  {
+   "t": null,
+   "type": "start",
+   "cid": "45b716ab-dd10-4ed7-8d4d-5e7b107a5b3e",
+   "state": {
+    "variant": "workspace",
+    "shownTab": "workspace",
+    "theme": "primary",
+    "layout": "fullscreen",
+    "windows": 1,
+    "last": [
+     "user: Show me the V2 map and the neural network video.",
+     "assistant: Here they are."
+    ]
+   }
+  },
+  {
+   "t": null,
+   "type": "tts",
+   "status": 200,
+   "provider": null,
+   "voice": "account-1",
+   "engine": null,
+   "wholeMs": 2290,
+   "bytes": 145910,
+   "contentType": "audio/mpeg",
+   "file": "audio/elevenlabs-reply-1.mp3",
+   "said": "Got it, ElevenLabs use limited to fifteen minutes, zero point two five dollars max, up to forty requests, until nine:zero eight PM."
+  },
+  {
+   "t": null,
+   "type": "consent",
+   "typed": "You may use ElevenLabs for 15 minutes, up to $0.25",
+   "error": "TimeoutError: page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\""
+  },
+  {
+   "t": null,
+   "type": "after-consent",
+   "variant": "workspace",
+   "shownTab": "workspace",
+   "theme": "primary",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "user: You may use ElevenLabs for 15 minutes, up to $0.25",
+    "assistant: Got it—ElevenLabs use limited to 15 minutes, $0.25 max, up to 40 requests, until 9:08 PM."
+   ]
+  },
+  {
+   "t": 0.1,
+   "type": "mic-tapped",
+   "note": "the only tap on the microphone"
+  },
+  {
+   "t": 1.6,
+   "type": "mic-state",
+   "active": "true",
+   "tone": "listening",
+   "status": "Listening — speak, then pause."
+  },
+  {
+   "t": 2.6,
+   "type": "state",
+   "variant": "workspace",
+   "shownTab": "workspace",
+   "theme": "primary",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "user: You may use ElevenLabs for 15 minutes, up to $0.25",
+    "assistant: Got it—ElevenLabs use limited to 15 minutes, $0.25 max, up to 40 requests, until 9:08 PM."
+   ]
+  },
+  {
+   "t": 8.7,
+   "type": "stt",
+   "status": 200,
+   "text": "Switch to freestyle."
+  },
+  {
+   "t": 10,
+   "type": "state",
+   "variant": "freestyle",
+   "shownTab": "freestyle",
+   "theme": "primary",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "user: Switch to freestyle.",
+    "assistant: Done, directly (no model involved).\n\n✓ thread style (thread.variant)\n  Switched the thread to Freestyle (it was Liquid workspace).\n\nEverythi"
+   ]
+  },
+  {
+   "t": 10.8,
+   "type": "tts",
+   "status": 200,
+   "provider": null,
+   "voice": "account-1",
+   "engine": null,
+   "wholeMs": 1199,
+   "bytes": 62318,
+   "contentType": "audio/mpeg",
+   "file": "audio/elevenlabs-reply-2.mp3",
+   "said": "Switched the thread to Freestyle, it was Liquid workspace."
+  },
+  {
+   "t": 47.3,
+   "type": "shot",
+   "file": "elevenlabs-01-after-v1.png",
+   "after": "v1"
+  },
+  {
+   "t": 51.6,
+   "type": "stt",
+   "status": 200,
+   "text": "Switch the cosmos to the volcano theme."
+  },
+  {
+   "t": 52.3,
+   "type": "state",
+   "variant": "freestyle",
+   "shownTab": "freestyle",
+   "theme": "primary",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "assistant: Done, directly (no model involved).\n\n✓ thread style (thread.variant)\n  Switched the thread to Freestyle (it was Liquid workspace).\n\nEverythi",
+    "user: Switch the cosmos to the volcano theme."
+   ]
+  },
+  {
+   "t": 54.1,
+   "type": "state",
+   "variant": "freestyle",
+   "shownTab": "freestyle",
+   "theme": "volcano",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "user: Switch the cosmos to the volcano theme.",
+    "assistant: Done, directly (no model involved).\n\n✓ theme (theme.set)\n  The Cosmos and every chat variant are now in the Volcanic core theme. \"Back to th"
+   ]
+  },
+  {
+   "t": 54.4,
+   "type": "tts",
+   "status": 200,
+   "provider": null,
+   "voice": "account-1",
+   "engine": null,
+   "wholeMs": 1743,
+   "bytes": 121251,
+   "contentType": "audio/mpeg",
+   "file": "audio/elevenlabs-reply-3.mp3",
+   "said": "The Cosmos and every chat variant are now in the Volcanic core theme. \"Back to the primary Cosmos\" returns."
+  },
+  {
+   "t": 90.6,
+   "type": "shot",
+   "file": "elevenlabs-02-after-v4.png",
+   "after": "v4"
+  },
+  {
+   "t": 93.7,
+   "type": "stt",
+   "status": 200,
+   "text": "Split the windows."
+  },
+  {
+   "t": 94.5,
+   "type": "state",
+   "variant": "freestyle",
+   "shownTab": "freestyle",
+   "theme": "volcano",
+   "layout": "fullscreen",
+   "windows": 1,
+   "last": [
+    "assistant: Done, directly (no model involved).\n\n✓ theme (theme.set)\n  The Cosmos and every chat variant are now in the Volcanic core theme. \"Back to th",
+    "user: Split the windows."
+   ]
+  },
+  {
+   "t": 95.8,
+   "type": "state",
+   "variant": "freestyle",
+   "shownTab": "freestyle",
+   "theme": "volcano",
+   "layout": "split",
+   "windows": 1,
+   "last": [
+    "user: Split the windows.",
+    "assistant: Split the workspace side by side. Done on this device — 0 model calls, nothing sent anywhere.\n\n✓ Split the workspace side by side (workspace"
+   ]
+  },
+  {
+   "t": 98.9,
+   "type": "tts",
+   "status": 200,
+   "provider": null,
+   "voice": "account-1",
+   "engine": null,
+   "wholeMs": 3432,
+   "bytes": 217381,
+   "contentType": "audio/mpeg",
+   "file": "audio/elevenlabs-reply-4.mp3",
+   "said": "Split the workspace side by side. Done on this device, zero model calls, nothing sent anywhere. Workspace arranged as \"split\", one window, s. Done locally, no model call."
+  },
+  {
+   "t": 133,
+   "type": "shot",
+   "file": "elevenlabs-03-after-v5.png",
+   "after": "v5"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "spec": "sil:6,v1,sil:40,v4,sil:40,v5,sil:35",
+ "totalSeconds": 127.88,
+ "timeline": [
+  {
+   "item": "sil:6",
+   "at": 0,
+   "seconds": 6
+  },
+  {
+   "item": "v1",
+   "at": 6,
+   "seconds": 1.92
+  },
+  {
+   "item": "sil:40",
+   "at": 7.92,
+   "seconds": 40
+  },
+  {
+   "item": "v4",
+   "at": 47.92,
+   "seconds": 2.72
+  },
+  {
+   "item": "sil:40",
+   "at": 50.64,
+   "seconds": 40
+  },
+  {
+   "item": "v5",
+   "at": 90.64,
+   "seconds": 2.24
+  },
+  {
+   "item": "sil:35",
+   "at": 92.88,
+   "seconds": 35
+  }
+ ]
+}

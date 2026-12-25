@@ -18,3 +18,8 @@ test("a failed step is said as such", () => {
 test("ordinary replies are unchanged by the receipt rule", () => {
   assert.equal(toSpokenText("Here they are."), "Here they are.");
 });
+
+test("the layout receipt is spoken without its bookkeeping", () => {
+  const receipt = 'Split the workspace side by side. Done on this device — 0 model calls, nothing sent anywhere.\n\n✓ Split the workspace side by side (workspace.arrange)\n  Workspace arranged as "split" — 1 window(s). Done locally, no model call.\n\nEverything above ran and was verified.';
+  assert.equal(toSpokenText(receipt), "Split the workspace side by side. Workspace arranged as split.");
+});
