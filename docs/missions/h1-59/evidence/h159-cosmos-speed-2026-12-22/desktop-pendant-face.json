@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-25T05:17:30.173Z",
+  "pauseReply": "Done locally on the Cosmos scene — no model involved: pause every floating object. ✓ pause (cosmos.object.animate) Paused 2 floating objects. Everything above r",
+  "turn": 0,
+  "closedCheck": {
+    "pale": 629,
+    "score": 629
+  },
+  "fullScore": {
+    "pale": 671,
+    "score": 671
+  },
+  "bounds": [
+    348,
+    141,
+    472,
+    352
+  ],
+  "scale": 0.749,
+  "position": [
+    -0.975,
+    0.723,
+    2.1
+  ],
+  "cam": [
+    -0.62,
+    0.99,
+    4.8
+  ],
+  "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z",
+  "errors": [],
+  "t": 72
+}

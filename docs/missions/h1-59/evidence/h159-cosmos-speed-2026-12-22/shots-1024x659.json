@@ -82,23 +82,40 @@
     },
     "close-pendant": {
       "label": "close-pendant closed",
+      "object": "H1-59 P222 pendant",
       "bounds": [
-        358,
-        142,
-        470,
-        344
+        348,
+        141,
+        472,
+        352
       ],
-      "width": 112,
-      "height": 202,
+      "width": 124,
+      "height": 211,
       "band": {
         "x0": 44,
         "x1": 790,
         "y0": 116,
         "y1": 379.5
       },
-      "problems": [],
-      "ok": true,
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
       "ccxLast": 0,
+      "motion": {
+        "kind": "spin",
+        "paused": true,
+        "speed": 0.05,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "turn": 0,
+      "emblem": {
+        "pale": 671,
+        "score": 671
+      },
       "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
     },
     "close-vest": {
