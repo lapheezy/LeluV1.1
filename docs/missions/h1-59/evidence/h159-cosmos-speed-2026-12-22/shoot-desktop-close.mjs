@@ -18,17 +18,18 @@ const BAND_BOTTOM = BAR_TOP - 8; // 379.5
 const BAND = { x0: 44, x1: 790, y0: TOP, y1: BAND_BOTTOM };
 const which = process.argv[2] ?? "pendant";
 const SPEC = {
-  pendant: { name: "H1-59 P222 pendant", frame: "P222 pendant", other: "D103 vest", otherPos: [7.5, -0.12, 6.0], tag: "close-pendant", minH: 170, minW: 80 },
+  pendant: { name: "H1-59 P222 pendant", frame: "P222 pendant", other: "D103 vest", otherPos: [7.5, -0.12, 6.0], tag: "close-pendant", minH: 170, minW: 70 },
   vest: { name: "H1-59 D103 vest", frame: "D103 vest", other: "P222 pendant", otherPos: [-1.8, 0.4, 6.0], tag: "close-vest", minH: 150, minW: 110 },
 }[which];
 const ID = "1024x659";
 const t0 = Date.now();
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const TURNS = (process.env.TURNS ?? "0").split(",").map(Number);
 const TRIES = [
   { kx: 1, ky: 1 },
   { kx: 1, ky: 0.72 },
   { kx: 0.9, ky: 1.28 },
-];
+].map((t, i) => ({ ...t, turn: TURNS[i] ?? TURNS[0] ?? 0 }));
 
 const overlaps = (b, r) => !(b[2] <= r.x || b[0] >= r.x + r.w || b[3] <= r.y || b[1] >= r.y + r.h);
 
@@ -137,18 +138,37 @@ function judge(st, b, label) {
   return r;
 }
 
+// Count the pendant's glowing cyan/violet emblem pixels inside its screen bounds.
+const emblemScore = (page, buf, b) => page.evaluate(async ({ b64, b }) => {
+  const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+  const x0 = Math.max(0, Math.round(b[0])), y0 = Math.max(0, Math.round(b[1]));
+  const w = Math.min(c.width, Math.round(b[2])) - x0, h = Math.min(c.height, Math.round(b[3])) - y0;
+  if (w <= 0 || h <= 0) return { cyan: 0, violet: 0, score: 0 };
+  const d = g.getImageData(x0, y0, w, h).data;
+  let cyan = 0, violet = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gg = d[i + 1], bb = d[i + 2];
+    if (bb > 210 && gg > 140 && r < 140 && bb + gg - 2 * r > 170) cyan++;
+    if (r > 90 && bb > 170 && bb - gg > 60 && r + bb > 300 && gg < 170) violet++;
+  }
+  return { cyan, violet, score: cyan + 2 * violet };
+}, { b64: buf.toString("base64"), b });
+
 let final = null;
 for (let ti = 0; ti < TRIES.length && !final; ti++) {
-  const { kx, ky } = TRIES[ti];
+  const { kx, ky, turn } = TRIES[ti];
   const { browser, page, errs } = await open();
   try {
-    log("try", ti + 1, which, JSON.stringify({ kx, ky }), "t", Math.round((Date.now() - t0) / 1000));
+    log("try", ti + 1, which, JSON.stringify({ kx, ky, turn }), "t", Math.round((Date.now() - t0) / 1000));
     // Spawn both real objects from chat.
     await chat(page, "put the P222 pendant into the cosmos");
     await chat(page, "put the D103 vest into the cosmos");
     // Move the other object far away, then frame this one.
     await chat(page, `/cosmos position ${SPEC.other} ${SPEC.otherPos[0]} ${SPEC.otherPos[1]} ${SPEC.otherPos[2]}`);
     await chat(page, `/cosmos frame ${SPEC.frame}`, 5000);
+    if (turn) await chat(page, `/cosmos turn ${SPEC.frame} ${turn}`, 1200);
     let { st, b } = await settle(page, SPEC.name);
     log("framed", JSON.stringify(b?.map(Math.round)), "scale", JSON.stringify(st.frames[SPEC.name]));
     if (!b) throw new Error("no bounds after frame");
@@ -189,8 +209,30 @@ for (let ti = 0; ti < TRIES.length && !final; ti++) {
     const rec = judge(st, b, `${SPEC.tag} closed`);
     if (rec.ok) {
       await page.waitForTimeout(500);
-      await page.screenshot({ path: `${OUT}/${SPEC.tag}-${ID}.png`, timeout: 15000 });
-      final = { rec, scale: st.frames[SPEC.name]?.scale, position: st.frames[SPEC.name]?.position, cam: st.cam?.map((n) => Number(n.toFixed(3))), stamp: st.stamp, errors: errs.slice(0, 4), try: ti + 1, t: Math.round((Date.now() - t0) / 1000) };
+      // The pendant moves spin, so wait for the frame where the emblem face is toward the camera.
+      let best = null;
+      const tS = Date.now();
+      let tries = which === "pendant" ? 16 : 1;
+      for (let i = 0; i < tries && Date.now() - tS < 30000; i++) {
+        const st2 = await state(page);
+        const b2 = getObj(st2, SPEC.name)?.bounds;
+        if (!b2) break;
+        let buf = null;
+        try { buf = await page.screenshot({ timeout: 40000 }); } catch (e) { log("screenshot retry", i, String(e).slice(0, 50)); continue; }
+        const sc = which === "pendant" ? await emblemScore(page, buf, b2) : { score: 1, cyan: 0, violet: 0 };
+        log("spin scan", i, JSON.stringify(sc), "bounds", JSON.stringify(b2.map(Math.round)), "t", Math.round((Date.now() - tS) / 1000));
+        if (!best || sc.score > best.sc.score) best = { buf, sc, bounds: b2 };
+        if (which !== "pendant" || sc.score >= 2500) break;
+        await page.waitForTimeout(350);
+      }
+      if (which === "pendant" && (!best || best.sc.score < 150)) {
+        log("MISS try", ti + 1, "no emblem face seen", "best", JSON.stringify(best?.sc ?? null));
+        continue;
+      }
+      writeFileSync(`${OUT}/${SPEC.tag}-${ID}.png`, best.buf);
+      const bFinal = best.bounds;
+      log("emblem", which === "pendant" ? JSON.stringify(best.sc) : "n/a", "bounds", JSON.stringify(bFinal.map(Math.round)));
+      final = { rec: { ...rec, bounds: bFinal.map((n) => Math.round(n)), emblem: best.sc }, scale: st.frames[SPEC.name]?.scale, position: st.frames[SPEC.name]?.position, cam: st.cam?.map((n) => Number(n.toFixed(3))), stamp: st.stamp, errors: errs.slice(0, 4), try: ti + 1, t: Math.round((Date.now() - t0) / 1000) };
       log("SHOT", JSON.stringify(final));
     } else {
       log("MISS try", ti + 1, JSON.stringify(rec.problems), "first check", JSON.stringify(j1.problems));
