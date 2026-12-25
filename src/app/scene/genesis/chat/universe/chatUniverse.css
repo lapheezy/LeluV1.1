@@ -400,3 +400,8 @@ html[data-lelu-universe="open"] [data-lelu-notifications] { display: none !impor
 }
 .lcu-composer { align-items: flex-end; }
 .lcu-composer .lelu-voice-status, .lcu-win-composer .lelu-voice-status { padding: 4px 10px; font-size: 12px; gap: 4px 8px; }
+
+/* A tool window left open (Settings, API Status, …) kept painting its title bar over the Universe, so a
+   second bar sat on top of the chat and scrolling went "under" it. Only conversation windows belong over
+   the Universe; the others are hidden while it is open (still running, back when it closes). */
+html[data-lelu-universe="open"] [data-lelu-module-window]:not([data-lelu-module-window^="chat:"]):not([data-lelu-module-window^="artifact:"]):not([data-lelu-module-window^="atelier:"]) { display: none !important; }
