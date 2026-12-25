@@ -45,38 +45,34 @@
       "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
     },
     "both-pendant": {
-      "label": "both-pendant",
       "object": "H1-59 P222 pendant",
       "bounds": [
-        244,
-        115,
-        340,
-        271
+        199,
+        138,
+        339,
+        349
       ],
+      "width": 140,
+      "height": 211,
       "inside": true,
       "overlaps": [],
       "companionOverlap": false,
-      "onScreen": true,
-      "inFrustum": true,
-      "visible": true,
       "ccxLast": 0,
       "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
     },
     "both-vest": {
-      "label": "both-vest",
       "object": "H1-59 D103 vest",
       "bounds": [
-        482,
-        243,
-        566,
-        376
+        454,
+        158,
+        611,
+        332
       ],
+      "width": 157,
+      "height": 173,
       "inside": true,
       "overlaps": [],
       "companionOverlap": false,
-      "onScreen": true,
-      "inFrustum": true,
-      "visible": true,
       "ccxLast": 0,
       "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
     },
