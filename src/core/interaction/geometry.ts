@@ -312,7 +312,7 @@ export function placeColumnFromTop(
 ): ColumnPlacement {
   const padding = options.padding ?? 12;
   const size = options.optionSize;
-  const pitch = size + (options.gap ?? 14);
+  const pitch = size + (options.gap ?? 8);
   const columnWidth = Math.min(168, Math.max(size + 70, (viewport.width - 2 * padding) / 2));
   const centre = centerOf(anchor);
   const centerX = clamp(centre.x, padding + size / 2, viewport.width - padding - size / 2);

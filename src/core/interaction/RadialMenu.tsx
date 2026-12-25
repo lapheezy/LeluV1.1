@@ -194,7 +194,7 @@ export default function RadialMenu({
   const captionHalf = Math.min(260, viewport.width * 0.82) / 2;
   const captionLeft = clamp(column || arcs ? hubX : placement.centerX, captionHalf + INTERACTION_TOKENS.gap.edge, viewport.width - captionHalf - INTERACTION_TOKENS.gap.edge);
   const captionTop = column
-    ? Math.min(viewport.height - 12, column.bottom + 16 + 64)
+    ? Math.min(viewport.height - 12, column.bottom + 10 + 64)
     : Math.max(
         INTERACTION_TOKENS.gap.edge + 64,
         Math.min(viewport.height - 44, hubY - outer - optionSize / 2 - 38),
