@@ -124,8 +124,8 @@ const take: SocietyTool = {
     const input = { challenge: record.id };
     const mk = (key: string, d: Parameters<typeof draft>[2]) => draft(record, id, { ...d, input }, key);
     const k = (key: string) => `${key}:${record.id}:${record.attempt}`;
-    // A returned attempt keeps its brief: what is wrong is in the review.
-    const investigate = record.brief && record.attempt > 1 ? [] : [mk("ch-look", { title: `Investigate: ${record.spec.title}`, purpose: "Understand what is there before changing it.", expectedOutcome: "A brief with real file names, a hypothesis and an ordered plan.", requires: "repo.read", prefers: ["architect"], tool: "challenge.investigate" })];
+    // A returned attempt keeps its brief: what is wrong is in the review. A report is its own investigation.
+    const investigate = record.spec.kind !== "code" || (record.brief && record.attempt > 1) ? [] : [mk("ch-look", { title: `Investigate: ${record.spec.title}`, purpose: "Understand what is there before changing it.", expectedOutcome: "A brief with real file names, a hypothesis and an ordered plan.", requires: "repo.read", prefers: ["architect"], tool: "challenge.investigate" })];
     return {
       ok: true,
       summary: `Started ${record.id}: ${record.spec.title}`,

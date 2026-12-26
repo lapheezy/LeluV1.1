@@ -33,7 +33,6 @@ const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
 /** What fits one request on the smallest free lane (8,000 tokens, answer included). */
 const PROMPT_CHARS = 14_500;
 const ANSWER_TOKENS = 3_400;
-const VIEW_CHARS = 7_600;
 const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
 
 interface Lane {
@@ -269,30 +268,37 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     }
     // Files whose own name matches are usually the ones that matter.
     const order = [...hits].sort(([a, x], [b, y]) => Number(re.test(path.basename(b))) - Number(re.test(path.basename(a))) || y.length - x.length || a.localeCompare(b));
-    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches.";
+    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches. Write one pattern, then the word in, then a folder.";
   }
 
-  function view(cwd: string, desk: Desk): string {
-    let left = VIEW_CHARS;
+  /** The open files, newest first, as far as they fit; what does not fit is named, never dropped in silence. */
+  function view(cwd: string, desk: Desk, room: number): string {
+    let left = room - 300;
     const out: string[] = [];
+    const hidden: string[] = [];
     for (const v of [...desk.open].reverse()) {
       const file = path.join(cwd, v.path);
       if (!existsSync(file)) continue;
       const all = readFileSync(file, "utf8").split("\n");
       let body = all.slice(v.from - 1, v.to).join("\n");
       if (body.length > left) {
-        if (left < 500) break;
-        body = `${body.slice(0, left)}\n(cut here: READ a smaller range to see the rest)`;
+        if (left < 500) {
+          hidden.push(`${v.path} ${v.from}-${v.to}`);
+          continue;
+        }
+        const shown = body.slice(0, left).split("\n").length;
+        body = `${body.slice(0, left)}\n(cut: READ ${v.path} ${v.from + shown - 1}-${v.to} to see the rest)`;
       }
-      left -= body.length;
+      left -= body.length + 80;
       out.push(`--- ${v.path} (lines ${v.from}-${Math.min(v.to, all.length)} of ${all.length})\n${body}`);
     }
+    if (hidden.length) out.push(`(Not shown, no room: ${hidden.join(", ")}. About ${Math.round(room / 45)} lines fit at once: READ one part at a time.)`);
     return out.join("\n");
   }
 
   const PROTOCOL = `Answer with action blocks. Each starts on its own line with @@. Several per answer are allowed and save time.
 @@SEARCH pattern in src/some/folder      find lines (regular expression)
-@@READ src/some/file.ts 40-160           open lines of a file (at most 180)
+@@READ src/some/file.ts 40-160           open lines of a file (about 150 fit at once, so read one or two parts per turn)
 @@WRITE src/new/file.ts                  the whole new file goes on the following lines
 @@APPEND src/new/file.ts                 more lines at the end of a file
 @@REPLACE src/existing/file.ts           change part of a file:
@@ -324,7 +330,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       phase !== "diagnose" ? `Expected outcome: ${spec.expectedOutcome}` : "",
       `Constraints:\n${list(spec.constraints)}`,
       `You may write: ${spec.writes.join(", ")}`,
-      phase === "investigate" ? `Now: ${spec.initialState}\nStart at: ${spec.startAt.join(", ")}` : "",
+      `Now: ${spec.initialState}\nFiles to start reading at: ${spec.startAt.join(", ")}`,
       existsSync(notesFile) ? `Why the last attempt was not accepted:\n${readFileSync(notesFile, "utf8").slice(0, 1800)}` : "",
       ctx.brief && phase !== "investigate" ? `The architect's brief:\n${ctx.brief.slice(0, 2600)}` : "",
       ctx.lessons.length ? `Learned before:\n${list(ctx.lessons.map((l) => l.slice(0, 180)))}` : "",
@@ -333,10 +339,10 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       desk.history.length ? `What you did:\n${desk.history.slice(-10).join("\n")}` : "",
     ].filter(Boolean).join("\n\n");
     const last = desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "";
-    const open = view(cwd, desk);
     const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}. Your next actions:`;
     const room = PROMPT_CHARS - system.length - fixed.length - last.length - end.length;
-    return { system, prompt: `${fixed}${open && room > 600 ? `\n\n# Open files\n${open.slice(0, room)}` : ""}${last}${end}` };
+    const open = room > 900 ? view(cwd, desk, room) : "";
+    return { system, prompt: `${fixed}${open ? `\n\n# Open files\n${open}` : ""}${last}${end}` };
   }
 
   async function act(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, desk: Desk, action: Action, signal: AbortSignal): Promise<{ did: string; result: string; done?: string }> {
@@ -372,7 +378,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
         ? { did: `said it was finished; ${bad.map((c) => c.name).join(", ")} failed`, result: `Not finished yet.\n${bad.map((c) => `${c.name}: ${c.detail}`).join("\n")}` }
         : { did: "finished; every check passed", result: "", done: action.text };
     }
-    if (phase !== "build") return fail(action.kind.toUpperCase(), "not in this phase");
+    if (phase !== "build") return fail(action.kind.toUpperCase(), `nothing can be written in this phase. ${phase === "investigate" ? "Finish with @@DONE and the brief; the engineer writes the files" : "Finish with @@DONE and the diagnosis"}`);
     if (action.kind === "run") {
       if (/\.test\.tsx?$/.test(action.target)) {
         if (!ownTests([action.target]).length || !existsSync(path.join(cwd, action.target))) return fail(`RUN ${action.target}`, "there is no such test");
