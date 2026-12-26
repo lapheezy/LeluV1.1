@@ -60,7 +60,7 @@ for (const [w, h] of VIEWS) {
   await wait(500);
   await page.evaluate(() => [...document.querySelectorAll('[data-testid="zodiac-transit-dock"] button')].find((b) => /birth data/i.test(b.textContent || ""))?.click());
   await wait(900);
-  await page.evaluate(() => document.querySelector('[data-testid="zodiac-birth-form"]')?.scrollIntoView({ block: "center" }));
+  await page.evaluate(() => document.querySelector('[data-testid="zodiac-birth-form"]')?.scrollIntoView({ block: "start" }));
   await wait(400);
   await page.screenshot({ path: join(OUT, `zodiac-birth-form-${w}x${h}.png`) });
   const readout = await page.evaluate(() => ({

@@ -225,7 +225,7 @@ export default function ZodiacTransitDock() {
       </div>
 
       {open ? (
-        <div style={{ padding: "0 12px 10px", maxHeight: `max(150px, calc(100vh - ${top}px - 300px))`, overflowY: "auto" }}>
+        <div style={{ padding: "0 12px 10px", maxHeight: `max(150px, calc(100vh - ${top}px - 345px))`, overflowY: "auto" }}>
           {asc !== undefined && mc !== undefined && sky.houses ? (
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
               <div><b style={{ color: "#ffd27a" }}>Rising</b> {sky.ascendant!.symbol} {sky.ascendant!.degree}°{pad2(sky.ascendant!.minutes)}′{pad2(sky.ascendant!.seconds)}″ {sky.ascendant!.sign}</div>
