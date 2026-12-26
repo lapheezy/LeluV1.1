@@ -16,3 +16,6 @@ reports a phone GPU; the microphone error is real: this machine has no microphon
 - `item5-zodiac-in-cosmos-*` zodiac wheel visible in the phone and full Cosmos.
 - `item3-dial-over-eagle-eye-card-*` dial labels on an opaque backing, nothing reads through.
 - `item4-eagle-eye-earth-*` the one 3D Earth: 7 markers, 8 planes, 6 ships.
+
+## Re-shot on main de77e91 (clean stamp, 2026-12-26 02:04Z)
+`item3-*` dial column, `item4-*` Eagle Eye Earth, `item5-*` zodiac, at 390x844 and 360x780.
