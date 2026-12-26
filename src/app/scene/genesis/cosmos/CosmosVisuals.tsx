@@ -6,7 +6,7 @@
  *   1. Aurora Waves — misty fluorescent gas clouds flowing through space (BEHIND core)
  *   2. Space Waves — periodic energy ripples
  *   3. Flying Cars — visible vehicles with glow
- *   4. Zodiac Observatory — 12 signs, Earth, Moon, eclipses
+ *   4. Zodiac Observatory — Earth, the ring, real constellations, true positions
  *   5. Weather Storms / Tornadoes
  *   6. Floating Cities
  * ==========================================================
@@ -22,7 +22,10 @@ import {
   AdditiveBlending,
 } from "three";
 import FloatingCityEngine from "../engines/FloatingCityEngine";
+import ZodiacSky from "./ZodiacSky";
 import { ZODIAC_SIGNS } from "../engines/ZodiacObservatory";
+import { useLiveSky } from "../../../../core/astro/useLiveSky";
+import { toSignPosition } from "../../../../core/astro/ephemeris";
 import { sampleCosmosAtmosphere } from "./CosmosAtmosphere";
 
 /* ==================================================================
@@ -659,293 +662,26 @@ function CosmicEntities() {
 }
 
 /* ==================================================================
- * 4b. ZODIAC OBSERVATORY — real astronomical visualization
+ * 4b. ZODIAC OBSERVATORY — the real sky: Earth inside the zodiac ring, the real
+ * constellations of the zodiac around it, every body at its true longitude.
+ * Drawn by ZodiacSky (src/core/astro does the astronomy).
  * ================================================================== */
 
-const ZODIAC_POS = { x: 100, y: 10, z: -90 };
-
-// ── EARTH ──
-
-function Earth() {
-  const groupRef = useRef<Group>(null);
-  const moonRef = useRef<Group>(null);
-  const [eclipse, setEclipse] = useState(false);
-
-  useFrame(({ clock }) => {
-    if (!groupRef.current || !moonRef.current) return;
-    const t = clock.elapsedTime;
-    groupRef.current.rotation.y = t * 0.1;
-    const moonAngle = t * 0.5;
-    const moonR = 3;
-    moonRef.current.position.set(
-      Math.cos(moonAngle) * moonR,
-      Math.sin(moonAngle * 0.1) * 0.5,
-      Math.sin(moonAngle) * moonR,
-    );
-    const sunDir = new Vector3(1, 0.3, 0).normalize();
-    const moonDir = moonRef.current.position.clone().normalize();
-    const dot = sunDir.dot(moonDir);
-    setEclipse(dot > 0.95);
-  });
-
-  return (
-    <group position={[ZODIAC_POS.x, ZODIAC_POS.y, ZODIAC_POS.z]}>
-      <group ref={groupRef}>
-        <mesh>
-          <sphereGeometry args={[1.2, 24, 24]} />
-          <meshStandardMaterial
-            color="#2266aa"
-            emissive="#1144aa"
-            emissiveIntensity={0.2}
-            roughness={0.7}
-          />
-        </mesh>
-        <mesh>
-          <sphereGeometry args={[1.35, 16, 16]} />
-          <meshBasicMaterial
-            color="#66bbff"
-            transparent
-            opacity={0.1}
-            blending={AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
-        <Html position={[0, 2, 0]} center distanceFactor={30} style={{ pointerEvents: "none" }}>
-          <div style={{
-            color: "rgba(100, 200, 255, 0.9)",
-            fontSize: "9px",
-            fontWeight: 600,
-            letterSpacing: "0.15em",
-            textShadow: "0 0 8px rgba(100, 200, 255, 0.6)",
-            whiteSpace: "nowrap" as const,
-            fontFamily: "system-ui, sans-serif",
-          }}>
-            EARTH
-          </div>
-        </Html>
-      </group>
-      <group ref={moonRef}>
-        <mesh>
-          <sphereGeometry args={[0.35, 12, 12]} />
-          <meshStandardMaterial
-            color="#cccccc"
-            emissive="#999999"
-            emissiveIntensity={0.15}
-            roughness={0.9}
-          />
-        </mesh>
-        {eclipse && (
-          <mesh>
-            <sphereGeometry args={[0.8, 8, 8]} />
-            <meshBasicMaterial
-              color="#000000"
-              transparent
-              opacity={0.4}
-              blending={AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-        )}
-        <Html position={[0, 0.8, 0]} center distanceFactor={30} style={{ pointerEvents: "none" }}>
-          <div style={{
-            color: "rgba(200, 200, 200, 0.8)",
-            fontSize: "7px",
-            fontWeight: 500,
-            letterSpacing: "0.1em",
-            whiteSpace: "nowrap" as const,
-            fontFamily: "system-ui, sans-serif",
-          }}>
-            {eclipse ? "🌑 ECLIPSE" : "MOON"}
-          </div>
-        </Html>
-      </group>
-    </group>
-  );
-}
-
-// ── ZODIAC RING ──
-
-function ZodiacSignNode({ sign, index }: { sign: typeof ZODIAC_SIGNS[0]; index: number }) {
-  const meshRef = useRef<Group>(null);
-  const angle = ((sign.startDegree + 15) * Math.PI) / 180;
-
-  useFrame(({ clock }) => {
-    if (!meshRef.current) return;
-    const t = clock.elapsedTime;
-    meshRef.current.position.y = ZODIAC_POS.y + Math.sin(t * 0.3 + index) * 0.5 + Math.sin(angle) * ZODIAC_RING_R * 0.3;
-  });
-
-  const pos = useMemo(() => ({
-    x: ZODIAC_POS.x + Math.cos(angle) * ZODIAC_RING_R,
-    y: ZODIAC_POS.y + Math.sin(angle) * ZODIAC_RING_R * 0.3,
-    z: ZODIAC_POS.z + Math.sin(angle) * ZODIAC_RING_R,
-  }), [angle]);
-
-  const elementColors: Record<string, number> = {
-    fire: 0, earth: 90, air: 200, water: 240,
-  };
-  const hue = elementColors[sign.element] ?? 180;
-  const color = useMemo(() => new Color().setHSL(hue / 360, 0.7, 0.6), [hue]);
-
-  return (
-    <group ref={meshRef} position={[pos.x, pos.y, pos.z]}>
-      <mesh>
-        <octahedronGeometry args={[1.2, 0]} />
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={0.5}
-          transparent
-          opacity={0.9}
-        />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[2.0, 10, 10]} />
-        <meshBasicMaterial
-          color={color}
-          transparent
-          opacity={0.1}
-          blending={AdditiveBlending}
-          depthWrite={false}
-        />
-      </mesh>
-      <Html position={[0, 2.5, 0]} center distanceFactor={50} style={{ pointerEvents: "none" }}>
-        <div style={{
-          color: `hsl(${hue}, 70%, 75%)`,
-          fontSize: "11px",
-          fontWeight: 700,
-          letterSpacing: "0.15em",
-          textShadow: `0 0 10px hsl(${hue}, 80%, 50%)`,
-          whiteSpace: "nowrap" as const,
-          fontFamily: "system-ui, sans-serif",
-          textAlign: "center" as const,
-        }}>
-          <div style={{ fontSize: "20px" }}>{sign.symbol}</div>
-          <div>{sign.name}</div>
-        </div>
-      </Html>
-    </group>
-  );
-}
-
-const ZODIAC_RING_R = 65;
-
-function ZodiacRing() {
-  return (
-    <group>
-      <mesh position={[ZODIAC_POS.x, ZODIAC_POS.y, ZODIAC_POS.z]} rotation={[Math.PI / 2.2, 0, 0]}>
-        <torusGeometry args={[ZODIAC_RING_R, 0.15, 8, 96]} />
-        <meshBasicMaterial
-          color="#4488cc"
-          transparent
-          opacity={0.2}
-          blending={AdditiveBlending}
-        />
-      </mesh>
-      <mesh position={[ZODIAC_POS.x, ZODIAC_POS.y, ZODIAC_POS.z]} rotation={[Math.PI / 2.2, 0, 0]}>
-        <torusGeometry args={[ZODIAC_RING_R * 0.65, 0.08, 8, 64]} />
-        <meshBasicMaterial
-          color="#336699"
-          transparent
-          opacity={0.12}
-          blending={AdditiveBlending}
-        />
-      </mesh>
-      <mesh position={[ZODIAC_POS.x, ZODIAC_POS.y, ZODIAC_POS.z]} rotation={[Math.PI / 2.2, 0, 0]}>
-        <torusGeometry args={[ZODIAC_RING_R * 1.15, 0.06, 8, 64]} />
-        <meshBasicMaterial
-          color="#225588"
-          transparent
-          opacity={0.08}
-          blending={AdditiveBlending}
-        />
-      </mesh>
-      {ZODIAC_SIGNS.map((sign, i) => (
-        <ZodiacSignNode key={sign.name} sign={sign} index={i} />
-      ))}
-    </group>
-  );
-}
-
-// ── PLANETARY BODIES IN ZODIAC ──
-
-function ZodiacPlanet({ name, symbol, orbitRadius, speed, hue }: {
-  name: string; symbol: string; orbitRadius: number; speed: number; hue: number;
-}) {
-  const meshRef = useRef<Group>(null);
-  const color = useMemo(() => new Color().setHSL(hue / 360, 0.7, 0.6), [hue]);
-
-  useFrame(({ clock }) => {
-    if (!meshRef.current) return;
-    const t = clock.elapsedTime;
-    const angle = t * speed;
-    meshRef.current.position.set(
-      ZODIAC_POS.x + Math.cos(angle) * orbitRadius,
-      ZODIAC_POS.y + Math.sin(angle * 0.3) * 2,
-      ZODIAC_POS.z + Math.sin(angle) * orbitRadius,
-    );
-  });
-
-  return (
-    <group ref={meshRef}>
-      <mesh>
-        <sphereGeometry args={[0.6, 14, 14]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.6} />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[1.2, 10, 10]} />
-        <meshBasicMaterial color={color} transparent opacity={0.12} blending={AdditiveBlending} depthWrite={false} />
-      </mesh>
-      <Html position={[0, 1.5, 0]} center distanceFactor={50} style={{ pointerEvents: "none" }}>
-        <div style={{
-          color: `hsl(${hue}, 60%, 70%)`,
-          fontSize: "10px",
-          fontWeight: 600,
-          whiteSpace: "nowrap" as const,
-          fontFamily: "system-ui, sans-serif",
-          textShadow: `0 0 8px hsl(${hue}, 70%, 40%)`,
-          letterSpacing: "0.1em",
-        }}>
-          {symbol} {name}
-        </div>
-      </Html>
-    </group>
-  );
-}
-
-function ZodiacPlanets() {
-  const bodies = [
-    { id: "sun", name: "Sun", symbol: "☉", orbitRadius: 8, speed: 0.1, hue: 45 },
-    { id: "moon", name: "Moon", symbol: "☽", orbitRadius: 11, speed: 0.3, hue: 220 },
-    { id: "mercury", name: "Mercury", symbol: "☿", orbitRadius: 16, speed: 0.5, hue: 30 },
-    { id: "venus", name: "Venus", symbol: "♀", orbitRadius: 22, speed: 0.35, hue: 340 },
-    { id: "mars", name: "Mars", symbol: "♂", orbitRadius: 30, speed: 0.25, hue: 10 },
-    { id: "jupiter", name: "Jupiter", symbol: "♃", orbitRadius: 42, speed: 0.12, hue: 35 },
-    { id: "saturn", name: "Saturn", symbol: "♄", orbitRadius: 55, speed: 0.08, hue: 50 },
-    { id: "uranus", name: "Uranus", symbol: "⛢", orbitRadius: 70, speed: 0.05, hue: 190 },
-    { id: "neptune", name: "Neptune", symbol: "♆", orbitRadius: 85, speed: 0.03, hue: 230 },
-    { id: "pluto", name: "Pluto", symbol: "♇", orbitRadius: 95, speed: 0.02, hue: 280 },
-  ];
-
-  return (
-    <group>
-      {bodies.map((b) => (
-        <ZodiacPlanet key={b.id} {...b} />
-      ))}
-    </group>
-  );
-}
-
 /**
- * Compact zodiac wheel for the phone/lean Cosmos. The full observatory sits
- * ~135 units away and is not mounted in lean mode, so on a phone the zodiac
- * simply vanished. This is a cheap ring of the twelve sign glyphs placed in
- * front of the core, drawn from the same ZODIAC_SIGNS table (sector order and
- * start degrees are unchanged; no ephemeris maths lives here).
+ * Compact zodiac wheel in front of the core, visible on a phone too. It is a chart wheel, not a
+ * decoration: with a place set it is turned so the Ascendant sits at the left (the eastern horizon),
+ * which makes it advance with true local sidereal time — the sign at the left IS the rising sign, and
+ * it changes at the real hour. It used to spin at a fixed 0.03 rad/s regardless of the clock, which
+ * made it look alive while showing nothing true. With no place it stays still and says so.
+ * The full sky (Earth, constellations, true positions) is ZodiacSky, 135 units away.
  */
 export function LeanZodiacWheel() {
   const ref = useRef<import("three").Group>(null);
-  useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.03; });
+  const sky = useLiveSky();
+  const asc = sky.angles?.ascendant ?? null;
+  // Turn the ring about its axis so ecliptic longitude `asc` points to the left (−x): longitude a sits at
+  // (cos a, −sin a), and a rotation of θ about +y moves it to longitude a + θ, so θ = 180° − asc.
+  useFrame(() => { if (ref.current) ref.current.rotation.y = asc === null ? 0 : ((180 - asc) * Math.PI) / 180; });
   const R = 14;
   return (
     <group position={[0, 0, -30]} rotation={[0.6, 0, 0]}>
@@ -969,32 +705,18 @@ export function LeanZodiacWheel() {
       <Html position={[0, 0, -R - 2.5]} center distanceFactor={80} style={{ pointerEvents: "none" }}>
         <div style={{ color: "rgba(100,200,255,.8)", fontSize: 10, fontWeight: 700, letterSpacing: "0.3em", whiteSpace: "nowrap" }}>✦ ZODIAC ✦</div>
       </Html>
-    </group>
-  );
-}
-
-function ZodiacObservatoryVisual() {
-  return (
-    <group>
-      <Earth />
-      <ZodiacRing />
-      <ZodiacPlanets />
-      <Html position={[ZODIAC_POS.x, ZODIAC_POS.y + 50, ZODIAC_POS.z]} center distanceFactor={40} style={{ pointerEvents: "none" }}>
-        <div style={{
-          color: "rgba(100, 200, 255, 0.7)",
-          fontSize: "11px",
-          fontWeight: 700,
-          letterSpacing: "0.3em",
-          textTransform: "uppercase" as const,
-          textShadow: "0 0 15px rgba(100, 200, 255, 0.5)",
-          whiteSpace: "nowrap" as const,
-          fontFamily: "system-ui, sans-serif",
-        }}>
-          ✦ ZODIAC OBSERVATORY ✦
+      <Html position={[-R - 4, 0, 0]} center distanceFactor={80} style={{ pointerEvents: "none" }}>
+        <div style={{ color: "#ffd27a", fontSize: 9, fontWeight: 800, letterSpacing: "0.08em", whiteSpace: "nowrap", textShadow: "0 0 6px #000" }}>
+          {asc === null ? "set your place" : `ASC ${toSignPosition(asc).symbol} ${toSignPosition(asc).degree}°${String(toSignPosition(asc).minutes).padStart(2, "0")}′`}
         </div>
       </Html>
     </group>
   );
+}
+
+
+function ZodiacObservatoryVisual() {
+  return <ZodiacSky />;
 }
 
 /* ==================================================================

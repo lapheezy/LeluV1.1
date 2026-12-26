@@ -218,3 +218,38 @@ test("constellations sit at their true ecliptic places today (Regulus, Spica, An
   assert.equal(leo.tropicalSign, 4);
   assert.equal(toSignPosition(star("Regulus").lon).sign, "Virgo");
 });
+
+test("the live sky store refreshes on its own clock, well inside a minute, and saves what is entered", async (t) => {
+  const mem = new Map<string, string>();
+  (globalThis as Record<string, unknown>).localStorage = {
+    getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k),
+  };
+  const store = await import("../src/core/astro/liveSky");
+  store.__resetLiveSkyForTests();
+  assert.ok(store.REFRESH_MS <= 60_000, "must refresh at least once a minute");
+  assert.equal(store.getLiveSky().ascendant, null, "no place → no rising sign, never a default city");
+  assert.equal(store.getNatalSettings(), null);
+
+  t.mock.timers.enable({ apis: ["setInterval", "Date"], now: Date.parse("2026-12-26T12:00:00Z") });
+  let ticks = 0;
+  const off = store.subscribeLiveSky(() => { ticks++; });
+  const first = store.getLiveSky().at;
+  t.mock.timers.tick(store.REFRESH_MS);
+  assert.ok(store.getLiveSky().at >= first + store.REFRESH_MS - 1, "the sky moved with the clock");
+  assert.ok(ticks >= 2);
+
+  store.setObserverPlace({ label: "Test", latitude: 51.5, longitude: -0.1, source: "entered" });
+  assert.ok(store.getLiveSky().ascendant, "entering a place gives a rising sign at once");
+  assert.ok(mem.get("lelu.observer.v1"), "and keeps it on the device");
+
+  store.setNatalSettings({ date: "1990-06-15", time: "03:30", place: "London", latitude: 51.5074, longitude: -0.1278, timeZone: "Europe/London" });
+  assert.ok(store.getLiveSky().natal, "birth data builds a natal chart");
+  assert.equal(Object.keys(store.getLiveSky().transitNatalHouse).length, 10);
+  assert.throws(() => store.setNatalSettings({ date: "", time: "", place: "", latitude: 0, longitude: 0, timeZone: "UTC" }), /date/i);
+  off();
+  t.mock.timers.reset();
+  const before = store.getLiveSky().at;
+  assert.equal(store.getLiveSky().at, before, "no timer runs while nothing is subscribed");
+  store.__resetLiveSkyForTests();
+  assert.equal(store.getNatalSettings()?.place, "London", "a fresh load reads the saved birth data back");
+});

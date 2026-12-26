@@ -21,6 +21,13 @@ interface Props {
   onClose: () => void;
 }
 
+/** Fly to the whole zodiac and open its live readout. The zodiac dock does the flight (it claims the
+ *  camera like every reveal); going through `__cosmosCamera` left this button dead on a phone, because the
+ *  lean Cosmos does not mount it. */
+function navigateToZodiac() {
+  window.dispatchEvent(new CustomEvent("lelu-zodiac-open"));
+}
+
 /** Navigate the 3D camera to a world position */
 function navigateTo3D(x: number, y: number, z: number) {
   const cam = (window as any).__cosmosCamera;
@@ -359,7 +366,7 @@ export default function GenesisCosmosPanel({ onClose }: Props) {
             <button
               key={dest.label}
               type="button"
-              onClick={() => navigateTo3D(dest.x, dest.y, dest.z)}
+              onClick={() => (dest.label === "✦ Zodiac" ? navigateToZodiac() : navigateTo3D(dest.x, dest.y, dest.z))}
               style={{
                 background: "rgba(103, 232, 249, 0.08)",
                 border: "1px solid rgba(103, 232, 249, 0.2)",

@@ -113,6 +113,7 @@ const GenesisVisualStudio = lazy(() => import("./GenesisVisualStudio"));
 const GenesisProvidersPanel = lazy(() => import("./GenesisProvidersPanel"));
 const GenesisEarthCore = lazy(() => import("./GenesisEarthCore"));
 import GenesisCosmosPanel from "./GenesisCosmosPanel";
+import ZodiacTransitDock from "./cosmos/ZodiacTransitDock";
 import CreativeObjectsDock from "./cosmos/CreativeObjectsDock";
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisIdentityPanel = lazy(() => import("./GenesisIdentityPanel"));
@@ -1133,6 +1134,10 @@ export default function GenesisInterface() {
           window first. Portalled to the body so the canvas never paints over
           it and a thumb press lands on a button. */}
       {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
+
+      {/* The live zodiac readout (rising sign, true positions, natal transits). It shows itself
+          only while the camera is near the zodiac, or when asked for with "lelu-zodiac-open". */}
+      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <ZodiacTransitDock /> : null}
 
       {/* H1.21E: one grounded offer to resume interrupted work. It renders
           nothing unless the continuity ledger holds an open item. */}

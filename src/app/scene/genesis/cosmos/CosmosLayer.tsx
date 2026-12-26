@@ -41,6 +41,7 @@ import {
 import SolarSystem from "./SolarSystem";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
+import ZodiacSky from "./ZodiacSky";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -774,6 +775,10 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         </mesh>
         <LeanZodiacWheel />
         <CosmosObjectsLayer />
+        {/* The zodiac is part of what LÉLU shows even on a phone: a lean build of it
+            (no star names, no sign names) so the ring, constellations and true
+            positions are never dropped by the phone budget. */}
+        <ZodiacSky lean />
       </group>
     );
   }
