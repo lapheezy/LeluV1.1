@@ -52,7 +52,7 @@ test("commands save at once and tell subscribers; ticks save rarely; refusals do
 });
 test("storage that is broken, foreign, full or missing never stops it", () => {
   const broken = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("full"); } };
-  const foreign = ["{", "null", "[]", "7", '{"savedAt":"x"}', '{"savedAt":1,"snapshot":{"version":1,"bodies":[{"id":3}]}}', '{"savedAt":1,"snapshot":{"version":9}}'].map((v) => { const b = new Box(); b.data.set(MOTION_KEY, v); return b; });
+  const foreign = ["{", "null", "[]", "7", '{"savedAt":"x"}', '{"savedAt":1,"snapshot":{"version":1,"bodies":[{"id":3}]}}', '{"savedAt":1,"snapshot":{"version":9}}', '{"savedAt":1,"snapshot":{"version":1,"bodies":[{"id":"q","home":{"x":0,"y":0,"z":0},"mode":"orbit","position":{"x":0,"y":0,"z":0},"velocity":{"x":0,"y":0,"z":0},"speed":0,"command":{"mode":"orbit"},"paused":false,"timeScale":1,"elapsed":0,"arrived":false,"physical":true}]}}'].map((v) => { const b = new Box(); b.data.set(MOTION_KEY, v); return b; });
   for (const storage of [broken, null, ...foreign]) {
     let now = T; const s = new MotionStore({ storage, now: () => now });
     assert.equal(s.engine.list().length, 0); s.body("a", at(1)); s.tick(now); assert.ok(s.command("a", drift).ok); now += 1000; s.tick(now); s.save();

@@ -1,0 +1,66 @@
+{
+ "savedAt": 1798312061187,
+ "record": {
+  "id": "l3-store",
+  "status": "ready",
+  "attempt": 0,
+  "turns": 0,
+  "totalTurns": 1,
+  "calls": 1,
+  "tokens": 6610,
+  "models": {
+   "OpenRouter: nvidia/nemotron-3.5-super-vl:free": 1
+  },
+  "startedAt": 1798312040403,
+  "activeMs": 3954,
+  "updatedAt": 1798312055875,
+  "base": "0ee7d632c3636a21a3a0ccb5577985a1bf84d466",
+  "branch": "lelu/l3-store-a1",
+  "commits": [],
+  "files": [],
+  "brief": null,
+  "summary": null,
+  "checks": [],
+  "contributions": [
+   {
+    "at": 1798312040403,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Motion that survives a restart\" and gave each part to the agent whose craft it is",
+    "workId": "w1909"
+   }
+  ],
+  "reviews": [],
+  "diagnoses": []
+ },
+ "work": {},
+ "transcripts": {
+  "1": [
+   {
+    "at": 1798312055875,
+    "phase": "investigate",
+    "turn": 1,
+    "agent": "Architect Executive",
+    "by": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
+    "tokens": 6610,
+    "prompt": 2720,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/core/cosmos/motion/kinematics.ts\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\":\"motionStore|MotionStore|MOTION_KEY\",\"path\":\"src\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/kinematics.ts 1-101",
+     "searched \"motionStore|MotionStore|MOTION_KEY\" in src"
+    ],
+    "result": "READ src/core/cosmos/motion/kinematics.ts: lines 1-101 of 101 are open\nSEARCH motionStore|MotionStore|MOTION_KEY in src: Nothing matches."
+   }
+  ]
+ }
+}
