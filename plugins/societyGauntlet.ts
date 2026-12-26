@@ -635,6 +635,25 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           break;
         }
       }
+      // A block one or two closing braces short or over: balance it as a code editor does, and say so.
+      if (now && (action.kind === "lines" || (action.kind === "replace" && action.pairs.length === 1))) {
+        const text = (action.kind === "lines" ? action.content : action.pairs[0].next).replace(/\n+$/, "");
+        const gone = action.kind === "lines" ? before.split("\n").slice(action.from - 1, action.to).join("\n") : action.pairs[0].old;
+        const depth = (t: string) => (t.match(/\{/g) ?? []).length - (t.match(/\}/g) ?? []).length;
+        const short = depth(text) - depth(gone);
+        let fixed = text;
+        if (short > 0 && short <= 2) fixed = `${text}\n${Array.from({ length: short }, () => "}").join("\n")}`;
+        if (short < 0 && short >= -2) for (let i = short; i < 0; i += 1) fixed = fixed.replace(/\n\s*\}[;,]?\s*$/, "");
+        const next = fixed === text ? "" : action.kind === "lines" ? [...before.split("\n").slice(0, action.from - 1), fixed, ...before.split("\n").slice(action.to)].join("\n") : replaceOnce(before, action.pairs[0].old, fixed).content;
+        if (next && next !== before) {
+          writeFileSync(full, next);
+          if (!(await syntax(cwd, file, signal))) {
+            after = next;
+            now = "";
+            moved = `. ${short > 0 ? `It lacked ${short} closing brace(s) at the end, which the editor added` : `It had ${-short} closing brace(s) too many at the end, which the editor left out`}`;
+          }
+        }
+      }
       if (now) {
         writeFileSync(full, before);
         // Most such edits are off by a line or two: show exactly what stands there.

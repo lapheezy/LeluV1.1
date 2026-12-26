@@ -188,7 +188,8 @@ test("a block with a miscounted range lands where it belongs, and one that fits 
   const answers = [
     `@@WRITE src/add.ts\n${file}`,
     edit(2, 3, "  if (a) {\n    return a + b;\n  }"),
-    edit(2, 2, "  if (a) { {"),
+    edit(2, 2, "  if (a) { { { { {"),
+    edit(2, 4, "  if (a) {\n    return b + a;"),
   ];
   const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => answers[turn] ?? "@@NOTE x" });
   await port.open(SPEC, 1, "");
@@ -201,4 +202,6 @@ test("a block with a miscounted range lands where it belongs, and one that fits 
   const refused = await turn();
   assert.equal(now(), before);
   assert.match(refused.did.join(" "), /refused/);
+  await turn();
+  assert.equal(now().replace(/\s+/g, " "), file.replace("return a;", "return b + a;").replace(/\s+/g, " "), "a missing last brace is closed");
 });
