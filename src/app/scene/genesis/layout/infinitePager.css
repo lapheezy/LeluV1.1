@@ -1,0 +1,97 @@
+/* LÉLU — the infinite strip (InfinitePager.tsx). One bar, the rest is pages. */
+.lip {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #05040f;
+  pointer-events: auto;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+.lip-bar { position: relative; flex: 0 0 auto; display: flex; align-items: center; background: linear-gradient(180deg, rgba(22, 14, 54, 0.96), rgba(12, 10, 34, 0.94)); border-bottom: 1px solid rgba(196, 170, 255, 0.18); }
+.lip-bar > .lws-compact { flex: 1 1 auto; min-width: 0; border-bottom: none; background: transparent; }
+.lip-bar > .lip-split { margin-right: 4px; flex-shrink: 0; width: 40px; height: 40px; }
+.lip-bar > .lip-split:disabled { opacity: 0.35; }
+.lip-bar > .lip-split[aria-pressed="true"] { background: rgba(168, 85, 247, 0.45); }
+
+.lip-strip {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Native snapping: the compositor moves the pages, one page per swipe. */
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.lip-strip::-webkit-scrollbar { display: none; }
+.lip-page {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  /* Off-screen pages stay mounted (her reply keeps streaming) but skip painting. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vw auto 100vh;
+  contain: layout paint;
+  overflow: hidden;
+}
+.lip-inner { position: absolute; inset: 0; display: flex; }
+.lip-pane { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; container-type: inline-size; }
+.lip-pane > * { flex: 1 1 auto; }
+.lip-pair { display: grid; grid-template-rows: 100%; }
+.lip-pair > .lip-pane[data-active="true"] { box-shadow: inset 0 0 0 2px rgba(196, 170, 255, 0.5); }
+.lip-divider {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  background: rgba(196, 170, 255, 0.12);
+  display: grid;
+  place-items: center;
+  outline: none;
+}
+.lip-divider i { width: 4px; height: 44px; border-radius: 999px; background: rgba(236, 230, 255, 0.75); box-shadow: 0 0 0 4px rgba(14, 10, 40, 0.6); }
+.lip-divider:focus-visible i { background: #c4b5fd; }
+.lip-pair[data-edge] .lip-divider { background: rgba(168, 85, 247, 0.5); }
+.lip-edge-hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(14, 10, 40, 0.95);
+  color: #fff;
+  font: 600 12px/1 system-ui, sans-serif;
+  z-index: 2;
+  pointer-events: none;
+}
+.lip-dots { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.lip-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(236, 230, 255, 0.35); }
+.lip-dots i[data-on="true"] { background: #fff; width: 16px; }
+.lip-dots i[data-pair] { border-radius: 2px; }
+
+/* Zoomed out: every page live and small, still a strip; tap one to go to it. */
+.lip-zoom-head { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 10px 0 14px; color: #ece6ff; }
+.lip-zoom-head strong { font: 700 16px/1 system-ui, sans-serif; }
+.lip-done { width: auto !important; padding: 0 14px; font-weight: 600; }
+.lip[data-zoom] .lip-strip { scroll-snap-type: x proximity; gap: 12px; padding: 18px 14px; box-sizing: border-box; }
+.lip[data-zoom] .lip-page { flex: 0 0 46%; height: 78%; align-self: center; border-radius: 16px; border: 2px solid rgba(196, 170, 255, 0.35); content-visibility: visible; scroll-snap-stop: normal; }
+.lip[data-zoom] .lip-inner { inset: auto; left: 0; top: 0; width: 217%; height: 128%; transform: scale(0.46); transform-origin: 0 0; pointer-events: none; }
+.lip-pick { position: absolute; inset: 0; background: transparent; border: 0; cursor: pointer; z-index: 3; }
+
+/* The window inside a page: no frame of its own, the page is its frame. */
+.lip [data-lelu-module-window][data-lelu-pager] { border-radius: 0 !important; border: none !important; box-shadow: none !important; }
+.lip-bar > .lip-add { flex-shrink: 0; width: 40px; height: 40px; margin-right: 4px; font-size: 18px; }
+.lip-picker { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 49px); z-index: 4; max-height: 62%; overflow-y: auto; padding: 12px; background: rgba(12, 9, 34, 0.98); border-bottom: 1px solid rgba(196, 170, 255, 0.25); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); }
+.lip-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.lip-picker-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; min-height: 72px; border-radius: 14px; border: 1px solid rgba(196, 170, 255, 0.2); background: rgba(255, 255, 255, 0.04); color: #ece6ff; font: 600 12px/1.1 system-ui, sans-serif; cursor: pointer; }
+.lip-picker-grid button[data-open] { border-color: rgba(168, 85, 247, 0.6); background: rgba(168, 85, 247, 0.18); }

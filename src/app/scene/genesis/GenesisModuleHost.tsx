@@ -26,10 +26,11 @@ import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore
 import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
 import WorkspaceBar, { WindowOverviewLayer } from "./layout/WorkspaceBar";
 import { WindowOverview, overviewCards, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
+import InfinitePager, { usePagerMode } from "./layout/InfinitePager";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
-import { APP_WINDOW_Z, CHAT_WINDOW_Z, conversationIdOf, floatsAboveChat, useGenesisActions, useGenesisState, type ModuleState } from "./GenesisCore";
+import { APP_WINDOW_Z, CHAT_WINDOW_Z, chatWindowId, conversationIdOf, floatsAboveChat, useGenesisActions, useGenesisState, type ModuleState } from "./GenesisCore";
 import { MODULE_CATALOG } from "./GenesisDock";
 import { useUniverseOpen } from "./chat/universe/universeOpen";
 import ModuleLayoutStore from "./layout/ModuleLayoutStore";
@@ -103,6 +104,8 @@ interface FloatingWindowProps {
   /** The phone's open-windows preview: this window drawn live as a scaled card. */
   overviewCard?: OverviewCard;
   overviewZ?: number;
+  /** The infinite strip: this window fills its page (the strip's one bar is its header). */
+  pager?: boolean;
 }
 
 /**
@@ -112,7 +115,7 @@ interface FloatingWindowProps {
  * toggle, detach, close), all through the canonical module actions
  * in GenesisCore — the same actions LÉLU's structured tool calls use.
  */
-function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ }: FloatingWindowProps) {
+function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ, pager = false }: FloatingWindowProps) {
   const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
   /* The active layout's design language: every window speaks it (WP03). */
   const cosmos = useCosmosLanguage();
@@ -759,7 +762,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       </div>
     ) : null;
 
-  const header = stewardSheet && sheetBar ? sheetBar : chrome;
+  const header = pager ? null : stewardSheet && sheetBar ? sheetBar : chrome;
 
   if (isExpanded) {
     return (
@@ -930,8 +933,26 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
               transition: "transform 260ms cubic-bezier(.22,1,.36,1), border-radius 260ms ease",
             }
           : {}),
+        /* The infinite strip: the page is the frame; the window fills it. */
+        ...(pager
+          ? {
+              position: "relative" as const,
+              left: "auto",
+              top: "auto",
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              zIndex: "auto" as unknown as number,
+              rotate: undefined,
+              transform: "none",
+              transition: "none",
+              paddingTop: 0,
+              borderRadius: 0,
+            }
+          : {}),
       }}
       data-lelu-overview-card={overviewCard ? "" : undefined}
+      data-lelu-pager={pager ? "" : undefined}
       aria-hidden={overviewCard ? true : folded || undefined}
     >
       {header}
@@ -986,8 +1007,10 @@ export default function GenesisModuleHost({
   labelFor?: (id: string) => string | undefined;
 }) {
   const { state } = useGenesisState();
+  const hostActions = useGenesisActions();
   const universeOpen = useUniverseOpen();
   const viewport = useStewardViewport();
+  const pagerMode = usePagerMode();
   const steward = useSyncExternalStore(WorkspaceStewardStore.subscribe, WorkspaceStewardStore.get, WorkspaceStewardStore.get);
   const layoutVersion = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
   const lastPlacements = useRef<Record<string, StewardPlacement>>({});
@@ -1056,7 +1079,18 @@ export default function GenesisModuleHost({
 
   /* The phone's open-windows preview (a phone sheet shows one window at a time). */
   const overviewOpen = useWindowOverviewOpen();
-  const overviewOn = overviewOpen && plan.compact && floating.length > 0;
+  /* The infinite strip (Infinite Scroll / Infinite Chat layouts, on a phone). */
+  const pagerOn = pagerMode !== "off" && plan.compact;
+  const chatPage = pagerMode === "chat" && state.activeConversationId ? chatWindowId(state.activeConversationId) : null;
+  const ensuredChat = useRef<string | null>(null);
+  useEffect(() => {
+    // Infinite Chat: her conversation is always a page — opened once per
+    // conversation, so closing it is respected until the conversation changes.
+    if (!pagerOn || !chatPage || ensuredChat.current === chatPage) return;
+    ensuredChat.current = chatPage;
+    if (!floating.some(([id]) => id === chatPage)) hostActions.openModule(chatPage);
+  }, [pagerOn, chatPage]);
+  const overviewOn = overviewOpen && plan.compact && floating.length > 0 && !pagerOn;
   useEffect(() => {
     if (overviewOpen && (!plan.compact || floating.length === 0)) WindowOverview.set(false);
   }, [overviewOpen, plan.compact, floating.length]);
@@ -1085,6 +1119,34 @@ export default function GenesisModuleHost({
       reasons={plan.reasons}
     />
   );
+
+  if (pagerOn && floating.length > 0) {
+    const windows: Record<string, ReactNode> = {};
+    floating.forEach(([id, mod], index) => {
+      const render = renderers[id] ?? resolve?.(id);
+      if (!render) return;
+      windows[id] = (
+        <FloatingModuleWindow key={id} id={id} mod={mod} render={render} label={labelOf(id)} glyph={glyphOf(id)} cascadeIndex={index} placement={plan.placements[id]} folded={false} zBase={zBase} pager />
+      );
+    });
+    return (
+      <InfinitePager
+        windows={windows}
+        open={floating.map(([id]) => id)}
+        pinned={chatPage}
+        top={byRecency[0] ?? null}
+        bar={bar}
+        zIndex={CHAT_WINDOW_Z + 5}
+        onActivate={(id) => {
+          hostActions.raiseModule(id);
+          WorkspaceStewardStore.setFocus(id);
+        }}
+        reopen={(id) => hostActions.openModule(id)}
+        canOpen={(id) => Boolean(renderers[id] ?? resolve?.(id))}
+        labelOf={labelOf}
+      />
+    );
+  }
 
   return (
     <>

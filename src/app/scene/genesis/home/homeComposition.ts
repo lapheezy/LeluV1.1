@@ -121,6 +121,13 @@ export interface LayoutParams {
   rail?: boolean;
   /** strip: small collapsed modules drawn as story rings. */
   rings?: boolean;
+  /**
+   * Infinite strip: on a phone the open windows become one horizontal strip
+   * of full-screen pages you swipe between (layout/infinitePager).
+   */
+  pager?: boolean;
+  /** …with her conversation always the first page (the chat variant). */
+  pagerChat?: boolean;
 }
 
 export type TemplateId = string;
@@ -152,7 +159,10 @@ export type BuiltinTemplateId =
   | "organic-biome"
   | "futurist-hud"
   | "observatory"
-  | "industrial-control";
+  | "industrial-control"
+  // Infinite strip: swipe between every open window (and her conversation)
+  | "infinite-scroll"
+  | "infinite-chat";
 
 export type ModuleSize = "s" | "m" | "l" | "xl";
 export const SIZES: ModuleSize[] = ["s", "m", "l", "xl"];
@@ -549,6 +559,25 @@ export const TEMPLATES: HomeTemplate[] = [
     sizes: { activity: "l", now: "m", notifications: "m", workspaces: "l", apps: "m", weather: "s", library: "s", lelu: "s" },
     pinned: ["notifications"],
     style: { theme: "volcanic", font: "condensed", headingFont: "condensed", radius: 3, opacity: 0.95 },
+  }),
+  /* ---- Infinite strip: the windows become pages you swipe between ---- */
+  T({
+    id: "infinite-scroll",
+    name: "Infinite Scroll",
+    blurb: "On a phone every open window — browsers, workspaces, tools — is one full-screen page in an endless strip you swipe through; any two can share a page side by side.",
+    kind: { phone: "deck", tablet: "deck", desktop: "bento" },
+    params: { pager: true },
+    order: ["workspaces", "apps", "now", "lelu", "notifications", "library", "activity", "weather"],
+    sizes: { workspaces: "l", apps: "l", now: "m", lelu: "m", notifications: "m", library: "s", activity: "m", weather: "s" },
+  }),
+  T({
+    id: "infinite-chat",
+    name: "Infinite Chat",
+    blurb: "Talk with LÉLU on the first page and swipe to every other window and back while she answers — nothing reloads, nothing is lost; pair her beside any window.",
+    kind: { phone: "deck", tablet: "deck", desktop: "split" },
+    params: { pager: true, pagerChat: true },
+    order: ["lelu", "now", "ask", "workspaces", "apps", "notifications", "activity", "library", "weather"],
+    sizes: { lelu: "l", now: "m", ask: "m", workspaces: "l", apps: "m", notifications: "m", activity: "s", library: "s", weather: "s" },
   }),
 ];
 
@@ -1343,6 +1372,8 @@ function readParams(v: unknown): LayoutParams | undefined {
     stacked: typeof r.stacked === "boolean" ? r.stacked : undefined,
     rail: typeof r.rail === "boolean" ? r.rail : undefined,
     rings: typeof r.rings === "boolean" ? r.rings : undefined,
+    pager: typeof r.pager === "boolean" ? r.pager : undefined,
+    pagerChat: typeof r.pagerChat === "boolean" ? r.pagerChat : undefined,
     laneNames: Array.isArray(r.laneNames) ? r.laneNames.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 24)).slice(0, 6) : undefined,
   };
   for (const k of Object.keys(out) as Array<keyof LayoutParams>) if (out[k] === undefined) delete out[k];
