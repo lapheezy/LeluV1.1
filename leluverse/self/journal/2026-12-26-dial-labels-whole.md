@@ -11,4 +11,4 @@ To redo: open the bottom dial at 390x844 and 360x780, and check that every `.lel
 
 The Neural Map sub-option V2 also read cut ("V2 · Cognitive architecture"); its dial label is now "V2 · Architecture".
 
-Nested dial rings too: Work's "Engineering Studio" reads "Engineering" (it overlapped "Sketch" at 10 options on one arc), and the OG ring reads "Switch to OG", "Inner Sky", "Neural Map", "OG Universe" so no nested label is cut or overlaps another.
+Nested dial rings too: Work's "Engineering Studio" reads "Engineering" (it overlapped "Sketch" at 10 options on one arc), and the OG ring reads "Switch to OG", "Inner Sky", "Neural Map", "OG Universe" and "System UI" so no nested label is cut or overlaps another.

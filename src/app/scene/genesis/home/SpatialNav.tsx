@@ -281,6 +281,7 @@ export default function SpatialNav({
   /** Short dial names for the original screens; the registry keeps the full names. */
   const OG_DIAL_LABEL: Record<string, string> = {
     "og-inner-sky": "Inner Sky",
+    "lelu-system": "System UI",
     "neural-map": "Neural Map",
     "universe-original": "OG Universe",
   };
