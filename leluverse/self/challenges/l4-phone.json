@@ -3,7 +3,7 @@
   "level": 4,
   "title": "The same moving Cosmos on a phone",
   "kind": "code",
-  "priority": 2,
+  "priority": 1,
   "objective": "On a phone CosmosLayer draws its small (lean) scene, which has the zodiac but neither the Core nor the solar system, so nobody on a phone can see them move. In src/app/scene/genesis/cosmos/CosmosLayer.tsx, inside `if (lean) { return (` only, add:\n- <CosmosCameraBlend /> as the first child of the group, so that flying to a place works on a phone too\n- the solar system exactly as in the full scene: <SolarSystem /> in MotionBody id \"solar-system\" with its home\n- the Core exactly as in the full scene: the entities of level \"lelu-core\", each <LeluCore /> in MotionBody id \"core\" with its home and offset\nEverything already in the lean scene stays, in its order. The full scene does not change.",
   "initialState": "The full scene wraps the Core, the solar system and the zodiac in MotionBody. The lean scene wraps only the zodiac.",
   "expectedOutcome": "The Core, the solar system and the zodiac move on a phone as they do on a desktop.",
