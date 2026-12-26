@@ -823,6 +823,12 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           results.push("Your edit was cut off in the middle because your answer grew too long, so it was not saved. The idea may be right. Make it at most 8 new lines at a time, each step leaving the file whole.");
           continue;
         }
+        // The first few lines of a new file are a stump that the next turns would try to repair; the whole has to be written anyway.
+        if (answer.cut && n === actions.length - 1 && action.kind === "write" && action.content.split("\n").length < 40) {
+          did.push(`the beginning of ${action.path} was cut off at the length limit, nothing saved`);
+          results.push(`Your file ${action.path} was cut off after ${action.content.split("\n").length} lines, so it was not saved. Write it again, whole, or its first half with write and the rest with append.`);
+          continue;
+        }
         const r = await act(spec, attempt, phase, desk, action, signal);
         did.push(r.did);
         if (r.result) results.push(r.result);
