@@ -25,7 +25,9 @@ import {
   Wand2, Palette, Type, Shuffle, Combine, GitMerge, BookMarked, NotebookPen, Flame, Droplets, Snowflake, Save, Trash2, Star,
 } from "lucide-react";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
-import { useLeluActivity, ACTIVITY_ACCENT, type LeluActivity } from "../avatar/leluActivity";
+import PresenceCore from "../../../../core/presence/PresenceCore";
+import { usePresence } from "../presence/usePresence";
+import { useLeluActivity, ACTIVITY_ACCENT } from "../avatar/leluActivity";
 import { APPS, GROUPS, PRIMARY, appFor, type AppGroup } from "./homeCatalog";
 import { useExecutive, useHomeStore, useNotifications, useProjects, useWeather } from "./useHomeLive";
 import { describeWeather } from "./homeWeather";
@@ -55,22 +57,6 @@ export function HomeIcon({ name, size = 20, style }: { name: string; size?: numb
   const Icon = (HOME_ICONS[name as IconName] ?? Circle) as unknown as (props: { size?: number; style?: CSSProperties; strokeWidth?: number; "aria-hidden"?: boolean }) => ReactNode;
   return <Icon size={size} style={style} strokeWidth={1.7} aria-hidden />;
 }
-
-export const ACTIVITY_WORDS: Record<LeluActivity, string> = {
-  IDLE: "Here with you",
-  LISTENING: "Listening",
-  THINKING: "Thinking",
-  SPEAKING: "Speaking",
-  PRESENTING: "Presenting",
-  SEARCHING: "Researching",
-  BROWSING: "Browsing",
-  WORKING: "Working",
-  BUILDING: "Building",
-  RENDERING: "Rendering",
-  EXPLORING: "Exploring",
-  COMPLETED: "Finished",
-  ERROR: "Hit a problem",
-};
 
 export function weatherIcon(code: number, isDay: boolean): string {
   if (code === 0) return isDay ? "Sun" : "Moon";
@@ -183,6 +169,7 @@ function WeatherModule({ preview }: HomeModuleProps) {
     CSS presence (no WebGL) shows until — or instead of — it. */
 function LeluModule({ preview }: HomeModuleProps) {
   const activity = useLeluActivity();
+  const status = usePresence((c) => c.status);
   const accent = ACTIVITY_ACCENT[activity];
   return (
     <div className="lch-lelu" style={{ ["--accent" as string]: accent }}>
@@ -190,31 +177,32 @@ function LeluModule({ preview }: HomeModuleProps) {
       <span className="lch-lelu-orb" aria-hidden />
       {preview ? null : <div className="lch-hero-lelu" data-lelu-hero-host aria-hidden />}
       <span className="lch-lelu-name">
-        LÉLU <small>{ACTIVITY_WORDS[activity]}</small>
+        LÉLU <small>{status}</small>
       </span>
     </div>
   );
 }
 
 function NowModule({ preview }: HomeModuleProps) {
-  const exec = useExecutive();
   const activity = useLeluActivity();
+  const status = usePresence((c) => c.status);
+  // What matters most and is still open; the card opens that, not just any chat.
+  const next = usePresence((c) => c.priorities.find((s) => !s.waved) ?? null);
   const accent = ACTIVITY_ACCENT[activity];
   const open = useOpen(preview);
-  const working = exec.taskStatus === "running" && exec.currentTask;
-  const nowTitle = working ? exec.currentTask!.label : exec.currentGoal || ACTIVITY_WORDS[activity];
-  const nowLine = working ? exec.currentAction || "Working on it" : exec.ambientBehavior || (exec.previousTask ? `Last: ${exec.previousTask.label}` : "Ready when you are");
+  const line = next ? `Still open: ${next.about}` : "Nothing is waiting on you";
+  const go = (from: Element) => {
+    if (preview) return;
+    if (!next || !PresenceCore.getInstance().accept(next.key).ok) open("chat", from);
+  };
   return (
-    <button type="button" className="lch-glass lch-now" onClick={(e) => open("chat", e.currentTarget)} aria-label="What LÉLU is doing — open chat">
+    <button type="button" className="lch-glass lch-now" onClick={(e) => go(e.currentTarget)} aria-label={next ? `${status}. ${line}. Open it` : `${status}. Open chat`}>
       <span className="lch-now-label">
         <span className="lch-live" style={{ background: accent, boxShadow: `0 0 8px ${accent}` }} />
-        {working ? "Working on" : "Now"}
+        Now
       </span>
-      <span className="lch-now-title">{nowTitle}</span>
-      <span className="lch-now-line">{nowLine}</span>
-      <span className="lch-progress">
-        <i style={{ width: working ? "62%" : exec.taskStatus === "completed" ? "100%" : "18%", background: accent }} data-running={working ? "true" : "false"} />
-      </span>
+      <span className="lch-now-title">{status}</span>
+      <span className="lch-now-line">{line}</span>
     </button>
   );
 }
@@ -389,19 +377,20 @@ function LibraryModule({ preview, onOpenLibrary }: HomeModuleProps) {
 
 function ActivityModule({ preview }: HomeModuleProps) {
   const exec = useExecutive();
+  const status = usePresence((c) => c.status);
   const activity = useLeluActivity();
   const accent = ACTIVITY_ACCENT[activity];
   const open = useOpen(preview);
   const working = exec.taskStatus === "running" && exec.currentTask;
-  const activityTitle = working ? `LÉLU — ${exec.currentTask!.label}` : `LÉLU — ${ACTIVITY_WORDS[activity]}`;
+  const activityTitle = `LÉLU — ${status}`;
   const activityLine = [
     exec.pendingApprovals > 0 ? `${exec.pendingApprovals} waiting for your approval` : null,
     exec.browserLastUrl && (activity === "BROWSING" || activity === "SEARCHING") ? safeHost(exec.browserLastUrl) : null,
-    working ? exec.currentAction : null,
+    working ? exec.currentTask!.label : null,
   ]
     .filter(Boolean)
     .join(" · ");
-  const voiceLive = activity === "SPEAKING" || activity === "LISTENING" || Boolean(working);
+  const voiceLive = activity === "SPEAKING" || activity === "LISTENING";
   return (
     <button type="button" className="lch-glass lch-activity" style={{ ["--accent" as string]: accent }} onClick={(e) => open(working ? "cognitive-trace" : "chat", e.currentTarget)} aria-label={`${activityTitle}${activityLine ? `. ${activityLine}` : ""}`}>
       <span className="lch-activity-orb" aria-hidden />

@@ -27,11 +27,13 @@ import { transformConversation } from "./chat/stage/transformActions";
 import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useWorkspaceRoot } from "./useWorkspace";
-import { conversationIdOf, useGenesis, type GenesisPanel } from "./GenesisCore";
+import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "./GenesisCore";
 import GenesisModuleHost, { type ModuleRenderers } from "./GenesisModuleHost";
 import InterfaceRuntime from "./interface/InterfaceRuntime";
 import InterfaceConsentBar from "./interface/InterfaceConsentBar";
 import InterfaceLayoutPreview from "./interface/InterfaceLayoutPreview";
+import PresenceVoice from "./presence/PresenceVoice";
+import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import UIStateStore from "../../../core/cognition/UIStateStore";
 import UIActionBus from "../../../core/cognition/UIActionBus";
 import { MODULE_CATALOG } from "./GenesisDock";
@@ -329,6 +331,7 @@ export default function GenesisInterface() {
     setSelfExploration,
     setModulePresentation,
     raiseModule,
+    switchConversation,
     applyModuleLayout,
   } = useGenesis();
   const voice = useVoice();
@@ -485,6 +488,23 @@ export default function GenesisInterface() {
       getActivePanel: () => activePanelRef.current,
       // Workspace Steward: LÉLU's layout and staging requests run here, locally.
       arrangeWorkspace: (mode, modules, by) => arrangeWorkspace(stewardHost(), mode, modules, by),
+      captureWorkspace: () => {
+        const before = stewardStateRef.current.modules;
+        const { mode, focusId, focusIds } = WorkspaceStewardStore.get();
+        const activeConversation = stewardStateRef.current.activeConversationId;
+        return () => {
+          // Folded, not closed: what she opened may still be working.
+          const layout: Record<string, ModuleLayoutTarget> = {};
+          for (const [id, m] of Object.entries(stewardStateRef.current.modules)) {
+            const was = before[id];
+            if (!was) layout[id] = { presentation: conversationIdOf(id) ? "closed" : "minimized" };
+            else if (was.presentation !== m.presentation || was.zIndex !== m.zIndex) layout[id] = { ...was };
+          }
+          if (Object.keys(layout).length) applyModuleLayout(layout);
+          WorkspaceStewardStore.setMode(mode, focusId, focusIds);
+          if (activeConversation && activeConversation !== stewardStateRef.current.activeConversationId) switchConversation(activeConversation);
+        };
+      },
       setStage: (stage, conversationId, by) => setStage(stewardHost(), stage, conversationId, by),
       transformConversation: (target, conversationId) => {
         const id = conversationId ?? stewardStateRef.current.activeConversationId;
@@ -1032,6 +1052,7 @@ export default function GenesisInterface() {
           act through, the consent bar where the user approves or rejects
           her proposals, and the outlines that preview new window layouts. */}
       <InterfaceRuntime windowIds={MODULE_WINDOW_IDS} labelOf={moduleLabel} />
+      <PresenceVoice place="floating" />
       <InterfaceLayoutPreview />
       <GenesisErrorBoundary>
         <InterfaceConsentBar />

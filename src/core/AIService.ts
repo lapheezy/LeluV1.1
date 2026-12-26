@@ -47,6 +47,7 @@ import CuriosityEngine from "./curiosity/CuriosityEngine";
 import PromptInjectionGuard from "./security/PromptInjectionGuard";
 import ExecutiveBoard, { type BoardConsultation } from "./executive/ExecutiveBoard";
 import HealthIntelligence from "./caretaker/HealthIntelligence";
+import PresenceCore from "./presence/PresenceCore";
 import { buildCognitiveContext, formatCognitiveContext } from "./cognition/CognitiveContext";
 import CognitiveTrace from "./cognition/CognitiveTrace";
 import SupabasePersistence from "./persistence/SupabasePersistence";
@@ -573,6 +574,10 @@ export default class AIService {
     // the top of it.
     this.activeUserTurns += 1;
 
+    // Where the turn really is, for every surface that shows it.
+    let turnFailed = false;
+    PresenceCore.getInstance().noteTurn(options?.conversationId, "reasoning");
+
     this.emitThinking(true);
     this.emitSpeaking(true);
     this.emitListening(true);
@@ -730,7 +735,11 @@ export default class AIService {
         // Identity, not just an id: project authorization needs the owner,
         // and the snapshot must not be assembled globally (M22.2).
         const snapshot = buildCognitiveContext(this.memory.scopeFor(options?.conversationId, message));
-        cognitiveContextText = formatCognitiveContext(snapshot);
+        // The same moment her words and windows were chosen from, so the reply
+        // knows what she just said on screen and what they asked to return to.
+        cognitiveContextText = [PresenceCore.getInstance().describeFor(options?.conversationId ?? null), formatCognitiveContext(snapshot)]
+          .filter(Boolean)
+          .join("\n\n");
         trace.record(
           "SELF_CONTEXT",
           `self-model + runtime state assembled (${cognitiveContextText.length} chars)`,
@@ -862,6 +871,7 @@ export default class AIService {
               latencyMark("T3"); // first SSE chunk from provider
               latencyMark("T4"); // stream parser (same tick in this codebase)
             }
+            PresenceCore.getInstance().noteTurn(options?.conversationId, "responding");
             this.emitStream(streamId, text, options?.conversationId);
           };
         })(),
@@ -933,6 +943,7 @@ export default class AIService {
       const responseSucceeded =
         response.provider !== "offline" &&
         response.metadata?.success !== false;
+      turnFailed = !responseSucceeded;
 
       // LÉLU's own turn joins the conversation synchronously so the NEXT
       // turn's context includes it — this must happen before return.
@@ -1037,6 +1048,7 @@ export default class AIService {
         };
       }
 
+      turnFailed = true;
       this.emitAction("learn", "Response failed", "error");
       agentEvents.emit({
         type: "task_failed",
@@ -1074,6 +1086,7 @@ export default class AIService {
         this.convControllers.delete(options.conversationId);
       }
       this.releaseUserTurn();
+      PresenceCore.getInstance().noteTurn(options?.conversationId, null, turnFailed);
       this.emitThinking(false);
       this.emitSpeaking(false);
       this.emitListening(false);

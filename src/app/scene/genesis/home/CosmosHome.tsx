@@ -18,6 +18,7 @@
  * ==========================================================
  */
 
+import PresenceVoice from "../presence/PresenceVoice";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
 import { PRIMARY, APPS, type AppGroup } from "./homeCatalog";
@@ -183,6 +184,8 @@ export default function CosmosHome({ onOpenLibrary, onOpenWindows }: { onOpenLib
           </button>
         </div>
       </header>
+
+      <PresenceVoice place="home" />
 
       {editing ? <HomeEditBar device={device} onStudio={() => setStudio(true)} /> : null}
 

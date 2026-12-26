@@ -42,6 +42,7 @@ const subscribeLayout = (cb: () => void) => ModuleLayoutStore.getInstance().subs
 const layoutSnapshot = () => layoutTick;
 import { genesisTheme } from "./GenesisTheme";
 import { kindOf, type StewardPlacement } from "../../../core/interface/WorkspaceSteward";
+import { useWindowMotion } from "./presence/windowMotion";
 import RadialMenu, { type RadialItem } from "../../ui/radial/RadialMenu";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
 import LanguageWindowChrome from "./cosmosLanguage/LanguageWindowChrome";
@@ -325,6 +326,18 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
     : chatWindow
       ? Math.max(CHAT_WINDOW_Z, mod.zIndex ?? CHAT_WINDOW_Z)
       : Math.max(APP_WINDOW_Z, mod.zIndex ?? APP_WINDOW_Z + cascadeIndex);
+
+  const windowRef = useRef<HTMLDivElement | null>(null);
+  useWindowMotion(windowRef, {
+    // A sheet and a page take the screen; only a placed window has a place to move from.
+    x: phoneSheet || pager ? 0 : position.x,
+    y: phoneSheet || pager ? 0 : position.y,
+    width: phoneSheet || pager ? 0 : size.width,
+    height: phoneSheet || pager ? 0 : size.height,
+    visible: !folded,
+    page: pager,
+    held: interacting || Boolean(overviewCard),
+  });
 
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; baseX: number; baseY: number } | null>(null);
   const resizeRef = useRef<{ pointerId: number; startX: number; startY: number; baseW: number; baseH: number } | null>(null);
@@ -836,6 +849,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
     <div
       data-lelu-module-window={id}
       data-lelu-module-host={id}
+      ref={windowRef}
       data-lelu-module-presentation="inline"
       data-presentation="inline"
       data-lelu-surface="window"
@@ -912,9 +926,8 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
         // with the idle float animation instead of fighting it. Phones
         // never tilt: a rotated sheet would push controls off-screen.
         rotate: !isMobile && mod.rotation ? `${mod.rotation}deg` : undefined,
-        transition: interacting || stewardSheet ? "none" : placement
-          ? "left 420ms cubic-bezier(.22,1,.36,1), top 420ms cubic-bezier(.22,1,.36,1), width 420ms cubic-bezier(.22,1,.36,1), height 420ms cubic-bezier(.22,1,.36,1)"
-          : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
+        // A placed window's changes are drawn by useWindowMotion, without relayout.
+        transition: interacting || placement ? "none" : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
         /*
          * The open-windows preview: the SAME running window, scaled into its
          * card. Nothing is re-mounted or captured, so the preview is live;

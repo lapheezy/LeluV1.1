@@ -32,6 +32,8 @@ import StudioArtifactCards from "../../studio/StudioArtifactCards";
 import { currentActivity, subscribeActivity } from "../activityRecorder";
 import GenesisExecutionTimeline from "../../GenesisExecutionTimeline";
 import { UNIVERSE_SEND_EVENT } from "./ChatUniverse";
+import PresenceVoice from "../../presence/PresenceVoice";
+import { useDraft, usePresence } from "../../presence/usePresence";
 import VoiceToggle from "./VoiceToggle";
 import Model3DView from "../Model3DView";
 import SpatialSurfaces from "../SpatialSurface";
@@ -104,7 +106,10 @@ export default function UniverseChatWindow({
   );
   const liveActivity = useLiveActivity(conversationId);
   const stage = useStage(conversationId);
-  const [draft, setDraft] = useState("");
+  // The words belong to the conversation: folding, moving or reloading keeps them.
+  const [draft, setDraft] = useDraft(conversationId);
+  const phase = usePresence((c) => (c.turn?.conversationId === conversationId ? c.turn.phase : null));
+  const phaseWords = usePresence((c) => (c.turn?.conversationId === conversationId ? c.status : null));
   const [controlsOpen, setControlsOpen] = useState(false);
   const [spatialTab, setSpatialTab] = useState<"scenes" | "ideas">("scenes");
   // A deck built in this conversation is what Present plays.
@@ -318,9 +323,12 @@ export default function UniverseChatWindow({
       {/* Mission 5.7: spatial work lives in this thread, not in a destination. */}
       <SpatialSurfaces conversationId={conversation.id} />
       {conversation.processing ? (
-        <div className="lcu-typing" data-lelu-universe-typing role="status" aria-live="polite">
-          <span /><span /><span />
-        </div>
+        // What is really going on. Once words arrive, they are the sign.
+        phase === "responding" ? null : (
+          <div className="lpv-phase" data-lelu-universe-typing data-phase={phase ?? "working"} role="status" aria-live="polite">
+            <i aria-hidden />{phaseWords ?? "Working on it"}
+          </div>
+        )
       ) : null}
     </div>
   );
@@ -444,6 +452,7 @@ export default function UniverseChatWindow({
           {body}
         </motion.div>
       </AnimatePresence>
+      <PresenceVoice place="chat" windowId={moduleId} />
       {stage === "present" ? null : composer}
     </div>
   );

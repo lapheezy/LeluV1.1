@@ -21,6 +21,7 @@
 import { useEffect } from "react";
 import AIService from "../../../core/AIService";
 import ProactiveCore from "../../../core/proactive/ProactiveCore";
+import PresenceCore from "../../../core/presence/PresenceCore";
 import PersistentRuntime from "../../../core/proactive/PersistentRuntime";
 import UIStateStore from "../../../core/cognition/UIStateStore";
 import PersistenceStateStore from "../../../core/persistence/PersistenceState";
@@ -93,7 +94,9 @@ export default function ProactiveBridge() {
         if (seen.has(briefing.id)) continue;
         seen.add(briefing.id);
         if (briefing.dismissedAt || briefing.readAt) continue;
-        notify(briefing.title, briefing.summary);
+        // Work they asked for is told by the presence core; this is only for
+        // what belongs to the conversation in front of them.
+        if (PresenceCore.getInstance().mayInterrupt(briefing)) notify(briefing.title, briefing.summary);
       }
     });
     // `notify` is stable for the lifetime of the provider.
