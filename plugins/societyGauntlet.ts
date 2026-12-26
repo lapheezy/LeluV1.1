@@ -76,6 +76,8 @@ interface Desk {
   fresh?: string[];
   /** Answers in a row that were all deliberation and no text. */
   empty?: number;
+  /** The last call was cut off in the middle. */
+  cutCall?: boolean;
   /** Turns in a row that changed nothing. */
   idle?: number;
   /** The last report of the checks, kept until something is changed and checked again. */
@@ -396,8 +398,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     ].filter(Boolean).join("\n\n");
     const report = desk.report && !desk.last.includes(desk.report.slice(0, 120)) ? `\n\n# Last report of the checks${desk.touched ? " (you have changed files since)" : ""}\n${desk.report}` : "";
     const last = report + (desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "");
-    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down." : ""} Your next actions:`;
-    const room = (desk.report ? REPAIR_CHARS : PROMPT_CHARS) - system.length - fixed.length - last.length - end.length;
+    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? (desk.cutCall ? " Your last call was too long and was cut off, so nothing of it was saved. Send one edit_lines of at most 40 lines, or write at most 100 lines and go on with append." : " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down.") : ""} Your next actions:`;
+    // After an answer that did not fit, the question gets shorter and the answer longer.
+    const room = (desk.empty ? Math.max(8_500, PROMPT_CHARS - 1500 * desk.empty) : desk.report ? REPAIR_CHARS : PROMPT_CHARS) - system.length - fixed.length - last.length - end.length;
     const open = room > 900 ? view(cwd, desk, room) : "";
     return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source as it is now; the numbers in front are line numbers, not text)\n${open}` : ""}${last}${end}` };
   }
@@ -535,7 +538,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       resting.set(key, Date.now() + Math.max(1000, wait));
     }
     const next = Math.min(...lanes.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
-    return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(6 * 3_600_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
+    return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(300_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
 
   return {
@@ -589,6 +592,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
       const answer = await ask(system, prompt, phase, desk.turn, desk.history.at(-1)?.includes("without an action"));
       const spoke = !!answer.text || !!answer.toolCalls?.length;
+      desk.cutCall = !spoke && /parse tool call/.test(answer.error ?? "");
       desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;
       if (!spoke && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
       if (!spoke && answer.error && !/resting/.test(answer.error)) record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", refused: answer.error.slice(0, 400) });
