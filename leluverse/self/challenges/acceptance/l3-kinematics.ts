@@ -65,3 +65,7 @@ test("the orbit is tilted first and turned by its node afterwards", () => {
   near(orbitPosition(both, 0).y, 0, 1e-6, "with inclination and node both a quarter turn, y at t = 0 (on the line of nodes):");
   near(Math.abs(orbitPosition(both, 10).y), 10, 1e-6, "and |y| a quarter period later:");
 });
+test("periapsis is turned within the plane of the orbit, before the tilt", () => {
+  const p = orbitPosition({ ...O, eccentricity: 0.4, inclination: Math.PI / 2, periapsis: Math.PI / 2 }, 0);
+  near(Math.abs(p.y), 6, 1e-6, "an upright orbit with its periapsis a quarter turn on has |y| = a(1-e) at t = 0;");
+});

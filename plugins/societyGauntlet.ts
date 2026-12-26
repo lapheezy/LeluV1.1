@@ -189,7 +189,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     run([...(await withoutNetwork()), "node_modules/.bin/tsx", "--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", "--test-reporter=tap", ...files], cwd, 120_000, signal);
 
   async function typecheck(cwd: string, files: string[], signal?: AbortSignal): Promise<ChallengeCheck> {
-    const r = await run(["npx", "tsc", "-p", "tsconfig.app.json", "--noEmit", "--pretty", "false"], cwd, 240_000, signal);
+    const r = await run(["npx", "tsc", "-p", "tsconfig.app.json", "--noEmit", "--pretty", "false", "--incremental", "--tsBuildInfoFile", path.join(cwd, "..", "typecheck.tsbuildinfo")], cwd, 240_000, signal);
     const errors = r.output.split("\n").filter((l) => /error TS/.test(l));
     const own = errors.filter((l) => files.some((f) => l.startsWith(f)));
     return { name: "Typecheck", ok: r.code === 0, detail: r.code === 0 ? "no errors" : `${errors.length} errors\n${[...own, ...errors.filter((l) => !own.includes(l))].slice(0, 10).join("\n")}`.slice(0, 2200), ms: r.ms };
