@@ -1,0 +1,45 @@
+{
+  "id": "l3-trails",
+  "level": 3,
+  "title": "Speed you can see, with a memory that cannot grow",
+  "kind": "code",
+  "objective": "Write src/app/scene/genesis/cosmos/MotionTrail.tsx, default export MotionTrail({ id, store = motionStore(), points = 64 }): the trail a fast body leaves. It draws one three.js Line named `trail:${id}`, whose BufferGeometry has a position and a color attribute allocated once for exactly `points` points and never replaced. In each frame, after store.tick(Date.now()), it looks at store.engine.get(id):\n- moving in mode \"cruise\", \"highspeed\", \"lightspeed\" or \"cinematic\" at a speed over 5: the present position is added when it is at least speed * 0.02 away from the last one; when the trail is full the oldest point is dropped. The line is visible.\n- otherwise one point is dropped per frame until none is left, and then the line is invisible.\nsetDrawRange always shows exactly the points it holds; the newest point is the last one. Colours fade: the oldest point is black, the newest is the full colour. The full colour depends on the mode: \"lightspeed\" is bluish (blue above red), \"cinematic\" is magenta-like (red and blue above green), the others are warm (red above blue). Geometry and material are disposed on unmount. The line has frustumCulled = false and additive blending.\nAlso export trailColor(mode): [number, number, number], each 0..1.\nThen mount in CosmosLayer.tsx, in the full (not lean) scene only, a <MotionTrail id=\"core\" />, <MotionTrail id=\"solar-system\" /> and <MotionTrail id=\"zodiac\" />, next to the bodies and not inside a MotionBody.",
+  "initialState": "Bodies move, and nothing shows how fast.",
+  "expectedOutcome": "A body at light speed looks different from one that cruises, and the trail costs the same after an hour as after a second.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Test files that mount scene components use tests/support/fiberStage.tsx (read it) and end in .test.tsx. Import project files in tests without an ending.",
+    "Do not rewrite existing files; change only the lines that must change.",
+    "No allocation of arrays, vectors or colours inside useFrame.",
+    "No React state changes per frame."
+  ],
+  "needs": [
+    "l4-bodies"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/MotionTrail.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/motion-trail.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "src/core/cosmos/motion/MotionStore.ts",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [
+    "tests/motion-body.test.tsx"
+  ],
+  "acceptance": "l3-trails.tsx",
+  "visual": [
+    "A trail at high speed and at light speed, in different colours",
+    "No trail when still"
+  ],
+  "budget": {
+    "turns": 24,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude"
+}

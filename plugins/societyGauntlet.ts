@@ -40,13 +40,15 @@ const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonom
 interface Lane {
   provider: "groq" | "openrouter";
   model: string;
+  /** Only when everything before it rests for minutes: slow, and often refused. */
+  spare?: boolean;
 }
 /** Best first. All of them cost nothing; one that is resting is skipped. */
 const LANES: readonly Lane[] = [
-  { provider: "openrouter", model: "z-ai/glm-5.3:free" },
   { provider: "groq", model: "openai/gpt-oss-120b" },
   { provider: "groq", model: "qwen/qwen3.8-27b" },
-  { provider: "openrouter", model: "recursive/flint-v1.1:free" },
+  { provider: "openrouter", model: "z-ai/glm-5.3:free", spare: true },
+  { provider: "openrouter", model: "recursive/flint-v1.1:free", spare: true },
 ];
 
 interface Desk {
@@ -196,7 +198,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (!spec.acceptance) return null;
     const from = path.join(root, SPEC_DIR, "acceptance", spec.acceptance);
     if (!existsSync(from)) return { name: "Acceptance", ok: false, detail: "The reviewer's test is missing.", ms: 0 };
-    const local = `tests/.gauntlet-${spec.id}.test.ts`;
+    const local = `tests/.gauntlet-${spec.id}.test${path.extname(spec.acceptance)}`;
     copyFileSync(from, path.join(cwd, local));
     try {
       return await testCheck(cwd, "Acceptance", [local], signal);
@@ -465,18 +467,21 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
     const errors: string[] = [];
     for (const lane of LANES) {
       const key = `${lane.provider}:${lane.model}`;
-      if ((resting.get(key) ?? 0) > Date.now()) continue;
+      const rest = (resting.get(key) ?? 0) - Date.now();
+      // A few seconds for the better model are well spent.
+      if (rest > 0 && rest < 20_000) break;
+      if (rest > 0 || (lane.spare && LANES.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt, model: lane.model, maxTokens: ANSWER_TOKENS, temperature: 0.2, reasoningEffort: phase === "build" ? "medium" : "low", timeoutMs: 150_000 });
+      const answer = await reason({ system, prompt, model: lane.model, maxTokens: ANSWER_TOKENS, temperature: 0.2, reasoningEffort: phase === "build" ? "medium" : "low", timeoutMs: lane.spare ? 60_000 : 120_000 });
       if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, calls: 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
-      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|403|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text/.test(error) ? 1000 : 90_000;
+      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text/.test(error) ? 1000 : lane.spare ? 600_000 : 45_000;
       resting.set(key, Date.now() + Math.max(1000, wait));
     }
-    const next = Math.min(...LANES.map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
+    const next = Math.min(...LANES.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
     return { text: "", by: "", calls: 0, tokens: 0, waitMs: Math.max(2000, Math.min(6 * 3_600_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
 

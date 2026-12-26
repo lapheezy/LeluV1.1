@@ -1,0 +1,42 @@
+{
+  "id": "l4-planets",
+  "level": 4,
+  "title": "Planets on real orbits that survive a reload",
+  "kind": "code",
+  "objective": "Change src/app/scene/genesis/cosmos/SolarSystem.tsx so that planets follow orbitPosition from src/core/cosmos/motion/kinematics instead of a random start angle and a counter:\n- Export PLANET_ORBITS: Record<string, Orbit>, one for each of the eight planets, keyed by name. semiMajor is the planet's orbitRadius; period is (2 * Math.PI) / (orbitSpeed * 0.3) seconds, the speed it has today; eccentricity is the real one (Mercury 0.206, Venus 0.007, Earth 0.017, Mars 0.093, Jupiter 0.049, Saturn 0.057, Uranus 0.046, Neptune 0.01); inclination is the real one in radians (Mercury 7, Venus 3.4, Earth 0, Mars 1.85, Jupiter 1.3, Saturn 2.49, Uranus 0.77, Neptune 1.77 degrees); each has its own phase, node and periapsis.\n- The place of a planet depends only on the time: the component takes a prop clock = Date.now (a function giving milliseconds), and a planet is at orbitPosition(orbit, clock() / 1000). So after a reload every planet is where it should be, not at a random place.\n- Give the group of each planet name={`planet:${def.name}`}.\n- The drawn orbit line follows the true ellipse, so the planet is on its line at all times. Name each line object `orbit:${def.name}`. The Moon still circles the Earth.",
+  "initialState": "Each planet starts at Math.random() * 2π and adds to its angle every frame, on a flat circle.",
+  "expectedOutcome": "Eight planets on their own ellipses, at the same place on every screen and after every reload.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Test files that mount scene components use tests/support/fiberStage.tsx (read it) and end in .test.tsx. Import project files in tests without an ending.",
+    "Do not rewrite existing files; change only the lines that must change.",
+    "No Math.random in SolarSystem.tsx.",
+    "The line must not be rebuilt every frame."
+  ],
+  "needs": [
+    "l4-bodies"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/SolarSystem.tsx",
+    "tests/solar-orbits.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/SolarSystem.tsx",
+    "src/core/cosmos/motion/kinematics.ts",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [],
+  "acceptance": "l4-planets.tsx",
+  "visual": [
+    "Planets lie on their drawn ellipses",
+    "A reload keeps their places"
+  ],
+  "budget": {
+    "turns": 24,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude"
+}

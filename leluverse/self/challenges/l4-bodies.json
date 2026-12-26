@@ -1,0 +1,48 @@
+{
+  "id": "l4-bodies",
+  "level": 4,
+  "title": "The Core, the solar system and the zodiac become independent travellers",
+  "kind": "code",
+  "objective": "1) Write src/app/scene/genesis/cosmos/MotionBody.tsx, default export MotionBody({ id, home, offset = false, store = motionStore(), children }). It registers the body with store.body(id, home) and draws <group name={`motion:${id}`}>{children}</group>. In every frame (useFrame) it calls store.tick(Date.now()) and moves the group: to the body's position, or, with offset, to position minus home (for children that are already drawn at their absolute place). It must not cause a React render per frame.\n2) In SolarSystem.tsx take the fixed position [60, -5, -50] off the outer group, so that the system is drawn around its own origin.\n3) In CosmosLayer.tsx wrap, without changing what is inside:\n- <SolarSystem /> in MotionBody id \"solar-system\" with home { x: 60, y: -5, z: -50 }\n- <LeluCore .../> in MotionBody id \"core\" with home { x: 0, y: 0, z: -25 } and offset, with the key on the MotionBody\n- <ZodiacObservatoryVisual /> in MotionBody id \"zodiac\" with home { x: 100, y: 10, z: -90 } and offset\n- both uses of <LeanZodiacWheel /> (lean and full) in MotionBody id \"zodiac\" with the same home and offset\nAs long as nobody gives a command, everything must be exactly where it is now.",
+  "initialState": "LeluCore, SolarSystem and ZodiacObservatoryVisual are mounted in CosmosLayer.tsx at fixed places. MotionStore.ts knows where bodies are, and nothing asks it.",
+  "expectedOutcome": "Each of the three moves by its own command while the others stay, and the planets keep circling their own sun.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Test files that mount scene components use tests/support/fiberStage.tsx (read it) and end in .test.tsx. Import project files in tests without an ending.",
+    "Do not rewrite existing files; change only the lines that must change.",
+    "In CosmosLayer.tsx the three home positions are plain object constants outside the components."
+  ],
+  "needs": [
+    "l3-store"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/app/scene/genesis/cosmos/SolarSystem.tsx",
+    "tests/motion-body.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/app/scene/genesis/cosmos/SolarSystem.tsx",
+    "src/core/cosmos/motion/MotionStore.ts",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [
+    "tests/motion-store.test.ts",
+    "tests/motion-engine.test.ts"
+  ],
+  "acceptance": "l4-bodies.tsx",
+  "visual": [
+    "Core, solar system and zodiac at their usual places without a command",
+    "Each one moved alone, the others unchanged",
+    "The planets still circle their sun after it moved"
+  ],
+  "budget": {
+    "turns": 26,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude"
+}

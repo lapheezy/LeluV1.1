@@ -1,0 +1,36 @@
+{
+  "id": "l2-sectors",
+  "level": 2,
+  "title": "Space without an edge",
+  "kind": "code",
+  "objective": "Write src/core/cosmos/space/Sectors.ts, pure functions that divide unlimited space into cubes and say what is in each. Export:\n- const SECTOR_SIZE = 400\n- interface SectorKey { x: number; y: number; z: number } (integers)\n- type SectorKind = \"void\" | \"nebula\" | \"cluster\" | \"system\" | \"ruin\" | \"gate\"\n- interface Sector { id: string; key: SectorKey; name: string; kind: SectorKind; center: Vec3; radius: number; hue: number; seed: number; landmark: Vec3 }\n- sectorKeyAt(position): the sector a point is in. Sector (0,0,0) is centred on the origin and reaches from -200 to +200 on each axis; a point exactly on a border belongs to the higher sector.\n- sectorAt(key): the Sector. id is \"sector:x:y:z\". Everything follows from the key alone: the same key always gives the same sector, on every machine. landmark lies inside the sector, at least 40 units from every border. hue is 0..360, radius 20..160. The name is readable, two words, and not one of the twelve zodiac names.\n- sectorsAround(position, reach): all sectors whose key differs by at most reach (0..3, clamped) on each axis from the one at position, nearest centre first.\n- sectorPath(from, to): the keys of all sectors a straight line passes through, in order, without gaps: neighbours in the list differ by at most 1 on each axis.\n- parseSectorId(id): the key, or null when the text is not a valid id.\nThe home sector (0,0,0) holds the existing Cosmos: its kind is \"void\" and its name \"Home Reach\". Among 1000 other sectors every kind occurs, \"void\" the most often, and at least 300 names differ.",
+  "initialState": "The Cosmos ends where its last object is. InfiniteCosmos.ts scatters stars, but there are no regions one can name, return to or link to.",
+  "expectedOutcome": "A universe of any size that costs nothing until somebody goes there.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "The only import allowed is `import type { Vec3 } from \"../motion/kinematics\"`, or declare Vec3 yourself.",
+    "No Math.random and no Date.",
+    "Use Math.imul for hashing: plain multiplication of large integers loses digits.",
+    "Your test file uses node:test and node:assert/strict and imports with the .ts ending."
+  ],
+  "needs": [],
+  "writes": [
+    "src/core/cosmos/space/Sectors.ts",
+    "tests/cosmos-sectors.test.ts"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/engines/InfiniteCosmos.ts",
+    "src/core/cosmos/CosmosLiveMap.ts"
+  ],
+  "regression": [],
+  "acceptance": "l2-sectors.ts",
+  "visual": [],
+  "budget": {
+    "turns": 22,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude"
+}

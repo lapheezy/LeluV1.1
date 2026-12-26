@@ -1,0 +1,45 @@
+{
+  "id": "l4-controls",
+  "level": 4,
+  "title": "Choose a body, see how it moves, change it",
+  "kind": "code",
+  "objective": "Write the controls people use to move things.\n1) src/core/cosmos/motion/motionForm.ts, pure: \n- interface MotionForm { mode: MotionMode; speed: number; acceleration: number; heading: number; climb: number; distance: number; semiMajor: number; eccentricity: number; inclination: number; period: number; beta: number; multiplier: number } with heading, climb and inclination in degrees and period in seconds.\n- const DEFAULT_FORM: MotionForm\n- commandFromForm(form, state: MotionState): MotionCommand. The direction is heading 0 = -z, 90 = +x; climb 90 = +y. distance 0 means go on for ever (direction), otherwise the destination is that far from state.position. An orbit goes around the body's home, with angles in radians.\n- describeMotion(state: MotionState): string, one plain sentence: whether it is resting, paused, or moving, the mode and the speed in units per second; for lightspeed also the percentage of light speed; for cinematic it must contain the words \"camera effect, not physics\".\n- travelEstimate(state): number | null, seconds until the destination, or null without one or when it is not moving.\n2) src/app/scene/genesis/cosmos/MotionPanel.tsx, default export MotionPanel({ store = motionStore(), onClose }): <section aria-label=\"Motion controls\">. A <select aria-label=\"Object\"> with \"LÉLU Core\", \"Solar system\" and \"Zodiac\" (values core, solar-system, zodiac); a line with role=\"status\" from describeMotion, refreshed twice a second; a <select aria-label=\"Motion mode\"> with all seven modes; for the chosen mode only the inputs it uses, each a <label> with an input type=\"range\"; the buttons Go, Pause or Resume, and Return home (cruises to its home at speed 20, acceleration 5); a \"Time\" range 0 to 10 for the time scale. A refused command shows its reason in role=\"alert\". Buttons are type=\"button\". Before using a body it calls store.body(id, home) with the homes from the constraints.",
+  "initialState": "Bodies obey MotionStore.command, and only code can call it.",
+  "expectedOutcome": "Anybody can pick an object, read what it is doing and change it, on a phone too.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Homes: core { x: 0, y: 0, z: -25 }, solar-system { x: 60, y: -5, z: -50 }, zodiac { x: 100, y: 10, z: -90 }.",
+    "No new packages. Plain React with inline styles; everything at least 40 px high to touch.",
+    "Test the panel with renderToStaticMarkup from react-dom/server.",
+    "The reviewer mounts the panel; do not change other files."
+  ],
+  "needs": [
+    "l4-bodies"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/motionForm.ts",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/motion-form.test.tsx"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/MotionStore.ts",
+    "src/core/cosmos/motion/MotionEngine.ts",
+    "src/app/scene/genesis/cosmos/MotionBody.tsx"
+  ],
+  "regression": [
+    "tests/motion-store.test.ts"
+  ],
+  "acceptance": "l4-controls.tsx",
+  "visual": [
+    "The panel on a desktop and on a phone",
+    "A body moved with it"
+  ],
+  "budget": {
+    "turns": 28,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude"
+}
