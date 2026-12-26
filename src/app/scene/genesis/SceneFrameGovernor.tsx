@@ -23,19 +23,9 @@ import {
   getSceneRenderBudget,
   REDUCED_FRAME_MS,
   useSceneRenderMode,
-  type SceneRenderMode,
 } from "./SceneRenderBudget";
 
-export type Frameloop = "always" | "demand" | "never";
-
-export function frameloopFor(mode: SceneRenderMode): Frameloop {
-  return mode === "full" ? "always" : mode === "paused" ? "never" : "demand";
-}
-
-/** The frameloop prop for a governed <Canvas>. */
-export function useSceneFrameloop(): Frameloop {
-  return frameloopFor(useSceneRenderMode());
-}
+export { frameloopFor, useSceneFrameloop, type Frameloop } from "./SceneFrameloop";
 
 export default function SceneFrameGovernor() {
   const mode = useSceneRenderMode();

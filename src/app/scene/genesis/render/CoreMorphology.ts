@@ -27,13 +27,13 @@
  * ==========================================================
  */
 
-import { Color } from "three";
 
 import type { EngineWeights } from "../engines/EngineBus";
 import {
+  LiteColor,
   blendCoreStateColorInto,
   deriveCoreStateWeights,
-} from "../materials/GenesisCoreMaterial";
+} from "../materials/coreStateColor";
 
 /* ----------------------- environment morphologies ---------------------- */
 
@@ -132,7 +132,7 @@ export function morphStateColor(
     mutation: inputs?.mutation ?? 0.3,
     emergence: inputs?.emergence ?? 0.4,
   });
-  const color = new Color();
+  const color = new LiteColor();
   blendCoreStateColorInto(color, weights);
   return color.getStyle();
 }

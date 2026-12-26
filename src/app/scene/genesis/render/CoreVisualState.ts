@@ -30,17 +30,19 @@
  * ==========================================================
  */
 
-import { Color } from "three";
+import type { Color } from "three";
 
 import type { GenesisState } from "../state/GenesisState";
 import type { EngineWeights } from "../engines/EngineBus";
 import {
+  LiteColor,
   blendCoreStateColorInto,
   deriveCoreStateWeights,
   type CoreStateWeights,
-} from "../materials/GenesisCoreMaterial";
+} from "../materials/coreStateColor";
 
-const WHITE_COLOR = new Color(1, 1, 1);
+// LiteColor, typed as three's Color: consumers copy() it into real Colors (reads r,g,b only).
+const WHITE_COLOR = new LiteColor(1, 1, 1) as unknown as Color;
 
 /** Feed values for the surface's ocean uniforms. */
 export interface OceanFeed {
@@ -102,8 +104,8 @@ export function createCoreVisualState(): CoreVisualState {
     colorShift: 0,
     oceanFeed: { blend: 0.25, flow: 0.5, depth: 0.5, foam: 0.2, current: 0.5 },
     stateWeights: { ocean: 0, plasma: 1, electric: 0, crystal: 0, halo: 1, bio: 0 },
-    stateColor: new Color("#009CFF"),
-    stateGlow: new Color("#4BD9FF"),
+    stateColor: new LiteColor("#009CFF") as unknown as Color,
+    stateGlow: new LiteColor("#4BD9FF") as unknown as Color,
     energy: 0,
     life: 0,
     emergence: 0,
@@ -208,7 +210,7 @@ export function refreshCoreVisualState(
   target.stateWeights.bio = stateWeights.bio;
 
   // ONE color — surface, glow, emission, light all read this pair.
-  blendCoreStateColorInto(target.stateColor, stateWeights);
+  blendCoreStateColorInto(target.stateColor as unknown as LiteColor, stateWeights);
   target.stateGlow.copy(target.stateColor).lerp(WHITE_COLOR, 0.35);
 
   target.energy = energy;

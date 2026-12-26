@@ -26,7 +26,6 @@
   Suspense,
   Suspense as ReactSuspense,
 } from "react";
-import { Canvas } from "@react-three/fiber";
 
 import GenesisCore, {
   useGenesisState,
@@ -38,7 +37,7 @@ import GenesisErrorBoundary
 
 import { useSurface } from "./surface/useSurface";
 import CoreHoldGesture from "./CoreHoldGesture";
-import SceneResourceDisposer, { suppressForceContextLoss } from "./SceneResourceDisposer";
+import { suppressForceContextLoss } from "./suppressForceContextLoss";
 
 import { useEffect, useRef, useState } from "react";
 import { useSceneMountLog }
@@ -76,14 +75,12 @@ import CosmosObjectStore
 import { hasAssetParts }
   from "../../../core/cosmos/objects/CosmosH159Assets";
 
-import SceneFrameGovernor, { useSceneFrameloop, type Frameloop }
-  from "./SceneFrameGovernor";
+import { useSceneFrameloop, type Frameloop }
+  from "./SceneFrameloop";
 
 import { getSceneRenderBudget }
   from "./SceneRenderBudget";
 
-import AdaptiveQuality
-  from "./AdaptiveQuality";
 
 import {
   CAPABILITY_RECHECK_MS,
@@ -94,8 +91,6 @@ import {
   type CapabilityTrigger,
 } from "./SceneRenderManager";
 
-import RenderContextGuard
-  from "./render/RenderContextGuard";
 
 import { DPR_START, mobile }
   from "./qualityLimits";
@@ -130,6 +125,14 @@ import { useCompositionCoversWorld, useCompositionOpen }
 // import the whole AI brain (AIService, router, cognition, tools, studio, creative,
 // acquisition). Loaded after the shell is up, not before the first paint.
 const EagleEyeOverlay = lazy(() => import("./eagleEye/EagleEyeOverlay"));
+// The 3D renderer (react-three-fiber + three, ~40% of the boot vendor chunk) loads
+// after the shell paints. Everything that calls an r3f hook is lazy for the same
+// reason; they share one chunk and mount inside the canvas's own <Suspense>.
+const Canvas = lazy(() => import("./render/r3fCanvas").then((m) => ({ default: m.Canvas })));
+const SceneResourceDisposer = lazy(() => import("./SceneResourceDisposer"));
+const SceneFrameGovernor = lazy(() => import("./SceneFrameGovernor"));
+const AdaptiveQuality = lazy(() => import("./AdaptiveQuality"));
+const RenderContextGuard = lazy(() => import("./render/RenderContextGuard"));
 const GenesisLab = lazy(() => import("./GenesisLab"));
 const LivingSystemUI = lazy(() => import("./LivingSystemUI"));
 const CosmosOverview = lazy(() => import("./cosmos/CosmosOverview"));
@@ -777,11 +780,13 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
               }}
               style={{ width: "100%", height: "100%" }}
             >
-              <SceneResourceDisposer />
-              <SceneFrameGovernor />
-              <AdaptiveQuality onChange={setDpr} />
-              {/* Registry + context-loss recovery for this canvas. */}
-              <RenderContextGuard id="genesis-world" kind="world" />
+              <Suspense fallback={null}>
+                <SceneResourceDisposer />
+                <SceneFrameGovernor />
+                <AdaptiveQuality onChange={setDpr} />
+                {/* Registry + context-loss recovery for this canvas. */}
+                <RenderContextGuard id="genesis-world" kind="world" />
+              </Suspense>
               {/*
                 * The boundary lives INSIDE the canvas: R3F renders through its
                 * own reconciler, so a component that suspends here has to be

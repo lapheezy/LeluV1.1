@@ -8,7 +8,6 @@ import {
   Vector3,
 } from "three";
 
-import type { EngineWeights } from "../engines/EngineBus";
 
 /**
  * ==========================================================
@@ -35,89 +34,13 @@ import type { EngineWeights } from "../engines/EngineBus";
  * ==========================================================
  */
 
-/** State palette — one hue per engine state of the Core. */
-export const CORE_STATE_PALETTE = {
-  ocean: new Color("#29d6c6"),
-  plasma: new Color("#ff7a1a"),
-  electric: new Color("#59d7ff"),
-  crystal: new Color("#bfefff"),
-  halo: new Color("#c9b8ff"),
-  bio: new Color("#4ade80"),
-} as const;
-
-export interface CoreStateWeights {
-  ocean: number;
-  plasma: number;
-  electric: number;
-  crystal: number;
-  halo: number;
-  bio: number;
-}
-
-/** Universe inputs used to derive the organic (bio) engine channel. */
-export interface CoreStateInputs {
-  life: number;
-  mutation: number;
-  emergence: number;
-}
-
-/**
- * ONE authoritative derivation of the Core's engine-state weights.
- *
- * The EngineBus channels (smoothed over time) are the single source of
- * truth for which engine state the Core is in; the bio channel falls
- * back to the same universe derivation until the bus has run. Surface,
- * emission, and atmosphere all read from here, so the ONE Core can
- * never wear two different states at once.
- */
-export function deriveCoreStateWeights(
-  engineWeights: EngineWeights | undefined,
-  inputs: CoreStateInputs,
-): CoreStateWeights {
-  return {
-    ocean: engineWeights?.ocean ?? 0,
-    plasma: engineWeights?.plasma ?? 1,
-    electric: engineWeights?.electric ?? 0,
-    crystal: engineWeights?.crystal ?? 0,
-    halo: engineWeights?.halo ?? 1,
-    bio:
-      engineWeights?.bio ??
-      Math.min(
-        1,
-        inputs.life * 0.45 +
-          inputs.mutation * 0.35 +
-          inputs.emergence * 0.2,
-      ),
-  };
-}
-
-/**
- * Blend the engine-state palette by the live EngineBus weights into
- * `target`. This is the ONE authoritative Core color — surface, glow,
- * emission particles and arcs all read from it.
- */
-export function blendCoreStateColorInto(
-  target: Color,
-  weights: CoreStateWeights,
-): void {
-  const total =
-    weights.ocean +
-    weights.plasma +
-    weights.electric +
-    weights.crystal +
-    weights.halo +
-    weights.bio;
-  const norm = Math.max(0.0001, total);
-
-  target
-    .copy(CORE_STATE_PALETTE.ocean)
-    .multiplyScalar(weights.ocean / norm)
-    .add(CORE_STATE_PALETTE.plasma.clone().multiplyScalar(weights.plasma / norm))
-    .add(CORE_STATE_PALETTE.electric.clone().multiplyScalar(weights.electric / norm))
-    .add(CORE_STATE_PALETTE.crystal.clone().multiplyScalar(weights.crystal / norm))
-    .add(CORE_STATE_PALETTE.halo.clone().multiplyScalar(weights.halo / norm))
-    .add(CORE_STATE_PALETTE.bio.clone().multiplyScalar(weights.bio / norm));
-}
+export {
+  CORE_STATE_PALETTE,
+  blendCoreStateColorInto,
+  deriveCoreStateWeights,
+  type CoreStateInputs,
+  type CoreStateWeights,
+} from "./coreStateColor";
 
 /**
  * The core's single material surface. Keep all visual inputs here so the

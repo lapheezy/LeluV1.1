@@ -1,0 +1,32 @@
+{
+  "id": "speed-measure",
+  "title": "Measure how fast I open on a phone, and which import drags the heavy parts in",
+  "why": "On 2026-12-26 my first screen took 9.3 s on an iPhone-like profile (4x slower CPU, 1.6 Mbps, 150 ms RTT) because the whole AI brain and the 3D renderer were in the first bundle; it now takes 3.2 s. Run these after any change to what the app shell imports, and keep the numbers in docs/missions/speed/README.md. Needs a production build in dist/ (npx vite build) and a static host (node scripts/serve-dist-gzip.mjs dist 3000) running; the phone run also needs the sandbox Chromium described in that README.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "boot-graph",
+      "title": "Count the JavaScript a cold boot must fetch before it can render",
+      "kind": "node",
+      "script": "scripts/measure-boot-graph.mjs",
+      "args": ["dist"],
+      "why": "The critical bytes and chunk count. Any lazy panel that shows up here is not lazy."
+    },
+    {
+      "id": "boot-chain",
+      "title": "Show which static imports put each folder in the first-paint bundle",
+      "kind": "node",
+      "script": "scripts/speed/boot-chain.mjs",
+      "args": ["src/core/projects", "src/core/creative", "src/core/studio"],
+      "why": "Prints the chain from main.tsx to the first module of each folder; add --pkg three to find value imports of three.js."
+    },
+    {
+      "id": "phone-run",
+      "title": "Cold and warm load plus 8 s of cosmos at 390x844, throttled like a phone",
+      "kind": "note",
+      "script": "scripts/speed/run.sh",
+      "args": ["--label", "check"],
+      "why": "First UI, first contentful paint, long tasks, requests, bytes, fps and heap, as JSON."
+    }
+  ]
+}

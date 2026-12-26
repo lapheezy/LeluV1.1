@@ -11,9 +11,7 @@ import { useLayoutEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import type * as THREE from "three";
 
-export function suppressForceContextLoss(gl: { forceContextLoss?: () => void }): void {
-  if (typeof gl.forceContextLoss === "function") gl.forceContextLoss = () => {};
-}
+export { suppressForceContextLoss } from "./suppressForceContextLoss";
 
 export default function SceneResourceDisposer() {
   const scene = useThree((state) => state.scene);

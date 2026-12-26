@@ -44,3 +44,9 @@ for (const p of prefixes) {
 // importers of an exact file: node scripts/speed/boot-chain.mjs --who src/core/AIService.ts
 const wi = process.argv.indexOf("--who");
 if (wi > 0) { for (const t of process.argv.slice(wi + 1)) { console.log(`\n== static importers of ${t}`); for (const f of parent.keys()) if (edges(f).some((e) => rel(e) === t)) console.log("  " + rel(f)); } }
+// who pulls a package: node scripts/speed/boot-chain.mjs --pkg three @react-three/fiber
+const pi = process.argv.indexOf("--pkg");
+if (pi > 0) {
+  const pkgs = process.argv.slice(pi + 1); const SRE = /(?:^|\n)\s*(?:import|export)\s+(?!type\s)[^'";]*?(?:from\s+)?["']([^"']+)["']/g;
+  for (const p of pkgs) { console.log(`\n== modules in the boot graph importing "${p}"`); for (const f of parent.keys()) { const s = readFileSync(f, "utf8"); let m; SRE.lastIndex = 0; while ((m = SRE.exec(s))) if (m[1] === p || m[1].startsWith(p + "/")) { console.log("  " + rel(f)); break; } } }
+}
