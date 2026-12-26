@@ -23,9 +23,6 @@ import {
 } from "three";
 import FloatingCityEngine from "../engines/FloatingCityEngine";
 import ZodiacSky from "./ZodiacSky";
-import { ZODIAC_SIGNS } from "../engines/ZodiacObservatory";
-import { useLiveSky } from "../../../../core/astro/useLiveSky";
-import { toSignPosition } from "../../../../core/astro/ephemeris";
 import { sampleCosmosAtmosphere } from "./CosmosAtmosphere";
 
 /* ==================================================================
@@ -666,54 +663,6 @@ function CosmicEntities() {
  * constellations of the zodiac around it, every body at its true longitude.
  * Drawn by ZodiacSky (src/core/astro does the astronomy).
  * ================================================================== */
-
-/**
- * Compact zodiac wheel in front of the core, visible on a phone too. It is a chart wheel, not a
- * decoration: with a place set it is turned so the Ascendant sits at the left (the eastern horizon),
- * which makes it advance with true local sidereal time — the sign at the left IS the rising sign, and
- * it changes at the real hour. It used to spin at a fixed 0.03 rad/s regardless of the clock, which
- * made it look alive while showing nothing true. With no place it stays still and says so.
- * The full sky (Earth, constellations, true positions) is ZodiacSky, 135 units away.
- */
-export function LeanZodiacWheel() {
-  const ref = useRef<import("three").Group>(null);
-  const sky = useLiveSky();
-  const asc = sky.angles?.ascendant ?? null;
-  // Turn the ring about its axis so ecliptic longitude `asc` points to the left (−x): longitude a sits at
-  // (cos a, −sin a), and a rotation of θ about +y moves it to longitude a + θ, so θ = 180° − asc.
-  useFrame(() => { if (ref.current) ref.current.rotation.y = asc === null ? 0 : ((180 - asc) * Math.PI) / 180; });
-  const R = 14;
-  return (
-    <group position={[0, 0, -30]} rotation={[0.6, 0, 0]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[R, 0.12, 6, 96]} />
-        <meshBasicMaterial color="#67e8f9" transparent opacity={0.55} depthWrite={false} />
-      </mesh>
-      <group ref={ref}>
-        {ZODIAC_SIGNS.map((sign) => {
-          const a = ((sign.startDegree + 15) * Math.PI) / 180;
-          return (
-            <Html key={sign.name} position={[Math.cos(a) * R, 0, -Math.sin(a) * R]} center distanceFactor={80} style={{ pointerEvents: "none" }}>
-              <div style={{ color: "#a5f3fc", fontSize: 20, textAlign: "center", textShadow: "0 0 8px #22d3ee", whiteSpace: "nowrap" }}>
-                {sign.symbol}
-                <div style={{ fontSize: 9, letterSpacing: "0.15em", opacity: 0.9 }}>{sign.name.toUpperCase()}</div>
-              </div>
-            </Html>
-          );
-        })}
-      </group>
-      <Html position={[0, 0, -R - 2.5]} center distanceFactor={80} style={{ pointerEvents: "none" }}>
-        <div style={{ color: "rgba(100,200,255,.8)", fontSize: 10, fontWeight: 700, letterSpacing: "0.3em", whiteSpace: "nowrap" }}>✦ ZODIAC ✦</div>
-      </Html>
-      <Html position={[-R - 4, 0, 0]} center distanceFactor={80} style={{ pointerEvents: "none" }}>
-        <div style={{ color: "#ffd27a", fontSize: 9, fontWeight: 800, letterSpacing: "0.08em", whiteSpace: "nowrap", textShadow: "0 0 6px #000" }}>
-          {asc === null ? "set your place" : `ASC ${toSignPosition(asc).symbol} ${toSignPosition(asc).degree}°${String(toSignPosition(asc).minutes).padStart(2, "0")}′`}
-        </div>
-      </Html>
-    </group>
-  );
-}
-
 
 function ZodiacObservatoryVisual() {
   return <ZodiacSky />;
