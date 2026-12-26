@@ -171,7 +171,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
     const tracked = await git(cwd, "diff", "--name-only", base);
     const fresh = await git(cwd, "ls-files", "--others", "--exclude-standard");
-    return [...new Set([...tracked.split("\n"), ...fresh.split("\n")])].map((f) => f.trim()).filter((f) => f && f !== "node_modules" && !/\.gauntlet-/.test(f)).sort();
+    return [...new Set([...tracked.split("\n"), ...fresh.split("\n")])].map((f) => f.trim()).filter((f) => f && f !== "node_modules" && !/zz-gauntlet-/.test(f)).sort();
   }
   const original = async (spec: ChallengeSpec, attempt: number, file: string): Promise<string> => {
     const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
@@ -287,7 +287,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
 
   /** Parts of the source around every line a report names, joined where they touch. */
   function spots(cwd: string, report: string, writes: readonly string[]): Desk["open"] {
-    const at = [...report.matchAll(/((?:src|tests)\/[\w./-]+\.tsx?)[:(](\d+)/g)].filter((m) => existsSync(path.join(cwd, m[1])) && !m[1].includes(".gauntlet-")).map((m) => ({ path: m[1], line: Number(m[2]) }));
+    const at = [...report.matchAll(/((?:src|tests)\/[\w./-]+\.tsx?)[:(](\d+)/g)].filter((m) => existsSync(path.join(cwd, m[1])) && !m[1].includes("zz-gauntlet-")).map((m) => ({ path: m[1], line: Number(m[2]) }));
     // A wrong value has no line. Where a branch or method bears a word of the failed test's name, that is where to look.
     const words = new Set([...report.matchAll(/^FAILED: (.*)$/gm)].flatMap((m) => m[1].toLowerCase().match(/[a-z]{5,}/g) ?? []));
     for (const f of writes.filter((w) => /\.tsx?$/.test(w) && !/\.test\./.test(w) && existsSync(path.join(cwd, w))))
@@ -333,7 +333,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (!spec.acceptance) return null;
     const from = path.join(root, SPEC_DIR, "acceptance", spec.acceptance);
     if (!existsSync(from)) return { name: "Acceptance", ok: false, detail: "The reviewer's test is missing.", ms: 0 };
-    const local = `tests/.gauntlet-${spec.id}.test${path.extname(spec.acceptance)}`;
+    const local = `tests/zz-gauntlet-${spec.id}.test${path.extname(spec.acceptance)}`;
     copyFileSync(from, path.join(cwd, local));
     try {
       return await testCheck(cwd, "Acceptance", [local], signal);
@@ -383,7 +383,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
 
   /* ------------------------------- a turn -------------------------------- */
 
-  const seen = (spec: ChallengeSpec, p: string): boolean => /^(src|tests|docs\/cosmos)\//.test(p) && !p.includes("..") && !/\.gauntlet-/.test(p) && !!spec;
+  const seen = (spec: ChallengeSpec, p: string): boolean => /^(src|tests|docs\/cosmos)\//.test(p) && !p.includes("..") && !/zz-gauntlet-/.test(p) && !!spec;
 
   function searchIn(cwd: string, pattern: string, where: string): string {
     const base = path.join(cwd, where.replace(/\/$/, ""));
@@ -399,7 +399,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       for (const e of readdirSync(p, { withFileTypes: true })) {
         const full = path.join(p, e.name);
         if (e.isDirectory()) walk(full);
-        else if (/\.(tsx?|css)$/.test(e.name) && !/\.gauntlet-/.test(e.name)) files.push(full);
+        else if (/\.(tsx?|css)$/.test(e.name) && !/zz-gauntlet-/.test(e.name)) files.push(full);
       }
     };
     if (/\.\w+$/.test(where)) files.push(base);
@@ -467,7 +467,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
 
   const RULES: Record<ChallengePhase, string> = {
     investigate: `You are investigating. You cannot change files in this phase. Find the files that matter, read the important parts, then finish with done and a brief for the engineer: 1) how it works now, with file names and exact names of functions, props and constants, 2) your hypothesis of what must change, 3) the design, 4) the tasks in order, 5) the risks. At most 350 words.`,
-    build: `You are implementing. Work in small steps: write the code, write your own test file, run the checks, fix what fails, then done with a summary of what you built and why. Never claim something works before a check has shown it. Do not rewrite existing files: use replace.`,
+    build: `You are implementing. Work in small steps: write the code, write your own test file, run the checks, fix what fails, then done with a summary of what you built and why. Never claim something works before a check has shown it. Do not rewrite existing files: use replace. Tests use node:test and node:assert/strict; there is no vitest or jest.`,
     diagnose: `The attempt ended without passing. Do not change anything. Read what is needed, then done with the diagnosis: the root cause of the failure, and what to do differently in the next attempt. At most 150 words.`,
   };
 

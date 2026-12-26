@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -36,7 +36,7 @@ function project(specs: ChallengeSpec[] = [SPEC]): string {
   put("tests/support/ignore-css.mjs", "");
   put("package.json", '{"type":"module"}');
   put(".gitignore", "node_modules\n");
-  put("tsconfig.test.json", "{}");
+  put("tsconfig.test.json", '{"compilerOptions":{"jsx":"react-jsx"}}');
   put("tsconfig.app.json", '{"compilerOptions":{"strict":true,"noEmit":true,"module":"esnext","moduleResolution":"bundler","allowImportingTsExtensions":true,"types":[]},"include":["src"]}');
   for (const s of specs) put(`leluverse/self/challenges/${s.id}.json`, JSON.stringify(s));
   put("leluverse/self/challenges/acceptance/t-add.ts", 'import assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds, negatives too", () => assert.equal(add(2, -5), -3));\n// SECRET-MARK\n');
@@ -205,4 +205,18 @@ test("a block with a miscounted range lands where it belongs, and one that fits 
   assert.match(refused.did.join(" "), /refused/);
   await turn();
   assert.equal(now().replace(/\s+/g, " "), file.replace("return a;", "return b + a;").replace(/\s+/g, " "), "a missing last brace is closed");
+});
+
+test("a hidden test that draws a component is compiled like the project's own tests", async () => {
+  const root = project([{ ...SPEC, id: "t-view", acceptance: "t-view.tsx", writes: ["src/View.tsx", "tests/view.test.tsx"] }]);
+  const dir = `${root}-g`;
+  made.push(dir);
+  writeFileSync(path.join(root, "leluverse/self/challenges/acceptance/t-view.tsx"), 'import assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { renderToStaticMarkup } from "react-dom/server";\nimport View from "../src/View";\ntest("draws", () => assert.equal(renderToStaticMarkup(<View />), "<b>moved</b>"));\n');
+  const spec = { ...SPEC, id: "t-view", acceptance: "t-view.tsx", writes: ["src/View.tsx", "tests/view.test.tsx"] };
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => "@@WRITE src/View.tsx\nexport default function View() {\n  return <b>moved</b>;\n}" });
+  await port.open(spec, 1, "");
+  await port.turn(spec, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  const seen = JSON.stringify(port.transcript("t-view", 1));
+  assert.match(seen, /Acceptance passed/);
+  assert.equal(readdirSync(path.join(dir, "t-view/a1/work/tests")).some((f) => f.includes("gauntlet")), false, "it is gone again");
 });
