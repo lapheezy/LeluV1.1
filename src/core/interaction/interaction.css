@@ -329,6 +329,14 @@
   padding: 2px 6px;
   border-radius: 6px;
 }
+/* Arcs (the bottom dial): the labels sit over the world and the composer, so each gets its own
+   dark backing like the column labels; the close button sits beside the caption, not on its text. */
+.lelu-radial-layer[data-layout="arcs"] .lelu-radial-item-label {
+  background: rgba(8, 2, 22, 0.84);
+  padding: 1px 4px;
+  border-radius: 5px;
+}
+.lelu-radial-layer[data-layout="arcs"] .lelu-radial-dismiss { right: -46px; top: -3px; }
 .lelu-radial-item-icon { display: grid; place-items: center; }
 .lelu-radial-item-icon svg { width: 22px; height: 22px; }
 .lelu-radial-item-label {
