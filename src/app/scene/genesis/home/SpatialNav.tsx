@@ -278,14 +278,20 @@ export default function SpatialNav({
   const ogItem = (key: string, label: string, iconName: string, isActive: boolean, menu: RadialMenuDefinition, onPress: () => void, badge?: number) => (
     <CircularControl key={key} className="lsn-item" label={label} caption={label} icon={icon(iconName)} active={isActive} badge={badge} menu={menu} onPress={onPress} />
   );
+  /** Short dial names for the original screens; the registry keeps the full names. */
+  const OG_DIAL_LABEL: Record<string, string> = {
+    "og-inner-sky": "Inner Sky",
+    "neural-map": "Neural Map",
+    "universe-original": "OG Universe",
+  };
   const ogMenu: RadialMenuItemSpec = {
     id: "og-experiences",
     label: "OG",
     icon: icon("History"),
     ring: "inner",
     children: [
-      { id: "og-switch", label: og ? "Back to Unified Cosmos Chat" : "Switch to the OG experience", icon: icon("RotateCcw"), onSelect: () => { setSheet(null); setExperience(og ? "unified" : "og"); } },
-      ...ORIGINAL_SCREENS.map((o) => ({ id: `og-${o.id}`, label: o.label, icon: icon("AppWindow"), onSelect: () => { setSheet(null); openOriginal(genesis, o); } })),
+      { id: "og-switch", label: og ? "Back to Unified" : "Switch to OG", icon: icon("RotateCcw"), onSelect: () => { setSheet(null); setExperience(og ? "unified" : "og"); } },
+      ...ORIGINAL_SCREENS.map((o) => ({ id: `og-${o.id}`, label: OG_DIAL_LABEL[o.id] ?? o.label, icon: icon("AppWindow"), onSelect: () => { setSheet(null); openOriginal(genesis, o); } })),
     ],
   };
   const ringMenu: RadialMenuDefinition = {

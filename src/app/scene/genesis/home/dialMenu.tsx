@@ -249,6 +249,7 @@ const DIAL_SHORT_LABEL: Record<string, string> = {
   "OG experiences": "OG",
   "Chat workspace": "Workspaces",
   "Back to the workspace": "Workspace",
+  "Engineering Studio": "Engineering",
 };
 
 const dialLabel = (label: string): string => DIAL_SHORT_LABEL[label] ?? label;
