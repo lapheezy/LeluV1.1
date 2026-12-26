@@ -774,12 +774,23 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   if (lean) {
     return (
       <group position={[0, 0, 0]}>
+        <CosmosCameraBlend />
         {/* Dark space shell behind the objects so they read clearly over the
             DOM sky (the deep decor is not mounted in lean mode). */}
         <mesh scale={[80, 80, 80]} renderOrder={-100}>
           <sphereGeometry args={[1, 16, 12]} />
           <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
         </mesh>
+        {/* ─── SOLAR SYSTEM ─── */}
+        <MotionBody id="solar-system" home={SOLAR_HOME}>
+          <SolarSystem />
+        </MotionBody>
+        {/* ─── CORE ─── */}
+        {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
+          <MotionBody key={entity.id} id="core" home={CORE_HOME} offset>
+            <LeluCore entity={entity} />
+          </MotionBody>
+        ))}
         <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
           <LeanZodiacWheel />
         </MotionBody>
