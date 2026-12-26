@@ -48,7 +48,7 @@ function tasks(): WorkEvidence[] {
 }
 
 function firstSentence(text: string): string {
-  const plain = text.replace(/[#*_`|>-]+/g, " ").replace(/\s+/g, " ").trim();
+  const plain = text.replace(/^\s*[-–]\s+/gm, "").replace(/[#*_`|>]+/g, " ").replace(/\s+/g, " ").trim();
   return /^.{20,}?[.!?](?=\s|$)/.exec(plain)?.[0] ?? plain;
 }
 

@@ -100,16 +100,18 @@ export default function UniverseChatWindow({
 }) {
   const genesis = useGenesis();
   const { conversations } = genesis.state;
-  const conversation = useMemo(
-    () => conversations.find((c) => c.id === conversationId) ?? null,
-    [conversations, conversationId],
-  );
+  // Where this chat's own turn is; the stored flag is only what another device said.
+  const phase = usePresence((c) => c.turns[conversationId]?.phase ?? null);
+  const phaseWords = usePresence((c) => c.turns[conversationId]?.status ?? null);
+  const answering = phase !== null;
+  const conversation = useMemo(() => {
+    const found = conversations.find((c) => c.id === conversationId) ?? null;
+    return found && answering && !found.processing ? { ...found, processing: true } : found;
+  }, [conversations, conversationId, answering]);
   const liveActivity = useLiveActivity(conversationId);
   const stage = useStage(conversationId);
   // The words belong to the conversation: folding, moving or reloading keeps them.
   const [draft, setDraft] = useDraft(conversationId);
-  const phase = usePresence((c) => (c.turn?.conversationId === conversationId ? c.turn.phase : null));
-  const phaseWords = usePresence((c) => (c.turn?.conversationId === conversationId ? c.status : null));
   const [controlsOpen, setControlsOpen] = useState(false);
   const [spatialTab, setSpatialTab] = useState<"scenes" | "ideas">("scenes");
   // A deck built in this conversation is what Present plays.

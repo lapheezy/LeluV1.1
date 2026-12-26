@@ -51,6 +51,7 @@ export function useWindowMotion(
 ): void {
   const last = useRef<Rect | null>(null);
   const running = useRef<Animation | null>(null);
+  const entering = useRef(false);
   const { x, y, width, height, visible, page, held } = geometry;
 
   useLayoutEffect(() => {
@@ -66,11 +67,15 @@ export function useWindowMotion(
     }
     if (!before) {
       running.current = enter(el, page);
+      entering.current = true;
       return;
     }
     if (page || reduced()) return;
-    let from: Rect = before;
     const live = running.current;
+    // It is placed a moment after it mounts. Still arriving: let it arrive there.
+    if (entering.current && live && live.playState !== "finished") return;
+    entering.current = false;
+    let from: Rect = before;
     if (live?.playState === "running") {
       // Interrupted: continue from where it is drawn, not from where it was going.
       const shift = new DOMMatrixReadOnly(getComputedStyle(el).transform);

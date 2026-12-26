@@ -127,7 +127,13 @@ const RAIL: Array<{ id: string; label: string; icon: string }> = [
 
 export default function ChatUniverse() {
   const genesis = useGenesis();
-  const { conversations, activeConversationId, modules } = genesis.state;
+  const { conversations: stored, activeConversationId, modules } = genesis.state;
+  // Which chats she is answering now, from the presence core.
+  const answering = usePresence((c) => Object.keys(c.turns).join("|"));
+  const conversations = useMemo(() => {
+    const live = new Set(answering.split("|"));
+    return answering ? stored.map((c) => (live.has(c.id) && !c.processing ? { ...c, processing: true } : c)) : stored;
+  }, [stored, answering]);
   const home = useHomeStore();
   const mode = home.cosmosMode;
   const archived = useArchived();

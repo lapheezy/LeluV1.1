@@ -25,6 +25,7 @@ import {
   Wand2, Palette, Type, Shuffle, Combine, GitMerge, BookMarked, NotebookPen, Flame, Droplets, Snowflake, Save, Trash2, Star,
 } from "lucide-react";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
+import { lineFor } from "../../../../core/presence/InteractionContext";
 import PresenceCore from "../../../../core/presence/PresenceCore";
 import { usePresence } from "../presence/usePresence";
 import { useLeluActivity, ACTIVITY_ACCENT } from "../avatar/leluActivity";
@@ -190,7 +191,7 @@ function NowModule({ preview }: HomeModuleProps) {
   const next = usePresence((c) => c.priorities.find((s) => !s.waved) ?? null);
   const accent = ACTIVITY_ACCENT[activity];
   const open = useOpen(preview);
-  const line = next ? `Still open: ${next.about}` : "Nothing is waiting on you";
+  const line = lineFor(next);
   const go = (from: Element) => {
     if (preview) return;
     if (!next || !PresenceCore.getInstance().accept(next.key).ok) open("chat", from);

@@ -219,6 +219,8 @@ export interface InteractionContext {
   priorities: Subject[];
   running: Subject[];
   turn: TurnEvidence | null;
+  /** Every turn now running, by conversation, in the words each chat shows. */
+  turns: Record<string, { phase: TurnPhase; status: string }>;
   presence: PresenceState;
   activity: LeluActivity;
   /** The words for `presence`, the same on every surface. */
@@ -507,9 +509,16 @@ function compose(priorities: Subject[], phase: UserPhase, e: PresenceEvidence): 
     text,
     subjects: spoken.map((s) => s.key),
     tier: lead.tier === "important" ? "important" : "relevant",
-    action: lead.objectiveId ? null : actionFor(lead),
+    // Finished work may have nothing to open; what is still open then keeps the button.
+    action: lead.objectiveId ? null : actionFor(lead) ?? (second ? actionFor(second) : null),
     decide: lead.objectiveId ?? null,
   };
+}
+
+/** A subject in a few words, for a small card. */
+export function lineFor(subject: Subject | null): string {
+  if (!subject) return "Nothing is waiting on you";
+  return `${NEWS.has(subject.kind) ? "Ready" : "Still open"}: ${subject.about}`;
 }
 
 /* ------------------------------ the moment ----------------------------- */
@@ -606,6 +615,7 @@ export function resolveContext(e: PresenceEvidence): InteractionContext {
     priorities,
     running,
     turn,
+    turns: Object.fromEntries(e.turns.map((t) => [t.conversationId, { phase: t.phase, status: phaseStatus(t) }])),
     presence,
     activity,
     status:

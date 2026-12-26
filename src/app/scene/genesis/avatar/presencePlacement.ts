@@ -90,11 +90,15 @@ export function edgeRest(space: SpaceLayout, compact: boolean): Box {
     candidates.push({ left: vw - space.safe.right - width - 2, top: y, width, height });
     candidates.push({ left: space.safe.left + 2, top: y, width, height });
   }
+  // How much of her would lie on it, so a gutter beside the windows beats standing in one.
+  const share = (b: Box, r: Rect) =>
+    (Math.max(0, Math.min(b.left + b.width, r.left + r.width) - Math.max(b.left, r.left)) *
+      Math.max(0, Math.min(b.top + b.height, r.top + r.height) - Math.max(b.top, r.top))) / (b.width * b.height);
   const covered = (b: Box) =>
     (space.composer && overlaps(b, space.composer) ? 1000 : 0) +
     space.controls.filter((c) => overlaps(b, c)).length * 100 +
-    (space.chat && overlaps(b, space.chat) ? 10 : 0) +
-    space.panels.filter((p) => overlaps(b, p)).length;
+    (space.chat ? share(b, space.chat) * 10 : 0) +
+    space.panels.reduce((sum, p) => sum + share(b, p), 0);
   return candidates.reduce((best, b) => (covered(b) < covered(best) ? b : best), candidates[0]);
 }
 
