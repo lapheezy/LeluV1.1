@@ -1,5 +1,45 @@
 # Zodiac transits, Heru's natal chart and the live rising sign (2026-12-26)
 
+## Big sign names on a clear band around the wheel (2026-12-26, build 4f1a691)
+
+Heru looked at the wheel again and said the sign names were still too small and sat on the star lines.
+He does not know the glyphs yet, so the names must be as easy to read as the planet rows. This round
+makes each sign name 15 px (Noto Sans, weight 600, fixed size, never scaled by distance) with its
+glyph directly above it, on a clear band outside the ring. Full names are kept: Libra, Scorpio,
+Sagittarius, Capricorn and Aquarius show whole.
+
+All shots below carry the clean stamp `LÉLU 4f1a691 · main · production · built 2026-12-26 15:48Z`
+(clean checkout of main, no `+dirty`), phone viewports 390x844 and 360x780, touch, software WebGL, no
+storage seeded (Heru's chart and Tampa from the app defaults). Recipe:
+`scripts/astro/capture-zodiac-readable.mjs`.
+
+| shot | what it shows |
+|---|---|
+| `zodiac-readable-wheel-390x844.png`, `zodiac-readable-wheel-360x780.png` | the wheel with every sign glyph above its whole name on a clear outer band, the smaller star figures inside the ring, Earth and the coloured body dots at their true longitudes |
+| `zodiac-readable-live-390x844.png`, `zodiac-readable-live-360x780.png` | the live readout (same design and content as before): Tampa rising sign, Midheaven, planets now |
+| `zodiac-readable-natal-390x844.png`, `zodiac-readable-natal-360x780.png` | natal chart for Heru (1996-10-23 19:45 Miami, 23:45 UTC, Placidus) |
+| `zodiac-readable-detail-390x844.png`, `zodiac-readable-detail-360x780.png` | all 12 house cusps and the live transits to natal |
+| `zodiac-readable-transits-390x844.png`, `zodiac-readable-transits-360x780.png` | the transits to natal scrolled into view |
+| `zodiac-readable-numbers-390x844.json`, `zodiac-readable-numbers-360x780.json` | every measurement from the shots: cap heights, label boxes, overlaps, clearances, page errors (0) |
+
+Measured from the shots at both sizes:
+
+* 12 sign labels found; **cap height 11 px for all 12 names at both sizes** (measured from the ink pixels of each capital letter, longest unbroken row run). 0 sign-label overlaps, 0 label overlaps of any kind, 0 clipped, 0 SPATIAL tab hits.
+* **0 bright wheel pixels inside any sign box** in the labels-hidden frame, checked against every wheel piece (ring, ticks, star lines, planet dots; 16 pieces at 390, 10 at 360 over the 105 luminance threshold). Nearest wheel pixel to a sign box: **13.6 px** at 390 and **9.3 px** at 360.
+* Equal spacing around the ring at both sizes: angular steps **26.68°–34.84°**.
+* Clear band around the labels (left/right/top/bottom clearance to ring band edges): 390 **29.6 / 14.8 / 57.8 / 34.0 px** (readout bottom at 207.2); 360 **24.9 / 10.4 / 5.8 / 9.1 px** (the 5.8 px is the tall 5-line Eagle Eye case, readout bottom at 237.2). Nothing over the workspace pill (top 572 / 506) or the composer (top 667 / 600).
+* Readout unchanged: dock bottom **548 vs pill 569** at 390 and **485 vs 504** at 360; 0 clipped text; 12 house cusps and 8 transits still render; page errors 0.
+
+What changed in `ZodiacSky.tsx` / `zodiacView.ts` / `capture-zodiac-readable.mjs`: on phones the star figures are
+smaller inside the ring (shell radius 44 instead of 66, bodies within radius 49, ring 52), sign names are
+fixed-size DOM labels in the band rather than 3D-scaled text, the sign ring radius on phones is 88
+(wide 120), the camera sits at elevation 62°, azimuth 294°, distance 500 with look-at 45 units below centre,
+and the backdrop sphere moved behind the camera distance. No astronomy number, Earth, desktop
+constellations or readout design changed. The capture harness now clears notifications before freezing
+the scene, hides labels with a style rule for a matched labels-hidden frame, retries a pair if a drifting
+Cosmos object enters the band, and measures cap height by longest unbroken ink run so a star speck
+cannot pad a capital.
+
 ## Readable zodiac wheel and live readout (2026-12-26, build 48e02dc)
 
 Heru opened the Cosmos zodiac on his iPhone and said it looked boxed and crammed, and that he does not

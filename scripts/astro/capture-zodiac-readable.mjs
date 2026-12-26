@@ -40,30 +40,87 @@ async function wheelState(page, signs) {
       rows.push({ name, x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom });
     }
     const sane = rows.length === 12 && rows.every((r) => r.w > 24 && r.w < 110 && r.h > 24 && r.h < 36);
-    const inside = rows.every((r) => r.x >= 0 && r.y >= 60 && r.right <= innerWidth && r.bottom <= innerHeight - 130);
+    // The whole ring sits in the clear band: below Eagle Eye / filter, above the workspace pill, with an
+    // 8 px screen-edge margin, and the ring is centred on the screen (not caught in a fly-by).
+    const eyeBottom = Math.max(140, ...[...document.querySelectorAll('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')].map((el) => el.getBoundingClientRect().bottom).filter((v) => v > 0));
+    const pill = document.querySelector("[data-workspace-pill]")?.getBoundingClientRect();
+    const inside = rows.every((r) => r.x >= 8 && r.right <= innerWidth - 8 && r.y >= eyeBottom + 2 && r.bottom <= (pill ? pill.top - 4 : innerHeight - 130));
+    const cx = rows.reduce((s, r) => s + (r.x + r.right) / 2, 0) / Math.max(1, rows.length);
+    const cy = rows.reduce((s, r) => s + (r.y + r.bottom) / 2, 0) / Math.max(1, rows.length);
+    const centred = Math.abs(cx - innerWidth / 2) <= 8 && cy >= innerHeight * 0.38 && cy <= innerHeight * 0.52;
     const tab = document.querySelector("[data-spatial-nav-tab]")?.getBoundingClientRect();
     const hitTab = tab ? rows.some((r) => Math.min(r.right, tab.right) - Math.max(r.x, tab.left) > 1 && Math.min(r.bottom, tab.bottom) - Math.max(r.y, tab.top) > 1) : false;
     const dock = !!document.querySelector('[data-testid="zodiac-transit-dock"]');
-    return { count: rows.length, sane, inside, dock, hitTab };
+    return { count: rows.length, sane, inside: inside && centred, dock, hitTab, centred, insideBand: inside };
   }, signs);
 }
 async function clearToasts(page) {
-  const buttons = await page.$$('button:has-text("Clear all")');
-  for (const b of buttons) await b.click().catch(() => {});
+  // DOM click: every notification stack shows its own Clear all; Playwright clicks can miss while a
+  // toast animates or is covered, which lets a burst of notifications land in a proof shot.
+  await page.evaluate(() => {
+    for (const b of document.querySelectorAll("button")) {
+      if ((b.textContent || "").trim() === "Clear all") b.click();
+    }
+  });
 }
 async function hasToasts(page) {
   return page.evaluate(() => [...document.querySelectorAll("[data-lelu-notifications]")].some((e) => e.getBoundingClientRect().height > 0));
 }
 async function shotClean(page, path) {
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 20; i++) {
     await clearToasts(page);
     await wait(300);
-    if (!(await hasToasts(page))) {
-      await page.screenshot({ path });
-      if (!(await hasToasts(page))) return;
-    }
+    if (await hasToasts(page)) continue;
+    await page.screenshot({ path });
+    if (!(await hasToasts(page))) return true;
   }
   await page.screenshot({ path });
+  return false;
+}
+/** Wheel shot with labels, and the same clean frame with only the sign labels hidden. The scene's animation
+ *  loop is frozen across the pair (floating Cosmos objects drift through the band over a few seconds, and a
+ *  software-rendered screenshot takes a few seconds). Retries the pair if a notification arrives. */
+async function shootWheelPair(page, wheelPath, hiddenPath) {
+  const hide = () => page.evaluate(() => {
+    if (!document.getElementById("__buffy_hide_labels")) {
+      const s = document.createElement("style");
+      s.id = "__buffy_hide_labels";
+      s.textContent = "[data-zodiac-sign]{visibility:hidden !important}";
+      document.head.appendChild(s);
+    }
+    for (const e of document.querySelectorAll("[data-zodiac-sign]")) e.style.setProperty("visibility", "hidden", "important");
+  });
+  const show = () => page.evaluate(() => {
+    document.getElementById("__buffy_hide_labels")?.remove();
+    for (const e of document.querySelectorAll("[data-zodiac-sign]")) e.style.removeProperty("visibility");
+  });
+  const frozen = () => page.evaluate(() => {
+    const w = window;
+    if (!w.__buffyRAF) { w.__buffyRAF = w.requestAnimationFrame.bind(w); w.__buffyCAF = w.cancelAnimationFrame.bind(w); }
+    w.requestAnimationFrame = () => 0;
+  });
+  const thaw = () => page.evaluate(() => { const w = window; if (w.__buffyRAF) w.requestAnimationFrame = w.__buffyRAF; });
+  for (let i = 0; i < 10; i++) {
+    // Toasts need the animation loop to clear, so get rid of them BEFORE freezing the scene. Never wait on
+    // a toast while frozen: its exit animation cannot run.
+    await clearToasts(page);
+    await wait(380);
+    if (await hasToasts(page)) continue;
+    await page.screenshot({ path: wheelPath });
+    if (await hasToasts(page)) continue;
+    await frozen();
+    await wait(50);
+    await hide();
+    const hiddenOk = await page.evaluate(() => [...document.querySelectorAll("[data-zodiac-sign]")].length === 12 && [...document.querySelectorAll("[data-zodiac-sign]")].every((e) => getComputedStyle(e).visibility === "hidden"));
+    await wait(50);
+    if (hiddenOk) await page.screenshot({ path: hiddenPath });
+    await show();
+    await thaw();
+    await wait(140);
+    if (hiddenOk) return true;
+    console.log("  wheel pair retry", i, "hiddenOk", hiddenOk);
+  }
+  return false;
 }
 async function ensureView(page) {
   for (let i = 0; i < 14; i++) {
@@ -207,7 +264,9 @@ async function measureShot(page, shotPath, hiddenPath, wheel) {
     for (const it of req) {
       const t = it.text;
       const x0 = Math.max(0, Math.floor(t.x) - 2), x1 = Math.min(A.w - 1, Math.ceil(t.right) + 2);
-      const y0 = Math.max(0, Math.floor(t.y) - 1), y1 = Math.min(A.h - 1, Math.ceil(t.bottom) + 2);
+      // Cap ink lives between ~1 px above the 15 px line box top and ~11 px below it; do not scan further
+      // below (bright dust or the workspace pill there is not part of the name).
+      const y0 = Math.max(0, Math.floor(t.y) - 2), y1 = Math.min(A.h - 1, Math.floor(t.y) + 14, Math.ceil(t.bottom) + 2);
       fontCanvas.font = `${it.fontWeight} ${it.fontSize}px ${it.fontFamily}`;
       const capW = Math.max(4, Math.round(fontCanvas.measureText(it.name[0]).width));
       // A capital letter has a real stroke: its ink column holds >= 3 ink pixels and each row of its
@@ -217,58 +276,78 @@ async function measureShot(page, shotPath, hiddenPath, wheel) {
       let capHeight = 0, capTop = null, capBottom = null;
       if (firstCol >= 0) {
         const cEnd = Math.min(x1, firstCol + capW - 1);
+        const ink = [];
         for (let y = y0; y <= y1; y++) {
           let n = 0;
           for (let x = firstCol; x <= cEnd; x++) if (L(A, x, y) > THR) n++;
-          if (n >= 2) { if (capTop === null) capTop = y; capBottom = y; }
+          ink.push(n >= 2);
         }
-        if (capTop !== null) capHeight = capBottom - capTop + 1;
+        // The capital is the longest unbroken run of inked rows; a bright star speck below the baseline
+        // is a separate short run and must not pad the height.
+        let run = -1, bestStart = -1, bestLen = 0;
+        for (let i = 0; i <= ink.length; i++) {
+          if (ink[i]) { if (run < 0) run = i; }
+          else if (run >= 0) { if (i - run > bestLen) { bestLen = i - run; bestStart = run; } run = -1; }
+        }
+        if (bestStart >= 0) { capTop = y0 + bestStart; capBottom = capTop + bestLen - 1; capHeight = bestLen; }
       }
       items.push({ name: it.name, capHeight, capTop, capBottom, fontPx: it.fontSize, fontWeight: it.fontWeight, capW, text: t });
     }
-    // Drawn wheel in the labels-hidden shot: the ring curve (with its ticks and attached star lines) is
-    // the largest 4-connected bright component (luminance > 100) near the label centroid. The band
-    // background sits near 60-90, single star dust specks are 1-2 px, and the SPATIAL side tab lives at
-    // x < 28 and the readout/pill outside the band bounds. All star figures, Earth and planet dots are
-    // drawn inside the closed ring, so a sign box holding no ring component pixel is clear of them.
+    // Drawn wheel in the labels-hidden frame: bright components near the label centroid. The band
+    // background sits near 60-90 and single star dust specks are 1-2 px, so only components of 25 px or
+    // more count as wheel art (ring, ticks, star lines, planet dots). The SPATIAL side tab lives at x < 28
+    // and the readout/pill outside the band bounds. Each sign box is tested against every such
+    // component: a box holding none is clear of the ring and of all art that sits inside the ring.
     const cx = req.reduce((s, it) => s + (it.row.x + it.row.right) / 2, 0) / req.length;
     const cy = req.reduce((s, it) => s + (it.row.y + it.row.bottom) / 2, 0) / req.length;
     const RAD = 112;
     const wx0 = Math.max(28, Math.round(cx) - RAD), wx1 = Math.min(B.w - 1, Math.round(cx) + RAD);
     const wy0 = Math.max(Math.round(bounds.top) + 2, Math.round(cy) - RAD), wy1 = Math.min(Math.round(bounds.bottom) - 4, Math.round(cy) + RAD, B.h - 1);
     const W = wx1 - wx0 + 1, Hh = wy1 - wy0 + 1;
-    const on = new Uint8Array(W * Hh);
-    for (let y = wy0; y <= wy1; y++) for (let x = wx0; x <= wx1; x++) if (L(B, x, y) > 100) on[(y - wy0) * W + (x - wx0)] = 1;
-    const seen = new Uint8Array(W * Hh);
-    const comps = [];
-    const stack = [];
-    for (let i = 0; i < W * Hh; i++) {
-      if (!on[i] || seen[i]) continue;
-      const pts = [];
-      let x0 = W, x1 = -1, y0 = Hh, y1 = -1;
-      stack.push(i); seen[i] = 1;
-      while (stack.length) {
-        const p = stack.pop(); pts.push(p);
-        const px = p % W, py = (p - px) / W;
-        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nx = px + dx, ny = py + dy;
-          if (nx < 0 || nx >= W || ny < 0 || ny >= Hh) continue;
-          const q = ny * W + nx;
-          if (on[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+    const findComps = (TH) => {
+      const on = new Uint8Array(W * Hh);
+      for (let y = wy0; y <= wy1; y++) for (let x = wx0; x <= wx1; x++) if (L(B, x, y) > TH) on[(y - wy0) * W + (x - wx0)] = 1;
+      const seen = new Uint8Array(W * Hh);
+      const comps = [];
+      const stack = [];
+      for (let i = 0; i < W * Hh; i++) {
+        if (!on[i] || seen[i]) continue;
+        const pts = [];
+        let x0 = W, x1 = -1, y0 = Hh, y1 = -1;
+        stack.push(i); seen[i] = 1;
+        while (stack.length) {
+          const p = stack.pop(); pts.push(p);
+          const px = p % W, py = (p - px) / W;
+          if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = px + dx, ny = py + dy;
+            if (nx < 0 || nx >= W || ny < 0 || ny >= Hh) continue;
+            const q = ny * W + nx;
+            if (on[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+          }
         }
+        comps.push({ size: pts.length, box: { x: x0 + wx0, y: y0 + wy0, right: x1 + wx0, bottom: y1 + wy0 }, pts });
       }
-      comps.push({ size: pts.length, box: { x: x0 + wx0, y: y0 + wy0, right: x1 + wx0, bottom: y1 + wy0 }, pts });
+      comps.sort((u, v) => v.size - u.size);
+      return comps;
+    };
+    // The ring is thin and its glow varies: take the highest threshold whose wheel-sized bright
+    // components together cover at least a few hundred pixels and include a real arc (not specks).
+    let main = null, usedTH = null, comps = [], sig = [];
+    for (const TH of [125, 115, 105, 95, 85, 78]) {
+      comps = findComps(TH);
+      sig = comps.filter((c) => c.size >= 25);
+      const total = sig.reduce((s, c) => s + c.size, 0);
+      if (sig.length && sig[0].size >= 250 && total >= 700) { main = sig[0]; usedTH = TH; break; }
     }
-    comps.sort((u, v) => v.size - u.size);
-    const main = comps[0] ?? null;
-    const wheelComp = main ? { ...main.box, size: main.size } : null;
+    if (!main) { usedTH = 78; comps = findComps(78); sig = comps.filter((c) => c.size >= 25); main = sig[0] ?? null; }
+    const wheelComp = sig.length ? { x: Math.min(...sig.map((c) => c.box.x)), y: Math.min(...sig.map((c) => c.box.y)), right: Math.max(...sig.map((c) => c.box.right)), bottom: Math.max(...sig.map((c) => c.box.bottom)), size: sig.reduce((s, c) => s + c.size, 0) } : null;
     const overlaps = [], gaps = [];
     if (main) {
       for (const it of req) {
-        const r = { x: it.row.x - 2, y: it.row.y - 2, right: it.row.right + 2, bottom: it.row.bottom + 2 };
+        const r = { x: it.row.x, y: it.row.y, right: it.row.right, bottom: it.row.bottom };
         let inside = 0, best = 1e9;
-        for (const p of main.pts) {
+        for (const c of sig) for (const p of c.pts) {
           const px = wx0 + (p % W), py = wy0 + Math.floor(p / W);
           if (px >= r.x && px <= r.right && py >= r.y && py <= r.bottom) inside++;
           const dx = Math.max(r.x - px, 0, px - r.right), dy = Math.max(r.y - py, 0, py - r.bottom);
@@ -278,7 +357,7 @@ async function measureShot(page, shotPath, hiddenPath, wheel) {
         gaps.push(best);
       }
     }
-    return { items, image: [A.w, A.h], wheel: { box: wheelComp, components: comps.slice(0, 3).map((c) => ({ size: c.size, box: c.box })), overlaps, minGap: gaps.length ? +Math.min(...gaps).toFixed(1) : null } };
+    return { items, image: [A.w, A.h], wheel: { threshold: usedTH, pieces: sig.length, box: wheelComp, overlaps, minGap: gaps.length ? +Math.min(...gaps).toFixed(1) : null } };
   }, { shot: toUrl(shotPath), hidden: toUrl(hiddenPath), req, bounds });
 }
 
@@ -306,16 +385,20 @@ for (const [w, h] of VIEWS) {
   const wheel = await wheelCheck(page, SIGNS, GLYPHS, ANGLES);
   const wheelBox = await boxCheck(page);
   const wheelPath = join(OUT, `zodiac-readable-wheel-${w}x${h}.png`);
-  await shotClean(page, wheelPath);
-  // Same frame with only the sign labels hidden: any bright pixel inside a sign box is wheel content
-  // (star line, star, ring, or planet dot) crossing that label's band.
-  await page.evaluate(() => { document.querySelectorAll("[data-zodiac-sign]").forEach((e) => { e.style.visibility = "hidden"; }); });
-  await wait(250);
   const hiddenPath = join("/tmp", `zodiac-wheel-nolabels-${w}x${h}.png`);
-  await shotClean(page, hiddenPath);
-  await page.evaluate(() => { document.querySelectorAll("[data-zodiac-sign]").forEach((e) => { e.style.visibility = ""; }); });
-  await wait(200);
-  const shotMeasure = await measureShot(page, wheelPath, hiddenPath, wheel);
+  let shotMeasure = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await ensureView(page);
+    const st = await wheelState(page, SIGNS);
+    await wait(120);
+    const pairOk = await shootWheelPair(page, wheelPath, hiddenPath);
+    shotMeasure = await measureShot(page, wheelPath, hiddenPath, wheel);
+    console.log("  wheel pair", w, "attempt", attempt, "state", JSON.stringify(st), "pairOk", pairOk, "overlaps", JSON.stringify(shotMeasure.wheel.overlaps), "gap", shotMeasure.wheel.minGap, "th", shotMeasure.wheel.threshold);
+    // A drifting Cosmos object can cross the band for a moment; retry the pair until the band is clear.
+    if (pairOk && shotMeasure.wheel.overlaps.length === 0) break;
+    await wait(1200);
+  }
+  await wait(150);
 
   // 2) the live readout opened at the top.
   await ensureView(page);

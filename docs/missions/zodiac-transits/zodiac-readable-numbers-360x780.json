@@ -4,26 +4,26 @@
     780
   ],
   "sky": {
-    "at": "2026-12-26T14:43:13.307Z",
+    "at": "2026-12-26T16:35:42.350Z",
     "observer": {
       "label": "Tampa, Florida, United States",
       "latitude": 27.9506,
       "longitude": -82.4572,
       "source": "entered"
     },
-    "rising": "11° Aquarius 28′ 10″",
-    "midheaven": "25° Scorpio 47′ 30″",
+    "rising": "18° Pisces 14′ 33″",
+    "midheaven": "22° Sagittarius 20′ 28″",
     "bodies": {
-      "sun": "4° Capricorn 49′ 54″",
-      "moon": "10° Leo 54′ 24″",
-      "mercury": "1° Capricorn 20′ 09″",
-      "venus": "18° Scorpio 13′ 12″",
-      "mars": "9° Virgo 05′ 57″",
-      "jupiter": "26° Leo 43′ 26″ R",
-      "saturn": "8° Aries 09′ 04″",
-      "uranus": "2° Gemini 28′ 28″ R",
-      "neptune": "1° Aries 40′ 13″",
-      "pluto": "4° Aquarius 11′ 42″"
+      "sun": "4° Capricorn 54′ 41″",
+      "moon": "12° Leo 03′ 46″",
+      "mercury": "1° Capricorn 27′ 33″",
+      "venus": "18° Scorpio 17′ 41″",
+      "mars": "9° Virgo 06′ 45″",
+      "jupiter": "26° Leo 43′ 13″ R",
+      "saturn": "8° Aries 09′ 12″",
+      "uranus": "2° Gemini 28′ 18″ R",
+      "neptune": "1° Aries 40′ 16″",
+      "pluto": "4° Aquarius 11′ 50″"
     },
     "natal": {
       "at": "1996-10-23T23:45:00.000Z",
@@ -83,234 +83,474 @@
         "transit": "neptune",
         "natal": "pluto",
         "type": "trine",
-        "orb": 0.10508036896965223,
+        "orb": 0.10445920343880744,
         "applying": true,
-        "orbDeg": 0.10508036896965223
+        "orbDeg": 0.10445920343880744
       },
       {
         "transit": "jupiter",
         "natal": "mars",
         "type": "conjunction",
-        "orb": 0.2648011310615175,
+        "orb": 0.261359326813988,
         "applying": true,
-        "orbDeg": 0.2648011310615175
+        "orbDeg": 0.261359326813988
       },
       {
         "transit": "neptune",
         "natal": "saturn",
         "type": "conjunction",
-        "orb": 0.3119254172679007,
+        "orb": 0.3113042517370559,
         "applying": true,
-        "orbDeg": 0.3119254172679007
-      },
-      {
-        "transit": "mercury",
-        "natal": "sun",
-        "type": "sextile",
-        "orb": 0.4880863445088153,
-        "applying": false,
-        "orbDeg": 0.4880863445088153
+        "orbDeg": 0.3113042517370559
       },
       {
         "transit": "uranus",
         "natal": "saturn",
         "type": "sextile",
-        "orb": 0.4920473540383341,
+        "orb": 0.4894322027470821,
         "applying": true,
-        "orbDeg": 0.4920473540383341
+        "orbDeg": 0.4894322027470821
       },
       {
         "transit": "mercury",
         "natal": "saturn",
         "type": "square",
-        "orb": 0.6465752906358375,
+        "orb": 0.5232925447057823,
         "applying": true,
-        "orbDeg": 0.6465752906358375
+        "orbDeg": 0.5232925447057823
+      },
+      {
+        "transit": "mercury",
+        "natal": "sun",
+        "type": "sextile",
+        "orb": 0.6113690904388704,
+        "applying": false,
+        "orbDeg": 0.6113690904388704
       },
       {
         "transit": "uranus",
         "natal": "pluto",
         "type": "opposition",
-        "orb": 0.6988924023365826,
+        "orb": 0.6962772510453306,
         "applying": true,
-        "orbDeg": 0.6988924023365826
+        "orbDeg": 0.6962772510453306
       },
       {
         "transit": "neptune",
         "natal": "uranus",
         "type": "sextile",
-        "orb": 0.9475010360425813,
+        "orb": 0.9481222015734261,
         "applying": false,
-        "orbDeg": 0.9475010360425813
+        "orbDeg": 0.9481222015734261
       },
       {
         "transit": "uranus",
         "natal": "uranus",
         "type": "trine",
-        "orb": 1.751473807348816,
+        "orb": 1.748858656057564,
         "applying": true,
-        "orbDeg": 1.751473807348816
+        "orbDeg": 1.748858656057564
       },
       {
         "transit": "jupiter",
         "natal": "mercury",
         "type": "sextile",
-        "orb": 1.8739131162803915,
+        "orb": 1.870471312032862,
         "applying": true,
-        "orbDeg": 1.8739131162803915
+        "orbDeg": 1.870471312032862
       },
       {
         "transit": "pluto",
         "natal": "saturn",
         "type": "sextile",
-        "orb": 2.212575369790784,
+        "orb": 2.2147978961745594,
         "applying": false,
-        "orbDeg": 2.212575369790784
+        "orbDeg": 2.2147978961745594
       },
       {
         "transit": "pluto",
         "natal": "pluto",
         "type": "sextile",
-        "orb": 2.4194204180889756,
+        "orb": 2.421642944472751,
         "applying": false,
-        "orbDeg": 2.4194204180889756
+        "orbDeg": 2.421642944472751
       }
     ]
   },
-  "dockText": "✦ ZODIAC · LIVE\n↑ ♒ 11°28′ Aquarius\n▴\n⋯\nLIVE SKY · TAMPA, FLORIDA, UNITED STATES\nRising ♒ 11°28′10″ Aquarius\nMidheaven ♏ 25°47′30″ Scorpio\nPLANETS NOW\n☉\nSun\n4°49′ ♑ Capricorn\nH8\n☽\nMoon\n10°54′ ♌ Leo\nH4\n☿\nMercury\n1°20′ ♑ Capricorn\nH8\n♀\nVenus\n18°13′ ♏ Scorpio\nH6\n♂\nMars\n9°05′ ♍ Virgo\nH5\n♃\nJupiter\n26°43′ ♌ Leo\n℞\nH4\n♄\nSaturn\n8°09′ ♈ Aries\nH11\n⛢\nUranus\n2°28′ ♊ Gemini\n℞\nH1\n♆\nNeptune\n1°40′ ♈ Aries\nH11\n♇\nPluto\n4°11′ ♒ Aquarius\nH9\nNATAL CHART · HERU\n1996-10-23 19:45 · Miami, Florida, United States\nBirth instant 23:45:00 UTC · placidus houses\nBirth rising ♉ 20° Taurus 03′ 19″\nMidheaven ♒ 6° Aquarius 20′\nBIRTH SKY\n☉\nSun\n0°50′ ♏ Scorpio\nH6\n☽\nMoon\n26°59′ ♓ Pisces\nH11\n☿\nMercury\n24°51′ ♎ Libra\nH6\n♀\nVenus\n23°22′ ♍ Virgo\nH5\n♂\nMars\n26°27′ ♌ Leo\nH4\n♃\nJupiter\n11°36′ ♑ Capricorn\nH8\n♄\nSaturn\n1°58′ ♈ Aries\n℞\nH11\n⛢\nUranus\n0°43′ ♒ Aquarius\nH9\n♆\nNeptune\n25°03′ ♑ Capricorn\nH9\n♇\nPluto\n1°46′ ♐ Sagittarius\nH7\nHide house cusps and transits\nHOUSE CUSPS · PLACIDUS\n120°03′ ♉ Taurus\n217°37′ ♊ Gemini\n311°38′ ♋ Cancer\n46°20′ ♌ Leo\n55°21′ ♍ Virgo\n611°01′ ♎ Libra\n720°03′ ♏ Scorpio\n817°37′ ♐ Sagittarius\n911°38′ ♑ Capricorn\n106°20′ ♒ Aquarius\n115°21′ ♓ Pisces\n1211°01′ ♈ Aries\nLIVE TRANSITS TO NATAL\n♆ Neptune trine natal ♇ Pluto · 0°06′ applying\n♃ Jupiter conjunction natal ♂ Mars · 0°15′ applying\n♆ Neptune conjunction natal ♄ Saturn · 0°18′ applying\n☿ Mercury sextile natal ☉ Sun · 0°29′ separating\n⛢ Uranus sextile natal ♄ Saturn · 0°29′ applying\n☿ Mercury square natal ♄ Saturn · 0°38′ applying\n⛢ Uranus opposition natal ♇ Pluto · 0°41′ applying\n♆ Neptune sextile natal ⛢ Uranus · 0°56′ separating",
-  "stamp": "LÉLU 48e02dc · main · production · built 2026-12-26 14:31Z",
+  "dockText": "✦ ZODIAC · LIVE\n↑ ♓ 18°14′ Pisces\n▴\n⋯\nLIVE SKY · TAMPA, FLORIDA, UNITED STATES\nRising ♓ 18°14′33″ Pisces\nMidheaven ♐ 22°20′28″ Sagittarius\nPLANETS NOW\n☉\nSun\n4°54′ ♑ Capricorn\nH8\n☽\nMoon\n12°03′ ♌ Leo\nH4\n☿\nMercury\n1°27′ ♑ Capricorn\nH8\n♀\nVenus\n18°17′ ♏ Scorpio\nH6\n♂\nMars\n9°06′ ♍ Virgo\nH5\n♃\nJupiter\n26°43′ ♌ Leo\n℞\nH4\n♄\nSaturn\n8°09′ ♈ Aries\nH11\n⛢\nUranus\n2°28′ ♊ Gemini\n℞\nH1\n♆\nNeptune\n1°40′ ♈ Aries\nH11\n♇\nPluto\n4°11′ ♒ Aquarius\nH9\nNATAL CHART · HERU\n1996-10-23 19:45 · Miami, Florida, United States\nBirth instant 23:45:00 UTC · placidus houses\nBirth rising ♉ 20° Taurus 03′ 19″\nMidheaven ♒ 6° Aquarius 20′\nBIRTH SKY\n☉\nSun\n0°50′ ♏ Scorpio\nH6\n☽\nMoon\n26°59′ ♓ Pisces\nH11\n☿\nMercury\n24°51′ ♎ Libra\nH6\n♀\nVenus\n23°22′ ♍ Virgo\nH5\n♂\nMars\n26°27′ ♌ Leo\nH4\n♃\nJupiter\n11°36′ ♑ Capricorn\nH8\n♄\nSaturn\n1°58′ ♈ Aries\n℞\nH11\n⛢\nUranus\n0°43′ ♒ Aquarius\nH9\n♆\nNeptune\n25°03′ ♑ Capricorn\nH9\n♇\nPluto\n1°46′ ♐ Sagittarius\nH7\nHide house cusps and transits\nHOUSE CUSPS · PLACIDUS\n120°03′ ♉ Taurus\n217°37′ ♊ Gemini\n311°38′ ♋ Cancer\n46°20′ ♌ Leo\n55°21′ ♍ Virgo\n611°01′ ♎ Libra\n720°03′ ♏ Scorpio\n817°37′ ♐ Sagittarius\n911°38′ ♑ Capricorn\n106°20′ ♒ Aquarius\n115°21′ ♓ Pisces\n1211°01′ ♈ Aries\nLIVE TRANSITS TO NATAL\n♆ Neptune trine natal ♇ Pluto · 0°06′ applying\n♃ Jupiter conjunction natal ♂ Mars · 0°15′ applying\n♆ Neptune conjunction natal ♄ Saturn · 0°18′ applying\n⛢ Uranus sextile natal ♄ Saturn · 0°29′ applying\n☿ Mercury square natal ♄ Saturn · 0°31′ applying\n☿ Mercury sextile natal ☉ Sun · 0°36′ separating\n⛢ Uranus opposition natal ♇ Pluto · 0°41′ applying\n♆ Neptune sextile natal ⛢ Uranus · 0°56′ separating",
+  "stamp": "LÉLU 4f1a691 · main · production · built 2026-12-26 15:48Z",
   "wheel": {
     "signs": [
       {
         "kind": "sign",
+        "name": "Aries",
         "label": "♈Aries",
-        "x": 278.08111572265625,
-        "y": 299.357666015625,
-        "w": 27.0596923828125,
-        "h": 23.67724609375,
-        "right": 305.14080810546875,
-        "bottom": 323.034912109375,
+        "x": 177.2920379638672,
+        "y": 242.96304321289062,
+        "w": 43,
+        "h": 27,
+        "right": 220.2920379638672,
+        "bottom": 269.9630432128906,
+        "glyph": {
+          "x": 177.2920379638672,
+          "y": 242.96304321289062,
+          "w": 43,
+          "h": 11,
+          "right": 220.2920379638672,
+          "bottom": 253.96304321289062
+        },
+        "text": {
+          "x": 177.2920379638672,
+          "y": 254.96304321289062,
+          "w": 43,
+          "h": 15,
+          "right": 220.2920379638672,
+          "bottom": 269.9630432128906
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Taurus",
         "label": "♉Taurus",
-        "x": 240.33416748046875,
-        "y": 277.7524719238281,
-        "w": 33.6060791015625,
-        "h": 22.404052734375,
-        "right": 273.94024658203125,
-        "bottom": 300.1565246582031,
+        "x": 108.7916259765625,
+        "y": 248.32168579101562,
+        "w": 56,
+        "h": 27,
+        "right": 164.7916259765625,
+        "bottom": 275.3216857910156,
+        "glyph": {
+          "x": 108.7916259765625,
+          "y": 248.32168579101562,
+          "w": 56,
+          "h": 11,
+          "right": 164.7916259765625,
+          "bottom": 259.3216857910156
+        },
+        "text": {
+          "x": 108.7916259765625,
+          "y": 260.3216857910156,
+          "w": 56,
+          "h": 15,
+          "right": 164.7916259765625,
+          "bottom": 275.3216857910156
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Gemini",
         "label": "♊Gemini",
-        "x": 190.64553833007812,
-        "y": 266.3319396972656,
-        "w": 33.411651611328125,
-        "h": 21.75640869140625,
-        "right": 224.05718994140625,
-        "bottom": 288.0883483886719,
+        "x": 54.714256286621094,
+        "y": 279.24798583984375,
+        "w": 59,
+        "h": 27,
+        "right": 113.7142562866211,
+        "bottom": 306.24798583984375,
+        "glyph": {
+          "x": 54.714256286621094,
+          "y": 279.24798583984375,
+          "w": 59,
+          "h": 11,
+          "right": 113.7142562866211,
+          "bottom": 290.24798583984375
+        },
+        "text": {
+          "x": 54.714256286621094,
+          "y": 291.24798583984375,
+          "w": 59,
+          "h": 15,
+          "right": 113.7142562866211,
+          "bottom": 306.24798583984375
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Cancer",
         "label": "♋Cancer",
-        "x": 136.33132934570312,
-        "y": 266.3319396972656,
-        "w": 32.634613037109375,
-        "h": 21.75640869140625,
-        "right": 168.9659423828125,
-        "bottom": 288.0883483886719,
+        "x": 24.908267974853516,
+        "y": 330.1405334472656,
+        "w": 57.999996185302734,
+        "h": 27,
+        "right": 82.90826416015625,
+        "bottom": 357.1405334472656,
+        "glyph": {
+          "x": 24.908267974853516,
+          "y": 330.1405334472656,
+          "w": 57.999996185302734,
+          "h": 11,
+          "right": 82.90826416015625,
+          "bottom": 341.1405334472656
+        },
+        "text": {
+          "x": 24.908267974853516,
+          "y": 342.1405334472656,
+          "w": 57.999996185302734,
+          "h": 15,
+          "right": 82.90826416015625,
+          "bottom": 357.1405334472656
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Leo",
         "label": "♌Leo",
-        "x": 94.06120300292969,
-        "y": 277.7524719238281,
-        "w": 17.603179931640625,
-        "h": 22.404052734375,
-        "right": 111.66438293457031,
-        "bottom": 300.1565246582031,
+        "x": 40.985511779785156,
+        "y": 389.8516540527344,
+        "w": 30,
+        "h": 27,
+        "right": 70.98551177978516,
+        "bottom": 416.8516540527344,
+        "glyph": {
+          "x": 40.985511779785156,
+          "y": 389.8516540527344,
+          "w": 30,
+          "h": 11,
+          "right": 70.98551177978516,
+          "bottom": 400.8516540527344
+        },
+        "text": {
+          "x": 40.985511779785156,
+          "y": 401.8516540527344,
+          "w": 30,
+          "h": 15,
+          "right": 70.98551177978516,
+          "bottom": 416.8516540527344
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Virgo",
         "label": "♍Virgo",
-        "x": 54.01357650756836,
-        "y": 299.357666015625,
-        "w": 28.750911712646484,
-        "h": 23.67724609375,
-        "right": 82.76448822021484,
-        "bottom": 323.034912109375,
+        "x": 71.05188751220703,
+        "y": 442.1163635253906,
+        "w": 45,
+        "h": 27,
+        "right": 116.05188751220703,
+        "bottom": 469.1163635253906,
+        "glyph": {
+          "x": 71.05188751220703,
+          "y": 442.1163635253906,
+          "w": 45,
+          "h": 11,
+          "right": 116.05188751220703,
+          "bottom": 453.1163635253906
+        },
+        "text": {
+          "x": 71.05188751220703,
+          "y": 454.1163635253906,
+          "w": 45,
+          "h": 15,
+          "right": 116.05188751220703,
+          "bottom": 469.1163635253906
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Libra",
         "label": "♎Libra",
-        "x": 46.10493850708008,
-        "y": 327.6675720214844,
-        "w": 28.184993743896484,
-        "h": 25.4573974609375,
-        "right": 74.28993225097656,
-        "bottom": 353.1249694824219,
+        "x": 136.6341094970703,
+        "y": 469.7628479003906,
+        "w": 43,
+        "h": 27,
+        "right": 179.6341094970703,
+        "bottom": 496.7628479003906,
+        "glyph": {
+          "x": 136.6341094970703,
+          "y": 469.7628479003906,
+          "w": 43,
+          "h": 11,
+          "right": 179.6341094970703,
+          "bottom": 480.7628479003906
+        },
+        "text": {
+          "x": 136.6341094970703,
+          "y": 481.7628479003906,
+          "w": 43,
+          "h": 15,
+          "right": 179.6341094970703,
+          "bottom": 496.7628479003906
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Scorpio",
         "label": "♏Scorpio",
-        "x": 62.882301330566406,
-        "y": 355.6956481933594,
-        "w": 46.92669677734375,
-        "h": 27.3739013671875,
-        "right": 109.80899810791016,
-        "bottom": 383.0695495605469,
+        "x": 198.35914611816406,
+        "y": 462.5679626464844,
+        "w": 62.99998474121094,
+        "h": 27,
+        "right": 261.359130859375,
+        "bottom": 489.5679626464844,
+        "glyph": {
+          "x": 198.35914611816406,
+          "y": 462.5679626464844,
+          "w": 62.99998474121094,
+          "h": 11,
+          "right": 261.359130859375,
+          "bottom": 473.5679626464844
+        },
+        "text": {
+          "x": 198.35914611816406,
+          "y": 474.5679626464844,
+          "w": 62.99998474121094,
+          "h": 15,
+          "right": 261.359130859375,
+          "bottom": 489.5679626464844
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Sagittarius",
         "label": "♐Sagittarius",
-        "x": 109.47341918945312,
-        "y": 373.63330078125,
-        "w": 69.69711303710938,
-        "h": 28.69879150390625,
-        "right": 179.1705322265625,
-        "bottom": 402.33209228515625,
+        "x": 238.9813232421875,
+        "y": 423.2691345214844,
+        "w": 93,
+        "h": 27,
+        "right": 331.9813232421875,
+        "bottom": 450.2691345214844,
+        "glyph": {
+          "x": 238.9813232421875,
+          "y": 423.2691345214844,
+          "w": 93,
+          "h": 11,
+          "right": 331.9813232421875,
+          "bottom": 434.2691345214844
+        },
+        "text": {
+          "x": 238.9813232421875,
+          "y": 435.2691345214844,
+          "w": 93,
+          "h": 15,
+          "right": 331.9813232421875,
+          "bottom": 450.2691345214844
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Capricorn",
         "label": "♑Capricorn",
-        "x": 184.92929077148438,
-        "y": 373.63330078125,
-        "w": 61.497467041015625,
-        "h": 28.69879150390625,
-        "right": 246.4267578125,
-        "bottom": 402.33209228515625,
+        "x": 268.6484375,
+        "y": 365.8665466308594,
+        "w": 81,
+        "h": 27,
+        "right": 349.6484375,
+        "bottom": 392.8665466308594,
+        "glyph": {
+          "x": 268.6484375,
+          "y": 365.8665466308594,
+          "w": 81,
+          "h": 11,
+          "right": 349.6484375,
+          "bottom": 376.8665466308594
+        },
+        "text": {
+          "x": 268.6484375,
+          "y": 377.8665466308594,
+          "w": 81,
+          "h": 15,
+          "right": 349.6484375,
+          "bottom": 392.8665466308594
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Aquarius",
         "label": "♒Aquarius",
-        "x": 246.28045654296875,
-        "y": 355.6956481933594,
-        "w": 54.747802734375,
-        "h": 27.3739013671875,
-        "right": 301.02825927734375,
-        "bottom": 383.0695495605469,
+        "x": 259.3927001953125,
+        "y": 307.9734802246094,
+        "w": 76,
+        "h": 27,
+        "right": 335.3927001953125,
+        "bottom": 334.9734802246094,
+        "glyph": {
+          "x": 259.3927001953125,
+          "y": 307.9734802246094,
+          "w": 76,
+          "h": 11,
+          "right": 335.3927001953125,
+          "bottom": 318.9734802246094
+        },
+        "text": {
+          "x": 259.3927001953125,
+          "y": 319.9734802246094,
+          "w": 76,
+          "h": 15,
+          "right": 335.3927001953125,
+          "bottom": 334.9734802246094
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       },
       {
         "kind": "sign",
+        "name": "Pisces",
         "label": "♓Pisces",
-        "x": 281.6186828613281,
-        "y": 327.6675720214844,
-        "w": 36.36773681640625,
-        "h": 25.4573974609375,
-        "right": 317.9864196777344,
-        "bottom": 353.1249694824219,
+        "x": 230.24066162109375,
+        "y": 264.05499267578125,
+        "w": 53,
+        "h": 27,
+        "right": 283.24066162109375,
+        "bottom": 291.05499267578125,
+        "glyph": {
+          "x": 230.24066162109375,
+          "y": 264.05499267578125,
+          "w": 53,
+          "h": 11,
+          "right": 283.24066162109375,
+          "bottom": 275.05499267578125
+        },
+        "text": {
+          "x": 230.24066162109375,
+          "y": 276.05499267578125,
+          "w": 53,
+          "h": 15,
+          "right": 283.24066162109375,
+          "bottom": 291.05499267578125
+        },
+        "fontSize": 15,
+        "fontWeight": "600",
+        "fontFamily": "system-ui, sans-serif",
         "clipped": false
       }
     ],
@@ -318,39 +558,304 @@
     "signOverlaps": [],
     "overlaps": [],
     "inView": true,
-    "clipped": []
+    "clipped": [],
+    "band": {
+      "dockBottom": 237.2,
+      "pillTop": 505.8,
+      "composerTop": 600,
+      "left": 24.9,
+      "right": 349.6,
+      "top": 243,
+      "bottom": 496.8,
+      "clearLeft": 24.9,
+      "clearRight": 10.4,
+      "clearTop": 5.8,
+      "clearBottom": 9.1
+    },
+    "spacing": {
+      "steps": [
+        32.35,
+        30.13,
+        27.37,
+        26.81,
+        29.24,
+        33.33,
+        34.84,
+        31.71,
+        27.93,
+        26.68,
+        28.32,
+        31.29
+      ],
+      "min": 26.68,
+      "max": 34.84
+    },
+    "tab": {
+      "x": 0,
+      "y": 344.5859375,
+      "w": 24,
+      "h": 90.828125,
+      "right": 24,
+      "bottom": 435.4140625
+    },
+    "tabOverlaps": []
   },
   "wheelBox": {
     "dock": {
-      "top": 141,
-      "bottom": 192
+      "top": 186,
+      "bottom": 237
     },
-    "pillTop": 502,
+    "pillTop": 506,
     "composerTop": 600,
     "clipped": []
+  },
+  "shotMeasure": {
+    "items": [
+      {
+        "name": "Aries",
+        "capHeight": 11,
+        "capTop": 256,
+        "capBottom": 266,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 12,
+        "text": {
+          "x": 177.2920379638672,
+          "y": 254.96304321289062,
+          "w": 43,
+          "h": 15,
+          "right": 220.2920379638672,
+          "bottom": 269.9630432128906
+        }
+      },
+      {
+        "name": "Taurus",
+        "capHeight": 11,
+        "capTop": 261,
+        "capBottom": 271,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 10,
+        "text": {
+          "x": 108.7916259765625,
+          "y": 260.3216857910156,
+          "w": 56,
+          "h": 15,
+          "right": 164.7916259765625,
+          "bottom": 275.3216857910156
+        }
+      },
+      {
+        "name": "Gemini",
+        "capHeight": 11,
+        "capTop": 292,
+        "capBottom": 302,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 12,
+        "text": {
+          "x": 54.714256286621094,
+          "y": 291.24798583984375,
+          "w": 59,
+          "h": 15,
+          "right": 113.7142562866211,
+          "bottom": 306.24798583984375
+        }
+      },
+      {
+        "name": "Cancer",
+        "capHeight": 11,
+        "capTop": 343,
+        "capBottom": 353,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 11,
+        "text": {
+          "x": 24.908267974853516,
+          "y": 342.1405334472656,
+          "w": 57.999996185302734,
+          "h": 15,
+          "right": 82.90826416015625,
+          "bottom": 357.1405334472656
+        }
+      },
+      {
+        "name": "Leo",
+        "capHeight": 11,
+        "capTop": 403,
+        "capBottom": 413,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 10,
+        "text": {
+          "x": 40.985511779785156,
+          "y": 401.8516540527344,
+          "w": 30,
+          "h": 15,
+          "right": 70.98551177978516,
+          "bottom": 416.8516540527344
+        }
+      },
+      {
+        "name": "Virgo",
+        "capHeight": 11,
+        "capTop": 455,
+        "capBottom": 465,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 12,
+        "text": {
+          "x": 71.05188751220703,
+          "y": 454.1163635253906,
+          "w": 45,
+          "h": 15,
+          "right": 116.05188751220703,
+          "bottom": 469.1163635253906
+        }
+      },
+      {
+        "name": "Libra",
+        "capHeight": 11,
+        "capTop": 483,
+        "capBottom": 493,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 10,
+        "text": {
+          "x": 136.6341094970703,
+          "y": 481.7628479003906,
+          "w": 43,
+          "h": 15,
+          "right": 179.6341094970703,
+          "bottom": 496.7628479003906
+        }
+      },
+      {
+        "name": "Scorpio",
+        "capHeight": 11,
+        "capTop": 476,
+        "capBottom": 486,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 11,
+        "text": {
+          "x": 198.35914611816406,
+          "y": 474.5679626464844,
+          "w": 62.99998474121094,
+          "h": 15,
+          "right": 261.359130859375,
+          "bottom": 489.5679626464844
+        }
+      },
+      {
+        "name": "Sagittarius",
+        "capHeight": 11,
+        "capTop": 436,
+        "capBottom": 446,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 11,
+        "text": {
+          "x": 238.9813232421875,
+          "y": 435.2691345214844,
+          "w": 93,
+          "h": 15,
+          "right": 331.9813232421875,
+          "bottom": 450.2691345214844
+        }
+      },
+      {
+        "name": "Capricorn",
+        "capHeight": 11,
+        "capTop": 379,
+        "capBottom": 389,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 11,
+        "text": {
+          "x": 268.6484375,
+          "y": 377.8665466308594,
+          "w": 81,
+          "h": 15,
+          "right": 349.6484375,
+          "bottom": 392.8665466308594
+        }
+      },
+      {
+        "name": "Aquarius",
+        "capHeight": 11,
+        "capTop": 321,
+        "capBottom": 331,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 12,
+        "text": {
+          "x": 259.3927001953125,
+          "y": 319.9734802246094,
+          "w": 76,
+          "h": 15,
+          "right": 335.3927001953125,
+          "bottom": 334.9734802246094
+        }
+      },
+      {
+        "name": "Pisces",
+        "capHeight": 11,
+        "capTop": 277,
+        "capBottom": 287,
+        "fontPx": 15,
+        "fontWeight": "600",
+        "capW": 11,
+        "text": {
+          "x": 230.24066162109375,
+          "y": 276.05499267578125,
+          "w": 53,
+          "h": 15,
+          "right": 283.24066162109375,
+          "bottom": 291.05499267578125
+        }
+      }
+    ],
+    "image": [
+      360,
+      780
+    ],
+    "wheel": {
+      "threshold": 105,
+      "pieces": 10,
+      "box": {
+        "x": 102,
+        "y": 296,
+        "right": 256,
+        "bottom": 432,
+        "size": 1158
+      },
+      "overlaps": [],
+      "minGap": 9.3
+    }
   },
   "live": {
     "dock": {
       "top": 186,
-      "bottom": 481
+      "bottom": 485
     },
-    "pillTop": 502,
+    "pillTop": 504,
     "composerTop": 600,
     "clipped": []
   },
   "natal": {
     "dock": {
-      "top": 171,
+      "top": 186,
       "bottom": 481
     },
-    "pillTop": 502,
+    "pillTop": 503,
     "composerTop": 600,
     "clipped": []
   },
   "detail": {
     "dock": {
-      "top": 186,
-      "bottom": 481
+      "top": 156,
+      "bottom": 483
     },
     "pillTop": 502,
     "composerTop": 600,
@@ -362,10 +867,10 @@
   },
   "transits": {
     "dock": {
-      "top": 171,
-      "bottom": 481
+      "top": 156,
+      "bottom": 485
     },
-    "pillTop": 502,
+    "pillTop": 505,
     "composerTop": 600,
     "clipped": []
   },
