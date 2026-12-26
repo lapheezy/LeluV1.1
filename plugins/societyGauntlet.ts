@@ -82,6 +82,8 @@ interface Desk {
   idle?: number;
   /** The last report of the checks, kept until something is changed and checked again. */
   report?: string;
+  /** Checks in a row that came out worse than the best version. */
+  worse?: number;
   /** Something was written since that report. */
   touched?: boolean;
 }
@@ -203,6 +205,40 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   }
   const test = async (cwd: string, files: string[], signal?: AbortSignal): Promise<Ran> =>
     run([...(await withoutNetwork()), "node_modules/.bin/tsx", "--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", "--test-reporter=tap", ...files], cwd, 120_000, signal);
+
+  /** How far the files are: what compiles comes first, then the reviewer's tests, then her own. */
+  function progress(checks: ChallengeCheck[]): number {
+    const count = (c: ChallengeCheck | undefined): number => Number(/(\d+) passed/.exec(c?.detail ?? "")?.[1] ?? 0);
+    const of = (name: string) => checks.find((c) => c.name === name);
+    const types = of("Typecheck");
+    return (types?.ok === false ? -Math.min(900, Number(/^(\d+) errors/.exec(types.detail)?.[1] ?? 900)) : 1000) + 20 * count(of("Acceptance")) + 2 * count(of("Her own tests")) + checks.filter((c) => c.ok).length;
+  }
+
+  /** Keeps a copy of the files whenever the checks came out at least as well as ever before. */
+  async function keepBest(spec: ChallengeSpec, attempt: number, checks: ChallengeCheck[], report: string): Promise<{ worse: boolean; was: string; report: string }> {
+    const dir = path.join(home(spec.id, attempt), "best");
+    const mark = path.join(dir, "best.json");
+    const now = progress(checks);
+    const best = existsSync(mark) ? (JSON.parse(readFileSync(mark, "utf8")) as { score: number; was: string; report: string }) : null;
+    if (best && best.score > now) return { worse: true, was: best.was, report: best.report };
+    const was = checks.map((c) => `${c.name} ${c.ok ? "passed" : c.detail.split("\n")[0]}`).join(", ");
+    const files = (await changed(spec, attempt)).filter((f) => mayWrite(spec.writes, f) && existsSync(path.join(work(spec.id, attempt), f)));
+    rmSync(dir, { recursive: true, force: true });
+    for (const f of files) {
+      mkdirSync(path.dirname(path.join(dir, "files", f)), { recursive: true });
+      copyFileSync(path.join(work(spec.id, attempt), f), path.join(dir, "files", f));
+    }
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(mark, JSON.stringify({ score: now, was, report, files }));
+    return { worse: false, was, report };
+  }
+
+  async function restoreBest(spec: ChallengeSpec, attempt: number): Promise<void> {
+    const dir = path.join(home(spec.id, attempt), "best");
+    if (!existsSync(path.join(dir, "best.json"))) return;
+    const { files } = JSON.parse(readFileSync(path.join(dir, "best.json"), "utf8")) as { files: string[] };
+    for (const f of files) copyFileSync(path.join(dir, "files", f), path.join(work(spec.id, attempt), f));
+  }
 
   /** What the project files she builds on really export, as an editor would show on typing their name. */
   function signatures(cwd: string, spec: ChallengeSpec): string {
@@ -601,6 +637,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const before = path.join(home(spec.id, attempt - 1), "base");
       if (attempt > 1 && existsSync(before)) {
         const from = work(spec.id, attempt - 1);
+        await restoreBest(spec, attempt - 1);
         const files = await changed(spec, attempt - 1);
         if (files.length) {
           await git(from, "add", "--", ...files);
@@ -656,8 +693,18 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         const checks = await gates(spec, attempt, signal, false);
         desk.touched = false;
         desk.report = checks.map((c) => (c.ok ? `${c.name}: passed` : `${c.name}: FAILED: ${c.detail}`)).join("\n").slice(0, 2600);
+        const kept = await keepBest(spec, attempt, checks, desk.report);
+        desk.worse = kept.worse ? (desk.worse ?? 0) + 1 : 0;
         did.push(`checked: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`);
         results.push(checks.every((c) => c.ok) ? "Every check passes with these files. Look over what you built once more, then call done." : `The checks ran on the saved files:\n${desk.report}${/Typecheck: FAILED: (\d{2,}) errors/.test(desk.report) ? "\nThat many errors at once usually mean the last change cut something in two: undo takes it back." : ""}`);
+        if (desk.worse >= 3) {
+          await restoreBest(spec, attempt);
+          desk.worse = 0;
+          desk.report = kept.report;
+          did.push("went back to the best version");
+          results.length = 0;
+          results.push(`Your last three changes left it worse than your best version, so the files are back at that version. Its report:\n${kept.report}`);
+        } else if (desk.worse) results.push(`This is worse than your best version so far (${kept.was}). Repair it, or take it back with undo.`);
       }
       if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
