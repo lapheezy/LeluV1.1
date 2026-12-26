@@ -213,6 +213,18 @@ function joinSociety(nodes: MvNode[], edges: MvEdge[], agents: LeluAgent[], soci
     });
     edges.push({ id: `society:${r.id}`, from, to, kind: r.main, evidence: "measured", weight: r.total, ref: { authority: "society", id: r.id }, active });
   }
+  // Every engineering challenge somebody worked on, joined to exactly those who did.
+  for (const c of society.gauntlet ?? []) {
+    if (!c.contributions.length) continue;
+    const id = `challenge:${c.id}`;
+    const roles = new Map<string, Set<string>>();
+    for (const x of c.contributions) roles.set(x.agent, (roles.get(x.agent) ?? new Set()).add(x.role));
+    nodes.push({ id, label: c.title, kind: "challenge", group: "engineering", evidence: "measured", time: c.contributions[0].at, weight: c.totalTurns, source: { authority: "society", id: c.id }, facts: { status: c.status, level: c.level, attempt: c.attempt, "model turns": c.totalTurns, files: c.files.join(", ") || "none yet", "set by": c.setBy } });
+    for (const [agent, did] of roles) {
+      const from = ids.get(agent);
+      if (from) edges.push({ id: `${from}|worked-on|${id}`, from, to: id, kind: [...did].join(", "), evidence: "measured", weight: did.size, active: c.status === "working" && society.agents.some((a) => a.key === agent && a.working && a.current?.title.includes(c.title)) });
+    }
+  }
 }
 
 export function v3Graph(executives: ExecutiveLike[], agents: LeluAgent[], extras: SocietyExtras = {}): MvGraph {

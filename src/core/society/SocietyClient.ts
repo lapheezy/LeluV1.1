@@ -115,7 +115,7 @@ export default class SocietyClient {
   }
 
   /** One record in full: agent, relationship, work, region or patch. */
-  async detail<T>(kind: "agent" | "relationship" | "work" | "region" | "patch", id: string): Promise<T> {
+  async detail<T>(kind: "agent" | "relationship" | "work" | "region" | "patch" | "challenge", id: string): Promise<T> {
     const response = await fetch(`/api/society/${kind}/${encodeURIComponent(id)}`, { headers: sessionAuthHeader(), signal: AbortSignal.timeout(10_000) });
     const body = (await response.json()) as T & { error?: string; message?: string };
     if (!response.ok) throw new Error(body.error ?? body.message ?? `The server answered ${response.status}.`);

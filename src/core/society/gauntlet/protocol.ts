@@ -53,7 +53,10 @@ export function parseActions(reply: string): Action[] {
     } else if (name === "REPLACE") {
       const pairs = [...unfence(text).matchAll(/^<{5,}[^\n]*\n([\s\S]*?)^={5,}[^\n]*\n([\s\S]*?)^>{5,}[^\n]*$/gm)].map((m) => ({ old: m[1], next: m[2] }));
       const path = trimPath(arg.split(/\s+/)[0] ?? "");
-      out.push(path && pairs.length ? { kind: "replace", path, pairs } : { kind: "bad", text: "REPLACE needs a path and at least one <<<<<<< old ======= new >>>>>>> part" });
+      // A whole file under REPLACE means WRITE; writing over an existing file has its own rule.
+      const whole = !pairs.length && !/^(<{5,}|={5,}|>{5,})/m.test(text) ? unfence(`${text.replace(/^\n+|\s+$/g, "")}\n`) : "";
+      if (path && whole.trim()) out.push({ kind: "write", path, content: whole });
+      else out.push(path && pairs.length ? { kind: "replace", path, pairs } : { kind: "bad", text: "REPLACE needs a path and at least one <<<<<<< old ======= new >>>>>>> part" });
     } else if (name === "RUN") out.push({ kind: "run", target: trimPath(arg) || "checks" });
     else if (name === "DONE") out.push({ kind: "done", text: `${arg}\n${text}`.trim() });
   }

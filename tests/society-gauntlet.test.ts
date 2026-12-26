@@ -56,6 +56,8 @@ test("the answer format survives what models do to it", () => {
   assert.deepEqual(acts[0], { kind: "read", path: "src/a.ts", from: 10, to: 20 });
   assert.equal((acts[2] as { content: string }).content, "const x = 1;\n");
   assert.equal(parseActions("no actions here").length, 0);
+  assert.equal(parseActions("@@REPLACE src/new.ts\nconst a = 1;")[0].kind, "write", "a whole file under REPLACE");
+  assert.equal(parseActions("@@REPLACE src/new.ts\n<<<<<<<\na\n>>>>>>>")[0].kind, "bad", "half a replacement is not a file");
   assert.ok(replaceOnce("  a\n  b\n", "a\nb\n", "c\n").ok, "indentation may differ");
   assert.equal(replaceOnce("a\na\n", "a\n", "b\n").ok, false, "two places is not one");
   assert.equal(replaceOnce("x = 1\n", "x = 1", "x = '$&'").content, "x = '$&'\n", "nothing in the new text is special");

@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from "react";
 import GenesisWindowFrame from "../GenesisWindowFrame";
+import Gauntlet from "./Gauntlet";
 import SocietyClient from "../../../../core/society/SocietyClient";
 import type { RegionSnapshot, CosmosRegion } from "../../../../core/society/livingCosmos";
 import { planetPosition, structurePosition } from "../../../../core/society/livingCosmos";
@@ -184,6 +185,7 @@ function EngineeringTab({ view }: { view: SocietyView }) {
   const work = view.work.filter((w) => w.tool.startsWith("engineering.") || w.tool.endsWith(".patch"));
   return (
     <>
+      <Gauntlet view={view} />
       <h4>Waiting for you</h4>
       <ul className="so-list">
         {[...view.approvals].reverse().map((a) => (
