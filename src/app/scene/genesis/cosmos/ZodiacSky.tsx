@@ -39,12 +39,12 @@ const FOCUS_DISTANCE = 580;
 /** drei <Html> distanceFactor for desktop detail labels: ~11 px text when the whole ring fills a phone screen. */
 const LABEL_DF = 360;
 /** Sign names are fixed CSS pixels (no distanceFactor): 15 px Noto Sans, weight 600 → 11 px cap height on
- *  every screen. Phone: world radius 92 puts every glyph+name box outside the ring (checked against world
+ *  every screen. Phone: world radius 88 puts every glyph+name box outside the ring (checked against world
  *  radius 54: ring 52 plus its ticks, and planet max 49), clear of all star art (drawn at phoneShell 44),
- *  inside the screen edge, between the readout and the workspace pill, and off the SPATIAL side tab.
- *  Desktop uses a wider radius so the full-size constellation shell (66) also stays clear. */
+ *  inside the screen edge, below the tallest Eagle Eye readout header and above the workspace pill, and
+ *  off the SPATIAL side tab. Desktop uses a wider radius so the constellation shell (66) stays clear. */
 const SIGN_NAME_PX = 15;
-const SIGN_RADIUS = { phone: 92, wide: 120 };
+const SIGN_RADIUS = { phone: 88, wide: 120 };
 
 const RAD = Math.PI / 180;
 /** Ecliptic (lon°, lat°, radius) → local scene offset. +y = north ecliptic pole; longitude runs
@@ -128,7 +128,7 @@ const SignRing = memo(function SignRing({ wide }: { wide: boolean }) {
                 data-zodiac-sign={sign.name}
                 style={{ ...label(hue, SIGN_NAME_PX), letterSpacing: 0, lineHeight: "15px", fontWeight: 600 }}
               >
-                <div data-zodiac-glyph={sign.name} style={{ fontSize: 13, lineHeight: "12px", height: 12, marginBottom: 2 }}>{sign.symbol}</div>
+                <div data-zodiac-glyph={sign.name} style={{ fontSize: 13, lineHeight: "11px", height: 11, marginBottom: 1 }}>{sign.symbol}</div>
                 <div data-zodiac-name={sign.name} style={{ fontSize: SIGN_NAME_PX, lineHeight: "15px", height: 15 }}>{sign.name}</div>
               </div>
             </Html>
@@ -405,7 +405,7 @@ export default function ZodiacSky({ lean = false }: { lean?: boolean }) {
           sits over the DOM sky, so without it the ring would float over a sunset gradient. */}
       <group ref={backdrop} visible={false}>
         <mesh renderOrder={-100}>
-          <sphereGeometry args={[FOCUS_DISTANCE * 0.85, 24, 16]} />
+          <sphereGeometry args={[FOCUS_DISTANCE * 1.02, 24, 16]} />
           <meshBasicMaterial color="#04061a" side={BackSide} transparent opacity={0.97} depthWrite={false} />
         </mesh>
       </group>
