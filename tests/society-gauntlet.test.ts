@@ -68,6 +68,7 @@ test("the same actions arrive as function calls", () => {
   assert.deepEqual(actionFromCall("read", '{"path":"./src/a.ts","from":"3"}'), { kind: "read", path: "src/a.ts", from: 3, to: null });
   assert.deepEqual(actionFromCall("replace", '{"path":"src/a.ts","old":"a","new":""}'), { kind: "replace", path: "src/a.ts", pairs: [{ old: "a", next: "" }] });
   assert.deepEqual(actionFromCall("edit_lines", '{"path":"src/a.ts","from":2,"to":3,"content":"a\\n"}'), { kind: "lines", path: "src/a.ts", from: 2, to: 3, content: "a" });
+  assert.deepEqual(actionFromCall("edit_lines", '{"path":"src/a.ts","from":2,"to":3,"content":["if (a) {","  b();","}"]}'), { kind: "lines", path: "src/a.ts", from: 2, to: 3, content: "if (a) {\n  b();\n}" }, "code as a list of lines");
   for (const [name, args] of [["edit_lines", '{"path":"src/a.ts","from":3,"to":2,"content":"a"}'], ["write", '{"path":"src/a.ts","content":"const a'], ["write", '{"path":"src/a.ts"}'], ["deploy", "{}"]]) assert.equal(actionFromCall(name, args).kind, "bad", name);
 });
 

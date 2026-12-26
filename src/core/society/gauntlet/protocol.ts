@@ -74,7 +74,7 @@ const tool = (name: string, description: string, properties: Record<string, stri
     description,
     parameters: {
       type: "object",
-      properties: Object.fromEntries(Object.entries(properties).map(([k, d]) => [k, { type: k === "from" || k === "to" ? "integer" : "string", description: d }])),
+      properties: Object.fromEntries(Object.entries(properties).map(([k, d]): [string, { type: string; description: string; items?: { type: string } }] => [k, { type: k === "from" || k === "to" ? "integer" : "string", description: d }])),
       required: Object.keys(properties).filter((k) => !optional.includes(k)),
     },
   },
@@ -94,7 +94,15 @@ const CHANGE = [
   tool("run", "Run one of your test files, or every check with the reviewer's hidden tests.", { target: 'a file such as tests/x.test.ts, or "checks"' }),
 ];
 const DONE = tool("done", "Say that this phase is finished. Every check is run again when you do.", { summary: "what was found or built, and why" });
-export const TOOLS = { look: [...LOOK, DONE], change: [...LOOK, ...CHANGE, DONE] };
+/**
+ * Groq's qwen3.8-27b ends every text in a function call at 500 characters and
+ * reports success (measured 2026-12-26). A list of lines arrives whole.
+ */
+const byLine = (t: (typeof CHANGE)[number]): (typeof CHANGE)[number] => ({
+  ...t,
+  function: { ...t.function, parameters: { ...t.function.parameters, properties: Object.fromEntries(Object.entries(t.function.parameters.properties).map(([k, v]) => [k, /^(content|old|new)$/.test(k) ? { type: "array", items: { type: "string" }, description: `${v.description}. A list with one entry for each line, with its indentation` } : v])) } },
+});
+export const TOOLS = { look: [...LOOK, DONE], change: [...LOOK, ...CHANGE, DONE], changeByLine: [...LOOK, ...CHANGE.map(byLine), DONE] };
 
 /** The same action, asked for as a function call. */
 export function actionFromCall(name: string, raw: string): Action {
@@ -104,7 +112,7 @@ export function actionFromCall(name: string, raw: string): Action {
   } catch {
     return { kind: "bad", text: `the arguments of ${name} were not valid JSON, probably cut off: make it shorter` };
   }
-  const text = (k: string): string => (typeof args[k] === "string" ? (args[k] as string) : "");
+  const text = (k: string): string => (typeof args[k] === "string" ? (args[k] as string) : Array.isArray(args[k]) ? (args[k] as unknown[]).map(String).join("\n") : "");
   const number = (k: string): number | null => (Number.isFinite(Number(args[k])) && args[k] !== null && args[k] !== "" ? Math.max(1, Math.floor(Number(args[k]))) : null);
   const path = trimPath(text("path"));
   const content = text("content").trim() ? `${text("content").replace(/\r/g, "").replace(/\s+$/, "")}\n` : "";
