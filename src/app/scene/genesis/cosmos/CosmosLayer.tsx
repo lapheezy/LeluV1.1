@@ -803,6 +803,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
 
       {/* ─── ZODIAC OBSERVATORY ─── */}
       <ZodiacObservatoryVisual />
+      <LeanZodiacWheel />
 
       {/* ─── SOLAR SYSTEM ─── */}
       <SolarSystem />
