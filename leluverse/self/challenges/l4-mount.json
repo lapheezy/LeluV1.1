@@ -1,0 +1,42 @@
+{
+  "id": "l4-mount",
+  "level": 4,
+  "title": "Put the motion controls where people can reach them",
+  "kind": "code",
+  "priority": 2,
+  "objective": "MotionPanel.tsx exists and nothing opens it. Make it a module like the Observatory, with the id \"motion\":\n1) src/app/scene/genesis/GenesisCore.tsx: add | \"motion\" to the union that contains \"observatory\".\n2) src/app/scene/genesis/GenesisInterface.tsx: a lazy import, const MotionPanel = lazy(() => import(\"./cosmos/MotionPanel\")); beside the one of ObservatoryPanel, and in MODULE_RENDERERS motion: ({ onClose }) => <MotionPanel onClose={onClose} />,\n3) src/app/scene/genesis/GenesisCommandPalette.tsx: a command with id \"open-motion\", label \"Move the Cosmos: Core, solar system, zodiac\", hint \"Cosmos\", which calls openPanel(\"motion\"), right after open-observatory.\n4) src/app/scene/genesis/GenesisSettingsPanel.tsx: an entry in the same list as \"observatory\", with id \"motion\", label \"Motion controls\" and a short description of what they do.\nFind each place by searching for observatory.",
+  "initialState": "The Observatory shows how a module is registered: search for \"observatory\" in those four files.",
+  "expectedOutcome": "Ctrl+K, \"Move the Cosmos\" opens the controls, on a phone too.",
+  "capabilities": [
+    "reading a large file",
+    "small exact edits"
+  ],
+  "constraints": [
+    "One added line or two in each file. Change nothing that is there.",
+    "Use search and then replace or edit_lines; do not read whole files."
+  ],
+  "needs": [
+    "l4-controls"
+  ],
+  "writes": [
+    "src/app/scene/genesis/GenesisCore.tsx",
+    "src/app/scene/genesis/GenesisInterface.tsx",
+    "src/app/scene/genesis/GenesisCommandPalette.tsx",
+    "src/app/scene/genesis/GenesisSettingsPanel.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/GenesisCommandPalette.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx"
+  ],
+  "regression": [],
+  "acceptance": "l4-mount.ts",
+  "visual": [
+    "The controls open on a desktop and on a phone"
+  ],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 5
+  },
+  "setBy": "Claude"
+}
