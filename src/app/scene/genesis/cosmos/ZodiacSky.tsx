@@ -35,7 +35,7 @@ const SKY = {
   phoneShell: 44,
   planet: { moon: 10, mercury: 16, venus: 21, sun: 26, mars: 30.5, jupiter: 35, saturn: 39, uranus: 43, neptune: 46, pluto: 49 } as Record<BodyId, number>,
 };
-const FOCUS_DISTANCE = 520;
+const FOCUS_DISTANCE = 580;
 /** drei <Html> distanceFactor for desktop detail labels: ~11 px text when the whole ring fills a phone screen. */
 const LABEL_DF = 360;
 /** Sign names are fixed CSS pixels (no distanceFactor): 15 px Noto Sans, weight 600 → 11 px cap height on

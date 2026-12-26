@@ -226,24 +226,29 @@ async function measureShot(page, shotPath, hiddenPath, wheel) {
       }
       items.push({ name: it.name, capHeight, capTop, capBottom, fontPx: it.fontSize, fontWeight: it.fontWeight, capW, text: t });
     }
-    // Drawn wheel extent in the labels-hidden shot: largest 4-connected bright component near the
-    // label centroid. The SPATIAL side tab lives at x < 28 and the readout/pill are outside the window.
+    // Drawn wheel in the labels-hidden shot: the ring curve (with its ticks and attached star lines) is
+    // the largest 4-connected bright component (luminance > 100) near the label centroid. The band
+    // background sits near 60-90, single star dust specks are 1-2 px, and the SPATIAL side tab lives at
+    // x < 28 and the readout/pill outside the band bounds. All star figures, Earth and planet dots are
+    // drawn inside the closed ring, so a sign box holding no ring component pixel is clear of them.
     const cx = req.reduce((s, it) => s + (it.row.x + it.row.right) / 2, 0) / req.length;
     const cy = req.reduce((s, it) => s + (it.row.y + it.row.bottom) / 2, 0) / req.length;
-    const wx0 = Math.max(28, Math.round(cx) - 150), wx1 = Math.min(B.w - 1, Math.round(cx) + 150);
-    const wy0 = Math.max(Math.round(bounds.top) + 2, Math.round(cy) - 150), wy1 = Math.min(Math.round(bounds.bottom) - 4, Math.round(cy) + 150, B.h - 1);
+    const RAD = 112;
+    const wx0 = Math.max(28, Math.round(cx) - RAD), wx1 = Math.min(B.w - 1, Math.round(cx) + RAD);
+    const wy0 = Math.max(Math.round(bounds.top) + 2, Math.round(cy) - RAD), wy1 = Math.min(Math.round(bounds.bottom) - 4, Math.round(cy) + RAD, B.h - 1);
     const W = wx1 - wx0 + 1, Hh = wy1 - wy0 + 1;
     const on = new Uint8Array(W * Hh);
-    for (let y = wy0; y <= wy1; y++) for (let x = wx0; x <= wx1; x++) if (L(B, x, y) > 62) on[(y - wy0) * W + (x - wx0)] = 1;
+    for (let y = wy0; y <= wy1; y++) for (let x = wx0; x <= wx1; x++) if (L(B, x, y) > 100) on[(y - wy0) * W + (x - wx0)] = 1;
     const seen = new Uint8Array(W * Hh);
     const comps = [];
     const stack = [];
     for (let i = 0; i < W * Hh; i++) {
       if (!on[i] || seen[i]) continue;
-      let size = 0, x0 = W, x1 = -1, y0 = Hh, y1 = -1;
+      const pts = [];
+      let x0 = W, x1 = -1, y0 = Hh, y1 = -1;
       stack.push(i); seen[i] = 1;
       while (stack.length) {
-        const p = stack.pop(); size++;
+        const p = stack.pop(); pts.push(p);
         const px = p % W, py = (p - px) / W;
         if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -253,20 +258,24 @@ async function measureShot(page, shotPath, hiddenPath, wheel) {
           if (on[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
         }
       }
-      comps.push({ size, box: { x: x0 + wx0, y: y0 + wy0, right: x1 + wx0, bottom: y1 + wy0 } });
+      comps.push({ size: pts.length, box: { x: x0 + wx0, y: y0 + wy0, right: x1 + wx0, bottom: y1 + wy0 }, pts });
     }
     comps.sort((u, v) => v.size - u.size);
-    const wheelComp = comps[0] ? { ...comps[0].box, size: comps[0].size } : null;
+    const main = comps[0] ?? null;
+    const wheelComp = main ? { ...main.box, size: main.size } : null;
     const overlaps = [], gaps = [];
-    if (wheelComp) {
+    if (main) {
       for (const it of req) {
         const r = { x: it.row.x - 2, y: it.row.y - 2, right: it.row.right + 2, bottom: it.row.bottom + 2 };
-        const ix = Math.min(r.right, wheelComp.right + 2) - Math.max(r.x, wheelComp.x - 2);
-        const iy = Math.min(r.bottom, wheelComp.bottom + 2) - Math.max(r.y, wheelComp.y - 2);
-        if (ix > 0 && iy > 0) overlaps.push(it.name);
-        const gx = Math.max(wheelComp.x - r.right, r.x - wheelComp.right, 0);
-        const gy = Math.max(wheelComp.y - r.bottom, r.y - wheelComp.bottom, 0);
-        gaps.push(Math.max(gx, gy));
+        let inside = 0, best = 1e9;
+        for (const p of main.pts) {
+          const px = wx0 + (p % W), py = wy0 + Math.floor(p / W);
+          if (px >= r.x && px <= r.right && py >= r.y && py <= r.bottom) inside++;
+          const dx = Math.max(r.x - px, 0, px - r.right), dy = Math.max(r.y - py, 0, py - r.bottom);
+          const d = Math.hypot(dx, dy); if (d < best) best = d;
+        }
+        if (inside > 0) overlaps.push(it.name);
+        gaps.push(best);
       }
     }
     return { items, image: [A.w, A.h], wheel: { box: wheelComp, components: comps.slice(0, 3).map((c) => ({ size: c.size, box: c.box })), overlaps, minGap: gaps.length ? +Math.min(...gaps).toFixed(1) : null } };
