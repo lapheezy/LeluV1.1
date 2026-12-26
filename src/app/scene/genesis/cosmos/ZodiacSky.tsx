@@ -31,11 +31,20 @@ const SKY = {
   earth: 3.3,
   ring: 52,
   shell: 66,
+  /** Phone: star figures and bodies stay inside the ring, leaving the outer band to the sign names. */
+  phoneShell: 44,
   planet: { moon: 10, mercury: 16, venus: 21, sun: 26, mars: 30.5, jupiter: 35, saturn: 39, uranus: 43, neptune: 46, pluto: 49 } as Record<BodyId, number>,
 };
 const FOCUS_DISTANCE = 520;
-/** drei <Html> distanceFactor for every label: ~11 px text when the whole ring fills a phone screen. */
+/** drei <Html> distanceFactor for desktop detail labels: ~11 px text when the whole ring fills a phone screen. */
 const LABEL_DF = 360;
+/** Sign names are fixed CSS pixels (no distanceFactor): 15 px Noto Sans, weight 600 → 11 px cap height on
+ *  every screen. Phone: world radius 92 puts every glyph+name box outside the ring (checked against world
+ *  radius 54: ring 52 plus its ticks, and planet max 49), clear of all star art (drawn at phoneShell 44),
+ *  inside the screen edge, between the readout and the workspace pill, and off the SPATIAL side tab.
+ *  Desktop uses a wider radius so the full-size constellation shell (66) also stays clear. */
+const SIGN_NAME_PX = 15;
+const SIGN_RADIUS = { phone: 92, wide: 120 };
 
 const RAD = Math.PI / 180;
 /** Ecliptic (lon°, lat°, radius) → local scene offset. +y = north ecliptic pole; longitude runs
@@ -81,7 +90,7 @@ const label = (hue: number, size: number): React.CSSProperties => ({
 
 /* ─────────────────────────── the ring ─────────────────────────── */
 
-const SignRing = memo(function SignRing() {
+const SignRing = memo(function SignRing({ wide }: { wide: boolean }) {
   const geo = useMemo(() => {
     const pairs: Array<[number, number, number]> = [];
     const colors: Color[] = [];
@@ -107,17 +116,20 @@ const SignRing = memo(function SignRing() {
         <lineBasicMaterial vertexColors transparent opacity={0.75} blending={AdditiveBlending} depthWrite={false} />
       </lineSegments>
       {ZODIAC_SIGNS.map((sign, i) => {
-        // Outside the ring, one label per sign: the symbol with its full name directly beneath it.
-        // The name stays whole and readable (11 px) and no two sign labels can touch. Always
-        // shown, also in the lean phone sky, so the wheel can be read without knowing the glyphs.
-        const p = ecl(SKY.ring + 10, i * 30 + 15);
+        // Outside the sky, one label per sign on a clear band: the symbol above its full name.
+        // Fixed 15 px (11 px cap height, measured in the shots), equal 30° spacing around the ring.
+        // No distanceFactor: the names must not shrink with camera depth or screen size.
+        const p = ecl(wide ? SIGN_RADIUS.wide : SIGN_RADIUS.phone, i * 30 + 15);
         const hue = ELEMENT_HUE[sign.element];
         return (
           <group key={sign.name} position={p}>
-            <Html center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[5, 0]}>
-              <div style={{ ...label(hue, 11), letterSpacing: 0, lineHeight: 1.05 }}>
-                <div style={{ fontSize: 15, lineHeight: 1, marginBottom: 2 }}>{sign.symbol}</div>
-                <div style={{ fontSize: 11, lineHeight: 1 }}>{sign.name}</div>
+            <Html center style={{ pointerEvents: "none" }} zIndexRange={[5, 0]}>
+              <div
+                data-zodiac-sign={sign.name}
+                style={{ ...label(hue, SIGN_NAME_PX), letterSpacing: 0, lineHeight: "15px", fontWeight: 600 }}
+              >
+                <div data-zodiac-glyph={sign.name} style={{ fontSize: 13, lineHeight: "12px", height: 12, marginBottom: 2 }}>{sign.symbol}</div>
+                <div data-zodiac-name={sign.name} style={{ fontSize: SIGN_NAME_PX, lineHeight: "15px", height: 15 }}>{sign.name}</div>
               </div>
             </Html>
           </group>
@@ -277,9 +289,10 @@ const Angles = memo(function Angles({ sky, wide }: { sky: LiveSky; wide: boolean
 
 /* ─────────────────────────── constellations ─────────────────────────── */
 
-const Constellations = memo(function Constellations({ at, lean }: { at: number; lean: boolean }) {
-  // Star names are desktop detail only; on a phone they would sit on the sign names.
-  const wide = typeof window !== "undefined" && window.innerWidth >= 720;
+const Constellations = memo(function Constellations({ at, lean, wide }: { at: number; lean: boolean; wide: boolean }) {
+  // Phone: the star figures are drawn simpler and smaller, inside the ring (phoneShell 44), so the outer
+  // band stays clear for the sign glyph and name. Desktop keeps the full shell (66) and its names.
+  const shell = wide ? SKY.shell : SKY.phoneShell;
   // Recompute at most once an hour: precession moves a star by well under an arcsecond in that time.
   const hour = Math.floor(at / 3600_000);
   const shapes = useMemo(() => zodiacConstellations(new Date(hour * 3600_000)), [hour]);
@@ -290,12 +303,12 @@ const Constellations = memo(function Constellations({ at, lean }: { at: number; 
       const hue = c.id === "Oph" ? 165 : 262;
       const col = new Color().setHSL(hue / 360, 0.55, c.id === "Oph" ? 0.42 : 0.62);
       for (const path of c.lines) for (let i = 0; i + 1 < path.length; i++) {
-        pairs.push(ecl(SKY.shell, path[i][0], path[i][1]), ecl(SKY.shell, path[i + 1][0], path[i + 1][1]));
+        pairs.push(ecl(shell, path[i][0], path[i][1]), ecl(shell, path[i + 1][0], path[i + 1][1]));
         colors.push(col, col);
       }
     }
     return segments(pairs, (i) => colors[i]);
-  }, [shapes]);
+  }, [shapes, shell]);
   useEffect(() => () => geo.dispose(), [geo]);
 
   const stars = useMemo(() => shapes.flatMap((c) => c.stars.map((s) => ({ ...s, oph: c.id === "Oph" }))), [shapes]);
@@ -306,7 +319,7 @@ const Constellations = memo(function Constellations({ at, lean }: { at: number; 
     const o = new Object3D();
     const tint = new Color();
     stars.forEach((s, i) => {
-      const p = ecl(SKY.shell, s.lon, s.lat);
+      const p = ecl(shell, s.lon, s.lat);
       o.position.set(p[0], p[1], p[2]);
       o.scale.setScalar(0.28 + Math.max(0, 5.2 - s.mag) * 0.2);
       o.updateMatrix();
@@ -315,7 +328,7 @@ const Constellations = memo(function Constellations({ at, lean }: { at: number; 
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, [stars]);
+  }, [stars, shell]);
 
   return (
     <group>
@@ -327,7 +340,8 @@ const Constellations = memo(function Constellations({ at, lean }: { at: number; 
         <meshBasicMaterial transparent opacity={0.95} blending={AdditiveBlending} depthWrite={false} />
       </instancedMesh>
       {/* Constellation names are desktop detail: on a phone they sit on the sign names.
-          The star figures and stars themselves stay at their true places. */}
+          The star figures and stars stay at their true longitudes; on the phone they are drawn smaller
+          inside the ring so the sign names have a clear band outside. */}
       {wide && shapes.map((c) => {
         // Ophiuchus' figure stands 14° north of the ecliptic and its label would land on top of Earth when seen from
         // above; keep every name near the ring plane (the figure itself stays at its true latitude).
@@ -395,8 +409,8 @@ export default function ZodiacSky({ lean = false }: { lean?: boolean }) {
           <meshBasicMaterial color="#04061a" side={BackSide} transparent opacity={0.97} depthWrite={false} />
         </mesh>
       </group>
-      <SignRing />
-      <Constellations at={sky.at} lean={lean} />
+      <SignRing wide={wide} />
+      <Constellations at={sky.at} lean={lean} wide={wide} />
       <Earth sky={sky} />
       <Bodies sky={sky} wide={wide} />
       <Angles sky={sky} wide={wide} />
