@@ -354,7 +354,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const own = ownTests(files);
     const [types, mine, theirs, regression] = await Promise.all([
       typecheck(cwd, files, signal),
-      own.length ? testCheck(cwd, "Her own tests", own, signal) : Promise.resolve<ChallengeCheck>({ name: "Her own tests", ok: false, detail: `Write your own test file too: ${spec.writes.filter((w) => w.startsWith("tests/")).join(" or ")}`, ms: 0 }),
+      // A challenge that gives no test file to write cannot ask for one: the reviewer's test decides.
+      own.length ? testCheck(cwd, "Her own tests", own, signal) : !spec.writes.some((w) => w.startsWith("tests/")) && spec.acceptance ? Promise.resolve(null) : Promise.resolve<ChallengeCheck>({ name: "Her own tests", ok: false, detail: `Write your own test file too: ${spec.writes.filter((w) => w.startsWith("tests/")).join(" or ")}`, ms: 0 }),
       acceptance(spec, cwd, signal),
       everything && spec.regression.length ? testCheck(cwd, "Regression", spec.regression, signal) : Promise.resolve(null),
     ]);
