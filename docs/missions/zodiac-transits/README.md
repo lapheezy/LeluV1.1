@@ -1,5 +1,35 @@
 # Zodiac transits, Heru's natal chart and the live rising sign (2026-12-26)
 
+## Readable zodiac wheel and live readout (2026-12-26, build 48e02dc)
+
+Heru opened the Cosmos zodiac on his iPhone and said it looked boxed and crammed, and that he does not
+know all the zodiac glyphs yet. Every picture below carries the clean stamp `LÉLU 48e02dc · main ·
+production · built 2026-12-26 14:31Z` (clean checkout of main at `48e02dc`, no `+dirty`), phone
+viewports 390x844 and 360x780, touch, software WebGL, no storage seeded (Heru's chart and Tampa from
+the app defaults). Recipe: `scripts/astro/capture-zodiac-readable.mjs`.
+
+| shot | what it shows |
+|---|---|
+| `zodiac-readable-wheel-390x844.png`, `zodiac-readable-wheel-360x780.png` | the wheel with every sign glyph and its whole sign name beneath it (all twelve), Earth, the constellation star figures, and coloured body dots at their true longitudes; live rising sign in the header |
+| `zodiac-readable-live-390x844.png`, `zodiac-readable-live-360x780.png` | `LIVE SKY · Tampa, Florida, United States`, rising sign, Midheaven, and `PLANETS NOW` as one airy row per body with degree and sign name (e.g. `☉ Sun 4°49′ ♑ Capricorn H8`) |
+| `zodiac-readable-natal-390x844.png`, `zodiac-readable-natal-360x780.png` | `NATAL CHART · HERU`: 1996-10-23 19:45 Miami, birth instant 23:45 UTC, Placidus houses, birth rising ♉ 20° Taurus 03′ 19″, Midheaven ♒ 6° Aquarius 20′ 23″, birth sky rows with sign names and natal houses |
+| `zodiac-readable-detail-390x844.png`, `zodiac-readable-detail-360x780.png` | `SHOW HOUSE CUSPS AND TRANSITS` opened: all 12 Placidus cusps in two columns with sign names and the live transits to natal |
+| `zodiac-readable-transits-390x844.png`, `zodiac-readable-transits-360x780.png` | the live transits to natal scrolled into view (8 aspects with orb and applying/separating) |
+| `zodiac-readable-numbers-390x844.json`, `zodiac-readable-numbers-360x780.json` | every number and measurement from that run: stamp, label boxes, overlaps, clearances, page errors (0) |
+
+Measured at both sizes: 12 sign labels found with both glyph and name whole (`♈Aries` … `♓Pisces`),
+0 sign-label overlaps, 0 wheel-label overlaps of any kind (`overlaps: []`), 0 clipped text in the card,
+12 house cusps and 8 transits rendered. Dock bottom vs workspace pill top: **545 vs 566** (390x844) and
+**481 vs 502** (360x780); composer tops 664 and 600. Page errors: 0.
+
+What changed: `ZodiacSky.tsx` puts each sign name under its glyph outside the ring in every build
+(including lean), and hides secondary wheel text on phones (constellation names, star names, planet
+glyph labels, ASC/MC/DSC/IC tags) while keeping the star figures, Earth, body dots and markers;
+`zodiacView.ts` lifts the look-at so the wheel sits in the free band above the workspace pill;
+`ZodiacTransitDock.tsx` removes the border and boxed grid, uses single-column rows with sign names,
+hides house cusps/transits behind one button, and measures the pill and composer so the card stops
+above them. No astronomy number, Earth, constellation, dial, Eagle Eye, pendant or vest was changed.
+
 ## Heru's natal chart and Tampa rising sign
 
 These pictures carry the stamp `LÉLU 65fd198 · main · production · built 2026-12-26 03:31Z`: built with

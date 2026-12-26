@@ -1,0 +1,373 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "sky": {
+    "at": "2026-12-26T14:37:59.204Z",
+    "observer": {
+      "label": "Tampa, Florida, United States",
+      "latitude": 27.9506,
+      "longitude": -82.4572,
+      "source": "entered"
+    },
+    "rising": "9° Aquarius 55′ 20″",
+    "midheaven": "24° Scorpio 30′ 49″",
+    "bodies": {
+      "sun": "4° Capricorn 49′ 41″",
+      "moon": "10° Leo 51′ 10″",
+      "mercury": "1° Capricorn 19′ 48″",
+      "venus": "18° Scorpio 13′ 00″",
+      "mars": "9° Virgo 05′ 54″",
+      "jupiter": "26° Leo 43′ 26″ R",
+      "saturn": "8° Aries 09′ 04″",
+      "uranus": "2° Gemini 28′ 28″ R",
+      "neptune": "1° Aries 40′ 13″",
+      "pluto": "4° Aquarius 11′ 41″"
+    },
+    "natal": {
+      "at": "1996-10-23T23:45:00.000Z",
+      "settings": {
+        "name": "Heru",
+        "date": "1996-10-23",
+        "time": "19:45",
+        "place": "Miami, Florida, United States",
+        "latitude": 25.7617,
+        "longitude": -80.1918,
+        "timeZone": "America/New_York"
+      },
+      "rising": "20° Taurus 03′ 19″",
+      "midheaven": "6° Aquarius 20′ 23″",
+      "bodies": {
+        "sun": "0° Scorpio 50′ 52″ H6",
+        "moon": "26° Pisces 59′ 26″ H11",
+        "mercury": "24° Libra 51′ 00″ H6",
+        "venus": "23° Virgo 22′ 42″ H5",
+        "mars": "26° Leo 27′ 33″ H4",
+        "jupiter": "11° Capricorn 36′ 16″ H8",
+        "saturn": "1° Aries 58′ 56″ R H11",
+        "uranus": "0° Aquarius 43′ 22″ H9",
+        "neptune": "25° Capricorn 03′ 45″ H9",
+        "pluto": "1° Sagittarius 46′ 32″ H7"
+      },
+      "houses": "placidus",
+      "cusps": [
+        "20° Taurus 03′",
+        "17° Gemini 37′",
+        "11° Cancer 38′",
+        "6° Leo 20′",
+        "5° Virgo 21′",
+        "11° Libra 01′",
+        "20° Scorpio 03′",
+        "17° Sagittarius 37′",
+        "11° Capricorn 38′",
+        "6° Aquarius 20′",
+        "5° Pisces 21′",
+        "11° Aries 01′"
+      ]
+    },
+    "transitNatalHouse": {
+      "sun": 8,
+      "moon": 4,
+      "mercury": 8,
+      "venus": 6,
+      "mars": 5,
+      "jupiter": 4,
+      "saturn": 11,
+      "uranus": 1,
+      "neptune": 11,
+      "pluto": 9
+    },
+    "aspects": [
+      {
+        "transit": "neptune",
+        "natal": "pluto",
+        "type": "trine",
+        "orb": 0.10510919498045723,
+        "applying": true,
+        "orbDeg": 0.10510919498045723
+      },
+      {
+        "transit": "jupiter",
+        "natal": "mars",
+        "type": "conjunction",
+        "orb": 0.2649608423662926,
+        "applying": true,
+        "orbDeg": 0.2649608423662926
+      },
+      {
+        "transit": "neptune",
+        "natal": "saturn",
+        "type": "conjunction",
+        "orb": 0.3119542432787057,
+        "applying": true,
+        "orbDeg": 0.3119542432787057
+      },
+      {
+        "transit": "mercury",
+        "natal": "sun",
+        "type": "sextile",
+        "orb": 0.48234932047739676,
+        "applying": false,
+        "orbDeg": 0.48234932047739676
+      },
+      {
+        "transit": "uranus",
+        "natal": "saturn",
+        "type": "sextile",
+        "orb": 0.4921691412550331,
+        "applying": true,
+        "orbDeg": 0.4921691412550331
+      },
+      {
+        "transit": "mercury",
+        "natal": "saturn",
+        "type": "square",
+        "orb": 0.6523123146673697,
+        "applying": true,
+        "orbDeg": 0.6523123146673697
+      },
+      {
+        "transit": "uranus",
+        "natal": "pluto",
+        "type": "opposition",
+        "orb": 0.6990141895532815,
+        "applying": true,
+        "orbDeg": 0.6990141895532815
+      },
+      {
+        "transit": "neptune",
+        "natal": "uranus",
+        "type": "sextile",
+        "orb": 0.9474722100317763,
+        "applying": false,
+        "orbDeg": 0.9474722100317763
+      },
+      {
+        "transit": "uranus",
+        "natal": "uranus",
+        "type": "trine",
+        "orb": 1.751595594565515,
+        "applying": true,
+        "orbDeg": 1.751595594565515
+      },
+      {
+        "transit": "jupiter",
+        "natal": "mercury",
+        "type": "sextile",
+        "orb": 1.8740728275851666,
+        "applying": true,
+        "orbDeg": 1.8740728275851666
+      },
+      {
+        "transit": "pluto",
+        "natal": "saturn",
+        "type": "sextile",
+        "orb": 2.2124719637924954,
+        "applying": false,
+        "orbDeg": 2.2124719637924954
+      },
+      {
+        "transit": "pluto",
+        "natal": "pluto",
+        "type": "sextile",
+        "orb": 2.419317012090687,
+        "applying": false,
+        "orbDeg": 2.419317012090687
+      }
+    ]
+  },
+  "dockText": "✦ ZODIAC · LIVE\n↑ ♒ 9°55′ Aquarius\n▴\n⋯\nLIVE SKY · TAMPA, FLORIDA, UNITED STATES\nRising ♒ 9°55′20″ Aquarius\nMidheaven ♏ 24°30′49″ Scorpio\nPLANETS NOW\n☉\nSun\n4°49′ ♑ Capricorn\nH8\n☽\nMoon\n10°51′ ♌ Leo\nH4\n☿\nMercury\n1°19′ ♑ Capricorn\nH8\n♀\nVenus\n18°13′ ♏ Scorpio\nH6\n♂\nMars\n9°05′ ♍ Virgo\nH5\n♃\nJupiter\n26°43′ ♌ Leo\n℞\nH4\n♄\nSaturn\n8°09′ ♈ Aries\nH11\n⛢\nUranus\n2°28′ ♊ Gemini\n℞\nH1\n♆\nNeptune\n1°40′ ♈ Aries\nH11\n♇\nPluto\n4°11′ ♒ Aquarius\nH9\nNATAL CHART · HERU\n1996-10-23 19:45 · Miami, Florida, United States\nBirth instant 23:45:00 UTC · placidus houses\nBirth rising ♉ 20° Taurus 03′ 19″\nMidheaven ♒ 6° Aquarius 20′\nBIRTH SKY\n☉\nSun\n0°50′ ♏ Scorpio\nH6\n☽\nMoon\n26°59′ ♓ Pisces\nH11\n☿\nMercury\n24°51′ ♎ Libra\nH6\n♀\nVenus\n23°22′ ♍ Virgo\nH5\n♂\nMars\n26°27′ ♌ Leo\nH4\n♃\nJupiter\n11°36′ ♑ Capricorn\nH8\n♄\nSaturn\n1°58′ ♈ Aries\n℞\nH11\n⛢\nUranus\n0°43′ ♒ Aquarius\nH9\n♆\nNeptune\n25°03′ ♑ Capricorn\nH9\n♇\nPluto\n1°46′ ♐ Sagittarius\nH7\nHide house cusps and transits\nHOUSE CUSPS · PLACIDUS\n120°03′ ♉ Taurus\n217°37′ ♊ Gemini\n311°38′ ♋ Cancer\n46°20′ ♌ Leo\n55°21′ ♍ Virgo\n611°01′ ♎ Libra\n720°03′ ♏ Scorpio\n817°37′ ♐ Sagittarius\n911°38′ ♑ Capricorn\n106°20′ ♒ Aquarius\n115°21′ ♓ Pisces\n1211°01′ ♈ Aries\nLIVE TRANSITS TO NATAL\n♆ Neptune trine natal ♇ Pluto · 0°06′ applying\n♃ Jupiter conjunction natal ♂ Mars · 0°15′ applying\n♆ Neptune conjunction natal ♄ Saturn · 0°18′ applying\n☿ Mercury sextile natal ☉ Sun · 0°28′ separating\n⛢ Uranus sextile natal ♄ Saturn · 0°29′ applying\n☿ Mercury square natal ♄ Saturn · 0°39′ applying\n⛢ Uranus opposition natal ♇ Pluto · 0°41′ applying\n♆ Neptune sextile natal ⛢ Uranus · 0°56′ separating",
+  "stamp": "LÉLU 48e02dc · main · production · built 2026-12-26 14:31Z",
+  "wheel": {
+    "signs": [
+      {
+        "kind": "sign",
+        "label": "♈Aries",
+        "x": 302.23895263671875,
+        "y": 324.8917236328125,
+        "w": 27.0596923828125,
+        "h": 23.67724609375,
+        "right": 329.29864501953125,
+        "bottom": 348.5689697265625,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♉Taurus",
+        "x": 261.6633605957031,
+        "y": 301.4615478515625,
+        "w": 33.6060791015625,
+        "h": 22.404052734375,
+        "right": 295.2694396972656,
+        "bottom": 323.8656005859375,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♊Gemini",
+        "x": 207.88975524902344,
+        "y": 289.0773620605469,
+        "w": 33.411651611328125,
+        "h": 21.75640869140625,
+        "right": 241.30140686035156,
+        "bottom": 310.8337707519531,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♋Cancer",
+        "x": 149.0871124267578,
+        "y": 289.0773620605469,
+        "w": 32.634613037109375,
+        "h": 21.75640869140625,
+        "right": 181.7217254638672,
+        "bottom": 310.8337707519531,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♌Leo",
+        "x": 102.73199462890625,
+        "y": 301.4615478515625,
+        "w": 17.603179931640625,
+        "h": 22.404052734375,
+        "right": 120.33517456054688,
+        "bottom": 323.8656005859375,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♍Virgo",
+        "x": 59.85575485229492,
+        "y": 324.8917236328125,
+        "w": 28.750911712646484,
+        "h": 23.67724609375,
+        "right": 88.6066665649414,
+        "bottom": 348.5689697265625,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♎Libra",
+        "x": 51.274986267089844,
+        "y": 355.5975341796875,
+        "w": 28.18499755859375,
+        "h": 25.4573974609375,
+        "right": 79.4599838256836,
+        "bottom": 381.054931640625,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♏Scorpio",
+        "x": 70.19784545898438,
+        "y": 386.00396728515625,
+        "w": 46.92669677734375,
+        "h": 27.3739013671875,
+        "right": 117.12454223632812,
+        "bottom": 413.37786865234375,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♐Sagittarius",
+        "x": 121.54600524902344,
+        "y": 405.4677734375,
+        "w": 69.69711303710938,
+        "h": 28.69879150390625,
+        "right": 191.2431182861328,
+        "bottom": 434.16656494140625,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♑Capricorn",
+        "x": 202.85671997070312,
+        "y": 405.4677734375,
+        "w": 61.4974365234375,
+        "h": 28.69879150390625,
+        "right": 264.3541564941406,
+        "bottom": 434.16656494140625,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♒Aquarius",
+        "x": 268.96490478515625,
+        "y": 386.00396728515625,
+        "w": 54.747802734375,
+        "h": 27.3739013671875,
+        "right": 323.71270751953125,
+        "bottom": 413.37786865234375,
+        "clipped": false
+      },
+      {
+        "kind": "sign",
+        "label": "♓Pisces",
+        "x": 306.4486389160156,
+        "y": 355.5975341796875,
+        "w": 36.36773681640625,
+        "h": 25.4573974609375,
+        "right": 342.8163757324219,
+        "bottom": 381.054931640625,
+        "clipped": false
+      }
+    ],
+    "signCount": 12,
+    "signOverlaps": [],
+    "overlaps": [],
+    "inView": true,
+    "clipped": []
+  },
+  "wheelBox": {
+    "dock": {
+      "top": 156,
+      "bottom": 207
+    },
+    "pillTop": 566,
+    "composerTop": 664,
+    "clipped": []
+  },
+  "live": {
+    "dock": {
+      "top": 171,
+      "bottom": 560
+    },
+    "pillTop": 566,
+    "composerTop": 664,
+    "clipped": []
+  },
+  "natal": {
+    "dock": {
+      "top": 171,
+      "bottom": 545
+    },
+    "pillTop": 566,
+    "composerTop": 664,
+    "clipped": []
+  },
+  "detail": {
+    "dock": {
+      "top": 171,
+      "bottom": 545
+    },
+    "pillTop": 566,
+    "composerTop": 664,
+    "clipped": []
+  },
+  "detailCounts": {
+    "houses": 12,
+    "transits": 8
+  },
+  "transits": {
+    "dock": {
+      "top": 156,
+      "bottom": 545
+    },
+    "pillTop": 566,
+    "composerTop": 664,
+    "clipped": []
+  },
+  "errors": []
+}
