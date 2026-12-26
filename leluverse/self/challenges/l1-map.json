@@ -28,7 +28,7 @@
   "acceptance": "l1-map.ts",
   "visual": [],
   "budget": {
-    "turns": 30,
+    "turns": 54,
     "minutes": 90,
     "attempts": 4
   },

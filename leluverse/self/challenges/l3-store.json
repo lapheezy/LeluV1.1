@@ -31,7 +31,7 @@
   "acceptance": "l3-store.ts",
   "visual": [],
   "budget": {
-    "turns": 24,
+    "turns": 43,
     "minutes": 90,
     "attempts": 4
   },

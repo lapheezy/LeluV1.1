@@ -24,7 +24,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readF
 import path from "node:path";
 import { createCloudReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
 import type { ChallengeCheck, ChallengePhase, ChallengePort, ChallengeSpec, TurnResult } from "../src/core/society/gauntlet/contract.ts";
-import { mayWrite, newReaches, parseActions, replaceOnce, type Action } from "../src/core/society/gauntlet/protocol.ts";
+import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce, TOOLS, type Action } from "../src/core/society/gauntlet/protocol.ts";
 import { withoutSecrets } from "./nodeAdapters.ts";
 
 const SPEC_DIR = "leluverse/self/challenges";
@@ -183,7 +183,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     // A file that does not even load fails without a reason in the report; the reason is in the comments.
     if (/error: 'test failed'/.test(out.join(" "))) out.push(...output.split("\n").filter((l) => /^#\s.*(Error|ERROR|does not provide|Cannot find|Expected|Unexpected)/.test(l)).slice(0, 6).map((l) => `  ${l.slice(2, 240)}`));
     const text = out.join("\n") || output.trim().split("\n").filter((l) => /error|cannot find|unexpected|stopped after/i.test(l)).slice(0, 12).join("\n") || output.trim().slice(-900);
-    return text.slice(0, 2400);
+    return text.replace(/\/\S*?\/work\//g, "").slice(0, 2400);
   }
   const test = async (cwd: string, files: string[], signal?: AbortSignal): Promise<Ran> =>
     run([...(await withoutNetwork()), "node_modules/.bin/tsx", "--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", "--test-reporter=tap", ...files], cwd, 120_000, signal);
@@ -331,37 +331,22 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       left -= body.length + 80;
       out.push(`--- ${v.path} (lines ${v.from}-${Math.min(v.to, all.length)} of ${all.length})\n${body}`);
     }
-    if (hidden.length) out.push(`(Not shown, no room: ${hidden.join(", ")}. About ${Math.round(room / 45)} lines fit at once: READ one part at a time.)`);
+    if (hidden.length) out.push(`(Not shown, no room: ${hidden.join(", ")}. Read one part at a time.)`);
     return out.join("\n");
   }
 
-  const PROTOCOL = `Answer with action blocks. Each starts on its own line with @@. Several per answer are allowed and save time.
-@@SEARCH pattern in src/some/folder      find lines (regular expression)
-@@READ src/some/file.ts 40-160           open lines of a file (about 150 fit at once, so read one or two parts per turn)
-@@WRITE src/new/file.ts                  the whole new file goes on the following lines
-@@APPEND src/new/file.ts                 more lines at the end of a file
-@@REPLACE src/existing/file.ts           change part of a file:
-<<<<<<<
-exact old lines
-=======
-new lines
->>>>>>>
-@@RUN tests/your.test.ts                 run a test you wrote
-@@RUN checks                             run every check, the reviewer's hidden test included
-@@NOTE what you must remember next turn  (you forget everything that is not in your notes)
-@@DONE summary                           when finished
-Write plain code after the action line, no \`\`\` fences. An answer holds about 170 lines of code: split larger files with APPEND.`;
+  const GUIDE = "Work through your tools; you may call several at once. Only what a tool reported has happened: thinking about a change does not make it. You see the result of your calls in the next turn, and you forget everything that is not in your notes, so note your plan first.";
 
   const RULES: Record<ChallengePhase, string> = {
-    investigate: `You are investigating. You cannot change files in this phase. Find the files that matter, read the important parts, then finish with @@DONE and a brief for the engineer: 1) how it works now, with file names and exact names of functions, props and constants, 2) your hypothesis of what must change, 3) the design, 4) the tasks in order, 5) the risks. At most 350 words.`,
-    build: `You are implementing. Work in small steps: write the code, write your own test file, run the checks, fix what fails, then @@DONE with a summary of what you built and why. Never claim something works before a check has shown it. Do not rewrite existing files: use REPLACE.`,
-    diagnose: `The attempt ended without passing. Do not change anything. Read what is needed, then @@DONE with the diagnosis: the root cause of the failure, and what to do differently in the next attempt. At most 150 words.`,
+    investigate: `You are investigating. You cannot change files in this phase. Find the files that matter, read the important parts, then finish with done and a brief for the engineer: 1) how it works now, with file names and exact names of functions, props and constants, 2) your hypothesis of what must change, 3) the design, 4) the tasks in order, 5) the risks. At most 350 words.`,
+    build: `You are implementing. Work in small steps: write the code, write your own test file, run the checks, fix what fails, then done with a summary of what you built and why. Never claim something works before a check has shown it. Do not rewrite existing files: use replace.`,
+    diagnose: `The attempt ended without passing. Do not change anything. Read what is needed, then done with the diagnosis: the root cause of the failure, and what to do differently in the next attempt. At most 150 words.`,
   };
 
   function compose(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, desk: Desk, ctx: { agent: string; brief: string; lessons: string[]; turnsLeft: number }, files: string[]): { system: string; prompt: string } {
     const cwd = work(spec.id, attempt);
     const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
-    const system = `You are ${ctx.agent}, an engineer in LÉLU, working on LÉLU's own TypeScript, React and three.js source. ${RULES[phase]}\n\n${PROTOCOL}`;
+    const system = `You are ${ctx.agent}, an engineer in LÉLU, working on LÉLU's own TypeScript, React and three.js source. ${RULES[phase]}\n\n${GUIDE}`;
     const notesFile = path.join(home(spec.id, attempt), "review.md");
     const fixed = [
       `# Challenge ${spec.id}: ${spec.title}`,
@@ -432,7 +417,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
         ? { did: `said it was finished; ${bad.map((c) => c.name).join(", ")} failed`, result: `Not finished yet.\n${bad.map((c) => `${c.name}: ${c.detail}`).join("\n")}` }
         : { did: "finished; every check passed", result: "", done: action.text };
     }
-    if (phase !== "build") return fail(action.kind.toUpperCase(), `nothing can be written in this phase. ${phase === "investigate" ? "Finish with @@DONE and the brief; the engineer writes the files" : "Finish with @@DONE and the diagnosis"}`);
+    if (phase !== "build") return fail(action.kind.toUpperCase(), `nothing can be written in this phase. ${phase === "investigate" ? "Finish with done and the brief; the engineer writes the files" : "Finish with done and the diagnosis"}`);
     if (action.kind === "run") {
       if (/\.test\.tsx?$/.test(action.target)) {
         if (!ownTests([action.target]).length || !existsSync(path.join(cwd, action.target))) return fail(`RUN ${action.target}`, "there is no such test");
@@ -470,7 +455,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
     return { did: `${action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines` };
   }
 
-  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean }> {
+  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
     if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
     const errors: string[] = [];
     let calls = 0;
@@ -483,13 +468,13 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", timeoutMs: lane.spare ? 60_000 : 90_000 });
-      if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
+      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", tools: phase === "build" ? TOOLS.change : TOOLS.look, timeoutMs: lane.spare ? 60_000 : 90_000 });
+      if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
-      if (/no usable text/.test(error)) calls += 1;
+      if (/no usable text|replied 400/.test(error)) calls += 1;
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
-      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text/.test(error) ? 1000 : lane.spare ? 600_000 : 45_000;
+      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 1000 : lane.spare ? 600_000 : 45_000;
       resting.set(key, Date.now() + Math.max(1000, wait));
     }
     const next = Math.min(...lanes.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
@@ -546,17 +531,18 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       const files = await changed(spec, attempt);
       const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
       const answer = await ask(system, prompt, phase, desk.turn);
-      desk.empty = answer.text ? 0 : (desk.empty ?? 0) + answer.calls;
-      if (!answer.text && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
-      if (!answer.text) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
-      const actions = parseActions(answer.text);
+      const spoke = !!answer.text || !!answer.toolCalls?.length;
+      desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;
+      if (!spoke && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
+      if (!spoke) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
+      const actions = answer.toolCalls?.length ? answer.toolCalls.map((c) => actionFromCall(c.name, c.arguments)) : parseActions(answer.text);
       const did: string[] = [];
       const results: string[] = [];
       let finished: string | null = null;
       desk.fresh = [];
       if (!actions.length) {
         did.push("answered without an action");
-        results.push("Your answer had no @@ action. Answer with action blocks.");
+        results.push("You called no tool, so nothing happened. Act through the tools.");
       }
       for (const action of actions.slice(0, 12)) {
         if (signal.aborted) break;
@@ -568,7 +554,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
           break;
         }
       }
-      if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with APPEND, in smaller pieces.");
+      if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       const looked = actions.every((a) => a.kind === "read" || a.kind === "search");
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
@@ -576,7 +562,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       desk.last = results.join("\n").slice(0, 3800);
       desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
       saveDesk(spec.id, attempt, phase, desk);
-      record(spec.id, attempt, { phase, turn: desk.turn, agent: ctx.agent, by: answer.by, tokens: answer.tokens, prompt: prompt.length, reply: answer.text, did, result: desk.last });
+      record(spec.id, attempt, { phase, turn: desk.turn, agent: ctx.agent, by: answer.by, tokens: answer.tokens, prompt: prompt.length, reply: answer.text, ...(answer.toolCalls ? { toolCalls: answer.toolCalls } : {}), did, result: desk.last });
       return { ok: true, by: answer.by, calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did, finished };
     },
 

@@ -30,7 +30,7 @@
   "acceptance": "l5-ideas.ts",
   "visual": [],
   "budget": {
-    "turns": 14,
+    "turns": 25,
     "minutes": 60,
     "attempts": 3
   },

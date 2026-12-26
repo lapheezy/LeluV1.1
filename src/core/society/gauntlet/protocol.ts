@@ -3,8 +3,10 @@
  *
  * A model answers in plain text with blocks that start with "@@". Code
  * travels as code, not inside JSON, because escaping is where small
- * models lose it. This module only reads such an answer and applies
- * replacements to text; it has no access to anything.
+ * models lose it. Models trained on function calls get the same actions
+ * as tools instead: given the text format, one of them acted out its work
+ * in private and then reported it as done. This module only reads such an
+ * answer and applies replacements to text; it has no access to anything.
  */
 
 export type Action =
@@ -61,6 +63,55 @@ export function parseActions(reply: string): Action[] {
     else if (name === "DONE") out.push({ kind: "done", text: `${arg}\n${text}`.trim() });
   }
   return out;
+}
+
+const tool = (name: string, description: string, properties: Record<string, string>, optional: string[] = []) => ({
+  type: "function" as const,
+  function: {
+    name,
+    description,
+    parameters: {
+      type: "object",
+      properties: Object.fromEntries(Object.entries(properties).map(([k, d]) => [k, { type: k === "from" || k === "to" ? "integer" : "string", description: d }])),
+      required: Object.keys(properties).filter((k) => !optional.includes(k)),
+    },
+  },
+});
+
+const LOOK = [
+  tool("search", "Find lines in the project with a regular expression.", { pattern: "regular expression", path: "folder or file, such as src/core/cosmos" }),
+  tool("read", "Open lines of a file. About 120 lines fit at once.", { path: "file", from: "first line", to: "last line" }, ["from", "to"]),
+  tool("note", "Remember something for your next turns. You forget everything that is not in a note.", { text: "what to remember" }),
+];
+const CHANGE = [
+  tool("write", "Create a file, or replace one you made. At most 130 lines; continue longer files with append.", { path: "file", content: "the whole content" }),
+  tool("append", "Add lines at the end of a file.", { path: "file", content: "the lines" }),
+  tool("replace", "Change one place in a file. The old text must be there exactly once.", { path: "file", old: "exact present lines, enough to be unique", new: "the lines that take their place" }),
+  tool("run", "Run one of your test files, or every check with the reviewer's hidden tests.", { target: 'a file such as tests/x.test.ts, or "checks"' }),
+];
+const DONE = tool("done", "Say that this phase is finished. Every check is run again when you do.", { summary: "what was found or built, and why" });
+export const TOOLS = { look: [...LOOK, DONE], change: [...LOOK, ...CHANGE, DONE] };
+
+/** The same action, asked for as a function call. */
+export function actionFromCall(name: string, raw: string): Action {
+  let args: Record<string, unknown>;
+  try {
+    args = JSON.parse(raw || "{}") as Record<string, unknown>;
+  } catch {
+    return { kind: "bad", text: `the arguments of ${name} were not valid JSON, probably cut off: make it shorter` };
+  }
+  const text = (k: string): string => (typeof args[k] === "string" ? (args[k] as string) : "");
+  const number = (k: string): number | null => (Number.isFinite(Number(args[k])) && args[k] !== null && args[k] !== "" ? Math.max(1, Math.floor(Number(args[k]))) : null);
+  const path = trimPath(text("path"));
+  const content = text("content").trim() ? `${text("content").replace(/\r/g, "").replace(/\s+$/, "")}\n` : "";
+  if (name === "note") return { kind: "note", text: text("text") };
+  if (name === "search") return text("pattern") ? { kind: "search", pattern: text("pattern"), path: path || "src" } : { kind: "bad", text: "search needs a pattern" };
+  if (name === "read") return path ? { kind: "read", path, from: number("from") ?? 1, to: number("to") } : { kind: "bad", text: "read needs a path" };
+  if (name === "write" || name === "append") return path && content ? { kind: name, path, content } : { kind: "bad", text: `${name} needs a path and content` };
+  if (name === "replace") return path && text("old") ? { kind: "replace", path, pairs: [{ old: text("old"), next: text("new") }] } : { kind: "bad", text: "replace needs a path, the old text and the new" };
+  if (name === "run") return { kind: "run", target: trimPath(text("target")) || "checks" };
+  if (name === "done") return { kind: "done", text: text("summary") };
+  return { kind: "bad", text: `there is no tool called ${name}` };
 }
 
 const lines = (s: string): string[] => s.replace(/\n$/, "").split("\n");

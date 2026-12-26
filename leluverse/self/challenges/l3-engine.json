@@ -30,7 +30,7 @@
   "acceptance": "l3-engine.ts",
   "visual": [],
   "budget": {
-    "turns": 28,
+    "turns": 50,
     "minutes": 90,
     "attempts": 4
   },

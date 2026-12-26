@@ -10,7 +10,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
-import { mayWrite, newReaches, parseActions, replaceOnce } from "../src/core/society/gauntlet/protocol.ts";
+import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce } from "../src/core/society/gauntlet/protocol.ts";
 import { directoryOf, runUntil, storageAt, storageDir } from "./support/society.ts";
 import { SocietyRuntime } from "../src/core/society/SocietyRuntime.ts";
 import { challengeDetail, societyView } from "../src/core/society/view.ts";
@@ -61,6 +61,12 @@ test("the answer format survives what models do to it", () => {
   assert.ok(replaceOnce("  a\n  b\n", "a\nb\n", "c\n").ok, "indentation may differ");
   assert.equal(replaceOnce("a\na\n", "a\n", "b\n").ok, false, "two places is not one");
   assert.equal(replaceOnce("x = 1\n", "x = 1", "x = '$&'").content, "x = '$&'\n", "nothing in the new text is special");
+});
+
+test("the same actions arrive as function calls", () => {
+  assert.deepEqual(actionFromCall("read", '{"path":"./src/a.ts","from":"3"}'), { kind: "read", path: "src/a.ts", from: 3, to: null });
+  assert.deepEqual(actionFromCall("replace", '{"path":"src/a.ts","old":"a","new":""}'), { kind: "replace", path: "src/a.ts", pairs: [{ old: "a", next: "" }] });
+  for (const [name, args] of [["write", '{"path":"src/a.ts","content":"const a'], ["write", '{"path":"src/a.ts"}'], ["deploy", "{}"]]) assert.equal(actionFromCall(name, args).kind, "bad", name);
 });
 
 test("nothing outside the challenge can be written or reached for", () => {

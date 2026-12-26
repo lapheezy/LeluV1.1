@@ -28,7 +28,7 @@
   "acceptance": "l2-sectors.ts",
   "visual": [],
   "budget": {
-    "turns": 22,
+    "turns": 39,
     "minutes": 90,
     "attempts": 4
   },
