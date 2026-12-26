@@ -188,11 +188,21 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   const test = async (cwd: string, files: string[], signal?: AbortSignal): Promise<Ran> =>
     run([...(await withoutNetwork()), "node_modules/.bin/tsx", "--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", "--test-reporter=tap", ...files], cwd, 120_000, signal);
 
+  /** The lines an error points at, as an editor would show them. */
+  function around(cwd: string, error: string): string {
+    const m = /^(\S+?)\((\d+),\d+\)/.exec(error);
+    if (!m || !existsSync(path.join(cwd, m[1]))) return "";
+    const all = readFileSync(path.join(cwd, m[1]), "utf8").split("\n");
+    const at = Number(m[2]);
+    return all.slice(Math.max(0, at - 6), at + 2).map((l, i) => `\n  ${Math.max(0, at - 6) + i + 1}${Math.max(0, at - 6) + i + 1 === at ? " >" : "  "} ${l.slice(0, 140)}`).join("");
+  }
+
   async function typecheck(cwd: string, files: string[], signal?: AbortSignal): Promise<ChallengeCheck> {
     const r = await run(["npx", "tsc", "-p", "tsconfig.app.json", "--noEmit", "--pretty", "false", "--incremental", "--tsBuildInfoFile", path.join(cwd, "..", "typecheck.tsbuildinfo")], cwd, 240_000, signal);
     const errors = r.output.split("\n").filter((l) => /error TS/.test(l));
     const own = errors.filter((l) => files.some((f) => l.startsWith(f)));
-    return { name: "Typecheck", ok: r.code === 0, detail: r.code === 0 ? "no errors" : `${errors.length} errors\n${[...own, ...errors.filter((l) => !own.includes(l))].slice(0, 10).join("\n")}`.slice(0, 2200), ms: r.ms };
+    const shown = [...own, ...errors.filter((l) => !own.includes(l))].slice(0, 10).map((l, i) => `${l}${i < 3 ? around(cwd, l) : ""}`);
+    return { name: "Typecheck", ok: r.code === 0, detail: r.code === 0 ? "no errors" : `${errors.length} errors\n${shown.join("\n")}`.slice(0, 2200), ms: r.ms };
   }
   async function testCheck(cwd: string, name: string, files: string[], signal?: AbortSignal): Promise<ChallengeCheck> {
     const r = await test(cwd, files, signal);
@@ -289,7 +299,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     }
     // Files whose own name matches are usually the ones that matter.
     const order = [...hits].sort(([a, x], [b, y]) => Number(re.test(path.basename(b))) - Number(re.test(path.basename(a))) || y.length - x.length || a.localeCompare(b));
-    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches. Write one pattern, then the word in, then a folder.";
+    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches.";
   }
 
   /** What a file defines, and where: enough to find the right part, or to name it exactly. */
@@ -537,7 +547,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (!spoke) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
       const actions = answer.toolCalls?.length ? answer.toolCalls.map((c) => actionFromCall(c.name, c.arguments)) : parseActions(answer.text);
       // Reporting the work in plain words is saying that it is done. Every check is run again on that, as always.
-      if (phase === "build" && !actions.length && !answer.cut && answer.text.trim().length > 40 && desk.history.slice(-2).some((h) => h.includes("Acceptance passed"))) actions.push({ kind: "done", text: answer.text.trim() });
+      if (!actions.length && !answer.cut && answer.text.trim().length > 40 && (phase !== "build" || desk.history.slice(-2).some((h) => h.includes("Acceptance passed")))) actions.push({ kind: "done", text: answer.text.trim() });
       const did: string[] = [];
       const results: string[] = [];
       let finished: string | null = null;

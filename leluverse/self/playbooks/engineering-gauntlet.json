@@ -1,0 +1,24 @@
+{
+  "id": "engineering-gauntlet",
+  "title": "See and judge the engineering challenges",
+  "why": "Your agents build parts of the Cosmos themselves, each in its own branch and copy of the project. This shows where every challenge stands and what each turn did. It needs the server running and LELU_ENGINEER_TOKEN set. It only reads: accepting, returning or authorising work belongs to a reviewer outside your society and is not a step here.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "status",
+      "title": "Every challenge, its attempts and who worked on it",
+      "kind": "tsx",
+      "script": "scripts/gauntlet.ts",
+      "args": ["status"],
+      "why": "Shows today's free-model calls against the limit, and which challenge is worked on, waits for review or could not be solved."
+    },
+    {
+      "id": "read-one",
+      "title": "One challenge turn by turn",
+      "kind": "tsx",
+      "script": "scripts/gauntlet.ts",
+      "args": ["show", "l3-kinematics"],
+      "why": "The first one you solved. Read how a wrong rotation was found by a failing check and repaired; replace the id to read another."
+    }
+  ]
+}

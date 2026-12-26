@@ -1,0 +1,33 @@
+{
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "setBy": "Claude",
+  "level": 6,
+  "id": "l6-frames",
+  "title": "See what changed in a picture",
+  "objective": "Write src/core/cosmos/visual/compareFrames.ts, pure functions with which you can compare two pictures of the Cosmos before and after a change. A picture is interface Frame { width: number; height: number; data: Uint8ClampedArray | Uint8Array } with four bytes (red, green, blue, alpha) for each pixel. Export:\n- compareFrames(before, after, options?: { tolerance?: number; ignore?: Box[] }): FrameDifference. tolerance (default 12) is the largest difference of any colour channel that still counts as the same; alpha is ignored. Pixels inside an ignore box are skipped and not counted at all.\n- interface Box { x: number; y: number; width: number; height: number }\n- interface FrameDifference { same: boolean; changed: number; compared: number; ratio: number; box: Box | null; regions: Box[]; largest: number; reason: string }. changed and compared count pixels, ratio is changed / compared (0 when nothing was compared), box is the smallest box around all changed pixels, largest the biggest channel difference found in compared pixels. regions are the changed areas as separate boxes, biggest area first: divide the picture into cells of 16 x 16 pixels, join cells with changes that touch each other (also diagonally), and give for every such group the smallest box around its changed pixels. Pictures of different size, or data that is too short, are not compared: same false, compared 0, box null, and reason says why. Otherwise reason is one readable sentence.\n- verdict(difference, allowed = 0.001): \"unchanged\" | \"small change\" | \"changed\": unchanged without any changed pixel, small change up to and including the allowed ratio, else changed. Pictures that could not be compared are \"changed\".\nA picture of 1920 x 1080 must take less than half a second.",
+  "initialState": "Before and after pictures can only be compared by eye.",
+  "expectedOutcome": "Every later visual change can be measured, and unwanted ones found.",
+  "constraints": [
+    "No imports, no DOM.",
+    "Loops over pixels, without an object or array per pixel."
+  ],
+  "needs": [
+    "l4-bodies"
+  ],
+  "writes": [
+    "src/core/cosmos/visual/compareFrames.ts",
+    "tests/compare-frames.test.ts"
+  ],
+  "startAt": [],
+  "regression": [],
+  "acceptance": "l6-frames.ts",
+  "budget": {
+    "turns": 36,
+    "minutes": 90,
+    "attempts": 4
+  }
+}

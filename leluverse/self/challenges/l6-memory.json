@@ -1,0 +1,41 @@
+{
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "setBy": "Claude",
+  "level": 6,
+  "id": "l6-memory",
+  "title": "Pathways that do not leak, and follow the Core",
+  "objective": "AuroraPathwayMesh in CosmosLayer.tsx builds a new Float32Array and a new buffer attribute every time React renders it, and the cosmos re-renders again and again. three.js frees only the attribute a geometry has at the end, so every earlier buffer stays in the graphics memory. It also draws to the place where the Core used to be when the Core has flown away.\n1) Write src/app/scene/genesis/cosmos/AuroraPathway.tsx, default export AuroraPathwayMesh({ pathway, entities, store = motionStore() }), which looks exactly like the old one (colours, opacity, blending, particle, the 25 units of depth), but\n- names its outer group `pathway:${pathway.id}`, its line `pathway-line` and the travelling particle group `pathway-particle`,\n- creates geometry, Float32Array and attribute once (useMemo with no dependencies on the data), writes the two end points into the same array only when one of them really changed, and then sets needsUpdate; it frees geometry on unmount. The line has frustumCulled = false.\n- adds, for an end whose entity id is \"lelu-core\", the way the body \"core\" has gone: store.engine.get(\"core\") position minus home, when that body exists. This is read in useFrame, for the line and for the particle.\n2) Remove the old function from CosmosLayer.tsx, import the new file there, and change nothing else.",
+  "initialState": "Graphics memory grows as long as the Cosmos is open.",
+  "expectedOutcome": "One buffer per pathway for ever, and pathways that stay tied to a moving Core.",
+  "constraints": [
+    "Read the old function completely before you write the new one.",
+    "Scene tests use tests/support/fiberStage.tsx and end in .test.tsx."
+  ],
+  "needs": [
+    "l4-bodies"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/AuroraPathway.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/aurora-pathway.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/app/scene/genesis/cosmos/CosmosTypes.ts",
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [
+    "tests/motion-body.test.tsx"
+  ],
+  "acceptance": "l6-memory.tsx",
+  "budget": {
+    "turns": 45,
+    "minutes": 90,
+    "attempts": 4
+  }
+}
