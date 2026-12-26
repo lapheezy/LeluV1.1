@@ -59,12 +59,10 @@ const WRITER: Lane = { provider: "groq", model: "openai/gpt-oss-120b" };
 const SECOND: Lane = { provider: "groq", model: "openai/gpt-oss-20b" };
 /** Careful, but at most 1,000 tokens of answer a minute: enough to read, and to repair a few lines. */
 const BRIEF: Lane = { provider: "groq", model: "qwen/qwen3.8-27b", readerOnly: true };
-/** Answer small questions in seconds; measured unable to finish a whole module in 100 seconds. */
-const QUICK: Lane[] = [{ provider: "openrouter", model: "particle-ai/particle-1:free" }, { provider: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free" }];
-/** Slow, or mostly refusing. */
-const SPARE: Lane[] = [{ provider: "openrouter", model: "nvidia/nemotron-3.5-lightning:free", spare: true }, { provider: "openrouter", model: "z-ai/glm-5.3:free", spare: true }];
+/** Read whole files, but take up to a minute for a step and seldom change anything: measured, so they only stand in. */
+const RESERVE: Lane[] = ["particle-ai/particle-1:free", "prime-intellect/intellect-4:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"].map((model) => ({ provider: "openrouter" as const, model, spare: true }));
 /** Looking and explaining spares the strong model's daily budget for writing. */
-const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" || stuck ? [...QUICK, BRIEF, SECOND, WRITER, ...SPARE] : repair ? [WRITER, BRIEF, ...QUICK, SECOND, ...SPARE] : [WRITER, SECOND, ...SPARE]);
+const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" ? [BRIEF, SECOND, WRITER, ...RESERVE] : repair && !stuck ? [WRITER, BRIEF, SECOND, ...RESERVE] : [WRITER, SECOND, ...(repair ? [BRIEF] : []), ...RESERVE]);
 
 interface Desk {
   notes: string;
@@ -102,7 +100,7 @@ export interface GauntletOptions {
   root: string;
   directory: string;
   /** For tests: answers instead of a model. */
-  reason?: (request: { system: string; prompt: string; phase: ChallengePhase; turn: number }) => Promise<string>;
+  reason?: (request: { system: string; prompt: string; phase: ChallengePhase; turn: number }) => Promise<string | Array<{ name: string; arguments: string }>>;
 }
 
 export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
@@ -589,11 +587,34 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     mkdirSync(path.dirname(full), { recursive: true });
     const whole = /\.tsx?$/.test(file) && (action.kind === "lines" || action.kind === "replace") && !(await syntax(cwd, file, signal));
     writeFileSync(full, after);
+    let moved = "";
     if (whole) {
-      const now = await syntax(cwd, file, signal);
+      let now = await syntax(cwd, file, signal);
+      // The right block with a miscounted range: take the nearest range that begins and ends with the same lines and leaves the file whole.
+      if (now && action.kind === "lines") {
+        const old = before.split("\n");
+        const put = action.content.replace(/\n+$/, "").split("\n");
+        const like = (n: number, line: string) => old[n - 1]?.trim() === line.trim();
+        const tries: Array<[number, number]> = [];
+        for (let from = Math.max(1, action.from - 3); from <= action.from + 3; from += 1)
+          for (let to = Math.max(from, action.to - 6); to <= Math.min(old.length, action.to + 25); to += 1)
+            if (like(from, put[0]) && like(to, put[put.length - 1]) && (from !== action.from || to !== action.to)) tries.push([from, to]);
+        const off = ([a, b]: [number, number]) => Math.abs(a - action.from) + Math.abs(b - action.to);
+        for (const [from, to] of tries.sort((a, b) => off(a) - off(b)).slice(0, 6)) {
+          const next = [...old.slice(0, from - 1), ...put, ...old.slice(to)].join("\n");
+          writeFileSync(full, next);
+          if (await syntax(cwd, file, signal)) continue;
+          after = next;
+          now = "";
+          moved = `. Your block fits lines ${from}-${to}, not ${action.from}-${action.to}, and was put there`;
+          break;
+        }
+      }
       if (now) {
         writeFileSync(full, before);
-        return fail(`${verb === "LINES" ? "EDIT" : verb} ${file}`, `the file could be read before this edit and not after it, so it was not saved. Include whole blocks with their closing braces${now.replace(". It cannot be read as code yet:", ". What broke:")}`);
+        // Most such edits are off by a line or two: show exactly what stands there.
+        const spot = action.kind === "lines" ? `\nThe file as it is, lines ${Math.max(1, action.from - 4)} to ${action.to + 4}; you replaced ${action.from}-${action.to}:\n${before.split("\n").slice(Math.max(0, action.from - 5), action.to + 4).map((l, i) => `${Math.max(1, action.from - 4) + i} ${l}`).join("\n").slice(0, 2400)}` : "";
+        return fail(`${verb === "LINES" ? "EDIT" : verb} ${file}`, `the file could be read before this edit and not after it, so it was not saved. Include whole blocks with their closing braces${now.replace(". It cannot be read as code yet:", ". What broke:")}${spot}`);
       }
     }
     if (action.kind === "undo") rmSync(kept, { force: true });
@@ -605,11 +626,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     desk.touched = true;
     const broken = /\.tsx?$/.test(file) ? await syntax(cwd, file, signal) : "";
     desk.open = [...desk.open.filter((v) => v.path !== file), action.kind === "lines" ? { path: file, from: Math.max(1, action.from - 40), to: action.from + action.content.split("\n").length + 60 } : { path: file, from: 1, to: 400 }].slice(-5);
-    return { did: `${action.kind === "undo" ? "took back the last change to" : action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${broken}` };
+    return { did: `${action.kind === "undo" ? "took back the last change to" : action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${moved}${broken}` };
   }
 
   async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, must = false, plain = false, repair = false, wide = prompt, stuck = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
-    if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
+    if (options.reason) {
+      const said = await options.reason({ system, prompt, phase, turn: turnNo });
+      return { ...(typeof said === "string" ? { text: said } : { text: "", toolCalls: said }), by: "test", calls: 1, tokens: 0 };
+    }
     const errors: string[] = [];
     let calls = 0;
     const lanes = lanesFor(phase, repair, stuck);
@@ -621,8 +645,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", ...(plain ? {} : { tools: phase === "build" ? TOOLS.change : TOOLS.look, toolsRequired: must }), timeoutMs: lane.spare ? 150_000 : 60_000 });
-      if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
+      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && lane.provider === "openrouter" ? TOOLS.change.filter((t) => !/^(read|search)$/.test(t.function.name)) : TOOLS.change, toolsRequired: must || (stuck && lane.provider === "openrouter") }), timeoutMs: lane.spare ? 150_000 : 60_000 });
+      if (answer.ok) return { ...(errors.length ? { error: errors.join(" | ") } : {}), text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
       if (/no usable text|replied 400/.test(error)) calls += 1;
@@ -766,7 +790,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       desk.last = results.join("\n").slice(0, 3800);
       desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
       saveDesk(spec.id, attempt, phase, desk);
-      record(spec.id, attempt, { phase, turn: desk.turn, agent: ctx.agent, by: answer.by, tokens: answer.tokens, prompt: prompt.length, reply: answer.text, ...(answer.toolCalls ? { toolCalls: answer.toolCalls } : {}), did, result: desk.last });
+      record(spec.id, attempt, { ...(answer.error ? { before: answer.error.slice(0, 400) } : {}), phase, turn: desk.turn, agent: ctx.agent, by: answer.by, tokens: answer.tokens, prompt: prompt.length, reply: answer.text, ...(answer.toolCalls ? { toolCalls: answer.toolCalls } : {}), did, result: desk.last });
       return { ok: true, by: answer.by, calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did, finished };
     },
 

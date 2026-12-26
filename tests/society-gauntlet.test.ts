@@ -178,3 +178,27 @@ test("a new server continues from what the repository remembers", async () => {
   assert.equal(seen.spec.title, SPEC.title, "the rules come from the challenge, not from the memory of it");
   runtime.stop();
 });
+
+test("a block with a miscounted range lands where it belongs, and one that fits nowhere is not saved", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const file = 'export function add(a: number, b: number): number {\n  if (a) {\n    return a;\n  }\n  return b;\n}\nexport const last = 1;\n';
+  const edit = (from: number, to: number, content: string) => [{ name: "edit_lines", arguments: JSON.stringify({ path: "src/add.ts", from, to, content }) }];
+  const answers = [
+    `@@WRITE src/add.ts\n${file}`,
+    edit(2, 3, "  if (a) {\n    return a + b;\n  }"),
+    edit(2, 2, "  while (a) {"),
+  ];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => answers[turn] ?? "@@NOTE x" });
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  const now = () => readFileSync(path.join(dir, "t-add/a1/work/src/add.ts"), "utf8");
+  await turn();
+  await turn();
+  assert.equal(now(), file.replace("return a;", "return a + b;"));
+  const before = now();
+  const refused = await turn();
+  assert.equal(now(), before);
+  assert.match(refused.did.join(" "), /refused/);
+});
