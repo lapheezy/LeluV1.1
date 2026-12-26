@@ -1,0 +1,426 @@
+{
+  "base": "http://127.0.0.1:5173/",
+  "at": "2026-12-26T14:15:02.310Z",
+  "devices": [
+    "Pixel 7",
+    "Galaxy S9+",
+    "iPhone 15"
+  ],
+  "failures": 0,
+  "results": [
+    {
+      "scope": "pixel-7",
+      "name": "Infinite Chat opens the strip with her conversation as page 1",
+      "ok": true,
+      "note": "[\"New chat — page 1 of 1\"]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "＋ opens windows without leaving the strip; each is a page",
+      "ok": true,
+      "note": "browser:true settings:true projects:true memory:true → [\"New chat — page 1 of 5\",\"Browser — page 2 of 5\",\"Settings — page 3 of 5\",\"Projects — page 4 of 5\",\"Memory — page 5 of 5\"]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "every page is the full screen width",
+      "ok": true,
+      "note": "412,412,412,412,412 vs 412"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "one bar is the only header; the strip runs to the bottom",
+      "ok": true,
+      "note": "{\"vw\":412,\"pages\":[412,412,412,412,412],\"barH\":49,\"stripTop\":49,\"stripBottom\":839,\"vh\":839,\"bottomOwner\":\"strip\"}"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "nothing covers the bottom of a page",
+      "ok": true,
+      "note": "strip"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "each swipe lands exactly on the next page",
+      "ok": true,
+      "note": "1:Browser → 2:Settings → 3:Projects → 4:Memory"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "the bar's tab follows the page",
+      "ok": true,
+      "note": "1:Browser | 2:Settings | 3:Projects | 4:Memory"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "frame time during swipes (software rendering, SwiftShader)",
+      "ok": true,
+      "note": "p50 17 ms, p95 150 ms over 218 frames"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "swiping back returns one page",
+      "ok": true,
+      "note": "idx 3"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "tapping a tab goes to its page",
+      "ok": true,
+      "note": "2: Settings — page 3 of 5"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "sent LÉLU a message and swiped away while she answered",
+      "ok": true,
+      "note": "typed true, away on page 3"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "back on her page: the same conversation window, not reloaded",
+      "ok": true,
+      "note": "true"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "her reply arrived while you were on another page",
+      "ok": true,
+      "note": "0 → 1 replies · question in thread: true"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "◫ puts two windows side by side on one page",
+      "ok": true,
+      "note": "[\"browser\",\"settings\"]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "dragging the divider gives the left side more room (≈70/30)",
+      "ok": true,
+      "note": "[279,119]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "…and back the other way (≈30/70)",
+      "ok": true,
+      "note": "[119,279]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "after a reload: the same pages in the same order",
+      "ok": true,
+      "note": "[\"Tell me, in a few sentences, what th — page 1 of 4\",\"Browser + Settings — side by side, page 2 of 4\",\"Projects — page 3 of 4\",\"Memory — page 4 of 4\"] ⇒ [\"Tell me, in a few sentences, what th — page 1 of 4\",\"Browser + Settings — side by side, page 2 of 4\",\"Projects — page 3 of 4\",\"Memory — page 4 of 4\"]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "after a reload: the same page on screen, still side by side",
+      "ok": true,
+      "note": "idx 1 ⇒ 1, panes [\"browser\",\"settings\"]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "dragging the divider over the edge gives the left window the whole page",
+      "ok": true,
+      "note": "[412] → [\"browser\"]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "the preview zooms out to every page, live",
+      "ok": true,
+      "note": "{\"on\":true,\"picks\":5}"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "tapping a page in the preview opens it",
+      "ok": true,
+      "note": "4: Memory — page 5 of 5"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "Infinite Scroll keeps the strip; the windows stay open",
+      "ok": true,
+      "note": "[\"Tell me, in a few sentences, what th — page 1 of 5\",\"Browser — page 2 of 5\",\"Settings — page 3 of 5\",\"Projects — page 4 of 5\",\"Memory — page 5 of 5\"]"
+    },
+    {
+      "scope": "pixel-7",
+      "name": "no page errors",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "Infinite Chat opens the strip with her conversation as page 1",
+      "ok": true,
+      "note": "[\"New chat — page 1 of 1\"]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "＋ opens windows without leaving the strip; each is a page",
+      "ok": true,
+      "note": "browser:true settings:true projects:true memory:true → [\"New chat — page 1 of 5\",\"Browser — page 2 of 5\",\"Settings — page 3 of 5\",\"Projects — page 4 of 5\",\"Memory — page 5 of 5\"]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "every page is the full screen width",
+      "ok": true,
+      "note": "320,320,320,320,320 vs 320"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "one bar is the only header; the strip runs to the bottom",
+      "ok": true,
+      "note": "{\"vw\":320,\"pages\":[320,320,320,320,320],\"barH\":49,\"stripTop\":49,\"stripBottom\":658,\"vh\":658,\"bottomOwner\":\"strip\"}"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "nothing covers the bottom of a page",
+      "ok": true,
+      "note": "strip"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "each swipe lands exactly on the next page",
+      "ok": true,
+      "note": "1:Browser → 2:Settings → 3:Projects → 4:Memory"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "the bar's tab follows the page",
+      "ok": true,
+      "note": "1:Browser | 2:Settings | 3:Projects | 4:Memory"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "frame time during swipes (software rendering, SwiftShader)",
+      "ok": true,
+      "note": "p50 17 ms, p95 50 ms over 278 frames"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "swiping back returns one page",
+      "ok": true,
+      "note": "idx 3"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "tapping a tab goes to its page",
+      "ok": true,
+      "note": "2: Settings — page 3 of 5"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "sent LÉLU a message and swiped away while she answered",
+      "ok": true,
+      "note": "typed true, away on page 3"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "back on her page: the same conversation window, not reloaded",
+      "ok": true,
+      "note": "true"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "her reply arrived while you were on another page",
+      "ok": true,
+      "note": "0 → 1 replies · question in thread: true"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "◫ puts two windows side by side on one page",
+      "ok": true,
+      "note": "[\"browser\",\"settings\"]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "dragging the divider gives the left side more room (≈70/30)",
+      "ok": true,
+      "note": "[214,92]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "…and back the other way (≈30/70)",
+      "ok": true,
+      "note": "[92,214]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "after a reload: the same pages in the same order",
+      "ok": true,
+      "note": "[\"Tell me, in a few sentences, what th — page 1 of 4\",\"Browser + Settings — side by side, page 2 of 4\",\"Projects — page 3 of 4\",\"Memory — page 4 of 4\"] ⇒ [\"Tell me, in a few sentences, what th — page 1 of 4\",\"Browser + Settings — side by side, page 2 of 4\",\"Projects — page 3 of 4\",\"Memory — page 4 of 4\"]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "after a reload: the same page on screen, still side by side",
+      "ok": true,
+      "note": "idx 1 ⇒ 1, panes [\"browser\",\"settings\"]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "dragging the divider over the edge gives the left window the whole page",
+      "ok": true,
+      "note": "[320] → [\"browser\"]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "the preview zooms out to every page, live",
+      "ok": true,
+      "note": "{\"on\":true,\"picks\":5}"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "tapping a page in the preview opens it",
+      "ok": true,
+      "note": "4: Memory — page 5 of 5"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "Infinite Scroll keeps the strip; the windows stay open",
+      "ok": true,
+      "note": "[\"Tell me, in a few sentences, what th — page 1 of 5\",\"Browser — page 2 of 5\",\"Settings — page 3 of 5\",\"Projects — page 4 of 5\",\"Memory — page 5 of 5\"]"
+    },
+    {
+      "scope": "galaxy-s9",
+      "name": "no page errors",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "scope": "iphone-15",
+      "name": "Infinite Chat opens the strip with her conversation as page 1",
+      "ok": true,
+      "note": "[\"New chat — page 1 of 1\"]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "＋ opens windows without leaving the strip; each is a page",
+      "ok": true,
+      "note": "browser:true settings:true projects:true memory:true → [\"New chat — page 1 of 5\",\"Browser — page 2 of 5\",\"Settings — page 3 of 5\",\"Projects — page 4 of 5\",\"Memory — page 5 of 5\"]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "every page is the full screen width",
+      "ok": true,
+      "note": "393,393,393,393,393 vs 393"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "one bar is the only header; the strip runs to the bottom",
+      "ok": true,
+      "note": "{\"vw\":393,\"pages\":[393,393,393,393,393],\"barH\":49,\"stripTop\":49,\"stripBottom\":659,\"vh\":659,\"bottomOwner\":\"strip\"}"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "nothing covers the bottom of a page",
+      "ok": true,
+      "note": "strip"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "each swipe lands exactly on the next page",
+      "ok": true,
+      "note": "1:Browser → 2:Settings → 3:Projects → 4:Memory"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "the bar's tab follows the page",
+      "ok": true,
+      "note": "1:Browser | 2:Settings | 3:Projects | 4:Memory"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "frame time during swipes (software rendering, SwiftShader)",
+      "ok": true,
+      "note": "p50 17 ms, p95 83 ms over 231 frames"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "swiping back returns one page",
+      "ok": true,
+      "note": "idx 3"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "tapping a tab goes to its page",
+      "ok": true,
+      "note": "2: Settings — page 3 of 5"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "sent LÉLU a message and swiped away while she answered",
+      "ok": true,
+      "note": "typed true, away on page 3"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "back on her page: the same conversation window, not reloaded",
+      "ok": true,
+      "note": "true"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "her reply arrived while you were on another page",
+      "ok": true,
+      "note": "0 → 1 replies · question in thread: true"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "◫ puts two windows side by side on one page",
+      "ok": true,
+      "note": "[\"browser\",\"settings\"]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "dragging the divider gives the left side more room (≈70/30)",
+      "ok": true,
+      "note": "[265,114]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "…and back the other way (≈30/70)",
+      "ok": true,
+      "note": "[114,265]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "after a reload: the same pages in the same order",
+      "ok": true,
+      "note": "[\"Tell me, in a few sentences, what th — page 1 of 4\",\"Browser + Settings — side by side, page 2 of 4\",\"Projects — page 3 of 4\",\"Memory — page 4 of 4\"] ⇒ [\"Tell me, in a few sentences, what th — page 1 of 4\",\"Browser + Settings — side by side, page 2 of 4\",\"Projects — page 3 of 4\",\"Memory — page 4 of 4\"]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "after a reload: the same page on screen, still side by side",
+      "ok": true,
+      "note": "idx 1 ⇒ 1, panes [\"browser\",\"settings\"]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "dragging the divider over the edge gives the left window the whole page",
+      "ok": true,
+      "note": "[393] → [\"browser\"]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "the preview zooms out to every page, live",
+      "ok": true,
+      "note": "{\"on\":true,\"picks\":5}"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "tapping a page in the preview opens it",
+      "ok": true,
+      "note": "4: Memory — page 5 of 5"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "Infinite Scroll keeps the strip; the windows stay open",
+      "ok": true,
+      "note": "[\"Tell me, in a few sentences, what th — page 1 of 5\",\"Browser — page 2 of 5\",\"Settings — page 3 of 5\",\"Projects — page 4 of 5\",\"Memory — page 5 of 5\"]"
+    },
+    {
+      "scope": "iphone-15",
+      "name": "no page errors",
+      "ok": true,
+      "note": ""
+    }
+  ]
+}
