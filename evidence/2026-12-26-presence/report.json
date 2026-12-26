@@ -1,0 +1,334 @@
+{
+ "at": "2026-12-26T19:18:32.876Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "note": "Merged from separate runs on the same code: desk, talk, attention with phone, perf. desk was rerun after two fixed waits in the checker proved too short.",
+ "passed": 54,
+ "failed": 0,
+ "results": [
+  {
+   "test": "A",
+   "name": "she recognises the return and what is open",
+   "ok": true,
+   "note": "I finished what you asked for: “Compare spring and ease-out for the window glide.” Ease-out lands sooner and does not overshoot. You also asked me yesterday: “How should the stars react when I open a workspace?” I still owe you an answer."
+  },
+  {
+   "test": "B",
+   "name": "the greeting uses what really finished",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "C",
+   "name": "work you put in outranks the newest passing chat",
+   "ok": true,
+   "note": "work:t1 54.9 (finished since you were last here, recent) | c-cosmos 52 (your last message was not answered) | c-bird 47.5 (she asked you something, recent, a passing exchange) | c-trip 46.3 (you said you would come back to it, older)"
+  },
+  {
+   "test": "C",
+   "name": "a finished chat is not listed as unfinished",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "H",
+   "name": "her body shows she is offering something",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "M",
+   "name": "nothing was written into any of your conversations",
+   "ok": true,
+   "note": "12 messages"
+  },
+  {
+   "test": "F",
+   "name": "with a window in front she speaks over the workspace, not behind it",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "F",
+   "name": "the chat came forward and the browser stayed open",
+   "ok": true,
+   "note": "[{\"id\":\"browser\",\"x\":937,\"y\":64,\"w\":489,\"h\":690},{\"id\":\"chat:c-cosmos\",\"x\":96,\"y\":64,\"w\":831,\"h\":690}]"
+  },
+  {
+   "test": "F",
+   "name": "the browser gave way instead of being covered",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "M",
+   "name": "what is on screen is no longer announced",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "F",
+   "name": "one tap puts the room back",
+   "ok": true,
+   "note": "[{\"id\":\"browser\",\"x\":170,\"y\":64,\"w\":1182,\"h\":690}] → [{\"id\":\"browser\",\"x\":170,\"y\":64,\"w\":1182,\"h\":690}]"
+  },
+  {
+   "test": "E",
+   "name": "the window fades, rises and grows in together; it does not pop",
+   "ok": true,
+   "note": "at 70 ms opacity 0.69, matrix(0.989013, 0, 0, 0.989013, 0, 6.90624); settled 1, none"
+  },
+  {
+   "test": "E",
+   "name": "it takes input while arriving",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "F",
+   "name": "she stands clear of what you are reading",
+   "ok": true,
+   "note": "0 messages covered"
+  },
+  {
+   "test": "M",
+   "name": "a reload does not greet again",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "K",
+   "name": "both open windows came back after the restart",
+   "ok": true,
+   "note": "browser chat:c-bird"
+  },
+  {
+   "test": "H",
+   "name": "while you type she is listening",
+   "ok": true,
+   "note": "LISTENING"
+  },
+  {
+   "test": "ONE",
+   "name": "windows: the conversation you named is beside this one",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-pasta\",\"x\":766,\"y\":64,\"w\":660,\"h\":690},{\"id\":\"chat:c-cosmos\",\"x\":96,\"y\":64,\"w\":660,\"h\":690}]"
+  },
+  {
+   "test": "ONE",
+   "name": "words: the reply was given that conversation's last messages",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "D",
+   "name": "the reply keeps arriving while its window is hidden",
+   "ok": true,
+   "note": "271 → 373 characters"
+  },
+  {
+   "test": "I",
+   "name": "the draft typed in the other chat is untouched",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "I",
+   "name": "one question, one whole reply, no restart",
+   "ok": true,
+   "note": "user:19 assistant:48 user:51 assistant:473"
+  },
+  {
+   "test": "H",
+   "name": "the chat said it was waiting on a model, not thinking",
+   "ok": true,
+   "note": "Thinking it through → Waiting on a model"
+  },
+  {
+   "test": "H",
+   "name": "her body thought, waited, then answered, in that order",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "H",
+   "name": "after answering she is not still thinking",
+   "ok": true,
+   "note": "Listening/LISTENING → Following along/IDLE → Thinking it through/THINKING → Waiting on a model/WAITING → Answering you/SPEAKING → Finished/COMPLETED → Following along/IDLE"
+  },
+  {
+   "test": "K",
+   "name": "after a restart both chats are open again",
+   "ok": true,
+   "note": "chat:c-cosmos chat:c-pasta"
+  },
+  {
+   "test": "K",
+   "name": "and the unsent words are still there",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "Pixel 7: she speaks and nothing overflows",
+   "ok": true,
+   "note": "412×839"
+  },
+  {
+   "test": "J",
+   "name": "Pixel 7: buttons are thumb size",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "Pixel 7: accepting fills the screen with one window",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-cosmos\",\"x\":0,\"y\":0,\"w\":412,\"h\":839}]"
+  },
+  {
+   "test": "J",
+   "name": "Pixel 7: the latest message is in view",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "G",
+   "name": "she does not interrupt while you type",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: she speaks and nothing overflows",
+   "ok": true,
+   "note": "320×658"
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: buttons are thumb size",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "G",
+   "name": "important: at the pause she asks for the decision only you can make",
+   "ok": true,
+   "note": "I need your yes or no before I go on with “Publish the workspace notes to your site.”"
+  },
+  {
+   "test": "G",
+   "name": "in the chat you are in, with a yes and a no",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "G",
+   "name": "background: her own study and bookkeeping do not pop up",
+   "ok": true,
+   "note": "no toast"
+  },
+  {
+   "test": "G",
+   "name": "but they are recorded where they belong",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "G",
+   "name": "your yes reaches the waiting work and she stops asking",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "I",
+   "name": "the half-typed message is still there",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: accepting fills the screen with one window",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-cosmos\",\"x\":0,\"y\":0,\"w\":320,\"h\":658}]"
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: the latest message is in view",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: she speaks and nothing overflows",
+   "ok": true,
+   "note": "393×659"
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: buttons are thumb size",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: accepting fills the screen with one window",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-cosmos\",\"x\":0,\"y\":0,\"w\":393,\"h\":659}]"
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: the latest message is in view",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "L",
+   "name": "one decision costs under 2 ms",
+   "ok": true,
+   "note": "0.01 ms"
+  },
+  {
+   "test": "L",
+   "name": "a typical keystroke is handled within a frame",
+   "ok": true,
+   "note": "p50 5.8 ms, p95 45.7 ms"
+  },
+  {
+   "test": "L",
+   "name": "moving windows does not slow frames much beyond idle",
+   "ok": true,
+   "note": "idle p50 403 ms, moving p50 up to 501 ms (software rendering)"
+  },
+  {
+   "test": "L",
+   "name": "nothing is published while nothing changes",
+   "ok": true,
+   "note": "0 in 4 s"
+  },
+  {
+   "test": "L",
+   "name": "20 open/close rounds leave no residue",
+   "ok": true,
+   "note": "62 → 62 MB, 0 leftover layers"
+  },
+  {
+   "test": "L",
+   "name": "reduced motion: nothing slides or scales",
+   "ok": true,
+   "note": "6 frames"
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "id": "verify-presence",
+ "title": "Check my presence: what I say on return, how I arrange windows, and that I stay quiet otherwise",
+ "for": "LÉLU",
+ "why": "My greeting, status, body, windows and notifications all read one context (PresenceCore). This replays a return, a resumed conversation, a reply that continues while hidden, a decision only the person can make, three phones and performance in the real app (dev server on 5173, or LELU_BASE). The model is a local stand-in, so it spends nothing.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-26-one-reading-of-the-moment.md",
+ "steps": [
+  {"id": "presence", "title": "Return, resume, attention, phones, performance", "kind": "tsx", "script": "scripts/verify-presence.mjs", "args": [], "why": "Writes artifacts/presence/*.png and report.json. ONLY=desk,talk,attention,phone,perf narrows it; one or two at a time is quicker on a small machine."},
+  {"id": "real-phone", "title": "On a real phone", "kind": "note", "why": "Device profiles are not a phone. On a real one, leave for a while, come back, accept what I offer, and watch how smoothly the windows move."}
+ ]
+}

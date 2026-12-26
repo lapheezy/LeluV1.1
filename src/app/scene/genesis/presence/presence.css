@@ -19,6 +19,7 @@
 .lpv-later { border: 1px solid transparent; background: rgba(255, 255, 255, 0.08); color: rgba(250, 238, 255, 0.92); }
 .lpv-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .lpv-actions button:disabled { opacity: 0.55; }
+.lpv-note .lpv-text { flex-basis: 120px; }
 .lpv-note { border-color: rgba(240, 190, 255, 0.2); }
 
 .lpv-slot[data-place="chat"] { flex: 0 0 auto; }

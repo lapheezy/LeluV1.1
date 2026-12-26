@@ -137,6 +137,25 @@ export default function UniverseChatWindow({
     threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
   }, [messageCount, conversation?.processing, stage]);
 
+  /* Room taken from the thread (her words above the composer, a keyboard) must
+     not push the latest message out of sight. */
+  useEffect(() => {
+    const el = threadRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    // Until they scroll up themselves; a scroll still on its way to the end counts as there.
+    let following = true;
+    const byHand = () => requestAnimationFrame(() => { following = el.scrollHeight - el.scrollTop - el.clientHeight < 48; });
+    const observer = new ResizeObserver(() => { if (following) el.scrollTop = el.scrollHeight; });
+    observer.observe(el);
+    el.addEventListener("wheel", byHand, { passive: true });
+    el.addEventListener("touchmove", byHand, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("wheel", byHand);
+      el.removeEventListener("touchmove", byHand);
+    };
+  }, [stage]);
+
   /*
    * LÉLU arranges the environment for the work, when a turn finishes:
    * what was asked and what was made decide (Environments.recommendEnvironment,

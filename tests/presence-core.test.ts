@@ -3,17 +3,21 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 
 const memory = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", {
-  configurable: true,
-  value: {
-    getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, String(v)),
-    removeItem: (k: string) => void memory.delete(k), clear: () => memory.clear(), key: (i: number) => [...memory.keys()][i] ?? null,
-    get length() { return memory.size; },
-  },
-});
+const storage = {
+  getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, String(v)),
+  removeItem: (k: string) => void memory.delete(k), key: (i: number) => [...memory.keys()][i] ?? null,
+  get length() { return memory.size; },
+};
+// The store writes through window.localStorage.
+const page = new EventTarget() as EventTarget & Record<string, unknown>;
+page.localStorage = storage;
+page.setTimeout = setTimeout;
+page.clearTimeout = clearTimeout;
+Object.assign(globalThis, { window: page });
 
 const { default: PresenceCore } = await import("../src/core/presence/PresenceCore");
 const { default: DraftStore } = await import("../src/core/presence/DraftStore");
+const { default: KvStore } = await import("../src/core/storage/KvStore");
 const { default: UIActionBus } = await import("../src/core/cognition/UIActionBus");
 const H = 3_600_000;
 const settle = () => new Promise((r) => setTimeout(r, 30));
@@ -21,8 +25,8 @@ const settle = () => new Promise((r) => setTimeout(r, 30));
 type Core = ReturnType<typeof PresenceCore.getInstance>;
 function conversation(now: number, over: Record<string, unknown> = {}) {
   return {
-    id: "c1", title: "Cosmos motion", updatedAt: now - 5 * H, pinned: false, projectId: null, processing: false, unread: 0, userMessageCount: 3, messageCount: 5,
-    recent: [{ id: "m1", role: "user", text: "How should the stars react?", at: now - 5 * H }],
+    id: "c1", title: "Cosmos motion", updatedAt: now - 5 * H, pinned: false, projectId: null, processing: false, unread: 0, userMessageCount: 3,
+    messages: [{ id: "m1", role: "user", text: "How should the stars react?", timestamp: now - 5 * H }],
     ...over,
   };
 }
@@ -31,7 +35,7 @@ function begin(conversations: unknown[], awayMs = 5 * H): Core {
   memory.set("lelu.presence.visit.v1", JSON.stringify({ lastActiveAt: Date.now() - awayMs }));
   PresenceCore.reset();
   const core = PresenceCore.getInstance();
-  core.connect("test", () => ({ conversations, activeConversationId: null }) as never);
+  core.connect("test", { read: () => ({ conversations: conversations as never, activeConversationId: null }), subscribe: () => () => {} });
   stop = core.start();
   return core;
 }
@@ -109,7 +113,7 @@ test("a draft belongs to its conversation and is written to disk", () => {
   DraftStore.flush();
   assert.equal(DraftStore.get("c1"), "half a thought");
   assert.equal(DraftStore.get("c2"), "");
-  assert.match(memory.get("lelu.presence.drafts.v1") ?? "", /half a thought/);
+  assert.deepEqual(KvStore.getInstance().get("presence.drafts.v1"), { c1: "half a thought" });
   DraftStore.set("c1", "");
   assert.equal(DraftStore.get("c1"), "");
 });

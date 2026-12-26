@@ -149,7 +149,8 @@ export default function ChatUniverse() {
   // The one reading of what she is doing (PresenceCore).
   const presenceLabel = usePresence((c) => c.status);
   const presenceState = usePresence((c) => c.presence);
-  const [draft, setDraft] = useDraft(activeConversationId);
+  // Closed, it follows no draft: typing in a chat window must not redraw all of this.
+  const [draft, setDraft] = useDraft(open ? activeConversationId : "");
   const [appearance, setAppearance] = useState<Record<string, ChatAppearance>>(() => loadAppearance());
   const [hydrated, setHydrated] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);

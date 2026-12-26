@@ -346,6 +346,7 @@ export default class PresenceCore {
   arrangementNote(): string | null {
     const a = this.arranged;
     if (!a) return null;
+    if (this.ui.compact) return "I brought this forward.";
     return a.windows.length > 1 ? "I put these side by side. Your other windows are as you left them." : "I brought this forward. Your other windows are as you left them.";
   }
 
