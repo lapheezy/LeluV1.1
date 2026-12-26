@@ -32,10 +32,13 @@ const SPARSE = ["/src/", "/tests/", "/plugins/", "/scripts/", "/docs/cosmos/", "
 const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
 /** What fits one request on the smallest free lane (8,000 tokens, answer included). */
 const PROMPT_CHARS = 12_500;
+/** Repairing needs to see the whole file and to say little; writing is the other way round. */
+const REPAIR_CHARS = 17_500;
 /** A request is counted with its answer against 8,000 tokens a minute: whatever the question leaves, the answer may use. */
 const answerRoom = (chars: number): number => Math.max(1500, Math.min(6000, 7_700 - Math.ceil(chars / 3.3)));
 /** Source open at the same time. */
 const OPEN_CHARS = 6_000;
+const REPAIR_OPEN_CHARS = 13_000;
 const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
 
 interface Lane {
@@ -387,7 +390,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const report = desk.report && !desk.last.includes(desk.report.slice(0, 120)) ? `\n\n# Last report of the checks${desk.touched ? " (you have changed files since)" : ""}\n${desk.report}` : "";
     const last = report + (desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "");
     const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down." : ""} Your next actions:`;
-    const room = PROMPT_CHARS - system.length - fixed.length - last.length - end.length;
+    const room = (desk.report ? REPAIR_CHARS : PROMPT_CHARS) - system.length - fixed.length - last.length - end.length;
     const open = room > 900 ? view(cwd, desk, room) : "";
     return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source, exactly as it is now)\n${open}` : ""}${last}${end}` };
   }
@@ -412,7 +415,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         const size = (v: { path: string; from: number; to: number }) => readFileSync(path.join(cwd, v.path), "utf8").split("\n").slice(v.from - 1, v.to).join("\n").length + 120;
         // What this turn already opened stays; older parts make room.
         const now = desk.open.filter((v) => desk.fresh?.includes(`${v.path}:${v.from}`));
-        const room = OPEN_CHARS - now.reduce((n, v) => n + size(v), 0);
+        const room = (desk.report ? REPAIR_OPEN_CHARS : OPEN_CHARS) - now.reduce((n, v) => n + size(v), 0);
         const wanted = Math.min(action.to ?? all.length, all.length);
         let to = action.from;
         for (let used = 120; to < wanted && used + all[to].length + 1 <= room; to += 1) used += all[to].length + 1;
@@ -482,11 +485,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const total = after.split("\n").length;
     desk.touched = true;
     const broken = /\.tsx?$/.test(file) ? await syntax(cwd, file, signal) : "";
-    if (!desk.open.some((v) => v.path === file)) desk.open = [...desk.open, { path: file, from: 1, to: 180 }].slice(-5);
+    desk.open = [...desk.open.filter((v) => v.path !== file), { path: file, from: 1, to: 400 }].slice(-5);
     return { did: `${action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${broken}` };
   }
 
-  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, act = false, must = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
+  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, must = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
     if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
     const errors: string[] = [];
     let calls = 0;
@@ -499,7 +502,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", tools: phase === "build" ? (act ? TOOLS.act : TOOLS.change) : TOOLS.look, toolsRequired: act || must, timeoutMs: lane.spare ? 60_000 : 90_000 });
+      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", tools: phase === "build" ? TOOLS.change : TOOLS.look, toolsRequired: must, timeoutMs: lane.spare ? 60_000 : 90_000 });
       if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
@@ -561,7 +564,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const desk = readDesk(spec.id, attempt, phase);
       const files = await changed(spec, attempt);
       const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
-      const answer = await ask(system, prompt, phase, desk.turn, phase === "build" && (desk.idle ?? 0) >= 3 && !desk.history.at(-1)?.includes("refused"), desk.history.at(-1)?.includes("without an action"));
+      const answer = await ask(system, prompt, phase, desk.turn, desk.history.at(-1)?.includes("without an action"));
       const spoke = !!answer.text || !!answer.toolCalls?.length;
       desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;
       if (!spoke && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
@@ -597,9 +600,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       }
       if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
-      const looked = !did.some((d) => /^(wrote|added to|changed|finished|ran)/.test(d));
+      const looked = !did.some((d) => /^(wrote|added to|changed|finished|ran|checked)/.test(d));
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
-      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.${desk.idle >= 3 && !did.some((d) => d.includes("refused")) ? " This turn you can only change files." : ""}`);
+      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.`);
       desk.last = results.join("\n").slice(0, 3800);
       desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
       saveDesk(spec.id, attempt, phase, desk);

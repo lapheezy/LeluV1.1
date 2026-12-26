@@ -90,7 +90,7 @@ const CHANGE = [
   tool("run", "Run one of your test files, or every check with the reviewer's hidden tests.", { target: 'a file such as tests/x.test.ts, or "checks"' }),
 ];
 const DONE = tool("done", "Say that this phase is finished. Every check is run again when you do.", { summary: "what was found or built, and why" });
-export const TOOLS = { look: [...LOOK, DONE], change: [...LOOK, ...CHANGE, DONE], act: CHANGE.slice(0, 3) };
+export const TOOLS = { look: [...LOOK, DONE], change: [...LOOK, ...CHANGE, DONE] };
 
 /** The same action, asked for as a function call. */
 export function actionFromCall(name: string, raw: string): Action {
