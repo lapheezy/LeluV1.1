@@ -708,8 +708,10 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
       if (/no usable text|replied 400/.test(error)) calls += 1;
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
-      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : lane === BEST ? 150_000 : 45_000;
+      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /free-models-per-day/.test(error) ? 86_460_000 - (Date.now() % 86_400_000) : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : lane === BEST ? 150_000 : 45_000;
       // The time named is one key's; another key may have room much sooner, and asking costs nothing.
+      // The day's free calls belong to the account, not to the model; they come back at midnight UTC.
+      if (/free-models-per-day/.test(error)) for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, Date.now() + wait);
       resting.set(key, Date.now() + Math.max(1000, lane.provider === "openrouter" || !m ? wait : Math.min(wait, 75_000)));
     }
     const next = Math.min(...lanes.map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
