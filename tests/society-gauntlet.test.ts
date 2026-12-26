@@ -11,6 +11,7 @@ import { after, test } from "node:test";
 import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
 import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce } from "../src/core/society/gauntlet/protocol.ts";
+import { freshRecord } from "../src/core/society/gauntlet/tools.ts";
 import { directoryOf, runUntil, storageAt, storageDir } from "./support/society.ts";
 import { SocietyRuntime } from "../src/core/society/SocietyRuntime.ts";
 import { challengeDetail, societyView } from "../src/core/society/view.ts";
@@ -153,5 +154,27 @@ test("the daily call limit stops the spending, not the challenge", async () => {
   await runUntil(runtime, () => Object.values(runtime.snapshot().state!.work).some((w) => /calls are used/.test(w.error ?? "")));
   assert.equal(calls, 2);
   assert.equal(challengeDetail(runtime, "t-add")!.status, "working");
+  runtime.stop();
+});
+
+test("a new server continues from what the repository remembers", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  const kept = storageDir();
+  made.push(dir, kept);
+  const { spec: _spec, ...record } = { ...freshRecord(SPEC, "ready", 1), attempt: 1, totalTurns: 7 };
+  mkdirSync(path.join(root, "leluverse/self/gauntlet"), { recursive: true });
+  writeFileSync(path.join(root, "leluverse/self/gauntlet/t-add.json"), JSON.stringify({ savedAt: 1, record, work: { "src/add.ts": "export const add = 1;\n", "src/old.ts": "not hers" }, transcripts: { 1: [{ turn: 1 }] } }));
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => "@@NOTE thinking" });
+  assert.equal(port.saved("nothing"), null);
+  assert.deepEqual(port.transcript("t-add", 1), [{ turn: 1 }]);
+  await port.open(SPEC, 2, "");
+  assert.equal(readFileSync(path.join(dir, "t-add/a2/work/src/add.ts"), "utf8"), "export const add = 1;\n");
+  assert.equal(readFileSync(path.join(dir, "t-add/a2/work/src/old.ts"), "utf8"), "export const old = 1;\n", "only files of the challenge are carried");
+  const runtime = new SocietyRuntime({ ports: { storage: storageAt(kept), directory: directoryOf(), gauntlet: port }, instance: "new", pace: 0.01, simEveryMs: 1e9 });
+  runtime.start();
+  const seen = challengeDetail(runtime, "t-add")!;
+  assert.equal(seen.totalTurns, 7);
+  assert.equal(seen.spec.title, SPEC.title, "the rules come from the challenge, not from the memory of it");
   runtime.stop();
 });

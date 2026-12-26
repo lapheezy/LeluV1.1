@@ -428,8 +428,10 @@ export class SocietyRuntime {
       const have = all[spec.id];
       if (have) have.spec = spec;
       else {
-        all[spec.id] = freshRecord(spec, "locked", this.now());
-        this.emit({ type: "challenge.set", actor: "supervisor", subject: spec.id, text: `${spec.setBy} set a challenge: ${spec.title}`, workId: null, data: { level: spec.level } });
+        const saved = port.saved(spec.id);
+        all[spec.id] = saved ? { ...saved, spec } : freshRecord(spec, "locked", this.now());
+        if (saved) this.emit({ type: "challenge.recalled", actor: "supervisor", subject: spec.id, text: `Recalled ${spec.id} from the repository: ${saved.status}, ${saved.attempt} attempts so far`, workId: null });
+        else this.emit({ type: "challenge.set", actor: "supervisor", subject: spec.id, text: `${spec.setBy} set a challenge: ${spec.title}`, workId: null, data: { level: spec.level } });
       }
     }
     this.openChallenges();

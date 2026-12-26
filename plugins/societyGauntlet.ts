@@ -23,11 +23,13 @@ import { spawn } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createCloudReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
-import type { ChallengeCheck, ChallengePhase, ChallengePort, ChallengeSpec, TurnResult } from "../src/core/society/gauntlet/contract.ts";
+import type { ChallengeCheck, ChallengePhase, ChallengePort, ChallengeSpec, TurnResult, SavedChallenge } from "../src/core/society/gauntlet/contract.ts";
 import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce, TOOLS, type Action } from "../src/core/society/gauntlet/protocol.ts";
 import { withoutSecrets } from "./nodeAdapters.ts";
 
 const SPEC_DIR = "leluverse/self/challenges";
+/** What other servers reached, written by `scripts/gauntlet.ts save`. */
+const SAVED_DIR = "leluverse/self/gauntlet";
 const SPARSE = ["/src/", "/tests/", "/plugins/", "/scripts/", "/docs/cosmos/", "/package.json", "/tsconfig*.json", "/vite.config.ts", "/server.ts", "/main.ts", "/index.html"];
 const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
 /** What fits one request on the smallest free lane (8,000 tokens, answer included). */
@@ -205,6 +207,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   }
   const test = async (cwd: string, files: string[], signal?: AbortSignal): Promise<Ran> =>
     run([...(await withoutNetwork()), "node_modules/.bin/tsx", "--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", "--test-reporter=tap", ...files], cwd, 120_000, signal);
+
+  const recall = (id: string): SavedChallenge | null => {
+    const file = path.join(root, SAVED_DIR, `${id}.json`);
+    return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as SavedChallenge) : null;
+  };
 
   /** How far the files are: what compiles comes first, then the reviewer's tests, then her own. */
   function progress(checks: ChallengeCheck[]): number {
@@ -632,6 +639,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       return readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as ChallengeSpec);
     },
 
+    saved: (id) => recall(id)?.record ?? null,
+
     async open(spec, attempt, notes) {
       const cwd = work(spec.id, attempt);
       const branch = branchOf(spec.id, attempt);
@@ -659,6 +668,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           const applied = await run(["git", "apply", "--whitespace=nowarn", patch], cwd, 60_000);
           record(spec.id, attempt, { phase: "open", carried: applied.code === 0 ? files : [], ...(applied.code === 0 ? {} : { because: applied.output.slice(-200) }) });
         }
+      }
+      if (!existsSync(before)) {
+        const kept = Object.entries(recall(spec.id)?.work ?? {}).filter(([f]) => mayWrite(spec.writes, f));
+        for (const [f, text] of kept) {
+          mkdirSync(path.dirname(path.join(cwd, f)), { recursive: true });
+          writeFileSync(path.join(cwd, f), text);
+        }
+        if (kept.length) record(spec.id, attempt, { phase: "open", carried: kept.map(([f]) => f), because: "saved in the repository by another server" });
       }
       if (notes) writeFileSync(path.join(home(spec.id, attempt), "review.md"), notes);
       writeFileSync(mark, base);
@@ -779,7 +796,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
 
     transcript(id, attempt) {
       const file = path.join(home(id, attempt), "turns.ndjson");
-      if (!/^[\w-]+$/.test(id) || !existsSync(file)) return [];
+      if (!/^[\w-]+$/.test(id)) return [];
+      if (!existsSync(file)) return recall(id)?.transcripts[attempt] ?? [];
       return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as unknown);
     },
   };

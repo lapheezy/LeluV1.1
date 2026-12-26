@@ -7,14 +7,19 @@
  *   npx tsx scripts/gauntlet.ts return <id>    --by Claude --notes "what is wrong"
  *   npx tsx scripts/gauntlet.ts fail <id>      --by Claude --notes "why"
  *   npx tsx scripts/gauntlet.ts authorise <id> --by Claude --notes "why"
+ *   npx tsx scripts/gauntlet.ts save --from <society directory>
  *
  * `accept` first takes her commit onto the current branch, with her
  * agent as its author, and only then records the review. Nothing is
- * pushed. The server is LELU_URL (default http://127.0.0.1:8080) and the
+ * pushed. `save` writes every challenge that was begun, with its turns and
+ * its best unfinished files, into leluverse/self/gauntlet, where a new
+ * server picks it up. The server is LELU_URL (default http://127.0.0.1:8080) and the
  * reviewer needs LELU_ENGINEER_TOKEN.
  */
 
 import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeView } from "../src/core/society/view";
 
@@ -69,4 +74,28 @@ if (command === "status") {
   const verdict = { accept: "accepted", return: "returned", fail: "failed", authorise: "authorised" }[command];
   const result = await call<{ reason: string }>(`review/${id}`, { verdict, by, notes, commit, ...(option("attempts") ? { attempts: Number(option("attempts")) } : {}), ...(Object.keys(scores).length ? { scores } : {}) });
   console.log(result.reason);
-} else throw new Error("Use status, show, accept, return, fail or authorise.");
+} else if (command === "save") {
+  const words = [id, ...rest];
+  const from = words.includes("--from") ? words[words.indexOf("--from") + 1] : ".lelu/society";
+  mkdirSync("leluverse/self/gauntlet", { recursive: true });
+  const { gauntlet = [] } = await call<{ gauntlet?: ChallengeView[] }>("state");
+  for (const c of gauntlet.filter((g) => g.attempt > 0)) {
+    const { record } = await call<Detail>(`challenge/${c.id}`);
+    const { spec, ...kept } = record;
+    // An attempt that is still going on begins again elsewhere, from its best files.
+    if (kept.status === "working") Object.assign(kept, { status: "ready", attempt: Math.max(0, kept.attempt - 1) });
+    const transcripts: Record<string, unknown[]> = {};
+    for (let n = 1; n <= record.attempt; n += 1) transcripts[n] = (await call<Detail>(`challenge/${c.id}?attempt=${n}&raw=1`)).turns;
+    const work: Record<string, string> = {};
+    for (let n = record.attempt; n > 0 && record.status !== "accepted" && !Object.keys(work).length; n -= 1) {
+      const dir = join(from, "gauntlet", c.id, `a${n}`);
+      const best = join(dir, "best/best.json");
+      const files = existsSync(best) ? (JSON.parse(readFileSync(best, "utf8")) as { files: string[] }).files.map((f) => [f, join(dir, "best/files", f)]) : spec.writes.filter((w) => !w.endsWith("/")).map((f) => [f, join(dir, "work", f)]);
+      for (const [f, at] of files) if (existsSync(at)) work[f] = readFileSync(at, "utf8");
+    }
+    const text = JSON.stringify({ savedAt: Date.now(), record: kept, work, transcripts }, null, 1).replace(/\b(org|project|proj)_[a-z0-9]{8,}/g, "$1_");
+    if (/\b(sk-|gsk_|csk-|msy_)[\w-]{12,}/.test(text)) throw new Error(`${c.id} holds what looks like a key; it was not saved.`);
+    writeFileSync(`leluverse/self/gauntlet/${c.id}.json`, `${text}\n`);
+    console.log(`${c.id}: ${kept.status}, ${Object.keys(transcripts).length} attempts, unfinished files: ${Object.keys(work).join(", ") || "none"}`);
+  }
+} else throw new Error("Use save, status, show, accept, return, fail or authorise.");

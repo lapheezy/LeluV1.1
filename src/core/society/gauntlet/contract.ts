@@ -120,10 +120,22 @@ export interface TurnResult {
 
 export type ChallengePhase = "investigate" | "build" | "diagnose";
 
+/** One challenge as it is kept in the repository, so that a new server continues instead of starting over. */
+export interface SavedChallenge {
+  savedAt: number;
+  record: Omit<ChallengeRecord, "spec">;
+  /** The best version of the unfinished files, by path. Empty once accepted: then they are in the project. */
+  work: Record<string, string>;
+  /** Every turn of every attempt, by attempt. */
+  transcripts: Record<string, unknown[]>;
+}
+
 /** The host side of the gauntlet: working copies, models and checks. */
 export interface ChallengePort {
   available(): { ok: boolean; reason: string };
   specs(): ChallengeSpec[];
+  /** What the repository remembers of a challenge from another server. */
+  saved(id: string): SavedChallenge["record"] | null;
   /** Create or reopen the working copy of this attempt. Safe to call again after a crash. */
   open(spec: ChallengeSpec, attempt: number, notes: string): Promise<{ base: string; branch: string }>;
   turn(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, context: { agent: string; brief: string; lessons: string[]; turnsLeft: number }, signal: AbortSignal): Promise<TurnResult>;
