@@ -16,7 +16,6 @@
 
 import AgentStore from "../../../../core/agents/AgentStore";
 import AgentEventBus from "../../../../core/agent/AgentEvents";
-import CognitiveLoop from "../../../../core/cognition/CognitiveLoop";
 import KvStore from "../../../../core/storage/KvStore";
 import type { LeluAgent } from "../../../../core/agents/AgentTypes";
 import type {
@@ -145,6 +144,7 @@ export default class CosmosStore {
   private unsubAgentEvents: (() => void) | null = null;
   private unsubCognitiveLoop: (() => void) | null = null;
   private activityDecayTimer: number | null = null;
+  private destroyed = false;
 
   private constructor() {
     this.state = {
@@ -388,10 +388,17 @@ export default class CosmosStore {
       this.handleAgentEvent(event);
     });
 
-    // Cognitive loop → overall system activity
-    this.unsubCognitiveLoop = CognitiveLoop.getInstance().subscribe((report) => {
-      this.updateCognitiveActivity(report);
-    });
+    // Cognitive loop → overall system activity. Loaded on demand so the
+    // store does not statically drag the brain's loop (and the tool graph)
+    // into the interface chunk.
+    void import("../../../../core/cognition/CognitiveLoop")
+      .then(({ default: CognitiveLoop }) => {
+        if (this.destroyed) return;
+        this.unsubCognitiveLoop = CognitiveLoop.getInstance().subscribe((report) => {
+          this.updateCognitiveActivity(report);
+        });
+      })
+      .catch(() => {});
   }
 
   private handleAgentEvent(event: import("../../../../core/agent/AgentEvents").AgentEvent): void {
@@ -578,6 +585,7 @@ export default class CosmosStore {
    * ------------------------------------------------------------------ */
 
   destroy(): void {
+    this.destroyed = true;
     if (this.unsubAgentStore) this.unsubAgentStore();
     if (this.unsubAgentEvents) this.unsubAgentEvents();
     if (this.unsubCognitiveLoop) this.unsubCognitiveLoop();

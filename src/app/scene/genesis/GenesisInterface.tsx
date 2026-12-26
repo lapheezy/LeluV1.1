@@ -112,7 +112,7 @@ const GenesisVisualStudio = lazy(() => import("./GenesisVisualStudio"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisProvidersPanel = lazy(() => import("./GenesisProvidersPanel"));
 const GenesisEarthCore = lazy(() => import("./GenesisEarthCore"));
-import GenesisCosmosPanel from "./GenesisCosmosPanel";
+const GenesisCosmosPanel = lazy(() => import("./GenesisCosmosPanel"));
 import ZodiacTransitDock from "./cosmos/ZodiacTransitDock";
 import CreativeObjectsDock from "./cosmos/CreativeObjectsDock";
 // Code-split: this panel's chunk loads the first time it is opened.
@@ -175,12 +175,11 @@ const MODULE_RENDERERS: ModuleRenderers = {
 /** Every module that can be a window — what LÉLU's interface tools can see and arrange. */
 const MODULE_WINDOW_IDS = Object.keys(MODULE_RENDERERS);
 const moduleLabel = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-import CognitiveLoop from "../../../core/cognition/CognitiveLoop";
-import AvatarPresenceBridge from "../../../core/avatar/AvatarPresenceBridge";
+import { whenBrainLoaded } from "./chat/brainLoader";
 import VisualInterface from "./VisualInterface";
 import useVisual from "../../../core/visual/useVisual";
 import VisualEngine from "../../../core/visual/VisualEngine";
-import CosmosHome from "./home/CosmosHome";
+const CosmosHome = lazy(() => import("./home/CosmosHome"));
 import CoreChat from "./home/CoreChat";
 import CosmosWorkspace from "./home/CosmosWorkspace";
 import { experience as currentExperience, subscribeExperience, setExperience as setExperienceMode } from "../../../core/experience/ExperienceMode";
@@ -668,18 +667,30 @@ export default function GenesisInterface() {
 
     presence.start();
 
-    // The avatar follows LIVE cognition from here on: the bridge
-    // subscribes to the thinking/speaking/listening signals AIService
-    // already emits during a real turn. Nothing else drives it, so the
-    // avatar cannot display a state that did not occur.
-    AvatarPresenceBridge.getInstance().start();
+    // The avatar bridge subscribes to AIService's thinking/speaking/listening
+    // signals, so it starts once the brain has loaded on idle after first
+    // paint (it used to pull AIService into the interface chunk). Nothing else
+    // drives it, so the avatar cannot display a state that did not occur.
+    let active = true;
+    let avatarBridge: { start: () => void; stop: () => void } | null = null;
+    const stopWaiting = whenBrainLoaded(() => {
+      void import("../../../core/avatar/AvatarPresenceBridge")
+        .then(({ default: AvatarPresenceBridge }) => {
+          if (!active) return;
+          avatarBridge = AvatarPresenceBridge.getInstance();
+          avatarBridge.start();
+        })
+        .catch(() => {});
+    });
 
     // Clean stale cosmos entities periodically
     const cleanupInterval = setInterval(() => cosmosRegistry.cleanStale(), 300_000);
 
     return () => {
+      active = false;
+      stopWaiting();
       presence.stop();
-      AvatarPresenceBridge.getInstance().stop();
+      avatarBridge?.stop();
       clearInterval(cleanupInterval);
     };
   }, []);
@@ -706,12 +717,25 @@ export default function GenesisInterface() {
      Cognition workspace for the cycle report). */
   useEffect(() => {
     if (state.minimized) {
-      CognitiveLoop.getInstance().stop();
       return;
     }
-    CognitiveLoop.getInstance().start();
+    // The cognitive loop is the brain's background cycle: it loads after the
+    // brain warms on idle (not at first paint), then runs exactly as before.
+    let active = true;
+    let loop: { start: () => void; stop: () => void } | null = null;
+    const stopWaiting = whenBrainLoaded(() => {
+      void import("../../../core/cognition/CognitiveLoop")
+        .then(({ default: CognitiveLoop }) => {
+          if (!active) return;
+          loop = CognitiveLoop.getInstance();
+          loop.start();
+        })
+        .catch(() => {});
+    });
     return () => {
-      CognitiveLoop.getInstance().stop();
+      active = false;
+      stopWaiting();
+      loop?.stop();
       ExplorationController.getInstance().stopAll();
     };
   }, [state.minimized]);
@@ -976,10 +1000,12 @@ export default function GenesisInterface() {
             </>
           ) : null}
           {showHome ? (
-            <CosmosHome
-              onOpenLibrary={(group) => setHomeSheet({ kind: "library", group })}
-              onOpenWindows={() => setHomeSheet({ kind: "windows" })}
-            />
+            <Suspense fallback={null}>
+              <CosmosHome
+                onOpenLibrary={(group) => setHomeSheet({ kind: "library", group })}
+                onOpenWindows={() => setHomeSheet({ kind: "windows" })}
+              />
+            </Suspense>
           ) : null}
 
           {/* Live tool activity is rendered by GenesisChat's execution
@@ -1150,7 +1176,9 @@ export default function GenesisInterface() {
       ) : null}
 
       {state.activePanel === "cosmos" ? (
-        <GenesisCosmosPanel onClose={handleExitChat} />
+        <Suspense fallback={null}>
+          <GenesisCosmosPanel onClose={handleExitChat} />
+        </Suspense>
       ) : null}
 
       {/* The controls for the creations travel with the world, not a panel:

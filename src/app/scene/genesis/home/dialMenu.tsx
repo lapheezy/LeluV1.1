@@ -23,7 +23,7 @@
  */
 
 import { CHAT_WINDOW_PREFIX, useGenesis, type GenesisPanel } from "../GenesisCore";
-import { HomeIcon } from "./CosmosHome";
+import { HomeIcon } from "./HomeIcon";
 import HomeStore from "./homeStore";
 import { goHome } from "./homeActions";
 import { useHomeStore } from "./useHomeStore";

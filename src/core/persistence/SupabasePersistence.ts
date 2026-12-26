@@ -7,7 +7,7 @@ import UIStateStore, { type UIStateSnapshot } from "../cognition/UIStateStore";
 import KnowledgeLibrary, { type KnowledgeEntry } from "../cognition/KnowledgeLibrary";
 import MultiChatStore, { type ChatConversation, type ChatMessage } from "../multichat/MultiChatStore";
 import ProjectStore, { type LeluProject } from "../projects/ProjectStore";
-import ProactiveCore, { type ProactiveQuestion } from "../proactive/ProactiveCore";
+import type { ProactiveQuestion } from "../proactive/ProactiveCore";
 import { parseLifecycle } from "../proactive/QuestionLifecycle";
 import ImprovementQueue, { type ImprovementProposal } from "../selfdev/ImprovementQueue";
 import type Brain from "../../brain/Brain";
@@ -644,13 +644,15 @@ export default class SupabasePersistence {
       await brain.mergeMemories(memories);
       ProjectStore.getInstance().mergeRemote(projectRows.map((row) => this.toProject(row)).filter((item): item is LeluProject => Boolean(item)));
       AgentStore.getInstance().mergeRemote(agentRows.map((row) => this.toAgent(row)).filter((item): item is LeluAgent => Boolean(item)));
-      ProactiveCore.getInstance().mergeRemote(questionRows.map((row) => this.toQuestion(row)).filter((item): item is ProactiveQuestion => Boolean(item)));
+      const { default: ProactiveCore } = await import("../proactive/ProactiveCore");
+      const proactiveCore = ProactiveCore.getInstance();
+      proactiveCore.mergeRemote(questionRows.map((row) => this.toQuestion(row)).filter((item): item is ProactiveQuestion => Boolean(item)));
       KnowledgeLibrary.getInstance().mergeRemote(knowledgeRows.map((row) => this.toKnowledge(row)).filter((item): item is KnowledgeEntry => Boolean(item)));
       ImprovementQueue.getInstance().mergeRemote(improvementRows.map((row) => this.toImprovement(row)).filter((item): item is ImprovementProposal => Boolean(item)));
       const uiRow = uiRows[0];
       if (uiRow?.state && typeof uiRow.state === "object") UIStateStore.getInstance().update(uiRow.state as Partial<UIStateSnapshot>);
       const newsRow = newsRows[0];
-      if (Array.isArray(newsRow?.topics)) ProactiveCore.getInstance().mergeNewsPreferences(newsRow.topics);
+      if (Array.isArray(newsRow?.topics)) proactiveCore.mergeNewsPreferences(newsRow.topics);
       const profileRow = preferenceRows.find((row) => row.preference_key === "profile");
       if (user && profileRow?.value && typeof profileRow.value === "object") await user.mergeRemote(profileRow.value as UserProfile);
       this.mergeDevelopmentRecords(preferenceRows);
@@ -745,7 +747,6 @@ export default class SupabasePersistence {
     if (this.attached || !this.isConnected()) return;
     this.attached = true;
     const agents = AgentStore.getInstance();
-    const proactive = ProactiveCore.getInstance();
     const ui = UIStateStore.getInstance();
     const improvements = ImprovementQueue.getInstance();
     const events = AgentEventBus.getInstance();
@@ -755,8 +756,6 @@ export default class SupabasePersistence {
     // were blind `upsert` calls and are deliberately not attached here.
     this.runtimeUnsubscribers.push(
       agents.subscribe((value) => void this.persistAgents(value)),
-      proactive.subscribeQuestions((value) => void this.persistQuestion(value)),
-      proactive.subscribeQuestionChanges((value) => void this.persistQuestion(value)),
       ui.subscribe((value) => void this.persistUiState(value)),
       improvements.subscribe((value) => void this.persistImprovements(value)),
       events.subscribe((event) => void this.persistCognitiveEvent(event)),
@@ -767,7 +766,19 @@ export default class SupabasePersistence {
     for (const key of Object.values(DEVELOPMENT_SYNC_KEYS)) this.scheduleDevelopmentSync(key, 0);
 
     void this.persistAgents(agents.list());
-    void this.persistQuestion(proactive.getActiveQuestion());
+    // ProactiveCore lives in the AI brain: wire its persistence only when the
+    // brain module loads (it is not in the boot/interface static graph).
+    void import("../proactive/ProactiveCore")
+      .then(({ default: ProactiveCore }) => {
+        if (!this.attached) return;
+        const proactive = ProactiveCore.getInstance();
+        this.runtimeUnsubscribers.push(
+          proactive.subscribeQuestions((value) => void this.persistQuestion(value)),
+          proactive.subscribeQuestionChanges((value) => void this.persistQuestion(value)),
+        );
+        void this.persistQuestion(proactive.getActiveQuestion());
+      })
+      .catch(() => {});
     void this.persistUiState(ui.get());
     void this.persistImprovements(improvements.list());
     if (this.runtimeUser) {
@@ -1307,6 +1318,7 @@ export default class SupabasePersistence {
         AgentStore.getInstance().mergeRemote(rows.map((row) => this.toAgent(row)).filter((item): item is LeluAgent => Boolean(item)));
       } else if (table === "proactive_questions") {
         const rows = await this.read("proactive_questions");
+        const { default: ProactiveCore } = await import("../proactive/ProactiveCore");
         ProactiveCore.getInstance().mergeRemote(rows.map((row) => this.toQuestion(row)).filter((item): item is ProactiveQuestion => Boolean(item)));
       } else if (table === "ui_state") {
         const row = await this.readOne("ui_state");

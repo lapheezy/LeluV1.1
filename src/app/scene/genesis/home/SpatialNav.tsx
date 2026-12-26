@@ -29,7 +29,7 @@ import { MAP_TITLES, openChatWorkspace, showNeuralMap } from "./chatWorkspace";
 import { experience, setExperience, subscribeExperience, ORIGINAL_SCREENS } from "../../../../core/experience/ExperienceMode";
 import { openOriginal } from "./originals";
 import VisualEngine from "../../../../core/visual/VisualEngine";
-import { HomeIcon } from "./CosmosHome";
+import { HomeIcon } from "./HomeIcon";
 import { goHome, restoreLayout } from "./homeActions";
 import { useHomeStore } from "./useHomeStore";
 import { LibrarySheet, WindowsSheet, WorldsSheet } from "./HomeSheets";

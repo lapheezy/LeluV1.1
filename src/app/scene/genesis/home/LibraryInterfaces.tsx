@@ -24,7 +24,7 @@ import InterfaceCompositionStore from "../../../../core/interface/InterfaceCompo
 import { regionName } from "../../../../core/interface/interfaceComposition";
 import { openComposition, openInterface } from "../interfaces/interfaceActions";
 import { useInterfaceCompositions } from "../interfaces/useInterfaceCompositions";
-import { HomeIcon } from "./HomeModules";
+import { HomeIcon } from "./HomeIcon";
 
 export default function LibraryInterfaces({ query, onClose }: { query: string; onClose: () => void }) {
   const genesis = useGenesis();

@@ -30,7 +30,7 @@ import type { CosmosObjectState } from "../../../../core/cosmos/objects/CosmosOb
 import { cosmosCameraBus, cosmosViewBus, type CosmosCameraMode } from "../../../../core/cosmos/objects/CosmosObjectCamera";
 import { isUniverseOpen, setUniverseOpen } from "../chat/universe/universeOpen";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../../core/interaction";
-import { HomeIcon } from "../home/CosmosHome";
+import { HomeIcon } from "../home/HomeIcon";
 
 export default function CosmosObjectsDock() {
   const genesis = useGenesis();

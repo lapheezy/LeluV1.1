@@ -11,6 +11,25 @@
 export const OPEN_UNIVERSE_EVENT = "lelu-open-universe";
 export const UNIVERSE_SEND_EVENT = "lelu-universe-send";
 
+export interface PendingUniverseSend {
+  text?: string;
+  conversationId?: string;
+  media?: unknown[];
+  files?: unknown[];
+}
+
+/**
+ * Sends that arrived before the send engine mounted (the interface loads
+ * one chunk after the shell). They are held, not dropped, and handed to the
+ * engine as soon as it mounts — so a tap on Send right after first paint
+ * works instead of showing a dead button.
+ */
+const pendingSends: PendingUniverseSend[] = [];
+
+export function takePendingUniverseSends(): PendingUniverseSend[] {
+  return pendingSends.splice(0, pendingSends.length);
+}
+
 /**
  * Send through the one send engine, and say whether it took the words.
  *
@@ -21,15 +40,15 @@ export const UNIVERSE_SEND_EVENT = "lelu-universe-send";
  * else is a message nobody received (measured in H1.23: with the Cosmos
  * minimised the engine was unmounted and the words vanished silently).
  */
-export function dispatchUniverseSend(detail: {
-  text?: string;
-  conversationId?: string;
-  media?: unknown[];
-  files?: unknown[];
-}): boolean {
+export function dispatchUniverseSend(detail: PendingUniverseSend): boolean {
   const event = new CustomEvent(UNIVERSE_SEND_EVENT, { detail, cancelable: true });
   window.dispatchEvent(event);
-  return event.defaultPrevented;
+  if (event.defaultPrevented) return event.defaultPrevented;
+  // The engine is not mounted yet (it arrives with the interface after the
+  // first paint). Hold the words; GenesisChat drains them on mount. The
+  // composer may clear its draft because the message IS accepted.
+  pendingSends.push(detail);
+  return true;
 }
 
 /** Open the Universe; `draft` (optional) is put in its composer for the person to send. */

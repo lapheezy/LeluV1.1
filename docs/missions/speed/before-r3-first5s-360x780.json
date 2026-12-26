@@ -1,0 +1,51 @@
+{
+ "viewport": "360x780",
+ "wallToFirstUiMs": 2345,
+ "bootUiMs": 2338,
+ "criticalJs": {
+  "requests": 3,
+  "decodedKB": 935
+ },
+ "first5sJs": {
+  "requests": 227,
+  "decodedKB": 2929
+ },
+ "totalBy5s": {
+  "requests": 230,
+  "decodedKB": 3864
+ },
+ "buckets": [
+  {
+   "afterBootMs": "0-1000",
+   "requests": 56,
+   "decodedKB": 752
+  },
+  {
+   "afterBootMs": "1000-2000",
+   "requests": 169,
+   "decodedKB": 2166
+  },
+  {
+   "afterBootMs": "2000-5000",
+   "requests": 2,
+   "decodedKB": 11
+  },
+  {
+   "afterBootMs": "5000-10000",
+   "requests": 0,
+   "decodedKB": 0
+  }
+ ],
+ "heavyBy5s": [
+  "index-BYawBPdQ.js:705.8KB",
+  "AIService-C2WUbeXS.js:439.1KB",
+  "three.core-CEiXpGJk.js:366.6KB",
+  "three.module-CBiQd6wD.js:348.1KB",
+  "boot-vendor-CN0fDqaZ.js:228.2KB",
+  "ArchitectureMap-B5oga-YW.js:172.4KB",
+  "events-b389eeca.esm-CAwCBr-i.js:146.3KB",
+  "SourceAccess-DdRZGI02.js:137.7KB"
+ ],
+ "errors": [],
+ "heapAt5sMB": 11
+}

@@ -112,6 +112,45 @@ import { IS_DEV }
 
 import { useCompositionCoversWorld, useCompositionOpen }
   from "./interfaces/useInterfaceCompositions";
+import { warmBrainWhenIdle } from "./chat/brainLoader";
+
+/**
+ * True once the browser has had an idle slice after first paint.
+ *
+ * The AI bridges and the brain are not needed to draw the first frame, and
+ * mounting them immediately had ~230 JS chunks (brain, tools, creative,
+ * projects) fetching right after the shell painted, competing with the
+ * Cosmos renderer for the phone's CPU and network. requestIdleCallback with a
+ * short ceiling starts them as soon as the main thread is quiet, and no later
+ * than the ceiling. A send before then waits for the brain (brainLoader) and
+ * still runs; the first-screen controls render immediately.
+ */
+function useIdleReady(timeoutMs = 800): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const finish = () => {
+      if (!cancelled) setReady(true);
+    };
+    const idle = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof idle.requestIdleCallback === "function") {
+      const id = idle.requestIdleCallback(finish, { timeout: timeoutMs });
+      return () => {
+        cancelled = true;
+        idle.cancelIdleCallback?.(id);
+      };
+    }
+    const id = window.setTimeout(finish, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [timeoutMs]);
+  return ready;
+}
 
 
 
@@ -870,6 +909,11 @@ function GenesisWorkspaceRouter() {
      through it. */
   const compositionCoversWorld = useCompositionCoversWorld();
   const compositionOpen = useCompositionOpen();
+  // Brain and app-level bridges mount on idle after first paint (see
+  // useIdleReady). Sends before that wait for the brain and still run.
+  const bridgesReady = useIdleReady();
+  // Warm the brain itself on the same idle (shared promise in brainLoader).
+  useEffect(() => warmBrainWhenIdle(), []);
 
   return (
     <>
@@ -879,14 +923,17 @@ function GenesisWorkspaceRouter() {
         * the shared Genesis state. They lived inside the v1 scene, so
         * in Gen V2 or the System scene no reply was written back, and
         * no scene could be left out while chat owns a phone screen.
-        * They belong to the app, not to a scene.
+        * They belong to the app, not to a scene. Mounted on idle so they
+        * do not load the brain during the first paint.
         */}
-      <Suspense fallback={null}>
-        <GenesisBridge />
-        <ProactiveBridge />
-        <VoiceBridge />
-        <LivekitVoiceDock />
-      </Suspense>
+      {bridgesReady ? (
+        <Suspense fallback={null}>
+          <GenesisBridge />
+          <ProactiveBridge />
+          <VoiceBridge />
+          <LivekitVoiceDock />
+        </Suspense>
+      ) : null}
 
       {!sceneRendered ? (
         /* Chat owns the phone screen: no scene is rendered beneath it —
@@ -937,11 +984,16 @@ function GenesisWorkspaceRouter() {
       {/*
         * App-level services shared by every workspace: real agent-event
         * bridges, deeplink intake. They produce no workspace visuals —
-        * the workspace scene above is the only visible layer.
+        * the workspace scene above is the only visible layer. Loaded on
+        * idle after first paint (they start the AI brain).
         */}
-      <Suspense fallback={null}>
-        <WorkspaceBridge />
-      </Suspense>
+      {bridgesReady ? (
+        <Suspense fallback={null}>
+          <WorkspaceBridge />
+          <VisualBridge />
+          <DeepLinkIntake />
+        </Suspense>
+      ) : null}
       <Suspense fallback={null}>
         <GenesisSurfaceController />
       </Suspense>
@@ -957,19 +1009,15 @@ function GenesisWorkspaceRouter() {
       <Suspense fallback={null}>
         <SpatialExperience />
       </Suspense>
-      <Suspense fallback={null}>
-        <VisualBridge />
-      </Suspense>
-      <Suspense fallback={null}>
-        <DeepLinkIntake />
-      </Suspense>
 
       {/* The ONE simulation heartbeat — runs while ANY workspace owns
           the viewport, so the Core keeps morphing and evolving in
           Genesis v2 (the v1 canvas only renders, it never ticks). */}
-      <Suspense fallback={null}>
-        <EngineTick />
-      </Suspense>
+      {bridgesReady ? (
+        <Suspense fallback={null}>
+          <EngineTick />
+        </Suspense>
+      ) : null}
 
       {/* Interfaces (Mission 17): launcher, deep links, compositions. */}
       <Suspense fallback={null}>

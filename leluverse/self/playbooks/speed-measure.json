@@ -1,7 +1,7 @@
 {
   "id": "speed-measure",
   "title": "Measure how fast I open on a phone, and which import drags the heavy parts in",
-  "why": "On 2026-12-26 my first screen took 9.3 s on an iPhone-like profile (4x slower CPU, 1.6 Mbps, 150 ms RTT) because the whole AI brain and the 3D renderer were in the first bundle; two rounds of fixes brought the critical JavaScript from 5.2 MB to 0.91 MB. Run these after any change to what the app shell imports, and keep the numbers in docs/missions/speed/README.md. Needs a production build in dist/ (npx vite build) and a static host (node scripts/serve-dist-gzip.mjs dist 3000) running; the phone run also needs the sandbox Chromium described in that README.",
+  "why": "On 2026-12-26 my first screen took 9.3 s on an iPhone-like profile (4x slower CPU, 1.6 Mbps, 150 ms RTT) because the whole AI brain and the 3D renderer were in the first bundle; two rounds of fixes brought the critical JavaScript from 5.2 MB to 0.91 MB, and round 3 moved the brain and the app bridges to requestIdleCallback after first paint (timeout 800 ms) with an early-send queue. Run these after any change to what the app shell imports, and keep the numbers in docs/missions/speed/README.md. Needs a production build in dist/ (npx vite build) and a static host (node scripts/serve-dist-gzip.mjs dist 3000) running; the phone run also needs the sandbox Chromium described in that README.",
   "spendsCredits": 0,
   "steps": [
     {
@@ -9,7 +9,9 @@
       "title": "Count the JavaScript a cold boot must fetch before it can render",
       "kind": "node",
       "script": "scripts/measure-boot-graph.mjs",
-      "args": ["dist"],
+      "args": [
+        "dist"
+      ],
       "why": "The critical bytes and chunk count. Any lazy panel that shows up here is not lazy."
     },
     {
@@ -17,7 +19,11 @@
       "title": "Show which static imports put each folder in the first-paint bundle",
       "kind": "node",
       "script": "scripts/speed/boot-chain.mjs",
-      "args": ["src/core/projects", "src/core/creative", "src/core/studio"],
+      "args": [
+        "src/core/projects",
+        "src/core/creative",
+        "src/core/studio"
+      ],
       "why": "Prints the chain from main.tsx to the first module of each folder; add --pkg three to find value imports of three.js."
     },
     {
@@ -25,7 +31,10 @@
       "title": "Cold and warm load plus 8 s of cosmos at 390x844, throttled like a phone",
       "kind": "note",
       "script": "scripts/speed/run.sh",
-      "args": ["--label", "check"],
+      "args": [
+        "--label",
+        "check"
+      ],
       "why": "First UI, first contentful paint, long tasks, requests, bytes, fps and heap, as JSON. Run with --size 360x780 for the small phone."
     },
     {
@@ -35,6 +44,33 @@
       "script": "scripts/speed/verify-lazy.mjs",
       "args": [],
       "why": "Counts real network requests before and after the first lelu-open-universe event and a screenshot request, checks the send engine accepts a message, and fails loudly if a page error appears. Needs the phone-run Chromium library path."
+    },
+    {
+      "id": "first5s",
+      "title": "Count all JavaScript fetched by 5 s after first UI",
+      "kind": "node",
+      "script": "scripts/speed/first5s.mjs",
+      "args": [
+        "--size",
+        "390x844"
+      ],
+      "why": "Same phone profile as phone-run; reports critical JS, JS in the first 5 s, total by 5 s, per-second buckets, heap at 5 s and page errors. Add --size 360x780 for the small phone."
+    },
+    {
+      "id": "idle-check",
+      "title": "Prove a send before the brain is up still works, voice starts, 3 canvases, core tap opens the Cosmos, no errors",
+      "kind": "node",
+      "script": "scripts/speed/verify-idle.mjs",
+      "args": [],
+      "why": "Runs against the production build on the static host, delays the brain chunks 2.5 s to force the early-send race, checks the reply, mic, canvases, core tap and page errors."
+    },
+    {
+      "id": "tool-check",
+      "title": "Prove a real tool still runs after the deferral",
+      "kind": "note",
+      "script": "scripts/speed/verify-tool.mjs",
+      "args": [],
+      "why": "Start a dev server (npx vite --port 5199 --host 127.0.0.1) and run with that URL plus an output path; it dispatches project_manage (action: list) through the real ToolDispatcher and checks ok and the project list."
     }
   ]
 }

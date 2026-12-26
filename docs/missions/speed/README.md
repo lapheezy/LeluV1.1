@@ -15,6 +15,8 @@ scripts/speed/run.sh --size 360x780 --label mine --out docs/missions/speed/mine-
 scripts/speed/run-shots.sh docs/missions/speed/shots-mine                                  # opens the app at 390x844 and 360x780, taps the core
 node scripts/measure-boot-graph.mjs dist       # bytes + chunks the entry needs before it can render
 node scripts/speed/boot-chain.mjs [src/core/projects ...]   # the static import chain that drags a folder into the boot graph
+node scripts/speed/first5s.mjs --size 390x844 --out docs/missions/speed/mine-first5s.json   # JS fetched by 5 s after first UI
+node scripts/speed/verify-idle.mjs --out docs/missions/speed/verify-mine.json    # send-before-brain, voice, canvases, core tap, no errors
 ```
 
 Profile (`scripts/speed/phone-measure.mjs`): iPhone user agent, DPR 3, touch, CPU 4x slower (CDP), network 1.6 Mbps down /
@@ -154,3 +156,92 @@ Changes in this round, measured one at a time at 390x844:
 - **A real iPhone number.** This machine has software GL and an emulated profile, and shared-VM load made timings noisy. Open the
   new build on the phone and report first-screen time and whether the cosmos animates smoothly.
 - Supabase now loads on first connection attempt; the auth/session code that imports it is still in the brain chunk, unchanged.
+
+## Round 3: the brain and the app bridges load on idle after first paint
+
+Heru's decision: defer the AI brain and the app-level bridges, and load them when the browser goes idle right after
+first paint (`requestIdleCallback` with a short timeout), not on first send. Chat, voice and tools stay ready:
+a send that arrives before the brain is up waits for it and still works, and no control shows a dead button.
+
+### What was changed
+
+- `chat/brainLoader.ts` (new): one memoised dynamic `loadBrain()` for `AIService`, `Orchestrator` and `ProactiveCore`,
+  plus `warmBrainWhenIdle()` (`requestIdleCallback` timeout 800 ms, `setTimeout` fallback) and `whenBrainLoaded()`.
+- `GenesisChat.tsx`: removed the static imports of `AIService`, `Orchestrator`, `ProactiveCore` and `NotificationRouting`;
+  the send path awaits `loadBrain()` after the user message is stored and shown; proactive questions subscribe through
+  `whenBrainLoaded()`; steering, stop and spend/capability consent load on demand.
+- `chat/universe/universeEvents.ts`: a send that reaches the shared composer before the send engine has mounted is held in
+  `pendingSends` and drained by `GenesisChat` on mount (so the first-screen CoreChat composer never drops early words).
+- `GenesisScene.tsx`: `useIdleReady()` (timeout 800 ms) gates the app bridges `GenesisBridge`, `ProactiveBridge`,
+  `VoiceBridge`, `LivekitVoiceDock`, `WorkspaceBridge`, `DeepLinkIntake`, `VisualBridge` and `EngineTick`;
+  `warmBrainWhenIdle()` starts the brain at the same idle point. The shell, CoreChat composer and Canvas remain immediate.
+- Static import chains that still pulled the brain into the interface chunk were broken: `CognitiveLoop` and
+  `AvatarPresenceBridge` load after the brain in `GenesisInterface`; `ContinuationRuntime`, `CosmosStore`,
+  `NotificationRouting` and `SupabasePersistence` load `ProactiveCore`/`AIService` dynamically on use;
+  `HomeIcon` moved to `home/HomeIcon.tsx` so `SpatialNav`, `HomeSheets`, `dialMenu`, `LibraryInterfaces` and
+  `CosmosObjectsDock` no longer import `CosmosHome`; `CosmosHome` and `GenesisCosmosPanel` are lazy panels.
+- The `GenesisInterface` static source closure fell from 818 to 419 modules; `AIService`, `Orchestrator`,
+  `ProactiveCore`, `CognitiveLoop` and `ToolDispatcher` are no longer reachable from it. The `GenesisInterface` chunk is
+  now 24 KB and the boot graph is 0.90 MB / 3 chunks (was 0.91 MB / 3 chunks).
+
+### Results after round 3 (same profile, `after-r3-*.json`)
+
+| 390x844 | before round 3 | after round 3 |
+|---|---|---|
+| **cold: first UI** | 2462 ms | **2322 ms** |
+| cold: first contentful paint | 2888 ms | **2632 ms** |
+| cold: last long task ends | 29580 ms | **17605 ms** |
+| cold: TBT | 5061 ms | **2105 ms (-58%)** |
+| warm: first UI | 421 ms | **197 ms** |
+| critical JS before first paint | 0.91 MB / 3 chunks | 0.90 MB / 3 chunks |
+| total JS by 5 s after first UI | 3864 KB / 230 req | 3540 KB / 233 req |
+| heap at 5 s | 11 MB | 11 MB |
+| runtime heap (after 8 s cosmos) | 39 MB | 49 MB |
+| fps (software GL) / worst frame | 18.3 / 400 ms | **60.2 / 17 ms** |
+| page errors | 0 | 0 |
+
+| 360x780 | before round 3 | after round 3 |
+|---|---|---|
+| **cold: first UI** | 2419 ms | **2310 ms** |
+| cold: first contentful paint | 2848 ms | **2656 ms** |
+| cold: last long task ends | 25811 ms | **13863 ms** |
+| cold: TBT | 9350 ms | **1869 ms (-80%)** |
+| warm: first UI | 443 ms | **216 ms** |
+| total JS by 5 s after first UI | 3864 KB / 230 req | 3908 KB / 233 req |
+| heap at 5 s | 11 MB | 12 MB |
+| runtime heap (after 8 s cosmos) | 36 MB | 44 MB |
+| fps (software GL) / worst frame | 31.7 / 200 ms | **59.2 / 50 ms** |
+| page errors | 0 | 0 |
+
+Read this honestly: total JS downloaded by 5 s is essentially unchanged (the browser is idle almost immediately on this
+VM, so the idle warm-up starts the brain within ~0.1 s; on a real phone the 800 ms timeout and slow 4G push more of it
+past 5 s). The measured win is main-thread time: TBT fell 58-80%, the last long task ends 40-46% sooner, first UI and
+FCP are ~150-250 ms earlier, and the cosmos frame loop on this machine rose from a starved 18-32 fps to ~60 fps
+(software GL floor, not an iPhone number). The 233 requests are the same late load, now ordered after idle instead of
+competing with first paint.
+
+### Verified behaviour after round 3
+
+`node scripts/speed/verify-idle.mjs` on the production build (390x844, no page errors on either page):
+- **send before the brain is up**: send clicked 2010 ms after boot; the brain chunk requests (`AIService`, `Orchestrator`,
+  `ProactiveCore`) were delayed 2.5 s and finished 606 ms *after* the send; the composer accepted and cleared the words,
+  and the turn was answered 2335 ms after send (the no-key reply: "No model provider answered just now — Fireworks (404)…").
+- **voice starts**: tapping `Talk to LÉLU (cosmos-core)` changed the control to `Stop listening (cosmos-core)` and
+  `window.__leluVoice` reported `phase: listening, active: true, micStreamActive: true`.
+- **3 canvases**: `480x270`, `487x1055`, `300x150`.
+- **core tap opens the Cosmos**: fresh page, tap at the core (195, 354): `data-lelu-universe` went `null` → `open`,
+  3 chat cards and the `Close Chat Universe` control appeared.
+- **a tool runs**: `scripts/speed/verify-tool.mjs` on the dev server calls the real `ToolDispatcher` with
+  `project_manage` (`action: list`); it returned `ok: true` and the real project list, 0 page errors.
+`run-shots.sh` at both phone sizes: see `shots-r3/` (clean production build stamp, 3 canvases, no page errors).
+
+### Still open after round 3
+
+- **What loads at idle is still ~3.5-3.9 MB decoded** (AIService 439 KB, three.core 367 KB, three.module 348 KB,
+  ArchitectureMap 172 KB, events 146 KB, SourceAccess 138 KB). Deferring more (e.g. until the user opens a feature)
+  would change when chat/voice/tools are ready; that needs Heru's decision.
+- **The 800 ms idle timeout is a ceiling, not a delay**: on an idle machine `requestIdleCallback` fires at once, so the
+  brain still starts right after first paint there. On a real phone the browser decides when idle begins.
+- **Real iPhone number**: open the new build on the phone and check first-screen time and cosmos smoothness.
+- **In-memory heap** rose slightly after the 8 s run on both sizes (39→49 MB, 36→44 MB); the at-5 s heap is unchanged
+  (11→11 MB). Worth a longer soak on device.
