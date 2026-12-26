@@ -631,7 +631,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     return { did: `${action.kind === "undo" ? "took back the last change to" : action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${moved}${broken}` };
   }
 
-  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, must = false, plain = false, repair = false, wide = prompt, stuck = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
+  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, must = false, plain = false, repair = false, wide = prompt, stuck = false, ready = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
     if (options.reason) {
       const said = await options.reason({ system, prompt, phase, turn: turnNo });
       return { ...(typeof said === "string" ? { text: said } : { text: "", toolCalls: said }), by: "test", calls: 1, tokens: 0 };
@@ -647,7 +647,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && lane.provider === "openrouter" ? TOOLS.change.filter((t) => !/^(read|search)$/.test(t.function.name)) : TOOLS.change, toolsRequired: must || (stuck && lane.provider === "openrouter") }), timeoutMs: lane.spare ? 150_000 : 60_000 });
+      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && lane.provider === "openrouter" ? TOOLS.change.filter((t) => !/^(read|search)$/.test(t.function.name)) : TOOLS.change, toolsRequired: must || (stuck && lane.provider === "openrouter") }), timeoutMs: lane.spare ? 150_000 : 60_000 });
       if (answer.ok) return { ...(errors.length ? { error: errors.join(" | ") } : {}), text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
@@ -733,7 +733,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       // A document that is only read for and never written: the next answer is a piece of it, word for word.
       const page = phase === "build" && spec.kind !== "code" && (desk.idle ?? 0) >= 2 ? spec.writes.find((w) => w.endsWith(".md")) : undefined;
       const heads = page && existsSync(path.join(work(spec.id, attempt), page)) ? readFileSync(path.join(work(spec.id, attempt), page), "utf8").split("\n").filter((l) => /^#/.test(l)).join(", ") : "";
-      const answer = await ask(page ? "You are LÉLU's engineer. You write a technical report from source files that lie open before you. You state only what those files show." : system, page ? `${prompt}\n\nThis time call nothing. Answer only with the next section of ${page} in Markdown, for a topic that the open files show and that is not written yet (written so far: ${heads || "nothing"}). Start with its ## heading. Your whole answer is added to the end of the file as it is.` : prompt, phase, desk.turn, desk.history.at(-1)?.includes("without an action"), !!page, /(Typecheck|Acceptance): FAILED: \d/.test(desk.report ?? "") && existsSync(path.join(work(spec.id, attempt), spec.writes[0])), page ? undefined : compose(spec, attempt, phase, desk, ctx, files, true).prompt, (desk.idle ?? 0) >= 2 && !page);
+      const answer = await ask(page ? "You are LÉLU's engineer. You write a technical report from source files that lie open before you. You state only what those files show." : system, page ? `${prompt}\n\nThis time call nothing. Answer only with the next section of ${page} in Markdown, for a topic that the open files show and that is not written yet (written so far: ${heads || "nothing"}). Start with its ## heading. Your whole answer is added to the end of the file as it is.` : prompt, phase, desk.turn, desk.history.at(-1)?.includes("without an action"), !!page, /(Typecheck|Acceptance): FAILED: \d/.test(desk.report ?? "") && existsSync(path.join(work(spec.id, attempt), spec.writes[0])), page ? undefined : compose(spec, attempt, phase, desk, ctx, files, true).prompt, (desk.idle ?? 0) >= 2 && !page, phase === "build" && (desk.idle ?? 0) >= 1 && !!desk.notes);
       const spoke = !!answer.text || !!answer.toolCalls?.length;
       desk.cutCall = !spoke && /parse tool call/.test(answer.error ?? "");
       desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;
@@ -754,8 +754,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         did.push("answered without an action");
         results.push(`You called no tool, so nothing happened. Nothing stops you: ${ctx.turnsLeft - 1} turns are left, and the work so far is saved. Take the first fault in the report and repair only that.`);
       }
-      for (const action of actions.slice(0, 12)) {
+      for (const [n, action] of actions.slice(0, 12).entries()) {
         if (signal.aborted) break;
+        // Half an edit is worse than none; what was written or appended can be continued.
+        if (answer.cut && n === actions.length - 1 && (action.kind === "lines" || action.kind === "replace")) {
+          did.push("an edit was cut off at the length limit, nothing saved");
+          results.push("Your edit was cut off in the middle because your answer grew too long, so it was not saved. The idea may be right. Make it at most 8 new lines at a time, each step leaving the file whole.");
+          continue;
+        }
         const r = await act(spec, attempt, phase, desk, action, signal);
         did.push(r.did);
         if (r.result) results.push(r.result);
@@ -784,7 +790,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           results.push(`Your last three changes left it worse than your best version, so the files are back at that version. Its report:\n${kept.report}`);
         } else if (desk.worse) results.push(`This is worse than your best version so far (${kept.was}). Repair it, or take it back with undo.`);
       }
-      if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
+      if (answer.cut) if (!results.some((r) => r.startsWith("Your edit was cut off"))) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;

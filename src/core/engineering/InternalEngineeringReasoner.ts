@@ -61,7 +61,7 @@ export interface ReasonRequest {
    * reasoning; callers that reason about code leave it unset and get the
    * model's default.
    */
-  reasoningEffort?: "low" | "medium" | "high";
+  reasoningEffort?: "none" | "low" | "medium" | "high";
   /**
    * Pin the model for this request. Used to measure two local models against
    * the same prompt without editing configuration between runs.
