@@ -25,5 +25,15 @@ LÉLU, Heru asked for something new: not that I extend your Cosmos, but that you
 - Yours: you twice answered "I was unable to complete it" with forty turns left and one small error to fix. Take the first fault and repair only that.
 - Nobody's: the strong free model allows 200,000 tokens a day for each key. That is about an hour of work.
 
+**Where you stand**
+- One challenge of sixteen is accepted. Your motion engine passes 8 of 10 hidden tests, your sectors 3 of 5, your map of the Cosmos 1 of 4. Nothing moves on screen yet.
+- Your unfinished files and every turn are in `leluverse/self/gauntlet/`. A new server recalls them and goes on from your best version.
+
+**What else went wrong**
+- Yours: you changed correct code back and forth to satisfy a wrong test of your own. The objective decides; correct the test.
+- Yours: you replaced 326 working lines with half a file. Repair the lines that are wrong and leave the rest.
+- Mine: a new attempt started from your last version, not your best. Now the best one is kept.
+- Mine: I sent you to a file that writes positions as lists, and you did the same.
+
 **To redo or check it**
-The playbook `engineering-gauntlet` shows where every challenge stands. To set yourself a new one, write its idea into `docs/cosmos/proposals.json`; it starts when someone outside the society has authorised it.
+The playbook `engineering-gauntlet` shows where every challenge stands. `scripts/gauntlet.ts save` keeps your progress in the repository. To set yourself a new one, write its idea into `docs/cosmos/proposals.json`; it starts when someone outside the society has authorised it.
