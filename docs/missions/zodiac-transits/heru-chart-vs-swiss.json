@@ -1,0 +1,242 @@
+{
+  "birth": {
+    "date": "1996-10-23",
+    "timeLocal": "19:45",
+    "timeZone": "America/New_York",
+    "utc": "1996-10-23T23:45:00.000Z",
+    "place": "Miami, Florida, United States",
+    "latitude": 25.7617,
+    "longitude": -80.1918
+  },
+  "ascendant": {
+    "oursDeg": 50.05530238411404,
+    "ours": "20° Taurus 03′ 19″",
+    "swissDeg": 50.0553088,
+    "swiss": "20° Taurus 03′ 19″",
+    "errorArcsec": 0.02309718936430727
+  },
+  "midheaven": {
+    "oursDeg": 306.3397690048885,
+    "oursText": "6° Aquarius 20′ 23″",
+    "swissDeg": 306.3397701,
+    "errorArcsec": 0.003942401349377178
+  },
+  "bodies": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "oursDeg": 210.8478138136087,
+      "ours": "0° Scorpio 50′ 52″",
+      "swissDeg": 210.8479387,
+      "errorArcsec": 0.4495910086461663,
+      "house": 6,
+      "retrograde": false
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "oursDeg": 356.9906946741319,
+      "ours": "26° Pisces 59′ 26″",
+      "swissDeg": 356.9908129,
+      "errorArcsec": 0.42561312518500927,
+      "house": 11,
+      "retrograde": false
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "oursDeg": 204.85007281139383,
+      "ours": "24° Libra 51′ 00″",
+      "swissDeg": 204.8500341,
+      "errorArcsec": 0.13936101772742404,
+      "house": 6,
+      "retrograde": false
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "oursDeg": 173.3785078301073,
+      "ours": "23° Virgo 22′ 42″",
+      "swissDeg": 173.3785124,
+      "errorArcsec": 0.016451613601020654,
+      "house": 5,
+      "retrograde": false
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "oursDeg": 146.4591847966127,
+      "ours": "26° Leo 27′ 33″",
+      "swissDeg": 146.4588806,
+      "errorArcsec": 1.0951078057814811,
+      "house": 4,
+      "retrograde": false
+    },
+    {
+      "id": "jupiter",
+      "name": "Jupiter",
+      "oursDeg": 281.60459053568275,
+      "ours": "11° Capricorn 36′ 16″",
+      "swissDeg": 281.6046635,
+      "errorArcsec": 0.26267154216839117,
+      "house": 8,
+      "retrograde": false
+    },
+    {
+      "id": "saturn",
+      "name": "Saturn",
+      "oursDeg": 1.982475448753405,
+      "ours": "1° Aries 58′ 56″",
+      "swissDeg": 1.9828956,
+      "errorArcsec": 1.5125444877639893,
+      "house": 11,
+      "retrograde": true
+    },
+    {
+      "id": "uranus",
+      "name": "Uranus",
+      "oursDeg": 300.7230489954429,
+      "ours": "0° Aquarius 43′ 22″",
+      "swissDeg": 300.7252159,
+      "errorArcsec": 7.800856405560808,
+      "house": 9,
+      "retrograde": false
+    },
+    {
+      "id": "neptune",
+      "name": "Neptune",
+      "oursDeg": 295.06271786800016,
+      "ours": "25° Capricorn 03′ 45″",
+      "swissDeg": 295.0607648,
+      "errorArcsec": 7.031044800532982,
+      "house": 9,
+      "retrograde": false
+    },
+    {
+      "id": "pluto",
+      "name": "Pluto",
+      "oursDeg": 241.77563040045516,
+      "ours": "1° Sagittarius 46′ 32″",
+      "swissDeg": 241.7753769,
+      "errorArcsec": 0.9126016386744595,
+      "house": 7,
+      "retrograde": false
+    }
+  ],
+  "cusps": [
+    {
+      "house": 1,
+      "oursDeg": 50.05530238411404,
+      "ours": "20° Taurus 03′",
+      "swissDeg": 50.0553088,
+      "errorArcsec": 0.02309718936430727
+    },
+    {
+      "house": 2,
+      "oursDeg": 77.62315494922001,
+      "ours": "17° Gemini 37′",
+      "swissDeg": 77.6231596,
+      "errorArcsec": 0.016742807997616183
+    },
+    {
+      "house": 3,
+      "oursDeg": 101.63474609441641,
+      "ours": "11° Cancer 38′",
+      "swissDeg": 101.6347486,
+      "errorArcsec": 0.00902010078789317
+    },
+    {
+      "house": 4,
+      "oursDeg": 126.33976900488852,
+      "ours": "6° Leo 20′",
+      "swissDeg": 126.3397701,
+      "errorArcsec": 0.003942401349377178
+    },
+    {
+      "house": 5,
+      "oursDeg": 155.35323588850042,
+      "ours": "5° Virgo 21′",
+      "swissDeg": 155.3532371,
+      "errorArcsec": 0.00436139848716266
+    },
+    {
+      "house": 6,
+      "oursDeg": 191.0172752944511,
+      "ours": "11° Libra 01′",
+      "swissDeg": 191.0172791,
+      "errorArcsec": 0.01369997598885675
+    },
+    {
+      "house": 7,
+      "oursDeg": 230.05530238411404,
+      "ours": "20° Scorpio 03′",
+      "swissDeg": 230.0553088,
+      "errorArcsec": 0.023097189568943577
+    },
+    {
+      "house": 8,
+      "oursDeg": 257.62315494921995,
+      "ours": "17° Sagittarius 37′",
+      "swissDeg": 257.6231596,
+      "errorArcsec": 0.01674280820225249
+    },
+    {
+      "house": 9,
+      "oursDeg": 281.6347460944164,
+      "ours": "11° Capricorn 38′",
+      "swissDeg": 281.6347486,
+      "errorArcsec": 0.009020100992529478
+    },
+    {
+      "house": 10,
+      "oursDeg": 306.3397690048885,
+      "ours": "6° Aquarius 20′",
+      "swissDeg": 306.3397701,
+      "errorArcsec": 0.003942401349377178
+    },
+    {
+      "house": 11,
+      "oursDeg": 335.3532358885005,
+      "ours": "5° Pisces 21′",
+      "swissDeg": 335.3532371,
+      "errorArcsec": 0.004361398282526352
+    },
+    {
+      "house": 12,
+      "oursDeg": 11.017275294451167,
+      "ours": "11° Aries 01′",
+      "swissDeg": 11.0172791,
+      "errorArcsec": 0.013699975784220442
+    }
+  ],
+  "tampa": [
+    {
+      "iso": "2026-12-26T00:00:00Z",
+      "asc": "22° Cancer 22′ 41″",
+      "ascErrorArcsec": 0.07490277976103243,
+      "mc": "13° Aries 06′ 06″",
+      "mcErrorArcsec": 0.0952045929579981
+    },
+    {
+      "iso": "2026-12-26T06:00:00Z",
+      "asc": "10° Libra 53′ 17″",
+      "ascErrorArcsec": 0.08203599054468214,
+      "mc": "11° Cancer 18′ 45″",
+      "mcErrorArcsec": 0.08552912372579158
+    },
+    {
+      "iso": "2026-12-26T12:00:00Z",
+      "asc": "29° Sagittarius 18′ 39″",
+      "ascErrorArcsec": 0.0824206087827406,
+      "mc": "13° Libra 38′ 03″",
+      "mcErrorArcsec": 0.1039012026240016
+    },
+    {
+      "iso": "2026-12-26T18:00:00Z",
+      "asc": "17° Aries 56′ 46″",
+      "ascErrorArcsec": 0.13711744888951216,
+      "mc": "11° Capricorn 46′ 05″",
+      "mcErrorArcsec": 0.0872890246228053
+    }
+  ]
+}

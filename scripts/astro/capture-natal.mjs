@@ -31,9 +31,17 @@ async function openZodiac(page) {
 }
 async function ensureDock(page) {
   if (await page.$('[data-testid="zodiac-transit-dock"]')) return;
-  await openZodiac(page);
-  await page.evaluate(() => [...document.querySelectorAll('[data-testid="zodiac-transit-dock"] button')][0]?.click());
-  await wait(800);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("lelu-zodiac-open")));
+  await wait(9000);
+  await page.waitForSelector('[data-testid="zodiac-transit-dock"]', { timeout: 30000 });
+}
+async function ensureExpanded(page) {
+  for (let i = 0; i < 3; i++) {
+    await ensureDock(page);
+    if (await page.$('[data-testid="zodiac-natal"]')) return;
+    await page.evaluate(() => [...document.querySelectorAll('[data-testid="zodiac-transit-dock"] button')][0]?.click());
+    await wait(350);
+  }
 }
 async function scrollCardTo(page, selector, bottom = false) {
   await page.evaluate(({ selector, bottom }) => {
@@ -44,7 +52,7 @@ async function scrollCardTo(page, selector, bottom = false) {
     if (bottom) scroller.scrollTop = scroller.scrollHeight;
     else scroller.scrollTop += el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 4;
   }, { selector, bottom });
-  await wait(600);
+  await wait(300);
 }
 
 for (const [w, h] of VIEWS) {
@@ -70,21 +78,17 @@ for (const [w, h] of VIEWS) {
   await page.screenshot({ path: join(OUT, `heru-sky-rising-${w}x${h}.png`) });
 
   // 2) the live readout opened, at the top: place, rising sign, Midheaven, transiting bodies.
-  await page.evaluate(() => [...document.querySelectorAll('[data-testid="zodiac-transit-dock"] button')][0]?.click());
-  await wait(1000);
-  await ensureDock(page);
+  await ensureExpanded(page);
   await page.screenshot({ path: join(OUT, `heru-live-rising-${w}x${h}.png`) });
 
-  // 3) open ⋯ and scroll (inside the card only) to the natal chart top.
-  await page.click('[aria-label="Place, houses and natal chart"]').catch(() => {});
-  await wait(500);
-  await ensureDock(page);
+  // 3) scroll (inside the card only) to the natal chart top.
+  await ensureExpanded(page);
   await scrollCardTo(page, '[data-testid="zodiac-natal"]');
   await page.screenshot({ path: join(OUT, `heru-natal-${w}x${h}.png`) });
 
-  // 4) scroll to the bottom of the natal chart: all cusps and the live transits.
-  await ensureDock(page);
-  await scrollCardTo(page, '[data-testid="zodiac-natal-houses"]', true);
+  // 4) scroll to the house cusps and the live transits under them.
+  await ensureExpanded(page);
+  await scrollCardTo(page, '[data-testid="zodiac-natal-houses"]');
   await page.screenshot({ path: join(OUT, `heru-natal-houses-${w}x${h}.png`) });
 
   const readout = await page.evaluate(() => ({

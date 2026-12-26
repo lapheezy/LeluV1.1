@@ -1,44 +1,71 @@
-# Zodiac transits: proof shots and measured accuracy (2026-12-26)
+# Zodiac transits, Heru's natal chart and the live rising sign (2026-12-26)
 
-Every picture carries the stamp `LÉLU 66eb77f · main · production · built 2026-12-26 01:35Z`: built with
-`vite build` from a clean checkout of main at `66eb77f0` (no tracked changes, branch `main`), served with
-`vite preview`, phone viewports 390x844 and 360x780, touch input. Software WebGL reporting a phone-class
-renderer name; fonts are Noto/DejaVu (this machine has no system fonts). Recipe: `scripts/astro/capture-zodiac.mjs`.
+## Heru's natal chart and Tampa rising sign
 
-The observer place is a **TEST place (Greenwich, 51.4779°N 0°)** written into the page's storage by the capture
-script. It is nobody's real place and no birth data is entered: LÉLU shows "set your place" and no natal chart
-until Heru enters his own.
+These pictures carry the stamp `LÉLU 65fd198 · main · production · built 2026-12-26 03:31Z`: built with
+`vite build` from a clean checkout of main at `65fd198b` (no tracked changes, branch `main`), served with
+`vite preview`, phone viewports 390x844 and 360x780, touch input. Software WebGL; fonts Noto/DejaVu.
+Recipe: `scripts/astro/capture-natal.mjs`. No storage is seeded: the page uses its own defaults, Heru's
+birth data (23 Oct 1996, 19:45 Miami, EDT = 23:45 UT) and Tampa for the live rising sign.
 
 | shot | what it shows |
 |---|---|
-| `zodiac-sky-390x844.png`, `zodiac-sky-360x780.png` | the zodiac ring with sign glyphs, 5° ticks, the 13 constellations the ecliptic crosses as real star figures at their true ecliptic places, Earth inside the ring, every body at its true longitude with its degree and minute, ASC/MC/DSC/IC on the ring, and the rising sign with degrees in the card header |
-| `zodiac-readout-*.png` | the card opened: rising sign to the arcsecond, Midheaven, all ten bodies to the minute with retrograde marks |
-| `zodiac-birth-form-*.png` | the empty birth-data form (date, time, place with a Find button, latitude, longitude, time zone). Nothing is pre-filled |
-| `zodiac-numbers-*.json` | the numbers the page showed in that run |
+| `heru-sky-rising-390x844.png`, `heru-sky-rising-360x780.png` | the whole zodiac ring: Earth inside it, the 13 real constellations at their true ecliptic places, every body at its true longitude, and the live rising sign for Tampa in the header |
+| `heru-live-rising-390x844.png`, `heru-live-rising-360x780.png` | the live readout opened: `LIVE SKY · Tampa, Florida, United States`, rising sign to the arcsecond, Midheaven, ten transiting bodies with natal house (H) and retrograde marks, then the natal chart header |
+| `heru-natal-390x844.png`, `heru-natal-360x780.png` | the natal chart: Heru, 1996-10-23 19:45 Miami, birth instant 23:45 UT, Placidus houses, birth rising 20° Taurus 03′ 19″, MC 6° Aquarius 20′, and the ten natal bodies with their houses |
+| `heru-natal-houses-390x844.png`, `heru-natal-houses-360x780.png` | the twelve Placidus cusps and the live transits to his natal chart (aspect, orb, applying/separating) |
+| `heru-numbers-390x844.json`, `heru-numbers-360x780.json` | every number the page showed in that run, the stamp, and page errors (zero) |
+| `heru-chart-vs-swiss.json` | the computed chart against the Swiss Ephemeris, with errors in arcseconds |
+
+### Accuracy of Heru's chart against the Swiss Ephemeris
+
+Reference: Swiss Ephemeris 2.10 `swetest` (Moshier mode `-emos`, Placidus `P`) at 23.10.1996 23:45 UT for
+Miami 25.7617°N 80.1918°W.
+
+* **Ascendant: 20° Taurus 03′ 19″** (50.0553024°). Swiss Ephemeris: 50.0553088°. Error **0.023″**. Heru said
+  Taurus: the calculation agrees, and 20° is well inside Taurus (not at an edge).
+* Midheaven 6° Aquarius 20′ 23″; error 0.004″. All twelve Placidus cusps agree within 0.023″.
+* Sun 0° Scorpio 50′ 52″ (H6), Moon 26° Pisces 59′ 26″ (H11), Mercury 24° Libra 51′ (H6), Venus 23° Virgo 22′
+  (H5), Mars 26° Leo 27′ (H4), Jupiter 11° Capricorn 36′ (H8), Saturn 1° Aries 58′ R (H11), Uranus 0° Aquarius
+  43′ (H9), Neptune 25° Capricorn 03′ (H9), Pluto 1° Sagittarius 46′ (H7). Worst body error against Swiss
+  Moshier is Uranus at **7.8″**; every body is under 8″ (under an arcminute).
+* Tampa live rising sign (Swiss Ephemeris at the same instants): 26 Dec 2026 00, 06, 12, 18 UT: Ascendant
+  error 0.07–0.14″, Midheaven 0.09–0.10″. Shots show Tampa rising 8° Virgo (around 03:31 UT) and the sky
+  turns to the next degree as the minutes pass; the card refreshes every 10 s.
+
+## Earlier zodiac accuracy run (before Heru gave his data)
+
+These older pictures carry the stamp `LÉLU 66eb77f · main · production · built 2026-12-26 01:35Z`, from a clean
+checkout of main at `66eb77f0` before the defaults were added (`scripts/astro/capture-zodiac.mjs`). Their
+observer was a **TEST place (Greenwich, 51.4779°N 0°)** written into storage by the capture script; that old
+build had no default place or birth chart. The current build shows Heru's chart and Tampa by default.
+
+| shot | what it shows |
+|---|---|
+| `zodiac-sky-390x844.png`, `zodiac-sky-360x780.png` | the ring, Earth, 13 constellations and true body longitudes on the test place |
+| `zodiac-readout-*.png` | the card opened on the test place |
+| `zodiac-birth-form-*.png` | the empty birth-data form before Heru's data existed |
+| `zodiac-numbers-*.json` | the numbers the page showed in that older run |
 | `page-vs-horizons.json` | those page numbers against JPL Horizons at the same instant |
 
-## Measured accuracy
+### Earlier accuracy results (unchanged)
 
 Positions are apparent geocentric ecliptic longitudes of date (the tropical zodiac), from `astronomy-engine`
 (MIT, offline). Reference: NASA/JPL Horizons, DE441, quantity 31.
 
 * 63 instants 1960-2060, every body: worst error **Moon 23.7″**, Neptune 17.9″, Venus 13.5″, Uranus 11.0″,
-  Saturn 10.3″, Jupiter 7.0″, Pluto 5.7″, Mercury 5.0″, Mars 4.0″, Sun 1.8″. Goal was one arcminute (60″):
-  met by a factor of 2.5 for the Moon and 3 or better for everything else.
+  Saturn 10.3″, Jupiter 7.0″, Pluto 5.7″, Mercury 5.0″, Mars 4.0″, Sun 1.8″. Goal was one arcminute (60″).
 * The numbers the page displayed in the 390x844 shot (2026-12-26T01:36:23.291Z), against Horizons at the same
   instant: worst **11.04″**.
-* Ascendant, Midheaven and Placidus cusps against the Swiss Ephemeris, 240 place-and-time cases (12 places incl.
-  Sydney, Quito, Reykjavik, Tromsø; 24 consecutive hours at three places in December and June): Ascendant
-  0.36″, Midheaven 0.13″, cusps 0.36″. For the shot above the page said Ascendant 20°11′34″ Libra and the
-  Swiss Ephemeris says 200.19210° = 20°11′32″ at the whole second 01:36:23 (the page's instant was 0.29 s later,
-  and the Ascendant moves 15″ a second).
+* Ascendant, Midheaven and Placidus cusps against the Swiss Ephemeris, 240 place-and-time cases: Ascendant
+  0.36″, Midheaven 0.13″, cusps 0.36″.
 * Rising-sign hour check: London, 26 Dec 2026, Aries reaches the eastern horizon at **11:40:32.96 UT** in both.
 * Inside the polar circles Placidus does not exist; the card says so and uses Porphyry (8 of the 240 cases).
 
 Not measured: Chiron, nodes and asteroids are not shown; true proper motion of the constellation stars is
 ignored (under 1′ over a lifetime for the bright ones).
 
-Page numbers at 390x844 against Horizons:
+Page numbers at 390x844 against Horizons (earlier run):
 
 | body | page | Horizons | error |
 |---|---|---|---|
