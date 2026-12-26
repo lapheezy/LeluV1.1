@@ -36,7 +36,9 @@ const OUT = process.env.OUT ?? "artifacts/infinite-cosmos/iphone";
 const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
 const DEVICES = (process.env.DEVICES ?? "iPhone SE,iPhone 15,iPhone 15 Pro Max").split(",").map((s) => s.trim());
 const SHOTS = process.env.SHOTS !== "0";
-const LAYOUTS = TEMPLATES.filter((t) => !ONLY || ONLY.includes(t.id));
+// The infinite-strip layouts show a swipeable strip on phones, not sheets:
+// scripts/verify-infinite-strip.mjs covers them.
+const LAYOUTS = TEMPLATES.filter((t) => (!ONLY || ONLY.includes(t.id)) && !t.params?.pager);
 
 const results = [];
 let failures = 0;

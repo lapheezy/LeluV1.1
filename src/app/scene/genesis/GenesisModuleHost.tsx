@@ -763,7 +763,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       </div>
     ) : null;
 
-  const header = pager ? null : stewardSheet && sheetBar ? sheetBar : chrome;
+  const header = stewardSheet && sheetBar ? sheetBar : chrome;
 
   if (isExpanded) {
     return (
@@ -956,7 +956,8 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       data-lelu-pager={pager ? "" : undefined}
       aria-hidden={overviewCard ? true : folded || undefined}
     >
-      {header}
+      {/* In the infinite strip the strip's one bar is every page's header. */}
+      {pager ? null : header}
       {verticalTitle}
       {/* position: relative contains panels' absolutely-positioned layers
           (e.g. the browser's overlays) inside the content area, so they can
