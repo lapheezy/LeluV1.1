@@ -252,7 +252,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   /** What the project files she builds on really export, as an editor would show on typing their name. */
   function signatures(cwd: string, spec: ChallengeSpec): string {
     const from = new Set(spec.startAt.filter((f) => /^(src\/core|tests\/support)\/.+\.tsx?$/.test(f)));
-    for (const w of spec.writes) {
+    // What she writes imports, and what the files she starts from import: their shapes are the ones she will need.
+    for (const w of [...spec.writes, ...[...from].filter((f) => f.startsWith("src/core/"))]) {
       const file = path.join(cwd, w);
       if (!/\.tsx?$/.test(w) || !existsSync(file)) continue;
       const code = readFileSync(file, "utf8");
@@ -263,14 +264,15 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         if (hit && !spec.writes.includes(hit)) from.add(hit);
       }
     }
-    let left = 2200;
+    let left = 3400;
     const out: string[] = [];
     for (const f of from) {
       if (!existsSync(path.join(cwd, f))) continue;
       const code = readFileSync(path.join(cwd, f), "utf8");
       const found = [...code.matchAll(/^export (?:default )?(?:interface [^\n]*\}$|interface [\s\S]*?^\}|type [\s\S]*?;$|(?:async )?function [\s\S]*?\)(?::\s*\{[^}\n]*\}|:[^{\n]+)?(?=\s*\{)|const [^=\n]+(?:= [^\n]{0,60})?|class \w+)/gm)].map((m) => m[0].replace(/\s+/g, " ").slice(0, 330));
-      const methods = /^export class /m.test(code) ? [...code.matchAll(/^ {2}(?!private|constructor|if|for|while|return|switch)(?:readonly )?(\w+\([^\n]*?\)(?:: [^{\n]+)?) \{/gm)].map((m) => `  .${m[1].slice(0, 160)}`) : [];
-      const text = `${f}\n  ${[...found, ...methods].join("\n  ")}`.slice(0, left);
+      const methods = /^export class /m.test(code) ? [...code.matchAll(/^ {2}(?!private|constructor|if|for|while|return|switch)(?:readonly )?(\w+\([^\n]*?\)(?:: (?:\{[^}\n]*\}|[^{\n]+))?) \{/gm)].map((m) => `  .${m[1].slice(0, 160)}`) : [];
+      const fields = /^export class /m.test(code) ? [...code.matchAll(/^ {2}(?:public )?readonly (\w+)(?:: (\w+))?/gm)].map((m) => `  .${m[1]}${m[2] ? `: ${m[2]}` : ""}`) : [];
+      const text = `${f}\n  ${[...found, ...fields, ...methods].join("\n  ")}`.slice(0, left);
       if ((left -= text.length) < 0 || !found.length) continue;
       out.push(text);
     }
@@ -496,7 +498,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     ].filter(Boolean).join("\n\n");
     const report = desk.report && !desk.last.includes(desk.report.slice(0, 120)) ? `\n\n# Last report of the checks${desk.touched ? " (you have changed files since)" : ""}\n${desk.report}` : "";
     const last = report + (desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "");
-    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? (desk.cutCall ? " Your last call was too long and was cut off, so nothing of it was saved. Send one edit_lines of at most 40 lines, or write at most 100 lines and go on with append." : " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down.") : ""} Your next actions:`;
+    const missing = spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w)));
+    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? (desk.cutCall ? " Your last call was too long and was cut off, so nothing of it was saved. Send one edit_lines of at most 40 lines, or write at most 100 lines and go on with append." : " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down.") : ""}${phase === "build" && (desk.idle ?? 0) >= 2 && missing.length ? ` The next thing to do: write ${missing[0]}, whole. Your plan is good enough.` : ""} Your next actions:`;
     // After an answer that did not fit, the question gets shorter and the answer longer.
     if (wide) {
       const paths = [...new Set([...files, ...desk.open.map((v) => v.path), ...spec.startAt])].filter((f) => /\.\w+$/.test(f) && existsSync(path.join(cwd, f)));
@@ -575,6 +578,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       return { did: `ran the checks: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`, result: checks.map((c) => `${c.name} ${c.ok ? "PASSED" : "FAILED"}: ${c.detail}`).join("\n") };
     }
     // Everything below writes.
+    if (action.kind === "write" && /^(?!docs\/)[\w/.-]*(notes?|plan|todo)[\w-]*\.(md|txt)$/i.test(action.path)) return act(spec, attempt, phase, desk, { kind: "note", text: action.content }, signal);
     const { path: file } = action;
     const verb = action.kind.toUpperCase();
     if (!mayWrite(spec.writes, file) || PROTECTED.test(file)) return fail(`${verb} ${file}`, `this challenge may only write ${spec.writes.join(", ")}`);
