@@ -1,0 +1,45 @@
+{
+  "id": "l4-systems",
+  "level": 4,
+  "title": "Several solar systems travelling at once",
+  "kind": "code",
+  "priority": 2,
+  "objective": "The Cosmos has one solar system. Give it neighbours that travel on their own.\n1) src/app/scene/genesis/cosmos/SolarSystem.tsx: add two optional props and change nothing else: `light` (default true; false leaves out the <pointLight />, because every light costs drawing time) and `tilt` (default 0; radians, the x rotation of a group around everything, inside the outer group).\n2) src/app/scene/genesis/cosmos/NeighbourSystems.tsx, default export NeighbourSystems({ store = motionStore(), clock = Date.now }). It exports NEIGHBOUR_SYSTEMS, three entries { id, home, scale, tilt }: ids \"solar-system-2\", \"solar-system-3\", \"solar-system-4\"; homes at least 120 units from each other and from {60,-5,-50}, {0,0,-25} and {100,10,-90}, and within 400 units of the origin; scales between 0.3 and 1; tilts all different and not 0. Each is a MotionBody with its id and home, inside it a group with its scale, inside it <SolarSystem light={false} tilt={...} clock={...} />.\n3) CosmosLayer.tsx: <NeighbourSystems /> once, right after the MotionBody of the solar system in the full scene only.\nEach system is moved only by its own command. Its planets keep their orbits while it travels.",
+  "initialState": "One SolarSystem in a MotionBody; planets on orbitPosition with a clock prop.",
+  "expectedOutcome": "Four solar systems that can all travel at different speeds in different modes at the same time, planets included.",
+  "capabilities": [
+    "react-three-fiber",
+    "composition of transforms"
+  ],
+  "constraints": [
+    "Reuse SolarSystem and MotionBody; do not copy them.",
+    "Do not rewrite existing files; change only the lines that must change."
+  ],
+  "needs": [
+    "l4-planets"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/NeighbourSystems.tsx",
+    "src/app/scene/genesis/cosmos/SolarSystem.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/neighbour-systems.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/SolarSystem.tsx",
+    "src/app/scene/genesis/cosmos/MotionBody.tsx"
+  ],
+  "regression": [
+    "tests/solar-orbits.test.tsx"
+  ],
+  "acceptance": "l4-systems.tsx",
+  "visual": [
+    "Four systems, each moved by its own command",
+    "Frames per second at least 85 percent of before"
+  ],
+  "budget": {
+    "turns": 40,
+    "minutes": 90,
+    "attempts": 5
+  },
+  "setBy": "Claude"
+}

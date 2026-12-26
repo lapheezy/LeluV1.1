@@ -1,0 +1,41 @@
+{
+  "id": "l4-phone",
+  "level": 4,
+  "title": "The same moving Cosmos on a phone",
+  "kind": "code",
+  "priority": 2,
+  "objective": "On a phone CosmosLayer draws its small (lean) scene, which has the zodiac but neither the Core nor the solar system, so nobody on a phone can see them move. In src/app/scene/genesis/cosmos/CosmosLayer.tsx, inside `if (lean) { return (` only, add:\n- <CosmosCameraBlend /> as the first child of the group, so that flying to a place works on a phone too\n- the solar system exactly as in the full scene: <SolarSystem /> in MotionBody id \"solar-system\" with its home\n- the Core exactly as in the full scene: the entities of level \"lelu-core\", each <LeluCore /> in MotionBody id \"core\" with its home and offset\nEverything already in the lean scene stays, in its order. The full scene does not change.",
+  "initialState": "The full scene wraps the Core, the solar system and the zodiac in MotionBody. The lean scene wraps only the zodiac.",
+  "expectedOutcome": "The Core, the solar system and the zodiac move on a phone as they do on a desktop.",
+  "capabilities": [
+    "react-three-fiber",
+    "reading a component"
+  ],
+  "constraints": [
+    "Do not rewrite CosmosLayer.tsx; only add lines inside the lean return.",
+    "No other heavy parts of the full scene in the lean one."
+  ],
+  "needs": [
+    "l4-bodies"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx"
+  ],
+  "regression": [
+    "tests/camera-ownership.test.ts"
+  ],
+  "acceptance": "l4-phone.ts",
+  "visual": [
+    "Core and solar system on a phone, moved",
+    "At least as many frames per second as before on a phone, within 15 percent"
+  ],
+  "budget": {
+    "turns": 20,
+    "minutes": 60,
+    "attempts": 5
+  },
+  "setBy": "Claude"
+}
