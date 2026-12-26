@@ -1,0 +1,123 @@
+/**
+ * Natal data and the observer's place — entered by the user, stored on the device, never invented.
+ *
+ * Birth time is civil time at the birthplace, so it is stored with that place's IANA time zone and
+ * converted with the zone's historical offsets (Intl handles DST and past rule changes).
+ */
+import type { BodyPosition, Angles, Houses } from "./ephemeris";
+import { allBodies, computeAngles, computeHouses, houseOf } from "./ephemeris";
+
+export interface NatalSettings {
+  name?: string;
+  /** YYYY-MM-DD, civil date at the birthplace */
+  date: string;
+  /** HH:MM, 24-hour civil time at the birthplace */
+  time: string;
+  /** free-text place, kept for display */
+  place: string;
+  latitude: number;
+  /** east positive */
+  longitude: number;
+  /** IANA zone of the birthplace, e.g. "Africa/Lagos" */
+  timeZone: string;
+}
+
+export interface ObserverPlace {
+  label: string;
+  latitude: number;
+  longitude: number;
+  source: "device" | "entered" | "birthplace";
+}
+
+export const NATAL_KEY = "lelu.natal.v1";
+export const OBSERVER_KEY = "lelu.observer.v1";
+
+type KV = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+const store = (): KV | null => {
+  try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; }
+};
+
+/** Offset (ms) of `timeZone` from UTC at the UTC instant `utcMs`. */
+export function zoneOffsetMs(utcMs: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(new Date(utcMs));
+  const v: Record<string, number> = {};
+  for (const p of parts) if (p.type !== "literal") v[p.type] = Number(p.value);
+  const asUtc = Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second);
+  return asUtc - Math.floor(utcMs / 1000) * 1000;
+}
+
+/**
+ * Civil time in a zone → UTC instant. Two passes settle the offset at the corrected instant, which is
+ * right everywhere except inside the repeated hour at a DST end (the offset in force at the first pass
+ * is used there) and inside the skipped hour at a DST start (resolved forward).
+ */
+export function civilToUtc(date: string, time: string, timeZone: string): Date {
+  const [y, mo, d] = date.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  const naive = Date.UTC(y, mo - 1, d, h, mi, 0);
+  const first = naive - zoneOffsetMs(naive, timeZone);
+  return new Date(naive - zoneOffsetMs(first, timeZone));
+}
+
+export function validateNatal(n: Partial<NatalSettings>): string | null {
+  if (!n.date || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) return "Birth date is needed (YYYY-MM-DD).";
+  if (!n.time || !/^\d{2}:\d{2}$/.test(n.time)) return "Birth time is needed (HH:MM, 24-hour).";
+  if (!n.place || !n.place.trim()) return "Birth place is needed.";
+  if (typeof n.latitude !== "number" || !(n.latitude >= -90 && n.latitude <= 90)) return "Latitude must be between −90 and 90.";
+  if (typeof n.longitude !== "number" || !(n.longitude >= -180 && n.longitude <= 180)) return "Longitude must be between −180 and 180.";
+  if (!n.timeZone) return "Time zone is needed.";
+  try { new Intl.DateTimeFormat("en-US", { timeZone: n.timeZone }); } catch { return "Time zone is not a valid IANA name."; }
+  const when = civilToUtc(n.date, n.time, n.timeZone);
+  if (Number.isNaN(when.getTime())) return "That date and time do not exist.";
+  return null;
+}
+
+export function loadNatal(kv: KV | null = store()): NatalSettings | null {
+  try {
+    const raw = kv?.getItem(NATAL_KEY);
+    if (!raw) return null;
+    const n = JSON.parse(raw) as NatalSettings;
+    return validateNatal(n) ? null : n;
+  } catch { return null; }
+}
+export function saveNatal(n: NatalSettings, kv: KV | null = store()): void {
+  const err = validateNatal(n);
+  if (err) throw new Error(err);
+  kv?.setItem(NATAL_KEY, JSON.stringify(n));
+}
+export function clearNatal(kv: KV | null = store()): void { kv?.removeItem(NATAL_KEY); }
+
+export function loadObserver(kv: KV | null = store()): ObserverPlace | null {
+  try {
+    const raw = kv?.getItem(OBSERVER_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw) as ObserverPlace;
+    return Number.isFinite(o.latitude) && Number.isFinite(o.longitude) ? o : null;
+  } catch { return null; }
+}
+export function saveObserver(o: ObserverPlace, kv: KV | null = store()): void {
+  kv?.setItem(OBSERVER_KEY, JSON.stringify(o));
+}
+export function clearObserver(kv: KV | null = store()): void { kv?.removeItem(OBSERVER_KEY); }
+
+export interface NatalChart {
+  settings: NatalSettings;
+  at: Date;
+  bodies: BodyPosition[];
+  angles: Angles;
+  houses: Houses;
+  houseOfBody: Record<string, number>;
+}
+
+export function natalChart(settings: NatalSettings): NatalChart {
+  const at = civilToUtc(settings.date, settings.time, settings.timeZone);
+  const bodies = allBodies(at);
+  const angles = computeAngles(at, settings.latitude, settings.longitude);
+  const houses = computeHouses(angles, settings.latitude);
+  const houseOfBody: Record<string, number> = {};
+  for (const b of bodies) houseOfBody[b.id] = houseOf(b.longitude, houses.cusps);
+  return { settings, at, bodies, angles, houses, houseOfBody };
+}

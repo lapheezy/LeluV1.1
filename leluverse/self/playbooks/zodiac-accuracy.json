@@ -1,0 +1,32 @@
+{
+  "id": "zodiac-accuracy",
+  "title": "Measure how true my zodiac positions, rising sign and houses are",
+  "why": "My planets, Moon, Ascendant, Midheaven and houses must match the real sky. Measured on 2026-12-26: every body within 24 arcseconds of JPL Horizons (DE441) across 63 instants 1960-2060 (Moon worst, 23.7 arcsec); Ascendant, Midheaven and Placidus cusps within 0.4 arcsec of the Swiss Ephemeris over 240 place-and-time cases. Run this whenever the ephemeris package or the angle maths changes, and refresh the Horizons fixture if the ephemeris model of the reference moves.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "measure",
+      "title": "Print the error of every body and every angle against the committed references",
+      "kind": "tsx",
+      "script": "scripts/astro/measure-accuracy.ts",
+      "args": [],
+      "why": "Offline. Reads tests/fixtures/astro/*.json and prints the worst and rms error in arcseconds; the goal is under 60 arcsec (one arcminute) for every body."
+    },
+    {
+      "id": "refresh-horizons",
+      "title": "Refresh the JPL Horizons reference (needs network, build-time only)",
+      "kind": "tsx",
+      "script": "scripts/astro/fetch-horizons-reference.mjs",
+      "args": [],
+      "why": "Rewrites tests/fixtures/astro/horizons-reference.json. The app itself never calls Horizons."
+    },
+    {
+      "id": "constellations",
+      "title": "Rebuild the zodiac constellation figures (needs network, build-time only)",
+      "kind": "tsx",
+      "script": "scripts/astro/build-zodiac-constellations.mjs",
+      "args": [],
+      "why": "Rewrites the bundled Hipparcos star figures; the app rotates them to the ecliptic of today at runtime."
+    }
+  ]
+}
