@@ -37,7 +37,10 @@ export default function WorkspaceBar({
   mode,
   layout,
   reasons,
+  activeId,
 }: {
+  /** The infinite strip names the window on screen itself (it owns which page is showing). */
+  activeId?: string | null;
   compact: boolean;
   ids: string[];
   shown: string[];
@@ -53,7 +56,9 @@ export default function WorkspaceBar({
   const log = useSyncExternalStore(WorkspaceStewardStore.subscribe, () => WorkspaceStewardStore.get().log, () => WorkspaceStewardStore.get().log);
   const minimized = Object.entries(state.modules).filter(([, m]) => m.presentation === "minimized").map(([id]) => id);
   const all = [...ids, ...minimized.filter((id) => !ids.includes(id))];
-  const active = shown[0] ? [...shown].sort((a, b) => (state.modules[b]?.zIndex ?? 0) - (state.modules[a]?.zIndex ?? 0))[0] : null;
+  const active = activeId !== undefined && activeId !== null && all.includes(activeId)
+    ? activeId
+    : shown[0] ? [...shown].sort((a, b) => (state.modules[b]?.zIndex ?? 0) - (state.modules[a]?.zIndex ?? 0))[0] : null;
 
   const host: StewardHost = {
     modules: () => state.modules,

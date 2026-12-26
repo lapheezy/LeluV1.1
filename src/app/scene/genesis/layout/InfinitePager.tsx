@@ -84,11 +84,17 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
   const order = useMemo(() => stripOrder(saved.order, open, pinned), [saved.order, open, pinned]);
   const pages = useMemo(() => pagesOf(order, saved.pairs), [order, saved.pairs]);
   const stripRef = useRef<HTMLDivElement | null>(null);
+  /* Live values for timers and handlers that outlive the render they came from. */
+  const openRef = useRef(open);
+  openRef.current = open;
+  const pinnedRef = useRef(pinned);
+  pinnedRef.current = pinned;
   const [index, setIndex] = useState(() => pageIndexOf(pages, saved.current));
   const indexRef = useRef(index);
   indexRef.current = index;
   const settling = useRef<number | null>(null);
   const programmatic = useRef(false);
+  const restoringUntil = useRef(0);
   const [drag, setDrag] = useState<{ a: string; ratio: number } | null>(null);
   /* "+" — open another window without leaving the strip (the Home is under it). */
   const [picker, setPicker] = useState(false);
@@ -98,11 +104,28 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
     if (restored) return;
     restored = true;
     const missing = saved.order.filter((id) => !open.includes(id) && canOpen(id));
-    for (const id of missing) reopen(id);
     const want = saved.current;
-    if (want) window.setTimeout(() => goTo(want, "auto"), missing.length ? 600 : 50);
+    // While windows come back (and her conversation reopens) they are raised
+    // one by one; the strip must not chase them — it returns to HER page.
+    restoringUntil.current = Date.now() + (missing.length ? 2200 : 900);
+    for (const id of missing) reopen(id);
+    if (want) {
+      window.setTimeout(() => goTo(want, "auto"), missing.length ? 700 : 80);
+      window.setTimeout(() => goTo(want, "auto"), missing.length ? 2300 : 1000);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Leaving the zoomed-out preview: back to full-width pages, on the current one. */
+  const wasZoom = useRef(zoom);
+  useEffect(() => {
+    if (wasZoom.current && !zoom) {
+      const id = InfinitePagerStore.get().current;
+      if (id) requestAnimationFrame(() => requestAnimationFrame(() => goTo(id, "auto")));
+    }
+    wasZoom.current = zoom;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom]);
 
   /* Save the order as windows open and close (closed ones leave the strip). */
   useEffect(() => {
@@ -113,7 +136,7 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
   const goTo = (id: string, behavior: ScrollBehavior = "smooth") => {
     const strip = stripRef.current;
     if (!strip) return;
-    const i = pageIndexOf(pagesOf(stripOrder(InfinitePagerStore.get().order, open, pinned), InfinitePagerStore.get().pairs), id);
+    const i = pageIndexOf(pagesOf(stripOrder(InfinitePagerStore.get().order, openRef.current, pinnedRef.current), InfinitePagerStore.get().pairs), id);
     programmatic.current = true;
     strip.scrollTo({ left: i * strip.clientWidth, behavior });
     setIndex(i);
@@ -123,6 +146,8 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
 
   /* Follow a tab tap or a newly opened window to its page. */
   useEffect(() => {
+    if (Date.now() < restoringUntil.current) return;
+    if (InfinitePagerStore.isQuiet(top)) return;
     if (!top || idsOf(pages[indexRef.current]).includes(top)) return;
     if (!order.includes(top)) return;
     goTo(top);
@@ -159,6 +184,16 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
         onActivate(keep);
       }
     }, 120);
+  };
+
+  /* From the zoomed-out preview: let the pages return to full width, then go. */
+  const pickFromZoom = (id: string) => {
+    InfinitePagerStore.update((st) => ({ ...st, current: id }));
+    WindowOverview.set(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      goTo(id, "auto");
+      onActivate(id);
+    }));
   };
 
   const current = idsOf(pages[index]);
@@ -270,7 +305,7 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
             return (
               <section key={key} className="lip-page" data-lip-page={i} data-on={i === index ? "true" : "false"} aria-label={`${label} — page ${i + 1} of ${pages.length}`}>
                 <div className="lip-inner">{pane(page.id)}</div>
-                {zoom ? <button type="button" className="lip-pick" aria-label={`Open ${label}`} onClick={() => { WindowOverview.set(false); goTo(page.id, "auto"); onActivate(page.id); }} /> : null}
+                {zoom ? <button type="button" className="lip-pick" aria-label={`Open ${label}`} onClick={() => pickFromZoom(page.id)} /> : null}
               </section>
             );
           }
@@ -305,7 +340,7 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
                 </div>
                 {pane(page.b)}
               </div>
-              {zoom ? <button type="button" className="lip-pick" aria-label={`Open ${label}`} onClick={() => { WindowOverview.set(false); goTo(page.a, "auto"); onActivate(page.a); }} /> : null}
+              {zoom ? <button type="button" className="lip-pick" aria-label={`Open ${label}`} onClick={() => pickFromZoom(page.a)} /> : null}
             </section>
           );
         })}

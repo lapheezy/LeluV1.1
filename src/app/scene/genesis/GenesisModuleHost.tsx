@@ -27,6 +27,7 @@ import { isCompact, planWorkspace, type StewardWindow } from "../../../core/inte
 import WorkspaceBar, { WindowOverviewLayer } from "./layout/WorkspaceBar";
 import { WindowOverview, overviewCards, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
 import InfinitePager, { usePagerMode } from "./layout/InfinitePager";
+import { InfinitePagerStore } from "./layout/infinitePager";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
@@ -1011,6 +1012,7 @@ export default function GenesisModuleHost({
   const universeOpen = useUniverseOpen();
   const viewport = useStewardViewport();
   const pagerMode = usePagerMode();
+  const pagerCurrent = useSyncExternalStore(InfinitePagerStore.subscribe, () => InfinitePagerStore.get().current, () => InfinitePagerStore.get().current);
   const steward = useSyncExternalStore(WorkspaceStewardStore.subscribe, WorkspaceStewardStore.get, WorkspaceStewardStore.get);
   const layoutVersion = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
   const lastPlacements = useRef<Record<string, StewardPlacement>>({});
@@ -1088,7 +1090,12 @@ export default function GenesisModuleHost({
     // conversation, so closing it is respected until the conversation changes.
     if (!pagerOn || !chatPage || ensuredChat.current === chatPage) return;
     ensuredChat.current = chatPage;
-    if (!floating.some(([id]) => id === chatPage)) hostActions.openModule(chatPage);
+    if (!floating.some(([id]) => id === chatPage)) {
+      // Opening her conversation is the layout's doing, not a tap: when the
+      // strip already has pages (a reload, a layout switch) it stays put.
+      if (floating.length > 0) InfinitePagerStore.quietRaise(chatPage);
+      hostActions.openModule(chatPage);
+    }
   }, [pagerOn, chatPage]);
   const overviewOn = overviewOpen && plan.compact && floating.length > 0 && !pagerOn;
   useEffect(() => {
@@ -1117,6 +1124,7 @@ export default function GenesisModuleHost({
       mode={steward.mode}
       layout={plan.layout}
       reasons={plan.reasons}
+      activeId={pagerMode !== "off" && plan.compact ? pagerCurrent : undefined}
     />
   );
 

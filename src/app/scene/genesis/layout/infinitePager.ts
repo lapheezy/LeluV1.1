@@ -138,6 +138,8 @@ export function readPager(raw: unknown): PagerState {
 
 type Listener = () => void;
 let state: PagerState = { ...EMPTY_PAGER };
+/** A window raised by the system (not by her): the strip does not chase it. */
+let quiet: { id: string; until: number } | null = null;
 let loaded = false;
 const listeners = new Set<Listener>();
 
@@ -175,6 +177,13 @@ export const InfinitePagerStore = {
     return () => {
       listeners.delete(l);
     };
+  },
+  /** Mark the next raise of `id` as the system's own (e.g. her conversation reopening). */
+  quietRaise(id: string, ms = 3000): void {
+    quiet = { id, until: Date.now() + ms };
+  },
+  isQuiet(id: string | null): boolean {
+    return Boolean(id && quiet && quiet.id === id && Date.now() < quiet.until);
   },
   /** Tests only. */
   reset(next: PagerState = { ...EMPTY_PAGER }): void {

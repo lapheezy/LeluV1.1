@@ -3,8 +3,8 @@
  *
  * On Playwright's Android profiles (Pixel 7, Galaxy S9+: viewport, scale,
  * touch, Chrome-on-Android user agent) this drives the real app with real
- * touch scroll gestures (CDP Input.synthesizeScrollGesture — the browser's
- * own scroller, not a scripted scrollLeft) and checks:
+ * touch input (CDP touch events — the browser's own scroller and snapping,
+ * not a scripted scrollLeft) and checks:
  *
  *   space     every page is the full screen width; one bar is the only
  *             header; nothing (the bottom nav) covers a page
@@ -78,11 +78,37 @@ const strip = (page) =>
     };
   });
 
-/** A real touch swipe on the strip: dir +1 = to the next page, -1 = back. */
+/**
+ * A real touch swipe on the strip: dir +1 = to the next page, -1 = back.
+ * Touch points go through the browser's own input pipeline (CDP
+ * Input.dispatchTouchEvent: touchStart → moves → touchEnd), so the native
+ * scroller and scroll-snap do the work — nothing here sets scrollLeft.
+ */
 async function swipe(page, cdp, dir) {
-  const box = await page.evaluate(() => { const r = document.querySelector(".lip-strip").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.55, w: r.width }; });
-  await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(box.x), y: Math.round(box.y), xDistance: -dir * Math.round(box.w * 0.7), yDistance: 0, speed: 2400, gestureSourceType: "touch", preventFling: false });
-  await page.waitForTimeout(700);
+  // Start where a thumb would, but not on LÉLU herself: her companion is
+  // draggable ("drag to move her"), so a swipe that starts on her moves her.
+  const box = await page.evaluate((d) => {
+    const r = document.querySelector(".lip-strip").getBoundingClientRect();
+    const her = document.querySelector('[data-testid="lelu-companion-body"]')?.getBoundingClientRect();
+    const fx = d > 0 ? 0.72 : 0.28;
+    for (const fy of [0.55, 0.35, 0.75, 0.2]) {
+      const x = r.left + r.width * fx;
+      const y = r.top + r.height * fy;
+      if (!her || !(x >= her.left && x <= her.right && y >= her.top && y <= her.bottom)) return { x, y, w: r.width };
+    }
+    return { x: r.left + r.width * fx, y: r.top + r.height * 0.55, w: r.width };
+  }, dir);
+  const x0 = Math.round(box.x);
+  const dx = -dir * Math.round(box.w * 0.55);
+  const y = Math.round(box.y);
+  void box.w;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y }] });
+  for (let k = 1; k <= 12; k++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + (dx * k) / 12, y }] });
+    await new Promise((r) => setTimeout(r, 16));
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForTimeout(800);
 }
 
 async function openFromPlus(page, appId) {
@@ -194,11 +220,11 @@ for (const device of DEVICES) {
   const after = await page.evaluate(() => ({
     marker: Boolean(document.querySelector('[data-mount-marker="kept"]')),
     assistants: document.querySelectorAll('.lip-page [data-role="assistant"]').length,
-    users: [...document.querySelectorAll('.lip-page [data-role="user"]')].map((m) => m.textContent?.slice(0, 40)),
+    asked: (document.querySelector(".lip-page [data-lelu-universe-thread]")?.textContent ?? "").includes("what the Infinite Cosmos is"),
   }));
   check(slug, "sent LÉLU a message and swiped away while she answered", typed && awayIdx === 2, `typed ${typed}, away on page ${awayIdx + 1}`);
   check(slug, "back on her page: the same conversation window, not reloaded", after.marker, JSON.stringify(after.marker));
-  check(slug, "her reply arrived while you were on another page", after.assistants > before && after.users.some((u) => /Infinite Cosmos/.test(u ?? "")), `${before} → ${after.assistants} replies`);
+  check(slug, "her reply arrived while you were on another page", after.assistants > before && after.asked, `${before} → ${after.assistants} replies · question in thread: ${after.asked}`);
   await shot("3-chat-after-swiping");
 
   /* ---- side by side ---- */

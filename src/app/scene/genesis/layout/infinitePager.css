@@ -95,3 +95,10 @@
 .lip-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .lip-picker-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; min-height: 72px; border-radius: 14px; border: 1px solid rgba(196, 170, 255, 0.2); background: rgba(255, 255, 255, 0.04); color: #ece6ff; font: 600 12px/1.1 system-ui, sans-serif; cursor: pointer; }
 .lip-picker-grid button[data-open] { border-color: rgba(168, 85, 247, 0.6); background: rgba(168, 85, 247, 0.18); }
+
+/* Inside the strip a sideways swipe must reach the strip. Windows contain
+   their own vertical overscroll (her thread does) — that stays; only the
+   horizontal axis is released, so a swipe that starts on any window turns
+   the page. */
+.lip-page [data-lelu-module-window],
+.lip-page [data-lelu-module-window] * { overscroll-behavior-x: auto !important; }
