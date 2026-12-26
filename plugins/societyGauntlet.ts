@@ -48,7 +48,7 @@ const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonom
 interface Lane {
   provider: "groq" | "openrouter";
   model: string;
-  /** Only when everything before it rests for minutes: slow, and often refused. */
+  /** Stands in when everything before it rests: slow, and often refused. */
   spare?: boolean;
   /** Its output limit per minute is too small to write code with. */
   readerOnly?: boolean;
@@ -59,10 +59,12 @@ const WRITER: Lane = { provider: "groq", model: "openai/gpt-oss-120b" };
 const SECOND: Lane = { provider: "groq", model: "openai/gpt-oss-20b" };
 /** Careful, but at most 1,000 tokens of answer a minute: enough to read, and to repair a few lines. */
 const BRIEF: Lane = { provider: "groq", model: "qwen/qwen3.8-27b", readerOnly: true };
+/** Reads whole files and writes whole modules that work: measured the strongest of all, a minute or two for a step. */
+const BEST: Lane = { provider: "openrouter", model: "particle-ai/particle-1:free" };
 /** Read whole files, but take up to a minute for a step and seldom change anything: measured, so they only stand in. */
-const RESERVE: Lane[] = ["particle-ai/particle-1:free", "prime-intellect/intellect-4:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"].map((model) => ({ provider: "openrouter" as const, model, spare: true }));
+const RESERVE: Lane[] = ["prime-intellect/intellect-4:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"].map((model) => ({ provider: "openrouter" as const, model, spare: true }));
 /** Looking and explaining spares the strong model's daily budget for writing. */
-const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" ? [BRIEF, SECOND, WRITER, ...RESERVE] : repair && !stuck ? [WRITER, BRIEF, SECOND, ...RESERVE] : [WRITER, SECOND, ...(repair ? [BRIEF] : []), ...RESERVE]);
+const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" ? [BRIEF, SECOND, WRITER, ...RESERVE, BEST] : repair && !stuck ? [BEST, WRITER, BRIEF, SECOND, ...RESERVE] : [BEST, WRITER, SECOND, ...(repair ? [BRIEF] : []), ...RESERVE]);
 
 interface Desk {
   notes: string;
@@ -697,9 +699,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     for (const lane of lanes) {
       const key = `${lane.provider}:${lane.model}`;
       const rest = (resting.get(key) ?? 0) - Date.now();
-      // A few seconds for the better model are well spent.
-      if (rest > 0 && rest < 20_000) break;
-      if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 20_000))) continue;
+      if (rest > 0) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
       const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : Math.min(answerRoom(system.length + prompt.length), phase !== "build" ? 1500 : repair ? 2800 : 6000), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? (lane.readerOnly ? TOOLS.changeByLine : TOOLS.change).filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : lane.readerOnly ? TOOLS.changeByLine : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane.spare ? 150_000 : 60_000 });
@@ -708,11 +708,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
       if (/no usable text|replied 400/.test(error)) calls += 1;
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
-      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : 45_000;
+      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : lane === BEST ? 150_000 : 45_000;
       // The time named is one key's; another key may have room much sooner, and asking costs nothing.
-      resting.set(key, Date.now() + Math.max(1000, lane.spare || !m ? wait : Math.min(wait, 75_000)));
+      resting.set(key, Date.now() + Math.max(1000, lane.provider === "openrouter" || !m ? wait : Math.min(wait, 75_000)));
     }
-    const next = Math.min(...lanes.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
+    const next = Math.min(...lanes.map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
     return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(300_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
 
