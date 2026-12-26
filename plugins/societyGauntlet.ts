@@ -35,7 +35,7 @@ const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
 /** What fits one request on the smallest free lane (8,000 tokens, answer included). */
 const PROMPT_CHARS = 12_500;
 /** Repairing needs to see the whole file and to say little; writing is the other way round. */
-const REPAIR_CHARS = 15_500;
+const REPAIR_CHARS = 14_000;
 /** A request is counted with its answer against 8,000 tokens a minute: whatever the question and the tools leave, the answer may use. */
 const answerRoom = (chars: number): number => Math.max(1500, Math.min(6000, 6_900 - Math.ceil(chars / 3.1)));
 /** For models whose limit is on requests, not on tokens. */
@@ -475,22 +475,24 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const system = `You are ${ctx.agent}, an engineer in LÉLU, working on LÉLU's own TypeScript, React and three.js source. ${RULES[phase]}\n\n${GUIDE}`;
     const notesFile = path.join(home(spec.id, attempt), "review.md");
     const built = signatures(cwd, spec);
+    // Repairing: the report and the code it points at, and not the same news three times.
+    const repairing = phase === "build" && !!desk.report && files.length > 0;
     const fixed = [
       `# Challenge ${spec.id}: ${spec.title}`,
       spec.objective,
-      phase !== "diagnose" ? `Expected outcome: ${spec.expectedOutcome}` : "",
+      phase !== "diagnose" && !repairing ? `Expected outcome: ${spec.expectedOutcome}` : "",
       `Constraints:\n${list(spec.constraints)}`,
       `You may write: ${spec.writes.join(", ")}`,
-      `Now: ${spec.initialState}\nFiles to start reading at: ${spec.startAt.join(", ")}`,
-      existsSync(notesFile) ? `Why the last attempt was not accepted:\n${readFileSync(notesFile, "utf8").slice(0, 1800)}` : "",
+      repairing ? "" : `Now: ${spec.initialState}\nFiles to start reading at: ${spec.startAt.join(", ")}`,
+      existsSync(notesFile) && !repairing ? `Why the last attempt was not accepted:\n${readFileSync(notesFile, "utf8").slice(0, 1800)}` : "",
       ctx.brief && phase !== "investigate" && !desk.report ? `The architect's brief:\n${ctx.brief.slice(0, 2600)}` : "",
       ctx.lessons.length ? `Learned before:\n${list(ctx.lessons.map((l) => l.slice(0, 180)))}` : "",
       `Changed so far: ${files.join(", ") || "nothing"}`,
       spec.writes.some((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))) ? `Does not exist yet: ${spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))).join(", ")}` : "",
       phase === "build" && built ? `What the files you build on export (exactly; do not define these again):\n${built}` : "",
-      desk.notes ? `Your notes:\n${desk.notes}` : "",
+      desk.notes ? `Your notes:\n${repairing ? desk.notes.slice(-500) : desk.notes}` : "",
       desk.seen?.length ? `Files you opened, with what each defines (name:line):\n${outline(cwd, desk)}` : "",
-      desk.history.length ? `What you did:\n${desk.history.slice(-8).join("\n")}` : "",
+      desk.history.length ? `What you did:\n${desk.history.slice(repairing ? -4 : -8).join("\n")}` : "",
     ].filter(Boolean).join("\n\n");
     const report = desk.report && !desk.last.includes(desk.report.slice(0, 120)) ? `\n\n# Last report of the checks${desk.touched ? " (you have changed files since)" : ""}\n${desk.report}` : "";
     const last = report + (desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "");
@@ -501,9 +503,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const whole = view(cwd, { ...desk, open: paths.slice(0, 10).reverse().map((f) => ({ path: f, from: 1, to: 1500 })) }, WIDE_CHARS);
       return { system, prompt: `${fixed}\n\n# Open files, whole (the real source as it is now; the numbers in front are line numbers, not text). You need not read them again.\n${whole}${last}${end}` };
     }
-    const room = (desk.empty ? Math.max(8_500, PROMPT_CHARS - 1500 * desk.empty) : desk.report ? REPAIR_CHARS : PROMPT_CHARS) - system.length - fixed.length - last.length - end.length;
+    const room = (desk.empty && !desk.cutCall ? Math.max(8_500, PROMPT_CHARS - 1500 * desk.empty) : desk.report ? REPAIR_CHARS : PROMPT_CHARS) - system.length - fixed.length - last.length - end.length;
     // Stuck: show the places the report names, side by side, instead of whatever page was turned to last.
-    const places = phase === "build" && (desk.idle ?? 0) >= 2 ? spots(cwd, desk.report ?? "", spec.writes) : [];
+    const places = repairing ? spots(cwd, desk.report ?? "", spec.writes) : [];
     const open = room > 900 ? (places.length ? `(The places that the report points at. This is what you need; do not read again, repair it.)\n${view(cwd, { ...desk, open: [...desk.open.slice(-1), ...places] }, room)}` : view(cwd, desk, room)) : "";
     return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source as it is now; the numbers in front are line numbers, not text)\n${open}` : ""}${last}${end}` };
   }
