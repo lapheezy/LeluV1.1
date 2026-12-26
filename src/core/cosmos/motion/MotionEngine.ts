@@ -342,6 +342,8 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
       if (b.command.direction !== undefined && !validVec(b.command.direction)) return { ok: false, reason: "invalid body" };
       if (b.command.center !== undefined && !validVec(b.command.center)) return { ok: false, reason: "invalid body" };
       if (b.command.orbit !== undefined && !validOrbit(b.command.orbit)) return { ok: false, reason: "invalid body" };
+      const cmdCheck = this.validateCommand(b.command);
+      if (!cmdCheck.ok) return { ok: false, reason: cmdCheck.reason };
       newMap.set(b.id, cloneState(b));
     }
     this.states = newMap;
