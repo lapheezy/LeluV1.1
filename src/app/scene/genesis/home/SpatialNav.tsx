@@ -299,7 +299,7 @@ export default function SpatialNav({
         label: "Neural Map",
         icon: icon("Brain"),
         ring: "inner",
-        children: (["v1", "v2", "v3"] as const).map((a) => ({ id: `map-${a}`, label: MAP_TITLES[a], icon: icon(a === "v1" ? "BookOpen" : a === "v2" ? "Brain" : "Workflow"), onSelect: () => { setSheet(null); showNeuralMap(genesis, a); } })),
+        children: (["v1", "v2", "v3"] as const).map((a) => ({ id: `map-${a}`, label: a === "v2" ? "V2 · Architecture" : MAP_TITLES[a], icon: icon(a === "v1" ? "BookOpen" : a === "v2" ? "Brain" : "Workflow"), onSelect: () => { setSheet(null); showNeuralMap(genesis, a); } })),
       },
       ogMenu,
       utility(libraryMenu, "LayoutGrid"),
