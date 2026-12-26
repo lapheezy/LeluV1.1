@@ -62,3 +62,4 @@
   .lbr-bar { flex-wrap: wrap; }
   .lbr-address { order: -1; flex: 1 1 100%; }
 }
+@container (max-width: 640px) { .lbr-fav { font-size: 11px; } }

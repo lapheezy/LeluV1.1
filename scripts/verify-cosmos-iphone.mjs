@@ -186,10 +186,19 @@ for (const device of DEVICES) {
     await palette(page, `Layout: ${layout.name}`);
     await page.waitForTimeout(900);
     const home = await page.evaluate(() => {
-      const spill = [...document.querySelectorAll(".hc .hc-module")].filter((m) => { const b = m.getBoundingClientRect(); return b.width > 0 && (b.right > innerWidth + 2 || b.left < -2); }).length;
-      return { spill, overflowX: document.documentElement.scrollWidth > innerWidth + 2, active: document.documentElement.getAttribute("data-cosmos-language") ?? "cosmic" };
+      // A deck or carousel swipes sideways on purpose: a card in a strip that
+      // scrolls horizontally may sit past the edge; anything else may not.
+      const inStrip = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if ((s.overflowX === "auto" || s.overflowX === "scroll") && p.scrollWidth > p.clientWidth + 1) return true; } return false; };
+      const spill = [...document.querySelectorAll(".hc .hc-module")].filter((m) => { const b = m.getBoundingClientRect(); return b.width > 0 && (b.right > innerWidth + 2 || b.left < -2) && !inStrip(m); }).length;
+      // The header: the brand never runs under its buttons.
+      const brand = document.querySelector(".lch-brand");
+      const right = document.querySelector(".lch-header-right");
+      const headerOverlap = brand && right ? brand.getBoundingClientRect().right > right.getBoundingClientRect().left + 1 && brand.scrollWidth <= brand.clientWidth : false;
+      const brandRuns = brand ? [...brand.querySelectorAll("span")].some((s) => s.getBoundingClientRect().right > (right?.getBoundingClientRect().left ?? innerWidth) + 1 && getComputedStyle(brand).overflow === "visible") : false;
+      const offscreen = right ? [...right.querySelectorAll("button")].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((b) => b.getAttribute("aria-label")) : [];
+      return { spill, overflowX: document.documentElement.scrollWidth > innerWidth + 2, header: headerOverlap || brandRuns ? "brand under buttons" : offscreen.length ? `off-screen: ${offscreen.join(", ")}` : "ok", active: document.documentElement.getAttribute("data-cosmos-language") ?? "cosmic" };
     });
-    check(scope, `Home is in "${lang}" and fits the width`, home.active === lang && !home.overflowX && home.spill === 0, JSON.stringify(home));
+    check(scope, `Home is in "${lang}" and fits the width`, home.active === lang && !home.overflowX && home.spill === 0 && home.header === "ok", JSON.stringify(home));
     if (SHOTS) await page.screenshot({ path: `${OUT}/${slug}/${layout.id}--home.jpg`, type: "jpeg", quality: 70 });
 
     for (const id of ["browser", "settings", "projects"]) {

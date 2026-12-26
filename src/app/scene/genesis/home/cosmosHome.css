@@ -313,3 +313,20 @@ button.lch-glass { text-align: left; padding: 0; }
     radial-gradient(80% 60% at 90% 100%, var(--hc-tint-b, transparent), transparent 72%);
 }
 .lch :is(.lch-brand-name, strong) { font-family: var(--hc-heading, inherit); }
+
+/* Narrow phones (iPhone SE, 320–380 pt): the header's five controls and the
+   brand share the row without overlapping — the brand truncates, it never
+   runs under the buttons. */
+@media (max-width: 380px) {
+  .lch-header { gap: 6px; }
+  .lch-header-right { gap: 4px; flex: 0 0 auto; }
+  .lch-round { width: 36px; height: 36px; }
+  .lch-brand { overflow: hidden; flex: 1 1 auto; }
+  .lch-brand-name { font-size: 20px; letter-spacing: 0.04em; white-space: nowrap; }
+  .lch-brand-sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 380px) {
+  /* The Neural chip becomes a round ◈ like its neighbours; its name stays in its label. */
+  .lch-header-right [data-neural-toggle] { width: 36px; height: 36px; padding: 0 !important; display: inline-grid; place-items: center; flex: 0 0 auto; }
+  .lch-header-right [data-neural-toggle] .nt-label { display: none; }
+}

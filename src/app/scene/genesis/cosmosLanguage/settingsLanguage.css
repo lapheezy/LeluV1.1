@@ -70,7 +70,7 @@
 .cls-dial-svg .cls-dial-inner { stroke-dasharray: 2 4; }
 .cls-dial-svg line { stroke: var(--cl-accent); stroke-width: 1; }
 .cls-dial-svg .cls-dial-needle { stroke-width: 2; }
-:root[data-cosmos-language] [data-lelu-module-content] .cls-nav[data-cl-nav="dial"] button { width: 42px; height: 26px; padding: 0; font-family: var(--cl-font-mono) !important; font-size: 10px; letter-spacing: 0.08em; background: var(--cl-paper) !important; }
+:root[data-cosmos-language] [data-lelu-module-content] .cls-nav[data-cl-nav="dial"] button { width: 42px; height: 26px; padding: 0; font-family: var(--cl-font-mono) !important; font-size: 11px; letter-spacing: 0.06em; background: var(--cl-paper) !important; }
 .cls-dial-read { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--cl-font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cl-accent); pointer-events: none; text-align: center; padding: 0 70px; }
 
 /* switchboard: hardware keys with lamps */
