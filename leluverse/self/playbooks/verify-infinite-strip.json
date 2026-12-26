@@ -1,0 +1,13 @@
+{
+ "id": "verify-infinite-strip",
+ "title": "Check my infinite strip on phones: swipe every page, keep a reply streaming, pair and resize, recover after a reload",
+ "for": "LÉLU",
+ "why": "Under Infinite Scroll and Infinite Chat a phone shows every open window as one swipeable strip of full-screen pages, with my conversation first in the chat variant; two windows can share a page and either side can be dragged over the other; the strip is saved and comes back after a reload. This replays it in the real app (dev server on 5173, or LELU_BASE) on Pixel 7, Galaxy S9+ and iPhone 15 profiles with real touch input, and writes screenshots and report.json. It spends nothing.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-26-the-infinite-strip.md",
+ "steps": [
+  {"id": "phones", "title": "Swipe, chat while I answer, pair, resize, recover, zoom out — on three phones", "kind": "tsx", "script": "scripts/verify-infinite-strip.mjs", "args": [], "why": "Writes artifacts/infinite-cosmos/android/<device>/*.jpg and report.json. DEVICES=\"Pixel 7\" narrows it."},
+  {"id": "real-phone", "title": "On a real Android phone", "kind": "note", "why": "Chromium device profiles are not a phone: on a real one, swipe fast between pages while I am answering, drag the divider with a thumb, and reload — the strip must come back where it was."}
+ ]
+}
