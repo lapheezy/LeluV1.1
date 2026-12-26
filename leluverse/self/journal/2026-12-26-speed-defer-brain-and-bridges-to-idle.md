@@ -41,10 +41,12 @@ UI 2462 → 2322 ms and 2419 → 2310 ms; FCP 2888 → 2632 ms and 2848 → 2656
 the browser is idle almost at once on this VM, so the brain still arrives inside the 5 s window; the win is
 main-thread time, not removed bytes.
 
-Verified on the production build: send before the brain is up (brain chunks delayed 2.5 s) is accepted, waits for the
-brain and is answered; voice starts (`phase: listening`, mic stream active); 3 canvases; a core tap opens the Cosmos
-(Chat Universe); no page errors. A real tool (`project_manage`, action list) ran through `ToolDispatcher` with
-`ok: true` on the dev server. `tsc -b --force` passes and the targeted tests pass.
+Verified on the clean production build `44651ea`: send before the brain is up (brain chunks delayed 8 s; the brain
+finished 5.5-6.0 s after the send) is accepted, waits for the brain and is answered; voice starts (`phase: listening`,
+mic stream active); 3 canvases; a core tap opens the Cosmos (Chat Universe); no page errors. A real tool
+(`project_manage`, action list) ran through `ToolDispatcher` with `ok: true` on the dev server. `tsc -b --force`
+passes and the targeted tests pass. Screenshots in `docs/missions/speed/shots-r3/` show the clean stamp
+`LÉLU 44651ea · … · production`; headless Chromium needed `fonts-dejavu-core` plus `FONTCONFIG_FILE` to render text at all.
 
 What went wrong on the way: the interface closure still dragged the brain through `CosmosHome` via `HomeIcon` imports
 in `SpatialNav`/`HomeSheets`/`dialMenu`/`LibraryInterfaces`, and through `AvatarPresenceBridge`, `CognitiveLoop`,

@@ -19,6 +19,11 @@ node scripts/speed/first5s.mjs --size 390x844 --out docs/missions/speed/mine-fir
 node scripts/speed/verify-idle.mjs --out docs/missions/speed/verify-mine.json    # send-before-brain, voice, canvases, core tap, no errors
 ```
 
+Screenshots need system fonts, and this sandbox has none by default. Unpack `fonts-dejavu-core` (for example
+`dpkg-deb -x` into `/tmp/lelu-fonts`) and write a fontconfig file pointing at its `usr/share/fonts` with a cache dir,
+then export `FONTCONFIG_FILE=/tmp/lelu-fonts.conf` before `run-shots.sh`. Without it Chromium lays text out at zero
+width and the build stamp is unreadable.
+
 Profile (`scripts/speed/phone-measure.mjs`): iPhone user agent, DPR 3, touch, CPU 4x slower (CDP), network 1.6 Mbps down /
 150 ms RTT (Lighthouse "slow 4G"). **Cold** = empty HTTP cache. **Warm** = second visit with the cache from the cold run.
 - *first UI* = wall time from navigation until the `#lelu-boot` screen is replaced by the React app.
@@ -222,10 +227,11 @@ competing with first paint.
 
 ### Verified behaviour after round 3
 
-`node scripts/speed/verify-idle.mjs` on the production build (390x844, no page errors on either page):
-- **send before the brain is up**: send clicked 2010 ms after boot; the brain chunk requests (`AIService`, `Orchestrator`,
-  `ProactiveCore`) were delayed 2.5 s and finished 606 ms *after* the send; the composer accepted and cleared the words,
-  and the turn was answered 2335 ms after send (the no-key reply: "No model provider answered just now — Fireworks (404)…").
+`node scripts/speed/verify-idle.mjs` on the clean production build `44651ea` (390x844, no page errors on either page):
+- **send before the brain is up**: send clicked 2754 ms after boot; the brain chunk requests (`AIService`, `Orchestrator`,
+  `ProactiveCore`) were delayed 8 s and finished 5501 / 5644 / 5963 ms *after* the send (`brainReadyBeforeSend: false`);
+  the composer accepted and cleared the words, and the turn was answered 7378 ms after send (the no-key reply:
+  "No model provider answered just now — Fireworks (404)…").
 - **voice starts**: tapping `Talk to LÉLU (cosmos-core)` changed the control to `Stop listening (cosmos-core)` and
   `window.__leluVoice` reported `phase: listening, active: true, micStreamActive: true`.
 - **3 canvases**: `480x270`, `487x1055`, `300x150`.
@@ -233,7 +239,9 @@ competing with first paint.
   3 chat cards and the `Close Chat Universe` control appeared.
 - **a tool runs**: `scripts/speed/verify-tool.mjs` on the dev server calls the real `ToolDispatcher` with
   `project_manage` (`action: list`); it returned `ok: true` and the real project list, 0 page errors.
-`run-shots.sh` at both phone sizes: see `shots-r3/` (clean production build stamp, 3 canvases, no page errors).
+`run-shots.sh` at both phone sizes: see `shots-r3/` (clean production build stamp `LÉLU 44651ea · … · production`,
+readable text, 3 canvases, no page errors; the sandbox needs a fontconfig file for text, see the Method note:
+`fonts-dejavu-core` unpacked outside the repo + `FONTCONFIG_FILE`).
 
 ### Still open after round 3
 

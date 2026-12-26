@@ -4,7 +4,7 @@
  * Proves: a send that arrives before the idle brain is up is accepted, waits for
  * the brain, and is answered; voice starts; 3 canvases; a tap on the core opens
  * the Cosmos (Chat Universe); no page errors.
- * The brain chunks are delayed by 2.5 s in this run so a send right after first
+ * The brain chunks are delayed by 8 s in this run so a send right after first
  * paint really arrives before the brain is ready (same pages, same code).
  */
 import { chromium } from "playwright";
@@ -46,7 +46,7 @@ page.on("pageerror", (e) => pageErrors.push(String(e.message).slice(0, 160)));
 const brainRequests = [];
 await ctx.route(/\/assets\/(AIService|Orchestrator|ProactiveCore|CognitiveLoop)-[^/]+\.js$/, async (route) => {
   const start = Date.now();
-  await new Promise((r) => setTimeout(r, 2500));
+  await new Promise((r) => setTimeout(r, 8000));
   brainRequests.push({ file: route.request().url().split("/").pop(), start, end: Date.now() });
   await route.continue();
 });

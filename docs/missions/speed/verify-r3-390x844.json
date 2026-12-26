@@ -1,26 +1,26 @@
 {
  "send": {
-  "prompt": "speed check f89x",
-  "sendMsAfterBoot": 2010,
+  "prompt": "speed check eqfh",
+  "sendMsAfterBoot": 2754,
   "accepted": true,
   "cleared": true,
   "reply": "No model provider answered just now — Fireworks (404) — they are out of quota, rate limited, or unreachable. The app is still online, and my memory, tools and history still work. Ask me again in a moment.",
-  "replyMsAfterSend": 2335,
+  "replyMsAfterSend": 7378,
   "brainRequests": [
    {
-    "file": "AIService-HMtkimEX.js",
-    "startedMsAfterSend": -1895,
-    "finishedMsAfterSend": 606
+    "file": "AIService-DOgFBuPm.js",
+    "startedMsAfterSend": -2500,
+    "finishedMsAfterSend": 5501
    },
    {
-    "file": "Orchestrator-DUqky2J1.js",
-    "startedMsAfterSend": -1894,
-    "finishedMsAfterSend": 607
+    "file": "Orchestrator-BV3zO2Pa.js",
+    "startedMsAfterSend": -2355,
+    "finishedMsAfterSend": 5644
    },
    {
-    "file": "ProactiveCore-DfqO3spq.js",
-    "startedMsAfterSend": -1894,
-    "finishedMsAfterSend": 607
+    "file": "ProactiveCore-jCejUIgh.js",
+    "startedMsAfterSend": -2038,
+    "finishedMsAfterSend": 5963
    }
   ],
   "brainReadyBeforeSend": false,
