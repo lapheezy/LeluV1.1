@@ -337,6 +337,9 @@
   border-radius: 5px;
 }
 .lelu-radial-layer[data-layout="arcs"] .lelu-radial-dismiss { right: -46px; top: -3px; }
+/* While the bottom dial is open its lowest arcs sit where the composer bar is. Hide the composer
+   for that moment so the dial reads over the open screen, never over another control. */
+body:has(.lelu-radial-layer[data-layout="arcs"]) [data-lelu-composer] { opacity: 0; pointer-events: none; }
 .lelu-radial-item-icon { display: grid; place-items: center; }
 .lelu-radial-item-icon svg { width: 22px; height: 22px; }
 .lelu-radial-item-label {
