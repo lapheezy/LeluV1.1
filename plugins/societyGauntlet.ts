@@ -548,11 +548,16 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       after = readFileSync(kept, "utf8");
     } else if (action.kind === "write") {
       if ((await original(spec, attempt, file)).split("\n").length > 60) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
+      const mark = path.join(home(spec.id, attempt), "best", "best.json");
+      const was = existsSync(mark) ? (JSON.parse(readFileSync(mark, "utf8")) as { was: string }).was : "";
+      const passing = /Acceptance (?:FAILED: )?(\d+) passed, \d+ failed/.exec(was);
+      if (before.split("\n").length > 40 && passing && Number(passing[1]) > 0 && !/\.test\.tsx?$/.test(file)) return fail(`WRITE ${file}`, `a version of it already passes ${passing[1]} of the reviewer's tests, and writing it anew throws that away. Repair the present file with edit_lines, one fault at a time`);
       after = action.content;
     } else if (action.kind === "append") after = `${before.replace(/\s*$/, before ? "\n" : "")}${action.content}`;
     else if (action.kind === "lines") {
       const have = before.split("\n");
       if (!before || action.to > have.length) return fail(`EDIT ${file} ${action.from}-${action.to}`, before ? `the file has ${have.length} lines` : "there is no such file");
+      if (action.to - action.from > 120) return fail(`EDIT ${file} ${action.from}-${action.to}`, "that is more than 120 lines at once. Replace only the lines that are wrong");
       if (desk.moved?.includes(file)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "an earlier edit in this answer moved the lines. Look at the new numbers first");
       if (!desk.open.some((v) => v.path === file && v.from <= action.from)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "read those lines first");
       desk.moved = [...(desk.moved ?? []), file];
@@ -568,7 +573,15 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const reaches = newReaches(before, after, spec.mayUse);
     if (reaches.length) return fail(`${verb} ${file}`, `it uses ${reaches.join(", ")}, which this challenge does not allow`);
     mkdirSync(path.dirname(full), { recursive: true });
+    const whole = /\.tsx?$/.test(file) && (action.kind === "lines" || action.kind === "replace") && !(await syntax(cwd, file, signal));
     writeFileSync(full, after);
+    if (whole) {
+      const now = await syntax(cwd, file, signal);
+      if (now) {
+        writeFileSync(full, before);
+        return fail(`${verb === "LINES" ? "EDIT" : verb} ${file}`, `the file could be read before this edit and not after it, so it was not saved. Include whole blocks with their closing braces${now.replace(". It cannot be read as code yet:", ". What broke:")}`);
+      }
+    }
     if (action.kind === "undo") rmSync(kept, { force: true });
     else if (before) {
       mkdirSync(path.dirname(kept), { recursive: true });
@@ -656,6 +669,16 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const started = Date.now();
       const desk = readDesk(spec.id, attempt, phase);
       const files = await changed(spec, attempt);
+      // Work carried over is measured before it is touched, so that a worse rewrite can be told from a better one.
+      if (phase === "build" && !desk.report && files.length) {
+        const checks = await gates(spec, attempt, signal, false);
+        desk.report = checks.map((c) => (c.ok ? `${c.name}: passed` : `${c.name}: FAILED: ${c.detail}`)).join("\n").slice(0, 2600);
+        const kept = await keepBest(spec, attempt, checks, desk.report);
+        desk.last = `Files are here from the last attempt. They were checked just now: ${kept.was}. Repair them; do not start again from nothing.`;
+        if (!desk.open.length) desk.open = files.map((f) => ({ path: f, from: 1, to: 400 })).slice(-3);
+        saveDesk(spec.id, attempt, phase, desk);
+        record(spec.id, attempt, { phase, agent: ctx.agent, by: "checks", did: [`measured the carried files: ${kept.was}`], result: desk.report });
+      }
       const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
       const answer = await ask(system, prompt, phase, desk.turn, desk.history.at(-1)?.includes("without an action"));
       const spoke = !!answer.text || !!answer.toolCalls?.length;
