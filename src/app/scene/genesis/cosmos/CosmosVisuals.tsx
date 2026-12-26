@@ -936,6 +936,43 @@ function ZodiacPlanets() {
   );
 }
 
+/**
+ * Compact zodiac wheel for the phone/lean Cosmos. The full observatory sits
+ * ~135 units away and is not mounted in lean mode, so on a phone the zodiac
+ * simply vanished. This is a cheap ring of the twelve sign glyphs placed in
+ * front of the core, drawn from the same ZODIAC_SIGNS table (sector order and
+ * start degrees are unchanged; no ephemeris maths lives here).
+ */
+export function LeanZodiacWheel() {
+  const ref = useRef<import("three").Group>(null);
+  useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.03; });
+  const R = 24;
+  return (
+    <group position={[0, 6, -34]} rotation={[0.35, 0, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[R, 0.06, 6, 96]} />
+        <meshBasicMaterial color="#67e8f9" transparent opacity={0.55} depthWrite={false} />
+      </mesh>
+      <group ref={ref}>
+        {ZODIAC_SIGNS.map((sign) => {
+          const a = ((sign.startDegree + 15) * Math.PI) / 180;
+          return (
+            <Html key={sign.name} position={[Math.cos(a) * R, 0, -Math.sin(a) * R]} center distanceFactor={14} style={{ pointerEvents: "none" }}>
+              <div style={{ color: "#a5f3fc", fontSize: 18, textAlign: "center", textShadow: "0 0 8px #22d3ee", whiteSpace: "nowrap" }}>
+                {sign.symbol}
+                <div style={{ fontSize: 8, letterSpacing: "0.15em", opacity: 0.8 }}>{sign.name.toUpperCase()}</div>
+              </div>
+            </Html>
+          );
+        })}
+      </group>
+      <Html position={[0, R + 3, 0]} center distanceFactor={14} style={{ pointerEvents: "none" }}>
+        <div style={{ color: "rgba(100,200,255,.8)", fontSize: 10, fontWeight: 700, letterSpacing: "0.3em", whiteSpace: "nowrap" }}>✦ ZODIAC ✦</div>
+      </Html>
+    </group>
+  );
+}
+
 function ZodiacObservatoryVisual() {
   return (
     <group>

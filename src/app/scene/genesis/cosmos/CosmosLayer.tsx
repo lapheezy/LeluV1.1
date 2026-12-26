@@ -32,6 +32,7 @@ import {
   SpaceWaves,
   FlyingCars,
   ZodiacObservatoryVisual,
+  LeanZodiacWheel,
   CosmicStorms,
   FloatingCitiesVisual,
   CottonCandyClouds,
@@ -771,6 +772,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
           <sphereGeometry args={[1, 16, 12]} />
           <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
         </mesh>
+        <LeanZodiacWheel />
         <CosmosObjectsLayer />
       </group>
     );
