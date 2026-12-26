@@ -284,15 +284,22 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   }
 
   /** Parts of the source around every line a report names, joined where they touch. */
-  function spots(cwd: string, report: string): Desk["open"] {
-    const at = [...report.matchAll(/((?:src|tests)\/[\w./-]+\.tsx?)[:(](\d+)/g)].filter((m) => existsSync(path.join(cwd, m[1])) && !m[1].includes(".gauntlet-"));
+  function spots(cwd: string, report: string, writes: readonly string[]): Desk["open"] {
+    const at = [...report.matchAll(/((?:src|tests)\/[\w./-]+\.tsx?)[:(](\d+)/g)].filter((m) => existsSync(path.join(cwd, m[1])) && !m[1].includes(".gauntlet-")).map((m) => ({ path: m[1], line: Number(m[2]) }));
+    // A wrong value has no line. Where a branch or method bears a word of the failed test's name, that is where to look.
+    const words = new Set([...report.matchAll(/^FAILED: (.*)$/gm)].flatMap((m) => m[1].toLowerCase().match(/[a-z]{5,}/g) ?? []));
+    for (const f of writes.filter((w) => /\.tsx?$/.test(w) && !/\.test\./.test(w) && existsSync(path.join(cwd, w))))
+      readFileSync(path.join(cwd, f), "utf8").split("\n").forEach((l, i) => {
+        const name = /^\s*(?:case ["'](\w+)["']:|(?:private |export |async )*(?:function )?(\w+)\([^)]*\).*\{$)/.exec(l);
+        if (name && words.has((name[1] ?? name[2]).toLowerCase())) at.push({ path: f, line: i + 8 });
+      });
     const out: Desk["open"] = [];
-    for (const m of at.sort((a, b) => a[1].localeCompare(b[1]) || Number(a[2]) - Number(b[2]))) {
-      const from = Math.max(1, Number(m[2]) - 14);
-      const to = Number(m[2]) + 16;
+    for (const { path: file, line } of at.sort((a, b) => a.path.localeCompare(b.path) || a.line - b.line)) {
+      const from = Math.max(1, line - 14);
+      const to = line + 16;
       const last = out.at(-1);
-      if (last && last.path === m[1] && from <= last.to + 6) last.to = Math.max(last.to, to);
-      else out.push({ path: m[1], from, to });
+      if (last && last.path === file && from <= last.to + 6) last.to = Math.max(last.to, to);
+      else out.push({ path: file, from, to });
     }
     return out.slice(-6);
   }
@@ -496,7 +503,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     }
     const room = (desk.empty ? Math.max(8_500, PROMPT_CHARS - 1500 * desk.empty) : desk.report ? REPAIR_CHARS : PROMPT_CHARS) - system.length - fixed.length - last.length - end.length;
     // Stuck: show the places the report names, side by side, instead of whatever page was turned to last.
-    const places = phase === "build" && (desk.idle ?? 0) >= 2 ? spots(cwd, desk.report ?? "") : [];
+    const places = phase === "build" && (desk.idle ?? 0) >= 2 ? spots(cwd, desk.report ?? "", spec.writes) : [];
     const open = room > 900 ? (places.length ? `(The places that the report points at. This is what you need; do not read again, repair it.)\n${view(cwd, { ...desk, open: [...desk.open.slice(-1), ...places] }, room)}` : view(cwd, desk, room)) : "";
     return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source as it is now; the numbers in front are line numbers, not text)\n${open}` : ""}${last}${end}` };
   }
@@ -589,7 +596,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (!before || action.to > have.length) return fail(`EDIT ${file} ${action.from}-${action.to}`, before ? `the file has ${have.length} lines` : "there is no such file");
       if (action.to - action.from > 120) return fail(`EDIT ${file} ${action.from}-${action.to}`, "that is more than 120 lines at once. Replace only the lines that are wrong");
       if (desk.moved?.includes(file)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "an earlier edit in this answer moved the lines. Look at the new numbers first");
-      if (![...desk.open, ...spots(cwd, desk.report ?? "")].some((v) => v.path === file && v.from <= action.from)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "read those lines first");
+      if (![...desk.open, ...spots(cwd, desk.report ?? "", spec.writes)].some((v) => v.path === file && v.from <= action.from)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "read those lines first");
       desk.moved = [...(desk.moved ?? []), file];
       after = [...have.slice(0, action.from - 1), ...(action.content ? action.content.split("\n") : []), ...have.slice(action.to)].join("\n");
     } else {
@@ -663,7 +670,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? TOOLS.change.filter((t) => !/^(read|search|note)$/.test(t.function.name)) : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane.spare ? 150_000 : 60_000 });
+      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? TOOLS.change.filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane.spare ? 150_000 : 60_000 });
       if (answer.ok) return { ...(errors.length ? { error: errors.join(" | ") } : {}), text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
