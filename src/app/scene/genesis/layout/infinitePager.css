@@ -102,3 +102,15 @@
    the page. */
 .lip-page [data-lelu-module-window],
 .lip-page [data-lelu-module-window] * { overscroll-behavior-x: auto !important; }
+
+/* Narrow phones (≤ 380 pt): the strip's bar gives its room to the tab names.
+   Minimise moves to the zoomed-out preview's world — in the strip every
+   window is a page you swipe to, so ✕ and ＋ are what the bar must keep. */
+@media (max-width: 380px) {
+  .lip-bar .lws-compact { gap: 2px; padding: 0 2px; }
+  .lip-bar .lws-icon, .lip-bar > .lip-add, .lip-bar > .lip-split { width: 34px !important; height: 36px; min-width: 34px; margin-right: 2px; }
+  .lip-bar [data-lelu-sheet-minimize] { display: none; }
+  .lip-bar .lws-count { min-width: 34px; padding: 0 4px; }
+  .lip-bar .lws-compact .lws-tab[data-on="true"] { max-width: 150px; min-width: 92px; }
+  .lip-bar .lws-compact .lws-tabs:not([data-count="1"]):not([data-count="2"]) .lws-tab:not([data-on="true"]) { min-width: 36px; max-width: 36px; }
+}
