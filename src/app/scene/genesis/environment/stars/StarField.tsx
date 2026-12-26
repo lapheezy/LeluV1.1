@@ -29,7 +29,6 @@ import {
   BufferGeometry,
   Group,
   ShaderMaterial,
-  Vector3,
 } from "three";
 
 import { useGenesisScene } from "../../useGenesisScene";
@@ -83,11 +82,15 @@ const fragmentShader = `
 `;
 
 interface Star {
-  position: Vector3;
+  x: number;
+  y: number;
+  z: number;
   size: number;
   phase: number;
   speed: number;
-  color: number[];
+  r: number;
+  g: number;
+  b: number;
 }
 
 function seededUnit(index: number, salt: number): number {
@@ -151,12 +154,18 @@ function randomStar(index: number): Star {
   const color = palette[Math.floor(seededUnit(index, 5) * palette.length)];
   const brightness = 0.55 + seededUnit(index, 6) * 0.45;
 
+  // Plain numbers, not Vector3/array objects: the old form allocated three
+  // objects per star at mount (about 4,200 extra allocations on a phone).
   return {
-    position: new Vector3(x * radius, y * radius, z * radius),
+    x: x * radius,
+    y: y * radius,
+    z: z * radius,
     size,
     phase: seededUnit(index, 7) * Math.PI * 2,
     speed: 0.4 + seededUnit(index, 8) * 1.4,
-    color: color.map((channel) => channel * brightness),
+    r: color[0] * brightness,
+    g: color[1] * brightness,
+    b: color[2] * brightness,
   };
 }
 
@@ -173,13 +182,19 @@ export default function StarField() {
     const speeds = new Float32Array(STAR_COUNT);
     const colors = new Float32Array(STAR_COUNT * 3);
 
-    stars.forEach((star, index) => {
-      positions.set([star.position.x, star.position.y, star.position.z], index * 3);
+    for (let index = 0; index < stars.length; index += 1) {
+      const star = stars[index];
+      const i3 = index * 3;
+      positions[i3] = star.x;
+      positions[i3 + 1] = star.y;
+      positions[i3 + 2] = star.z;
       sizes[index] = star.size;
       phases[index] = star.phase;
       speeds[index] = star.speed;
-      colors.set(star.color, index * 3);
-    });
+      colors[i3] = star.r;
+      colors[i3 + 1] = star.g;
+      colors[i3 + 2] = star.b;
+    }
 
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(positions, 3));

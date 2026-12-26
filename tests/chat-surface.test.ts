@@ -219,9 +219,13 @@ test("a composer clears its draft only when the send engine took the words", () 
   // engine now cancels the event once it has accepted the turn, and the
   // composers send through one helper that reports whether it was accepted.
   const universe = code("src/app/scene/genesis/chat/universe/ChatUniverse.tsx");
-  assert.match(universe, /export function dispatchUniverseSend\(/, "one shared send helper");
-  assert.match(universe, /new CustomEvent\(UNIVERSE_SEND_EVENT, \{ detail, cancelable: true \}\)/, "the send event must be cancelable to report delivery");
-  assert.match(universe, /return event\.defaultPrevented;/, "delivery is what the engine cancelled");
+  // The helper moved to universeEvents.ts so CoreChat can send without
+  // importing the Universe bundle; ChatUniverse still re-exports it.
+  const universeEvents = code("src/app/scene/genesis/chat/universe/universeEvents.ts");
+  assert.match(universe, /export \{[^}]*dispatchUniverseSend[^}]*\} from "\.\/universeEvents"/, "the Universe re-exports the shared send helper");
+  assert.match(universeEvents, /export function dispatchUniverseSend\(/, "one shared send helper");
+  assert.match(universeEvents, /new CustomEvent\(UNIVERSE_SEND_EVENT, \{ detail, cancelable: true \}\)/, "the send event must be cancelable to report delivery");
+  assert.match(universeEvents, /return event\.defaultPrevented;/, "delivery is what the engine cancelled");
 
   const chat = code("src/app/scene/genesis/GenesisChat.tsx");
   assert.match(

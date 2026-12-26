@@ -1,4 +1,4 @@
-import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { publicEnv } from "../env/publicEnv";
 import AgentEventBus, { type AgentEvent } from "../agent/AgentEvents";
 import AgentStore from "../agents/AgentStore";
@@ -413,6 +413,9 @@ export default class SupabasePersistence {
     // before every self-report.
     this.probeTarget = { url, key: publishableKey };
     try {
+      // Load the Supabase client only when a project is configured and a
+      // connection is actually attempted, so it stays out of the first load.
+      const { createClient } = await import("@supabase/supabase-js");
       this.client = createClient(url, publishableKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
       });

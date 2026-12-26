@@ -67,6 +67,9 @@ export default function CoreOrbitalRings() {
           toneMapped: false,
         }),
         sparkPhase: index * 2.1,
+        // Pre-parsed once: this was `new Color(seed.color)` inside useFrame,
+        // allocating four Colors on every single frame.
+        tint: new Color(seed.color),
       })),
     [],
   );
@@ -87,7 +90,7 @@ export default function CoreOrbitalRings() {
     root.current.rotation.y += delta * 0.03;
     root.current.rotation.x = Math.sin(time * 0.06) * 0.03;
 
-    rings.forEach(({ seed, material }, index) => {
+    rings.forEach(({ seed, material, tint }, index) => {
       const group = ringsRef.current[index];
       if (!group) {
         return;
@@ -102,7 +105,7 @@ export default function CoreOrbitalRings() {
       material.opacity = seed.baseOpacity * (0.62 + activity * 0.55) * breathe;
 
       if (vs) {
-        material.color.copy(vs.stateColor).lerp(white, 0.25).lerp(new Color(seed.color), 0.5);
+        material.color.copy(vs.stateColor).lerp(white, 0.25).lerp(tint, 0.5);
       }
 
       // Rings grow slightly with activity so the whole sphere swells together.

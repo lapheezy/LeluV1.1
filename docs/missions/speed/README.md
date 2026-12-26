@@ -87,10 +87,70 @@ cold first UI 2642 ms, FCP 2984 ms; warm first UI 602 ms; 51 fps (software GL), 
 without these changes (vest/pendant workflows, HTTP job, V2 evidence, window layout exception list, foundry sources, GenesisInterface
 Cosmos-home text, journal/playbook validators for other chats' entries). New: `tests/lite-color.test.ts` (LiteColor == three Color).
 
-## Still open
+## Round 2 (same day, Heru: "still slow as hell on his iPhone")
 
-- Supabase client (about 60 KB gzip) in the boot vendor chunk (cause 5), and the platform's html2canvas CDN fetch (cause 4).
-- ChatUniverse (734 KB) and the cosmos chunks load right after first paint; deferring ChatUniverse until the first send/open would cut about
-  190 KB gzip from the 3 s after first UI but changes when chat is ready to receive a send, so it needs Heru's call.
-- A real iPhone number: this machine has software GL and an emulated profile. Please open the build on the phone and tell me first-screen time and whether the cosmos
-  animates smoothly; the numbers above are comparable to each other, not to a stopwatch on the device.
+Baseline for this round = latest main `a24dde8d`. Same profile, same script. Before numbers: `before-390x844.json`,
+`before-360x780.json`. The shared measuring machine was under heavy load from another chat during part of this round
+(load average 2–4), which inflated long-task and fps readings in some runs; the cleanest runs are shown and the byte
+counts are structural (from `measure-boot-graph.mjs` and the build log).
+
+| | before `a24dde8d` | + ChatUniverse lazy | + Supabase lazy | + html2canvas lazy | final (+ frame fixes) |
+|---|---|---|---|---|---|
+| critical JS before first paint (raw) | 1.12 MB / 3 chunks | 1.12 MB | **0.91 MB** | 0.91 MB / 3 chunks | 0.91 MB / 3 chunks |
+| boot-vendor chunk (raw / gzip) | 449 KB / 128 KB | 449 KB | **233 KB / 74 KB** | 233 KB / 74 KB | 233 KB / 74 KB |
+| entry chunk (raw / gzip) | 723 KB / 226 KB | 723 KB | 723 KB | 723 KB | 723 KB / 226 KB |
+| html2canvas-pro at boot | 45 KB request | 45 KB request | 45 KB request | **0 requests** | **0 requests** |
+| ChatUniverse at boot | loaded | **deferred to first open** | deferred | deferred | deferred |
+| 390x844 cold first UI | 3052 ms | 2624 ms | **2374 ms** | 2327–2565 ms* | 2505–2565 ms* |
+| 390x844 cold FCP | 3460 ms | 2984 ms | **2752 ms** | 2720–3052 ms* | 2736–3052 ms* |
+| 390x844 warm first UI | 5357 ms† | 737 ms | 621 ms | 331–731 ms* | 331–750 ms* |
+| 360x780 cold first UI | 2717 ms | — | — | 2363–2433 ms | **2363–2433 ms** |
+| 360x780 cold FCP | 3108 ms | — | — | 2800 ms | 2800 ms |
+| 360x780 warm first UI | 622 ms | — | — | 358–365 ms | 358–365 ms |
+| fps (software GL) / heap after 8 s cosmos | 32.5 / 13 MB (390), 41.6 / 16 MB (360) | 48 / 12 MB | 39 / 9 MB | noisy, 12–57 | 55.7–56.1 / 42–51 MB* |
+
+\* Runs on the shared VM overlapped heavy load from another chat; the long-task/TBT and fps readings from those runs are
+unreliable and were not used for a claim. TBT in the clean 390 run went from 669 ms (before) to 215 ms (after Supabase); in a
+later quiet-start run the browser's service worker took over the long tail and TBT rose to seconds while first UI did not.
+† Warm outlier from another process loading the machine; the cold number is the comparable one.
+
+Changes in this round, measured one at a time at 390x844:
+
+1. **ChatUniverse off boot** (`universeEvents.ts`, `GenesisInterface.tsx`, `CoreChat.tsx`, `UniverseChatWindow.tsx`). CoreChat used to import
+   `dispatchUniverseSend` from `ChatUniverse.tsx`, which put the whole 751 KB raw / 194 KB gzip Universe in the post-paint load. Now the
+   helper and event names live in `universeEvents.ts`; `GenesisInterface` mounts the Universe on the first `lelu-open-universe` event
+   (or when another owner sets open) and hands it any draft from that event. Cold first UI 3052 → 2624 ms, TBT 669 → 361 ms.
+2. **Supabase off the first load** (`SupabasePersistence.ts`): the static `@supabase/supabase-js` import became a dynamic import inside
+   `initialize()`, which only runs when a Supabase project is configured. Critical JS 1.12 → 0.91 MB raw, boot-vendor 449 → 233 KB raw
+   (128 → 74 KB gzip). Cold first UI 2624 → 2374 ms, FCP 2984 → 2752 ms, warm TBT 223 → 63 ms. Persistence behaviour is unchanged.
+3. **html2canvas on demand only** (`plugins/lazyVlyScreenshot.ts` added to `vite.config.ts`): removes only the platform's eager
+   `loadHtml2Canvas()` preload; its message handler still loads the library on a `vly-screenshot-request`. Verified on 390x844 and 360x780:
+   zero html2canvas requests at boot (was 45 KB every cold load), and a screenshot request returns `vly-screenshot-response` after fetching it.
+4. **Frame-loop allocations**: `CoreOrbitalRings` no longer builds `new Color(seed.color)` 4× per frame; `EagleEyeArchitecture3D`
+   parses its layer colours once instead of `new Color(...)` per idle node per frame, and checks the nucleus once per frame instead of
+   `Array.some` per ring; `StarField` writes star buffers directly (no 1400 `Vector3` + colour arrays at mount); `GenesisCameraController`
+   reuses one scratch vector while walking. FPS on the quiet run rose from 32.5 (before) to ~56 (final); heap rose in the noisy run only.
+
+## Verified behaviour after round 2
+
+`scripts/speed/verify-lazy.mjs` on the final build (390x844, real network requests, no page errors):
+- at rest: 3 canvases, 0 ChatUniverse requests, 0 html2canvas requests, Universe closed;
+- `lelu-universe-send` event accepted by the send engine (`defaultPrevented: true`);
+- after `lelu-open-universe`: Universe opens, its DOM is present, ChatUniverse fetched exactly once;
+- screenshot request: html2canvas fetched once on demand, response returned.
+
+`scripts/speed/run-shots.sh` at 390x844 and 360x780: app opens, 3 canvases, no page errors (`shots-final2/`).
+
+## Still open after round 2
+
+- **What loads right after first paint is now the biggest phone cost.** Around 230 JS chunks (~3.8 MB decoded) load in the first
+  seconds after the shell paints: AIService 449 KB raw, three.core 375 KB, three.module 355 KB, ArchitectureMap 172 KB, the event
+  stream 146 KB, SourceAccess 138 KB and many small chunks. They come from the app-level bridges (`GenesisBridge`, `ProactiveBridge`,
+  `VoiceBridge`, `LivekitVoiceDock`, `WorkspaceBridge`, `DeepLinkIntake`, `VisualBridge`, `EngineTick`…) all mounting at once and
+  starting the brain. Deferring the brain until the first chat send or first idle could cut most of this, but it changes when
+  chat/voice/tools become ready, so it needs Heru's go-ahead.
+- **Platform service worker**: on slow runs it takes over later chunk requests from its cache; on a real phone this is the PWA
+  shell and should be checked on the device.
+- **A real iPhone number.** This machine has software GL and an emulated profile, and shared-VM load made timings noisy. Open the
+  new build on the phone and report first-screen time and whether the cosmos animates smoothly.
+- Supabase now loads on first connection attempt; the auth/session code that imports it is still in the brain chunk, unchanged.

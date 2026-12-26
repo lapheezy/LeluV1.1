@@ -66,34 +66,8 @@ import { openEvolutionTrail } from "./evolutionTrail";
 import { NeuralEmbedSlot, NeuralToggle } from "../../neural/NeuralEmbedSlot";
 import "./chatUniverse.css";
 
-export const OPEN_UNIVERSE_EVENT = "lelu-open-universe";
-export const UNIVERSE_SEND_EVENT = "lelu-universe-send";
-
-/**
- * Send through the one send engine, and say whether it took the words.
- *
- * The event has exactly one handler: the hidden GenesisChat send engine. When
- * that engine is not mounted, `dispatchEvent` still succeeds — so a composer
- * that clears its draft afterwards loses the message with no error at all.
- * The engine calls `preventDefault()` once it has accepted the turn; anything
- * else is a message nobody received (measured in H1.23: with the Cosmos
- * minimised the engine was unmounted and the words vanished silently).
- */
-export function dispatchUniverseSend(detail: {
-  text?: string;
-  conversationId?: string;
-  media?: unknown[];
-  files?: unknown[];
-}): boolean {
-  const event = new CustomEvent(UNIVERSE_SEND_EVENT, { detail, cancelable: true });
-  window.dispatchEvent(event);
-  return event.defaultPrevented;
-}
-
-/** Open the Universe; `draft` (optional) is put in its composer for the person to send. */
-export function openChatUniverse(draft?: string): void {
-  window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_EVENT, draft ? { detail: { draft } } : undefined));
-}
+import { OPEN_UNIVERSE_EVENT, dispatchUniverseSend, takeUniverseDraft } from "./universeEvents";
+export { OPEN_UNIVERSE_EVENT, UNIVERSE_SEND_EVENT, dispatchUniverseSend, openChatUniverse } from "./universeEvents";
 
 const ART_BASE = `${import.meta.env?.BASE_URL ?? "/"}universe/`.replace(/\/\/+/g, "/");
 
@@ -187,6 +161,12 @@ export default function ChatUniverse() {
       }
     };
     window.addEventListener(OPEN_UNIVERSE_EVENT, show);
+    // Deferred first open: the event fired before this module existed.
+    const pending = takeUniverseDraft();
+    if (pending) {
+      setDraft(pending);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
     return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, show);
   }, []);
 

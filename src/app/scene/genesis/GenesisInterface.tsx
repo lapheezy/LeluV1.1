@@ -193,7 +193,8 @@ import "./home/coreControls";
 import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
 import CosmosObjectsDock from "./cosmos/CosmosObjectsDock";
 const ChatUniverse = lazy(() => import("./chat/universe/ChatUniverse"));
-import { useUniverseOpen } from "./chat/universe/universeOpen";
+import { useUniverseOpen, setUniverseOpen } from "./chat/universe/universeOpen";
+import { OPEN_UNIVERSE_EVENT, stashUniverseDraft } from "./chat/universe/universeEvents";
 import SpatialRevealBridge from "./spatial/SpatialRevealBridge";
 const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow"));
 import { useHomeStore } from "./home/useHomeStore";
@@ -801,6 +802,27 @@ export default function GenesisInterface() {
   // at all — it is not hidden under the conversation.
   const showHome = !state.minimized && state.activePanel === "none" && !sceneIsV2 && !systemEnvironmentActive && !homeStore.immersive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen;
   const universeOpen = useUniverseOpen();
+  /* The Chat Universe (734 KB) is not mounted until the first open request —
+     it was loading right after first paint even though nothing showed it.
+     The first `lelu-open-universe` event (or any other owner setting open)
+     mounts it; a draft that rides on that first event is held for it. */
+  const [universeMounted, setUniverseMounted] = useState(false);
+  const universeMountedRef = useRef(universeMounted);
+  universeMountedRef.current = universeMounted;
+  useEffect(() => {
+    if (universeOpen) setUniverseMounted(true);
+  }, [universeOpen]);
+  useEffect(() => {
+    const onFirstOpen = (event: Event) => {
+      if (universeMountedRef.current) return;
+      const draft = (event as CustomEvent<{ draft?: string } | null>).detail?.draft;
+      if (typeof draft === "string" && draft.trim()) stashUniverseDraft(draft.slice(0, 2000));
+      setUniverseOpen(true);
+      setUniverseMounted(true);
+    };
+    window.addEventListener(OPEN_UNIVERSE_EVENT, onFirstOpen);
+    return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, onFirstOpen);
+  }, []);
   const ogExperience = useSyncExternalStore(subscribeExperience, currentExperience, currentExperience) === "og";
   const narrowScreen = typeof window !== "undefined" && window.innerWidth <= 720;
   /*
@@ -1080,9 +1102,11 @@ export default function GenesisInterface() {
           because its open event is the one way back to the conversation
           from inside the Cosmos (the interfaces' "Talk to LÉLU", Home's
           draft hand-off); unmounting it here dropped that event. */}
-      <Suspense fallback={null}>
-        <ChatUniverse />
-      </Suspense>
+      {universeMounted ? (
+        <Suspense fallback={null}>
+          <ChatUniverse />
+        </Suspense>
+      ) : null}
       {/* A chat-created object is revealed in the live Genesis world: closing
           chat lands on the world framed on it instead of the home dashboard. */}
       <SpatialRevealBridge />

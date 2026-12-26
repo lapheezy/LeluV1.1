@@ -79,6 +79,8 @@ interface GenesisCameraControllerProps {
 
 const ORIGIN = new Vector3(0, 0, 0);
 const UP_AXIS = new Vector3(0, 1, 0);
+// Scratch vector for walking: avoids a Vector3 allocation each frame while moving.
+const WALK_RIGHT = new Vector3();
 
 export default function GenesisCameraController({
   navigator,
@@ -385,7 +387,7 @@ export default function GenesisCameraController({
       const forward = camera.position.clone().sub(controls.target);
       if (forward.lengthSq() > 1e-8) {
         forward.normalize();
-        const right = new Vector3().crossVectors(forward, UP_AXIS).normalize();
+        const right = WALK_RIGHT.crossVectors(forward, UP_AXIS).normalize();
         const speed = Math.max(0.02, camera.position.distanceTo(controls.target)) * 1.4 * delta;
 
         if (k["w"] || k["arrowup"]) {

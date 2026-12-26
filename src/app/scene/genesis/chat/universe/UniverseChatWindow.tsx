@@ -31,7 +31,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import StudioArtifactCards from "../../studio/StudioArtifactCards";
 import { currentActivity, subscribeActivity } from "../activityRecorder";
 import GenesisExecutionTimeline from "../../GenesisExecutionTimeline";
-import { dispatchUniverseSend } from "./ChatUniverse";
+import { dispatchUniverseSend } from "./universeEvents";
 import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";
 import { CircularControl } from "../../../../../core/interaction";
 import { SlidersHorizontal } from "lucide-react";

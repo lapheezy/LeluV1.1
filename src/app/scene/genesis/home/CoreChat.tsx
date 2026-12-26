@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useGenesis } from "../GenesisCore";
 import { openChatWorkspace, showNeuralMap } from "./chatWorkspace";
-import { dispatchUniverseSend } from "../chat/universe/ChatUniverse";
+import { dispatchUniverseSend } from "../chat/universe/universeEvents";
 import { setUniverseOpen } from "../chat/universe/universeOpen";
 import { prepareAttachments, type ChatFile } from "../chat/universe/attachments";
 import VoiceMicButton from "../../../../core/voice/VoiceMicButton";
