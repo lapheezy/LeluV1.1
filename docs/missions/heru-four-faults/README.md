@@ -19,3 +19,8 @@ reports a phone GPU; the microphone error is real: this machine has no microphon
 
 ## Re-shot on main de77e91 (clean stamp, 2026-12-26 02:04Z)
 `item3-*` dial column, `item4-*` Eagle Eye Earth, `item5-*` zodiac, at 390x844 and 360x780.
+
+## 2026-12-26 03:00Z: build 7d61711
+- `item1-only-accurate-zodiac-*`: the duplicate wheel is gone; after the `lelu-zodiac-open` event only ZodiacSky draws (ring, constellations, Earth, true longitudes).
+- Dial sweep at 390x844, every option and every sub-option of both dials: no GENESIS CRASH, no page error.
+- Eagle Eye touch numbers (camera from `window.__leluEarthView`): one 150 px drag turns the camera 31.9 degrees (OrbitControls: 2*pi*0.5*150/844 = 32.0), the next 31.9 more; a vertical drag raised the camera y 1.5 -> 3.25; pinch-out took altitude 7.1 -> 1.3 Earth radii and pinch-in 3.3 -> 11.4. Not shown: repeated gestures in one session were unreliable in the test harness (later drags sometimes did nothing, the camera y sat at 3.5), so no before/after picture is kept.
