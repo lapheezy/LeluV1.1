@@ -220,3 +220,17 @@ test("a hidden test that draws a component is compiled like the project's own te
   assert.match(seen, /Acceptance passed/);
   assert.equal(readdirSync(path.join(dir, "t-view/a1/work/tests")).some((f) => f.includes("gauntlet")), false, "it is gone again");
 });
+
+test("a file that is gone does not stop her from reading another", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const answers = ["@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a - b;\n@@READ src/add.ts", "@@READ src/old.ts"];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => answers.shift()! });
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 };
+  await port.open(SPEC, 1, "");
+  await port.turn(SPEC, 1, "build", ctx, new AbortController().signal);
+  rmSync(path.join(dir, "t-add/a1/work/src/add.ts"));
+  await port.turn(SPEC, 1, "build", ctx, new AbortController().signal);
+  assert.match(JSON.stringify(port.transcript("t-add", 1)), /read src\/old\.ts 1-/);
+});

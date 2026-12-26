@@ -531,6 +531,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       try {
         const all = readFileSync(full, "utf8").split("\n");
         const size = (v: { path: string; from: number; to: number }) => readFileSync(path.join(cwd, v.path), "utf8").split("\n").slice(v.from - 1, v.to).join("\n").length + 120;
+        // A file that was open may be gone since; it must not make every other read fail.
+        desk.open = desk.open.filter((v) => existsSync(path.join(cwd, v.path)));
         // What this turn already opened stays; older parts make room.
         const now = desk.open.filter((v) => desk.fresh?.includes(`${v.path}:${v.from}`));
         const room = (desk.report ? REPAIR_OPEN_CHARS : OPEN_CHARS) - now.reduce((n, v) => n + size(v), 0);
@@ -546,8 +548,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         desk.fresh = [...(desk.fresh ?? []), `${part.path}:${part.from}`];
         desk.seen = [...(desk.seen ?? []).filter((f) => f !== action.path), action.path].slice(-14);
         return { did: `read ${action.path} ${action.from}-${to}`, result: `READ ${action.path}: lines ${action.from}-${to} of ${all.length} are open${to < wanted ? `; that is all that fits, the rest starts at ${to + 1}` : ""}` };
-      } catch {
-        return fail(`READ ${action.path}`, "that is a folder; SEARCH in it");
+      } catch (error) {
+        return fail(`READ ${action.path}`, (error as NodeJS.ErrnoException).code === "EISDIR" ? "that is a folder; SEARCH in it" : `the workbench could not open it (${String(error).slice(0, 120)})`);
       }
     }
     if (action.kind === "done") {
