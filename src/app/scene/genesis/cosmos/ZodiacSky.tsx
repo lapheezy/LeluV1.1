@@ -31,7 +31,7 @@ const SKY = {
   earth: 3.3,
   ring: 52,
   shell: 66,
-  planet: { moon: 8.5, mercury: 13, venus: 17.5, sun: 22, mars: 27, jupiter: 31.5, saturn: 36, uranus: 40, neptune: 44, pluto: 48 } as Record<BodyId, number>,
+  planet: { moon: 10, mercury: 16, venus: 21, sun: 26, mars: 30.5, jupiter: 35, saturn: 39, uranus: 43, neptune: 46, pluto: 49 } as Record<BodyId, number>,
 };
 const FOCUS_DISTANCE = 520;
 /** drei <Html> distanceFactor for every label: ~11 px text when the whole ring fills a phone screen. */
@@ -319,7 +319,9 @@ const Constellations = memo(function Constellations({ at, lean }: { at: number; 
         <meshBasicMaterial transparent opacity={0.95} blending={AdditiveBlending} depthWrite={false} />
       </instancedMesh>
       {shapes.map((c) => {
-        const p = ecl(SKY.shell + 3, c.centerLon, c.centerLat);
+        // Ophiuchus' figure stands 14° north of the ecliptic and its label would land on top of Earth when seen from
+        // above; keep every name near the ring plane (the figure itself stays at its true latitude).
+        const p = ecl(SKY.shell + 3, c.centerLon, Math.max(-9, Math.min(9, c.centerLat)));
         return (
           <group key={c.id} position={p}>
             <Html center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[4, 0]}>

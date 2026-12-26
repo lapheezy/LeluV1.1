@@ -5,7 +5,7 @@
  * Phone viewports 390x844 and 360x780, touch, software WebGL. The test observer place is passed on the URL
  * of the page via localStorage and is labelled TEST in the readout — it is not anyone's real place.
  * Writes <OUT>/zodiac-sky-<w>x<h>.png (readout collapsed), zodiac-readout-<w>x<h>.png (expanded) and
- * zodiac-numbers-<w>x<h>.json (the numbers the page showed).
+ * zodiac-birth-form-<w>x<h>.png (the empty birth-data form) and zodiac-numbers-<w>x<h>.json (the numbers the page showed).
  */
 import { chromium } from "playwright";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -55,6 +55,14 @@ for (const [w, h] of VIEWS) {
   const head = await page.$('[data-testid="zodiac-transit-dock"] button');
   if (head) { await head.click().catch(() => {}); await wait(900); }
   await page.screenshot({ path: join(OUT, `zodiac-readout-${w}x${h}.png`) });
+  // 3) the birth-data form, empty: this is where Heru enters his birth date, time and place. Nothing is pre-filled.
+  await page.click('[aria-label="Place, houses and natal chart"]').catch(() => {});
+  await wait(500);
+  await page.evaluate(() => [...document.querySelectorAll('[data-testid="zodiac-transit-dock"] button')].find((b) => /birth data/i.test(b.textContent || ""))?.click());
+  await wait(900);
+  await page.evaluate(() => document.querySelector('[data-testid="zodiac-birth-form"]')?.scrollIntoView({ block: "center" }));
+  await wait(400);
+  await page.screenshot({ path: join(OUT, `zodiac-birth-form-${w}x${h}.png`) });
   const readout = await page.evaluate(() => ({
     viewport: [innerWidth, innerHeight],
     sky: window.__leluSky?.() ?? null,
