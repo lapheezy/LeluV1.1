@@ -773,6 +773,18 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         saveDesk(spec.id, attempt, phase, desk);
         record(spec.id, attempt, { phase, agent: ctx.agent, by: "checks", did: [`measured the carried files: ${kept.was}`], result: desk.report });
       }
+      // With every check passed there is nothing left to ask: a call that only says "done" is a call less for the next challenge.
+      const complete = async (said: string): Promise<string | null> => {
+        if (phase !== "build" || signal.aborted || !desk.report || desk.touched || /FAILED/.test(desk.report) || !spec.writes.every((w) => w.endsWith("/") || existsSync(path.join(work(spec.id, attempt), w)))) return null;
+        const bad = (await gates(spec, attempt, signal, true)).filter((c) => !c.ok);
+        if (bad.length) desk.report = bad.map((c) => `${c.name}: FAILED: ${c.detail}`).join("\n").slice(0, 2600);
+        return bad.length ? null : `${said.trim().slice(0, 600)}\nEvery check passes. Steps: ${desk.history.slice(-6).join(" ").slice(0, 700)}`.trim();
+      };
+      const ready = await complete("");
+      if (ready) {
+        record(spec.id, attempt, { phase, agent: ctx.agent, by: "checks", did: ["finished; every check passed"], result: "" });
+        return { ok: true, by: "checks", calls: 0, tokens: 0, ms: Date.now() - started, did: ["finished; every check passed"], finished: ready };
+      }
       const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
       // A document that is only read for and never written: the next answer is a piece of it, word for word.
       const page = phase === "build" && spec.kind !== "code" && (desk.idle ?? 0) >= 2 ? spec.writes.find((w) => w.endsWith(".md")) : undefined;
@@ -834,17 +846,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           results.push(`Your last three changes left it worse than your best version, so the files are back at that version. Its report:\n${kept.report}`);
         } else if (desk.worse) results.push(`This is worse than your best version so far (${kept.was}). Repair it, or take it back with undo.`);
       }
-      // With every check passed there is nothing left to say: a call that only says "done" is a call less for the next challenge.
-      if (phase === "build" && !finished && !signal.aborted && desk.report && !desk.touched && !answer.cut && !/FAILED/.test(desk.report) && spec.writes.every((w) => w.endsWith("/") || existsSync(path.join(work(spec.id, attempt), w)))) {
-        const bad = (await gates(spec, attempt, signal, true)).filter((c) => !c.ok);
-        if (!bad.length) {
-          finished = `${answer.text.trim().slice(0, 600)}\nEvery check passes. Steps: ${desk.history.slice(-6).join(" ").slice(0, 700)}`.trim();
-          did.push("finished; every check passed");
-        } else {
-          desk.report = bad.map((c) => `${c.name}: FAILED: ${c.detail}`).join("\n").slice(0, 2600);
-          results.push(desk.report);
-        }
-      }
+      if (!finished && !answer.cut && (finished = await complete(answer.text))) did.push("finished; every check passed");
       if (answer.cut) if (!results.some((r) => r.startsWith("Your edit was cut off"))) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
