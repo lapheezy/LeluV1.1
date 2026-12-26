@@ -8,7 +8,7 @@
  * Motion animates the active tab and the layout switch.
  */
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { useGenesisActions, useGenesisState } from "../GenesisCore";
 import WorkspaceStewardStore from "../../../../core/interface/WorkspaceStewardStore";
@@ -17,6 +17,7 @@ import { arrangeWorkspace, type StewardHost } from "./stewardActions";
 import { setUniverseOpen } from "../chat/universe/universeOpen";
 import "./workspaceBar.css";
 import RadialMenu, { type RadialItem } from "../../../ui/radial/RadialMenu";
+import { OVERVIEW_LABEL, WindowOverview, useWindowOverviewOpen, type OverviewCard } from "./windowOverview";
 
 const MODES: Array<{ id: StewardMode; label: string; glyph: string }> = [
   { id: "auto", label: "Auto", glyph: "✦" },
@@ -49,7 +50,6 @@ export default function WorkspaceBar({
   const actions = useGenesisActions();
   const { state } = useGenesisState();
   const [why, setWhy] = useState(false);
-  const [menu, setMenu] = useState(false);
   const log = useSyncExternalStore(WorkspaceStewardStore.subscribe, () => WorkspaceStewardStore.get().log, () => WorkspaceStewardStore.get().log);
   const minimized = Object.entries(state.modules).filter(([, m]) => m.presentation === "minimized").map(([id]) => id);
   const all = [...ids, ...minimized.filter((id) => !ids.includes(id))];
@@ -69,23 +69,23 @@ export default function WorkspaceBar({
     WorkspaceStewardStore.setFocus(id);
   };
   const pick = (next: StewardMode) => {
-    setMenu(false);
     arrangeWorkspace(host, next, [], "user");
   };
-  const layoutItems: RadialItem[] = MODES.map((m) => ({
-    id: m.id,
-    label: `${m.label} layout`,
-    icon: <span aria-hidden style={{ fontSize: 18 }}>{m.glyph}</span>,
-    onSelect: () => pick(m.id),
-    active: mode === m.id,
-  }));
   const hideAll = () => {
     for (const id of ids) actions.minimizeModule(id);
   };
 
+  /* On a phone the strip scrolls: the window on screen is always the tab in view. */
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!compact || !active) return;
+    const tab = stripRef.current?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(active)}"]`);
+    tab?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [compact, active, all.length]);
+
   const tabs = (
     <LayoutGroup id={compact ? "ws-tabs-compact" : "ws-tabs"}>
-      <div className="lws-tabs" role="tablist" aria-label="Open windows">
+      <div className="lws-tabs" role="tablist" aria-label="Open windows" ref={stripRef} data-count={all.length}>
         {all.map((id) => {
           const on = id === active || (!compact && shown.includes(id));
           return (
@@ -97,6 +97,8 @@ export default function WorkspaceBar({
               data-on={on}
               data-state={shown.includes(id) ? "shown" : minimized.includes(id) ? "minimized" : "tab"}
               className="lws-tab"
+              aria-label={labelOf(id)}
+              data-tab-id={id}
               onClick={() => go(id)}
               title={shown.includes(id) ? labelOf(id) : `${labelOf(id)} — still running; tap to bring it in`}
             >
@@ -144,27 +146,33 @@ export default function WorkspaceBar({
   );
 
   if (compact) {
+    /*
+     * A phone sheet's ONE bar, sized for a thumb: back to the Universe, the
+     * open windows as tabs (they get the room), the open-windows preview,
+     * minimise (keeps running) and close. Layout and "why this layout" live
+     * in the preview, where the arrangement is actually visible.
+     */
     return (
       <div className="lws lws-compact" data-lelu-workspace-bar="compact">
         <button type="button" className="lws-icon" aria-label="Back to the Universe — windows keep running" onClick={() => { hideAll(); setUniverseOpen(true); }}>‹</button>
         {tabs}
-        {/* M23: tap keeps the list; hold → slide → release picks a layout
-            directly, through the shared radial menu. */}
-        <RadialMenu id="workspace-layout" label="Window layout" items={layoutItems} onTap={() => setMenu((v) => !v)}>
-          {(trigger) => (
-            <button type="button" {...trigger} className="lws-icon" aria-label="Layout" title="Layout — hold to choose" aria-expanded={menu}>▦</button>
-          )}
-        </RadialMenu>
-        <button type="button" className="lws-icon" aria-label="Why this layout" aria-expanded={why} onClick={() => setWhy((v) => !v)}>ⓘ</button>
+        <button
+          type="button"
+          className="lws-icon lws-count"
+          aria-label={`Preview open windows (${all.length})`}
+          title="See every open window"
+          data-lelu-window-overview-open
+          onClick={() => WindowOverview.set(true)}
+        >
+          <span aria-hidden>⧉</span>
+          <b>{all.length}</b>
+        </button>
+        {active ? (
+          <button type="button" className="lws-icon" aria-label={`Minimize ${labelOf(active)}`} title="Minimise — keeps running" data-lelu-sheet-minimize onClick={() => actions.minimizeModule(active)}>
+            —
+          </button>
+        ) : null}
         {active ? <button type="button" className="lws-icon" aria-label={`Close ${labelOf(active)}`} onClick={() => actions.closeModule(active)}>✕</button> : null}
-        <AnimatePresence>
-          {menu ? (
-            <motion.div className="lws-menu" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-              {modes}
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-        {explain}
       </div>
     );
   }
@@ -177,5 +185,114 @@ export default function WorkspaceBar({
       <button type="button" className="lws-icon" aria-label="Why this layout" aria-expanded={why} onClick={() => setWhy((v) => !v)}>ⓘ</button>
       {explain}
     </motion.div>
+  );
+}
+
+/**
+ * The phone's open-windows preview. The windows themselves are drawn by
+ * GenesisModuleHost as live, scaled cards (the same running instances, not
+ * pictures of them); this layer is the frame around them: a header with the
+ * arrangement controls, and under each card its name, state and close.
+ * Tapping a card brings that window up and leaves the preview.
+ */
+export function WindowOverviewLayer({
+  cards,
+  minimized,
+  labelOf,
+  glyphOf,
+  statusOf,
+  mode,
+  layout,
+  reasons,
+  zIndex,
+}: {
+  cards: OverviewCard[];
+  minimized: string[];
+  labelOf: (id: string) => string;
+  glyphOf: (id: string) => string;
+  statusOf: (id: string) => string;
+  mode: StewardMode;
+  layout: StewardLayout;
+  reasons: string[];
+  zIndex: number;
+}) {
+  const open = useWindowOverviewOpen();
+  const actions = useGenesisActions();
+  const { state } = useGenesisState();
+  const [why, setWhy] = useState(false);
+  if (!open) return null;
+  const host: StewardHost = {
+    modules: () => state.modules,
+    openModule: actions.openModule,
+    setModulePresentation: actions.setModulePresentation,
+    raiseModule: actions.raiseModule,
+    activeConversationId: () => state.activeConversationId ?? null,
+  };
+  const bring = (id: string) => {
+    const m = state.modules[id];
+    if (!m || m.presentation === "minimized" || m.presentation === "closed") actions.setModulePresentation(id, "inline");
+    actions.raiseModule(id);
+    WorkspaceStewardStore.setFocus(id);
+    WindowOverview.set(false);
+  };
+  const items: RadialItem[] = MODES.map((m) => ({
+    id: m.id,
+    label: `${m.label} layout`,
+    icon: <span aria-hidden style={{ fontSize: 18 }}>{m.glyph}</span>,
+    onSelect: () => arrangeWorkspace(host, m.id, [], "user"),
+    active: mode === m.id,
+  }));
+  const total = cards.length + minimized.length;
+  return (
+    <>
+      {/* Behind the live cards: the preview's ground. */}
+      <div className="lwo-ground" style={{ zIndex: zIndex - 1 }} aria-hidden onClick={() => WindowOverview.set(false)} />
+      <div className="lwo" data-lelu-window-overview style={{ zIndex: zIndex + 1 }} role="dialog" aria-label="Open windows">
+        <header className="lwo-head">
+          <div>
+            <strong>Open windows</strong>
+            <small>{total} running · {layout}</small>
+          </div>
+          <RadialMenu id="workspace-layout" label="Window layout" items={items}>
+            {(trigger) => (
+              <button type="button" {...trigger} className="lws-icon" aria-label="Layout" title="Layout — hold to choose">▦</button>
+            )}
+          </RadialMenu>
+          <button type="button" className="lws-icon" aria-label="Why this layout" aria-expanded={why} onClick={() => setWhy((v) => !v)}>ⓘ</button>
+          <button type="button" className="lwo-done" onClick={() => WindowOverview.set(false)}>Done</button>
+        </header>
+        {why ? (
+          <div className="lwo-why" data-lelu-steward-why>
+            <strong>LÉLU organised this: {layout}</strong>
+            <ul>{reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+            <p className="lws-zero">Model calls for organising: 0 · runs on this device</p>
+          </div>
+        ) : null}
+        {cards.map((c) => (
+          <div key={c.id} className="lwo-card" data-overview-card={c.id} data-narrow={c.w < 124 ? "" : undefined} style={{ left: c.x, top: c.y, width: c.w, height: c.h + OVERVIEW_LABEL }}>
+            <button type="button" className="lwo-open" data-overview-open aria-label={`Open ${labelOf(c.id)}`} style={{ height: c.h }} onClick={() => bring(c.id)} />
+            <button type="button" className="lwo-x" aria-label={`Close ${labelOf(c.id)}`} onClick={() => actions.closeModule(c.id)}>✕</button>
+            <div className="lwo-label" onClick={() => bring(c.id)}>
+              <i className="lwo-dot" data-status={statusOf(c.id)} title={statusOf(c.id)} />
+              <span aria-hidden className="lwo-glyph">{glyphOf(c.id)}</span>
+              <span className="lwo-name">{labelOf(c.id)}</span>
+            </div>
+          </div>
+        ))}
+        {minimized.length ? (
+          <div className="lwo-min" style={{ top: cards.length ? Math.max(...cards.map((c) => c.y + c.h + OVERVIEW_LABEL)) + 12 : 120 }}>
+            <small>Minimised — still running</small>
+            <div>
+              {minimized.map((id) => (
+                <button type="button" key={id} className="lws-tab" data-overview-card={id} data-state="minimized" onClick={() => bring(id)}>
+                  <span className="lws-tab-glyph" aria-hidden>{glyphOf(id)}</span>
+                  <span className="lws-tab-label">{labelOf(id)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </>
   );
 }

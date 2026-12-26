@@ -23,7 +23,7 @@ import { useCosmosLanguageId, useTerminalColours } from "./useCosmosLanguage";
 import "./cosmosLanguage.css";
 import "./surfacesLanguage.css";
 
-export const LANGUAGE_SURFACES = "[data-lelu-module-window], [data-neural-map-view], [data-cosmos-surface], .hc, .lsn, .lws";
+export const LANGUAGE_SURFACES = "[data-lelu-module-window], [data-neural-map-view], [data-cosmos-surface], .hc, .lsn, .lws, .lwo, .lwo-ground";
 const STYLE_ID = "lelu-cosmos-language";
 
 function block(selector: string, vars: Record<string, string>): string {

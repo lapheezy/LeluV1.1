@@ -93,7 +93,8 @@
 
 /* phones and narrow windows: side navigation folds above the sections */
 @container (max-width: 560px) {
-  [data-cl-settings="index"], [data-cl-settings="vertical"] { display: flex !important; flex-direction: column; }
+  [data-cl-settings="index"], [data-cl-settings="vertical"] { display: flex !important; flex-direction: column; align-items: stretch !important; }
+  [data-cl-settings] > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
   .cls-nav[data-cl-nav="index"], .cls-nav[data-cl-nav="vertical"] { position: static; flex-direction: row; flex-wrap: wrap; border: none; padding: 0; }
   .cls-vtext { writing-mode: horizontal-tb; letter-spacing: 0.1em; }
   .cls-nav[data-cl-nav="contents"] { columns: 1; }

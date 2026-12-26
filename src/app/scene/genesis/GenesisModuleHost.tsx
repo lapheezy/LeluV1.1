@@ -24,7 +24,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
-import WorkspaceBar from "./layout/WorkspaceBar";
+import WorkspaceBar, { WindowOverviewLayer } from "./layout/WorkspaceBar";
+import { WindowOverview, overviewCards, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
@@ -99,6 +100,9 @@ interface FloatingWindowProps {
   zBase?: number;
   /** Replaces the title bar on a phone sheet: the workspace bar with every open window. */
   sheetBar?: ReactNode;
+  /** The phone's open-windows preview: this window drawn live as a scaled card. */
+  overviewCard?: OverviewCard;
+  overviewZ?: number;
 }
 
 /**
@@ -108,7 +112,7 @@ interface FloatingWindowProps {
  * toggle, detach, close), all through the canonical module actions
  * in GenesisCore — the same actions LÉLU's structured tool calls use.
  */
-function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar }: FloatingWindowProps) {
+function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ }: FloatingWindowProps) {
   const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
   /* The active layout's design language: every window speaks it (WP03). */
   const cosmos = useCosmosLanguage();
@@ -837,7 +841,6 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       data-lelu-steward={placement ? (stewardSheet ? "sheet" : "placed") : undefined}
       data-lelu-steward-rect={placement ? `${placement.rect.x},${placement.rect.y},${placement.rect.width},${placement.rect.height}` : undefined}
       data-lelu-folded={folded ? "" : undefined}
-      aria-hidden={folded || undefined}
       data-lelu-interacting={interacting ? "" : undefined}
       style={{
         position: "fixed",
@@ -908,7 +911,28 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
         transition: interacting || stewardSheet ? "none" : placement
           ? "left 420ms cubic-bezier(.22,1,.36,1), top 420ms cubic-bezier(.22,1,.36,1), width 420ms cubic-bezier(.22,1,.36,1), height 420ms cubic-bezier(.22,1,.36,1)"
           : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
+        /*
+         * The open-windows preview: the SAME running window, scaled into its
+         * card. Nothing is re-mounted or captured, so the preview is live;
+         * the card above it (WindowOverviewLayer) takes the taps.
+         */
+        ...(overviewCard
+          ? {
+              display: "flex",
+              transform: `translate(${overviewCard.x}px, ${overviewCard.y}px) scale(${overviewCard.scale})`,
+              transformOrigin: "0 0",
+              top: 0,
+              left: 0,
+              pointerEvents: "none" as const,
+              borderRadius: Math.round(16 / overviewCard.scale),
+              boxShadow: "0 18px 40px rgba(0,0,0,0.45)",
+              zIndex: overviewZ ?? zIndex,
+              transition: "transform 260ms cubic-bezier(.22,1,.36,1), border-radius 260ms ease",
+            }
+          : {}),
       }}
+      data-lelu-overview-card={overviewCard ? "" : undefined}
+      aria-hidden={overviewCard ? true : folded || undefined}
     >
       {header}
       {verticalTitle}
@@ -974,7 +998,8 @@ export default function GenesisModuleHost({
   const floating = entries.filter(([id, m]) =>
     (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
   );
-  const labelOf = (id: string) => labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id;
+  const labelOf = (id: string) =>
+    labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const glyphOf = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.glyph ?? (conversationIdOf(id) ? "◍" : "◈");
 
   /*
@@ -1029,9 +1054,23 @@ export default function GenesisModuleHost({
   /* Content wider than its window is measured, so the next plan gives it room. */
   useContentOverflowWatch(floatKey);
 
+  /* The phone's open-windows preview (a phone sheet shows one window at a time). */
+  const overviewOpen = useWindowOverviewOpen();
+  const overviewOn = overviewOpen && plan.compact && floating.length > 0;
+  useEffect(() => {
+    if (overviewOpen && (!plan.compact || floating.length === 0)) WindowOverview.set(false);
+  }, [overviewOpen, plan.compact, floating.length]);
+
   if (state.minimized) return null;
 
   const zBase = universeOpen ? CHAT_WINDOW_Z : APP_WINDOW_Z;
+  // Above every sheet AND her companion presence beside it (z 530), so the
+  // preview is the whole screen while it is open; she stays mounted under it.
+  const overviewZ = Math.max(zBase + floating.length + 20, 600);
+  const byRecency = [...floating].sort((a, b) => (b[1].zIndex ?? 0) - (a[1].zIndex ?? 0) || b[1].updatedAt - a[1].updatedAt).map(([id]) => id);
+  const cards = overviewOn ? overviewCards(byRecency, viewport.width, viewport.height) : [];
+  const cardOf = (id: string) => cards.find((c) => c.id === id);
+  const minimizedIds = entries.filter(([id, m]) => m.presentation === "minimized" && Boolean(renderers[id] ?? resolve?.(id))).map(([id]) => id);
   const tabbed = new Set(plan.tabs);
   const shownIds = Object.keys(plan.placements);
   const bar = (
@@ -1065,9 +1104,25 @@ export default function GenesisModuleHost({
             folded={tabbed.has(id) || !plan.placements[id]}
             zBase={zBase}
             sheetBar={plan.compact ? bar : undefined}
+            overviewCard={cardOf(id)}
+            overviewZ={overviewZ}
           />
         );
       })}
+
+      {overviewOn ? (
+        <WindowOverviewLayer
+          cards={cards}
+          minimized={minimizedIds}
+          labelOf={labelOf}
+          glyphOf={glyphOf}
+          statusOf={(id) => state.modules[id]?.status ?? "idle"}
+          mode={steward.mode}
+          layout={plan.layout}
+          reasons={plan.reasons}
+          zIndex={overviewZ}
+        />
+      ) : null}
 
       {/* Desktop: the workspace bar floats under the windows' work area. */}
       {!plan.compact && floating.length > 0 ? <div style={{ position: "fixed", zIndex: zBase + floating.length + 2, left: "50%", bottom: universeOpen ? "calc(12px + env(safe-area-inset-bottom, 0px))" : "calc(92px + env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", pointerEvents: "auto", maxWidth: "calc(100vw - 24px)" }}>{bar}</div> : null}

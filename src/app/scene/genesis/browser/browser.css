@@ -57,3 +57,8 @@
 .lbr-reader h1, .lbr-idle h2 { color: #fff; }
 .lbr-hint { padding: 4px 4px 4px 12px; gap: 4px; }
 .lbr-hint .lbr-chip { height: 26px; padding: 0 10px; }
+/* A phone-narrow browser: the address gets its own full row, the arrows go under it. */
+@container (max-width: 380px) {
+  .lbr-bar { flex-wrap: wrap; }
+  .lbr-address { order: -1; flex: 1 1 100%; }
+}
