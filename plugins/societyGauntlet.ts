@@ -723,6 +723,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         desk.worse = kept.worse ? (desk.worse ?? 0) + 1 : 0;
         did.push(`checked: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`);
         results.push(checks.every((c) => c.ok) ? "Every check passes with these files. Look over what you built once more, then call done." : `The checks ran on the saved files:\n${desk.report}${/Typecheck: FAILED: (\d{2,}) errors/.test(desk.report) ? "\nThat many errors at once usually mean the last change cut something in two: undo takes it back." : ""}`);
+        if (checks.some((c) => !c.ok && c.name === "Her own tests") && checks.some((c) => !c.ok && c.name === "Acceptance"))
+          results.push("Two different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code.");
         if (desk.worse >= 3) {
           await restoreBest(spec, attempt);
           desk.worse = 0;
