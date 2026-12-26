@@ -11,7 +11,7 @@
  * ==========================================================
  */
 
-import { useRef } from "react";
+import React from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   Group,
@@ -69,9 +69,9 @@ const PLANETS: PlanetDef[] = [
 // ── Single planet mesh ──
 
 function Planet({ def }: { def: PlanetDef }) {
-  const groupRef = useRef<Group>(null);
-  const moonRef = useRef<Group>(null);
-  const angleRef = useRef(Math.random() * Math.PI * 2);
+  const groupRef = React.useRef<Group>(null);
+  const moonRef = React.useRef<Group>(null);
+  const angleRef = React.useRef(Math.random() * Math.PI * 2);
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
@@ -150,7 +150,7 @@ function Planet({ def }: { def: PlanetDef }) {
 // ── MAIN SOLAR SYSTEM ──
 
 export default function SolarSystem() {
-  const groupRef = useRef<Group>(null);
+  const groupRef = React.useRef<Group>(null);
 
   // Slow overall rotation
   useFrame((_, delta) => {
@@ -160,7 +160,7 @@ export default function SolarSystem() {
   });
 
   return (
-    <group ref={groupRef} position={[60, -5, -50]}>
+    <group ref={groupRef}>
       {/* Sun */}
       <group>
         {/* Sun body */}
