@@ -6,6 +6,7 @@
  * it selects and trims. The types are shared with the browser client.
  */
 
+import type { ChallengeRecord } from "./gauntlet/contract";
 import {
   LIFECYCLE,
   OPEN_STATUS,
@@ -99,6 +100,29 @@ export type RegionView = Omit<CosmosRegion, "snapshots" | "history" | "plan"> & 
   lastChange: string | null;
 };
 
+export interface ChallengeView extends Pick<ChallengeRecord, "id" | "status" | "attempt" | "turns" | "totalTurns" | "calls" | "tokens" | "activeMs" | "updatedAt" | "branch" | "commits" | "files" | "models" | "contributions" | "checks"> {
+  title: string;
+  level: number;
+  kind: string;
+  objective: string;
+  setBy: string;
+  needs: string[];
+  attempts: number;
+  maxTurns: number;
+  review: ChallengeRecord["reviews"][number] | null;
+  diagnosis: string | null;
+}
+
+const challengeView = (r: ChallengeRecord): ChallengeView => ({
+  id: r.id, status: r.status, attempt: r.attempt, turns: r.turns, totalTurns: r.totalTurns, calls: r.calls, tokens: r.tokens, activeMs: r.activeMs, updatedAt: r.updatedAt,
+  branch: r.branch, commits: r.commits, files: r.files, models: r.models, contributions: r.contributions.slice(-16),
+  checks: r.checks.map((c) => ({ ...c, detail: c.detail.split("\n")[0].slice(0, 160) })),
+  title: r.spec.title, level: r.spec.level, kind: r.spec.kind, objective: r.spec.objective.slice(0, 600), setBy: r.spec.setBy, needs: r.spec.needs,
+  attempts: r.spec.budget.attempts, maxTurns: r.spec.budget.turns, review: r.reviews.at(-1) ?? null, diagnosis: r.diagnoses.at(-1)?.text.slice(0, 600) ?? null,
+});
+
+export const challengeDetail = (runtime: SocietyRuntime, id: string): ChallengeRecord | null => runtime.snapshot().state?.gauntlet?.[id] ?? null;
+
 export interface SocietyView {
   available: true;
   mode: string;
@@ -123,6 +147,7 @@ export interface SocietyView {
   aliases: Record<string, string>;
   relationships: RelationView[];
   work: WorkView[];
+  gauntlet: ChallengeView[];
   approvals: ApprovalRequest[];
   decisions: SocietyDecision[];
   chronicle: SocietyState["chronicle"];
@@ -224,6 +249,7 @@ export function societyView(runtime: SocietyRuntime, now = Date.now()): SocietyV
     aliases: state.aliases,
     relationships: Object.values(state.relationships).map(relationView),
     work: work.slice(0, 80).map(workView),
+    gauntlet: Object.values(state.gauntlet ?? {}).sort((a, b) => a.spec.level - b.spec.level || a.id.localeCompare(b.id)).map(challengeView),
     approvals: state.approvals.slice(-20),
     decisions: state.decisions.slice(-30),
     chronicle: state.chronicle.slice(-20),

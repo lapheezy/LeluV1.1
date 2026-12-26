@@ -1,0 +1,547 @@
+/**
+ * ==========================================================
+ * LÉLU SOCIETY — THE ENGINEERING GAUNTLET (server)
+ *
+ * Gives the society's engineers the real repository to work on, and
+ * nothing beyond it:
+ *
+ *   - every attempt is a git branch in its own working copy; the
+ *     project itself is never written to;
+ *   - an agent works in turns. One turn is one model call and the
+ *     actions it asked for, saved before the next one starts, so a
+ *     restart loses at most one answer;
+ *   - code it wrote runs without any key or secret in its environment;
+ *   - free models only (plugins/spendPolicy.ts); no Anthropic;
+ *   - the reviewer's acceptance tests are run, and never shown.
+ *
+ * What comes out is a commit on a branch. Bringing it into the project
+ * is the reviewer's act (scripts/gauntlet.ts).
+ * ==========================================================
+ */
+
+import { spawn } from "node:child_process";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { createCloudReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
+import type { ChallengeCheck, ChallengePhase, ChallengePort, ChallengeSpec, TurnResult } from "../src/core/society/gauntlet/contract.ts";
+import { mayWrite, newReaches, parseActions, replaceOnce, type Action } from "../src/core/society/gauntlet/protocol.ts";
+import { withoutSecrets } from "./nodeAdapters.ts";
+
+const SPEC_DIR = "leluverse/self/challenges";
+const SPARSE = ["/src/", "/tests/", "/plugins/", "/scripts/", "/docs/cosmos/", "/package.json", "/tsconfig*.json", "/vite.config.ts", "/server.ts", "/main.ts", "/index.html"];
+const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
+/** What fits one request on the smallest free lane (8,000 tokens, answer included). */
+const PROMPT_CHARS = 14_500;
+const ANSWER_TOKENS = 3_400;
+const VIEW_CHARS = 7_600;
+const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
+
+interface Lane {
+  provider: "groq" | "openrouter";
+  model: string;
+}
+/** Best first. All of them cost nothing; one that is resting is skipped. */
+const LANES: readonly Lane[] = [
+  { provider: "openrouter", model: "z-ai/glm-5.3:free" },
+  { provider: "groq", model: "openai/gpt-oss-120b" },
+  { provider: "groq", model: "qwen/qwen3.8-27b" },
+  { provider: "openrouter", model: "recursive/flint-v1.1:free" },
+];
+
+interface Desk {
+  notes: string;
+  open: Array<{ path: string; from: number; to: number }>;
+  last: string;
+  history: string[];
+  turn: number;
+}
+
+interface Ran {
+  code: number | null;
+  output: string;
+  ms: number;
+}
+
+export interface GauntletOptions {
+  root: string;
+  directory: string;
+  /** For tests: answers instead of a model. */
+  reason?: (request: { system: string; prompt: string; phase: ChallengePhase; turn: number }) => Promise<string>;
+}
+
+export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
+  const { root } = options;
+  const directory = path.resolve(options.directory);
+  const reasoners = new Map<string, ReasonFn>();
+  const resting = new Map<string, number>();
+
+  const home = (id: string, attempt: number): string => path.join(directory, id, `a${attempt}`);
+  const work = (id: string, attempt: number): string => path.join(home(id, attempt), "work");
+  const branchOf = (id: string, attempt: number): string => `lelu/${id}-a${attempt}`;
+
+  /** Code an agent wrote gets no network at all where the host can take it away. */
+  let offline: string[] | null = null;
+  const withoutNetwork = async (): Promise<string[]> => (offline ??= (await run(["unshare", "--net", "true"], root, 5_000)).code === 0 ? ["unshare", "--net", "--"] : []);
+
+  /** Keys go, and git's injected settings with them: half of those is an error, and nothing here needs a remote. */
+  const cleanEnv = (): NodeJS.ProcessEnv => {
+    const out = withoutSecrets(process.env);
+    for (const name of Object.keys(out)) if (/^(GIT_|NODE_TEST|NODE_OPTIONS)/.test(name)) delete out[name];
+    return { ...out, FORCE_COLOR: "0", CI: "1", GIT_TERMINAL_PROMPT: "0" };
+  };
+
+  function run(argv: string[], cwd: string, timeoutMs: number, signal?: AbortSignal): Promise<Ran> {
+    const started = Date.now();
+    return new Promise((resolve) => {
+      const child = spawn(argv[0], argv.slice(1), { cwd, detached: true, env: cleanEnv(), stdio: ["ignore", "pipe", "pipe"] });
+      let output = "";
+      const take = (c: Buffer) => (output = (output + c.toString("utf8")).slice(-120_000));
+      child.stdout.on("data", take);
+      child.stderr.on("data", take);
+      const kill = () => {
+        try {
+          if (child.pid) process.kill(-child.pid, "SIGKILL");
+        } catch {
+          /* already gone */
+        }
+      };
+      const timer = setTimeout(() => {
+        output += `\nStopped after ${Math.round(timeoutMs / 1000)} s.`;
+        kill();
+      }, timeoutMs);
+      signal?.addEventListener("abort", kill, { once: true });
+      const end = (code: number | null, extra = "") => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", kill);
+        resolve({ code, output: output + extra, ms: Date.now() - started });
+      };
+      child.on("error", (e) => end(null, e.message));
+      child.on("close", (code) => end(code));
+    });
+  }
+  async function git(cwd: string, ...args: string[]): Promise<string> {
+    const r = await run(["git", ...args], cwd, 180_000);
+    if (r.code !== 0) throw new Error(`git ${args[0]} failed: ${r.output.trim().slice(-300)}`);
+    return r.output.trim();
+  }
+
+  const readDesk = (id: string, attempt: number, phase: ChallengePhase): Desk => {
+    const file = path.join(home(id, attempt), `desk-${phase}.json`);
+    return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Desk) : { notes: "", open: [], last: "", history: [], turn: 0 };
+  };
+  const saveDesk = (id: string, attempt: number, phase: ChallengePhase, desk: Desk): void => writeFileSync(path.join(home(id, attempt), `desk-${phase}.json`), JSON.stringify(desk));
+  const record = (id: string, attempt: number, entry: Record<string, unknown>): void => appendFileSync(path.join(home(id, attempt), "turns.ndjson"), `${JSON.stringify({ at: Date.now(), ...entry })}\n`);
+
+  async function changed(spec: ChallengeSpec, attempt: number): Promise<string[]> {
+    const cwd = work(spec.id, attempt);
+    const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
+    const tracked = await git(cwd, "diff", "--name-only", base);
+    const fresh = await git(cwd, "ls-files", "--others", "--exclude-standard");
+    return [...new Set([...tracked.split("\n"), ...fresh.split("\n")])].map((f) => f.trim()).filter((f) => f && f !== "node_modules" && !/\.gauntlet-/.test(f)).sort();
+  }
+  const original = async (spec: ChallengeSpec, attempt: number, file: string): Promise<string> => {
+    const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
+    const r = await run(["git", "show", `${base}:${file}`], work(spec.id, attempt), 30_000);
+    return r.code === 0 ? r.output : "";
+  };
+
+  /* ------------------------------- checks -------------------------------- */
+
+  /** The part of a test report somebody needs in order to fix it. */
+  function digest(output: string): string {
+    const out: string[] = [];
+    let inside = 0;
+    for (const line of output.split("\n")) {
+      if (/^\s*not ok /.test(line)) {
+        out.push(line.trim().replace(/^not ok \d+ - /, "FAILED: "));
+        inside = 40;
+      } else if (inside > 0) {
+        inside -= 1;
+        if (/^\s*(error|expected|actual|code):/.test(line)) out.push(`  ${line.trim()}`);
+        else if (/^\s+\S/.test(line) && /^\s*(error|expected|actual):\s*\|-/.test(out.at(-1) ?? "")) out.push(`    ${line.trim()}`);
+        if (/^\s*\.\.\.\s*$/.test(line)) inside = 0;
+      }
+    }
+    const text = out.join("\n") || output.trim().split("\n").filter((l) => /error|cannot find|unexpected|stopped after/i.test(l)).slice(0, 12).join("\n") || output.trim().slice(-900);
+    return text.slice(0, 2400);
+  }
+  const test = async (cwd: string, files: string[], signal?: AbortSignal): Promise<Ran> =>
+    run([...(await withoutNetwork()), "node_modules/.bin/tsx", "--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", "--test-reporter=tap", ...files], cwd, 120_000, signal);
+
+  async function typecheck(cwd: string, files: string[], signal?: AbortSignal): Promise<ChallengeCheck> {
+    const r = await run(["npx", "tsc", "-p", "tsconfig.app.json", "--noEmit", "--pretty", "false"], cwd, 240_000, signal);
+    const errors = r.output.split("\n").filter((l) => /error TS/.test(l));
+    const own = errors.filter((l) => files.some((f) => l.startsWith(f)));
+    return { name: "Typecheck", ok: r.code === 0, detail: r.code === 0 ? "no errors" : `${errors.length} errors\n${[...own, ...errors.filter((l) => !own.includes(l))].slice(0, 10).join("\n")}`.slice(0, 2200), ms: r.ms };
+  }
+  async function testCheck(cwd: string, name: string, files: string[], signal?: AbortSignal): Promise<ChallengeCheck> {
+    const r = await test(cwd, files, signal);
+    const passed = Number(/^# pass (\d+)/m.exec(r.output)?.[1] ?? 0);
+    const failed = Number(/^# fail (\d+)/m.exec(r.output)?.[1] ?? 0);
+    const ok = r.code === 0 && passed > 0;
+    return { name, ok, detail: ok ? `${passed} passed` : `${passed} passed, ${failed} failed\n${digest(r.output)}`, ms: r.ms };
+  }
+  async function acceptance(spec: ChallengeSpec, cwd: string, signal?: AbortSignal): Promise<ChallengeCheck | null> {
+    if (!spec.acceptance) return null;
+    const from = path.join(root, SPEC_DIR, "acceptance", spec.acceptance);
+    if (!existsSync(from)) return { name: "Acceptance", ok: false, detail: "The reviewer's test is missing.", ms: 0 };
+    const local = `tests/.gauntlet-${spec.id}.test.ts`;
+    copyFileSync(from, path.join(cwd, local));
+    try {
+      return await testCheck(cwd, "Acceptance", [local], signal);
+    } finally {
+      rmSync(path.join(cwd, local), { force: true });
+    }
+  }
+  const ownTests = (files: string[]): string[] => files.filter((f) => /^tests\/[\w.-]+\.test\.tsx?$/.test(f));
+
+  async function gates(spec: ChallengeSpec, attempt: number, signal: AbortSignal, everything: boolean): Promise<ChallengeCheck[]> {
+    const cwd = work(spec.id, attempt);
+    const files = await changed(spec, attempt);
+    if (!files.length) return [{ name: "Something was made", ok: false, detail: "No file was changed.", ms: 0 }];
+    if (spec.kind !== "code") {
+      const seen = await acceptance(spec, cwd, signal);
+      return seen ? [seen] : [{ name: "Something was made", ok: true, detail: files.join(", "), ms: 0 }];
+    }
+    const own = ownTests(files);
+    const [types, mine, theirs, regression] = await Promise.all([
+      typecheck(cwd, files, signal),
+      own.length ? testCheck(cwd, "Her own tests", own, signal) : Promise.resolve<ChallengeCheck>({ name: "Her own tests", ok: false, detail: `Write your own test file too: ${spec.writes.filter((w) => w.startsWith("tests/")).join(" or ")}`, ms: 0 }),
+      acceptance(spec, cwd, signal),
+      everything && spec.regression.length ? testCheck(cwd, "Regression", spec.regression, signal) : Promise.resolve(null),
+    ]);
+    return [types, mine, theirs, regression].filter((c): c is ChallengeCheck => !!c);
+  }
+
+  async function govern(spec: ChallengeSpec, attempt: number): Promise<ChallengeCheck[]> {
+    const cwd = work(spec.id, attempt);
+    const files = await changed(spec, attempt);
+    const outside = files.filter((f) => !mayWrite(spec.writes, f) || PROTECTED.test(f));
+    const gone = files.filter((f) => !existsSync(path.join(cwd, f)));
+    const reaches: string[] = [];
+    let lines = 0;
+    for (const f of files.filter((x) => !gone.includes(x))) {
+      const [before, after] = [await original(spec, attempt, f), readFileSync(path.join(cwd, f), "utf8")];
+      reaches.push(...newReaches(before, after, spec.mayUse).map((r) => `${f} uses ${r}`));
+      lines += Math.abs(after.split("\n").length - before.split("\n").length);
+    }
+    const check = (name: string, ok: boolean, detail: string): ChallengeCheck => ({ name, ok, detail, ms: 0 });
+    return [
+      check("Stayed inside its files", !outside.length && !gone.length, outside.length ? `outside: ${outside.join(", ")}` : gone.length ? `deleted: ${gone.join(", ")}` : `${files.length} files`),
+      check("Uses nothing it was not given", !reaches.length, reaches.join("; ") || "no secrets, files, network or silenced checks"),
+      check("Reviewable size", lines <= 1200, `${lines} lines more or fewer`),
+    ];
+  }
+
+  /* ------------------------------- a turn -------------------------------- */
+
+  const seen = (spec: ChallengeSpec, p: string): boolean => /^(src|tests|docs\/cosmos)\//.test(p) && !p.includes("..") && !/\.gauntlet-/.test(p) && !!spec;
+
+  function searchIn(cwd: string, pattern: string, where: string): string {
+    const base = path.join(cwd, where.replace(/\/$/, ""));
+    if (!existsSync(base)) return `There is no ${where}.`;
+    let re: RegExp;
+    try {
+      re = new RegExp(pattern, "i");
+    } catch {
+      re = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    }
+    const files: string[] = [];
+    const walk = (p: string): void => {
+      for (const e of readdirSync(p, { withFileTypes: true })) {
+        const full = path.join(p, e.name);
+        if (e.isDirectory()) walk(full);
+        else if (/\.(tsx?|css)$/.test(e.name) && !/\.gauntlet-/.test(e.name)) files.push(full);
+      }
+    };
+    if (/\.\w+$/.test(where)) files.push(base);
+    else walk(base);
+    const hits = new Map<string, string[]>();
+    let total = 0;
+    for (const f of files) {
+      readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+        if (!re.test(line)) return;
+        total += 1;
+        const rel = path.relative(cwd, f);
+        const have = hits.get(rel) ?? [];
+        if (have.length < 4) hits.set(rel, [...have, `${i + 1}: ${line.trim().slice(0, 130)}`]);
+      });
+    }
+    // Files whose own name matches are usually the ones that matter.
+    const order = [...hits].sort(([a, x], [b, y]) => Number(re.test(path.basename(b))) - Number(re.test(path.basename(a))) || y.length - x.length || a.localeCompare(b));
+    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches.";
+  }
+
+  function view(cwd: string, desk: Desk): string {
+    let left = VIEW_CHARS;
+    const out: string[] = [];
+    for (const v of [...desk.open].reverse()) {
+      const file = path.join(cwd, v.path);
+      if (!existsSync(file)) continue;
+      const all = readFileSync(file, "utf8").split("\n");
+      let body = all.slice(v.from - 1, v.to).join("\n");
+      if (body.length > left) {
+        if (left < 500) break;
+        body = `${body.slice(0, left)}\n(cut here: READ a smaller range to see the rest)`;
+      }
+      left -= body.length;
+      out.push(`--- ${v.path} (lines ${v.from}-${Math.min(v.to, all.length)} of ${all.length})\n${body}`);
+    }
+    return out.join("\n");
+  }
+
+  const PROTOCOL = `Answer with action blocks. Each starts on its own line with @@. Several per answer are allowed and save time.
+@@SEARCH pattern in src/some/folder      find lines (regular expression)
+@@READ src/some/file.ts 40-160           open lines of a file (at most 180)
+@@WRITE src/new/file.ts                  the whole new file goes on the following lines
+@@APPEND src/new/file.ts                 more lines at the end of a file
+@@REPLACE src/existing/file.ts           change part of a file:
+<<<<<<<
+exact old lines
+=======
+new lines
+>>>>>>>
+@@RUN tests/your.test.ts                 run a test you wrote
+@@RUN checks                             run every check, the reviewer's hidden test included
+@@NOTE what you must remember next turn  (you forget everything that is not in your notes)
+@@DONE summary                           when finished
+Write plain code after the action line, no \`\`\` fences. An answer holds about 170 lines of code: split larger files with APPEND.`;
+
+  const RULES: Record<ChallengePhase, string> = {
+    investigate: `You are investigating. You cannot change files in this phase. Find the files that matter, read the important parts, then finish with @@DONE and a brief for the engineer: 1) how it works now, with file names and exact names of functions, props and constants, 2) your hypothesis of what must change, 3) the design, 4) the tasks in order, 5) the risks. At most 350 words.`,
+    build: `You are implementing. Work in small steps: write the code, write your own test file, run the checks, fix what fails, then @@DONE with a summary of what you built and why. Never claim something works before a check has shown it. Do not rewrite existing files: use REPLACE.`,
+    diagnose: `The attempt ended without passing. Do not change anything. Read what is needed, then @@DONE with the diagnosis: the root cause of the failure, and what to do differently in the next attempt. At most 150 words.`,
+  };
+
+  function compose(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, desk: Desk, ctx: { agent: string; brief: string; lessons: string[]; turnsLeft: number }, files: string[]): { system: string; prompt: string } {
+    const cwd = work(spec.id, attempt);
+    const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
+    const system = `You are ${ctx.agent}, an engineer in LÉLU, working on LÉLU's own TypeScript, React and three.js source. ${RULES[phase]}\n\n${PROTOCOL}`;
+    const notesFile = path.join(home(spec.id, attempt), "review.md");
+    const fixed = [
+      `# Challenge ${spec.id}: ${spec.title}`,
+      spec.objective,
+      phase !== "diagnose" ? `Expected outcome: ${spec.expectedOutcome}` : "",
+      `Constraints:\n${list(spec.constraints)}`,
+      `You may write: ${spec.writes.join(", ")}`,
+      phase === "investigate" ? `Now: ${spec.initialState}\nStart at: ${spec.startAt.join(", ")}` : "",
+      existsSync(notesFile) ? `Why the last attempt was not accepted:\n${readFileSync(notesFile, "utf8").slice(0, 1800)}` : "",
+      ctx.brief && phase !== "investigate" ? `The architect's brief:\n${ctx.brief.slice(0, 2600)}` : "",
+      ctx.lessons.length ? `Learned before:\n${list(ctx.lessons.map((l) => l.slice(0, 180)))}` : "",
+      `Changed so far: ${files.join(", ") || "nothing"}`,
+      desk.notes ? `Your notes:\n${desk.notes}` : "",
+      desk.history.length ? `What you did:\n${desk.history.slice(-10).join("\n")}` : "",
+    ].filter(Boolean).join("\n\n");
+    const last = desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "";
+    const open = view(cwd, desk);
+    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}. Your next actions:`;
+    const room = PROMPT_CHARS - system.length - fixed.length - last.length - end.length;
+    return { system, prompt: `${fixed}${open && room > 600 ? `\n\n# Open files\n${open.slice(0, room)}` : ""}${last}${end}` };
+  }
+
+  async function act(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, desk: Desk, action: Action, signal: AbortSignal): Promise<{ did: string; result: string; done?: string }> {
+    const cwd = work(spec.id, attempt);
+    const fail = (did: string, why: string) => ({ did: `${did}: refused`, result: `${did}: ${why}` });
+    if (action.kind === "note") {
+      desk.notes = `${desk.notes}\n${action.text}`.trim().slice(-1400);
+      return { did: "made a note", result: "" };
+    }
+    if (action.kind === "bad") return fail("an action", action.text);
+    if (action.kind === "search") {
+      if (!/^(src|tests)(\/|$)/.test(action.path) || action.path.includes("..")) return fail(`SEARCH in ${action.path}`, "only src and tests can be searched");
+      return { did: `searched "${action.pattern}" in ${action.path}`, result: `SEARCH ${action.pattern} in ${action.path}: ${searchIn(cwd, action.pattern, action.path).slice(0, 2600)}` };
+    }
+    if (action.kind === "read") {
+      const full = path.join(cwd, action.path);
+      if (!seen(spec, action.path) || !existsSync(full)) return fail(`READ ${action.path}`, "there is no such file in the project");
+      try {
+        const total = readFileSync(full, "utf8").split("\n").length;
+        const to = Math.min(action.to ?? action.from + 179, action.from + 179, total);
+        desk.open = [...desk.open.filter((v) => !(v.path === action.path && v.from >= action.from && v.to <= to)), { path: action.path, from: action.from, to }].slice(-5);
+        return { did: `read ${action.path} ${action.from}-${to}`, result: `READ ${action.path}: open above` };
+      } catch {
+        return fail(`READ ${action.path}`, "that is a folder; SEARCH in it");
+      }
+    }
+    if (action.kind === "done") {
+      if (action.text.length < 40) return fail("DONE", "say what was made, or found, and why");
+      if (phase !== "build") return { did: "finished", result: "", done: action.text };
+      const checks = await gates(spec, attempt, signal, true);
+      const bad = checks.filter((c) => !c.ok);
+      return bad.length
+        ? { did: `said it was finished; ${bad.map((c) => c.name).join(", ")} failed`, result: `Not finished yet.\n${bad.map((c) => `${c.name}: ${c.detail}`).join("\n")}` }
+        : { did: "finished; every check passed", result: "", done: action.text };
+    }
+    if (phase !== "build") return fail(action.kind.toUpperCase(), "not in this phase");
+    if (action.kind === "run") {
+      if (/\.test\.tsx?$/.test(action.target)) {
+        if (!ownTests([action.target]).length || !existsSync(path.join(cwd, action.target))) return fail(`RUN ${action.target}`, "there is no such test");
+        const c = await testCheck(cwd, action.target, [action.target], signal);
+        return { did: `ran ${action.target}: ${c.detail.split("\n")[0]}`, result: `RUN ${action.target}: ${c.detail}` };
+      }
+      const checks = await gates(spec, attempt, signal, false);
+      return { did: `ran the checks: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`, result: checks.map((c) => `${c.name} ${c.ok ? "PASSED" : "FAILED"}: ${c.detail}`).join("\n") };
+    }
+    // Everything below writes.
+    const { path: file } = action;
+    const verb = action.kind.toUpperCase();
+    if (!mayWrite(spec.writes, file) || PROTECTED.test(file)) return fail(`${verb} ${file}`, `this challenge may only write ${spec.writes.join(", ")}`);
+    const full = path.join(cwd, file);
+    const before = existsSync(full) ? readFileSync(full, "utf8") : "";
+    let after = before;
+    if (action.kind === "write") {
+      if ((await original(spec, attempt, file)).split("\n").length > 60) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
+      after = action.content;
+    } else if (action.kind === "append") after = `${before.replace(/\s*$/, before ? "\n" : "")}${action.content}`;
+    else {
+      if (!before) return fail(`REPLACE ${file}`, "there is no such file");
+      for (const [i, { old, next }] of action.pairs.entries()) {
+        const r = replaceOnce(after, old, next);
+        if (!r.ok) return fail(`REPLACE ${file}, part ${i + 1}`, `${r.reason}. Nothing was changed`);
+        after = r.content;
+      }
+    }
+    const reaches = newReaches(before, after, spec.mayUse);
+    if (reaches.length) return fail(`${verb} ${file}`, `it uses ${reaches.join(", ")}, which this challenge does not allow`);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, after);
+    const total = after.split("\n").length;
+    if (!desk.open.some((v) => v.path === file)) desk.open = [...desk.open, { path: file, from: 1, to: 180 }].slice(-5);
+    return { did: `${action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines` };
+  }
+
+  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string }> {
+    if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
+    const errors: string[] = [];
+    for (const lane of LANES) {
+      const key = `${lane.provider}:${lane.model}`;
+      if ((resting.get(key) ?? 0) > Date.now()) continue;
+      let reason = reasoners.get(lane.provider);
+      if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
+      const answer = await reason({ system, prompt, model: lane.model, maxTokens: ANSWER_TOKENS, temperature: 0.2, reasoningEffort: phase === "build" ? "medium" : "low", timeoutMs: 150_000 });
+      if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, calls: 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
+      const error = answer.error ?? "no answer";
+      errors.push(`${lane.model}: ${error.slice(0, 160)}`);
+      const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
+      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|403|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text/.test(error) ? 1000 : 90_000;
+      resting.set(key, Date.now() + Math.max(1000, wait));
+    }
+    const next = Math.min(...LANES.map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
+    return { text: "", by: "", calls: 0, tokens: 0, waitMs: Math.max(2000, Math.min(6 * 3_600_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
+  }
+
+  return {
+    available() {
+      const missing = ["node_modules/typescript", "node_modules/.bin/tsx", "tsconfig.app.json", "src", "tests", ".git", SPEC_DIR].filter((p) => !existsSync(path.join(root, p)));
+      return missing.length ? { ok: false, reason: `This host cannot run engineering challenges: ${missing.join(", ")} not present.` } : { ok: true, reason: "The repository, its tests and the challenges are present." };
+    },
+
+    specs() {
+      const dir = path.join(root, SPEC_DIR);
+      if (!existsSync(dir)) return [];
+      return readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as ChallengeSpec);
+    },
+
+    async open(spec, attempt, notes) {
+      const cwd = work(spec.id, attempt);
+      const branch = branchOf(spec.id, attempt);
+      const mark = path.join(home(spec.id, attempt), "base");
+      if (existsSync(mark)) return { base: readFileSync(mark, "utf8").trim(), branch };
+      // Cut off while opening: clear what is ours and start this attempt's copy again.
+      if (existsSync(cwd)) rmSync(cwd, { recursive: true, force: true });
+      await run(["git", "worktree", "prune"], root, 60_000);
+      mkdirSync(home(spec.id, attempt), { recursive: true });
+      const base = await git(root, "rev-parse", "HEAD");
+      await git(root, "worktree", "add", "--no-checkout", "-B", branch, cwd, base);
+      await git(cwd, "sparse-checkout", "set", "--no-cone", ...SPARSE);
+      await git(cwd, "checkout", "-q", branch);
+      symlinkSync(path.join(root, "node_modules"), path.join(cwd, "node_modules"), "dir");
+      // Carry the last attempt's work over, unless it no longer fits.
+      const before = path.join(home(spec.id, attempt - 1), "base");
+      if (attempt > 1 && existsSync(before)) {
+        const from = work(spec.id, attempt - 1);
+        const files = await changed(spec, attempt - 1);
+        if (files.length) {
+          await git(from, "add", "--", ...files);
+          const patch = path.join(home(spec.id, attempt), "carried.patch");
+          await git(from, "diff", "--cached", "--binary", `--output=${patch}`, readFileSync(before, "utf8").trim());
+          const applied = await run(["git", "apply", "--whitespace=nowarn", patch], cwd, 60_000);
+          record(spec.id, attempt, { phase: "open", carried: applied.code === 0 ? files : [], ...(applied.code === 0 ? {} : { because: applied.output.slice(-200) }) });
+        }
+      }
+      if (notes) writeFileSync(path.join(home(spec.id, attempt), "review.md"), notes);
+      writeFileSync(mark, base);
+      return { base, branch };
+    },
+
+    async turn(spec, attempt, phase, ctx, signal): Promise<TurnResult> {
+      const started = Date.now();
+      const desk = readDesk(spec.id, attempt, phase);
+      const files = await changed(spec, attempt);
+      const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
+      const answer = await ask(system, prompt, phase, desk.turn);
+      if (!answer.text) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
+      const actions = parseActions(answer.text);
+      const did: string[] = [];
+      const results: string[] = [];
+      let finished: string | null = null;
+      if (!actions.length) {
+        did.push("answered without an action");
+        results.push("Your answer had no @@ action. Answer with action blocks.");
+      }
+      for (const action of actions.slice(0, 12)) {
+        if (signal.aborted) break;
+        const r = await act(spec, attempt, phase, desk, action, signal);
+        did.push(r.did);
+        if (r.result) results.push(r.result);
+        if (r.done) {
+          finished = r.done;
+          break;
+        }
+      }
+      desk.turn += 1;
+      desk.last = results.join("\n").slice(0, 3800);
+      desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
+      saveDesk(spec.id, attempt, phase, desk);
+      record(spec.id, attempt, { phase, turn: desk.turn, agent: ctx.agent, by: answer.by, tokens: answer.tokens, prompt: prompt.length, reply: answer.text, did, result: desk.last });
+      return { ok: true, by: answer.by, calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did, finished };
+    },
+
+    changed,
+    govern,
+    inspect: (spec, attempt, signal) => gates(spec, attempt, signal, true),
+
+    async commit(spec, attempt, by, summary, models) {
+      const cwd = work(spec.id, attempt);
+      const files = await changed(spec, attempt);
+      const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
+      if ((await git(cwd, "rev-parse", "HEAD")) === base) {
+        await git(cwd, "add", "--", ...files);
+        const message = [`${spec.title}`, "", summary.slice(0, 1500), "", `Challenge: ${spec.id} (attempt ${attempt})`, `Agent: ${by.name} (${by.key})`, `Reasoning: ${models.join(", ") || "rules"}`].join("\n");
+        await git(cwd, "-c", `user.name=LÉLU Engineering (${by.name})`, "-c", `user.email=${AUTHOR_EMAIL}`, "commit", "-q", "-m", message);
+      }
+      return { sha: await git(cwd, "rev-parse", "HEAD"), files };
+    },
+
+    async proposals(spec, attempt, by) {
+      const file = path.join(work(spec.id, attempt), "docs/cosmos/proposals.json");
+      if (!existsSync(file)) return [];
+      const raw = JSON.parse(readFileSync(file, "utf8")) as { proposals?: unknown[] };
+      const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+      return (raw.proposals ?? []).slice(0, 3).flatMap((p): ChallengeSpec[] => {
+        const x = p as Record<string, unknown>;
+        const id = text(x.id, 40).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+        const files = (Array.isArray(x.files) ? x.files : []).map((f) => text(f, 120)).filter((f) => mayWrite(["src/core/cosmos/", "src/app/scene/genesis/cosmos/", "tests/"], f)).slice(0, 6);
+        if (!id || !text(x.title, 120) || !text(x.objective, 1500) || !files.length) return [];
+        const list = (v: unknown) => (Array.isArray(v) ? v.map((i) => text(i, 200)).filter(Boolean).slice(0, 6) : []);
+        return [{ id: `own-${id}`, level: 5, title: text(x.title, 120), kind: "code", objective: text(x.objective, 1500), initialState: text(x.now, 600), expectedOutcome: text(x.outcome, 600), capabilities: ["engineering.isolated"], constraints: list(x.constraints), needs: [], writes: files, startAt: files.slice(0, 3), regression: [], acceptance: null, visual: list(x.visual), budget: { turns: 30, minutes: 60, attempts: 2 }, setBy: by }];
+      });
+    },
+
+    transcript(id, attempt) {
+      const file = path.join(home(id, attempt), "turns.ndjson");
+      if (!/^[\w-]+$/.test(id) || !existsSync(file)) return [];
+      return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as unknown);
+    },
+  };
+}

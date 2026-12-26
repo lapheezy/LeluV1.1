@@ -12,6 +12,8 @@
  *   LELU_SOCIETY_PACE  multiplies every waiting time (default 1)
  *   LELU_SOCIETY_MODEL_CALLS_PER_DAY  cap on free-provider calls
  *                      (default 24, 0 = rules only)
+ *   LELU_GAUNTLET      "off" leaves engineering challenges alone
+ *   LELU_GAUNTLET_CALLS_PER_DAY  their cap on free-provider calls (default 60)
  *   LELU_SOCIETY_ENGINEERING  "off" keeps agents out of the source
  *
  * READING is open to whoever may open the app (the access gate stands in
@@ -30,6 +32,7 @@ import { engineerAuthVerdict } from "./engineerAuth.ts";
 import { createGuard, sendRefusal, type Guard, type Requirement } from "./requestGuard.ts";
 import { defaultRuntimeStoreFile } from "./runtimePersistence.ts";
 import { createSocietyEngineering } from "./societyEngineering.ts";
+import { createSocietyGauntlet } from "./societyGauntlet.ts";
 import { createSocietyStorage } from "./societyStorage.ts";
 
 /** Non-literal: a literal would pull the whole application graph into the server's type program. */
@@ -40,6 +43,7 @@ interface Runtime {
   snapshot(): { mode: string; degraded: string | null };
   control(action: Record<string, unknown>): Result;
   request(regionId: string): Result;
+  review(id: string, decision: Record<string, unknown>): Result;
 }
 interface Society {
   runtime: Runtime;
@@ -49,12 +53,14 @@ interface Society {
     relationshipDetail(r: Runtime, id: string): unknown;
     workDetail(r: Runtime, id: string): unknown;
     regionDetail(r: Runtime, id: string): unknown;
+    challengeDetail(r: Runtime, id: string): { attempt: number } | null;
   };
   syncAgents(raw: unknown[]): unknown;
   stop(): void;
 }
 
 let society: Society | null = null;
+let gauntlet: ReturnType<typeof createSocietyGauntlet> | null = null;
 let storage: ReturnType<typeof createSocietyStorage> | null = null;
 let reason = "The society has not been started.";
 
@@ -87,6 +93,7 @@ export async function installSociety(options: { root?: string } = {}): Promise<S
       storage,
       instance,
       ...(isOff(env("LELU_SOCIETY_ENGINEERING")) ? {} : { engineering: createSocietyEngineering({ root, workspaces: path.join(directory, "workspaces") }) }),
+      ...(isOff(env("LELU_GAUNTLET")) ? {} : { gauntlet: (gauntlet = createSocietyGauntlet({ root, directory: path.join(directory, "gauntlet") })) }),
       metrics: () => {
         let freeDiskMb: number | null = null;
         try {
@@ -100,7 +107,7 @@ export async function installSociety(options: { root?: string } = {}): Promise<S
       pace: number("LELU_SOCIETY_PACE", 1, 0.01, 20),
       tickMs: number("LELU_SOCIETY_TICK_MS", 2000, 100, 60_000),
       simEveryMs: number("LELU_SOCIETY_SIM_MS", 10_000, 250, 600_000),
-      limits: { modelCallsPerDay: number("LELU_SOCIETY_MODEL_CALLS_PER_DAY", 24, 0, 1000) },
+      limits: { modelCallsPerDay: number("LELU_SOCIETY_MODEL_CALLS_PER_DAY", 24, 0, 1000), challengeCallsPerDay: number("LELU_GAUNTLET_CALLS_PER_DAY", 60, 0, 2000) },
     });
     const { mode } = society.runtime.snapshot();
     reason = mode === "leader" ? `The agent society is running, saved in ${directory}.` : "Another process is running the society; this one is standing by.";
@@ -184,6 +191,16 @@ export function createSocietyApi(options: { guard?: Guard } = {}) {
         const patch = storage.readPatch(id);
         return patch === null ? send(res, 404, { ok: false, error: "There is no such patch." }) : send(res, 200, { ok: true, patch });
       }
+      if (area === "challenge") {
+        const record = views.challengeDetail(runtime, id);
+        if (!record) return send(res, 404, { ok: false, error: "There is no such challenge." });
+        const attempt = Math.max(1, Number(url.searchParams.get("attempt")) || record.attempt);
+        // What every turn did is public to a signed-in user; the raw answers are for whoever reviews.
+        const turns = (gauntlet?.transcript(id, attempt) ?? []) as Array<Record<string, unknown>>;
+        const raw = url.searchParams.has("raw") && (await allow(req, res, "admin", "society-review", 60));
+        if (url.searchParams.has("raw") && !raw) return;
+        return send(res, 200, { record, attempt, turns: raw ? turns : turns.map(({ at, phase, turn, agent, by, tokens, did }) => ({ at, phase, turn, agent, by, tokens, did })) });
+      }
       const detail = area === "agent" ? views.agentProfile(runtime, id) : area === "relationship" ? views.relationshipDetail(runtime, id) : area === "work" ? views.workDetail(runtime, id) : area === "region" ? views.regionDetail(runtime, id) : null;
       return detail ? send(res, 200, detail) : send(res, 404, { ok: false, error: "There is nothing by that name." });
     }
@@ -192,6 +209,16 @@ export function createSocietyApi(options: { guard?: Guard } = {}) {
       if (!(await allow(req, res, "user", "society-agents", 20))) return;
       const body = await readJson(req);
       return send(res, 200, { ok: true, ...(society.syncAgents(Array.isArray(body.agents) ? body.agents : []) as object) });
+    }
+    if (area === "review") {
+      if (!(await allow(req, res, "admin", "society-review", 60))) return;
+      const body = await readJson(req, 32 * 1024);
+      const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+      const verdict = text(body.verdict, 20);
+      if (!["accepted", "returned", "failed", "authorised"].includes(verdict)) return send(res, 400, { ok: false, error: "That is not a verdict." });
+      const scores = body.scores && typeof body.scores === "object" ? Object.fromEntries(Object.entries(body.scores).slice(0, 20).map(([k, v]) => [k.slice(0, 40), Math.max(0, Math.min(3, Number(v) || 0))])) : undefined;
+      const result = runtime.review(id, { verdict, by: text(body.by, 60), notes: text(body.notes, 4000), commit: text(body.commit, 60), attempts: Math.max(0, Math.min(4, Number(body.attempts) || 0)), ...(scores ? { scores } : {}) });
+      return send(res, result.ok ? 200 : 409, result);
     }
     if (area === "control") {
       if (!(await allow(req, res, "admin", "society-control", 60))) return;

@@ -50,6 +50,7 @@ import {
   type OpResult,
   type StructureKind,
 } from "./livingCosmos";
+import { GAUNTLET_TOOLS } from "./gauntlet/tools";
 import { verifyChain } from "./ledger";
 import type { SocietyMemory } from "./memory";
 import type { RepoFinding, SocietyPorts } from "./ports";
@@ -1194,5 +1195,5 @@ const reviewPatch: SocietyTool = {
 };
 
 export const TOOLS: Record<string, SocietyTool> = Object.fromEntries(
-  [surveyRegion, found, design, build, inspect, adjust, repair, restyle, adorn, seed, studyEcology, studyTheAnomaly, steward, tour, studyRegion, governChain, reviewRegion, audit, route, officeReview, synthesise, onboard, mentor, evaluate, care, realityCheck, backup, resources, forecast, chronicle, scan, repairCode, governPatch, reviewPatch].map((t) => [t.id, t]),
+  [surveyRegion, found, design, build, inspect, adjust, repair, restyle, adorn, seed, studyEcology, studyTheAnomaly, steward, tour, studyRegion, governChain, reviewRegion, audit, route, officeReview, synthesise, onboard, mentor, evaluate, care, realityCheck, backup, resources, forecast, chronicle, scan, repairCode, governPatch, reviewPatch, ...GAUNTLET_TOOLS].map((t) => [t.id, t]),
 );

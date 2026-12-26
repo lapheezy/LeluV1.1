@@ -7,6 +7,7 @@
  * work that needs it unavailable, never pretended.
  */
 
+import type { ChallengePort } from "./gauntlet/contract";
 import type { MemoryPort } from "./memory";
 import type { CosmosWorld } from "./livingCosmos";
 import type { SocietyEvent, SocietyIdentity, SocietyState } from "./contract";
@@ -95,5 +96,6 @@ export interface SocietyPorts {
   think?: ThinkPort;
   metrics?: () => HostMetrics;
   engineering?: EngineeringPort;
+  gauntlet?: ChallengePort;
   integrations?: IntegrationPort;
 }

@@ -1,0 +1,36 @@
+{
+  "id": "l1-map",
+  "level": 1,
+  "title": "Map how the Cosmos is really built",
+  "kind": "report",
+  "objective": "Read the source and write docs/cosmos/architecture.md: a technical report another engineer could work from. It needs one section (## heading) for each of these eight topics, with these words in the heading: Rendering, Coordinates, Camera, Regions, Simulation, Solar system, Core, Motion. In every section say how it works today, in what order things happen, what it depends on, and what would have to change to let objects move independently. Every claim about code cites its source as `path#name`, for example `src/app/scene/genesis/cosmos/SolarSystem.tsx#PLANETS`, where name is a function, constant, component or type that really is in that file. End with ## Dependencies (which file imports which, at least eight lines of the form `a.ts` -> `b.ts`) and ## Risks.",
+  "initialState": "No such document exists. The Cosmos is drawn by React Three Fiber components under src/app/scene/genesis/cosmos and src/app/scene/genesis/society, with state in src/core/cosmos and src/core/society/livingCosmos.ts.",
+  "expectedOutcome": "One document whose every citation resolves, that says true things about the code.",
+  "capabilities": [
+    "repo.read"
+  ],
+  "constraints": [
+    "Write only what you have read in the source. Do not guess a name: a wrong citation fails the check.",
+    "Write one section at a time with APPEND, right after reading its files; you forget what you read."
+  ],
+  "needs": [],
+  "writes": [
+    "docs/cosmos/architecture.md"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/app/scene/genesis/cosmos/SolarSystem.tsx",
+    "src/app/scene/genesis/cosmos/CosmosVisuals.tsx",
+    "src/app/scene/genesis/society/LivingRegions.tsx",
+    "src/core/cosmos/CosmosLiveMap.ts"
+  ],
+  "regression": [],
+  "acceptance": "l1-map.ts",
+  "visual": [],
+  "budget": {
+    "turns": 30,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude"
+}

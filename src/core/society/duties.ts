@@ -14,6 +14,7 @@
 
 import { OPEN_STATUS, type AgentRecord, type SocietyIdentity, type SocietyLimits, type SocietyState, type WorkDraft } from "./contract";
 import { hueDistance, underdeveloped } from "./craft";
+import { nextChallenge } from "./gauntlet/tools";
 import { grantsFor } from "./governance";
 import { COSMOS_LIMITS, measureRegion, type CosmosWorld } from "./livingCosmos";
 import type { SocietyMemory } from "./memory";
@@ -86,6 +87,25 @@ const DUTIES: Record<string, Duty[]> = {
       const damaged = ctx.world.regions.reduce((n, r) => n + measureRegion(r).defects.length, 0);
       return ctx.world.regions.length > 0 && (changed >= 3 || damaged > 0) ? `${changed} pieces of work ended and ${damaged} structures are damaged since the last look` : null;
     }),
+    {
+      id: "gauntlet",
+      title: "Take the next engineering challenge",
+      everyMs: 4 * MIN,
+      wakesOn: ["challenge.ready", "challenge.attempt-failed", "challenge.submitted"],
+      assess(ctx) {
+        const all = ctx.state.gauntlet ?? {};
+        const busy = Object.values(all).find((r) => r.status === "working");
+        if (!ctx.ports.gauntlet || !Object.keys(all).length) return quiet("There is no engineering challenge");
+        if (busy || hasOpen(ctx.state, "challenge:")) return quiet(`${busy?.id ?? "A challenge"} is being worked on`);
+        const next = nextChallenge(all);
+        if (!next) {
+          const waiting = Object.values(all).filter((r) => r.status === "submitted" || r.status === "proposed").length;
+          return quiet(waiting ? `${waiting} challenge${waiting === 1 ? " waits" : "s wait"} for the reviewer` : "Every open challenge is finished");
+        }
+        const saw = `Challenge ${next.id} is ready${next.attempt ? ` for attempt ${next.attempt + 1}` : ""}: ${next.spec.title}`;
+        return { saw, drafts: [mine(ctx, saw, { dedupeKey: `challenge:${next.id}:${next.attempt + 1}`, title: `Lead challenge: ${next.spec.title}`, purpose: next.spec.objective.slice(0, 200), expectedOutcome: "The attempt carried through, whatever its result.", requires: "work.assign", tool: "challenge.take", basePriority: 76, maxAttempts: 2 })] };
+      },
+    },
   ],
   shaman: [
     {

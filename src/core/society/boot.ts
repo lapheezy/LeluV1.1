@@ -14,6 +14,7 @@ import { createReasoningRouter } from "../engineering/ReasoningRouter";
 import AgentDevelopmentEngine from "../identity/personality/AgentDevelopmentEngine";
 import { storeDirectory } from "./directory";
 import type { SocietyLimits } from "./contract";
+import type { ChallengePort } from "./gauntlet/contract";
 import type { EngineeringPort, HostMetrics, SocietyStorage, ThinkPort } from "./ports";
 import { SocietyRuntime } from "./SocietyRuntime";
 import * as views from "./view";
@@ -22,6 +23,7 @@ export interface BootOptions {
   storage: SocietyStorage;
   instance: string;
   engineering?: EngineeringPort;
+  gauntlet?: ChallengePort;
   metrics?: () => HostMetrics;
   limits?: Partial<SocietyLimits>;
   pace?: number;
@@ -97,6 +99,7 @@ export function startSociety(options: BootOptions): Society {
       think: routerThink(),
       metrics: options.metrics,
       engineering: options.engineering,
+      gauntlet: options.gauntlet,
       integrations: {
         outcome(identity, title, ok) {
           const agent = identity.agentId ? store.get(identity.agentId) : undefined;

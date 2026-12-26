@@ -1,0 +1,42 @@
+{
+  "id": "l3-store",
+  "level": 3,
+  "title": "Motion that survives a restart",
+  "kind": "code",
+  "objective": "Write src/core/cosmos/motion/MotionStore.ts, the one place the app asks where a body is. Export:\n- interface KeyValue { getItem(key: string): string | null; setItem(key: string, value: string): void }\n- const MOTION_KEY = \"lelu.cosmos.motion.v1\"\n- class MotionStore, constructor({ storage, now }: { storage: KeyValue | null; now: () => number }) with now in milliseconds. It owns one MotionEngine in the readonly field `engine`.\n  - body(id, home): adds the body unless it is known, and returns its state. A body found in storage keeps its saved motion.\n  - tick(nowMs): moves everything to that moment. Many components call it in the same frame, so a second call with the same or an earlier time must do nothing. The first tick only sets the clock, unless something was restored (see below). A gap longer than 1 second is stepped in pieces of at most 1 second, and at most 600 seconds are made up for.\n  - command, pause, resume, setTimeScale: like the engine's; when they succeed they save at once and tell the subscribers.\n  - subscribe(listener): returns the function that unsubscribes.\n  - save(): writes { savedAt, snapshot } as JSON. tick also saves, at most once every 5 seconds.\n  - Restoring: the constructor reads the storage. The first tick after that catches up for the time since savedAt, by the same rules as above. Storage that throws, is null, or holds broken or foreign JSON must never throw out of any method: the store starts empty and goes on working in memory.\n- motionStore(): the shared instance, made on first use with window.localStorage when there is one and Date.now.",
+  "initialState": "MotionEngine.ts exists and is not used by anything yet.",
+  "expectedOutcome": "Reloading the page continues every movement where it would have been by now.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Import only from ./MotionEngine and ./kinematics.",
+    "Touch window.localStorage only inside motionStore(), inside try/catch.",
+    "Your test file uses node:test and node:assert/strict and imports with the .ts ending."
+  ],
+  "needs": [
+    "l3-engine"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/MotionStore.ts",
+    "tests/motion-store.test.ts"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/MotionEngine.ts"
+  ],
+  "regression": [
+    "tests/motion-kinematics.test.ts",
+    "tests/motion-engine.test.ts"
+  ],
+  "acceptance": "l3-store.ts",
+  "visual": [],
+  "budget": {
+    "turns": 24,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "mayUse": [
+    "storage"
+  ]
+}

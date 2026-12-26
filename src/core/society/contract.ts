@@ -17,6 +17,8 @@
 /* ------------------------------ lifecycle ------------------------------ */
 
 /** The twelve stages, in order. A cycle that finds nothing to do goes from FORM_OBJECTIVES to CONTINUE. */
+import type { ChallengeRecord } from "./gauntlet/contract";
+
 export const LIFECYCLE = [
   "INITIALIZE",
   "AWAKEN",
@@ -413,6 +415,8 @@ export interface SocietyLimits {
   cosmosWritesPerDay: number;
   engineeringRunsPerDay: number;
   modelCallsPerDay: number;
+  /** Free-model calls the engineering gauntlet may spend, apart from the ones above. */
+  challengeCallsPerDay: number;
   leaseMs: number;
 }
 
@@ -426,6 +430,7 @@ export const DEFAULT_LIMITS: SocietyLimits = {
   cosmosWritesPerDay: 400,
   engineeringRunsPerDay: 2,
   modelCallsPerDay: 24,
+  challengeCallsPerDay: 60,
   leaseMs: 120_000,
 };
 
@@ -434,6 +439,7 @@ export interface SocietyBudget {
   cosmosWrites: number;
   engineeringRuns: number;
   modelCalls: number;
+  challengeCalls?: number;
 }
 
 export interface SocietyDecision {
@@ -486,6 +492,8 @@ export interface SocietyState {
   outbox: SocietyEvent[];
   head: { seq: number; hash: string };
   audit: { throughSeq: number; hash: string; ok: boolean; at: number; findings: number };
+  /** The engineering challenges and everything known about them (absent before the first one). */
+  gauntlet?: Record<string, ChallengeRecord>;
   chronicle: Array<{ at: number; fromSeq: number; toSeq: number; text: string; by: string }>;
   forecasts: Array<{ at: number; by: string; metric: string; expected: number; dueAt: number; actual: number | null; error: number | null }>;
   recoveries: Array<{ at: number; downMs: number; clean: boolean; resumedWork: string[]; replayedEvents: number }>;

@@ -26,6 +26,8 @@
  * ==========================================================
  */
 
+import type { ChallengeRecord, ChallengeReview } from "./gauntlet/contract";
+import { freshRecord, unlock } from "./gauntlet/tools";
 import { computePriority } from "../cognition/Prioritization";
 import {
   DEFAULT_LIMITS,
@@ -206,6 +208,7 @@ export class SocietyRuntime {
       this.emit({ type: "society.recovered", actor: "supervisor", subject: null, text: `Restarted after ${Math.round(downMs / 1000)} s ${clean ? "(clean stop)" : "(it was cut off)"}: ${Object.keys(this.state.agents).length} agents restored, ${resumed.length} pieces of work resumed`, workId: null, data: { downMs, clean, resumed: resumed.length, replayed: missing.length } });
     }
     this.state.cleanStop = false;
+    this.syncGauntlet();
     this.syncRoster();
     this.commit();
   }
@@ -412,8 +415,69 @@ export class SocietyRuntime {
   private rollBudget(now: number): void {
     const day = this.day(now);
     if (this.state.budget.day === day) return;
-    this.state.budget = { day, cosmosWrites: 0, engineeringRuns: 0, modelCalls: 0 };
+    this.state.budget = { day, cosmosWrites: 0, engineeringRuns: 0, modelCalls: 0, challengeCalls: 0 };
     this.dirtyState = true;
+  }
+
+  /** Bring the queue in line with the challenges on disk. What was learned about each one is kept. */
+  private syncGauntlet(): void {
+    const port = this.ports.gauntlet;
+    if (!port) return;
+    const all = (this.state.gauntlet ??= {});
+    for (const spec of port.specs()) {
+      const have = all[spec.id];
+      if (have) have.spec = spec;
+      else {
+        all[spec.id] = freshRecord(spec, "locked", this.now());
+        this.emit({ type: "challenge.set", actor: "supervisor", subject: spec.id, text: `${spec.setBy} set a challenge: ${spec.title}`, workId: null, data: { level: spec.level } });
+      }
+    }
+    this.openChallenges();
+  }
+
+  private openChallenges(): void {
+    for (const id of unlock(this.state.gauntlet ?? {})) this.emit({ type: "challenge.ready", actor: "supervisor", subject: id, text: `Challenge ${id} can be started`, workId: null });
+  }
+
+  /** An attempt whose chain ended by a fault, not by a verdict, goes back in the queue. */
+  private releaseStrandedChallenges(): void {
+    for (const r of Object.values(this.state.gauntlet ?? {})) {
+      if (r.status !== "working" || this.openWork().some((w) => w.input.challenge === r.id || w.dedupeKey === `challenge:${r.id}:${r.attempt}`)) continue;
+      const why = Object.values(this.state.work).filter((w) => w.status === "failed" && w.input.challenge === r.id).sort((a, b) => b.updatedAt - a.updatedAt)[0]?.error ?? "the work on it was lost";
+      r.diagnoses.push({ at: this.now(), attempt: r.attempt, by: "supervisor", text: `The attempt was cut off: ${why}` });
+      r.status = r.attempt < r.spec.budget.attempts ? "ready" : "failed";
+      r.updatedAt = this.now();
+      this.emit({ type: "challenge.attempt-failed", actor: "supervisor", subject: r.id, text: `Attempt ${r.attempt} at ${r.id} was cut off: ${why.slice(0, 200)}`, workId: null });
+    }
+  }
+
+  /** The outside reviewer's decision. No agent can call this. */
+  public review(id: string, decision: { verdict: ChallengeReview["verdict"]; by: string; notes: string; scores?: Record<string, number>; commit?: string; attempts?: number }): { ok: boolean; reason: string } {
+    if (this.mode !== "leader") return { ok: false, reason: "Another process is running the society; ask that one." };
+    const { verdict, by, notes, scores, commit, attempts } = decision;
+    this.syncGauntlet();
+    const r = this.state.gauntlet?.[id];
+    if (!r) return { ok: false, reason: "There is no such challenge." };
+    if (!by.trim() || this.state.agents[by]) return { ok: false, reason: "The reviewer must be somebody outside the society." };
+    if (!notes.trim()) return { ok: false, reason: "A review needs its reasons." };
+    // Out of attempts is not the end when a reviewer gives another one.
+    const from: Record<ChallengeReview["verdict"], ChallengeRecord["status"][]> = { accepted: ["submitted"], returned: ["submitted", "failed"], failed: ["submitted", "ready"], authorised: ["proposed"] };
+    if (!from[verdict]?.includes(r.status)) return { ok: false, reason: `It is ${r.status}, so it cannot be ${verdict}.` };
+    const now = this.now();
+    r.reviews.push({ at: now, by, verdict, notes: notes.slice(0, 4000), ...(scores ? { scores } : {}), ...(commit ? { commit } : {}) });
+    if (attempts) r.spec = { ...r.spec, budget: { ...r.spec.budget, attempts: Math.min(8, r.attempt + attempts) } };
+    if (verdict === "returned" && r.attempt >= r.spec.budget.attempts) r.spec = { ...r.spec, budget: { ...r.spec.budget, attempts: r.attempt + 1 } };
+    r.status = verdict === "accepted" ? "accepted" : verdict === "failed" ? "failed" : "ready";
+    r.updatedAt = now;
+    this.emit({ type: `challenge.${verdict}`, actor: by, subject: id, text: `${by} ${verdict === "authorised" ? "authorised" : verdict === "returned" ? "sent back" : verdict} "${r.spec.title}": ${notes.slice(0, 240)}`, workId: null, data: { verdict, ...(commit ? { commit } : {}) } });
+    // Whoever worked on it learns what the reviewer said.
+    for (const agent of new Set(r.contributions.filter((c) => c.role !== "governance").map((c) => c.agent))) {
+      if (this.state.agents[agent]) this.memory.remember(agent, agent, { kind: "lesson", topic: `gauntlet:${id}`, text: `The reviewer ${verdict} ${id}: ${notes.slice(0, 260)}`, at: now, source: `${id}:review:${r.reviews.length}` });
+    }
+    this.openChallenges();
+    const lelu = this.state.agents.lelu;
+    if (lelu) this.wake(lelu, `A review of ${id} arrived`);
+    return this.commit() ? { ok: true, reason: `${id} is now ${r.status}.` } : { ok: false, reason: this.degraded ?? "It could not be saved." };
   }
 
   private openWork = (): WorkItem[] => Object.values(this.state.work).filter((w) => OPEN_STATUS.includes(w.status));
@@ -462,6 +526,7 @@ export class SocietyRuntime {
         if (best) this.assign(item, best.key, `SHAMAN is unavailable; ${best.reason}`, "supervisor");
       }
     }
+    this.releaseStrandedChallenges();
     this.prune();
   }
 
