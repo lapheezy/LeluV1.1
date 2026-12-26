@@ -29,11 +29,11 @@ export function contribute(ctx: ToolContext, record: ChallengeRecord, role: Cont
   record.updatedAt = ctx.now;
 }
 
-/** What can be started now, easiest first. */
+/** What can be started now: least tried first, so one hard challenge cannot hold up the rest, then easiest. */
 export function nextChallenge(gauntlet: Record<string, ChallengeRecord>): ChallengeRecord | undefined {
   return Object.values(gauntlet)
     .filter((r) => r.status === "ready")
-    .sort((a, b) => a.spec.level - b.spec.level || a.id.localeCompare(b.id))[0];
+    .sort((a, b) => a.attempt - b.attempt || a.spec.level - b.spec.level || a.id.localeCompare(b.id))[0];
 }
 
 /** Unlock what no longer waits for anything. */

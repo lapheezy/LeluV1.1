@@ -33,6 +33,8 @@ const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
 /** What fits one request on the smallest free lane (8,000 tokens, answer included). */
 const PROMPT_CHARS = 14_500;
 const ANSWER_TOKENS = 3_400;
+/** Source open at the same time. */
+const OPEN_CHARS = 7_200;
 const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
 
 interface Lane {
@@ -53,6 +55,12 @@ interface Desk {
   last: string;
   history: string[];
   turn: number;
+  /** Files looked into, for the outline. */
+  seen?: string[];
+  /** Parts opened by the present answer. */
+  fresh?: string[];
+  /** Turns in a row that only looked. */
+  idle?: number;
 }
 
 interface Ran {
@@ -149,16 +157,20 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   /** The part of a test report somebody needs in order to fix it. */
   function digest(output: string): string {
     const out: string[] = [];
-    let inside = 0;
+    let inside = false;
+    let keep = false;
     for (const line of output.split("\n")) {
       if (/^\s*not ok /.test(line)) {
         out.push(line.trim().replace(/^not ok \d+ - /, "FAILED: "));
-        inside = 40;
-      } else if (inside > 0) {
-        inside -= 1;
-        if (/^\s*(error|expected|actual|code):/.test(line)) out.push(`  ${line.trim()}`);
-        else if (/^\s+\S/.test(line) && /^\s*(error|expected|actual):\s*\|-/.test(out.at(-1) ?? "")) out.push(`    ${line.trim()}`);
-        if (/^\s*\.\.\.\s*$/.test(line)) inside = 0;
+        inside = true;
+        keep = false;
+      } else if (inside) {
+        const key = /^ {2,}(\w+):/.exec(line)?.[1];
+        if (/^\s*\.\.\.\s*$/.test(line)) inside = false;
+        // The values under "expected" and "actual" are often lists: they are the useful part.
+        else if (key && /^(error|expected|actual)$/.test(key)) out.push(`  ${line.trim()}`), (keep = true);
+        else if (key && /^(duration_ms|type|location|failureType|code|name|operator|stack|diff|generatedMessage)$/.test(key)) keep = false;
+        else if (keep && line.trim()) out.push(`    ${line.trim().slice(0, 200)}`);
       }
     }
     const text = out.join("\n") || output.trim().split("\n").filter((l) => /error|cannot find|unexpected|stopped after/i.test(l)).slice(0, 12).join("\n") || output.trim().slice(-900);
@@ -271,6 +283,24 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches. Write one pattern, then the word in, then a folder.";
   }
 
+  /** What a file defines, and where: enough to find the right part, or to name it exactly. */
+  function outline(cwd: string, desk: Desk): string {
+    const out: string[] = [];
+    let left = 1900;
+    for (const f of [...(desk.seen ?? [])].reverse()) {
+      if (!existsSync(path.join(cwd, f))) continue;
+      const names = readFileSync(path.join(cwd, f), "utf8").split("\n").flatMap((l, i) => {
+        const m = /^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(?:function|const|let|class|interface|type|enum)\s+([\w$]+)/.exec(l);
+        return m ? [`${m[1]}:${i + 1}`] : [];
+      });
+      const line = `${f}: ${names.join(" ").slice(0, 520)}`;
+      if (line.length > left) break;
+      left -= line.length;
+      out.push(line);
+    }
+    return out.join("\n");
+  }
+
   /** The open files, newest first, as far as they fit; what does not fit is named, never dropped in silence. */
   function view(cwd: string, desk: Desk, room: number): string {
     let left = room - 300;
@@ -336,13 +366,14 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       ctx.lessons.length ? `Learned before:\n${list(ctx.lessons.map((l) => l.slice(0, 180)))}` : "",
       `Changed so far: ${files.join(", ") || "nothing"}`,
       desk.notes ? `Your notes:\n${desk.notes}` : "",
-      desk.history.length ? `What you did:\n${desk.history.slice(-10).join("\n")}` : "",
+      desk.seen?.length ? `Files you opened, with what each defines (name:line):\n${outline(cwd, desk)}` : "",
+      desk.history.length ? `What you did:\n${desk.history.slice(-8).join("\n")}` : "",
     ].filter(Boolean).join("\n\n");
     const last = desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "";
     const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}. Your next actions:`;
     const room = PROMPT_CHARS - system.length - fixed.length - last.length - end.length;
     const open = room > 900 ? view(cwd, desk, room) : "";
-    return { system, prompt: `${fixed}${open ? `\n\n# Open files\n${open}` : ""}${last}${end}` };
+    return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source, exactly as it is now)\n${open}` : ""}${last}${end}` };
   }
 
   async function act(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, desk: Desk, action: Action, signal: AbortSignal): Promise<{ did: string; result: string; done?: string }> {
@@ -361,10 +392,23 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       const full = path.join(cwd, action.path);
       if (!seen(spec, action.path) || !existsSync(full)) return fail(`READ ${action.path}`, "there is no such file in the project");
       try {
-        const total = readFileSync(full, "utf8").split("\n").length;
-        const to = Math.min(action.to ?? action.from + 179, action.from + 179, total);
-        desk.open = [...desk.open.filter((v) => !(v.path === action.path && v.from >= action.from && v.to <= to)), { path: action.path, from: action.from, to }].slice(-5);
-        return { did: `read ${action.path} ${action.from}-${to}`, result: `READ ${action.path}: open above` };
+        const all = readFileSync(full, "utf8").split("\n");
+        const size = (v: { path: string; from: number; to: number }) => readFileSync(path.join(cwd, v.path), "utf8").split("\n").slice(v.from - 1, v.to).join("\n").length + 120;
+        // What this turn already opened stays; older parts make room.
+        const now = desk.open.filter((v) => desk.fresh?.includes(`${v.path}:${v.from}`));
+        const room = OPEN_CHARS - now.reduce((n, v) => n + size(v), 0);
+        const wanted = Math.min(action.to ?? all.length, all.length);
+        let to = action.from;
+        for (let used = 120; to < wanted && used + all[to].length + 1 <= room; to += 1) used += all[to].length + 1;
+        if (room < 900 || action.from > all.length) return fail(`READ ${action.path} ${action.from}-${wanted}`, action.from > all.length ? `the file has ${all.length} lines` : "no room this turn. Use what is open first: write, or take a note, then read this next turn");
+        const part = { path: action.path, from: action.from, to };
+        const older: Desk["open"] = [];
+        let free = room - size(part);
+        for (const v of desk.open.filter((o) => !now.includes(o) && !(o.path === part.path && o.from >= part.from && o.to <= part.to)).reverse()) if ((free -= size(v)) >= 0) older.unshift(v);
+        desk.open = [...older, ...now, part];
+        desk.fresh = [...(desk.fresh ?? []), `${part.path}:${part.from}`];
+        desk.seen = [...(desk.seen ?? []).filter((f) => f !== action.path), action.path].slice(-14);
+        return { did: `read ${action.path} ${action.from}-${to}`, result: `READ ${action.path}: lines ${action.from}-${to} of ${all.length} are open${to < wanted ? `; that is all that fits, the rest starts at ${to + 1}` : ""}` };
       } catch {
         return fail(`READ ${action.path}`, "that is a folder; SEARCH in it");
       }
@@ -491,6 +535,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       const did: string[] = [];
       const results: string[] = [];
       let finished: string | null = null;
+      desk.fresh = [];
       if (!actions.length) {
         did.push("answered without an action");
         results.push("Your answer had no @@ action. Answer with action blocks.");
@@ -506,6 +551,9 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
         }
       }
       desk.turn += 1;
+      const looked = actions.every((a) => a.kind === "read" || a.kind === "search");
+      desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
+      if (phase === "build" && desk.idle >= 2) results.push(`You have only looked for ${desk.idle} turns. Write down now what the open files let you write; a part is better than nothing.`);
       desk.last = results.join("\n").slice(0, 3800);
       desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
       saveDesk(spec.id, attempt, phase, desk);
