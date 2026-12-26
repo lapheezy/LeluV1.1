@@ -946,9 +946,9 @@ function ZodiacPlanets() {
 export function LeanZodiacWheel() {
   const ref = useRef<import("three").Group>(null);
   useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.03; });
-  const R = 24;
+  const R = 14;
   return (
-    <group position={[0, 9, -34]} rotation={[0.8, 0, 0]}>
+    <group position={[0, 0, -30]} rotation={[0.6, 0, 0]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[R, 0.12, 6, 96]} />
         <meshBasicMaterial color="#67e8f9" transparent opacity={0.55} depthWrite={false} />
@@ -957,7 +957,7 @@ export function LeanZodiacWheel() {
         {ZODIAC_SIGNS.map((sign) => {
           const a = ((sign.startDegree + 15) * Math.PI) / 180;
           return (
-            <Html key={sign.name} position={[Math.cos(a) * R, 0, -Math.sin(a) * R]} center distanceFactor={34} style={{ pointerEvents: "none" }}>
+            <Html key={sign.name} position={[Math.cos(a) * R, 0, -Math.sin(a) * R]} center distanceFactor={80} style={{ pointerEvents: "none" }}>
               <div style={{ color: "#a5f3fc", fontSize: 20, textAlign: "center", textShadow: "0 0 8px #22d3ee", whiteSpace: "nowrap" }}>
                 {sign.symbol}
                 <div style={{ fontSize: 9, letterSpacing: "0.15em", opacity: 0.9 }}>{sign.name.toUpperCase()}</div>
@@ -966,7 +966,7 @@ export function LeanZodiacWheel() {
           );
         })}
       </group>
-      <Html position={[0, R + 3, 0]} center distanceFactor={34} style={{ pointerEvents: "none" }}>
+      <Html position={[0, 0, -R - 2.5]} center distanceFactor={80} style={{ pointerEvents: "none" }}>
         <div style={{ color: "rgba(100,200,255,.8)", fontSize: 10, fontWeight: 700, letterSpacing: "0.3em", whiteSpace: "nowrap" }}>✦ ZODIAC ✦</div>
       </Html>
     </group>
