@@ -25,6 +25,7 @@ import { statfsSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import { engineerAuthVerdict } from "./engineerAuth.ts";
 import { createGuard, sendRefusal, type Guard, type Requirement } from "./requestGuard.ts";
 import { defaultRuntimeStoreFile } from "./runtimePersistence.ts";
@@ -142,6 +143,16 @@ const CONTROLS = new Set(["suspend", "resume", "pause-all", "resume-all", "emerg
 
 export function createSocietyApi(options: { guard?: Guard } = {}) {
   const guard = options.guard ?? createGuard();
+  /** The state is some 100 KB of repetitive JSON, polled by phones: compress it when the browser can read that. */
+  const sendCompressed = (req: IncomingMessage, res: ServerResponse, body: unknown): void => {
+    if (!/\bgzip\b/.test(String(req.headers["accept-encoding"] ?? ""))) return send(res, 200, body);
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Encoding", "gzip");
+    res.setHeader("Vary", "Accept-Encoding");
+    res.end(gzipSync(JSON.stringify(body), { level: 4 }));
+  };
   const send = (res: ServerResponse, status: number, body: unknown): void => {
     res.statusCode = status;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -161,7 +172,7 @@ export function createSocietyApi(options: { guard?: Guard } = {}) {
     if (!society || !storage) return send(res, 200, { available: false, reason });
     const { runtime, views } = society;
     if (req.method === "GET") {
-      if (area === "state") return send(res, 200, views.societyView(runtime) ?? { available: false, reason: "The society has not saved anything yet." });
+      if (area === "state") return sendCompressed(req, res, views.societyView(runtime) ?? { available: false, reason: "The society has not saved anything yet." });
       if (area === "events") {
         const limit = Math.max(1, Math.min(500, Number(url.searchParams.get("limit")) || 120));
         const head = Number((storage.lastEvent() as { seq?: number } | null)?.seq ?? 0);

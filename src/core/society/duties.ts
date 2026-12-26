@@ -171,7 +171,7 @@ const DUTIES: Record<string, Duty[]> = {
         if (regions.length >= COSMOS_LIMITS.regions) return quiet(`The Cosmos holds ${regions.length} regions, its limit`);
         const unfinished = underdeveloped(ctx.world);
         const damaged = regions.filter((r) => measureRegion(r).defects.length > 0);
-        if (regions.length >= 3 && (unfinished.length || damaged.length)) return quiet(`${unfinished.length} regions are unfinished and ${damaged.length} damaged, so no new one yet`);
+        if (regions.length >= 3 && (unfinished.length || damaged.length)) return quiet(`${unfinished.length} region${unfinished.length === 1 ? " is" : "s are"} unfinished and ${damaged.length} damaged, so no new one yet`);
         if (regions.length && unfinished.length > 1) return quiet(`${unfinished.length} regions still need development`);
         const saw = regions.length ? `All but ${unfinished.length} of ${regions.length} regions are developed` : "The Cosmos has no region of its own yet";
         return { saw, drafts: [mine(ctx, saw, { dedupeKey: "found", title: "Found a new region", purpose: saw, expectedOutcome: "One new region with its star and planets.", requires: "cosmos.create", tool: "cosmos.found", basePriority: 56, cooldownMs: 8 * MIN, estimate: { modelCalls: 1, writes: 1 } })] };

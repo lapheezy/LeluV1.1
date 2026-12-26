@@ -128,6 +128,7 @@ const LAYER_NODES: ArchNodeDef[] = [
   { id: "obs-health", layer: "observation", label: "Runtime health", summary: "Readiness of shell, cosmos, chat, cognition, memory, tools, voice, agents, workspace and network.", panel: "diagnostics", neuralId: "subsystem:diagnostics" },
   { id: "obs-diagnostics", layer: "observation", label: "Diagnostics & verification", summary: "Real self-diagnostics checks and their findings.", panel: "evolution", neuralId: "subsystem:diagnostics", runDiagnostics: true },
   { id: "obs-activity", layer: "observation", label: "Agent activity", summary: "Running, waiting, completed and failed work in this session.", panel: "agents", neuralId: "subsystem:observability" },
+  { id: "obs-society", layer: "observation", label: "Evolution Observatory", summary: "The agent society running in the server: work, relationships, regions and its verified record.", panel: "observatory", neuralId: "subsystem:society" },
   { id: "obs-history", layer: "observation", label: "Execution history", summary: "Committed changes and completed operations.", panel: "history", neuralId: "subsystem:observability" },
   { id: "obs-providers", layer: "observation", label: "API connectivity", summary: "Provider credential availability, read from ConfigStatus.", panel: "providers", neuralId: "subsystem:router" },
   { id: "obs-performance", layer: "observation", label: "Performance & latency", summary: "Rendered frame rate, uptime and runtime performance.", panel: "infra-monitor", neuralId: "subsystem:perf" },

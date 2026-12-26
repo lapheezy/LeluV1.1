@@ -238,6 +238,9 @@ function mapTitle(composition: string, focusLabel: string): string {
   }
 }
 
+/** The view the opener asked for (e.g. the Observatory opens the society), or the usual one. */
+const startingView = (aspect?: ViewSettings["aspect"]): ViewSettings => (aspect ? { ...DEFAULT_SETTINGS, aspect, layout: aspect === "v1" ? "neighbourhood" : "core-orbit", labels: aspect === "v3" ? "all" : "focus" } : DEFAULT_SETTINGS);
+
 export default function NeuralMapView({ embedded = false }: { embedded?: boolean }) {
   const view = useNeuralView();
   const version = useNeuralVersion();
@@ -246,7 +249,7 @@ export default function NeuralMapView({ embedded = false }: { embedded?: boolean
   const [text, setText] = useState("");
   const [type, setType] = useState<NeuralEntity["type"] | "">("");
   // Presentation only (see SavedViews): which aspect and layout are shown.
-  const [mv, setMv] = useState<ViewSettings>(DEFAULT_SETTINGS);
+  const [mv, setMv] = useState<ViewSettings>(() => startingView(view.standalone.aspect));
   const patchMv = (p: Partial<ViewSettings>) => setMv((s) => ({ ...s, ...p }));
   const neighbourhood = mv.aspect === "v1" && mv.layout === "neighbourhood";
   const map = neuralMap();

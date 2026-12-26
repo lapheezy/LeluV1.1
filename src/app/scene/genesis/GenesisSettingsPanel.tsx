@@ -242,6 +242,7 @@ const LINKS: { id: GenesisPanel; label: string; description: string }[] = [
   { id: "eng-studio", label: "Engineering Studio", description: "Engines, workspace locks, test evidence and verification" },
   { id: "voice-studio", label: "Voice Studio", description: "STT/TTS/VAD adapters, device audio and measured latency" },
   { id: "infra-monitor", label: "Infrastructure", description: "Service health, provider routing and execution traces" },
+  { id: "observatory", label: "Evolution Observatory", description: "The agent society: who is working, what changed, and its controls" },
   { id: "security-center", label: "Security Center", description: "Policy decisions, permissions and scanner findings" },
 ];
 

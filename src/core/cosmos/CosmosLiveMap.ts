@@ -62,6 +62,8 @@ export interface LiveCosmosSnapshot {
   projects: LiveProject[];
   views: LiveView[];
   includeShaman: boolean;
+  /** Regions her agents founded in the simulated Cosmos (src/core/society). */
+  regions?: Array<{ id: string; name: string; position: [number, number, number] }>;
 }
 
 /** Ids are derived from real records, so they are stable across syncs. */
@@ -70,6 +72,7 @@ export const MAP_ID = {
   agent: (agentId: string) => `map-agent-${agentId}`,
   project: (projectId: string) => `map-project-${projectId}`,
   view: (viewId: string) => `map-view-${viewId}`,
+  region: (regionId: string) => `map-region-${regionId}`,
   shaman: "map-shaman",
   workspace: "map-env-workspace",
 } as const;
@@ -162,6 +165,20 @@ export function buildCosmosDestinations(snapshot: LiveCosmosSnapshot): NavDestin
     }
   }
 
+  for (const region of snapshot.regions ?? []) {
+    destinations.push({
+      id: MAP_ID.region(region.id),
+      level: "galaxy",
+      label: region.name,
+      parentId: COSMOS_CORE_ID,
+      ref: { kind: "cosmos", id: `region-${region.id}` },
+      opens: { module: "observatory" },
+      position: region.position,
+      origin: "system",
+      removable: false,
+    });
+  }
+
   snapshot.projects.forEach((project, index) => {
     if (!project.id) return;
     destinations.push({
@@ -213,6 +230,13 @@ export async function readLiveCosmos(): Promise<LiveCosmosSnapshot> {
   }
 
   try {
+    const { default: SocietyClient } = await import("../society/SocietyClient");
+    snapshot.regions = SocietyClient.getInstance().getState().view?.cosmos.regions.map(({ id, name, position }) => ({ id, name, position })) ?? undefined;
+  } catch {
+    /* the society is not reachable */
+  }
+
+  try {
     const { default: ProjectStore } = await import("../projects/ProjectStore");
     snapshot.projects = ProjectStore.getInstance()
       .list()
@@ -253,6 +277,8 @@ export function applyCosmosSnapshot(snapshot: LiveCosmosSnapshot): { destination
     if (!isMapOwned(node.id)) continue;
     if (node.origin !== "system" || node.removable) continue;
     if (live.has(node.id)) continue;
+    // Not knowing the regions (the server is not answering) is not the same as their being gone.
+    if (!snapshot.regions && node.id.startsWith("map-region-")) continue;
     if (nav.retire(node.id)) retired += 1;
   }
   // Whatever a reload was still waiting for and this sync did not bring

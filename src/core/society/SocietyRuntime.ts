@@ -555,6 +555,7 @@ export class SocietyRuntime {
     switch (record.stage) {
       case "INITIALIZE": {
         this.memory.remember(key, key, { kind: "identity", topic: "self", text: `${name}: ${record.identity.purpose}`, at: now, source: `boot-${this.state.boots}` });
+        if (record.recovered) this.memory.remember(key, key, { kind: "operational", topic: "recovery", text: "Work continues after a restart from the last saved step", at: now, source: `boot-${this.state.boots}` });
         this.enter(record, "CONTINUE", "Ready");
         record.wakeAt = Math.max(now, Math.min(record.wakeAt, now + 2000 * this.pace));
         return;
@@ -668,6 +669,8 @@ export class SocietyRuntime {
         if (lesson) this.memory.remember(key, key, { kind: "lesson", topic: lesson.topic, text: lesson.text, at: now, source: work.id, ...(lesson.data ? { data: lesson.data } : {}) });
         const region = typeof work.input.regionId === "string" ? work.input.regionId : null;
         if (region) this.memory.remember(key, key, { kind: "environmental", topic: `region:${region}`, text: work.outcome ?? work.title, at: now, source: work.id });
+        if (work.tool.startsWith("study.") && work.outcome) this.memory.remember(key, key, { kind: "knowledge", topic: `tool:${work.tool}`, text: work.outcome, at: now, source: work.id });
+        for (const d of this.state.decisions.filter((x) => x.by === key && x.at >= (work.steps[0]?.startedAt ?? now))) this.memory.remember(key, key, { kind: "decision", topic: d.ref ? `work:${d.ref}` : "decision", text: `${d.decision}, because ${d.because}`, at: d.at, source: d.id });
         if (work.createdBy !== key) this.memory.remember(key, key, { kind: "collaboration", topic: `agent:${work.createdBy}`, text: `Did "${work.title}" for ${this.nameOf(work.createdBy)}`, at: now, source: work.id });
         this.enter(record, "COMMUNICATE", work.createdBy === key ? "Recording the result" : `Telling ${this.nameOf(work.createdBy)}`);
         return;
@@ -904,6 +907,8 @@ export class SocietyRuntime {
     const skill = (record.skill[work.tool] ??= { ok: 0, bad: 0 });
     skill.ok += 1;
     if (skill.ok === 1) this.timeline(record, `Did its first ${work.tool.split(".").reverse().join(" ")}`, `work:${work.id}`);
+    // Growth is counted from verified work: the first time, then at each step of practice.
+    if ([1, 5, 20, 100, 500].includes(skill.ok)) this.memory.remember(key, key, { kind: "development", topic: `skill:${work.tool}`, text: skill.ok === 1 ? `Learned to do ${work.tool}` : `Has done ${work.tool} ${skill.ok} times, ${skill.bad} not good enough`, at: now, source: work.id });
     this.timeline(record, work.outcome ?? work.title, `work:${work.id}`);
     this.emit({ type: "work.completed", actor: key, subject: work.id, text: `${name} finished "${work.title}": ${work.outcome ?? "done"}`, workId: work.id, data: { tool: work.tool, attempts: work.attempts + 1, by: work.cognition } });
     // The result goes to whoever asked, and to whoever is waiting for it next.
@@ -1098,7 +1103,8 @@ export class SocietyRuntime {
 
   private teach(record: AgentRecord, lesson: NonNullable<ToolOutcome["teach"]>[number], source: string, work: WorkItem): void {
     const to = this.state.agents[lesson.to];
-    if (!to || lesson.to === record.identity.key) return;
+    if (!to || lesson.to === record.identity.key || work.taught?.includes(source)) return;
+    work.taught = [...(work.taught ?? []), source];
     this.send(record.identity.key, lesson.to, "knowledge", lesson.topic, JSON.stringify({ from: record.identity.key, topic: lesson.topic, text: lesson.text, workId: source, data: lesson.data }), source);
     const mentoring = work.tool === "mentor.teach";
     this.relate(mentoring ? "mentorship" : "information exchange", record.identity.key, lesson.to, `Taught: ${lesson.text}`, work.id, "positive");

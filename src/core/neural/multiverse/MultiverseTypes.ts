@@ -48,6 +48,8 @@ export interface MvNode {
   /** Where to go back to the source of truth. */
   source: { authority: string; id: string };
   facts: Record<string, string | number | boolean>;
+  /** What the running society reports about it this moment. Absent = nothing is known. */
+  live?: { activity: string; working: boolean; available: boolean; feeling: string; doing: string };
   /** A measured series (e.g. commits per day), when the authority has one. */
   series?: number[];
 }
@@ -60,6 +62,10 @@ export interface MvEdge {
   evidence: Evidence;
   /** Edge strength when measured (import count, task count). */
   weight?: number;
+  /** Where the history behind this edge is kept, when it has one. */
+  ref?: { authority: string; id: string };
+  /** Someone on it is working with the other end right now. */
+  active?: boolean;
 }
 
 export interface MvGraph {

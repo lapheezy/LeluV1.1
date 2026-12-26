@@ -24,6 +24,9 @@ import { createWorld, foundRegion, stepCosmos } from "../src/core/society/living
 import type { EngineeringPort, RepoFinding, SocietyPorts } from "../src/core/society/ports";
 import { SocietyRuntime } from "../src/core/society/SocietyRuntime";
 import { cleanAgent } from "../src/core/society/boot";
+import { buildCosmosDestinations } from "../src/core/cosmos/CosmosLiveMap";
+import { EXECUTIVES } from "../src/core/executive/ExecutiveBoard";
+import { v3Graph } from "../src/core/neural/multiverse/Aspects";
 import { agentProfile, relationshipDetail, societyView, workDetail } from "../src/core/society/view";
 
 const START = Date.parse("2026-01-05T08:00:00Z");
@@ -235,6 +238,11 @@ test("E and F. a newly forged agent is enrolled whole, mentored, working and on 
   const mentored = Object.values(state!.relationships).find((r) => (r.a === fresh.id || r.b === fresh.id) && r.counts.mentorship);
   assert.ok(mentored, "the Agent Forge gave it a mentor");
   assert.ok(relationshipDetail(runtime, mentored.id)!.interactions.some((i) => i.kind === "mentorship" && i.workId));
+  // Mentored once: the welcome finishes and the lesson is not repeated.
+  await w.run(runtime, 10 * 60);
+  const welcome = Object.values(runtime.snapshot().state!.work).filter((x) => x.tool === "forge.onboard" || x.tool === "mentor.teach").filter((x) => x.input.agent === fresh.id);
+  assert.ok(welcome.length === 2 && welcome.every((x) => x.status === "done" && x.attempts === 0), welcome.map((x) => `${x.title}: ${x.status} ${x.error ?? ""}`).join("; "));
+  assert.equal(runtime.snapshot().state!.relationships[mentored.id].counts.mentorship, 1);
   // The lesson waits in its inbox until it next wakes.
   await w.run(runtime, 15 * 60, () => agentProfile(runtime, fresh.id)!.memories.some((m) => m.learnedFrom));
   const profile = agentProfile(runtime, fresh.id)!;
@@ -348,6 +356,9 @@ test("I. everything shown can be traced to the ledger and the saved state", asyn
   }
   // Working means there is work.
   for (const a of view.agents.filter((x) => x.activity === "Executing")) assert.ok(a.current);
+  // A fault in the code must not hide behind a retry.
+  const crashed = w.events(storage).filter((e) => /TypeError|is not a function|is not an object|is not iterable|Cannot read|is not defined/.test(e.text));
+  assert.deepEqual(crashed.map((e) => e.text), []);
 });
 
 test("J. engineering: a real finding becomes a checked patch that only the owner can apply", async (t) => {
@@ -469,4 +480,52 @@ test("a useless or missing model changes nothing about whether work gets done", 
   assert.ok(asked >= 1 && asked <= 3, `asked ${asked}`);
   assert.ok(s.world!.regions.length >= 1);
   assert.ok(Object.values(s.state!.work).every((x) => x.cognition === "rules"), "nothing is credited to a model that gave no answer");
+});
+
+test("the V3 map draws the society it is given, once per agent, and nothing else", async (t) => {
+  const w = world(t);
+  const { runtime } = w.boot();
+  await w.run(runtime, 15 * 60);
+  // A new agent, forged while the society runs.
+  const fresh: LeluAgent = { ...agentFromTemplate(AGENT_TEMPLATES[0]!), id: "forged-orchid", name: "Orchid Keeper" };
+  delete (fresh as { templateId?: string }).templateId;
+  w.directory.change([...w.directory.agents, fresh]);
+  await w.run(runtime, 10 * 60);
+
+  const view = societyView(runtime);
+  const board = EXECUTIVES;
+  const graph = v3Graph(board, w.directory.agents, { society: view });
+
+  const live = graph.nodes.filter((n) => n.live);
+  assert.equal(live.length, view.agents.length, "every member is on the map exactly once");
+  assert.equal(new Set(graph.nodes.map((n) => n.id)).size, graph.nodes.length);
+  const node = graph.nodes.find((n) => n.label === "Orchid Keeper");
+  assert.ok(node?.live, "the new agent appeared with its live state");
+  const member = view.agents.find((a) => a.name === "Orchid Keeper")!;
+  assert.equal(node.live.activity, member.activity);
+  assert.equal(node.live.feeling, member.affect.label);
+
+  // Working relationships: the ones on record, no more and no fewer.
+  const drawn = graph.edges.filter((e) => e.ref);
+  assert.equal(drawn.length, view.relationships.length);
+  assert.ok(drawn.length > 0);
+  // With no society there is no live state to show, and the map says so.
+  const alone = v3Graph(board, w.directory.agents);
+  assert.equal(alone.nodes.filter((n) => n.live).length, 0);
+  assert.ok(alone.gaps.some((g) => /not reachable/.test(g)));
+});
+
+test("a region her agents founded is a place in the Cosmos you can go to", async (t) => {
+  const w = world(t);
+  const { runtime } = w.boot();
+  await w.run(runtime, 10 * 60);
+  const regions = societyView(runtime).cosmos.regions;
+  assert.ok(regions.length >= 1);
+  const at = buildCosmosDestinations({ galaxies: [], projects: [], views: [], includeShaman: false, regions });
+  for (const r of regions) {
+    const d = at.find((x) => x.id === `map-region-${r.id}`);
+    assert.equal(d?.label, r.name);
+    assert.deepEqual(d?.position, r.position);
+    assert.equal(d?.opens?.module, "observatory");
+  }
 });

@@ -128,12 +128,17 @@ const childrenFine = (ctx: ToolContext): Verdict => {
 };
 const describe = (region: CosmosRegion): Evidence => ({ kind: "snapshot", label: region.name, value: `${region.structures.length} structures, ${pct(measureRegion(region).development)} developed`, ref: `region:${region.id}` });
 
+/** Where a design lesson stops changing the designer's plans. */
+const LEARNED = { resilience: 0.7, spacing: 0.6 };
+/** Is there still something to learn? Repeating a lesson past this point would be chatter. */
+const stillLearning = (ctx: ToolContext, what: keyof typeof LEARNED): boolean => designLessons(ctx.memory, "designer")[what] < LEARNED[what] - 1e-9;
+
 /** What the designer has learned so far, from its own memory. */
 export function designLessons(memory: SocietyMemory, designer: string): DesignLessons {
   const read = (topic: string) => memory.recall(designer, { kind: "lesson", topic }).reduce((sum, r) => sum + r.strength, 0);
   return {
-    resilience: Math.min(0.7, BASE_LESSONS.resilience + read("design:resilience") * 0.08),
-    spacing: Math.min(0.6, BASE_LESSONS.spacing + read("design:spacing") * 0.1),
+    resilience: Math.min(LEARNED.resilience, BASE_LESSONS.resilience + read("design:resilience") * 0.08),
+    spacing: Math.min(LEARNED.spacing, BASE_LESSONS.spacing + read("design:spacing") * 0.1),
   };
 }
 
@@ -349,7 +354,7 @@ const inspect: SocietyTool = {
       summary: `Returned ${region.name} with ${report.issues.length} fault${report.issues.length === 1 ? "" : "s"}`,
       output,
       evidence,
-      teach: overlaps ? [{ to: "designer", topic: "design:spacing", text: "Plans that put structures this close together come back from inspection; leave more room.", data: { overlaps } }] : [],
+      teach: overlaps && stillLearning(ctx, "spacing") ? [{ to: "designer", topic: "design:spacing", text: "Plans that put structures this close together come back from inspection; leave more room.", data: { overlaps } }] : [],
       delegate: [
         {
           dedupeKey: `adjust:${region.id}:${round}`,
@@ -415,7 +420,7 @@ const repair: SocietyTool = {
       output: { regionId: region.id, structureId: structure.id },
       evidence: [measure("Integrity", result.repeated ? "100%" : `${pct(before)} to 100%`, `region:${region.id}`), measure("Material strength now", pct(structure.resilience))],
       lesson: { topic: `material:${structure.kind}`, text: `A ${structure.kind} at ${pct(Math.max(0, structure.resilience - 0.12))} strength fails under ${weather.replace("-", " ")}; reinforce it when repairing.` },
-      teach: [{ to: "designer", topic: "design:resilience", text: "Structures planned at low material strength break in storms; plan them stronger.", data: { integrity: Math.round(before * 100) } }],
+      teach: stillLearning(ctx, "resilience") ? [{ to: "designer", topic: "design:resilience", text: "Structures planned at low material strength break in storms; plan them stronger.", data: { integrity: Math.round(before * 100) } }] : [],
     });
   },
   verify(ctx) {
@@ -842,9 +847,9 @@ const mentor: SocietyTool = {
     const to = str(ctx.work.input.agent);
     const lesson = ctx.memory.recall(ctx.agent.identity.key, { kind: "lesson", limit: 1 })[0];
     if (!lesson) return { ok: false, summary: "There is no tested lesson to pass on yet.", deferUntil: ctx.now + 5 * MIN };
-    return { ok: true, summary: `Taught ${nameOf(ctx.state, to)}: ${lesson.text}`, output: { lesson: lesson.id }, teach: [{ to, topic: lesson.topic, text: lesson.text }], evidence: [{ kind: "record", label: "Lesson", value: `${lesson.text} (found true ${lesson.strength} time${lesson.strength === 1 ? "" : "s"})` }] };
+    return { ok: true, summary: `Taught ${nameOf(ctx.state, to)}: ${lesson.text}`, output: { taught: lesson.id }, teach: [{ to, topic: lesson.topic, text: lesson.text }], evidence: [{ kind: "record", label: "Lesson", value: `${lesson.text} (found true ${lesson.strength} time${lesson.strength === 1 ? "" : "s"})` }] };
   },
-  verify: (ctx) => ({ ok: ctx.memory.recall(ctx.agent.identity.key, { kind: "lesson" }).some((l) => l.id === ctx.work.output?.lesson), reason: "The lesson is in the mentor's own memory" }),
+  verify: (ctx) => ({ ok: ctx.memory.recall(ctx.agent.identity.key, { kind: "lesson" }).some((l) => l.id === ctx.work.output?.taught), reason: "The lesson is in the mentor's own memory" }),
 };
 
 const evaluate: SocietyTool = {

@@ -41,6 +41,7 @@ import {
 import SolarSystem from "./SolarSystem";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
+import LivingRegions from "../society/LivingRegions";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -774,6 +775,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         </mesh>
         <LeanZodiacWheel />
         <CosmosObjectsLayer />
+        <LivingRegions lean />
       </group>
     );
   }
@@ -813,6 +815,10 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
           you are in. Added to this scene; nothing already drawn here is
           replaced. */}
       <CosmosRooms3D />
+
+      {/* ─── LIVING REGIONS ─── */}
+      {/* What the agent society founded and built, drawn from its saved world. */}
+      <LivingRegions />
 
       {/* ─── USER OBJECTS ─── */}
       {/* What was built and placed here: real objects with their own ids,

@@ -16,7 +16,8 @@
 
 import type { NeuralMapIndex } from "../NeuralMap";
 import type { LeluAgent } from "../../agents/AgentTypes";
-import { ownershipOf } from "../../agents/ExecutiveOwnership";
+import { ownershipOf, templateIdOf } from "../../agents/ExecutiveOwnership";
+import type { SocietyView } from "../../society/view";
 import type { MvEdge, MvGraph, MvNode } from "./MultiverseTypes";
 import architecture from "./cognitiveArchitecture.generated.json";
 
@@ -142,6 +143,8 @@ export interface SocietyExtras {
   dialogues?: Array<{ id: string; kind: "direct" | "group" | "self"; participants: string[]; turns: number; topic: string }>;
   /** Agents the owner paused (ResourcePolicy). */
   paused?: Set<string>;
+  /** The society running in the server, when it answers. */
+  society?: SocietyView;
 }
 
 /** An agent's state from its own records: never assumed. */
@@ -155,6 +158,61 @@ export function agentState(a: LeluAgent, paused = false): "active" | "queued" | 
   const exec = last?.executionId ? a.executions.find((e) => e.id === last.executionId) : undefined;
   if (exec?.offline) return "offline";
   return "idle";
+}
+
+/** Which drawn node a member of the society is. The browser's own agent wins over the server's twin of it. */
+export function societyNodeIds(agents: LeluAgent[], society: SocietyView): Map<string, string> {
+  const ids = new Map<string, string>();
+  const held = new Map(agents.map((a) => [a.id, a]));
+  for (const m of society.agents) {
+    if (m.rank !== "agent") {
+      ids.set(m.key, `executive:${m.key}`);
+      continue;
+    }
+    const alias = Object.entries(society.aliases).find(([id, key]) => key === m.key && held.has(id))?.[0];
+    const twin = m.templateId ? agents.find((a) => templateIdOf(a) === m.templateId)?.id : undefined;
+    ids.set(m.key, `agent:${(m.agentId && held.has(m.agentId) ? m.agentId : undefined) ?? alias ?? twin ?? m.agentId ?? m.key}`);
+  }
+  return ids;
+}
+
+/**
+ * Lay the running society over the registry's nodes: its live state on
+ * each node, members this device does not hold, and one edge for every
+ * relationship that has interactions behind it.
+ */
+function joinSociety(nodes: MvNode[], edges: MvEdge[], agents: LeluAgent[], society: SocietyView): void {
+  const ids = societyNodeIds(agents, society);
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  for (const m of society.agents) {
+    const id = ids.get(m.key)!;
+    let node = byId.get(id);
+    if (!node) {
+      node = { id, label: m.name, kind: m.rank === "agent" ? "agent" : "executive", group: m.office, evidence: "declared", time: m.enrolledAt, source: { authority: "society", id: m.key }, facts: { role: m.role } };
+      nodes.push(node);
+      byId.set(id, node);
+    }
+    node.weight = Math.max(node.weight ?? 0, m.completed);
+    node.live = { activity: m.activity, working: m.working, available: m.available, feeling: m.affect.label, doing: m.current?.title ?? m.detail };
+    Object.assign(node.facts, { now: m.activity, "work finished": m.completed, verified: `${m.verifiedOk} passed, ${m.verifiedBad} not` });
+  }
+  // The chain of command, where the registry did not already draw it.
+  for (const m of society.agents) {
+    const from = ids.get(m.key)!;
+    const to = m.reportsTo ? ids.get(m.reportsTo) : undefined;
+    if (to && !edges.some((e) => e.kind === "reports-to" && e.from === from)) edges.push({ id: `${from}|reports-to|${to}`, from, to, kind: "reports-to", evidence: "declared" });
+  }
+  const busy = new Map(society.agents.filter((a) => a.current).map((a) => [a.key, a.current!.id]));
+  for (const r of society.relationships) {
+    const from = ids.get(r.a);
+    const to = ids.get(r.b);
+    if (!from || !to || from === to) continue;
+    const active = [r.a, r.b].some((k) => {
+      const w = society.work.find((x) => x.id === busy.get(k));
+      return !!w && w.createdBy === (k === r.a ? r.b : r.a);
+    });
+    edges.push({ id: `society:${r.id}`, from, to, kind: r.main, evidence: "measured", weight: r.total, ref: { authority: "society", id: r.id }, active });
+  }
 }
 
 export function v3Graph(executives: ExecutiveLike[], agents: LeluAgent[], extras: SocietyExtras = {}): MvGraph {
@@ -222,6 +280,7 @@ export function v3Graph(executives: ExecutiveLike[], agents: LeluAgent[], extras
     edges.push({ id: `agent:${x}|conversed|agent:${y}`, from: `agent:${x}`, to: `agent:${y}`, kind: "conversed", evidence: "measured", weight: turns });
   }
   const dialogues = extras.dialogues ?? [];
+  if (extras.society) joinSociety(nodes, edges, agents, extras.society);
   return {
     aspect: "v3",
     nodes,
@@ -229,6 +288,7 @@ export function v3Graph(executives: ExecutiveLike[], agents: LeluAgent[], extras
     gaps: [
       ...(agents.length === 0 ? ["No persistent agents are in the Agent Store on this device yet."] : []),
       ...(dialogues.length === 0 ? ["No agent conversation or self-dialogue has been held yet, so none is drawn."] : []),
+      ...(extras.society ? [] : ["The server's society is not reachable, so live states and working relationships are not shown."]),
       "Private self-dialogue is counted on the agent, not drawn as an edge.",
     ],
   };

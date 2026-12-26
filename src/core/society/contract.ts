@@ -212,6 +212,8 @@ export interface WorkItem {
   updatedAt: number;
   finishedAt: number | null;
   /** The tool's durable output, what dependents read. */
+  /** Lessons already sent for this work: a retry must not teach them again. */
+  taught?: string[];
   output: Record<string, unknown> | null;
   outcome: string | null;
   error: string | null;

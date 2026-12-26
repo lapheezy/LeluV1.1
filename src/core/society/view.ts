@@ -80,6 +80,8 @@ export interface WorkView {
   chainId: string;
   parentId: string | null;
   tool: string;
+  /** The region it is about, when it is about one. */
+  regionId: string | null;
   priority: number;
   purpose: string;
   outcome: string | null;
@@ -138,6 +140,7 @@ const workView = (w: WorkItem): WorkView => ({
   chainId: w.chainId,
   parentId: w.parentId,
   tool: w.tool,
+  regionId: typeof w.input.regionId === "string" ? w.input.regionId : null,
   priority: w.priority,
   purpose: w.purpose,
   outcome: w.outcome,
@@ -244,6 +247,8 @@ export interface AgentProfileView {
   duties: Array<{ id: string; title: string; dueAt: number | null }>;
   memoryCounts: Record<string, number>;
   memories: MemoryRecord[];
+  /** How it changed: skills reached, lessons confirmed. Newest first. */
+  development: MemoryRecord[];
   work: WorkView[];
   messages: SocietyMessage[];
   relationships: RelationView[];
@@ -262,6 +267,7 @@ export function agentProfile(runtime: SocietyRuntime, key: string): AgentProfile
     duties: snap.duties(id),
     memoryCounts: snap.memory.count(id),
     memories: snap.memory.recall(id, { limit: 40 }).filter((m) => m.kind !== "identity").sort((a, b) => b.at - a.at).slice(0, 24),
+    development: snap.memory.recall(id, { kind: "development", limit: 12 }).sort((a, b) => b.at - a.at),
     work: Object.values(state.work).filter((w) => w.assignedTo === id || w.createdBy === id).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 24).map(workView),
     messages: state.messages.filter((m) => m.from === id || m.to === id).slice(-24).reverse(),
     relationships: Object.values(state.relationships).filter((r) => r.a === id || r.b === id).sort((a, b) => b.total - a.total).map(relationView),

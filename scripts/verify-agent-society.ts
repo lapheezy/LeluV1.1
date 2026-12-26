@@ -127,6 +127,10 @@ try {
   check("One unbroken ledger over three processes", chain.ok, `${events.length} events, each sealed by the one before`);
   const done = events.filter((e) => e.type === "work.completed").map((e) => e.workId);
   check("Nothing finished twice", new Set(done).size === done.length, `${done.length} completions, all different`);
+  const crashed = events.filter((e) => /TypeError|is not a function|is not an object|is not iterable|Cannot read|is not defined/.test(e.text));
+  check("No fault hidden behind a retry", crashed.length === 0, crashed[0]?.text ?? "none in the ledger");
+  const lessons = events.filter((e) => e.type === "knowledge.shared" && e.subject === agent.id).length;
+  check("The newcomer was taught once, not repeatedly", lessons === 1, `${lessons} lesson${lessons === 1 ? "" : "s"} sent`);
   check("Counters equal the ledger", saved().totals.completed === done.length, `${saved().totals.completed} counted, ${done.length} recorded`);
 } catch (error) {
   check("Ran to the end", false, error instanceof Error ? error.message : String(error));
