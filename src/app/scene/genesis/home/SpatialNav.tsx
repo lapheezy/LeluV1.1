@@ -220,7 +220,7 @@ export default function SpatialNav({
       { id: "open", label: "Open windows", icon: icon("AppWindow"), onSelect: () => setSheet({ kind: "windows" }) },
       { id: "restore", label: "Restore layout", icon: icon("RotateCcw"), disabled: !home.layout, onSelect: () => { restoreLayout(genesis); setSheet(null); } },
       { id: "home", label: "Home (keeps layout)", icon: icon("Home"), onSelect: () => { goHome(genesis); setSheet(null); } },
-      { id: "chat", label: "Chat Universe", icon: icon("MessagesSquare"), onSelect: openChat },
+      { id: "chat", label: "Universe", icon: icon("MessagesSquare"), onSelect: openChat },
       { id: "new", label: "New document", icon: icon("FilePlus2"), onSelect: () => openPanel("creation") },
     ],
   };
@@ -280,7 +280,7 @@ export default function SpatialNav({
   );
   const ogMenu: RadialMenuItemSpec = {
     id: "og-experiences",
-    label: og ? "Unified Cosmos Chat" : "OG experiences",
+    label: "OG",
     icon: icon("History"),
     ring: "inner",
     children: [
@@ -293,7 +293,7 @@ export default function SpatialNav({
     items: [
       ...dialMenu.items,
       // Owner: from the dial, open the chat workspace or break the Neural Map down, inside the Cosmos.
-      { id: "chat-workspace", label: "Chat workspace", icon: icon("MessagesSquare"), ring: "inner", onSelect: () => { setSheet(null); openChatWorkspace(genesis); } },
+      { id: "chat-workspace", label: "Workspaces", icon: icon("MessagesSquare"), ring: "inner", onSelect: () => { setSheet(null); openChatWorkspace(genesis); } },
       {
         id: "neural-map",
         label: "Neural Map",

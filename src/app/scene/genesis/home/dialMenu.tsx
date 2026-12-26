@@ -239,6 +239,20 @@ function workspaceGroup(conversations: ReadonlyArray<{ id: string; title?: strin
  * The menu
  * ------------------------------------------------------------- */
 
+/**
+ * Short names the dial shows where the registry name is too long for a phone option. The registry
+ * keeps the full name (tests and accessibility read it); the dial label is the one the thumb reads.
+ */
+const DIAL_SHORT_LABEL: Record<string, string> = {
+  "Chat Universe": "Universe",
+  "Genesis Scene": "Genesis",
+  "OG experiences": "OG",
+  "Chat workspace": "Workspaces",
+  "Back to the workspace": "Workspace",
+};
+
+const dialLabel = (label: string): string => DIAL_SHORT_LABEL[label] ?? label;
+
 /** The ring. Same registry, same order, same actions, wherever it is shown. */
 export function buildDialMenu(context: DialContext & { sheetOpen?: boolean }): RadialMenuDefinition {
   const { genesis, home, voice, onHoldVoice, clearSheet, sheetOpen = false } = context;
@@ -246,7 +260,7 @@ export function buildDialMenu(context: DialContext & { sheetOpen?: boolean }): R
 
   const destinationItem = (destination: Destination): RadialMenuItemSpec => ({
     id: destination.id,
-    label: destination.label,
+    label: dialLabel(destination.label),
     icon: icon(destination.icon),
     active: isActive(destination, state, home, sheetOpen),
     onSelect: () => travelTo(genesis, destination, clearSheet),
@@ -284,7 +298,7 @@ export function buildDialMenu(context: DialContext & { sheetOpen?: boolean }): R
       },
       {
         id: "immersion",
-        label: home.immersive ? "Back to the workspace" : "Look at the Cosmos",
+        label: home.immersive ? "Workspace" : "Look at the Cosmos",
         icon: icon("Orbit"),
         onSelect: () => HomeStore.setImmersive(!home.immersive),
       },

@@ -424,6 +424,8 @@ body:has(.lelu-radial-layer[data-layout="arcs"]) [data-lelu-composer] { opacity:
 @media (max-width: 420px) {
   .lelu-radial-item { width: 52px; height: 52px; }
   .lelu-radial-item-label { max-width: 68px; font-size: 8.5px; }
+  /* A bottom-dial arc label names one place; the full name must read, never "Chat Univer…". */
+  .lelu-radial-layer[data-layout="arcs"] .lelu-radial-item-label { max-width: 116px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
