@@ -38,5 +38,6 @@
     "minutes": 90,
     "attempts": 4
   },
-  "setBy": "Claude"
+  "setBy": "Claude",
+  "priority": 2
 }

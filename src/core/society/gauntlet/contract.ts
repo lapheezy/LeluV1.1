@@ -35,6 +35,8 @@ export interface ChallengeSpec {
   /** Source features the change may use although they are normally refused. */
   mayUse?: string[];
   budget: { turns: number; minutes: number; attempts: number };
+  /** 1 is done before 2, and so on; without one it is 5. More important work is not held up by what is already going on. */
+  priority?: number;
   /** Who set it: "Claude", or the key of the agent that proposed it. */
   setBy: string;
 }

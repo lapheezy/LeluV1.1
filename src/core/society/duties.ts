@@ -14,7 +14,7 @@
 
 import { OPEN_STATUS, type AgentRecord, type SocietyIdentity, type SocietyLimits, type SocietyState, type WorkDraft } from "./contract";
 import { hueDistance, underdeveloped } from "./craft";
-import { nextChallenge } from "./gauntlet/tools";
+import { nextChallenge, rank } from "./gauntlet/tools";
 import { grantsFor } from "./governance";
 import { COSMOS_LIMITS, measureRegion, type CosmosWorld } from "./livingCosmos";
 import type { SocietyMemory } from "./memory";
@@ -94,10 +94,12 @@ const DUTIES: Record<string, Duty[]> = {
       wakesOn: ["challenge.ready", "challenge.attempt-failed", "challenge.submitted"],
       assess(ctx) {
         const all = ctx.state.gauntlet ?? {};
-        const busy = Object.values(all).find((r) => r.status === "working");
-        if (!ctx.ports.gauntlet || !Object.keys(all).length) return quiet("There is no engineering challenge");
-        if (busy || hasOpen(ctx.state, "challenge:")) return quiet(`${busy?.id ?? "A challenge"} is being worked on`);
         const next = nextChallenge(all);
+        // Something more important may start beside what is going on; that is then set aside.
+        const busy = Object.values(all).find((r) => r.status === "working" && (!next || rank(r) <= rank(next)));
+        const leading = Object.values(all).some((r) => r.status === "working");
+        if (!ctx.ports.gauntlet || !Object.keys(all).length) return quiet("There is no engineering challenge");
+        if (busy || (!leading && hasOpen(ctx.state, "challenge:"))) return quiet(`${busy?.id ?? "A challenge"} is being worked on`);
         if (!next) {
           const waiting = Object.values(all).filter((r) => r.status === "submitted" || r.status === "proposed").length;
           return quiet(waiting ? `${waiting} challenge${waiting === 1 ? " waits" : "s wait"} for the reviewer` : "Every open challenge is finished");

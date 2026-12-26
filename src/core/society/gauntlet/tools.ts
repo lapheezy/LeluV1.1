@@ -29,11 +29,13 @@ export function contribute(ctx: ToolContext, record: ChallengeRecord, role: Cont
   record.updatedAt = ctx.now;
 }
 
-/** What can be started now: least tried first, so one hard challenge cannot hold up the rest, then easiest. */
+export const rank = (r: ChallengeRecord): number => r.spec.priority ?? 5;
+
+/** What can be started now: by priority, then least tried first, so one hard challenge cannot hold up the rest, then easiest. */
 export function nextChallenge(gauntlet: Record<string, ChallengeRecord>): ChallengeRecord | undefined {
   return Object.values(gauntlet)
     .filter((r) => r.status === "ready")
-    .sort((a, b) => a.attempt - b.attempt || a.spec.level - b.spec.level || a.id.localeCompare(b.id))[0];
+    .sort((a, b) => rank(a) - rank(b) || a.attempt - b.attempt || a.spec.level - b.spec.level || a.id.localeCompare(b.id))[0];
 }
 
 /** Unlock what no longer waits for anything. */
@@ -55,6 +57,8 @@ async function spend(ctx: ToolContext, record: ChallengeRecord, phase: Challenge
   let used = Number(ctx.work.output?.turns ?? 0);
   const save = (extra: Record<string, unknown> = {}) => (ctx.work.output = { ...ctx.work.output, turns: used, ...extra });
   const lessons = ctx.memory.recall(ctx.agent.identity.key, { kind: "lesson" }).filter((l) => l.topic.startsWith("gauntlet:")).slice(0, 4).map((l) => l.text);
+  const first = Object.values(ctx.state.gauntlet ?? {}).find((r) => rank(r) < rank(record) && (r.status === "ready" || r.status === "working"));
+  if (first) return { ok: true, summary: `Set aside at turn ${used + 1}: ${first.id} matters more`, deferUntil: Date.now() + 120_000 };
   for (let i = 0; i < SLICE; i += 1) {
     if (used >= allowed || (phase === "build" && (record.turns >= record.spec.budget.turns || record.activeMs >= record.spec.budget.minutes * 60_000))) return { finished: null, used };
     if ((budget.challengeCalls ?? 0) >= ctx.limits.challengeCallsPerDay) {

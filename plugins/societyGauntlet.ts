@@ -52,17 +52,17 @@ interface Lane {
   readerOnly?: boolean;
 }
 /** Best first. All of them cost nothing; one that is resting is skipped. */
-const LANES: Lane[] = [
-  { provider: "groq", model: "openai/gpt-oss-120b" },
-  // Weaker, with a daily budget of its own: 200,000 tokens per key and model.
-  { provider: "groq", model: "openai/gpt-oss-20b" },
-  { provider: "groq", model: "qwen/qwen3.8-27b", readerOnly: true },
-  // Measured slow (30 tokens a second) but answering; the other free ones mostly refuse.
-  { provider: "openrouter", model: "nvidia/nemotron-3.5-lightning:free", spare: true },
-  { provider: "openrouter", model: "z-ai/glm-5.3:free", spare: true },
-];
+const WRITER: Lane = { provider: "groq", model: "openai/gpt-oss-120b" };
+/** Weaker, with a daily budget of its own: 200,000 tokens per key and model. */
+const SECOND: Lane = { provider: "groq", model: "openai/gpt-oss-20b" };
+/** Careful, but at most 1,000 tokens of answer a minute: enough to read, and to repair a few lines. */
+const BRIEF: Lane = { provider: "groq", model: "qwen/qwen3.8-27b", readerOnly: true };
+/** Answer small questions in seconds; measured unable to finish a whole module in 100 seconds. */
+const QUICK: Lane[] = [{ provider: "openrouter", model: "particle-ai/particle-1:free" }, { provider: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free" }];
+/** Slow, or mostly refusing. */
+const SPARE: Lane[] = [{ provider: "openrouter", model: "nvidia/nemotron-3.5-lightning:free", spare: true }, { provider: "openrouter", model: "z-ai/glm-5.3:free", spare: true }];
 /** Looking and explaining spares the strong model's daily budget for writing. */
-const lanesFor = (phase: ChallengePhase): Lane[] => (phase === "build" ? LANES.filter((l) => !l.readerOnly) : [...LANES.slice(1, 3), LANES[0], ...LANES.slice(3)]);
+const lanesFor = (phase: ChallengePhase, repair: boolean): Lane[] => (phase !== "build" ? [...QUICK, BRIEF, SECOND, WRITER, ...SPARE] : repair ? [WRITER, BRIEF, ...QUICK, SECOND, ...SPARE] : [WRITER, SECOND, ...SPARE]);
 
 interface Desk {
   notes: string;
@@ -601,11 +601,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     return { did: `${action.kind === "undo" ? "took back the last change to" : action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${broken}` };
   }
 
-  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, must = false, plain = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
+  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, must = false, plain = false, repair = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
     if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
     const errors: string[] = [];
     let calls = 0;
-    const lanes = lanesFor(phase);
+    const lanes = lanesFor(phase, repair);
     for (const lane of lanes) {
       const key = `${lane.provider}:${lane.model}`;
       const rest = (resting.get(key) ?? 0) - Date.now();
@@ -700,7 +700,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       // A document that is only read for and never written: the next answer is a piece of it, word for word.
       const page = phase === "build" && spec.kind !== "code" && (desk.idle ?? 0) >= 2 ? spec.writes.find((w) => w.endsWith(".md")) : undefined;
       const heads = page && existsSync(path.join(work(spec.id, attempt), page)) ? readFileSync(path.join(work(spec.id, attempt), page), "utf8").split("\n").filter((l) => /^#/.test(l)).join(", ") : "";
-      const answer = await ask(page ? "You are LÉLU's engineer. You write a technical report from source files that lie open before you. You state only what those files show." : system, page ? `${prompt}\n\nThis time call nothing. Answer only with the next section of ${page} in Markdown, for a topic that the open files show and that is not written yet (written so far: ${heads || "nothing"}). Start with its ## heading. Your whole answer is added to the end of the file as it is.` : prompt, phase, desk.turn, desk.history.at(-1)?.includes("without an action"), !!page);
+      const answer = await ask(page ? "You are LÉLU's engineer. You write a technical report from source files that lie open before you. You state only what those files show." : system, page ? `${prompt}\n\nThis time call nothing. Answer only with the next section of ${page} in Markdown, for a topic that the open files show and that is not written yet (written so far: ${heads || "nothing"}). Start with its ## heading. Your whole answer is added to the end of the file as it is.` : prompt, phase, desk.turn, desk.history.at(-1)?.includes("without an action"), !!page, /(Typecheck|Acceptance): FAILED: \d/.test(desk.report ?? "") && existsSync(path.join(work(spec.id, attempt), spec.writes[0])));
       const spoke = !!answer.text || !!answer.toolCalls?.length;
       desk.cutCall = !spoke && /parse tool call/.test(answer.error ?? "");
       desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;

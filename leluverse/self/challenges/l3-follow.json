@@ -38,5 +38,6 @@
     "turns": 45,
     "minutes": 90,
     "attempts": 4
-  }
+  },
+  "priority": 2
 }

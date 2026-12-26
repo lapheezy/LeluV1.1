@@ -38,5 +38,6 @@
   "setBy": "Claude",
   "mayUse": [
     "storage"
-  ]
+  ],
+  "priority": 1
 }
