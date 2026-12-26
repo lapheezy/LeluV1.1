@@ -67,8 +67,6 @@ import useVisual
 import CosmosSkyBackdrop
   from "./CosmosSkyBackdrop";
 
-import EagleEyeOverlay
-  from "./eagleEye/EagleEyeOverlay";
 
 import { useUniverseOpen }
   from "./chat/universe/universeOpen";
@@ -128,6 +126,10 @@ import { useCompositionCoversWorld, useCompositionOpen }
  * the entire v2 lab, the living-system environment, or the cosmos map
  * until the user actually switches into them.
  */
+// Eagle Eye pulls the architecture map and self-diagnostics, which statically
+// import the whole AI brain (AIService, router, cognition, tools, studio, creative,
+// acquisition). Loaded after the shell is up, not before the first paint.
+const EagleEyeOverlay = lazy(() => import("./eagleEye/EagleEyeOverlay"));
 const GenesisLab = lazy(() => import("./GenesisLab"));
 const LivingSystemUI = lazy(() => import("./LivingSystemUI"));
 const CosmosOverview = lazy(() => import("./cosmos/CosmosOverview"));
@@ -796,7 +798,9 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
 
       {/* Eagle Eye over the OG core: activity markers, now readout and
           filter. A DOM layer only — the camera path is untouched. */}
-      <EagleEyeOverlay />
+      <Suspense fallback={null}>
+        <EagleEyeOverlay />
+      </Suspense>
 
       {/* Phase indicator so the user can see lifecycle transitions */}
       <CosmosPhaseHUD />

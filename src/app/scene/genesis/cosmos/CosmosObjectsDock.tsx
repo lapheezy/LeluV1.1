@@ -23,7 +23,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useGenesis } from "../GenesisCore";
 import HomeStore from "../home/homeStore";
-import { useHomeStore } from "../home/useHomeLive";
+import { useHomeStore } from "../home/useHomeStore";
 import { goHome } from "../home/homeActions";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import type { CosmosObjectState } from "../../../../core/cosmos/objects/CosmosObjectTypes";

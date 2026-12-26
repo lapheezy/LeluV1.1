@@ -32,7 +32,7 @@ import { createPortal } from "react-dom";
 import HomeComposition from "./HomeComposition";
 import HomeStore from "./homeStore";
 import { HomeIcon, useHomeSignals } from "./HomeModules";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import {
   COMPOSITION_KINDS,
   DEVICE_CLASSES,

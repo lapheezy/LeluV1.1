@@ -24,7 +24,7 @@ import { HomeIcon } from "./CosmosHome";
 import { APPS, GROUPS, appFor, type AppGroup } from "./homeCatalog";
 import { goHome, launch, restoreLayout } from "./homeActions";
 import HomeStore from "./homeStore";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import LibraryInterfaces from "./LibraryInterfaces";
 
 function Sheet({ title, onClose, children, testId }: { title: string; onClose: () => void; children: ReactNode; testId: string }) {

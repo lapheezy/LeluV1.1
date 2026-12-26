@@ -31,7 +31,7 @@ import { openOriginal } from "./originals";
 import VisualEngine from "../../../../core/visual/VisualEngine";
 import { HomeIcon } from "./CosmosHome";
 import { goHome, restoreLayout } from "./homeActions";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import { LibrarySheet, WindowsSheet, WorldsSheet } from "./HomeSheets";
 import { GROUPS } from "./homeCatalog";
 import { useEffect, useState, useSyncExternalStore } from "react";

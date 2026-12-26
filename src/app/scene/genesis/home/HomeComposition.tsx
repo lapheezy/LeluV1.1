@@ -49,7 +49,7 @@ import {
   type SolvedModule,
 } from "./homeComposition";
 import { resolveStyle } from "./homeStyle";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import "./homeComposition.css";
 import "./homeEffects.css";
 

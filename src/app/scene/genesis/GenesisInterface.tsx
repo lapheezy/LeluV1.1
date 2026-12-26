@@ -196,7 +196,7 @@ const ChatUniverse = lazy(() => import("./chat/universe/ChatUniverse"));
 import { useUniverseOpen } from "./chat/universe/universeOpen";
 import SpatialRevealBridge from "./spatial/SpatialRevealBridge";
 const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow"));
-import { useHomeStore } from "./home/useHomeLive";
+import { useHomeStore } from "./home/useHomeStore";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import { useVoice } from "../../../core/voice/useVoice";
 import ExplorationController from "./ExplorationController";

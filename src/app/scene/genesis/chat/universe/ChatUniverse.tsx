@@ -47,7 +47,7 @@ import { buildDialMenu } from "../../home/dialMenu";
 import { useVoice } from "../../../../../core/voice/useVoice";
 import MultiChatStore, { type ChatConversation } from "../../../../../core/multichat/MultiChatStore";
 import HomeStore from "../../home/homeStore";
-import { useHomeStore } from "../../home/useHomeLive";
+import { useHomeStore } from "../../home/useHomeStore";
 import { getSceneRenderBudget } from "../../SceneRenderBudget";
 import {
   artFor,

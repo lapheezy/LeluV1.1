@@ -26,7 +26,7 @@ import { CHAT_WINDOW_PREFIX, useGenesis, type GenesisPanel } from "../GenesisCor
 import { HomeIcon } from "./CosmosHome";
 import HomeStore from "./homeStore";
 import { goHome } from "./homeActions";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import { useVoice } from "../../../../core/voice/useVoice";
 import { setUniverseOpen } from "../chat/universe/universeOpen";
 import ProjectStore from "../../../../core/projects/ProjectStore";
