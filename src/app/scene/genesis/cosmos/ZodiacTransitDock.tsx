@@ -99,7 +99,7 @@ function BirthForm({ onDone }: { onDone: () => void }) {
       {msg ? <div style={{ color: "#ffd27a" }}>{msg}</div> : null}
       <div style={{ display: "flex", gap: 6 }}>
         <button type="button" style={btn(true)} onClick={save}>Save birth data</button>
-        {current ? <button type="button" style={btn()} onClick={() => { setNatalSettings(null); onDone(); }}>Remove</button> : null}
+        <button type="button" style={btn()} onClick={() => { setNatalSettings(null); onDone(); }}>Reset to Heru's data</button>
         <button type="button" style={btn()} onClick={onDone}>Cancel</button>
       </div>
     </div>
@@ -131,6 +131,7 @@ function PlaceForm({ onDone }: { onDone: () => void }) {
     <div data-testid="zodiac-place-form" style={{ display: "grid", gap: 6, marginTop: 8 }}>
       <div style={{ color: "#9fc8ff" }}>The rising sign depends on where you stand. Choose one.</div>
       <button type="button" style={btn(true)} onClick={device}>Use my device location</button>
+      <button type="button" style={btn()} onClick={() => { setObserverPlace(null); onDone(); }}>Use Tampa (default)</button>
       {natal ? <button type="button" style={btn()} onClick={() => { setObserverPlace({ label: natal.place, latitude: natal.latitude, longitude: natal.longitude, source: "birthplace" }); onDone(); }}>Use my birthplace ({natal.place})</button> : null}
       <input aria-label="Place name" placeholder="Name (optional)" style={input} value={name} onChange={(e) => setName(e.target.value)} />
       <div style={{ display: "flex", gap: 6 }}>
@@ -185,9 +186,21 @@ export default function ZodiacTransitDock() {
       const s = getLiveSky();
       return {
         at: new Date(s.at).toISOString(),
+        observer: s.observer,
         rising: s.angles ? formatLongitude(s.angles.ascendant, true) : null,
         midheaven: s.angles ? formatLongitude(s.angles.midheaven, true) : null,
         bodies: Object.fromEntries(s.bodies.map((b) => [b.id, formatLongitude(b.longitude, true) + (b.retrograde ? " R" : "")])),
+        natal: s.natal ? {
+          at: s.natal.at.toISOString(),
+          settings: s.natal.settings,
+          rising: formatLongitude(s.natal.angles.ascendant, true),
+          midheaven: formatLongitude(s.natal.angles.midheaven, true),
+          bodies: Object.fromEntries(s.natal.bodies.map((b) => [b.id, formatLongitude(b.longitude, true) + (b.retrograde ? " R" : "") + ` H${s.natal!.houseOfBody[b.id]}`])),
+          houses: s.natal.houses.system,
+          cusps: s.natal.houses.cusps.map((c) => formatLongitude(c)),
+        } : null,
+        transitNatalHouse: s.transitNatalHouse,
+        aspects: s.aspects.slice(0, 12).map((a) => ({ ...a, orbDeg: a.orb })),
       };
     };
   }, []);
@@ -226,6 +239,9 @@ export default function ZodiacTransitDock() {
 
       {open ? (
         <div style={{ padding: "0 12px 10px", maxHeight: `max(150px, calc(100vh - ${top}px - 345px))`, overflowY: "auto" }}>
+          <div data-testid="zodiac-live-place" style={{ color: "#7aa6d6", fontSize: 10, letterSpacing: "0.06em", marginBottom: 3 }}>
+            LIVE SKY · {sky.observer ? sky.observer.label : "no place set"}
+          </div>
           {asc !== undefined && mc !== undefined && sky.houses ? (
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
               <div><b style={{ color: "#ffd27a" }}>Rising</b> {sky.ascendant!.symbol} {sky.ascendant!.degree}°{pad2(sky.ascendant!.minutes)}′{pad2(sky.ascendant!.seconds)}″ {sky.ascendant!.sign}</div>
@@ -249,6 +265,58 @@ export default function ZodiacTransitDock() {
             })}
           </div>
 
+          {natal ? (
+            <div data-testid="zodiac-natal" style={{ marginTop: 10, borderTop: "1px solid rgba(103,232,249,0.18)", paddingTop: 8 }}>
+              <div style={{ color: "#67e8f9", fontWeight: 700, letterSpacing: "0.1em", fontSize: 10 }}>
+                NATAL CHART{natal.settings.name ? ` · ${natal.settings.name.toUpperCase()}` : ""}
+              </div>
+              <div style={{ color: "#9fc8ff", marginTop: 2 }}>
+                {natal.settings.date} {natal.settings.time} · {natal.settings.place}
+              </div>
+              <div style={{ color: "#7aa6d6", fontSize: 11 }}>
+                Birth instant {utc(natal.at.getTime())} · {natal.houses.system} houses
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
+                <div><b style={{ color: "#ffd27a" }}>Birth rising</b> {toSignPosition(natal.angles.ascendant).symbol} {formatLongitude(natal.angles.ascendant, true)}</div>
+                <div><b style={{ color: "#9fe6ff" }}>MC</b> {toSignPosition(natal.angles.midheaven).symbol} {formatLongitude(natal.angles.midheaven)}</div>
+              </div>
+              <div style={{ color: "#9fc8ff", marginTop: 6, fontSize: 11 }}>Birth sky</div>
+              <div data-testid="zodiac-natal-bodies" style={{ marginTop: 2, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 10px" }}>
+                {natal.bodies.map((b) => {
+                  const p = b.position;
+                  return (
+                    <div key={b.id} style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <span style={{ color: "#ffe9b0" }}>{b.symbol}</span> {b.name}{" "}
+                      <b>{p.degree}°{pad2(p.minutes)}′</b> {p.symbol}{b.retrograde ? <span style={{ color: "#ff9a9a" }}> ℞</span> : null}
+                      <span style={{ color: "#7aa6d6" }}> H{natal.houseOfBody[b.id]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ color: "#9fc8ff", marginTop: 6, fontSize: 11 }}>
+                House cusps ({natal.houses.system}{natal.houses.note ? ` — ${natal.houses.note}` : ""})
+              </div>
+              <div data-testid="zodiac-natal-houses" style={{ marginTop: 2, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1px 8px", fontSize: 11 }}>
+                {natal.houses.cusps.map((c, i) => (
+                  <div key={i} style={{ whiteSpace: "nowrap" }}>
+                    <span style={{ color: "#7aa6d6" }}>{i + 1}</span> {dm(c)} {toSignPosition(c).symbol}
+                  </div>
+                ))}
+              </div>
+              <div style={{ color: "#9fc8ff", marginTop: 6, fontSize: 11 }}>Live transits to natal</div>
+              <div data-testid="zodiac-transits">
+                {sky.aspects.slice(0, 8).map((a) => (
+                  <div key={`${a.transit}-${a.natal}-${a.type}`} style={{ color: "#cfe8ff", fontSize: 11 }}>
+                    {BODY_META[a.transit as BodyId].symbol} {a.transit} {a.type} natal {BODY_META[a.natal as BodyId].symbol} {a.natal} · {Math.floor(a.orb)}°{pad2(Math.floor((a.orb % 1) * 60))}′ {a.applying ? "applying" : "separating"}
+                  </div>
+                ))}
+                {sky.aspects.length === 0 ? <div style={{ color: "#7aa6d6", fontSize: 11 }}>No close transits to the natal chart right now.</div> : null}
+              </div>
+            </div>
+          ) : (
+            <div style={{ marginTop: 8, color: "#7aa6d6" }}>No birth data yet, so no natal chart. Add it under ⋯.</div>
+          )}
+
           {more ? (
             <div>
               <div data-testid="zodiac-clock" style={{ color: "#9fc8ff", display: "flex", justifyContent: "space-between", marginTop: 6, gap: 8 }}>
@@ -257,7 +325,7 @@ export default function ZodiacTransitDock() {
               </div>
               {sky.houses ? (
                 <div style={{ marginTop: 4, color: "#7aa6d6", fontSize: 11 }}>
-                  Houses: {sky.houses.system}{sky.houses.note ? ` — ${sky.houses.note}` : ""} · 2nd {dm(sky.houses.cusps[1])} {toSignPosition(sky.houses.cusps[1]).symbol} · 3rd {dm(sky.houses.cusps[2])} {toSignPosition(sky.houses.cusps[2]).symbol}
+                  Live houses: {sky.houses.system}{sky.houses.note ? ` — ${sky.houses.note}` : ""} · 2nd {dm(sky.houses.cusps[1])} {toSignPosition(sky.houses.cusps[1]).symbol} · 3rd {dm(sky.houses.cusps[2])} {toSignPosition(sky.houses.cusps[2]).symbol}
                 </div>
               ) : null}
               <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
@@ -266,21 +334,6 @@ export default function ZodiacTransitDock() {
               </div>
               {form === "place" ? <PlaceForm onDone={() => setForm(null)} /> : null}
               {form === "birth" ? <BirthForm onDone={() => setForm(null)} /> : null}
-              {natal ? (
-                <div data-testid="zodiac-natal" style={{ marginTop: 8 }}>
-                  <div style={{ color: "#9fc8ff" }}>
-                    Natal{natal.settings.name ? ` · ${natal.settings.name}` : ""}: {natal.settings.date} {natal.settings.time} {natal.settings.place} · rising {formatLongitude(natal.angles.ascendant)}
-                  </div>
-                  {sky.aspects.slice(0, 6).map((a) => (
-                    <div key={`${a.transit}-${a.natal}-${a.type}`} style={{ color: "#cfe8ff" }}>
-                      {BODY_META[a.transit as BodyId].symbol} {a.type} natal {BODY_META[a.natal as BodyId].symbol} · {Math.floor(a.orb)}°{pad2(Math.floor((a.orb % 1) * 60))}′ {a.applying ? "applying" : "separating"}
-                    </div>
-                  ))}
-                  {sky.aspects.length === 0 ? <div style={{ color: "#7aa6d6" }}>No close transits to the natal chart right now.</div> : null}
-                </div>
-              ) : (
-                <div style={{ marginTop: 8, color: "#7aa6d6" }}>No birth data yet, so no natal chart. Add it above.</div>
-              )}
               <div style={{ marginTop: 8, color: "#5f86b3", fontSize: 10 }}>
                 Real apparent positions, true local sidereal time · within 1′ of JPL Horizons · refreshes every 10 s
               </div>

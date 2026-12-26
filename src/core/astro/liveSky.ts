@@ -106,13 +106,15 @@ export function getNatalSettings(): NatalSettings | null { ensureLoaded(); retur
 export function setNatalSettings(n: NatalSettings | null): void {
   ensureLoaded();
   if (n) saveNatal(n); else clearNatal();
-  natalSettings = n;
+  // Clearing falls back to Heru's birth data, the built-in default chart.
+  natalSettings = loadNatal();
   recompute();
 }
 export function setObserverPlace(o: ObserverPlace | null): void {
   ensureLoaded();
   if (o) saveObserver(o); else clearObserver();
-  observer = o;
+  // Clearing falls back to Tampa, the default place for the live rising sign.
+  observer = loadObserver();
   recompute();
 }
 
