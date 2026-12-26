@@ -65,6 +65,8 @@ interface Desk {
   turn: number;
   /** Files looked into, for the outline. */
   seen?: string[];
+  /** Files whose line numbers changed during the present answer. */
+  moved?: string[];
   /** Parts opened by the present answer. */
   fresh?: string[];
   /** Answers in a row that were all deliberation and no text. */
@@ -342,14 +344,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const file = path.join(cwd, v.path);
       if (!existsSync(file)) continue;
       const all = readFileSync(file, "utf8").split("\n");
-      let body = all.slice(v.from - 1, v.to).join("\n");
+      let body = all.slice(v.from - 1, v.to).map((l, i) => `${v.from + i} ${l}`).join("\n");
       if (body.length > left) {
         if (left < 500) {
           hidden.push(`${v.path} ${v.from}-${v.to}`);
           continue;
         }
-        const shown = body.slice(0, left).split("\n").length;
-        body = `${body.slice(0, left)}\n(cut: READ ${v.path} ${v.from + shown - 1}-${v.to} to see the rest)`;
+        body = body.slice(0, body.lastIndexOf("\n", left));
+        hidden.push(`${v.path} from line ${v.from + body.split("\n").length}`);
       }
       left -= body.length + 80;
       out.push(`--- ${v.path} (lines ${v.from}-${Math.min(v.to, all.length)} of ${all.length})\n${body}`);
@@ -379,7 +381,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       `You may write: ${spec.writes.join(", ")}`,
       `Now: ${spec.initialState}\nFiles to start reading at: ${spec.startAt.join(", ")}`,
       existsSync(notesFile) ? `Why the last attempt was not accepted:\n${readFileSync(notesFile, "utf8").slice(0, 1800)}` : "",
-      ctx.brief && phase !== "investigate" ? `The architect's brief:\n${ctx.brief.slice(0, 2600)}` : "",
+      ctx.brief && phase !== "investigate" && !desk.report ? `The architect's brief:\n${ctx.brief.slice(0, 2600)}` : "",
       ctx.lessons.length ? `Learned before:\n${list(ctx.lessons.map((l) => l.slice(0, 180)))}` : "",
       `Changed so far: ${files.join(", ") || "nothing"}`,
       spec.writes.some((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))) ? `Does not exist yet: ${spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))).join(", ")}` : "",
@@ -392,7 +394,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down." : ""} Your next actions:`;
     const room = (desk.report ? REPAIR_CHARS : PROMPT_CHARS) - system.length - fixed.length - last.length - end.length;
     const open = room > 900 ? view(cwd, desk, room) : "";
-    return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source, exactly as it is now)\n${open}` : ""}${last}${end}` };
+    return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source as it is now; the numbers in front are line numbers, not text)\n${open}` : ""}${last}${end}` };
   }
 
   async function act(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, desk: Desk, action: Action, signal: AbortSignal): Promise<{ did: string; result: string; done?: string }> {
@@ -470,7 +472,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if ((await original(spec, attempt, file)).split("\n").length > 60) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
       after = action.content;
     } else if (action.kind === "append") after = `${before.replace(/\s*$/, before ? "\n" : "")}${action.content}`;
-    else {
+    else if (action.kind === "lines") {
+      const have = before.split("\n");
+      if (!before || action.to > have.length) return fail(`EDIT ${file} ${action.from}-${action.to}`, before ? `the file has ${have.length} lines` : "there is no such file");
+      if (desk.moved?.includes(file)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "an earlier edit in this answer moved the lines. Look at the new numbers first");
+      if (!desk.open.some((v) => v.path === file && v.from <= action.from)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "read those lines first");
+      desk.moved = [...(desk.moved ?? []), file];
+      after = [...have.slice(0, action.from - 1), ...(action.content ? action.content.split("\n") : []), ...have.slice(action.to)].join("\n");
+    } else {
       if (!before) return fail(`REPLACE ${file}`, "there is no such file");
       for (const [i, { old, next }] of action.pairs.entries()) {
         const r = replaceOnce(after, old, next);
@@ -576,6 +585,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const results: string[] = [];
       let finished: string | null = null;
       desk.fresh = [];
+      desk.moved = [];
       if (!actions.length) {
         did.push("answered without an action");
         results.push(`You called no tool, so nothing happened. Nothing stops you: ${ctx.turnsLeft - 1} turns are left, and the work so far is saved. Take the first fault in the report and repair only that.`);

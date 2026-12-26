@@ -15,6 +15,7 @@ export type Action =
   | { kind: "read"; path: string; from: number; to: number | null }
   | { kind: "write"; path: string; content: string }
   | { kind: "append"; path: string; content: string }
+  | { kind: "lines"; path: string; from: number; to: number; content: string }
   | { kind: "replace"; path: string; pairs: Array<{ old: string; next: string }> }
   | { kind: "run"; target: string }
   | { kind: "done"; text: string }
@@ -86,6 +87,7 @@ const LOOK = [
 const CHANGE = [
   tool("write", "Create a file, or replace one you made. At most 130 lines; continue longer files with append.", { path: "file", content: "the whole content" }),
   tool("append", "Add lines at the end of a file.", { path: "file", content: "the lines" }),
+  tool("edit_lines", "Replace lines from..to of a file by new text, using the line numbers you see in the open files. The numbers are not part of the text. Empty content deletes the lines. The surest way to repair something.", { path: "file", from: "first line to replace", to: "last line to replace", content: "the lines that take their place, without numbers" }),
   tool("replace", "Change one place in a file. The old text must be there exactly once.", { path: "file", old: "exact present lines, enough to be unique", new: "the lines that take their place" }),
   tool("run", "Run one of your test files, or every check with the reviewer's hidden tests.", { target: 'a file such as tests/x.test.ts, or "checks"' }),
 ];
@@ -109,6 +111,11 @@ export function actionFromCall(name: string, raw: string): Action {
   if (name === "read") return path ? { kind: "read", path, from: number("from") ?? 1, to: number("to") } : { kind: "bad", text: "read needs a path" };
   if (name === "write" || name === "append") return path && content ? { kind: name, path, content } : { kind: "bad", text: `${name} needs a path and content` };
   if (name === "replace") return path && text("old") ? { kind: "replace", path, pairs: [{ old: text("old"), next: text("new") }] } : { kind: "bad", text: "replace needs a path, the old text and the new" };
+  if (name === "edit_lines") {
+    const from = number("from");
+    const to = number("to");
+    return path && from && to && to >= from ? { kind: "lines", path, from, to, content: text("content").replace(/\r/g, "").replace(/\n$/, "") } : { kind: "bad", text: "edit_lines needs a path, from, to and content" };
+  }
   if (name === "run") return { kind: "run", target: trimPath(text("target")) || "checks" };
   if (name === "done") return { kind: "done", text: text("summary") };
   return { kind: "bad", text: `there is no tool called ${name}` };

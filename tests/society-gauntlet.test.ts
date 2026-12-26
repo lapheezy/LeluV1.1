@@ -66,7 +66,8 @@ test("the answer format survives what models do to it", () => {
 test("the same actions arrive as function calls", () => {
   assert.deepEqual(actionFromCall("read", '{"path":"./src/a.ts","from":"3"}'), { kind: "read", path: "src/a.ts", from: 3, to: null });
   assert.deepEqual(actionFromCall("replace", '{"path":"src/a.ts","old":"a","new":""}'), { kind: "replace", path: "src/a.ts", pairs: [{ old: "a", next: "" }] });
-  for (const [name, args] of [["write", '{"path":"src/a.ts","content":"const a'], ["write", '{"path":"src/a.ts"}'], ["deploy", "{}"]]) assert.equal(actionFromCall(name, args).kind, "bad", name);
+  assert.deepEqual(actionFromCall("edit_lines", '{"path":"src/a.ts","from":2,"to":3,"content":"a\\n"}'), { kind: "lines", path: "src/a.ts", from: 2, to: 3, content: "a" });
+  for (const [name, args] of [["edit_lines", '{"path":"src/a.ts","from":3,"to":2,"content":"a"}'], ["write", '{"path":"src/a.ts","content":"const a'], ["write", '{"path":"src/a.ts"}'], ["deploy", "{}"]]) assert.equal(actionFromCall(name, args).kind, "bad", name);
 });
 
 test("nothing outside the challenge can be written or reached for", () => {
