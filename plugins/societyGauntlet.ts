@@ -204,6 +204,34 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   const test = async (cwd: string, files: string[], signal?: AbortSignal): Promise<Ran> =>
     run([...(await withoutNetwork()), "node_modules/.bin/tsx", "--tsconfig", "tsconfig.test.json", "--import", "./tests/support/ignore-css.mjs", "--test", "--test-concurrency=1", "--test-reporter=tap", ...files], cwd, 120_000, signal);
 
+  /** What the project files she builds on really export, as an editor would show on typing their name. */
+  function signatures(cwd: string, spec: ChallengeSpec): string {
+    const from = new Set(spec.startAt.filter((f) => /^(src\/core|tests\/support)\/.+\.tsx?$/.test(f)));
+    for (const w of spec.writes) {
+      const file = path.join(cwd, w);
+      if (!/\.tsx?$/.test(w) || !existsSync(file)) continue;
+      const code = readFileSync(file, "utf8");
+      if (code.split("\n").length > 450) continue;
+      for (const m of code.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
+        const base = path.posix.join(path.posix.dirname(w), m[1]);
+        const hit = [base, `${base}.ts`, `${base}.tsx`].find((f) => /\.tsx?$/.test(f) && existsSync(path.join(cwd, f)));
+        if (hit && !spec.writes.includes(hit)) from.add(hit);
+      }
+    }
+    let left = 2200;
+    const out: string[] = [];
+    for (const f of from) {
+      if (!existsSync(path.join(cwd, f))) continue;
+      const code = readFileSync(path.join(cwd, f), "utf8");
+      const found = [...code.matchAll(/^export (?:default )?(?:interface [^\n]*\}$|interface [\s\S]*?^\}|type [\s\S]*?;$|(?:async )?function [\s\S]*?\)(?::\s*\{[^}\n]*\}|:[^{\n]+)?(?=\s*\{)|const [^=\n]+(?:= [^\n]{0,60})?|class \w+)/gm)].map((m) => m[0].replace(/\s+/g, " ").slice(0, 330));
+      const methods = /^export class /m.test(code) ? [...code.matchAll(/^ {2}(?!private|constructor|if|for|while|return|switch)(?:readonly )?(\w+\([^\n]*?\)(?:: [^{\n]+)?) \{/gm)].map((m) => `  .${m[1].slice(0, 160)}`) : [];
+      const text = `${f}\n  ${[...found, ...methods].join("\n  ")}`.slice(0, left);
+      if ((left -= text.length) < 0 || !found.length) continue;
+      out.push(text);
+    }
+    return out.join("\n");
+  }
+
   /** Whether a file can be read as code at all, told the moment it is saved. */
   async function syntax(cwd: string, file: string, signal?: AbortSignal): Promise<string> {
     const r = await run(["node_modules/.bin/esbuild", file, "--log-level=error", "--color=false", "--outfile=/dev/null", "--allow-overwrite"], cwd, 20_000, signal);
@@ -380,6 +408,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
     const system = `You are ${ctx.agent}, an engineer in LÉLU, working on LÉLU's own TypeScript, React and three.js source. ${RULES[phase]}\n\n${GUIDE}`;
     const notesFile = path.join(home(spec.id, attempt), "review.md");
+    const built = signatures(cwd, spec);
     const fixed = [
       `# Challenge ${spec.id}: ${spec.title}`,
       spec.objective,
@@ -392,6 +421,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       ctx.lessons.length ? `Learned before:\n${list(ctx.lessons.map((l) => l.slice(0, 180)))}` : "",
       `Changed so far: ${files.join(", ") || "nothing"}`,
       spec.writes.some((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))) ? `Does not exist yet: ${spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))).join(", ")}` : "",
+      phase === "build" && built ? `What the files you build on export (exactly; do not define these again):\n${built}` : "",
       desk.notes ? `Your notes:\n${desk.notes}` : "",
       desk.seen?.length ? `Files you opened, with what each defines (name:line):\n${outline(cwd, desk)}` : "",
       desk.history.length ? `What you did:\n${desk.history.slice(-8).join("\n")}` : "",
@@ -594,8 +624,10 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const spoke = !!answer.text || !!answer.toolCalls?.length;
       desk.cutCall = !spoke && /parse tool call/.test(answer.error ?? "");
       desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;
-      if (!spoke && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
-      if (!spoke && answer.error && !/resting/.test(answer.error)) record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", refused: answer.error.slice(0, 400) });
+      if (!spoke && answer.calls) {
+        saveDesk(spec.id, attempt, phase, desk);
+        record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error?.slice(0, 400) });
+      } else if (!spoke && answer.error && !/resting/.test(answer.error)) record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", refused: answer.error.slice(0, 400) });
       if (!spoke) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
       const actions = answer.toolCalls?.length ? answer.toolCalls.map((c) => actionFromCall(c.name, c.arguments)) : parseActions(answer.text);
       // Reporting the work in plain words is saying that it is done. Every check is run again on that, as always.
