@@ -82,6 +82,8 @@ export interface ReasonRequest {
   timeoutMs?: number;
   /** Functions the model may call, in the providers' shared format. The caller runs them; nothing here does. */
   tools?: ReadonlyArray<{ type: "function"; function: { name: string; description: string; parameters: Record<string, unknown> } }>;
+  /** An answer must call one of them. */
+  toolsRequired?: boolean;
 }
 
 export interface ReasonResult {
@@ -217,7 +219,7 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
       ...(request.reasoningEffort && backend.acceptsReasoningEffort
         ? { reasoning_effort: request.reasoningEffort }
         : {}),
-      ...(request.tools?.length ? { tools: request.tools, tool_choice: "auto" } : {}),
+      ...(request.tools?.length ? { tools: request.tools, tool_choice: request.toolsRequired ? "required" : "auto" } : {}),
     });
     const timeoutMs = Math.max(1_000, Math.min(request.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS, 300_000));
 

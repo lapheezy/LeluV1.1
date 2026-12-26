@@ -451,7 +451,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         const c = await testCheck(cwd, action.target, [action.target], signal);
         return { did: `ran ${action.target}: ${c.detail.split("\n")[0]}`, result: `RUN ${action.target}: ${c.detail}` };
       }
-      if (desk.report && !desk.touched) return fail("RUN checks", "nothing has changed since the last report. Change a file first");
+      if (desk.report && !desk.touched) return fail("RUN checks", `nothing has changed since the last report:\n${desk.report}`);
       const checks = await gates(spec, attempt, signal, false);
       note(checks);
       return { did: `ran the checks: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`, result: checks.map((c) => `${c.name} ${c.ok ? "PASSED" : "FAILED"}: ${c.detail}`).join("\n") };
@@ -486,7 +486,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     return { did: `${action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${broken}` };
   }
 
-  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, act = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
+  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, act = false, must = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
     if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
     const errors: string[] = [];
     let calls = 0;
@@ -499,7 +499,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", tools: phase === "build" ? (act ? TOOLS.act : TOOLS.change) : TOOLS.look, timeoutMs: lane.spare ? 60_000 : 90_000 });
+      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", tools: phase === "build" ? (act ? TOOLS.act : TOOLS.change) : TOOLS.look, toolsRequired: act || must, timeoutMs: lane.spare ? 60_000 : 90_000 });
       if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
@@ -561,7 +561,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const desk = readDesk(spec.id, attempt, phase);
       const files = await changed(spec, attempt);
       const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
-      const answer = await ask(system, prompt, phase, desk.turn, phase === "build" && (desk.idle ?? 0) >= 3);
+      const answer = await ask(system, prompt, phase, desk.turn, phase === "build" && (desk.idle ?? 0) >= 3 && !desk.history.at(-1)?.includes("refused"), desk.history.at(-1)?.includes("without an action"));
       const spoke = !!answer.text || !!answer.toolCalls?.length;
       desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;
       if (!spoke && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
@@ -575,7 +575,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       desk.fresh = [];
       if (!actions.length) {
         did.push("answered without an action");
-        results.push("You called no tool, so nothing happened. Act through the tools.");
+        results.push(`You called no tool, so nothing happened. Nothing stops you: ${ctx.turnsLeft - 1} turns are left, and the work so far is saved. Take the first fault in the report and repair only that.`);
       }
       for (const action of actions.slice(0, 12)) {
         if (signal.aborted) break;
@@ -587,11 +587,19 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           break;
         }
       }
+      // Every saved change is checked at once, so the report never speaks of an older file and no turn is spent asking.
+      if (phase === "build" && !finished && !signal.aborted && desk.touched && !results.some((r) => r.includes("cannot be read as code"))) {
+        const checks = await gates(spec, attempt, signal, false);
+        desk.touched = false;
+        desk.report = checks.map((c) => (c.ok ? `${c.name}: passed` : `${c.name}: FAILED: ${c.detail}`)).join("\n").slice(0, 2600);
+        did.push(`checked: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`);
+        results.push(checks.every((c) => c.ok) ? "Every check passes with these files. Look over what you built once more, then call done." : `The checks ran on the saved files:\n${desk.report}`);
+      }
       if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       const looked = !did.some((d) => /^(wrote|added to|changed|finished|ran)/.test(d));
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
-      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.${desk.idle >= 3 ? " This turn you can only change files." : ""}`);
+      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.${desk.idle >= 3 && !did.some((d) => d.includes("refused")) ? " This turn you can only change files." : ""}`);
       desk.last = results.join("\n").slice(0, 3800);
       desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
       saveDesk(spec.id, attempt, phase, desk);
