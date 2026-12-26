@@ -9,6 +9,10 @@
  *
  * Birth data and the place you are in are ENTERED here and kept on the device. Nothing is assumed:
  * with no place there is no rising sign, and with no birth data there is no natal chart.
+ *
+ * Readability (2026-12-26, Heru): the card has no borders or boxed cells, every readout sits on its
+ * own airy line with the sign name written out, and the secondary detail (house cusps and live
+ * transits) waits behind one button instead of crowding the first screen.
  * ==========================================================
  */
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -24,22 +28,34 @@ import { claimCinematicCamera } from "../cameraOwnership";
 
 const box: CSSProperties = {
   position: "fixed", left: 8, right: 8, top: 128, zIndex: 40, maxWidth: 460, margin: "0 auto",
-  background: "rgba(8, 12, 30, 0.88)", border: "1px solid rgba(103, 232, 249, 0.28)", borderRadius: 12,
-  color: "#cfe8ff", fontFamily: "system-ui, sans-serif", fontSize: 12, backdropFilter: "blur(6px)",
-  boxShadow: "0 0 24px rgba(80, 160, 255, 0.18)", pointerEvents: "auto",
+  background: "rgba(6, 10, 26, 0.88)", borderRadius: 20,
+  color: "#dbeafe", fontFamily: "system-ui, sans-serif", fontSize: 13, backdropFilter: "blur(10px)",
+  boxShadow: "0 10px 34px rgba(0, 0, 0, 0.38)", pointerEvents: "auto",
 };
 const btn = (primary = false): CSSProperties => ({
-  minHeight: 36, padding: "0 10px", borderRadius: 8, fontSize: 11, fontWeight: 600, cursor: "pointer",
+  minHeight: 36, padding: "0 10px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
   border: `1px solid ${primary ? "rgba(103,232,249,0.7)" : "rgba(148,163,184,0.3)"}`,
   background: primary ? "rgba(56,189,248,0.2)" : "rgba(15,23,42,0.7)", color: primary ? "#e0f7ff" : "#cbd5f5",
   touchAction: "manipulation",
 });
+const linkBtn: CSSProperties = {
+  all: "unset", display: "inline-flex", alignItems: "center", minHeight: 36, marginTop: 10,
+  cursor: "pointer", color: "#8fd8ee", fontSize: 12.5, fontWeight: 600, touchAction: "manipulation",
+};
 const input: CSSProperties = {
   minHeight: 36, borderRadius: 8, border: "1px solid rgba(148,163,184,0.35)", background: "rgba(2,6,23,0.8)",
   color: "#e6f2ff", padding: "0 8px", fontSize: 13, width: "100%", boxSizing: "border-box",
 };
+const sectionLabel: CSSProperties = {
+  color: "#8fb4dd", fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
+};
+const list: CSSProperties = { display: "grid", gap: 5, marginTop: 8, fontSize: 12.5, lineHeight: 1.5 };
+const rowStyle: CSSProperties = { display: "flex", alignItems: "baseline", gap: 8, whiteSpace: "nowrap" };
+const signText: CSSProperties = { color: "#a9c3e2" };
+const houseText: CSSProperties = { color: "#7aa6d6", marginLeft: "auto", paddingLeft: 4 };
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const utc = (ms: number) => { const d = new Date(ms); return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())} UTC`; };
 const dm = (lon: number) => { const p = toSignPosition(lon); return `${p.degree}°${pad2(p.minutes)}′`; };
 
@@ -75,14 +91,14 @@ function BirthForm({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div data-testid="zodiac-birth-form" style={{ display: "grid", gap: 6, marginTop: 8 }}>
+    <div data-testid="zodiac-birth-form" style={{ display: "grid", gap: 8, marginTop: 10 }}>
       <div style={{ color: "#9fc8ff" }}>Birth data stays on this device. Nothing is assumed.</div>
       <input aria-label="Name (optional)" placeholder="Name (optional)" style={input} value={name} onChange={(e) => setName(e.target.value)} />
-      <div style={{ display: "flex", gap: 6 }}>
+      <div style={{ display: "flex", gap: 8 }}>
         <input aria-label="Birth date" type="date" style={input} value={date} onChange={(e) => setDate(e.target.value)} />
         <input aria-label="Birth time" type="time" style={input} value={time} onChange={(e) => setTime(e.target.value)} />
       </div>
-      <div style={{ display: "flex", gap: 6 }}>
+      <div style={{ display: "flex", gap: 8 }}>
         <input aria-label="Birth place" placeholder="Birth place, e.g. Lagos" style={input} value={place} onChange={(e) => setPlace(e.target.value)} />
         <button type="button" style={btn()} onClick={find}>Find</button>
       </div>
@@ -91,13 +107,13 @@ function BirthForm({ onDone }: { onDone: () => void }) {
           {m.label} · {m.latitude.toFixed(2)}, {m.longitude.toFixed(2)} · {m.timeZone}
         </button>
       ))}
-      <div style={{ display: "flex", gap: 6 }}>
+      <div style={{ display: "flex", gap: 8 }}>
         <input aria-label="Latitude" placeholder="Latitude" inputMode="decimal" style={input} value={lat} onChange={(e) => setLat(e.target.value)} />
         <input aria-label="Longitude (east +)" placeholder="Longitude (east +)" inputMode="decimal" style={input} value={lon} onChange={(e) => setLon(e.target.value)} />
       </div>
       <input aria-label="Time zone" placeholder="Time zone, e.g. Africa/Lagos" style={input} value={tz} onChange={(e) => setTz(e.target.value)} />
       {msg ? <div style={{ color: "#ffd27a" }}>{msg}</div> : null}
-      <div style={{ display: "flex", gap: 6 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" style={btn(true)} onClick={save}>Save birth data</button>
         <button type="button" style={btn()} onClick={() => { setNatalSettings(null); onDone(); }}>Reset to Heru's data</button>
         <button type="button" style={btn()} onClick={onDone}>Cancel</button>
@@ -128,18 +144,18 @@ function PlaceForm({ onDone }: { onDone: () => void }) {
   };
   const natal = getNatalSettings();
   return (
-    <div data-testid="zodiac-place-form" style={{ display: "grid", gap: 6, marginTop: 8 }}>
+    <div data-testid="zodiac-place-form" style={{ display: "grid", gap: 8, marginTop: 10 }}>
       <div style={{ color: "#9fc8ff" }}>The rising sign depends on where you stand. Choose one.</div>
       <button type="button" style={btn(true)} onClick={device}>Use my device location</button>
       <button type="button" style={btn()} onClick={() => { setObserverPlace(null); onDone(); }}>Use Tampa (default)</button>
       {natal ? <button type="button" style={btn()} onClick={() => { setObserverPlace({ label: natal.place, latitude: natal.latitude, longitude: natal.longitude, source: "birthplace" }); onDone(); }}>Use my birthplace ({natal.place})</button> : null}
       <input aria-label="Place name" placeholder="Name (optional)" style={input} value={name} onChange={(e) => setName(e.target.value)} />
-      <div style={{ display: "flex", gap: 6 }}>
+      <div style={{ display: "flex", gap: 8 }}>
         <input aria-label="Observer latitude" placeholder="Latitude" inputMode="decimal" style={input} value={lat} onChange={(e) => setLat(e.target.value)} />
         <input aria-label="Observer longitude" placeholder="Longitude (east +)" inputMode="decimal" style={input} value={lon} onChange={(e) => setLon(e.target.value)} />
       </div>
       {msg ? <div style={{ color: "#ffd27a" }}>{msg}</div> : null}
-      <div style={{ display: "flex", gap: 6 }}>
+      <div style={{ display: "flex", gap: 8 }}>
         <button type="button" style={btn()} onClick={manual}>Use these coordinates</button>
         <button type="button" style={btn()} onClick={onDone}>Cancel</button>
       </div>
@@ -153,9 +169,12 @@ export default function ZodiacTransitDock() {
   const [forced, setForced] = useState(false);
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
+  const [detail, setDetail] = useState(false);
   const [form, setForm] = useState<null | "birth" | "place">(null);
   // Sit just under the header strip and the Eagle Eye readout, which grows with its text.
   const [top, setTop] = useState(128);
+  // And stop above the workspace pill and the chat composer, measured live so the card never covers them.
+  const [limit, setLimit] = useState(600);
   useEffect(() => {
     const measure = () => {
       let t = 128;
@@ -164,9 +183,18 @@ export default function ZodiacTransitDock() {
         if (b.height > 0) t = Math.max(t, Math.round(b.bottom + 8));
       }
       setTop((prev) => (prev === t ? prev : t));
+      let bottom = window.innerHeight - 210;
+      for (const sel of ["[data-workspace-pill]", "[data-lelu-composer]"]) {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) continue;
+        const b = el.getBoundingClientRect();
+        if (b.height > 0) bottom = Math.min(bottom, Math.round(b.top));
+      }
+      bottom -= 10;
+      setLimit((prev) => (prev === bottom ? prev : bottom));
     };
     measure();
-    const id = window.setInterval(measure, 500);
+    const id = window.setInterval(measure, 400);
     return () => window.clearInterval(id);
   }, []);
 
@@ -222,10 +250,10 @@ export default function ZodiacTransitDock() {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          style={{ all: "unset", display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0, boxSizing: "border-box", padding: "9px 12px", cursor: "pointer", touchAction: "manipulation" }}
+          style={{ all: "unset", display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, boxSizing: "border-box", padding: "14px 16px", cursor: "pointer", touchAction: "manipulation" }}
         >
-          <span style={{ color: "#67e8f9", fontWeight: 700, letterSpacing: "0.12em", fontSize: 10 }}>✦ ZODIAC · LIVE</span>
-          <span data-testid="zodiac-rising" style={{ flex: 1, textAlign: "right", fontWeight: 700, color: "#ffe9b0", fontSize: 13 }}>
+          <span style={{ color: "#67e8f9", fontWeight: 700, letterSpacing: "0.12em", fontSize: 10, whiteSpace: "nowrap" }}>✦ ZODIAC · LIVE</span>
+          <span data-testid="zodiac-rising" style={{ flex: 1, textAlign: "right", fontWeight: 700, color: "#ffe9b0", fontSize: 14, whiteSpace: "nowrap" }}>
             {asc !== undefined
               ? `↑ ${sky.ascendant!.symbol} ${formatLongitude(asc).replace(/^(\d+°) (\S+) (\d+′)$/, "$1$3 $2")}`
               : "↑ set your place"}
@@ -233,108 +261,143 @@ export default function ZodiacTransitDock() {
           <span style={{ color: "#7aa6d6" }}>{open ? "▴" : "▾"}</span>
         </button>
         {open ? (
-          <button type="button" aria-label="Place, houses and natal chart" aria-expanded={more} onClick={() => setMore((m) => !m)} style={{ ...btn(more), minHeight: 30, minWidth: 40, marginRight: 8 }}>⋯</button>
+          <button type="button" aria-label="Place, houses and natal chart" aria-expanded={more} onClick={() => setMore((m) => !m)} style={{ ...btn(more), minHeight: 32, minWidth: 40, marginRight: 12 }}>⋯</button>
         ) : null}
       </div>
 
       {open ? (
-        <div style={{ padding: "0 12px 10px", maxHeight: `max(150px, calc(100vh - ${top}px - 345px))`, overflowY: "auto" }}>
-          <div data-testid="zodiac-live-place" style={{ color: "#7aa6d6", fontSize: 10, letterSpacing: "0.06em", marginBottom: 3 }}>
-            LIVE SKY · {sky.observer ? sky.observer.label : "no place set"}
+        <div style={{ padding: "2px 16px 18px", boxSizing: "border-box", maxHeight: `max(150px, ${limit - top - 62}px)`, overflowY: "auto" }}>
+          <div data-testid="zodiac-live-place" style={sectionLabel}>
+            Live sky · {sky.observer ? sky.observer.label : "no place set"}
           </div>
           {asc !== undefined && mc !== undefined && sky.houses ? (
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-              <div><b style={{ color: "#ffd27a" }}>Rising</b> {sky.ascendant!.symbol} {sky.ascendant!.degree}°{pad2(sky.ascendant!.minutes)}′{pad2(sky.ascendant!.seconds)}″ {sky.ascendant!.sign}</div>
-              <div><b style={{ color: "#9fe6ff" }}>MC</b> {sky.midheaven!.symbol} {sky.midheaven!.degree}°{pad2(sky.midheaven!.minutes)}′ {sky.midheaven!.sign}</div>
+            <div style={{ display: "grid", gap: 5, marginTop: 8 }}>
+              <div style={{ fontSize: 14, whiteSpace: "nowrap" }}>
+                <span style={{ color: "#ffd27a", fontWeight: 700 }}>Rising</span>{" "}
+                <b>{sky.ascendant!.symbol} {sky.ascendant!.degree}°{pad2(sky.ascendant!.minutes)}′{pad2(sky.ascendant!.seconds)}″ {sky.ascendant!.sign}</b>
+              </div>
+              <div style={{ fontSize: 13, whiteSpace: "nowrap" }}>
+                <span style={{ color: "#9fe6ff", fontWeight: 700 }}>Midheaven</span>{" "}
+                <b>{sky.midheaven!.symbol} {sky.midheaven!.degree}°{pad2(sky.midheaven!.minutes)}′{pad2(sky.midheaven!.seconds)}″ {sky.midheaven!.sign}</b>
+              </div>
             </div>
           ) : (
-            <div style={{ color: "#ffd27a" }}>No rising sign yet: it needs where you are standing.</div>
+            <div style={{ color: "#ffd27a", marginTop: 8 }}>No rising sign yet: it needs where you are standing.</div>
           )}
 
-          <div data-testid="zodiac-bodies" style={{ marginTop: 6, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 8px", fontSize: 11 }}>
+          <div style={{ ...sectionLabel, marginTop: 16 }}>Planets now</div>
+          <div data-testid="zodiac-bodies" style={list}>
             {sky.bodies.map((b) => {
               const p = b.position;
               const natalHouse = sky.transitNatalHouse[b.id];
               return (
-                <div key={b.id} style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  <span style={{ color: "#ffe9b0" }}>{b.symbol}</span> {b.name}{" "}
-                  <b>{p.degree}°{pad2(p.minutes)}′</b> {p.symbol}{b.retrograde ? <span style={{ color: "#ff9a9a" }}> ℞</span> : null}
-                  {natalHouse ? <span style={{ color: "#7aa6d6" }}> H{natalHouse}</span> : null}
+                <div key={b.id} style={rowStyle}>
+                  <span style={{ color: "#ffe9b0", width: 16, textAlign: "center" }}>{b.symbol}</span>
+                  <span style={{ color: "#c7dcf7" }}>{b.name}</span>
+                  <span style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>
+                    <b>{p.degree}°{pad2(p.minutes)}′</b> <span style={signText}>{p.symbol} {p.sign}</span>
+                  </span>
+                  {b.retrograde ? <span style={{ color: "#ff9a9a" }}>℞</span> : null}
+                  {natalHouse ? <span style={{ ...houseText, marginLeft: 0, paddingLeft: 0, width: 26, textAlign: "right" }}>H{natalHouse}</span> : null}
                 </div>
               );
             })}
           </div>
 
           {natal ? (
-            <div data-testid="zodiac-natal" style={{ marginTop: 10, borderTop: "1px solid rgba(103,232,249,0.18)", paddingTop: 8 }}>
-              <div style={{ color: "#67e8f9", fontWeight: 700, letterSpacing: "0.1em", fontSize: 10 }}>
-                NATAL CHART{natal.settings.name ? ` · ${natal.settings.name.toUpperCase()}` : ""}
+            <div data-testid="zodiac-natal" style={{ marginTop: 20 }}>
+              <div style={sectionLabel}>
+                Natal chart{natal.settings.name ? ` · ${natal.settings.name}` : ""}
               </div>
-              <div style={{ color: "#9fc8ff", marginTop: 2 }}>
+              <div style={{ color: "#c7dcf7", marginTop: 7 }}>
                 {natal.settings.date} {natal.settings.time} · {natal.settings.place}
               </div>
-              <div style={{ color: "#7aa6d6", fontSize: 11 }}>
+              <div style={{ color: "#8fb4dd", fontSize: 12, marginTop: 2 }}>
                 Birth instant {utc(natal.at.getTime())} · {natal.houses.system} houses
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
-                <div><b style={{ color: "#ffd27a" }}>Birth rising</b> {toSignPosition(natal.angles.ascendant).symbol} {formatLongitude(natal.angles.ascendant, true)}</div>
-                <div><b style={{ color: "#9fe6ff" }}>MC</b> {toSignPosition(natal.angles.midheaven).symbol} {formatLongitude(natal.angles.midheaven)}</div>
+              <div style={{ display: "grid", gap: 5, marginTop: 8 }}>
+                <div style={{ fontSize: 14, whiteSpace: "nowrap" }}>
+                  <span style={{ color: "#ffd27a", fontWeight: 700 }}>Birth rising</span>{" "}
+                  <b>{toSignPosition(natal.angles.ascendant).symbol} {formatLongitude(natal.angles.ascendant, true)}</b>
+                </div>
+                <div style={{ fontSize: 13, whiteSpace: "nowrap" }}>
+                  <span style={{ color: "#9fe6ff", fontWeight: 700 }}>Midheaven</span>{" "}
+                  <b>{toSignPosition(natal.angles.midheaven).symbol} {formatLongitude(natal.angles.midheaven)}</b>
+                </div>
               </div>
-              <div style={{ color: "#9fc8ff", marginTop: 6, fontSize: 11 }}>Birth sky</div>
-              <div data-testid="zodiac-natal-bodies" style={{ marginTop: 2, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 8px", fontSize: 11 }}>
+              <div style={{ ...sectionLabel, marginTop: 16 }}>Birth sky</div>
+              <div data-testid="zodiac-natal-bodies" style={list}>
                 {natal.bodies.map((b) => {
                   const p = b.position;
                   return (
-                    <div key={b.id} style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      <span style={{ color: "#ffe9b0" }}>{b.symbol}</span> {b.name}{" "}
-                      <b>{p.degree}°{pad2(p.minutes)}′</b> {p.symbol}{b.retrograde ? <span style={{ color: "#ff9a9a" }}> ℞</span> : null}
-                      <span style={{ color: "#7aa6d6" }}> H{natal.houseOfBody[b.id]}</span>
+                    <div key={b.id} style={rowStyle}>
+                      <span style={{ color: "#ffe9b0", width: 16, textAlign: "center" }}>{b.symbol}</span>
+                      <span style={{ color: "#c7dcf7" }}>{b.name}</span>
+                      <span style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>
+                        <b>{p.degree}°{pad2(p.minutes)}′</b> <span style={signText}>{p.symbol} {p.sign}</span>
+                      </span>
+                      {b.retrograde ? <span style={{ color: "#ff9a9a" }}>℞</span> : null}
+                      <span style={{ ...houseText, marginLeft: 0, paddingLeft: 0, width: 26, textAlign: "right" }}>H{natal.houseOfBody[b.id]}</span>
                     </div>
                   );
                 })}
               </div>
-              <div style={{ color: "#9fc8ff", marginTop: 6, fontSize: 11 }}>
-                House cusps ({natal.houses.system}{natal.houses.note ? ` — ${natal.houses.note}` : ""})
-              </div>
-              <div data-testid="zodiac-natal-houses" style={{ marginTop: 2, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1px 8px", fontSize: 11 }}>
-                {natal.houses.cusps.map((c, i) => (
-                  <div key={i} style={{ whiteSpace: "nowrap" }}>
-                    <span style={{ color: "#7aa6d6" }}>{i + 1}</span> {dm(c)} {toSignPosition(c).symbol}
+
+              <button type="button" onClick={() => setDetail((d) => !d)} aria-expanded={detail} style={linkBtn}>
+                {detail ? "Hide house cusps and transits" : "Show house cusps and transits"}
+              </button>
+
+              {detail ? (
+                <>
+                  <div style={{ ...sectionLabel, marginTop: 14 }}>
+                    House cusps · {natal.houses.system}{natal.houses.note ? ` — ${natal.houses.note}` : ""}
                   </div>
-                ))}
-              </div>
-              <div style={{ color: "#9fc8ff", marginTop: 6, fontSize: 11 }}>Live transits to natal</div>
-              <div data-testid="zodiac-transits">
-                {sky.aspects.slice(0, 8).map((a) => (
-                  <div key={`${a.transit}-${a.natal}-${a.type}`} style={{ color: "#cfe8ff", fontSize: 11 }}>
-                    {BODY_META[a.transit as BodyId].symbol} {a.transit} {a.type} natal {BODY_META[a.natal as BodyId].symbol} {a.natal} · {Math.floor(a.orb)}°{pad2(Math.floor((a.orb % 1) * 60))}′ {a.applying ? "applying" : "separating"}
+                  <div data-testid="zodiac-natal-houses" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 14, rowGap: 5, marginTop: 8, fontSize: 12.5, lineHeight: 1.5 }}>
+                    {natal.houses.cusps.map((c, i) => {
+                      const p = toSignPosition(c);
+                      return (
+                        <div key={i} style={{ whiteSpace: "nowrap" }}>
+                          <span style={{ color: "#7aa6d6", display: "inline-block", width: 20 }}>{i + 1}</span>
+                          <b>{dm(c)}</b> <span style={signText}>{p.symbol} {p.sign}</span>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
-                {sky.aspects.length === 0 ? <div style={{ color: "#7aa6d6", fontSize: 11 }}>No close transits to the natal chart right now.</div> : null}
-              </div>
+                  <div style={{ ...sectionLabel, marginTop: 16 }}>Live transits to natal</div>
+                  <div data-testid="zodiac-transits" style={list}>
+                    {sky.aspects.slice(0, 8).map((a) => (
+                      <div key={`${a.transit}-${a.natal}-${a.type}`} style={{ color: "#cfe8ff", lineHeight: 1.5 }}>
+                        {BODY_META[a.transit as BodyId].symbol} {cap(a.transit)} {a.type} natal {BODY_META[a.natal as BodyId].symbol} {cap(a.natal)} ·{" "}
+                        {Math.floor(a.orb)}°{pad2(Math.floor((a.orb % 1) * 60))}′ {a.applying ? "applying" : "separating"}
+                      </div>
+                    ))}
+                    {sky.aspects.length === 0 ? <div style={{ color: "#7aa6d6" }}>No close transits to the natal chart right now.</div> : null}
+                  </div>
+                </>
+              ) : null}
             </div>
           ) : (
-            <div style={{ marginTop: 8, color: "#7aa6d6" }}>No birth data yet, so no natal chart. Add it under ⋯.</div>
+            <div style={{ marginTop: 16, color: "#7aa6d6" }}>No birth data yet, so no natal chart. Add it under ⋯.</div>
           )}
 
           {more ? (
-            <div>
-              <div data-testid="zodiac-clock" style={{ color: "#9fc8ff", display: "flex", justifyContent: "space-between", marginTop: 6, gap: 8 }}>
+            <div style={{ marginTop: 16 }}>
+              <div data-testid="zodiac-clock" style={{ color: "#9fc8ff", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", fontSize: 12 }}>
                 <span>{utc(sky.at)}</span>
                 <span style={{ textAlign: "right" }}>{sky.observer ? `${sky.observer.label} · ${sky.observer.latitude.toFixed(2)}°, ${sky.observer.longitude.toFixed(2)}°` : "no place set"}</span>
               </div>
               {sky.houses ? (
-                <div style={{ marginTop: 4, color: "#7aa6d6", fontSize: 11 }}>
+                <div style={{ marginTop: 6, color: "#7aa6d6", fontSize: 12 }}>
                   Live houses: {sky.houses.system}{sky.houses.note ? ` — ${sky.houses.note}` : ""} · 2nd {dm(sky.houses.cusps[1])} {toSignPosition(sky.houses.cusps[1]).symbol} · 3rd {dm(sky.houses.cusps[2])} {toSignPosition(sky.houses.cusps[2]).symbol}
                 </div>
               ) : null}
-              <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
                 <button type="button" style={btn()} onClick={() => setForm(form === "place" ? null : "place")}>{sky.observer ? "Change place" : "Set place"}</button>
                 <button type="button" style={btn()} onClick={() => setForm(form === "birth" ? null : "birth")}>{natal ? "Edit birth data" : "Add birth data"}</button>
               </div>
               {form === "place" ? <PlaceForm onDone={() => setForm(null)} /> : null}
               {form === "birth" ? <BirthForm onDone={() => setForm(null)} /> : null}
-              <div style={{ marginTop: 8, color: "#5f86b3", fontSize: 10 }}>
+              <div style={{ marginTop: 12, color: "#5f86b3", fontSize: 11 }}>
                 Real apparent positions, true local sidereal time · within 1′ of JPL Horizons · refreshes every 10 s
               </div>
             </div>

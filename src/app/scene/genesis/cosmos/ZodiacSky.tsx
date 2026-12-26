@@ -20,7 +20,7 @@ import {
 } from "three";
 import type { LiveSky } from "../../../../core/astro/liveSky";
 import { useLiveSky } from "../../../../core/astro/useLiveSky";
-import { toSignPosition, type BodyId } from "../../../../core/astro/ephemeris";
+import { type BodyId } from "../../../../core/astro/ephemeris";
 import { zodiacConstellations } from "../../../../core/astro/constellations";
 import { ZODIAC_SIGNS } from "../engines/ZodiacObservatory";
 import { setZodiacFocus } from "./zodiacFocus";
@@ -67,11 +67,12 @@ function segments(pairs: Array<[number, number, number]>, color: Color | ((i: nu
 }
 
 const label = (hue: number, size: number): React.CSSProperties => ({
-  color: `hsl(${hue}, 70%, 78%)`,
+  color: `hsl(${hue}, 74%, 80%)`,
   fontSize: size,
   fontWeight: 600,
-  letterSpacing: "0.08em",
-  textShadow: `0 0 8px hsl(${hue}, 80%, 45%), 0 0 2px #000`,
+  letterSpacing: "0.06em",
+  // A dark halo, not a box: the text stays readable over the star field.
+  textShadow: `0 0 4px #02040f, 0 0 8px #02040f, 0 0 10px hsl(${hue}, 80%, 40%)`,
   whiteSpace: "nowrap",
   fontFamily: "system-ui, sans-serif",
   textAlign: "center",
@@ -80,7 +81,7 @@ const label = (hue: number, size: number): React.CSSProperties => ({
 
 /* ─────────────────────────── the ring ─────────────────────────── */
 
-const SignRing = memo(function SignRing({ lean }: { lean: boolean }) {
+const SignRing = memo(function SignRing() {
   const geo = useMemo(() => {
     const pairs: Array<[number, number, number]> = [];
     const colors: Color[] = [];
@@ -106,14 +107,17 @@ const SignRing = memo(function SignRing({ lean }: { lean: boolean }) {
         <lineBasicMaterial vertexColors transparent opacity={0.75} blending={AdditiveBlending} depthWrite={false} />
       </lineSegments>
       {ZODIAC_SIGNS.map((sign, i) => {
-        const p = ecl(SKY.ring + 5.5, i * 30 + 15);
+        // Outside the ring, one label per sign: the symbol with its full name directly beneath it.
+        // The name stays whole and readable (11 px) and no two sign labels can touch. Always
+        // shown, also in the lean phone sky, so the wheel can be read without knowing the glyphs.
+        const p = ecl(SKY.ring + 10, i * 30 + 15);
         const hue = ELEMENT_HUE[sign.element];
         return (
           <group key={sign.name} position={p}>
             <Html center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[5, 0]}>
-              <div style={label(hue, 11)}>
-                <div style={{ fontSize: 17, lineHeight: 1 }}>{sign.symbol}</div>
-                {!lean && <div style={{ fontSize: 8, opacity: 0.85 }}>{sign.name.toUpperCase()}</div>}
+              <div style={{ ...label(hue, 11), letterSpacing: 0, lineHeight: 1.05 }}>
+                <div style={{ fontSize: 15, lineHeight: 1, marginBottom: 2 }}>{sign.symbol}</div>
+                <div style={{ fontSize: 11, lineHeight: 1 }}>{sign.name}</div>
               </div>
             </Html>
           </group>
@@ -189,7 +193,7 @@ const Earth = memo(function Earth({ sky }: { sky: LiveSky }) {
 
 /* ─────────────────────────── bodies at true longitude ─────────────────────────── */
 
-const Bodies = memo(function Bodies({ sky }: { sky: LiveSky }) {
+const Bodies = memo(function Bodies({ sky, wide }: { sky: LiveSky; wide: boolean }) {
   return (
     <group>
       {sky.bodies.map((b) => {
@@ -199,30 +203,32 @@ const Bodies = memo(function Bodies({ sky }: { sky: LiveSky }) {
         const here = ecl(r, b.longitude, b.latitude);
         const onRing = ecl(SKY.ring, b.longitude);
         const spoke = segments([ecl(r + 0.8, b.longitude), onRing], color);
-        const sp = toSignPosition(b.longitude);
         return (
           <group key={b.id}>
             <lineSegments geometry={spoke}>
               <lineBasicMaterial vertexColors transparent opacity={0.28} blending={AdditiveBlending} depthWrite={false} />
             </lineSegments>
             <mesh position={onRing}>
-              <sphereGeometry args={[0.55, 8, 8]} />
+              <sphereGeometry args={[wide ? 0.55 : 0.8, 8, 8]} />
               <meshBasicMaterial color={color} />
             </mesh>
             <group position={here}>
               <mesh>
-                <sphereGeometry args={[BODY_SIZE[b.id], 14, 14]} />
+                <sphereGeometry args={[BODY_SIZE[b.id] * (wide ? 1 : 1.25), 14, 14]} />
                 <meshBasicMaterial color={color} />
               </mesh>
               <mesh>
                 <sphereGeometry args={[BODY_SIZE[b.id] * 2.1, 10, 10]} />
                 <meshBasicMaterial color={color} transparent opacity={0.14} blending={AdditiveBlending} depthWrite={false} />
               </mesh>
-              <Html position={ecl(BODY_SIZE[b.id] + 2.8, b.longitude)} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[6, 0]}>
-                <div style={label(hue, 10)}>
-                  {b.symbol} {sp.degree}°{String(sp.minutes).padStart(2, "0")}′{b.retrograde ? " ℞" : ""}
-                </div>
-              </Html>
+              {/* Phone: the coloured orb and its ring marker carry the true position; the glyph text
+                  would crowd the sign names, and the dock list below names every body and degree.
+                  Desktop: the glyph label is kept beside its orb. */}
+              {wide ? (
+                <Html center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[6, 0]}>
+                  <div style={{ ...label(hue, 14), fontWeight: 700, letterSpacing: 0 }}>{b.symbol}</div>
+                </Html>
+              ) : null}
             </group>
           </group>
         );
@@ -233,7 +239,7 @@ const Bodies = memo(function Bodies({ sky }: { sky: LiveSky }) {
 
 /* ─────────────────────────── angles on the ring ─────────────────────────── */
 
-const Angles = memo(function Angles({ sky }: { sky: LiveSky }) {
+const Angles = memo(function Angles({ sky, wide }: { sky: LiveSky; wide: boolean }) {
   if (!sky.angles) return null;
   const marks: Array<{ key: string; lon: number; text: string }> = [
     { key: "asc", lon: sky.angles.ascendant, text: "ASC" },
@@ -258,11 +264,11 @@ const Angles = memo(function Angles({ sky }: { sky: LiveSky }) {
             <octahedronGeometry args={[1.1, 0]} />
             <meshBasicMaterial color={m.key === "asc" ? "#ffd27a" : "#ffffff"} />
           </mesh>
-          <Html position={ecl(-5.5, m.lon)} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[7, 0]}>
-            <div style={{ ...label(m.key === "asc" ? 42 : 200, 10), fontWeight: 800 }}>
-              {m.text}{m.key === "asc" || m.key === "mc" ? ` ${toSignPosition(m.lon).symbol}${toSignPosition(m.lon).degree}°${String(toSignPosition(m.lon).minutes).padStart(2, "0")}′` : ""}
-            </div>
-          </Html>
+          {wide ? (
+            <Html position={ecl(-7, m.lon)} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[7, 0]}>
+              <div style={{ ...label(m.key === "asc" ? 42 : 200, 10), fontWeight: 800 }}>{m.text}</div>
+            </Html>
+          ) : null}
         </group>
       ))}
     </group>
@@ -272,6 +278,8 @@ const Angles = memo(function Angles({ sky }: { sky: LiveSky }) {
 /* ─────────────────────────── constellations ─────────────────────────── */
 
 const Constellations = memo(function Constellations({ at, lean }: { at: number; lean: boolean }) {
+  // Star names are desktop detail only; on a phone they would sit on the sign names.
+  const wide = typeof window !== "undefined" && window.innerWidth >= 720;
   // Recompute at most once an hour: precession moves a star by well under an arcsecond in that time.
   const hour = Math.floor(at / 3600_000);
   const shapes = useMemo(() => zodiacConstellations(new Date(hour * 3600_000)), [hour]);
@@ -318,14 +326,16 @@ const Constellations = memo(function Constellations({ at, lean }: { at: number; 
         <sphereGeometry args={[1, 6, 6]} />
         <meshBasicMaterial transparent opacity={0.95} blending={AdditiveBlending} depthWrite={false} />
       </instancedMesh>
-      {shapes.map((c) => {
+      {/* Constellation names are desktop detail: on a phone they sit on the sign names.
+          The star figures and stars themselves stay at their true places. */}
+      {wide && shapes.map((c) => {
         // Ophiuchus' figure stands 14° north of the ecliptic and its label would land on top of Earth when seen from
         // above; keep every name near the ring plane (the figure itself stays at its true latitude).
         const p = ecl(SKY.shell + 3, c.centerLon, Math.max(-9, Math.min(9, c.centerLat)));
         return (
           <group key={c.id} position={p}>
             <Html center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[4, 0]}>
-              <div style={{ ...label(c.id === "Oph" ? 165 : 262, 10), opacity: 0.92 }}>
+              <div style={{ ...label(c.id === "Oph" ? 165 : 262, 9), opacity: 0.72, letterSpacing: "0.04em" }}>
                 {c.name.toUpperCase()}
                 {c.id === "Oph" ? <div style={{ fontSize: 7, opacity: 0.8 }}>THE 13TH</div> : null}
               </div>
@@ -333,7 +343,7 @@ const Constellations = memo(function Constellations({ at, lean }: { at: number; 
           </group>
         );
       })}
-      {!lean && stars.filter((s) => s.name && s.mag <= 1.45).map((s) => (
+      {!lean && wide && stars.filter((s) => s.name && s.mag <= 1.45).map((s) => (
         <group key={s.name} position={ecl(SKY.shell, s.lon, s.lat)}>
           <Html position={[0, -1.6, 0]} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[3, 0]}>
             <div style={{ ...label(215, 8), opacity: 0.8, letterSpacing: "0.04em" }}>{s.name}</div>
@@ -373,6 +383,7 @@ function FocusProbe({ backdrop }: { backdrop: React.RefObject<Group | null> }) {
 export default function ZodiacSky({ lean = false }: { lean?: boolean }) {
   const sky = useLiveSky();
   const backdrop = useRef<Group>(null);
+  const wide = typeof window !== "undefined" && window.innerWidth >= 720;
   return (
     <group position={[ZODIAC_CENTER.x, ZODIAC_CENTER.y, ZODIAC_CENTER.z]} name="zodiac-sky">
       <FocusProbe backdrop={backdrop} />
@@ -384,14 +395,16 @@ export default function ZodiacSky({ lean = false }: { lean?: boolean }) {
           <meshBasicMaterial color="#04061a" side={BackSide} transparent opacity={0.97} depthWrite={false} />
         </mesh>
       </group>
-      <SignRing lean={lean} />
+      <SignRing />
       <Constellations at={sky.at} lean={lean} />
       <Earth sky={sky} />
-      <Bodies sky={sky} />
-      <Angles sky={sky} />
-      <Html position={[0, SKY.shell + 14, 0]} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[8, 0]}>
-        <div style={{ ...label(200, 11), letterSpacing: "0.28em" }}>✦ ZODIAC ✦</div>
-      </Html>
+      <Bodies sky={sky} wide={wide} />
+      <Angles sky={sky} wide={wide} />
+      {wide ? (
+        <Html position={[0, SKY.shell + 14, 0]} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[8, 0]}>
+          <div style={{ ...label(200, 11), letterSpacing: "0.28em" }}>✦ ZODIAC ✦</div>
+        </Html>
+      ) : null}
     </group>
   );
 }

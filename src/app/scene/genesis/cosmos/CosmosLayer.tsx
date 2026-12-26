@@ -774,8 +774,8 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         </mesh>
         <CosmosObjectsLayer />
         {/* The zodiac is part of what LÉLU shows even on a phone: a lean build of it
-            (no star names, no sign names) so the ring, constellations and true
-            positions are never dropped by the phone budget. */}
+            (no star names; sign names stay, next to their symbols) so the ring,
+            constellations and true positions are never dropped by the phone budget. */}
         <ZodiacSky lean />
       </group>
     );
