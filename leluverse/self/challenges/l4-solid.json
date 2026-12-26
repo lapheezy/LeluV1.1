@@ -1,0 +1,46 @@
+{
+  "id": "l4-solid",
+  "level": 4,
+  "title": "The Core and the sun are solid",
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "budget": {
+    "turns": 43,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 1,
+  "objective": "Make the engine's collision check count in the real scene.\n1) src/app/scene/genesis/cosmos/MotionBody.tsx: new optional prop `radius?: number`. When it is given, the same effect that registers the body also calls store.engine.setRadius(id, radius), after store.body(id, home).\n2) src/app/scene/genesis/cosmos/CosmosLayer.tsx: every MotionBody with id \"core\" gets radius={2}, every one with id \"solar-system\" gets radius={4} (its sun). The zodiac gets none: it is a wide ring that things may fly through.\n3) src/core/cosmos/motion/motionForm.ts: when state.touching is set, describeMotion says \"Stopped at the solar system\", or \"the LÉLU Core\", or \"the zodiac\" (ids solar-system, core, zodiac), and for any other id its id; nothing else in that sentence.",
+  "initialState": "The engine can stop a body at another one, but no body in the scene has a radius.",
+  "expectedOutcome": "Send the Core at the sun with light speed: it stops at the sun and the panel says so.",
+  "constraints": [
+    "Change only what is named.",
+    "Your test file uses node:test and node:assert/strict; `mount` from ./support/fiberStage draws a scene."
+  ],
+  "needs": [
+    "l3-sweep",
+    "l4-turning"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/core/cosmos/motion/motionForm.ts",
+    "tests/motion-solid.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "src/core/cosmos/motion/motionForm.ts",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx"
+  ],
+  "regression": [
+    "tests/motion-body.test.tsx",
+    "tests/motion-form.test.tsx",
+    "tests/motion-turning.test.tsx",
+    "tests/motion-sweep.test.ts"
+  ],
+  "acceptance": "l4-solid.tsx"
+}

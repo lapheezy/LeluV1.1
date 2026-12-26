@@ -1,0 +1,45 @@
+{
+  "id": "l2-discovery",
+  "level": 2,
+  "title": "Regions once found stay found",
+  "priority": 2,
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "budget": {
+    "turns": 43,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "objective": "1) src/core/cosmos/space/Discovery.ts, pure except for the storage it is given. Export:\n- interface Found { id: string; name: string; kind: SectorKind; at: number; by: string }\n- const DISCOVERY_KEY = \"lelu.cosmos.regions.v1\"\n- class Discovery, constructor({ storage, now }) with the KeyValue interface of ../motion/MotionStore and now in milliseconds:\n  - visit(from: Vec3 | null, to: Vec3, by: string): Found[]. Uses sectorPath(from, to), or only the sector of `to` when from is null. Every sector on the way that is not known yet is remembered with its name, kind, the time and who found it, and returned in the order of the way. So nothing is skipped, however fast something travels. Saves as JSON (a list) and tells the subscribers only when something new was found.\n  - list(): Found[], newest first (a copy), has(id: string): boolean, subscribe(listener) returning the function that unsubscribes.\n  - The constructor reads the storage. Storage that is null, throws, or holds anything that is not a list of proper Found entries never throws out of any method; broken entries are left out, the good ones kept. At most the 1000 newest are saved.\n- discovery(): the shared instance, made on first use with window.localStorage when there is one and Date.now, in try/catch.\n2) src/app/scene/genesis/cosmos/RegionTracker.tsx, default export RegionTracker({ store = motionStore(), regions = discovery() }), draws nothing. In useFrame it looks at the camera (by \"you\") and at every body of store.engine.list() (by its id). When one is in another sector than in the last frame (compare sectorKeyAt), or is seen for the first time, it calls regions.visit(last position or null, position, by). No React state.\n3) Mount <RegionTracker /> in CosmosLayer.tsx once in the lean and once in the full scene.",
+  "initialState": "Sectors.ts knows every region; nobody remembers which ones were reached.",
+  "expectedOutcome": "Every region that a person or a travelling body crossed is remembered, also after a restart.",
+  "constraints": [
+    "Remember the last position of each traveller in a useRef(new Map()).",
+    "Your test file uses node:test and node:assert/strict; `mount` from ./support/fiberStage draws a scene."
+  ],
+  "needs": [
+    "l2-expanse"
+  ],
+  "mayUse": [
+    "storage"
+  ],
+  "writes": [
+    "src/core/cosmos/space/Discovery.ts",
+    "src/app/scene/genesis/cosmos/RegionTracker.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/cosmos-discovery.test.tsx"
+  ],
+  "startAt": [
+    "src/core/cosmos/space/Sectors.ts",
+    "src/core/cosmos/motion/MotionStore.ts"
+  ],
+  "regression": [
+    "tests/cosmos-sectors.test.ts",
+    "tests/motion-store.test.ts"
+  ],
+  "acceptance": "l2-discovery.tsx"
+}
