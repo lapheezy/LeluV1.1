@@ -48,3 +48,17 @@ labelled "Back to the workspace" while the immersive Cosmos is open; clicking it
 Code changes this round:
 - `src/core/interaction/geometry.ts`: outer arcs grow until every option clears the inner arc (no overlapping options on a phone).
 - `src/core/interaction/interaction.css`: arcs labels get a dark backing, the close button sits beside the caption, and the composer is hidden while the bottom dial is open.
+
+## Bottom dial labels read whole — clean build 0d3413d (2026-12-26 05:09Z)
+
+Stamp in the retaken dial shots: `LÉLU 0d3413d · main · production · built 2026-12-26 05:09Z` (clean checkout of main, no `+dirty`).
+
+- `item3-env-dial-no-overlap-390x844.png` and `item3-env-dial-no-overlap-360x780.png`: the 17 option names read whole,
+  no three dots. The bottom dial now reads: LÉLU CORE, Cosmos, Genesis, Universe, Browser, Work, Intelligence,
+  Talk to LÉLU, Workspace, Workspaces, Neural Map, OG, Library, Windows, Search, Scene, Settings.
+- `item3-dial-over-eagle-eye-card-*`: the top dial column, same build.
+- Measured at both sizes: no label has scrollWidth > clientWidth (cut: []); no label overlaps another label;
+  no two option centres closer than 52 px; caption clear of the close button; composer hidden while the bottom dial is open.
+- Nested rings also checked at both sizes with no cut label and no label overlap: Work (Engineering Studio reads
+  "Engineering"), Intelligence, Neural Map (V2 reads "V2 · Architecture"), Library, Windows, Search, Scene,
+  Settings, OG (reads Switch to OG, Inner Sky, System UI, Neural Map, LÉLU's Room, Dashboard Home, OG Universe).
