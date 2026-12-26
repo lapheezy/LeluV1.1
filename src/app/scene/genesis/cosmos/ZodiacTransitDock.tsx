@@ -251,7 +251,7 @@ export default function ZodiacTransitDock() {
             <div style={{ color: "#ffd27a" }}>No rising sign yet: it needs where you are standing.</div>
           )}
 
-          <div data-testid="zodiac-bodies" style={{ marginTop: 6, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 10px" }}>
+          <div data-testid="zodiac-bodies" style={{ marginTop: 6, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 8px", fontSize: 11 }}>
             {sky.bodies.map((b) => {
               const p = b.position;
               const natalHouse = sky.transitNatalHouse[b.id];
@@ -281,7 +281,7 @@ export default function ZodiacTransitDock() {
                 <div><b style={{ color: "#9fe6ff" }}>MC</b> {toSignPosition(natal.angles.midheaven).symbol} {formatLongitude(natal.angles.midheaven)}</div>
               </div>
               <div style={{ color: "#9fc8ff", marginTop: 6, fontSize: 11 }}>Birth sky</div>
-              <div data-testid="zodiac-natal-bodies" style={{ marginTop: 2, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 10px" }}>
+              <div data-testid="zodiac-natal-bodies" style={{ marginTop: 2, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 8px", fontSize: 11 }}>
                 {natal.bodies.map((b) => {
                   const p = b.position;
                   return (
