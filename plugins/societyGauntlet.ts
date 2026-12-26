@@ -692,7 +692,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const rest = (resting.get(key) ?? 0) - Date.now();
       // A few seconds for the better model are well spent.
       if (rest > 0 && rest < 20_000) break;
-      if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
+      if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 20_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
       const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? (lane.readerOnly ? TOOLS.changeByLine : TOOLS.change).filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : lane.readerOnly ? TOOLS.changeByLine : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane.spare ? 150_000 : 60_000 });
@@ -702,7 +702,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (/no usable text|replied 400/.test(error)) calls += 1;
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
       const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : 45_000;
-      resting.set(key, Date.now() + Math.max(1000, wait));
+      // The time named is one key's; another key may have room much sooner, and asking costs nothing.
+      resting.set(key, Date.now() + Math.max(1000, lane.spare || !m ? wait : Math.min(wait, 75_000)));
     }
     const next = Math.min(...lanes.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
     return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(300_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
