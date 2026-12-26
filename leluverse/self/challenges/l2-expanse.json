@@ -1,0 +1,45 @@
+{
+  "id": "l2-expanse",
+  "level": 2,
+  "title": "Draw the space around the traveller",
+  "kind": "code",
+  "objective": "Write src/app/scene/genesis/cosmos/Expanse.tsx, default export Expanse({ reach = 1 }), which makes the sectors from src/core/cosmos/space/Sectors visible and visitable.\n- It follows the camera (useThree). It only updates React state when the camera has entered another sector (compare sectorKeyAt in useFrame), never in every frame. It then shows sectorsAround(camera position, reach).\n- Every shown sector except those of kind \"void\" is a <group name={sector.id}> at sector.center, holding an object that looks different for each kind: \"nebula\" a cloud of points, \"cluster\" a group of bright stars, \"system\" a star with at least two planets, \"ruin\" broken blocks, \"gate\" a ring. Colour comes from sector.hue, size from sector.radius, details from sector.seed, so that a sector always looks the same. At most 12 objects and 2000 points per sector.\n- At sector.landmark a small glowing beacon named `landmark:${id}` marks the place to fly to.\n- Export visitSector(sector): it dispatches on window the CustomEvent \"cosmos-navigate\" with detail { pos, lookAt }: lookAt is the landmark, pos is 60 units away from it towards the origin side.\n- Sectors that are left are removed, and their geometries and materials freed (elements written in JSX are freed by React Three Fiber).\nThen mount <Expanse /> in CosmosLayer.tsx in the full (not lean) scene, and <Expanse reach={0} /> in the lean one.",
+  "initialState": "Sectors.ts can say what is where. Nothing draws it, and the Cosmos looks empty beyond its last object.",
+  "expectedOutcome": "Flying in any direction for any distance always finds new, repeatable places, at a constant cost.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Test files that mount scene components use tests/support/fiberStage.tsx (read it) and end in .test.tsx. Import project files in tests without an ending.",
+    "No <Html>, no Math.random; use a small seeded generator.",
+    "Do not rewrite existing files; change only the lines that must change."
+  ],
+  "needs": [
+    "l2-sectors"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/Expanse.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/cosmos-expanse.test.tsx"
+  ],
+  "startAt": [
+    "src/core/cosmos/space/Sectors.ts",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [
+    "tests/cosmos-sectors.test.ts"
+  ],
+  "acceptance": "l2-expanse.tsx",
+  "visual": [
+    "Each kind seen from its landmark",
+    "The same sector twice looks the same",
+    "The Cosmos at home unchanged"
+  ],
+  "budget": {
+    "turns": 24,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude"
+}

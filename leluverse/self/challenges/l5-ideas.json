@@ -1,0 +1,38 @@
+{
+  "id": "l5-ideas",
+  "level": 5,
+  "title": "Decide what the Cosmos needs next",
+  "kind": "proposal",
+  "objective": "Look at the Cosmos as it is now and propose three improvements of your own. Nobody has told you what they should be. Write docs/cosmos/proposals.json: { \"proposals\": [ ... three objects ... ] }, each with\n- \"id\": short, lower case, with hyphens\n- \"title\": at most 80 characters\n- \"now\": what the source does today, naming at least one real file with its full path from src/, and what is missing or weak about it\n- \"objective\": what exactly to build, precise enough for another engineer: file names, exported functions with their arguments and results, behaviour, limits (at least 400 characters)\n- \"outcome\": what a visitor will be able to see or do afterwards\n- \"why\": why this one, compared with the others\n- \"files\": the files to write, 2 to 5, under src/core/cosmos/, src/app/scene/genesis/cosmos/ or tests/, one of them a test\n- \"constraints\" and \"visual\": lists of short sentences\n- \"cost\": low, medium or high for the frame rate, with the reason\nAt least one must build on the motion system or on the sectors. None may repeat something that already exists.",
+  "initialState": "The motion system, the sectors and the living regions exist.",
+  "expectedOutcome": "Three ideas of her own that can be built as written.",
+  "capabilities": [
+    "repo.read"
+  ],
+  "constraints": [
+    "Read before you propose: every file you name must exist, except the ones you want to write.",
+    "Valid JSON, written with WRITE in one piece."
+  ],
+  "needs": [
+    "l4-bodies",
+    "l2-sectors"
+  ],
+  "writes": [
+    "docs/cosmos/proposals.json"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/core/cosmos/motion/MotionEngine.ts",
+    "src/core/cosmos/space/Sectors.ts",
+    "src/core/cosmos/CosmosLiveMap.ts"
+  ],
+  "regression": [],
+  "acceptance": "l5-ideas.ts",
+  "visual": [],
+  "budget": {
+    "turns": 14,
+    "minutes": 60,
+    "attempts": 3
+  },
+  "setBy": "Claude"
+}

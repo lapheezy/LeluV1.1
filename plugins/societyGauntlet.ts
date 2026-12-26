@@ -31,10 +31,11 @@ const SPEC_DIR = "leluverse/self/challenges";
 const SPARSE = ["/src/", "/tests/", "/plugins/", "/scripts/", "/docs/cosmos/", "/package.json", "/tsconfig*.json", "/vite.config.ts", "/server.ts", "/main.ts", "/index.html"];
 const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
 /** What fits one request on the smallest free lane (8,000 tokens, answer included). */
-const PROMPT_CHARS = 14_500;
-const ANSWER_TOKENS = 3_400;
+const PROMPT_CHARS = 12_500;
+/** A request is counted with its answer against 8,000 tokens a minute: whatever the question leaves, the answer may use. */
+const answerRoom = (chars: number): number => Math.max(1500, Math.min(6000, 7_700 - Math.ceil(chars / 3.3)));
 /** Source open at the same time. */
-const OPEN_CHARS = 7_200;
+const OPEN_CHARS = 6_000;
 const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
 
 interface Lane {
@@ -42,11 +43,13 @@ interface Lane {
   model: string;
   /** Only when everything before it rests for minutes: slow, and often refused. */
   spare?: boolean;
+  /** Its output limit per minute is too small to write code with. */
+  readerOnly?: boolean;
 }
 /** Best first. All of them cost nothing; one that is resting is skipped. */
 const LANES: readonly Lane[] = [
   { provider: "groq", model: "openai/gpt-oss-120b" },
-  { provider: "groq", model: "qwen/qwen3.8-27b" },
+  { provider: "groq", model: "qwen/qwen3.8-27b", readerOnly: true },
   { provider: "openrouter", model: "z-ai/glm-5.3:free", spare: true },
   { provider: "openrouter", model: "recursive/flint-v1.1:free", spare: true },
 ];
@@ -61,6 +64,8 @@ interface Desk {
   seen?: string[];
   /** Parts opened by the present answer. */
   fresh?: string[];
+  /** Answers in a row that were all deliberation and no text. */
+  empty?: number;
   /** Turns in a row that only looked. */
   idle?: number;
 }
@@ -175,6 +180,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         else if (keep && line.trim()) out.push(`    ${line.trim().slice(0, 200)}`);
       }
     }
+    // A file that does not even load fails without a reason in the report; the reason is in the comments.
+    if (/error: 'test failed'/.test(out.join(" "))) out.push(...output.split("\n").filter((l) => /^#\s.*(Error|ERROR|does not provide|Cannot find|Expected|Unexpected)/.test(l)).slice(0, 6).map((l) => `  ${l.slice(2, 240)}`));
     const text = out.join("\n") || output.trim().split("\n").filter((l) => /error|cannot find|unexpected|stopped after/i.test(l)).slice(0, 12).join("\n") || output.trim().slice(-900);
     return text.slice(0, 2400);
   }
@@ -367,12 +374,13 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       ctx.brief && phase !== "investigate" ? `The architect's brief:\n${ctx.brief.slice(0, 2600)}` : "",
       ctx.lessons.length ? `Learned before:\n${list(ctx.lessons.map((l) => l.slice(0, 180)))}` : "",
       `Changed so far: ${files.join(", ") || "nothing"}`,
+      spec.writes.some((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))) ? `Does not exist yet: ${spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))).join(", ")}` : "",
       desk.notes ? `Your notes:\n${desk.notes}` : "",
       desk.seen?.length ? `Files you opened, with what each defines (name:line):\n${outline(cwd, desk)}` : "",
       desk.history.length ? `What you did:\n${desk.history.slice(-8).join("\n")}` : "",
     ].filter(Boolean).join("\n\n");
     const last = desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "";
-    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}. Your next actions:`;
+    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down." : ""} Your next actions:`;
     const room = PROMPT_CHARS - system.length - fixed.length - last.length - end.length;
     const open = room > 900 ? view(cwd, desk, room) : "";
     return { system, prompt: `${fixed}${open ? `\n\n# Open files (the real source, exactly as it is now)\n${open}` : ""}${last}${end}` };
@@ -380,7 +388,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
 
   async function act(spec: ChallengeSpec, attempt: number, phase: ChallengePhase, desk: Desk, action: Action, signal: AbortSignal): Promise<{ did: string; result: string; done?: string }> {
     const cwd = work(spec.id, attempt);
-    const fail = (did: string, why: string) => ({ did: `${did}: refused`, result: `${did}: ${why}` });
+    const fail = (did: string, why: string) => ({ did: `${did}: refused (${why.slice(0, 90)}), nothing saved`, result: `${did}: ${why}` });
     if (action.kind === "note") {
       desk.notes = `${desk.notes}\n${action.text}`.trim().slice(-1400);
       return { did: "made a note", result: "" };
@@ -462,27 +470,30 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
     return { did: `${action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines` };
   }
 
-  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string }> {
+  async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean }> {
     if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
     const errors: string[] = [];
-    for (const lane of LANES) {
+    let calls = 0;
+    const lanes = LANES.filter((l) => phase !== "build" || !l.readerOnly);
+    for (const lane of lanes) {
       const key = `${lane.provider}:${lane.model}`;
       const rest = (resting.get(key) ?? 0) - Date.now();
       // A few seconds for the better model are well spent.
       if (rest > 0 && rest < 20_000) break;
-      if (rest > 0 || (lane.spare && LANES.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
+      if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt, model: lane.model, maxTokens: ANSWER_TOKENS, temperature: 0.2, reasoningEffort: phase === "build" ? "medium" : "low", timeoutMs: lane.spare ? 60_000 : 120_000 });
-      if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, calls: 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
+      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", timeoutMs: lane.spare ? 60_000 : 90_000 });
+      if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
+      if (/no usable text/.test(error)) calls += 1;
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
       const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text/.test(error) ? 1000 : lane.spare ? 600_000 : 45_000;
       resting.set(key, Date.now() + Math.max(1000, wait));
     }
-    const next = Math.min(...LANES.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
-    return { text: "", by: "", calls: 0, tokens: 0, waitMs: Math.max(2000, Math.min(6 * 3_600_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
+    const next = Math.min(...lanes.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
+    return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(6 * 3_600_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
 
   return {
@@ -535,6 +546,8 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
       const files = await changed(spec, attempt);
       const { system, prompt } = compose(spec, attempt, phase, desk, ctx, files);
       const answer = await ask(system, prompt, phase, desk.turn);
+      desk.empty = answer.text ? 0 : (desk.empty ?? 0) + answer.calls;
+      if (!answer.text && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
       if (!answer.text) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
       const actions = parseActions(answer.text);
       const did: string[] = [];
@@ -555,6 +568,7 @@ Write plain code after the action line, no \`\`\` fences. An answer holds about 
           break;
         }
       }
+      if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with APPEND, in smaller pieces.");
       desk.turn += 1;
       const looked = actions.every((a) => a.kind === "read" || a.kind === "search");
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
