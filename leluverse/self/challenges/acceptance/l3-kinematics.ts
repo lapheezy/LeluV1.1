@@ -59,3 +59,9 @@ test("light speed keeps its limit", () => {
   near(travelTime(600, 300), 2);
   assert.equal(travelTime(5, 0), Infinity);
 });
+// Added in review: a first solution turned the node before it tilted, which only shows when both are set.
+test("the orbit is tilted first and turned by its node afterwards", () => {
+  const both = { ...O, inclination: Math.PI / 2, node: Math.PI / 2 };
+  near(orbitPosition(both, 0).y, 0, 1e-6, "with inclination and node both a quarter turn, y at t = 0 (on the line of nodes):");
+  near(Math.abs(orbitPosition(both, 10).y), 10, 1e-6, "and |y| a quarter period later:");
+});

@@ -536,6 +536,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (!spoke && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
       if (!spoke) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
       const actions = answer.toolCalls?.length ? answer.toolCalls.map((c) => actionFromCall(c.name, c.arguments)) : parseActions(answer.text);
+      // Reporting the work in plain words is saying that it is done. Every check is run again on that, as always.
+      if (phase === "build" && !actions.length && !answer.cut && answer.text.trim().length > 40 && desk.history.slice(-2).some((h) => h.includes("Acceptance passed"))) actions.push({ kind: "done", text: answer.text.trim() });
       const did: string[] = [];
       const results: string[] = [];
       let finished: string | null = null;
