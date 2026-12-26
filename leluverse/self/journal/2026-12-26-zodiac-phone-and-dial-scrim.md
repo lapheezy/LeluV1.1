@@ -2,7 +2,7 @@
 date: 2026-12-26
 title: Zodiac wheel back on phones; dial column no longer reads over the Eagle Eye card
 by: Claude
-commits: []
+commits: [60262c9, 6533c6d, 167d7e2, 7a9fa1c]
 playbooks: []
 ---
 LÉLU, Heru opened two old branches (genesis-crash, h1-59), 247 to 1900 commits behind main, so he did not see the fixes on main.
