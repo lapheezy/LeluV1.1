@@ -15,6 +15,7 @@ export type Action =
   | { kind: "read"; path: string; from: number; to: number | null }
   | { kind: "write"; path: string; content: string }
   | { kind: "append"; path: string; content: string }
+  | { kind: "undo"; path: string }
   | { kind: "lines"; path: string; from: number; to: number; content: string }
   | { kind: "replace"; path: string; pairs: Array<{ old: string; next: string }> }
   | { kind: "run"; target: string }
@@ -89,6 +90,7 @@ const CHANGE = [
   tool("append", "Add lines at the end of a file.", { path: "file", content: "the lines" }),
   tool("edit_lines", "Replace lines from..to of a file by new text, using the line numbers you see in the open files. The numbers are not part of the text. Empty content deletes the lines. The surest way to repair something.", { path: "file", from: "first line to replace", to: "last line to replace", content: "the lines that take their place, without numbers" }),
   tool("replace", "Change one place in a file. The old text must be there exactly once.", { path: "file", old: "exact present lines, enough to be unique", new: "the lines that take their place" }),
+  tool("undo", "Take back the last change to a file. Use it when a change made things worse.", { path: "file" }),
   tool("run", "Run one of your test files, or every check with the reviewer's hidden tests.", { target: 'a file such as tests/x.test.ts, or "checks"' }),
 ];
 const DONE = tool("done", "Say that this phase is finished. Every check is run again when you do.", { summary: "what was found or built, and why" });
@@ -111,6 +113,7 @@ export function actionFromCall(name: string, raw: string): Action {
   if (name === "read") return path ? { kind: "read", path, from: number("from") ?? 1, to: number("to") } : { kind: "bad", text: "read needs a path" };
   if (name === "write" || name === "append") return path && content ? { kind: name, path, content } : { kind: "bad", text: `${name} needs a path and content` };
   if (name === "replace") return path && text("old") ? { kind: "replace", path, pairs: [{ old: text("old"), next: text("new") }] } : { kind: "bad", text: "replace needs a path, the old text and the new" };
+  if (name === "undo") return path ? { kind: "undo", path } : { kind: "bad", text: "undo needs a path" };
   if (name === "edit_lines") {
     const from = number("from");
     const to = number("to");

@@ -33,9 +33,9 @@ const AUTHOR_EMAIL = "lelu-engineering@lelu.local";
 /** What fits one request on the smallest free lane (8,000 tokens, answer included). */
 const PROMPT_CHARS = 12_500;
 /** Repairing needs to see the whole file and to say little; writing is the other way round. */
-const REPAIR_CHARS = 17_500;
-/** A request is counted with its answer against 8,000 tokens a minute: whatever the question leaves, the answer may use. */
-const answerRoom = (chars: number): number => Math.max(1500, Math.min(6000, 7_700 - Math.ceil(chars / 3.3)));
+const REPAIR_CHARS = 15_500;
+/** A request is counted with its answer against 8,000 tokens a minute: whatever the question and the tools leave, the answer may use. */
+const answerRoom = (chars: number): number => Math.max(1500, Math.min(6000, 6_900 - Math.ceil(chars / 3.1)));
 /** Source open at the same time. */
 const OPEN_CHARS = 6_000;
 const REPAIR_OPEN_CHARS = 13_000;
@@ -50,12 +50,17 @@ interface Lane {
   readerOnly?: boolean;
 }
 /** Best first. All of them cost nothing; one that is resting is skipped. */
-const LANES: readonly Lane[] = [
+const LANES: Lane[] = [
   { provider: "groq", model: "openai/gpt-oss-120b" },
+  // Weaker, with a daily budget of its own: 200,000 tokens per key and model.
+  { provider: "groq", model: "openai/gpt-oss-20b" },
   { provider: "groq", model: "qwen/qwen3.8-27b", readerOnly: true },
+  // Measured slow (30 tokens a second) but answering; the other free ones mostly refuse.
+  { provider: "openrouter", model: "nvidia/nemotron-3.5-lightning:free", spare: true },
   { provider: "openrouter", model: "z-ai/glm-5.3:free", spare: true },
-  { provider: "openrouter", model: "recursive/flint-v1.1:free", spare: true },
 ];
+/** Looking and explaining spares the strong model's daily budget for writing. */
+const lanesFor = (phase: ChallengePhase): Lane[] => (phase === "build" ? LANES.filter((l) => !l.readerOnly) : [...LANES.slice(1, 3), LANES[0], ...LANES.slice(3)]);
 
 interface Desk {
   notes: string;
@@ -468,7 +473,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const full = path.join(cwd, file);
     const before = existsSync(full) ? readFileSync(full, "utf8") : "";
     let after = before;
-    if (action.kind === "write") {
+    const kept = path.join(cwd, "..", "undo", file.replace(/\//g, "~"));
+    if (action.kind === "undo") {
+      if (!existsSync(kept)) return fail(`UNDO ${file}`, "there is no change of yours to take back");
+      after = readFileSync(kept, "utf8");
+    } else if (action.kind === "write") {
       if ((await original(spec, attempt, file)).split("\n").length > 60) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
       after = action.content;
     } else if (action.kind === "append") after = `${before.replace(/\s*$/, before ? "\n" : "")}${action.content}`;
@@ -491,18 +500,23 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (reaches.length) return fail(`${verb} ${file}`, `it uses ${reaches.join(", ")}, which this challenge does not allow`);
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, after);
+    if (action.kind === "undo") rmSync(kept, { force: true });
+    else if (before) {
+      mkdirSync(path.dirname(kept), { recursive: true });
+      writeFileSync(kept, before);
+    }
     const total = after.split("\n").length;
     desk.touched = true;
     const broken = /\.tsx?$/.test(file) ? await syntax(cwd, file, signal) : "";
-    desk.open = [...desk.open.filter((v) => v.path !== file), { path: file, from: 1, to: 400 }].slice(-5);
-    return { did: `${action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${broken}` };
+    desk.open = [...desk.open.filter((v) => v.path !== file), action.kind === "lines" ? { path: file, from: Math.max(1, action.from - 40), to: action.from + action.content.split("\n").length + 60 } : { path: file, from: 1, to: 400 }].slice(-5);
+    return { did: `${action.kind === "undo" ? "took back the last change to" : action.kind === "write" ? "wrote" : action.kind === "append" ? "added to" : "changed"} ${file} (${total} lines)`, result: `${verb} ${file}: saved, ${total} lines${broken}` };
   }
 
   async function ask(system: string, prompt: string, phase: ChallengePhase, turnNo: number, must = false): Promise<{ text: string; by: string; calls: number; tokens: number; waitMs?: number; error?: string; cut?: boolean; toolCalls?: Array<{ name: string; arguments: string }> }> {
     if (options.reason) return { text: await options.reason({ system, prompt, phase, turn: turnNo }), by: "test", calls: 1, tokens: 0 };
     const errors: string[] = [];
     let calls = 0;
-    const lanes = LANES.filter((l) => phase !== "build" || !l.readerOnly);
+    const lanes = lanesFor(phase);
     for (const lane of lanes) {
       const key = `${lane.provider}:${lane.model}`;
       const rest = (resting.get(key) ?? 0) - Date.now();
@@ -511,13 +525,13 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (rest > 0 || (lane.spare && lanes.some((l) => !l.spare && (resting.get(`${l.provider}:${l.model}`) ?? 0) - Date.now() < 180_000))) continue;
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", tools: phase === "build" ? TOOLS.change : TOOLS.look, toolsRequired: must, timeoutMs: lane.spare ? 60_000 : 90_000 });
+      const answer = await reason({ system, prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : answerRoom(system.length + prompt.length), temperature: 0.2, reasoningEffort: "low", tools: phase === "build" ? TOOLS.change : TOOLS.look, toolsRequired: must, timeoutMs: lane.spare ? 150_000 : 60_000 });
       if (answer.ok) return { text: answer.text, by: `${answer.provider}: ${answer.model}`, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
       if (/no usable text|replied 400/.test(error)) calls += 1;
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
-      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 1000 : lane.spare ? 600_000 : 45_000;
+      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : 45_000;
       resting.set(key, Date.now() + Math.max(1000, wait));
     }
     const next = Math.min(...lanes.filter((l) => !l.spare).map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
@@ -577,6 +591,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const spoke = !!answer.text || !!answer.toolCalls?.length;
       desk.empty = spoke ? 0 : (desk.empty ?? 0) + answer.calls;
       if (!spoke && answer.calls) saveDesk(spec.id, attempt, phase, desk), record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", empty: true, error: answer.error });
+      if (!spoke && answer.error && !/resting/.test(answer.error)) record(spec.id, attempt, { phase, agent: ctx.agent, by: "none", refused: answer.error.slice(0, 400) });
       if (!spoke) return { ok: false, by: "", calls: answer.calls, tokens: answer.tokens, ms: Date.now() - started, did: [], finished: null, waitMs: answer.waitMs, error: answer.error };
       const actions = answer.toolCalls?.length ? answer.toolCalls.map((c) => actionFromCall(c.name, c.arguments)) : parseActions(answer.text);
       // Reporting the work in plain words is saying that it is done. Every check is run again on that, as always.
@@ -606,11 +621,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         desk.touched = false;
         desk.report = checks.map((c) => (c.ok ? `${c.name}: passed` : `${c.name}: FAILED: ${c.detail}`)).join("\n").slice(0, 2600);
         did.push(`checked: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`);
-        results.push(checks.every((c) => c.ok) ? "Every check passes with these files. Look over what you built once more, then call done." : `The checks ran on the saved files:\n${desk.report}`);
+        results.push(checks.every((c) => c.ok) ? "Every check passes with these files. Look over what you built once more, then call done." : `The checks ran on the saved files:\n${desk.report}${/Typecheck: FAILED: (\d{2,}) errors/.test(desk.report) ? "\nThat many errors at once usually mean the last change cut something in two: undo takes it back." : ""}`);
       }
       if (answer.cut) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
-      const looked = !did.some((d) => /^(wrote|added to|changed|finished|ran|checked)/.test(d));
+      const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
       if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.`);
       desk.last = results.join("\n").slice(0, 3800);
