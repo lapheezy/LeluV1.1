@@ -194,6 +194,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       } else if (inside) {
         const key = /^ {2,}(\w+):/.exec(line)?.[1];
         if (/^\s*\.\.\.\s*$/.test(line)) inside = false;
+        // Where in her own files it broke. The hidden test itself is not named.
+        else if (/\/work\/src\/\S+:\d+:\d+\)?$/.test(line) && !keep) out.push(`  at ${line.trim()}`);
         // The values under "expected" and "actual" are often lists: they are the useful part.
         else if (key && /^(error|expected|actual)$/.test(key)) out.push(`  ${line.trim()}`), (keep = true);
         else if (key && /^(duration_ms|type|location|failureType|code|name|operator|stack|diff|generatedMessage)$/.test(key)) keep = false;
