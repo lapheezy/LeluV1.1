@@ -109,7 +109,7 @@ test("bad commands are refused and change nothing", () => {
     { mode: "orbit" }, { mode: "orbit", orbit: { ...O, eccentricity: 0.99 } }, { mode: "orbit", orbit: { ...O, period: 0 } }, { mode: "orbit", orbit: { ...O, semiMajor: -1 } }, { mode: "orbit", orbit: { ...O, phase: Infinity } },
     { mode: "cinematic", direction: at(1), multiplier: 1001 }, { mode: "warp" as never, direction: at(1), speed: 1 }, { mode: "lightspeed", direction: at(1) }, { mode: "highspeed", destination: at(1) },
   ];
-  for (const b of bad) { const r = e.command("a", b); assert.equal(r.ok, false, `accepted ${JSON.stringify(b)}`); assert.ok(r.reason.length > 5); }
+  for (const b of bad) { const r = e.command("a", b); assert.equal(r.ok, false, `accepted ${JSON.stringify(b)}${b.mode === "lightspeed" && b.beta === undefined ? " although it gives no beta" : ""}`); assert.ok(r.reason.length > 5); }
   for (const r of [e.command("nobody", { mode: "still" }), e.pause("nobody"), e.setTimeScale("a", -1), e.setTimeScale("a", NaN), e.setTimeScale("a", 101), e.restore({ version: 2 } as never), e.restore(null as never), e.restore({ version: 1, bodies: [{ id: "x" }] } as never)]) assert.equal(r.ok, false);
   assert.equal(JSON.stringify(e.snapshot()), before, "a refused command changed something");
   for (const dt of [NaN, -1, Infinity]) e.step(dt);
