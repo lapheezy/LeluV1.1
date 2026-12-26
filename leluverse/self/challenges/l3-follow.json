@@ -1,0 +1,42 @@
+{
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "setBy": "Claude",
+  "id": "l3-follow",
+  "level": 3,
+  "title": "A camera that travels along",
+  "objective": "Let the camera travel with a moving object.\n1) src/core/cosmos/motion/follow.ts, pure: followBody(id: string | null), followedBody(): string | null, and subscribeFollow(listener: () => void) returning the function that unsubscribes. Listeners hear only real changes.\n2) src/app/scene/genesis/cosmos/MotionFollow.tsx, default export MotionFollow({ store = motionStore() }), draws nothing (returns null). In every frame (useFrame(state, dt)) it calls store.tick(Date.now()). While a body is followed that store.engine.get(id) knows:\n- first the step the body made since the last frame is added to state.camera.position and to the target of the controls (state.controls as { target: Vector3; update?(): void } | null, there may be none), so that the object stands still in the picture at any speed;\n- then the rest of the way is closed smoothly: with miss = body position - controls.target, both the camera and the target move by miss * (1 - Math.exp(-4 * dt)). Without controls the camera only makes the first step. The distance and angle the person chose between camera and target never change.\n- When following starts, or changes to another body, there is no first step, only the smooth part. It calls claimCinematicCamera() from ../cameraOwnership once at that moment, so that the ambient camera rests.\n- Following an unknown body does nothing and does not throw. followBody(null) stops at once, where the camera is.\n3) Mount <MotionFollow /> in CosmosLayer.tsx once in the lean and once in the full scene.",
+  "initialState": "Objects can fly away, and the camera stays behind.",
+  "expectedOutcome": "Any moving object can be followed at any speed without shaking.",
+  "constraints": [
+    "Import project files in tests without an ending; scene tests end in .test.tsx and use tests/support/fiberStage.tsx.",
+    "Do not rewrite CosmosLayer.tsx; only add lines.",
+    "No new Vector3 in every frame: reuse them in refs."
+  ],
+  "needs": [
+    "l4-bodies"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/follow.ts",
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/motion-follow.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [
+    "tests/motion-body.test.tsx"
+  ],
+  "acceptance": "l3-follow.tsx",
+  "budget": {
+    "turns": 45,
+    "minutes": 90,
+    "attempts": 4
+  }
+}

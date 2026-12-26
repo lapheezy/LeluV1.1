@@ -1,0 +1,39 @@
+{
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "setBy": "Claude",
+  "id": "l6-recovery",
+  "level": 6,
+  "title": "Survive a damaged memory",
+  "objective": "A saved journey can be cut off while it is written, or one body in it can be damaged. Today MotionStore then starts empty and every object is back home. Make it lose as little as possible, in src/core/cosmos/motion/MotionStore.ts:\n- Export const MOTION_BACKUP_KEY = \"lelu.cosmos.motion.v1.last\". save() first copies the text that is under MOTION_KEY to the backup key, but only if that text can be restored; then it writes the new one.\n- When it starts and the text under MOTION_KEY is missing or cannot be read at all, it uses the backup.\n- When only some bodies in a text are damaged (not an object, no id, unknown mode, a position or home that is not three finite numbers), the healthy ones are restored and the damaged ones are left out.\n- Export a readonly property recovery: \"none\" | \"saved\" | \"backup\" | \"partial\", telling what happened at the start: nothing was stored or usable, all restored, the backup was used, or some bodies were left out (partial wins over backup).\nEverything else stays exactly as it is.",
+  "initialState": "One damaged character in the storage loses every journey.",
+  "expectedOutcome": "Journeys survive a cut write and a damaged body.",
+  "constraints": [
+    "Change the store; do not rewrite it.",
+    "No method may throw because of the storage."
+  ],
+  "needs": [
+    "l3-store"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/MotionStore.ts",
+    "tests/motion-recovery.test.ts"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/MotionStore.ts",
+    "src/core/cosmos/motion/MotionEngine.ts"
+  ],
+  "regression": [
+    "tests/motion-store.test.ts",
+    "tests/motion-engine.test.ts"
+  ],
+  "acceptance": "l6-recovery.ts",
+  "budget": {
+    "turns": 40,
+    "minutes": 90,
+    "attempts": 4
+  }
+}

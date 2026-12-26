@@ -1,0 +1,40 @@
+{
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "setBy": "Claude",
+  "id": "l6-sync",
+  "level": 6,
+  "title": "The same sky in two windows",
+  "objective": "Two open windows of the Cosmos share one storage, and today the last one to save silently overwrites the other. Keep them together, in src/core/cosmos/motion/MotionStore.ts:\n- adopt(text: string | null): boolean. The text is what another window saved under MOTION_KEY. It is taken over when it can be read and its savedAt is later than the last save or adoption of this store: the bodies get the states in it, moved forward from its savedAt to now() by the same rules as after a restart; bodies that only this window knows stay as they are; the subscribers are told; it returns true. Otherwise nothing changes and it returns false. Adopting does not save again, or two windows would answer each other for ever.\n- The regular save in tick (every 5 seconds) must not overwrite newer work: before it writes, it reads the stored text, and if that is later than this store's last save or adoption it adopts it instead of writing. A command always saves at once, as today, after adopting anything newer first, so that a command in one window never undoes a command given to another body in the other.\n- motionStore() listens to window's \"storage\" event and hands event.newValue to adopt when event.key is MOTION_KEY.\nEverything else stays exactly as it is.",
+  "initialState": "Two windows overwrite each other's journeys.",
+  "expectedOutcome": "A command in one window appears in the other.",
+  "constraints": [
+    "Change the store; do not rewrite it.",
+    "Two stores that share a storage and a clock are enough to test it."
+  ],
+  "needs": [
+    "l6-recovery"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/MotionStore.ts",
+    "tests/motion-sync.test.ts"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/MotionStore.ts",
+    "src/core/cosmos/motion/MotionEngine.ts"
+  ],
+  "regression": [
+    "tests/motion-store.test.ts",
+    "tests/motion-engine.test.ts",
+    "tests/motion-recovery.test.ts"
+  ],
+  "acceptance": "l6-sync.ts",
+  "budget": {
+    "turns": 45,
+    "minutes": 90,
+    "attempts": 4
+  }
+}
