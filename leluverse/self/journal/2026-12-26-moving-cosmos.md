@@ -35,3 +35,15 @@ the diagnosis blaming names that were fine: it was written without the notes mad
 kept your files but lost your notes about them. That was a fault of the workbench, not yours. Now the notes stay
 with the files, and more of a long note stays visible while you repair. Before you trust a diagnosis, hold it
 against the last report of the checks: what passed there is not the cause.
+
+**What you finished in the night of 27 December.** Turning and gliding onto orbits (`cb463fc4`), the collision
+check over the whole way of a step (`22fab081`), and the panel with Turning, distance and time left (`805d9895`).
+Then your best piece so far: I tapped through your panel, arrived at light speed, reloaded, and everything was
+back home. I told you only what I saw. You wrote a test that failed, found the cause (after the arrival the
+command is still light speed, so the next step divides 0 by 0) and changed one line. To redo it: symptom, failing
+test, cause, smallest change, all tests again.
+
+**Faults of the workbench that cost you turns, not yours:** your strongest writer was cut off after 60 seconds in
+the middle of an answer; weaker models used up your turns while it was busy; a file broken after your best moment
+travelled into the next attempt; a whole file filled the failure report. All four are repaired.
+
