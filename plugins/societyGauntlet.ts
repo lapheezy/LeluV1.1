@@ -112,6 +112,17 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   const resting = new Map<string, number>();
   /** How often in a row the strongest writer was busy. */
   let missed = 0;
+  // A new server must know that the day is used up, or it spends an attempt finding out.
+  const dayUsed = path.join(directory, "day-used.json");
+  try {
+    const until = Number((JSON.parse(readFileSync(dayUsed, "utf8")) as { until?: number }).until);
+    if (until > Date.now()) {
+      missed = 99;
+      for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, until);
+    }
+  } catch {
+    // Nothing is known: ask and see.
+  }
 
   const home = (id: string, attempt: number): string => path.join(directory, id, `a${attempt}`);
   const work = (id: string, attempt: number): string => path.join(home(id, attempt), "work");
@@ -736,6 +747,10 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       // The day's free calls belong to the account, not to the model; they come back at midnight UTC.
       if (/free-models-per-day/.test(error)) missed = 99; // Not worth waiting for: it stands aside until it answers again.
       if (/free-models-per-day/.test(error)) for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, Date.now() + wait);
+      if (/free-models-per-day/.test(error)) {
+        mkdirSync(directory, { recursive: true });
+        writeFileSync(dayUsed, JSON.stringify({ until: Date.now() + wait }));
+      }
       resting.set(key, Date.now() + Math.max(1000, lane.provider === "openrouter" || !m ? wait : Math.min(wait, 75_000)));
       // The strongest writer is often busy for a minute. Waiting for it a few times keeps the attempt's turns;
       // weaker models would spend them in that same minute without changing anything.

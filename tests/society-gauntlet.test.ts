@@ -262,3 +262,14 @@ test("the last attempts wait for the strongest model, and nothing else does", ()
   assert.equal(nextChallenge({ hard: all.hard }, true), undefined);
   assert.equal(nextChallenge({ one: record("one", 0, 1) }, true)?.id, "one", "the first attempt never waits");
 });
+
+test("a new server remembers that the strongest model's day is used up", () => {
+  const dir = storageDir();
+  made.push(dir);
+  const weakened = () => createSocietyGauntlet({ root: dir, directory: dir }).weakened?.();
+  assert.equal(weakened(), false);
+  writeFileSync(path.join(dir, "day-used.json"), JSON.stringify({ until: Date.now() + 60_000 }));
+  assert.equal(weakened(), true);
+  writeFileSync(path.join(dir, "day-used.json"), JSON.stringify({ until: Date.now() - 1 }));
+  assert.equal(weakened(), false);
+});
