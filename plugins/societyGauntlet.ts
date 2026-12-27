@@ -110,6 +110,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   const directory = path.resolve(options.directory);
   const reasoners = new Map<string, ReasonFn>();
   const resting = new Map<string, number>();
+  /** How often in a row the strongest writer was busy. */
+  let missed = 0;
 
   const home = (id: string, attempt: number): string => path.join(directory, id, `a${attempt}`);
   const work = (id: string, attempt: number): string => path.join(home(id, attempt), "work");
@@ -398,6 +400,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     let re: RegExp;
     try {
       re = new RegExp(pattern, "i");
+      // "| x" matches everything: then the words were meant as they stand.
+      if (re.test("")) throw new Error("matches nothing at all");
     } catch {
       re = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     }
@@ -703,21 +707,31 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     for (const lane of lanes) {
       const key = `${lane.provider}:${lane.model}`;
       const rest = (resting.get(key) ?? 0) - Date.now();
-      if (rest > 0) continue;
+      if (rest > 0) {
+        if (lane === BEST && phase === "build" && missed > 0 && missed <= 3) break;
+        continue;
+      }
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
       const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : Math.min(answerRoom(system.length + prompt.length), phase !== "build" ? 1500 : repair ? 2800 : 6000), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? (lane.readerOnly ? TOOLS.changeByLine : TOOLS.change).filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : lane.readerOnly ? TOOLS.changeByLine : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane.spare ? 150_000 : 60_000 });
+      if (answer.ok && lane === BEST) missed = 0;
       if (answer.ok) return { ...(errors.length ? { error: errors.join(" | ") } : {}), text: answer.text, by: `${answer.provider}: ${answer.model}`, lane: key, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
       errors.push(`${lane.model}: ${error.slice(0, 160)}`);
       if (/no usable text|replied 400/.test(error)) calls += 1;
       const m = /try again in\s+(?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(error);
-      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /free-models-per-day/.test(error) ? 86_460_000 - (Date.now() % 86_400_000) : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : lane === BEST ? 150_000 : 45_000;
+      const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /free-models-per-day/.test(error) ? 86_460_000 - (Date.now() % 86_400_000) : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : lane === BEST ? (missed < 3 ? 75_000 : 150_000) : 45_000;
       // The time named is one key's; another key may have room much sooner, and asking costs nothing.
       // The day's free calls belong to the account, not to the model; they come back at midnight UTC.
+      if (/free-models-per-day/.test(error)) missed = 99; // Not worth waiting for: it stands aside until it answers again.
       if (/free-models-per-day/.test(error)) for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, Date.now() + wait);
       resting.set(key, Date.now() + Math.max(1000, lane.provider === "openrouter" || !m ? wait : Math.min(wait, 75_000)));
+      // The strongest writer is often busy for a minute. Waiting for it a few times keeps the attempt's turns;
+      // weaker models would spend them in that same minute without changing anything.
+      if (lane === BEST && phase === "build" && !/free-models-per-day/.test(error) && (missed += 1) <= 3) break;
     }
+    const best = (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) - Date.now();
+    if (phase === "build" && missed > 0 && missed <= 3 && best > 0) return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(150_000, best)), error: errors.join(" | ") || "the strongest free model is resting" };
     const next = Math.min(...lanes.map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
     return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(300_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
