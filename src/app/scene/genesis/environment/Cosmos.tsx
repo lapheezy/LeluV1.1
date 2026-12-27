@@ -19,6 +19,7 @@ import { Group } from "three";
 
 import { useGenesisScene } from "../useGenesisScene";
 import AuroraCosmos from "./AuroraCosmos";
+import AroundCamera from "./AroundCamera";
 import CosmicBackdrop from "./CosmicBackdrop";
 
 export default function Cosmos() {
@@ -49,7 +50,9 @@ export default function Cosmos() {
   return (
     <group ref={universe} name="CosmicEnvironment" renderOrder={4}>
       {/* Deep-space backdrop: full-viewport procedural sky behind every layer. */}
-      <CosmicBackdrop />
+      <AroundCamera>
+        <CosmicBackdrop />
+      </AroundCamera>
 
       <AuroraCosmos />
     </group>

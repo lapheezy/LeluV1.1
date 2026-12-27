@@ -1,0 +1,44 @@
+{
+  "id": "l4-regions",
+  "level": 4,
+  "title": "Fly to a region",
+  "priority": 2,
+  "kind": "code",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "visual": [],
+  "budget": {
+    "turns": 43,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "objective": "Write src/app/scene/genesis/cosmos/RegionList.tsx, default export RegionList({ regions = discovery(), go = visitSector }), and show it in the controls.\n- <section aria-label=\"Regions\"> with the heading \"Regions\" and the sentence \"N regions found\".\n- One button for each of the 12 newest entries of regions.list(), type=\"button\", text `Fly to ${name}`, with the kind in small type beside it. A press calls go(sectorAt(parseSectorId(id)!)).\n- One button \"Find a new region\": go to the nearest region that is not found yet and not \"void\", searched with sectorsAround(centre of the newest found region, or the origin when there is none, 1), then 2, then 3.\n- It draws again when regions.subscribe says so (useSyncExternalStore, with regions.list().length as the snapshot, for the server too).\n- Buttons are at least 40 px high and look like those in MotionPanel.tsx (the same background, color, border and borderRadius 8).\nMount <RegionList /> in src/app/scene/genesis/cosmos/MotionPanel.tsx as the last thing in its section.",
+  "initialState": "Expanse.tsx exports visitSector(sector), Discovery.ts exports discovery().",
+  "expectedOutcome": "A person sees which regions are known, flies back to them, and finds new ones.",
+  "constraints": [
+    "Change only one import and one line in MotionPanel.tsx.",
+    "Your test file uses node:test and node:assert/strict and renderToStaticMarkup from react-dom/server."
+  ],
+  "needs": [
+    "l2-discovery",
+    "l4-turning"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/RegionList.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/region-list.test.tsx"
+  ],
+  "startAt": [
+    "src/core/cosmos/space/Discovery.ts",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "src/core/cosmos/space/Sectors.ts"
+  ],
+  "regression": [
+    "tests/motion-form.test.tsx",
+    "tests/motion-turning.test.tsx",
+    "tests/cosmos-discovery.test.tsx"
+  ],
+  "acceptance": "l4-regions.tsx"
+}

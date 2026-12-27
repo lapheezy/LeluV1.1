@@ -405,6 +405,7 @@ const MODULE_WORDS: Array<[RegExp, string]> = [
   [/\b(visual studio|studio)\b/, "visualstudio"],
   [/\bsecurity( center)?\b/, "security-center"],
   [/\binfrastructure|infra\b/, "infra-monitor"],
+  [/\b(observatory|agent society)\b/, "observatory"],
   [/\bsettings\b/, "settings"],
   [/\bmemory\b/, "memory"],
   [/\bagents?\b/, "agents"],

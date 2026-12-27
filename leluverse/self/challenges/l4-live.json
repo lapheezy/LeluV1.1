@@ -1,0 +1,44 @@
+{
+  "id": "l4-live",
+  "level": 4,
+  "title": "The panel tells the time it is",
+  "kind": "code",
+  "objective": "A real fault, found by hand on a phone. While the motion panel covers the screen, the scene behind it rests and draws no frames (that saves the battery and stays so). Then nobody moves the motion store on: after Go the panel says 'Moving in lightspeed mode at 0 units per second' and the distance left stands still until the panel is closed. Afterwards the store catches up and the bodies are where they belong.\nMake the panel show what is true while it is open, in src/app/scene/genesis/cosmos/MotionPanel.tsx: it already has a timer that draws it again twice a second. The store may be moved on by several callers: the same moment twice changes nothing.\nWrite tests/motion-live.test.tsx: with the panel open and no scene at all, a body that was sent off has moved after about a second, and after the panel is closed the panel no longer moves it. The panel is made of web page elements, which `mount` cannot draw; a small component that calls MotionPanel({ store }) and returns null runs its hooks all the same.",
+  "initialState": "With the panel open on a phone, its numbers stand still.",
+  "expectedOutcome": "Speed, distance and time left count along while you watch.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "As few lines as possible; do not rewrite the file.",
+    "Do not touch MotionStore, MotionBody or the scene.",
+    "Your test file uses node:test and node:assert/strict; `mount` is in ./support/fiberStage."
+  ],
+  "needs": [
+    "l4-solid"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/motion-live.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "src/core/cosmos/motion/MotionStore.ts",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [
+    "tests/motion-form.test.tsx",
+    "tests/motion-turning.test.tsx",
+    "tests/motion-solid.test.tsx",
+    "tests/motion-store.test.ts"
+  ],
+  "acceptance": "l4-live.tsx",
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}

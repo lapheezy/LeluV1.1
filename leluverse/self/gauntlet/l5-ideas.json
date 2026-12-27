@@ -1,0 +1,38 @@
+{
+ "savedAt": 1798382264646,
+ "record": {
+  "id": "l5-ideas",
+  "status": "ready",
+  "attempt": 0,
+  "turns": 0,
+  "totalTurns": 0,
+  "calls": 0,
+  "tokens": 0,
+  "models": {},
+  "startedAt": 1798382264057,
+  "activeMs": 0,
+  "updatedAt": 1798382264057,
+  "base": "af7505e1c3be3ad7f8bb6160e5732455b7fc636e",
+  "branch": "lelu/l5-ideas-a1",
+  "commits": [],
+  "files": [],
+  "brief": null,
+  "summary": null,
+  "checks": [],
+  "contributions": [
+   {
+    "at": 1798382264057,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Decide what the Cosmos needs next\" and gave each part to the agent whose craft it is",
+    "workId": "w7486"
+   }
+  ],
+  "reviews": [],
+  "diagnoses": []
+ },
+ "work": {},
+ "transcripts": {
+  "1": []
+ }
+}

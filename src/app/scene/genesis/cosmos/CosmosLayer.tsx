@@ -11,7 +11,7 @@
  * ==========================================================
  */
 
-import { useRef, useEffect, useState, useMemo } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
@@ -38,9 +38,14 @@ import {
   CosmicEntities,
 } from "./CosmosVisuals";
 import SolarSystem from "./SolarSystem";
+import MotionBody from "./MotionBody";
+import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
 import ZodiacSky from "./ZodiacSky";
+import { ZODIAC_CENTER } from "./zodiacView";
+import LivingRegions from "../society/LivingRegions";
+import AroundCamera from "../environment/AroundCamera";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -78,7 +83,7 @@ function CosmosCameraBlend() {
  * ------------------------------------------------------------------ */
 
 function LeluCore({ entity }: { entity: CosmosEntity }) {
-  const meshRef = useRef<Group>(null);
+  const meshRef = React.useRef<Group>(null);
 
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
@@ -725,6 +730,12 @@ function InfiniteBlackHoles() {
  * COSMOS LAYER — exported for GenesisController
  * ------------------------------------------------------------------ */
 
+/* Where each traveller rests. Plain constants, the same object every render,
+ * so a body is registered once and never re-registered. */
+const SOLAR_HOME = { x: 60, y: -5, z: -50 };
+const CORE_HOME = { x: 0, y: 0, z: -25 };
+const ZODIAC_HOME = ZODIAC_CENTER;
+
 export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   const [state, setState] = useState<CosmosState>(() => CosmosStore.getInstance().getState());
 
@@ -766,17 +777,35 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   if (lean) {
     return (
       <group position={[0, 0, 0]}>
+        <CosmosCameraBlend />
         {/* Dark space shell behind the objects so they read clearly over the
             DOM sky (the deep decor is not mounted in lean mode). */}
-        <mesh scale={[80, 80, 80]} renderOrder={-100}>
-          <sphereGeometry args={[1, 16, 12]} />
-          <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
-        </mesh>
-        <CosmosObjectsLayer />
+        <AroundCamera>
+          <mesh scale={[80, 80, 80]} renderOrder={-100}>
+            <sphereGeometry args={[1, 16, 12]} />
+            <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
+          </mesh>
+        </AroundCamera>
+        {/* ─── SOLAR SYSTEM ─── */}
+        <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
+          <SolarSystem />
+        </MotionBody>
+        {/* ─── CORE ─── */}
+        {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
+          <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
+            <LeluCore entity={entity} />
+          </MotionBody>
+        ))}
         {/* The zodiac is part of what LÉLU shows even on a phone: a lean build of it
             (no star names; sign names stay, next to their symbols) so the ring,
-            constellations and true positions are never dropped by the phone budget. */}
-        <ZodiacSky lean />
+            constellations and true positions are never dropped by the phone budget.
+            At rest the offset is zero: the wheel stands exactly at ZODIAC_CENTER. */}
+        <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+          <ZodiacSky lean />
+        </MotionBody>
+        <MotionFollow />
+        <CosmosObjectsLayer />
+        <LivingRegions lean />
       </group>
     );
   }
@@ -784,6 +813,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   return (
     <group position={[0, 0, 0]}>
       <CosmosCameraBlend />
+      <MotionFollow />
       <InfiniteCosmosTracker />
 
       <ambientLight intensity={0.08} color="#a5b4fc" />
@@ -805,16 +835,24 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <FloatingCitiesVisual />
 
       {/* ─── ZODIAC OBSERVATORY ─── */}
-      <ZodiacObservatoryVisual />
+      <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+        <ZodiacObservatoryVisual />
+      </MotionBody>
 
       {/* ─── SOLAR SYSTEM ─── */}
-      <SolarSystem />
+      <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
+        <SolarSystem />
+      </MotionBody>
 
       {/* ─── NAVIGABLE MAP ─── */}
       {/* Rooms, agent/project planets and the records placed in the room
           you are in. Added to this scene; nothing already drawn here is
           replaced. */}
       <CosmosRooms3D />
+
+      {/* ─── LIVING REGIONS ─── */}
+      {/* What the agent society founded and built, drawn from its saved world. */}
+      <LivingRegions />
 
       {/* ─── USER OBJECTS ─── */}
       {/* What was built and placed here: real objects with their own ids,
@@ -826,7 +864,9 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
 
       {/* ─── EXISTING ENTITY LAYER ─── */}
       {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
-        <LeluCore key={entity.id} entity={entity} />
+        <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
+          <LeluCore entity={entity} />
+        </MotionBody>
       ))}
       {state.entities.filter((e) => e.level === "shaman").map((entity) => (
         <ShamanCore key={entity.id} entity={entity} />

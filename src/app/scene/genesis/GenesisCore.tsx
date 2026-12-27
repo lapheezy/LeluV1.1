@@ -215,6 +215,10 @@ export type GenesisPanel =
   | "voice-studio"
   | "infra-monitor"
   | "security-center"
+  // Evolution Observatory: the agent society running in the server.
+  | "observatory"
+  // Motion controls — core, solar system and zodiac motion.
+  | "motion"
   // Engineering workforce command center — acquisitions, executive,
   // executor workbench, capability marketplace and creator studio.
   | "command";

@@ -1,0 +1,44 @@
+{
+  "id": "l3-sweep",
+  "level": 3,
+  "title": "Nothing passes through anything, at any speed",
+  "kind": "code",
+  "objective": "At light speed a body moves many units in one step, so looking only at where it ends lets it pass through a sun. Check the whole way instead.\n1) New file src/core/cosmos/motion/sweep.ts, pure: firstContact(a0: Vec3, a1: Vec3, ra: number, b0: Vec3, b1: Vec3, rb: number): number | null. In one step ball a (radius ra) moves straight from a0 to a1 while ball b (radius rb) moves straight from b0 to b1. Returns the part of the step, 0..1, at which they first touch (distance of the centres = ra + rb), or null. Look at it from b: only the difference of the two matters, and the times of touching solve one quadratic equation. Balls that already touch or overlap at the start: 0 when they come closer, null when they move apart or keep their distance.\n2) src/core/cosmos/motion/MotionEngine.ts: MotionState gets `radius: number` (0 for a new body; 0 = nothing touches it) and `touching?: string`. New method setRadius(id, radius): { ok, reason }, refusing an unknown id and a radius that is negative or not finite. In step(), all bodies move as today; then every pair in which both have a radius > 0 is checked with firstContact over the way both made in this step. A TRAVELLER is a body that is not paused and began the step in mode cruise, highspeed, lightspeed, drift or cinematic. When a pair with a traveller touches, each traveller of the pair is put back to the place on its way where they touched and rests there: mode \"still\" and command { mode: \"still\" } (stepBody goes by the command, so the mode alone would not stop it), velocity and speed 0, arrived false, touching = the id of the other. A body that is not a traveller (still, orbit, paused) is not disturbed. If a traveller touches several, the earliest counts. The next command clears touching.\n3) restore(): older snapshots without a radius get 0; a broken radius is refused. cloneState needs nothing new.",
+  "initialState": "MotionEngine moves bodies without looking at the others.",
+  "expectedOutcome": "A body at 99 % of light speed stops at the sun instead of behind it.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "sweep.ts imports only the type Vec3 from ./kinematics.",
+    "Without radii everything stays exactly as it is.",
+    "Your test file uses node:test and node:assert/strict and imports with the .ts ending."
+  ],
+  "needs": [
+    "l3-spin"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/sweep.ts",
+    "src/core/cosmos/motion/MotionEngine.ts",
+    "tests/motion-sweep.test.ts"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/MotionEngine.ts"
+  ],
+  "regression": [
+    "tests/motion-kinematics.test.ts",
+    "tests/motion-engine.test.ts",
+    "tests/motion-store.test.ts",
+    "tests/motion-spin.test.ts",
+    "tests/motion-form.test.tsx"
+  ],
+  "acceptance": "l3-sweep.ts",
+  "visual": [],
+  "budget": {
+    "turns": 43,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 1
+}

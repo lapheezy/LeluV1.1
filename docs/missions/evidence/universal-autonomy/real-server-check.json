@@ -1,0 +1,77 @@
+[
+  {
+    "check": "Works with nobody connected",
+    "ok": true,
+    "detail": "34 pieces of work finished by 16 agents; nobody asked for any of it"
+  },
+  {
+    "check": "Killed without warning, continues",
+    "ok": true,
+    "detail": "2 unfinished: Repair no-useless-escape in acquisitionApi.ts; Build the plan in Isiut; all resumed"
+  },
+  {
+    "check": "Identities and history kept",
+    "ok": true,
+    "detail": "23 agents, the same ones"
+  },
+  {
+    "check": "The interrupted work was finished",
+    "ok": true,
+    "detail": "70 finished in all, 2 repeats prevented"
+  },
+  {
+    "check": "A stranger cannot add an agent",
+    "ok": true,
+    "detail": "HTTP 503"
+  },
+  {
+    "check": "A new agent joins by itself",
+    "ok": true,
+    "detail": "1 finished, 1 relationships"
+  },
+  {
+    "check": "A stranger cannot stop it",
+    "ok": true,
+    "detail": "HTTP 503"
+  },
+  {
+    "check": "Emergency stop holds",
+    "ok": true,
+    "detail": "no event in 1.5 s at a pace of several a second"
+  },
+  {
+    "check": "Real repair, tested, waiting for the owner",
+    "ok": true,
+    "detail": "Repair no-useless-escape in acquisitionApi.ts"
+  },
+  {
+    "check": "A normal stop is clean",
+    "ok": true,
+    "detail": "saved, lock released, the new agent still there"
+  },
+  {
+    "check": "One unbroken ledger over three processes",
+    "ok": true,
+    "detail": "465 events, each sealed by the one before"
+  },
+  {
+    "check": "Nothing finished twice",
+    "ok": true,
+    "detail": "90 completions, all different"
+  },
+  {
+    "check": "No fault hidden behind a retry",
+    "ok": true,
+    "detail": "none in the ledger"
+  },
+  {
+    "check": "The newcomer was taught once, not repeatedly",
+    "ok": true,
+    "detail": "1 lesson sent"
+  },
+  {
+    "check": "Counters equal the ledger",
+    "ok": true,
+    "detail": "90 counted, 90 recorded"
+  }
+]

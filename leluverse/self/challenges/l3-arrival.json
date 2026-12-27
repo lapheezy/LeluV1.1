@@ -1,0 +1,45 @@
+{
+  "id": "l3-arrival",
+  "level": 3,
+  "title": "Arriving at light speed must not lose everything",
+  "kind": "code",
+  "objective": "A real fault, found by hand in the panel. Send a body to a destination at light speed, let it arrive, wait a moment and reload the page: every body is back at its home, and nothing turns any more. The saved text shows \"velocity\":{\"x\":null,\"y\":null,\"z\":null} for the body that had arrived, and restore() answers 'invalid body'.\nFind out how a number that is no number gets into the state, and repair the cause in src/core/cosmos/motion/MotionEngine.ts. restore() is right to refuse such a state: do not loosen it.\nFirst write a test in tests/motion-arrival.test.ts that shows the fault, then repair it.\nWhat must hold: once a body has arrived it rests, in every step after that too: mode \"still\", arrived true, velocity and speed 0, position exactly the destination. A body that is sent to the place where it already is has arrived with the first step. No position, velocity or speed is ever anything but a finite number, in any mode, at any dt. After JSON.parse(JSON.stringify(engine.snapshot())) a new engine accepts the state at any moment.",
+  "initialState": "Cruise and high speed arrive well. Light speed arrives, and breaks one step later.",
+  "expectedOutcome": "Arrive at light speed, reload, and everything is where it was.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Repair the cause with as few lines as possible; do not rewrite the file.",
+    "Do not change restore().",
+    "Your test file uses node:test and node:assert/strict and imports with the .ts ending."
+  ],
+  "needs": [
+    "l3-sweep"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/MotionEngine.ts",
+    "tests/motion-arrival.test.ts"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/MotionEngine.ts"
+  ],
+  "regression": [
+    "tests/motion-kinematics.test.ts",
+    "tests/motion-engine.test.ts",
+    "tests/motion-store.test.ts",
+    "tests/motion-spin.test.ts",
+    "tests/motion-form.test.tsx",
+    "tests/motion-sweep.test.ts",
+    "tests/motion-turning.test.tsx"
+  ],
+  "acceptance": "l3-arrival.ts",
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}

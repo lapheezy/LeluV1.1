@@ -49,6 +49,7 @@ export const APPS: HomeApp[] = [
   { id: "briefings", label: "Briefings", hint: "Her briefings for you", icon: "Newspaper", group: "business" },
   { id: "notifications", label: "Updates", hint: "Proposals and approvals", icon: "Bell", group: "business" },
   { id: "cognition", label: "Cognition", hint: "Her mind, live", icon: "Orbit", group: "system" },
+  { id: "observatory", label: "Observatory", hint: "Her agent society, live", icon: "Orbit", group: "system" },
   { id: "history", label: "History", hint: "Past conversations", icon: "History", group: "system" },
   { id: "identity", label: "Identity", hint: "Who she is", icon: "Fingerprint", group: "system" },
   { id: "device", label: "Device", hint: "This device", icon: "Smartphone", group: "system" },

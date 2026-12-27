@@ -1,0 +1,381 @@
+{
+ "savedAt": 1798382264530,
+ "record": {
+  "id": "l3-arrival",
+  "status": "accepted",
+  "attempt": 1,
+  "turns": 3,
+  "totalTurns": 11,
+  "calls": 12,
+  "tokens": 80984,
+  "models": {
+   "Groq: qwen/qwen3.8-27b": 3,
+   "Groq: openai/gpt-oss-20b": 3,
+   "Groq: openai/gpt-oss-120b": 1,
+   "OpenRouter: nvidia/nemotron-3.5-super-vl:free": 1,
+   "OpenRouter: particle-ai/particle-1:free": 3
+  },
+  "startedAt": 1798334765207,
+  "activeMs": 242060,
+  "updatedAt": 1798335181083,
+  "base": "805d989501821d97299d347093785f11322747d6",
+  "branch": "lelu/l3-arrival-a1",
+  "commits": [
+   "ced224836e4bd97594ea1896c272af98b1cae599"
+  ],
+  "files": [
+   "src/core/cosmos/motion/MotionEngine.ts",
+   "tests/motion-arrival.test.ts"
+  ],
+  "brief": "The investigation ended without a brief.",
+  "summary": "Every check passes. Steps: 1. read src/core/cosmos/motion/kinematics.ts 1-101; read tests/motion-spin.test.ts 1-40 2. made a note; wrote tests/motion-arrival.test.ts (86 lines); checked: Typecheck passed, Her own tests failed, Acceptance failed",
+  "checks": [
+   {
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 6927
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "3 passed",
+    "ms": 399
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "5 passed",
+    "ms": 410
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "79 passed",
+    "ms": 2926
+   }
+  ],
+  "contributions": [
+   {
+    "at": 1798334765207,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Arriving at light speed must not lose everything\" and gave each part to the agent whose craft it is",
+    "workId": "w3973"
+   },
+   {
+    "at": 1798334868075,
+    "agent": "architect",
+    "role": "investigation",
+    "text": "Investigated for 8 turns without reaching a brief",
+    "workId": "w3976"
+   },
+   {
+    "at": 1798335102012,
+    "agent": "engineer",
+    "role": "implementation",
+    "text": "Built it in 3 turns: src/core/cosmos/motion/MotionEngine.ts, tests/motion-arrival.test.ts",
+    "workId": "w3977"
+   },
+   {
+    "at": 1798335128558,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w3978"
+   },
+   {
+    "at": 1798335136072,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
+    "workId": "w3979"
+   }
+  ],
+  "reviews": [
+   {
+    "at": 1798335181083,
+    "by": "Claude",
+    "verdict": "accepted",
+    "notes": "This is engineering: from a symptom you wrote a test that failed, found the cause yourself (the command stays lightspeed after the arrival, so the next step divides 0 by 0), changed one line and left the rest alone. Repeated in the browser: after an arrival, an orbit and a reload the zodiac goes on where it was and keeps turning.",
+    "scores": {
+     "{\"correctness\":5": 0,
+     "\"tests\":5": 0,
+     "\"clarity\":5}": 0
+    },
+    "commit": "46c9644a0130be7d82413660c7c9ebd2ed277219"
+   }
+  ],
+  "diagnoses": []
+ },
+ "work": {},
+ "transcripts": {
+  "1": [
+   {
+    "at": 1798334777205,
+    "phase": "investigate",
+    "turn": 1,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 1504,
+    "prompt": 2509,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/core/cosmos/motion/MotionEngine.ts\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/core/cosmos/motion\",\"pattern\":\"light|c\\\\b|speed.*max|MAX_SPEED\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionEngine.ts 1-158",
+     "searched \"light|c\\b|speed.*max|MAX_SPEED\" in src/core/cosmos/motion"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionEngine.ts: lines 1-158 of 487 are open; that is all that fits, the rest starts at 159\nSEARCH light|c\\b|speed.*max|MAX_SPEED in src/core/cosmos/motion: 75 lines in 4 files\nsrc/core/cosmos/motion/kinematics.ts\n  17: export const SIM_C = 300;\n  29: return speed + Math.sign(delta) * maxStep;\n  56: const { semiMajor: a, eccentricity: e, inclination: inc, node, periapsis: peri, period, phase } = orbit;\n  57: let frac = (t / period + phase) % 1;\nsrc/core/cosmos/motion/MotionEngine.ts\n  2: import { SIM_C, stepSpeed, brakingDistance, orbitPosition, lightSpeed } from \"./kinematics\";\n  5: export type MotionMode = \"still\" | \"cruise\" | \"orbit\" | \"drift\" | \"highspeed\" | \"lightspeed\" | \"cinematic\";\n  45: function cloneVec(v: Vec3): Vec3 {\n  48: function cloneCommand(c: MotionCommand): MotionCommand {\nsrc/core/cosmos/motion/motionForm.ts\n  13: import { SIM_C, travelTime } from \"./kinematics\";\n  50: const c = climbDeg * DEG;\n  51: const flat = Math.cos(c);\n  54: y: Math.sin(c),\nsrc/core/cosmos/motion/sweep.ts\n  12: * and touching means |d(t)|^2 = (ra + rb)^2, one quadratic in t.\n  33: const c = dx * dx + dy * dy + dz * dz - r * r;\n  38: if (c <= 0) {\n  47: const disc = b * b - 4 * a * c;"
+   },
+   {
+    "at": 1798334778561,
+    "phase": "investigate",
+    "turn": 2,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 4381,
+    "prompt": 10745,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":159,\"path\":\"src/core/cosmos/motion/MotionEngine.ts\",\"to\":320}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/core/cosmos/motion/kinematics.ts\",\"to\":80}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionEngine.ts 159-303",
+     "READ src/core/cosmos/motion/kinematics.ts 1-80: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionEngine.ts: lines 159-303 of 487 are open; that is all that fits, the rest starts at 304\nREAD src/core/cosmos/motion/kinematics.ts 1-80: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798334780086,
+    "phase": "investigate",
+    "turn": 3,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 4201,
+    "prompt": 10152,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"Plan: Read MotionEngine.ts lines 304-487 to find the \\\"lightspeed\\\" case in stepBody. The bug is likely that when a body arrives at light speed, velocity becomes NaN (e.g., division by zero when computing direction to destination). Need to find where velocity is set to NaN and fix it minimally.\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":304,\"path\":\"src/core/cosmos/motion/MotionEngine.ts\",\"to\":487}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read src/core/cosmos/motion/MotionEngine.ts 304-443"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionEngine.ts: lines 304-443 of 487 are open; that is all that fits, the rest starts at 444"
+   },
+   {
+    "at": 1798334786215,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on tokens per day (T",
+    "phase": "investigate",
+    "turn": 4,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3360,
+    "prompt": 10329,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"Plan: add guard for distance===0 in lightspeed case. Also ensure state.arrived true when distance===0. Also ensure velocity zero. We'll modify lines 410-423 accordingly.\"}"
+     }
+    ],
+    "did": [
+     "made a note"
+    ],
+    "result": ""
+   },
+   {
+    "at": 1798334789545,
+    "before": "openai/gpt-oss-20b: Groq replied 400: Failed to parse tool call arguments as JSON",
+    "phase": "investigate",
+    "turn": 5,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3600,
+    "prompt": 10361,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"Need to modify line 410 in MotionEngine.ts: change ratio calculation to treat distance===0 as 1.\"}"
+     }
+    ],
+    "did": [
+     "made a note"
+    ],
+    "result": "You did exactly this in the turn before and its answer is above. Do the next thing now, or finish."
+   },
+   {
+    "at": 1798334857755,
+    "before": "prime-intellect/intellect-4:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried.",
+    "phase": "investigate",
+    "turn": 6,
+    "agent": "Architect Executive",
+    "by": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
+    "tokens": 14638,
+    "prompt": 10630,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/core/cosmos/motion/kinematics.ts\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\":\"lightSpeed|SIM_C\",\"path\":\"src/core/cosmos/motion/kinematics.ts\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/kinematics.ts 1-101",
+     "searched \"lightSpeed|SIM_C\" in src/core/cosmos/motion/kinematics.ts"
+    ],
+    "result": "READ src/core/cosmos/motion/kinematics.ts: lines 1-101 of 101 are open\nSEARCH lightSpeed|SIM_C in src/core/cosmos/motion/kinematics.ts: 3 lines in 1 files\nsrc/core/cosmos/motion/kinematics.ts\n  17: export const SIM_C = 300;\n  88: export function lightSpeed(beta: number): { speed: number; gamma: number } {\n  92: const speed = beta * SIM_C;"
+   },
+   {
+    "at": 1798334862906,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on tokens per day (T",
+    "phase": "investigate",
+    "turn": 7,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 2710,
+    "prompt": 7806,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/core/cosmos/motion/MotionEngine.ts\",\"pattern\":\"stepBody\"}"
+     }
+    ],
+    "did": [
+     "searched \"stepBody\" in src/core/cosmos/motion/MotionEngine.ts"
+    ],
+    "result": "SEARCH stepBody in src/core/cosmos/motion/MotionEngine.ts: 2 lines in 1 files\nsrc/core/cosmos/motion/MotionEngine.ts\n  236: this.stepBody(state, dtScaled);\n  293: private stepBody(state: MotionState, dt: number) {"
+   },
+   {
+    "at": 1798334869291,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on tokens per day (T",
+    "phase": "investigate",
+    "turn": 8,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 2682,
+    "prompt": 7743,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":280,\"path\":\"src/core/cosmos/motion/MotionEngine.ts\",\"to\":360}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionEngine.ts 280-360"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionEngine.ts: lines 280-360 of 487 are open"
+   },
+   {
+    "at": 1798334915041,
+    "phase": "build",
+    "turn": 1,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 10732,
+    "prompt": 4146,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/kinematics.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/motion-spin.test.ts\", \"from\": 1, \"to\": 40}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/kinematics.ts 1-101",
+     "read tests/motion-spin.test.ts 1-40"
+    ],
+    "result": "READ src/core/cosmos/motion/kinematics.ts: lines 1-101 of 101 are open\nREAD tests/motion-spin.test.ts: lines 1-40 of 211 are open"
+   },
+   {
+    "at": 1798335022232,
+    "phase": "build",
+    "turn": 2,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 17412,
+    "prompt": 9958,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\": \"Fault found: in MotionEngine.ts lightspeed branch, arrival check is `if (ratio === 1)` only. After arrival mode becomes \\\"still\\\" but command.mode stays \\\"lightspeed\\\"; next step distance=0 → ratio=0 → else branch divides toTarget/distance = 0/0 → NaN velocity. Fix: `if (ratio === 1 || distance <= 1e-6)` (same as cruise). Also makes \\\"already there\\\" arrive on first step. Write tests/motion-arrival.test.ts first, run to see failure, then fix line 414.\"}"
+     },
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/motion-arrival.test.ts\", \"content\": \"import test from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport { MotionEngine } from \\\"../src/core/cosmos/motion/MotionEngine.ts\\\";\\n\\nconst finiteVec = (v: { x: number; y: number; z: number }) => {\\n  assert.ok(Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z), `vec ${JSON.stringify(v)}`);\\n};\\n\\ntest(\\\"arriving at light speed rests in every later step\\\", () => {\\n  const e = new MotionEngine();\\n  e.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  const dest = { x: 30, y: 0, z: 0 };\\n  assert.equal(e.command(\\\"a\\\", { mode: \\\"lightspeed\\\", destination: dest, beta: 0.5 }).ok, true);\\n  e.step(1); // speed 150, distance 30 -> arrives\\n  let s = e.get(\\\"a\\\")!;\\n  assert.equal(s.arrived, true);\\n  assert.equal(s.mode, \\\"still\\\");\\n  assert.deepEqual(s.position, dest);\\n  assert.deepEqual(s.velocity, { x: 0, y: 0, z: 0 });\\n  assert.equal(s.speed, 0);\\n  for (let i = 0; i < 5; i++) {\\n    e.step(0.1);\\n    s = e.get(\\\"a\\\")!;\\n    assert.equal(s.mode, \\\"still\\\");\\n    assert.equal(s.arrived, true);\\n    assert.deepEqual(s.position, dest);\\n    assert.deepEqual(s.velocity, { x: 0, y: 0, z: 0 });\\n    assert.equal(s.speed, 0);\\n    finiteVec(s.position);\\n    finiteVec(s.velocity);\\n    assert.ok(Number.isFinite(s.speed));\\n  }\\n  const snap = JSON.parse(JSON.stringify(e.snapshot()));\\n  const e2 = new MotionEngine();\\n  assert.equal(e2.restore(snap).ok, true);\\n  assert.deepEqual(e2.get(\\\"a\\\")!.position, dest);\\n});\\n\\ntest(\\\"a body sent to where it already is arrives with the first step\\\", () => {\\n  for (const cmd of [\\n    { mode: \\\"lightspeed\\\" as const, destination: { x: 0, y: 0, z: 0 }, beta: 0.5 },\\n    { mode: \\\"cruise\\\" as const, destination: { x: 0, y: 0, z: 0 }, speed: 10, acceleration: 1 },\\n    { mode: \\\"highspeed\\\" as const, destination: { x: 0, y: 0, z: 0 }, speed: 10, acceleration: 1 },\\n  ]) {\\n    const e = new MotionEngine();\\n    e.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n    assert.equal(e.command(\\\"a\\\", cmd).ok, true);\\n    e.step(0.1);\\n    const s = e.get(\\\"a\\\")!;\\n    assert.equal(s.arrived, true, cmd.mode);\\n    assert.equal(s.mode, \\\"still\\\", cmd.mode);\\n    assert.deepEqual(s.position, { x: 0, y: 0, z: 0 });\\n    assert.deepEqual(s.velocity, { x: 0, y: 0, z: 0 });\\n    assert.equal(s.speed, 0);\\n  }\\n});\\n\\ntest(\\\"no position, velocity or speed is ever non-finite, in any mode, at any dt\\\", () => {\\n  const modes: any[] = [\\n    { mode: \\\"still\\\" },\\n    { mode: \\\"drift\\\", direction: { x: 1, y: 2, z: 3 }, speed: 5 },\\n    { mode: \\\"cruise\\\", destination: { x: 40, y: 0, z: 0 }, speed: 10, acceleration: 2 },\\n    { mode: \\\"highspeed\\\", destination: { x: 40, y: 0, z: 0 }, speed: 10, acceleration: 2 },\\n    { mode: \\\"lightspeed\\\", destination: { x: 40, y: 0, z: 0 }, beta: 0.9 },\\n    { mode: \\\"lightspeed\\\", destination: { x: 0, y: 0, z: 0 }, beta: 0.9 },\\n    { mode: \\\"cinematic\\\", direction: { x: 0, y: 1, z: 0 }, multiplier: 2 },\\n  ];\\n  for (const cmd of modes) {\\n    for (const dt of [1e-6, 0.016, 0.1, 1, 10]) {\\n      const e = new MotionEngine();\\n      e.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n      assert.equal(e.command(\\\"a\\\", cmd).ok, true);\\n      for (let i = 0; i < 4; i++) {\\n        e.step(dt);\\n        const s = e.get(\\\"a\\\")!;\\n        finiteVec(s.position);\\n        finiteVec(s.velocity);\\n        assert.ok(Number.isFinite(s.speed), `${cmd.mode} dt=${dt} speed=${s.speed}`);\\n        const snap = JSON.parse(JSON.stringify(e.snapshot()));\\n        const e2 = new MotionEngine();\\n        assert.equal(e2.restore(snap).ok, true, `${cmd.mode} dt=${dt} step=${i}`);\\n      }\\n    }\\n  }\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "wrote tests/motion-arrival.test.ts (86 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "WRITE tests/motion-arrival.test.ts: saved, 86 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: 0 passed, 3 failed\nFAILED: arriving at light speed rests in every later step\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    {\n    +   x: NaN,\n    +   y: NaN,\n    +   z: NaN\n    -   x: 0,\n    -   y: 0,\n    -   z: 0\n    }\n  expected:\n    x: 0\n    y: 0\n    z: 0\n  actual:\n    x: NaN\n    y: NaN\n    z: NaN\nFAILED: a body sent to where it already is arrives with the first step\n  error: |-\n    lightspeed\n    false !== true\n  expected: true\n  actual: false\nFAILED: no position, velocity or speed is ever non-finite, in any mode, at any dt\n  error: 'vec {\"x\":null,\"y\":null,\"z\":null}'\n  expected: true\n  actual: false\nAcceptance: FAILED: 1 passed, 4 failed\nFAILED: a body that has arrived stays arrived\n  error: 'lightspeed dt 0.016666666666666666: x is NaN'\n  expected: true\n  actual: false\nFAILED: sent to where it is, it has arrived\n  error: |-\n    lightspeed\n    + actual - expected\n    [\n    +   'lightspeed',\n    +   false,\n    +   150\n    -   'still',\n    -   true,\n    -   0\n    ]\n  expected:\n    0: 'still'\n    1: true\n    2: 0\n  actual:\n    0: 'lightspeed'\n    1: false\n    2: 150\nFAILED: a state can be loaded at any moment, also after another command\n  error: |-\n    lightspeed, step 27: invalid body\n    false !== true\n  expected: true\n  actual: false\nFAILED: the store brings everything back after an arrival at light speed\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    {\n    +   x: 0,\n    +   y: 0,\n    +   z: 0\n    -   x: 30,\n    -   y: -40,\n    -   z: -120\n    }\n  expected:\n    x: 30\n    y: -40\n    z: -120\n  actual:\n    x: 0\n    y: 0\n    z: 0\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798335023038,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798335122817,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 15764,
+    "prompt": 12511,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionEngine.ts\", \"old\": \"        if (ratio === 1) {\\n          state.position = cloneVec(targetPos);\", \"new\": \"        if (ratio === 1 || distance <= 1e-6) {\\n          state.position = cloneVec(targetPos);\"}"
+     }
+    ],
+    "did": [
+     "changed src/core/cosmos/motion/MotionEngine.ts (487 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "REPLACE src/core/cosmos/motion/MotionEngine.ts: saved, 487 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   }
+  ]
+ }
+}
