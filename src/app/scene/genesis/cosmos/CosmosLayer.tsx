@@ -40,6 +40,7 @@ import {
 } from "./CosmosVisuals";
 import SolarSystem from "./SolarSystem";
 import MotionBody from "./MotionBody";
+import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
 import LivingRegions from "../society/LivingRegions";
@@ -794,6 +795,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
           <LeanZodiacWheel />
         </MotionBody>
+        <MotionFollow />
         <CosmosObjectsLayer />
         <LivingRegions lean />
       </group>
@@ -803,6 +805,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   return (
     <group position={[0, 0, 0]}>
       <CosmosCameraBlend />
+      <MotionFollow />
       <InfiniteCosmosTracker />
 
       <ambientLight intensity={0.08} color="#a5b4fc" />
