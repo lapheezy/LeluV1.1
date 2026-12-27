@@ -249,7 +249,9 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
         let reply: CloudReply;
         try {
           reply = (await response.json()) as CloudReply;
-        } catch {
+        } catch (error) {
+          // A slow model answers 200 at once and keeps the line open while it writes, so our own time limit ends here too.
+          if (error instanceof Error && /^(TimeoutError|AbortError)$/.test(error.name)) return fail(`${backend.label} was still writing after ${Math.round(timeoutMs / 1000)} s and was cut off here.`);
           return fail(`${backend.label} replied with a body that is not JSON.`);
         }
         const said = reply.choices?.[0]?.message;
