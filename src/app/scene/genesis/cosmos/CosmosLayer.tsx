@@ -44,6 +44,7 @@ import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
 import LivingRegions from "../society/LivingRegions";
+import AroundCamera from "../environment/AroundCamera";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -778,10 +779,12 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         <CosmosCameraBlend />
         {/* Dark space shell behind the objects so they read clearly over the
             DOM sky (the deep decor is not mounted in lean mode). */}
-        <mesh scale={[80, 80, 80]} renderOrder={-100}>
-          <sphereGeometry args={[1, 16, 12]} />
-          <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
-        </mesh>
+        <AroundCamera>
+          <mesh scale={[80, 80, 80]} renderOrder={-100}>
+            <sphereGeometry args={[1, 16, 12]} />
+            <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
+          </mesh>
+        </AroundCamera>
         {/* ─── SOLAR SYSTEM ─── */}
         <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
           <SolarSystem />
