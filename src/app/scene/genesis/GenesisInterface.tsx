@@ -124,6 +124,7 @@ const VoiceStudioPanel = lazy(() => import("./integration/VoiceStudioPanel"));
 const InfrastructureMonitorPanel = lazy(() => import("./integration/InfrastructureMonitorPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const ObservatoryPanel = lazy(() => import("./society/ObservatoryPanel"));
+const MotionPanel = lazy(() => import("./cosmos/MotionPanel"));
 const SecurityCenterPanel = lazy(() => import("./integration/SecurityCenterPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisEngineeringCommandPanel = lazy(() => import("./GenesisEngineeringCommandPanel"));
@@ -170,6 +171,7 @@ const MODULE_RENDERERS: ModuleRenderers = {
   "infra-monitor": ({ onClose }) => <InfrastructureMonitorPanel onClose={onClose} />,
   "security-center": ({ onClose }) => <SecurityCenterPanel onClose={onClose} />,
   observatory: ({ onClose }) => <ObservatoryPanel onClose={onClose} />,
+  motion: ({ onClose }) => <MotionPanel onClose={onClose} />,
   command: ({ onClose }) => <GenesisEngineeringCommandPanel onClose={onClose} />,
 };
 

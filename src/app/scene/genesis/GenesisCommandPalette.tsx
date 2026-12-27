@@ -97,6 +97,7 @@ export default function GenesisCommandPalette({
       { id: "open-command", label: "Open Engineering Command — acquisitions, workforce, capabilities", hint: "Engineering", run: () => openPanel("command") },
       { id: "open-evolution", label: "Open Evolution — self-development engine", hint: "Evolution", run: () => openPanel("evolution") },
       { id: "open-observatory", label: "Open Evolution Observatory — agent society, regions, history", hint: "Evolution", run: () => openPanel("observatory") },
+      { id: "open-motion", label: "Move the Cosmos: Core, solar system, zodiac", hint: "Cosmos", run: () => openPanel("motion") },
       {
         id: "open-self-engineering",
         label: "Open Self Engineering — run the loop, review, approve",

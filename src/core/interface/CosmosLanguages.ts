@@ -649,6 +649,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   "voice-studio": { role: "tools", implementation: "shared" },
   "infra-monitor": { role: "dashboard", implementation: "shared" },
   "security-center": { role: "dashboard", implementation: "shared" },
+  motion: { role: "tools", implementation: "shared" },
   observatory: { role: "dashboard", implementation: "shared" },
 };
 
