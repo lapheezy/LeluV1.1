@@ -1,0 +1,48 @@
+{
+  "id": "l4-heart",
+  "level": 4,
+  "title": "The great Core can travel",
+  "kind": "code",
+  "objective": "Found by looking: the panel moves the LÉLU Core that stands far out in the Cosmos (id \"core\"), but the great Core in the middle of the picture, the one everybody sees first, never moves. Give it a motion of its own, with the id \"great-core\".\n1) src/app/scene/genesis/render/GenesisRenderer.tsx: today <group ref={coreGroupRef} name=\"BlueGenesisCore\" position={[0, 1.15, 0]}> stands inside <group ref={root} name=\"GenesisWorld\">, which turns slowly; there a straight way would bend. Take that group with everything in it out of GenesisWorld and put it right after it, inside <MotionBody id=\"great-core\" home={GREAT_CORE_HOME} radius={1}> from ../cosmos/MotionBody. const GREAT_CORE_HOME = { x: 0, y: 1.15, z: 0 } stands outside the component. The group loses its own position, because MotionBody places it. Its children and their order stay as they are.\n2) src/app/scene/genesis/cosmos/MotionPanel.tsx: the first object of the list becomes { id: \"great-core\", label: \"Great Core\" } with its home, and it is the one chosen when the panel opens. The label of \"core\" becomes \"LÉLU Core, farther out\". Everything else stays.\n3) src/core/cosmos/motion/motionForm.ts: describeMotion says \"Stopped at the great Core\" when a body touches great-core.\n4) Two of your own older tests in tests/motion-form.test.tsx say that there are three objects and that core is chosen first. Bring only those two up to date.",
+  "initialState": "The great Core in the middle stands still whatever the panel says.",
+  "expectedOutcome": "Choose the Great Core, press Go, and it flies off.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Move the group as it is; do not rewrite the file or its comments.",
+    "GenesisWorld keeps everything else.",
+    "Your test file uses node:test and node:assert/strict; the panel can be drawn with renderToStaticMarkup from react-dom/server.",
+    "In tests/motion-form.test.tsx no test may be removed or loosened."
+  ],
+  "needs": [
+    "l4-live"
+  ],
+  "writes": [
+    "src/app/scene/genesis/render/GenesisRenderer.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "src/core/cosmos/motion/motionForm.ts",
+    "tests/motion-great-core.test.tsx",
+    "tests/motion-form.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/render/GenesisRenderer.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "src/app/scene/genesis/cosmos/MotionBody.tsx"
+  ],
+  "regression": [
+    "tests/motion-form.test.tsx",
+    "tests/motion-turning.test.tsx",
+    "tests/motion-solid.test.tsx",
+    "tests/motion-store.test.ts"
+  ],
+  "acceptance": "l4-heart.tsx",
+  "visual": [],
+  "budget": {
+    "turns": 30,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}
