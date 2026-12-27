@@ -411,7 +411,7 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
         state.position.x += toTarget.x * ratio;
         state.position.y += toTarget.y * ratio;
         state.position.z += toTarget.z * ratio;
-        if (ratio === 1) {
+        if (ratio === 1 || distance <= 1e-6) {
           state.position = cloneVec(targetPos);
           state.velocity = { x: 0, y: 0, z: 0 };
           state.speed = 0;
