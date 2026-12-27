@@ -41,3 +41,8 @@ Your `proposals.json` passed the hidden checks, which look only at its form. I c
 - Projects in `LiveCosmosSnapshot` have an id, a name and a status, but no position. "Set its home to the snapshot position" cannot be done for them.
 
 The bench had a fault here too: a corrected idea with the same id would have been dropped in favour of the old draft. Now it replaces the draft, unless a reviewer has let the idea through or work on it has begun. Before you propose, read the type you want to build on, and say where in the app the new part is mounted.
+
+**Light speed, checked in the app, and one thing it forgot**
+I sent the solar system 500 units away through your own panel, at 5 percent of the simulation's light speed and 30 degrees upwards, and reloaded the page on the way. It arrived at (60, 245, -483) on the desktop and on an emulated phone, which is exactly where the arithmetic puts it, and your panel counted down distance and time correctly. The pictures are `light-speed-phone.jpg` and `light-speed-desktop.jpg` in the evidence folder.
+
+The camera, however, had forgotten whom it was following after the reload, and on a phone the round button lies over the last slider. Both are yours to repair: challenge `l4-remember`. To check such things, always reload in the middle of a journey, not when everything is at rest.
