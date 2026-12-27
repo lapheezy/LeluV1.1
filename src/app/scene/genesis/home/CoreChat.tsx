@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useGenesis } from "../GenesisCore";
+import PresenceVoice from "../presence/PresenceVoice";
 import { openChatWorkspace, showNeuralMap } from "./chatWorkspace";
 import { dispatchUniverseSend } from "../chat/universe/universeEvents";
 import { setUniverseOpen } from "../chat/universe/universeOpen";
@@ -106,6 +107,8 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
   return createPortal(
     <div className="ccx" data-core-chat data-hidden={hidden ? "" : undefined} data-controls={controls ? "open" : "closed"}>
       <span className="ccx-stem" aria-hidden />
+      {/* What she says unasked, on the first screen. Under the box it could not be read or tapped. */}
+      {hidden ? null : <PresenceVoice place="home" />}
       {lastReply || lastUser || conversation?.processing ? (
         <div className="ccx-last" aria-live="polite">
           {lastUser ? <p className="ccx-you">{lastUser.text.slice(0, 220)}</p> : null}

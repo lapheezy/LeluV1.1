@@ -141,7 +141,6 @@ export default function ChatUniverse() {
   // Closed, it follows no draft: typing in a chat window must not redraw all of this.
   const [draft, setDraft] = useDraft(open ? activeConversationId : "");
   const [appearance, setAppearance] = useState<Record<string, ChatAppearance>>(() => loadAppearance());
-  const [hydrated, setHydrated] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -209,65 +208,6 @@ export default function ChatUniverse() {
   const sheetOpen = Object.entries(modules).some(
     ([id, m]) => conversationIdOf(id) !== null && (m.presentation === "inline" || m.presentation === "expanded"),
   );
-  const geometryKey = useMemo(
-    () =>
-      Object.entries(modules)
-        .filter(([id]) => conversationIdOf(id) !== null)
-        .map(([id, m]) => `${id}:${m.position?.x ?? ""},${m.position?.y ?? ""},${m.size?.width ?? ""},${m.size?.height ?? ""}`)
-        .join("|"),
-    [modules],
-  );
-
-  /* Reopen the chats the last session left here. Waits for the store to
-     hydrate — an empty conversation list would otherwise read as "the user
-     closed everything" and forget them. */
-  useEffect(() => {
-    if (hydrated) return;
-    if (conversations.length === 0) return;
-    const saved = HomeStore.get().universe;
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    for (const conversationId of saved.open) {
-      if (!conversations.some((c) => c.id === conversationId)) continue;
-      const moduleId = chatWindowId(conversationId);
-      genesis.openModule(moduleId);
-      genesis.setModulePresentation(moduleId, "inline");
-      const rect = saved.geometry[conversationId];
-      if (!rect) continue;
-      genesis.moveModule(moduleId, { x: Math.round(rect.x * width), y: Math.round(rect.y * height) });
-      genesis.resizeModule(moduleId, { width: Math.round(rect.width * width), height: Math.round(rect.height * height) });
-    }
-    setHydrated(true);
-    // Runs once, after hydration; `genesis` changes identity with every state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversations, hydrated]);
-
-  /* Persist the open set (homeStore owns it, so windows survive a reload). */
-  useEffect(() => {
-    if (!hydrated) return;
-    HomeStore.rememberUniverseOpen(openKey ? openKey.split("|") : []);
-  }, [hydrated, openKey]);
-
-  /* Persist geometry NORMALISED to the viewport, so the arrangement survives
-     a reload on a different screen. */
-  useEffect(() => {
-    if (!hydrated) return;
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    for (const [id, mod] of Object.entries(modules)) {
-      const conversationId = conversationIdOf(id);
-      if (!conversationId || !mod.position || !mod.size) continue;
-      HomeStore.rememberUniverseGeometry(conversationId, {
-        x: mod.position.x / width,
-        y: mod.position.y / height,
-        width: mod.size.width / width,
-        height: mod.size.height / height,
-      });
-    }
-    // `modules` is read here; `geometryKey` is what actually changed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, geometryKey]);
-
   /* Workspace mode covers the scene with an opaque room: tell the existing
      render budget, so the canvas stops drawing (frameloop "never") instead
      of painting a cosmos nobody can see. Floating mode leaves it live. */

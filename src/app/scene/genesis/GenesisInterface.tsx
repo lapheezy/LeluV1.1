@@ -199,6 +199,7 @@ import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
 import CosmosObjectsDock from "./cosmos/CosmosObjectsDock";
 const ChatUniverse = lazy(() => import("./chat/universe/ChatUniverse"));
 import { useUniverseOpen, setUniverseOpen } from "./chat/universe/universeOpen";
+import { useChatWindowMemory } from "./chat/universe/useChatWindowMemory";
 import { OPEN_UNIVERSE_EVENT, stashUniverseDraft } from "./chat/universe/universeEvents";
 import SpatialRevealBridge from "./spatial/SpatialRevealBridge";
 const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow"));
@@ -850,6 +851,7 @@ export default function GenesisInterface() {
   // at all — it is not hidden under the conversation.
   const showHome = !state.minimized && state.activePanel === "none" && !sceneIsV2 && !systemEnvironmentActive && !homeStore.immersive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen;
   const universeOpen = useUniverseOpen();
+  useChatWindowMemory();
   /* The Chat Universe (734 KB) is not mounted until the first open request —
      it was loading right after first paint even though nothing showed it.
      The first `lelu-open-universe` event (or any other owner setting open)
@@ -1018,8 +1020,11 @@ export default function GenesisInterface() {
             <>
               {/* The chat engine stays mounted while a module owns the screen
                   or is minimized, so an in-flight turn is never unmounted by
-                  opening a panel. It is hidden, not destroyed. */}
-              <CoreChat hidden={state.activePanel !== "none" || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
+                  opening a panel. It is hidden, not destroyed. Any window on
+                  screen counts, however it was opened: the box floats above
+                  windows and covered a chat's own composer and the yes/no
+                  she asks for inside it. */}
+              <CoreChat hidden={state.activePanel !== "none" || openModuleWindows > 0 || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
               {state.activePanel === "none" && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosWorkspace /> : null}
             </>
           ) : null}
