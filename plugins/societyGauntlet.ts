@@ -194,6 +194,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const out: string[] = [];
     let inside = false;
     let keep = false;
+    let values = 0;
     for (const line of output.split("\n")) {
       if (/^\s*not ok /.test(line)) {
         out.push(line.trim().replace(/^not ok \d+ - /, "FAILED: "));
@@ -205,9 +206,10 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         // Where in her own files it broke. The hidden test itself is not named.
         else if (/\/work\/src\/\S+:\d+:\d+\)?$/.test(line) && !keep) out.push(`  at ${line.trim()}`);
         // The values under "expected" and "actual" are often lists: they are the useful part.
-        else if (key && /^(error|expected|actual)$/.test(key)) out.push(`  ${line.trim()}`), (keep = true);
+        else if (key && /^(error|expected|actual)$/.test(key)) out.push(`  ${line.trim()}`), (keep = true), (values = 0);
         else if (key && /^(duration_ms|type|location|failureType|code|name|operator|stack|diff|generatedMessage)$/.test(key)) keep = false;
-        else if (keep && line.trim()) out.push(`    ${line.trim().slice(0, 200)}`);
+        // More than a dozen or so lines is a whole file, and it pushes the next failure out of the report.
+        else if (keep && line.trim() && (values += 1) <= 16) out.push(`    ${line.trim().slice(0, 200)}`);
       }
     }
     // A file that does not even load fails without a reason in the report; the reason is in the comments.
