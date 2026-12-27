@@ -30,6 +30,9 @@ import CreativeObjects3D from "../cosmos/CreativeObjects3D";
 import SpatialPortals from "../../spatial/SpatialPortals";
 import { phoneBudgetActive } from "../phoneBudget";
 import { useRenderProfile } from "../SceneRenderManager";
+import MotionBody from "../cosmos/MotionBody";
+
+const GREAT_CORE_HOME = { x: 0, y: 1.15, z: 0 };
 
 export default function GenesisRenderer() {
   const root = useRef<Group>(null);
@@ -83,7 +86,21 @@ export default function GenesisRenderer() {
         <CoreMemoryVeins />
       </group>
 
-      <group ref={coreGroupRef} name="BlueGenesisCore" position={[0, 1.15, 0]}>
+      {/* There is ONE body: the LÉLU core mesh above carries both looks (core
+          and Earth) and merges them. Eagle Eye's markers, planes and ships
+          live on that same mesh (see GenesisCore → EagleEyeEarth3D). No
+          second globe is mounted here. */}
+
+      {/* Authored spatial objects — the live SpatialSceneGraph drawn with
+          this same renderer, in the default Genesis world as well as v2. */}
+      <SpatialLayer />
+
+    </group>
+
+    {/* The great Core stands outside the turning world, so its own motion is
+        not bent by the world's slow turn. */}
+    <MotionBody id="great-core" home={GREAT_CORE_HOME} radius={1}>
+      <group ref={coreGroupRef} name="BlueGenesisCore">
         {/* The transforming LÉLU Core is the main object of the screen: the
             ONE morphing shader body (ocean/plasma/electric/crystal/halo/bio),
             its internal life motes, glow ring, orbit lines and emission. */}
@@ -101,17 +118,7 @@ export default function GenesisRenderer() {
         <EagleEyeArchitecture3D />
         <CosmosPhaseLight />
       </group>
-
-      {/* There is ONE body: the LÉLU core mesh above carries both looks (core
-          and Earth) and merges them. Eagle Eye's markers, planes and ships
-          live on that same mesh (see GenesisCore → EagleEyeEarth3D). No
-          second globe is mounted here. */}
-
-      {/* Authored spatial objects — the live SpatialSceneGraph drawn with
-          this same renderer, in the default Genesis world as well as v2. */}
-      <SpatialLayer />
-
-    </group>
+    </MotionBody>
 
     {/* Creative objects render in the default Genesis world too, from the same
         store. A sibling of the rotating world (like the portal ring) so a

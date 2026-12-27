@@ -139,6 +139,7 @@ export function describeMotion(state: MotionState): string {
   if (state.touching) {
     const names: Record<string, string> = {
       "solar-system": "the solar system",
+      "great-core": "the great Core",
       core: "the LÉLU Core",
       zodiac: "the zodiac",
     };

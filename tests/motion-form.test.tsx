@@ -167,6 +167,7 @@ test("the panel draws the controls a person needs", () => {
   assert.match(markup, /LÉLU Core/);
   assert.match(markup, /Solar system/);
   assert.match(markup, /Zodiac/);
+  assert.match(markup, /<option[^>]*value="great-core"[^>]*selected/, "the Great Core is chosen first");
   assert.match(markup, /value="core"/);
   assert.match(markup, /value="solar-system"/);
   assert.match(markup, /value="zodiac"/);
@@ -181,11 +182,12 @@ test("the panel draws the controls a person needs", () => {
   assert.match(markup, /type="range"/);
 });
 
-test("the panel knows all three bodies after it is drawn once", () => {
+test("the panel knows all four bodies after it is drawn once", () => {
   const store = new MotionStore({ storage: null, now: () => 0 });
   panel(store);
   const ids = store.engine.list().map((b) => b.id).sort();
-  assert.deepEqual(ids, ["core", "solar-system", "zodiac"]);
+  assert.deepEqual(ids, ["core", "great-core", "solar-system", "zodiac"]);
+  assert.deepEqual(store.engine.get("great-core")!.home, { x: 0, y: 1.15, z: 0 });
   const core = store.engine.get("core")!;
   assert.deepEqual(core.home, { x: 0, y: 0, z: -25 });
   assert.deepEqual(store.engine.get("solar-system")!.home, { x: 60, y: -5, z: -50 });
@@ -194,8 +196,8 @@ test("the panel knows all three bodies after it is drawn once", () => {
 
 test("the status line is the sentence from describeMotion", () => {
   const store = new MotionStore({ storage: null, now: () => 0 });
-  store.body("core", { x: 0, y: 0, z: -25 });
-  store.command("core", { mode: "drift", direction: { x: 0, y: 0, z: -1 }, speed: 3 });
+  store.body("great-core", { x: 0, y: 1.15, z: 0 });
+  store.command("great-core", { mode: "drift", direction: { x: 0, y: 0, z: -1 }, speed: 3 });
   const markup = panel(store);
   const status = markup.slice(markup.indexOf('role="status"'));
   assert.match(status, /moving/i);
