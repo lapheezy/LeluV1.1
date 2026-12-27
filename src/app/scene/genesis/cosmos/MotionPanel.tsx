@@ -15,6 +15,7 @@ import type { Vec3 } from "../../../../core/cosmos/motion/kinematics";
 import {
   DEFAULT_FORM,
   commandFromForm,
+  describeArrival,
   describeMotion,
   type MotionForm,
 } from "../../../../core/cosmos/motion/motionForm";
@@ -67,7 +68,7 @@ const FIELDS: Record<MotionMode, Field[]> = {
   drift: [SPEED, HEADING, CLIMB],
   highspeed: [SPEED, ACCEL, HEADING, CLIMB, DISTANCE],
   lightspeed: [
-    { key: "beta", label: "Beta", min: 0, max: 0.99, step: 0.01 },
+    { key: "beta", label: "Share of light speed", min: 0, max: 0.99, step: 0.01 },
     HEADING,
     CLIMB,
     DISTANCE,
@@ -97,6 +98,10 @@ const CONTROL: React.CSSProperties = {
   fontSize: 14,
   padding: "0 8px",
   boxSizing: "border-box",
+  background: "rgba(255,255,255,0.08)",
+  color: "inherit",
+  border: "1px solid rgba(255,255,255,0.25)",
+  borderRadius: 8,
 };
 const BUTTON: React.CSSProperties = {
   minHeight: 40,
@@ -104,7 +109,14 @@ const BUTTON: React.CSSProperties = {
   padding: "0 12px",
   fontSize: 14,
   cursor: "pointer",
+  background: "rgba(255,255,255,0.08)",
+  color: "inherit",
+  border: "1px solid rgba(255,255,255,0.25)",
+  borderRadius: 8,
 };
+// The open list of a select is drawn by the browser, so each option needs a
+// dark colour of its own to stay readable.
+const OPTION: React.CSSProperties = { color: "#111" };
 
 export interface MotionPanelProps {
   store?: MotionStore;
@@ -180,7 +192,7 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
             style={CONTROL}
           >
             {OBJECTS.map((o) => (
-              <option key={o.id} value={o.id}>
+              <option key={o.id} value={o.id} style={OPTION}>
                 {o.label}
               </option>
             ))}
@@ -190,6 +202,10 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
 
       <p role="status" style={{ margin: "0 0 8px", minHeight: 20 }}>
         {describeMotion(state)}
+      </p>
+
+      <p aria-label="Arrival" style={{ margin: "0 0 8px", minHeight: 20 }}>
+        {describeArrival(state)}
       </p>
 
       <div style={ROW}>
@@ -204,7 +220,7 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
             style={CONTROL}
           >
             {MODES.map((m) => (
-              <option key={m.id} value={m.id}>
+              <option key={m.id} value={m.id} style={OPTION}>
                 {m.label}
               </option>
             ))}
@@ -246,6 +262,30 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
             Close
           </button>
         ) : null}
+      </div>
+
+      <div style={ROW}>
+        <label style={LABEL}>
+          Turning
+          <input
+            type="range"
+            aria-label="Turning"
+            min={-180}
+            max={180}
+            step={1}
+            value={Math.round((state.spin.rate * 180) / Math.PI)}
+            onChange={(e) =>
+              report(
+                store.setSpin(objectId, {
+                  axis: { x: 0, y: 1, z: 0 },
+                  rate: (Number(e.target.value) * Math.PI) / 180,
+                }),
+              )
+            }
+            style={CONTROL}
+          />
+          <span>{Math.round((state.spin.rate * 180) / Math.PI)} degrees per second</span>
+        </label>
       </div>
 
       <div style={ROW}>

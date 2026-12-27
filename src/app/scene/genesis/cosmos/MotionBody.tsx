@@ -18,9 +18,13 @@
 
 import React, { useEffect, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
-import type { Group } from "three";
+import { Vector3, type Group } from "three";
 import { motionStore, type MotionStore } from "../../../../core/cosmos/motion/MotionStore";
 import type { Vec3 } from "../../../../core/cosmos/motion/kinematics";
+
+// Scratch objects, reused every frame: nothing is allocated while moving.
+const tmpAxis = new Vector3();
+const tmpHome = new Vector3();
 
 export interface MotionBodyProps {
   id: string;
@@ -51,8 +55,24 @@ export default function MotionBody({
     store.tick(Date.now());
     const state = store.engine.get(id) ?? store.body(id, home);
     const p = state.position;
+
+    // The body turns around its own place: the turn by state.angle about
+    // state.spin.axis. A zero axis means no turn at all.
+    const axis = state.spin.axis;
+    tmpAxis.set(axis.x, axis.y, axis.z);
+    if (tmpAxis.lengthSq() > 0) {
+      tmpAxis.normalize();
+      group.quaternion.setFromAxisAngle(tmpAxis, state.angle);
+    } else {
+      group.quaternion.identity();
+    }
+
     if (offset) {
-      group.position.set(p.x - home.x, p.y - home.y, p.z - home.z);
+      // Children draw at their absolute place, so the group stands at
+      // position - (home turned by the quaternion): what is drawn at home
+      // is always exactly at position, and at angle 0 this is position - home.
+      tmpHome.set(home.x, home.y, home.z).applyQuaternion(group.quaternion);
+      group.position.set(p.x - tmpHome.x, p.y - tmpHome.y, p.z - tmpHome.z);
     } else {
       group.position.set(p.x, p.y, p.z);
     }

@@ -122,6 +122,7 @@ export function commandFromForm(form: MotionForm, state: MotionState): MotionCom
           period: form.period,
           phase: 0,
         },
+        entry: 3,
       };
     default:
       return { mode: "still" };
@@ -166,6 +167,27 @@ export function travelEstimate(state: MotionState): number | null {
   const speed = state.speed > 0 ? state.speed : state.command.speed ?? 0;
   if (!(speed > 0)) return null;
   return travelTime(d, speed);
+}
+
+/**
+ * One line about the way that is still to go: how far, and how long at the
+ * present speed. "Arrived" once the body is there, "" when there is no
+ * destination or no movement.
+ */
+export function describeArrival(state: MotionState): string {
+  if (state.arrived) return "Arrived";
+  const dest = state.command.destination;
+  if (!dest) return "";
+  if (state.mode === "still") return "";
+  const seconds = travelEstimate(state);
+  if (seconds === null) return "";
+  const d = Math.hypot(
+    dest.x - state.position.x,
+    dest.y - state.position.y,
+    dest.z - state.position.z,
+  );
+  if (!(d > 0)) return "";
+  return `${num(d, 1)} units left, ${num(seconds, 1)} seconds at this speed`;
 }
 
 /** Light speed in units per second, for the panel's readout. */
