@@ -13,6 +13,7 @@ export interface MotionCommand {
   center?: Vec3;
   beta?: number;
   multiplier?: number;
+  entry?: number;
 }
 
 export interface MotionState {
@@ -28,6 +29,9 @@ export interface MotionState {
   elapsed: number;
   arrived: boolean;
   physical: boolean;
+  spin: { axis: Vec3; rate: number };
+  angle: number;
+  glide?: { from: Vec3; since: number };
 }
 
 export interface MotionSnapshot {
@@ -48,7 +52,20 @@ function cloneState(s: MotionState): MotionState {
     velocity: cloneVec(s.velocity),
     command: cloneCommand(s.command),
     home: cloneVec(s.home),
+    spin: s.spin ? { axis: cloneVec(s.spin.axis), rate: s.spin.rate } : { axis: { x: 0, y: 1, z: 0 }, rate: 0 },
+    angle: isFiniteNumber(s.angle) ? s.angle : 0,
+    glide: s.glide ? { from: cloneVec(s.glide.from), since: s.glide.since } : undefined,
   };
+}
+
+const TWO_PI = Math.PI * 2;
+
+function wrapAngle(a: number): number {
+  if (!isFiniteNumber(a)) return 0;
+  let r = a % TWO_PI;
+  if (r < 0) r += TWO_PI;
+  if (r >= TWO_PI) r = 0;
+  return r;
 }
 
 function isFiniteNumber(n: any): n is number {
@@ -91,6 +108,8 @@ export class MotionEngine {
         elapsed: 0,
         arrived: false,
         physical: true,
+        spin: { axis: { x: 0, y: 1, z: 0 }, rate: 0 },
+        angle: 0,
       };
       this.states.set(id, init);
     }
@@ -132,6 +151,7 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
   if (cmd.direction && zeroVec(cmd.direction)) return { ok: false, reason: "zero direction" };
   if (cmd.orbit && !validOrbit(cmd.orbit)) return { ok: false, reason: "invalid orbit" };
     if (cmd.center && !validVec(cmd.center)) return { ok: false, reason: "invalid center" };
+    if (cmd.entry !== undefined && (!isFiniteNumber(cmd.entry) || cmd.entry < 0)) return { ok: false, reason: "invalid entry" };
     return { ok: true, reason: "" };
   }
 
@@ -145,6 +165,12 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
     state.mode = cmd.mode;
     state.arrived = false;
     state.physical = cmd.mode !== "cinematic";
+    // gliding onto an orbit: remember where we came from and when
+    if (cmd.mode === "orbit" && cmd.entry !== undefined && cmd.entry > 0) {
+      state.glide = { from: cloneVec(state.position), since: state.elapsed };
+    } else {
+      state.glide = undefined;
+    }
     // for cruise/highspeed keep current speed, for others reset speed/velocity as needed
     if (cmd.mode === "drift" && cmd.speed !== undefined) {
       const dir = cmd.direction!;
@@ -186,9 +212,28 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
       this.stepBody(state, dtScaled);
     }
   }
-
+  // Position of the body on its orbit at elapsed time t, including any glide.
+  private orbitPositionAt(state: MotionState, cmd: MotionCommand, t: number): Vec3 {
+    const base = cmd.center ?? state.home;
+    const p = orbitPosition(cmd.orbit!, t);
+    const orbitPos = { x: base.x + p.x, y: base.y + p.y, z: base.z + p.z };
+    const glide = state.glide;
+    const entry = cmd.entry ?? 0;
+    if (!glide || entry <= 0) return orbitPos;
+    const s = (t - glide.since) / entry;
+    if (s >= 1) return orbitPos;
+    const k = s * s * (3 - 2 * s);
+    return {
+      x: glide.from.x + (orbitPos.x - glide.from.x) * k,
+      y: glide.from.y + (orbitPos.y - glide.from.y) * k,
+      z: glide.from.z + (orbitPos.z - glide.from.z) * k,
+    };
+  }
   private stepBody(state: MotionState, dt: number) {
     state.elapsed += dt;
+    // turning happens in every mode, also while the body is still
+    const spin = state.spin ?? { axis: { x: 0, y: 1, z: 0 }, rate: 0 };
+    state.angle = wrapAngle((isFiniteNumber(state.angle) ? state.angle : 0) + spin.rate * dt);
     const cmd = state.command;
     switch (cmd.mode) {
       case "still":
@@ -212,19 +257,21 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
         break;
       }
       case "orbit": {
-        const orbit = cmd.orbit!;
-        const center = cmd.center ? cmd.center : state.home;
-        const pos = orbitPosition(orbit, state.elapsed);
-        state.position = { x: center.x + pos.x, y: center.y + pos.y, z: center.z + pos.z };
-        // real orbital velocity via finite difference
+        const pos = this.orbitPositionAt(state, cmd, state.elapsed);
+        state.position = pos;
+        // real orbital velocity via finite difference over the glided position
         const h = 1e-6;
-        const posNext = orbitPosition(orbit, state.elapsed + h);
-        const posPrev = orbitPosition(orbit, state.elapsed - h);
+        const posNext = this.orbitPositionAt(state, cmd, state.elapsed + h);
+        const posPrev = this.orbitPositionAt(state, cmd, state.elapsed - h);
         const vx = (posNext.x - posPrev.x) / (2 * h);
         const vy = (posNext.y - posPrev.y) / (2 * h);
         const vz = (posNext.z - posPrev.z) / (2 * h);
         state.velocity = { x: vx, y: vy, z: vz };
         state.speed = Math.hypot(vx, vy, vz);
+        if (state.glide) {
+          const entry = cmd.entry ?? 0;
+          if (entry <= 0 || (state.elapsed - state.glide.since) / entry >= 1) state.glide = undefined;
+        }
         break;
       }
       case "cinematic": {
@@ -318,6 +365,16 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
     }
   }
 
+  setSpin(id: string, spin: { axis: Vec3; rate: number }): { ok: boolean; reason: string } {
+    const state = this.states.get(id);
+    if (!state) return { ok: false, reason: "unknown id" };
+    const { axis, rate } = spin;
+    if (!validVec(axis) || !isFiniteNumber(rate)) return { ok: false, reason: "invalid spin" };
+    const len = Math.hypot(axis.x, axis.y, axis.z);
+    if (!isFiniteNumber(len) || len === 0) return { ok: false, reason: "invalid axis" };
+    state.spin = { axis: { x: axis.x / len, y: axis.y / len, z: axis.z / len }, rate };
+    return { ok: true, reason: "" };
+  }
   get(id: string): MotionState | undefined {
     const s = this.states.get(id);
     return s ? cloneState(s) : undefined;
@@ -344,7 +401,21 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
       if (b.command.orbit !== undefined && !validOrbit(b.command.orbit)) return { ok: false, reason: "invalid body" };
       const cmdCheck = this.validateCommand(b.command);
       if (!cmdCheck.ok) return { ok: false, reason: cmdCheck.reason };
-      newMap.set(b.id, cloneState(b));
+      if (b.spin !== undefined) {
+        if (!b.spin || !validVec(b.spin.axis) || !isFiniteNumber(b.spin.rate)) return { ok: false, reason: "invalid spin" };
+        const len = Math.hypot(b.spin.axis.x, b.spin.axis.y, b.spin.axis.z);
+        if (!isFiniteNumber(len) || len === 0) return { ok: false, reason: "invalid spin" };
+      }
+      if (b.angle !== undefined) {
+        if (!isFiniteNumber(b.angle) || b.angle < 0 || b.angle >= TWO_PI) return { ok: false, reason: "invalid angle" };
+      }
+      if (b.glide !== undefined) {
+        if (!b.glide || !validVec(b.glide.from) || !isFiniteNumber(b.glide.since)) return { ok: false, reason: "invalid glide" };
+      }
+      const state = cloneState(b);
+      if (!state.spin) state.spin = { axis: { x: 0, y: 1, z: 0 }, rate: 0 };
+      if (!state.angle) state.angle = 0;
+      newMap.set(b.id, state);
     }
     this.states = newMap;
     return { ok: true, reason: "" };

@@ -131,6 +131,15 @@ export class MotionStore {
     return res;
   }
 
+  setSpin(id: string, spin: { axis: Vec3; rate: number }): { ok: boolean; reason: string } {
+    const res = this.engine.setSpin(id, spin);
+    if (res.ok) {
+      this.save();
+      this.notify();
+    }
+    return res;
+  }
+
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => {
