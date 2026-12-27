@@ -8,8 +8,13 @@
  * ==========================================================
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { motionStore, type MotionStore } from "../../../../core/cosmos/motion/MotionStore";
+import {
+  followBody,
+  followedBody,
+  subscribeFollow,
+} from "../../../../core/cosmos/motion/follow";
 import type { MotionMode } from "../../../../core/cosmos/motion/MotionEngine";
 import type { Vec3 } from "../../../../core/cosmos/motion/kinematics";
 import {
@@ -26,6 +31,16 @@ export const HOMES: Record<string, Vec3> = {
   "solar-system": { x: 60, y: -5, z: -50 },
   "zodiac-signs": { x: 0, y: 0, z: -30 },
   zodiac: { x: 100, y: 10, z: -90 },
+};
+
+// How far the camera stands from each body when it follows it, so the
+// whole object fits in the picture.
+export const FOLLOW_DISTANCES: Record<string, number> = {
+  "great-core": 8,
+  core: 12,
+  "solar-system": 45,
+  "zodiac-signs": 40,
+  zodiac: 140,
 };
 
 const OBJECTS: { id: string; label: string }[] = [
@@ -132,6 +147,7 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   const [form, setForm] = useState<MotionForm>(DEFAULT_FORM);
   const [alert, setAlert] = useState<string | null>(null);
   const [, setTick] = useState(0);
+  const followed = useSyncExternalStore(subscribeFollow, followedBody, followedBody);
 
   // Every body is registered before it is used, so the store knows all three
   // as soon as the panel is drawn once (engine.add is idempotent).
@@ -178,6 +194,25 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
         acceleration: 5,
       }),
     );
+  };
+
+  const toggleFollow = () => {
+    if (followed === objectId) {
+      followBody(null);
+    } else {
+      followBody(objectId, FOLLOW_DISTANCES[objectId] ?? 12);
+    }
+  };
+
+  const cameraHome = () => {
+    followBody(null);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("cosmos-navigate", {
+          detail: { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } },
+        }),
+      );
+    }
   };
 
   const setTime = (value: number) => {
@@ -265,6 +300,17 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
         </button>
         <button type="button" onClick={returnHome} style={BUTTON}>
           Return home
+        </button>
+        <button
+          type="button"
+          onClick={toggleFollow}
+          aria-pressed={followed === objectId}
+          style={BUTTON}
+        >
+          {followed === objectId ? "Stop following" : "Follow"}
+        </button>
+        <button type="button" onClick={cameraHome} style={BUTTON}>
+          Camera home
         </button>
         {onClose ? (
           <button type="button" onClick={onClose} style={BUTTON}>

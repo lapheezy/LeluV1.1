@@ -25,7 +25,12 @@ import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Vector3 } from "three";
 import { motionStore, type MotionStore } from "../../../../core/cosmos/motion/MotionStore";
-import { followedBody, subscribeFollow } from "../../../../core/cosmos/motion/follow";
+import {
+  followBody,
+  followedBody,
+  followedDistance,
+  subscribeFollow,
+} from "../../../../core/cosmos/motion/follow";
 import { claimCinematicCamera } from "../cameraOwnership";
 
 interface FollowControls {
@@ -45,6 +50,8 @@ export default function MotionFollow({ store = motionStore() }: MotionFollowProp
   const needClaim = useRef(false);
   const delta = useRef(new Vector3());
   const miss = useRef(new Vector3());
+  const dir = useRef(new Vector3());
+  const closing = useRef(false);
 
   // A change of followed body (or stopping) resets the step memory at
   // once, so the next frame never applies a stale jump.
@@ -52,7 +59,16 @@ export default function MotionFollow({ store = motionStore() }: MotionFollowProp
     return subscribeFollow(() => {
       hasLast.current = false;
       needClaim.current = followedBody() !== null;
+      closing.current = followedBody() !== null && followedDistance() !== null;
     });
+  }, []);
+
+  // Somebody flying somewhere else ends the following.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onNavigate = () => followBody(null);
+    window.addEventListener("cosmos-navigate", onNavigate);
+    return () => window.removeEventListener("cosmos-navigate", onNavigate);
   }, []);
 
   useFrame((state, dt) => {
@@ -63,6 +79,7 @@ export default function MotionFollow({ store = motionStore() }: MotionFollowProp
       lastId.current = id;
       hasLast.current = false;
       needClaim.current = id !== null;
+      closing.current = id !== null && followedDistance() !== null;
     }
     if (id === null) return;
 
@@ -96,6 +113,27 @@ export default function MotionFollow({ store = motionStore() }: MotionFollowProp
     miss.current.multiplyScalar(k);
     camera.position.add(miss.current);
     controls.target.add(miss.current);
+
+    // 3. the distance the camera would like, closed the same way and
+    //    along the same direction from the target; it ends once the
+    //    camera is within one percent, so the person may zoom freely.
+    if (closing.current) {
+      const want = followedDistance();
+      if (want === null || !(want > 0)) {
+        closing.current = false;
+      } else {
+        dir.current.copy(camera.position).sub(controls.target);
+        const dist = dir.current.length();
+        if (dist > 1e-9) {
+          const next = dist + (want - dist) * k;
+          const done = Math.abs(next - want) <= want * 0.01;
+          dir.current.multiplyScalar((done ? want : next) / dist);
+          camera.position.copy(controls.target).add(dir.current);
+          if (done) closing.current = false;
+        }
+      }
+    }
+
     controls.update?.();
   });
 
