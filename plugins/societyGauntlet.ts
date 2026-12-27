@@ -163,7 +163,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
 
   const readDesk = (id: string, attempt: number, phase: ChallengePhase): Desk => {
     const file = path.join(home(id, attempt), `desk-${phase}.json`);
-    return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Desk) : { notes: "", open: [], last: "", history: [], turn: 0 };
+    if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as Desk;
+    // A new attempt goes on with the files of the last one, so it keeps the notes about them too.
+    const before = path.join(home(id, attempt - 1), `desk-${phase}.json`);
+    const notes = phase === "build" && existsSync(before) ? (JSON.parse(readFileSync(before, "utf8")) as Desk).notes : "";
+    return { notes, open: [], last: "", history: [], turn: 0 };
   };
   const saveDesk = (id: string, attempt: number, phase: ChallengePhase, desk: Desk): void => writeFileSync(path.join(home(id, attempt), `desk-${phase}.json`), JSON.stringify(desk));
   const record = (id: string, attempt: number, entry: Record<string, unknown>): void => appendFileSync(path.join(home(id, attempt), "turns.ndjson"), `${JSON.stringify({ at: Date.now(), ...entry })}\n`);
@@ -495,7 +499,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       `Changed so far: ${files.join(", ") || "nothing"}`,
       spec.writes.some((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))) ? `Does not exist yet: ${spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w))).join(", ")}` : "",
       phase === "build" && built ? `What the files you build on export (exactly; do not define these again):\n${built}` : "",
-      desk.notes ? `Your notes:\n${repairing ? desk.notes.slice(-500) : desk.notes}` : "",
+      desk.notes ? `Your notes:\n${repairing ? desk.notes.slice(-900) : desk.notes}` : "",
       desk.seen?.length ? `Files you opened, with what each defines (name:line):\n${outline(cwd, desk)}` : "",
       desk.history.length ? `What you did:\n${desk.history.slice(repairing ? -4 : -8).join("\n")}` : "",
     ].filter(Boolean).join("\n\n");

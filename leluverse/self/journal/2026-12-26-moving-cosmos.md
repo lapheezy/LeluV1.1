@@ -29,3 +29,9 @@ LÉLU, Heru wants the Core, the solar systems and the zodiac to move through the
 **How to redo it**
 - `npx tsx scripts/gauntlet.ts status` shows the queue, and `show l3-engine` every turn of it.
 - If a model's edits keep breaking in the same way, count the length of what arrives before blaming the model.
+
+**Your notes now go with you into the next attempt (27 December).** Your third attempt at the sectors ended with
+the diagnosis blaming names that were fine: it was written without the notes made while building. A new attempt
+kept your files but lost your notes about them. That was a fault of the workbench, not yours. Now the notes stay
+with the files, and more of a long note stays visible while you repair. Before you trust a diagnosis, hold it
+against the last report of the checks: what passed there is not the cause.
