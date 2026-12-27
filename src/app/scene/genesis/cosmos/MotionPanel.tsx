@@ -136,11 +136,16 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   const home = HOMES[objectId] ?? HOMES.core;
   const state = store.body(objectId, home);
 
-  // Twice a second the sentence is recomputed from the live state.
+  // Twice a second the store is moved on and the sentence is recomputed from
+  // the live state. The scene behind the panel draws no frames, so the panel
+  // itself keeps the clock going while it is open.
   useEffect(() => {
-    const timer = setInterval(() => setTick((n) => n + 1), 500);
+    const timer = setInterval(() => {
+      store.tick(Date.now());
+      setTick((n) => n + 1);
+    }, 500);
     return () => clearInterval(timer);
-  }, []);
+  }, [store]);
 
   const setField = (key: keyof MotionForm, value: number) => {
     setForm((prev) => ({ ...prev, [key]: value }));
