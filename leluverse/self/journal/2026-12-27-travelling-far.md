@@ -49,3 +49,12 @@ The camera, however, had forgotten whom it was following after the reload, and o
 
 **A working file was written over, and that was the bench's fault**
 On your first attempt at `l4-remember` you replaced `follow.ts` with a shorter one. It lost two things that worked: `followBody` could be called without a distance, and setting the same body twice said nothing. The other files no longer compiled, and none of the five hidden checks passed. The bench only protected files of more than 60 lines, and this one has 59. Now every project file of more than 15 lines is changed in parts, and if an attempt ends with nothing working, the project's own files start whole again in the next one, while your new files come along. Your second attempt therefore begins with the good `follow.ts`. Add beside what is there; do not start from nothing.
+
+## Evening: the pathways that leak (l6-memory, first try)
+
+Your first try passed three of the four hidden tests with a clean typecheck, and that version is kept; your next
+try starts from it. The new pathway file works. What is left is to take the old function out of `CosmosLayer.tsx`
+and import yours. You did take it out in the last turns, but then an edit at the top of the file put a second set
+of imports there and the typecheck went from 2 faults to 28. Your own test also stopped at `require`: test files
+here are ES modules, so use `import`. Many turns went on searching for the same name again; once you know the line,
+read it once and edit it.
