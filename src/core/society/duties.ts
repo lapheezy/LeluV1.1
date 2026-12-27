@@ -94,7 +94,7 @@ const DUTIES: Record<string, Duty[]> = {
       wakesOn: ["challenge.ready", "challenge.attempt-failed", "challenge.submitted"],
       assess(ctx) {
         const all = ctx.state.gauntlet ?? {};
-        const next = nextChallenge(all);
+        const next = nextChallenge(all, ctx.ports.gauntlet?.weakened?.() === true);
         // Something more important may start beside what is going on; that is then set aside.
         const busy = Object.values(all).find((r) => r.status === "working" && (!next || rank(r) <= rank(next)));
         const leading = Object.values(all).some((r) => r.status === "working");
@@ -102,6 +102,7 @@ const DUTIES: Record<string, Duty[]> = {
         if (busy || (!leading && hasOpen(ctx.state, "challenge:"))) return quiet(`${busy?.id ?? "A challenge"} is being worked on`);
         if (!next) {
           const waiting = Object.values(all).filter((r) => r.status === "submitted" || r.status === "proposed").length;
+          if (Object.values(all).some((r) => r.status === "ready")) return quiet("The challenges that are left keep their last attempts until the strongest model is back");
           return quiet(waiting ? `${waiting} challenge${waiting === 1 ? " waits" : "s wait"} for the reviewer` : "Every open challenge is finished");
         }
         const saw = `Challenge ${next.id} is ready${next.attempt ? ` for attempt ${next.attempt + 1}` : ""}: ${next.spec.title}`;

@@ -748,6 +748,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   }
 
   return {
+    weakened: () => missed === 99 && (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) > Date.now(),
     available() {
       const missing = ["node_modules/typescript", "node_modules/.bin/tsx", "tsconfig.app.json", "src", "tests", ".git", SPEC_DIR].filter((p) => !existsSync(path.join(root, p)));
       return missing.length ? { ok: false, reason: `This host cannot run engineering challenges: ${missing.join(", ")} not present.` } : { ok: true, reason: "The repository, its tests and the challenges are present." };

@@ -9,6 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
+import { nextChallenge } from "../src/core/society/gauntlet/tools";
+import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
 import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce } from "../src/core/society/gauntlet/protocol.ts";
 import { freshRecord } from "../src/core/society/gauntlet/tools.ts";
@@ -250,4 +252,13 @@ test("an edit of lines she has not looked at opens them, so the next one counts"
   assert.match(readFileSync(file, "utf8"), /a - b/, "the first one is not saved");
   await turn();
   assert.match(readFileSync(file, "utf8"), /a \+ b/);
+});
+
+test("the last attempts wait for the strongest model, and nothing else does", () => {
+  const record = (id: string, attempt: number, attempts = 4) => ({ id, attempt, status: "ready", spec: { ...SPEC, id, priority: id === "hard" ? 0 : 2, budget: { ...SPEC.budget, attempts } } }) as unknown as ChallengeRecord;
+  const all = { hard: record("hard", 2), easy: record("easy", 1) };
+  assert.equal(nextChallenge(all)?.id, "hard");
+  assert.equal(nextChallenge(all, true)?.id, "easy");
+  assert.equal(nextChallenge({ hard: all.hard }, true), undefined);
+  assert.equal(nextChallenge({ one: record("one", 0, 1) }, true)?.id, "one", "the first attempt never waits");
 });

@@ -24,3 +24,6 @@ LÉLU, seven more parts of your Cosmos are yours and in the app.
 
 **How to redo it**
 Run the playbook `engineering-gauntlet`. For work that can be seen, always look: put the thing in motion in the real app, take a picture near home and one 3,000 units away, and draw data as a map instead of reading ten lines of it.
+
+**When the strongest model has used up its day**
+Four free accounts give it 200 answers a day; today they were gone at five in the morning (UTC). The small models go on, but spend your attempts quickly. So each challenge now keeps its last two attempts until the strong model is back at midnight UTC, and the queue goes on with other work.

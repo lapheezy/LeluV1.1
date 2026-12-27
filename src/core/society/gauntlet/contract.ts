@@ -135,6 +135,8 @@ export interface SavedChallenge {
 /** The host side of the gauntlet: working copies, models and checks. */
 export interface ChallengePort {
   available(): { ok: boolean; reason: string };
+  /** True while the strongest writer has used up its day: the last attempts then wait for it. */
+  weakened?(): boolean;
   specs(): ChallengeSpec[];
   /** What the repository remembers of a challenge from another server. */
   saved(id: string): SavedChallenge["record"] | null;

@@ -31,10 +31,11 @@ export function contribute(ctx: ToolContext, record: ChallengeRecord, role: Cont
 
 export const rank = (r: ChallengeRecord): number => r.spec.priority ?? 5;
 
-/** What can be started now: by priority, then least tried first, so one hard challenge cannot hold up the rest, then easiest. */
-export function nextChallenge(gauntlet: Record<string, ChallengeRecord>): ChallengeRecord | undefined {
+/** What can be started now: by priority, then least tried first, so one hard challenge cannot hold up the rest, then easiest.
+ * With only the small models left, a challenge keeps its last two attempts for the strong one. */
+export function nextChallenge(gauntlet: Record<string, ChallengeRecord>, weakened = false): ChallengeRecord | undefined {
   return Object.values(gauntlet)
-    .filter((r) => r.status === "ready")
+    .filter((r) => r.status === "ready" && !(weakened && r.attempt >= Math.max(1, r.spec.budget.attempts - 2)))
     .sort((a, b) => rank(a) - rank(b) || a.attempt - b.attempt || a.spec.level - b.spec.level || a.id.localeCompare(b.id))[0];
 }
 
@@ -105,7 +106,7 @@ const take: SocietyTool = {
     const able = port?.available() ?? { ok: false, reason: "This host cannot run engineering challenges." };
     if (!port || !able.ok) return { ok: false, summary: able.reason, final: true };
     const held = String(ctx.work.output?.challenge ?? "");
-    const record = held ? ctx.state.gauntlet?.[held] : nextChallenge(ctx.state.gauntlet ?? {});
+    const record = held ? ctx.state.gauntlet?.[held] : nextChallenge(ctx.state.gauntlet ?? {}, port.weakened?.() === true);
     if (!record) return { ok: true, summary: "No challenge is ready", output: { challenge: null } };
     ctx.work.output = { challenge: record.id };
     if (record.status === "ready") {
