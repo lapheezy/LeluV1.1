@@ -1,0 +1,194 @@
+{
+ "savedAt": 1798341403347,
+ "record": {
+  "id": "l4-lead",
+  "status": "ready",
+  "attempt": 0,
+  "turns": 0,
+  "totalTurns": 6,
+  "calls": 6,
+  "tokens": 30564,
+  "models": {
+   "Groq: qwen/qwen3.8-27b": 1,
+   "Groq: openai/gpt-oss-120b": 3,
+   "OpenRouter: nvidia/nemotron-3.5-lightning:free": 2
+  },
+  "startedAt": 1798341366731,
+  "activeMs": 16628,
+  "updatedAt": 1798341396945,
+  "base": "4f89baa52c7e7492f04dde1e6e1428c890c7a307",
+  "branch": "lelu/l4-lead-a1",
+  "commits": [],
+  "files": [],
+  "brief": null,
+  "summary": null,
+  "checks": [],
+  "contributions": [
+   {
+    "at": 1798341366731,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Ride along\" and gave each part to the agent whose craft it is",
+    "workId": "w4523"
+   }
+  ],
+  "reviews": [],
+  "diagnoses": []
+ },
+ "work": {
+  "src/core/cosmos/motion/follow.ts": "/**\n * ==========================================================\n * LÉLU — MOTION FOLLOW\n *\n * Which body, if any, the camera is travelling with.\n *\n * Pure state, no three.js and no React: the scene component\n * (MotionFollow) reads it every frame, and anything else that\n * wants to know who is being followed subscribes.\n *\n * Listeners hear only real changes: setting the same id twice,\n * or clearing when nothing was followed, says nothing.\n * ==========================================================\n */\n\ntype Listener = () => void;\n\nlet followed: string | null = null;\nconst listeners = new Set<Listener>();\n\nfunction notify(): void {\n  for (const listener of [...listeners]) listener();\n}\n\n/** Follow a body by id, or null to stop following at once. */\nexport function followBody(id: string | null): void {\n  const next = id === null || id === undefined ? null : String(id);\n  if (next === followed) return;\n  followed = next;\n  notify();\n}\n\n/** The id of the body being followed, or null. */\nexport function followedBody(): string | null {\n  return followed;\n}\n\n/** Hear about changes. Returns the function that unsubscribes. */\nexport function subscribeFollow(listener: Listener): () => void {\n  listeners.add(listener);\n  return () => {\n    listeners.delete(listener);\n  };\n}\n",
+  "src/app/scene/genesis/cosmos/MotionFollow.tsx": "/**\n * ==========================================================\n * MOTION FOLLOW — the camera travels with a body\n *\n * Draws nothing. Every frame it ticks the motion store and, while a\n * body is followed, carries the camera along with it:\n *\n *   1. the step the body made since the last frame is added to the\n *      camera and to the controls' target, so the body stands still\n *      in the picture at any speed;\n *   2. the rest of the way is closed smoothly (miss * (1 - e^-4dt)),\n *      so a body that was not centred drifts to the centre.\n *\n * Both the camera and the target move by the same vector, so the\n * distance and angle the person chose between them never change.\n * Without controls the camera only makes the first step.\n *\n * When following starts or changes to another body there is no first\n * step (the jump would be a teleport), only the smooth part, and the\n * cinematic camera is claimed once so the ambient camera rests.\n * ==========================================================\n */\n\nimport { useEffect, useRef } from \"react\";\nimport { useFrame } from \"@react-three/fiber\";\nimport { Vector3 } from \"three\";\nimport { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\nimport { followedBody, subscribeFollow } from \"../../../../core/cosmos/motion/follow\";\nimport { claimCinematicCamera } from \"../cameraOwnership\";\n\ninterface FollowControls {\n  target: Vector3;\n  update?(): void;\n}\n\nexport interface MotionFollowProps {\n  store?: MotionStore;\n}\n\nexport default function MotionFollow({ store = motionStore() }: MotionFollowProps = {}) {\n  // Reused every frame: no Vector3 is allocated in the loop.\n  const lastPos = useRef(new Vector3());\n  const hasLast = useRef(false);\n  const lastId = useRef<string | null>(null);\n  const needClaim = useRef(false);\n  const delta = useRef(new Vector3());\n  const miss = useRef(new Vector3());\n\n  // A change of followed body (or stopping) resets the step memory at\n  // once, so the next frame never applies a stale jump.\n  useEffect(() => {\n    return subscribeFollow(() => {\n      hasLast.current = false;\n      needClaim.current = followedBody() !== null;\n    });\n  }, []);\n\n  useFrame((state, dt) => {\n    store.tick(Date.now());\n\n    const id = followedBody();\n    if (id !== lastId.current) {\n      lastId.current = id;\n      hasLast.current = false;\n      needClaim.current = id !== null;\n    }\n    if (id === null) return;\n\n    const body = store.engine.get(id);\n    if (!body) return;\n\n    const controls = (state as unknown as { controls?: FollowControls | null }).controls ?? null;\n    const camera = state.camera;\n\n    if (needClaim.current) {\n      needClaim.current = false;\n      claimCinematicCamera();\n    }\n\n    const p = body.position;\n\n    // 1. the step the body made since the last frame\n    if (hasLast.current) {\n      delta.current.set(p.x - lastPos.current.x, p.y - lastPos.current.y, p.z - lastPos.current.z);\n      camera.position.add(delta.current);\n      if (controls) controls.target.add(delta.current);\n    }\n    lastPos.current.set(p.x, p.y, p.z);\n    hasLast.current = true;\n\n    // 2. the rest of the way, smoothly — needs a target to close on\n    if (!controls) return;\n    if (!(dt > 0)) return;\n    const k = 1 - Math.exp(-4 * dt);\n    miss.current.set(p.x - controls.target.x, p.y - controls.target.y, p.z - controls.target.z);\n    miss.current.multiplyScalar(k);\n    camera.position.add(miss.current);\n    controls.target.add(miss.current);\n    controls.update?.();\n  });\n\n  return null;\n}\n",
+  "src/app/scene/genesis/cosmos/MotionPanel.tsx": "/**\n * ==========================================================\n * MOTION PANEL — choose a body, see how it moves, change it\n *\n * Plain React, inline styles, every control at least 40 px high.\n * The panel never keeps its own copy of the motion: it reads the\n * body from the store and sends commands back to it.\n * ==========================================================\n */\n\nimport React, { useEffect, useState } from \"react\";\nimport { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\nimport type { MotionMode } from \"../../../../core/cosmos/motion/MotionEngine\";\nimport type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\nimport {\n  DEFAULT_FORM,\n  commandFromForm,\n  describeArrival,\n  describeMotion,\n  type MotionForm,\n} from \"../../../../core/cosmos/motion/motionForm\";\n\nexport const HOMES: Record<string, Vec3> = {\n  \"great-core\": { x: 0, y: 1.15, z: 0 },\n  core: { x: 0, y: 0, z: -25 },\n  \"solar-system\": { x: 60, y: -5, z: -50 },\n  \"zodiac-signs\": { x: 0, y: 0, z: -30 },\n  zodiac: { x: 100, y: 10, z: -90 },\n};\n\nconst OBJECTS: { id: string; label: string }[] = [\n  { id: \"great-core\", label: \"Great Core\" },\n  { id: \"core\", label: \"LÉLU Core, farther out\" },\n  { id: \"solar-system\", label: \"Solar system\" },\n  { id: \"zodiac-signs\", label: \"Zodiac wheel\" },\n  { id: \"zodiac\", label: \"Zodiac observatory\" },\n];\n\nconst MODES: { id: MotionMode; label: string }[] = [\n  { id: \"still\", label: \"Still\" },\n  { id: \"cruise\", label: \"Cruise\" },\n  { id: \"orbit\", label: \"Orbit\" },\n  { id: \"drift\", label: \"Drift\" },\n  { id: \"highspeed\", label: \"High speed\" },\n  { id: \"lightspeed\", label: \"Light speed\" },\n  { id: \"cinematic\", label: \"Cinematic\" },\n];\n\ninterface Field {\n  key: keyof MotionForm;\n  label: string;\n  min: number;\n  max: number;\n  step: number;\n}\n\nconst SPEED: Field = { key: \"speed\", label: \"Speed\", min: 0, max: 50, step: 0.5 };\nconst ACCEL: Field = { key: \"acceleration\", label: \"Acceleration\", min: 0.1, max: 20, step: 0.1 };\nconst HEADING: Field = { key: \"heading\", label: \"Heading\", min: 0, max: 360, step: 1 };\nconst CLIMB: Field = { key: \"climb\", label: \"Climb\", min: -90, max: 90, step: 1 };\nconst DISTANCE: Field = { key: \"distance\", label: \"Distance\", min: 0, max: 500, step: 1 };\n\nconst FIELDS: Record<MotionMode, Field[]> = {\n  still: [],\n  cruise: [SPEED, ACCEL, HEADING, CLIMB, DISTANCE],\n  orbit: [\n    { key: \"semiMajor\", label: \"Semi-major axis\", min: 1, max: 200, step: 1 },\n    { key: \"eccentricity\", label: \"Eccentricity\", min: 0, max: 0.9, step: 0.01 },\n    { key: \"inclination\", label: \"Inclination\", min: 0, max: 180, step: 1 },\n    { key: \"period\", label: \"Period\", min: 1, max: 600, step: 1 },\n  ],\n  drift: [SPEED, HEADING, CLIMB],\n  highspeed: [SPEED, ACCEL, HEADING, CLIMB, DISTANCE],\n  lightspeed: [\n    { key: \"beta\", label: \"Share of light speed\", min: 0, max: 0.99, step: 0.01 },\n    HEADING,\n    CLIMB,\n    DISTANCE,\n  ],\n  cinematic: [\n    { key: \"multiplier\", label: \"Multiplier\", min: 0, max: 100, step: 1 },\n    HEADING,\n    CLIMB,\n  ],\n};\n\nconst ROW: React.CSSProperties = {\n  display: \"flex\",\n  flexDirection: \"column\",\n  gap: 4,\n  marginBottom: 8,\n};\nconst LABEL: React.CSSProperties = {\n  display: \"flex\",\n  flexDirection: \"column\",\n  gap: 4,\n  fontSize: 13,\n  minHeight: 40,\n};\nconst CONTROL: React.CSSProperties = {\n  minHeight: 40,\n  fontSize: 14,\n  padding: \"0 8px\",\n  boxSizing: \"border-box\",\n  background: \"rgba(255,255,255,0.08)\",\n  color: \"inherit\",\n  border: \"1px solid rgba(255,255,255,0.25)\",\n  borderRadius: 8,\n};\nconst BUTTON: React.CSSProperties = {\n  minHeight: 40,\n  minWidth: 40,\n  padding: \"0 12px\",\n  fontSize: 14,\n  cursor: \"pointer\",\n  background: \"rgba(255,255,255,0.08)\",\n  color: \"inherit\",\n  border: \"1px solid rgba(255,255,255,0.25)\",\n  borderRadius: 8,\n};\n// The open list of a select is drawn by the browser, so each option needs a\n// dark colour of its own to stay readable.\nconst OPTION: React.CSSProperties = { color: \"#111\" };\n\nexport interface MotionPanelProps {\n  store?: MotionStore;\n  onClose?: () => void;\n}\n\nexport default function MotionPanel({ store = motionStore(), onClose }: MotionPanelProps) {\n  const [objectId, setObjectId] = useState<string>(\"great-core\");\n  const [form, setForm] = useState<MotionForm>(DEFAULT_FORM);\n  const [alert, setAlert] = useState<string | null>(null);\n  const [, setTick] = useState(0);\n\n  // Every body is registered before it is used, so the store knows all three\n  // as soon as the panel is drawn once (engine.add is idempotent).\n  for (const o of OBJECTS) store.body(o.id, HOMES[o.id]);\n\n  const home = HOMES[objectId] ?? HOMES.core;\n  const state = store.body(objectId, home);\n\n  // Twice a second the store is moved on and the sentence is recomputed from\n  // the live state. The scene behind the panel draws no frames, so the panel\n  // itself keeps the clock going while it is open.\n  useEffect(() => {\n    const timer = setInterval(() => {\n      store.tick(Date.now());\n      setTick((n) => n + 1);\n    }, 500);\n    return () => clearInterval(timer);\n  }, [store]);\n\n  const setField = (key: keyof MotionForm, value: number) => {\n    setForm((prev) => ({ ...prev, [key]: value }));\n  };\n\n  const report = (res: { ok: boolean; reason: string }) => {\n    setAlert(res.ok ? null : res.reason || \"command refused\");\n  };\n\n  const go = () => {\n    const current = store.body(objectId, home);\n    report(store.command(objectId, commandFromForm(form, current)));\n  };\n\n  const togglePause = () => {\n    const current = store.body(objectId, home);\n    report(current.paused ? store.resume(objectId) : store.pause(objectId));\n  };\n\n  const returnHome = () => {\n    report(\n      store.command(objectId, {\n        mode: \"cruise\",\n        destination: { x: home.x, y: home.y, z: home.z },\n        speed: 20,\n        acceleration: 5,\n      }),\n    );\n  };\n\n  const setTime = (value: number) => {\n    report(store.setTimeScale(objectId, value));\n  };\n\n  const fields = FIELDS[form.mode] ?? [];\n\n  return (\n    <section aria-label=\"Motion controls\" style={{ padding: 12, fontSize: 14 }}>\n      <div style={ROW}>\n        <label style={LABEL}>\n          Object\n          <select\n            aria-label=\"Object\"\n            value={objectId}\n            onChange={(e) => {\n              setObjectId(e.target.value);\n              setAlert(null);\n            }}\n            style={CONTROL}\n          >\n            {OBJECTS.map((o) => (\n              <option key={o.id} value={o.id} style={OPTION}>\n                {o.label}\n              </option>\n            ))}\n          </select>\n        </label>\n      </div>\n\n      <p role=\"status\" style={{ margin: \"0 0 8px\", minHeight: 20 }}>\n        {describeMotion(state)}\n      </p>\n\n      <p aria-label=\"Arrival\" style={{ margin: \"0 0 8px\", minHeight: 20 }}>\n        {describeArrival(state)}\n      </p>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Motion mode\n          <select\n            aria-label=\"Motion mode\"\n            value={form.mode}\n            onChange={(e) =>\n              setForm((prev) => ({ ...prev, mode: e.target.value as MotionMode }))\n            }\n            style={CONTROL}\n          >\n            {MODES.map((m) => (\n              <option key={m.id} value={m.id} style={OPTION}>\n                {m.label}\n              </option>\n            ))}\n          </select>\n        </label>\n      </div>\n\n      {fields.map((f) => (\n        <div style={ROW} key={String(f.key)}>\n          <label style={LABEL}>\n            {f.label}\n            <input\n              type=\"range\"\n              aria-label={f.label}\n              min={f.min}\n              max={f.max}\n              step={f.step}\n              value={Number(form[f.key])}\n              onChange={(e) => setField(f.key, Number(e.target.value))}\n              style={CONTROL}\n            />\n            <span>{String(form[f.key])}</span>\n          </label>\n        </div>\n      ))}\n\n      <div style={{ display: \"flex\", gap: 8, flexWrap: \"wrap\", marginBottom: 8 }}>\n        <button type=\"button\" onClick={go} style={BUTTON}>\n          Go\n        </button>\n        <button type=\"button\" onClick={togglePause} style={BUTTON}>\n          {state.paused ? \"Resume\" : \"Pause\"}\n        </button>\n        <button type=\"button\" onClick={returnHome} style={BUTTON}>\n          Return home\n        </button>\n        {onClose ? (\n          <button type=\"button\" onClick={onClose} style={BUTTON}>\n            Close\n          </button>\n        ) : null}\n      </div>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Turning\n          <input\n            type=\"range\"\n            aria-label=\"Turning\"\n            min={-180}\n            max={180}\n            step={1}\n            value={Math.round((state.spin.rate * 180) / Math.PI)}\n            onChange={(e) =>\n              report(\n                store.setSpin(objectId, {\n                  axis: { x: 0, y: 1, z: 0 },\n                  rate: (Number(e.target.value) * Math.PI) / 180,\n                }),\n              )\n            }\n            style={CONTROL}\n          />\n          <span>{Math.round((state.spin.rate * 180) / Math.PI)} degrees per second</span>\n        </label>\n      </div>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Time\n          <input\n            type=\"range\"\n            aria-label=\"Time\"\n            min={0}\n            max={10}\n            step={0.1}\n            value={state.timeScale}\n            onChange={(e) => setTime(Number(e.target.value))}\n            style={CONTROL}\n          />\n          <span>{state.timeScale}</span>\n        </label>\n      </div>\n\n      {alert ? (\n        <p role=\"alert\" style={{ color: \"#b00020\", margin: 0 }}>\n          {alert}\n        </p>\n      ) : null}\n    </section>\n  );\n}\n"
+ },
+ "transcripts": {
+  "1": [
+   {
+    "at": 1798341376973,
+    "phase": "investigate",
+    "turn": 1,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 1761,
+    "prompt": 2962,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"Challenge l4-lead: Make followBody callable from the app with a distance, smooth camera approach, and UI buttons. Files to read: follow.ts, MotionFollow.tsx, MotionPanel.tsx, tests/motion-follow.test.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/core/cosmos/motion/follow.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionFollow.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\"}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read src/core/cosmos/motion/follow.ts 1-45",
+     "read src/app/scene/genesis/cosmos/MotionFollow.tsx 1-104",
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-20"
+    ],
+    "result": "READ src/core/cosmos/motion/follow.ts: lines 1-45 of 45 are open\nREAD src/app/scene/genesis/cosmos/MotionFollow.tsx: lines 1-104 of 104 are open\nREAD src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-20 of 325 are open; that is all that fits, the rest starts at 21"
+   },
+   {
+    "at": 1798341378146,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on tokens per day (T | openai/gpt-oss-20b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-20b` in organization `org_` service tier `on_demand` on tokens per day ",
+    "phase": "investigate",
+    "turn": 2,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3213,
+    "prompt": 10563,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src\",\"pattern\":\"followBody\"}"
+     }
+    ],
+    "did": [
+     "searched \"followBody\" in src"
+    ],
+    "result": "SEARCH followBody in src: 1 lines in 1 files\nsrc/core/cosmos/motion/follow.ts\n  26: export function followBody(id: string | null): void {"
+   },
+   {
+    "at": 1798341378748,
+    "phase": "investigate",
+    "turn": 3,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3211,
+    "prompt": 10464,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src\",\"pattern\":\"followedDistance\"}"
+     }
+    ],
+    "did": [
+     "searched \"followedDistance\" in src"
+    ],
+    "result": "SEARCH followedDistance in src: Nothing matches."
+   },
+   {
+    "at": 1798341384561,
+    "phase": "investigate",
+    "turn": 4,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3217,
+    "prompt": 10413,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":20,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":120}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 20-120"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 20-120 of 325 are open"
+   },
+   {
+    "at": 1798341394124,
+    "before": "openai/gpt-oss-120b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_` service tier `on_demand` on tokens per day",
+    "phase": "investigate",
+    "turn": 5,
+    "agent": "Architect Executive",
+    "by": "OpenRouter: nvidia/nemotron-3.5-lightning:free",
+    "tokens": 9708,
+    "prompt": 8545,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"/home/user/src/core/cosmos/motion/follow.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"/home/user/src/app/scene/genesis/cosmos/MotionFollow.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"/home/user/src/app/scene/genesis/cosmos/MotionPanel.tsx\"}"
+     }
+    ],
+    "did": [
+     "READ /home/user/src/core/cosmos/motion/follow.ts: refused (there is no such file in the project), nothing saved",
+     "READ /home/user/src/app/scene/genesis/cosmos/MotionFollow.tsx: refused (there is no such file in the project), nothing saved",
+     "READ /home/user/src/app/scene/genesis/cosmos/MotionPanel.tsx: refused (there is no such file in the project), nothing saved"
+    ],
+    "result": "READ /home/user/src/core/cosmos/motion/follow.ts: there is no such file in the project\nREAD /home/user/src/app/scene/genesis/cosmos/MotionFollow.tsx: there is no such file in the project\nREAD /home/user/src/app/scene/genesis/cosmos/MotionPanel.tsx: there is no such file in the project"
+   },
+   {
+    "at": 1798341396945,
+    "phase": "investigate",
+    "turn": 6,
+    "agent": "Architect Executive",
+    "by": "OpenRouter: nvidia/nemotron-3.5-lightning:free",
+    "tokens": 9454,
+    "prompt": 9042,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"follow\\\\.ts\", \"path\": \"/home/user/src\"}"
+     }
+    ],
+    "did": [
+     "SEARCH in /home/user/src: refused (only src and tests can be searched), nothing saved"
+    ],
+    "result": "SEARCH in /home/user/src: only src and tests can be searched"
+   }
+  ]
+ }
+}
