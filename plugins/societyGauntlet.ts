@@ -64,6 +64,8 @@ const BEST: Lane = { provider: "openrouter", model: "particle-ai/particle-1:free
 /** Read whole files, but take up to a minute for a step and seldom change anything: measured, so they only stand in. */
 const RESERVE: Lane[] = ["prime-intellect/intellect-4:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"].map((model) => ({ provider: "openrouter" as const, model, spare: true }));
 /** Looking and explaining spares the strong model's daily budget for writing. */
+/** A project file longer than this is changed in parts, never written over: she once lost working behaviour that way. */
+const OWNED_LINES = 15;
 const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" ? [BRIEF, SECOND, WRITER, ...RESERVE, BEST] : repair && !stuck ? [BEST, WRITER, BRIEF, SECOND, ...RESERVE] : [BEST, WRITER, SECOND, ...(repair ? [BRIEF] : []), ...RESERVE]);
 
 interface Desk {
@@ -621,7 +623,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (!existsSync(kept)) return fail(`UNDO ${file}`, "there is no change of yours to take back");
       after = readFileSync(kept, "utf8");
     } else if (action.kind === "write") {
-      if ((await original(spec, attempt, file)).split("\n").length > 60) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
+      if ((await original(spec, attempt, file)).split("\n").length > OWNED_LINES) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
       const mark = path.join(home(spec.id, attempt), "best", "best.json");
       const was = existsSync(mark) ? (JSON.parse(readFileSync(mark, "utf8")) as { was: string }).was : "";
       const [, passed, failed] = /Acceptance (?:FAILED: )?(\d+) passed, (\d+) failed/.exec(was) ?? [];
@@ -799,7 +801,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (attempt > 1 && existsSync(before)) {
         const from = work(spec.id, attempt - 1);
         await restoreBest(spec, attempt - 1);
-        const files = await changed(spec, attempt - 1);
+        const all = await changed(spec, attempt - 1);
+        const files: string[] = [];
+        // Nothing worked, not even the types: a project file starts whole again, or its damage travels along.
+        const best = path.join(home(spec.id, attempt - 1), "best", "best.json");
+        const was = existsSync(best) ? (JSON.parse(readFileSync(best, "utf8")) as { was: string }).was : "";
+        const broken = /Typecheck (?!passed)/.test(was) && /Acceptance (?:FAILED: )?0 passed/.test(was);
+        for (const f of all) if (!broken || !(await original(spec, attempt - 1, f))) files.push(f);
+        if (files.length < all.length) record(spec.id, attempt, { phase: "open", because: `whole again: ${all.filter((f) => !files.includes(f)).join(", ")}` });
         if (files.length) {
           await git(from, "add", "--", ...files);
           const patch = path.join(home(spec.id, attempt), "carried.patch");

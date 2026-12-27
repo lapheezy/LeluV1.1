@@ -316,3 +316,29 @@ test("a corrected idea replaces its draft, and work that has begun is left alone
   assert.equal(all["own-b"].spec.objective, "authorised");
   assert.equal((all as Record<string, { status: string }>)["own-c"].status, "proposed");
 });
+
+test("a project file is never written over, and one that was left broken starts whole again", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const whole = `${Array.from({ length: 30 }, (_, i) => `export const n${i} = ${i};`).join("\n")}\n`;
+  writeFileSync(path.join(root, "src/old.ts"), whole);
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t.local", "commit", "-qam", "longer"], { cwd: root });
+  const spec = { ...SPEC, writes: ["src/old.ts", "src/add.ts"] };
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => "@@WRITE src/old.ts\nexport const n0 = 0;" });
+  await port.open(spec, 1, "");
+  const t = await port.turn(spec, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  assert.match(t.did.join(" "), /refused/);
+  const at = (a: number, f: string) => path.join(dir, `t-add/a${a}`, f);
+  assert.equal(readFileSync(at(1, "work/src/old.ts"), "utf8"), whole);
+  const leave = (was: string) => {
+    writeFileSync(at(1, "work/src/old.ts"), "export const n0 = 'broken';\n");
+    writeFileSync(at(1, "work/src/add.ts"), "export const add = 1;\n");
+    for (const f of ["src/old.ts", "src/add.ts"]) { mkdirSync(at(1, "best/files/src"), { recursive: true }); writeFileSync(at(1, `best/files/${f}`), readFileSync(at(1, `work/${f}`))); }
+    writeFileSync(at(1, "best/best.json"), JSON.stringify({ score: 0, was, report: "", files: ["src/old.ts", "src/add.ts"] }));
+  };
+  leave("Typecheck 3 errors, Acceptance 0 passed, 5 failed");
+  await port.open(spec, 2, "");
+  assert.equal(readFileSync(at(2, "work/src/old.ts"), "utf8"), whole, "the damage stays behind");
+  assert.equal(readFileSync(at(2, "work/src/add.ts"), "utf8"), "export const add = 1;\n", "her own new file comes along");
+});
