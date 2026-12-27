@@ -16,7 +16,7 @@ test("a sector follows from its key alone and keeps its bounds", () => {
     assert.deepEqual(sectorAt(k(x, y, z)), s); assert.equal(s.id, `sector:${x}:${y}:${z}`); assert.deepEqual(plain(s.center), plain(k(x * 400, y * 400, z * 400)));
     for (const a of ["x", "y", "z"] as const) assert.ok(Math.abs(s.landmark[a] - s.center[a]) <= 160, `${s.id}: the landmark is ${Math.abs(s.landmark[a] - s.center[a])} from the centre on ${a}; at most 160`);
     assert.ok(s.hue >= 0 && s.hue <= 360 && s.radius >= 20 && s.radius <= 160, `${s.id}: hue ${s.hue}, radius ${s.radius}`);
-    assert.match(s.name, /^\S+ \S+$/); assert.doesNotMatch(s.name, zodiac);
+    assert.match(s.name, /^\S+ \S+$/); assert.doesNotMatch(s.name, zodiac); assert.doesNotMatch(s.name, /undefined|null|NaN/);
     if (x || y || z) { kinds.set(s.kind, (kinds.get(s.kind) ?? 0) + 1); names.add(s.name); seeds.add(s.seed); n += 1; }
   }
   assert.deepEqual([...kinds.keys()].sort(), ["cluster", "gate", "nebula", "ruin", "system", "void"]);

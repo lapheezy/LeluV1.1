@@ -15,7 +15,8 @@
     "Do not rewrite existing files; change only the lines that must change."
   ],
   "needs": [
-    "l2-sectors"
+    "l2-sectors",
+    "l2-names"
   ],
   "writes": [
     "src/app/scene/genesis/cosmos/Expanse.tsx",
