@@ -24,6 +24,7 @@ export const HOMES: Record<string, Vec3> = {
   "great-core": { x: 0, y: 1.15, z: 0 },
   core: { x: 0, y: 0, z: -25 },
   "solar-system": { x: 60, y: -5, z: -50 },
+  "zodiac-signs": { x: 0, y: 0, z: -30 },
   zodiac: { x: 100, y: 10, z: -90 },
 };
 
@@ -31,7 +32,8 @@ const OBJECTS: { id: string; label: string }[] = [
   { id: "great-core", label: "Great Core" },
   { id: "core", label: "LÉLU Core, farther out" },
   { id: "solar-system", label: "Solar system" },
-  { id: "zodiac", label: "Zodiac" },
+  { id: "zodiac-signs", label: "Zodiac wheel" },
+  { id: "zodiac", label: "Zodiac observatory" },
 ];
 
 const MODES: { id: MotionMode; label: string }[] = [

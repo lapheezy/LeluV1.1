@@ -170,7 +170,10 @@ test("the panel draws the controls a person needs", () => {
   assert.match(markup, /<option[^>]*value="great-core"[^>]*selected/, "the Great Core is chosen first");
   assert.match(markup, /value="core"/);
   assert.match(markup, /value="solar-system"/);
+  assert.match(markup, /value="zodiac-signs"/);
   assert.match(markup, /value="zodiac"/);
+  assert.match(markup, /Zodiac wheel/);
+  assert.match(markup, /Zodiac observatory/);
   for (const mode of ["still", "cruise", "orbit", "drift", "highspeed", "lightspeed", "cinematic"]) {
     assert.match(markup, new RegExp(`value="${mode}"`), `mode ${mode} is offered`);
   }
@@ -182,16 +185,22 @@ test("the panel draws the controls a person needs", () => {
   assert.match(markup, /type="range"/);
 });
 
-test("the panel knows all four bodies after it is drawn once", () => {
+test("the panel knows all five bodies after it is drawn once", () => {
   const store = new MotionStore({ storage: null, now: () => 0 });
   panel(store);
   const ids = store.engine.list().map((b) => b.id).sort();
-  assert.deepEqual(ids, ["core", "great-core", "solar-system", "zodiac"]);
+  assert.deepEqual(ids, ["core", "great-core", "solar-system", "zodiac", "zodiac-signs"]);
   assert.deepEqual(store.engine.get("great-core")!.home, { x: 0, y: 1.15, z: 0 });
   const core = store.engine.get("core")!;
   assert.deepEqual(core.home, { x: 0, y: 0, z: -25 });
   assert.deepEqual(store.engine.get("solar-system")!.home, { x: 60, y: -5, z: -50 });
+  assert.deepEqual(store.engine.get("zodiac-signs")!.home, { x: 0, y: 0, z: -30 });
   assert.deepEqual(store.engine.get("zodiac")!.home, { x: 100, y: 10, z: -90 });
+});
+
+test("touching the wheel and touching the observatory read differently", () => {
+  assert.equal(describeMotion(state({ touching: "zodiac-signs" })), "Stopped at the zodiac wheel");
+  assert.equal(describeMotion(state({ touching: "zodiac" })), "Stopped at the zodiac");
 });
 
 test("the status line is the sentence from describeMotion", () => {

@@ -141,6 +141,7 @@ export function describeMotion(state: MotionState): string {
       "solar-system": "the solar system",
       "great-core": "the great Core",
       core: "the LÉLU Core",
+      "zodiac-signs": "the zodiac wheel",
       zodiac: "the zodiac",
     };
     return `Stopped at ${names[state.touching] ?? state.touching}`;

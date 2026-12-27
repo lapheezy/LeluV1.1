@@ -734,6 +734,7 @@ function InfiniteBlackHoles() {
 const SOLAR_HOME = { x: 60, y: -5, z: -50 };
 const CORE_HOME = { x: 0, y: 0, z: -25 };
 const ZODIAC_HOME = { x: 100, y: 10, z: -90 };
+const SIGNS_HOME = { x: 0, y: 0, z: -30 };
 
 export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   const [state, setState] = useState<CosmosState>(() => CosmosStore.getInstance().getState());
@@ -795,7 +796,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
             <LeluCore entity={entity} />
           </MotionBody>
         ))}
-        <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+        <MotionBody id="zodiac-signs" home={SIGNS_HOME} offset>
           <LeanZodiacWheel />
         </MotionBody>
         <MotionFollow />
@@ -833,7 +834,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
         <ZodiacObservatoryVisual />
       </MotionBody>
-      <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+      <MotionBody id="zodiac-signs" home={SIGNS_HOME} offset>
         <LeanZodiacWheel />
       </MotionBody>
 
