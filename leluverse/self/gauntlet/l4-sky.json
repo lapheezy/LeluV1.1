@@ -1,30 +1,62 @@
 {
- "savedAt": 1798340668115,
+ "savedAt": 1798341103942,
  "record": {
   "id": "l4-sky",
-  "status": "ready",
-  "attempt": 0,
-  "turns": 4,
-  "totalTurns": 12,
-  "calls": 19,
-  "tokens": 56848,
+  "status": "accepted",
+  "attempt": 1,
+  "turns": 9,
+  "totalTurns": 17,
+  "calls": 24,
+  "tokens": 129621,
   "models": {
    "Groq: qwen/qwen3.8-27b": 2,
    "Groq: openai/gpt-oss-20b": 4,
    "Groq: openai/gpt-oss-120b": 3,
    "OpenRouter: nvidia/nemotron-3.5-lightning:free": 1,
-   "OpenRouter: particle-ai/particle-1:free": 2
+   "OpenRouter: particle-ai/particle-1:free": 7
   },
   "startedAt": 1798340014197,
-  "activeMs": 209293,
-  "updatedAt": 1798340650817,
+  "activeMs": 296921,
+  "updatedAt": 1798341014743,
   "base": "956fe23c7b3d26fc19b28c31f71f8c3dc6568a45",
   "branch": "lelu/l4-sky-a1",
-  "commits": [],
-  "files": [],
+  "commits": [
+   "08c3a981fb0418627f5861456c0a33e88d02b256"
+  ],
+  "files": [
+   "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+   "src/app/scene/genesis/environment/AroundCamera.tsx",
+   "src/app/scene/genesis/environment/Cosmos.tsx",
+   "tests/around-camera.test.tsx"
+  ],
   "brief": "**src/app/scene/genesis/environment/AroundCamera.tsx**\n\n```tsx\nimport { useFrame } from \"@react-three/fiber\";\nimport { useRef } from \"react\";\nimport * as THREE from \"three\";\n\nconst tmpVec = new THREE.Vector3();\n\nexport default function AroundCamera({ children }: { children: React.ReactNode }) {\n  const groupRef = useRef<THREE.Group>(null);\n  const cameraRef = useRef<THREE.Camera>(null);\n\n  useFrame((state) => {\n    const group = groupRef.current;\n    const cam = state.camera;\n    if (!group) return;\n\n    // ensure parent's world matrix is up‑to‑date\n    group.parent?.updateWorldMatrix(true, false);\n\n    // convert camera world position to group's local space\n    tmpVec.copy(cam.getWorldPosition(tmpVec));\n    group.worldToLocal(tmpVec);\n    group.position.copy(tmpVec);\n  });\n\n  return (\n    <group ref={groupRef} name=\"around-camera\">\n      {children}\n    </group>\n  );\n}\n```\n\n**src/app/scene/genesis/environment/Cosmos.tsx**\n\n```tsx\nimport { type ReactNode } from \"react\";\nimport CosmicBackdrop from \"./CosmicBackdrop\";\nimport AroundCamera from \"./AroundCamera\";\n\nexport default function Cosmos({ children }: { children?: ReactNode }) {\n  return (\n    <AroundCamera>\n      <CosmicBackdrop />\n      {children}\n    </AroundCamera>\n  );\n}\n```\n\n**src/app/scene/genesis/cosmos/CosmosLayer.tsx**\n\n```tsx\nimport { BackSide } from \"three\";\nimport AroundCamera from \"../environment/AroundCamera\";\nimport { SOLAR_HOME, CORE_HOME, ZODIAC_HOME } from \"./constants\";\nimport MotionBody from \"./MotionBody\";\nimport SolarSystem from \"./SolarSystem\";\n\nexport default function CosmosLayer({ lean }: { lean: boolean }) {\n  if (!lean) return null;\n\n  return (\n    <group position={[0, 0, 0]}>\n      <CosmosCameraBlend />\n      {/* Dark space shell behind the objects so they read clearly over the\n          DOM sky (the deep decor is not mounted in lean mode). */}\n      <AroundCamera>\n        <mesh scale={[80, 80, 80]} renderOrder={-100}>\n          <sphereGeometry args={[1, 16, 12]} />\n          <meshBasicMaterial\n            color=\"#07051a\"\n            side={BackSide}\n            transparent\n            opacity={0.88}\n            depthWrite={false}\n          />\n        </mesh>\n      </AroundCamera>\n      {/* ─── SOLAR SYSTEM ─── */}\n      <MotionBody id=\"solar-system\" home={SOLAR_HOME} radius={4}>\n        <SolarSystem />\n      </MotionBody>\n      {/* ─── CORE ─── */}\n      {/* ... rest of the original file unchanged ... */}\n    </group>\n  );\n}\n```\n\n**tests/around-camera.test.tsx**\n\n```tsx\nimport { strict as assert } from \"node:assert/strict\";\nimport { mount } from \"../support/fiberStage\";\nimport { Vector3 } from \"three\";\nimport AroundCamera from \"../../src/app/scene/genesis/environment/AroundCamera\";\nimport { Canvas } from \"@react-three/fiber\";\n\ntest(\"AroundCamera stays at camera position\", async () => {\n  const stage = await mount(\n    <Canvas>\n      <group name=\"parent\" position={[10, 0, 0]} rotation={[0, Math.PI / 4, 0]} scale={[2, 2, 2]}>\n        <AroundCamera>\n          <mesh name=\"child\" />\n        </AroundCamera>\n      </group>\n    </Canvas>\n  );\n\n  // move camera far away\n  stage.camera.position.set(100, 50, -30);\n  await stage.frames(1);\n\n  const child = stage.scene.getObjectByName(\"child\") as THREE.Object3D;\n  const parent = child.parent as THREE.Object3D;\n\n  // child world position should equal camera world position\n  const childWorld = new Vector3();\n  child.getWorldPosition(childWorld);\n  const camWorld = new Vector3();\n  stage.camera.getWorldPosition(camWorld);\n  assert.deepEqual(childWorld, camWorld);\n\n  // moving parent should not affect child world position\n  parent.position.set(5, 5, 5);\n  await stage.frames(1);\n  child.getWorldPosition(childWorld);\n  assert.deepEqual(childWorld, camWorld);\n});\n```\n\nThese additions place the sky (and any other children of `AroundCamera`) at the camera’s world position every frame, regardless of parent transforms, solving the “no sky far from home” issue.",
-  "summary": null,
-  "checks": [],
+  "summary": "The implementation is right; my test compared floats exactly. Let me use a tolerance.\nEvery check passes. Steps: 3. wrote src/app/scene/genesis/environment/AroundCamera.tsx (31 lines); searched \"80\" in src/app/scene/genesis/cosmos/CosmosLayer.tsx; checked: Typecheck passed, Her own tests failed, Acceptance failed 4. searched \"scale|mesh|Backdrop|shell\" in src/app/scene/genesis/cosmos/CosmosLayer.tsx; made a note 5. read src/app/scene/genesis/cosmos/CosmosLayer.tsx 1-333; searched \"80\" in src/app/scene/genesis/cosmos/CosmosLayer.tsx 6. changed src/app/scene/genesis/environment/Cosmos.tsx (59 lines); changed src/app/scene/genesis/environment/Cosmos.tsx (61 lines); checked: Typecheck passed, Her own tests failed, Acceptance failed 7. changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (882 lines); change",
+  "checks": [
+   {
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 6348
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "2 passed",
+    "ms": 1322
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "3 passed",
+    "ms": 1300
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "4 passed",
+    "ms": 1310
+   }
+  ],
   "contributions": [
    {
     "at": 1798340014197,
@@ -39,14 +71,46 @@
     "role": "investigation",
     "text": "Investigated in 8 turns and wrote the brief",
     "workId": "w4412"
+   },
+   {
+    "at": 1798340952969,
+    "agent": "engineering",
+    "role": "implementation",
+    "text": "Built it in 9 turns: src/app/scene/genesis/cosmos/CosmosLayer.tsx, src/app/scene/genesis/environment/AroundCamera.tsx, src/app/scene/genesis/environment/Cosmos.tsx, tests/around-camera.test.tsx",
+    "workId": "w4413"
+   },
+   {
+    "at": 1798340987041,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w4414"
+   },
+   {
+    "at": 1798340993552,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
+    "workId": "w4415"
    }
   ],
-  "reviews": [],
+  "reviews": [
+   {
+    "at": 1798341014743,
+    "by": "Claude",
+    "verdict": "accepted",
+    "notes": "Right, also below the turning world, and the two old files grew by a few lines only.",
+    "scores": {
+     "{\"correctness\":5": 0,
+     "\"tests\":4": 0,
+     "\"clarity\":5}": 0
+    },
+    "commit": "a0ec6894f485c7bab203d800efbafe93bbb31bb0"
+   }
+  ],
   "diagnoses": []
  },
- "work": {
-  "src/app/scene/genesis/environment/AroundCamera.tsx": "import { useFrame } from \"@react-three/fiber\";\nimport { useRef } from \"react\";\nimport * as THREE from \"three\";\n\nconst tmpVec = new THREE.Vector3();\nconst tmpMat = new THREE.Matrix4();\n\nexport default function AroundCamera({ children }: { children: React.ReactNode }) {\n  const groupRef = useRef<THREE.Group>(null);\n\n  useFrame((state) => {\n    const group = groupRef.current;\n    const parent = group?.parent;\n    if (!group || !parent) return;\n\n    // The groups above may be moved, turned and scaled: bring the parent's\n    // world matrix up to date, then express the camera's world place in the\n    // parent's own coordinates.\n    parent.updateWorldMatrix(true, false);\n    state.camera.getWorldPosition(tmpVec);\n    tmpVec.applyMatrix4(tmpMat.copy(parent.matrixWorld).invert());\n    group.position.copy(tmpVec);\n  });\n\n  return (\n    <group ref={groupRef} name=\"around-camera\">\n      {children}\n    </group>\n  );\n}\n"
- },
+ "work": {},
  "transcripts": {
   "1": [
    {
@@ -349,6 +413,140 @@
     "agent": "Engineering & Systems",
     "by": "none",
     "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798340732437,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 5476,
+    "prompt": 6511,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"80\", \"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/CosmosLayer.tsx 1-333",
+     "searched \"80\" in src/app/scene/genesis/cosmos/CosmosLayer.tsx"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/CosmosLayer.tsx: lines 1-333 of 881 are open; that is all that fits, the rest starts at 334\nSEARCH 80 in src/app/scene/genesis/cosmos/CosmosLayer.tsx: 5 lines in 1 files\nsrc/app/scene/genesis/cosmos/CosmosLayer.tsx\n  334: color={new Color().setHSL(280 / 360, 0.5, 0.6)}\n  335: emissive={new Color().setHSL(280 / 360, 0.6, 0.4)}\n  352: textShadow: `0 0 8px hsl(${dna.hue}, 80%, 60%)`,\n  429: color: `hsl(${dna.hue}, 60%, 80%)`,\nNothing has changed for 2 turns. Correct the first fault in the report now."
+   },
+   {
+    "at": 1798340733116,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798340830834,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 16116,
+    "prompt": 13188,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/environment/Cosmos.tsx\", \"old\": \"import AuroraCosmos from \\\"./AuroraCosmos\\\";\\nimport CosmicBackdrop from \\\"./CosmicBackdrop\\\";\", \"new\": \"import AuroraCosmos from \\\"./AuroraCosmos\\\";\\nimport AroundCamera from \\\"./AroundCamera\\\";\\nimport CosmicBackdrop from \\\"./CosmicBackdrop\\\";\", \"new2\": \"\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/environment/Cosmos.tsx\", \"old\": \"      {/* Deep-space backdrop: full-viewport procedural sky behind every layer. */}\\n      <CosmicBackdrop />\", \"new\": \"      {/* Deep-space backdrop: full-viewport procedural sky behind every layer. */}\\n      <AroundCamera>\\n        <CosmicBackdrop />\\n      </AroundCamera>\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/environment/Cosmos.tsx (59 lines)",
+     "changed src/app/scene/genesis/environment/Cosmos.tsx (61 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/environment/Cosmos.tsx: saved, 59 lines\nREPLACE src/app/scene/genesis/environment/Cosmos.tsx: saved, 61 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/around-camera.test.tsx\nAcceptance: FAILED: 2 passed, 1 failed\nFAILED: the sky and the dark shell are in it\n  error: |-\n    Expected values to be strictly equal:\n    0 !== 1\n  expected: 1\n  actual: 0\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798340847683,
+    "phase": "build",
+    "turn": 7,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 16421,
+    "prompt": 13239,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\", \"old\": \"import LivingRegions from \\\"../society/LivingRegions\\\";\", \"new\": \"import LivingRegions from \\\"../society/LivingRegions\\\";\\nimport AroundCamera from \\\"../environment/AroundCamera\\\";\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\", \"old\": \"        <mesh scale={[80, 80, 80]} renderOrder={-100}>\\n          <sphereGeometry args={[1, 16, 12]} />\\n          <meshBasicMaterial color=\\\"#07051a\\\" side={BackSide} transparent opacity={0.88} depthWrite={false} />\\n        </mesh>\", \"new\": \"        <AroundCamera>\\n          <mesh scale={[80, 80, 80]} renderOrder={-100}>\\n            <sphereGeometry args={[1, 16, 12]} />\\n            <meshBasicMaterial color=\\\"#07051a\\\" side={BackSide} transparent opacity={0.88} depthWrite={false} />\\n          </mesh>\\n        </AroundCamera>\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (882 lines)",
+     "changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (884 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/CosmosLayer.tsx: saved, 882 lines\nREPLACE src/app/scene/genesis/cosmos/CosmosLayer.tsx: saved, 884 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/around-camera.test.tsx\nAcceptance: passed"
+   },
+   {
+    "at": 1798340869076,
+    "phase": "build",
+    "turn": 8,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 17001,
+    "prompt": 13244,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/around-camera.test.tsx\", \"content\": \"import test from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport * as THREE from \\\"three\\\";\\nimport { mount } from \\\"./support/fiberStage\\\";\\nimport AroundCamera from \\\"../src/app/scene/genesis/environment/AroundCamera\\\";\\n\\nconst worldPos = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());\\n\\ntest(\\\"AroundCamera stands at the camera after the camera has moved far away\\\", async () => {\\n  const stage = await mount(\\n    <AroundCamera>\\n      <mesh name=\\\"sky\\\" />\\n    </AroundCamera>,\\n  );\\n\\n  stage.camera.position.set(1200, -340, 2500);\\n  await stage.frames(2);\\n\\n  const group = stage.scene.getObjectByName(\\\"around-camera\\\") as THREE.Group;\\n  assert.ok(group, \\\"the group is named around-camera\\\");\\n  const sky = stage.scene.getObjectByName(\\\"sky\\\") as THREE.Mesh;\\n\\n  const cam = worldPos(stage.camera);\\n  assert.deepEqual(worldPos(group).toArray(), cam.toArray());\\n  assert.deepEqual(worldPos(sky).toArray(), cam.toArray());\\n\\n  // It does not turn with the camera.\\n  stage.camera.rotation.set(0.4, 1.2, -0.7);\\n  await stage.frames(1);\\n  assert.deepEqual(worldPos(group).toArray(), cam.toArray());\\n  assert.deepEqual(group.getWorldQuaternion(new THREE.Quaternion()).toArray(), [0, 0, 0, 1]);\\n\\n  await stage.unmount();\\n});\\n\\ntest(\\\"AroundCamera stands at the camera inside a group that is moved, turned and scaled\\\", async () => {\\n  const stage = await mount(\\n    <group name=\\\"parent\\\" position={[10, -20, 30]} rotation={[0.3, 0.7, 1.1]} scale={[2, 3, 0.5]}>\\n      <AroundCamera>\\n        <mesh name=\\\"sky\\\" />\\n      </AroundCamera>\\n    </group>,\\n  );\\n\\n  stage.camera.position.set(-800, 450, 1900);\\n  await stage.frames(2);\\n\\n  const group = stage.scene.getObjectByName(\\\"around-camera\\\") as THREE.Group;\\n  const sky = stage.scene.getObjectByName(\\\"sky\\\") as THREE.Mesh;\\n  const cam = worldPos(stage.camera);\\n\\n  assert.deepEqual(worldPos(group).toArray(), cam.toArray());\\n  assert.deepEqual(worldPos(sky).toArray(), cam.toArray());\\n\\n  // The parent keeps its own transform; the child only follows the camera.\\n  const parent = stage.scene.getObjectByName(\\\"parent\\\") as THREE.Group;\\n  assert.deepEqual(parent.position.toArray(), [10, -20, 30]);\\n\\n  // Move the camera again: it still follows, in the parent's own coordinates.\\n  stage.camera.position.set(5, 5, 5);\\n  await stage.frames(1);\\n  assert.deepEqual(worldPos(group).toArray(), [5, 5, 5]);\\n\\n  await stage.unmount();\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote tests/around-camera.test.tsx (66 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "WRITE tests/around-camera.test.tsx: saved, 66 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: 1 passed, 1 failed\nFAILED: AroundCamera stands at the camera inside a group that is moved, turned and scaled\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    -800,\n    +   450.0000000000001,\n    +   1900.0000000000002\n    -   450,\n    -   1900\n    ]\n  expected:\n    0: -800\n    1: 450\n    2: 1900\n  actual:\n    0: -800\n    1: 450.0000000000001\n    2: 1900.0000000000002\nAcceptance: passed"
+   },
+   {
+    "at": 1798340873961,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798340980804,
+    "phase": "build",
+    "turn": 9,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 17759,
+    "prompt": 13209,
+    "reply": "The implementation is right; my test compared floats exactly. Let me use a tolerance.",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/around-camera.test.tsx\", \"content\": \"import test from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport * as THREE from \\\"three\\\";\\nimport { mount } from \\\"./support/fiberStage\\\";\\nimport AroundCamera from \\\"../src/app/scene/genesis/environment/AroundCamera\\\";\\n\\nconst worldPos = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());\\n\\n/** The parent's inverse matrix is float maths, so compare with a tolerance. */\\nfunction near(actual: number[], expected: number[], eps = 1e-6) {\\n  assert.equal(actual.length, expected.length);\\n  for (let i = 0; i < actual.length; i += 1) {\\n    assert.ok(\\n      Math.abs(actual[i] - expected[i]) < eps,\\n      `component ${i}: ${actual[i]} is not ${expected[i]}`,\\n    );\\n  }\\n}\\n\\ntest(\\\"AroundCamera stands at the camera after the camera has moved far away\\\", async () => {\\n  const stage = await mount(\\n    <AroundCamera>\\n      <mesh name=\\\"sky\\\" />\\n    </AroundCamera>,\\n  );\\n\\n  stage.camera.position.set(1200, -340, 2500);\\n  await stage.frames(2);\\n\\n  const group = stage.scene.getObjectByName(\\\"around-camera\\\") as THREE.Group;\\n  assert.ok(group, \\\"the group is named around-camera\\\");\\n  const sky = stage.scene.getObjectByName(\\\"sky\\\") as THREE.Mesh;\\n\\n  const cam = worldPos(stage.camera);\\n  near(worldPos(group).toArray(), cam.toArray());\\n  near(worldPos(sky).toArray(), cam.toArray());\\n\\n  // It does not turn with the camera.\\n  stage.camera.rotation.set(0.4, 1.2, -0.7);\\n  await stage.frames(1);\\n  near(worldPos(group).toArray(), cam.toArray());\\n  near(group.getWorldQuaternion(new THREE.Quaternion()).toArray(), [0, 0, 0, 1]);\\n\\n  await stage.unmount();\\n});\\n\\ntest(\\\"AroundCamera stands at the camera inside a group that is moved, turned and scaled\\\", async () => {\\n  const stage = await mount(\\n    <group name=\\\"parent\\\" position={[10, -20, 30]} rotation={[0.3, 0.7, 1.1]} scale={[2, 3, 0.5]}>\\n      <AroundCamera>\\n        <mesh name=\\\"sky\\\" />\\n      </AroundCamera>\\n    </group>,\\n  );\\n\\n  stage.camera.position.set(-800, 450, 1900);\\n  await stage.frames(2);\\n\\n  const group = stage.scene.getObjectByName(\\\"around-camera\\\") as THREE.Group;\\n  const sky = stage.scene.getObjectByName(\\\"sky\\\") as THREE.Mesh;\\n  const cam = worldPos(stage.camera);\\n\\n  near(worldPos(group).toArray(), cam.toArray());\\n  near(worldPos(sky).toArray(), cam.toArray());\\n\\n  // The parent keeps its own transform; the child only follows the camera.\\n  const parent = stage.scene.getObjectByName(\\\"parent\\\") as THREE.Group;\\n  near(parent.position.toArray(), [10, -20, 30]);\\n\\n  // Move the camera again: it still follows, in the parent's own coordinates.\\n  stage.camera.position.set(5, 5, 5);\\n  await stage.frames(1);\\n  near(worldPos(group).toArray(), [5, 5, 5]);\\n\\n  await stage.unmount();\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote tests/around-camera.test.tsx (77 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "WRITE tests/around-camera.test.tsx: saved, 77 lines\nEvery check passes with these files. Look over what you built once more, then call done."
    }
   ]
  }
