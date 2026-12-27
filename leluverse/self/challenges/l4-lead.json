@@ -1,0 +1,47 @@
+{
+  "id": "l4-lead",
+  "level": 4,
+  "title": "Ride along",
+  "kind": "code",
+  "objective": "Your camera can follow a body, but nobody can ask for it yet.\n1) src/core/cosmos/motion/follow.ts: followBody(id, distance?: number) also remembers the distance the camera would like; followedDistance(): number | null gives it (null when none was given or nothing is followed).\n2) src/app/scene/genesis/cosmos/MotionFollow.tsx: when following starts or changes with a distance, the camera's distance from the target closes smoothly to it, with the same factor 1 - Math.exp(-4 * dt) as the rest of the way and in the same direction from the target. Once it is within 1 percent this ends, so that from then on the person can zoom as they like. Without a distance everything stays as it is today. And when the window hears \"cosmos-navigate\" (somebody flies to another place), following ends; take the listener away again on unmount.\n3) src/app/scene/genesis/cosmos/MotionPanel.tsx: a button \"Follow\" after \"Return home\". A press follows the chosen object with a distance that shows it whole: great-core 8, core 12, solar-system 45, zodiac-signs 40, zodiac 140. While the chosen object is followed the button is called \"Stop following\" and has aria-pressed true; a press ends it. After it a button \"Camera home\", which ends following and dispatches the CustomEvent \"cosmos-navigate\" on window with detail { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } }. Both look like the other buttons. The panel hears about changes with useSyncExternalStore(subscribeFollow, followedBody, followedBody).\nWrite tests/motion-lead.test.tsx for these.",
+  "initialState": "followBody is never called in the app.",
+  "expectedOutcome": "One press, and the camera rides along with the object.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Add to the files; do not rewrite them.",
+    "No new Vector3 in every frame: reuse them in refs.",
+    "Your test file uses node:test and node:assert/strict; `mount` is in ./support/fiberStage."
+  ],
+  "needs": [
+    "l4-signs"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/follow.ts",
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/motion-lead.test.tsx"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/follow.ts",
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/motion-follow.test.tsx"
+  ],
+  "regression": [
+    "tests/motion-follow.test.tsx",
+    "tests/motion-form.test.tsx",
+    "tests/motion-live.test.tsx",
+    "tests/motion-turning.test.tsx"
+  ],
+  "acceptance": "l4-lead.tsx",
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}
