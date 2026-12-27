@@ -30,6 +30,7 @@ export interface MotionBodyProps {
   id: string;
   home: Vec3;
   offset?: boolean;
+  radius?: number;
   store?: MotionStore;
   children?: ReactNode;
 }
@@ -38,6 +39,7 @@ export default function MotionBody({
   id,
   home,
   offset = false,
+  radius,
   store = motionStore(),
   children,
 }: MotionBodyProps) {
@@ -47,7 +49,8 @@ export default function MotionBody({
   // runs once per mount). `engine.add` is idempotent, so a re-run is harmless.
   useEffect(() => {
     store.body(id, home);
-  }, [store, id, home]);
+    if (radius !== undefined) store.engine.setRadius(id, radius);
+  }, [store, id, home, radius]);
 
   useFrame(() => {
     const group = groupRef.current;

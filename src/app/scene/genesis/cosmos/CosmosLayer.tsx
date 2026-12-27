@@ -782,12 +782,12 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
           <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
         </mesh>
         {/* ─── SOLAR SYSTEM ─── */}
-        <MotionBody id="solar-system" home={SOLAR_HOME}>
+        <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
           <SolarSystem />
         </MotionBody>
         {/* ─── CORE ─── */}
         {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
-          <MotionBody key={entity.id} id="core" home={CORE_HOME} offset>
+          <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
             <LeluCore entity={entity} />
           </MotionBody>
         ))}
@@ -832,7 +832,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       </MotionBody>
 
       {/* ─── SOLAR SYSTEM ─── */}
-      <MotionBody id="solar-system" home={SOLAR_HOME}>
+      <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
         <SolarSystem />
       </MotionBody>
 
@@ -856,7 +856,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
 
       {/* ─── EXISTING ENTITY LAYER ─── */}
       {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
-        <MotionBody key={entity.id} id="core" home={CORE_HOME} offset>
+        <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
           <LeluCore entity={entity} />
         </MotionBody>
       ))}

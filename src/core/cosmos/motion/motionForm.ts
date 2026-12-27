@@ -136,6 +136,14 @@ function num(n: number, digits = 2): string {
 }
 
 export function describeMotion(state: MotionState): string {
+  if (state.touching) {
+    const names: Record<string, string> = {
+      "solar-system": "the solar system",
+      core: "the LÉLU Core",
+      zodiac: "the zodiac",
+    };
+    return `Stopped at ${names[state.touching] ?? state.touching}`;
+  }
   const speed = `${num(state.speed)} units per second`;
   const mode = state.mode;
   let lead: string;
