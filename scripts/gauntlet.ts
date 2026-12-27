@@ -93,8 +93,9 @@ if (command === "status") {
       const files = existsSync(best) ? (JSON.parse(readFileSync(best, "utf8")) as { files: string[] }).files.map((f) => [f, join(dir, "best/files", f)]) : spec.writes.filter((w) => !w.endsWith("/")).map((f) => [f, join(dir, "work", f)]);
       for (const [f, at] of files) if (existsSync(at)) work[f] = readFileSync(at, "utf8");
     }
-    const text = JSON.stringify({ savedAt: Date.now(), record: kept, work, transcripts }, null, 1).replace(/\b(org|project|proj)_[a-z0-9]{8,}/g, "$1_");
-    if (/\b(sk-|gsk_|csk-|msy_)[\w-]{12,}/.test(text)) throw new Error(`${c.id} holds what looks like a key; it was not saved.`);
+    const text = JSON.stringify({ savedAt: Date.now(), record: kept, work, transcripts }, null, 1).replace(/\b(org|project|proj)_[a-z0-9]{8,}/g, "$1_")
+      // A search can turn up a made-up key from the tests. Whatever looks like one is never written down, made up or not.
+      .replace(/\b(sk-|gsk_|csk-|msy_)[\w-]{12,}/g, "$1(left out)");
     writeFileSync(`leluverse/self/gauntlet/${c.id}.json`, `${text}\n`);
     console.log(`${c.id}: ${kept.status}, ${Object.keys(transcripts).length} attempts, unfinished files: ${Object.keys(work).join(", ") || "none"}`);
   }
