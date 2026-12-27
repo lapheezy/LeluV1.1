@@ -9,11 +9,10 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
-import { comesFirst, nextChallenge } from "../src/core/society/gauntlet/tools";
+import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
 import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce } from "../src/core/society/gauntlet/protocol.ts";
-import { freshRecord } from "../src/core/society/gauntlet/tools.ts";
 import { directoryOf, runUntil, storageAt, storageDir } from "./support/society.ts";
 import { SocietyRuntime } from "../src/core/society/SocietyRuntime.ts";
 import { challengeDetail, societyView } from "../src/core/society/view.ts";
@@ -307,4 +306,13 @@ test("a file that mostly fails may be written anew once she is stuck, and not be
   idle(5);
   await turn();
   assert.equal(readFileSync(file, "utf8"), good);
+});
+
+test("a corrected idea replaces its draft, and work that has begun is left alone", () => {
+  const idea = (id: string, objective: string) => ({ ...SPEC, id, objective });
+  const all = { "own-a": freshRecord(idea("own-a", "draft"), "proposed", 1), "own-b": { ...freshRecord(idea("own-b", "authorised"), "ready", 1), attempt: 1 } };
+  fileIdeas(all, [idea("own-a", "corrected"), idea("own-b", "changed behind the reviewer"), idea("own-c", "new")], 2);
+  assert.equal(all["own-a"].spec.objective, "corrected");
+  assert.equal(all["own-b"].spec.objective, "authorised");
+  assert.equal((all as Record<string, { status: string }>)["own-c"].status, "proposed");
 });

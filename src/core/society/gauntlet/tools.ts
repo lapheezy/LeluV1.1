@@ -273,7 +273,7 @@ const submit = phaseTool(
     record.files = files;
     record.status = "submitted";
     record.updatedAt = ctx.now;
-    for (const spec of ideas) if (!ctx.state.gauntlet![spec.id]) ctx.state.gauntlet![spec.id] = freshRecord(spec, "proposed", ctx.now);
+    fileIdeas(ctx.state.gauntlet!, ideas, ctx.now);
     ctx.emit("challenge.submitted", `${record.id} is waiting for the reviewer: ${files.length} files, commit ${sha.slice(0, 8)}${ideas.length ? `, ${ideas.length} ideas of their own` : ""}`, record.id, { commit: sha });
     return { ok: true, summary: `Submitted ${sha.slice(0, 8)} for review`, output: { commit: sha }, evidence: [{ kind: "record", label: "Commit", value: sha }, ...evidenceOf(record.checks)] };
   },
@@ -284,5 +284,13 @@ export const freshRecord = (spec: ChallengeRecord["spec"], status: ChallengeReco
   id: spec.id, spec, status, attempt: 0, turns: 0, totalTurns: 0, calls: 0, tokens: 0, models: {}, startedAt: null, activeMs: 0, updatedAt: now,
   base: null, branch: null, commits: [], files: [], brief: null, summary: null, checks: [], contributions: [], reviews: [], diagnoses: [],
 });
+
+/** A corrected idea replaces its own draft. One that a reviewer has let through, or that has been worked on, stays as it is. */
+export function fileIdeas(gauntlet: Record<string, ChallengeRecord>, ideas: ChallengeRecord["spec"][], now: number): void {
+  for (const spec of ideas) {
+    const known = gauntlet[spec.id];
+    if (!known || (known.status === "proposed" && known.attempt === 0)) gauntlet[spec.id] = freshRecord(spec, "proposed", now);
+  }
+}
 
 export const GAUNTLET_TOOLS: SocietyTool[] = [take, investigate, build, govern, inspect, submit];

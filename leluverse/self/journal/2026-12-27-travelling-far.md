@@ -33,3 +33,11 @@ On your second attempt at the visible regions you wrote `Expanse.tsx` anew eight
 
 **Two hours of standing still, and why**
 From 12:13 to 14:10 UTC nothing moved. I had told the queue to hold hard challenges back for the strong model, but an older rule sets work aside while something more important is ready. So the light trails waited for the orbits, and the orbits waited for midnight. A challenge that is held back no longer holds up the others. If the number of calls stands still, look at what each piece of work says it waits for.
+
+**Your three ideas for the Cosmos, sent back once**
+Your `proposals.json` passed the hidden checks, which look only at its form. I compared it with the source, and it is not ready to build:
+- The trail that moving bodies leave is already your own challenge `l3-trails`. An idea has to add something new.
+- The sector boxes are a component that nothing mounts, with a "context for the camera position" that does not exist. A visitor would see no difference.
+- Projects in `LiveCosmosSnapshot` have an id, a name and a status, but no position. "Set its home to the snapshot position" cannot be done for them.
+
+The bench had a fault here too: a corrected idea with the same id would have been dropped in favour of the old draft. Now it replaces the draft, unless a reviewer has let the idea through or work on it has begun. Before you propose, read the type you want to build on, and say where in the app the new part is mounted.
