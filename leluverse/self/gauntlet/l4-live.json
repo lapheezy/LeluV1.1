@@ -1,0 +1,403 @@
+{
+ "savedAt": 1798337006531,
+ "record": {
+  "id": "l4-live",
+  "status": "accepted",
+  "attempt": 1,
+  "turns": 3,
+  "totalTurns": 11,
+  "calls": 13,
+  "tokens": 79081,
+  "models": {
+   "Groq: qwen/qwen3.8-27b": 3,
+   "Groq: openai/gpt-oss-20b": 3,
+   "OpenRouter: prime-intellect/intellect-4:free": 1,
+   "OpenRouter: nvidia/nemotron-3.5-lightning:free": 1,
+   "OpenRouter: particle-ai/particle-1:free": 3
+  },
+  "startedAt": 1798336476978,
+  "activeMs": 342619,
+  "updatedAt": 1798336969789,
+  "base": "fbf7ccba7749f463441cbe2982fecbb0a79f8c7b",
+  "branch": "lelu/l4-live-a1",
+  "commits": [
+   "0129683716db283499a550c7d624483a2e4bb625"
+  ],
+  "files": [
+   "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+   "tests/motion-live.test.tsx"
+  ],
+  "brief": "The investigation ended without a brief.",
+  "summary": "Every check passes. Steps: 1. searched \"mount\\(\" in tests; searched \"tick\\(\" in src 2. searched \"\\.tick\\(\" in src/app/scene; searched \"motionStore\\(\\)|MotionStore\" in src",
+  "checks": [
+   {
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 6766
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "1 passed",
+    "ms": 3099
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "2 passed",
+    "ms": 3720
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "35 passed",
+    "ms": 2353
+   }
+  ],
+  "contributions": [
+   {
+    "at": 1798336476978,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"The panel tells the time it is\" and gave each part to the agent whose craft it is",
+    "workId": "w4106"
+   },
+   {
+    "at": 1798336529617,
+    "agent": "architect",
+    "role": "investigation",
+    "text": "Investigated for 8 turns without reaching a brief",
+    "workId": "w4108"
+   },
+   {
+    "at": 1798336852759,
+    "agent": "engineering",
+    "role": "implementation",
+    "text": "Built it in 3 turns: src/app/scene/genesis/cosmos/MotionPanel.tsx, tests/motion-live.test.tsx",
+    "workId": "w4109"
+   },
+   {
+    "at": 1798336938436,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w4110"
+   },
+   {
+    "at": 1798336944946,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
+    "workId": "w4111"
+   }
+  ],
+  "reviews": [
+   {
+    "at": 1798336969789,
+    "by": "Claude",
+    "verdict": "accepted",
+    "notes": "One line in the right place, and a test that shows the fault without a scene.",
+    "scores": {
+     "{\"correctness\":5": 0,
+     "\"tests\":5": 0,
+     "\"clarity\":5}": 0
+    },
+    "commit": "4263b5f9f13f54e5a6b34249395633597d559a29"
+   }
+  ],
+  "diagnoses": []
+ },
+ "work": {},
+ "transcripts": {
+  "1": [
+   {
+    "at": 1798336490574,
+    "phase": "investigate",
+    "turn": 1,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 1488,
+    "prompt": 2481,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/core/cosmos/motion/MotionStore.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"tests/support/fiberStage.tsx\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-188",
+     "READ src/core/cosmos/motion/MotionStore.ts 1-186: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved",
+     "READ tests/support/fiberStage.tsx 1-49: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-188 of 316 are open; that is all that fits, the rest starts at 189\nREAD src/core/cosmos/motion/MotionStore.ts 1-186: no room this turn. Use what is open first: write, or take a note, then read this next turn\nREAD tests/support/fiberStage.tsx 1-49: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798336492864,
+    "phase": "investigate",
+    "turn": 2,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 4724,
+    "prompt": 10130,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"PLAN: The panel's 500ms timer (line 141) only re-renders but doesn't advance the store. When scene is paused (panel open on phone), store doesn't tick, so numbers are stale. Fix: call store.advance() (or similar) inside the interval. Need to read: MotionPanel 189-316, MotionStore.ts, fiberStage.tsx.\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":189,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":316}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/core/cosmos/motion/MotionStore.ts\",\"to\":186}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"tests/support/fiberStage.tsx\",\"to\":49}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 189-316",
+     "read src/core/cosmos/motion/MotionStore.ts 1-78",
+     "READ tests/support/fiberStage.tsx 1-49: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 189-316 of 316 are open\nREAD src/core/cosmos/motion/MotionStore.ts: lines 1-78 of 186 are open; that is all that fits, the rest starts at 79\nREAD tests/support/fiberStage.tsx 1-49: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798336494145,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on tokens per day (T",
+    "phase": "investigate",
+    "turn": 3,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3287,
+    "prompt": 10888,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/core/cosmos/motion/MotionStore.ts\",\"pattern\":\"tick\"}"
+     }
+    ],
+    "did": [
+     "searched \"tick\" in src/core/cosmos/motion/MotionStore.ts"
+    ],
+    "result": "SEARCH tick in src/core/cosmos/motion/MotionStore.ts: 7 lines in 1 files\nsrc/core/cosmos/motion/MotionStore.ts\n  20: private lastTick: number | null = null;\n  67: tick(nowMs: number) {\n  69: if (this.lastTick !== null && nowMs <= this.lastTick) return;\n  70: if (this.lastTick === null) {"
+   },
+   {
+    "at": 1798336500546,
+    "phase": "investigate",
+    "turn": 4,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3302,
+    "prompt": 10908,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"pattern\":\"setInterval\"}"
+     }
+    ],
+    "did": [
+     "searched \"setInterval\" in src/app/scene/genesis/cosmos/MotionPanel.tsx"
+    ],
+    "result": "SEARCH setInterval in src/app/scene/genesis/cosmos/MotionPanel.tsx: 1 lines in 1 files\nsrc/app/scene/genesis/cosmos/MotionPanel.tsx\n  141: const timer = setInterval(() => setTick((n) => n + 1), 500);"
+   },
+   {
+    "at": 1798336501574,
+    "phase": "investigate",
+    "turn": 5,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3302,
+    "prompt": 10893,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":200}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-188"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-188 of 316 are open; that is all that fits, the rest starts at 189"
+   },
+   {
+    "at": 1798336524605,
+    "before": "openai/gpt-oss-20b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-20b` in organization `org_` service tier `on_demand` on tokens per day  | openai/gpt-oss-120b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_` service tier `on_demand` on tokens per day",
+    "phase": "investigate",
+    "turn": 6,
+    "agent": "Architect Executive",
+    "by": "OpenRouter: prime-intellect/intellect-4:free",
+    "tokens": 10298,
+    "prompt": 10815,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionEngine.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/motionForm.ts\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"node:test\", \"path\": \"tests\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionEngine.ts 1-158",
+     "READ src/core/cosmos/motion/motionForm.ts 1-203: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved",
+     "searched \"node:test\" in tests"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionEngine.ts: lines 1-158 of 487 are open; that is all that fits, the rest starts at 159\nREAD src/core/cosmos/motion/motionForm.ts 1-203: no room this turn. Use what is open first: write, or take a note, then read this next turn\nSEARCH node:test in tests: 514 lines in 490 files\ntests/engineering-loop-finish.test.ts\n  16: import test from \"node:test\";\n  31: const TEST_FILE = ['import assert from \"node:assert/strict\";', 'import test from \"node:test\";', \"test('x', () => assert.ok(true));\n  204: { path: \"tests/demo-engineering.test.ts\", create: \"import test from 'node:test';\\ntest('x', () => {});\\n\" },\n  246: 'import test from \"node:test\";',\ntests/h1-21g-pipeline-acceptance.test.ts\n  23: import test from \"node:test\";\n  50: 'import test from \"node:test\";',\n  61: 'import test from \"node:test\";',\n  72: 'import test from \"node:test\";',\ntests/society-gauntlet.test.ts\n  10: import { after, test } from \"node:test\";\n  35: put(\"tests/old.test.ts\", 'import assert from \"node:assert/strict\";\\nimport { test } from \"node:test\";\\nimport { old } from \"../src\n  42: put(\"leluverse/self/challenges/acceptance/t-add.ts\", 'import assert from \"node:assert/strict\";\\nimport { test } from \"node:test\";\\\n  51: const WRONG = \"@@WRITE src/add.ts\\nexport const add = (a: number, b: number): number => a - b;\\n@@WRITE tests/add.test.ts\\nimport \ntests/engineering-workflow-recovery.test.ts\n  12: import { test } from \"node:test\";\n  37: if (path === \"tests/only.test.ts\") return 'import { test } from \"node:test\";\\n';\n  74: { path: \"tests/brand.test.ts\", create: 'import { test } from \"node:test\";\\nimport assert from \"node:assert/strict\";\\ntest(\"brand\",\ntests/execution-logging.test.ts\n  15: * inside the node:test runner's own stream parser. Every one of\n  36: import test from \"node:test\";\n  95: `a non-ASCII byte in log output mis-frames the node:test reporter: ${JSON.stringify(line)}`,\ntests/autonomy-bridge.test.ts\n  33: import test, { after } from \"node:test\";\n  304: * and node:test runs top-level tests CONCURRENTLY unless told otherwise.\ntests/cognition-chat-integration.test.ts\n  22: import test from \"node:test\";\n  25: // network. node:test applies a 5-SECOND default timeout regardless of\ntests/h1-10-mutation.test.ts\n  24: import { describe, it } from \"node:test\";\n  149: create: 'import { describe, it } from \"node:test\";\\nimport assert from \"node:assert/strict\";\\n',\ntests/h1-4-internal-engineering.test.ts\n  23: import test from \"node:test\";\n  43: const TEST_FILE = [\"import assert from \\\"node:assert/strict\\\";\", \"import test from \\\"node:test\\\";\", \"\"].join(\"\\n\");\ntests/portal-field.test.ts\n  9: * They use node:test because `bun run test` runs the suite with tsx/Node; a\n  14: import test from \"node:test\";\ntests/proposal-engineering.test.ts\n  20: import test from \"node:test\";\n  88: { path: \"tests/edge-clamp.test.ts\", create: \"import test from 'node:tes"
+   },
+   {
+    "at": 1798336733086,
+    "before": "prime-intellect/intellect-4:free: OpenRouter returned no usable text. | nvidia/nemotron-3.5-super-vl:free: OpenRouter returned no usable text.",
+    "phase": "investigate",
+    "turn": 7,
+    "agent": "Architect Executive",
+    "by": "OpenRouter: nvidia/nemotron-3.5-lightning:free",
+    "tokens": 21296,
+    "prompt": 11631,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"from\": 139, \"to\": 143}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 139-143"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 139-143 of 316 are open"
+   },
+   {
+    "at": 1798336735681,
+    "phase": "investigate",
+    "turn": 8,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 2792,
+    "prompt": 5050,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":16,\"path\":\"src/core/cosmos/motion/MotionStore.ts\",\"to\":78}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"tests/support/fiberStage.tsx\",\"to\":49}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionStore.ts 16-78",
+     "read tests/support/fiberStage.tsx 1-49"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionStore.ts: lines 16-78 of 186 are open\nREAD tests/support/fiberStage.tsx: lines 1-49 of 49 are open"
+   },
+   {
+    "at": 1798336773113,
+    "phase": "build",
+    "turn": 1,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 9812,
+    "prompt": 6026,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"mount\\\\(\", \"path\": \"tests\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"tick\\\\(\", \"path\": \"src\"}"
+     }
+    ],
+    "did": [
+     "searched \"mount\\(\" in tests",
+     "searched \"tick\\(\" in src"
+    ],
+    "result": "SEARCH mount\\( in tests: 28 lines in 7 files\ntests/motion-body.test.tsx\n  18: const stage = await mount(\n  28: await stage.unmount();\n  34: const stage = await mount(\n  55: await stage.unmount();\ntests/motion-turning.test.tsx\n  65: const stage = await mount(\n  83: await stage.unmount();\n  89: const stage = await mount(\n  108: await stage.unmount();\ntests/provider-credentials.test.ts\n  108: function mount(api: { attach: (m: { use: (p: string, h: Handler) => void }) => void }): Map<string, Handler> {\n  157: const routes = mount(createModelApi(readProcess));\n  255: const routes = mount(createModelApi(readProcess));\n  349: const routes = mount(createEnvApi(readProcess, \"test\"));\ntests/support/fiberStage.tsx\n  5: *   const stage = await mount(<SolarSystem />);\n  8: *   await stage.unmount();\n  25: unmount(): Promise<void>;\n  28: export async function mount(node: ReactNode): Promise<Stage> {\ntests/lelu-character.test.ts\n  151: assert.equal(blinkAmount(-0.01), 0);\n  152: assert.ok(blinkAmount(0.064) > 0.95, \"closed at the bottom of a blink\");\n  153: assert.equal(blinkAmount(0.5), 0);\ntests/rotating-room.test.ts\n  109: unmount();\ntests/security-containment.test.ts\n  222: mount((p, h) => routes.push([p, h]));\nSEARCH tick\\( in src: 62 lines in 34 files\nsrc/app/scene/genesis/GenesisPresenceEngine.ts\n  136: this.intervalId = setInterval(() => this.tick(), GenesisPresenceEngine.TICK_MS);\n  137: this.tick();\n  187: private tick(): void {\n  190: this.world.tick();\nsrc/app/scene/genesis/GenesisProjectsPanel.tsx\n  406: useEffect(() => objects.subscribe(() => setObjectsTick((tick) => tick + 1)), [objects]);\n  444: setObjectsTick((tick) => tick + 1);\n  457: setObjectsTick((tick) => tick + 1);\n  492: setObjectsTick((tick) => tick + 1);\nsrc/app/scene/genesis/society/LivingRegions.tsx\n  61: function useTick(view: SocietyView | null): () => number {\n  84: const now = tick();\n  108: const now = tick();\n  240: const tick = useTick(view);\nsrc/core/avatar/OutfitAutopilot.ts\n  35: export async function outfitTick(): Promise<string> {\n  38: const { changed, why } = await director.tick(currentOccasion());\n  54: timer = setInterval(() => void outfitTick().catch(() => undefined), intervalMs);\n  55: setTimeout(() => void outfitTick().catch(() => undefined), 15_000);\nsrc/app/ui/radial/RadialMenu.tsx\n  93: function tick(): void {\n  137: tick();\n  222: if (usable >= 0) tick();\nsrc/core/executive/ExecutiveRuntime.ts\n  220: this.timer = backgroundInterval(() => void this.tick(), LOOP_INTERVAL_MS);\n  222: void this.tick();\n  443: private async tick(): Promise<void> {\nsrc/app/scene/genesis/avatar/LeluCompanion.tsx\n  233: const timer = setTimeout(() => tick((n) => n + 1), toolsUntil - Date.now() + 20);\n  250: const timer = setTimeout(() => tick((n) => n + 1), bodyUntil - Date.now() + 20);\nsrc/app/scene/genesis/engines/WorldLifecycle.ts\n  370: this.tick(0.1 * this.speed); // ~100ms intervals, scaled by speed\n  429: private tick(delta: number): void {\nsrc/app/scene/genesis/usage/UsageMonitor.tsx\n  37: function useTick(): number {\n  289: const tick = useTick();\nsrc/core/avatar/OutfitDirector.ts\n  8: *   LÉLU herself     OutfitAutopilot.tick()   → OutfitDirector.dress(…, \"self\")\n  105: async tick(signals: OccasionSignals): Promise<{ changed: OutfitChange | null; why: string }> {\nsrc/core/cognition/CognitiveLoop.ts\n  370: const curiosity = await withDeadline(CuriosityEngine.getInstance().tick(), null);\n  384: CognitiveEvaluation.getInstance().tick(\"scheduled\", {\nsrc/core/proactive/PersistentRuntime.ts\n  88: this.adapter.start(() => this.tick());\n  97: private tick(): void {"
+   },
+   {
+    "at": 1798336774200,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798336856604,
+    "phase": "build",
+    "turn": 2,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 9514,
+    "prompt": 9724,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"\\\\.tick\\\\(\", \"path\": \"src/app/scene\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"motionStore\\\\(\\\\)|MotionStore\", \"path\": \"src\"}"
+     }
+    ],
+    "did": [
+     "searched \"\\.tick\\(\" in src/app/scene",
+     "searched \"motionStore\\(\\)|MotionStore\" in src"
+    ],
+    "result": "SEARCH \\.tick\\( in src/app/scene: 5 lines in 3 files\nsrc/app/scene/genesis/GenesisPresenceEngine.ts\n  136: this.intervalId = setInterval(() => this.tick(), GenesisPresenceEngine.TICK_MS);\n  137: this.tick();\n  190: this.world.tick();\nsrc/app/scene/genesis/cosmos/MotionBody.tsx\n  58: store.tick(Date.now());\nsrc/app/scene/genesis/engines/WorldLifecycle.ts\n  370: this.tick(0.1 * this.speed); // ~100ms intervals, scaled by speed\nSEARCH motionStore\\(\\)|MotionStore in src: 12 lines in 4 files\nsrc/core/cosmos/motion/MotionStore.ts\n  16: export class MotionStore {\n  172: let shared: MotionStore | null = null;\n  174: export function motionStore(): MotionStore {\n  182: shared = new MotionStore({ storage, now: () => Date.now() });\nsrc/app/scene/genesis/cosmos/MotionBody.tsx\n  5: * Wraps a piece of the scene and lets the MotionStore move it.\n  22: import { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\n  34: store?: MotionStore;\n  43: store = motionStore(),\nsrc/app/scene/genesis/cosmos/MotionPanel.tsx\n  12: import { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\n  122: store?: MotionStore;\n  126: export default function MotionPanel({ store = motionStore(), onClose }: MotionPanelProps) {\nsrc/core/cosmos/motion/motionForm.ts\n  3: * MOTION FORM — the plain-language side of MotionStore\nNothing has changed for 2 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798336928531,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 9266,
+    "prompt": 7782,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/motion-live.test.tsx\", \"content\": \"/**\\n * The motion panel keeps the store moving while it is open, so the numbers\\n * it shows count along even when no scene is drawing frames.\\n */\\nimport test from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport React from \\\"react\\\";\\nimport { mount } from \\\"./support/fiberStage\\\";\\nimport { MotionStore } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\nimport MotionPanel from \\\"../src/app/scene/genesis/cosmos/MotionPanel\\\";\\n\\n// The panel is made of web page elements, which the stage cannot draw.\\n// Calling it as a plain function runs its hooks all the same.\\nfunction Panel({ store }: { store: MotionStore }) {\\n  MotionPanel({ store });\\n  return null;\\n}\\n\\nconst wait = (ms: number) => new Promise((r) => setTimeout(r, ms));\\n\\ntest(\\\"the open panel moves a body on, and stops when it is closed\\\", async () => {\\n  const store = new MotionStore({ storage: null, now: () => Date.now() });\\n  const home = { x: 0, y: 0, z: 0 };\\n  store.body(\\\"core\\\", home);\\n  const res = store.command(\\\"core\\\", {\\n    mode: \\\"cruise\\\",\\n    destination: { x: 100, y: 0, z: 0 },\\n    speed: 20,\\n    acceleration: 5,\\n  });\\n  assert.equal(res.ok, true);\\n\\n  const stage = await mount(<Panel store={store} />);\\n  await wait(1100);\\n  const moved = store.body(\\\"core\\\", home).position.x;\\n  assert.ok(moved > 0, `expected the body to have moved, x was ${moved}`);\\n\\n  await stage.unmount();\\n  const stopped = store.body(\\\"core\\\", home).position.x;\\n  await wait(1100);\\n  const later = store.body(\\\"core\\\", home).position.x;\\n  assert.equal(later, stopped, \\\"the closed panel must not move the body on\\\");\\n});\\n\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"  // Twice a second the sentence is recomputed from the live state.\\n  useEffect(() => {\\n    const timer = setInterval(() => setTick((n) => n + 1), 500);\\n    return () => clearInterval(timer);\\n  }, []);\", \"new\": \"  // Twice a second the store is moved on and the sentence is recomputed from\\n  // the live state. The scene behind the panel draws no frames, so the panel\\n  // itself keeps the clock going while it is open.\\n  useEffect(() => {\\n    const timer = setInterval(() => {\\n      store.tick(Date.now());\\n      setTick((n) => n + 1);\\n    }, 500);\\n    return () => clearInterval(timer);\\n  }, [store]);\"}"
+     }
+    ],
+    "did": [
+     "wrote tests/motion-live.test.tsx (44 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (321 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "WRITE tests/motion-live.test.tsx: saved, 44 lines\nREPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 321 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   }
+  ]
+ }
+}
