@@ -13,6 +13,7 @@
  * ==========================================================
  */
 
+import { asksToForgetBirth, isAstrologyTopic, mentionsBirthData } from "./astro/topic";
 import MultiChatStore from "./multichat/MultiChatStore";
 import { CHAT_SCOPED } from "./multichat/ContextProvenance";
 import type Brain from "../brain/Brain";
@@ -113,6 +114,36 @@ export default class MemoryBridge {
       sessionId: currentSessionId(),
       prompt,
     };
+  }
+
+  /**
+   * Astrology for this turn: the real chart of the person it concerns and the meanings it needs, or "".
+   *
+   * The check is a few regular expressions; the ephemeris loads only when one of the last messages is about
+   * astrology or gives birth data. A failure costs the turn this section and nothing else. An agent-to-agent
+   * turn is nobody's birth data, so it is skipped.
+   */
+  private async astrologyContext(request: AIRequest, scope: { conversationId?: string | null }): Promise<string> {
+    if (request.conversationOnly) return "";
+    const recent = (request.messages ?? []).filter((m) => m.role === "user" && typeof m.content === "string").slice(-6).map((m) => m.content as string);
+    if (!asksToForgetBirth(request.prompt) && ![request.prompt, ...recent].some((text) => isAstrologyTopic(text) || mentionsBirthData(text))) return "";
+    try {
+      const { astrologyForTurn } = await import("./astro/conversation");
+      const turn = await astrologyForTurn({
+        prompt: request.prompt,
+        messages: request.messages,
+        conversationId: scope.conversationId ?? null,
+        userId: this.userId(),
+        userName: this.user?.get?.()?.name ?? null,
+      });
+      if (turn) CognitiveTrace.getInstance().record("CONTEXT_INJECTION", `astrology: ${turn.charts.length} chart(s) computed for this turn`, {
+        charts: turn.charts.length, precision: turn.charts.map((c) => c.precision), contextLength: turn.text.length,
+      });
+      return turn?.text ?? "";
+    } catch (error) {
+      console.warn("[MemoryBridge] astrology context unavailable (contained):", error);
+      return "";
+    }
   }
 
   public async enrich(request: AIRequest): Promise<{ request: AIRequest; memories: ResponsePattern[] }> {
@@ -292,7 +323,9 @@ export default class MemoryBridge {
       .filter((part) => part.trim().length > 0)
       .join("\n\n");
 
-    if (context.trim().length === 0) {
+    const astrology = await this.astrologyContext(request, scope);
+
+    if (context.trim().length === 0 && !astrology) {
       trace.record("CONTEXT_INJECTION", "nothing relevant to inject — request left unchanged", {
         injected: false,
         synthesizedMemoriesUsed: synthesized.used.length,
@@ -329,7 +362,7 @@ export default class MemoryBridge {
       .filter((part): part is string => Boolean(part && part.length > 0))
       .join("\n\n");
 
-    if (merged.length === 0) {
+    if (merged.length === 0 && !astrology) {
       return { request: requestWithVoice, memories };
     }
 
@@ -396,6 +429,9 @@ export default class MemoryBridge {
     } catch (error) {
       console.warn("[MemoryBridge] identity context unavailable:", error);
     }
+
+    // The chart this turn is about, computed now. Last, because the budget below trims from the oldest end.
+    if (astrology) withHistory = [withHistory, astrology].filter((part) => part.trim().length > 0).join("\n\n");
 
     // BOUNDED CONTEXT (integration brief §9). Recall grows with LÉLU's
     // history, and nothing here used to cap it — every remembered turn made

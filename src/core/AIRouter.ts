@@ -9,6 +9,7 @@ import { refersToConversationArtifact } from "./studio/StudioTools";
 import type { AIResponse } from "../providers/AIProvider";
 import type RouterContext from "./router/RouterContext";
 import { isMissionResume } from "./router/continuationContext";
+import { isChartQuestion } from "./astro/topic";
 import BrainResolver from "./router/BrainResolver";
 import PlanningResolver from "./router/PlanningResolver";
 import ReasoningResolver from "./router/ReasoningResolver";
@@ -255,7 +256,9 @@ export default class AIRouter {
     // explicit command ("/scene forest") always runs here; a natural-language
     // creative/data request runs here only when no model provider can take
     // the turn, so the work still happens (and nothing is billed).
-    const directPlan = talk ? null : this.direct.plan(context);
+    // "Show me my birth chart" is a question about a person, not an object to build: it used to raise a 3D model.
+    const chartQuestion = isChartQuestion(context.request.prompt ?? "");
+    const directPlan = talk || chartQuestion ? null : this.direct.plan(context);
     // A construction is deterministic: the same parameters always yield the
     // same artifact. So it runs here even when a model is reachable, rather
     // than depending on the model choosing the right tool. "Build a cabin"
@@ -353,7 +356,8 @@ export default class AIRouter {
     // "connect the cube to the sphere". Deterministic and local, and it
     // runs before creative/engineering stages so the word "create" can
     // no longer send a scene request into a scaffold.
-    const spatial = await this.spatial.execute(context);
+    // "Show me my birth chart" names no object in the scene to focus on.
+    const spatial = chartQuestion ? { handled: false as const, response: undefined } : await this.spatial.execute(context);
     if (spatial.handled && spatial.response) return spatial.response;
 
     // 1.7 REPOSITORY WORKFORCE — chat prepares a real acquisition and the

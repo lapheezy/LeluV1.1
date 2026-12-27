@@ -40,6 +40,8 @@
 import type { AIResponse } from "../../providers/AIProvider";
 import type RouterContext from "./RouterContext";
 import type { BrainResult } from "./RouterResults";
+import { describeStudy } from "../astro/curriculum";
+import { isAstrologyTopic } from "../astro/topic";
 import SelfStudyEngine, { type CognitiveStateView } from "../cognition/SelfStudyEngine";
 
 /**
@@ -67,6 +69,20 @@ export default class CognitiveStateResolver {
     const prompt = context.request.prompt ?? "";
     if (!isCognitiveStateQuestion(prompt)) {
       return { handled: false };
+    }
+
+    // "What have you learned about astrology?" asks for one field, and she keeps a record of it.
+    if (isAstrologyTopic(prompt)) {
+      return {
+        handled: true,
+        response: {
+          text: describeStudy(),
+          provider: "cognition",
+          model: "self-study-state",
+          processingTime: Date.now() - context.started,
+          metadata: { source: "astro/curriculum.studyRecord", category: "cognitive-state", confidence: 1, readOnly: true, triggeredCognition: false },
+        },
+      };
     }
 
     // PURE READ. No cycle, no loop start, no provider, no mutation.

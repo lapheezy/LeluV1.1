@@ -49,7 +49,18 @@ export interface ConceptCorrection {
   from: string;
   to: string;
   at: number;
-  by: "user";
+  /** "self-study": she found out herself that her earlier understanding was wrong. */
+  by: "user" | "self-study";
+}
+
+/** One self-check: what she was asked, how it went, and what she got wrong. */
+export interface ConceptCheck {
+  at: number;
+  asked: number;
+  right: number;
+  /** Times she declined to answer because her rule says it cannot be known that way. */
+  heldBack: number;
+  misses: string[];
 }
 
 export interface ConceptRelation {
@@ -77,6 +88,23 @@ export interface LearnedConcept {
   confirmations: number;
   corrections: ConceptCorrection[];
   relations: ConceptRelation[];
+  /**
+   * Absent for what the user taught. "self-study" marks what she learned on her own: it is hers to use,
+   * and is never presented as something the user told her.
+   */
+  origin?: "self-study";
+  /** The field a self-studied concept belongs to, e.g. "astrology". */
+  field?: string;
+  /** Results of testing herself on it, newest last. */
+  checks?: ConceptCheck[];
+}
+
+export interface StudiedConceptInput {
+  term: string;
+  display: string;
+  meaning: string;
+  source: string;
+  relations?: Array<Pick<ConceptRelation, "term" | "kind">>;
 }
 
 export interface BeliefCorrection {
@@ -118,6 +146,7 @@ interface ConceptState {
 const KEY = "h1.21e.concepts.v1";
 const MAX_CONCEPTS = 300;
 const MAX_BELIEFS = 200;
+const MAX_CHECKS = 12;
 
 const STOP = new Set([
   "the", "a", "an", "and", "or", "but", "of", "to", "in", "on", "for", "with",
@@ -224,7 +253,10 @@ export default class ConceptMemory {
     const conceptIds = Object.keys(this.state.concepts);
     if (conceptIds.length > MAX_CONCEPTS) {
       for (const id of conceptIds
-        .sort((a, b) => this.state.concepts[a]!.updatedAt - this.state.concepts[b]!.updatedAt)
+        // What she studied herself can be studied again; what the user taught cannot. Hers goes first.
+        .sort((a, b) =>
+          Number(this.state.concepts[b]!.origin === "self-study") - Number(this.state.concepts[a]!.origin === "self-study") ||
+          this.state.concepts[a]!.updatedAt - this.state.concepts[b]!.updatedAt)
         .slice(0, conceptIds.length - MAX_CONCEPTS)) {
         delete this.state.concepts[id];
       }
@@ -251,6 +283,71 @@ export default class ConceptMemory {
   /** Every concept, newest revision first. For tests and diagnostics. */
   public all(): LearnedConcept[] {
     return Object.values(this.state.concepts).sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  /** Only what the user taught her: the concepts that may be called "you told me". */
+  public taughtByUser(): LearnedConcept[] {
+    return this.all().filter((concept) => concept.origin !== "self-study");
+  }
+
+  /* ------------------------------ self-study ------------------------------ */
+
+  /** Studied concepts live under "field:term", a key no taught sentence can produce. */
+  private studiedKey(field: string, term: string): string {
+    return `${this.key(field)}:${this.key(term)}`;
+  }
+
+  public studied(field: string): LearnedConcept[] {
+    return this.all().filter((concept) => concept.origin === "self-study" && concept.field === field);
+  }
+
+  public studiedConcept(field: string, term: string): LearnedConcept | null {
+    return this.state.concepts[this.studiedKey(field, term)] ?? null;
+  }
+
+  /**
+   * Record what one study session taught her, in one write. A meaning that differs from what she held is a
+   * correction she made herself: the old one stays as history, exactly like a user's correction.
+   */
+  public study(field: string, inputs: StudiedConceptInput[], at = Date.now()): { added: string[]; revised: string[] } {
+    const added: string[] = [];
+    const revised: string[] = [];
+    for (const input of inputs) {
+      const id = this.studiedKey(field, input.term);
+      const relations = (input.relations ?? []).map((relation) => ({ ...relation, at }));
+      const existing = this.state.concepts[id];
+      if (!existing) {
+        this.state.concepts[id] = {
+          id, term: normalize(input.term), display: input.display, meaning: input.meaning, meaningSource: input.source,
+          conversationId: null, taughtAt: at, updatedAt: at, revision: 1, exposures: 1, confirmations: 0,
+          corrections: [], relations, origin: "self-study", field, checks: [],
+        };
+        added.push(input.display);
+        continue;
+      }
+      existing.exposures += 1;
+      existing.updatedAt = at;
+      if (existing.meaning !== input.meaning) {
+        existing.corrections.push({ from: existing.meaning, to: input.meaning, at, by: "self-study" });
+        existing.meaning = input.meaning;
+        existing.meaningSource = input.source;
+        existing.revision += 1;
+        revised.push(input.display);
+      }
+      if (relations.length > 0) existing.relations = relations;
+    }
+    this.persist();
+    return { added, revised };
+  }
+
+  /** Record how a self-check went. A clean check is the only thing that confirms a studied concept. */
+  public recordCheck(field: string, term: string, check: ConceptCheck): void {
+    const concept = this.state.concepts[this.studiedKey(field, term)];
+    if (!concept) return;
+    concept.checks = [...(concept.checks ?? []), check].slice(-MAX_CHECKS);
+    if (check.misses.length === 0) concept.confirmations += 1;
+    concept.updatedAt = check.at;
+    this.persist();
   }
 
   public beliefs(): LearnedBelief[] {
@@ -468,7 +565,9 @@ export default class ConceptMemory {
     const scored: Array<{ text: string; score: number; at: number }> = [];
 
     for (const concept of Object.values(this.state.concepts)) {
-      if (!concept.meaning) continue;
+      // This block says "taught by the user". Self-studied concepts reach a turn through their own field's
+      // context, so "house on fire" or "my dad has cancer" never pulls in astrology.
+      if (!concept.meaning || concept.origin === "self-study") continue;
       const own = new Set([
         ...contentWords(concept.term),
         ...contentWords(concept.display),

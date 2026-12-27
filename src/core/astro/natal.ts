@@ -134,8 +134,24 @@ export interface NatalChart {
   houseOfBody: Record<string, number>;
 }
 
+/**
+ * True when the date is older than standard time in that zone. The time-zone database then only knows the
+ * mean time of the zone's own city (all of Germany gets Berlin's), while the clock on the wall followed the
+ * local sun.
+ */
+export function beforeStandardTime(date: string, time: string, timeZone: string): boolean {
+  const lmt = zoneOffsetMs(Date.UTC(1800, 0, 1), timeZone);
+  return zoneOffsetMs(civilToUtc(date, time, timeZone).getTime(), timeZone) === lmt && lmt % (15 * 60_000) !== 0;
+}
+
+/** The UTC instant of a birth. Before standard time, civil time is local mean time: 4 minutes per degree. */
+export function birthInstant(n: Pick<NatalSettings, "date" | "time" | "timeZone" | "longitude">): Date {
+  if (!beforeStandardTime(n.date, n.time, n.timeZone)) return civilToUtc(n.date, n.time, n.timeZone);
+  return new Date(Date.parse(`${n.date}T${n.time}:00Z`) - Math.round(n.longitude * 240) * 1000);
+}
+
 export function natalChart(settings: NatalSettings): NatalChart {
-  const at = civilToUtc(settings.date, settings.time, settings.timeZone);
+  const at = birthInstant(settings);
   const bodies = allBodies(at);
   const angles = computeAngles(at, settings.latitude, settings.longitude);
   const houses = computeHouses(angles, settings.latitude);

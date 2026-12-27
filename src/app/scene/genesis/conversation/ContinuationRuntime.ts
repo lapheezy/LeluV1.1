@@ -161,7 +161,7 @@ export default class ContinuationRuntime {
     let learned: Array<{ term: string; meaning: string }> = [];
     try {
       learned = ConceptMemory.getInstance()
-        .all()
+        .taughtByUser()
         .filter((concept) => Boolean(concept.meaning))
         .map((concept) => ({ term: concept.display || concept.term, meaning: concept.meaning }));
     } catch {

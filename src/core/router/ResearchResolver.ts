@@ -31,6 +31,7 @@ import IntentDetector from "./IntentDetector";
 import AgentEventBus from "../agent/AgentEvents";
 import { isIdentityOrProfileQuestion } from "../../brain/LeluIdentity";
 import { withDeadline } from "../runtime/BackgroundTimer";
+import { isChartQuestion } from "../astro/topic";
 import UsageLedger from "../observability/UsageLedger";
 
 import { isInstruction, querySubject } from "./RequestQuery";
@@ -135,6 +136,13 @@ export default class ResearchResolver {
     // "start in the sandbox…") is not a knowledge request.
     if (EXECUTION_COMMAND.test(prompt)) {
       context.logger.info("ResearchResolver", "Execution command — skipping live retrieval.", { prompt });
+      return { handled: false, results: [] };
+    }
+
+    // A person's chart is computed on this device, and birth data is private: it is never a search query.
+    // Asking for books, news or research on astrology still searches.
+    if (isChartQuestion(prompt)) {
+      context.logger.info("ResearchResolver", "Chart question — answered from the ephemeris, not the web.");
       return { handled: false, results: [] };
     }
 
