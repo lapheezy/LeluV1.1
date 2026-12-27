@@ -36,6 +36,8 @@ import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";
 import { CircularControl } from "../../../../../core/interaction";
 import { SlidersHorizontal } from "lucide-react";
 import VoiceInterim from "./VoiceInterim";
+import PresenceVoice from "../../presence/PresenceVoice";
+import { useDraft, usePresence } from "../../presence/usePresence";
 import Model3DView from "../Model3DView";
 import SpatialSurfaces from "../SpatialSurface";
 
@@ -66,6 +68,9 @@ import StageSwitcher from "../stage/StageSwitcher";
 import CinematicStage from "../stage/CinematicStage";
 import GalleryStage from "../stage/GalleryStage";
 import PresentStage from "../stage/PresentStage";
+// This window opens without the Chat Universe (the infinite strip, a deep link),
+// so it brings its own styles instead of relying on the hub having loaded them.
+import "./chatUniverse.css";
 import "../stage/stage.css";
 
 const BoardStage = lazy(() => import("../stage/BoardStage"));
@@ -102,13 +107,18 @@ export default function UniverseChatWindow({
 }) {
   const genesis = useGenesis();
   const { conversations } = genesis.state;
-  const conversation = useMemo(
-    () => conversations.find((c) => c.id === conversationId) ?? null,
-    [conversations, conversationId],
-  );
+  // Where this chat's own turn is; the stored flag is only what another device said.
+  const phase = usePresence((c) => c.turns[conversationId]?.phase ?? null);
+  const phaseWords = usePresence((c) => c.turns[conversationId]?.status ?? null);
+  const answering = phase !== null;
+  const conversation = useMemo(() => {
+    const found = conversations.find((c) => c.id === conversationId) ?? null;
+    return found && answering && !found.processing ? { ...found, processing: true } : found;
+  }, [conversations, conversationId, answering]);
   const liveActivity = useLiveActivity(conversationId);
   const stage = useStage(conversationId);
-  const [draft, setDraft] = useState("");
+  // The words belong to the conversation: folding, moving or reloading keeps them.
+  const [draft, setDraft] = useDraft(conversationId);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [spatialTab, setSpatialTab] = useState<"scenes" | "ideas">("scenes");
   // A deck built in this conversation is what Present plays.
@@ -133,6 +143,25 @@ export default function UniverseChatWindow({
   useEffect(() => {
     threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
   }, [messageCount, conversation?.processing, stage]);
+
+  /* Room taken from the thread (her words above the composer, a keyboard) must
+     not push the latest message out of sight. */
+  useEffect(() => {
+    const el = threadRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    // Until they scroll up themselves; a scroll still on its way to the end counts as there.
+    let following = true;
+    const byHand = () => requestAnimationFrame(() => { following = el.scrollHeight - el.scrollTop - el.clientHeight < 48; });
+    const observer = new ResizeObserver(() => { if (following) el.scrollTop = el.scrollHeight; });
+    observer.observe(el);
+    el.addEventListener("wheel", byHand, { passive: true });
+    el.addEventListener("touchmove", byHand, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("wheel", byHand);
+      el.removeEventListener("touchmove", byHand);
+    };
+  }, [stage]);
 
   /*
    * LÉLU arranges the environment for the work, when a turn finishes:
@@ -325,9 +354,12 @@ export default function UniverseChatWindow({
       {/* Mission 5.7: spatial work lives in this thread, not in a destination. */}
       <SpatialSurfaces conversationId={conversation.id} />
       {conversation.processing ? (
-        <div className="lcu-typing" data-lelu-universe-typing role="status" aria-live="polite">
-          <span /><span /><span />
-        </div>
+        // What is really going on. Once words arrive, they are the sign.
+        phase === "responding" ? null : (
+          <div className="lpv-phase" data-lelu-universe-typing data-phase={phase ?? "working"} role="status" aria-live="polite">
+            <i aria-hidden />{phaseWords ?? "Working on it"}
+          </div>
+        )
       ) : null}
     </div>
   );
@@ -461,6 +493,7 @@ export default function UniverseChatWindow({
           {body}
         </motion.div>
       </AnimatePresence>
+      <PresenceVoice place="chat" windowId={moduleId} />
       {stage === "present" ? null : composer}
     </div>
   );

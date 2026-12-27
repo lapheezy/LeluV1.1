@@ -365,6 +365,12 @@ export default class ProactiveCore {
     return { ...DEFAULT_SETTINGS, ...(stored ?? {}), categories: stored?.categories?.length ? stored.categories : [...DEFAULT_SETTINGS.categories] };
   }
 
+  /** Topics the person asked not to hear about. */
+  public listMutes(): string[] {
+    this.ensureLoaded();
+    return [...this.mutes];
+  }
+
   public getSettings(): ProactiveSettings {
     return { ...this.settings, categories: [...this.settings.categories] };
   }

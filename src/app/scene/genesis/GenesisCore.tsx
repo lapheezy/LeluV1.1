@@ -82,6 +82,7 @@ import MultiChatStore, {
 
 import CrossChatResolver, { type CrossChatReference } from "../../../core/multichat/CrossChatResolver";
 
+import PresenceCore from "../../../core/presence/PresenceCore";
 import NotificationProvider from "../../../core/notifications/NotificationProvider";
 import { startNotificationRouting } from "../../../core/notifications/NotificationRouting";
 
@@ -1213,6 +1214,8 @@ export default function GenesisCore({
     const stopRouting = startNotificationRouting();
 
     const removeNotifications = provider.subscribe((record) => {
+      // Recorded already; whether it may appear over their work is hers to judge.
+      if (!PresenceCore.getInstance().mayInterrupt(record)) return;
       setState((current) => ({
         ...current,
         notifications: [

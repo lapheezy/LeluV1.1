@@ -611,3 +611,21 @@
 :root[data-cosmos-language] [data-lelu-module-content] [data-cl-heading="numbered"] .clh-num { color: var(--cl-accent) !important; }
 :root[data-cosmos-language] [data-lelu-module-content] [data-cl-heading="bracket"] .clh-title { color: var(--cl-accent) !important; }
 :root[data-cosmos-language="artdeco"] [data-lelu-module-content] [data-cl-heading="headline"] .clh-title { color: var(--cl-accent) !important; }
+
+/* ---------- 9. Phone proportion: readable type, headings scaled to the screen ----------
+   A phone sheet is ~375–430 px wide: language labels never drop below 11 px,
+   and display headings scale with the window (cqi = 1% of its width) instead
+   of keeping desktop sizes. Panels' own tiny inline sizes are lifted too. */
+@container (max-width: 560px) {
+  :root[data-cosmos-language] [data-lelu-module-content] :is(.clh-kicker, .clh-coord, .clh-dek, .lbr-mast small, .lbr-mast span, .cls-dial-read) { font-size: max(11px, 1em) !important; }
+  :root[data-cosmos-language] [data-lelu-module-content] .lbr[data-cl-browser] .lbr-idle h2 { font-size: clamp(28px, 10cqi, 44px) !important; line-height: 1.05; }
+  :root[data-cosmos-language] [data-lelu-module-content] [data-cl-heading] .clh-title { font-size: clamp(17px, 5.4cqi, 22px); }
+  :root[data-cosmos-language] [data-lelu-module-content] [data-cl-heading="numbered"] .clh-num { font-size: clamp(22px, 7cqi, 30px); }
+}
+@container (max-width: 640px) {
+  [data-lelu-module-content] :is([style*="font-size: 9px"], [style*="font-size: 9.5px"], [style*="font-size: 10px"]) { font-size: 11px !important; }
+}
+
+@container (max-width: 560px) {
+  :root[data-cosmos-language] [data-lelu-module-content] .lbr[data-cl-browser]:not([data-cl-browser="grid"]) .lbr-fav { font-size: 11px; }
+}

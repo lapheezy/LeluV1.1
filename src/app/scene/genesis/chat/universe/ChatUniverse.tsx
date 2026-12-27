@@ -31,6 +31,7 @@
  * picture chosen from the chat's own words, never a folder.
  */
 import VoiceEngine from "../../../../../core/voice/VoiceEngine";
+import { useDraft, usePresence } from "../../presence/usePresence";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as Icons from "lucide-react";
 import { CHAT_WINDOW_Z, chatWindowId, conversationIdOf, useGenesis } from "../../GenesisCore";
@@ -108,17 +109,16 @@ function Art({ conversation, appearance, className = "lcu-art" }: { conversation
   return <div className={className} style={{ backgroundImage: `url("${src}")` }} />;
 }
 
-/** LÉLU's state, from real application state only. */
-function presenceOf(processing: boolean, activityStatus: string | null): { label: string; state: string } {
-  if (activityStatus === "running") return { label: "Working", state: "working" };
-  if (processing) return { label: "Thinking", state: "thinking" };
-  return { label: "Here with you", state: "idle" };
-}
-
 
 export default function ChatUniverse() {
   const genesis = useGenesis();
-  const { conversations, activeConversationId, modules } = genesis.state;
+  const { conversations: stored, activeConversationId, modules } = genesis.state;
+  // Which chats she is answering now, from the presence core.
+  const answering = usePresence((c) => Object.keys(c.turns).join("|"));
+  const conversations = useMemo(() => {
+    const live = new Set(answering.split("|"));
+    return answering ? stored.map((c) => (live.has(c.id) && !c.processing ? { ...c, processing: true } : c)) : stored;
+  }, [stored, answering]);
   const home = useHomeStore();
   const voice = useVoice();
   // The OG experience (or "open the original") shows the hub on its own backdrop; the saved choice is untouched.
@@ -135,7 +135,11 @@ export default function ChatUniverse() {
   const [filter, setFilter] = useState<"all" | "active" | "archived">("all");
   const [view, setView] = useState<"grid" | "carousel">("grid");
   const [railOpen, setRailOpen] = useState(false);
-  const [draft, setDraft] = useState("");
+  // The one reading of what she is doing (PresenceCore).
+  const presenceLabel = usePresence((c) => c.status);
+  const presenceState = usePresence((c) => c.presence);
+  // Closed, it follows no draft: typing in a chat window must not redraw all of this.
+  const [draft, setDraft] = useDraft(open ? activeConversationId : "");
   const [appearance, setAppearance] = useState<Record<string, ChatAppearance>>(() => loadAppearance());
   const [hydrated, setHydrated] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -289,7 +293,7 @@ export default function ChatUniverse() {
   const recent = useMemo(() => recentOrder(conversations), [conversations]);
   const markers = useMemo(() => timelineMarkers(conversations, range), [conversations, range]);
   const activeCount = conversations.filter((c) => c.processing).length;
-  const presence = presenceOf(activeCount > 0 || Boolean(focused?.processing), null);
+  const presence = { label: presenceLabel, state: presenceState === "thinking" || presenceState === "waiting" ? "thinking" : presenceState === "working" || presenceState === "responding" ? "working" : "idle" };
 
   // Attachments and screen sharing live HERE now — the old panel is gone.
   const [attached, setAttached] = useState<ProcessedMedia[]>([]);

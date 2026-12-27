@@ -20,7 +20,8 @@
  * is mounted/unmounted as a whole; the shared interface above them
  * never unmounts.
  * ==========================================================
- */import {
+ */import PresenceBridge from "./presence/PresenceBridge";
+import {
   lazy,
   memo,
   Suspense,
@@ -1070,6 +1071,7 @@ export default function GenesisScene() {
   return (
     <GenesisCore>
       <LeluRuntimeBoot />
+      <PresenceBridge />
       <GenesisWorkspaceRouter />
     </GenesisCore>
   );

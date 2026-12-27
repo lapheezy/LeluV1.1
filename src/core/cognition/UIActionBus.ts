@@ -32,6 +32,7 @@
  * ==========================================================
  */
 
+import MultiChatStore from "../multichat/MultiChatStore";
 import UIStateStore from "./UIStateStore";
 
 export type UIActionType =
@@ -82,6 +83,8 @@ export interface UIActionHandlers {
   arrangeWorkspace?(mode: string, modules: string[], by: "lelu" | "user"): UIActionResult;
   setStage?(stage: string, conversationId: string | undefined, by: "lelu" | "user"): UIActionResult;
   transformConversation?(target: string, conversationId: string | undefined): UIActionResult;
+  /** Remember the windows as they are; the returned function puts them back. */
+  captureWorkspace?(): () => void;
 }
 
 export default class UIActionBus {
@@ -120,6 +123,18 @@ export default class UIActionBus {
   /** Is a real, mounted UI currently reachable to act on? */
   public isConnected(): boolean {
     return this.handlers !== null;
+  }
+
+  /** The way back from an arrangement about to be made, or null with no interface. */
+  public captureWorkspace(): (() => void) | null {
+    return this.handlers?.captureWorkspace?.() ?? null;
+  }
+
+  /** A mounted panel, or a window that exists per conversation or creation. */
+  private canShow(id: string): boolean {
+    if (this.handlers?.supportedPanels.includes(id)) return true;
+    if (id.startsWith("chat:")) return Boolean(MultiChatStore.getInstance().get(id.slice(5)));
+    return /^artifact:.+/.test(id);
   }
 
   public getHistory(): Array<UIAction & UIActionResult & { timestamp: number }> {
@@ -205,7 +220,7 @@ export default class UIActionBus {
       }
       case "arrange_workspace": {
         if (!this.handlers.arrangeWorkspace) return { ok: false, detail: "This interface has no workspace steward mounted." };
-        const unknown = (action.modules ?? []).filter((m) => !this.handlers!.supportedPanels.includes(m));
+        const unknown = (action.modules ?? []).filter((m) => !this.canShow(m));
         if (unknown.length) return { ok: false, detail: `Not modules this interface supports: ${unknown.join(", ")}.` };
         return this.handlers.arrangeWorkspace(action.target ?? "auto", action.modules ?? [], action.initiatedBy);
       }

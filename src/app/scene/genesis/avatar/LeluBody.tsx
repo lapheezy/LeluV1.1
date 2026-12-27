@@ -50,6 +50,9 @@ export function behaviourModeFor(activity: LeluActivity): BehaviourMode {
     case "SEARCHING":
       return "thinking";
     case "IDLE":
+    case "WAITING":
+    case "BACKGROUND":
+    case "OFFERING":
     case "COMPLETED":
     case "ERROR":
       return "idle";
@@ -70,6 +73,7 @@ export function expressionFor(activity: LeluActivity): Expression {
     case "BUILDING":
       return "focused";
     case "LISTENING":
+    case "OFFERING":
       return "attentive";
     case "SPEAKING":
     case "PRESENTING":
