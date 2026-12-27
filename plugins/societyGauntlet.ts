@@ -626,7 +626,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (!before || action.to > have.length) return fail(`EDIT ${file} ${action.from}-${action.to}`, before ? `the file has ${have.length} lines` : "there is no such file");
       if (action.to - action.from > 120) return fail(`EDIT ${file} ${action.from}-${action.to}`, "that is more than 120 lines at once. Replace only the lines that are wrong");
       if (desk.moved?.includes(file)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "an earlier edit in this answer moved the lines. Look at the new numbers first");
-      if (![...desk.open, ...spots(cwd, desk.report ?? "", spec.writes)].some((v) => v.path === file && v.from <= action.from)) return fail(`EDIT ${file} ${action.from}-${action.to}`, "read those lines first");
+      if (![...desk.open, ...spots(cwd, desk.report ?? "", spec.writes)].some((v) => v.path === file && v.from <= action.from)) {
+        // Open them right away: telling her to read cost a turn each time, and once her last ones.
+        desk.open = [...desk.open, { path: file, from: Math.max(1, action.from - 40), to: action.to + 60 }].slice(-5);
+        return fail(`EDIT ${file} ${action.from}-${action.to}`, "you have not looked at those lines yet. They are open now: compare the numbers, then send the edit again");
+      }
       desk.moved = [...(desk.moved ?? []), file];
       after = [...have.slice(0, action.from - 1), ...(action.content ? action.content.split("\n") : []), ...have.slice(action.to)].join("\n");
     } else {

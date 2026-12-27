@@ -234,3 +234,20 @@ test("a file that is gone does not stop her from reading another", async () => {
   await port.turn(SPEC, 1, "build", ctx, new AbortController().signal);
   assert.match(JSON.stringify(port.transcript("t-add", 1)), /read src\/old\.ts 1-/);
 });
+
+test("an edit of lines she has not looked at opens them, so the next one counts", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const edit = [{ name: "edit_lines", arguments: JSON.stringify({ path: "src/add.ts", from: 1, to: 1, content: "export const add = (a: number, b: number): number => a + b;" }) }];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn ? edit : "@@READ src/old.ts") });
+  const file = path.join(dir, "t-add/a1/work/src/add.ts");
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  writeFileSync(file, "export const add = (a: number, b: number): number => a - b;\n");
+  assert.match((await turn()).did.join(" "), /They are open now/);
+  assert.match(readFileSync(file, "utf8"), /a - b/, "the first one is not saved");
+  await turn();
+  assert.match(readFileSync(file, "utf8"), /a \+ b/);
+});
