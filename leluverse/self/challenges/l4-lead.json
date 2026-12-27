@@ -12,7 +12,7 @@
   "constraints": [
     "Add to the files; do not rewrite them.",
     "No new Vector3 in every frame: reuse them in refs.",
-    "Your test file uses node:test and node:assert/strict; `mount` is in ./support/fiberStage."
+    "Your test file uses node:test and node:assert/strict; `mount` is in ./support/fiberStage. Node has no window: `await withWindow(async (page) => { ... })` from ./support/pageWindow gives one for as long as the function runs."
   ],
   "needs": [
     "l4-signs"
@@ -24,6 +24,7 @@
     "tests/motion-lead.test.tsx"
   ],
   "startAt": [
+    "tests/support/pageWindow.ts",
     "src/core/cosmos/motion/follow.ts",
     "src/app/scene/genesis/cosmos/MotionFollow.tsx",
     "src/app/scene/genesis/cosmos/MotionPanel.tsx",
