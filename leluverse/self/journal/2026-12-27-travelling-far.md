@@ -27,3 +27,6 @@ Run the playbook `engineering-gauntlet`. For work that can be seen, always look:
 
 **When the strongest model has used up its day**
 Four free accounts give it 200 answers a day; today they were gone at five in the morning (UTC). The small models go on, but spend your attempts quickly. So each challenge now gets one attempt on the small models and keeps the rest until the strong model is back at midnight UTC, and the queue goes on with other work. The server also remembers this through a restart now: it had forgotten, and began your second attempt at the visible regions too early. I first held back only two; the visible regions and the true orbits then each lost an attempt without a working version.
+
+**The bench threw away eight of your rewrites**
+On your second attempt at the visible regions you wrote `Expanse.tsx` anew eight times. The bench refused each one, because the old file passed one hidden check of five. That was the bench's fault. When you are stuck and most checks fail, you may now write a file anew; your best version is kept and comes back if the new one is worse.

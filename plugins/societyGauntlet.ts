@@ -624,9 +624,12 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if ((await original(spec, attempt, file)).split("\n").length > 60) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
       const mark = path.join(home(spec.id, attempt), "best", "best.json");
       const was = existsSync(mark) ? (JSON.parse(readFileSync(mark, "utf8")) as { was: string }).was : "";
-      const passing = Number(/Acceptance (?:FAILED: )?(\d+) passed, \d+ failed/.exec(was)?.[1] ?? 0);
+      const [, passed, failed] = /Acceptance (?:FAILED: )?(\d+) passed, (\d+) failed/.exec(was) ?? [];
+      const passing = Number(passed ?? 0);
+      // Stuck with a file that mostly fails: a fresh start is worth more than the file, and the best version is kept.
+      const fresh = (desk.idle ?? 0) >= 3 && Number(failed ?? 0) > passing;
       const works = passing > 0 || (/Typecheck passed/.test(was) && existsSync(path.join(home(spec.id, attempt), "best", "files", file)));
-      if (before.split("\n").length > 40 && works && !/\.test\.tsx?$/.test(file)) {
+      if (before.split("\n").length > 40 && works && !fresh && !/\.test\.tsx?$/.test(file)) {
         const next = spec.writes.find((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w)));
         return fail(`WRITE ${file}`, `it is written${passing ? ` and passes ${passing} of the reviewer's tests` : " and compiles"}; writing it anew throws that away. ${next ? `The next file is ${next}` : "Repair it with edit_lines, one fault at a time"}`);
       }

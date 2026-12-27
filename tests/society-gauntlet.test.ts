@@ -273,3 +273,35 @@ test("a new server remembers that the strongest model's day is used up", () => {
   writeFileSync(path.join(dir, "day-used.json"), JSON.stringify({ until: Date.now() - 1 }));
   assert.equal(weakened(), false);
 });
+
+test("a file that mostly fails may be written anew once she is stuck, and not before", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const good = "export const add = (a: number, b: number): number => a + b;\n";
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn ? [{ name: "write", arguments: JSON.stringify({ path: "src/add.ts", content: good }) }] : "@@READ src/old.ts") });
+  const home = path.join(dir, "t-add/a1");
+  const file = path.join(home, "work/src/add.ts");
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  const long = `${"// a line\n".repeat(50)}export const add = (a: number, b: number): number => a - b;\n`;
+  writeFileSync(file, long);
+  mkdirSync(path.join(home, "best/files/src"), { recursive: true });
+  writeFileSync(path.join(home, "best/files/src/add.ts"), long);
+  const best = (passed: number, failed: number) => writeFileSync(path.join(home, "best/best.json"), JSON.stringify({ score: 0, was: `Typecheck passed, Acceptance FAILED: ${passed} passed, ${failed} failed`, report: "", files: ["src/add.ts"] }));
+  const idle = (n: number) => {
+    const at = path.join(home, "desk-build.json");
+    writeFileSync(at, JSON.stringify({ ...JSON.parse(readFileSync(at, "utf8")), idle: n }));
+  };
+  best(1, 4);
+  idle(0);
+  assert.match((await turn()).did.join(" "), /refused/, "small repairs come first");
+  best(4, 1);
+  idle(5);
+  assert.match((await turn()).did.join(" "), /refused/, "a file that mostly works is not thrown away");
+  best(1, 4);
+  idle(5);
+  await turn();
+  assert.equal(readFileSync(file, "utf8"), good);
+});
