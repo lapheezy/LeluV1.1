@@ -256,7 +256,7 @@ test("an edit of lines she has not looked at opens them, so the next one counts"
 
 test("the last attempts wait for the strongest model, and nothing else does", () => {
   const record = (id: string, attempt: number, attempts = 4) => ({ id, attempt, status: "ready", spec: { ...SPEC, id, priority: id === "hard" ? 0 : 2, budget: { ...SPEC.budget, attempts } } }) as unknown as ChallengeRecord;
-  const all = { hard: record("hard", 2), easy: record("easy", 1) };
+  const all = { hard: record("hard", 1), easy: record("easy", 0) };
   assert.equal(nextChallenge(all)?.id, "hard");
   assert.equal(nextChallenge(all, true)?.id, "easy");
   assert.equal(nextChallenge({ hard: all.hard }, true), undefined);

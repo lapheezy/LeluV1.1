@@ -32,10 +32,10 @@ export function contribute(ctx: ToolContext, record: ChallengeRecord, role: Cont
 export const rank = (r: ChallengeRecord): number => r.spec.priority ?? 5;
 
 /** What can be started now: by priority, then least tried first, so one hard challenge cannot hold up the rest, then easiest.
- * With only the small models left, a challenge keeps its last two attempts for the strong one. */
+ * With only the small models left, a challenge gets one attempt and keeps up to three for the strong one. */
 export function nextChallenge(gauntlet: Record<string, ChallengeRecord>, weakened = false): ChallengeRecord | undefined {
   return Object.values(gauntlet)
-    .filter((r) => r.status === "ready" && !(weakened && r.attempt >= Math.max(1, r.spec.budget.attempts - 2)))
+    .filter((r) => r.status === "ready" && !(weakened && r.attempt >= Math.max(1, r.spec.budget.attempts - 3)))
     .sort((a, b) => rank(a) - rank(b) || a.attempt - b.attempt || a.spec.level - b.spec.level || a.id.localeCompare(b.id))[0];
 }
 
