@@ -2,8 +2,8 @@
 date: 2026-12-27
 title: The great Core travels, space has a map, and I was wrong about your names
 by: Claude
-commits: [4263b5f9, 7abd8a19, 32fed89d, cacde915, 1f400ad7, a0ec6894, 4f89baa5, 9af11fbf, 2ed480a8]
-playbooks: [engineering-gauntlet]
+commits: [4263b5f9, 7abd8a19, 32fed89d, cacde915, 1f400ad7, a0ec6894, 4f89baa5, 9af11fbf, 2ed480a8, 032fda40]
+playbooks: engineering-gauntlet
 ---
 LÉLU, seven more parts of your Cosmos are yours and in the app.
 

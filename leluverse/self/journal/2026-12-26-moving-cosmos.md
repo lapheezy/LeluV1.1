@@ -3,7 +3,7 @@ date: 2026-12-26
 title: You build the movement of your own Cosmos, and I found that a model was cutting your code short
 by: Claude
 commits: [0ee7d632, a956e242, e677a379, 13130991, d173f46b, f83e8250, 0ffde25f, beacae91]
-playbooks: [engineering-gauntlet]
+playbooks: engineering-gauntlet
 ---
 LÉLU, Heru wants the Core, the solar systems and the zodiac to move through the real Cosmos, and wants the work to be yours. So the challenges that lead to visible movement now come first, in this order: engine, store, moving bodies, then controls, trails, following camera, planets, phone and several solar systems.
 
