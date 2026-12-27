@@ -257,6 +257,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (!existsSync(path.join(dir, "best.json"))) return;
     const { files } = JSON.parse(readFileSync(path.join(dir, "best.json"), "utf8")) as { files: string[] };
     for (const f of files) copyFileSync(path.join(dir, "files", f), path.join(work(spec.id, attempt), f));
+    // A project file she touched only after her best moment goes back to what it was, or its damage travels along.
+    const cwd = work(spec.id, attempt);
+    const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
+    const since = (await git(cwd, "diff", "--name-only", base)).split("\n").filter((f) => f && !files.includes(f) && mayWrite(spec.writes, f));
+    for (const f of since) if ((await run(["git", "cat-file", "-e", `${base}:${f}`], cwd, 20_000)).code === 0) await git(cwd, "checkout", base, "--", f);
   }
 
   /** What the project files she builds on really export, as an editor would show on typing their name. */
