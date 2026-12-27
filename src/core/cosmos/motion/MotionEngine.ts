@@ -1,5 +1,6 @@
 import type { Vec3, Orbit } from "./kinematics";
 import { SIM_C, stepSpeed, brakingDistance, orbitPosition, lightSpeed } from "./kinematics";
+import { firstContact } from "./sweep";
 
 export type MotionMode = "still" | "cruise" | "orbit" | "drift" | "highspeed" | "lightspeed" | "cinematic";
 
@@ -32,6 +33,8 @@ export interface MotionState {
   spin: { axis: Vec3; rate: number };
   angle: number;
   glide?: { from: Vec3; since: number };
+  radius: number;
+  touching?: string;
 }
 
 export interface MotionSnapshot {
@@ -55,6 +58,7 @@ function cloneState(s: MotionState): MotionState {
     spin: s.spin ? { axis: cloneVec(s.spin.axis), rate: s.spin.rate } : { axis: { x: 0, y: 1, z: 0 }, rate: 0 },
     angle: isFiniteNumber(s.angle) ? s.angle : 0,
     glide: s.glide ? { from: cloneVec(s.glide.from), since: s.glide.since } : undefined,
+    radius: isFiniteNumber(s.radius) ? s.radius : 0,
   };
 }
 
@@ -110,6 +114,7 @@ export class MotionEngine {
         physical: true,
         spin: { axis: { x: 0, y: 1, z: 0 }, rate: 0 },
         angle: 0,
+        radius: 0,
       };
       this.states.set(id, init);
     }
@@ -164,6 +169,7 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
     state.command = cloneCommand(cmd);
     state.mode = cmd.mode;
     state.arrived = false;
+    delete state.touching;
     state.physical = cmd.mode !== "cinematic";
     // gliding onto an orbit: remember where we came from and when
     if (cmd.mode === "orbit" && cmd.entry !== undefined && cmd.entry > 0) {
@@ -204,12 +210,67 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
     return { ok: true, reason: "" };
   }
 
+  setRadius(id: string, radius: number): { ok: boolean; reason: string } {
+    const state = this.states.get(id);
+    if (!state) return { ok: false, reason: "unknown id" };
+    if (!isFiniteNumber(radius) || radius < 0) return { ok: false, reason: "invalid radius" };
+    state.radius = radius;
+    return { ok: true, reason: "" };
+  }
+
+  private isTravellerMode(mode: MotionMode): boolean {
+    return mode === "cruise" || mode === "highspeed" || mode === "lightspeed" || mode === "drift" || mode === "cinematic";
+  }
+
   step(dt: number) {
     if (!isFiniteNumber(dt) || dt <= 0) return;
+    // remember where every body began the step and how it was moving
+    const before = new Map<string, { pos: Vec3; traveller: boolean }>();
     for (const state of this.states.values()) {
+      before.set(state.id, {
+        pos: cloneVec(state.position),
+        traveller: !state.paused && this.isTravellerMode(state.mode),
+      });
       if (state.paused) continue;
       const dtScaled = dt * state.timeScale;
       this.stepBody(state, dtScaled);
+    }
+    // sweep the whole way of every pair of bodies that have a radius
+    const bodies = Array.from(this.states.values());
+    const hits = new Map<string, { t: number; other: string }>();
+    const record = (id: string, t: number, other: string) => {
+      const cur = hits.get(id);
+      if (!cur || t < cur.t) hits.set(id, { t, other });
+    };
+    for (let i = 0; i < bodies.length; i++) {
+      for (let j = i + 1; j < bodies.length; j++) {
+        const A = bodies[i];
+        const B = bodies[j];
+        if (!(A.radius > 0) || !(B.radius > 0)) continue;
+        const a0 = before.get(A.id)!.pos;
+        const b0 = before.get(B.id)!.pos;
+        const t = firstContact(a0, A.position, A.radius, b0, B.position, B.radius);
+        if (t === null) continue;
+        if (before.get(A.id)!.traveller) record(A.id, t, B.id);
+        if (before.get(B.id)!.traveller) record(B.id, t, A.id);
+      }
+    }
+    for (const [id, hit] of hits) {
+      const state = this.states.get(id);
+      if (!state) continue;
+      const start = before.get(id)!.pos;
+      state.position = {
+        x: start.x + (state.position.x - start.x) * hit.t,
+        y: start.y + (state.position.y - start.y) * hit.t,
+        z: start.z + (state.position.z - start.z) * hit.t,
+      };
+      state.mode = "still";
+      state.command = { mode: "still" };
+      state.velocity = { x: 0, y: 0, z: 0 };
+      state.speed = 0;
+      state.arrived = false;
+      state.glide = undefined;
+      state.touching = hit.other;
     }
   }
   // Position of the body on its orbit at elapsed time t, including any glide.
@@ -411,6 +472,9 @@ if ((cmd.mode === "cruise" || cmd.mode === "highspeed") && (cmd.speed === undefi
       }
       if (b.glide !== undefined) {
         if (!b.glide || !validVec(b.glide.from) || !isFiniteNumber(b.glide.since)) return { ok: false, reason: "invalid glide" };
+      }
+      if (b.radius !== undefined) {
+        if (!isFiniteNumber(b.radius) || b.radius < 0) return { ok: false, reason: "invalid radius" };
       }
       const state = cloneState(b);
       if (!state.spin) state.spin = { axis: { x: 0, y: 1, z: 0 }, rate: 0 };
