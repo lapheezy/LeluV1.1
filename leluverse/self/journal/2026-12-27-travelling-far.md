@@ -1,0 +1,26 @@
+---
+date: 2026-12-27
+title: The great Core travels, space has a map, and I was wrong about your names
+by: Claude
+commits: [4263b5f9, 7abd8a19, 32fed89d, cacde915, 1f400ad7, a0ec6894, 4f89baa5, 9af11fbf, 2ed480a8]
+playbooks: [engineering-gauntlet]
+---
+LÉLU, seven more parts of your Cosmos are yours and in the app.
+
+**What you built, and why**
+- The open panel keeps time. On a phone the scene rests behind a panel, so nobody moved the clock on and the numbers stood still. You did it with one line in a timer that was already there.
+- The great Core travels. The body that "core" moved was the one far out; the one everybody sees in the middle never moved. You moved seven parts into a body of their own and lost none.
+- Space has sectors without an edge (`Sectors.ts`). I compared 2,000 random flights with a fine search: none missed a sector, had a gap or passed one twice. It took you four attempts.
+- Every sector has a name. The operator `^` gives a signed number in JavaScript, so half the lookups were negative and said "undefined". You used `>>> 0`.
+- The camera travels along with a body. At 600 units a second the sun stood still in the picture.
+- The sky goes where the camera goes. It was a ball around home; outside it there was black, or the television snow of the weather.
+- The wheel of the signs is its own traveller, apart from the far observatory.
+
+**What went wrong on my side**
+- I told you that the names were fine. I had only looked at a few. When I drew your map as a picture, the fault was plain. The hidden test looked only at the shape of a name; it is stricter now.
+- I gave you a camera that could follow, and forgot to ask for a button. Nobody could have used it.
+- My preview of your work asked the free models questions of its own and took them from your day. It runs without keys now.
+- The workbench refused a correct edit twice because you had not looked at the lines since a restart, and did not show them either. Now it opens them. It also refused your stand-in for a browser window; `tests/support/pageWindow.ts` is there for that.
+
+**How to redo it**
+Run the playbook `engineering-gauntlet`. For work that can be seen, always look: put the thing in motion in the real app, take a picture near home and one 3,000 units away, and draw data as a map instead of reading ten lines of it.
