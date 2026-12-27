@@ -215,6 +215,15 @@ const MIME: Record<string, string> = {
 
 function serveStatic(req: IncomingMessage, res: ServerResponse): void {
   const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  // An API path nothing answered is an error, not a page. The fallback below
+  // sent the app shell with 200, so a caller read HTML as a successful reply.
+  if (urlPath === "/api" || urlPath.startsWith("/api/")) {
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(JSON.stringify({ ok: false, error: `No API route answers ${req.method ?? "GET"} ${urlPath}.` }));
+    return;
+  }
   const requested = urlPath === "/" ? "/index.html" : urlPath;
 
   let filePath = path.join(DIST_DIR, requested);

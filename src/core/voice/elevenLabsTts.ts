@@ -58,11 +58,16 @@ export function getLastSynthesis(): typeof lastSynthesis {
 const TTS_HEADER_TIMEOUT_MS = 15_000;
 /** Seconds of speech per character of text (measured on her voice, ~0.07). */
 const SPEECH_SECONDS_PER_CHAR = 0.08;
-/** Never wait longer than this for one sentence, however slow the worker.
+/** The longest wait for one sentence. 5 minutes covers the longest planned
+ *  sentence at RTF 10, so a hung worker is not waited on for longer than that.
  *  VoxCPM2 on a CPU (RTF 21-26 measured) needs ~2 s per character of speech,
- *  so a 130-character sentence takes ~4 minutes; the server allows up to the
- *  same 10 minutes (plugins/voxApi.ts speechTimeoutMs, scaled by workerRtf). */
-const TTS_HEADER_TIMEOUT_CAP_MS = 600_000;
+ *  so a 130-character sentence takes ~4 minutes: for such a worker the cap
+ *  grows with its pace, up to the 10 minutes the server allows
+ *  (plugins/voxApi.ts speechTimeoutMs, scaled by workerRtf). */
+const TTS_HEADER_TIMEOUT_CAP_MS = 300_000;
+const TTS_HEADER_TIMEOUT_SLOWEST_CAP_MS = 600_000;
+/** planSpeechChunks (adapters/VoiceAdapters.ts) cuts sentences at this length. */
+const LONGEST_SENTENCE_CHARS = 180;
 
 /**
  * How long to wait for a sentence's response headers.
@@ -77,8 +82,9 @@ const TTS_HEADER_TIMEOUT_CAP_MS = 600_000;
  */
 export function ttsHeaderTimeoutMs(characters: number, workerRtf: number | null): number {
   if (workerRtf === null || !Number.isFinite(workerRtf) || workerRtf <= 1) return TTS_HEADER_TIMEOUT_MS;
-  const expected = characters * SPEECH_SECONDS_PER_CHAR * workerRtf * 1000;
-  return Math.min(TTS_HEADER_TIMEOUT_CAP_MS, Math.max(TTS_HEADER_TIMEOUT_MS, TTS_HEADER_TIMEOUT_MS + 2 * expected));
+  const waitFor = (chars: number) => TTS_HEADER_TIMEOUT_MS + 2 * chars * SPEECH_SECONDS_PER_CHAR * workerRtf * 1000;
+  const cap = Math.min(TTS_HEADER_TIMEOUT_SLOWEST_CAP_MS, Math.max(TTS_HEADER_TIMEOUT_CAP_MS, waitFor(LONGEST_SENTENCE_CHARS)));
+  return Math.min(cap, waitFor(characters));
 }
 
 /** How long a status answer is trusted before asking again. */

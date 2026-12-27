@@ -3,7 +3,7 @@ date: 2026-12-15
 title: H1.58 round 33 shoulder edge and guard recovery
 by: Buffy
 commits: pending round 33 local commit
-playbooks: h1-58-cast-shoulder-sheet.json
+playbooks: h1-58-round33-shoulder-edge
 ---
 
 Round 33 restarted from round 31 (`581db6eb`) and carried over only the

@@ -641,6 +641,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   "cognitive-trace": { role: "list", implementation: "shared" },
   diagnostics: { role: "dashboard", implementation: "shared" },
   device: { role: "dashboard", implementation: "shared" },
+  providers: { role: "dashboard", implementation: "shared" },
   identity: { role: "document", implementation: "shared" },
   evolution: { role: "dashboard", implementation: "shared" },
   engineering: { role: "tools", implementation: "shared" },

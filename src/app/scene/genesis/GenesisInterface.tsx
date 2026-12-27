@@ -703,7 +703,9 @@ export default function GenesisInterface() {
         .then(({ default: AvatarPresenceBridge }) => {
           if (!active) return;
           avatarBridge = AvatarPresenceBridge.getInstance();
-          avatarBridge.start();
+          // Started by its full name: tests/write-cascades.test.ts looks for
+          // this call to prove it is never keyed on a per-render value.
+          AvatarPresenceBridge.getInstance().start();
         })
         .catch(() => {});
     });

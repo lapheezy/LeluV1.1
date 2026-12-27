@@ -30,6 +30,7 @@ import { contextMessages } from "../../providers/contextMessages";
 import { LELU_SYSTEM_PROMPT } from "../../providers/LeluSystemPrompt";
 import { labelOtherChats } from "../multichat/ContextProvenance";
 import { BudgetExhaustedError, budgetNotice, gatedGenerate } from "../observability/UsageBudgetGate";
+import { missingKeyNotice } from "../model/BrokerTransport";
 import { stripChatbotisms } from "../identity/voice/ChatbotismFilter";
 import { checkReply } from "../identity/voice/VoiceDriftGuard";
 import LanguageProfile from "../identity/voice/LinguisticProfile";
@@ -1538,7 +1539,7 @@ export default class ProviderResolver {
 
     let text: string;
     if (chainErrors.length === 0) {
-      text = `No model provider is ready right now${withNamed} — none is configured, or the providers are resting after errors such as a daily quota, a rate limit, or a refused key. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
+      text = missingKeyNotice() ?? `No model provider is ready right now${withNamed} — none is configured, or the providers are resting after errors such as a daily quota, a rate limit, or a refused key. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
     } else if (failureKind === "provider-timeout") {
       text = `The model providers did not answer in time${withNamed} — they are slow or out of quota right now. The app is still online, and my memory, tools and history still work. Nothing was lost; ask me again in a moment.`;
     } else if (failureKind === "network-failure") {

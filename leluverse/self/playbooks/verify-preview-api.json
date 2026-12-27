@@ -1,0 +1,29 @@
+{
+  "id": "verify-preview-api",
+  "title": "Open my app like a phone does and check that every API call answers",
+  "why": "A test can pass while the person sees nothing. This opens the running server in a real Chromium at 390x844, lists every /api call I make on my own, sends one message and checks what appears. Without a model key it expects me to say exactly that, never to blame an outage.",
+  "spendsCredits": 0,
+  "learnedFrom": "journal/2026-12-27-api-calls-and-the-preview.md",
+  "steps": [
+    {
+      "id": "runtime",
+      "title": "Install the Python my product tools run on",
+      "kind": "note",
+      "why": "python3 engineering/runtime/bootstrap.py (about a minute, 1.1 GB, pinned and hashed). The product pipeline and both product workflows need it."
+    },
+    {
+      "id": "serve",
+      "title": "Build and start the production server",
+      "kind": "note",
+      "why": "npm run build, then PORT=4173 bun run server.ts. Stop it afterwards. Start it without the coding agent's own ANTHROPIC_* variables, or their address is built into the page. Dressing me in the preview writes live-state.json and events.ndjson in my asset folder: restore both before running the tests."
+    },
+    {
+      "id": "preview",
+      "title": "Look at it at 390x844 and send a message",
+      "kind": "tsx",
+      "script": "scripts/verify-preview-api.mjs",
+      "args": ["http://127.0.0.1:4173"],
+      "why": "Pictures go to artifacts/api-preview. Needs Playwright's Chromium; do not run it beside the test suite, the software 3D needs the processor. With a real key set, the message is really sent to that provider."
+    }
+  ]
+}
