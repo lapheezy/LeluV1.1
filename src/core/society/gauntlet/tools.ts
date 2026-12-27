@@ -31,11 +31,17 @@ export function contribute(ctx: ToolContext, record: ChallengeRecord, role: Cont
 
 export const rank = (r: ChallengeRecord): number => r.spec.priority ?? 5;
 
-/** What can be started now: by priority, then least tried first, so one hard challenge cannot hold up the rest, then easiest.
- * With only the small models left, a challenge gets one attempt and keeps up to three for the strong one. */
+/** With only the small models left, a challenge gets one attempt and keeps up to three for the strong one. */
+export const heldBack = (r: ChallengeRecord, weakened: boolean): boolean => weakened && r.status === "ready" && r.attempt >= Math.max(1, r.spec.budget.attempts - 3);
+
+/** What matters more than this one and can go on now. One that is held back must not hold up the others. */
+export const comesFirst = (gauntlet: Record<string, ChallengeRecord>, record: ChallengeRecord, weakened: boolean): ChallengeRecord | undefined =>
+  Object.values(gauntlet).find((r) => rank(r) < rank(record) && (r.status === "working" || (r.status === "ready" && !heldBack(r, weakened))));
+
+/** What can be started now: by priority, then least tried first, so one hard challenge cannot hold up the rest, then easiest. */
 export function nextChallenge(gauntlet: Record<string, ChallengeRecord>, weakened = false): ChallengeRecord | undefined {
   return Object.values(gauntlet)
-    .filter((r) => r.status === "ready" && !(weakened && r.attempt >= Math.max(1, r.spec.budget.attempts - 3)))
+    .filter((r) => r.status === "ready" && !heldBack(r, weakened))
     .sort((a, b) => rank(a) - rank(b) || a.attempt - b.attempt || a.spec.level - b.spec.level || a.id.localeCompare(b.id))[0];
 }
 
@@ -58,7 +64,7 @@ async function spend(ctx: ToolContext, record: ChallengeRecord, phase: Challenge
   let used = Number(ctx.work.output?.turns ?? 0);
   const save = (extra: Record<string, unknown> = {}) => (ctx.work.output = { ...ctx.work.output, turns: used, ...extra });
   const lessons = ctx.memory.recall(ctx.agent.identity.key, { kind: "lesson" }).filter((l) => l.topic.startsWith("gauntlet:")).slice(0, 4).map((l) => l.text);
-  const first = Object.values(ctx.state.gauntlet ?? {}).find((r) => rank(r) < rank(record) && (r.status === "ready" || r.status === "working"));
+  const first = comesFirst(ctx.state.gauntlet ?? {}, record, port.weakened?.() === true);
   if (first) return { ok: true, summary: `Set aside at turn ${used + 1}: ${first.id} matters more`, deferUntil: Date.now() + 120_000 };
   for (let i = 0; i < SLICE; i += 1) {
     if (used >= allowed || (phase === "build" && (record.turns >= record.spec.budget.turns || record.activeMs >= record.spec.budget.minutes * 60_000))) return { finished: null, used };

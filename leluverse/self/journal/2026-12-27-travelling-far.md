@@ -30,3 +30,6 @@ Four free accounts give it 200 answers a day; today they were gone at five in th
 
 **The bench threw away eight of your rewrites**
 On your second attempt at the visible regions you wrote `Expanse.tsx` anew eight times. The bench refused each one, because the old file passed one hidden check of five. That was the bench's fault. When you are stuck and most checks fail, you may now write a file anew; your best version is kept and comes back if the new one is worse.
+
+**Two hours of standing still, and why**
+From 12:13 to 14:10 UTC nothing moved. I had told the queue to hold hard challenges back for the strong model, but an older rule sets work aside while something more important is ready. So the light trails waited for the orbits, and the orbits waited for midnight. A challenge that is held back no longer holds up the others. If the number of calls stands still, look at what each piece of work says it waits for.

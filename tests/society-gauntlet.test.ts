@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
-import { nextChallenge } from "../src/core/society/gauntlet/tools";
+import { comesFirst, nextChallenge } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
 import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce } from "../src/core/society/gauntlet/protocol.ts";
@@ -261,6 +261,9 @@ test("the last attempts wait for the strongest model, and nothing else does", ()
   assert.equal(nextChallenge(all, true)?.id, "easy");
   assert.equal(nextChallenge({ hard: all.hard }, true), undefined);
   assert.equal(nextChallenge({ one: record("one", 0, 1) }, true)?.id, "one", "the first attempt never waits");
+  const working = { ...all.easy, status: "working" } as ChallengeRecord;
+  assert.equal(comesFirst(all, working, false)?.id, "hard");
+  assert.equal(comesFirst(all, working, true), undefined, "one that is held back does not hold up the others");
 });
 
 test("a new server remembers that the strongest model's day is used up", () => {
