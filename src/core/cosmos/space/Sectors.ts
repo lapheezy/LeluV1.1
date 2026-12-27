@@ -32,12 +32,12 @@ function hashKey(key: SectorKey): number {
   return fnv1a32(`${key.x},${key.y},${key.z}`);
 }
 
-const adjectives = [
+export const adjectives = [
   "Ancient","Brisk","Calm","Distant","Ethereal","Feral","Glowing","Hidden","Icy","Jagged",
   "Keen","Luminous","Misty","Noble","Obsidian","Pale","Quiet","Radiant","Silent","Twilight",
   "Vivid","Wandering","Xenial","Yielding","Zealous"
 ];
-const nouns = [
+export const nouns = [
   "Abyss","Beacon","Citadel","Domain","Eclipse","Fortress","Grove","Haven","Isle","Junction",
   "Keep","Labyrinth","Monolith","Nexus","Oasis","Portal","Quarry","Ruins","Sanctum","Temple",
   "Utopia","Valley","Warren","Xenon","Yield","Zenith"
@@ -46,7 +46,7 @@ const zodiac = new Set(["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra"
 
 function nameFromSeed(seed: number, seed2: number): string {
   const adj = adjectives[seed % adjectives.length];
-  const noun = nouns[seed2 % nouns.length];
+  const noun = nouns[(seed2 >>> 0) % nouns.length];
   const name = `${adj} ${noun}`;
   if (zodiac.has(name)) return nameFromSeed(seed + 1, seed2 + 1);
   return name;

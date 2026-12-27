@@ -8,6 +8,8 @@ import {
   sectorsAround,
   sectorPath,
   parseSectorId,
+  adjectives,
+  nouns,
 } from '../src/core/cosmos/space/Sectors.ts';
 
 function vec(x: number, y: number, z: number): Vec3 {
@@ -66,4 +68,35 @@ test('sectorPath simple line', () => {
 test('parseSectorId', () => {
   assert.deepEqual(parseSectorId('sector:5:-2:3'), { x: 5, y: -2, z: 3 });
   assert.equal(parseSectorId('invalid'), null);
+});
+
+test('every sector has a name of two words from the lists', () => {
+  const keys: { x: number; y: number; z: number }[] = [];
+  const far = 1_000_000;
+  for (const x of [-far, -12345, -1, 0, 1, 7, 12345, far]) {
+    for (const y of [-far, -3, 0, 2, far]) {
+      for (const z of [-far, -1, 0, 5, far]) {
+        keys.push({ x, y, z });
+      }
+    }
+  }
+  for (const key of keys) {
+    if (key.x === 0 && key.y === 0 && key.z === 0) continue; // home keeps its own name
+    const s = sectorAt(key);
+    assert.ok(!s.name.includes('undefined'), `undefined in name for ${s.id}: ${s.name}`);
+    const words = s.name.split(' ');
+    assert.equal(words.length, 2, `not two words for ${s.id}: ${s.name}`);
+    assert.ok(adjectives.includes(words[0]), `bad adjective for ${s.id}: ${s.name}`);
+    assert.ok(nouns.includes(words[1]), `bad noun for ${s.id}: ${s.name}`);
+    // a name follows from the key alone
+    assert.equal(sectorAt({ x: key.x, y: key.y, z: key.z }).name, s.name);
+  }
+});
+
+test('a thousand neighbours have many different names', () => {
+  const names = new Set<string>();
+  for (let i = 0; i < 1000; i++) {
+    names.add(sectorAt({ x: i, y: (i * 7) % 31, z: (i * 13) % 17 }).name);
+  }
+  assert.ok(names.size >= 300, `only ${names.size} different names`);
 });
