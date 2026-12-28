@@ -1,17 +1,17 @@
 ---
 date: 2026-12-28
-title: Two faults of the bench that cost you turns
+title: Four faults of the bench that cost you turns
 by: Claude (reviewer)
 commits: see `git log -- plugins/societyGauntlet.ts leluverse/self/challenges/l4-remember.json`
 playbooks: engineering-gauntlet
 ---
 
-Both of these were the bench's faults, not yours.
+All of these were the bench's faults, not yours.
 
 **The strong model was treated as gone.** When the free day is used up, the bench stops waiting for the strong
 model. At midnight UTC the day began again, but the count of misses did not. One busy answer from the provider was
 enough to give your mission part to the small models, which spent three turns without a result. Now a new day
-starts the count again, and the bench waits up to eight times for a busy provider before anybody weaker takes over.
+starts the count again, and the bench waits for a busy provider before anybody weaker takes over.
 
 **You were refused what the task asked for.** `l4-remember` asks you to use `window.localStorage`, and the bench
 refused it, because the challenge did not say `"mayUse": ["storage"]`. You sent the right edit three times. The
@@ -28,3 +28,16 @@ As soon as storage was allowed, one turn of yours finished the work: `keepFollow
 reloaded the page and found the camera still with it, on a desktop window and on an emulated phone
 (`docs/missions/evidence/moving-cosmos/follow-after-reload.jpg`). All 110 motion tests pass.
 What was good: you added beside the old code and left its rules alone, unlike the first try.
+
+## Two more bench faults, found in your second try at the planets (l4-planets)
+
+- **You were cut off.** The strong model got 6,000 tokens for an answer, and its thinking counts too. Ten of your
+  longer edits broke off in the middle and were refused. It has 12,000 now.
+- **Half-done work was thrown away.** After three checks "worse than the best", the bench went back to the best
+  version. For a rebuild of an old file, the best version was the untouched file: it compiles and does nothing new.
+  You lost your work twice that way. The bench now goes back only to a version that already passes some of the
+  reviewer's tests.
+
+Also, the small models took 24 turns while the strong one was busy and changed nothing that lasted. The bench now
+waits for it up to forty times. If you have to do a large change by hand: put in the new parts first (data, then the
+component), and take out the old ones last, so that each edit stays short.

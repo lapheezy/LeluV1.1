@@ -67,7 +67,11 @@ const RESERVE: Lane[] = ["prime-intellect/intellect-4:free", "nvidia/nemotron-3.
 /** A project file longer than this is changed in parts, never written over: she once lost working behaviour that way. */
 const OWNED_LINES = 15;
 /** How often in a row the strongest writer may be busy before weaker models spend the attempt's turns. */
-const PATIENCE = 8;
+const PATIENCE = 40;
+/** Room for one answer of the strongest writer: its thinking counts too, and with 6,000 it broke off in the middle of most edits. */
+const BEST_ROOM = 12_000;
+/** A version is worth going back to only when it already does part of the work: an untouched file always compiles. */
+export const worthKeeping = (was: string): boolean => /Acceptance (?:passed|[1-9]\d* passed)/.test(was);
 /** `missed` while the day's free calls are used up: nothing to wait for. */
 const DAY_USED = 99;
 /** A new day starts the count again; else a writer that is only busy for a minute would still count as gone. */
@@ -747,7 +751,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       }
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : Math.min(answerRoom(system.length + prompt.length), phase !== "build" ? 1500 : repair ? 2800 : 6000), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? (lane.readerOnly ? TOOLS.changeByLine : TOOLS.change).filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : lane.readerOnly ? TOOLS.changeByLine : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane === BEST ? 240_000 : lane.spare ? 150_000 : 60_000 });
+      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane === BEST ? BEST_ROOM : lane.provider === "openrouter" ? 6000 : Math.min(answerRoom(system.length + prompt.length), phase !== "build" ? 1500 : repair ? 2800 : 6000), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? (lane.readerOnly ? TOOLS.changeByLine : TOOLS.change).filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : lane.readerOnly ? TOOLS.changeByLine : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane === BEST ? 295_000 : lane.spare ? 150_000 : 60_000 });
       if (answer.ok && lane === BEST) missed = 0;
       if (answer.ok) return { ...(errors.length ? { error: errors.join(" | ") } : {}), text: answer.text, by: `${answer.provider}: ${answer.model}`, lane: key, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
@@ -916,7 +920,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         desk.touched = false;
         desk.report = checks.map((c) => (c.ok ? `${c.name}: passed` : `${c.name}: FAILED: ${c.detail}`)).join("\n").slice(0, 2600);
         const kept = await keepBest(spec, attempt, checks, desk.report);
-        desk.worse = kept.worse ? (desk.worse ?? 0) + 1 : 0;
+        desk.worse = kept.worse && worthKeeping(kept.was) ? (desk.worse ?? 0) + 1 : 0;
         did.push(`checked: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`);
         results.push(checks.every((c) => c.ok) ? "Every check passes with these files. Look over what you built once more, then call done." : `The checks ran on the saved files:\n${desk.report}${/Typecheck: FAILED: (\d{2,}) errors/.test(desk.report) ? "\nThat many errors at once usually mean the last change cut something in two: undo takes it back." : ""}`);
         if (checks.some((c) => !c.ok && c.name === "Her own tests") && checks.some((c) => !c.ok && c.name === "Acceptance"))
@@ -929,6 +933,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           results.length = 0;
           results.push(`Your last three changes left it worse than your best version, so the files are back at that version. Its report:\n${kept.report}`);
         } else if (desk.worse) results.push(`This is worse than your best version so far (${kept.was}). Repair it, or take it back with undo.`);
+        else if (kept.worse) results.push("The work is half done, so faults are normal now. Go on with the part that is missing.");
       }
       if (!finished && !answer.cut && (finished = await complete(answer.text))) did.push("finished; every check passed");
       if (answer.cut) if (!results.some((r) => r.startsWith("Your edit was cut off"))) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");

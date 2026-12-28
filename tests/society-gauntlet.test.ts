@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet, missesNow } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -347,4 +347,10 @@ test("the strong writer counts as busy, not as gone, once its new day has begun"
   assert.equal(missesNow(99, 60_000), 99, "the day is still used up");
   assert.equal(missesNow(99, 0), 0, "a new day: wait for it again");
   assert.equal(missesNow(2, -1), 2, "short misses go on counting");
+});
+
+test("half-done work is not thrown away for a version that does nothing yet", () => {
+  assert.equal(worthKeeping("Typecheck passed, Her own tests Write your own test file too, Acceptance 0 passed, 1 failed"), false);
+  assert.equal(worthKeeping("Typecheck passed, Her own tests 2 passed, 1 failed, Acceptance 3 passed, 1 failed"), true);
+  assert.equal(worthKeeping("Typecheck 1 errors, Her own tests passed, Acceptance passed"), true);
 });
