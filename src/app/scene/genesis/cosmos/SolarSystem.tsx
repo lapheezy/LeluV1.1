@@ -11,16 +11,17 @@
  * ==========================================================
  */
 
-import React from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   Group,
   Color,
   AdditiveBlending,
   DoubleSide,
+  BufferGeometry,
+  Float32BufferAttribute,
 } from "three";
-
-// ── Planet data ──
+import { orbitPosition, type Orbit } from "../../../../core/cosmos/motion/kinematics";
 
 interface PlanetDef {
   name: string;
@@ -66,50 +67,159 @@ const PLANETS: PlanetDef[] = [
   { name: "Neptune", radius: 0.38, orbitRadius: 38, orbitSpeed: 0.006, color: 0x3355aa, emissive: 0x0a0f22 },
 ];
 
+// ── Real orbits, one per planet ──
+// semiMajor is the planet's orbitRadius, period is the speed it has today,
+// eccentricity and inclination are the real ones. Each planet has its own
+// phase, node and periapsis so the system does not look like a clock face.
+export const PLANET_ORBITS: Record<string, Orbit> = {
+  Mercury: {
+    semiMajor: 5.5,
+    eccentricity: 0.206,
+    inclination: (7 * Math.PI) / 180,
+    node: 0.7,
+    periapsis: 1.3,
+    period: (2 * Math.PI) / (4.15 * 0.3),
+    phase: 0.11,
+  },
+  Venus: {
+    semiMajor: 8,
+    eccentricity: 0.007,
+    inclination: (3.4 * Math.PI) / 180,
+    node: 1.9,
+    periapsis: 2.6,
+    period: (2 * Math.PI) / (1.62 * 0.3),
+    phase: 0.37,
+  },
+  Earth: {
+    semiMajor: 11,
+    eccentricity: 0.017,
+    inclination: 0,
+    node: 0,
+    periapsis: 1.8,
+    period: (2 * Math.PI) / (1.0 * 0.3),
+    phase: 0.63,
+  },
+  Mars: {
+    semiMajor: 14,
+    eccentricity: 0.093,
+    inclination: (1.85 * Math.PI) / 180,
+    node: 0.9,
+    periapsis: 5.0,
+    period: (2 * Math.PI) / (0.53 * 0.3),
+    phase: 0.82,
+  },
+  Jupiter: {
+    semiMajor: 20,
+    eccentricity: 0.049,
+    inclination: (1.3 * Math.PI) / 180,
+    node: 1.75,
+    periapsis: 0.25,
+    period: (2 * Math.PI) / (0.084 * 0.3),
+    phase: 0.19,
+  },
+  Saturn: {
+    semiMajor: 27,
+    eccentricity: 0.057,
+    inclination: (2.49 * Math.PI) / 180,
+    node: 1.98,
+    periapsis: 1.6,
+    period: (2 * Math.PI) / (0.034 * 0.3),
+    phase: 0.54,
+  },
+  Uranus: {
+    semiMajor: 33,
+    eccentricity: 0.046,
+    inclination: (0.77 * Math.PI) / 180,
+    node: 1.29,
+    periapsis: 2.9,
+    period: (2 * Math.PI) / (0.012 * 0.3),
+    phase: 0.71,
+  },
+  Neptune: {
+    semiMajor: 38,
+    eccentricity: 0.01,
+    inclination: (1.77 * Math.PI) / 180,
+    node: 2.3,
+    periapsis: 0.6,
+    period: (2 * Math.PI) / (0.006 * 0.3),
+    phase: 0.93,
+  },
+};
+
 // ── Single planet mesh ──
+function Planet({
+  def,
+  orbit,
+  clock,
+}: {
+  def: PlanetDef;
+  orbit: Orbit;
+  clock: () => number;
+}) {
+  const groupRef = useRef<Group>(null);
+  const moonRef = useRef<Group>(null);
 
-function Planet({ def }: { def: PlanetDef }) {
-  const groupRef = React.useRef<Group>(null);
-  const moonRef = React.useRef<Group>(null);
-  const angleRef = React.useRef(Math.random() * Math.PI * 2);
+  // The orbit line is the true ellipse, built once and never rebuilt.
+  const orbitGeometry = useMemo(() => {
+    const samples = 1024;
+    const points = new Float32Array(samples * 3);
+    for (let i = 0; i < samples; i += 1) {
+      const p = orbitPosition(orbit, (i / samples) * orbit.period);
+      points[i * 3] = p.x;
+      points[i * 3 + 1] = p.y;
+      points[i * 3 + 2] = p.z;
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(points, 3));
+    return geometry;
+  }, [orbit]);
 
-  useFrame((_, delta) => {
-    if (!groupRef.current) return;
-    angleRef.current += delta * def.orbitSpeed * 0.3;
-    const x = Math.cos(angleRef.current) * def.orbitRadius;
-    const z = Math.sin(angleRef.current) * def.orbitRadius;
-    groupRef.current.position.set(x, 0, z);
+  // Where the planet is right now — the same answer after any reload.
+  const start = orbitPosition(orbit, clock() / 1000);
 
-    // Moon orbit
-    if (moonRef.current && def.hasMoon) {
-      const moonAngle = angleRef.current * (def.moonOrbitSpeed ?? 1);
-      const mx = Math.cos(moonAngle) * (def.moonOrbitRadius ?? 0.5);
-      const mz = Math.sin(moonAngle) * (def.moonOrbitRadius ?? 0.5);
-      moonRef.current.position.set(mx, 0, mz);
+  // The Moon keeps the pace it had (moonOrbitSpeed × 0.3 rad/s) and its place
+  // comes from the clock too, so a reload puts it back where it belongs.
+  const moonRadius = def.moonOrbitRadius ?? 0.6;
+  const moonAngleRef = useRef((clock() / 1000) * (def.moonOrbitSpeed ?? 0) * 0.3);
+  const moonStart = {
+    x: Math.cos(moonAngleRef.current) * moonRadius,
+    y: 0,
+    z: Math.sin(moonAngleRef.current) * moonRadius,
+  };
+
+  useFrame((_state, delta) => {
+    const t = clock() / 1000;
+    const group = groupRef.current;
+    if (group) {
+      const p = orbitPosition(orbit, t);
+      group.position.set(p.x, p.y, p.z);
+    }
+    const moon = moonRef.current;
+    if (moon && def.hasMoon) {
+      moonAngleRef.current += delta * (def.moonOrbitSpeed ?? 0) * 0.3;
+      const angle = moonAngleRef.current;
+      moon.position.set(Math.cos(angle) * moonRadius, 0, Math.sin(angle) * moonRadius);
     }
   });
 
   return (
-    <group>
-      {/* Orbit path ring — centered at origin, NOT inside the moving group */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[def.orbitRadius - 0.04, def.orbitRadius + 0.04, 128]} />
-        <meshBasicMaterial
-          color={new Color(0x446688)}
-          transparent
-          opacity={0.12}
-          side={DoubleSide}
-          depthWrite={false}
-        />
-      </mesh>
+    <>
+      {/* Orbit path — the true ellipse, centered at the origin */}
+      <lineLoop name={`orbit:${def.name}`} geometry={orbitGeometry}>
+        <lineBasicMaterial color={0x446688} transparent opacity={0.12} depthWrite={false} />
+      </lineLoop>
 
       {/* Planet body — this group moves */}
-      <group ref={groupRef}>
+      <group
+        ref={groupRef}
+        name={`planet:${def.name}`}
+        position={[start.x, start.y, start.z]}
+      >
         <mesh>
-          <sphereGeometry args={[def.radius, 24, 24]} />
+          <sphereGeometry args={[def.radius, 32, 32]} />
           <meshStandardMaterial
-            color={new Color(def.color)}
-            emissive={new Color(def.emissive)}
+            color={def.color}
+            emissive={def.emissive}
             emissiveIntensity={0.2}
             metalness={0.2}
             roughness={0.7}
@@ -121,7 +231,7 @@ function Planet({ def }: { def: PlanetDef }) {
           <mesh rotation={[Math.PI * 0.45, 0, 0]}>
             <ringGeometry args={[def.radius * 1.3, def.radius * 2.2, 48]} />
             <meshStandardMaterial
-              color={new Color(0xcca86a)}
+              color={0xcca86a}
               transparent
               opacity={0.55}
               side={DoubleSide}
@@ -131,36 +241,27 @@ function Planet({ def }: { def: PlanetDef }) {
 
         {/* Earth's Moon */}
         {def.hasMoon && (
-          <group ref={moonRef}>
+          <group
+            ref={moonRef}
+            name={`planet:${def.name}-moon`}
+            position={[moonStart.x, moonStart.y, moonStart.z]}
+          >
             <mesh>
-              <sphereGeometry args={[0.1, 16, 16]} />
-              <meshStandardMaterial
-                color={new Color(def.moonColor ?? 0x999999)}
-                emissive={new Color(0x222222)}
-                emissiveIntensity={0.1}
-              />
+              <sphereGeometry args={[def.radius * 0.27, 16, 16]} />
+              <meshStandardMaterial color={def.moonColor ?? 0x999999} />
             </mesh>
           </group>
         )}
       </group>
-    </group>
+    </>
   );
 }
 
 // ── MAIN SOLAR SYSTEM ──
 
-export default function SolarSystem() {
-  const groupRef = React.useRef<Group>(null);
-
-  // Slow overall rotation
-  useFrame((_, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.005;
-    }
-  });
-
+export default function SolarSystem({ clock = Date.now }: { clock?: () => number }) {
   return (
-    <group ref={groupRef}>
+    <group>
       {/* Sun */}
       <group>
         {/* Sun body */}
@@ -196,7 +297,12 @@ export default function SolarSystem() {
 
       {/* Planets */}
       {PLANETS.map((planet) => (
-        <Planet key={planet.name} def={planet} />
+        <Planet
+          key={planet.name}
+          def={planet}
+          orbit={PLANET_ORBITS[planet.name]}
+          clock={clock}
+        />
       ))}
     </group>
   );
