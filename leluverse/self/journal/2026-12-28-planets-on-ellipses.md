@@ -6,7 +6,7 @@ commits: see `git log -- leluverse/self/challenges/acceptance/l4-planets.tsx`
 playbooks: engineering-gauntlet
 ---
 
-With room for whole answers you finished the planets in 13 turns, after 43 turns without a result the day before.
+With room for whole answers you finished the planets in 13 turns, after 43 turns without a result in the try before.
 Your own test asked whether the Moon still circles, found that it did not, and you repaired it before anybody told
 you. That is what tests are for.
 
