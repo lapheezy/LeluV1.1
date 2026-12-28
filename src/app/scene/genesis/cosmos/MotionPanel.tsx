@@ -16,6 +16,7 @@ import {
   subscribeFollow,
 } from "../../../../core/cosmos/motion/follow";
 import type { MotionMode } from "../../../../core/cosmos/motion/MotionEngine";
+import RegionList from "./RegionList";
 import type { Vec3 } from "../../../../core/cosmos/motion/kinematics";
 import {
   DEFAULT_FORM,
@@ -368,6 +369,7 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
           {alert}
         </p>
       ) : null}
+      <RegionList />
     </section>
   );
 }
