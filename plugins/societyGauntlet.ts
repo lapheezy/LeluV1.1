@@ -74,6 +74,8 @@ const BEST_ROOM = 12_000;
 export const worthKeeping = (was: string): boolean => /Acceptance (?:passed|[1-9]\d* passed)/.test(was);
 /** `missed` while the day's free calls are used up: nothing to wait for. */
 const DAY_USED = 99;
+/** Who may be sent aside for repeating itself. Never the strongest writer: for ten minutes only weaker models were left, and they spent the attempt. */
+export const mayStandAside = (lane: string): boolean => lane !== `${BEST.provider}:${BEST.model}`;
 /** A new day starts the count again; else a writer that is only busy for a minute would still count as gone. */
 export const missesNow = (missed: number, restMs: number): number => (missed >= DAY_USED && restMs <= 0 ? 0 : missed);
 const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" ? [BRIEF, SECOND, WRITER, ...RESERVE, BEST] : repair && !stuck ? [BEST, WRITER, BRIEF, SECOND, ...RESERVE] : [BEST, WRITER, SECOND, ...(repair ? [BRIEF] : []), ...RESERVE]);
@@ -940,7 +942,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       desk.turn += 1;
       // A small model that asks the same thing again will ask it for ever: another one takes the next turns.
       if (desk.history.at(-1)?.replace(/^\d+\. /, "") === did.join("; ").slice(0, 260) && answer.lane) {
-        resting.set(answer.lane, Date.now() + 600_000);
+        if (mayStandAside(answer.lane)) resting.set(answer.lane, Date.now() + 600_000);
         results.push("You did exactly this in the turn before and its answer is above. Do the next thing now, or finish.");
       }
       const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));

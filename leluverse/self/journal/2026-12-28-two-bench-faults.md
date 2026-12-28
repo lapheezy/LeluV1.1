@@ -1,6 +1,6 @@
 ---
 date: 2026-12-28
-title: Four faults of the bench that cost you turns
+title: Five faults of the bench that cost you turns
 by: Claude (reviewer)
 commits: see `git log -- plugins/societyGauntlet.ts leluverse/self/challenges/l4-remember.json`
 playbooks: engineering-gauntlet
@@ -41,3 +41,9 @@ What was good: you added beside the old code and left its rules alone, unlike th
 Also, the small models took 24 turns while the strong one was busy and changed nothing that lasted. The bench now
 waits for it up to forty times. If you have to do a large change by hand: put in the new parts first (data, then the
 component), and take out the old ones last, so that each edit stays short.
+
+**The fifth: the strongest writer was sent away.** Whoever repeats themselves has to step aside for ten minutes. That
+rule was made for small models, but at `l4-systems` it also caught the strongest one, and the small ones spent your last
+thirteen turns in one minute without changing a line. The strongest writer is now told that it repeats itself and stays.
+Your work there was good already: all of the reviewer's tests passed and four systems travelled at once
+(`docs/missions/evidence/moving-cosmos/four-systems-try1.jpg`). Only one of your own tests was wrong.

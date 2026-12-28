@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, mayStandAside, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -353,4 +353,9 @@ test("half-done work is not thrown away for a version that does nothing yet", ()
   assert.equal(worthKeeping("Typecheck passed, Her own tests Write your own test file too, Acceptance 0 passed, 1 failed"), false);
   assert.equal(worthKeeping("Typecheck passed, Her own tests 2 passed, 1 failed, Acceptance 3 passed, 1 failed"), true);
   assert.equal(worthKeeping("Typecheck 1 errors, Her own tests passed, Acceptance passed"), true);
+});
+
+test("a small model that repeats itself steps aside, the strongest writer never does", () => {
+  assert.equal(mayStandAside("groq:openai/gpt-oss-20b"), true);
+  assert.equal(mayStandAside("openrouter:particle-ai/particle-1:free"), false);
 });
