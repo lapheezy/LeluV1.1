@@ -46,6 +46,7 @@ import CosmosObjectsLayer from "./CosmosObjectsLayer";
 import LivingRegions from "../society/LivingRegions";
 import AroundCamera from "../environment/AroundCamera";
 import Expanse from "./Expanse";
+import RegionTracker from "./RegionTracker";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -779,6 +780,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <group position={[0, 0, 0]}>
         <Expanse reach={0} />
         <CosmosCameraBlend />
+        <RegionTracker />
         {/* Dark space shell behind the objects so they read clearly over the
             DOM sky (the deep decor is not mounted in lean mode). */}
         <AroundCamera>
@@ -813,6 +815,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <Expanse />
       <MotionFollow />
       <InfiniteCosmosTracker />
+      <RegionTracker />
 
       <ambientLight intensity={0.08} color="#a5b4fc" />
       <pointLight position={[0, 0, -25]} intensity={0.6} color="#67e8f9" distance={40} />
