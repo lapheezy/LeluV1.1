@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Discovery, DISCOVERY_KEY } from "../src/core/cosmos/space/Discovery";
+import { Discovery, DISCOVERY_KEY, TRAVELLERS_KEY } from "../src/core/cosmos/space/Discovery";
 import type { Found } from "../src/core/cosmos/space/Discovery";
 import { sectorAt, sectorKeyAt, sectorPath } from "../src/core/cosmos/space/Sectors";
 import { MotionStore } from "../src/core/cosmos/motion/MotionStore";
@@ -179,6 +179,187 @@ test("the tracker follows the camera and the bodies", async () => {
     const below = sectorAt(sectorKeyAt(BELOW));
     assert.equal(regions.has(below.id), true);
     assert.equal(regions.list().find((f) => f.id === below.id)?.by, "far-ship");
+  } finally {
+    await stage.unmount();
+  }
+});
+
+test("a traveller's last position is remembered, silently, and read back by a new Discovery", () => {
+  const storage = memory();
+  const d = new Discovery({ storage, now: () => 1 });
+  let calls = 0;
+  d.subscribe(() => (calls += 1));
+
+  assert.equal(d.last("ship"), null);
+  d.reached("ship", { x: 1, y: 2, z: 3 });
+  assert.equal(calls, 0, "positions are not announced to subscribers");
+
+  const got = d.last("ship");
+  assert.deepEqual(got, { x: 1, y: 2, z: 3 });
+  // A copy: tampering with it changes nothing.
+  got!.x = 999;
+  assert.deepEqual(d.last("ship"), { x: 1, y: 2, z: 3 });
+
+  // Saved as one JSON object keyed by traveller.
+  const saved = JSON.parse(storage.data[TRAVELLERS_KEY]);
+  assert.deepEqual(saved, { ship: { x: 1, y: 2, z: 3 } });
+
+  // A fresh Discovery on the same storage knows it too.
+  const again = new Discovery({ storage, now: () => 2 });
+  assert.deepEqual(again.last("ship"), { x: 1, y: 2, z: 3 });
+  assert.equal(again.last("nobody"), null);
+
+  // Two travellers live side by side.
+  d.reached("probe", { x: -5, y: 0, z: 8 });
+  assert.deepEqual(JSON.parse(storage.data[TRAVELLERS_KEY]), {
+    ship: { x: 1, y: 2, z: 3 },
+    probe: { x: -5, y: 0, z: 8 },
+  });
+  assert.deepEqual(new Discovery({ storage, now: () => 3 }).last("probe"), { x: -5, y: 0, z: 8 });
+});
+
+test("bad traveller storage and bad positions do no harm", () => {
+  const throwing: KeyValue = {
+    getItem() {
+      throw new Error("no");
+    },
+    setItem() {
+      throw new Error("no");
+    },
+  };
+  const quiet = new Discovery({ storage: throwing, now: () => 1 });
+  assert.equal(quiet.last("ship"), null);
+  quiet.reached("ship", { x: 1, y: 2, z: 3 });
+  assert.deepEqual(quiet.last("ship"), { x: 1, y: 2, z: 3 });
+
+  const none = new Discovery({ storage: null, now: () => 1 });
+  none.reached("ship", { x: 4, y: 5, z: 6 });
+  assert.deepEqual(none.last("ship"), { x: 4, y: 5, z: 6 });
+
+  // Nonsense in storage is ignored.
+  for (const raw of ["{not json", "[]", "7", "null", '"text"']) {
+    const d = new Discovery({ storage: memory({ [TRAVELLERS_KEY]: raw }), now: () => 1 });
+    assert.equal(d.last("ship"), null);
+  }
+
+  // A position that is not three finite numbers is left out; good ones stay.
+  const mixed = memory({
+    [TRAVELLERS_KEY]: JSON.stringify({
+      good: { x: 1, y: 2, z: 3 },
+      short: { x: 1, y: 2 },
+      text: { x: "1", y: 2, z: 3 },
+      nan: { x: null, y: 2, z: 3 },
+      list: [1, 2, 3],
+      nothing: null,
+    }),
+  });
+  const kept = new Discovery({ storage: mixed, now: () => 1 });
+  assert.deepEqual(kept.last("good"), { x: 1, y: 2, z: 3 });
+  for (const bad of ["short", "text", "nan", "list", "nothing"]) {
+    assert.equal(kept.last(bad), null, bad);
+  }
+
+  // A bad position handed to reached is not stored, and does not erase the good one.
+  const d = new Discovery({ storage: memory(), now: () => 1 });
+  d.reached("ship", { x: 1, y: 2, z: 3 });
+  d.reached("ship", { x: Number.NaN, y: 2, z: 3 });
+  d.reached("ship", { x: 1, y: Number.POSITIVE_INFINITY, z: 3 });
+  assert.deepEqual(d.last("ship"), { x: 1, y: 2, z: 3 });
+});
+
+test("a body resumes from where it was last seen after a reload", async () => {
+  const storage = memory();
+  const EIGHT = { x: 0, y: 3300, z: 0 }; // sector 0:8:0
+  const TEN = { x: 0, y: 4100, z: 0 }; // sector 0:10:0
+  assert.equal(sectorKeyAt(EIGHT).y, 8);
+  assert.equal(sectorKeyAt(TEN).y, 10);
+
+  // First page load: the body is seen in sector 8.
+  const firstStore = new MotionStore({ storage: null, now: () => 1 });
+  firstStore.body("ship", EIGHT);
+  const firstRegions = new Discovery({ storage, now: () => 1 });
+  const firstStage = await mount(<RegionTracker store={firstStore} regions={firstRegions} />);
+  try {
+    await firstStage.frames(1);
+    assert.equal(firstRegions.has(sectorAt(sectorKeyAt(EIGHT)).id), true);
+    assert.deepEqual(firstRegions.last("ship"), EIGHT);
+  } finally {
+    await firstStage.unmount();
+  }
+
+  // The page is closed; the body flies on to sector 10.
+  const secondStore = new MotionStore({ storage: null, now: () => 2 });
+  secondStore.body("ship", TEN);
+  const secondRegions = new Discovery({ storage, now: () => 2 });
+  assert.deepEqual(secondRegions.last("ship"), EIGHT, "the new page knows the old position");
+  const secondStage = await mount(<RegionTracker store={secondStore} regions={secondRegions} />);
+  try {
+    await secondStage.frames(1);
+    // Sector 9 on the way was not missed.
+    for (const y of [8, 9, 10]) {
+      assert.equal(secondRegions.has(`sector:0:${y}:0`), true, `sector 0:${y}:0`);
+    }
+    assert.equal(secondRegions.list().find((f) => f.id === "sector:0:9:0")?.by, "ship");
+    assert.deepEqual(secondRegions.last("ship"), TEN);
+  } finally {
+    await secondStage.unmount();
+  }
+});
+
+test("the camera does not resume from a saved position", async () => {
+  const storage = memory();
+  // A stale position for the camera, far from home.
+  new Discovery({ storage, now: () => 1 }).reached("you", FAR);
+
+  const store = new MotionStore({ storage: null, now: () => 1 });
+  const regions = new Discovery({ storage, now: () => 2 });
+  const stage = await mount(<RegionTracker store={store} regions={regions} />);
+  try {
+    stage.camera.position.set(HOME.x, HOME.y, HOME.z);
+    await stage.frames(1);
+    // Only the sector the camera is really in was found, not the way from FAR.
+    assert.equal(regions.list().length, 1);
+    assert.equal(regions.has(sectorAt(sectorKeyAt(HOME)).id), true);
+    assert.equal(regions.has(sectorAt(sectorKeyAt(FAR)).id), false);
+    // And the camera's position is never written back.
+    assert.deepEqual(regions.last("you"), FAR);
+  } finally {
+    await stage.unmount();
+  }
+});
+
+test("a body's position is saved when it changes sector, not every frame", async () => {
+  const storage = memory();
+  let writes = 0;
+  const counting: KeyValue = {
+    getItem: (key) => (key in storage.data ? storage.data[key] : null),
+    setItem: (key, value) => {
+      if (key === TRAVELLERS_KEY) writes += 1;
+      storage.data[key] = value;
+    },
+  };
+  const store = new MotionStore({ storage: null, now: () => 1 });
+  store.body("ship", HOME);
+  const regions = new Discovery({ storage: counting, now: () => 1 });
+  const stage = await mount(<RegionTracker store={store} regions={regions} />);
+  try {
+    await stage.frames(1);
+    assert.equal(writes, 1, "first sighting saves once");
+    await stage.frames(5);
+    assert.equal(writes, 1, "staying in the same sector saves nothing more");
+
+    // Moving within the same sector still saves nothing.
+    store.engine.remove("ship");
+    store.engine.add("ship", { x: 10, y: 0, z: 0 });
+    await stage.frames(3);
+    assert.equal(writes, 1);
+
+    // Crossing into another sector saves once.
+    store.engine.remove("ship");
+    store.engine.add("ship", { x: 500, y: 0, z: 0 });
+    await stage.frames(1);
+    assert.equal(writes, 2);
+    assert.deepEqual(regions.last("ship"), { x: 500, y: 0, z: 0 });
   } finally {
     await stage.unmount();
   }

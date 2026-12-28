@@ -30,10 +30,15 @@ export default function RegionTracker({
       seen.add(by);
       const key = sectorKeyAt(position);
       const keyId = `${key.x}:${key.y}:${key.z}`;
-      const previous = lastPosition.current.get(by) ?? null;
-      if (lastSector.current.get(by) !== keyId) {
+      const known = lastSector.current.has(by);
+      const previous =
+        lastPosition.current.get(by) ?? (by === "you" ? null : regions.last(by));
+      if (!known || lastSector.current.get(by) !== keyId) {
         regions.visit(previous, position, by);
         lastSector.current.set(by, keyId);
+        // The camera did not fly while the page was closed, so only bodies
+        // are remembered for the next page load.
+        if (by !== "you") regions.reached(by, position);
       }
       lastPosition.current.set(by, { x: position.x, y: position.y, z: position.z });
     };

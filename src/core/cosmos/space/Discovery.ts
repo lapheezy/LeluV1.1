@@ -13,6 +13,7 @@ export interface Found {
 }
 
 export const DISCOVERY_KEY = "lelu.cosmos.regions.v1";
+export const TRAVELLERS_KEY = "lelu.cosmos.travellers.v1";
 
 const MAX_SAVED = 1000;
 const KINDS: SectorKind[] = ["void", "nebula", "cluster", "system", "ruin", "gate"];
@@ -29,6 +30,16 @@ function properFound(value: unknown): Found | null {
   return { id: v.id, name: v.name, kind: v.kind as SectorKind, at: v.at, by: v.by };
 }
 
+/** A stored position is only kept when x, y and z are all finite numbers. */
+function finiteVec3(value: unknown): Vec3 | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.x !== "number" || !Number.isFinite(v.x)) return null;
+  if (typeof v.y !== "number" || !Number.isFinite(v.y)) return null;
+  if (typeof v.z !== "number" || !Number.isFinite(v.z)) return null;
+  return { x: v.x, y: v.y, z: v.z };
+}
+
 /**
  * Remembers which regions of the cosmos have been reached. Pure apart from
  * the key-value storage it is handed: no window, no clock of its own.
@@ -40,11 +51,13 @@ export class Discovery {
   private order: Map<string, number> = new Map();
   private counter = 0;
   private listeners: Set<() => void> = new Set();
+  private travellers: Map<string, Vec3> = new Map();
 
   constructor({ storage, now }: { storage: KeyValue | null; now: () => number }) {
     this.storage = storage;
     this.now = now;
     this.restore();
+    this.restoreTravellers();
   }
 
   private restore() {
@@ -106,6 +119,58 @@ export class Discovery {
       this.notify();
     }
     return fresh;
+  }
+
+  private restoreTravellers() {
+    if (!this.storage) return;
+    let raw: string | null = null;
+    try {
+      raw = this.storage.getItem(TRAVELLERS_KEY);
+    } catch {
+      return;
+    }
+    if (typeof raw !== "string" || raw.length === 0) return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+    for (const [by, value] of Object.entries(parsed as Record<string, unknown>)) {
+      const ok = finiteVec3(value);
+      if (ok) this.travellers.set(by, ok);
+    }
+  }
+
+  /**
+   * Remembers where a traveller is, so that a later page load knows where it
+   * set off from. Silent: subscribers hear nothing about positions.
+   */
+  reached(by: string, position: Vec3): void {
+    const ok = finiteVec3(position);
+    if (!ok) return;
+    this.travellers.set(by, ok);
+    this.saveTravellers();
+  }
+
+  /** Where this traveller was last seen, as a copy, or null if unknown. */
+  last(by: string): Vec3 | null {
+    const position = this.travellers.get(by);
+    return position ? { x: position.x, y: position.y, z: position.z } : null;
+  }
+
+  private saveTravellers() {
+    if (!this.storage) return;
+    const out: Record<string, Vec3> = {};
+    for (const [by, position] of this.travellers) {
+      out[by] = { x: position.x, y: position.y, z: position.z };
+    }
+    try {
+      this.storage.setItem(TRAVELLERS_KEY, JSON.stringify(out));
+    } catch {
+      // storage failures are ignored; positions keep working in memory
+    }
   }
 
   /** Every region known, newest first, as a copy. */
