@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, missesNow } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -341,4 +341,10 @@ test("a project file is never written over, and one that was left broken starts 
   await port.open(spec, 2, "");
   assert.equal(readFileSync(at(2, "work/src/old.ts"), "utf8"), whole, "the damage stays behind");
   assert.equal(readFileSync(at(2, "work/src/add.ts"), "utf8"), "export const add = 1;\n", "her own new file comes along");
+});
+
+test("the strong writer counts as busy, not as gone, once its new day has begun", () => {
+  assert.equal(missesNow(99, 60_000), 99, "the day is still used up");
+  assert.equal(missesNow(99, 0), 0, "a new day: wait for it again");
+  assert.equal(missesNow(2, -1), 2, "short misses go on counting");
 });

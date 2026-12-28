@@ -66,6 +66,12 @@ const RESERVE: Lane[] = ["prime-intellect/intellect-4:free", "nvidia/nemotron-3.
 /** Looking and explaining spares the strong model's daily budget for writing. */
 /** A project file longer than this is changed in parts, never written over: she once lost working behaviour that way. */
 const OWNED_LINES = 15;
+/** How often in a row the strongest writer may be busy before weaker models spend the attempt's turns. */
+const PATIENCE = 8;
+/** `missed` while the day's free calls are used up: nothing to wait for. */
+const DAY_USED = 99;
+/** A new day starts the count again; else a writer that is only busy for a minute would still count as gone. */
+export const missesNow = (missed: number, restMs: number): number => (missed >= DAY_USED && restMs <= 0 ? 0 : missed);
 const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" ? [BRIEF, SECOND, WRITER, ...RESERVE, BEST] : repair && !stuck ? [BEST, WRITER, BRIEF, SECOND, ...RESERVE] : [BEST, WRITER, SECOND, ...(repair ? [BRIEF] : []), ...RESERVE]);
 
 interface Desk {
@@ -119,7 +125,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   try {
     const until = Number((JSON.parse(readFileSync(dayUsed, "utf8")) as { until?: number }).until);
     if (until > Date.now()) {
-      missed = 99;
+      missed = DAY_USED;
       for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, until);
     }
   } catch {
@@ -731,11 +737,12 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const errors: string[] = [];
     let calls = 0;
     const lanes = lanesFor(phase, repair, stuck);
+    missed = missesNow(missed, (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) - Date.now());
     for (const lane of lanes) {
       const key = `${lane.provider}:${lane.model}`;
       const rest = (resting.get(key) ?? 0) - Date.now();
       if (rest > 0) {
-        if (lane === BEST && phase === "build" && missed > 0 && missed <= 3) break;
+        if (lane === BEST && phase === "build" && missed > 0 && missed <= PATIENCE) break;
         continue;
       }
       let reason = reasoners.get(lane.provider);
@@ -750,7 +757,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /free-models-per-day/.test(error) ? 86_460_000 - (Date.now() % 86_400_000) : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : lane === BEST ? (missed < 3 ? 75_000 : 150_000) : 45_000;
       // The time named is one key's; another key may have room much sooner, and asking costs nothing.
       // The day's free calls belong to the account, not to the model; they come back at midnight UTC.
-      if (/free-models-per-day/.test(error)) missed = 99; // Not worth waiting for: it stands aside until it answers again.
+      if (/free-models-per-day/.test(error)) missed = DAY_USED; // Not worth waiting for: it stands aside until it answers again.
       if (/free-models-per-day/.test(error)) for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, Date.now() + wait);
       if (/free-models-per-day/.test(error)) {
         mkdirSync(directory, { recursive: true });
@@ -759,16 +766,16 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       resting.set(key, Date.now() + Math.max(1000, lane.provider === "openrouter" || !m ? wait : Math.min(wait, 75_000)));
       // The strongest writer is often busy for a minute. Waiting for it a few times keeps the attempt's turns;
       // weaker models would spend them in that same minute without changing anything.
-      if (lane === BEST && phase === "build" && !/free-models-per-day/.test(error) && (missed += 1) <= 3) break;
+      if (lane === BEST && phase === "build" && !/free-models-per-day/.test(error) && (missed += 1) <= PATIENCE) break;
     }
     const best = (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) - Date.now();
-    if (phase === "build" && missed > 0 && missed <= 3 && best > 0) return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(150_000, best)), error: errors.join(" | ") || "the strongest free model is resting" };
+    if (phase === "build" && missed > 0 && missed <= PATIENCE && best > 0) return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(150_000, best)), error: errors.join(" | ") || "the strongest free model is resting" };
     const next = Math.min(...lanes.map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
     return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(300_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
 
   return {
-    weakened: () => missed === 99 && (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) > Date.now(),
+    weakened: () => missed >= DAY_USED && (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) > Date.now(),
     available() {
       const missing = ["node_modules/typescript", "node_modules/.bin/tsx", "tsconfig.app.json", "src", "tests", ".git", SPEC_DIR].filter((p) => !existsSync(path.join(root, p)));
       return missing.length ? { ok: false, reason: `This host cannot run engineering challenges: ${missing.join(", ")} not present.` } : { ok: true, reason: "The repository, its tests and the challenges are present." };
