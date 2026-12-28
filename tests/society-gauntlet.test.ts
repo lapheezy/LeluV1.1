@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet, mayStandAside, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -358,4 +358,12 @@ test("half-done work is not thrown away for a version that does nothing yet", ()
 test("a small model that repeats itself steps aside, the strongest writer never does", () => {
   assert.equal(mayStandAside("groq:openai/gpt-oss-20b"), true);
   assert.equal(mayStandAside("openrouter:particle-ai/particle-1:free"), false);
+});
+
+test("when only her test file is missing, she is told to leave the code alone and write it", () => {
+  const passed = "Typecheck: passed\nHer own tests: FAILED: Write your own test file too\nAcceptance: passed";
+  assert.match(nextFile(["tests/a.test.ts"], 0, passed), /do not change it any more.*tests\/a\.test\.ts/);
+  assert.equal(nextFile(["tests/a.test.ts"], 0, "Acceptance: FAILED"), "");
+  assert.match(nextFile(["tests/a.test.ts"], 2, ""), /The next thing to do: write tests\/a\.test\.ts/);
+  assert.equal(nextFile([], 5, passed), "");
 });

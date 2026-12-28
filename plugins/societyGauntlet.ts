@@ -45,6 +45,10 @@ const OPEN_CHARS = 6_000;
 const REPAIR_OPEN_CHARS = 13_000;
 const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
 
+/** What to say when a file is still missing: once she stands still, or once her code passes and only that file is wanting. */
+export const nextFile = (missing: readonly string[], idle: number, report: string): string =>
+  !missing.length ? "" : /Acceptance: passed/.test(report) ? ` Your code passes the reviewer's tests: do not change it any more. Only ${missing[0]} is missing; write it now, whole.` : idle >= 2 ? ` The next thing to do: write ${missing[0]}, whole. Your plan is good enough.` : "";
+
 interface Lane {
   provider: "groq" | "openrouter";
   model: string;
@@ -542,7 +546,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const report = desk.report && !desk.last.includes(desk.report.slice(0, 120)) ? `\n\n# Last report of the checks${desk.touched ? " (you have changed files since)" : ""}\n${desk.report}` : "";
     const last = report + (desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "");
     const missing = spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w)));
-    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? (desk.cutCall ? " Your last call was too long and was cut off, so nothing of it was saved. Send one edit_lines of at most 40 lines, or write at most 100 lines and go on with append." : " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down.") : ""}${phase === "build" && (desk.idle ?? 0) >= 2 && missing.length ? ` The next thing to do: write ${missing[0]}, whole. Your plan is good enough.` : ""} Your next actions:`;
+    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? (desk.cutCall ? " Your last call was too long and was cut off, so nothing of it was saved. Send one edit_lines of at most 40 lines, or write at most 100 lines and go on with append." : " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down.") : ""}${phase === "build" ? nextFile(missing, desk.idle ?? 0, desk.report ?? "") : ""} Your next actions:`;
     // After an answer that did not fit, the question gets shorter and the answer longer.
     if (wide) {
       const paths = [...new Set([...files, ...desk.open.map((v) => v.path), ...spec.startAt])].filter((f) => /\.\w+$/.test(f) && existsSync(path.join(cwd, f)));
