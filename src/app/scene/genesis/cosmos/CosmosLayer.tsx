@@ -45,6 +45,7 @@ import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
 import LivingRegions from "../society/LivingRegions";
 import AroundCamera from "../environment/AroundCamera";
+import Expanse from "./Expanse";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -744,8 +745,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   }, []);
 
   useEffect(() => {
-    if (lean) return;
-    InfiniteCosmos.getInstance().preloadAround(0, 0, 0);
+    if (!lean) InfiniteCosmos.getInstance().preloadAround(0, 0, 0);
   }, [lean]);
 
   /*
@@ -777,6 +777,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   if (lean) {
     return (
       <group position={[0, 0, 0]}>
+        <Expanse reach={0} />
         <CosmosCameraBlend />
         {/* Dark space shell behind the objects so they read clearly over the
             DOM sky (the deep decor is not mounted in lean mode). */}
@@ -809,6 +810,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   return (
     <group position={[0, 0, 0]}>
       <CosmosCameraBlend />
+      <Expanse />
       <MotionFollow />
       <InfiniteCosmosTracker />
 
