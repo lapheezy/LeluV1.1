@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { sectorKeyAt, sectorsAround, type Sector } from '../../../../core/cosmos/space/Sectors';
+import { flyThere } from './flyThere';
 
 // simple seeded PRNG
 function mulberry32(a: number) {
@@ -27,28 +28,41 @@ function colorFromHue(hue: number) {
   return new THREE.Color(r, g, b);
 }
 
-function navigateEvent(detail: unknown): Event {
-  if (typeof CustomEvent === "function") {
-    return new CustomEvent("cosmos-navigate", { detail });
-  }
-  const event = new Event("cosmos-navigate") as Event & { detail?: unknown };
-  event.detail = detail;
-  return event;
+const STAND_OFF = 60;
+
+function sameKey(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) {
+  return a.x === b.x && a.y === b.y && a.z === b.z;
 }
 
 export function visitSector(sector: Sector) {
   const landmark = sector.landmark;
   const len = Math.hypot(landmark.x, landmark.y, landmark.z);
-  const pos = len > 0 ? {
-    x: landmark.x - (landmark.x / len) * 60,
-    y: landmark.y - (landmark.y / len) * 60,
-    z: landmark.z - (landmark.z / len) * 60,
-  } : { x: 60, y: 0, z: 0 };
-  const lookAt = { x: landmark.x, y: landmark.y, z: landmark.z };
-  const target = (typeof window !== "undefined" ? window : globalThis) as unknown as EventTarget;
-  if (typeof target.dispatchEvent === "function") {
-    target.dispatchEvent(navigateEvent({ pos, lookAt }));
+  let pos = len > 0 ? {
+    x: landmark.x - (landmark.x / len) * STAND_OFF,
+    y: landmark.y - (landmark.y / len) * STAND_OFF,
+    z: landmark.z - (landmark.z / len) * STAND_OFF,
+  } : { x: STAND_OFF, y: 0, z: 0 };
+
+  // Standing off towards the origin can land in the neighbouring region when
+  // the landmark sits near the edge of its own. Then come in from the region's
+  // centre instead, so the arrival is always inside the region it names.
+  if (!sameKey(sectorKeyAt(pos), sector.key)) {
+    const dx = sector.center.x - landmark.x;
+    const dy = sector.center.y - landmark.y;
+    const dz = sector.center.z - landmark.z;
+    const d = Math.hypot(dx, dy, dz);
+    if (d > 1e-6) {
+      const step = Math.min(STAND_OFF, d);
+      pos = {
+        x: landmark.x + (dx / d) * step,
+        y: landmark.y + (dy / d) * step,
+        z: landmark.z + (dz / d) * step,
+      };
+    }
   }
+
+  const lookAt = { x: landmark.x, y: landmark.y, z: landmark.z };
+  flyThere(pos, lookAt);
 }
 
 export default function Expanse({ reach = 1 }: { reach?: number }) {

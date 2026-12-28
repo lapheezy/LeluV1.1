@@ -18,6 +18,7 @@ import {
 } from "../../../../core/cosmos/space/Sectors";
 import type { Vec3 } from "../../../../core/cosmos/motion/kinematics";
 import { visitSector } from "./Expanse";
+import { sceneOpen } from "./flyThere";
 
 const ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };
 const SHOWN = 12;
@@ -49,6 +50,8 @@ const KIND: React.CSSProperties = {
 export interface RegionListProps {
   regions?: Discovery;
   go?: (sector: Sector) => void;
+  /** Called after a flight when the scene is not mounted to hear it. */
+  onGone?: () => void;
 }
 
 /** The centre of the newest region known, or the origin when none is. */
@@ -75,6 +78,7 @@ export function nextRegion(regions: Discovery): Sector | null {
 export default function RegionList({
   regions = discovery(),
   go = visitSector,
+  onGone,
 }: RegionListProps) {
   const subscribe = useCallback(
     (listener: () => void) => regions.subscribe(listener),
@@ -90,17 +94,22 @@ export default function RegionList({
     const key = parseSectorId(id);
     if (!key) return;
     go(sectorAt(key));
+    if (!sceneOpen()) onGone?.();
   };
 
   const findNew = () => {
     const sector = nextRegion(regions);
-    if (sector) go(sector);
+    if (!sector) return;
+    go(sector);
+    if (!sceneOpen()) onGone?.();
   };
 
   return (
     <section aria-label="Regions" style={{ marginTop: 12 }}>
       <h3 style={{ margin: "0 0 4px", fontSize: 15 }}>Regions</h3>
-      <p style={{ margin: "0 0 8px" }}>{all.length} regions found</p>
+      <p style={{ margin: "0 0 8px" }}>
+        {all.length === 1 ? "1 region found" : `${all.length} regions found`}
+      </p>
 
       <div style={ROW}>
         {shown.map((entry) => (

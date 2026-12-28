@@ -17,6 +17,7 @@ import {
 } from "../../../../core/cosmos/motion/follow";
 import type { MotionMode } from "../../../../core/cosmos/motion/MotionEngine";
 import RegionList from "./RegionList";
+import { flyThere, sceneOpen } from "./flyThere";
 import type { Vec3 } from "../../../../core/cosmos/motion/kinematics";
 import {
   DEFAULT_FORM,
@@ -207,13 +208,10 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
 
   const cameraHome = () => {
     followBody(null);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("cosmos-navigate", {
-          detail: { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } },
-        }),
-      );
-    }
+    flyThere({ x: 0, y: 0, z: 6.8 }, { x: 0, y: 0, z: 0 });
+    // On a phone the scene is unmounted while the panel is open, so nobody
+    // hears the flight: close the panel and let the scene come back to it.
+    if (!sceneOpen()) onClose?.();
   };
 
   const setTime = (value: number) => {
@@ -369,7 +367,7 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
           {alert}
         </p>
       ) : null}
-      <RegionList />
+      <RegionList onGone={onClose} />
     </section>
   );
 }
