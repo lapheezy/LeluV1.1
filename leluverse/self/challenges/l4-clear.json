@@ -6,7 +6,7 @@
   "kind": "code",
   "capabilities": ["engineering.isolated"],
   "visual": [],
-  "budget": { "turns": 26, "minutes": 60, "attempts": 4 },
+  "budget": { "turns": 26, "minutes": 60, "attempts": 5 },
   "setBy": "Claude",
   "objective": "On a phone everything farther than about 80 units from the camera is almost black: the sun from 118 units away, and the gate of Icy Sanctum. Nearer things have their colours. On a desktop all is well.\nWhat was measured: it is the dark space shell in the lean scene of src/app/scene/genesis/cosmos/CosmosLayer.tsx (the mesh inside <AroundCamera>). It is transparent, so three.js draws it after all solid things, whatever its renderOrder says, and it tests depth, so it covers what lies behind it.\nFind the smallest change to the shell itself that makes everything the camera can see keep its colour, and that keeps the shell in view. Then write a test in tests/cosmos-dark-shell.test.ts that reads CosmosLayer.tsx as text, works out how far away the shell is, and fails for the shell as it is now.",
   "initialState": "The Cosmos used to end near the camera; since your Expanse the camera in GenesisV2Scene3D.tsx sees much farther than the shell.",

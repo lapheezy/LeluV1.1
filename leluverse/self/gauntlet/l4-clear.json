@@ -1,10 +1,10 @@
 {
- "savedAt": 1798444261227,
+ "savedAt": 1798446122974,
  "record": {
   "id": "l4-clear",
   "status": "ready",
   "attempt": 1,
-  "turns": 26,
+  "turns": 0,
   "totalTurns": 37,
   "calls": 38,
   "tokens": 108785,
@@ -14,42 +14,17 @@
    "Groq: qwen/qwen3.8-27b": 4
   },
   "startedAt": 1798443626053,
-  "activeMs": 122591,
-  "updatedAt": 1798444166281,
-  "base": "00ffe05ebcba1ac8d531e817328646f5954bef42",
-  "branch": "lelu/l4-clear-a1",
+  "activeMs": 0,
+  "updatedAt": 1798446049302,
+  "base": "65d447e2a0cdcbe7e3bf7a352342b171026017ab",
+  "branch": "lelu/l4-clear-a2",
   "commits": [],
   "files": [
    "src/app/scene/genesis/cosmos/CosmosLayer.tsx"
   ],
   "brief": "The investigation ended without a brief.",
   "summary": null,
-  "checks": [
-   {
-    "name": "Typecheck",
-    "ok": true,
-    "detail": "no errors",
-    "ms": 4964
-   },
-   {
-    "name": "Her own tests",
-    "ok": false,
-    "detail": "Write your own test file too: tests/cosmos-dark-shell.test.ts",
-    "ms": 0
-   },
-   {
-    "name": "Acceptance",
-    "ok": false,
-    "detail": "1 passed, 1 failed\nFAILED: the shell lies behind all that can be seen, and is still seen itself\n  error: 'radius 1401 is beyond the far plane'\n  expected: true\n  actual: false",
-    "ms": 233
-   },
-   {
-    "name": "Regression",
-    "ok": true,
-    "detail": "2 passed",
-    "ms": 1081
-   }
-  ],
+  "checks": [],
   "contributions": [
    {
     "at": 1798443626053,
@@ -71,6 +46,13 @@
     "role": "diagnosis",
     "text": "Ran out of turns. Her own tests: Write your own test file too: tests/cosmos-dark-shell.test.ts\nAcceptance: 1 passed, 1 failed\nFAILED: the shell lies behind all that can be seen, and is still seen itself\n  error: 'radius 1401 is beyond the far plane'\n  expected: true\n  actual: false",
     "workId": "w12626"
+   },
+   {
+    "at": 1798446049302,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Far things keep their colour on phones\" and gave each part to the agent whose craft it is",
+    "workId": "w12833"
    }
   ],
   "reviews": [],
@@ -884,6 +866,32 @@
     "did": [
      "left a clue: the ninth turn was right, only the test file is missing"
     ]
+   }
+  ],
+  "2": [
+   {
+    "at": 1798446049676,
+    "phase": "open",
+    "carried": [
+     "src/app/scene/genesis/cosmos/CosmosLayer.tsx"
+    ]
+   },
+   {
+    "at": 1798446095476,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "checks",
+    "did": [
+     "measured the carried files: Typecheck passed, Her own tests Write your own test file too: tests/cosmos-dark-shell.test.ts, Acceptance passed"
+    ],
+    "result": "Typecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/cosmos-dark-shell.test.ts\nAcceptance: passed"
+   },
+   {
+    "at": 1798446096671,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "openai/gpt-oss-120b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_` service tier `on_demand` on tokens per day | openai/gpt-oss-20b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-20b` in organization `org_` service tier `on_demand` on tokens per day "
    }
   ]
  }
