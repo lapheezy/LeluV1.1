@@ -180,14 +180,15 @@ function Planet({
   // The Moon keeps the pace it had (moonOrbitSpeed × 0.3 rad/s) and its place
   // comes from the clock too, so a reload puts it back where it belongs.
   const moonRadius = def.moonOrbitRadius ?? 0.6;
-  const moonAngleRef = useRef((clock() / 1000) * (def.moonOrbitSpeed ?? 0) * 0.3);
+  const moonAngle = (t: number) => t * (def.moonOrbitSpeed ?? 0) * 0.3;
+  const moonStartAngle = moonAngle(clock() / 1000);
   const moonStart = {
-    x: Math.cos(moonAngleRef.current) * moonRadius,
+    x: Math.cos(moonStartAngle) * moonRadius,
     y: 0,
-    z: Math.sin(moonAngleRef.current) * moonRadius,
+    z: Math.sin(moonStartAngle) * moonRadius,
   };
 
-  useFrame((_state, delta) => {
+  useFrame(() => {
     const t = clock() / 1000;
     const group = groupRef.current;
     if (group) {
@@ -196,8 +197,7 @@ function Planet({
     }
     const moon = moonRef.current;
     if (moon && def.hasMoon) {
-      moonAngleRef.current += delta * (def.moonOrbitSpeed ?? 0) * 0.3;
-      const angle = moonAngleRef.current;
+      const angle = moonAngle(t);
       moon.position.set(Math.cos(angle) * moonRadius, 0, Math.sin(angle) * moonRadius);
     }
   });
@@ -247,8 +247,12 @@ function Planet({
             position={[moonStart.x, moonStart.y, moonStart.z]}
           >
             <mesh>
-              <sphereGeometry args={[def.radius * 0.27, 16, 16]} />
-              <meshStandardMaterial color={def.moonColor ?? 0x999999} />
+              <sphereGeometry args={[0.1, 16, 16]} />
+              <meshStandardMaterial
+                color={def.moonColor ?? 0x999999}
+                emissive={0x222222}
+                emissiveIntensity={0.1}
+              />
             </mesh>
           </group>
         )}
@@ -259,51 +263,68 @@ function Planet({
 
 // ── MAIN SOLAR SYSTEM ──
 
-export default function SolarSystem({ clock = Date.now }: { clock?: () => number }) {
+export default function SolarSystem({
+  clock = Date.now,
+  light = true,
+  tilt = 0,
+}: {
+  clock?: () => number;
+  light?: boolean;
+  tilt?: number;
+}) {
   return (
     <group>
-      {/* Sun */}
-      <group>
-        {/* Sun body */}
-        <mesh>
-          <sphereGeometry args={[4, 32, 32]} />
-          <meshBasicMaterial color={new Color(1.0, 0.95, 0.7)} />
-        </mesh>
-        {/* Sun corona */}
-        <mesh>
-          <sphereGeometry args={[6, 32, 32]} />
-          <meshBasicMaterial
-            color={new Color(1.0, 0.85, 0.3)}
-            transparent
-            opacity={0.15}
-            blending={AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
-        {/* Sun glow */}
-        <mesh>
-          <sphereGeometry args={[8, 24, 24]} />
-          <meshBasicMaterial
-            color={new Color(1.0, 0.7, 0.2)}
-            transparent
-            opacity={0.06}
-            blending={AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
-        {/* Sun light */}
-        <pointLight color={new Color(1.0, 0.95, 0.85)} intensity={4} distance={150} decay={0.4} />
-      </group>
+      <group rotation={[tilt, 0, 0]}>
+        {/* Sun */}
+        <group>
+          {/* Sun body */}
+          <mesh>
+            <sphereGeometry args={[4, 32, 32]} />
+            <meshBasicMaterial color={new Color(1.0, 0.95, 0.7)} />
+          </mesh>
+          {/* Sun corona */}
+          <mesh>
+            <sphereGeometry args={[6, 32, 32]} />
+            <meshBasicMaterial
+              color={new Color(1.0, 0.85, 0.3)}
+              transparent
+              opacity={0.15}
+              blending={AdditiveBlending}
+              depthWrite={false}
+            />
+          </mesh>
+          {/* Sun glow */}
+          <mesh>
+            <sphereGeometry args={[8, 24, 24]} />
+            <meshBasicMaterial
+              color={new Color(1.0, 0.7, 0.2)}
+              transparent
+              opacity={0.06}
+              blending={AdditiveBlending}
+              depthWrite={false}
+            />
+          </mesh>
+          {/* Sun light — every light costs drawing time, so it can be left out */}
+          {light && (
+            <pointLight
+              color={new Color(1.0, 0.95, 0.85)}
+              intensity={4}
+              distance={150}
+              decay={0.4}
+            />
+          )}
+        </group>
 
-      {/* Planets */}
-      {PLANETS.map((planet) => (
-        <Planet
-          key={planet.name}
-          def={planet}
-          orbit={PLANET_ORBITS[planet.name]}
-          clock={clock}
-        />
-      ))}
+        {/* Planets */}
+        {PLANETS.map((planet) => (
+          <Planet
+            key={planet.name}
+            def={planet}
+            orbit={PLANET_ORBITS[planet.name]}
+            clock={clock}
+          />
+        ))}
+      </group>
     </group>
   );
 }

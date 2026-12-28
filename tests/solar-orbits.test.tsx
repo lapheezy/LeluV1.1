@@ -206,7 +206,8 @@ test("the orbit line is built once and not rebuilt every frame", async () => {
 });
 
 test("the Moon still circles the Earth", async () => {
-  const clock = () => 1_700_000_000_000;
+  let now = 1_700_000_000_000;
+  const clock = () => now;
   const stage = await mount(<SolarSystem clock={clock} />);
   const earth = planetGroup(stage.scene, "Earth");
   const moon = earth.getObjectByName("planet:Earth-moon") as THREE.Group | undefined;
@@ -214,6 +215,8 @@ test("the Moon still circles the Earth", async () => {
   const r = Math.hypot(moon.position.x, moon.position.z);
   assert.ok(Math.abs(r - 0.6) < 1e-6, `moon radius ${r}`);
   const first = moon.position.clone();
+  // advance clock by 0.5 seconds
+  now += 500;
   await stage.frames(1, 0.5);
   assert.ok(moon.position.distanceTo(first) > 1e-3, "the Moon moved");
   const r2 = Math.hypot(moon.position.x, moon.position.z);

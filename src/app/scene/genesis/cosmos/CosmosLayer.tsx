@@ -39,6 +39,7 @@ import {
   CosmicEntities,
 } from "./CosmosVisuals";
 import SolarSystem from "./SolarSystem";
+import NeighbourSystems from "./NeighbourSystems";
 import MotionBody from "./MotionBody";
 import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
@@ -847,6 +848,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
         <SolarSystem />
       </MotionBody>
+      <NeighbourSystems />
 
       {/* ─── NAVIGABLE MAP ─── */}
       {/* Rooms, agent/project planets and the records placed in the room
