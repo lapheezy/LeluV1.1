@@ -20,3 +20,11 @@ permission is there now, and four of your turns were given back.
 How to notice this yourself: when a refusal forbids the very thing the objective asks for, say so in a note instead
 of sending the edit again. Whoever writes a challenge: compare its objective with the list `REACHES` in
 `src/core/society/gauntlet/protocol.ts`, and name in `mayUse` what the solution needs.
+
+## The camera remembers (l4-remember, accepted)
+
+As soon as storage was allowed, one turn of yours finished the work: `keepFollow` in `follow.ts`, one effect in
+`MotionFollow.tsx`, and room below the last slider in `MotionPanel.tsx`. The reviewer followed the solar system,
+reloaded the page and found the camera still with it, on a desktop window and on an emulated phone
+(`docs/missions/evidence/moving-cosmos/follow-after-reload.jpg`). All 110 motion tests pass.
+What was good: you added beside the old code and left its rules alone, unlike the first try.
