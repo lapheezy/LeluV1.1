@@ -1,10 +1,10 @@
 {
- "savedAt": 1798423572855,
+ "savedAt": 1798424817202,
  "record": {
   "id": "l2-expanse",
   "status": "ready",
   "attempt": 3,
-  "turns": 17,
+  "turns": 0,
   "totalTurns": 116,
   "calls": 119,
   "tokens": 1011104,
@@ -17,10 +17,10 @@
    "OpenRouter: particle-ai/particle-1:free": 19
   },
   "startedAt": 1798339302320,
-  "activeMs": 1282706,
-  "updatedAt": 1798423557034,
-  "base": "d37d49019b561f9c26df1462cc6f678f2972f76f",
-  "branch": "lelu/l2-expanse-a3",
+  "activeMs": 0,
+  "updatedAt": 1798424728546,
+  "base": "b2628511f57fe36655719c852e2e684d5fc43c58",
+  "branch": "lelu/l2-expanse-a4",
   "commits": [
    "609d70438e75b94feef8fc058fd76c5eb126b17a"
   ],
@@ -31,33 +31,8 @@
    "tests/cosmos-expanse.test.tsx"
   ],
   "brief": "The investigation ended without a brief.",
-  "summary": "Every check passes. Steps: 11. searched \"Expanse\" in tests; searched \"reach=\\{0\\}\" in tests 12. changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (887 lines); changed src/app/scene/genesis/cosmos/Expanse.tsx (208 lines); changed src/app/scene/genesis/cosmos/Expanse.tsx (194 lines); REPLACE tests/cosmos-expanse.test.tsx: refused (it uses globalThis loo 13. read tests/motion-lead.test.tsx 1-60; searched \"cosmos-navigate|dispatchEvent\" in tests 14. searched \"Expanse|reach=\" in tests; read tests/support/pageWindow.ts 1-22 15. changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (887 lines); changed tests/cosmos-expanse.test.tsx (65 lines); checked: Typecheck passed, Her own tests failed, Acceptance passed 16. EDIT test",
-  "checks": [
-   {
-    "name": "Typecheck",
-    "ok": true,
-    "detail": "no errors",
-    "ms": 4698
-   },
-   {
-    "name": "Her own tests",
-    "ok": true,
-    "detail": "3 passed",
-    "ms": 1143
-   },
-   {
-    "name": "Acceptance",
-    "ok": true,
-    "detail": "5 passed",
-    "ms": 1240
-   },
-   {
-    "name": "Regression",
-    "ok": true,
-    "detail": "8 passed",
-    "ms": 249
-   }
-  ],
+  "summary": null,
+  "checks": [],
   "contributions": [
    {
     "at": 1798339302320,
@@ -121,6 +96,13 @@
     "role": "inspection",
     "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
     "workId": "w11392"
+   },
+   {
+    "at": 1798424728546,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Draw the space around the traveller\" and gave each part to the agent whose craft it is",
+    "workId": "w11533"
    }
   ],
   "reviews": [
@@ -6236,6 +6218,28 @@
      "finished; every check passed"
     ],
     "result": "WRITE tests/cosmos-expanse.test.tsx: saved, 70 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   }
+  ],
+  "4": [
+   {
+    "at": 1798424728905,
+    "phase": "open",
+    "carried": [
+     "src/app/scene/genesis/GenesisV2Scene3D.tsx",
+     "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+     "src/app/scene/genesis/cosmos/Expanse.tsx",
+     "tests/cosmos-expanse.test.tsx"
+    ]
+   },
+   {
+    "at": 1798424779154,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "checks",
+    "did": [
+     "measured the carried files: Typecheck passed, Her own tests passed, Acceptance 5 passed, 2 failed"
+    ],
+    "result": "Typecheck: passed\nHer own tests: passed\nAcceptance: FAILED: 5 passed, 2 failed\nFAILED: an empty sector shows only its beacon, at its true place\n  error: 'the beacon of an empty sector stands at -13, -13, -13 and not at its landmark 1987, 787, -1613'\n  expected: true\n  actual: false\nFAILED: a larger sector holds larger things\n  error: 'system: its largest thing measures 3.0 in a small sector and 3.0 in a large one'\n  expected: true\n  actual: false"
    }
   ]
  }
