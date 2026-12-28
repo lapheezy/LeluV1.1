@@ -222,7 +222,10 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   const fields = FIELDS[form.mode] ?? [];
 
   return (
-    <section aria-label="Motion controls" style={{ padding: 12, fontSize: 14 }}>
+    <section
+      aria-label="Motion controls"
+      style={{ padding: 12, paddingBottom: 96, fontSize: 14 }}
+    >
       <div style={ROW}>
         <label style={LABEL}>
           Object

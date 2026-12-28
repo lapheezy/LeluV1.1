@@ -29,7 +29,9 @@ import {
   followBody,
   followedBody,
   followedDistance,
+  keepFollow,
   subscribeFollow,
+  type KeyValue,
 } from "../../../../core/cosmos/motion/follow";
 import { claimCinematicCamera } from "../cameraOwnership";
 
@@ -61,6 +63,22 @@ export default function MotionFollow({ store = motionStore() }: MotionFollowProp
       needClaim.current = followedBody() !== null;
       closing.current = followedBody() !== null && followedDistance() !== null;
     });
+  }, []);
+
+  // Once, after subscribing: remember the followed body in the browser's
+  // own store, and pick up what was saved before the reload. Nothing here
+  // runs in useFrame, so no frame ever reads or writes it.
+  useEffect(() => {
+    let kv: KeyValue | null = null;
+    try {
+      if (typeof window !== "undefined") {
+        const local = (window as unknown as { localStorage?: KeyValue }).localStorage;
+        kv = local ?? null;
+      }
+    } catch {
+      kv = null;
+    }
+    keepFollow(kv);
   }, []);
 
   // Somebody flying somewhere else ends the following.
