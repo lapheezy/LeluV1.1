@@ -1,24 +1,61 @@
 {
- "savedAt": 1798437010788,
+ "savedAt": 1798443085437,
  "record": {
   "id": "l4-landing",
-  "status": "ready",
-  "attempt": 0,
-  "turns": 0,
-  "totalTurns": 0,
-  "calls": 0,
-  "tokens": 0,
-  "models": {},
+  "status": "accepted",
+  "attempt": 1,
+  "turns": 12,
+  "totalTurns": 20,
+  "calls": 20,
+  "tokens": 234321,
+  "models": {
+   "Groq: qwen/qwen3.8-27b": 4,
+   "Groq: openai/gpt-oss-20b": 4,
+   "OpenRouter: particle-ai/particle-1:free": 12
+  },
   "startedAt": 1798437008069,
-  "activeMs": 0,
-  "updatedAt": 1798437008069,
+  "activeMs": 288892,
+  "updatedAt": 1798443030573,
   "base": "bd2ee1150908b8c0e662fb4d634752cb5dfbe28e",
   "branch": "lelu/l4-landing-a1",
-  "commits": [],
-  "files": [],
-  "brief": null,
-  "summary": null,
-  "checks": [],
+  "commits": [
+   "b99b40caf22f15285b373451469a3bda175f8c9d"
+  ],
+  "files": [
+   "src/app/scene/genesis/cosmos/Expanse.tsx",
+   "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+   "src/app/scene/genesis/cosmos/RegionList.tsx",
+   "src/app/scene/genesis/cosmos/flyThere.ts",
+   "tests/cosmos-landing.test.tsx"
+  ],
+  "brief": "The investigation ended without a brief.",
+  "summary": "The failing test is my own construction: for the home sector (key 0,0,0) the region box contains the origin, so standing off towards the origin can never leave it. The real fault happens in sectors away from the origin. Let me fix the test to use such a sector, and add a sweep over many regions.\nEvery check passes. Steps: 6. changed src/app/scene/genesis/cosmos/RegionList.tsx (131 lines); changed src/app/scene/genesis/cosmos/RegionList.tsx (134 lines); changed src/app/scene/genesis/cosmos/RegionList.tsx (136 lines); checked: Typecheck passed, Her own tests failed, Acceptance faile 7. changed src/app/scene/genesis/cosmos/MotionPanel.tsx (377 lines); changed src/app/scene/genesis/cosmos/MotionPanel.tsx (374 lines); changed src/app/scene/genesis/cosmos/MotionPanel.tsx (374 lines); checked: Typecheck passed, Her own tests failed, Acceptance pa 8. read tests/cosmos-expanse.test.tsx 1-70; searched \"__cosmosCamera\" in src 9. read tests/region-list.test.tsx 1-274; read tests/support/fiberStage.tsx 1-49 10. wrote test",
+  "checks": [
+   {
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 5166
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "11 passed",
+    "ms": 764
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "3 passed",
+    "ms": 741
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "28 passed",
+    "ms": 3315
+   }
+  ],
   "contributions": [
    {
     "at": 1798437008069,
@@ -26,18 +63,920 @@
     "role": "lead",
     "text": "Took \"Arrive, stay, and arrive on a phone too\" and gave each part to the agent whose craft it is",
     "workId": "w12116"
+   },
+   {
+    "at": 1798437037117,
+    "agent": "architect",
+    "role": "investigation",
+    "text": "Investigated for 8 turns without reaching a brief",
+    "workId": "w12117"
+   },
+   {
+    "at": 1798442674834,
+    "agent": "engineer",
+    "role": "implementation",
+    "text": "Built it in 12 turns: src/app/scene/genesis/cosmos/Expanse.tsx, src/app/scene/genesis/cosmos/MotionPanel.tsx, src/app/scene/genesis/cosmos/RegionList.tsx, src/app/scene/genesis/cosmos/flyThere.ts, tests/cosmos-landing.test.tsx",
+    "workId": "w12118"
+   },
+   {
+    "at": 1798442732434,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w12119"
+   },
+   {
+    "at": 1798442738947,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
+    "workId": "w12120"
    }
   ],
-  "reviews": [],
+  "reviews": [
+   {
+    "at": 1798443030573,
+    "by": "Claude",
+    "verdict": "accepted",
+    "notes": "All three faults are gone. Real presses on the desktop (22 s) and on three emulated phones (16 s) arrive and stay, and the window makes room by itself on a phone. One place now sends every flight. You also saw that your own test could never have failed at the home region, and chose a better one.",
+    "scores": {
+     "{\"correctness\":10": 0,
+     "\"tests\":9": 0,
+     "\"clarity\":10}": 0
+    },
+    "commit": "3d64af166548fe414aa0560525e4409f91eaa7a5"
+   }
+  ],
   "diagnoses": []
  },
- "work": {
-  "src/app/scene/genesis/cosmos/Expanse.tsx": "import { useState, useMemo } from 'react';\nimport { useThree, useFrame } from '@react-three/fiber';\nimport * as THREE from 'three';\nimport { sectorKeyAt, sectorsAround, type Sector } from '../../../../core/cosmos/space/Sectors';\n\n// simple seeded PRNG\nfunction mulberry32(a: number) {\n  return function() {\n    var t = (a += 0x6d2b79f5);\n    t = Math.imul(t ^ (t >>> 15), t | 1);\n    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\nfunction colorFromHue(hue: number) {\n  const h = hue / 360;\n  const c = 1;\n  const x = c * (1 - Math.abs((h * 6) % 2 - 1));\n  let r = 0, g = 0, b = 0;\n  if (h < 1 / 6) [r, g, b] = [c, x, 0];\n  else if (h < 2 / 6) [r, g, b] = [x, c, 0];\n  else if (h < 3 / 6) [r, g, b] = [0, c, x];\n  else if (h < 4 / 6) [r, g, b] = [0, x, c];\n  else if (h < 5 / 6) [r, g, b] = [x, 0, c];\n  else [r, g, b] = [c, 0, x];\n  return new THREE.Color(r, g, b);\n}\n\nfunction navigateEvent(detail: unknown): Event {\n  if (typeof CustomEvent === \"function\") {\n    return new CustomEvent(\"cosmos-navigate\", { detail });\n  }\n  const event = new Event(\"cosmos-navigate\") as Event & { detail?: unknown };\n  event.detail = detail;\n  return event;\n}\n\nexport function visitSector(sector: Sector) {\n  const landmark = sector.landmark;\n  const len = Math.hypot(landmark.x, landmark.y, landmark.z);\n  const pos = len > 0 ? {\n    x: landmark.x - (landmark.x / len) * 60,\n    y: landmark.y - (landmark.y / len) * 60,\n    z: landmark.z - (landmark.z / len) * 60,\n  } : { x: 60, y: 0, z: 0 };\n  const lookAt = { x: landmark.x, y: landmark.y, z: landmark.z };\n  const target = (typeof window !== \"undefined\" ? window : globalThis) as unknown as EventTarget;\n  if (typeof target.dispatchEvent === \"function\") {\n    target.dispatchEvent(navigateEvent({ pos, lookAt }));\n  }\n}\n\nexport default function Expanse({ reach = 1 }: { reach?: number }) {\n  const { camera } = useThree();\n  const [currentKey, setCurrentKey] = useState(() => sectorKeyAt(camera.position));\n  const [visibleSectors, setVisibleSectors] = useState<Sector[]>(() => sectorsAround(camera.position, reach));\n\n  useFrame(() => {\n    const key = sectorKeyAt(camera.position);\n    if (key.x !== currentKey.x || key.y !== currentKey.y || key.z !== currentKey.z) {\n      setCurrentKey(key);\n      setVisibleSectors(sectorsAround(camera.position, reach));\n    }\n  });\n\n  const sectorGroups = useMemo(() => {\n    return visibleSectors.map((sector) => {\n      const beaconAt = (position: [number, number, number]) => (\n        <mesh\n          key={sector.id + '-beacon'}\n          name={`landmark:${sector.id}`}\n          position={position}\n        >\n          <sphereGeometry args={[1.2, 8, 8]} />\n          <meshBasicMaterial color={new THREE.Color(1, 1, 0.6)} />\n        </mesh>\n      );\n      const beacon = beaconAt([\n        sector.landmark.x - sector.center.x,\n        sector.landmark.y - sector.center.y,\n        sector.landmark.z - sector.center.z,\n      ]);\n      if (sector.kind === 'void') {\n        // No named group for a void sector, but the beacon still stands at\n        // its true world position (the landmark).\n        return beaconAt([sector.landmark.x, sector.landmark.y, sector.landmark.z]);\n      }\n        const color = colorFromHue(sector.hue);\n        // Everything drawn in a sector scales with its radius, so a large\n        // sector holds large things and a small one small things.\n        const s = sector.radius / 60;\n        const rng = mulberry32(sector.seed);\n        const objects: React.ReactNode[] = [];\n        const maxObjects = 12;\n        const maxPoints = 2000;\n\n        const createPoints = (count: number, size: number) => {\n          const positions = new Float32Array(count * 3);\n          for (let i = 0; i < count; i++) {\n            const theta = rng() * Math.PI * 2;\n            const phi = Math.acos(2 * rng() - 1);\n            const r = rng() * sector.radius;\n            positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);\n            positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);\n            positions[i * 3 + 2] = r * Math.cos(phi);\n          }\n          return (\n            <points key={sector.id + '-points'}>\n              <bufferGeometry>\n                <bufferAttribute attach=\"attributes-position\" args={[positions, 3]} />\n              </bufferGeometry>\n              <pointsMaterial color={color} size={size} />\n            </points>\n          );\n        };\n\n        switch (sector.kind) {\n          case 'nebula': {\n            const count = Math.min(maxPoints, Math.floor(sector.radius * 10));\n            objects.push(createPoints(count, 0.5 * s));\n            break;\n          }\n          case 'cluster': {\n            const count = Math.min(maxObjects, 8);\n            for (let i = 0; i < count; i++) {\n              const pos = {\n                x: (rng() - 0.5) * sector.radius,\n                y: (rng() - 0.5) * sector.radius,\n                z: (rng() - 0.5) * sector.radius,\n              };\n              objects.push(\n                <mesh key={sector.id + '-star-' + i} position={[pos.x, pos.y, pos.z]}>\n                  <sphereGeometry args={[1.5 * s, 8, 8]} />\n                  <meshBasicMaterial color={color} />\n                </mesh>\n              );\n            }\n            break;\n          }\n          case 'system': {\n            objects.push(\n              <mesh key={sector.id + '-star'}>\n                <sphereGeometry args={[3 * s, 16, 16]} />\n                <meshBasicMaterial color={color} />\n              </mesh>\n            );\n            const planetCount = Math.min(maxObjects, 4);\n            for (let i = 0; i < planetCount; i++) {\n              const dist = (5 + i * 4) * s;\n              const angle = rng() * Math.PI * 2;\n              objects.push(\n                <mesh key={sector.id + '-planet-' + i} position={[Math.cos(angle) * dist, Math.sin(angle) * dist, 0]}>\n                  <sphereGeometry args={[1 * s, 8, 8]} />\n                  <meshBasicMaterial color={color.clone().offsetHSL(0, 0, -0.2 * (i + 1))} />\n                </mesh>\n              );\n            }\n            break;\n          }\n          case 'ruin': {\n            const count = Math.min(maxObjects, 6);\n            for (let i = 0; i < count; i++) {\n              const pos = {\n                x: (rng() - 0.5) * sector.radius,\n                y: (rng() - 0.5) * sector.radius,\n                z: (rng() - 0.5) * sector.radius,\n              };\n              objects.push(\n                <mesh key={sector.id + '-ruin-' + i} position={[pos.x, pos.y, pos.z]}>\n                  <boxGeometry args={[2 * s, 2 * s, 2 * s]} />\n                  <meshBasicMaterial color={color} />\n                </mesh>\n              );\n            }\n            break;\n          }\n          case 'gate': {\n            objects.push(\n              <mesh key={sector.id + '-gate'}>\n                <torusGeometry args={[4 * s, 0.5 * s, 8, 32]} />\n                <meshBasicMaterial color={color} />\n              </mesh>\n            );\n            break;\n          }\n          default:\n            break;\n        }\n\n        return (\n          <group key={sector.id} name={sector.id} position={[sector.center.x, sector.center.y, sector.center.z]}>\n            {objects}\n            {beacon}\n          </group>\n        );\n    });\n  }, [visibleSectors]);\n\n  return <>{sectorGroups}</>;\n}\n",
-  "src/app/scene/genesis/cosmos/RegionList.tsx": "/**\n * ==========================================================\n * REGION LIST — which regions are known, and how to reach them\n *\n * Plain React, inline styles, every button at least 40 px high.\n * The list never keeps its own copy of the discovery: it reads\n * the regions from the store and asks the scene to fly there.\n * ==========================================================\n */\n\nimport React, { useCallback, useSyncExternalStore } from \"react\";\nimport { discovery, type Discovery } from \"../../../../core/cosmos/space/Discovery\";\nimport {\n  parseSectorId,\n  sectorAt,\n  sectorsAround,\n  type Sector,\n} from \"../../../../core/cosmos/space/Sectors\";\nimport type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\nimport { visitSector } from \"./Expanse\";\n\nconst ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };\nconst SHOWN = 12;\n\n// The same look as the buttons of the motion panel.\nconst BUTTON: React.CSSProperties = {\n  minHeight: 40,\n  minWidth: 40,\n  padding: \"0 12px\",\n  fontSize: 14,\n  cursor: \"pointer\",\n  background: \"rgba(255,255,255,0.08)\",\n  color: \"inherit\",\n  border: \"1px solid rgba(255,255,255,0.25)\",\n  borderRadius: 8,\n};\nconst ROW: React.CSSProperties = {\n  display: \"flex\",\n  flexDirection: \"column\",\n  gap: 4,\n  marginBottom: 8,\n};\nconst KIND: React.CSSProperties = {\n  fontSize: 11,\n  opacity: 0.7,\n  marginLeft: 6,\n};\n\nexport interface RegionListProps {\n  regions?: Discovery;\n  go?: (sector: Sector) => void;\n}\n\n/** The centre of the newest region known, or the origin when none is. */\nexport function centreOf(regions: Discovery): Vec3 {\n  const newest = regions.list()[0];\n  if (!newest) return ORIGIN;\n  const key = parseSectorId(newest.id);\n  return key ? sectorAt(key).center : ORIGIN;\n}\n\n/** The nearest region not found yet and not empty space, or null. */\nexport function nextRegion(regions: Discovery): Sector | null {\n  const centre = centreOf(regions);\n  for (let reach = 1; reach <= 3; reach += 1) {\n    for (const sector of sectorsAround(centre, reach)) {\n      if (sector.kind === \"void\") continue;\n      if (regions.has(sector.id)) continue;\n      return sector;\n    }\n  }\n  return null;\n}\n\nexport default function RegionList({\n  regions = discovery(),\n  go = visitSector,\n}: RegionListProps) {\n  const subscribe = useCallback(\n    (listener: () => void) => regions.subscribe(listener),\n    [regions],\n  );\n  const snapshot = useCallback(() => regions.list().length, [regions]);\n  useSyncExternalStore(subscribe, snapshot, snapshot);\n\n  const all = regions.list();\n  const shown = all.slice(0, SHOWN);\n\n  const flyTo = (id: string) => {\n    const key = parseSectorId(id);\n    if (!key) return;\n    go(sectorAt(key));\n  };\n\n  const findNew = () => {\n    const sector = nextRegion(regions);\n    if (sector) go(sector);\n  };\n\n  return (\n    <section aria-label=\"Regions\" style={{ marginTop: 12 }}>\n      <h3 style={{ margin: \"0 0 4px\", fontSize: 15 }}>Regions</h3>\n      <p style={{ margin: \"0 0 8px\" }}>{all.length} regions found</p>\n\n      <div style={ROW}>\n        {shown.map((entry) => (\n          <button\n            key={entry.id}\n            type=\"button\"\n            onClick={() => flyTo(entry.id)}\n            style={{ ...BUTTON, textAlign: \"left\" }}\n          >\n            {`Fly to ${entry.name}`}\n            <small style={KIND}>{entry.kind}</small>\n          </button>\n        ))}\n      </div>\n\n      <div style={ROW}>\n        <button type=\"button\" onClick={findNew} style={BUTTON}>\n          Find a new region\n        </button>\n      </div>\n    </section>\n  );\n}\n",
-  "src/app/scene/genesis/cosmos/MotionPanel.tsx": "/**\n * ==========================================================\n * MOTION PANEL — choose a body, see how it moves, change it\n *\n * Plain React, inline styles, every control at least 40 px high.\n * The panel never keeps its own copy of the motion: it reads the\n * body from the store and sends commands back to it.\n * ==========================================================\n */\n\nimport React, { useEffect, useState, useSyncExternalStore } from \"react\";\nimport { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\nimport {\n  followBody,\n  followedBody,\n  subscribeFollow,\n} from \"../../../../core/cosmos/motion/follow\";\nimport type { MotionMode } from \"../../../../core/cosmos/motion/MotionEngine\";\nimport RegionList from \"./RegionList\";\nimport type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\nimport {\n  DEFAULT_FORM,\n  commandFromForm,\n  describeArrival,\n  describeMotion,\n  type MotionForm,\n} from \"../../../../core/cosmos/motion/motionForm\";\n\nexport const HOMES: Record<string, Vec3> = {\n  \"great-core\": { x: 0, y: 1.15, z: 0 },\n  core: { x: 0, y: 0, z: -25 },\n  \"solar-system\": { x: 60, y: -5, z: -50 },\n  \"zodiac-signs\": { x: 0, y: 0, z: -30 },\n  zodiac: { x: 100, y: 10, z: -90 },\n};\n\n// How far the camera stands from each body when it follows it, so the\n// whole object fits in the picture.\nexport const FOLLOW_DISTANCES: Record<string, number> = {\n  \"great-core\": 8,\n  core: 12,\n  \"solar-system\": 45,\n  \"zodiac-signs\": 40,\n  zodiac: 140,\n};\n\nconst OBJECTS: { id: string; label: string }[] = [\n  { id: \"great-core\", label: \"Great Core\" },\n  { id: \"core\", label: \"LÉLU Core, farther out\" },\n  { id: \"solar-system\", label: \"Solar system\" },\n  { id: \"zodiac-signs\", label: \"Zodiac wheel\" },\n  { id: \"zodiac\", label: \"Zodiac observatory\" },\n];\n\nconst MODES: { id: MotionMode; label: string }[] = [\n  { id: \"still\", label: \"Still\" },\n  { id: \"cruise\", label: \"Cruise\" },\n  { id: \"orbit\", label: \"Orbit\" },\n  { id: \"drift\", label: \"Drift\" },\n  { id: \"highspeed\", label: \"High speed\" },\n  { id: \"lightspeed\", label: \"Light speed\" },\n  { id: \"cinematic\", label: \"Cinematic\" },\n];\n\ninterface Field {\n  key: keyof MotionForm;\n  label: string;\n  min: number;\n  max: number;\n  step: number;\n}\n\nconst SPEED: Field = { key: \"speed\", label: \"Speed\", min: 0, max: 50, step: 0.5 };\nconst ACCEL: Field = { key: \"acceleration\", label: \"Acceleration\", min: 0.1, max: 20, step: 0.1 };\nconst HEADING: Field = { key: \"heading\", label: \"Heading\", min: 0, max: 360, step: 1 };\nconst CLIMB: Field = { key: \"climb\", label: \"Climb\", min: -90, max: 90, step: 1 };\nconst DISTANCE: Field = { key: \"distance\", label: \"Distance\", min: 0, max: 500, step: 1 };\n\nconst FIELDS: Record<MotionMode, Field[]> = {\n  still: [],\n  cruise: [SPEED, ACCEL, HEADING, CLIMB, DISTANCE],\n  orbit: [\n    { key: \"semiMajor\", label: \"Semi-major axis\", min: 1, max: 200, step: 1 },\n    { key: \"eccentricity\", label: \"Eccentricity\", min: 0, max: 0.9, step: 0.01 },\n    { key: \"inclination\", label: \"Inclination\", min: 0, max: 180, step: 1 },\n    { key: \"period\", label: \"Period\", min: 1, max: 600, step: 1 },\n  ],\n  drift: [SPEED, HEADING, CLIMB],\n  highspeed: [SPEED, ACCEL, HEADING, CLIMB, DISTANCE],\n  lightspeed: [\n    { key: \"beta\", label: \"Share of light speed\", min: 0, max: 0.99, step: 0.01 },\n    HEADING,\n    CLIMB,\n    DISTANCE,\n  ],\n  cinematic: [\n    { key: \"multiplier\", label: \"Multiplier\", min: 0, max: 100, step: 1 },\n    HEADING,\n    CLIMB,\n  ],\n};\n\nconst ROW: React.CSSProperties = {\n  display: \"flex\",\n  flexDirection: \"column\",\n  gap: 4,\n  marginBottom: 8,\n};\nconst LABEL: React.CSSProperties = {\n  display: \"flex\",\n  flexDirection: \"column\",\n  gap: 4,\n  fontSize: 13,\n  minHeight: 40,\n};\nconst CONTROL: React.CSSProperties = {\n  minHeight: 40,\n  fontSize: 14,\n  padding: \"0 8px\",\n  boxSizing: \"border-box\",\n  background: \"rgba(255,255,255,0.08)\",\n  color: \"inherit\",\n  border: \"1px solid rgba(255,255,255,0.25)\",\n  borderRadius: 8,\n};\nconst BUTTON: React.CSSProperties = {\n  minHeight: 40,\n  minWidth: 40,\n  padding: \"0 12px\",\n  fontSize: 14,\n  cursor: \"pointer\",\n  background: \"rgba(255,255,255,0.08)\",\n  color: \"inherit\",\n  border: \"1px solid rgba(255,255,255,0.25)\",\n  borderRadius: 8,\n};\n// The open list of a select is drawn by the browser, so each option needs a\n// dark colour of its own to stay readable.\nconst OPTION: React.CSSProperties = { color: \"#111\" };\n\nexport interface MotionPanelProps {\n  store?: MotionStore;\n  onClose?: () => void;\n}\n\nexport default function MotionPanel({ store = motionStore(), onClose }: MotionPanelProps) {\n  const [objectId, setObjectId] = useState<string>(\"great-core\");\n  const [form, setForm] = useState<MotionForm>(DEFAULT_FORM);\n  const [alert, setAlert] = useState<string | null>(null);\n  const [, setTick] = useState(0);\n  const followed = useSyncExternalStore(subscribeFollow, followedBody, followedBody);\n\n  // Every body is registered before it is used, so the store knows all three\n  // as soon as the panel is drawn once (engine.add is idempotent).\n  for (const o of OBJECTS) store.body(o.id, HOMES[o.id]);\n\n  const home = HOMES[objectId] ?? HOMES.core;\n  const state = store.body(objectId, home);\n\n  // Twice a second the store is moved on and the sentence is recomputed from\n  // the live state. The scene behind the panel draws no frames, so the panel\n  // itself keeps the clock going while it is open.\n  useEffect(() => {\n    const timer = setInterval(() => {\n      store.tick(Date.now());\n      setTick((n) => n + 1);\n    }, 500);\n    return () => clearInterval(timer);\n  }, [store]);\n\n  const setField = (key: keyof MotionForm, value: number) => {\n    setForm((prev) => ({ ...prev, [key]: value }));\n  };\n\n  const report = (res: { ok: boolean; reason: string }) => {\n    setAlert(res.ok ? null : res.reason || \"command refused\");\n  };\n\n  const go = () => {\n    const current = store.body(objectId, home);\n    report(store.command(objectId, commandFromForm(form, current)));\n  };\n\n  const togglePause = () => {\n    const current = store.body(objectId, home);\n    report(current.paused ? store.resume(objectId) : store.pause(objectId));\n  };\n\n  const returnHome = () => {\n    report(\n      store.command(objectId, {\n        mode: \"cruise\",\n        destination: { x: home.x, y: home.y, z: home.z },\n        speed: 20,\n        acceleration: 5,\n      }),\n    );\n  };\n\n  const toggleFollow = () => {\n    if (followed === objectId) {\n      followBody(null);\n    } else {\n      followBody(objectId, FOLLOW_DISTANCES[objectId] ?? 12);\n    }\n  };\n\n  const cameraHome = () => {\n    followBody(null);\n    if (typeof window !== \"undefined\") {\n      window.dispatchEvent(\n        new CustomEvent(\"cosmos-navigate\", {\n          detail: { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } },\n        }),\n      );\n    }\n  };\n\n  const setTime = (value: number) => {\n    report(store.setTimeScale(objectId, value));\n  };\n\n  const fields = FIELDS[form.mode] ?? [];\n\n  return (\n    <section\n      aria-label=\"Motion controls\"\n      style={{ padding: 12, paddingBottom: 96, fontSize: 14 }}\n    >\n      <div style={ROW}>\n        <label style={LABEL}>\n          Object\n          <select\n            aria-label=\"Object\"\n            value={objectId}\n            onChange={(e) => {\n              setObjectId(e.target.value);\n              setAlert(null);\n            }}\n            style={CONTROL}\n          >\n            {OBJECTS.map((o) => (\n              <option key={o.id} value={o.id} style={OPTION}>\n                {o.label}\n              </option>\n            ))}\n          </select>\n        </label>\n      </div>\n\n      <p role=\"status\" style={{ margin: \"0 0 8px\", minHeight: 20 }}>\n        {describeMotion(state)}\n      </p>\n\n      <p aria-label=\"Arrival\" style={{ margin: \"0 0 8px\", minHeight: 20 }}>\n        {describeArrival(state)}\n      </p>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Motion mode\n          <select\n            aria-label=\"Motion mode\"\n            value={form.mode}\n            onChange={(e) =>\n              setForm((prev) => ({ ...prev, mode: e.target.value as MotionMode }))\n            }\n            style={CONTROL}\n          >\n            {MODES.map((m) => (\n              <option key={m.id} value={m.id} style={OPTION}>\n                {m.label}\n              </option>\n            ))}\n          </select>\n        </label>\n      </div>\n\n      {fields.map((f) => (\n        <div style={ROW} key={String(f.key)}>\n          <label style={LABEL}>\n            {f.label}\n            <input\n              type=\"range\"\n              aria-label={f.label}\n              min={f.min}\n              max={f.max}\n              step={f.step}\n              value={Number(form[f.key])}\n              onChange={(e) => setField(f.key, Number(e.target.value))}\n              style={CONTROL}\n            />\n            <span>{String(form[f.key])}</span>\n          </label>\n        </div>\n      ))}\n\n      <div style={{ display: \"flex\", gap: 8, flexWrap: \"wrap\", marginBottom: 8 }}>\n        <button type=\"button\" onClick={go} style={BUTTON}>\n          Go\n        </button>\n        <button type=\"button\" onClick={togglePause} style={BUTTON}>\n          {state.paused ? \"Resume\" : \"Pause\"}\n        </button>\n        <button type=\"button\" onClick={returnHome} style={BUTTON}>\n          Return home\n        </button>\n        <button\n          type=\"button\"\n          onClick={toggleFollow}\n          aria-pressed={followed === objectId}\n          style={BUTTON}\n        >\n          {followed === objectId ? \"Stop following\" : \"Follow\"}\n        </button>\n        <button type=\"button\" onClick={cameraHome} style={BUTTON}>\n          Camera home\n        </button>\n        {onClose ? (\n          <button type=\"button\" onClick={onClose} style={BUTTON}>\n            Close\n          </button>\n        ) : null}\n      </div>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Turning\n          <input\n            type=\"range\"\n            aria-label=\"Turning\"\n            min={-180}\n            max={180}\n            step={1}\n            value={Math.round((state.spin.rate * 180) / Math.PI)}\n            onChange={(e) =>\n              report(\n                store.setSpin(objectId, {\n                  axis: { x: 0, y: 1, z: 0 },\n                  rate: (Number(e.target.value) * Math.PI) / 180,\n                }),\n              )\n            }\n            style={CONTROL}\n          />\n          <span>{Math.round((state.spin.rate * 180) / Math.PI)} degrees per second</span>\n        </label>\n      </div>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Time\n          <input\n            type=\"range\"\n            aria-label=\"Time\"\n            min={0}\n            max={10}\n            step={0.1}\n            value={state.timeScale}\n            onChange={(e) => setTime(Number(e.target.value))}\n            style={CONTROL}\n          />\n          <span>{state.timeScale}</span>\n        </label>\n      </div>\n\n      {alert ? (\n        <p role=\"alert\" style={{ color: \"#b00020\", margin: 0 }}>\n          {alert}\n        </p>\n      ) : null}\n      <RegionList />\n    </section>\n  );\n}\n",
-  "tests/region-list.test.tsx": "/**\n * Fly to a region — the list of known regions inside the motion panel.\n *\n * Proves the section, the count, the twelve newest buttons with their kind,\n * the \"Find a new region\" search (nearest unfound, never a void, widening\n * from reach 1 to 3), that a press hands the sector to `go`, that the list\n * follows the discovery's subscription, and that the buttons are as tall and\n * as styled as the motion panel's own.\n */\nimport { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport React from \"react\";\nimport { renderToStaticMarkup } from \"react-dom/server\";\n\nimport RegionList, {\n  centreOf,\n  nextRegion,\n} from \"../src/app/scene/genesis/cosmos/RegionList\";\nimport MotionPanel from \"../src/app/scene/genesis/cosmos/MotionPanel\";\nimport { Discovery } from \"../src/core/cosmos/space/Discovery\";\nimport {\n  parseSectorId,\n  sectorAt,\n  sectorKeyAt,\n  sectorsAround,\n} from \"../src/core/cosmos/space/Sectors\";\nimport { motionStore } from \"../src/core/cosmos/motion/MotionStore\";\n\n/* ---------------- helpers ---------------- */\n\nfunction makeDiscovery(): Discovery {\n  let t = 1000;\n  return new Discovery({ storage: null, now: () => (t += 1) });\n}\n\nconst SPOTS = Array.from({ length: 15 }, (_, i) => ({ x: i * 400, y: 0, z: 0 }));\n\nfunction filled(): Discovery {\n  const d = makeDiscovery();\n  for (const p of SPOTS) d.visit(null, p, \"test\");\n  return d;\n}\n\n/** A dispatcher good enough to call the component outside a renderer. */\nfunction dispatcherSlot(): { current: unknown } | null {\n  const R = React as unknown as Record<string, any>;\n  const legacy = R.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED?.ReactCurrentDispatcher;\n  if (legacy) return legacy;\n  const modern = R.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;\n  if (modern && \"H\" in modern) {\n    return {\n      get current() {\n        return modern.H;\n      },\n      set current(v: unknown) {\n        modern.H = v;\n      },\n    };\n  }\n  return null;\n}\n\nfunction callComponent(\n  props: Record<string, unknown>,\n  overrides: Record<string, unknown> = {},\n): React.ReactElement | null {\n  const slot = dispatcherSlot();\n  if (!slot) return null;\n  const prev = slot.current;\n  slot.current = {\n    useCallback: (f: unknown) => f,\n    useMemo: (f: () => unknown) => f(),\n    useRef: (v: unknown) => ({ current: v }),\n    useState: (v: unknown) => [v, () => {}],\n    useEffect: () => {},\n    useSyncExternalStore: (_s: unknown, get: () => unknown) => get(),\n    ...overrides,\n  };\n  try {\n    return (RegionList as unknown as (p: unknown) => React.ReactElement)(props);\n  } finally {\n    slot.current = prev;\n  }\n}\n\nfunction buttons(node: unknown, out: React.ReactElement[] = []): React.ReactElement[] {\n  if (!node || typeof node !== \"object\") return out;\n  if (Array.isArray(node)) {\n    for (const c of node) buttons(c, out);\n    return out;\n  }\n  const el = node as React.ReactElement<{ children?: unknown }>;\n  if (el.type === \"button\") out.push(el);\n  if (el.props && el.props.children !== undefined) buttons(el.props.children, out);\n  return out;\n}\n\nfunction text(node: unknown): string {\n  if (node === null || node === undefined || typeof node === \"boolean\") return \"\";\n  if (typeof node === \"string\" || typeof node === \"number\") return String(node);\n  if (Array.isArray(node)) return node.map(text).join(\"\");\n  return text((node as React.ReactElement<{ children?: unknown }>).props?.children);\n}\n\n/* ---------------- the section ---------------- */\n\ntest(\"the panel shows a Regions section with its heading and how many are found\", () => {\n  const d = filled();\n  const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\n  assert.match(html, /<section aria-label=\"Regions\"/);\n  assert.match(html, /<h3[^>]*>Regions<\\/h3>/);\n  assert.match(html, /15 regions found/);\n  assert.match(html, /Find a new region/);\n});\n\ntest(\"only the twelve newest regions get a button, each with its kind beside it\", () => {\n  const d = filled();\n  const all = d.list();\n  assert.equal(all.length, 15);\n  const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\n  const names = [...html.matchAll(/Fly to ([^<]+)/g)].map((m) => m[1]);\n  assert.equal(names.length, 12, \"twelve buttons, no more\");\n  assert.deepEqual(names, all.slice(0, 12).map((e) => e.name), \"newest first\");\n  for (const entry of all.slice(0, 12)) {\n    assert.match(html, new RegExp(`<small[^>]*>${entry.kind}</small>`), `${entry.name} shows its kind`);\n  }\n  for (const entry of all.slice(12)) {\n    assert.doesNotMatch(html, new RegExp(`Fly to ${entry.name}`), `${entry.name} is too old to show`);\n  }\n});\n\n/* ---------------- pressing a button ---------------- */\n\ntest(\"a press flies to the sector of that region\", () => {\n  const d = filled();\n  const flown: string[] = [];\n  const el = callComponent({ regions: d, go: (s: { id: string }) => flown.push(s.id) });\n  if (!el) return; // no dispatcher in this React build: the markup tests still stand\n  const list = buttons(el);\n  const fly = list.filter((b) => text(b.props.children).startsWith(\"Fly to \"));\n  assert.equal(fly.length, 12);\n  const newest = d.list()[0];\n  (fly[0].props as { onClick: () => void }).onClick();\n  assert.deepEqual(flown, [sectorAt(parseSectorId(newest.id)!).id]);\n  assert.equal(flown[0], newest.id);\n});\n\n/* ---------------- finding a new region ---------------- */\n\ntest(\"Find a new region goes to the nearest region not found yet and not a void\", () => {\n  const d = makeDiscovery();\n  const flown: string[] = [];\n  const el = callComponent({ regions: d, go: (s: { id: string }) => flown.push(s.id) });\n  if (el) {\n    const find = buttons(el).find((b) => text(b.props.children) === \"Find a new region\");\n    assert.ok(find, \"the button is there\");\n    (find!.props as { onClick: () => void }).onClick();\n    assert.equal(flown.length, 1);\n  }\n  const pick = nextRegion(d);\n  assert.ok(pick, \"there is always somewhere to go\");\n  assert.notEqual(pick!.kind, \"void\", \"never empty space\");\n  assert.equal(d.has(pick!.id), false, \"not one already found\");\n  if (flown.length) assert.equal(flown[0], pick!.id, \"the press goes where the search says\");\n  // Nothing nearer in the first ring is a better answer.\n  const ring = sectorsAround({ x: 0, y: 0, z: 0 }, 1).filter(\n    (s) => s.kind !== \"void\" && !d.has(s.id),\n  );\n  assert.equal(pick!.id, ring[0].id, \"the nearest of the first ring\");\n});\n\ntest(\"the search widens from reach 1 to 2 to 3 when the near ones are known\", () => {\n  const d = makeDiscovery();\n  // The search starts from the newest region, so that one is visited last.\n  const start = sectorAt({ x: 1, y: 0, z: 0 });\n  for (const s of sectorsAround(start.center, 2)) {\n    if (s.id === start.id || s.kind === \"void\") continue;\n    d.visit(null, s.center, \"test\");\n  }\n  d.visit(null, start.center, \"test\");\n  assert.equal(d.list()[0].id, start.id, \"the newest region is the one we start from\");\n  assert.deepEqual(centreOf(d), start.center);\n\n  // Every non-void sector within reach 2 is known, so the answer must come\n  // from reach 3.\n  for (const s of sectorsAround(start.center, 2)) {\n    if (s.kind === \"void\") continue;\n    assert.ok(d.has(s.id), `${s.id} is known`);\n  }\n  const pick = nextRegion(d)!;\n  assert.ok(pick, \"a wider ring still has somewhere\");\n  assert.equal(d.has(pick.id), false, \"not one already found\");\n  assert.notEqual(pick.kind, \"void\", \"never empty space\");\n  const ring3 = sectorsAround(start.center, 3).filter(\n    (s) => s.kind !== \"void\" && !d.has(s.id),\n  );\n  assert.equal(pick.id, ring3[0].id, \"the nearest of the third ring\");\n  assert.ok(\n    sectorsAround(start.center, 2).every((s) => s.id !== pick.id),\n    \"not from a nearer ring\",\n  );\n});\n\ntest(\"the search starts from the centre of the newest region found\", () => {\n  const d = makeDiscovery();\n  const far = { x: 4000, y: 0, z: 0 };\n  d.visit(null, far, \"test\");\n  const newest = d.list()[0];\n  const centre = sectorAt(parseSectorId(newest.id)!).center;\n  assert.deepEqual(centreOf(d), centre, \"the newest region's centre\");\n  const pick = nextRegion(d)!;\n  const ring = sectorsAround(centre, 1).filter((s) => s.kind !== \"void\" && !d.has(s.id));\n  assert.equal(pick.id, ring[0].id, \"searched around the newest region, not the origin\");\n  assert.notEqual(sectorKeyAt(pick.center).x, 0, \"not back at the origin\");\n  // With nothing found at all, the origin is the centre.\n  assert.deepEqual(centreOf(makeDiscovery()), { x: 0, y: 0, z: 0 });\n});\n\n/* ---------------- following the discovery ---------------- */\n\ntest(\"it subscribes to the discovery and uses the list length as its snapshot\", () => {\n  const d = makeDiscovery();\n  const seen: { subscribe?: unknown; snapshot?: () => number } = {};\n  const el = callComponent(\n    { regions: d, go: () => {} },\n    {\n      useSyncExternalStore: (s: unknown, g: () => number) => {\n        seen.subscribe = s;\n        seen.snapshot = g;\n        return g();\n      },\n    },\n  );\n  if (!el) return;\n  assert.equal(typeof seen.subscribe, \"function\");\n  assert.equal(seen.snapshot!(), 0);\n  let heard = 0;\n  const off = (seen.subscribe as (l: () => void) => () => void)(() => {\n    heard += 1;\n  });\n  d.visit(null, { x: 400, y: 0, z: 0 }, \"test\");\n  assert.equal(heard, 1, \"the discovery tells the list\");\n  assert.equal(seen.snapshot!(), 1, \"the snapshot is the number of regions\");\n  off();\n  d.visit(null, { x: 800, y: 0, z: 0 }, \"test\");\n  assert.equal(heard, 1, \"unsubscribed, it hears nothing more\");\n});\n\n/* ---------------- the look ---------------- */\n\ntest(\"buttons are at least 40 px high and look like the motion panel's\", () => {\n  const d = filled();\n  const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\n  const tags = [...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]);\n  assert.equal(tags.length, 13, \"twelve regions and the finder\");\n  for (const tag of tags) {\n    assert.match(tag, /type=\"button\"/);\n    assert.match(tag, /min-height:40px/);\n    assert.match(tag, /border-radius:8px/);\n    assert.match(tag, /background:rgba\\(255,255,255,0\\.08\\)/);\n    assert.match(tag, /border:1px solid rgba\\(255,255,255,0\\.25\\)/);\n    assert.match(tag, /color:inherit/);\n  }\n});\n\n/* ---------------- in the panel ---------------- */\n\ntest(\"the motion panel mounts the region list as the last thing in its section\", () => {\n  const html = renderToStaticMarkup(<MotionPanel store={motionStore()} />);\n  assert.match(html, /aria-label=\"Motion controls\"/);\n  assert.match(html, /aria-label=\"Regions\"/);\n  assert.match(html, /<\\/section><\\/section>$/, \"the region list closes the panel\");\n});\n"
- },
+ "work": {},
  "transcripts": {
-  "1": []
+  "1": [
+   {
+    "at": 1798437018549,
+    "phase": "investigate",
+    "turn": 1,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 1728,
+    "prompt": 3189,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/Expanse.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/RegionList.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/Expanse.tsx 1-153",
+     "READ src/app/scene/genesis/cosmos/RegionList.tsx 1-127: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved",
+     "READ src/app/scene/genesis/cosmos/MotionPanel.tsx 1-376: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/Expanse.tsx: lines 1-153 of 202 are open; that is all that fits, the rest starts at 154\nREAD src/app/scene/genesis/cosmos/RegionList.tsx 1-127: no room this turn. Use what is open first: write, or take a note, then read this next turn\nREAD src/app/scene/genesis/cosmos/MotionPanel.tsx 1-376: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798437020610,
+    "phase": "investigate",
+    "turn": 2,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 4521,
+    "prompt": 10646,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"PLAN: 1) Read rest of Expanse.tsx (154-202), RegionList.tsx, MotionPanel.tsx, cameraPoseMemory.ts, pageWindow.ts. 2) Write brief: how it works, hypothesis, design, tasks, risks. Key facts so far: visitSector (Expanse.tsx:39) computes pos 60 before landmark along landmark direction, dispatches \\\"cosmos-navigate\\\" to window. No claimCinematicCamera, no rememberCameraPose. Need to create flyThere.ts that wraps these. RegionList needs onGone prop. MotionPanel needs to pass onGone and use flyThere.\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":154,\"path\":\"src/app/scene/genesis/cosmos/Expanse.tsx\",\"to\":202}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/RegionList.tsx\",\"to\":127}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read src/app/scene/genesis/cosmos/Expanse.tsx 154-202",
+     "read src/app/scene/genesis/cosmos/RegionList.tsx 1-127"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/Expanse.tsx: lines 154-202 of 202 are open\nREAD src/app/scene/genesis/cosmos/RegionList.tsx: lines 1-127 of 127 are open"
+   },
+   {
+    "at": 1798437022086,
+    "phase": "investigate",
+    "turn": 3,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 4278,
+    "prompt": 10429,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/Expanse.tsx\",\"to\":153}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cameraPoseMemory.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"tests/support/pageWindow.ts\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/Expanse.tsx 1-153",
+     "READ src/app/scene/genesis/cosmos/MotionPanel.tsx 1-376: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved",
+     "READ src/app/scene/genesis/cameraPoseMemory.ts 1-61: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved",
+     "READ tests/support/pageWindow.ts 1-22: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/Expanse.tsx: lines 1-153 of 202 are open\nREAD src/app/scene/genesis/cosmos/MotionPanel.tsx 1-376: no room this turn. Use what is open first: write, or take a note, then read this next turn\nREAD src/app/scene/genesis/cameraPoseMemory.ts 1-61: no room this turn. Use what is open first: write, or take a note, then read this next turn\nREAD tests/support/pageWindow.ts 1-22: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798437030043,
+    "phase": "investigate",
+    "turn": 4,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 5071,
+    "prompt": 11669,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"PLAN: Read remaining files (Expanse 154-202, RegionList, MotionPanel, cameraPoseMemory, pageWindow). Then write brief.\\n\\nKey facts from Expanse.tsx 1-153:\\n- visitSector(sector: Sector) at line 39: pos = landmark - 60*(landmark/|landmark|), lookAt = landmark. Dispatches \\\"cosmos-navigate\\\" to window. No claimCinematicCamera, no rememberCameraPose.\\n- navigateEvent(detail) at line 30: creates CustomEvent or fallback Event\\n- Expanse component at line 54: useThree, useFrame, tracks currentKey/sector\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":154,\"path\":\"src/app/scene/genesis/cosmos/Expanse.tsx\",\"to\":202}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/RegionList.tsx\",\"to\":127}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cameraPoseMemory.ts\",\"to\":61}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read src/app/scene/genesis/cosmos/Expanse.tsx 154-202",
+     "read src/app/scene/genesis/cosmos/RegionList.tsx 1-127",
+     "READ src/app/scene/genesis/cameraPoseMemory.ts 1-61: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/Expanse.tsx: lines 154-202 of 202 are open\nREAD src/app/scene/genesis/cosmos/RegionList.tsx: lines 1-127 of 127 are open\nREAD src/app/scene/genesis/cameraPoseMemory.ts 1-61: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798437031310,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on output tokens per",
+    "phase": "investigate",
+    "turn": 5,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3616,
+    "prompt": 11598,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cameraPoseMemory.ts\",\"pattern\":\"export\"}"
+     }
+    ],
+    "did": [
+     "searched \"export\" in src/app/scene/genesis/cameraPoseMemory.ts"
+    ],
+    "result": "SEARCH export in src/app/scene/genesis/cameraPoseMemory.ts: 4 lines in 1 files\nsrc/app/scene/genesis/cameraPoseMemory.ts\n  19: export interface CameraPose {\n  42: export function rememberCameraPose(next: { position: unknown; target: unknown; fov?: unknown }): void {\n  54: export function recallCameraPose(): CameraPose | null {\n  58: export function forgetCameraPose(): void {"
+   },
+   {
+    "at": 1798437032037,
+    "phase": "investigate",
+    "turn": 6,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3637,
+    "prompt": 11694,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/Expanse.tsx\",\"pattern\":\"visitSector\"}"
+     }
+    ],
+    "did": [
+     "searched \"visitSector\" in src/app/scene/genesis/cosmos/Expanse.tsx"
+    ],
+    "result": "SEARCH visitSector in src/app/scene/genesis/cosmos/Expanse.tsx: 1 lines in 1 files\nsrc/app/scene/genesis/cosmos/Expanse.tsx\n  39: export function visitSector(sector: Sector) {"
+   },
+   {
+    "at": 1798437038072,
+    "phase": "investigate",
+    "turn": 7,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3652,
+    "prompt": 11696,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/Expanse.tsx\",\"to\":120}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/Expanse.tsx 1-120"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/Expanse.tsx: lines 1-120 of 202 are open"
+   },
+   {
+    "at": 1798437038986,
+    "phase": "investigate",
+    "turn": 8,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3553,
+    "prompt": 10880,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/RegionList.tsx\",\"pattern\":\"export\"}"
+     }
+    ],
+    "did": [
+     "searched \"export\" in src/app/scene/genesis/cosmos/RegionList.tsx"
+    ],
+    "result": "SEARCH export in src/app/scene/genesis/cosmos/RegionList.tsx: 4 lines in 1 files\nsrc/app/scene/genesis/cosmos/RegionList.tsx\n  49: export interface RegionListProps {\n  55: export function centreOf(regions: Discovery): Vec3 {\n  63: export function nextRegion(regions: Discovery): Sector | null {\n  75: export default function RegionList({"
+   },
+   {
+    "at": 1798437050660,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437130010,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437209610,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437289224,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437443611,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437604613,
+    "phase": "build",
+    "turn": 1,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 11424,
+    "prompt": 6737,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cameraOwnership.ts\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"claimCinematicCamera|__cosmosCamera\", \"path\": \"src\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"visitSector|RegionList|cosmos-navigate\", \"path\": \"tests\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cameraOwnership.ts 1-88",
+     "searched \"claimCinematicCamera|__cosmosCamera\" in src",
+     "searched \"visitSector|RegionList|cosmos-navigate\" in tests"
+    ],
+    "result": "READ src/app/scene/genesis/cameraOwnership.ts: lines 1-88 of 88 are open\nSEARCH claimCinematicCamera|__cosmosCamera in src: 25 lines in 11 files\nsrc/app/scene/genesis/cosmos/CosmosLayer.tsx\n  21: import { claimCinematicCamera } from \"../cameraOwnership\";\n  65: (window as any).__cosmosCamera = {\n  67: claimCinematicCamera();\n  72: claimCinematicCamera();\nsrc/app/scene/genesis/cosmos/CosmosObjectsLayer.tsx\n  50: import { claimCinematicCamera, releaseCinematicCamera } from \"../cameraOwnership\";\n  388: (window as unknown as { __cosmosCameraStatus?: CameraStatus }).__cosmosCameraStatus = { mode: request.mode, ok: false, reason: res\n  392: (window as unknown as { __cosmosCameraStatus?: CameraStatus }).__cosmosCameraStatus = { mode: request.mode, ok: true, pose: result\n  399: claimCinematicCamera();\nsrc/app/scene/genesis/cosmos/CosmosRooms3D.tsx\n  65: const camera = (window as unknown as { __cosmosCamera?: { navigateTo?: (pos: { x: number; y: number; z: number }, lookAt: { x: num\n  259: if ((window as unknown as { __cosmosCamera?: unknown }).__cosmosCamera) {\n  327: const camera = (window as unknown as { __cosmosCamera?: { resetToGenesis?: () => void } }).__cosmosCamera;\nsrc/app/scene/genesis/cosmos/CreativeObjects3D.tsx\n  341: __cosmosCamera?: { navigateTo?: (pos: { x: number; y: number; z: number }, at: { x: number; y: number; z: number }) => void };\n  342: }).__cosmosCamera;\nsrc/app/scene/genesis/cosmos/MotionFollow.tsx\n  36: import { claimCinematicCamera } from \"../cameraOwnership\";\n  112: claimCinematicCamera();\nsrc/app/scene/genesis/GenesisCameraController.tsx\n  52: claimCinematicCamera,\n  192: claimCinematicCamera();\nsrc/app/scene/genesis/society/visitRegion.ts\n  7: import { cameraOwner, claimCinematicCamera } from \"../cameraOwnership\";\n  17: claimCinematicCamera();\nsrc/app/scene/genesis/spatial/SpatialRevealBridge.tsx\n  28: import { claimCinematicCamera } from \"../cameraOwnership\";\n  202: claimCinematicCamera();\nsrc/app/scene/genesis/cameraOwnership.ts\n  59: export function claimCinematicCamera(): void {\nsrc/app/scene/genesis/GenesisCosmosPanel.tsx\n  26: const cam = (window as any).__cosmosCamera;\nsrc/app/scene/genesis/home/RetroTerminal.tsx\n  56: const camera = (window as unknown as { __cosmosCamera?: { navigateTo?: (pos: { x: number; y: number; z: number }, lookAt: { x: num\nSEARCH visitSector|RegionList|cosmos-navigate in tests: 15 lines in 4 files\ntests/cosmos-expanse.test.tsx\n  5: import Expanse, { visitSector } from \"../src/app/scene/genesis/cosmos/Expanse\";\n  48: it(\"visitSector dispatches cosmos-navigate with pos and lookAt\", async () => {\n  53: page.addEventListener(\"cosmos-navigate\", handler);\n  54: visitSector(sector);\ntests/region-list.test.tsx\n  15: import RegionList, {\n  18: } from \"../src/app/scene/genesis/cosmos/RegionList\";\n  80: return (RegionList as unknown as (p: unknown) => React.ReactElement)(props);\n  109: const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\ntests/motion-lead.test.tsx\n  19: window.dispatchEvent(new CustomEvent(\"cosmos-navigate\", { detail }));\n  135: test(\"cosmos-navigate ends following, and the listener goes on unmount\", async () => {\n  152: page.dispatchEvent(new CustomEvent(\"cosmos-navigate\", { detail: { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } } }));\ntests/support/pageWindow.ts\n  6: *     page.dispatchEvent(new CustomEvent(\"cosmos-navigate\", { detail }));"
+   },
+   {
+    "at": 1798437605173,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437684507,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437769951,
+    "phase": "build",
+    "turn": 2,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 13581,
+    "prompt": 11686,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\": \"Plan l4-landing: 1) new src/app/scene/genesis/cosmos/flyThere.ts exporting flyThere(pos, lookAt) (claimCinematicCamera, rememberCameraPose, dispatch \\\"cosmos-navigate\\\" on window, no throw without window) and sceneOpen() (true when window.__cosmosCamera exists). 2) Expanse.tsx visitSector uses flyThere; fallback: if sectorKeyAt(pos) !== sector.key, stop 60 from landmark towards sector.center. 3) RegionList.tsx: optional onGone?: () => void called after go(...) when sceneOpen() is false; singular \\\"1 region found\\\". 4) MotionPanel.tsx: <RegionList onGone={onClose} />, cameraHome uses flyThere then onClose if !sceneOpen(). Write tests/cosmos-landing.test.tsx. Keep existing tests passing.\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/cosmos-expanse.test.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/region-list.test.tsx\"}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read tests/cosmos-expanse.test.tsx 1-70",
+     "read tests/region-list.test.tsx 1-93"
+    ],
+    "result": "READ tests/cosmos-expanse.test.tsx: lines 1-70 of 70 are open\nREAD tests/region-list.test.tsx: lines 1-93 of 274 are open; that is all that fits, the rest starts at 94\nNothing has changed for 2 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798437770493,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437849776,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798437931373,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438061354,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 16442,
+    "prompt": 11730,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/flyThere.ts\", \"content\": \"/**\\n * ==========================================================\\n * FLY THERE — one way to send the camera to a place\\n *\\n * Three things must happen together whenever the world is asked to fly\\n * somewhere, and they used to be spread over the callers:\\n *\\n *   1. the camera is claimed for the cinematic flight, so the idle tour\\n *      does not fly it home a few seconds after arrival;\\n *   2. the pose is remembered, so a scene that is unmounted (a phone with\\n *      the chat open) and comes back starts where the flight ended;\\n *   3. the event is sent, so a mounted scene hears it and flies.\\n *\\n * Without a window (a server render, a test) nothing throws: the pose is\\n * still remembered and the event is simply not sent.\\n * ==========================================================\\n */\\n\\nimport { claimCinematicCamera } from \\\"../cameraOwnership\\\";\\nimport { rememberCameraPose } from \\\"../cameraPoseMemory\\\";\\nimport type { Vec3 } from \\\"../../../../core/cosmos/motion/kinematics\\\";\\n\\nfunction navigateEvent(detail: unknown): Event {\\n  if (typeof CustomEvent === \\\"function\\\") {\\n    return new CustomEvent(\\\"cosmos-navigate\\\", { detail });\\n  }\\n  const event = new Event(\\\"cosmos-navigate\\\") as Event & { detail?: unknown };\\n  event.detail = detail;\\n  return event;\\n}\\n\\n/** Fly the camera to `pos`, looking at `lookAt`. */\\nexport function flyThere(pos: Vec3, lookAt: Vec3): void {\\n  claimCinematicCamera();\\n  rememberCameraPose({\\n    position: [pos.x, pos.y, pos.z],\\n    target: [lookAt.x, lookAt.y, lookAt.z],\\n  });\\n\\n  const page = (typeof window !== \\\"undefined\\\" ? window : null) as\\n    | (EventTarget & { __cosmosCamera?: unknown })\\n    | null;\\n  if (!page || typeof page.dispatchEvent !== \\\"function\\\") return;\\n  page.dispatchEvent(navigateEvent({ pos, lookAt }));\\n}\\n\\n/** True while the scene is mounted and can hear a flight. */\\nexport function sceneOpen(): boolean {\\n  if (typeof window === \\\"undefined\\\") return false;\\n  const page = window as unknown as { __cosmosCamera?: unknown };\\n  return page.__cosmosCamera !== undefined && page.__cosmosCamera !== null;\\n}\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote src/app/scene/genesis/cosmos/flyThere.ts (53 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "WRITE src/app/scene/genesis/cosmos/flyThere.ts: saved, 53 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/cosmos-landing.test.tsx or tests/region-list.test.tsx\nAcceptance: FAILED: 1 passed, 2 failed\nFAILED: a visit always ends inside the region, 60 from its landmark\n  error: |-\n    50 regions are not reached\n    + actual - expected\n    + [\n    +   'sector:-7:-4:0',\n    +   'sector:-7:-2:5',\n    +   'sector:-7:1:-2',\n    +   'sector:-7:1:2',\n    +   'sector:-7:3:-1'\n    + ]\n    - []\n  expected:\n  actual:\n    0: 'sector:-7:-4:0'\n    1: 'sector:-7:-2:5'\n    2: 'sector:-7:1:-2'\n    3: 'sector:-7:1:2'\n    4: 'sector:-7:3:-1'\nFAILED: the window makes room when the scene is away, and only then\n  error: |-\n    The input did not match the regular expression /1 region found/. Input:\n    '<section aria-label=\"Regions\" style=\"margin-top:12px\"><h3 style=\"margin:0 0 4px;font-size:15px\">Regions</h3><p style=\"margin:0 0 8px\">1 regions found</p><div style=\"display:flex;flex-direction:column\n  expected:\n  actual: '<section aria-label=\"Regions\" style=\"margin-top:12px\"><h3 style=\"margin:0 0 4px;font-size:15px\">Regions</h3><p style=\"margin:0 0 8px\">1 regions found</p><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><button type=\"button\" style=\"min-height:40px;min-width:40px;padding:0 12px;font-size:14px;cursor:pointer;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px;text-align:left\">Fly to Home Reach<small style=\"font-size:11px;opacity:0.7;margin-left:6px\">void</small></button></div><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><button type=\"button\" style=\"min-height:40px;min-width:40px;padding:0 12px;font-size:14px;cursor:pointer;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px\">Find a new region</button></div></section>'\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798438087216,
+    "phase": "build",
+    "turn": 4,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 18424,
+    "prompt": 13225,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/Expanse.tsx\", \"old\": \"function navigateEvent(detail: unknown): Event {\\n  if (typeof CustomEvent === \\\"function\\\") {\\n    return new CustomEvent(\\\"cosmos-navigate\\\", { detail });\\n  }\\n  const event = new Event(\\\"cosmos-navigate\\\") as Event & { detail?: unknown };\\n  event.detail = detail;\\n  return event;\\n}\\n\\nexport function visitSector(sector: Sector) {\\n  const landmark = sector.landmark;\\n  const len = Math.hypot(landmark.x, landmark.y, landmark.z);\\n  const pos = len > 0 ? {\\n    x: landmark.x - (landmark.x / len) * 60,\\n    y: landmark.y - (landmark.y / len) * 60,\\n    z: landmark.z - (landmark.z / len) * 60,\\n  } : { x: 60, y: 0, z: 0 };\\n  const lookAt = { x: landmark.x, y: landmark.y, z: landmark.z };\\n  const target = (typeof window !== \\\"undefined\\\" ? window : globalThis) as unknown as EventTarget;\\n  if (typeof target.dispatchEvent === \\\"function\\\") {\\n    target.dispatchEvent(navigateEvent({ pos, lookAt }));\\n  }\\n}\", \"new\": \"const STAND_OFF = 60;\\n\\nfunction sameKey(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) {\\n  return a.x === b.x && a.y === b.y && a.z === b.z;\\n}\\n\\nexport function visitSector(sector: Sector) {\\n  const landmark = sector.landmark;\\n  const len = Math.hypot(landmark.x, landmark.y, landmark.z);\\n  let pos = len > 0 ? {\\n    x: landmark.x - (landmark.x / len) * STAND_OFF,\\n    y: landmark.y - (landmark.y / len) * STAND_OFF,\\n    z: landmark.z - (landmark.z / len) * STAND_OFF,\\n  } : { x: STAND_OFF, y: 0, z: 0 };\\n\\n  // Standing off towards the origin can land in the neighbouring region when\\n  // the landmark sits near the edge of its own. Then come in from the region's\\n  // centre instead, so the arrival is always inside the region it names.\\n  if (!sameKey(sectorKeyAt(pos), sector.key)) {\\n    const dx = sector.center.x - landmark.x;\\n    const dy = sector.center.y - landmark.y;\\n    const dz = sector.center.z - landmark.z;\\n    const d = Math.hypot(dx, dy, dz);\\n    if (d > 1e-6) {\\n      const step = Math.min(STAND_OFF, d);\\n      pos = {\\n        x: landmark.x + (dx / d) * step,\\n        y: landmark.y + (dy / d) * step,\\n        z: landmark.z + (dz / d) * step,\\n      };\\n    }\\n  }\\n\\n  const lookAt = { x: landmark.x, y: landmark.y, z: landmark.z };\\n  flyThere(pos, lookAt);\\n}\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/Expanse.tsx\", \"old\": \"import { sectorKeyAt, sectorsAround, type Sector } from '../../../../core/cosmos/space/Sectors';\", \"new\": \"import { sectorKeyAt, sectorsAround, type Sector } from '../../../../core/cosmos/space/Sectors';\\nimport { flyThere } from './flyThere';\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/Expanse.tsx (215 lines)",
+     "changed src/app/scene/genesis/cosmos/Expanse.tsx (216 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/Expanse.tsx: saved, 215 lines\nREPLACE src/app/scene/genesis/cosmos/Expanse.tsx: saved, 216 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/cosmos-landing.test.tsx or tests/region-list.test.tsx\nAcceptance: FAILED: 2 passed, 1 failed\nFAILED: the window makes room when the scene is away, and only then\n  error: |-\n    The input did not match the regular expression /1 region found/. Input:\n    '<section aria-label=\"Regions\" style=\"margin-top:12px\"><h3 style=\"margin:0 0 4px;font-size:15px\">Regions</h3><p style=\"margin:0 0 8px\">1 regions found</p><div style=\"display:flex;flex-direction:column\n  expected:\n  actual: '<section aria-label=\"Regions\" style=\"margin-top:12px\"><h3 style=\"margin:0 0 4px;font-size:15px\">Regions</h3><p style=\"margin:0 0 8px\">1 regions found</p><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><button type=\"button\" style=\"min-height:40px;min-width:40px;padding:0 12px;font-size:14px;cursor:pointer;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px;text-align:left\">Fly to Home Reach<small style=\"font-size:11px;opacity:0.7;margin-left:6px\">void</small></button></div><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><button type=\"button\" style=\"min-height:40px;min-width:40px;padding:0 12px;font-size:14px;cursor:pointer;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px\">Find a new region</button></div></section>'\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798438089736,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438169584,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438248029,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438328612,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438482923,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438649430,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 17596,
+    "prompt": 13346,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"old\": \"import { visitSector } from \\\"./Expanse\\\";\", \"new\": \"import { visitSector } from \\\"./Expanse\\\";\\nimport { sceneOpen } from \\\"./flyThere\\\";\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"old\": \"export interface RegionListProps {\\n  regions?: Discovery;\\n  go?: (sector: Sector) => void;\\n}\", \"new\": \"export interface RegionListProps {\\n  regions?: Discovery;\\n  go?: (sector: Sector) => void;\\n  /** Called after a flight when the scene is not mounted to hear it. */\\n  onGone?: () => void;\\n}\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/RegionList.tsx (128 lines)",
+     "changed src/app/scene/genesis/cosmos/RegionList.tsx (130 lines)",
+     "checked: Typecheck failed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 128 lines\nREPLACE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 130 lines\nThe checks ran on the saved files:\nTypecheck: FAILED: 1 errors\nsrc/app/scene/genesis/cosmos/RegionList.tsx(21,1): error TS6133: 'sceneOpen' is declared but its value is never read.\n  16     sectorsAround,\n  17     type Sector,\n  18   } from \"../../../../core/cosmos/space/Sectors\";\n  19   import type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\n  20   import { visitSector } from \"./Expanse\";\n  21 > import { sceneOpen } from \"./flyThere\";\n  22   \n  23   const ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };\nHer own tests: FAILED: Write your own test file too: tests/cosmos-landing.test.tsx or tests/region-list.test.tsx\nAcceptance: FAILED: 2 passed, 1 failed\nFAILED: the window makes room when the scene is away, and only then\n  error: |-\n    The input did not match the regular expression /1 region found/. Input:\n    '<section aria-label=\"Regions\" style=\"margin-top:12px\"><h3 style=\"margin:0 0 4px;font-size:15px\">Regions</h3><p style=\"margin:0 0 8px\">1 regions found</p><div style=\"display:flex;flex-direction:column\n  expected:\n  actual: '<section aria-label=\"Regions\" style=\"margin-top:12px\"><h3 style=\"margin:0 0 4px;font-size:15px\">Regions</h3><p style=\"margin:0 0 8px\">1 regions found</p><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><button type=\"button\" style=\"min-height:40px;min-width:40px;padding:0 12px;font-size:14px;cursor:pointer;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px;text-align:left\">Fly to Home Reach<small style=\"font-size:11px;opacity:0.7;margin-left:6px\">void</small></button></div><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><button type=\"button\" style=\"min-height:40px;min-width:40px;padding:0 12px;font-size:14px;cursor:pointer;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px\">Find a new region</button></div></section>'\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code.\nThis is worse than your best version so far (Typecheck passed, Her own tests Write your own test file too: tests/cosmos-landing.test.tsx or tests/region-list.test.tsx, Acceptance 2 passed, 1 failed). Repair it, or take it back with undo."
+   },
+   {
+    "at": 1798438649907,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438729286,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438809068,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798438888566,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439043703,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439198153,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439352427,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439506702,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439660956,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439826929,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 18010,
+    "prompt": 13327,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"old\": \"export default function RegionList({\\n  regions = discovery(),\\n  go = visitSector,\\n}: RegionListProps) {\", \"new\": \"export default function RegionList({\\n  regions = discovery(),\\n  go = visitSector,\\n  onGone,\\n}: RegionListProps) {\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"old\": \"  const flyTo = (id: string) => {\\n    const key = parseSectorId(id);\\n    if (!key) return;\\n    go(sectorAt(key));\\n  };\\n\\n  const findNew = () => {\\n    const sector = nextRegion(regions);\\n    if (sector) go(sector);\\n  };\", \"new\": \"  const flyTo = (id: string) => {\\n    const key = parseSectorId(id);\\n    if (!key) return;\\n    go(sectorAt(key));\\n    if (!sceneOpen()) onGone?.();\\n  };\\n\\n  const findNew = () => {\\n    const sector = nextRegion(regions);\\n    if (!sector) return;\\n    go(sector);\\n    if (!sceneOpen()) onGone?.();\\n  };\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"old\": \"      <p style={{ margin: \\\"0 0 8px\\\" }}>{all.length} regions found</p>\", \"new\": \"      <p style={{ margin: \\\"0 0 8px\\\" }}>\\n        {all.length === 1 ? \\\"1 region found\\\" : `${all.length} regions found`}\\n      </p>\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/RegionList.tsx (131 lines)",
+     "changed src/app/scene/genesis/cosmos/RegionList.tsx (134 lines)",
+     "changed src/app/scene/genesis/cosmos/RegionList.tsx (136 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 131 lines\nREPLACE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 134 lines\nREPLACE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 136 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/cosmos-landing.test.tsx or tests/region-list.test.tsx\nAcceptance: FAILED: 2 passed, 1 failed\nFAILED: the window makes room when the scene is away, and only then\n  error: 'the panel hands its onClose to the list'\n  expected: true\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798439827451,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439906962,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798439986564,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798440067071,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798440221578,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798440375824,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798440530158,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798440685528,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798440839718,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798440994059,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798441148563,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798441303072,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798441458821,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798441613100,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798441779434,
+    "phase": "build",
+    "turn": 7,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 17498,
+    "prompt": 13413,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"import RegionList from \\\"./RegionList\\\";\", \"new\": \"import RegionList from \\\"./RegionList\\\";\\nimport { flyThere, sceneOpen } from \\\"./flyThere\\\";\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"  const cameraHome = () => {\\n    followBody(null);\\n    if (typeof window !== \\\"undefined\\\") {\\n      window.dispatchEvent(\\n        new CustomEvent(\\\"cosmos-navigate\\\", {\\n          detail: { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } },\\n        }),\\n      );\\n    }\\n  };\", \"new\": \"  const cameraHome = () => {\\n    followBody(null);\\n    flyThere({ x: 0, y: 0, z: 6.8 }, { x: 0, y: 0, z: 0 });\\n    // On a phone the scene is unmounted while the panel is open, so nobody\\n    // hears the flight: close the panel and let the scene come back to it.\\n    if (!sceneOpen()) onClose?.();\\n  };\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"      <RegionList />\", \"new\": \"      <RegionList onGone={onClose} />\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (377 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (374 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (374 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 377 lines\nREPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 374 lines\nREPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 374 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/cosmos-landing.test.tsx or tests/region-list.test.tsx\nAcceptance: passed"
+   },
+   {
+    "at": 1798441780059,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798441859909,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798441944310,
+    "phase": "build",
+    "turn": 8,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 16261,
+    "prompt": 13405,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/cosmos-expanse.test.tsx\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"__cosmosCamera\", \"path\": \"src\"}"
+     }
+    ],
+    "did": [
+     "read tests/cosmos-expanse.test.tsx 1-70",
+     "searched \"__cosmosCamera\" in src"
+    ],
+    "result": "READ tests/cosmos-expanse.test.tsx: lines 1-70 of 70 are open\nSEARCH __cosmosCamera in src: 14 lines in 7 files\nsrc/app/scene/genesis/cosmos/CosmosRooms3D.tsx\n  65: const camera = (window as unknown as { __cosmosCamera?: { navigateTo?: (pos: { x: number; y: number; z: number }, lookAt: { x: num\n  259: if ((window as unknown as { __cosmosCamera?: unknown }).__cosmosCamera) {\n  327: const camera = (window as unknown as { __cosmosCamera?: { resetToGenesis?: () => void } }).__cosmosCamera;\nsrc/app/scene/genesis/cosmos/flyThere.ts\n  41: | (EventTarget & { __cosmosCamera?: unknown })\n  50: const page = window as unknown as { __cosmosCamera?: unknown };\n  51: return page.__cosmosCamera !== undefined && page.__cosmosCamera !== null;\nsrc/app/scene/genesis/cosmos/CosmosLayer.tsx\n  65: (window as any).__cosmosCamera = {\n  76: return () => { delete (window as any).__cosmosCamera; };\nsrc/app/scene/genesis/cosmos/CosmosObjectsLayer.tsx\n  388: (window as unknown as { __cosmosCameraStatus?: CameraStatus }).__cosmosCameraStatus = { mode: request.mode, ok: false, reason: res\n  392: (window as unknown as { __cosmosCameraStatus?: CameraStatus }).__cosmosCameraStatus = { mode: request.mode, ok: true, pose: result\nsrc/app/scene/genesis/cosmos/CreativeObjects3D.tsx\n  341: __cosmosCamera?: { navigateTo?: (pos: { x: number; y: number; z: number }, at: { x: number; y: number; z: number }) => void };\n  342: }).__cosmosCamera;\nsrc/app/scene/genesis/GenesisCosmosPanel.tsx\n  26: const cam = (window as any).__cosmosCamera;\nsrc/app/scene/genesis/home/RetroTerminal.tsx\n  56: const camera = (window as unknown as { __cosmosCamera?: { navigateTo?: (pos: { x: number; y: number; z: number }, lookAt: { x: num"
+   },
+   {
+    "at": 1798441946771,
+    "phase": "build",
+    "turn": 9,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 14221,
+    "prompt": 13134,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/region-list.test.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/support/fiberStage.tsx\"}"
+     }
+    ],
+    "did": [
+     "read tests/region-list.test.tsx 1-274",
+     "read tests/support/fiberStage.tsx 1-49"
+    ],
+    "result": "READ tests/region-list.test.tsx: lines 1-274 of 274 are open\nREAD tests/support/fiberStage.tsx: lines 1-49 of 49 are open\nNothing has changed for 2 turns. Correct the first fault in the report now."
+   },
+   {
+    "at": 1798441947251,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442026889,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442183392,
+    "phase": "build",
+    "turn": 10,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 20753,
+    "prompt": 13169,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/cosmos-landing.test.tsx\", \"content\": \"/**\\n * Landing in a region — the flight that arrives, stays, and arrives on a\\n * phone too.\\n *\\n * Proves that flyThere claims the cinematic camera (so the idle tour does\\n * not fly home after arrival), remembers the pose (so a remounted scene\\n * starts where the flight ended) and sends \\\"cosmos-navigate\\\"; that\\n * visitSector always lands inside the region it names; that RegionList\\n * closes the panel when the scene cannot hear the flight; and that the\\n * motion panel's \\\"Camera home\\\" does the same.\\n */\\nimport { test } from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport React from \\\"react\\\";\\nimport { renderToStaticMarkup } from \\\"react-dom/server\\\";\\n\\nimport { flyThere, sceneOpen } from \\\"../src/app/scene/genesis/cosmos/flyThere\\\";\\nimport { visitSector } from \\\"../src/app/scene/genesis/cosmos/Expanse\\\";\\nimport RegionList from \\\"../src/app/scene/genesis/cosmos/RegionList\\\";\\nimport MotionPanel from \\\"../src/app/scene/genesis/cosmos/MotionPanel\\\";\\nimport {\\n  cameraOwner,\\n  resetCameraOwnershipForTests,\\n} from \\\"../src/app/scene/genesis/cameraOwnership\\\";\\nimport {\\n  forgetCameraPose,\\n  recallCameraPose,\\n} from \\\"../src/app/scene/genesis/cameraPoseMemory\\\";\\nimport { Discovery } from \\\"../src/core/cosmos/space/Discovery\\\";\\nimport {\\n  SECTOR_SIZE,\\n  sectorAt,\\n  sectorKeyAt,\\n  type Sector,\\n} from \\\"../src/core/cosmos/space/Sectors\\\";\\nimport { motionStore } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\nimport { withWindow } from \\\"./support/pageWindow\\\";\\n\\n/* ---------------- helpers ---------------- */\\n\\nfunction makeDiscovery(): Discovery {\\n  let t = 1000;\\n  return new Discovery({ storage: null, now: () => (t += 1) });\\n}\\n\\n/** A dispatcher good enough to call a component outside a renderer. */\\nfunction dispatcherSlot(): { current: unknown } | null {\\n  const R = React as unknown as Record<string, any>;\\n  const legacy = R.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED?.ReactCurrentDispatcher;\\n  if (legacy) return legacy;\\n  const modern = R.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;\\n  if (modern && \\\"H\\\" in modern) {\\n    return {\\n      get current() {\\n        return modern.H;\\n      },\\n      set current(v: unknown) {\\n        modern.H = v;\\n      },\\n    };\\n  }\\n  return null;\\n}\\n\\nfunction callComponent(\\n  Component: unknown,\\n  props: Record<string, unknown>,\\n): React.ReactElement | null {\\n  const slot = dispatcherSlot();\\n  if (!slot) return null;\\n  const prev = slot.current;\\n  slot.current = {\\n    useCallback: (f: unknown) => f,\\n    useMemo: (f: () => unknown) => f(),\\n    useRef: (v: unknown) => ({ current: v }),\\n    useState: (v: unknown) => [v, () => {}],\\n    useEffect: () => {},\\n    useSyncExternalStore: (_s: unknown, get: () => unknown) => get(),\\n  };\\n  try {\\n    return (Component as (p: unknown) => React.ReactElement)(props);\\n  } finally {\\n    slot.current = prev;\\n  }\\n}\\n\\nfunction buttons(node: unknown, out: React.ReactElement[] = []): React.ReactElement[] {\\n  if (!node || typeof node !== \\\"object\\\") return out;\\n  if (Array.isArray(node)) {\\n    for (const c of node) buttons(c, out);\\n    return out;\\n  }\\n  const el = node as React.ReactElement<{ children?: unknown }>;\\n  if (el.type === \\\"button\\\") out.push(el);\\n  if (el.props && el.props.children !== undefined) buttons(el.props.children, out);\\n  return out;\\n}\\n\\nfunction text(node: unknown): string {\\n  if (node === null || node === undefined || typeof node === \\\"boolean\\\") return \\\"\\\";\\n  if (typeof node === \\\"string\\\" || typeof node === \\\"number\\\") return String(node);\\n  if (Array.isArray(node)) return node.map(text).join(\\\"\\\");\\n  return text((node as React.ReactElement<{ children?: unknown }>).props?.children);\\n}\\n\\nfunction press(el: React.ReactElement) {\\n  (el.props as { onClick: () => void }).onClick();\\n}\\n\\n/* ---------------- flyThere ---------------- */\\n\\ntest(\\\"flyThere claims the camera, remembers the pose and sends the event\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  const heard: unknown[] = [];\\n  await withWindow((page) => {\\n    page.addEventListener(\\\"cosmos-navigate\\\", (e) => {\\n      heard.push((e as CustomEvent).detail);\\n    });\\n    flyThere({ x: 10, y: 20, z: 30 }, { x: 1, y: 2, z: 3 });\\n  });\\n  assert.equal(cameraOwner(), \\\"cinematic\\\", \\\"the idle tour must not fly home\\\");\\n  const pose = recallCameraPose();\\n  assert.ok(pose, \\\"the pose is remembered\\\");\\n  assert.deepEqual(pose!.position, [10, 20, 30]);\\n  assert.deepEqual(pose!.target, [1, 2, 3]);\\n  assert.equal(heard.length, 1, \\\"one navigate event\\\");\\n  assert.deepEqual(heard[0], {\\n    pos: { x: 10, y: 20, z: 30 },\\n    lookAt: { x: 1, y: 2, z: 3 },\\n  });\\n});\\n\\ntest(\\\"flyThere without a window does not throw and still remembers the pose\\\", () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  assert.doesNotThrow(() => flyThere({ x: 5, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }));\\n  assert.equal(cameraOwner(), \\\"cinematic\\\");\\n  assert.deepEqual(recallCameraPose()!.position, [5, 0, 0]);\\n});\\n\\n/* ---------------- sceneOpen ---------------- */\\n\\ntest(\\\"sceneOpen is true only while the scene has set window.__cosmosCamera\\\", async () => {\\n  assert.equal(sceneOpen(), false, \\\"no window, no scene\\\");\\n  await withWindow((page) => {\\n    assert.equal(sceneOpen(), false, \\\"a window without a scene is closed\\\");\\n    (page as unknown as { __cosmosCamera?: unknown }).__cosmosCamera = {};\\n    assert.equal(sceneOpen(), true, \\\"the mounted scene is open\\\");\\n    delete (page as unknown as { __cosmosCamera?: unknown }).__cosmosCamera;\\n    assert.equal(sceneOpen(), false, \\\"unmounted again\\\");\\n  });\\n});\\n\\n/* ---------------- visitSector ---------------- */\\n\\ntest(\\\"visitSector stands 60 before the landmark, inside the region\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  const sector = sectorAt({ x: 0, y: 0, z: 0 });\\n  await withWindow(() => visitSector(sector));\\n  const pose = recallCameraPose()!;\\n  const [x, y, z] = pose.position;\\n  const d = Math.hypot(\\n    x - sector.landmark.x,\\n    y - sector.landmark.y,\\n    z - sector.landmark.z,\\n  );\\n  assert.ok(Math.abs(d - 60) < 1e-6, \\\"sixty from the landmark\\\");\\n  assert.deepEqual(pose.target, [\\n    sector.landmark.x,\\n    sector.landmark.y,\\n    sector.landmark.z,\\n  ]);\\n  assert.deepEqual(sectorKeyAt({ x, y, z }), sector.key, \\\"inside its own region\\\");\\n});\\n\\ntest(\\\"visitSector comes in from the region's centre when the stand-off leaves it\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  // A landmark near the origin edge: standing off towards the origin would\\n  // cross into the neighbouring region, so the fallback must be used.\\n  const sector: Sector = {\\n    ...sectorAt({ x: 0, y: 0, z: 0 }),\\n    key: { x: 0, y: 0, z: 0 },\\n    center: { x: SECTOR_SIZE / 2, y: 0, z: 0 },\\n    landmark: { x: 30, y: 0, z: 0 },\\n  };\\n  await withWindow(() => visitSector(sector));\\n  const [x, y, z] = recallCameraPose()!.position;\\n  assert.deepEqual(sectorKeyAt({ x, y, z }), sector.key, \\\"still inside the region\\\");\\n  const d = Math.hypot(x - 30, y, z);\\n  assert.ok(Math.abs(d - 60) < 1e-6, \\\"sixty from the landmark\\\");\\n  assert.ok(x > 30, \\\"approached from the centre side\\\");\\n});\\n\\n/* ---------------- RegionList ---------------- */\\n\\ntest(\\\"RegionList says '1 region found' for a single region\\\", () => {\\n  const d = makeDiscovery();\\n  d.visit(null, { x: 0, y: 0, z: 0 }, \\\"test\\\");\\n  const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\\n  assert.match(html, /1 region found/);\\n  assert.doesNotMatch(html, /1 regions found/);\\n});\\n\\ntest(\\\"RegionList calls onGone after a flight when the scene is closed\\\", async () => {\\n  const d = makeDiscovery();\\n  d.visit(null, { x: 0, y: 0, z: 0 }, \\\"test\\\");\\n  let gone = 0;\\n  const el = callComponent(RegionList, {\\n    regions: d,\\n    go: () => {},\\n    onGone: () => {\\n      gone += 1;\\n    },\\n  });\\n  if (!el) return;\\n  const fly = buttons(el).find((b) => text(b.props.children).startsWith(\\\"Fly to \\\"));\\n  assert.ok(fly, \\\"a region button is there\\\");\\n  press(fly!);\\n  assert.equal(gone, 1, \\\"closed the panel because no scene heard the flight\\\");\\n});\\n\\ntest(\\\"RegionList leaves the panel open when the scene is mounted\\\", async () => {\\n  const d = makeDiscovery();\\n  d.visit(null, { x: 0, y: 0, z: 0 }, \\\"test\\\");\\n  let gone = 0;\\n  const el = callComponent(RegionList, {\\n    regions: d,\\n    go: () => {},\\n    onGone: () => {\\n      gone += 1;\\n    },\\n  });\\n  if (!el) return;\\n  const fly = buttons(el).find((b) => text(b.props.children).startsWith(\\\"Fly to \\\"));\\n  await withWindow((page) => {\\n    (page as unknown as { __cosmosCamera?: unknown }).__cosmosCamera = {};\\n    press(fly!);\\n  });\\n  assert.equal(gone, 0, \\\"the scene heard it, so the panel stays\\\");\\n});\\n\\n/* ---------------- MotionPanel ---------------- */\\n\\ntest(\\\"Camera home flies home and closes the panel when the scene is closed\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  let closed = 0;\\n  const el = callComponent(MotionPanel, {\\n    store: motionStore(),\\n    onClose: () => {\\n      closed += 1;\\n    },\\n  });\\n  if (!el) return;\\n  const home = buttons(el).find((b) => text(b.props.children) === \\\"Camera home\\\");\\n  assert.ok(home, \\\"the Camera home button is there\\\");\\n  press(home!);\\n  assert.equal(closed, 1, \\\"closed because no scene heard the flight\\\");\\n  assert.equal(cameraOwner(), \\\"cinematic\\\");\\n  assert.deepEqual(recallCameraPose()!.position, [0, 0, 6.8]);\\n});\\n\\ntest(\\\"Camera home leaves the panel open when the scene is mounted\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  let closed = 0;\\n  const el = callComponent(MotionPanel, {\\n    store: motionStore(),\\n    onClose: () => {\\n      closed += 1;\\n    },\\n  });\\n  if (!el) return;\\n  const home = buttons(el).find((b) => text(b.props.children) === \\\"Camera home\\\");\\n  await withWindow((page) => {\\n    (page as unknown as { __cosmosCamera?: unknown }).__cosmosCamera = {};\\n    press(home!);\\n  });\\n  assert.equal(closed, 0, \\\"the scene heard it, so the panel stays\\\");\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote tests/cosmos-landing.test.tsx (284 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "WRITE tests/cosmos-landing.test.tsx: saved, 284 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: 9 passed, 1 failed\nFAILED: visitSector comes in from the region's centre when the stand-off leaves it\n  error: 'approached from the centre side'\n  expected: true\n  actual: false\nAcceptance: passed"
+   },
+   {
+    "at": 1798442184145,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442265293,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442344971,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442436216,
+    "phase": "build",
+    "turn": 11,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 20269,
+    "prompt": 13267,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"export function sectorKeyAt\", \"path\": \"src/core/cosmos/space/Sectors.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/space/Sectors.ts\", \"from\": 1, \"to\": 80}"
+     }
+    ],
+    "did": [
+     "searched \"export function sectorKeyAt\" in src/core/cosmos/space/Sectors.ts",
+     "read src/core/cosmos/space/Sectors.ts 1-80"
+    ],
+    "result": "SEARCH export function sectorKeyAt in src/core/cosmos/space/Sectors.ts: 1 lines in 1 files\nsrc/core/cosmos/space/Sectors.ts\n  61: export function sectorKeyAt(position: Vec3): SectorKey {\nREAD src/core/cosmos/space/Sectors.ts: lines 1-80 of 160 are open"
+   },
+   {
+    "at": 1798442436737,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442516273,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442595877,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798442726262,
+    "phase": "build",
+    "turn": 12,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 19786,
+    "prompt": 13295,
+    "reply": "The failing test is my own construction: for the home sector (key 0,0,0) the region box contains the origin, so standing off towards the origin can never leave it. The real fault happens in sectors away from the origin. Let me fix the test to use such a sector, and add a sweep over many regions.",
+    "toolCalls": [
+     {
+      "name": "edit_lines",
+      "arguments": "{\"path\": \"tests/cosmos-landing.test.tsx\", \"from\": 178, \"to\": 195, \"content\": \"test(\\\"visitSector comes in from the region's centre when the stand-off leaves it\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  // A region away from the origin: its box is [200, 600) on x, so a landmark\\n  // near its inner edge stands off towards the origin and crosses into the\\n  // neighbouring region. The fallback must come in from the centre instead.\\n  const sector: Sector = {\\n    ...sectorAt({ x: 1, y: 0, z: 0 }),\\n    key: { x: 1, y: 0, z: 0 },\\n    center: { x: SECTOR_SIZE, y: 0, z: 0 },\\n    landmark: { x: SECTOR_SIZE / 2 + 40, y: 0, z: 0 },\\n  };\\n  // The plain stand-off would land at x = 180, outside the region.\\n  assert.deepEqual(sectorKeyAt({ x: 180, y: 0, z: 0 }), { x: 0, y: 0, z: 0 });\\n  await withWindow(() => visitSector(sector));\\n  const [x, y, z] = recallCameraPose()!.position;\\n  assert.deepEqual(sectorKeyAt({ x, y, z }), sector.key, \\\"still inside the region\\\");\\n  const d = Math.hypot(x - sector.landmark.x, y, z);\\n  assert.ok(Math.abs(d - 60) < 1e-6, \\\"sixty from the landmark\\\");\\n  assert.ok(x > sector.landmark.x, \\\"approached from the centre side\\\");\\n});\\n\\ntest(\\\"visitSector lands inside its own region for every region around home\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  forgetCameraPose();\\n  const sectors = sectorsAround({ x: 0, y: 0, z: 0 }, 2);\\n  assert.ok(sectors.length > 100, \\\"a good sweep of regions\\\");\\n  for (const sector of sectors) {\\n    await withWindow(() => visitSector(sector));\\n    const [x, y, z] = recallCameraPose()!.position;\\n    assert.deepEqual(\\n      sectorKeyAt({ x, y, z }),\\n      sector.key,\\n      `arrival inside ${sector.id}`,\\n    );\\n  }\\n});\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"tests/cosmos-landing.test.tsx\", \"old\": \"import {\\n  SECTOR_SIZE,\\n  sectorAt,\\n  sectorKeyAt,\\n  type Sector,\\n} from \\\"../src/core/cosmos/space/Sectors\\\";\", \"new\": \"import {\\n  SECTOR_SIZE,\\n  sectorAt,\\n  sectorKeyAt,\\n  sectorsAround,\\n  type Sector,\\n} from \\\"../src/core/cosmos/space/Sectors\\\";\"}"
+     }
+    ],
+    "did": [
+     "changed tests/cosmos-landing.test.tsx (303 lines)",
+     "changed tests/cosmos-landing.test.tsx (304 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "LINES tests/cosmos-landing.test.tsx: saved, 303 lines\nREPLACE tests/cosmos-landing.test.tsx: saved, 304 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   }
+  ]
  }
 }
