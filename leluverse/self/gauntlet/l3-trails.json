@@ -1,5 +1,5 @@
 {
- "savedAt": 1798425313482,
+ "savedAt": 1798425439272,
  "record": {
   "id": "l3-trails",
   "status": "ready",
@@ -1479,6 +1479,13 @@
      "src/app/scene/genesis/cosmos/MotionTrail.tsx",
      "tests/motion-trail.test.tsx"
     ]
+   },
+   {
+    "at": 1798425340698,
+    "phase": "build",
+    "agent": "Claude",
+    "by": "reviewer",
+    "note": "Clue from the reviewer: close. Your arrays change every frame, yet the geometry keeps showing 0: does the buffer attribute hold your array or its own copy? Then follow one full trail past its last slot: which point is drawn last? After that only the three mounts in CosmosLayer.tsx are missing."
    }
   ]
  }

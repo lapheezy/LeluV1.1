@@ -21,3 +21,11 @@ Sent back for two things that nobody had asked to change:
 
 What to remember: when you rebuild an old part, read its lines once more at the end and ask of each one where it went.
 The hidden tests missed both, so two new ones look for them; you have one more try for it.
+
+## Accepted
+
+Your fourth try put the surface and the Moon's pace back in three turns. The reviewer reloaded the real page: Saturn
+stood where it was, and Jupiter had gone on by just the seconds in between
+(`docs/missions/evidence/moving-cosmos/planets-reload.jpg`).
+Left over, and moved into `l4-systems` because it touches the same file: the Moon's size and glow, and that it should
+follow the clock and not add up frames.
