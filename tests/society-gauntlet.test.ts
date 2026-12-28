@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, lineWeight, lookedBefore, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -366,4 +366,18 @@ test("when only her test file is missing, she is told to leave the code alone an
   assert.equal(nextFile(["tests/a.test.ts"], 0, "Acceptance: FAILED"), "");
   assert.match(nextFile(["tests/a.test.ts"], 2, ""), /The next thing to do: write tests\/a\.test\.ts/);
   assert.equal(nextFile([], 5, passed), "");
+});
+
+test("a search shows the line that sets a value before prose that mentions the word", () => {
+  const set = lineWeight("  camera={{ position: [0, 0, 8], near: 0.1, far: 1400 }}", "far");
+  assert.ok(set > lineWeight('  blurb: "a near and a far layer."', "far"));
+  assert.ok(set > lineWeight(" * far: how deep the plane sits", "far"));
+  assert.ok(lineWeight("const far = 2;", "far") > lineWeight("this.unloadFar();", "far"));
+});
+
+test("two searches taken in turn count as repeating, a look after a change does not", () => {
+  const history = ["1. changed src/a.ts", '2. searched "far"', '3. searched "far plane"'];
+  assert.equal(lookedBefore(history, 'searched "far"', 2), true);
+  assert.equal(lookedBefore([...history, "4. changed src/a.ts"], 'searched "far"', 0), false);
+  assert.equal(lookedBefore(history, 'searched "camera"', 2), false);
 });

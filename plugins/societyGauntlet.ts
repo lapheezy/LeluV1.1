@@ -46,6 +46,17 @@ const REPAIR_OPEN_CHARS = 13_000;
 const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
 
 /** What to say when a file is still missing: once she stands still, or once her code passes and only that file is wanting. */
+/** How much a found line tells: the word set or called in code, then the word in code, then prose and longer words. */
+export const lineWeight = (line: string, pattern: string): number => {
+  if (/^\s*(\/\/|\*|\/\*)/.test(line)) return 0;
+  if (!/^[\w$]+$/.test(pattern)) return 1;
+  return new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}\\s*[:=(]`, "i").test(line) ? 2 : new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}(?![\\w$-])`, "i").test(line) ? 1 : 0;
+};
+
+/** True when the same look was already taken since the last change, not only in the turn before: two searches in turn are a circle too. */
+export const lookedBefore = (history: readonly string[], did: string, idle: number): boolean =>
+  history.slice(-Math.max(1, idle)).some((h) => h.replace(/^\d+\. /, "") === did.slice(0, 260));
+
 export const nextFile = (missing: readonly string[], idle: number, report: string): string =>
   !missing.length ? "" : /Acceptance: passed/.test(report) ? ` Your code passes the reviewer's tests: do not change it any more. Only ${missing[0]} is missing; write it now, whole.` : idle >= 2 ? ` The next thing to do: write ${missing[0]}, whole. Your plan is good enough.` : "";
 
@@ -451,7 +462,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     };
     if (/\.\w+$/.test(where)) files.push(base);
     else walk(base);
-    const hits = new Map<string, string[]>();
+    const hits = new Map<string, { at: number; text: string; weight: number }[]>();
     let total = 0;
     for (const f of files) {
       readFileSync(f, "utf8").split("\n").forEach((line, i) => {
@@ -459,12 +470,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         total += 1;
         const rel = path.relative(cwd, f);
         const have = hits.get(rel) ?? [];
-        if (have.length < 4) hits.set(rel, [...have, `${i + 1}: ${line.trim().slice(0, 130)}`]);
+        hits.set(rel, [...have, { at: i + 1, text: line.trim().slice(0, 130), weight: lineWeight(line, pattern) }]);
       });
     }
     // Files whose own name matches are usually the ones that matter.
-    const order = [...hits].sort(([a, x], [b, y]) => Number(re.test(path.basename(b))) - Number(re.test(path.basename(a))) || y.length - x.length || a.localeCompare(b));
-    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches.";
+    // Then those whose code sets or calls the word; prose that only mentions it comes last.
+    const best = (l: { weight: number }[]) => Math.max(...l.map((h) => h.weight));
+    const order = [...hits].sort(([a, x], [b, y]) => Number(re.test(path.basename(b))) - Number(re.test(path.basename(a))) || best(y) - best(x) || y.length - x.length || a.localeCompare(b));
+    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${[...l].sort((x, y) => y.weight - x.weight || x.at - y.at).slice(0, 4).sort((x, y) => x.at - y.at).map((h) => `${h.at}: ${h.text}`).join("\n  ")}`).join("\n")}` : "Nothing matches.";
   }
 
   /** What a file defines, and where: enough to find the right part, or to name it exactly. */
@@ -945,9 +958,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (answer.cut) if (!results.some((r) => r.startsWith("Your edit was cut off"))) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       // A small model that asks the same thing again will ask it for ever: another one takes the next turns.
-      if (desk.history.at(-1)?.replace(/^\d+\. /, "") === did.join("; ").slice(0, 260) && answer.lane) {
+      if (lookedBefore(desk.history, did.join("; "), desk.idle ?? 0) && answer.lane) {
         if (mayStandAside(answer.lane)) resting.set(answer.lane, Date.now() + 600_000);
-        results.push("You did exactly this in the turn before and its answer is above. Do the next thing now, or finish.");
+        results.push("You did exactly this before and nothing has changed since, so the answer is the same. Do the next thing now, or finish.");
       }
       const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
