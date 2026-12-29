@@ -110,7 +110,9 @@ export const worthKeeping = (was: string): boolean => /Acceptance (?:passed|[1-9
 const DAY_USED = 99;
 /** Hard building, and any last attempt, waits for the strongest writer when its day is used up: weaker models once spent thirty turns of an attempt on looking. */
 const HARD_LEVEL = 5;
-export const waitsForTheDay = (phase: ChallengePhase, level: number, last: boolean, restMs: number): number => (phase === "build" && (last || level >= HARD_LEVEL) && restMs > 0 ? Math.min(restMs, 600_000) : 0);
+/** Easier building goes on with weaker models, until they have changed nothing for this many turns. */
+const STUCK_TURNS = 6;
+export const waitsForTheDay = (phase: ChallengePhase, level: number, last: boolean, restMs: number, idle = 0): number => (phase === "build" && (last || level >= HARD_LEVEL || idle >= STUCK_TURNS) && restMs > 0 ? Math.min(restMs, 600_000) : 0);
 /** Who may be sent aside for repeating itself. Never the strongest writer: for ten minutes only weaker models were left, and they spent the attempt. */
 export const mayStandAside = (lane: string): boolean => lane !== `${BEST.provider}:${BEST.model}`;
 /** A new day starts the count again; else a writer that is only busy for a minute would still count as gone. */
@@ -938,9 +940,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
 
     async turn(spec, attempt, phase, ctx, signal): Promise<TurnResult> {
       const started = Date.now();
-      const hold = waitsForTheDay(phase, spec.level, attempt > 1 && attempt >= spec.budget.attempts, dayRest());
-      if (hold) return { ok: false, by: "", calls: 0, tokens: 0, ms: 0, did: [], finished: null, waitMs: hold, error: "the strongest free model is resting until its day begins again; this attempt keeps its turns" };
       const desk = readDesk(spec.id, attempt, phase);
+      const hold = waitsForTheDay(phase, spec.level, attempt > 1 && attempt >= spec.budget.attempts, dayRest(), desk.idle ?? 0);
+      if (hold) return { ok: false, by: "", calls: 0, tokens: 0, ms: 0, did: [], finished: null, waitMs: hold, error: "the strongest free model is resting until its day begins again; this attempt keeps its turns" };
       const files = await changed(spec, attempt);
       // Work carried over is measured before it is touched, so that a worse rewrite can be told from a better one.
       if (phase === "build" && !desk.report && files.length) {

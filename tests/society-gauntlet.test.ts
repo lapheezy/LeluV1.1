@@ -279,6 +279,9 @@ test("a new server remembers that the strongest model's day is used up", () => {
 test("hard building keeps its turns while the strongest model's day is used up", async () => {
   assert.equal(waitsForTheDay("build", 6, false, 0), 0, "nothing to wait for");
   assert.equal(waitsForTheDay("build", 4, false, 60_000), 0, "easier work goes on with the others");
+  assert.equal(waitsForTheDay("build", 4, false, 60_000, 5), 0, "a few turns of looking are no reason to stop");
+  assert.equal(waitsForTheDay("build", 4, false, 60_000, 6), 60_000, "easier work stops too once nothing changes any more");
+  assert.equal(waitsForTheDay("build", 4, false, 0, 25), 0, "with the strongest model back, stuck work goes on");
   assert.equal(waitsForTheDay("build", 1, true, 60_000), 60_000, "a last attempt is not left to weaker models");
   assert.equal(waitsForTheDay("diagnose", 6, false, 60_000), 0, "explaining needs no strong model");
   assert.equal(waitsForTheDay("build", 6, false, 9e7), 600_000, "asked again now and then");
