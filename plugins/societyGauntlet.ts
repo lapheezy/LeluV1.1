@@ -108,6 +108,9 @@ const BEST_ROOM = 12_000;
 export const worthKeeping = (was: string): boolean => /Acceptance (?:passed|[1-9]\d* passed)/.test(was);
 /** `missed` while the day's free calls are used up: nothing to wait for. */
 const DAY_USED = 99;
+/** Hard building, and any last attempt, waits for the strongest writer when its day is used up: weaker models once spent thirty turns of an attempt on looking. */
+const HARD_LEVEL = 5;
+export const waitsForTheDay = (phase: ChallengePhase, level: number, last: boolean, restMs: number): number => (phase === "build" && (last || level >= HARD_LEVEL) && restMs > 0 ? Math.min(restMs, 600_000) : 0);
 /** Who may be sent aside for repeating itself. Never the strongest writer: for ten minutes only weaker models were left, and they spent the attempt. */
 export const mayStandAside = (lane: string): boolean => lane !== `${BEST.provider}:${BEST.model}`;
 /** A new day starts the count again; else a writer that is only busy for a minute would still count as gone. */
@@ -867,8 +870,11 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(300_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
 
+  /** How long the strongest model's day is still used up; 0 when it can be asked. */
+  const dayRest = (): number => (missed >= DAY_USED ? Math.max(0, (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) - Date.now()) : 0);
+
   return {
-    weakened: () => missed >= DAY_USED && (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) > Date.now(),
+    weakened: () => dayRest() > 0,
     available() {
       const missing = ["node_modules/typescript", "node_modules/.bin/tsx", "tsconfig.app.json", "src", "tests", ".git", SPEC_DIR].filter((p) => !existsSync(path.join(root, p)));
       return missing.length ? { ok: false, reason: `This host cannot run engineering challenges: ${missing.join(", ")} not present.` } : { ok: true, reason: "The repository, its tests and the challenges are present." };
@@ -932,6 +938,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
 
     async turn(spec, attempt, phase, ctx, signal): Promise<TurnResult> {
       const started = Date.now();
+      const hold = waitsForTheDay(phase, spec.level, attempt > 1 && attempt >= spec.budget.attempts, dayRest());
+      if (hold) return { ok: false, by: "", calls: 0, tokens: 0, ms: 0, did: [], finished: null, waitMs: hold, error: "the strongest free model is resting until its day begins again; this attempt keeps its turns" };
       const desk = readDesk(spec.id, attempt, phase);
       const files = await changed(spec, attempt);
       // Work carried over is measured before it is touched, so that a worse rewrite can be told from a better one.

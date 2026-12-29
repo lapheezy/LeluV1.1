@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet, hasMoreInMind, lineWeight, originalLines, lookedBefore, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, hasMoreInMind, lineWeight, originalLines, lookedBefore, mayStandAside, nextFile, missesNow, waitsForTheDay, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -274,6 +274,26 @@ test("a new server remembers that the strongest model's day is used up", () => {
   assert.equal(weakened(), true);
   writeFileSync(path.join(dir, "day-used.json"), JSON.stringify({ until: Date.now() - 1 }));
   assert.equal(weakened(), false);
+});
+
+test("hard building keeps its turns while the strongest model's day is used up", async () => {
+  assert.equal(waitsForTheDay("build", 6, false, 0), 0, "nothing to wait for");
+  assert.equal(waitsForTheDay("build", 4, false, 60_000), 0, "easier work goes on with the others");
+  assert.equal(waitsForTheDay("build", 1, true, 60_000), 60_000, "a last attempt is not left to weaker models");
+  assert.equal(waitsForTheDay("diagnose", 6, false, 60_000), 0, "explaining needs no strong model");
+  assert.equal(waitsForTheDay("build", 6, false, 9e7), 600_000, "asked again now and then");
+  const dir = project();
+  const saved = storageDir();
+  made.push(saved);
+  writeFileSync(path.join(saved, "day-used.json"), JSON.stringify({ until: Date.now() + 60_000 }));
+  const port = createSocietyGauntlet({ root: dir, directory: saved, reason: async () => assert.fail("no model is asked") });
+  const spec = { ...SPEC, level: 5 };
+  await port.open(spec, 1, "");
+  const turn = await port.turn(spec, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  assert.equal(turn.ok, false);
+  assert.equal(turn.calls, 0);
+  assert.match(turn.error ?? "", /resting/);
+  assert.ok((turn.waitMs ?? 0) > 0);
 });
 
 test("a file that mostly fails may be written anew once she is stuck, and not before", async () => {
