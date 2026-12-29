@@ -1,29 +1,65 @@
 {
- "savedAt": 1798519157448,
+ "savedAt": 1798522930399,
  "record": {
   "id": "l6-sync",
   "status": "ready",
-  "attempt": 0,
-  "turns": 2,
-  "totalTurns": 10,
-  "calls": 10,
-  "tokens": 57106,
+  "attempt": 1,
+  "turns": 7,
+  "totalTurns": 15,
+  "calls": 22,
+  "tokens": 178638,
   "models": {
    "Groq: qwen/qwen3.8-27b": 5,
    "Groq: openai/gpt-oss-20b": 2,
    "Groq: openai/gpt-oss-120b": 1,
-   "OpenRouter: particle-ai/particle-1:free": 2
+   "OpenRouter: particle-ai/particle-1:free": 7
   },
   "startedAt": 1798518875207,
-  "activeMs": 87380,
-  "updatedAt": 1798519068576,
+  "activeMs": 803318,
+  "updatedAt": 1798522927270,
   "base": "a0537ae07b2d54db144d8d27c875dab4c0195ec3",
   "branch": "lelu/l6-sync-a1",
-  "commits": [],
-  "files": [],
+  "commits": [
+   "dc1115b04d05fd55408d76cc3b9fa6a2e7dcd342"
+  ],
+  "files": [
+   "src/core/cosmos/motion/MotionStore.ts",
+   "tests/motion-sync.test.ts"
+  ],
   "brief": "The investigation ended without a brief.",
-  "summary": null,
-  "checks": [],
+  "summary": "Every check passes. Steps: 1. made a note; searched \"MotionStore|motionStore\" in tests 2. read tests/motion-recovery.test.ts 1-125; read tests/motion-store.test.ts 1-37 3. WRITE tests/motion-sync.test.ts: refused (it uses globalThis lookups, storage, which this challenge does not allow), nothing saved; changed src/core/cosmos/motion/MotionStore.ts (314 lines); changed src/core/cosmos/motion/MotionStore.ts (342 lines); an action: 4. searched \"right place|after 3 s|adopt\" in tests; searched \"adopt|storage\" in src/core/cosmos/motion 5. changed src/core/cosmos/motion/MotionStore.ts (349 lines); checked: Typecheck passed, Her own tests failed, Acceptance failed 6. changed src/core/cosmos/motion/MotionStore.ts (357 lines);",
+  "checks": [
+   {
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 11206
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "10 passed",
+    "ms": 754
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "5 passed",
+    "ms": 627
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "37 passed",
+    "ms": 1575
+   },
+   {
+    "name": "Her test notices the change",
+    "ok": true,
+    "detail": "it fails on the code as it was before",
+    "ms": 414
+   }
+  ],
   "contributions": [
    {
     "at": 1798518875207,
@@ -38,13 +74,47 @@
     "role": "investigation",
     "text": "Investigated for 8 turns without reaching a brief",
     "workId": "w14262"
+   },
+   {
+    "at": 1798522214563,
+    "agent": "engineering",
+    "role": "implementation",
+    "text": "Built it in 7 turns: src/core/cosmos/motion/MotionStore.ts, tests/motion-sync.test.ts",
+    "workId": "w14263"
+   },
+   {
+    "at": 1798522288326,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w14264"
+   },
+   {
+    "at": 1798522295306,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed, Her test notices the change: passed",
+    "workId": "w14265"
    }
   ],
-  "reviews": [],
+  "reviews": [
+   {
+    "at": 1798522927270,
+    "by": "Claude",
+    "verdict": "returned",
+    "notes": "Very good first attempt: it does exactly what the task said, and your tests are thorough. The task itself was wrong, and that is my fault. With two real browser windows a command was lost: window 2 sent the solar system off, and window 1, which had not heard of it yet, made its regular save a moment later. Its text was newer, its sky was older, and it won. The task now says how to tell them apart: a save carries for every body when it was last told something, and the later order wins, body by body. Keep adopt, the merging and your tests; add the orders to what save writes, to what a restart reads and to how adopt chooses. Test it with two stores whose texts arrive late.",
+    "scores": {
+     "{\"correctness\":4": 0,
+     "\"tests\":5": 0,
+     "\"clarity\":5}": 0
+    }
+   }
+  ],
   "diagnoses": []
  },
  "work": {
-  "src/core/cosmos/motion/MotionStore.ts": "import { MotionEngine } from \"./MotionEngine\";\nimport type { MotionCommand, MotionSnapshot, MotionState } from \"./MotionEngine\";\nimport type { Vec3 } from \"./kinematics\";\n\nexport interface KeyValue {\n  getItem(key: string): string | null;\n  setItem(key: string, value: string): void;\n}\n\nexport const MOTION_KEY = \"lelu.cosmos.motion.v1\";\nexport const MOTION_BACKUP_KEY = \"lelu.cosmos.motion.v1.last\";\n\nconst MAX_CATCHUP_MS = 600000;\nconst MAX_STEP_MS = 1000;\nconst SAVE_INTERVAL_MS = 5000;\n\nconst MOTION_MODES: string[] = [\"still\", \"cruise\", \"orbit\", \"drift\", \"highspeed\", \"lightspeed\", \"cinematic\"];\n\nfunction isFiniteNumber(n: any): n is number {\n  return typeof n === \"number\" && Number.isFinite(n);\n}\n\n\nexport class MotionStore {\n  readonly engine: MotionEngine = new MotionEngine();\n  private storage: KeyValue | null;\n  private now: () => number;\n  private lastTick: number | null = null;\n  private restoredAt: number | null = null;\n  private lastSave: number;\n  private listeners: Set<() => void> = new Set();\n\n  constructor({ storage, now }: { storage: KeyValue | null; now: () => number }) {\n    this.storage = storage;\n    this.now = now;\n    this.lastSave = now();\n    this.restoreFromStorage();\n  }\n\n  private _recovery: \"none\" | \"saved\" | \"backup\" | \"partial\" = \"none\";\n  get recovery(): \"none\" | \"saved\" | \"backup\" | \"partial\" { return this._recovery; }\n  private restoreFromStorage() {\n    if (!this.storage) return;\n    const primary = this.readSnapshot(MOTION_KEY);\n    if (primary.ok) {\n      const applied = this.applySnapshot(primary.snapshot!);\n      if (applied.ok) {\n        this.restoredAt = primary.savedAt!;\n        const partial = !!primary.partial || applied.partial;\n        this._recovery = partial ? \"partial\" : \"saved\";\n        return;\n      }\n    }\n    const backup = this.readSnapshot(MOTION_BACKUP_KEY);\n    if (backup.ok) {\n      const applied = this.applySnapshot(backup.snapshot!);\n      if (applied.ok) {\n        this.restoredAt = backup.savedAt!;\n        const partial = !!backup.partial || applied.partial;\n        this._recovery = partial ? \"partial\" : \"backup\";\n      }\n    }\n  }\n\n  private readSnapshot(key: string): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean } {\n    let raw: string | null = null;\n    try { raw = this.storage!.getItem(key); } catch { return { ok: false }; }\n    if (typeof raw !== \"string\" || raw.length === 0) return { ok: false };\n    let parsed: any;\n    try { parsed = JSON.parse(raw); } catch { return { ok: false }; }\n    if (!parsed || typeof parsed !== \"object\" || Array.isArray(parsed)) return { ok: false };\n    const savedAt = parsed.savedAt;\n    if (!isFiniteNumber(savedAt)) return { ok: false };\n    const snapshot = parsed.snapshot;\n    if (!snapshot || typeof snapshot !== \"object\" || Array.isArray(snapshot)) return { ok: false };\n    if (snapshot.version !== 1) return { ok: false };\n    if (!Array.isArray(snapshot.bodies)) return { ok: false };\n    const bodies = snapshot.bodies as any[];\n    const valid = bodies.filter((b) => this.isValidBody(b));\n    const partial = valid.length !== bodies.length;\n    return { ok: true, snapshot: { version: 1, bodies: valid }, savedAt, partial };\n  }\n\n  private applySnapshot(snapshot: MotionSnapshot): { ok: boolean; partial: boolean } {\n    const res = this.engine.restore(snapshot);\n    if (res.ok) return { ok: true, partial: false };\n    // one body the engine refuses must not cost us the healthy ones\n    const accepted: MotionState[] = [];\n    let dropped = false;\n    for (const body of snapshot.bodies) {\n      const attempt = this.engine.restore({ version: 1, bodies: [...accepted, body] });\n      if (attempt.ok) accepted.push(body);\n      else dropped = true;\n    }\n    const final = this.engine.restore({ version: 1, bodies: accepted });\n    if (!final.ok) {\n      this.engine.restore({ version: 1, bodies: [] });\n      return { ok: false, partial: false };\n    }\n    return { ok: true, partial: dropped };\n  }\n\n  private canRestoreText(raw: string): boolean {\n    let parsed: any;\n    try { parsed = JSON.parse(raw); } catch { return false; }\n    if (!parsed || typeof parsed !== \"object\" || Array.isArray(parsed)) return false;\n    if (!isFiniteNumber(parsed.savedAt)) return false;\n    const snapshot = parsed.snapshot;\n    if (!snapshot || typeof snapshot !== \"object\" || Array.isArray(snapshot)) return false;\n    if (snapshot.version !== 1) return false;\n    if (!Array.isArray(snapshot.bodies)) return false;\n    return (snapshot.bodies as any[]).every((b) => this.isValidBody(b));\n  }\n\n  private isValidBody(b: any): boolean {\n    if (!b || typeof b !== \"object\" || Array.isArray(b)) return false;\n    if (typeof b.id !== \"string\" || b.id.length === 0) return false;\n    if (typeof b.mode !== \"string\" || !MOTION_MODES.includes(b.mode)) return false;\n    if (!this.isValidVec3(b.home)) return false;\n    if (!this.isValidVec3(b.position)) return false;\n    if (!this.isValidVec3(b.velocity)) return false;\n    if (!isFiniteNumber(b.speed)) return false;\n    if (!isFiniteNumber(b.elapsed)) return false;\n    if (!isFiniteNumber(b.timeScale)) return false;\n    if (typeof b.paused !== \"boolean\") return false;\n    if (typeof b.arrived !== \"boolean\") return false;\n    if (typeof b.physical !== \"boolean\") return false;\n    const cmd = b.command;\n    if (!cmd || typeof cmd !== \"object\" || Array.isArray(cmd)) return false;\n    if (typeof cmd.mode !== \"string\" || !MOTION_MODES.includes(cmd.mode)) return false;\n    if (cmd.destination !== undefined && !this.isValidVec3(cmd.destination)) return false;\n    if (cmd.direction !== undefined && !this.isValidVec3(cmd.direction)) return false;\n    if (cmd.center !== undefined && !this.isValidVec3(cmd.center)) return false;\n    if (cmd.orbit !== undefined && !this.isValidOrbit(cmd.orbit)) return false;\n    if (cmd.speed !== undefined && (!isFiniteNumber(cmd.speed) || cmd.speed < 0)) return false;\n    if (cmd.acceleration !== undefined && (!isFiniteNumber(cmd.acceleration) || cmd.acceleration <= 0)) return false;\n    if (cmd.beta !== undefined && (!isFiniteNumber(cmd.beta) || cmd.beta < 0 || cmd.beta >= 1)) return false;\n    if (cmd.multiplier !== undefined && (!isFiniteNumber(cmd.multiplier) || cmd.multiplier < 0 || cmd.multiplier > 1000)) return false;\n    if (cmd.entry !== undefined && (!isFiniteNumber(cmd.entry) || cmd.entry < 0)) return false;\n    if ((cmd.mode === \"cruise\" || cmd.mode === \"highspeed\" || cmd.mode === \"lightspeed\") && !cmd.destination && !cmd.direction) return false;\n    if ((cmd.mode === \"cruise\" || cmd.mode === \"highspeed\") && (cmd.speed === undefined || cmd.acceleration === undefined)) return false;\n    if (cmd.mode === \"lightspeed\" && cmd.beta === undefined) return false;\n    if (cmd.mode === \"orbit\" && !cmd.orbit) return false;\n    if (cmd.mode === \"drift\" && (!cmd.direction || cmd.speed === undefined)) return false;\n    if (cmd.direction && cmd.direction.x === 0 && cmd.direction.y === 0 && cmd.direction.z === 0) return false;\n    if (b.spin !== undefined) {\n      if (!b.spin || typeof b.spin !== \"object\" || !this.isValidVec3(b.spin.axis) || !isFiniteNumber(b.spin.rate)) return false;\n      const len = Math.hypot(b.spin.axis.x, b.spin.axis.y, b.spin.axis.z);\n      if (!isFiniteNumber(len) || len === 0) return false;\n    }\n    if (b.angle !== undefined) {\n      if (!isFiniteNumber(b.angle) || b.angle < 0 || b.angle >= Math.PI * 2) return false;\n    }\n    if (b.glide !== undefined) {\n      if (!b.glide || typeof b.glide !== \"object\" || !this.isValidVec3(b.glide.from) || !isFiniteNumber(b.glide.since)) return false;\n    }\n    if (b.radius !== undefined) {\n      if (!isFiniteNumber(b.radius) || b.radius < 0) return false;\n    }\n    return true;\n  }\n\n  private isValidVec3(v: any): boolean {\n    return !!v && typeof v === \"object\" &&\n      isFiniteNumber(v.x) && isFiniteNumber(v.y) && isFiniteNumber(v.z);\n  }\n\n  private isValidOrbit(o: any): boolean {\n    return !!o && typeof o === \"object\" &&\n      isFiniteNumber(o.semiMajor) && o.semiMajor > 0 &&\n      isFiniteNumber(o.eccentricity) && o.eccentricity >= 0 && o.eccentricity <= 0.95 &&\n      isFiniteNumber(o.inclination) &&\n      isFiniteNumber(o.node) &&\n      isFiniteNumber(o.periapsis) &&\n      isFiniteNumber(o.period) && o.period > 0 &&\n      isFiniteNumber(o.phase);\n  }\n  body(id: string, home: Vec3): MotionState {\n    this.engine.add(id, home);\n    return this.engine.get(id)!;\n  }\n\n  tick(nowMs: number) {\n    if (typeof nowMs !== \"number\" || !Number.isFinite(nowMs)) return;\n    if (this.lastTick !== null && nowMs <= this.lastTick) return;\n    if (this.lastTick === null) {\n      this.lastTick = nowMs;\n      if (this.restoredAt === null) return;\n      const gap = nowMs - this.restoredAt;\n      this.restoredAt = null;\n      if (gap > 0) this.advance(gap);\n      this.maybeSave(nowMs);\n      return;\n    }\n    const gap = nowMs - this.lastTick;\n    this.lastTick = nowMs;\n    if (gap > 0) this.advance(gap);\n    this.maybeSave(nowMs);\n  }\n\n  private advance(gapMs: number) {\n    let remaining = Math.min(gapMs, MAX_CATCHUP_MS);\n    while (remaining > 0) {\n      const dt = Math.min(remaining, MAX_STEP_MS);\n      this.engine.step(dt / 1000);\n      remaining -= dt;\n    }\n  }\n\n  private maybeSave(nowMs: number) {\n    if (nowMs - this.lastSave >= SAVE_INTERVAL_MS) this.save();\n  }\n\n  command(id: string, cmd: MotionCommand): { ok: boolean; reason: string } {\n    const res = this.engine.command(id, cmd);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  pause(id: string): { ok: boolean; reason: string } {\n    const res = this.engine.pause(id);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  resume(id: string): { ok: boolean; reason: string } {\n    const res = this.engine.resume(id);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  setTimeScale(id: string, scale: number): { ok: boolean; reason: string } {\n    const res = this.engine.setTimeScale(id, scale);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  setSpin(id: string, spin: { axis: Vec3; rate: number }): { ok: boolean; reason: string } {\n    const res = this.engine.setSpin(id, spin);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  subscribe(listener: () => void): () => void {\n    this.listeners.add(listener);\n    return () => {\n      this.listeners.delete(listener);\n    };\n  }\n\n  private notify() {\n    for (const listener of Array.from(this.listeners)) {\n      try {\n        listener();\n      } catch {\n        // a broken listener must not break the store\n      }\n    }\n  }\n\n  save() {\n    const savedAt = this.now();\n    this.lastSave = savedAt;\n    if (!this.storage) return;\n    try {\n      const previous = this.storage.getItem(MOTION_KEY);\n      if (typeof previous === \"string\" && previous.length > 0 && this.canRestoreText(previous)) {\n        this.storage.setItem(MOTION_BACKUP_KEY, previous);\n      }\n    } catch {\n      // a failed backup must not stop the new save\n    }\n    try {\n      this.storage.setItem(MOTION_KEY, JSON.stringify({ savedAt, snapshot: this.engine.snapshot() }));\n    } catch {\n      // storage failures are ignored; the store keeps working in memory\n    }\n  }\n}\n\nlet shared: MotionStore | null = null;\n\nexport function motionStore(): MotionStore {\n  if (!shared) {\n    let storage: KeyValue | null = null;\n    try {\n      if (typeof window !== \"undefined\" && window.localStorage) storage = window.localStorage;\n    } catch {\n      storage = null;\n    }\n    shared = new MotionStore({ storage, now: () => Date.now() });\n  }\n  return shared;\n}\n"
+  "src/core/cosmos/motion/MotionStore.ts": "import { MotionEngine } from \"./MotionEngine\";\nimport type { MotionCommand, MotionSnapshot, MotionState } from \"./MotionEngine\";\nimport type { Vec3 } from \"./kinematics\";\n\nexport interface KeyValue {\n  getItem(key: string): string | null;\n  setItem(key: string, value: string): void;\n}\n\nexport const MOTION_KEY = \"lelu.cosmos.motion.v1\";\nexport const MOTION_BACKUP_KEY = \"lelu.cosmos.motion.v1.last\";\n\nconst MAX_CATCHUP_MS = 600000;\nconst MAX_STEP_MS = 1000;\nconst SAVE_INTERVAL_MS = 5000;\n\nconst MOTION_MODES: string[] = [\"still\", \"cruise\", \"orbit\", \"drift\", \"highspeed\", \"lightspeed\", \"cinematic\"];\n\nfunction isFiniteNumber(n: any): n is number {\n  return typeof n === \"number\" && Number.isFinite(n);\n}\n\n\nexport class MotionStore {\n  readonly engine: MotionEngine = new MotionEngine();\n  private storage: KeyValue | null;\n  private now: () => number;\n  private lastTick: number | null = null;\n  private restoredAt: number | null = null;\n  private lastSave: number;\n  private listeners: Set<() => void> = new Set();\n\n  constructor({ storage, now }: { storage: KeyValue | null; now: () => number }) {\n    this.storage = storage;\n    this.now = now;\n    this.lastSave = now();\n    this.restoreFromStorage();\n  }\n\n  private _recovery: \"none\" | \"saved\" | \"backup\" | \"partial\" = \"none\";\n  get recovery(): \"none\" | \"saved\" | \"backup\" | \"partial\" { return this._recovery; }\n  private restoreFromStorage() {\n    if (!this.storage) return;\n    const primary = this.readSnapshot(MOTION_KEY);\n    if (primary.ok) {\n      const applied = this.applySnapshot(primary.snapshot!);\n      if (applied.ok) {\n        this.restoredAt = primary.savedAt!;\n        const partial = !!primary.partial || applied.partial;\n        this._recovery = partial ? \"partial\" : \"saved\";\n        return;\n      }\n    }\n    const backup = this.readSnapshot(MOTION_BACKUP_KEY);\n    if (backup.ok) {\n      const applied = this.applySnapshot(backup.snapshot!);\n      if (applied.ok) {\n        this.restoredAt = backup.savedAt!;\n        const partial = !!backup.partial || applied.partial;\n        this._recovery = partial ? \"partial\" : \"backup\";\n      }\n    }\n  }\n\n  private readSnapshot(key: string): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean } {\n    let raw: string | null = null;\n    try { raw = this.storage!.getItem(key); } catch { return { ok: false }; }\n    return this.parseText(raw);\n  }\n\n  private parseText(raw: string | null): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean } {\n    if (typeof raw !== \"string\" || raw.length === 0) return { ok: false };\n    let parsed: any;\n    try { parsed = JSON.parse(raw); } catch { return { ok: false }; }\n    if (!parsed || typeof parsed !== \"object\" || Array.isArray(parsed)) return { ok: false };\n    const savedAt = parsed.savedAt;\n    if (!isFiniteNumber(savedAt)) return { ok: false };\n    const snapshot = parsed.snapshot;\n    if (!snapshot || typeof snapshot !== \"object\" || Array.isArray(snapshot)) return { ok: false };\n    if (snapshot.version !== 1) return { ok: false };\n    if (!Array.isArray(snapshot.bodies)) return { ok: false };\n    const bodies = snapshot.bodies as any[];\n    const valid = bodies.filter((b) => this.isValidBody(b));\n    const partial = valid.length !== bodies.length;\n    return { ok: true, snapshot: { version: 1, bodies: valid }, savedAt, partial };\n  }\n\n  private applySnapshot(snapshot: MotionSnapshot): { ok: boolean; partial: boolean } {\n    const res = this.engine.restore(snapshot);\n    if (res.ok) return { ok: true, partial: false };\n    // one body the engine refuses must not cost us the healthy ones\n    const accepted: MotionState[] = [];\n    let dropped = false;\n    for (const body of snapshot.bodies) {\n      const attempt = this.engine.restore({ version: 1, bodies: [...accepted, body] });\n      if (attempt.ok) accepted.push(body);\n      else dropped = true;\n    }\n    const final = this.engine.restore({ version: 1, bodies: accepted });\n    if (!final.ok) {\n      this.engine.restore({ version: 1, bodies: [] });\n      return { ok: false, partial: false };\n    }\n    return { ok: true, partial: dropped };\n  }\n\n  // Take over what another window saved, when it is newer than anything this\n  // store has saved or adopted. Bodies only this window knows stay as they are.\n  adopt(text: string | null): boolean {\n    const read = this.parseText(text);\n    if (!read.ok) return false;\n    const savedAt = read.savedAt!;\n    if (!(savedAt > this.lastSave)) return false;\n    const incoming = read.snapshot!;\n    const known = new Set(incoming.bodies.map((b) => b.id));\n    let mine = this.engine.list().filter((b) => !known.has(b.id));\n    const nowMs = this.now();\n    // bodies only this window knows keep moving on their own clock\n    const mineGap = this.lastTick === null ? 0 : nowMs - this.lastTick;\n    if (mine.length > 0 && mineGap > 0) {\n      const kept = this.applySnapshot({ version: 1, bodies: mine });\n      if (kept.ok) {\n        this.advance(mineGap);\n        mine = this.engine.list();\n      }\n    }\n    const applied = this.applySnapshot(incoming);\n    if (!applied.ok) return false;\n    const gap = nowMs - savedAt;\n    if (gap > 0) this.advance(gap);\n    const advanced = this.engine.list();\n    const merged: MotionSnapshot = { version: 1, bodies: [...advanced, ...mine] };\n    const final = this.applySnapshot(merged);\n    if (!final.ok) return false;\n    this.lastSave = savedAt;\n    this.restoredAt = null;\n    this.lastTick = nowMs;\n    this.notify();\n    return true;\n  }\n\n  // Read what is stored now and take it over when it is newer than us.\n  private adoptNewerFromStorage(): boolean {\n    if (!this.storage) return false;\n    let raw: string | null = null;\n    try { raw = this.storage.getItem(MOTION_KEY); } catch { return false; }\n    return this.adopt(raw);\n  }\n\n  private canRestoreText(raw: string): boolean {\n    let parsed: any;\n    try { parsed = JSON.parse(raw); } catch { return false; }\n    if (!parsed || typeof parsed !== \"object\" || Array.isArray(parsed)) return false;\n    if (!isFiniteNumber(parsed.savedAt)) return false;\n    const snapshot = parsed.snapshot;\n    if (!snapshot || typeof snapshot !== \"object\" || Array.isArray(snapshot)) return false;\n    if (snapshot.version !== 1) return false;\n    if (!Array.isArray(snapshot.bodies)) return false;\n    return (snapshot.bodies as any[]).every((b) => this.isValidBody(b));\n  }\n\n  private isValidBody(b: any): boolean {\n    if (!b || typeof b !== \"object\" || Array.isArray(b)) return false;\n    if (typeof b.id !== \"string\" || b.id.length === 0) return false;\n    if (typeof b.mode !== \"string\" || !MOTION_MODES.includes(b.mode)) return false;\n    if (!this.isValidVec3(b.home)) return false;\n    if (!this.isValidVec3(b.position)) return false;\n    if (!this.isValidVec3(b.velocity)) return false;\n    if (!isFiniteNumber(b.speed)) return false;\n    if (!isFiniteNumber(b.elapsed)) return false;\n    if (!isFiniteNumber(b.timeScale)) return false;\n    if (typeof b.paused !== \"boolean\") return false;\n    if (typeof b.arrived !== \"boolean\") return false;\n    if (typeof b.physical !== \"boolean\") return false;\n    const cmd = b.command;\n    if (!cmd || typeof cmd !== \"object\" || Array.isArray(cmd)) return false;\n    if (typeof cmd.mode !== \"string\" || !MOTION_MODES.includes(cmd.mode)) return false;\n    if (cmd.destination !== undefined && !this.isValidVec3(cmd.destination)) return false;\n    if (cmd.direction !== undefined && !this.isValidVec3(cmd.direction)) return false;\n    if (cmd.center !== undefined && !this.isValidVec3(cmd.center)) return false;\n    if (cmd.orbit !== undefined && !this.isValidOrbit(cmd.orbit)) return false;\n    if (cmd.speed !== undefined && (!isFiniteNumber(cmd.speed) || cmd.speed < 0)) return false;\n    if (cmd.acceleration !== undefined && (!isFiniteNumber(cmd.acceleration) || cmd.acceleration <= 0)) return false;\n    if (cmd.beta !== undefined && (!isFiniteNumber(cmd.beta) || cmd.beta < 0 || cmd.beta >= 1)) return false;\n    if (cmd.multiplier !== undefined && (!isFiniteNumber(cmd.multiplier) || cmd.multiplier < 0 || cmd.multiplier > 1000)) return false;\n    if (cmd.entry !== undefined && (!isFiniteNumber(cmd.entry) || cmd.entry < 0)) return false;\n    if ((cmd.mode === \"cruise\" || cmd.mode === \"highspeed\" || cmd.mode === \"lightspeed\") && !cmd.destination && !cmd.direction) return false;\n    if ((cmd.mode === \"cruise\" || cmd.mode === \"highspeed\") && (cmd.speed === undefined || cmd.acceleration === undefined)) return false;\n    if (cmd.mode === \"lightspeed\" && cmd.beta === undefined) return false;\n    if (cmd.mode === \"orbit\" && !cmd.orbit) return false;\n    if (cmd.mode === \"drift\" && (!cmd.direction || cmd.speed === undefined)) return false;\n    if (cmd.direction && cmd.direction.x === 0 && cmd.direction.y === 0 && cmd.direction.z === 0) return false;\n    if (b.spin !== undefined) {\n      if (!b.spin || typeof b.spin !== \"object\" || !this.isValidVec3(b.spin.axis) || !isFiniteNumber(b.spin.rate)) return false;\n      const len = Math.hypot(b.spin.axis.x, b.spin.axis.y, b.spin.axis.z);\n      if (!isFiniteNumber(len) || len === 0) return false;\n    }\n    if (b.angle !== undefined) {\n      if (!isFiniteNumber(b.angle) || b.angle < 0 || b.angle >= Math.PI * 2) return false;\n    }\n    if (b.glide !== undefined) {\n      if (!b.glide || typeof b.glide !== \"object\" || !this.isValidVec3(b.glide.from) || !isFiniteNumber(b.glide.since)) return false;\n    }\n    if (b.radius !== undefined) {\n      if (!isFiniteNumber(b.radius) || b.radius < 0) return false;\n    }\n    return true;\n  }\n\n  private isValidVec3(v: any): boolean {\n    return !!v && typeof v === \"object\" &&\n      isFiniteNumber(v.x) && isFiniteNumber(v.y) && isFiniteNumber(v.z);\n  }\n\n  private isValidOrbit(o: any): boolean {\n    return !!o && typeof o === \"object\" &&\n      isFiniteNumber(o.semiMajor) && o.semiMajor > 0 &&\n      isFiniteNumber(o.eccentricity) && o.eccentricity >= 0 && o.eccentricity <= 0.95 &&\n      isFiniteNumber(o.inclination) &&\n      isFiniteNumber(o.node) &&\n      isFiniteNumber(o.periapsis) &&\n      isFiniteNumber(o.period) && o.period > 0 &&\n      isFiniteNumber(o.phase);\n  }\n  body(id: string, home: Vec3): MotionState {\n    this.engine.add(id, home);\n    return this.engine.get(id)!;\n  }\n\n  tick(nowMs: number) {\n    if (typeof nowMs !== \"number\" || !Number.isFinite(nowMs)) return;\n    if (this.lastTick !== null && nowMs <= this.lastTick) return;\n    if (this.lastTick === null) {\n      this.lastTick = nowMs;\n      if (this.restoredAt === null) return;\n      const gap = nowMs - this.restoredAt;\n      this.restoredAt = null;\n      if (gap > 0) this.advance(gap);\n      this.maybeSave(nowMs);\n      return;\n    }\n    const gap = nowMs - this.lastTick;\n    this.lastTick = nowMs;\n    if (gap > 0) this.advance(gap);\n    this.maybeSave(nowMs);\n  }\n\n  private advance(gapMs: number) {\n    let remaining = Math.min(gapMs, MAX_CATCHUP_MS);\n    while (remaining > 0) {\n      const dt = Math.min(remaining, MAX_STEP_MS);\n      this.engine.step(dt / 1000);\n      remaining -= dt;\n    }\n  }\n\n  private maybeSave(nowMs: number) {\n    if (nowMs - this.lastSave < SAVE_INTERVAL_MS) return;\n    // never overwrite newer work from another window: adopt it instead\n    if (this.adoptNewerFromStorage()) return;\n    this.save();\n  }\n\n  command(id: string, cmd: MotionCommand): { ok: boolean; reason: string } {\n    this.adoptNewerFromStorage();\n    const res = this.engine.command(id, cmd);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  pause(id: string): { ok: boolean; reason: string } {\n    this.adoptNewerFromStorage();\n    const res = this.engine.pause(id);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  resume(id: string): { ok: boolean; reason: string } {\n    this.adoptNewerFromStorage();\n    const res = this.engine.resume(id);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  setTimeScale(id: string, scale: number): { ok: boolean; reason: string } {\n    this.adoptNewerFromStorage();\n    const res = this.engine.setTimeScale(id, scale);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  setSpin(id: string, spin: { axis: Vec3; rate: number }): { ok: boolean; reason: string } {\n    this.adoptNewerFromStorage();\n    const res = this.engine.setSpin(id, spin);\n    if (res.ok) {\n      this.save();\n      this.notify();\n    }\n    return res;\n  }\n\n  subscribe(listener: () => void): () => void {\n    this.listeners.add(listener);\n    return () => {\n      this.listeners.delete(listener);\n    };\n  }\n\n  private notify() {\n    for (const listener of Array.from(this.listeners)) {\n      try {\n        listener();\n      } catch {\n        // a broken listener must not break the store\n      }\n    }\n  }\n\n  save() {\n    const savedAt = this.now();\n    this.lastSave = savedAt;\n    if (!this.storage) return;\n    try {\n      const previous = this.storage.getItem(MOTION_KEY);\n      if (typeof previous === \"string\" && previous.length > 0 && this.canRestoreText(previous)) {\n        this.storage.setItem(MOTION_BACKUP_KEY, previous);\n      }\n    } catch {\n      // a failed backup must not stop the new save\n    }\n    try {\n      this.storage.setItem(MOTION_KEY, JSON.stringify({ savedAt, snapshot: this.engine.snapshot() }));\n    } catch {\n      // storage failures are ignored; the store keeps working in memory\n    }\n  }\n}\n\nlet shared: MotionStore | null = null;\n\nexport function motionStore(): MotionStore {\n  if (!shared) {\n    let storage: KeyValue | null = null;\n    try {\n      if (typeof window !== \"undefined\" && window.localStorage) storage = window.localStorage;\n    } catch {\n      storage = null;\n    }\n    shared = new MotionStore({ storage, now: () => Date.now() });\n    try {\n      if (typeof window !== \"undefined\" && typeof window.addEventListener === \"function\") {\n        window.addEventListener(\"storage\", (event: any) => {\n          if (event && event.key === MOTION_KEY) shared!.adopt(event.newValue ?? null);\n        });\n      }\n    } catch {\n      // no storage events here; the store still works on its own\n    }\n  }\n  return shared;\n}\n",
+  "tests/motion-sync.test.ts": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { MotionStore, MOTION_KEY } from \"../src/core/cosmos/motion/MotionStore\";\nimport type { KeyValue } from \"../src/core/cosmos/motion/MotionStore\";\n\nfunction mem(): KeyValue {\n  const map = new Map<string, string>();\n  return {\n    getItem: (k) => (map.has(k) ? map.get(k)! : null),\n    setItem: (k, v) => { map.set(k, v); },\n  };\n}\n\n// Two windows: one storage, one clock.\nfunction twoWindows() {\n  const storage = mem();\n  const clock = { t: 0 };\n  const now = () => clock.t;\n  const a = new MotionStore({ storage, now });\n  const b = new MotionStore({ storage, now });\n  return { storage, clock, a, b };\n}\n\ntest(\"adopt takes over a newer save from the other window\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  clock.t = 2000;\n  const text = storage.getItem(MOTION_KEY)!;\n  assert.equal(b.adopt(text), true);\n  const body = b.engine.get(\"x\")!;\n  assert.equal(body.mode, \"drift\");\n  // moved forward from savedAt (1000) to now (2000): 10 units\n  assert.ok(body.position.x > 5, `expected the body to have moved, got ${body.position.x}`);\n});\n\ntest(\"adopt refuses text that is not newer than the last save or adoption\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  const text = storage.getItem(MOTION_KEY)!;\n  clock.t = 2000;\n  assert.equal(b.adopt(text), true);\n  // the same text again is not newer than the adoption we just made\n  assert.equal(b.adopt(text), false);\n  // and an older save is refused too\n  clock.t = 500;\n  a.save();\n  const older = storage.getItem(MOTION_KEY)!;\n  clock.t = 3000;\n  assert.equal(b.adopt(older), false);\n});\n\ntest(\"adopt refuses unreadable text and changes nothing\", () => {\n  const { clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 3, y: 4, z: 5 });\n  b.body(\"x\", { x: 3, y: 4, z: 5 });\n  clock.t = 1000;\n  assert.equal(b.adopt(null), false);\n  assert.equal(b.adopt(\"\"), false);\n  assert.equal(b.adopt(\"{\"), false);\n  assert.equal(b.adopt(\"not json at all\"), false);\n  assert.equal(b.adopt(JSON.stringify({ savedAt: 5000 })), false);\n  assert.equal(b.adopt(JSON.stringify({ savedAt: 5000, snapshot: { version: 2, bodies: [] } })), false);\n  assert.deepEqual(b.engine.get(\"x\")!.home, { x: 3, y: 4, z: 5 });\n});\n\ntest(\"adopt does not save again\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  const text = storage.getItem(MOTION_KEY)!;\n  clock.t = 2000;\n  assert.equal(b.adopt(text), true);\n  assert.equal(storage.getItem(MOTION_KEY), text);\n});\n\ntest(\"adopt keeps bodies only this window knows\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"mine\", { x: 7, y: 8, z: 9 });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  const text = storage.getItem(MOTION_KEY)!;\n  clock.t = 2000;\n  assert.equal(b.adopt(text), true);\n  const mine = b.engine.get(\"mine\");\n  assert.ok(mine, \"the body only this window knows must stay\");\n  assert.deepEqual(mine!.home, { x: 7, y: 8, z: 9 });\n  assert.equal(b.engine.get(\"x\")!.mode, \"drift\");\n});\n\ntest(\"adopt tells the subscribers\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  let calls = 0;\n  b.subscribe(() => { calls++; });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  const text = storage.getItem(MOTION_KEY)!;\n  clock.t = 2000;\n  assert.equal(b.adopt(text), true);\n  assert.equal(calls, 1);\n  // a refused adoption tells nobody\n  assert.equal(b.adopt(text), false);\n  assert.equal(calls, 1);\n});\n\ntest(\"the regular save adopts newer work instead of overwriting it\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  const text = storage.getItem(MOTION_KEY)!;\n  clock.t = 2000;\n  b.tick(2000); // first tick only sets the clock\n  clock.t = 7000;\n  b.tick(7000); // five seconds later: the regular save would fire\n  assert.equal(storage.getItem(MOTION_KEY), text, \"the newer save must not be overwritten\");\n  assert.equal(b.engine.get(\"x\")!.mode, \"drift\");\n});\n\ntest(\"a command adopts newer work first, so it never undoes the other window\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  a.body(\"y\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"y\", { x: 0, y: 0, z: 0 });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  clock.t = 2000;\n  const res = b.command(\"y\", { mode: \"still\" });\n  assert.equal(res.ok, true);\n  const saved = JSON.parse(storage.getItem(MOTION_KEY)!);\n  const byId = new Map<string, any>(saved.snapshot.bodies.map((body: any) => [body.id, body]));\n  assert.equal(byId.get(\"x\").mode, \"drift\", \"the other window's command must survive\");\n  assert.ok(byId.get(\"y\"), \"this window's body must be saved too\");\n  assert.equal(saved.savedAt, 2000);\n});\n\ntest(\"pause, resume, setTimeScale and setSpin adopt newer work first\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  for (const id of [\"x\", \"y\"]) {\n    a.body(id, { x: 0, y: 0, z: 0 });\n    b.body(id, { x: 0, y: 0, z: 0 });\n  }\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  clock.t = 2000;\n  assert.equal(b.pause(\"y\").ok, true);\n  let saved = JSON.parse(storage.getItem(MOTION_KEY)!);\n  let x = saved.snapshot.bodies.find((body: any) => body.id === \"x\");\n  assert.equal(x.mode, \"drift\");\n\n  clock.t = 3000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 0, y: 1, z: 0 }, speed: 20 });\n  clock.t = 4000;\n  assert.equal(b.resume(\"y\").ok, true);\n  saved = JSON.parse(storage.getItem(MOTION_KEY)!);\n  x = saved.snapshot.bodies.find((body: any) => body.id === \"x\");\n  assert.equal(x.command.direction.y, 1);\n\n  clock.t = 5000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 0, y: 0, z: 1 }, speed: 30 });\n  clock.t = 6000;\n  assert.equal(b.setTimeScale(\"y\", 2).ok, true);\n  saved = JSON.parse(storage.getItem(MOTION_KEY)!);\n  x = saved.snapshot.bodies.find((body: any) => body.id === \"x\");\n  assert.equal(x.command.direction.z, 1);\n\n  clock.t = 7000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 1, z: 0 }, speed: 5 });\n  clock.t = 8000;\n  assert.equal(b.setSpin(\"y\", { axis: { x: 0, y: 1, z: 0 }, rate: 1 }).ok, true);\n  saved = JSON.parse(storage.getItem(MOTION_KEY)!);\n  x = saved.snapshot.bodies.find((body: any) => body.id === \"x\");\n  assert.equal(x.command.direction.x, 1);\n});\n\ntest(\"a journey adopted from the other window arrives where it would have\", () => {\n  const { storage, clock, a, b } = twoWindows();\n  a.body(\"x\", { x: 0, y: 0, z: 0 });\n  b.body(\"x\", { x: 0, y: 0, z: 0 });\n  clock.t = 1000;\n  a.command(\"x\", { mode: \"drift\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\n  const text = storage.getItem(MOTION_KEY)!;\n  clock.t = 4000;\n  assert.equal(b.adopt(text), true);\n  // 3 seconds of drift at 10 units/s\n  assert.ok(Math.abs(b.engine.get(\"x\")!.position.x - 30) < 1e-6, `got ${b.engine.get(\"x\")!.position.x}`);\n});\n"
  },
  "transcripts": {
   "1": [
@@ -281,6 +351,266 @@
     "agent": "Engineering & Systems",
     "by": "none",
     "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798519458247,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 28136,
+    "prompt": 11675,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/motion-sync.test.ts\", \"content\": \"import { test } from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport { MotionStore, MOTION_KEY, motionStore } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\nimport type { KeyValue } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\n\\nfunction sharedStorage() {\\n  const map = new Map<string, string>();\\n  const kv: KeyValue = {\\n    getItem: (k) => (map.has(k) ? map.get(k)! : null),\\n    setItem: (k, v) => { map.set(k, v); },\\n  };\\n  return { kv, map };\\n}\\n\\nfunction clock(start = 0) {\\n  const c = { t: start, now: () => c.t };\\n  return c;\\n}\\n\\ntest(\\\"adopt takes over a newer text and moves it forward\\\", () => {\\n  const { kv } = sharedStorage();\\n  const c = clock(0);\\n  const a = new MotionStore({ storage: kv, now: c.now });\\n  a.engine.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  a.engine.command(\\\"a\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  c.t = 1000;\\n  a.save();\\n\\n  const b = new MotionStore({ storage: null, now: c.now });\\n  b.engine.add(\\\"b\\\", { x: 5, y: 5, z: 5 });\\n  let told = 0;\\n  b.subscribe(() => { told++; });\\n  c.t = 3000;\\n  const ok = b.adopt(kv.getItem(MOTION_KEY));\\n  assert.equal(ok, true);\\n  assert.equal(told, 1, \\\"the subscribers are told\\\");\\n  const body = b.engine.get(\\\"a\\\");\\n  assert.ok(body, \\\"the other window's body arrives\\\");\\n  assert.ok(body!.position.x > 10, `expected the body to have travelled, got ${body!.position.x}`);\\n  assert.ok(b.engine.get(\\\"b\\\"), \\\"a body only this window knows stays\\\");\\n});\\n\\ntest(\\\"adopt refuses older, equal and unreadable text\\\", () => {\\n  const c = clock(5000);\\n  const s = new MotionStore({ storage: null, now: c.now });\\n  s.engine.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  const text = (savedAt: number) => JSON.stringify({ savedAt, snapshot: { version: 1, bodies: [] } });\\n  assert.equal(s.adopt(null), false);\\n  assert.equal(s.adopt(\\\"\\\"), false);\\n  assert.equal(s.adopt(\\\"{\\\"), false);\\n  assert.equal(s.adopt(text(5000)), false, \\\"equal to the last save is not newer\\\");\\n  assert.equal(s.adopt(text(4000)), false);\\n  assert.equal(s.adopt(text(6000)), true);\\n  assert.equal(s.adopt(text(6000)), false, \\\"the same text is not adopted twice\\\");\\n});\\n\\ntest(\\\"adopt does not write to storage\\\", () => {\\n  const { kv } = sharedStorage();\\n  const c = clock(0);\\n  const a = new MotionStore({ storage: kv, now: c.now });\\n  a.engine.add(\\\"a\\\", { x: 1, y: 2, z: 3 });\\n  c.t = 1000;\\n  a.save();\\n  const before = kv.getItem(MOTION_KEY);\\n  const b = new MotionStore({ storage: null, now: c.now });\\n  c.t = 2000;\\n  assert.equal(b.adopt(before), true);\\n  assert.equal(kv.getItem(MOTION_KEY), before, \\\"adopting must not save again\\\");\\n});\\n\\ntest(\\\"the periodic save adopts newer work instead of overwriting it\\\", () => {\\n  const { kv } = sharedStorage();\\n  const c = clock(0);\\n  const a = new MotionStore({ storage: kv, now: c.now });\\n  a.engine.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  a.engine.command(\\\"a\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  c.t = 1000;\\n  a.save();\\n\\n  const b = new MotionStore({ storage: null, now: c.now });\\n  b.engine.add(\\\"b\\\", { x: 0, y: 0, z: 0 });\\n  b.tick(0);\\n  c.t = 6000;\\n  b.tick(6000);\\n  const body = b.engine.get(\\\"a\\\");\\n  assert.ok(body, \\\"the other window's body must be here\\\");\\n  assert.ok(body!.position.x > 0, \\\"and it must have moved on\\\");\\n  const stored = JSON.parse(kv.getItem(MOTION_KEY)!);\\n  assert.equal(stored.savedAt, 1000, \\\"the newer text was not overwritten\\\");\\n});\\n\\ntest(\\\"a command adopts newer work before it saves\\\", () => {\\n  const { kv } = sharedStorage();\\n  const c = clock(0);\\n  const a = new MotionStore({ storage: kv, now: c.now });\\n  a.engine.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  a.engine.add(\\\"b\\\", { x: 0, y: 0, z: 0 });\\n  c.t = 1000;\\n  a.command(\\\"a\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n\\n  const b = new MotionStore({ storage: null, now: c.now });\\n  b.engine.add(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  b.engine.add(\\\"b\\\", { x: 0, y: 0, z: 0 });\\n  c.t = 2000;\\n  const res = b.command(\\\"b\\\", { mode: \\\"drift\\\", direction: { x: 0, y: 1, z: 0 }, speed: 5 });\\n  assert.ok(res.ok);\\n  const stored = JSON.parse(kv.getItem(MOTION_KEY)!);\\n  assert.equal(stored.savedAt, 2000);\\n  const ids = stored.snapshot.bodies.map((x: any) => x.id).sort();\\n  assert.deepEqual(ids, [\\\"a\\\", \\\"b\\\"]);\\n  const bodyA = stored.snapshot.bodies.find((x: any) => x.id === \\\"a\\\");\\n  const bodyB = stored.snapshot.bodies.find((x: any) => x.id === \\\"b\\\");\\n  assert.equal(bodyA.mode, \\\"drift\\\", \\\"the other window's command survives\\\");\\n  assert.equal(bodyB.mode, \\\"drift\\\", \\\"and this window's command is saved too\\\");\\n});\\n\\ntest(\\\"motionStore adopts what another window saved when the storage event fires\\\", () => {\\n  const { kv } = sharedStorage();\\n  const listeners: Array<(e: any) => void> = [];\\n  (globalThis as any).window = {\\n    localStorage: kv,\\n    addEventListener: (type: string, fn: any) => { if (type === \\\"storage\\\") listeners.push(fn); },\\n  };\\n  const store = motionStore();\\n  assert.equal(listeners.length, 1, \\\"motionStore listens to the storage event\\\");\\n\\n  const savedAt = Date.now() + 100000;\\n  const other = new MotionStore({ storage: null, now: () => savedAt });\\n  other.engine.add(\\\"far\\\", { x: 1, y: 2, z: 3 });\\n  const text = JSON.stringify({ savedAt, snapshot: other.engine.snapshot() });\\n\\n  listeners[0]({ key: \\\"something.else\\\", newValue: text });\\n  assert.equal(store.engine.get(\\\"far\\\"), undefined, \\\"another key is ignored\\\");\\n\\n  listeners[0]({ key: MOTION_KEY, newValue: text });\\n  const body = store.engine.get(\\\"far\\\");\\n  assert.ok(body, \\\"the body from the other window is here\\\");\\n  assert.deepEqual(body!.home, { x: 1, y: 2, z: 3 });\\n});\\n\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  private readSnapshot(key: string): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean } {\\n    let raw: string | null = null;\\n    try { raw = this.storage!.getItem(key); } catch { return { ok: false }; }\\n    if (typeof raw !== \\\"string\\\" || raw.length === 0) return { ok: false };\\n    let parsed: any;\\n    try { parsed = JSON.parse(raw); } catch { return { ok: false }; }\\n    if (!parsed || typeof parsed !== \\\"object\\\" || Array.isArray(parsed)) return { ok: false };\\n    const savedAt = parsed.savedAt;\\n    if (!isFiniteNumber(savedAt)) return { ok: false };\\n    const snapshot = parsed.snapshot;\\n    if (!snapshot || typeof snapshot !== \\\"object\\\" || Array.isArray(snapshot)) return { ok: false };\\n    if (snapshot.version !== 1) return { ok: false };\\n    if (!Array.isArray(snapshot.bodies)) return { ok: false };\\n    const bodies = snapshot.bodies as any[];\\n    const valid = bodies.filter((b) => this.isValidBody(b));\\n    const partial = valid.length !== bodies.length;\\n    return { ok: true, snapshot: { version: 1, bodies: valid }, savedAt, partial };\\n  }\", \"new\": \"  private readSnapshot(key: string): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean } {\\n    let raw: string | null = null;\\n    try { raw = this.storage!.getItem(key); } catch { return { ok: false }; }\\n    return this.parseText(raw);\\n  }\\n\\n  private parseText(raw: string | null): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean } {\\n    if (typeof raw !== \\\"string\\\" || raw.length === 0) return { ok: false };\\n    let parsed: any;\\n    try { parsed = JSON.parse(raw); } catch { return { ok: false }; }\\n    if (!parsed || typeof parsed !== \\\"object\\\" || Array.isArray(parsed)) return { ok: false };\\n    const savedAt = parsed.savedAt;\\n    if (!isFiniteNumber(savedAt)) return { ok: false };\\n    const snapshot = parsed.snapshot;\\n    if (!snapshot || typeof snapshot !== \\\"object\\\" || Array.isArray(snapshot)) return { ok: false };\\n    if (snapshot.version !== 1) return { ok: false };\\n    if (!Array.isArray(snapshot.bodies)) return { ok: false };\\n    const bodies = snapshot.bodies as any[];\\n    const valid = bodies.filter((b) => this.isValidBody(b));\\n    const partial = valid.length !== bodies.length;\\n    return { ok: true, snapshot: { version: 1, bodies: valid }, savedAt, partial };\\n  }\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  private canRestoreText(raw: string): boolean {\", \"new\": \"  // Take over what another window saved, when it is newer than anything this\\n  // store has saved or adopted. Bodies only this window knows stay as they are.\\n  adopt(text: string | null): boolean {\\n    const read = this.parseText(text);\\n    if (!read.ok) return false;\\n    const savedAt = read.savedAt!;\\n    if (!(savedAt > this.lastSave)) return false;\\n    const incoming = read.snapshot!;\\n    const known = new Set(incoming.bodies.map((b) => b.id));\\n    const mine = this.engine.list().filter((b) => !known.has(b.id));\\n    const merged: MotionSnapshot = { version: 1, bodies: [...incoming.bodies, ...mine] };\\n    const applied = this.applySnapshot(merged);\\n    if (!applied.ok) return false;\\n    this.lastSave = savedAt;\\n    this.restoredAt = null;\\n    const gap = this.now() - savedAt;\\n    if (gap > 0) this.advance(gap);\\n    this.notify();\\n    return true;\\n  }\\n\\n  private adoptNewerFromStorage(): boolean {\\n    if (!this.storage) return false;\\n    let raw: string | null = null;\\n    try { raw = this.storage.getItem(MOTION_KEY); } catch { return false; }\\n    return this.adopt(raw);\\n  }\\n\\n  private canRestoreText(raw: string): boolean {\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  private maybeSave(nowMs: number) {\\n    if (nowMs - this.lastSave >= SAVE_INTERVAL_MS) this.save();\\n  }"
+     }
+    ],
+    "did": [
+     "WRITE tests/motion-sync.test.ts: refused (it uses globalThis lookups, storage, which this challenge does not allow), nothing saved",
+     "changed src/core/cosmos/motion/MotionStore.ts (314 lines)",
+     "changed src/core/cosmos/motion/MotionStore.ts (342 lines)",
+     "an action: refused (the arguments of replace were not valid JSON, probably cut off: make it shorter), nothing saved",
+     "checked: Typecheck failed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "WRITE tests/motion-sync.test.ts: it uses globalThis lookups, storage, which this challenge does not allow\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 314 lines\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 342 lines\nan action: the arguments of replace were not valid JSON, probably cut off: make it shorter\nThe checks ran on the saved files:\nTypecheck: FAILED: 1 errors\nsrc/core/cosmos/motion/MotionStore.ts(128,11): error TS6133: 'adoptNewerFromStorage' is declared but its value is never read.\n  123       if (gap > 0) this.advance(gap);\n  124       this.notify();\n  125       return true;\n  126     }\n  127   \n  128 >   private adoptNewerFromStorage(): boolean {\n  129       if (!this.storage) return false;\n  130       let raw: string | null = null;\nHer own tests: FAILED: Write your own test file too: tests/motion-sync.test.ts\nAcceptance: FAILED: 2 passed, 3 failed\nFAILED: a command in one window arrives in the other, at the right place\n  error: 'after 3 s: expected 30, got 51'\n  expected: true\n  actual: false\nFAILED: commands to different bodies in two windows both live\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    [\n    'core',\n    +     'still'\n    -     'drift'\n    ],\n    [\n    'zodiac',\n    'drift'\n    ]\n  expected:\n    0:\n    0: 'core'\n    1: 'drift'\n    1:\n    0: 'zodiac'\n    1: 'drift'\n  actual:\n    0:\n    0: 'core'\n    1: 'still'\n    1:\n    0: 'zodiac'\n    1: 'drift'\nFAILED: the regular save adopts newer work instead of undoing it\n  error: |-\n    Expected values to be strictly equal:\n    'still' !== 'drift'\n  expected: 'drift'\n  actual: 'still'\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798519680105,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798519861418,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798519977057,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied with a body that is not JSON."
+   },
+   {
+    "at": 1798520057152,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798520455712,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798520467093,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798520682686,
+    "phase": "build",
+    "turn": 4,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 20646,
+    "prompt": 8455,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"right place|after 3 s|adopt\", \"path\": \"tests\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"adopt|storage\", \"path\": \"src/core/cosmos/motion\"}"
+     }
+    ],
+    "did": [
+     "searched \"right place|after 3 s|adopt\" in tests",
+     "searched \"adopt|storage\" in src/core/cosmos/motion"
+    ],
+    "result": "SEARCH right place|after 3 s|adopt in tests: 51 lines in 21 files\ntests/personality-voice.test.ts\n  45: test(\"linguistic profile: seeds her authored signature as adopted, learned expressions as candidates\", async () => {\n  51: assert.ok(authored.every((item) => item.adopted), \"authored expressions are hers from the start\");\n  56: assert.equal(learned!.adopted, false, \"a learned expression is NOT hers to use yet\");\n  60: test(\"linguistic profile: drift protection — one conversation cannot adopt an expression\", async () => {\ntests/memory-cloud-erasure.test.ts\n  255: test(\"F: server tombstones are adopted before hydration merges\", async () => {\n  343: test(\"I: adopting a remote tombstone twice is idempotent\", async () => {\n  345: const first = ledger.adoptRemote([\"remote-1\", \"remote-2\"]);\n  346: const second = ledger.adoptRemote([\"remote-2\", \"remote-3\"]);\ntests/forge-pipeline.test.ts\n  368: test(\"image-to-image views are generated, reviewed, adopted as marked references, and never become identity\", async () => {\n  397: const adopted = forge.adoptView(planned.job.id, 0, { id: \"gen_side\", view: \"left side, full body, hood down\" });\n  398: assert.deepEqual(adopted.generatedFrom, { jobId: planned.job.id, meshyTaskId: done.meshyTaskId, index: 0 });\n  400: assert.throws(() => forge.adoptView(planned.job.id, 7, { id: \"nope\", view: \"x\" }), /no image 7/);\ntests/foundry.test.ts\n  48: assert.equal(audit.violations.length, 0, `no adopted engine may be restricted, gated or copyleft: ${audit.violations.join(\"; \")}`)\n  73: test(\"the brief names adopted, optional and refused engines\", () => {\n  75: assert.ok(brief.adopted.length >= 2);\ntests/bare-secret-aliases.test.ts\n  76: test(\"the base name must still match exactly: a different secret is never adopted\", () => {\n  122: assert.equal(env.has(\"GITHUB_TOKEN\"), false, \"the ambient git token is never adopted\");\ntests/part17-voice-proof.test.ts\n  170: const correction = voiceCorrection(\"no adopted move from her list appears in this reply\", [\"fair\", \"huh\"]);\n  246: test(\"voice check rejects the weak opener, a terse overrun and a missing adopted move\", () => {\ntests/personality-voice-2_1.test.ts\n  318: const used = profile.noteAdoptedUse(\"Right, so the real problem is the cache.\");\n  389: assert.match(resolver, /noteAdoptedUse\\(/);\ntests/agent-personality-h1-21.test.ts\n  251: assert.match(handOff.task, /Do not adopt/);\ntests/agent-personality-h1-21a.test.ts\n  474: `As Marketing Strategist, in situation ${index} I would open with the client's concrete detail before any tactic, and I would not \ntests/continuity-sync.test.ts\n  269: test(\"a hydrated cloud record is adopted on \nSEARCH adopt|storage in src/core/cosmos/motion: 32 lines in 2 files\nsrc/core/cosmos/motion/MotionStore.ts\n  26: private storage: KeyValue | null;\n  33: constructor({ storage, now }: { storage: KeyValue | null; now: () => number }) {\n  34: this.storage = storage;\n  37: this.restoreFromStorage();\nsrc/core/cosmos/motion/follow.ts\n  30: let storage: KeyValue | null = null;\n  39: if (!storage) return;\n  41: storage.setItem(FOLLOW_KEY, JSON.stringify({ id: followed, distance: wanted }));\n  88: storage = next ?? null;"
+   },
+   {
+    "at": 1798520684007,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798520763670,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798521025726,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798521220031,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798521231950,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798521591114,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798521818432,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798521984006,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 26860,
+    "prompt": 11186,
+    "reply": "I'll fix the store: make `adopt` advance only the incoming bodies, wire `adoptNewerFromStorage` into `maybeSave` and the command paths, and add the storage listener.",
+    "toolCalls": [
+     {
+      "name": "edit_lines",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"from\": 109, \"to\": 133, \"content\": \"  adopt(text: string | null): boolean {\\n    const read = this.parseText(text);\\n    if (!read.ok) return false;\\n    const savedAt = read.savedAt!;\\n    if (!(savedAt > this.lastSave)) return false;\\n    const incoming = read.snapshot!;\\n    const known = new Set(incoming.bodies.map((b) => b.id));\\n    let mine = this.engine.list().filter((b) => !known.has(b.id));\\n    const nowMs = this.now();\\n    // bodies only this window knows keep moving on their own clock\\n    const mineGap = this.lastTick === null ? 0 : nowMs - this.lastTick;\\n    if (mine.length > 0 && mineGap > 0) {\\n      const kept = this.applySnapshot({ version: 1, bodies: mine });\\n      if (kept.ok) {\\n        this.advance(mineGap);\\n        mine = this.engine.list();\\n      }\\n    }\\n    const applied = this.applySnapshot(incoming);\\n    if (!applied.ok) return false;\\n    const gap = nowMs - savedAt;\\n    if (gap > 0) this.advance(gap);\\n    const advanced = this.engine.list();\\n    const merged: MotionSnapshot = { version: 1, bodies: [...advanced, ...mine] };\\n    const final = this.applySnapshot(merged);\\n    if (!final.ok) return false;\\n    this.lastSave = savedAt;\\n    this.restoredAt = null;\\n    this.lastTick = nowMs;\\n    this.notify();\\n    return true;\\n  }\\n\"}"
+     }
+    ],
+    "did": [
+     "changed src/core/cosmos/motion/MotionStore.ts (349 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "LINES src/core/cosmos/motion/MotionStore.ts: saved, 349 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/motion-sync.test.ts\nAcceptance: FAILED: 3 passed, 2 failed\nFAILED: commands to different bodies in two windows both live\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    [\n    'core',\n    +     'still'\n    -     'drift'\n    ],\n    [\n    'zodiac',\n    'drift'\n    ]\n  expected:\n    0:\n    0: 'core'\n    1: 'drift'\n    1:\n    0: 'zodiac'\n    1: 'drift'\n  actual:\n    0:\n    0: 'core'\n    1: 'still'\n    1:\n    0: 'zodiac'\n    1: 'drift'\nFAILED: the regular save adopts newer work instead of undoing it\n  error: |-\n    Expected values to be strictly equal:\n    'still' !== 'drift'\n  expected: 'drift'\n  actual: 'still'\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798522134939,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 24528,
+    "prompt": 13298,
+    "reply": "I'll fix the two failing acceptance tests: commands must adopt newer storage first, and the regular save must adopt instead of overwriting.",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  private canRestoreText(raw: string): boolean {\", \"new\": \"  // Read what is stored now and take it over when it is newer than us.\\n  private adoptNewerFromStorage(): boolean {\\n    if (!this.storage) return false;\\n    let raw: string | null = null;\\n    try { raw = this.storage.getItem(MOTION_KEY); } catch { return false; }\\n    return this.adopt(raw);\\n  }\\n\\n  private canRestoreText(raw: string): boolean {\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  private maybeSave(nowMs: number) {\\n    if (nowMs - this.lastSave >= SAVE_INTERVAL_MS) this.save();\\n  }\\n\\n  command(id: string, cmd: MotionCommand): { ok: boolean; reason: string } {\\n    const res = this.engine.command(id, cmd);\", \"new\": \"  private maybeSave(nowMs: number) {\\n    if (nowMs - this.lastSave < SAVE_INTERVAL_MS) return;\\n    // never overwrite newer work from another window: adopt it instead\\n    if (this.adoptNewerFromStorage()) return;\\n    this.save();\\n  }\\n\\n  command(id: string, cmd: MotionCommand): { ok: boolean; reason: string } {\\n    this.adoptNewerFromStorage();\\n    const res = this.engine.command(id, cmd);\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  pause(id: string): { ok: boolean; reason: string } {\\n    const res = this.engine.pause(id);\", \"new\": \"  pause(id: string): { ok: boolean; reason: string } {\\n    this.adoptNewerFromStorage();\\n    const res = this.engine.pause(id);\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  resume(id: string): { ok: boolean; reason: string } {\\n    const res = this.engine.resume(id);\", \"new\": \"  resume(id: string): { ok: boolean; reason: string } {\\n    this.adoptNewerFromStorage();\\n    const res = this.engine.resume(id);\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  setTimeScale(id: string, scale: number): { ok: boolean; reason: string } {\\n    const res = this.engine.setTimeScale(id, scale);\", \"new\": \"  setTimeScale(id: string, scale: number): { ok: boolean; reason: string } {\\n    this.adoptNewerFromStorage();\\n    const res = this.engine.setTimeScale(id, scale);\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"  setSpin(id: string, spin: { axis: Vec3; rate: number }): { ok: boolean; reason: string } {\\n    const res = this.engine.setSpin(id, spin);\", \"new\": \"  setSpin(id: string, spin: { axis: Vec3; rate: number }): { ok: boolean; reason: string } {\\n    this.adoptNewerFromStorage();\\n    const res = this.engine.setSpin(id, spin);\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"old\": \"    shared = new MotionStore({ storage, now: () => Date.now() });\\n  }\\n  return shared;\", \"new\": \"    shared = new MotionStore({ storage, now: () => Date.now() });\\n    try {\\n      if (typeof window !== \\\"undefined\\\" && typeof window.addEventListener === \\\"function\\\") {\\n        window.addEventListener(\\\"storage\\\", (event: any) => {\\n          if (event && event.key === MOTION_KEY) shared!.adopt(event.newValue ?? null);\\n        });\\n      }\\n    } catch {\\n      // no storage events here; the store still works on its own\\n    }\\n  }\\n  return shared;\"}"
+     }
+    ],
+    "did": [
+     "changed src/core/cosmos/motion/MotionStore.ts (357 lines)",
+     "changed src/core/cosmos/motion/MotionStore.ts (361 lines)",
+     "changed src/core/cosmos/motion/MotionStore.ts (362 lines)",
+     "changed src/core/cosmos/motion/MotionStore.ts (363 lines)",
+     "changed src/core/cosmos/motion/MotionStore.ts (364 lines)",
+     "changed src/core/cosmos/motion/MotionStore.ts (365 lines)",
+     "changed src/core/cosmos/motion/MotionStore.ts (374 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "REPLACE src/core/cosmos/motion/MotionStore.ts: saved, 357 lines\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 361 lines\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 362 lines\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 363 lines\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 364 lines\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 365 lines\nREPLACE src/core/cosmos/motion/MotionStore.ts: saved, 374 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/motion-sync.test.ts\nAcceptance: passed"
+   },
+   {
+    "at": 1798522135737,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798522281941,
+    "phase": "build",
+    "turn": 7,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 21362,
+    "prompt": 13300,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/motion-sync.test.ts\", \"content\": \"import { test } from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport { MotionStore, MOTION_KEY } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\nimport type { KeyValue } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\n\\nfunction mem(): KeyValue {\\n  const map = new Map<string, string>();\\n  return {\\n    getItem: (k) => (map.has(k) ? map.get(k)! : null),\\n    setItem: (k, v) => { map.set(k, v); },\\n  };\\n}\\n\\n// Two windows: one storage, one clock.\\nfunction twoWindows() {\\n  const storage = mem();\\n  const clock = { t: 0 };\\n  const now = () => clock.t;\\n  const a = new MotionStore({ storage, now });\\n  const b = new MotionStore({ storage, now });\\n  return { storage, clock, a, b };\\n}\\n\\ntest(\\\"adopt takes over a newer save from the other window\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  clock.t = 2000;\\n  const text = storage.getItem(MOTION_KEY)!;\\n  assert.equal(b.adopt(text), true);\\n  const body = b.engine.get(\\\"x\\\")!;\\n  assert.equal(body.mode, \\\"drift\\\");\\n  // moved forward from savedAt (1000) to now (2000): 10 units\\n  assert.ok(body.position.x > 5, `expected the body to have moved, got ${body.position.x}`);\\n});\\n\\ntest(\\\"adopt refuses text that is not newer than the last save or adoption\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  const text = storage.getItem(MOTION_KEY)!;\\n  clock.t = 2000;\\n  assert.equal(b.adopt(text), true);\\n  // the same text again is not newer than the adoption we just made\\n  assert.equal(b.adopt(text), false);\\n  // and an older save is refused too\\n  clock.t = 500;\\n  a.save();\\n  const older = storage.getItem(MOTION_KEY)!;\\n  clock.t = 3000;\\n  assert.equal(b.adopt(older), false);\\n});\\n\\ntest(\\\"adopt refuses unreadable text and changes nothing\\\", () => {\\n  const { clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 3, y: 4, z: 5 });\\n  b.body(\\\"x\\\", { x: 3, y: 4, z: 5 });\\n  clock.t = 1000;\\n  assert.equal(b.adopt(null), false);\\n  assert.equal(b.adopt(\\\"\\\"), false);\\n  assert.equal(b.adopt(\\\"{\\\"), false);\\n  assert.equal(b.adopt(\\\"not json at all\\\"), false);\\n  assert.equal(b.adopt(JSON.stringify({ savedAt: 5000 })), false);\\n  assert.equal(b.adopt(JSON.stringify({ savedAt: 5000, snapshot: { version: 2, bodies: [] } })), false);\\n  assert.deepEqual(b.engine.get(\\\"x\\\")!.home, { x: 3, y: 4, z: 5 });\\n});\\n\\ntest(\\\"adopt does not save again\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  const text = storage.getItem(MOTION_KEY)!;\\n  clock.t = 2000;\\n  assert.equal(b.adopt(text), true);\\n  assert.equal(storage.getItem(MOTION_KEY), text);\\n});\\n\\ntest(\\\"adopt keeps bodies only this window knows\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"mine\\\", { x: 7, y: 8, z: 9 });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  const text = storage.getItem(MOTION_KEY)!;\\n  clock.t = 2000;\\n  assert.equal(b.adopt(text), true);\\n  const mine = b.engine.get(\\\"mine\\\");\\n  assert.ok(mine, \\\"the body only this window knows must stay\\\");\\n  assert.deepEqual(mine!.home, { x: 7, y: 8, z: 9 });\\n  assert.equal(b.engine.get(\\\"x\\\")!.mode, \\\"drift\\\");\\n});\\n\\ntest(\\\"adopt tells the subscribers\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  let calls = 0;\\n  b.subscribe(() => { calls++; });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  const text = storage.getItem(MOTION_KEY)!;\\n  clock.t = 2000;\\n  assert.equal(b.adopt(text), true);\\n  assert.equal(calls, 1);\\n  // a refused adoption tells nobody\\n  assert.equal(b.adopt(text), false);\\n  assert.equal(calls, 1);\\n});\\n\\ntest(\\\"the regular save adopts newer work instead of overwriting it\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  const text = storage.getItem(MOTION_KEY)!;\\n  clock.t = 2000;\\n  b.tick(2000); // first tick only sets the clock\\n  clock.t = 7000;\\n  b.tick(7000); // five seconds later: the regular save would fire\\n  assert.equal(storage.getItem(MOTION_KEY), text, \\\"the newer save must not be overwritten\\\");\\n  assert.equal(b.engine.get(\\\"x\\\")!.mode, \\\"drift\\\");\\n});\\n\\ntest(\\\"a command adopts newer work first, so it never undoes the other window\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  a.body(\\\"y\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"y\\\", { x: 0, y: 0, z: 0 });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  clock.t = 2000;\\n  const res = b.command(\\\"y\\\", { mode: \\\"still\\\" });\\n  assert.equal(res.ok, true);\\n  const saved = JSON.parse(storage.getItem(MOTION_KEY)!);\\n  const byId = new Map<string, any>(saved.snapshot.bodies.map((body: any) => [body.id, body]));\\n  assert.equal(byId.get(\\\"x\\\").mode, \\\"drift\\\", \\\"the other window's command must survive\\\");\\n  assert.ok(byId.get(\\\"y\\\"), \\\"this window's body must be saved too\\\");\\n  assert.equal(saved.savedAt, 2000);\\n});\\n\\ntest(\\\"pause, resume, setTimeScale and setSpin adopt newer work first\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  for (const id of [\\\"x\\\", \\\"y\\\"]) {\\n    a.body(id, { x: 0, y: 0, z: 0 });\\n    b.body(id, { x: 0, y: 0, z: 0 });\\n  }\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  clock.t = 2000;\\n  assert.equal(b.pause(\\\"y\\\").ok, true);\\n  let saved = JSON.parse(storage.getItem(MOTION_KEY)!);\\n  let x = saved.snapshot.bodies.find((body: any) => body.id === \\\"x\\\");\\n  assert.equal(x.mode, \\\"drift\\\");\\n\\n  clock.t = 3000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 0, y: 1, z: 0 }, speed: 20 });\\n  clock.t = 4000;\\n  assert.equal(b.resume(\\\"y\\\").ok, true);\\n  saved = JSON.parse(storage.getItem(MOTION_KEY)!);\\n  x = saved.snapshot.bodies.find((body: any) => body.id === \\\"x\\\");\\n  assert.equal(x.command.direction.y, 1);\\n\\n  clock.t = 5000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 0, y: 0, z: 1 }, speed: 30 });\\n  clock.t = 6000;\\n  assert.equal(b.setTimeScale(\\\"y\\\", 2).ok, true);\\n  saved = JSON.parse(storage.getItem(MOTION_KEY)!);\\n  x = saved.snapshot.bodies.find((body: any) => body.id === \\\"x\\\");\\n  assert.equal(x.command.direction.z, 1);\\n\\n  clock.t = 7000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 1, z: 0 }, speed: 5 });\\n  clock.t = 8000;\\n  assert.equal(b.setSpin(\\\"y\\\", { axis: { x: 0, y: 1, z: 0 }, rate: 1 }).ok, true);\\n  saved = JSON.parse(storage.getItem(MOTION_KEY)!);\\n  x = saved.snapshot.bodies.find((body: any) => body.id === \\\"x\\\");\\n  assert.equal(x.command.direction.x, 1);\\n});\\n\\ntest(\\\"a journey adopted from the other window arrives where it would have\\\", () => {\\n  const { storage, clock, a, b } = twoWindows();\\n  a.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  b.body(\\\"x\\\", { x: 0, y: 0, z: 0 });\\n  clock.t = 1000;\\n  a.command(\\\"x\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  const text = storage.getItem(MOTION_KEY)!;\\n  clock.t = 4000;\\n  assert.equal(b.adopt(text), true);\\n  // 3 seconds of drift at 10 units/s\\n  assert.ok(Math.abs(b.engine.get(\\\"x\\\")!.position.x - 30) < 1e-6, `got ${b.engine.get(\\\"x\\\")!.position.x}`);\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote tests/motion-sync.test.ts (201 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "WRITE tests/motion-sync.test.ts: saved, 201 lines\nEvery check passes with these files. Look over what you built and what you noted once more, then call done."
    }
   ]
  }
