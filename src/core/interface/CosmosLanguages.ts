@@ -631,6 +631,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   video: { role: "canvas", implementation: "shared", exception: "Video frames are shown as recorded." },
   sketch: { role: "board", implementation: "shared", exception: "The drawing surface (Excalidraw) keeps its own canvas; toolbars and panels follow the language." },
   executive: { role: "board", implementation: "shared" },
+  "software-studio": { role: "studio", implementation: "shared", exception: "A project preview is that project's own page, shown as built." },
   agents: { role: "dashboard", implementation: "shared" },
   memory: { role: "list", implementation: "shared" },
   history: { role: "list", implementation: "shared" },

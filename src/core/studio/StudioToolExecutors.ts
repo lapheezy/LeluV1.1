@@ -458,6 +458,7 @@ export const studioToolExecutors: ToolExecutor[] = [
         projectId: project?.id ?? ref,
         action: str(args, "action"),
         reason: str(args, "reason"),
+        serverId: requested.approvalId,
       });
       return {
         ok: true,

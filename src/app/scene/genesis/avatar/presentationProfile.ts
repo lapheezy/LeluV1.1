@@ -26,7 +26,7 @@ import type { LeluFormChoice, LeluFramingChoice } from "../../../../core/avatar/
 export type PresenceContext = "home" | "chat" | "creative" | "engineering" | "browser" | "world" | "workspace" | "preview" | "other";
 
 const CREATIVE = new Set(["visualstudio", "creation", "sketch", "render", "video", "avatar", "creativity", "projects"]);
-const ENGINEERING = new Set(["engineering", "command", "evolution", "diagnostics", "logs", "development", "system", "device", "executive", "cognition", "reasoning"]);
+const ENGINEERING = new Set(["engineering", "command", "software-studio", "evolution", "diagnostics", "logs", "development", "system", "device", "executive", "cognition", "reasoning"]);
 const BROWSER = new Set(["browser", "research", "knowledge", "earth"]);
 
 /** Which interface a panel or window id belongs to. */

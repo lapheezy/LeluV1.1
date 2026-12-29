@@ -5,6 +5,8 @@
  * read again when its owner says it changed.
  */
 
+import StudioApprovals, { PROTECTED_ACTION_LABELS } from "../studio/StudioApprovals";
+import StudioLibrary from "../studio/StudioLibrary";
 import EngineeringCommandCenter from "../acquisition/EngineeringCommandCenter";
 import ApprovalGate from "../agentic/ApprovalGate";
 import AgentEventBus from "../agent/AgentEvents";
@@ -138,8 +140,12 @@ function government(): GovernmentEvidence {
 
 /** What a seat of the board is holding until the person decides. */
 function heldByTheBoard(): WorkEvidence[] {
-  // Studio approvals are left out: no window shows them for a decision yet, and she offers no door that is not there.
   const out: WorkEvidence[] = [];
+  for (const a of StudioApprovals.getInstance().list()) {
+    if (a.status !== "pending") continue;
+    const on = StudioLibrary.getInstance().get(a.projectId)?.name ?? a.projectId;
+    out.push({ id: a.id, kind: "approval", goal: `${PROTECTED_ACTION_LABELS[a.action]}: ${on}`, state: "needs-approval", requestedByUser: true, at: a.requestedAt, by: seat("engineering"), panel: "software-studio" });
+  }
   const prepared = EngineeringCommandCenter.getInstance().getPending();
   if (prepared) out.push({ id: prepared.id, kind: "approval", goal: prepared.objective, state: "needs-approval", requestedByUser: true, at: prepared.preparedAt, by: seat("engineering"), panel: "command" });
   return out;
@@ -202,7 +208,7 @@ export function connectPresenceSources(core: PresenceCore): () => void {
     core.connect("government", {
       read: () => ({ work: heldByTheBoard(), whole: { government: government() } }),
       subscribe: (changed) => {
-        const stops = [AutonomyGate.getInstance().subscribe(changed), ImprovementQueue.getInstance().subscribe(changed), watchHeld(changed)];
+        const stops = [AutonomyGate.getInstance().subscribe(changed), ImprovementQueue.getInstance().subscribe(changed), StudioApprovals.getInstance().subscribe(changed), watchHeld(changed)];
         return () => { for (const stop of stops) stop(); };
       },
     }),

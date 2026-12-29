@@ -131,6 +131,7 @@ const MotionPanel = lazy(() => import("./cosmos/MotionPanel"));
 const SecurityCenterPanel = lazy(() => import("./integration/SecurityCenterPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisEngineeringCommandPanel = lazy(() => import("./GenesisEngineeringCommandPanel"));
+const GenesisStudioPanel = lazy(() => import("./GenesisStudioPanel"));
 
 /**
  * ONE module set — the same instances the dock, palette, chat commands
@@ -176,6 +177,7 @@ const MODULE_RENDERERS: ModuleRenderers = {
   observatory: ({ onClose }) => <ObservatoryPanel onClose={onClose} />,
   motion: ({ onClose }) => <MotionPanel onClose={onClose} />,
   command: ({ onClose }) => <GenesisEngineeringCommandPanel onClose={onClose} />,
+  "software-studio": ({ onClose }) => <GenesisStudioPanel onClose={onClose} />,
 };
 
 /** Every module that can be a window — what LÉLU's interface tools can see and arrange. */

@@ -221,7 +221,10 @@ export type GenesisPanel =
   | "motion"
   // Engineering workforce command center — acquisitions, executive,
   // executor workbench, capability marketplace and creator studio.
-  | "command";
+  | "command"
+  // Software Studio — websites, apps and games LÉLU builds, and the one
+  // place a person decides the protected actions she asks for.
+  | "software-studio";
 
 
 /**

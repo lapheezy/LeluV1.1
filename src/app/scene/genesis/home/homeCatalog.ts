@@ -37,6 +37,7 @@ export const APPS: HomeApp[] = [
   { id: "avatar", label: "Avatar", hint: "Her look and presence", icon: "UserRound", group: "creativity" },
   { id: "engineering", label: "Code", hint: "Engineering workspace", icon: "Code2", group: "development" },
   { id: "command", label: "Engineering Command", hint: "Acquisitions, workforce and capabilities", icon: "Workflow", group: "development" },
+  { id: "software-studio", label: "Software Studio", hint: "What she builds, and what needs your yes", icon: "Code2", group: "development" },
   { id: "evolution", label: "Self Development", hint: "What she is improving", icon: "Sparkles", group: "development" },
   { id: "cognitive-trace", label: "Trace", hint: "Her reasoning, step by step", icon: "Activity", group: "development" },
   { id: "diagnostics", label: "Engines", hint: "Runtime engines", icon: "Gauge", group: "development" },

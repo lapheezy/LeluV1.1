@@ -96,6 +96,7 @@ export default function GenesisStudioPanel({ onClose }: { onClose: () => void })
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<Array<Record<string, unknown>>>([]);
   const [approvalList, setApprovalList] = useState<Array<Record<string, unknown>>>([]);
   const [reason, setReason] = useState("Publish the built output to the production host.");
   const [tick, setTick] = useState(0);
@@ -163,6 +164,26 @@ export default function GenesisStudioPanel({ onClose }: { onClose: () => void })
     setOpenPath(null);
     setPreviewUrl(selected.previewUrl);
   }, [selectedId, loadDir, selected?.slug]);
+
+  // Everything waiting for a person, whichever project it belongs to. The
+  // server is asked, because it holds the authority and survives a reload.
+  const slugs = projects.map((project) => project.slug).join("|");
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const lists = await Promise.all(slugs.split("|").filter(Boolean).map((slug) => runtime.approvals(slug).catch(() => [])));
+      if (!cancelled) setWaiting(lists.flat().filter((approval) => approval.status === "pending"));
+    };
+    void load();
+    const stop = approvals.subscribe(() => void load());
+    // A request lapses by the clock, so an old button must not linger.
+    const timer = setInterval(() => void load(), 15_000);
+    return () => {
+      cancelled = true;
+      stop();
+      clearInterval(timer);
+    };
+  }, [slugs, runtime, approvals, tick]);
 
   useEffect(() => {
     if (!selected || tab !== "deploy") return;
@@ -382,20 +403,19 @@ export default function GenesisStudioPanel({ onClose }: { onClose: () => void })
     setApprovalList(await runtime.approvals(project.slug));
   }
 
-  async function decide(project: StudioProject, approvalId: string, decision: "approved" | "denied") {
+  async function decide(project: StudioProject, approval: Record<string, unknown>, decision: "approved" | "denied") {
+    const approvalId = String(approval.id);
     const result = await runtime.decideApproval({ approvalId, decision, decidedBy: identity() });
     if (!result.ok) {
       setMessage(result.error ?? "The decision was not recorded.");
       return;
     }
-    if (decision === "approved") {
-      const client = approvals.request({
-        projectId: project.id,
-        action: "production-deploy",
-        reason: "The owner approved publishing this project's build.",
-      });
-      approvals.decide(client.id, "approved", identity());
-    }
+    approvals.settle(
+      { id: approvalId, projectId: project.id, action: String(approval.action), reason: String(approval.reason ?? "") },
+      decision,
+      identity(),
+    );
+    setWaiting((list) => list.filter((item) => item.id !== approval.id));
     setApprovalList(await runtime.approvals(project.slug));
     setMessage(`Approval ${decision} as ${identity()}.`);
   }
@@ -453,6 +473,31 @@ export default function GenesisStudioPanel({ onClose }: { onClose: () => void })
       {busy ? <p style={{ fontSize: 11.5, color: "#67e8f9", margin: "0 0 8px" }}>{busy}</p> : null}
       {message ? (
         <p style={{ fontSize: 11.5, color: "#bae6fd", margin: "0 0 10px", overflowWrap: "anywhere" }}>{message}</p>
+      ) : null}
+
+      {waiting.length > 0 ? (
+        <section style={{ ...panel, borderColor: "rgba(251,191,36,0.5)", background: "rgba(251,191,36,0.08)" }} aria-label="Waiting for your decision" data-studio-waiting>
+          <span style={label}>Waiting for your decision</span>
+          {waiting.map((approval) => {
+            const project = projects.find((item) => item.slug === approval.slug);
+            if (!project) return null;
+            return (
+              <div key={String(approval.id)} data-studio-approval={String(approval.action)} style={{ margin: "8px 0 4px" }}>
+                <p style={{ fontSize: 13, margin: "0 0 3px" }}>
+                  <strong>{PROTECTED_ACTION_LABELS[approval.action as ProtectedAction] ?? String(approval.action)}</strong> · {project.name}
+                </p>
+                <p style={{ fontSize: 12, opacity: 0.78, margin: "0 0 8px", overflowWrap: "anywhere" }}>{String(approval.reason ?? "")}</p>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <button type="button" style={{ ...button(true), minHeight: 44, minWidth: 96 }} onClick={() => void decide(project, approval, "approved")}>Approve</button>
+                  <button type="button" style={{ ...button(), minHeight: 44, minWidth: 96 }} onClick={() => void decide(project, approval, "denied")}>Deny</button>
+                  <span style={{ fontSize: 11, opacity: 0.6 }}>
+                    Lapses at {new Date(Number(approval.expiresAt)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </section>
       ) : null}
 
       <div style={panel}>
@@ -699,10 +744,10 @@ export default function GenesisStudioPanel({ onClose }: { onClose: () => void })
                         <p style={{ fontSize: 10.5, opacity: 0.65, margin: "0 0 6px" }}>{String(approval.reason ?? "")}</p>
                         {status === "pending" ? (
                           <div style={{ display: "flex", gap: 6 }}>
-                            <button type="button" style={button(true)} onClick={() => void decide(selected, id, "approved")}>
+                            <button type="button" style={button(true)} onClick={() => void decide(selected, approval, "approved")}>
                               Approve as {identity()}
                             </button>
-                            <button type="button" style={button()} onClick={() => void decide(selected, id, "denied")}>
+                            <button type="button" style={button()} onClick={() => void decide(selected, approval, "denied")}>
                               Deny
                             </button>
                           </div>
