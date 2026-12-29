@@ -613,6 +613,7 @@ export interface WindowParticipation {
 
 export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   browser: { role: "browser", implementation: "dedicated", exception: "The embedded web page itself is another site's document; the language frames and navigates it but does not restyle it." },
+  "browser:*": { role: "browser", implementation: "dedicated", exception: "The embedded web page itself is another site's document; the language frames and navigates it but does not restyle it." },
   "neural-map": { role: "map", implementation: "dedicated" },
   settings: { role: "settings", implementation: "dedicated" },
   chat: { role: "conversation", implementation: "shared" },
