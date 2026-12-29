@@ -19,6 +19,7 @@
  * ==========================================================
  */
 
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -137,6 +138,8 @@ interface Desk {
   worse?: number;
   /** Something was written since that report. */
   touched?: boolean;
+  /** What a reviewer sent back, as one fingerprint: the very same files are not handed in a second time. */
+  returned?: string;
 }
 
 interface Ran {
@@ -231,6 +234,20 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   };
   const saveDesk = (id: string, attempt: number, phase: ChallengePhase, desk: Desk): void => writeFileSync(path.join(home(id, attempt), `desk-${phase}.json`), JSON.stringify(desk));
   const record = (id: string, attempt: number, entry: Record<string, unknown>): void => appendFileSync(path.join(home(id, attempt), "turns.ndjson"), `${JSON.stringify({ at: Date.now(), ...entry })}\n`);
+
+  /** Her files as they stand, in one short word that changes when any of them does. */
+  function fingerprint(spec: ChallengeSpec, attempt: number, files: readonly string[]): string {
+    const hash = createHash("sha256");
+    for (const f of [...files].sort()) {
+      const at = path.join(work(spec.id, attempt), f);
+      hash.update(`${f}\0${existsSync(at) ? readFileSync(at, "utf8") : "gone"}\0`);
+    }
+    return hash.digest("hex").slice(0, 16);
+  }
+
+  async function asReturned(spec: ChallengeSpec, attempt: number, desk: Desk): Promise<boolean> {
+    return !!desk.returned && desk.returned === fingerprint(spec, attempt, await changed(spec, attempt));
+  }
 
   async function changed(spec: ChallengeSpec, attempt: number): Promise<string[]> {
     const cwd = work(spec.id, attempt);
@@ -667,6 +684,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (action.kind === "done") {
       if (action.text.length < 40) return fail("DONE", "say what was made, or found, and why");
       if (phase !== "build") return { did: "finished", result: "", done: action.text };
+      if (await asReturned(spec, attempt, desk)) return { did: "said it was finished; these are the very files the reviewer sent back", result: "Not finished yet. Not one character differs from what the reviewer sent back, so their points are still open. Read the note again, take its first point and write that change now." };
       const checks = await gates(spec, attempt, signal, true);
       const bad = checks.filter((c) => !c.ok);
       desk.touched = false;
@@ -923,12 +941,13 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         const kept = await keepBest(spec, attempt, checks, desk.report);
         desk.last = `Files are here from the last attempt. They were checked just now: ${kept.was}. Repair them; do not start again from nothing.`;
         if (!desk.open.length) desk.open = files.map((f) => ({ path: f, from: 1, to: 400 })).slice(-3);
+        if (existsSync(path.join(home(spec.id, attempt), "review.md"))) desk.returned = fingerprint(spec, attempt, files);
         saveDesk(spec.id, attempt, phase, desk);
         record(spec.id, attempt, { phase, agent: ctx.agent, by: "checks", did: [`measured the carried files: ${kept.was}`], result: desk.report });
       }
       // With every check passed there is nothing left to ask: a call that only says "done" is a call less for the next challenge.
       const complete = async (said: string): Promise<string | null> => {
-        if (phase !== "build" || signal.aborted || !desk.report || desk.touched || /FAILED/.test(desk.report) || !spec.writes.every((w) => w.endsWith("/") || existsSync(path.join(work(spec.id, attempt), w)))) return null;
+        if (phase !== "build" || signal.aborted || !desk.report || desk.touched || /FAILED/.test(desk.report) || (await asReturned(spec, attempt, desk)) || !spec.writes.every((w) => w.endsWith("/") || existsSync(path.join(work(spec.id, attempt), w)))) return null;
         const bad = (await gates(spec, attempt, signal, true)).filter((c) => !c.ok);
         if (bad.length) desk.report = bad.map((c) => `${c.name}: FAILED: ${c.detail}`).join("\n").slice(0, 2600);
         return bad.length ? null : `${said.trim().slice(0, 600)}\nEvery check passes. Steps: ${desk.history.slice(-6).join(" ").slice(0, 700)}`.trim();
@@ -1008,7 +1027,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         } else if (desk.worse) results.push(`This is worse than your best version so far (${kept.was}). Repair it, or take it back with undo.`);
         else if (kept.worse) results.push("The work is half done, so faults are normal now. Go on with the part that is missing.");
       }
-      if (!finished && !answer.cut && !hasMoreInMind(did.join("; "), reviewed, desk.idle ?? 0) && (finished = await complete(answer.text))) did.push("finished; every check passed");
+      const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
+      // A change starts the count of idle turns anew: the first of several points is not the last.
+      if (!finished && !answer.cut && !hasMoreInMind(did.join("; "), reviewed, looked ? (desk.idle ?? 0) : 0) && (finished = await complete(answer.text))) did.push("finished; every check passed");
       if (answer.cut) if (!results.some((r) => r.startsWith("Your edit was cut off"))) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       // A small model that asks the same thing again will ask it for ever: another one takes the next turns.
@@ -1016,9 +1037,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         if (mayStandAside(answer.lane)) resting.set(answer.lane, Date.now() + 600_000);
         results.push("You did exactly this before and nothing has changed since, so the answer is the same. Do the next thing now, or finish.");
       }
-      const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
-      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.`);
+      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report && !/FAILED/.test(desk.report) && (await asReturned(spec, attempt, desk)) ? "The checks are green, but the reviewer's points are open. Take the first one and write its change now" : desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.`);
       desk.last = results.join("\n").slice(0, 3800);
       desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
       saveDesk(spec.id, attempt, phase, desk);
@@ -1051,9 +1071,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         const x = p as Record<string, unknown>;
         const id = text(x.id, 40).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
         const files = (Array.isArray(x.files) ? x.files : []).map((f) => text(f, 120)).filter((f) => mayWrite(["src/core/cosmos/", "src/app/scene/genesis/cosmos/", "tests/"], f)).slice(0, 6);
-        if (!id || !text(x.title, 120) || !text(x.objective, 1500) || !files.length) return [];
+        if (!id || !text(x.title, 120) || !text(x.objective, 4000) || !files.length) return [];
         const list = (v: unknown) => (Array.isArray(v) ? v.map((i) => text(i, 200)).filter(Boolean).slice(0, 6) : []);
-        return [{ id: `own-${id}`, level: 5, title: text(x.title, 120), kind: "code", objective: text(x.objective, 1500), initialState: text(x.now, 600), expectedOutcome: text(x.outcome, 600), capabilities: ["engineering.isolated"], constraints: list(x.constraints), needs: [], writes: files, startAt: files.slice(0, 3), regression: [], acceptance: null, visual: list(x.visual), budget: { turns: 30, minutes: 60, attempts: 2 }, setBy: by }];
+        return [{ id: `own-${id}`, level: 5, title: text(x.title, 120), kind: "code", objective: text(x.objective, 4000), initialState: text(x.now, 600), expectedOutcome: text(x.outcome, 600), capabilities: ["engineering.isolated"], constraints: list(x.constraints), needs: [], writes: files, startAt: files.slice(0, 3), regression: [], acceptance: null, visual: list(x.visual), budget: { turns: 30, minutes: 60, attempts: 2 }, setBy: by }];
       });
     },
 

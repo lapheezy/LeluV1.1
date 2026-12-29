@@ -436,3 +436,29 @@ test("she can see what a file looked like before her change", async () => {
   assert.match((await turn()).did.join(" "), /compared src\/add.ts with the original/);
   assert.match((await turn()).did.join(" "), /COMPARE src\/old.ts: refused/, "only the files of the challenge");
 });
+
+test("the very files a reviewer sent back are not handed in a second time", async () => {
+  const root = project();
+  const dir = path.join(root, "..", `${path.basename(root)}-g`);
+  made.push(dir);
+  const files = (zero: string) => `@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a + b;\n@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds", () => assert.equal(add(2, 3), 5));\n${zero}`;
+  const done = "@@DONE Everything the reviewer asked for is in the files now.";
+  let answers = [files(""), done];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => answers.shift() ?? "@@READ src/add.ts" });
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 6 };
+  const signal = new AbortController().signal;
+  const turn = (attempt: number) => port.turn(SPEC, attempt, "build", ctx, signal);
+  await port.open(SPEC, 1, "");
+  while (answers.length && !(await turn(1)).finished);
+  await port.open(SPEC, 2, "Also test zero.");
+  answers = [done, "@@READ src/add.ts", "@@READ src/add.ts", "@@READ src/add.ts", "@@READ src/add.ts"];
+  const first = await turn(2);
+  assert.equal(first.finished, null);
+  assert.match(first.did.join(), /sent back/);
+  for (let i = 0; i < 4; i++) assert.equal((await turn(2)).finished, null, "looking alone does not end it either");
+  answers = [files('test("zero", () => assert.equal(add(0, 0), 0));\n'), done];
+  let end: string | null = null;
+  assert.equal((await turn(2)).finished, null, "the first change is not the last after much reading");
+  end = (await turn(2)).finished;
+  assert.match(end ?? "", /asked for/, "with a change it ends as always");
+});
