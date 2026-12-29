@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet, hasMoreInMind, lineWeight, lookedBefore, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, hasMoreInMind, lineWeight, originalLines, lookedBefore, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -418,4 +418,21 @@ test("green checks do not cut her off while she has more in mind", async () => {
   assert.match((await port.turn(SPEC, 1, "build", ctx, signal)).finished ?? "", /Negatives/);  // Returned with notes: the same files, all green, are not handed in again without a turn of hers.
   await port.open(SPEC, 2, "Also test zero.");
   assert.equal((await port.turn(SPEC, 2, "build", ctx, signal)).did.join().includes("finished; every check passed"), false);
+});
+
+test("she can see what a file looked like before her change", async () => {
+  const diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -2 +2 @@ class A\n-const MAX = 600;\n+const MAX = 60;\n@@ -9,0 +10,2 @@\n+new one\n+new two\n";
+  assert.equal(originalLines(diff), "line 2:\n-const MAX = 600;\n+const MAX = 60;");
+  assert.deepEqual(actionFromCall("compare", '{"path":"src/a.ts"}'), { kind: "compare", path: "src/a.ts" });
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const call = (name: string, args: object) => [{ name, arguments: JSON.stringify(args) }];
+  const steps = [call("read", { path: "src/old.ts" }), call("compare", { path: "src/add.ts" }), call("compare", { path: "src/old.ts" })];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => steps[turn] });
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  assert.match((await turn()).did.join(" "), /compared src\/add.ts with the original/);
+  assert.match((await turn()).did.join(" "), /COMPARE src\/old.ts: refused/, "only the files of the challenge");
 });

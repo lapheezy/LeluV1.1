@@ -53,6 +53,20 @@ export const lineWeight = (line: string, pattern: string): number => {
   return new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}\\s*[:=(]`, "i").test(line) ? 2 : new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}(?![\\w$-])`, "i").test(line) ? 1 : 0;
 };
 
+/** What a change took away: every original line that is gone or different, and short replacements beside it. Plain additions are left out. */
+export const originalLines = (diff: string): string =>
+  diff
+    .split(/^@@ /m)
+    .slice(1)
+    .flatMap((hunk) => {
+      const at = /\+(\d+)/.exec(hunk)?.[1] ?? "?";
+      const body = hunk.split("\n").slice(1);
+      const gone = body.filter((l) => l.startsWith("-"));
+      const now = body.filter((l) => l.startsWith("+"));
+      return gone.length ? [`line ${at}:`, ...gone, ...(now.length <= gone.length + 2 ? now : [`+ (${now.length} new lines)`])] : [];
+    })
+    .join("\n");
+
 /** Green checks alone do not end her work: a reviewer's points need her own "done" (or three turns without a change), and so does a note she just made. */
 export const hasMoreInMind = (did: string, reviewed: boolean, idle: number): boolean =>
   reviewed ? idle < 3 : /(^|; |\d+\. )(changed|wrote|added to) /.test(did) && did.includes("made a note");
@@ -615,6 +629,13 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (action.kind === "search") {
       if (!/^(src|tests)(\/|$)/.test(action.path) || action.path.includes("..")) return fail(`SEARCH in ${action.path}`, "only src and tests can be searched");
       return { did: `searched "${action.pattern}" in ${action.path}`, result: `SEARCH ${action.pattern} in ${action.path}: ${searchIn(cwd, action.pattern, action.path).slice(0, 2600)}` };
+    }
+    if (action.kind === "compare") {
+      if (!mayWrite(spec.writes, action.path)) return fail(`COMPARE ${action.path}`, `only the files of this challenge change: ${spec.writes.join(", ")}`);
+      if (!(await original(spec, attempt, action.path))) return { did: `compared ${action.path} with the original`, result: `COMPARE ${action.path}: the file is new, there was no original` };
+      const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
+      const text = originalLines(await git(cwd, "diff", "-U0", "--no-color", base, "--", action.path));
+      return { did: `compared ${action.path} with the original`, result: `COMPARE ${action.path}: ${text ? `- is the original, + is what stands there now\n${text}` : "nothing is changed"}`.slice(0, 2800) };
     }
     if (action.kind === "read") {
       const full = path.join(cwd, action.path);
