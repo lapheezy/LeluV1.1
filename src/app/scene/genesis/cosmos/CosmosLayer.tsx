@@ -41,6 +41,7 @@ import {
 import SolarSystem from "./SolarSystem";
 import NeighbourSystems from "./NeighbourSystems";
 import MotionBody from "./MotionBody";
+import MotionTrail from "./MotionTrail";
 import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
@@ -849,6 +850,11 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         <SolarSystem />
       </MotionBody>
       <NeighbourSystems />
+
+      {/* ─── MOTION TRAILS ─── */}
+      <MotionTrail id="core" />
+      <MotionTrail id="solar-system" />
+      <MotionTrail id="zodiac" />
 
       {/* ─── NAVIGABLE MAP ─── */}
       {/* Rooms, agent/project planets and the records placed in the room
