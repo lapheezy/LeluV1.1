@@ -39,7 +39,7 @@
   "budget": {
     "turns": 43,
     "minutes": 90,
-    "attempts": 6
+    "attempts": 7
   },
   "setBy": "Claude",
   "priority": 3

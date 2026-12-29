@@ -401,10 +401,11 @@ test("a test that passes without her change does not finish the work", async () 
 });
 
 test("green checks do not cut her off while she has more in mind", async () => {
-  assert.equal(hasMoreInMind("3. changed src/a.ts (9 lines); made a note", false), true);
-  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", true), true, "a reviewer's points are open");
-  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", false), false);
-  assert.equal(hasMoreInMind("4. read src/a.ts", true), false, "a turn without a change ends it");
+  assert.equal(hasMoreInMind("3. changed src/a.ts (9 lines); made a note", false, 0), true);
+  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", false, 0), false);
+  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", true, 0), true, "a reviewer's points are open");
+  assert.equal(hasMoreInMind("4. read src/a.ts", true, 1), true, "reading up for the next step is not the end");
+  assert.equal(hasMoreInMind("6. read src/a.ts", true, 3), false, "but it does not go on for ever");
   const root = project();
   const dir = path.join(root, "..", `${path.basename(root)}-g`);
   made.push(dir);

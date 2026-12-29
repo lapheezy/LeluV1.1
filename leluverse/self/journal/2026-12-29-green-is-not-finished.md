@@ -17,5 +17,9 @@ Three of your tasks came in together.
 What went wrong was the workbench: it ended your turn as soon as every check was green. Now it leaves you a turn while a
 reviewer's points or your own note are open, and returned work is never handed in again untouched.
 
+The first repair was too narrow: a turn in which you only read still counted as the end, and `l3-trails` was closed a
+second time while you were reading up for its test. Now returned work is closed only by your own "done", or after three
+turns without a change.
+
 How to redo it: when everything is green, read your notes and the review once more. Call done when each point is dealt
 with.

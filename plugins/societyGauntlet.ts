@@ -53,9 +53,9 @@ export const lineWeight = (line: string, pattern: string): number => {
   return new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}\\s*[:=(]`, "i").test(line) ? 2 : new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}(?![\\w$-])`, "i").test(line) ? 1 : 0;
 };
 
-/** She changed something and has more in mind (a note of her own, or a reviewer's points): green checks alone do not end her work. */
-export const hasMoreInMind = (did: string, reviewed: boolean): boolean =>
-  /(^|; |\d+\. )(changed|wrote|added to) /.test(did) && (reviewed || did.includes("made a note"));
+/** Green checks alone do not end her work: a reviewer's points need her own "done" (or three turns without a change), and so does a note she just made. */
+export const hasMoreInMind = (did: string, reviewed: boolean, idle: number): boolean =>
+  reviewed ? idle < 3 : /(^|; |\d+\. )(changed|wrote|added to) /.test(did) && did.includes("made a note");
 
 /** True when the same look was already taken since the last change, not only in the turn before: two searches in turn are a circle too. */
 export const lookedBefore = (history: readonly string[], did: string, idle: number): boolean =>
@@ -914,7 +914,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       };
       const reviewed = existsSync(path.join(home(spec.id, attempt), "review.md"));
       // Work that came back with notes is not handed in again before she has had a turn on it.
-      const ready = (reviewed && !desk.turn) || hasMoreInMind(desk.history.at(-1) ?? "", reviewed) ? null : await complete("");
+      const ready = hasMoreInMind(desk.history.at(-1) ?? "", reviewed, desk.idle ?? 0) ? null : await complete("");
       if (ready) {
         record(spec.id, attempt, { phase, agent: ctx.agent, by: "checks", did: ["finished; every check passed"], result: "" });
         return { ok: true, by: "checks", calls: 0, tokens: 0, ms: Date.now() - started, did: ["finished; every check passed"], finished: ready };
@@ -987,7 +987,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         } else if (desk.worse) results.push(`This is worse than your best version so far (${kept.was}). Repair it, or take it back with undo.`);
         else if (kept.worse) results.push("The work is half done, so faults are normal now. Go on with the part that is missing.");
       }
-      if (!finished && !answer.cut && !hasMoreInMind(did.join("; "), reviewed) && (finished = await complete(answer.text))) did.push("finished; every check passed");
+      if (!finished && !answer.cut && !hasMoreInMind(did.join("; "), reviewed, desk.idle ?? 0) && (finished = await complete(answer.text))) did.push("finished; every check passed");
       if (answer.cut) if (!results.some((r) => r.startsWith("Your edit was cut off"))) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       // A small model that asks the same thing again will ask it for ever: another one takes the next turns.
