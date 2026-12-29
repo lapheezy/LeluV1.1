@@ -13,3 +13,10 @@ test("three complete proposals", () => {
   }
 });
 test("one builds on motion or sectors", () => assert.ok(load().some((p) => /MotionStore|MotionEngine|Sectors|sectorAt|motionStore/.test(JSON.stringify(p)))));
+test("every idea reaches the visitor, and its test is run", () => {
+  for (const p of load()) {
+    const files = p.files as string[];
+    assert.deepEqual(files.filter((f) => /^tests\/.+\//.test(f)), [], `${p.id}: npm test only runs files that lie directly in tests/`);
+    assert.ok(files.some((f) => f.startsWith("src/app/scene/") && existsSync(f)), `${p.id}: no existing scene file uses it, so a visitor would never meet it`);
+  }
+});

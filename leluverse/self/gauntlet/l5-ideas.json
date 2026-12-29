@@ -1,35 +1,43 @@
 {
- "savedAt": 1798511024861,
+ "savedAt": 1798511262370,
  "record": {
   "id": "l5-ideas",
   "status": "ready",
-  "attempt": 2,
-  "turns": 2,
-  "totalTurns": 20,
-  "calls": 25,
-  "tokens": 122900,
+  "attempt": 3,
+  "turns": 6,
+  "totalTurns": 24,
+  "calls": 29,
+  "tokens": 222178,
   "models": {
    "Groq: openai/gpt-oss-120b": 4,
    "Groq: openai/gpt-oss-20b": 7,
    "Groq: qwen/qwen3.8-27b": 6,
    "checks": 1,
-   "OpenRouter: particle-ai/particle-1:free": 2
+   "OpenRouter: particle-ai/particle-1:free": 6
   },
   "startedAt": 1798382264057,
-  "activeMs": 18340,
-  "updatedAt": 1798510988753,
+  "activeMs": 175625,
+  "updatedAt": 1798511241812,
   "base": "3fdcc0e553ae4b46fa7761081ffedbfd8fab51c7",
   "branch": "lelu/l5-ideas-a3",
   "commits": [
    "0a87b278b46e141ca70aad737a73e1e3131cb343",
-   "29d501986a15e230163322dba9849914a3dc5df3"
+   "29d501986a15e230163322dba9849914a3dc5df3",
+   "27b0a7156886d2fb69417ad1d30f798d2e0f728f"
   ],
   "files": [
    "docs/cosmos/proposals.json"
   ],
   "brief": null,
-  "summary": null,
-  "checks": [],
+  "summary": "Wrote docs/cosmos/proposals.json with three proposals, each grounded in files I read (Sectors.ts, Expanse.tsx, RegionList.tsx, MotionEngine.ts, CosmosLayer.tsx, CosmosLiveMap.ts) and each naming those files by full path from src/ in its \"now\" field:\n\n1. sector-route-preview — a pure `planRoute(from, to)` in src/core/cosmos/space/RoutePlan.ts plus a RoutePreview.tsx that draws the chain of sectors between here and a destination, so a long jump reads as a route instead of a teleport. Builds on the sectors.\n2. motion-tour-queue — a `MotionTour` class in src/core/cosmos/motion/MotionTour.ts that sequences several MotionCommands per body (start/tick/remaining/cancel), since MotionEngine holds only one command per body today. Builds on the motion system.\n3. live-map-entity-sync — a `LiveSync` class in src/core/cosmos/LiveSync.ts that mirrors the live galaxies/agents from CosmosLiveMap into MotionEngine bodies using MAP_ID ids, so live entities gain motion state.\n\nEach has a test file under tests/cosmos/, constraints, visual notes and a cost rating (all low). Verified by search that none of RoutePlan, MotionTour, LiveSync or planRoute already exists in src, so nothing repeats existing work. Acceptance check passed.",
+  "checks": [
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "2 passed",
+    "ms": 460
+   }
+  ],
   "contributions": [
    {
     "at": 1798382264057,
@@ -93,6 +101,27 @@
     "role": "lead",
     "text": "Took \"Decide what the Cosmos needs next\" and gave each part to the agent whose craft it is",
     "workId": "w13787"
+   },
+   {
+    "at": 1798511151621,
+    "agent": "engineer",
+    "role": "implementation",
+    "text": "Built it in 6 turns: docs/cosmos/proposals.json",
+    "workId": "w13788"
+   },
+   {
+    "at": 1798511184248,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w13789"
+   },
+   {
+    "at": 1798511190762,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Acceptance: passed",
+    "workId": "w13790"
    }
   ],
   "reviews": [
@@ -112,12 +141,23 @@
      "\"tests\":3": 0,
      "\"clarity\":3}": 0
     }
+   },
+   {
+    "at": 1798511241812,
+    "by": "Claude",
+    "verdict": "returned",
+    "notes": "A big step: everything you say about the code is true, and the route preview and the tours are new and worth building. One question is open for all three: which file that is already in the scene uses the new thing, and what does the visitor press or see? Name that file in files and say in the objective what changes there. The tests lie directly in tests/. For live-map-entity-sync, look at what MotionEngine.command demands for mode cruise; and if nothing on the screen would move, take another idea.",
+    "scores": {
+     "{\"correctness\":4": 0,
+     "\"tests\":3": 0,
+     "\"clarity\":4}": 0
+    }
    }
   ],
   "diagnoses": []
  },
  "work": {
-  "docs/cosmos/proposals.json": "{\n  \"proposals\": [\n    {\n      \"id\": \"sector-visualization\",\n      \"title\": \"Dynamic Sector Highlighting on the Map\",\n      \"now\": \"The current sector system (src/core/cosmos/space/Sectors.ts) provides data about sectors but the UI never visualises them. The CosmosLayer renders only static objects and the live map shows only agents and galaxies. No visual cue exists for sector boundaries or types.\",\n      \"objective\": \"Add a new component src/app/scene/genesis/cosmos/SectorOverlay.tsx that renders semi‑transparent boxes around each sector that the camera is currently within or close to. It should use the SECTOR_SIZE constant and the sectorAt/sectorKeyAt functions to compute positions. The component will subscribe to the camera position via a context and re‑render on movement. It will expose a prop `visibleKinds: SectorKind[]` to filter which kinds are shown. The overlay will use three.js MeshBasicMaterial with opacity 0.2 and distinct colours per kind. A test in tests/cosmos/SectorOverlay.test.ts will create a mock camera, mount the component, and assert that the correct number of meshes are present for a known sector layout. The implementation will not modify existing files, only add the new component and test.\",\n      \"outcome\": \"Users will see coloured boxes around sectors as they navigate, helping them orient and plan routes. The overlay will be toggleable and filterable by sector kind.\",\n      \"why\": \"Visualising sectors directly addresses the missing UI feedback for the sector system, unlike other proposals that focus on motion or live maps. It leverages existing sector data and the motion system indirectly via camera position.\",\n      \"files\": [\n        \"src/app/scene/genesis/cosmos/SectorOverlay.tsx\",\n        \"tests/cosmos/SectorOverlay.test.ts\"\n      ],\n      \"constraints\": [\n        \"Must not alter performance of existing rendering loop.\",\n        \"Should not depend on external libraries beyond three.js and React.\"\n      ],\n      \"visual\": [\n        \"Semi‑transparent coloured boxes around sectors.\",\n        \"Opacity adjustable via prop.\",\n        \"Filter by sector kind.\"\n      ],\n      \"cost\": \"low\"\n    },\n    {\n      \"id\": \"motion-trajectory-trail\",\n      \"title\": \"Persistent Trajectory Trails for Moving Bodies\",\n      \"now\": \"src/core/cosmos/motion/MotionEngine.ts updates each body's position in step(dt) but stores no history of past positions, and no file under src/app/scene/genesis/cosmos/ renders a trail, so a visitor cannot see where a body has moved.\",\n      \"objective\": \"Extend MotionEngine with a new method `getTrail(id: string, length: number): Vec3[]` that returns the last `length` positions of a body, stored internally as a circular buffer per body. The buffer will be updated in `step(dt)` after position calculation. A new component src/app/scene/genesis/cosmos/TrailRenderer.tsx will consume these trails and render them as LineSegments using three.js. It will accept props `maxLength` and `color`. A test in tests/cosmos/TrailRenderer.test.ts will create a MotionEngine, add a body, issue a cruise command, step several times, and assert that the trail length matches expectations.\",\n      \"outcome\": \"Users will see visual trails behind moving bodies, improving navigation and debugging of motion paths.\",\n      \"why\": \"Building on the motion system directly adds a valuable debugging and UX feature that is currently missing, unlike the other proposals which focus on UI or data.\",\n      \"files\": [\n        \"src/core/cosmos/motion/MotionEngine.ts\",\n        \"src/app/scene/genesis/cosmos/TrailRenderer.tsx\",\n        \"tests/cosmos/TrailRenderer.test.ts\"\n      ],\n      \"constraints\": [\n        \"Trail buffer must not grow unbounded; use fixed size per body.\",\n        \"Rendering should be efficient: use BufferGeometry with dynamic draw.\",\n        \"Must not interfere with existing MotionEngine API.\"\n      ],\n      \"visual\": [\n        \"Lines following bodies, fading or color‑coded.\",\n        \"Optional opacity gradient along trail.\"\n      ],\n      \"cost\": \"medium\"\n    },\n    {\n      \"id\": \"live-map-entity-sync\",\n      \"title\": \"Synchronise Live Cosmos Snapshot with Motion Engine\",\n      \"now\": \"src/core/cosmos/CosmosLiveMap.ts provides positions for galaxies, agents, and projects in a LiveCosmosSnapshot, but src/core/cosmos/motion/MotionEngine.ts is unaware of these entities. The live map shows them statically; they do not move or respond to motion commands.\",\n      \"objective\": \"Create a service src/core/cosmos/LiveSync.ts that listens to changes from readLiveCosmos() and updates the MotionEngine accordingly. For each galaxy, agent, and project, it will add a body with a unique id (e.g., `galaxy-${id}`) and set its home to the snapshot position. It will expose a method `sync(snapshot: LiveCosmosSnapshot)` that performs add/remove/command updates. A test in tests/cosmos/LiveSync.test.ts will mock a snapshot, invoke sync, and verify that MotionEngine contains the expected bodies with correct positions.\",\n      \"outcome\": \"Live entities become part of the motion simulation, allowing them to be commanded, animated, and interacted with in the same way as other bodies.\",\n      \"why\": \"This proposal bridges the gap between live data and the motion system, enabling richer interactions and future features like AI navigation.\",\n      \"files\": [\n        \"src/core/cosmos/LiveSync.ts\",\n        \"tests/cosmos/LiveSync.test.ts\"\n      ],\n      \"constraints\": [\n        \"Must not duplicate bodies already present in MotionEngine.\",\n        \"Should handle removal of entities that no longer exist in the snapshot.\",\n        \"Keep API minimal: only sync method.\"\n      ],\n      \"visual\": [\n        \"Live entities now move according to motion commands.\",\n        \"No visual change required; integration only.\"\n      ],\n      \"cost\": \"medium\"\n    }\n  ]\n}\n"
+  "docs/cosmos/proposals.json": "{\n  \"proposals\": [\n    {\n      \"id\": \"sector-route-preview\",\n      \"title\": \"Sector Route Preview Between Here and a Destination\",\n      \"now\": \"src/core/cosmos/space/Sectors.ts exports sectorPath(from, to) and sectorAt(key), but nothing in the scene turns a planned path into something a visitor can see: src/app/scene/genesis/cosmos/Expanse.tsx only draws the sectors around the camera, and src/app/scene/genesis/cosmos/RegionList.tsx only offers one destination at a time. A long jump therefore reads as a teleport, with no hint of which sectors lie in between.\",\n      \"objective\": \"Add src/core/cosmos/space/RoutePlan.ts exporting `planRoute(from: Vec3, to: Vec3): RouteStop[]`, where `RouteStop = { key: SectorKey; id: string; name: string; kind: SectorKind; center: Vec3; distance: number }`. It calls sectorPath(from, to), maps each key through sectorAt, drops consecutive duplicates and void sectors, and fills distance with the straight-line distance from `from` to that stop's centre. Add src/app/scene/genesis/cosmos/RoutePreview.tsx, a component taking `from: Vec3`, `to: Vec3` and `color?: string`; it calls planRoute and renders one line through the stop centres plus a small sphere at each stop, from a single BufferGeometry rebuilt only when from or to changes. It returns null when the route has fewer than two stops or more than 64. A test in tests/cosmos/RoutePlan.test.ts asserts that planRoute between two known positions starts in the sector of `from`, ends in the sector of `to`, contains no void sectors and no repeated neighbours.\",\n      \"outcome\": \"A visitor sees the chain of sectors between the camera and a chosen destination drawn as a line with a marker per sector, so a long jump reads as a route instead of a teleport.\",\n      \"why\": \"It makes the sector data visible as a path, which neither Expanse.tsx nor RegionList.tsx does today, and it is pure and cheap compared with the motion tour, which changes how bodies move rather than adding a view.\",\n      \"files\": [\n        \"src/core/cosmos/space/RoutePlan.ts\",\n        \"src/app/scene/genesis/cosmos/RoutePreview.tsx\",\n        \"tests/cosmos/RoutePlan.test.ts\"\n      ],\n      \"constraints\": [\n        \"Must not modify Expanse.tsx or RegionList.tsx.\",\n        \"Route geometry is rebuilt only when from or to changes.\",\n        \"Cap the drawn route at 64 stops.\"\n      ],\n      \"visual\": [\n        \"A thin glowing line through the sector centres.\",\n        \"A small sphere at each stop, tinted by sector kind.\",\n        \"Nothing is drawn when from and to are in the same sector.\"\n      ],\n      \"cost\": \"low — one line and at most 64 small spheres, rebuilt only when the route changes.\"\n    },\n    {\n      \"id\": \"motion-tour-queue\",\n      \"title\": \"Queued Multi-Stop Tours for Motion Bodies\",\n      \"now\": \"src/core/cosmos/motion/MotionEngine.ts accepts one MotionCommand per body through command(id, cmd) and reports arrival with the `arrived` flag, but it has no way to give a body a sequence of destinations: a second command replaces the first. src/app/scene/genesis/cosmos/CosmosLayer.tsx registers each traveller once with a single fixed home (SOLAR_HOME, CORE_HOME, ZODIAC_HOME, SIGNS_HOME), so nothing in the scene can be sent from one place to the next in order.\",\n      \"objective\": \"Add src/core/cosmos/motion/MotionTour.ts exporting `class MotionTour` that wraps a MotionEngine and turns a list of stops into a sequence of commands. Constructor `new MotionTour(engine: MotionEngine)`. `start(id: string, stops: Vec3[], options?: { mode?: MotionMode; speed?: number; dwell?: number }): { ok: boolean; reason: string }` copies the stops, stores them for that body and issues the first cruise command to stops[0]. `tick(dt: number): Array<{ id: string; stop: number }>` steps the engine by dt and, whenever a body's state reports `arrived` and its dwell time has elapsed, commands the next stop; after the last stop it commands the body back to its home with mode \\\"still\\\". `remaining(id: string): number` returns how many stops are left and `cancel(id: string): boolean` drops the queue and pauses the body. A body with no queue is never touched. A test in tests/cosmos/MotionTour.test.ts builds a MotionEngine, adds a body, starts a two-stop tour, ticks until arrival and asserts the body reaches each stop in order and ends at home.\",\n      \"outcome\": \"A visitor can send a body on a tour of several places and watch it travel stop by stop, resting at each, instead of one destination at a time.\",\n      \"why\": \"It extends the motion system with sequencing, which no existing file offers — MotionEngine holds one command per body and MotionTrail only draws where a body has already been — and it adds no geometry, so it is cheaper than the sector route preview.\",\n      \"files\": [\n        \"src/core/cosmos/motion/MotionTour.ts\",\n        \"tests/cosmos/MotionTour.test.ts\"\n      ],\n      \"constraints\": [\n        \"Must not change MotionEngine's public API.\",\n        \"Queues are per body and dropped when the body is removed.\",\n        \"tick() must be safe to call with dt = 0.\"\n      ],\n      \"visual\": [\n        \"A body travels from stop to stop and rests at each.\",\n        \"The existing MotionTrail draws the whole tour as one continuous trail.\",\n        \"No new geometry is added.\"\n      ],\n      \"cost\": \"low — one extra array lookup per body per frame, no new meshes or materials.\"\n    },\n    {\n      \"id\": \"live-map-entity-sync\",\n      \"title\": \"Synchronise Live Cosmos Snapshot with Motion Engine\",\n      \"now\": \"src/core/cosmos/CosmosLiveMap.ts reads the live galaxies, agents, projects and views into a LiveCosmosSnapshot and registers them as navigation destinations, but src/core/cosmos/motion/MotionEngine.ts never hears about them: the bodies it steps are only the ones the scene registers by hand, so a live agent has a position on the map and no motion state at all.\",\n      \"objective\": \"Add src/core/cosmos/LiveSync.ts exporting `class LiveSync` with `constructor(engine: MotionEngine)` and `sync(snapshot: LiveCosmosSnapshot): { added: number; removed: number; updated: number }`. For every galaxy and every agent in the snapshot it derives an id with MAP_ID.galaxy / MAP_ID.agent, converts the [x, y, z] tuple to a Vec3, adds a body with engine.add(id, home) when the engine does not have it, and otherwise commands it to the new position with engine.command(id, { mode: \\\"cruise\\\", destination }). Bodies whose id starts with \\\"map-\\\" and is no longer in the snapshot are removed with engine.remove. Projects carry no position in the snapshot, so they are skipped. A test in tests/cosmos/LiveSync.test.ts builds a MotionEngine, syncs a snapshot with one galaxy and two agents, asserts three bodies exist at the right positions, then syncs a snapshot without one agent and asserts that body was removed.\",\n      \"outcome\": \"Live galaxies and agents become part of the motion simulation, so they can be commanded, animated and followed like any other body in the Cosmos.\",\n      \"why\": \"It connects the live map to the motion system, which no file does today, and unlike the route preview it changes behaviour rather than adding a view; it is the only one of the three that touches both systems.\",\n      \"files\": [\n        \"src/core/cosmos/LiveSync.ts\",\n        \"tests/cosmos/LiveSync.test.ts\"\n      ],\n      \"constraints\": [\n        \"Only ids derived from MAP_ID are added or removed.\",\n        \"sync() is idempotent: a second call with the same snapshot changes nothing.\",\n        \"Never remove a body whose id does not start with map-.\"\n      ],\n      \"visual\": [\n        \"Live galaxies and agents gain motion state and can be commanded like any other body.\",\n        \"No new geometry is drawn by this change.\"\n      ],\n      \"cost\": \"low — sync runs on demand, not per frame, and the engine steps the same bodies it already steps.\"\n    }\n  ]\n}\n"
  },
  "transcripts": {
   "1": [
@@ -1454,6 +1494,92 @@
      "read src/core/cosmos/CosmosLiveMap.ts 180-211"
     ],
     "result": "READ src/app/scene/genesis/cosmos/Expanse.tsx: lines 1-216 of 216 are open\nREAD src/app/scene/genesis/cosmos/RegionList.tsx: lines 1-136 of 136 are open\nREAD src/core/cosmos/CosmosLiveMap.ts: lines 180-211 of 340 are open; that is all that fits, the rest starts at 212\nNothing has changed for 2 turns. Correct the first fault in the report now."
+   },
+   {
+    "at": 1798511118086,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 28646,
+    "prompt": 12863,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"docs/cosmos/proposals.json\", \"content\": \"{\\n  \\\"proposals\\\": [\\n    {\\n      \\\"id\\\": \\\"sector-route-preview\\\",\\n      \\\"title\\\": \\\"Sector Route Preview Between Here and a Destination\\\",\\n      \\\"now\\\": \\\"src/core/cosmos/space/Sectors.ts exports sectorPath(from, to) and sectorAt(key), but nothing in the scene turns a planned path into something a visitor can see: src/app/scene/genesis/cosmos/Expanse.tsx only draws the sectors around the camera, and src/app/scene/genesis/cosmos/RegionList.tsx only offers one destination at a time. A long jump therefore reads as a teleport, with no hint of which sectors lie in between.\\\",\\n      \\\"objective\\\": \\\"Add src/core/cosmos/space/RoutePlan.ts exporting `planRoute(from: Vec3, to: Vec3): RouteStop[]`, where `RouteStop = { key: SectorKey; id: string; name: string; kind: SectorKind; center: Vec3; distance: number }`. It calls sectorPath(from, to), maps each key through sectorAt, drops consecutive duplicates and void sectors, and fills distance with the straight-line distance from `from` to that stop's centre. Add src/app/scene/genesis/cosmos/RoutePreview.tsx, a component taking `from: Vec3`, `to: Vec3` and `color?: string`; it calls planRoute and renders one line through the stop centres plus a small sphere at each stop, from a single BufferGeometry rebuilt only when from or to changes. It returns null when the route has fewer than two stops or more than 64. A test in tests/cosmos/RoutePlan.test.ts asserts that planRoute between two known positions starts in the sector of `from`, ends in the sector of `to`, contains no void sectors and no repeated neighbours.\\\",\\n      \\\"outcome\\\": \\\"A visitor sees the chain of sectors between the camera and a chosen destination drawn as a line with a marker per sector, so a long jump reads as a route instead of a teleport.\\\",\\n      \\\"why\\\": \\\"It makes the sector data visible as a path, which neither Expanse.tsx nor RegionList.tsx does today, and it is pure and cheap compared with the motion tour, which changes how bodies move rather than adding a view.\\\",\\n      \\\"files\\\": [\\n        \\\"src/core/cosmos/space/RoutePlan.ts\\\",\\n        \\\"src/app/scene/genesis/cosmos/RoutePreview.tsx\\\",\\n        \\\"tests/cosmos/RoutePlan.test.ts\\\"\\n      ],\\n      \\\"constraints\\\": [\\n        \\\"Must not modify Expanse.tsx or RegionList.tsx.\\\",\\n        \\\"Route geometry is rebuilt only when from or to changes.\\\",\\n        \\\"Cap the drawn route at 64 stops.\\\"\\n      ],\\n      \\\"visual\\\": [\\n        \\\"A thin glowing line through the sector centres.\\\",\\n        \\\"A small sphere at each stop, tinted by sector kind.\\\",\\n        \\\"Nothing is drawn when from and to are in the same sector.\\\"\\n      ],\\n      \\\"cost\\\": \\\"low — one line and at most 64 small spheres, rebuilt only when the route changes.\\\"\\n    },\\n    {\\n      \\\"id\\\": \\\"motion-tour-queue\\\",\\n      \\\"title\\\": \\\"Queued Multi-Stop Tours for Motion Bodies\\\",\\n      \\\"now\\\": \\\"src/core/cosmos/motion/MotionEngine.ts accepts one MotionCommand per body through command(id, cmd) and reports arrival with the `arrived` flag, but it has no way to give a body a sequence of destinations: a second command replaces the first. src/app/scene/genesis/cosmos/CosmosLayer.tsx registers each traveller once with a single fixed home (SOLAR_HOME, CORE_HOME, ZODIAC_HOME, SIGNS_HOME), so nothing in the scene can be sent from one place to the next in order.\\\",\\n      \\\"objective\\\": \\\"Add src/core/cosmos/motion/MotionTour.ts exporting `class MotionTour` that wraps a MotionEngine and turns a list of stops into a sequence of commands. Constructor `new MotionTour(engine: MotionEngine)`. `start(id: string, stops: Vec3[], options?: { mode?: MotionMode; speed?: number; dwell?: number }): { ok: boolean; reason: string }` copies the stops, stores them for that body and issues the first cruise command to stops[0]. `tick(dt: number): Array<{ id: string; stop: number }>` steps the engine by dt and, whenever a body's state reports `arrived` and its dwell time has elapsed, commands the next stop; after the last stop it commands the body back to its home with mode \\\\\\\"still\\\\\\\". `remaining(id: string): number` returns how many stops are left and `cancel(id: string): boolean` drops the queue and pauses the body. A body with no queue is never touched. A test in tests/cosmos/MotionTour.test.ts builds a MotionEngine, adds a body, starts a two-stop tour, ticks until arrival and asserts the body reaches each stop in order and ends at home.\\\",\\n      \\\"outcome\\\": \\\"A visitor can send a body on a tour of several places and watch it travel stop by stop, resting at each, instead of one destination at a time.\\\",\\n      \\\"why\\\": \\\"It extends the motion system with sequencing, which no existing file offers — MotionEngine holds one command per body and MotionTrail only draws where a body has already been — and it adds no geometry, so it is cheaper than the sector route preview.\\\",\\n      \\\"files\\\": [\\n        \\\"src/core/cosmos/motion/MotionTour.ts\\\",\\n        \\\"tests/cosmos/MotionTour.test.ts\\\"\\n      ],\\n      \\\"constraints\\\": [\\n        \\\"Must not change MotionEngine's public API.\\\",\\n        \\\"Queues are per body and dropped when the body is removed.\\\",\\n        \\\"tick() must be safe to call with dt = 0.\\\"\\n      ],\\n      \\\"visual\\\": [\\n        \\\"A body travels from stop to stop and rests at each.\\\",\\n        \\\"The existing MotionTrail draws the whole tour as one continuous trail.\\\",\\n        \\\"No new geometry is added.\\\"\\n      ],\\n      \\\"cost\\\": \\\"low — one extra array lookup per body per frame, no new meshes or materials.\\\"\\n    },\\n    {\\n      \\\"id\\\": \\\"live-map-entity-sync\\\",\\n      \\\"title\\\": \\\"Synchronise Live Cosmos Snapshot with Motion Engine\\\",\\n      \\\"now\\\": \\\"src/core/cosmos/CosmosLiveMap.ts reads the live galaxies, agents, projects and views into a LiveCosmosSnapshot and registers them as navigation destinations, but src/core/cosmos/motion/MotionEngine.ts never hears about them: the bodies it steps are only the ones the scene registers by hand, so a live agent has a position on the map and no motion state at all.\\\",\\n      \\\"objective\\\": \\\"Add src/core/cosmos/LiveSync.ts exporting `class LiveSync` with `constructor(engine: MotionEngine)` and `sync(snapshot: LiveCosmosSnapshot): { added: number; removed: number; updated: number }`. For every galaxy and every agent in the snapshot it derives an id with MAP_ID.galaxy / MAP_ID.agent, converts the [x, y, z] tuple to a Vec3, adds a body with engine.add(id, home) when the engine does not have it, and otherwise commands it to the new position with engine.command(id, { mode: \\\\\\\"cruise\\\\\\\", destination }). Bodies whose id starts with \\\\\\\"map-\\\\\\\" and is no longer in the snapshot are removed with engine.remove. Projects carry no position in the snapshot, so they are skipped. A test in tests/cosmos/LiveSync.test.ts builds a MotionEngine, syncs a snapshot with one galaxy and two agents, asserts three bodies exist at the right positions, then syncs a snapshot without one agent and asserts that body was removed.\\\",\\n      \\\"outcome\\\": \\\"Live galaxies and agents become part of the motion simulation, so they can be commanded, animated and followed like any other body in the Cosmos.\\\",\\n      \\\"why\\\": \\\"It connects the live map to the motion system, which no file does today, and unlike the route preview it changes behaviour rather than adding a view; it is the only one of the three that touches both systems.\\\",\\n      \\\"files\\\": [\\n        \\\"src/core/cosmos/LiveSync.ts\\\",\\n        \\\"tests/cosmos/LiveSync.test.ts\\\"\\n      ],\\n      \\\"constraints\\\": [\\n        \\\"Only ids derived from MAP_ID are added or removed.\\\",\\n        \\\"sync() is idempotent: a second call with the same snapshot changes nothing.\\\",\\n        \\\"Never remove a body whose id does not start with map-.\\\"\\n      ],\\n      \\\"visual\\\": [\\n        \\\"Live galaxies and agents gain motion state and can be commanded like any other body.\\\",\\n        \\\"No new geometry is drawn by this change.\\\"\\n      ],\\n      \\\"cost\\\": \\\"low — sync runs on demand, not per frame, and the engine steps the same bodies it already steps.\\\"\\n    }\\n  ]\\n}\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote docs/cosmos/proposals.json (74 lines)",
+     "checked: Acceptance passed"
+    ],
+    "result": "WRITE docs/cosmos/proposals.json: saved, 74 lines\nEvery check passes with these files. Is every point of the reviewer dealt with? If so call done."
+   },
+   {
+    "at": 1798511130664,
+    "phase": "build",
+    "turn": 4,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 23194,
+    "prompt": 13103,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "run",
+      "arguments": "{\"target\": \"checks\"}"
+     }
+    ],
+    "did": [
+     "RUN checks: refused (nothing has changed since the last report:\nAcceptance: passed), nothing saved"
+    ],
+    "result": "RUN checks: nothing has changed since the last report:\nAcceptance: passed"
+   },
+   {
+    "at": 1798511147508,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 23659,
+    "prompt": 13084,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"RoutePlan|MotionTour|LiveSync|planRoute\", \"path\": \"src\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \".\", \"path\": \"tests/cosmos\"}"
+     }
+    ],
+    "did": [
+     "searched \"RoutePlan|MotionTour|LiveSync|planRoute\" in src",
+     "searched \".\" in tests/cosmos"
+    ],
+    "result": "SEARCH RoutePlan|MotionTour|LiveSync|planRoute in src: Nothing matches.\nSEARCH . in tests/cosmos: There is no tests/cosmos.\nNothing has changed for 2 turns. Correct the first fault in the report now."
+   },
+   {
+    "at": 1798511177695,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 23779,
+    "prompt": 13226,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "done",
+      "arguments": "{\"summary\": \"Wrote docs/cosmos/proposals.json with three proposals, each grounded in files I read (Sectors.ts, Expanse.tsx, RegionList.tsx, MotionEngine.ts, CosmosLayer.tsx, CosmosLiveMap.ts) and each naming those files by full path from src/ in its \\\"now\\\" field:\\n\\n1. sector-route-preview — a pure `planRoute(from, to)` in src/core/cosmos/space/RoutePlan.ts plus a RoutePreview.tsx that draws the chain of sectors between here and a destination, so a long jump reads as a route instead of a teleport. Builds on the sectors.\\n2. motion-tour-queue — a `MotionTour` class in src/core/cosmos/motion/MotionTour.ts that sequences several MotionCommands per body (start/tick/remaining/cancel), since MotionEngine holds only one command per body today. Builds on the motion system.\\n3. live-map-entity-sync — a `LiveSync` class in src/core/cosmos/LiveSync.ts that mirrors the live galaxies/agents from CosmosLiveMap into MotionEngine bodies using MAP_ID ids, so live entities gain motion state.\\n\\nEach has a test file under tests/cosmos/, constraints, visual notes and a cost rating (all low). Verified by search that none of RoutePlan, MotionTour, LiveSync or planRoute already exists in src, so nothing repeats existing work. Acceptance check passed.\"}"
+     }
+    ],
+    "did": [
+     "finished; every check passed"
+    ],
+    "result": ""
    }
   ]
  }
