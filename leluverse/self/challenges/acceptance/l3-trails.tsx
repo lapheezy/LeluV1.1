@@ -19,7 +19,7 @@ test("the trail follows, is bounded, and its buffers are never replaced", async 
   const x = w.store.engine.get("a")!.position.x; assert.ok(Math.abs(w.point(31).x - x) < 5, `newest point ${w.point(31).x}, body ${x}`); for (let i = 1; i < 32; i += 1) assert.ok(w.point(i).x > w.point(i - 1).x, `order at ${i}`);
   const c = (i: number) => col.getX(i) + col.getY(i) + col.getZ(i); assert.ok(c(0) < 0.05, `oldest ${c(0)}`); const [r, g, b] = trailColor("highspeed"); assert.ok(Math.abs(c(31) - (r + g + b)) < 0.05); assert.ok(c(15) > c(3) && c(15) < c(30));
   w.store.command("a", { mode: "still" }); await w.go(10); assert.ok(w.count() >= 20 && w.count() <= 23, `${w.count()} left after ten frames at rest`); await w.go(30); assert.equal(w.count(), 0); assert.equal(w.line().visible, false);
-  assert.equal(w.line().frustumCulled, false); assert.equal(w.line().material.blending, AdditiveBlending); assert.equal(w.line().material.vertexColors, true);
+  assert.equal(w.line().frustumCulled, false); assert.equal(w.line().material.blending, AdditiveBlending); assert.equal(w.line().material.vertexColors, true); assert.equal(w.line().material.depthWrite, false, "the line hides see-through things behind it");
   let gone = 0; geo.addEventListener("dispose", () => { gone += 1; }); w.line().material.addEventListener("dispose", () => { gone += 1; }); await w.stage.unmount(); assert.ok(gone >= 2, "geometry and material disposed"); mock.restoreAll();
 });
 test("slow bodies, drifting and orbiting leave no trail; an unknown body is no error", async () => {
