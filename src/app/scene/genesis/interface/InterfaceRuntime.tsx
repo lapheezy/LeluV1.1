@@ -23,6 +23,7 @@
  * ==========================================================
  */
 
+import { browserInstanceIdOf } from "../../../../core/workspace/BrowserInstances";
 import { useEffect, useRef } from "react";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "../GenesisCore";
 import InterfaceOrchestrator, { isDefaultLook } from "../../../../core/interface/InterfaceOrchestrator";
@@ -174,13 +175,15 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
 
   /* ------------------- restore the workspace on reload ---------------- */
 
+  // Every registered window, and each extra Browser window (browser:<id>).
+  const remembered = (id: string) => windowIds.includes(id) || browserInstanceIdOf(id) !== null;
   const restoredRef = useRef(false);
   const restoreDoneRef = useRef(false);
   useEffect(() => {
     if (restoredRef.current) return;
     restoredRef.current = true;
     const observed = InterfaceOrchestrator.getInstance().observedWindows();
-    const entries = Object.entries(observed).filter(([id, l]) => windowIds.includes(id) && l.presentation !== "closed");
+    const entries = Object.entries(observed).filter(([id, l]) => remembered(id) && l.presentation !== "closed");
     if (!entries.length) {
       restoreDoneRef.current = true;
       return;
@@ -225,7 +228,7 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
       recordPendingRef.current = null;
       const layout: Record<string, WindowLayout> = {};
       for (const [id, mod] of Object.entries(stateRef.current.modules)) {
-        if (!windowIds.includes(id)) continue;
+        if (!remembered(id)) continue;
         if (!mod.position || !mod.size) {
           // Never moved: remember where the window manager actually put it.
           const rect = rectOf(document.querySelector(`[data-lelu-window="${CSS.escape(id)}"]`)) ?? { x: 88, y: 76, width: 620, height: 480 };
