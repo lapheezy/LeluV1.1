@@ -144,7 +144,11 @@ export function describeMotion(state: MotionState): string {
       "zodiac-signs": "the zodiac wheel",
       zodiac: "the zodiac",
     };
-    return `Stopped at ${names[state.touching] ?? state.touching}`;
+    const neighbour = /^solar-system-(\d+)$/.exec(state.touching);
+    const name =
+      names[state.touching] ??
+      (neighbour ? `solar system ${neighbour[1]}` : state.touching);
+    return `Stopped at ${name}`;
   }
   const speed = `${num(state.speed)} units per second`;
   const mode = state.mode;

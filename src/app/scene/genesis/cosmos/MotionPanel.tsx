@@ -18,6 +18,8 @@ import {
 import type { MotionMode } from "../../../../core/cosmos/motion/MotionEngine";
 import RegionList from "./RegionList";
 import { flyThere, sceneOpen } from "./flyThere";
+import { NEIGHBOUR_SYSTEMS } from "./NeighbourSystems";
+import { usePhoneBudget } from "../phoneBudget";
 import type { Vec3 } from "../../../../core/cosmos/motion/kinematics";
 import {
   DEFAULT_FORM,
@@ -27,12 +29,21 @@ import {
   type MotionForm,
 } from "../../../../core/cosmos/motion/motionForm";
 
+// The neighbour systems come from their own list, never typed again here.
+const NEIGHBOURS = NEIGHBOUR_SYSTEMS.map((system) => ({
+  id: system.id,
+  label: `Solar system ${system.id.slice("solar-system-".length)}`,
+  home: system.home,
+  follow: 45 * system.scale,
+}));
+
 export const HOMES: Record<string, Vec3> = {
   "great-core": { x: 0, y: 1.15, z: 0 },
   core: { x: 0, y: 0, z: -25 },
   "solar-system": { x: 60, y: -5, z: -50 },
   "zodiac-signs": { x: 0, y: 0, z: -30 },
   zodiac: { x: 100, y: 10, z: -90 },
+  ...Object.fromEntries(NEIGHBOURS.map((n) => [n.id, n.home])),
 };
 
 // How far the camera stands from each body when it follows it, so the
@@ -43,15 +54,20 @@ export const FOLLOW_DISTANCES: Record<string, number> = {
   "solar-system": 45,
   "zodiac-signs": 40,
   zodiac: 140,
+  ...Object.fromEntries(NEIGHBOURS.map((n) => [n.id, n.follow])),
 };
 
 const OBJECTS: { id: string; label: string }[] = [
   { id: "great-core", label: "Great Core" },
   { id: "core", label: "LÉLU Core, farther out" },
   { id: "solar-system", label: "Solar system" },
+  ...NEIGHBOURS.map((n) => ({ id: n.id, label: n.label })),
   { id: "zodiac-signs", label: "Zodiac wheel" },
   { id: "zodiac", label: "Zodiac observatory" },
 ];
+
+// What the phone's scene does not draw, so the phone's list leaves it out.
+const PHONE_HIDDEN = new Set<string>(["zodiac", ...NEIGHBOURS.map((n) => n.id)]);
 
 const MODES: { id: MotionMode; label: string }[] = [
   { id: "still", label: "Still" },
@@ -150,13 +166,17 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   const [alert, setAlert] = useState<string | null>(null);
   const [, setTick] = useState(0);
   const followed = useSyncExternalStore(subscribeFollow, followedBody, followedBody);
+  const phone = usePhoneBudget();
+  const objects = phone ? OBJECTS.filter((o) => !PHONE_HIDDEN.has(o.id)) : OBJECTS;
+  // A body the phone does not offer falls back to the Great Core.
+  const chosen = objects.some((o) => o.id === objectId) ? objectId : "great-core";
 
   // Every body is registered before it is used, so the store knows all three
   // as soon as the panel is drawn once (engine.add is idempotent).
-  for (const o of OBJECTS) store.body(o.id, HOMES[o.id]);
+  for (const o of objects) store.body(o.id, HOMES[o.id]);
 
-  const home = HOMES[objectId] ?? HOMES.core;
-  const state = store.body(objectId, home);
+  const home = HOMES[chosen] ?? HOMES.core;
+  const state = store.body(chosen, home);
 
   // Twice a second the store is moved on and the sentence is recomputed from
   // the live state. The scene behind the panel draws no frames, so the panel
@@ -178,18 +198,18 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   };
 
   const go = () => {
-    const current = store.body(objectId, home);
-    report(store.command(objectId, commandFromForm(form, current)));
+    const current = store.body(chosen, home);
+    report(store.command(chosen, commandFromForm(form, current)));
   };
 
   const togglePause = () => {
-    const current = store.body(objectId, home);
-    report(current.paused ? store.resume(objectId) : store.pause(objectId));
+    const current = store.body(chosen, home);
+    report(current.paused ? store.resume(chosen) : store.pause(chosen));
   };
 
   const returnHome = () => {
     report(
-      store.command(objectId, {
+      store.command(chosen, {
         mode: "cruise",
         destination: { x: home.x, y: home.y, z: home.z },
         speed: 20,
@@ -199,10 +219,10 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   };
 
   const toggleFollow = () => {
-    if (followed === objectId) {
+    if (followed === chosen) {
       followBody(null);
     } else {
-      followBody(objectId, FOLLOW_DISTANCES[objectId] ?? 12);
+      followBody(chosen, FOLLOW_DISTANCES[chosen] ?? 12);
     }
   };
 
@@ -215,7 +235,7 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   };
 
   const setTime = (value: number) => {
-    report(store.setTimeScale(objectId, value));
+    report(store.setTimeScale(chosen, value));
   };
 
   const fields = FIELDS[form.mode] ?? [];
@@ -230,14 +250,14 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
           Object
           <select
             aria-label="Object"
-            value={objectId}
+            value={chosen}
             onChange={(e) => {
               setObjectId(e.target.value);
               setAlert(null);
             }}
             style={CONTROL}
           >
-            {OBJECTS.map((o) => (
+            {objects.map((o) => (
               <option key={o.id} value={o.id} style={OPTION}>
                 {o.label}
               </option>
@@ -306,10 +326,10 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
         <button
           type="button"
           onClick={toggleFollow}
-          aria-pressed={followed === objectId}
+          aria-pressed={followed === chosen}
           style={BUTTON}
         >
-          {followed === objectId ? "Stop following" : "Follow"}
+          {followed === chosen ? "Stop following" : "Follow"}
         </button>
         <button type="button" onClick={cameraHome} style={BUTTON}>
           Camera home
@@ -333,7 +353,7 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
             value={Math.round((state.spin.rate * 180) / Math.PI)}
             onChange={(e) =>
               report(
-                store.setSpin(objectId, {
+                store.setSpin(chosen, {
                   axis: { x: 0, y: 1, z: 0 },
                   rate: (Number(e.target.value) * Math.PI) / 180,
                 }),

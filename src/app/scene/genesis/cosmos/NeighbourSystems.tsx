@@ -38,7 +38,7 @@ export default function NeighbourSystems({
   return (
     <>
       {NEIGHBOUR_SYSTEMS.map((system) => (
-        <MotionBody key={system.id} id={system.id} home={system.home} store={store}>
+        <MotionBody key={system.id} id={system.id} home={system.home} radius={4 * system.scale} store={store}>
           <group name={`system:${system.id}`} scale={system.scale}>
             <SolarSystem light={false} tilt={system.tilt} clock={clock} />
           </group>
