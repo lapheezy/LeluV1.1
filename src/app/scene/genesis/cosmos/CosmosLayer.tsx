@@ -785,7 +785,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         {/* Dark space shell behind the objects so they read clearly over the
             DOM sky (the deep decor is not mounted in lean mode). */}
         <AroundCamera>
-          <mesh scale={[80, 80, 80]} renderOrder={-100}>
+          <mesh scale={[1399, 1399, 1399]} renderOrder={-100}>
             <sphereGeometry args={[1, 16, 12]} />
             <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
           </mesh>
