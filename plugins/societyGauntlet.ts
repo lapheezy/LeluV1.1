@@ -20,7 +20,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createCloudReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
 import type { ChallengeCheck, ChallengePhase, ChallengePort, ChallengeSpec, TurnResult, SavedChallenge } from "../src/core/society/gauntlet/contract.ts";
@@ -414,7 +414,34 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       acceptance(spec, cwd, signal),
       everything && spec.regression.length ? testCheck(cwd, "Regression", spec.regression, signal) : Promise.resolve(null),
     ]);
-    return [types, mine, theirs, regression].filter((c): c is ChallengeCheck => !!c);
+    const checks = [types, mine, theirs, regression].filter((c): c is ChallengeCheck => !!c);
+    if (everything && own.length && checks.every((c) => c.ok)) checks.push(...(await proves(spec, attempt, files, own, signal)));
+    return checks;
+  }
+
+  /** A new test that also passes on the code as it was before her change proves nothing about the change. */
+  async function proves(spec: ChallengeSpec, attempt: number, files: string[], own: string[], signal: AbortSignal): Promise<ChallengeCheck[]> {
+    const cwd = work(spec.id, attempt);
+    const before = new Map<string, string>();
+    for (const f of files) before.set(f, await original(spec, attempt, f));
+    const fresh = own.filter((f) => !before.get(f));
+    const code = files.filter((f) => !/^tests\//.test(f));
+    if (!fresh.length || !code.length) return [];
+    const old = path.join(path.dirname(cwd), "before");
+    rmSync(old, { recursive: true, force: true });
+    try {
+      cpSync(cwd, old, { recursive: true, filter: (from) => !/^(node_modules|\.git|dist)$/.test(path.relative(cwd, from)) });
+      symlinkSync(path.join(root, "node_modules"), path.join(old, "node_modules"));
+      for (const f of code) {
+        if (before.get(f)) writeFileSync(path.join(old, f), before.get(f)!);
+        else rmSync(path.join(old, f), { force: true });
+      }
+      const r = await test(old, fresh, signal);
+      const ok = r.code !== 0;
+      return [{ name: "Her test notices the change", ok, detail: ok ? "it fails on the code as it was before" : `${fresh.join(", ")} also passes on the code as it was before your change, so it proves nothing. Test what the objective asks for: it must fail on the old code and pass on yours.`, ms: r.ms }];
+    } finally {
+      rmSync(old, { recursive: true, force: true });
+    }
   }
 
   async function govern(spec: ChallengeSpec, attempt: number): Promise<ChallengeCheck[]> {

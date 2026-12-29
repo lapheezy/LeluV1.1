@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import MotionPanel, { FOLLOW_DISTANCES, HOMES } from "../src/app/scene/genesis/cosmos/MotionPanel";
 import NeighbourSystems, { NEIGHBOUR_SYSTEMS } from "../src/app/scene/genesis/cosmos/NeighbourSystems";
@@ -35,4 +36,19 @@ test("a traveller stops at a neighbour's sun, and it is said", async () => {
   assert.ok(Math.abs(s.home.x - ship.position.x - (1 + 4 * s.scale)) < 1e-6, String(ship.position.x));
   assert.match(describeMotion(ship), /^Stopped at solar system 3\.?$/); assert.match(describeMotion({ ...ship, touching: "solar-system-17" }), /^Stopped at solar system 17\.?$/); assert.match(describeMotion({ ...ship, touching: "solar-system" }), /^Stopped at the solar system\.?$/);
   await stage.unmount();
+});
+
+type Props = { children?: ReactNode; onClick?: () => void; onChange?: (e: unknown) => void; value?: unknown; "aria-pressed"?: boolean };
+const all = (n: ReactNode, out: ReactElement<Props>[] = []): ReactElement<Props>[] => { if (Array.isArray(n)) n.forEach((c) => all(c, out)); else if (n && typeof n === "object" && "props" in n) { const e = n as ReactElement<Props>; out.push(e); all(e.props.children, out); } return out; };
+test("what the panel shows is what its buttons steer, also when the chosen object is no longer offered", async () => {
+  await withWindow((page) => {
+    Object.assign(page, { innerWidth: 390, innerHeight: 800 }); const store = fresh(); store.body("zodiac", HOMES.zodiac); let found: ReactElement<Props>[] = []; let chose = false;
+    // The person had chosen the observatory; then the screen became a phone's.
+    const Spy = () => { const out = MotionPanel({ store }); found = all(out); if (!chose) { chose = true; found.find((e) => e.type === "select")!.props.onChange!({ target: { value: "zodiac" }, currentTarget: { value: "zodiac" } }); } return out; };
+    renderToStaticMarkup(<Spy />);
+    assert.equal(found.find((e) => e.type === "select")!.props.value, "great-core", "the list shows the Great Core");
+    const press = (t: string) => found.find((e) => e.type === "button" && [e.props.children].flat().includes(t))!.props.onClick!();
+    press("Pause"); assert.equal(store.engine.get("zodiac")!.paused, false, "Pause reached the hidden observatory"); assert.equal(store.engine.get("great-core")!.paused, true, "Pause did not reach the Great Core");
+    press("Pause"); press("Go"); assert.notEqual(store.engine.get("great-core")!.mode, "still", "Go did not reach the Great Core"); assert.equal(store.engine.get("zodiac")!.mode, "still", "Go reached the hidden observatory");
+  });
 });

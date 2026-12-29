@@ -16,6 +16,7 @@
     "Change only the shell in CosmosLayer.tsx. The camera stays as it is; what lies beyond its far plane is not drawn at all.",
     "Your test uses node:test and node:assert/strict. It reads the far plane from GenesisV2Scene3D.tsx instead of copying the number."
   ],
+  "mayUse": ["files"],
   "needs": ["l4-systems"],
   "writes": ["src/app/scene/genesis/cosmos/CosmosLayer.tsx", "tests/cosmos-dark-shell.test.ts"],
   "startAt": ["src/app/scene/genesis/cosmos/CosmosLayer.tsx", "src/app/scene/genesis/GenesisV2Scene3D.tsx"],

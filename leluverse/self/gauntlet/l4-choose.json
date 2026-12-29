@@ -1,56 +1,37 @@
 {
- "savedAt": 1798446122970,
+ "savedAt": 1798504632220,
  "record": {
   "id": "l4-choose",
   "status": "ready",
-  "attempt": 1,
-  "turns": 33,
-  "totalTurns": 44,
-  "calls": 47,
-  "tokens": 172549,
+  "attempt": 2,
+  "turns": 0,
+  "totalTurns": 51,
+  "calls": 54,
+  "tokens": 276383,
   "models": {
    "Groq: qwen/qwen3.8-27b": 5,
    "Groq: openai/gpt-oss-20b": 15,
-   "Groq: openai/gpt-oss-120b": 24
+   "Groq: openai/gpt-oss-120b": 24,
+   "OpenRouter: particle-ai/particle-1:free": 7
   },
   "startedAt": 1798444175797,
-  "activeMs": 106591,
-  "updatedAt": 1798445978106,
-  "base": "55531e0ca21fab6a46b2e03ad4d7244f084c9107",
-  "branch": "lelu/l4-choose-a1",
-  "commits": [],
+  "activeMs": 0,
+  "updatedAt": 1798504497883,
+  "base": "9389bccdcd7365cdf1983b4501a8171d6162aaae",
+  "branch": "lelu/l4-choose-a3",
+  "commits": [
+   "5b80efe81391b8c78c23bad7e4d23a5014eed20c"
+  ],
   "files": [
+   "src/app/scene/genesis/cosmos/MotionPanel.tsx",
    "src/app/scene/genesis/cosmos/NeighbourSystems.tsx",
-   "tests/motion-choose.test.tsx"
+   "src/core/cosmos/motion/motionForm.ts",
+   "tests/motion-choose.test.tsx",
+   "tests/motion-form.test.tsx"
   ],
   "brief": "The investigation ended without a brief.",
   "summary": null,
-  "checks": [
-   {
-    "name": "Typecheck",
-    "ok": true,
-    "detail": "no errors",
-    "ms": 5521
-   },
-   {
-    "name": "Her own tests",
-    "ok": false,
-    "detail": "0 passed, 1 failed\nFAILED: tests/motion-choose.test.tsx\n  error: 'test failed'\n  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet/l4-choose/a1/src/core/cosmos/motion/MotionStore' imported from /tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet",
-    "ms": 327
-   },
-   {
-    "name": "Acceptance",
-    "ok": false,
-    "detail": "0 passed, 4 failed\nFAILED: a wide screen offers every solar system, in order\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    -   'solar-system-2',\n    -   'solar-system-3',\n    -   'solar-system-4',\n    'zodiac-signs',\n    'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'solar-system-2'\n    4: 'solar-system-3'\n    5: 'solar-system-4'\n    6: 'zodiac-signs'\n    7: 'zodiac'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n    4: 'zodiac'\nFAILED: a phone offers only what its scene has\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    'zodiac-signs',\n    +   'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n    4: 'zodiac'\nFAILED: homes and distances come from the one list\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    + {}\n    - {\n    -   x: -140,\n    -   y: 20,\n    -   z: 60\n    - }\n  expected:\n    x: -140\n    y: 20\n    z: 60\n  actual:\nFAILED: a traveller stops at a neighbour's sun, and it is said\n  error: |-\n    The input did not match the regular expression /^Stopped at solar system 3\\.?$/. Input:\n    'Stopped at solar-system-3'\n  expected:\n  actual: 'Stopped at solar-system-3'",
-    "ms": 860
-   },
-   {
-    "name": "Regression",
-    "ok": true,
-    "detail": "33 passed",
-    "ms": 4102
-   }
-  ],
+  "checks": [],
   "contributions": [
    {
     "at": 1798444175797,
@@ -72,9 +53,56 @@
     "role": "diagnosis",
     "text": "**Plan for next attempt**\n\n1. **NeighbourSystems.tsx** – confirm `radius={4 * system.scale}` is correct; no change needed.\n\n2. **MotionPanel.tsx** –  \n   - Ensure `OBJECTS`, `HOMES`, `FOLLOW_DISTANCES` include all `NEIGHBOUR_SYSTEMS` entries.  \n   - Add logic to filter out `\"zodiac\"` and neighbour systems when `usePhoneBudget()` is true.  \n   - When the selected object is filtered out, default to ",
     "workId": "w12675"
+   },
+   {
+    "at": 1798503714951,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Choose any solar system, and only what is there\" and gave each part to the agent whose craft it is",
+    "workId": "w13341"
+   },
+   {
+    "at": 1798504124801,
+    "agent": "engineering",
+    "role": "implementation",
+    "text": "Built it in 7 turns: src/app/scene/genesis/cosmos/MotionPanel.tsx, src/app/scene/genesis/cosmos/NeighbourSystems.tsx, src/core/cosmos/motion/motionForm.ts, tests/motion-choose.test.tsx, tests/motion-form.test.tsx",
+    "workId": "w13350"
+   },
+   {
+    "at": 1798504169453,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w13351"
+   },
+   {
+    "at": 1798504175975,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
+    "workId": "w13352"
+   },
+   {
+    "at": 1798504497883,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Choose any solar system, and only what is there\" and gave each part to the agent whose craft it is",
+    "workId": "w13416"
    }
   ],
-  "reviews": [],
+  "reviews": [
+   {
+    "at": 1798504416278,
+    "by": "Claude",
+    "verdict": "returned",
+    "notes": "Nearly there: list, homes, distances, sizes and words are right; keep them. One fault, seen in the browser: solar system 2 was chosen on a wide window, the window became narrow, the panel then showed 'Great Core', and Go sent solar system 2 away. The panel shows one object and its buttons steer another. Find every place in MotionPanel.tsx that still speaks of the old choice.",
+    "scores": {
+     "{\"correctness\":3": 0,
+     "\"tests\":3": 0,
+     "\"clarity\":5}": 0
+    }
+   }
+  ],
   "diagnoses": [
    {
     "at": 1798445978106,
@@ -86,7 +114,10 @@
  },
  "work": {
   "src/app/scene/genesis/cosmos/NeighbourSystems.tsx": "/**\n * ==========================================================\n * NEIGHBOUR SYSTEMS — three solar systems of their own\n *\n * Each neighbour is a MotionBody at its own home, so it travels\n * only by its own command. Inside it a scaled group holds a\n * full SolarSystem (without its own light, to save drawing\n * time) tilted a little so the systems do not all lie flat.\n * ==========================================================\n */\n\nimport MotionBody from \"./MotionBody\";\nimport SolarSystem from \"./SolarSystem\";\nimport { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\nimport type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\n\nexport interface NeighbourSystemDef {\n  id: string;\n  home: Vec3;\n  scale: number;\n  tilt: number;\n}\n\nexport const NEIGHBOUR_SYSTEMS: NeighbourSystemDef[] = [\n  // Three neighbours, each far from the existing homes and from each other.\n  { id: \"solar-system-2\", home: { x: -140, y: 20, z: 60 }, scale: 0.6, tilt: 0.35 },\n  { id: \"solar-system-3\", home: { x: 40, y: -60, z: 150 }, scale: 0.45, tilt: -0.6 },\n  { id: \"solar-system-4\", home: { x: 180, y: 40, z: 40 }, scale: 0.8, tilt: 1.1 },\n];\n\nexport default function NeighbourSystems({\n  store = motionStore(),\n  clock = Date.now,\n}: {\n  store?: MotionStore;\n  clock?: () => number;\n}) {\n  return (\n    <>\n      {NEIGHBOUR_SYSTEMS.map((system) => (\n        <MotionBody key={system.id} id={system.id} home={system.home} radius={4 * system.scale} store={store}>\n          <group name={`system:${system.id}`} scale={system.scale}>\n            <SolarSystem light={false} tilt={system.tilt} clock={clock} />\n          </group>\n        </MotionBody>\n      ))}\n    </>\n  );\n}\n",
-  "tests/motion-choose.test.tsx": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { withWindow } from \"./support/pageWindow\";\nimport { motionStore } from '../../src/core/cosmos/motion/MotionStore';\nimport MotionPanel from '../../../src/app/scene/genesis/cosmos/MotionPanel';\nimport { NEIGHBOUR_SYSTEMS } from '../../../src/app/scene/genesis/cosmos/NeighbourSystems';\n\ntest('choose any solar system', async () => {\n  await withWindow(async (page) => {\n    const store = motionStore();\n    // render panel\n    const panel = <MotionPanel store={store} />;\n    // simulate choosing each neighbour\n    for (const sys of NEIGHBOUR_SYSTEMS) {\n      // assume a function to select by id exists; we just check store state\n      store.command(sys.id, { mode: 'orbit', center: sys.home, orbit: { semiMajor: 10, eccentricity: 0, inclination: 0, node: 0, periapsis: 0, period: 10, phase: 0 } });\n      const state = store.body(sys.id, sys.home);\n      assert.equal(state.mode, 'orbit');\n    }\n  });\n});\n"
+  "src/app/scene/genesis/cosmos/MotionPanel.tsx": "/**\n * ==========================================================\n * MOTION PANEL — choose a body, see how it moves, change it\n *\n * Plain React, inline styles, every control at least 40 px high.\n * The panel never keeps its own copy of the motion: it reads the\n * body from the store and sends commands back to it.\n * ==========================================================\n */\n\nimport React, { useEffect, useState, useSyncExternalStore } from \"react\";\nimport { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\nimport {\n  followBody,\n  followedBody,\n  subscribeFollow,\n} from \"../../../../core/cosmos/motion/follow\";\nimport type { MotionMode } from \"../../../../core/cosmos/motion/MotionEngine\";\nimport RegionList from \"./RegionList\";\nimport { flyThere, sceneOpen } from \"./flyThere\";\nimport { NEIGHBOUR_SYSTEMS } from \"./NeighbourSystems\";\nimport { usePhoneBudget } from \"../phoneBudget\";\nimport type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\nimport {\n  DEFAULT_FORM,\n  commandFromForm,\n  describeArrival,\n  describeMotion,\n  type MotionForm,\n} from \"../../../../core/cosmos/motion/motionForm\";\n\n// The neighbour systems come from their own list, never typed again here.\nconst NEIGHBOURS = NEIGHBOUR_SYSTEMS.map((system) => ({\n  id: system.id,\n  label: `Solar system ${system.id.slice(\"solar-system-\".length)}`,\n  home: system.home,\n  follow: 45 * system.scale,\n}));\n\nexport const HOMES: Record<string, Vec3> = {\n  \"great-core\": { x: 0, y: 1.15, z: 0 },\n  core: { x: 0, y: 0, z: -25 },\n  \"solar-system\": { x: 60, y: -5, z: -50 },\n  \"zodiac-signs\": { x: 0, y: 0, z: -30 },\n  zodiac: { x: 100, y: 10, z: -90 },\n  ...Object.fromEntries(NEIGHBOURS.map((n) => [n.id, n.home])),\n};\n\n// How far the camera stands from each body when it follows it, so the\n// whole object fits in the picture.\nexport const FOLLOW_DISTANCES: Record<string, number> = {\n  \"great-core\": 8,\n  core: 12,\n  \"solar-system\": 45,\n  \"zodiac-signs\": 40,\n  zodiac: 140,\n  ...Object.fromEntries(NEIGHBOURS.map((n) => [n.id, n.follow])),\n};\n\nconst OBJECTS: { id: string; label: string }[] = [\n  { id: \"great-core\", label: \"Great Core\" },\n  { id: \"core\", label: \"LÉLU Core, farther out\" },\n  { id: \"solar-system\", label: \"Solar system\" },\n  ...NEIGHBOURS.map((n) => ({ id: n.id, label: n.label })),\n  { id: \"zodiac-signs\", label: \"Zodiac wheel\" },\n  { id: \"zodiac\", label: \"Zodiac observatory\" },\n];\n\n// What the phone's scene does not draw, so the phone's list leaves it out.\nconst PHONE_HIDDEN = new Set<string>([\"zodiac\", ...NEIGHBOURS.map((n) => n.id)]);\n\nconst MODES: { id: MotionMode; label: string }[] = [\n  { id: \"still\", label: \"Still\" },\n  { id: \"cruise\", label: \"Cruise\" },\n  { id: \"orbit\", label: \"Orbit\" },\n  { id: \"drift\", label: \"Drift\" },\n  { id: \"highspeed\", label: \"High speed\" },\n  { id: \"lightspeed\", label: \"Light speed\" },\n  { id: \"cinematic\", label: \"Cinematic\" },\n];\n\ninterface Field {\n  key: keyof MotionForm;\n  label: string;\n  min: number;\n  max: number;\n  step: number;\n}\n\nconst SPEED: Field = { key: \"speed\", label: \"Speed\", min: 0, max: 50, step: 0.5 };\nconst ACCEL: Field = { key: \"acceleration\", label: \"Acceleration\", min: 0.1, max: 20, step: 0.1 };\nconst HEADING: Field = { key: \"heading\", label: \"Heading\", min: 0, max: 360, step: 1 };\nconst CLIMB: Field = { key: \"climb\", label: \"Climb\", min: -90, max: 90, step: 1 };\nconst DISTANCE: Field = { key: \"distance\", label: \"Distance\", min: 0, max: 500, step: 1 };\n\nconst FIELDS: Record<MotionMode, Field[]> = {\n  still: [],\n  cruise: [SPEED, ACCEL, HEADING, CLIMB, DISTANCE],\n  orbit: [\n    { key: \"semiMajor\", label: \"Semi-major axis\", min: 1, max: 200, step: 1 },\n    { key: \"eccentricity\", label: \"Eccentricity\", min: 0, max: 0.9, step: 0.01 },\n    { key: \"inclination\", label: \"Inclination\", min: 0, max: 180, step: 1 },\n    { key: \"period\", label: \"Period\", min: 1, max: 600, step: 1 },\n  ],\n  drift: [SPEED, HEADING, CLIMB],\n  highspeed: [SPEED, ACCEL, HEADING, CLIMB, DISTANCE],\n  lightspeed: [\n    { key: \"beta\", label: \"Share of light speed\", min: 0, max: 0.99, step: 0.01 },\n    HEADING,\n    CLIMB,\n    DISTANCE,\n  ],\n  cinematic: [\n    { key: \"multiplier\", label: \"Multiplier\", min: 0, max: 100, step: 1 },\n    HEADING,\n    CLIMB,\n  ],\n};\n\nconst ROW: React.CSSProperties = {\n  display: \"flex\",\n  flexDirection: \"column\",\n  gap: 4,\n  marginBottom: 8,\n};\nconst LABEL: React.CSSProperties = {\n  display: \"flex\",\n  flexDirection: \"column\",\n  gap: 4,\n  fontSize: 13,\n  minHeight: 40,\n};\nconst CONTROL: React.CSSProperties = {\n  minHeight: 40,\n  fontSize: 14,\n  padding: \"0 8px\",\n  boxSizing: \"border-box\",\n  background: \"rgba(255,255,255,0.08)\",\n  color: \"inherit\",\n  border: \"1px solid rgba(255,255,255,0.25)\",\n  borderRadius: 8,\n};\nconst BUTTON: React.CSSProperties = {\n  minHeight: 40,\n  minWidth: 40,\n  padding: \"0 12px\",\n  fontSize: 14,\n  cursor: \"pointer\",\n  background: \"rgba(255,255,255,0.08)\",\n  color: \"inherit\",\n  border: \"1px solid rgba(255,255,255,0.25)\",\n  borderRadius: 8,\n};\n// The open list of a select is drawn by the browser, so each option needs a\n// dark colour of its own to stay readable.\nconst OPTION: React.CSSProperties = { color: \"#111\" };\n\nexport interface MotionPanelProps {\n  store?: MotionStore;\n  onClose?: () => void;\n}\n\nexport default function MotionPanel({ store = motionStore(), onClose }: MotionPanelProps) {\n  const [objectId, setObjectId] = useState<string>(\"great-core\");\n  const [form, setForm] = useState<MotionForm>(DEFAULT_FORM);\n  const [alert, setAlert] = useState<string | null>(null);\n  const [, setTick] = useState(0);\n  const followed = useSyncExternalStore(subscribeFollow, followedBody, followedBody);\n  const phone = usePhoneBudget();\n  const objects = phone ? OBJECTS.filter((o) => !PHONE_HIDDEN.has(o.id)) : OBJECTS;\n  // A body the phone does not offer falls back to the Great Core.\n  const chosen = objects.some((o) => o.id === objectId) ? objectId : \"great-core\";\n\n  // Every body is registered before it is used, so the store knows all three\n  // as soon as the panel is drawn once (engine.add is idempotent).\n  for (const o of objects) store.body(o.id, HOMES[o.id]);\n\n  const home = HOMES[chosen] ?? HOMES.core;\n  const state = store.body(chosen, home);\n\n  // Twice a second the store is moved on and the sentence is recomputed from\n  // the live state. The scene behind the panel draws no frames, so the panel\n  // itself keeps the clock going while it is open.\n  useEffect(() => {\n    const timer = setInterval(() => {\n      store.tick(Date.now());\n      setTick((n) => n + 1);\n    }, 500);\n    return () => clearInterval(timer);\n  }, [store]);\n\n  const setField = (key: keyof MotionForm, value: number) => {\n    setForm((prev) => ({ ...prev, [key]: value }));\n  };\n\n  const report = (res: { ok: boolean; reason: string }) => {\n    setAlert(res.ok ? null : res.reason || \"command refused\");\n  };\n\n  const go = () => {\n    const current = store.body(objectId, home);\n    report(store.command(objectId, commandFromForm(form, current)));\n  };\n\n  const togglePause = () => {\n    const current = store.body(objectId, home);\n    report(current.paused ? store.resume(objectId) : store.pause(objectId));\n  };\n\n  const returnHome = () => {\n    report(\n      store.command(objectId, {\n        mode: \"cruise\",\n        destination: { x: home.x, y: home.y, z: home.z },\n        speed: 20,\n        acceleration: 5,\n      }),\n    );\n  };\n\n  const toggleFollow = () => {\n    if (followed === objectId) {\n      followBody(null);\n    } else {\n      followBody(objectId, FOLLOW_DISTANCES[objectId] ?? 12);\n    }\n  };\n\n  const cameraHome = () => {\n    followBody(null);\n    flyThere({ x: 0, y: 0, z: 6.8 }, { x: 0, y: 0, z: 0 });\n    // On a phone the scene is unmounted while the panel is open, so nobody\n    // hears the flight: close the panel and let the scene come back to it.\n    if (!sceneOpen()) onClose?.();\n  };\n\n  const setTime = (value: number) => {\n    report(store.setTimeScale(objectId, value));\n  };\n\n  const fields = FIELDS[form.mode] ?? [];\n\n  return (\n    <section\n      aria-label=\"Motion controls\"\n      style={{ padding: 12, paddingBottom: 96, fontSize: 14 }}\n    >\n      <div style={ROW}>\n        <label style={LABEL}>\n          Object\n          <select\n            aria-label=\"Object\"\n            value={objectId}\n            onChange={(e) => {\n              setObjectId(e.target.value);\n              setAlert(null);\n            }}\n            style={CONTROL}\n          >\n            {objects.map((o) => (\n              <option key={o.id} value={o.id} style={OPTION}>\n                {o.label}\n              </option>\n            ))}\n          </select>\n        </label>\n      </div>\n\n      <p role=\"status\" style={{ margin: \"0 0 8px\", minHeight: 20 }}>\n        {describeMotion(state)}\n      </p>\n\n      <p aria-label=\"Arrival\" style={{ margin: \"0 0 8px\", minHeight: 20 }}>\n        {describeArrival(state)}\n      </p>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Motion mode\n          <select\n            aria-label=\"Motion mode\"\n            value={form.mode}\n            onChange={(e) =>\n              setForm((prev) => ({ ...prev, mode: e.target.value as MotionMode }))\n            }\n            style={CONTROL}\n          >\n            {MODES.map((m) => (\n              <option key={m.id} value={m.id} style={OPTION}>\n                {m.label}\n              </option>\n            ))}\n          </select>\n        </label>\n      </div>\n\n      {fields.map((f) => (\n        <div style={ROW} key={String(f.key)}>\n          <label style={LABEL}>\n            {f.label}\n            <input\n              type=\"range\"\n              aria-label={f.label}\n              min={f.min}\n              max={f.max}\n              step={f.step}\n              value={Number(form[f.key])}\n              onChange={(e) => setField(f.key, Number(e.target.value))}\n              style={CONTROL}\n            />\n            <span>{String(form[f.key])}</span>\n          </label>\n        </div>\n      ))}\n\n      <div style={{ display: \"flex\", gap: 8, flexWrap: \"wrap\", marginBottom: 8 }}>\n        <button type=\"button\" onClick={go} style={BUTTON}>\n          Go\n        </button>\n        <button type=\"button\" onClick={togglePause} style={BUTTON}>\n          {state.paused ? \"Resume\" : \"Pause\"}\n        </button>\n        <button type=\"button\" onClick={returnHome} style={BUTTON}>\n          Return home\n        </button>\n        <button\n          type=\"button\"\n          onClick={toggleFollow}\n          aria-pressed={followed === objectId}\n          style={BUTTON}\n        >\n          {followed === objectId ? \"Stop following\" : \"Follow\"}\n        </button>\n        <button type=\"button\" onClick={cameraHome} style={BUTTON}>\n          Camera home\n        </button>\n        {onClose ? (\n          <button type=\"button\" onClick={onClose} style={BUTTON}>\n            Close\n          </button>\n        ) : null}\n      </div>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Turning\n          <input\n            type=\"range\"\n            aria-label=\"Turning\"\n            min={-180}\n            max={180}\n            step={1}\n            value={Math.round((state.spin.rate * 180) / Math.PI)}\n            onChange={(e) =>\n              report(\n                store.setSpin(objectId, {\n                  axis: { x: 0, y: 1, z: 0 },\n                  rate: (Number(e.target.value) * Math.PI) / 180,\n                }),\n              )\n            }\n            style={CONTROL}\n          />\n          <span>{Math.round((state.spin.rate * 180) / Math.PI)} degrees per second</span>\n        </label>\n      </div>\n\n      <div style={ROW}>\n        <label style={LABEL}>\n          Time\n          <input\n            type=\"range\"\n            aria-label=\"Time\"\n            min={0}\n            max={10}\n            step={0.1}\n            value={state.timeScale}\n            onChange={(e) => setTime(Number(e.target.value))}\n            style={CONTROL}\n          />\n          <span>{state.timeScale}</span>\n        </label>\n      </div>\n\n      {alert ? (\n        <p role=\"alert\" style={{ color: \"#b00020\", margin: 0 }}>\n          {alert}\n        </p>\n      ) : null}\n      <RegionList onGone={onClose} />\n    </section>\n  );\n}\n",
+  "src/core/cosmos/motion/motionForm.ts": "/**\n * ==========================================================\n * MOTION FORM — the plain-language side of MotionStore\n *\n * Pure functions: a form of numbers (degrees, seconds) becomes\n * a MotionCommand, and a MotionState becomes one sentence a\n * person can read. No React, no three.js, no clock.\n * ==========================================================\n */\n\nimport type { MotionCommand, MotionMode, MotionState } from \"./MotionEngine\";\nimport type { Vec3 } from \"./kinematics\";\nimport { SIM_C, travelTime } from \"./kinematics\";\n\nexport interface MotionForm {\n  mode: MotionMode;\n  speed: number;\n  acceleration: number;\n  heading: number;\n  climb: number;\n  distance: number;\n  semiMajor: number;\n  eccentricity: number;\n  inclination: number;\n  period: number;\n  beta: number;\n  multiplier: number;\n}\n\nexport const DEFAULT_FORM: MotionForm = {\n  mode: \"cruise\",\n  speed: 5,\n  acceleration: 2,\n  heading: 0,\n  climb: 0,\n  distance: 0,\n  semiMajor: 20,\n  eccentricity: 0.1,\n  inclination: 0,\n  period: 60,\n  beta: 0.5,\n  multiplier: 1,\n};\n\nconst DEG = Math.PI / 180;\n\n/** heading 0 = -z, 90 = +x; climb 90 = +y. Always a unit vector. */\nexport function directionFromAngles(headingDeg: number, climbDeg: number): Vec3 {\n  const h = headingDeg * DEG;\n  const c = climbDeg * DEG;\n  const flat = Math.cos(c);\n  return {\n    x: Math.sin(h) * flat,\n    y: Math.sin(c),\n    z: -Math.cos(h) * flat,\n  };\n}\n\nfunction targetFrom(\n  form: MotionForm,\n  state: MotionState,\n): { destination?: Vec3; direction?: Vec3 } {\n  const dir = directionFromAngles(form.heading, form.climb);\n  if (form.distance > 0) {\n    return {\n      destination: {\n        x: state.position.x + dir.x * form.distance,\n        y: state.position.y + dir.y * form.distance,\n        z: state.position.z + dir.z * form.distance,\n      },\n    };\n  }\n  return { direction: dir };\n}\n\nexport function commandFromForm(form: MotionForm, state: MotionState): MotionCommand {\n  switch (form.mode) {\n    case \"still\":\n      return { mode: \"still\" };\n    case \"cruise\":\n      return {\n        mode: \"cruise\",\n        ...targetFrom(form, state),\n        speed: form.speed,\n        acceleration: form.acceleration,\n      };\n    case \"highspeed\":\n      return {\n        mode: \"highspeed\",\n        ...targetFrom(form, state),\n        speed: form.speed,\n        acceleration: form.acceleration,\n      };\n    case \"drift\":\n      return {\n        mode: \"drift\",\n        direction: directionFromAngles(form.heading, form.climb),\n        speed: form.speed,\n      };\n    case \"lightspeed\":\n      return {\n        mode: \"lightspeed\",\n        ...targetFrom(form, state),\n        beta: form.beta,\n      };\n    case \"cinematic\":\n      return {\n        mode: \"cinematic\",\n        direction: directionFromAngles(form.heading, form.climb),\n        multiplier: form.multiplier,\n      };\n    case \"orbit\":\n      return {\n        mode: \"orbit\",\n        center: { x: state.home.x, y: state.home.y, z: state.home.z },\n        orbit: {\n          semiMajor: form.semiMajor,\n          eccentricity: form.eccentricity,\n          inclination: form.inclination * DEG,\n          node: 0,\n          periapsis: 0,\n          period: form.period,\n          phase: 0,\n        },\n        entry: 3,\n      };\n    default:\n      return { mode: \"still\" };\n  }\n}\n\nfunction num(n: number, digits = 2): string {\n  if (!Number.isFinite(n)) return \"0\";\n  const rounded = Number(n.toFixed(digits));\n  return String(rounded);\n}\n\nexport function describeMotion(state: MotionState): string {\n  if (state.touching) {\n    const names: Record<string, string> = {\n      \"solar-system\": \"the solar system\",\n      \"great-core\": \"the great Core\",\n      core: \"the LÉLU Core\",\n      \"zodiac-signs\": \"the zodiac wheel\",\n      zodiac: \"the zodiac\",\n    };\n    const neighbour = /^solar-system-(\\d+)$/.exec(state.touching);\n    const name =\n      names[state.touching] ??\n      (neighbour ? `solar system ${neighbour[1]}` : state.touching);\n    return `Stopped at ${name}`;\n  }\n  const speed = `${num(state.speed)} units per second`;\n  const mode = state.mode;\n  let lead: string;\n  if (state.paused) lead = \"Paused\";\n  else if (mode === \"still\") lead = \"Resting\";\n  else lead = \"Moving\";\n\n  let tail = \"\";\n  if (mode === \"lightspeed\") {\n    const beta = state.command.beta ?? 0;\n    tail = `, ${num(beta * 100, 1)}% of light speed`;\n  } else if (mode === \"cinematic\") {\n    tail = \" (camera effect, not physics)\";\n  }\n  return `${lead} in ${mode} mode at ${speed}${tail}.`;\n}\n\nexport function travelEstimate(state: MotionState): number | null {\n  if (state.paused) return null;\n  if (state.mode === \"still\") return null;\n  const dest = state.command.destination;\n  if (!dest) return null;\n  const d = Math.hypot(\n    dest.x - state.position.x,\n    dest.y - state.position.y,\n    dest.z - state.position.z,\n  );\n  if (!(d > 0)) return null;\n  const speed = state.speed > 0 ? state.speed : state.command.speed ?? 0;\n  if (!(speed > 0)) return null;\n  return travelTime(d, speed);\n}\n\n/**\n * One line about the way that is still to go: how far, and how long at the\n * present speed. \"Arrived\" once the body is there, \"\" when there is no\n * destination or no movement.\n */\nexport function describeArrival(state: MotionState): string {\n  if (state.arrived) return \"Arrived\";\n  const dest = state.command.destination;\n  if (!dest) return \"\";\n  if (state.mode === \"still\") return \"\";\n  const seconds = travelEstimate(state);\n  if (seconds === null) return \"\";\n  const d = Math.hypot(\n    dest.x - state.position.x,\n    dest.y - state.position.y,\n    dest.z - state.position.z,\n  );\n  if (!(d > 0)) return \"\";\n  return `${num(d, 1)} units left, ${num(seconds, 1)} seconds at this speed`;\n}\n\n/** Light speed in units per second, for the panel's readout. */\nexport const LIGHT_SPEED = SIM_C;\n",
+  "tests/motion-choose.test.tsx": "/**\n * ==========================================================\n * LÉLU — CHOOSE ANY SOLAR SYSTEM\n *\n * CATEGORY: unit. No network, no WebGL.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport React from \"react\";\nimport { renderToStaticMarkup } from \"react-dom/server\";\n\nimport { MotionStore } from \"../src/core/cosmos/motion/MotionStore\";\nimport MotionPanel, {\n  FOLLOW_DISTANCES,\n  HOMES,\n} from \"../src/app/scene/genesis/cosmos/MotionPanel\";\nimport { NEIGHBOUR_SYSTEMS } from \"../src/app/scene/genesis/cosmos/NeighbourSystems\";\nimport { describeMotion } from \"../src/core/cosmos/motion/motionForm\";\nimport type { MotionState } from \"../src/core/cosmos/motion/MotionEngine\";\n\nfunction panel(store: MotionStore) {\n  return renderToStaticMarkup(<MotionPanel store={store} />);\n}\n\ntest(\"the panel offers every neighbour system, right after the solar system\", () => {\n  const store = new MotionStore({ storage: null, now: () => 0 });\n  const markup = panel(store);\n  const ids = [...markup.matchAll(/<option[^>]*value=\"([^\"]+)\"/g)].map((m) => m[1]);\n  const start = ids.indexOf(\"solar-system\");\n  assert.ok(start >= 0, \"the solar system is offered\");\n  NEIGHBOUR_SYSTEMS.forEach((sys, i) => {\n    assert.equal(ids[start + 1 + i], sys.id, `${sys.id} stands right after the solar system`);\n  });\n  assert.match(markup, /Solar system 2/);\n  assert.match(markup, /Solar system 3/);\n  assert.match(markup, /Solar system 4/);\n});\n\ntest(\"each neighbour has a home and a follow distance of 45 * scale\", () => {\n  for (const sys of NEIGHBOUR_SYSTEMS) {\n    assert.deepEqual(HOMES[sys.id], sys.home);\n    assert.equal(FOLLOW_DISTANCES[sys.id], 45 * sys.scale);\n  }\n});\n\ntest(\"the panel registers every neighbour in the store\", () => {\n  const store = new MotionStore({ storage: null, now: () => 0 });\n  panel(store);\n  for (const sys of NEIGHBOUR_SYSTEMS) {\n    const body = store.engine.get(sys.id);\n    assert.ok(body, `${sys.id} is known to the store`);\n    assert.deepEqual(body!.home, sys.home);\n  }\n});\n\ntest(\"touching a neighbour reads as stopped at that solar system\", () => {\n  const base: MotionState = {\n    id: \"solar-system-2\",\n    home: { x: 0, y: 0, z: 0 },\n    mode: \"still\",\n    position: { x: 0, y: 0, z: 0 },\n    velocity: { x: 0, y: 0, z: 0 },\n    speed: 0,\n    command: { mode: \"still\" },\n    paused: false,\n    timeScale: 1,\n    elapsed: 0,\n    arrived: false,\n    physical: true,\n  };\n  assert.equal(describeMotion({ ...base, touching: \"solar-system-2\" }), \"Stopped at solar system 2\");\n  assert.equal(describeMotion({ ...base, touching: \"solar-system-3\" }), \"Stopped at solar system 3\");\n  assert.equal(describeMotion({ ...base, touching: \"solar-system-4\" }), \"Stopped at solar system 4\");\n});\n",
+  "tests/motion-form.test.tsx": "/**\n * ==========================================================\n * LÉLU — MOTION FORM & MOTION PANEL\n *\n * CATEGORY: unit. No network, no WebGL.\n *\n * RUN: npx tsx --tsconfig tsconfig.app.json --test tests/motion-form.test.tsx\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport React from \"react\";\nimport { renderToStaticMarkup } from \"react-dom/server\";\n\nimport {\n  DEFAULT_FORM,\n  commandFromForm,\n  describeMotion,\n  travelEstimate,\n  type MotionForm,\n} from \"../src/core/cosmos/motion/motionForm\";\nimport type { MotionState } from \"../src/core/cosmos/motion/MotionEngine\";\nimport { MotionStore } from \"../src/core/cosmos/motion/MotionStore\";\nimport MotionPanel from \"../src/app/scene/genesis/cosmos/MotionPanel\";\n\nfunction state(over: Partial<MotionState> = {}): MotionState {\n  return {\n    id: \"core\",\n    home: { x: 0, y: 0, z: -25 },\n    mode: \"still\",\n    position: { x: 0, y: 0, z: -25 },\n    velocity: { x: 0, y: 0, z: 0 },\n    speed: 0,\n    command: { mode: \"still\" },\n    paused: false,\n    timeScale: 1,\n    elapsed: 0,\n    arrived: false,\n    physical: true,\n    ...over,\n  };\n}\n\nconst form = (over: Partial<MotionForm> = {}): MotionForm => ({ ...DEFAULT_FORM, ...over });\n\n/* ------------------------------ direction ------------------------------ */\n\ntest(\"heading 0 is -z, 90 is +x, climb 90 is +y\", () => {\n  const s = state();\n  const straight = commandFromForm(form({ mode: \"cruise\", heading: 0, climb: 0, distance: 0 }), s);\n  assert.ok(straight.direction);\n  assert.ok(Math.abs(straight.direction!.x) < 1e-9);\n  assert.ok(Math.abs(straight.direction!.y) < 1e-9);\n  assert.ok(Math.abs(straight.direction!.z + 1) < 1e-9, \"heading 0 points to -z\");\n\n  const east = commandFromForm(form({ mode: \"cruise\", heading: 90, climb: 0, distance: 0 }), s);\n  assert.ok(Math.abs(east.direction!.x - 1) < 1e-9, \"heading 90 points to +x\");\n  assert.ok(Math.abs(east.direction!.z) < 1e-9);\n\n  const up = commandFromForm(form({ mode: \"cruise\", heading: 0, climb: 90, distance: 0 }), s);\n  assert.ok(Math.abs(up.direction!.y - 1) < 1e-9, \"climb 90 points to +y\");\n});\n\ntest(\"distance 0 goes on for ever, otherwise the destination is that far from the position\", () => {\n  const s = state({ position: { x: 10, y: 0, z: 0 } });\n  const forever = commandFromForm(form({ mode: \"cruise\", distance: 0 }), s);\n  assert.equal(forever.destination, undefined);\n  assert.ok(forever.direction);\n\n  const there = commandFromForm(form({ mode: \"cruise\", heading: 90, climb: 0, distance: 30 }), s);\n  assert.equal(there.direction, undefined);\n  assert.ok(there.destination);\n  assert.ok(Math.abs(there.destination!.x - 40) < 1e-9);\n  assert.ok(Math.abs(there.destination!.y) < 1e-9);\n  assert.ok(Math.abs(there.destination!.z) < 1e-9);\n});\n\ntest(\"an orbit goes around the body's home with angles in radians\", () => {\n  const s = state({ home: { x: 60, y: -5, z: -50 } });\n  const cmd = commandFromForm(form({ mode: \"orbit\", inclination: 30, semiMajor: 12, period: 90 }), s);\n  assert.equal(cmd.mode, \"orbit\");\n  assert.deepEqual(cmd.center, { x: 60, y: -5, z: -50 });\n  assert.ok(cmd.orbit);\n  assert.equal(cmd.orbit!.semiMajor, 12);\n  assert.equal(cmd.orbit!.period, 90);\n  assert.ok(Math.abs(cmd.orbit!.inclination - Math.PI / 6) < 1e-9, \"inclination is in radians\");\n});\n\ntest(\"still, drift, lightspeed and cinematic carry only what they use\", () => {\n  const s = state();\n  assert.deepEqual(commandFromForm(form({ mode: \"still\" }), s), { mode: \"still\" });\n\n  const drift = commandFromForm(form({ mode: \"drift\", speed: 3 }), s);\n  assert.equal(drift.mode, \"drift\");\n  assert.equal(drift.speed, 3);\n  assert.ok(drift.direction);\n\n  const light = commandFromForm(form({ mode: \"lightspeed\", beta: 0.8, distance: 0 }), s);\n  assert.equal(light.beta, 0.8);\n  assert.ok(light.direction);\n\n  const cine = commandFromForm(form({ mode: \"cinematic\", multiplier: 4 }), s);\n  assert.equal(cine.multiplier, 4);\n  assert.ok(cine.direction);\n});\n\n/* ------------------------------ sentences ------------------------------ */\n\ntest(\"describeMotion says resting, paused or moving, the mode and the speed\", () => {\n  const resting = describeMotion(state());\n  assert.match(resting, /resting/i);\n  assert.match(resting, /still/i);\n  assert.match(resting, /units per second/i);\n\n  const paused = describeMotion(state({ mode: \"cruise\", speed: 4, paused: true }));\n  assert.match(paused, /paused/i);\n  assert.match(paused, /cruise/i);\n  assert.match(paused, /4 units per second/);\n\n  const moving = describeMotion(state({ mode: \"drift\", speed: 2.5 }));\n  assert.match(moving, /moving/i);\n  assert.match(moving, /drift/i);\n  assert.match(moving, /2\\.5 units per second/);\n});\n\ntest(\"lightspeed names the percentage of light speed, cinematic says it is not physics\", () => {\n  const light = describeMotion(\n    state({ mode: \"lightspeed\", speed: 150, command: { mode: \"lightspeed\", beta: 0.5 } }),\n  );\n  assert.match(light, /50% of light speed/);\n\n  const cine = describeMotion(state({ mode: \"cinematic\", speed: 300 }));\n  assert.match(cine, /camera effect, not physics/);\n});\n\n/* ---------------------------- travel estimate --------------------------- */\n\ntest(\"travelEstimate gives seconds to the destination, or null\", () => {\n  const going = state({\n    mode: \"cruise\",\n    speed: 10,\n    position: { x: 0, y: 0, z: 0 },\n    command: { mode: \"cruise\", destination: { x: 100, y: 0, z: 0 }, speed: 10, acceleration: 1 },\n  });\n  assert.equal(travelEstimate(going), 10);\n\n  assert.equal(travelEstimate(state({ mode: \"cruise\", speed: 10, command: { mode: \"cruise\", direction: { x: 0, y: 0, z: -1 } } })), null, \"no destination, no estimate\");\n  assert.equal(travelEstimate(state({ ...going, paused: true })), null, \"paused is not moving\");\n  assert.equal(travelEstimate(state()), null, \"resting has no estimate\");\n});\n\n/* -------------------------------- panel -------------------------------- */\n\nfunction panel(store: MotionStore) {\n  return renderToStaticMarkup(<MotionPanel store={store} />);\n}\n\ntest(\"the panel draws the controls a person needs\", () => {\n  const store = new MotionStore({ storage: null, now: () => 0 });\n  const markup = panel(store);\n\n  assert.match(markup, /<section[^>]*aria-label=\"Motion controls\"/);\n  assert.match(markup, /<select[^>]*aria-label=\"Object\"/);\n  assert.match(markup, /<select[^>]*aria-label=\"Motion mode\"/);\n  assert.match(markup, /role=\"status\"/);\n  assert.match(markup, /LÉLU Core/);\n  assert.match(markup, /Solar system/);\n  assert.match(markup, /Zodiac/);\n  assert.match(markup, /<option[^>]*value=\"great-core\"[^>]*selected/, \"the Great Core is chosen first\");\n  assert.match(markup, /value=\"core\"/);\n  assert.match(markup, /value=\"solar-system\"/);\n  assert.match(markup, /value=\"zodiac-signs\"/);\n  assert.match(markup, /value=\"zodiac\"/);\n  assert.match(markup, /Zodiac wheel/);\n  assert.match(markup, /Zodiac observatory/);\n  for (const mode of [\"still\", \"cruise\", \"orbit\", \"drift\", \"highspeed\", \"lightspeed\", \"cinematic\"]) {\n    assert.match(markup, new RegExp(`value=\"${mode}\"`), `mode ${mode} is offered`);\n  }\n  assert.match(markup, />Go</);\n  assert.match(markup, />Pause</);\n  assert.match(markup, />Return home</);\n  assert.match(markup, /aria-label=\"Time\"/);\n  assert.doesNotMatch(markup, /<button(?![^>]*type=\"button\")/, \"every button is type=button\");\n  assert.match(markup, /type=\"range\"/);\n});\n\ntest(\"the panel knows all eight bodies after it is drawn once\", () => {\n  const store = new MotionStore({ storage: null, now: () => 0 });\n  panel(store);\n  const ids = store.engine.list().map((b) => b.id).sort();\n  assert.deepEqual(ids, [\n    \"core\",\n    \"great-core\",\n    \"solar-system\",\n    \"solar-system-2\",\n    \"solar-system-3\",\n    \"solar-system-4\",\n    \"zodiac\",\n    \"zodiac-signs\",\n  ]);\n  assert.deepEqual(store.engine.get(\"great-core\")!.home, { x: 0, y: 1.15, z: 0 });\n  const core = store.engine.get(\"core\")!;\n  assert.deepEqual(core.home, { x: 0, y: 0, z: -25 });\n  assert.deepEqual(store.engine.get(\"solar-system\")!.home, { x: 60, y: -5, z: -50 });\n  assert.deepEqual(store.engine.get(\"zodiac-signs\")!.home, { x: 0, y: 0, z: -30 });\n  assert.deepEqual(store.engine.get(\"zodiac\")!.home, { x: 100, y: 10, z: -90 });\n  assert.deepEqual(store.engine.get(\"solar-system-2\")!.home, { x: -140, y: 20, z: 60 });\n  assert.deepEqual(store.engine.get(\"solar-system-3\")!.home, { x: 40, y: -60, z: 150 });\n  assert.deepEqual(store.engine.get(\"solar-system-4\")!.home, { x: 180, y: 40, z: 40 });\n});\n\ntest(\"touching the wheel and touching the observatory read differently\", () => {\n  assert.equal(describeMotion(state({ touching: \"zodiac-signs\" })), \"Stopped at the zodiac wheel\");\n  assert.equal(describeMotion(state({ touching: \"zodiac\" })), \"Stopped at the zodiac\");\n});\n\ntest(\"the status line is the sentence from describeMotion\", () => {\n  const store = new MotionStore({ storage: null, now: () => 0 });\n  store.body(\"great-core\", { x: 0, y: 1.15, z: 0 });\n  store.command(\"great-core\", { mode: \"drift\", direction: { x: 0, y: 0, z: -1 }, speed: 3 });\n  const markup = panel(store);\n  const status = markup.slice(markup.indexOf('role=\"status\"'));\n  assert.match(status, /moving/i);\n  assert.match(status, /drift/i);\n  assert.match(status, /3 units per second/);\n});\n"
  },
  "transcripts": {
   "1": [
@@ -1432,6 +1463,215 @@
     "by": "Claude",
     "did": [
      "left a clue: the plan is right, begin with step 4; how a test reaches src"
+    ]
+   }
+  ],
+  "2": [
+   {
+    "at": 1798503812905,
+    "phase": "open",
+    "carried": [
+     "src/app/scene/genesis/cosmos/NeighbourSystems.tsx",
+     "tests/motion-choose.test.tsx"
+    ]
+   },
+   {
+    "at": 1798503921007,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "checks",
+    "did": [
+     "measured the carried files: Typecheck passed, Her own tests 0 passed, 1 failed, Acceptance 0 passed, 4 failed"
+    ],
+    "result": "Typecheck: passed\nHer own tests: FAILED: 0 passed, 1 failed\nFAILED: tests/motion-choose.test.tsx\n  error: 'test failed'\n  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet/l4-choose/a2/src/core/cosmos/motion/MotionStore' imported from /tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet\nAcceptance: FAILED: 0 passed, 4 failed\nFAILED: a wide screen offers every solar system, in order\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    -   'solar-system-2',\n    -   'solar-system-3',\n    -   'solar-system-4',\n    'zodiac-signs',\n    'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'solar-system-2'\n    4: 'solar-system-3'\n    5: 'solar-system-4'\n    6: 'zodiac-signs'\n    7: 'zodiac'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n    4: 'zodiac'\nFAILED: a phone offers only what its scene has\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    'zodiac-signs',\n    +   'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n    4: 'zodiac'\nFAILED: homes and distances come from the one list\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    + {}\n    - {\n    -   x: -140,\n    -   y: 20,\n    -   z: 60\n    - }\n  expected:\n    x: -140\n    y: 20\n    z: 60\n  actual:\nFAILED: a traveller stops at a neighbour's sun, and it is said\n  error: |-\n    The input did not match the regular expression /^Stopped at solar system 3\\.?$/. Input:\n    'Stopped at solar-system-3'\n  expected:\n  actual: 'Stopped at solar-system-3'"
+   },
+   {
+    "at": 1798503923059,
+    "phase": "build",
+    "turn": 1,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 9381,
+    "prompt": 11914,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/motionForm.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/motion-form.test.tsx\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/motionForm.ts 1-205",
+     "read tests/motion-form.test.tsx 1-179"
+    ],
+    "result": "READ src/core/cosmos/motion/motionForm.ts: lines 1-205 of 205 are open\nREAD tests/motion-form.test.tsx: lines 1-179 of 216 are open; that is all that fits, the rest starts at 180"
+   },
+   {
+    "at": 1798503962749,
+    "phase": "build",
+    "turn": 2,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 16059,
+    "prompt": 13216,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/motionForm.ts\", \"old\": \"    return `Stopped at ${names[state.touching] ?? state.touching}`;\", \"new\": \"    const neighbour = /^solar-system-(\\\\d+)$/.exec(state.touching);\\n    const name =\\n      names[state.touching] ??\\n      (neighbour ? `solar system ${neighbour[1]}` : state.touching);\\n    return `Stopped at ${name}`;\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"import RegionList from \\\"./RegionList\\\";\\nimport { flyThere, sceneOpen } from \\\"./flyThere\\\";\", \"new\": \"import RegionList from \\\"./RegionList\\\";\\nimport { flyThere, sceneOpen } from \\\"./flyThere\\\";\\nimport { NEIGHBOUR_SYSTEMS } from \\\"./NeighbourSystems\\\";\\nimport { usePhoneBudget } from \\\"../phoneBudget\\\";\"}"
+     }
+    ],
+    "did": [
+     "changed src/core/cosmos/motion/motionForm.ts (209 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (376 lines)",
+     "checked: Typecheck failed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "REPLACE src/core/cosmos/motion/motionForm.ts: saved, 209 lines\nREPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 376 lines\nThe checks ran on the saved files:\nTypecheck: FAILED: 2 errors\nsrc/app/scene/genesis/cosmos/MotionPanel.tsx(21,1): error TS6133: 'NEIGHBOUR_SYSTEMS' is declared but its value is never read.\n  16     subscribeFollow,\n  17   } from \"../../../../core/cosmos/motion/follow\";\n  18   import type { MotionMode } from \"../../../../core/cosmos/motion/MotionEngine\";\n  19   import RegionList from \"./RegionList\";\n  20   import { flyThere, sceneOpen } from \"./flyThere\";\n  21 > import { NEIGHBOUR_SYSTEMS } from \"./NeighbourSystems\";\n  22   import { usePhoneBudget } from \"../phoneBudget\";\n  23   import type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\nsrc/app/scene/genesis/cosmos/MotionPanel.tsx(22,1): error TS6133: 'usePhoneBudget' is declared but its value is never read.\n  17   } from \"../../../../core/cosmos/motion/follow\";\n  18   import type { MotionMode } from \"../../../../core/cosmos/motion/MotionEngine\";\n  19   import RegionList from \"./RegionList\";\n  20   import { flyThere, sceneOpen } from \"./flyThere\";\n  21   import { NEIGHBOUR_SYSTEMS } from \"./NeighbourSystems\";\n  22 > import { usePhoneBudget } from \"../phoneBudget\";\n  23   import type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\n  24   import {\nHer own tests: FAILED: 0 passed, 1 failed\nFAILED: tests/motion-choose.test.tsx\n  error: 'test failed'\n  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet/l4-choose/a2/src/core/cosmos/motion/MotionStore' imported from /tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet\nAcceptance: FAILED: 1 passed, 3 failed\nFAILED: a wide screen offers every solar system, in order\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    -   'solar-system-2',\n    -   'solar-system-3',\n    -   'solar-system-4',\n    'zodiac-signs',\n    'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'solar-system-2'\n    4: 'solar-system-3'\n    5: 'solar-system-4'\n    6: 'zodiac-signs'\n    7: 'zodiac'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n    4: 'zodiac'\nFAILED: a phone offers only what its scene has\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    'zodiac-signs',\n    +   'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n    4: 'zodi\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code.\nThe work is half done, so faults are normal now. Go on with the part that is missing."
+   },
+   {
+    "at": 1798504030177,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 17919,
+    "prompt": 13313,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/runtime/webglCapability.ts\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"export const HOMES: Record<string, Vec3> = {\\n  \\\"great-core\\\": { x: 0, y: 1.15, z: 0 },\\n  core: { x: 0, y: 0, z: -25 },\\n  \\\"solar-system\\\": { x: 60, y: -5, z: -50 },\\n  \\\"zodiac-signs\\\": { x: 0, y: 0, z: -30 },\\n  zodiac: { x: 100, y: 10, z: -90 },\\n};\\n\\n// How far the camera stands from each body when it follows it, so the\\n// whole object fits in the picture.\\nexport const FOLLOW_DISTANCES: Record<string, number> = {\\n  \\\"great-core\\\": 8,\\n  core: 12,\\n  \\\"solar-system\\\": 45,\\n  \\\"zodiac-signs\\\": 40,\\n  zodiac: 140,\\n};\\n\\nconst OBJECTS: { id: string; label: string }[] = [\\n  { id: \\\"great-core\\\", label: \\\"Great Core\\\" },\\n  { id: \\\"core\\\", label: \\\"LÉLU Core, farther out\\\" },\\n  { id: \\\"solar-system\\\", label: \\\"Solar system\\\" },\\n  { id: \\\"zodiac-signs\\\", label: \\\"Zodiac wheel\\\" },\\n  { id: \\\"zodiac\\\", label: \\\"Zodiac observatory\\\" },\\n];\", \"new\": \"// The neighbour systems come from their own list, never typed again here.\\nconst NEIGHBOURS = NEIGHBOUR_SYSTEMS.map((system) => ({\\n  id: system.id,\\n  label: `Solar system ${system.id.slice(\\\"solar-system-\\\".length)}`,\\n  home: system.home,\\n  follow: 45 * system.scale,\\n}));\\n\\nexport const HOMES: Record<string, Vec3> = {\\n  \\\"great-core\\\": { x: 0, y: 1.15, z: 0 },\\n  core: { x: 0, y: 0, z: -25 },\\n  \\\"solar-system\\\": { x: 60, y: -5, z: -50 },\\n  \\\"zodiac-signs\\\": { x: 0, y: 0, z: -30 },\\n  zodiac: { x: 100, y: 10, z: -90 },\\n  ...Object.fromEntries(NEIGHBOURS.map((n) => [n.id, n.home])),\\n};\\n\\n// How far the camera stands from each body when it follows it, so the\\n// whole object fits in the picture.\\nexport const FOLLOW_DISTANCES: Record<string, number> = {\\n  \\\"great-core\\\": 8,\\n  core: 12,\\n  \\\"solar-system\\\": 45,\\n  \\\"zodiac-signs\\\": 40,\\n  zodiac: 140,\\n  ...Object.fromEntries(NEIGHBOURS.map((n) => [n.id, n.follow])),\\n};\\n\\nconst OBJECTS: { id: string; label: string }[] = [\\n  { id: \\\"great-core\\\", label: \\\"Great Core\\\" },\\n  { id: \\\"core\\\", label: \\\"LÉLU Core, farther out\\\" },\\n  { id: \\\"solar-system\\\", label: \\\"Solar system\\\" },\\n  ...NEIGHBOURS.map((n) => ({ id: n.id, label: n.label })),\\n  { id: \\\"zodiac-signs\\\", label: \\\"Zodiac wheel\\\" },\\n  { id: \\\"zodiac\\\", label: \\\"Zodiac observatory\\\" },\\n];\"}"
+     }
+    ],
+    "did": [
+     "read src/core/runtime/webglCapability.ts 1-67",
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (387 lines)",
+     "checked: Typecheck failed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "READ src/core/runtime/webglCapability.ts: lines 1-67 of 67 are open\nREPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 387 lines\nThe checks ran on the saved files:\nTypecheck: FAILED: 1 errors\nsrc/app/scene/genesis/cosmos/MotionPanel.tsx(22,1): error TS6133: 'usePhoneBudget' is declared but its value is never read.\n  17   } from \"../../../../core/cosmos/motion/follow\";\n  18   import type { MotionMode } from \"../../../../core/cosmos/motion/MotionEngine\";\n  19   import RegionList from \"./RegionList\";\n  20   import { flyThere, sceneOpen } from \"./flyThere\";\n  21   import { NEIGHBOUR_SYSTEMS } from \"./NeighbourSystems\";\n  22 > import { usePhoneBudget } from \"../phoneBudget\";\n  23   import type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\n  24   import {\nHer own tests: FAILED: 0 passed, 1 failed\nFAILED: tests/motion-choose.test.tsx\n  error: 'test failed'\n  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet/l4-choose/a2/src/core/cosmos/motion/MotionStore' imported from /tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet\nAcceptance: FAILED: 3 passed, 1 failed\nFAILED: a phone offers only what its scene has\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    +   'solar-system-2',\n    +   'solar-system-3',\n    +   'solar-system-4',\n    'zodiac-signs',\n    +   'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'solar-system-2'\n    4: 'solar-system-3'\n    5: 'solar-system-4'\n    6: 'zodiac-signs'\n    7: 'zodiac'\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code.\nThe work is half done, so faults are normal now. Go on with the part that is missing."
+   },
+   {
+    "at": 1798504043481,
+    "phase": "build",
+    "turn": 4,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 12567,
+    "prompt": 13301,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/motion-form.test.tsx\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"five bodies|OBJECTS|HOMES|FOLLOW_DISTANCES\", \"path\": \"tests\"}"
+     }
+    ],
+    "did": [
+     "read tests/motion-form.test.tsx 1-216",
+     "searched \"five bodies|OBJECTS|HOMES|FOLLOW_DISTANCES\" in tests"
+    ],
+    "result": "READ tests/motion-form.test.tsx: lines 1-216 of 216 are open\nSEARCH five bodies|OBJECTS|HOMES|FOLLOW_DISTANCES in tests: 553 lines in 73 files\ntests/cosmos-objects.test.ts\n  11: import CosmosObjectStore from \"../src/core/cosmos/objects/CosmosObjectStore\";\n  12: import { describeObject } from \"../src/core/cosmos/objects/CosmosObjectTypes\";\n  18: function storeWithGearbox(): { store: CosmosObjectStore; id: string } {\n  19: const store = CosmosObjectStore.createIsolated();\ntests/couture-objects.test.ts\n  15: import CreativeObjects, { geometryFingerprint, memoryStorage } from \"../src/core/couture/objects\";\n  31: const store = new CreativeObjects(storage);\n  131: const reloaded = new CreativeObjects(storage);\n  150: assert.match(resolved.message, /matches 2 objects/);\ntests/retro-terminal.test.ts\n  70: homeSkinVars,\n  209: const skin = homeSkinVars(t);\n  251: test(\"HomeStore: live draft, undo/redo/revert, save (never over a preset), rename/duplicate/delete, persistence\", async () => {\n  252: const { default: HomeStore, loadTerminalAppearance, TERMINAL_KEY } = await import(\"../src/app/scene/genesis/home/homeStore\");\ntests/home-concepts.test.ts\n  31: import { BORDER_EFFECTS, FONTS, THEMES, blendStyles, contrast, generativeTheme, mixColor, readStyle, resolveStyle, withTheme, DEFA\n  241: test(\"HomeStore: looks are undoable, layouts are saved and deleted, the studio can apply to the Home\", async () => {\n  242: const { default: HomeStore } = await import(\"../src/app/scene/genesis/home/homeStore\");\n  243: const start = HomeStore.activePresentation();\ntests/p3-project-design-runs.test.ts\n  54: import CreativeObjects from \"../src/core/couture/objects\";\n  62: CreativeObjects.resetShared();\n  75: test(\"projects A and B isolate their objects, run records and saved files\", async () => {\n  127: const objects = CreativeObjects.getInstance();\ntests/home-composition.test.ts\n  138: test(\"HomeStore: create never overwrites, reset keeps a restore point, undo/redo work\", async () => {\n  139: const { default: HomeStore } = await import(\"../src/app/scene/genesis/home/homeStore\");\n  140: const first = HomeStore.activePresentation();\n  141: HomeStore.applyHomeOp(\"desktop\", { op: \"resize\", id: \"weather\", size: \"xl\" });\ntests/spatial-core.test.ts\n  60: assert.equal(snapshot.objects.length, 1);\n  61: const object = snapshot.objects[0];\n  82: const object = graph.snapshot().objects[0];\n  100: const model = spatialMeshModel(graph.snapshot().objects[0]);\ntests/cosmos-languages.test.tsx\n  31: import HomeStore from \"../src/app/scene/genesis/home/homeStore\";\n  137: test(\"switching layout propagates the language through HomeStore and never overwrites an arrangement\", () => {\n  138: const start = HomeStore.active"
+   },
+   {
+    "at": 1798504078927,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 16562,
+    "prompt": 13373,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"const MODES: { id: MotionMode; label: string }[] = [\", \"new\": \"// What the phone's scene does not draw, so the phone's list leaves it out.\\nconst PHONE_HIDDEN = new Set<string>([\\\"zodiac\\\", ...NEIGHBOURS.map((n) => n.id)]);\\n\\nconst MODES: { id: MotionMode; label: string }[] = [\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"  const followed = useSyncExternalStore(subscribeFollow, followedBody, followedBody);\\n\\n  // Every body is registered before it is used, so the store knows all three\\n  // as soon as the panel is drawn once (engine.add is idempotent).\\n  for (const o of OBJECTS) store.body(o.id, HOMES[o.id]);\\n\\n  const home = HOMES[objectId] ?? HOMES.core;\\n  const state = store.body(objectId, home);\", \"new\": \"  const followed = useSyncExternalStore(subscribeFollow, followedBody, followedBody);\\n  const phone = usePhoneBudget();\\n  const objects = phone ? OBJECTS.filter((o) => !PHONE_HIDDEN.has(o.id)) : OBJECTS;\\n  // A body the phone does not offer falls back to the Great Core.\\n  const chosen = objects.some((o) => o.id === objectId) ? objectId : \\\"great-core\\\";\\n\\n  // Every body is registered before it is used, so the store knows all three\\n  // as soon as the panel is drawn once (engine.add is idempotent).\\n  for (const o of objects) store.body(o.id, HOMES[o.id]);\\n\\n  const home = HOMES[chosen] ?? HOMES.core;\\n  const state = store.body(chosen, home);\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (390 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (394 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 390 lines\nREPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 394 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: 0 passed, 1 failed\nFAILED: tests/motion-choose.test.tsx\n  error: 'test failed'\n  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet/l4-choose/a2/src/core/cosmos/motion/MotionStore' imported from /tmp/claude-0/s/249641989371/scratchpad/gaunt/society/gauntlet\nAcceptance: FAILED: 3 passed, 1 failed\nFAILED: a phone offers only what its scene has\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    [\n    'great-core',\n    'core',\n    'solar-system',\n    +   'solar-system-2',\n    +   'solar-system-3',\n    +   'solar-system-4',\n    'zodiac-signs',\n    +   'zodiac'\n    ]\n  expected:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'zodiac-signs'\n  actual:\n    0: 'great-core'\n    1: 'core'\n    2: 'solar-system'\n    3: 'solar-system-2'\n    4: 'solar-system-3'\n    5: 'solar-system-4'\n    6: 'zodiac-signs'\n    7: 'zodiac'\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798504120788,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 15652,
+    "prompt": 13204,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"            {OBJECTS.map((o) => (\", \"new\": \"            {objects.map((o) => (\"}"
+     },
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/motion-choose.test.tsx\", \"content\": \"/**\\n * ==========================================================\\n * LÉLU — CHOOSE ANY SOLAR SYSTEM\\n *\\n * CATEGORY: unit. No network, no WebGL.\\n * ==========================================================\\n */\\n\\nimport assert from \\\"node:assert/strict\\\";\\nimport test from \\\"node:test\\\";\\nimport React from \\\"react\\\";\\nimport { renderToStaticMarkup } from \\\"react-dom/server\\\";\\n\\nimport { MotionStore } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\nimport MotionPanel, {\\n  FOLLOW_DISTANCES,\\n  HOMES,\\n} from \\\"../src/app/scene/genesis/cosmos/MotionPanel\\\";\\nimport { NEIGHBOUR_SYSTEMS } from \\\"../src/app/scene/genesis/cosmos/NeighbourSystems\\\";\\nimport { describeMotion } from \\\"../src/core/cosmos/motion/motionForm\\\";\\nimport type { MotionState } from \\\"../src/core/cosmos/motion/MotionEngine\\\";\\n\\nfunction panel(store: MotionStore) {\\n  return renderToStaticMarkup(<MotionPanel store={store} />);\\n}\\n\\ntest(\\\"the panel offers every neighbour system, right after the solar system\\\", () => {\\n  const store = new MotionStore({ storage: null, now: () => 0 });\\n  const markup = panel(store);\\n  const ids = [...markup.matchAll(/<option[^>]*value=\\\"([^\\\"]+)\\\"/g)].map((m) => m[1]);\\n  const start = ids.indexOf(\\\"solar-system\\\");\\n  assert.ok(start >= 0, \\\"the solar system is offered\\\");\\n  NEIGHBOUR_SYSTEMS.forEach((sys, i) => {\\n    assert.equal(ids[start + 1 + i], sys.id, `${sys.id} stands right after the solar system`);\\n  });\\n  assert.match(markup, /Solar system 2/);\\n  assert.match(markup, /Solar system 3/);\\n  assert.match(markup, /Solar system 4/);\\n});\\n\\ntest(\\\"each neighbour has a home and a follow distance of 45 * scale\\\", () => {\\n  for (const sys of NEIGHBOUR_SYSTEMS) {\\n    assert.deepEqual(HOMES[sys.id], sys.home);\\n    assert.equal(FOLLOW_DISTANCES[sys.id], 45 * sys.scale);\\n  }\\n});\\n\\ntest(\\\"the panel registers every neighbour in the store\\\", () => {\\n  const store = new MotionStore({ storage: null, now: () => 0 });\\n  panel(store);\\n  for (const sys of NEIGHBOUR_SYSTEMS) {\\n    const body = store.engine.get(sys.id);\\n    assert.ok(body, `${sys.id} is known to the store`);\\n    assert.deepEqual(body!.home, sys.home);\\n  }\\n});\\n\\ntest(\\\"touching a neighbour reads as stopped at that solar system\\\", () => {\\n  const base: MotionState = {\\n    id: \\\"solar-system-2\\\",\\n    home: { x: 0, y: 0, z: 0 },\\n    mode: \\\"still\\\",\\n    position: { x: 0, y: 0, z: 0 },\\n    velocity: { x: 0, y: 0, z: 0 },\\n    speed: 0,\\n    command: { mode: \\\"still\\\" },\\n    paused: false,\\n    timeScale: 1,\\n    elapsed: 0,\\n    arrived: false,\\n    physical: true,\\n  };\\n  assert.equal(describeMotion({ ...base, touching: \\\"solar-system-2\\\" }), \\\"Stopped at solar system 2\\\");\\n  assert.equal(describeMotion({ ...base, touching: \\\"solar-system-3\\\" }), \\\"Stopped at solar system 3\\\");\\n  assert.equal(describeMotion({ ...base, touching: \\\"solar-system-4\\\" }), \\\"Stopped at solar system 4\\\");\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (394 lines)",
+     "wrote tests/motion-choose.test.tsx (77 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 394 lines\nWRITE tests/motion-choose.test.tsx: saved, 77 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   },
+   {
+    "at": 1798504163250,
+    "phase": "build",
+    "turn": 7,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 15694,
+    "prompt": 13229,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "edit_lines",
+      "arguments": "{\"path\": \"tests/motion-form.test.tsx\", \"from\": 188, \"to\": 199, \"content\": \"test(\\\"the panel knows all eight bodies after it is drawn once\\\", () => {\\n  const store = new MotionStore({ storage: null, now: () => 0 });\\n  panel(store);\\n  const ids = store.engine.list().map((b) => b.id).sort();\\n  assert.deepEqual(ids, [\\n    \\\"core\\\",\\n    \\\"great-core\\\",\\n    \\\"solar-system\\\",\\n    \\\"solar-system-2\\\",\\n    \\\"solar-system-3\\\",\\n    \\\"solar-system-4\\\",\\n    \\\"zodiac\\\",\\n    \\\"zodiac-signs\\\",\\n  ]);\\n  assert.deepEqual(store.engine.get(\\\"great-core\\\")!.home, { x: 0, y: 1.15, z: 0 });\\n  const core = store.engine.get(\\\"core\\\")!;\\n  assert.deepEqual(core.home, { x: 0, y: 0, z: -25 });\\n  assert.deepEqual(store.engine.get(\\\"solar-system\\\")!.home, { x: 60, y: -5, z: -50 });\\n  assert.deepEqual(store.engine.get(\\\"zodiac-signs\\\")!.home, { x: 0, y: 0, z: -30 });\\n  assert.deepEqual(store.engine.get(\\\"zodiac\\\")!.home, { x: 100, y: 10, z: -90 });\\n  assert.deepEqual(store.engine.get(\\\"solar-system-2\\\")!.home, { x: -140, y: 20, z: 60 });\\n  assert.deepEqual(store.engine.get(\\\"solar-system-3\\\")!.home, { x: 40, y: -60, z: 150 });\\n  assert.deepEqual(store.engine.get(\\\"solar-system-4\\\")!.home, { x: 180, y: 40, z: 40 });\\n});\"}"
+     }
+    ],
+    "did": [
+     "changed tests/motion-form.test.tsx (228 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "LINES tests/motion-form.test.tsx: saved, 228 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   }
+  ],
+  "3": [
+   {
+    "at": 1798504498561,
+    "phase": "open",
+    "carried": [
+     "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+     "src/app/scene/genesis/cosmos/NeighbourSystems.tsx",
+     "src/core/cosmos/motion/motionForm.ts",
+     "tests/motion-choose.test.tsx",
+     "tests/motion-form.test.tsx"
     ]
    }
   ]

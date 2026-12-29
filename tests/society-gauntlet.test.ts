@@ -99,7 +99,7 @@ test("a wrong answer is caught by the hidden test, repaired, and never seen by t
   assert.ok(!prompts.join("").includes("SECRET-MARK"));
   assert.ok((await port.govern(SPEC, 1)).every((c) => c.ok));
   const checks = await port.inspect(SPEC, 1, signal);
-  assert.deepEqual(checks.map((c) => [c.name, c.ok]), [["Typecheck", true], ["Her own tests", true], ["Acceptance", true], ["Regression", true]]);
+  assert.deepEqual(checks.map((c) => [c.name, c.ok]), [["Typecheck", true], ["Her own tests", true], ["Acceptance", true], ["Regression", true], ["Her test notices the change", true]]);
   const one = await port.commit(SPEC, 1, { name: "Engineer", key: "engineer" }, "Adds.", ["test"]);
   const two = await port.commit(SPEC, 1, { name: "Engineer", key: "engineer" }, "Adds.", ["test"]);
   assert.equal(one.sha, two.sha, "a repeated step makes no second commit");
@@ -380,4 +380,22 @@ test("two searches taken in turn count as repeating, a look after a change does 
   assert.equal(lookedBefore(history, 'searched "far"', 2), true);
   assert.equal(lookedBefore([...history, "4. changed src/a.ts"], 'searched "far"', 0), false);
   assert.equal(lookedBefore(history, 'searched "camera"', 2), false);
+});
+
+test("a test that passes without her change does not finish the work", async () => {
+  const root = project();
+  const dir = path.join(root, "..", `${path.basename(root)}-g`);
+  made.push(dir);
+  const empty = '@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a + b;\n@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\ntest("placeholder", () => assert.equal(1, 1));\n@@DONE Done.';
+  const real = '@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds", () => assert.equal(add(2, 3), 5));\n@@DONE Done.';
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn === 0 ? empty : real) });
+  await port.open(SPEC, 1, "");
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 6 };
+  const signal = new AbortController().signal;
+  assert.equal((await port.turn(SPEC, 1, "build", ctx, signal)).finished, null);
+  const check = (await port.inspect(SPEC, 1, signal)).at(-1)!;
+  assert.equal(check.ok, false);
+  assert.match(check.detail, /it proves nothing/);
+  assert.ok((await port.turn(SPEC, 1, "build", ctx, signal)).finished, "a real test does");
+  assert.ok((await port.inspect(SPEC, 1, signal)).every((c) => c.ok));
 });
