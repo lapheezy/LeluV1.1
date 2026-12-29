@@ -171,17 +171,24 @@ function WeatherModule({ preview }: HomeModuleProps) {
 function LeluModule({ preview }: HomeModuleProps) {
   const activity = useLeluActivity();
   const status = usePresence((c) => c.status);
+  const feeling = usePresence((c) => (c.feeling && c.feeling.intensity >= 0.2 ? c.feeling.word : null));
+  const because = usePresence((c) => c.feeling?.because ?? "");
   const accent = ACTIVITY_ACCENT[activity];
   return (
-    <div className="lch-lelu" style={{ ["--accent" as string]: accent }}>
+    <div className="lch-lelu" data-feeling={feeling ?? ""} style={{ ["--accent" as string]: accent }}>
       <span className="lch-lelu-aura" aria-hidden />
       <span className="lch-lelu-orb" aria-hidden />
       {preview ? null : <div className="lch-hero-lelu" data-lelu-hero-host aria-hidden />}
       <span className="lch-lelu-name">
-        LÉLU <small>{status}</small>
+        LÉLU <small title={feeling ? because : undefined}>{feeling ? `${status} · ${feeling}` : status}</small>
       </span>
     </div>
   );
+}
+
+/** What she feels and the real thing it came from; null when nothing has moved her. */
+function useFelt(): string | null {
+  return usePresence((c) => (c.feeling && c.feeling.intensity >= 0.2 ? `${c.feeling.word[0].toUpperCase()}${c.feeling.word.slice(1)}. ${c.feeling.because}` : null));
 }
 
 function NowModule({ preview }: HomeModuleProps) {
@@ -191,19 +198,24 @@ function NowModule({ preview }: HomeModuleProps) {
   const next = usePresence((c) => c.priorities.find((s) => !s.waved) ?? null);
   const accent = ACTIVITY_ACCENT[activity];
   const open = useOpen(preview);
-  const line = lineFor(next);
+  // With nothing waiting on them, the room goes to what she holds of the rest.
+  const whole = usePresence((c) => c.whole.line);
+  const line = next ? lineFor(next) : whole ?? lineFor(null);
+  const felt = useFelt();
   const go = (from: Element) => {
     if (preview) return;
     if (!next || !PresenceCore.getInstance().accept(next.key).ok) open("chat", from);
   };
   return (
-    <button type="button" className="lch-glass lch-now" onClick={(e) => go(e.currentTarget)} aria-label={next ? `${status}. ${line}. Open it` : `${status}. Open chat`}>
+    <button type="button" className="lch-glass lch-now" onClick={(e) => go(e.currentTarget)} aria-label={`${status}. ${next ? `${line}. ` : ""}${felt ? `${felt} ` : ""}${next ? "Open it" : "Open chat"}`}>
       <span className="lch-now-label">
         <span className="lch-live" style={{ background: accent, boxShadow: `0 0 8px ${accent}` }} />
         Now
       </span>
       <span className="lch-now-title">{status}</span>
       <span className="lch-now-line">{line}</span>
+      {next && whole ? <span className="lch-now-line lch-now-whole">{whole}</span> : null}
+      {felt ? <span className="lch-now-felt" data-lelu-felt>{/^[^.]+\./.exec(felt)?.[0]}<i>{felt.replace(/^[^.]+\./, "")}</i></span> : null}
     </button>
   );
 }
@@ -383,6 +395,7 @@ function ActivityModule({ preview }: HomeModuleProps) {
   const accent = ACTIVITY_ACCENT[activity];
   const open = useOpen(preview);
   const working = exec.taskStatus === "running" && exec.currentTask;
+  const because = useFelt();
   const activityTitle = `LÉLU — ${status}`;
   const activityLine = [
     exec.pendingApprovals > 0 ? `${exec.pendingApprovals} waiting for your approval` : null,
@@ -397,7 +410,7 @@ function ActivityModule({ preview }: HomeModuleProps) {
       <span className="lch-activity-orb" aria-hidden />
       <span className="lch-activity-text">
         <strong>{activityTitle}</strong>
-        <small>{activityLine || exec.nextPlannedAction || (exec.currentMode === "ambient" ? "Tending her world" : "Ask her anything")}</small>
+        <small>{activityLine || because || exec.nextPlannedAction || (exec.currentMode === "ambient" ? "Tending her world" : "Ask her anything")}</small>
       </span>
       <span className="lch-wave" data-live={voiceLive ? "true" : "false"} aria-hidden>
         {Array.from({ length: 14 }, (_, i) => (

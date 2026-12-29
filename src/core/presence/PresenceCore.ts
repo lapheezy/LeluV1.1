@@ -11,9 +11,11 @@
  *   the windows        `accept` / a resume request → UIActionBus
  *   interruptions      `mayInterrupt` (toasts), the attention tiers
  *
- * It keeps no copy of any conversation, task or memory. Two small facts are
- * its own and persisted: when the person was last here, and what has already
- * been said to them.
+ *   her feelings       `feeling`, `mood`, `reaction` (Heart), from real changes
+ *
+ * It keeps no copy of any conversation, task or memory. Three small things are
+ * its own and persisted: when the person was last here, what has already been
+ * said to them, and what events have left in her (Heart: ids and numbers).
  * ==========================================================
  */
 
@@ -22,15 +24,18 @@ import UIActionBus, { type UIActionResult } from "../cognition/UIActionBus";
 import { ownerForTask } from "../multichat/TurnOwnership";
 import KvStore from "../storage/KvStore";
 import DraftStore from "./DraftStore";
+import Heart, { type HeartState } from "./Heart";
 import {
   arrangementFor, describeForReply, resolveContext, resumeIntent, MINUTE, RETURN_AFTER_MS,
   type Arrangement, type ConversationEvidence, type InteractionContext, type InterfaceEvidence, type PresenceEvidence,
   type QuestionEvidence, type SaidOutcome, type SaidRecord, type Subject, type TurnEvidence, type TurnPhase, type VisitEvidence, type WorkEvidence,
 } from "./InteractionContext";
+import { EMPTY_WHOLE, pulsesOf, type WholeEvidence } from "./Whole";
 import { TOOL_ACTIVITIES, activityFromAgentEvent, type LeluActivity } from "./leluActivity";
 
 const VISIT_KEY = "presence.visit.v1";
 const SAID_KEY = "presence.said.v1";
+const HEART_KEY = "presence.heart.v1";
 const MAX_SAID = 120;
 const SAVE_VISIT_MS = 15_000;
 const TICK_MS = 30_000;
@@ -51,6 +56,7 @@ export interface PresenceSource {
     work?: WorkEvidence[];
     questions?: QuestionEvidence[];
     settings?: PresenceEvidence["settings"];
+    whole?: Partial<WholeEvidence>;
   };
   subscribe(changed: () => void): () => void;
 }
@@ -79,6 +85,7 @@ export default class PresenceCore {
   private readonly sources = new Map<string, { source: PresenceSource; slice: ReturnType<PresenceSource["read"]>; stale: boolean; stop: () => void }>();
   private readonly turns = new Map<string, LiveTurn>();
   private readonly backgroundTools = new Map<string, number>();
+  private readonly heart: Heart;
   private said: Record<string, SaidRecord>;
   private visit: VisitEvidence;
   private ui: InterfaceEvidence = { windows: [], focusId: null, compact: false, typing: false, speaking: false, thinking: false, listening: false };
@@ -102,8 +109,10 @@ export default class PresenceCore {
     const previous = mine ?? (session || null);
     this.visit = { arrivedAt: now, previousActiveAt: previous ?? null, lastInputAt: now, visible: true, engaged: false };
     this.said = this.kv.get<Record<string, SaidRecord>>(SAID_KEY) ?? {};
+    this.heart = new Heart(this.kv.get<HeartState>(HEART_KEY), (s) => this.kv.set(HEART_KEY, s));
     this.evidence = this.gather();
     this.context = resolveContext(this.evidence);
+    if (previous !== null && now - previous >= RETURN_AFTER_MS) this.heart.welcome(now - previous, now);
   }
 
   /* ------------------------------ lifecycle ----------------------------- */
@@ -198,6 +207,7 @@ export default class PresenceCore {
   private beginVisit(previousActiveAt: number, now: number): void {
     this.visit = { arrivedAt: now, previousActiveAt, lastInputAt: now, visible: true, engaged: false };
     this.lastSaid = null;
+    this.heart.welcome(now - previousActiveAt, now);
   }
 
   private saveVisit(force: boolean): void {
@@ -268,6 +278,7 @@ export default class PresenceCore {
     this.visit.engaged = true;
     this.visit.lastInputAt = Date.now();
     this.ui.typing = false;
+    this.heart.hear(text, Date.now());
     this.recompute();
     const intent = resumeIntent(text, conversationId, this.evidence.conversations, this.context.priorities);
     if (!intent) return;
@@ -292,6 +303,11 @@ export default class PresenceCore {
     this.holding = u;
   }
   private holding: InteractionContext["utterance"] = null;
+
+  /** Her body made the gesture. The person's next words may be an answer to it. */
+  notePerformed(reactionId: string): void {
+    this.heart.performed(reactionId, Date.now());
+  }
 
   dismiss(): void {
     const u = this.holding ?? this.context.utterance;
@@ -426,7 +442,10 @@ export default class PresenceCore {
       if (s.work) evidence.work.push(...s.work);
       if (s.questions) evidence.questions.push(...s.questions);
       if (s.settings) evidence.settings = s.settings;
+      if (s.whole) evidence.whole = { ...(evidence.whole ?? EMPTY_WHOLE), ...s.whole };
     }
+    this.heart.observe(pulsesOf(evidence), evidence.whole?.government?.level ?? null, now);
+    evidence.heart = { view: this.heart.view(now), mood: this.heart.mood(now), reaction: this.heart.latest() };
     return evidence;
   }
 
@@ -441,7 +460,9 @@ export default class PresenceCore {
   private recompute(): void {
     this.expire(Date.now());
     this.evidence = this.gather();
-    let next = resolveContext(this.evidence);
+    let next: InteractionContext;
+    // One malformed record must not leave her unaware of everything else that happens.
+    try { next = resolveContext(this.evidence); } catch (error) { console.error("[PresenceCore] the moment could not be read (kept the last one)", error); return; }
     // What is on screen stays until it is answered, they move on, or it stops being true.
     const held = this.holding;
     if (held) {
@@ -454,8 +475,8 @@ export default class PresenceCore {
       }
     }
     this.context = next;
-    const { at: _at, priorities, running, user, ...rest } = next;
-    const signature = JSON.stringify([rest, user.phase, priorities.map((s) => [s.key, s.evidence, s.tier]), running.map((s) => s.key), this.arranged?.at ?? 0]);
+    const { at: _at, priorities, running, user, mood, ...rest } = next;
+    const signature = JSON.stringify([rest, user.phase, priorities.map((s) => [s.key, s.evidence, s.tier]), running.map((s) => s.key), this.arranged?.at ?? 0, Math.round(mood.valence * 10), Math.round(mood.energy * 10)]);
     if (signature === this.signature) return;
     this.signature = signature;
     for (const listener of this.listeners) {

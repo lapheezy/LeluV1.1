@@ -27,6 +27,7 @@ import AgentStore from "../agents/AgentStore";
 import CapabilityManifest from "../capabilities/CapabilityManifest";
 import AutonomyGate from "./AutonomyGate";
 import UIStateStore, { type UIStateSnapshot } from "./UIStateStore";
+import { EXECUTIVES } from "../executive/ExecutiveBoard";
 import ExecutiveRuntime from "../executive/ExecutiveRuntime";
 import EarthCore from "../earth/EarthCore";
 import Sentinel from "../sentinel/Sentinel";
@@ -888,6 +889,12 @@ ${ctx.self.knows.length > 0 ? `Knowledge: ${ctx.self.knows.slice(0, 5).join(", "
 
   // Autonomy
   sections.push(`## AUTONOMY LEVEL: ${ctx.autonomyLevel}`);
+
+  // The board she governs with: who sits where, so "who decides that?" has a real answer.
+  sections.push(
+    `## YOUR GOVERNMENT (executive board)\n${EXECUTIVES.map((x) => `- ${x.name}: ${x.role}`).join("\n")}\n` +
+      "The person decides whatever is waiting for approval; no seat on the board, and not you, can grant it.",
+  );
 
   // Personality context — relevant traits only, never a giant prepend.
   // Guarded so a personality failure never breaks cognition.

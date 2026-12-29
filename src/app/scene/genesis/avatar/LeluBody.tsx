@@ -37,7 +37,9 @@ import {
   type Expression,
 } from "../../../../core/avatar/AvatarBehaviour";
 import type { AvatarMood } from "../../../../core/forge/ForgeClient";
+import PresenceCore from "../../../../core/presence/PresenceCore";
 import type { LeluActivity } from "./leluActivity";
+import { REACT_WITHIN_MS, feltBody, gazeToward } from "./feltBody";
 
 export function behaviourModeFor(activity: LeluActivity): BehaviourMode {
   switch (activity) {
@@ -296,7 +298,7 @@ export default function LeluBody({
   /** Apply her form at once (no dissolve): a view showing a single captured frame. */
   holoInstant?: boolean;
 }) {
-  const { camera, size: canvasSize } = useThree();
+  const { camera, gl, size: canvasSize } = useThree();
   const canvasSizeRef = useRef(canvasSize);
   canvasSizeRef.current = canvasSize;
   const [model, setModel] = useState<THREE.Group | null>(null);
@@ -562,8 +564,29 @@ export default function LeluBody({
     else if (motionNow.posture === "walking") motionNow.walk(false);
   }, [walking, life, model]);
 
+  // What moved her: one gesture, once, and the core is told only if it was made.
+  useEffect(() => {
+    if (!model || !listening) return;
+    const core = PresenceCore.getInstance();
+    let last: string | null = null;
+    const react = () => {
+      const r = core.get().reaction;
+      if (!r?.gesture || r.id === last || Date.now() - r.at > REACT_WITHIN_MS) return;
+      const m = motion.current;
+      if (!m || lifeRef.current?.walking || m.posture === "walking" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      last = r.id;
+      const clip = m.posture === "sitting" ? (r.gesture === "agree" || r.gesture === "cheer" ? "sit_thumbs_up" : null) : r.gesture;
+      if (!clip || !m.has(clip)) return;
+      m.play(clip);
+      core.notePerformed(r.id);
+    };
+    react();
+    return core.subscribe(react);
+  }, [model, listening]);
+
   // Moments in the conversation: done → a nod of agreement (sometimes a
   // heart), an error → a shrug.
+  const looking = useRef<{ at: number; point: THREE.Vector3 | null }>({ at: 0, point: null });
   const lastActivity = useRef(activity);
   useEffect(() => {
     const previous = lastActivity.current;
@@ -615,13 +638,22 @@ export default function LeluBody({
     }
     const now = performance.now();
     const felt = feeling.current && feeling.current.until > now && mode === "speaking" ? feeling.current.expression : null;
-    const wanted = felt ?? expressionFor(activity);
+    const context = PresenceCore.getInstance().get();
+    const sits = feltBody(context, activity);
+    const wanted = felt ?? sits.expression ?? expressionFor(activity);
+    // Her eyes go to what you are both on; measured a few times a second.
+    if (now - looking.current.at > 300) {
+      const turn = callbacks.current.lookAt || !life && !faceOnly ? null : gazeToward(context.gaze, gl.domElement);
+      const eye = camera.position;
+      looking.current = { at: now, point: turn ? new THREE.Vector3(eye.x + Math.tan(turn.yaw) * eye.length(), eye.y - Math.tan(turn.pitch) * eye.length(), eye.z) : null };
+    }
     behaviour.current?.update(
       {
         mode,
         expression: wanted === "neutral" && mood ? mood : wanted,
         mouth: envelope.current.value(t, mode === "speaking", delta),
-        lookAt: callbacks.current.lookAt ? callbacks.current.lookAt() : camera.position,
+        lookAt: callbacks.current.lookAt ? callbacks.current.lookAt() : looking.current.point ?? camera.position,
+        affect: sits.affect,
         armsFree: !motion.current?.hasLibrary,
       },
       delta,

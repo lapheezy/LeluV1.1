@@ -5,16 +5,28 @@
  * read again when its owner says it changed.
  */
 
+import EngineeringCommandCenter from "../acquisition/EngineeringCommandCenter";
 import ApprovalGate from "../agentic/ApprovalGate";
 import AgentEventBus from "../agent/AgentEvents";
+import AgentStore from "../agents/AgentStore";
+import type { AgentTask } from "../agents/AgentTypes";
+import { executiveOf, isExecutiveId } from "../agents/ExecutiveOwnership";
 import AgentObjectives from "../cognition/AgentObjectives";
+import AutonomyGate from "../cognition/AutonomyGate";
+import SelfChangeAwareness from "../cognition/SelfChangeAwareness";
+import ExecutiveBoard, { type ExecutiveId } from "../executive/ExecutiveBoard";
+import ExecutiveRuntime from "../executive/ExecutiveRuntime";
 import MultiChatStore from "../multichat/MultiChatStore";
 import { ownerForTask } from "../multichat/TurnOwnership";
 import BriefingStore from "../proactive/BriefingStore";
 import ProactiveCore from "../proactive/ProactiveCore";
+import ProjectStore, { type LeluProject } from "../projects/ProjectStore";
+import { projectOriginOf } from "../projects/ProjectSovereignty";
+import ImprovementQueue, { type ImprovementStatus } from "../selfdev/ImprovementQueue";
 import TaskEngine, { type TaskStatus } from "../tasks/TaskEngine";
 import type { ConversationEvidence, WorkEvidence } from "./InteractionContext";
 import type PresenceCore from "./PresenceCore";
+import type { AgentTaskEvidence, GovernmentEvidence, ProjectEvidence, WholeEvidence } from "./Whole";
 
 const TAIL = 12;
 
@@ -75,6 +87,83 @@ function objectives(): WorkEvidence[] {
   return out;
 }
 
+/* ------------------- agents, projects, government, self ------------------ */
+
+const seat = (id: ExecutiveId) => ExecutiveBoard.getInstance().get(id)!.name;
+const AGENT_STATE: Partial<Record<AgentTask["status"], AgentTaskEvidence["state"]>> = { running: "running", complete: "completed", failed: "failed", interrupted: "stopped" };
+/** Enough of each agent's history to notice what changed; the store keeps the rest. */
+const PER_AGENT = 6;
+
+function agents(): AgentTaskEvidence[] {
+  return AgentStore.getInstance().list().flatMap((a) => a.tasks.slice(0, PER_AGENT).flatMap((t) => {
+    const state = AGENT_STATE[t.status];
+    if (!state) return [];
+    const conversationId = t.scope?.conversationId ?? undefined;
+    return [{ id: t.id, agentId: a.id, agent: a.name, executive: seat(isExecutiveId(t.executive) ? t.executive : executiveOf(a)), label: t.label, state, at: t.completedAt ?? t.createdAt, requestedByUser: !conversationId && t.delegatedBy === "user", ...(t.projectId ? { projectId: t.projectId } : {}), ...(conversationId ? { conversationId } : {}) }];
+  }));
+}
+
+function agentWork(list: AgentTaskEvidence[]): WorkEvidence[] {
+  // A run that belongs to a chat is told by that chat's own turn once it ends.
+  return list.filter((a) => a.state === "running" || a.requestedByUser).map((a) => ({
+    id: a.id, kind: "agent", goal: a.label, state: a.state, requestedByUser: a.requestedByUser, at: a.at, by: a.agent, panel: "agents",
+    ...(a.projectId ? { projectId: a.projectId } : {}), ...(a.conversationId ? { conversationId: a.conversationId } : {}),
+  }));
+}
+
+function project(p: LeluProject): ProjectEvidence | null {
+  if (p.status === "archived" || !p.name) return null;
+  const c = p.checkpoint;
+  const s = c?.status;
+  const state: ProjectEvidence["state"] = p.status !== "active" ? p.status : s === "waiting_approval" || s === "waiting_user" ? "waiting" : s ?? "active";
+  const origin = projectOriginOf(p);
+  const local = origin.scope === "conversation-local" || origin.scope === "session-local";
+  const detail = state === "blocked" || state === "failed" ? c?.blockers[0] ?? c?.summary : state === "waiting" ? c?.nextAction ?? c?.summary : undefined;
+  return { id: p.id, name: p.name, state, at: c?.updatedAt ?? p.updatedAt, ...(detail ? { detail } : {}), ...(local ? { onlyIn: origin.originatingConversationId ?? "none" } : {}) };
+}
+
+const PROPOSAL: Partial<Record<ImprovementStatus, GovernmentEvidence["proposals"][number]["state"]>> = {
+  Detected: "pending", Analyzing: "pending", Proposed: "pending", Approved: "approved", "In Development": "running", Testing: "running", Evaluation: "running", Applying: "running",
+  Ready: "ready", Integrated: "completed", Failed: "failed", "Rolled Back": "failed", Rejected: "refused",
+};
+
+function government(): GovernmentEvidence {
+  const gate = AutonomyGate.getInstance();
+  const level = gate.getLevel();
+  return {
+    level, levelName: gate.levelInfo(level).label,
+    proposals: ImprovementQueue.getInstance().list().flatMap((p) => { const state = PROPOSAL[p.status]; return state ? [{ id: p.id, title: p.title, state, at: p.updated }] : []; }),
+  };
+}
+
+/** What a seat of the board is holding until the person decides. */
+function heldByTheBoard(): WorkEvidence[] {
+  // Studio approvals are left out: no window shows them for a decision yet, and she offers no door that is not there.
+  const out: WorkEvidence[] = [];
+  const prepared = EngineeringCommandCenter.getInstance().getPending();
+  if (prepared) out.push({ id: prepared.id, kind: "approval", goal: prepared.objective, state: "needs-approval", requestedByUser: true, at: prepared.preparedAt, by: seat("engineering"), panel: "command" });
+  return out;
+}
+
+function self(): Pick<WholeEvidence, "health" | "change"> {
+  const { systemHealth, activeErrors } = ExecutiveRuntime.getInstance().get();
+  const { changes, journal } = SelfChangeAwareness.getInstance().data();
+  const c = changes[0];
+  const told = c ? journal.find((j) => j.commits.some((h) => h && (c.hash.startsWith(h) || h.startsWith(c.hash)))) : undefined;
+  return {
+    health: systemHealth === "booting" ? null : { state: systemHealth, ...(activeErrors[0] ? { issue: activeErrors[0].message } : {}) },
+    change: c ? { id: c.hash, title: told?.title ?? c.subject, at: Date.parse(c.date) || 0 } : null,
+  };
+}
+
+/** The command center keeps no list of listeners, so it is looked at. */
+function watchHeld(changed: () => void): () => void {
+  const read = () => heldByTheBoard().map((w) => w.id).join("|");
+  let last = read();
+  const timer = setInterval(() => { const now = read(); if (now !== last) { last = now; changed(); } }, 3000);
+  return () => clearInterval(timer);
+}
+
 export function connectPresenceSources(core: PresenceCore): () => void {
   const chats = MultiChatStore.getInstance();
   const proactive = ProactiveCore.getInstance();
@@ -100,6 +189,28 @@ export function connectPresenceSources(core: PresenceCore): () => void {
         const a = ApprovalGate.getInstance().onDecision(changed);
         const b = AgentEventBus.getInstance().subscribe((e) => { if (e.type === "approval_requested") setTimeout(changed, 0); });
         return () => { a(); b(); };
+      },
+    }),
+    core.connect("agents", {
+      read: () => { const list = agents(); return { work: agentWork(list), whole: { agents: list } }; },
+      subscribe: (changed) => AgentStore.getInstance().subscribe(changed),
+    }),
+    core.connect("projects", {
+      read: () => ({ whole: { projects: ProjectStore.getInstance().list().map(project).filter((p): p is ProjectEvidence => p !== null) } }),
+      subscribe: (changed) => ProjectStore.getInstance().subscribe(changed),
+    }),
+    core.connect("government", {
+      read: () => ({ work: heldByTheBoard(), whole: { government: government() } }),
+      subscribe: (changed) => {
+        const stops = [AutonomyGate.getInstance().subscribe(changed), ImprovementQueue.getInstance().subscribe(changed), watchHeld(changed)];
+        return () => { for (const stop of stops) stop(); };
+      },
+    }),
+    core.connect("self", {
+      read: () => ({ whole: self() }),
+      subscribe: (changed) => {
+        const stops = [ExecutiveRuntime.getInstance().subscribe(changed), SelfChangeAwareness.getInstance().subscribe(changed)];
+        return () => { for (const stop of stops) stop(); };
       },
     }),
     core.connect("questions", {

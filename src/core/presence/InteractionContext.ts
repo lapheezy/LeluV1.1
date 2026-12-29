@@ -17,7 +17,9 @@
  * ==========================================================
  */
 
+import type { HeartView, Reaction } from "./Heart";
 import { deriveActivity, type LeluActivity } from "./leluActivity";
+import { pulsesOf, wholeOf, type Pulse, type Whole, type WholeEvidence } from "./Whole";
 
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
@@ -55,7 +57,7 @@ export interface ConversationEvidence {
 
 export interface WorkEvidence {
   id: string;
-  kind: "objective" | "task" | "briefing" | "approval";
+  kind: "objective" | "task" | "briefing" | "approval" | "agent";
   goal: string;
   state: "running" | "waiting" | "needs-approval" | "completed" | "failed" | "stopped";
   /** Asked for by the person, or something she took on herself. */
@@ -68,6 +70,10 @@ export interface WorkEvidence {
   read?: boolean;
   /** Its own card is drawn inside that conversation. */
   shownInChat?: boolean;
+  /** Who does it, or who is holding it, when that is not her. */
+  by?: string;
+  /** The window where it can be seen or decided. */
+  panel?: string;
 }
 
 export interface QuestionEvidence {
@@ -142,6 +148,10 @@ export interface PresenceEvidence {
   settings: { enabled: boolean; quiet: boolean; muted: string[] };
   /** The subject they just asked to go back to, if they did. */
   resume: { conversationId: string; at: number } | null;
+  /** Agents, projects, government, her own health and changes. */
+  whole?: WholeEvidence;
+  /** What she carries from what happened (Heart). */
+  heart?: { view: HeartView | null; mood: { valence: number; energy: number }; reaction: Reaction | null } | null;
 }
 
 /* ------------------------------- context ------------------------------ */
@@ -157,6 +167,7 @@ export type SubjectKind =
   | "draft"
   | "reply-ready"
   | "completed-work"
+  | "stuck-project"
   | "running-work";
 
 export type AttentionTier = "important" | "relevant" | "background" | "unnecessary";
@@ -183,6 +194,8 @@ export interface Subject {
   /** An objective parked on a yes or no that can be given right where she asks. */
   objectiveId?: string;
   shownInChat?: boolean;
+  by?: string;
+  panel?: string;
   /** They said "not now" to exactly this. It is not shown as waiting on them. */
   waved: boolean;
 }
@@ -211,6 +224,19 @@ export interface Utterance {
   decide: string | null;
 }
 
+/** What she feels now and the real thing it came from. */
+export interface FeelingNow {
+  name: HeartView["name"];
+  word: string;
+  intensity: number;
+  /** One sentence, from the record that moved her. */
+  because: string;
+  /** Only this chat may be told the reason. */
+  onlyIn?: string;
+  causeId: string;
+  before: number;
+}
+
 export interface InteractionContext {
   at: number;
   user: { phase: UserPhase; awayMs: number; firstVisit: boolean };
@@ -228,6 +254,15 @@ export interface InteractionContext {
   /** What she would say now, or null: quiet is the normal case. */
   utterance: Utterance | null;
   ui: { openIds: string[]; focusId: string | null; compact: boolean };
+  /** All of the project she holds in mind, and one line for it. */
+  whole: Whole;
+  feeling: FeelingNow | null;
+  /** How she carries herself: -1..1, continuous. */
+  mood: { valence: number; energy: number };
+  /** One momentary reaction for her body to make, once. */
+  reaction: Reaction | null;
+  /** What she looks at: a window, or null for the person. */
+  gaze: string | null;
 }
 
 /* --------------------------- reading the text -------------------------- */
@@ -316,6 +351,7 @@ const BASE: Record<SubjectKind, number> = {
   "asked-you": 50,
   "completed-work": 54,
   draft: 44,
+  "stuck-project": 60,
   "running-work": 20,
 };
 
@@ -328,6 +364,7 @@ const WHY: Record<SubjectKind, string> = {
   "asked-you": "she asked you something",
   "completed-work": "finished since you were last here",
   draft: "you left a message unsent",
+  "stuck-project": "a project cannot go on",
   "running-work": "still running",
 };
 
@@ -403,6 +440,8 @@ function workSubjects(e: PresenceEvidence): Array<Unranked> {
       ...(w.projectId ? { projectId: w.projectId } : {}),
       ...(w.conversationId ? { conversationId: w.conversationId } : {}),
       ...(w.kind === "briefing" ? { briefingId: w.id } : {}),
+      ...(w.by ? { by: w.by } : {}),
+      ...(w.panel ? { panel: w.panel } : {}),
     };
     if (w.state === "needs-approval") out.push({ ...common, kind: "decision", ...(w.kind === "objective" ? { objectiveId: w.id } : {}), ...(w.shownInChat ? { shownInChat: true } : {}) });
     else if (w.state === "running") out.push({ ...common, kind: "running-work" });
@@ -411,6 +450,10 @@ function workSubjects(e: PresenceEvidence): Array<Unranked> {
     else if (w.state === "failed" || w.state === "stopped") out.push({ ...common, kind: "failed-work" });
     else continue;
     seen.add(identity);
+  }
+  for (const p of e.whole?.projects ?? []) {
+    if (p.state !== "blocked" && p.state !== "waiting" && p.state !== "failed") continue;
+    out.push({ key: `project:${p.id}`, kind: "stuck-project", about: clip(p.name, 70), at: p.at, evidence: `${p.state}:${p.at}`, projectId: p.id, panel: "projects", ...(p.detail ? { detail: clip(p.detail, 150) } : {}) });
   }
   for (const q of e.questions) {
     if (!q.blocksExecution) continue;
@@ -442,10 +485,12 @@ const endQuote = (quoted: string) => (/[.!?…]$/.test(quoted) ? `“${quoted}�
 function clause(s: Subject, now: number, second: boolean): string {
   switch (s.kind) {
     case "decision":
-      return s.questionId ? `I can't go further until you tell me: ${stop(s.about)}` : `I need your yes or no before I go on with ${endQuote(s.about)}`;
+      return s.questionId ? `I can't go further until you tell me: ${stop(s.about)}` : s.by ? `${s.by} needs your yes or no on ${endQuote(s.about)}` : `I need your yes or no before I go on with ${endQuote(s.about)}`;
     case "failed-work":
+      if (s.by) return `${s.by} could not finish ${s.detail ? `“${s.about}”: ${stop(s.detail)}` : endQuote(s.about)}`;
       return `${endQuote(s.about)} stopped before it was finished${s.detail ? `: ${stop(s.detail)}` : "."}`;
     case "completed-work":
+      if (s.by) return `${s.by} finished what you asked for: ${endQuote(s.about)}`;
       return `I finished ${second ? "" : "what you asked for: "}${endQuote(s.about)}${s.detail ? ` ${stop(s.detail)}` : ""}`;
     case "reply-ready":
       return `My reply in “${s.about}” is there when you want it.`;
@@ -457,7 +502,10 @@ function clause(s: Subject, now: number, second: boolean): string {
       return `You ${second ? "also " : ""}wanted to come back to ${stop(s.about)}`;
     case "draft":
       return `You ${second ? "also " : ""}left a message unsent: ${endQuote(s.about)}`;
+    case "stuck-project":
+      return `${s.about} is stuck${s.detail ? `: ${stop(s.detail)}` : "."}`;
     case "running-work":
+      if (s.by) return `${s.by} is still on ${endQuote(s.about)}`;
       return `I'm still on ${endQuote(s.about)}`;
   }
 }
@@ -466,11 +514,12 @@ function actionFor(s: Subject): Utterance["action"] {
   const label =
     s.kind === "decision" ? "Decide now"
     : s.kind === "completed-work" ? "Show me"
+    : s.kind === "stuck-project" ? "Look at it"
     : s.kind === "failed-work" ? "See what happened"
     : s.kind === "reply-ready" ? "Read it"
     : s.kind === "asked-you" ? "Answer"
     : "Pick it up";
-  return s.conversationId || s.briefingId || s.questionId || s.kind === "decision" ? { label, subjectKey: s.key } : null;
+  return s.conversationId || s.briefingId || s.questionId || s.panel || s.kind === "decision" ? { label, subjectKey: s.key } : null;
 }
 
 const NEWS: ReadonlySet<SubjectKind> = new Set<SubjectKind>(["completed-work", "failed-work", "reply-ready"]);
@@ -503,7 +552,7 @@ function compose(priorities: Subject[], phase: UserPhase, e: PresenceEvidence): 
   );
   // News reads first, then what is still open; the lead keeps the action.
   const spoken = second ? (NEWS.has(second.kind) ? [second, lead] : [lead, second]) : [lead];
-  const text = spoken.map((s, i) => clause(s, e.now, i > 0)).join(" ");
+  const text = [...spoken.map((s, i) => clause(s, e.now, i > 0)), heartWords(e, spoken)].filter(Boolean).join(" ");
   return {
     id: spoken.map((s) => `${s.key}@${s.evidence}`).join("|"),
     text,
@@ -515,10 +564,51 @@ function compose(priorities: Subject[], phase: UserPhase, e: PresenceEvidence): 
   };
 }
 
+/** A feeling about exactly what she is saying, when there is one worth words. */
+function heartWords(e: PresenceEvidence, spoken: Subject[]): string {
+  const v = e.heart?.view;
+  if (!v || v.intensity < 0.4 || !spoken.some((s) => s.key === `work:${v.cause.id}` || s.key === v.cause.id)) return "";
+  const { before } = v.cause;
+  if (v.name === "relief" && before > 0) return `That took ${before === 1 ? "a failed try" : `${before} failed tries`} first. I'm relieved.`;
+  if (v.name === "pride") return "I'm proud of that one.";
+  if (v.name === "surprise") return "I didn't expect that.";
+  if (v.name === "frustration") return `That is ${before + 1} in a row now, and it's getting to me.`;
+  return "";
+}
+
+const TIMES = (n: number) => (n === 1 ? "one failed try" : `${n} failed tries`);
+/** The sentence behind a feeling, read from the record that caused it. */
+function becauseOf(v: HeartView, pulses: Pulse[]): { text: string; onlyIn?: string } {
+  const { cause } = v;
+  if (cause.state === "returned") return { text: "You came back." };
+  if (cause.state === "said") return { text: "Of what you just wrote." };
+  if (cause.id === "autonomy") return { text: "You gave me more room to act on my own." };
+  const p = pulses.find((x) => x.id === cause.id);
+  if (!p) return { text: "Of something that has since moved on." };
+  const what = `“${clip(p.label, 80)}”`;
+  const who = p.who ?? "I";
+  const project = cause.id.startsWith("project:");
+  const text = (() => {
+    switch (cause.state) {
+      case "ok": return project ? `${what} is done.` : p.topics[0] === "government" ? `My proposal ${what} is now part of me.` : `${who} finished ${what}${cause.before ? ` after ${TIMES(cause.before)}` : ""}.`;
+      case "bad": return project ? `${what} failed.` : `${who} could not finish ${what}${cause.before ? `, ${cause.before + 1} times in a row now` : ""}.`;
+      case "stuck": return `${what} is stuck.`;
+      case "started": return project ? `${what} is moving again.` : `${who} started on ${what}.`;
+      case "asking": return `${what} is waiting on you.`;
+      case "granted": return `You approved ${what}.`;
+      case "refused": return `You turned down ${what}.`;
+      case "changed": return `Something in me changed: ${what}.`;
+      case "unwell": return p.label ? `Something in me is failing: ${what}.` : "Something in me is failing.";
+      default: return "What was failing in me works again.";
+    }
+  })();
+  return { text, ...(p.onlyIn ? { onlyIn: p.onlyIn } : {}) };
+}
+
 /** A subject in a few words, for a small card. */
 export function lineFor(subject: Subject | null): string {
   if (!subject) return "Nothing is waiting on you";
-  return `${NEWS.has(subject.kind) ? "Ready" : "Still open"}: ${subject.about}`;
+  return `${subject.kind === "stuck-project" ? "Stuck" : NEWS.has(subject.kind) ? "Ready" : "Still open"}: ${subject.about}`;
 }
 
 /* ------------------------------ the moment ----------------------------- */
@@ -561,6 +651,8 @@ export function phaseOf(e: PresenceEvidence): UserPhase {
   return e.now - e.visit.lastInputAt > IDLE_AFTER_MS ? "idle" : "active";
 }
 
+const speakingNow = (e: PresenceEvidence) => e.ui.speaking && e.turns.length === 0;
+
 export function resolveContext(e: PresenceEvidence): InteractionContext {
   const phase = phaseOf(e);
   const subjects = [
@@ -599,6 +691,12 @@ export function resolveContext(e: PresenceEvidence): InteractionContext {
       : "quiet";
   }
 
+  const whole = wholeOf(e);
+  const v = e.heart?.view ?? null;
+  const because = v ? becauseOf(v, pulsesOf(e)) : null;
+  // She looks at what the two of them are on, and at the person when she speaks or is spoken to.
+  const gaze = turn || (!utterance && phase === "active" && activity !== "SPEAKING" && (e.ui.typing || e.now - e.visit.lastInputAt < 20_000)) ? e.ui.focusId : null;
+
   const interrupted = priorities.find((s) => s.conversationId && ["unanswered", "asked-you", "set-aside", "draft"].includes(s.kind));
   return {
     at: e.now,
@@ -622,6 +720,8 @@ export function resolveContext(e: PresenceEvidence): InteractionContext {
       activity === "COMPLETED" ? "Finished"
       : activity === "ERROR" ? "Hit a problem"
       : turn ? phaseStatus(turn)
+      : presence === "background" && whole.working.length === 1 ? `Following ${whole.working[0].agent}`
+      : presence === "background" && whole.working.length > 1 ? `Following ${whole.working.length} agents`
       : STATUS[presence],
     utterance,
     ui: {
@@ -629,6 +729,11 @@ export function resolveContext(e: PresenceEvidence): InteractionContext {
       focusId: e.ui.focusId,
       compact: e.ui.compact,
     },
+    whole,
+    feeling: v && because ? { name: v.name, word: v.word, intensity: Math.round(v.intensity * 10) / 10, because: because.text, ...(because.onlyIn ? { onlyIn: because.onlyIn } : {}), causeId: v.cause.id, before: v.cause.before } : null,
+    mood: e.heart?.mood ?? { valence: 0, energy: 0 },
+    reaction: e.heart?.reaction ?? null,
+    gaze: speakingNow(e) ? null : gaze,
   };
 }
 
@@ -685,6 +790,7 @@ export function arrangementFor(subject: Subject, ctx: InteractionContext, fromCo
   if (subject.conversationId) windows.push(`chat:${subject.conversationId}`);
   if (subject.briefingId) windows.push("briefings");
   else if (subject.questionId && !subject.conversationId) windows.push("notifications");
+  else if (subject.panel) windows.push(subject.panel);
   else if (subject.kind === "decision" && !subject.conversationId) windows.push("cognition");
   if (subject.artifactId) windows.push(`artifact:${subject.artifactId}`);
   if (fromConversationId && fromConversationId !== subject.conversationId && windows.length === 1) windows.push(`chat:${fromConversationId}`);
@@ -720,6 +826,19 @@ export function describeForReply(ctx: InteractionContext, e: PresenceEvidence, c
   }
   if (ctx.ui.openIds.length) lines.push(`Windows open: ${ctx.ui.openIds.length}. In focus: ${ctx.ui.focusId ?? "none"}.`);
   if (ctx.running.length) lines.push(`Still running in the background: ${ctx.running.length} piece${ctx.running.length === 1 ? "" : "s"} of your own work.`);
+  // Agents, projects and government. What belongs to another chat is counted, not told.
+  const mine = <T extends { conversationId?: string; onlyIn?: string }>(x: T) => { const only = x.onlyIn ?? x.conversationId; return !only || only === conversationId; };
+  const { working, stuck } = ctx.whole;
+  if (working.length) {
+    const told = working.filter(mine).slice(0, 5).map((a) => `${a.agent} (for ${a.executive}) on "${clip(a.label, 90)}"`);
+    lines.push(`Agents at work now: ${working.length}.${told.length ? ` ${told.join("; ")}.` : ""}`);
+  }
+  for (const p of stuck.filter(mine).slice(0, 3)) lines.push(`Project "${p.name}" is ${p.state}${p.detail ? `: ${clip(p.detail, 150)}` : ""}.`);
+  if (ctx.whole.decisions || ctx.whole.proposals) lines.push(`Waiting on them: ${ctx.whole.decisions} decision(s), ${ctx.whole.proposals} of your own proposals to look at.`);
+  if (ctx.feeling) {
+    const why = mine(ctx.feeling) ? ctx.feeling.because : "Of something in another conversation; do not say what.";
+    lines.push(`Your state from what really happened: ${ctx.feeling.word} (${ctx.feeling.intensity} of 1). Why: ${why} Let it colour how you speak; put it in your own words only where it fits, and add no feeling this does not explain. If asked whether it is real, be plain: it is a state in you that events change and that shapes how you act.`);
+  }
   if (lines.length === 0) return "";
   return `## THIS MOMENT\n${lines.join("\n")}\nThis is measured state. Do not claim any other work, discovery or feeling about the time apart.`;
 }
