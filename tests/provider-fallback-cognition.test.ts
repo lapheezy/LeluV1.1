@@ -135,6 +135,7 @@ test("when every provider fails, the answer says so instead of inventing one", a
   // The one thing that must never happen: content presented as a model's
   // answer when no model answered.
   assert.match(text, /no model provider|none is configured|out of quota|rate limit|unreachable/i);
+  assert.match(text, /ask (?:me )?again/i, "the notice offers what to do next");
   assert.notEqual(result.response?.provider, "Only", "a failed provider was credited with the answer");
 });
 
