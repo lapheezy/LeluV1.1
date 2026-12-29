@@ -6,9 +6,9 @@
   "kind": "code",
   "capabilities": ["engineering.isolated"],
   "visual": [],
-  "budget": { "turns": 33, "minutes": 60, "attempts": 4 },
+  "budget": { "turns": 33, "minutes": 60, "attempts": 5 },
   "setBy": "Claude",
-  "objective": "Your three new solar systems travel well, but no person can steer them: the controls do not offer them. And the list on a phone offers \"Zodiac observatory\", which is not in the phone's scene.\n1) NeighbourSystems.tsx: each MotionBody also gets radius={4 * system.scale}, the size of its sun, so that travellers stop at it.\n2) MotionPanel.tsx: OBJECTS, HOMES and FOLLOW_DISTANCES also hold every entry of NEIGHBOUR_SYSTEMS, built from that list and not typed again. The labels are \"Solar system 2\", \"Solar system 3\" and \"Solar system 4\" and stand right after \"Solar system\". The follow distance is 45 * scale.\n3) MotionPanel.tsx: when usePhoneBudget() (../phoneBudget) is true, the list leaves out what the phone's scene does not have: \"zodiac\" and the neighbour systems. When the chosen object is no longer offered, the panel shows \"great-core\" instead.\n4) motionForm.ts, describeMotion: touching \"solar-system-2\" reads \"Stopped at solar system 2\", and so on for any number.\n5) Your older test \"the panel knows all five bodies\" (tests/motion-form.test.tsx) counts five; bring it up to date, and change nothing else there.",
+  "objective": "Your three new solar systems travel well, but no person can steer them: the controls do not offer them. And the list on a phone offers \"Zodiac observatory\", which is not in the phone's scene.\n1) NeighbourSystems.tsx: each MotionBody also gets radius={4 * system.scale}, the size of its sun, so that travellers stop at it.\n2) MotionPanel.tsx: OBJECTS, HOMES and FOLLOW_DISTANCES also hold every entry of NEIGHBOUR_SYSTEMS, built from that list and not typed again. The labels are \"Solar system 2\", \"Solar system 3\" and \"Solar system 4\" and stand right after \"Solar system\". The follow distance is 45 * scale.\n3) MotionPanel.tsx: when usePhoneBudget() (../phoneBudget) is true, the list leaves out what the phone's scene does not have: \"zodiac\" and the neighbour systems. When the chosen object is no longer offered, the panel shows \"great-core\" instead.\n4) motionForm.ts, describeMotion: touching \"solar-system-2\" reads \"Stopped at solar system 2\", and so on for any number.\n5) Your older test \"the panel knows all five bodies\" (tests/motion-form.test.tsx) counts five; bring it up to date, and change nothing else there.\n6) tests/motion-live.test.tsx mounts the open panel where there is no window, and must go on passing as it is. phoneBudgetActive() already copes with that; the effect of usePhoneBudget() in phoneBudget.ts does not yet.",
   "initialState": "NeighbourSystems.tsx, MotionPanel.tsx and describeMotion are yours and accepted.",
   "expectedOutcome": "A person chooses any solar system that is really in front of them and steers it on its own.",
   "constraints": [
@@ -17,6 +17,7 @@
   ],
   "needs": ["l4-systems", "l4-landing"],
   "writes": [
+    "src/app/scene/genesis/phoneBudget.ts",
     "src/app/scene/genesis/cosmos/NeighbourSystems.tsx",
     "src/app/scene/genesis/cosmos/MotionPanel.tsx",
     "src/core/cosmos/motion/motionForm.ts",
@@ -29,6 +30,6 @@
     "src/app/scene/genesis/phoneBudget.ts",
     "tests/support/pageWindow.ts"
   ],
-  "regression": ["tests/motion-form.test.tsx", "tests/motion-great-core.test.tsx", "tests/neighbour-systems.test.tsx", "tests/motion-turning.test.tsx", "tests/region-list.test.tsx"],
+  "regression": ["tests/motion-live.test.tsx", "tests/motion-form.test.tsx", "tests/motion-great-core.test.tsx", "tests/neighbour-systems.test.tsx", "tests/motion-turning.test.tsx", "tests/region-list.test.tsx"],
   "acceptance": "l4-choose.tsx"
 }
