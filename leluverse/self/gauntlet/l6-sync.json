@@ -1,10 +1,10 @@
 {
- "savedAt": 1798522930399,
+ "savedAt": 1798523012007,
  "record": {
   "id": "l6-sync",
   "status": "ready",
   "attempt": 1,
-  "turns": 7,
+  "turns": 0,
   "totalTurns": 15,
   "calls": 22,
   "tokens": 178638,
@@ -15,10 +15,10 @@
    "OpenRouter: particle-ai/particle-1:free": 7
   },
   "startedAt": 1798518875207,
-  "activeMs": 803318,
-  "updatedAt": 1798522927270,
-  "base": "a0537ae07b2d54db144d8d27c875dab4c0195ec3",
-  "branch": "lelu/l6-sync-a1",
+  "activeMs": 0,
+  "updatedAt": 1798522960145,
+  "base": "8b1619ce16bcf2d94056e658245a2a2321d61285",
+  "branch": "lelu/l6-sync-a2",
   "commits": [
    "dc1115b04d05fd55408d76cc3b9fa6a2e7dcd342"
   ],
@@ -27,39 +27,8 @@
    "tests/motion-sync.test.ts"
   ],
   "brief": "The investigation ended without a brief.",
-  "summary": "Every check passes. Steps: 1. made a note; searched \"MotionStore|motionStore\" in tests 2. read tests/motion-recovery.test.ts 1-125; read tests/motion-store.test.ts 1-37 3. WRITE tests/motion-sync.test.ts: refused (it uses globalThis lookups, storage, which this challenge does not allow), nothing saved; changed src/core/cosmos/motion/MotionStore.ts (314 lines); changed src/core/cosmos/motion/MotionStore.ts (342 lines); an action: 4. searched \"right place|after 3 s|adopt\" in tests; searched \"adopt|storage\" in src/core/cosmos/motion 5. changed src/core/cosmos/motion/MotionStore.ts (349 lines); checked: Typecheck passed, Her own tests failed, Acceptance failed 6. changed src/core/cosmos/motion/MotionStore.ts (357 lines);",
-  "checks": [
-   {
-    "name": "Typecheck",
-    "ok": true,
-    "detail": "no errors",
-    "ms": 11206
-   },
-   {
-    "name": "Her own tests",
-    "ok": true,
-    "detail": "10 passed",
-    "ms": 754
-   },
-   {
-    "name": "Acceptance",
-    "ok": true,
-    "detail": "5 passed",
-    "ms": 627
-   },
-   {
-    "name": "Regression",
-    "ok": true,
-    "detail": "37 passed",
-    "ms": 1575
-   },
-   {
-    "name": "Her test notices the change",
-    "ok": true,
-    "detail": "it fails on the code as it was before",
-    "ms": 414
-   }
-  ],
+  "summary": null,
+  "checks": [],
   "contributions": [
    {
     "at": 1798518875207,
@@ -95,6 +64,13 @@
     "role": "inspection",
     "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed, Her test notices the change: passed",
     "workId": "w14265"
+   },
+   {
+    "at": 1798522960145,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"The same sky in two windows\" and gave each part to the agent whose craft it is",
+    "workId": "w14532"
    }
   ],
   "reviews": [
@@ -611,6 +587,16 @@
      "finished; every check passed"
     ],
     "result": "WRITE tests/motion-sync.test.ts: saved, 201 lines\nEvery check passes with these files. Look over what you built and what you noted once more, then call done."
+   }
+  ],
+  "2": [
+   {
+    "at": 1798522961002,
+    "phase": "open",
+    "carried": [
+     "src/core/cosmos/motion/MotionStore.ts",
+     "tests/motion-sync.test.ts"
+    ]
    }
   ]
  }
