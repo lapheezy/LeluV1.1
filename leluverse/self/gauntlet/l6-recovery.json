@@ -1,8 +1,8 @@
 {
- "savedAt": 1798517777162,
+ "savedAt": 1798517952218,
  "record": {
   "id": "l6-recovery",
-  "status": "submitted",
+  "status": "ready",
   "attempt": 3,
   "turns": 7,
   "totalTurns": 77,
@@ -17,7 +17,7 @@
   },
   "startedAt": 1798409237224,
   "activeMs": 299062,
-  "updatedAt": 1798517741899,
+  "updatedAt": 1798517949783,
   "base": "db119b31d0e7270a4ae2de08d314bf48419491c6",
   "branch": "lelu/l6-recovery-a3",
   "commits": [
@@ -147,6 +147,17 @@
     "by": "Claude",
     "verdict": "returned",
     "notes": "Very careful work: 4000 random journeys came back exactly, and 6000 damaged saves never broke the store. One thing is open. You changed a number near the top of the file, and my clue did not tell you what it had been; you even looked for it in the history. There is now a tool for that: compare shows what a file said before you touched it. A journey at speed 1 that is away for five minutes must arrive at 300; it arrives at 60. Put the number back, add a test for five minutes away, then call done.",
+    "scores": {
+     "{\"correctness\":4": 0,
+     "\"tests\":4": 0,
+     "\"clarity\":4}": 0
+    }
+   },
+   {
+    "at": 1798517949783,
+    "by": "Claude",
+    "verdict": "returned",
+    "notes": "Five minutes away now arrive at 300 again, 4000 random journeys come back exactly and 6000 damaged saves never broke the store. My last note spoke of one number, but there were two, side by side near the top of MotionStore.ts; you put one back. The other one matters for a journey that is still gathering speed: it falls short after the page was closed (300 instead of 437 units after 90 seconds at high speed). Use compare to see what BOTH lines said, put them back exactly, add a test with a journey that gathers speed while the page is closed, then call done.",
     "scores": {
      "{\"correctness\":4": 0,
      "\"tests\":4": 0,
