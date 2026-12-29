@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet, lineWeight, lookedBefore, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, hasMoreInMind, lineWeight, lookedBefore, mayStandAside, nextFile, missesNow, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -398,4 +398,23 @@ test("a test that passes without her change does not finish the work", async () 
   assert.match(check.detail, /it proves nothing/);
   assert.ok((await port.turn(SPEC, 1, "build", ctx, signal)).finished, "a real test does");
   assert.ok((await port.inspect(SPEC, 1, signal)).every((c) => c.ok));
+});
+
+test("green checks do not cut her off while she has more in mind", async () => {
+  assert.equal(hasMoreInMind("3. changed src/a.ts (9 lines); made a note", false), true);
+  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", true), true, "a reviewer's points are open");
+  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", false), false);
+  assert.equal(hasMoreInMind("4. read src/a.ts", true), false, "a turn without a change ends it");
+  const root = project();
+  const dir = path.join(root, "..", `${path.basename(root)}-g`);
+  made.push(dir);
+  const first = '@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a + b;\n@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds", () => assert.equal(add(2, 3), 5));\n@@NOTE Next: test negatives too.';
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn === 0 ? first : "@@DONE Negatives are covered.") });
+  await port.open(SPEC, 1, "");
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 6 };
+  const signal = new AbortController().signal;
+  assert.equal((await port.turn(SPEC, 1, "build", ctx, signal)).finished, null);
+  assert.match((await port.turn(SPEC, 1, "build", ctx, signal)).finished ?? "", /Negatives/);  // Returned with notes: the same files, all green, are not handed in again without a turn of hers.
+  await port.open(SPEC, 2, "Also test zero.");
+  assert.equal((await port.turn(SPEC, 2, "build", ctx, signal)).did.join().includes("finished; every check passed"), false);
 });
