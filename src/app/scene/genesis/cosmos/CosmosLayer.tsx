@@ -23,7 +23,6 @@ import type {
   CosmosState,
   CosmosEntity,
   ExecutiveGalaxy,
-  AuroraPathway,
 } from "./CosmosTypes";
 import InfiniteCosmos from "../engines/InfiniteCosmos";
 import type { GalaxyData, NebulaData, BlackHoleData } from "../engines/InfiniteCosmos";
@@ -49,6 +48,7 @@ import LivingRegions from "../society/LivingRegions";
 import AroundCamera from "../environment/AroundCamera";
 import Expanse from "./Expanse";
 import RegionTracker from "./RegionTracker";
+import AuroraPathwayMesh from "./AuroraPathway";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -452,67 +452,6 @@ function AgentUniverseNode({ universe }: { universe: import("./CosmosTypes").Age
 /* ------------------------------------------------------------------
  * AURORA PATHWAYS — visual connections
  * ------------------------------------------------------------------ */
-
-function AuroraPathwayMesh({ pathway, entities }: { pathway: AuroraPathway; entities: CosmosEntity[] }) {
-  const particleRef = useRef<Group>(null);
-  const fromEntity = entities.find((e) => e.id === pathway.fromId);
-  const toEntity = entities.find((e) => e.id === pathway.toId);
-
-  useFrame(({ clock }) => {
-    if (!particleRef.current || !fromEntity || !toEntity) return;
-    const t = clock.elapsedTime;
-    const progress = (t * 0.1 + pathway.energy) % 1;
-    const zOffset = -25;
-    particleRef.current.position.x = fromEntity.position.x + (toEntity.position.x - fromEntity.position.x) * progress;
-    particleRef.current.position.y = fromEntity.position.y + (toEntity.position.y - fromEntity.position.y) * progress;
-    particleRef.current.position.z = fromEntity.position.z + zOffset + ((toEntity.position.z + zOffset) - (fromEntity.position.z + zOffset)) * progress;
-    particleRef.current.visible = pathway.energy > 0.08;
-  });
-
-  if (!fromEntity || !toEntity) return null;
-
-  const zOffset = -25;
-  const pathColor = pathway.type === "hierarchy" ? "#7dd3fc" :
-                    pathway.type === "communication" ? "#c084fc" :
-                    pathway.type === "delegation" ? "#34d399" :
-                    pathway.type === "memory" ? "#fbbf24" : "#94a3b8";
-
-  return (
-    <group>
-      <line>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[new Float32Array([
-              fromEntity.position.x, fromEntity.position.y, fromEntity.position.z + zOffset,
-              toEntity.position.x, toEntity.position.y, toEntity.position.z + zOffset,
-            ]), 3]}
-          />
-        </bufferGeometry>
-        <lineBasicMaterial
-          color={pathColor}
-          transparent
-          opacity={0.08 + pathway.energy * 0.15}
-          blending={AdditiveBlending}
-        />
-      </line>
-      <group ref={particleRef}>
-        <mesh>
-          <sphereGeometry args={[0.03, 6, 6]} />
-          <meshStandardMaterial
-            color={pathColor}
-            emissive={pathColor}
-            emissiveIntensity={0.8}
-            transparent
-            opacity={0.7}
-            blending={AdditiveBlending}
-          />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
 /* ------------------------------------------------------------------
  * INFINITE COSMOS — Camera Tracker
  * ------------------------------------------------------------------ */
