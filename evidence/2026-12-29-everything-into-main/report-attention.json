@@ -1,0 +1,63 @@
+{
+ "at": "2026-12-29T19:25:25.584Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "passed": 9,
+ "failed": 0,
+ "results": [
+  {
+   "test": "G",
+   "name": "she does not interrupt while you type",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "G",
+   "name": "important: at the pause she asks for the decision only you can make",
+   "ok": true,
+   "note": "I need your yes or no before I go on with “Publish the workspace notes to your site.”"
+  },
+  {
+   "test": "G",
+   "name": "in the chat you are in, with a yes and a no",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "G",
+   "name": "background: her own study and bookkeeping do not pop up",
+   "ok": true,
+   "note": "no toast"
+  },
+  {
+   "test": "G",
+   "name": "but they are recorded where they belong",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "G",
+   "name": "your yes reaches the waiting work and she stops asking",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "I",
+   "name": "the half-typed message is still there",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

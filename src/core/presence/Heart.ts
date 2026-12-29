@@ -191,6 +191,10 @@ export default class Heart {
       s.level = level;
       changed = true;
     }
+    // Wondering about something that is no longer there has nothing left to be about.
+    const here = new Set(pulses.map((p) => p.id));
+    const kept = s.feelings.filter((f) => here.has(f.cause.id) || (f.cause.state !== "started" && f.cause.state !== "asking"));
+    if (kept.length !== s.feelings.length) { s.feelings = kept; changed = true; }
     for (const p of pulses) {
       const was = s.seen[p.id];
       if (was === p.state) continue;

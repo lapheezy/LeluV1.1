@@ -301,7 +301,7 @@ export default function UniverseChatWindow({
       {unanswered ? (
         <div className="lelu-cc-failure" data-lelu-interrupted role="status">
           <strong>That turn stopped before it answered</strong>
-          <p>The page was closed or reloaded while LÉLU was working, so no reply was saved. Nothing is still running.</p>
+          <p>The page closed before a reply was saved. Nothing is still running.</p>
           <button
             type="button"
             className="lelu-cc-chip lelu-cc-chip--primary"

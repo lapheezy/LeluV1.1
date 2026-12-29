@@ -264,6 +264,11 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu-typing span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes lcu-typing { 50% { opacity: 1; transform: translateY(-2px); } }
 .lcu-win-composer { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 8px; padding-top: 8px; }
+/* The notice takes its own row; beside the box it squeezed the box to nothing. */
+.lcu-win-composer:has(> [data-lelu-interrupted]) { flex-wrap: wrap; }
+.lcu-win-composer > [data-lelu-interrupted] { box-sizing: border-box; flex: 1 0 100%; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border-radius: 16px; background: rgba(70, 20, 52, 0.62); border: 1px solid rgba(255, 170, 200, 0.28); }
+.lcu-win-composer > [data-lelu-interrupted] p { margin: 2px 0 0; grid-column: 1; }
+.lcu-win-composer > [data-lelu-interrupted] button { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; }
 .lcu-win-composer textarea { flex: 1; min-width: 0; resize: none; border-radius: 20px; border: 1px solid var(--lcu-edge); background: rgba(8, 16, 38, 0.55); color: var(--lcu-ink); font: inherit; font-size: 16px; line-height: 1.35; padding: 9px 12px; max-height: 110px; outline: none; }
 .lcu-win-composer textarea::placeholder { color: var(--lcu-faint); }
 .lcu-win-composer .lcu-send { width: auto; height: 38px; padding: 0 16px; font-size: 12.5px; font-weight: 600; border-radius: 999px; }

@@ -145,3 +145,14 @@ test("reading: questions and set-aside phrases come from the person's own words"
   assert.equal(setAsidePhrase("Good. Let's pick up the workspace transitions tomorrow."), "the workspace transitions");
   assert.equal(setAsidePhrase("let's come back to this later"), null);
 });
+
+test("a reply short of room keeps what is happening now, and lets older context go first", async () => {
+  const { fitContext } = await import("../src/core/memory/CognitiveBudget");
+  const now = `## THIS MOMENT\n${"Agents at work now: 2. ".repeat(30)}\nYour state from what really happened: relieved (0.6 of 1).`;
+  const older = Array.from({ length: 40 }, (_, i) => `## OLDER ${i}\nNote${i} ${`word${i} `.repeat(120)}`);
+  const compressed = fitContext([now, ...older].join("\n\n"), 24_000);
+  assert.ok(compressed.applied.includes("compress") && compressed.context.startsWith(now));
+  const reduced = fitContext([now, ...older].join("\n\n"), 6_000);
+  assert.ok(reduced.applied.includes("reduce") && reduced.context.length <= 6_000 && reduced.context.startsWith(now));
+  assert.ok(!reduced.context.includes("## OLDER 0\n") && reduced.context.includes("## OLDER 39\n"));
+});

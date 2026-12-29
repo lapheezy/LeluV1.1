@@ -28,7 +28,7 @@ import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "./GenesisCore";
-import { browserInstanceIdOf } from "../../../core/workspace/BrowserInstances";
+import { browserInstanceIdOf, browserWindowLabel } from "../../../core/workspace/BrowserInstances";
 import GenesisModuleHost, { type ModuleRenderers } from "./GenesisModuleHost";
 import InterfaceRuntime from "./interface/InterfaceRuntime";
 import InterfaceConsentBar from "./interface/InterfaceConsentBar";
@@ -183,7 +183,7 @@ const MODULE_RENDERERS: ModuleRenderers = {
 
 /** Every module that can be a window — what LÉLU's interface tools can see and arrange. */
 const MODULE_WINDOW_IDS = Object.keys(MODULE_RENDERERS);
-const moduleLabel = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const moduleLabel = (id: string) => browserWindowLabel(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 import { whenBrainLoaded } from "./chat/brainLoader";
 import VisualInterface from "./VisualInterface";
 import useVisual from "../../../core/visual/useVisual";
@@ -982,7 +982,7 @@ export default function GenesisInterface() {
       if (artifactId) return StudioStore.getInstance().get(artifactId)?.title ?? "Artifact";
       if (id.startsWith(ATELIER_WINDOW_PREFIX)) return AtelierStore.getInstance().get(id.slice(ATELIER_WINDOW_PREFIX.length))?.title ?? "Atelier";
       const conversationId = conversationIdOf(id);
-      if (!conversationId) return undefined;
+      if (!conversationId) return browserWindowLabel(id);
       return state.conversations.find((c) => c.id === conversationId)?.title ?? "Chat";
     },
     [state.conversations],

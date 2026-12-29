@@ -874,7 +874,10 @@ export default function GenesisBrowserPanel({
             aria-label="New Browser window"
             title="Open another independent Browser window"
             onClick={() => {
-              genesis.openModule(browserWindowId(newBrowserInstance()));
+              const next = newBrowserInstance(Object.keys(genesis.state.modules ?? {}));
+              // A closed window's number is used again; its old tabs are not.
+              KvStore.getInstance().remove(browserStorageKey(next));
+              genesis.openModule(browserWindowId(next));
             }}
           >
             ⧉

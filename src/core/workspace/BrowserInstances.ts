@@ -31,6 +31,14 @@ export function browserStorageKey(instanceId: string): string {
   return instanceId === DEFAULT_BROWSER_INSTANCE ? TABS_KEY : `${TABS_KEY}.${instanceId}`;
 }
 
-export function newBrowserInstance(): string {
-  return crypto.randomUUID().slice(0, 8);
+/** The next free number, so a second window is "Browser 2" and not a random code. */
+export function newBrowserInstance(openWindowIds: readonly string[]): string {
+  let n = 2;
+  while (openWindowIds.includes(browserWindowId(String(n)))) n += 1;
+  return String(n);
+}
+
+/** What the person reads on an extra Browser window; undefined for any other window. */
+export function browserWindowLabel(moduleId: string): string | undefined {
+  return moduleId.startsWith(BROWSER_WINDOW_PREFIX) && browserInstanceIdOf(moduleId) ? `Browser ${browserInstanceIdOf(moduleId)}` : undefined;
 }

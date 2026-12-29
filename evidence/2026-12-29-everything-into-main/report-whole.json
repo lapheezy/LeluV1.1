@@ -1,0 +1,99 @@
+{
+ "at": "2026-12-29T19:32:29.332Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "passed": 15,
+ "failed": 0,
+ "results": [
+  {
+   "test": "W",
+   "name": "nothing has moved her but the return, or work she really started",
+   "ok": true,
+   "note": "{\"name\":\"warmth\",\"word\":\"glad you're here\",\"intensity\":0.6,\"because\":\"You came back.\",\"causeId\":\"return:1798572626454\",\"before\":0}"
+  },
+  {
+   "test": "W",
+   "name": "she knows which agents work, for whom, and what is stuck",
+   "ok": true,
+   "note": "2 agents at work · 1 project stuck · 6 proposals to look at | Engineering Agent for Engineering & Systems, Researcher for Architect Executive"
+  },
+  {
+   "test": "W",
+   "name": "her status names who she is following",
+   "ok": true,
+   "note": "Following 2 agents"
+  },
+  {
+   "test": "W",
+   "name": "failure twice in a row frustrates her, with the reason",
+   "ok": true,
+   "note": "Engineering Agent could not finish “Check the route planner”, 2 times in a row now."
+  },
+  {
+   "test": "W",
+   "name": "her body made that gesture",
+   "ok": true,
+   "note": "shrug, drawn: true, body: 3d"
+  },
+  {
+   "test": "W",
+   "name": "the same agent succeeding after that is relief",
+   "ok": true,
+   "note": "Engineering Agent finished “Check the route planner” after 2 failed tries."
+  },
+  {
+   "test": "W",
+   "name": "how she carries herself lifts with it",
+   "ok": true,
+   "note": "-0.19 → 0.77"
+  },
+  {
+   "test": "W",
+   "name": "the person can read what she feels and why",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "W",
+   "name": "the owner approving her proposal is trust",
+   "ok": true,
+   "note": "{\"id\":\"48311014-de59-4dc7-8b70-58728231fb52:granted:1798572706168\",\"feeling\":\"trust\",\"gesture\":\"bow\",\"at\":1798572706168}"
+  },
+  {
+   "test": "W",
+   "name": "what she learned about the agent survives a reload",
+   "ok": true,
+   "note": "{\"n\":3,\"good\":1,\"streak\":1,\"at\":1798572686665}"
+  },
+  {
+   "test": "W",
+   "name": "she keeps ids and numbers, no words",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "W",
+   "name": "the reply is given her state and its cause",
+   "ok": true,
+   "note": "Your state from what really happened: waiting to see (0.4 of 1). Why: Researcher started on “Compare camera easing references”. Let it colour how you speak; p"
+  },
+  {
+   "test": "W",
+   "name": "the reply is given the agents, the stuck project and the government",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

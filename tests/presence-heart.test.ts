@@ -83,6 +83,14 @@ test("what just happened comes before an older gladness", () => {
   assert.equal(h.latest()!.feeling, "frustration", "her body and her words say the same");
 });
 
+test("she stops wondering about work that is gone", () => {
+  const { h } = make();
+  h.observe([run("t1", "started")], null, T);
+  assert.equal(h.get().feelings.length, 1);
+  h.observe([], null, T + 1000);
+  assert.equal(h.get().feelings.length, 0);
+});
+
 test("the person's answer teaches her which gestures land", () => {
   const { h } = make();
   h.observe([run("a", "ok")], 3, T);

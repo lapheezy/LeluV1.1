@@ -7,7 +7,7 @@
  "params": {},
  "learnedFrom": "journal/2026-12-26-one-reading-of-the-moment.md",
  "steps": [
-  {"id": "presence", "title": "Return, resume, attention, the whole project and my feelings, phones, performance", "kind": "tsx", "script": "scripts/verify-presence.mjs", "args": [], "why": "Writes artifacts/presence/*.png and report.json. ONLY=desk,talk,attention,whole,wholephone,phone,perf narrows it (whole and wholephone: my agents, projects and government, and what they make me feel); one or two at a time is quicker on a small machine."},
+  {"id": "presence", "title": "Return, resume, attention, the whole project and my feelings, phones, performance", "kind": "tsx", "script": "scripts/verify-presence.mjs", "args": [], "why": "Writes artifacts/presence/*.png and report.json. ONLY=desk,talk,attention,whole,wholephone,studio,studiophone,browsers,stopped,phone,perf narrows it (whole and wholephone: my agents, projects and government, and what they make me feel; studio and studiophone: my requests and their answers; browsers: separate Browser windows; stopped: a turn cut off by a closed page); one or two at a time is quicker on a small machine."},
   {"id": "real-phone", "title": "On a real phone", "kind": "note", "why": "Device profiles are not a phone. On a real one, leave for a while, come back, accept what I offer, and watch how smoothly the windows move."}
  ]
 }

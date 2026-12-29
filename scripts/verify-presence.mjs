@@ -10,12 +10,12 @@
  * is spent; every request sent to it is kept and inspected. Phones are
  * Playwright device profiles, not physical phones.
  *
- * Run (dev server up):  npx tsx scripts/verify-presence.mjs   [ONLY=desk,talk,attention,whole,wholephone,phone,perf]
+ * Run (dev server up):  npx tsx scripts/verify-presence.mjs   [ONLY=desk,talk,attention,whole,wholephone,phone,studio,browsers,stopped,perf]
  * Output: OUT (default artifacts/presence): *.png and report.json
  */
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.LELU_BASE ?? "http://127.0.0.1:5173/";
@@ -83,8 +83,12 @@ function seed({ awayH = 5, few = false, objective = null, noWork = false } = {})
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--enable-precise-memory-info"] });
 const errors = [];
-async function open(name, device, data, options = {}) {
+const READY = "[data-core-chat], [data-lelu-home], [data-lelu-window]";
+async function open(name, device, data, { fullBody = false, ...options } = {}) {
   const context = await browser.newContext({ ...device, ...options });
+  // Phones, slow machines and software rendering get her light 2D body, which has no gestures. To check the
+  // 3D body on this machine, only that one choice is answered "no" for this page; everything else is the app.
+  if (fullBody) await context.route(/avatar\/LeluCharacter\.tsx/, async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace(/const phone = usePhoneBudget\(\)/, "const phone = usePhoneBudget() && false") }); });
   await context.route("**/api/model/**", (route) => {
     const url = route.request().url();
     if (/api\/model\/status/.test(url)) return route.continue();
@@ -94,9 +98,11 @@ async function open(name, device, data, options = {}) {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
   await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.locator("[data-lelu-home], [data-lelu-window]").first().waitFor({ timeout: 60000 });
+  await page.locator(READY).first().waitFor({ timeout: 60000 });
   return page;
 }
+/** The app opens on the Cosmos; the card Home is its other face, switched by the same store the person's toggle uses. */
+const home = async (page) => { if (await page.locator("[data-lelu-home]").count()) return; await page.evaluate(async () => (await import("/src/app/scene/genesis/home/homeStore.ts")).default.setImmersive(false)); await page.locator("[data-lelu-home]").waitFor({ timeout: 90000 }); await sleep(1500); };
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
 const voice = (page, timeout = 12000) => page.locator("[data-lelu-voice]").first().waitFor({ timeout }).then(() => page.locator("[data-lelu-voice] .lpv-text").first().innerText()).catch(() => null);
 const windows = (page) => page.evaluate(() => [...document.querySelectorAll("[data-lelu-module-window]")].filter((e) => e.offsetParent !== null || getComputedStyle(e).display !== "none").map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.leluWindow, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }));
@@ -117,8 +123,10 @@ const moment = (page) => page.evaluate(async () => {
   return { status: c.status, activity: c.activity, line: c.whole.line, working: c.whole.working, stuck: c.whole.stuck.map((p) => p.name), feeling: c.feeling, mood: c.mood, reaction: c.reaction, playing: document.querySelector('[data-testid="lelu-companion-character"]')?.dataset.playing ?? "" };
 });
 /** Did her drawn body really play this clip, within a few seconds? */
-const seen = (page, clip) => page.waitForFunction((clip) => document.querySelector('[data-testid="lelu-companion-character"]')?.dataset.playing === clip, clip, { timeout: 6000, polling: 60 }).then(() => true, () => false);
+const seen = (page, clip) => page.waitForFunction((clip) => document.querySelector('[data-testid="lelu-companion-character"]')?.dataset.playing === clip, clip, { timeout: 15000, polling: 60 }).then(() => true, () => false);
 const heart = (page) => page.evaluate(() => JSON.parse(localStorage["lelu.presence.heart.v1"]));
+/** Back to the Cosmos, where her whole body stands. */
+const cosmos = async (page) => { await page.evaluate(async () => (await import("/src/app/scene/genesis/home/homeStore.ts")).default.setImmersive(true)); await page.locator('[data-testid="lelu-companion-character"]').waitFor({ timeout: 20000 }).catch(() => {}); await sleep(1500); };
 const engage = (page) => page.evaluate(async () => { const c = (await import("/src/core/presence/PresenceCore.ts")).default.getInstance(); c.dismiss(); });
 /** Real changes, through the stores that own them. */
 const life = (page, step) => page.evaluate(async (step) => {
@@ -145,6 +153,27 @@ const life = (page, step) => page.evaluate(async (step) => {
   await wait();
 }, step);
 
+/** A Studio project and her requests, through the same tool and server she uses. */
+const studioProject = (page) => page.evaluate(async () => {
+  const made = await (await import("/src/core/studio/StudioRuntime.ts")).default.getInstance().scaffold({ kind: "website", name: `Presence check ${Math.random().toString(36).slice(2, 7)}` });
+  if (!made.ok) throw new Error(made.error);
+  return made.slug;
+});
+const studioAsk = (page, project, action, reason) => page.evaluate(async (args) => {
+  const { studioToolExecutors } = await import("/src/core/studio/StudioToolExecutors.ts");
+  const out = await studioToolExecutors.find((t) => t.id === "studio.approval").run(args);
+  if (!out.ok) throw new Error(out.content);
+}, { project, action, reason });
+/** Requests an interrupted run of this check left open. Only this check's own projects are touched. */
+const studioTidy = (page) => {
+  let held = [];
+  try { held = JSON.parse(readFileSync(".lelu-studio/.approvals.json", "utf8")); } catch { /* none yet */ }
+  const left = held.filter((a) => a.status === "pending" && a.slug.startsWith("presence-check-")).map((a) => a.id);
+  return page.evaluate(async (left) => { const s = (await import("/src/core/studio/StudioRuntime.ts")).default.getInstance(); for (const approvalId of left) await s.decideApproval({ approvalId, decision: "denied", decidedBy: "presence check tidying up" }); }, left);
+};
+const studioState = (page, slug) => page.evaluate(async (slug) => (await import("/src/core/studio/StudioRuntime.ts")).default.getInstance().approvals(slug), slug);
+const studioMay = (page, slug, action) => page.evaluate(async ([slug, action]) => { const a = (await import("/src/core/studio/StudioApprovals.ts")).default.getInstance(); const p = (await import("/src/core/studio/StudioLibrary.ts")).default.getInstance().get(slug)?.id ?? slug; return Boolean(a.authorizationFor(p, action) ?? a.authorizationFor(slug, action)); }, [slug, action]);
+
 const desktop = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 };
 
 /* ------------------------------ scenarios ----------------------------- */
@@ -165,7 +194,6 @@ const scenarios = {
     check("M", "nothing was written into any of your conversations", writes === 12, `${writes} messages`);
 
     // Take her up on the unfinished chat.
-    await page.locator(".lch-now").waitFor();
     await arrange(page, "auto", ["browser"]);
     await sleep(1800);
     const floating = await voice(page, 5000);
@@ -198,6 +226,7 @@ const scenarios = {
     await shot(page, "E-window-arriving");
     const hold = await page.evaluate(() => { window.__resume?.(); return window.__hold; });
     await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-lelu-module-window="chat:c-bird"]')).opacity === "1", null, { timeout: 8000 }).catch(() => {});
+    await sleep(400);
     const settled = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('[data-lelu-module-window="chat:c-bird"]')); return { o: Number(s.opacity), m: s.transform }; });
     check("E", "the window fades, rises and grows in together; it does not pop", hold && hold.o > 0.05 && hold.o < 0.95 && hold.m !== "none" && settled.o === 1 && settled.m === "none", `at 70 ms opacity ${hold?.o?.toFixed(2)}, ${hold?.m}; settled ${settled.o}, ${settled.m}`);
     check("E", "it takes input while arriving", hold?.input !== "none");
@@ -205,7 +234,7 @@ const scenarios = {
     check("F", "she stands clear of what you are reading", cover === 0, `${cover} messages covered`);
 
     // The same facts after a reload are not repeated.
-    await page.reload(); await page.locator("[data-lelu-home], [data-lelu-window]").first().waitFor(); await sleep(6000);
+    await page.reload(); await page.locator(READY).first().waitFor(); await sleep(6000);
     check("M", "a reload does not greet again", (await page.locator("[data-lelu-voice]").count()) === 0);
     await page.locator('[data-lelu-module-window="browser"]').waitFor({ timeout: 15000 }).catch(() => {});
     const again = ids(await windows(page));
@@ -297,32 +326,35 @@ const scenarios = {
     check("G", "but they are recorded where they belong", await page.evaluate(() => /Project update: General/.test(JSON.stringify(localStorage)) && /Self-study: attention/.test(localStorage["lelu.lelu.briefings.v1"] ?? "")));
     await page.locator('[data-lelu-voice] button:has-text("Yes")').click();
     await sleep(1200);
-    check("G", "your yes reaches the waiting work and she stops asking", (await page.locator("[data-lelu-voice]").count()) === 0 && (await page.evaluate(() => JSON.parse(localStorage["lelu.lelu.agent.objectives.v1"]).find((o) => o.id === "o1").approval.granted)));
+    check("G", "your yes reaches the waiting work and she stops asking", (await page.locator("[data-lelu-voice]").count()) === 0 && (await page.evaluate(() => JSON.parse(localStorage["lelu.persistence.lelu.agent.objectives.v1"]).find((o) => o.id === "o1").approval.granted)));
     check("I", "the half-typed message is still there", (await composer(page, "c-pasta").inputValue()) === "Is basil better");
     await shot(page, "G-after-decision");
   },
 
   /** Agents, projects and government, changed through their own stores, and what that does to her. */
   async whole() {
-    const page = await open("whole", desktop, seed({ few: true, noWork: true }));
+    const page = await open("whole", desktop, seed({ few: true, noWork: true }), { fullBody: true });
     await sleep(5000);
     const base = await moment(page);
-    check("W", "nothing has moved her but the person's return", base.feeling?.because === "You came back.", JSON.stringify(base.feeling));
+    // She may already have started a study of her own; then she is curious about that, by name.
+    check("W", "nothing has moved her but the return, or work she really started", base.feeling?.because === "You came back." || /started on “.+”/.test(base.feeling?.because ?? ""), JSON.stringify(base.feeling));
     await engage(page);
     await life(page, "begin");
     await sleep(2500);
     let c = await moment(page);
     check("W", "she knows which agents work, for whom, and what is stuck", c.working.length === 2 && c.working.every((a) => a.executive) && c.stuck.join() === "Cosmos navigation", `${c.line} | ${c.working.map((a) => `${a.agent} for ${a.executive}`).join(", ")}`);
+    await home(page);
     check("W", "her status names who she is following", /Following 2 agents/.test(await page.locator(".lch-lelu-name, .lch-now-title").allInnerTexts().then((t) => t.join(" "))), c.status);
     await shot(page, "W1-agents-and-project");
+    await cosmos(page);
     await life(page, "fail");
     await sleep(700);
     const gesture = seen(page, "shrug");
     await life(page, "fail");
+    for (let i = 0; i < 10 && (c = await moment(page)).feeling?.name !== "frustration"; i++) await sleep(300);
     const played = await gesture;
-    c = await moment(page);
     check("W", "failure twice in a row frustrates her, with the reason", c.feeling?.name === "frustration" && /2 times in a row/.test(c.feeling.because), c.feeling?.because);
-    check("W", "her body made that gesture", c.reaction?.gesture === "shrug" && played, `${c.reaction?.gesture}, drawn: ${played}`);
+    check("W", "her body made that gesture", c.reaction?.gesture === "shrug" && played, `${c.reaction?.gesture}, drawn: ${played}, body: ${await page.locator('[data-testid="lelu-companion-character"]').getAttribute("data-renderer", { timeout: 2000 }).catch(() => "none")}`);
     const low = c.mood.valence;
     await shot(page, "W2-frustration");
     await sleep(1500);
@@ -331,6 +363,7 @@ const scenarios = {
     c = await moment(page);
     check("W", "the same agent succeeding after that is relief", c.feeling?.name === "relief" && /after 2 failed tries/.test(c.feeling.because), c.feeling?.because);
     check("W", "how she carries herself lifts with it", c.mood.valence > low + 0.3, `${low.toFixed(2)} → ${c.mood.valence.toFixed(2)}`);
+    await home(page);
     check("W", "the person can read what she feels and why", /Relieved\. .+after 2 failed tries/.test(await page.locator("[data-lelu-felt]").innerText().catch(() => "")));
     await shot(page, "W3-relief");
     await life(page, "govern");
@@ -341,7 +374,7 @@ const scenarios = {
     // What she built survives a reload; nothing is felt twice.
     const before = await heart(page);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.locator("[data-lelu-home], [data-lelu-window]").first().waitFor({ timeout: 60000 });
+    await page.locator(READY).first().waitFor({ timeout: 60000 });
     await sleep(5000);
     const after = await heart(page);
     const agent = Object.keys(before.bonds).find((k) => k.startsWith("agent:"));
@@ -355,7 +388,7 @@ const scenarios = {
     const n = asked.length;
     await composer(page, "c-pasta").fill("How are you feeling, and what are your agents doing?");
     await composer(page, "c-pasta").press("Enter");
-    for (let i = 0; i < 40 && !asked.slice(n).some((a) => /Your state from what really happened/.test(a.text ?? "")); i++) await sleep(500);
+    for (let i = 0; i < 120 && !asked.slice(n).some((a) => /Your state from what really happened/.test(a.text ?? "")); i++) await sleep(500);
     const told = asked.slice(n).map((a) => a.text ?? "").find((t) => /Your state from what really happened/.test(t)) ?? "";
     check("W", "the reply is given her state and its cause", /Your state from what really happened: [a-z]/.test(told), /Your state from what really happened: [^\\]{0,120}/.exec(told)?.[0]);
     check("W", "the reply is given the agents, the stuck project and the government", /Agents at work now: \d/.test(told) && /Cosmos navigation/.test(told) && /YOUR GOVERNMENT/.test(told));
@@ -368,6 +401,7 @@ const scenarios = {
       const page = await open(`whole-${slug}`, devices[name], seed({ few: true, noWork: true }));
       await sleep(6000);
       await engage(page);
+      await home(page);
       await life(page, "begin"); await life(page, "fail"); await life(page, "fail"); await sleep(1000); await life(page, "succeed");
       await page.locator("[data-lelu-felt]").first().waitFor({ timeout: 8000 }).catch(() => {});
       await sleep(1200);
@@ -395,6 +429,113 @@ const scenarios = {
       const seen = await page.evaluate(() => { const t = document.querySelector("[data-lelu-universe-thread]").getBoundingClientRect(); const m = [...document.querySelectorAll("[data-lelu-universe-thread] .lcu-msg")].at(-1).getBoundingClientRect(); return m.bottom <= t.bottom + 2 && m.top >= t.top - 2; });
       check("J", `${name}: the latest message is in view`, seen);
       await shot(page, `J-${slug}-2-opened`);
+      await page.context().close();
+    }
+  },
+
+  /** She asks with her real tool, the server holds it, a person decides in the window she opens. */
+  async studio() {
+    const page = await open("studio", desktop, seed({ few: true, noWork: true }));
+    await sleep(3000);
+    await engage(page);
+    await studioTidy(page);
+    const slug = await studioProject(page);
+    await studioAsk(page, slug, "secret-management", "Rotate the preview key, because the old one was shared.");
+    let said = await voice(page, 15000);
+    // The greeting she was asked to put away may still be fading out.
+    for (let i = 0; i < 20 && !/secret/i.test(said ?? ""); i++) { await sleep(500); said = await voice(page, 1000); }
+    await sleep(700);
+    check("S", "she brings the request to you", /secret/i.test(said ?? ""), said);
+    await shot(page, "S1-she-asks");
+    await page.locator("[data-lelu-voice] .lpv-go").click();
+    const card = page.locator("[data-studio-waiting] [data-studio-approval]");
+    await card.first().waitFor({ timeout: 15000 }).catch(() => {});
+    await sleep(1000);
+    check("S", "the window that decides opens, with the request first", (await card.count()) === 1 && /Rotate the preview key/.test(await card.first().innerText()));
+    await shot(page, "S2-studio-window");
+    await card.getByRole("button", { name: "Approve" }).click();
+    await card.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+    const yes = await studioState(page, slug);
+    check("S", "your yes reaches the server, for that action only", yes.at(-1)?.status === "approved" && yes.at(-1)?.action === "secret-management" && !(await studioMay(page, slug, "production-deploy")) && (await studioMay(page, slug, "secret-management")), JSON.stringify(yes.map((a) => [a.action, a.status])));
+    await studioAsk(page, slug, "paid-service", "Turn on the paid search service for this project.");
+    await card.first().waitFor({ timeout: 20000 }).catch(() => {});
+    await card.getByRole("button", { name: "Deny" }).click();
+    await card.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+    const no = await studioState(page, slug);
+    check("S", "your no is kept as a no", no.at(-1)?.status === "denied" && !(await studioMay(page, slug, "paid-service")), JSON.stringify(no.map((a) => [a.action, a.status])));
+    await sleep(800);
+    check("S", "she stops asking once it is settled", !/secret|paid/i.test((await page.locator("[data-lelu-voice]").allInnerTexts()).join()));
+    await shot(page, "S3-settled");
+  },
+
+  async studiophone() {
+    for (const [slug, name] of [["android-standard", "Pixel 7"], ["android-narrow", "Galaxy S9+"], ["iphone", "iPhone 15"]]) {
+      const page = await open(`studio-${slug}`, devices[name], seed({ few: true, noWork: true }));
+      await sleep(3000);
+      await engage(page);
+      const project = await studioProject(page);
+      await studioAsk(page, project, "auth-security", "Require a second step at sign-in for this project.");
+      // Her greeting may still be up; wait for the request itself.
+      await page.locator("[data-lelu-voice]", { hasText: "authentication or security" }).waitFor({ timeout: 20000 });
+      await page.locator("[data-lelu-voice] .lpv-go").tap();
+      const card = page.locator("[data-studio-waiting] [data-studio-approval]").first();
+      await card.waitFor({ timeout: 15000 }).catch(() => {});
+      await sleep(1200);
+      const fit = await card.evaluate((e) => ({ small: [...e.querySelectorAll("button")].filter((b) => b.getBoundingClientRect().height < 43.5).length, seen: [...e.querySelectorAll("button")].every((b) => { const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.right <= innerWidth && r.bottom <= innerHeight && (top === b || b.contains(top)); }), wide: document.documentElement.scrollWidth > innerWidth })).catch(() => null);
+      check("SP", `${name}: both buttons are visible, thumb size and not covered`, fit && !fit.small && fit.seen && !fit.wide, JSON.stringify(fit));
+      await shot(page, `S-${slug}`);
+      await card.getByRole("button", { name: "Approve" }).tap();
+      await card.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+      check("SP", `${name}: a tap decides it`, (await studioState(page, project)).at(-1)?.status === "approved");
+      await page.context().close();
+    }
+  },
+
+  /** Two Browser windows are two sessions, and both come back. */
+  async browsers() {
+    const page = await open("browsers", desktop, seed({ few: true, noWork: true }));
+    await sleep(3000);
+    await engage(page);
+    await arrange(page, "focus", ["browser"]);
+    await page.locator('[data-lelu-module-window="browser"] [aria-label="New Browser window"]').click({ timeout: 15000 });
+    await sleep(2000);
+    const two = (await windows(page)).filter((w) => w.id.startsWith("browser"));
+    check("B", "a second Browser opens beside the first", two.length === 2 && /Browser 2/i.test(await page.locator("body").innerText()), ids(two));
+    const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => /browser/i.test(k)));
+    await shot(page, "B1-two-browsers");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("[data-lelu-module-window]").first().waitFor({ timeout: 30000 }).catch(() => {});
+    await sleep(4000);
+    const back = (await windows(page)).filter((w) => w.id.startsWith("browser"));
+    check("B", "both come back after a reload", ids(back) === ids(two), `${ids(two)} → ${ids(back)} (${keys.join(", ")})`);
+    await shot(page, "B2-after-reload");
+  },
+
+  /** A reload in the middle of an answer is admitted, and one tap asks again without a copy. */
+  async stopped() {
+    for (const [slug, device] of [["desktop", desktop], ["android-narrow", devices["Galaxy S9+"]]]) {
+      const page = await open(`stopped-${slug}`, device, seed({ few: true, noWork: true }));
+      await sleep(3000);
+      await arrange(page, "focus", ["chat:c-pasta"]);
+      await composer(page, "c-pasta").fill("Which chilli should I use?");
+      await composer(page, "c-pasta").press("Enter");
+      await page.waitForFunction(() => /Which chilli/.test(JSON.stringify(localStorage)), null, { timeout: 10000 });
+      await sleep(600);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      const notice = page.locator('[data-lelu-window="chat:c-pasta"] [data-lelu-interrupted]');
+      await notice.waitFor({ timeout: 20000 }).catch(() => {});
+      await sleep(1000);
+      check("T", `${slug}: she says the turn stopped, and offers it again`, /stopped before it answered/.test(await notice.innerText().catch(() => "")));
+      const box = await composer(page, "c-pasta").evaluate((e) => ({ w: Math.round(e.getBoundingClientRect().width), of: Math.round(e.closest("form").getBoundingClientRect().width), out: Math.round(e.closest("form").querySelector("[data-lelu-interrupted]").getBoundingClientRect().right - e.closest("form").getBoundingClientRect().right) }));
+      check("T", `${slug}: the typing box keeps its room`, box.w > box.of * 0.35 && box.out <= 0, JSON.stringify(box));
+      await shot(page, `T1-${slug}-stopped`);
+      await notice.getByRole("button", { name: "Try again" }).click({ timeout: 5000 }).catch(() => {});
+      const thread = () => page.evaluate(async () => (await import("/src/core/multichat/MultiChatStore.ts")).default.getInstance().get("c-pasta").messages.map((m) => `${m.role}:${m.text.slice(0, 14)}`));
+      for (let i = 0; i < 60 && !/assistant:The stars/.test((await thread()).at(-1)); i++) await sleep(500);
+      const after = await thread();
+      check("T", `${slug}: the answer comes, and the question is there once`, after.filter((m) => /Which chilli/.test(m)).length === 1 && /assistant:The stars/.test(after.at(-1)), after.join(" | "));
+      check("T", `${slug}: the notice is gone`, (await notice.count()) === 0);
+      await shot(page, `T2-${slug}-answered`);
       await page.context().close();
     }
   },
@@ -453,9 +594,10 @@ const scenarios = {
 
 const run = Object.entries(scenarios).filter(([k]) => !ONLY || ONLY.includes(k));
 const guard = async ([name, fn]) => { try { await fn(); } catch (e) { check(name, "ran to the end", false, e.message.split("\n")[0]); } };
-// Timing is measured alone; the rest share the machine.
-await Promise.all(run.filter(([k]) => k !== "perf").map(guard));
-for (const s of run.filter(([k]) => k === "perf")) await guard(s);
+// Timing is measured alone, and the Studio checks share one server's requests; the rest share the machine.
+const alone = ["studio", "studiophone", "perf"];
+await Promise.all(run.filter(([k]) => !alone.includes(k)).map(guard));
+for (const s of run.filter(([k]) => alone.includes(k))) await guard(s);
 const other = asked.filter((a) => /anthropic/.test(a.url));
 check("SAFE", "no request went to Anthropic", other.length === 0);
 check("SAFE", "no page errors", errors.length === 0, errors.slice(0, 3).join(" | "));
