@@ -1,10 +1,10 @@
 {
- "savedAt": 1798517952218,
+ "savedAt": 1798518013895,
  "record": {
   "id": "l6-recovery",
   "status": "ready",
   "attempt": 3,
-  "turns": 7,
+  "turns": 0,
   "totalTurns": 77,
   "calls": 80,
   "tokens": 619895,
@@ -16,10 +16,10 @@
    "checks": 2
   },
   "startedAt": 1798409237224,
-  "activeMs": 299062,
-  "updatedAt": 1798517949783,
-  "base": "db119b31d0e7270a4ae2de08d314bf48419491c6",
-  "branch": "lelu/l6-recovery-a3",
+  "activeMs": 0,
+  "updatedAt": 1798517986335,
+  "base": "09904e7091cb452f79227dda96b2e176e158b6ba",
+  "branch": "lelu/l6-recovery-a4",
   "commits": [
    "55c5bc193d71075c914abd0083b7e9e04a012452",
    "97a99dee5a0f75c460d6b2a6eacf74ce9787d9a8"
@@ -29,39 +29,8 @@
    "tests/motion-recovery.test.ts"
   ],
   "brief": "The investigation ended without a brief.",
-  "summary": "Every check passes. Steps: 1. searched \"MAX_CATCHUP|MAX_STEP|SAVE_INTERVAL\" in src; searched \"catchup|catchUp|600000|60000\" in src 2. searched \"MAX_CATCHUP|MAX_STEP_MS|catchup|catch up\" in tests; searched \"MotionStore|motionStore\" in src 3. changed src/core/cosmos/motion/MotionStore.ts (311 lines); checked: Typecheck passed, Her own tests passed, Acceptance passed 4. compared src/core/cosmos/motion/MotionStore.ts with the original; compared tests/motion-recovery.test.ts with the original 5. searched \"MAX_CATCHUP|MAX_STEP|catchup|catchUp\" in tests; searched \"MAX_CATCHUP|MAX_STEP\" in src 6. compared src/core/cosmos/motion/MotionStore.ts with the original; compared tests/motion-recovery.test.ts with the original",
-  "checks": [
-   {
-    "name": "Typecheck",
-    "ok": true,
-    "detail": "no errors",
-    "ms": 16221
-   },
-   {
-    "name": "Her own tests",
-    "ok": true,
-    "detail": "9 passed",
-    "ms": 748
-   },
-   {
-    "name": "Acceptance",
-    "ok": true,
-    "detail": "6 passed",
-    "ms": 826
-   },
-   {
-    "name": "Regression",
-    "ok": true,
-    "detail": "28 passed",
-    "ms": 1306
-   },
-   {
-    "name": "Her test notices the change",
-    "ok": true,
-    "detail": "it fails on the code as it was before",
-    "ms": 752
-   }
-  ],
+  "summary": null,
+  "checks": [],
   "contributions": [
    {
     "at": 1798409237224,
@@ -139,6 +108,13 @@
     "role": "inspection",
     "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed, Her test notices the change: passed",
     "workId": "w14131"
+   },
+   {
+    "at": 1798517986335,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Survive a damaged memory\" and gave each part to the agent whose craft it is",
+    "workId": "w14185"
    }
   ],
   "reviews": [
@@ -3899,6 +3875,16 @@
      "finished; every check passed"
     ],
     "result": ""
+   }
+  ],
+  "4": [
+   {
+    "at": 1798517986873,
+    "phase": "open",
+    "carried": [
+     "src/core/cosmos/motion/MotionStore.ts",
+     "tests/motion-recovery.test.ts"
+    ]
    }
   ]
  }

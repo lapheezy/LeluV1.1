@@ -1,8 +1,8 @@
 {
- "savedAt": 1798517952164,
+ "savedAt": 1798518013838,
  "record": {
   "id": "l5-ideas",
-  "status": "submitted",
+  "status": "ready",
   "attempt": 4,
   "turns": 7,
   "totalTurns": 31,
@@ -17,7 +17,7 @@
   },
   "startedAt": 1798382264057,
   "activeMs": 142115,
-  "updatedAt": 1798517941746,
+  "updatedAt": 1798518010582,
   "base": "db119b31d0e7270a4ae2de08d314bf48419491c6",
   "branch": "lelu/l5-ideas-a4",
   "commits": [
@@ -179,6 +179,17 @@
     "scores": {
      "{\"correctness\":4": 0,
      "\"tests\":3": 0,
+     "\"clarity\":4}": 0
+    }
+   },
+   {
+    "at": 1798518010582,
+    "by": "Claude",
+    "verdict": "returned",
+    "notes": "Two of your ideas now have a home in the scene; that was the hard part. Three small things remain, and your other text can stay. 1) sector-route-preview: the outcome speaks of a chosen destination, but the objective only draws to the sector one step ahead, so the line is never longer than two stops. Which file knows the region a visitor has chosen, and how does the preview hear of it? 2) motion-tour-queue: the scene listens for the event cosmos-tour, but nobody sends it. Look at MotionPanel.tsx: what would the visitor press there? Name that file too. 3) live-map-entity-sync: read what MotionEngine.command requires next to mode cruise; your command would be refused every time. The objective also never says what changes in CosmosRooms3D.tsx. Repair both, or replace it by an idea a visitor can see.",
+    "scores": {
+     "{\"correctness\":3": 0,
+     "\"tests\":4": 0,
      "\"clarity\":4}": 0
     }
    }
