@@ -1,0 +1,11 @@
+H1.59 Phase 3 — warm CAD supervisor against cold start
+
+cold call (fresh process)        : 2.647 s
+warm call 1 (starts the process) : 1.981 s
+warm call 2                      : 0.056 s
+warm call 3                      : 0.051 s
+same process for all warm calls  : True
+warm process peak RSS            : 450.4 MB
+warm speed-up on call 2 vs cold  : 47.3x
+idle timeout                     : 2.0 s after last call (limit 2 s)
+clean restart after idle timeout : True in 1.817 s, new pid True

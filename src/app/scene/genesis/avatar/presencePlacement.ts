@@ -12,7 +12,12 @@ const EDGE = 12;
 type Box = Rect;
 
 /** Where she is, and why — the attribute tests and evidence read. */
-export type PresencePlace = "hero" | "planned" | "placed" | "edge" | "world" | "preview";
+/**
+ * "away": a surface that owns the whole screen (marked
+ * `data-lelu-covers-screen`, e.g. the standalone Neural Map) is open. No spot
+ * on it is free, so she steps out until it closes instead of covering it.
+ */
+export type PresencePlace = "hero" | "planned" | "placed" | "edge" | "world" | "preview" | "away";
 
 
 /**
@@ -41,6 +46,14 @@ const EXTRA_CONTROLS = [
   "[data-lelu-fullscreen] textarea",
   "[data-lelu-fullscreen] form",
   "[data-lelu-module-window] > header",
+  // H1.21F: floating panels and the restore offer are controls too. She
+  // used to be placed before the offer existed and never heard about it,
+  // so the two could sit on each other. One marker, one rule: any floating
+  // element that takes touches is a region she stands clear of.
+  "[data-h121f-offer]",
+  "[data-lelu-floating]",
+  "[data-spatial-control]",
+  "[data-lelu-signin]",
   "[data-lelu-graph-editor] .lst-toolbar",
   "[data-lelu-drawing-editor] .lst-toolbar",
   ".excalidraw .App-toolbar",
@@ -119,8 +132,13 @@ export function choosePlace(input: {
   compact: boolean;
   /** The Avatar panel's preview spot, when it is on screen. */
   preview?: Rect | null;
+  /** A full-screen surface (data-lelu-covers-screen) is open over everything. */
+  covered?: boolean;
 }): { place: PresencePlace; target: Box } {
-  const { inWorld, placed, onHome, hero, plan, space, compact, preview } = input;
+  const { inWorld, placed, onHome, hero, plan, space, compact, preview, covered } = input;
+  // Before every other rule: on a full-screen surface any spot, the user's own
+  // drop and the Home hero included, would sit on its stage or its controls.
+  if (covered) return { place: "away", target: edgeRest(space, compact) };
   if (inWorld) return { place: "world", target: placed ?? edgeRest(space, compact) };
   if (preview && preview.width > 40 && preview.height > 60) return { place: "preview", target: preview };
   if (placed && !blocksSomething(placed, space)) return { place: "placed", target: placed };

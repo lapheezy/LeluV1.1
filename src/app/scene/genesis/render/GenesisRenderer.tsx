@@ -15,23 +15,32 @@ import Cosmos from "../environment/Cosmos";
 import StarField from "../environment/stars/StarField";
 import CoreEmission from "./CoreEmission";
 import CoreOrbitalRings from "./CoreOrbitalRings";
-import LifeEvolutionVisualizer from "./LifeEvolutionVisualizer";
 import CoreMemoryVeins from "./CoreMemoryVeins";
 import CoreAtmosphere from "../systems/CoreAtmosphere";
 import CosmosPhaseLight from "../systems/CosmosPhaseLight";
-import GenesisCore from "../materials/GenesisCore";
 import CosmicField from "./CosmicField";
-import CoreToPlanet from "./CoreToPlanet";
+import LifeEvolutionVisualizer from "./LifeEvolutionVisualizer";
+import GenesisCore from "../materials/GenesisCore";
 
-import { TestPlanet } from "./DebugPlanet";
+import EagleEyeArchitecture3D from "../eagleEye/EagleEyeArchitecture3D";
 
 import { useGenesisScene } from "../useGenesisScene";
 import SpatialLayer from "../spatial/SpatialLayer";
 import CreativeObjects3D from "../cosmos/CreativeObjects3D";
 import SpatialPortals from "../../spatial/SpatialPortals";
+import { phoneBudgetActive } from "../phoneBudget";
+import { useRenderProfile } from "../SceneRenderManager";
+import MotionBody from "../cosmos/MotionBody";
+
+const GREAT_CORE_HOME = { x: 0, y: 1.15, z: 0 };
 
 export default function GenesisRenderer() {
   const root = useRef<Group>(null);
+  // Re-render the world when the measured render profile changes, so every
+  // layer re-reads the low-scene budget instead of keeping heavy geometry.
+  const renderProfile = useRenderProfile();
+  void renderProfile;
+  const low = phoneBudgetActive();
   const coreGroupRef = useRef<Group>(null);
   // The SCENE context, which never changes identity.
   //
@@ -77,20 +86,10 @@ export default function GenesisRenderer() {
         <CoreMemoryVeins />
       </group>
 
-      <group ref={coreGroupRef} name="BlueGenesisCore" position={[0, 1.15, 0]}>
-        {/* Core ↔ Planet transition driven by WorldLifecycle */}
-        <CoreToPlanet coreRef={coreGroupRef} />
-        <GenesisCore>
-          <LifeEvolutionVisualizer />
-        </GenesisCore>
-        <CoreOrbitalRings />
-        <CoreEmission />
-        <CoreAtmosphere />
-        <CosmosPhaseLight />
-      </group>
-
-      {/* ═══ TEST PLANET — lifecycle-connected, surrounds Core (r=2.0 vs Core r=0.9) ═══ */}
-      <TestPlanet />
+      {/* There is ONE body: the LÉLU core mesh above carries both looks (core
+          and Earth) and merges them. Eagle Eye's markers, planes and ships
+          live on that same mesh (see GenesisCore → EagleEyeEarth3D). No
+          second globe is mounted here. */}
 
       {/* Authored spatial objects — the live SpatialSceneGraph drawn with
           this same renderer, in the default Genesis world as well as v2. */}
@@ -98,10 +97,33 @@ export default function GenesisRenderer() {
 
     </group>
 
+    {/* The great Core stands outside the turning world, so its own motion is
+        not bent by the world's slow turn. */}
+    <MotionBody id="great-core" home={GREAT_CORE_HOME} radius={1}>
+      <group ref={coreGroupRef} name="BlueGenesisCore">
+        {/* The transforming LÉLU Core is the main object of the screen: the
+            ONE morphing shader body (ocean/plasma/electric/crystal/halo/bio),
+            its internal life motes, glow ring, orbit lines and emission. */}
+        <GenesisCore>
+          {/* Internal life motes: 24 small meshes, kept off the lower scene
+              budget (phone / measured-slow desktop) so the core stays the
+              hero inside the triangle and draw-call budget. */}
+          {!low && <LifeEvolutionVisualizer />}
+        </GenesisCore>
+        <CoreOrbitalRings />
+        <CoreEmission />
+        <CoreAtmosphere />
+        {/* Eagle Eye: layered 3D architecture around the existing core.
+            Same canvas, same camera, light geometry only. */}
+        <EagleEyeArchitecture3D />
+        <CosmosPhaseLight />
+      </group>
+    </MotionBody>
+
     {/* Creative objects render in the default Genesis world too, from the same
         store. A sibling of the rotating world (like the portal ring) so a
         garment stays where the person put it instead of orbiting the Core. */}
-    <CreativeObjects3D />
+    {!low && <CreativeObjects3D />}
 
     {/* The portal ring: the registry's identities drawn in this same canvas,
         so a portal a person or an agent created is a place in the world — not
@@ -113,7 +135,7 @@ export default function GenesisRenderer() {
         rotating parent drifts out of the view axis — measured: eleven portals
         on screen, projected up to 770px to the right of where they were
         framed. Outside that rotation the ring stays where the camera put it. */}
-    <SpatialPortals />
+    {!low && <SpatialPortals />}
     </>
   );
 }

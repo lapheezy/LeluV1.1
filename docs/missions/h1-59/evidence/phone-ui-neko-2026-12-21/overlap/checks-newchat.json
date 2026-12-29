@@ -1,0 +1,228 @@
+{
+  "v390": {
+    "box": [
+      0,
+      0,
+      384,
+      733
+    ],
+    "bg": "rgba(11, 5, 29, 0.97)",
+    "bgImage": "linear-gradient(rgba(18, 8, 44, 0.98), rgba(9, 4, 24, 0.98))",
+    "backdrop": "none",
+    "table": [
+      {
+        "at": [
+          192,
+          367
+        ],
+        "hit": true,
+        "got": "SECTION.ts-chat"
+      },
+      {
+        "at": [
+          96,
+          183
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          288,
+          183
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          96,
+          550
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          288,
+          550
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          192,
+          183
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          288,
+          367
+        ],
+        "hit": true,
+        "got": "SECTION.ts-chat"
+      },
+      {
+        "at": [
+          96,
+          367
+        ],
+        "hit": true,
+        "got": "SECTION.ts-chat"
+      },
+      {
+        "at": [
+          192,
+          550
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      }
+    ],
+    "pass": true,
+    "lcu": [
+      {
+        "c": "lcu-rail",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-main",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-head",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-timeline",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-filters",
+        "v": "hidden",
+        "pe": "none"
+      }
+    ]
+  },
+  "v1024": {
+    "box": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "bg": "rgba(11, 5, 29, 0.97)",
+    "bgImage": "linear-gradient(rgba(18, 8, 44, 0.98), rgba(9, 4, 24, 0.98))",
+    "backdrop": "none",
+    "table": [
+      {
+        "at": [
+          512,
+          384
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          256,
+          192
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          768,
+          192
+        ],
+        "hit": true,
+        "got": "P.lcu-empty"
+      },
+      {
+        "at": [
+          256,
+          576
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          768,
+          576
+        ],
+        "hit": true,
+        "got": "SECTION.ts-chat"
+      },
+      {
+        "at": [
+          512,
+          192
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          768,
+          384
+        ],
+        "hit": true,
+        "got": "SECTION.ts-chat"
+      },
+      {
+        "at": [
+          256,
+          384
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      },
+      {
+        "at": [
+          512,
+          576
+        ],
+        "hit": true,
+        "got": "DIV.ts-canvas"
+      }
+    ],
+    "pass": true,
+    "lcu": [
+      {
+        "c": "lcu-rail",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-main",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-head",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-timeline",
+        "v": "hidden",
+        "pe": "none"
+      },
+      {
+        "c": "lcu-filters",
+        "v": "hidden",
+        "pe": "none"
+      }
+    ]
+  }
+}

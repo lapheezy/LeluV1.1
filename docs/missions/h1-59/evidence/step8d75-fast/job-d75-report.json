@@ -1,0 +1,83 @@
+{
+  "step": "D75",
+  "job": "D75 restart with 5-minute clock: perspective-fit reference check, protect accepted top view, fix only non-top-view real errors",
+  "clock": {"start": "2026-12-18 00:22:49", "limit_minutes": 5, "log": "docs/missions/h1-59/evidence/step8d75-fast/clock-d75.log"},
+  "base": {
+    "stl": "docs/missions/h1-59/evidence/step8d71/vest-moulded-d71.stl",
+    "sha256": "6f34b001f018a6b47b9eea6b1d9f921dcfb25311fc31c0f91925aa244f310202",
+    "final_stl": "docs/missions/h1-59/evidence/step8d75/vest-moulded-d75.stl",
+    "geometry_changed": false,
+    "note": "D75 final STL is a byte-identical copy of D71. No geometry edit was kept before the 5-minute cutoff."
+  },
+  "top_view": {
+    "accepted": true,
+    "changed": false,
+    "width_mm": 405.0,
+    "neckline_mm": 54.0,
+    "mirror_row_error_mm_at_8pxmm": 0.125,
+    "reason": "Geometry is unchanged D71, so the accepted top-view outer outline is bit-for-bit the accepted outline."
+  },
+  "perspective_fit": {
+    "method": "OpenCV findTransformECC on silhouette masks, initialized by bounding-box scale; affine and homography tested for each photo. Row edge error measured in mm on the model grid.",
+    "front": {
+      "before_bbox_scale_row_error_max_mm": 58.5,
+      "before_bbox_scale_row_error_mean_mm": 18.62,
+      "affine_row_error_max_mm": 78.0,
+      "affine_row_error_mean_mm": 17.95,
+      "homography_row_error_max_mm": 182.0,
+      "homography_row_error_mean_mm": 18.65,
+      "iou_after_fit": 0.433
+    },
+    "back": {
+      "before_bbox_scale_row_error_max_mm": 220.5,
+      "before_bbox_scale_row_error_mean_mm": 26.41,
+      "affine_row_error_max_mm": 219.0,
+      "affine_row_error_mean_mm": 26.04,
+      "homography_row_error_max_mm": 220.0,
+      "homography_row_error_mean_mm": 26.05,
+      "iou_after_fit": 0.437
+    },
+    "finding": "A camera perspective/affine fit changes mean error only slightly and does not remove the max error. The remaining outline mismatch is mostly real model shape difference, not only photo perspective: shoulders/arm openings and bottom drip fingers have different outline positions on both sides. The back photo is also worn narrower, but fitting scale alone does not close the outline error."
+  },
+  "real_model_errors": {
+    "front": "Shoulder and arm-opening edges, mid-height side bumps, and drip fingers at the bottom hem differ from refpack-02.",
+    "back": "Shoulder/neck slope, arm-opening side edges and bottom drip hem differ from refpack-06; back error max is dominated by shoulder tips and drip fingers.",
+    "top_view_blocked_regions_mm": [
+      {"cut": 1, "side": "front", "boxes_xz_mm": [[139.0, 179.0, 180.5, 232.0], [-179.0, -139.0, 180.5, 232.0]], "top_view_change_mm2": 318.75, "reason": "genus 29; loop gap 12.509 mm"},
+      {"cut": 11, "side": "back", "boxes_xz_mm": [[-25.0, 42.0, 29.5, 122.5]], "top_view_change_mm2": 1221.44, "reason": "components 2; genus 29"},
+      {"cut": 12, "side": "back", "boxes_xz_mm": [[-203.5, -166.0, 9.0, 93.0], [166.0, 203.5, 9.0, 93.0]], "top_view_change_mm2": 324.5, "reason": "top view only; geometry otherwise passed"},
+      {"cut": 13, "side": "back", "boxes_xz_mm": [[46.5, 91.0, 59.0, 109.5], [-91.0, -46.5, 59.0, 109.5]], "top_view_change_mm2": 237.69, "reason": "top view only; geometry otherwise passed"},
+      {"cut": 3, "side": "front", "boxes_xz_mm": [[-203.5, -174.0, 356.0, 423.5], [174.0, 203.5, 356.0, 423.5]], "top_view_change_mm2": 530.62, "reason": "genus 28; loop gap 14.599 mm"}
+    ],
+    "blocked_fix": "Do not cut these regions: each changes the accepted x-y top outline or breaks topology. A future fix must change z only (arm opening depth/shape, drip hem length) or internal y/panel depth while preserving the x-y outer projection, and must be checked against the top view."
+  },
+  "fixes": {
+    "kept": 0,
+    "tried": 0,
+    "note": "No z-only edit was applied inside the 5-minute window because there was no time to validate the edit with the required top-view, topology, loop and gate checks. Report the region and picture instead of cutting."
+  },
+  "pictures": {
+    "front_vs_reference": "docs/missions/h1-59/evidence/step8d75-fast/D75-FINAL-front-vs-reference.png",
+    "back_vs_reference": "docs/missions/h1-59/evidence/step8d75-fast/D75-FINAL-back-vs-reference.png",
+    "front_outline_difference": "docs/missions/h1-59/evidence/step8d75-fast/D75-FINAL-front-outline-difference.png",
+    "back_outline_difference": "docs/missions/h1-59/evidence/step8d75-fast/D75-FINAL-back-outline-difference.png",
+    "front_perspective_fit_difference": "docs/missions/h1-59/evidence/step8d75-fast/D75-FRONT-perspective-fit-difference.png",
+    "back_perspective_fit_difference": "docs/missions/h1-59/evidence/step8d75-fast/D75-BACK-perspective-fit-difference.png",
+    "top_unchanged": "docs/missions/h1-59/evidence/step8d75-fast/D75-top-unchanged.png",
+    "three_quarter": "docs/missions/h1-59/evidence/step8d75-fast/D75-FINAL-three-quarter.png",
+    "mirror_overlay": "docs/missions/h1-59/evidence/step8d75-fast/D75-FINAL-mirror-overlay.png"
+  },
+  "exports": {
+    "stl": "docs/missions/h1-59/evidence/step8d75/vest-moulded-d75.stl",
+    "glb": "docs/missions/h1-59/evidence/step8d75/exports/vest-moulded-d75.glb",
+    "threemf": "docs/missions/h1-59/evidence/step8d75/exports/vest-moulded-d75.3mf",
+    "drawing": "D71 acceptance drawing carried forward in step8d71; D75 evidence JSON copies drawing-d75.json",
+    "step": "skipped by instruction",
+    "note": "GLB and 3MF are byte copies of the D71 exports because D75 geometry is byte-identical to D71."
+  },
+  "gates": {
+    "gate": "carried forward from D71 PASS (1 body, 30 holes, raw 0/0) because geometry is byte-identical",
+    "consistency": "carried forward from D71 PASS because geometry is byte-identical",
+    "slowest_step": "perspective-fit reference analysis and silhouette checks, about 1.5 min"
+  }
+}

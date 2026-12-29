@@ -1,0 +1,108 @@
+{
+  "phase": "H1.59 Phase 7 Generalization",
+  "final_checks": {
+    "own_checks_pass": true,
+    "vest_project_untouched": true,
+    "critical_evidence_untouched": true,
+    "persistence_state_hash_identical": true,
+    "persistence_resume_matches_manifest": true,
+    "registry_probe_both_passes": true,
+    "registry_all_workers_ok": true,
+    "registry_draw_has_schematic": true,
+    "registry_health_ok_tools": true
+  },
+  "pass": true,
+  "product_numbers": {
+    "cad_step_volume_mm3": 112393.628421,
+    "cad_analytic_volume_mm3": 112393.628421,
+    "cad_bbox_mm": [
+      120.0,
+      60.0,
+      16.0
+    ],
+    "cad_solid_count": 1,
+    "cad_face_count": 11,
+    "hole_diameter_mm": 14.0,
+    "stl_health": {
+      "vertices": 516,
+      "triangles": 1032,
+      "volume_mm3": 112394.144534,
+      "area_mm2": 20375.516276,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": 0,
+      "component_count": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "bounding_box_size_mm": [
+        120.0,
+        60.0,
+        16.0
+      ]
+    },
+    "dxf_dimensions_mm": [
+      120.0,
+      60.0,
+      60.0,
+      14.0
+    ],
+    "dxf_dimension_matches": {
+      "length": {
+        "expected_mm": 120.0,
+        "closest_dxf_mm": 120.0,
+        "delta_mm": 0.0,
+        "ok": true
+      },
+      "height": {
+        "expected_mm": 60.0,
+        "closest_dxf_mm": 60.0,
+        "delta_mm": 0.0,
+        "ok": true
+      },
+      "hole_center_x": {
+        "expected_mm": 60.0,
+        "closest_dxf_mm": 60.0,
+        "delta_mm": 0.0,
+        "ok": true
+      },
+      "hole_diameter": {
+        "expected_mm": 14.0,
+        "closest_dxf_mm": 14.0,
+        "delta_mm": 0.0,
+        "ok": true
+      }
+    }
+  },
+  "persistence": {
+    "clean_state_hash": "9b7e4d31680a62b1c8ad36c47b7ee863a5d21f3477063321e6c205c2db8b55c8",
+    "killed_resumed_state_hash": "9b7e4d31680a62b1c8ad36c47b7ee863a5d21f3477063321e6c205c2db8b55c8",
+    "state_hash_identical": true,
+    "clean_file_count": 44,
+    "killed_file_count": 44,
+    "files_identical": true,
+    "resume_after_kill_matches_manifest": true,
+    "start_checkpoint_state_hash": "4784b8303ec670557fc2f0a4fc02fee0c47567ed74b547b61b635fba70a8830b"
+  },
+  "vest_untouched": {
+    "vest_file_count_before": 653,
+    "vest_file_count_after": 653,
+    "vest_tree_sha256_before": "6a8c23a519d2ec1f16813a13b7d0737fe210dbffaba9850fca1bcd1161f363b0",
+    "vest_tree_sha256_after": "6a8c23a519d2ec1f16813a13b7d0737fe210dbffaba9850fca1bcd1161f363b0",
+    "vest_project_untouched": true,
+    "critical_evidence_untouched": true
+  },
+  "code_hashes": {
+    "engineering/workers/draw_worker.py": "f7c1843df21a00cea1a2a9cc7fa64f2adc7a1776a5b0811e173854fefcc3b920",
+    "engineering/workers/render_worker.py": "6b0ad56e030b1122c273d6f7837a38d2fe8dd4389624fcf5f08b4e1b79be388b",
+    "engineering/workers/cad_worker.py": "0a9954bfa39fd55732b2a9da9f70c52c45a2c7c18c255274c38a3c53e222d1ef",
+    "engineering/service/workspace.py": "5d29116fa3ba6a5dfcc95786c48019f5840c1b759b5324f7d119dc6c59bd1b3c",
+    "engineering/capabilities/probe.py": "67a9dd00135bcdefa71bb53de9907b794e2a961ba174773bd83afe837b7448a5",
+    "engineering/capabilities/registry.json": "461ded9536ada94672771022e9a1897c614b0ae99218ce22a108f8ff277918e1",
+    "engineering/proofs/phase7_main.py": "3070b723adfe3fd93a72f5017f9e25786f35dc179480d62005e239e18221a436",
+    "engineering/proofs/phase7_build.py": "8f820dea66a701db762e26c7247318b1048ac758cd2ee4a361c26304c8c1b4e7",
+    "engineering/proofs/phase7_persistence.py": "303197acf6112e11afa55c1d7063903cf2eccd8aa17e56ad8e5e616f108ab616",
+    "engineering/proofs/phase7_finalize.py": "76ad4724b4afa027edb2445d91a6cbff1efdc7ceb090335e4359939ba8965abc"
+  }
+}

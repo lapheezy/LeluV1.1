@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-12-16",
+  "typecheck": {
+    "command": "npm run typecheck",
+    "exitCode": 0,
+    "log": "typecheck.txt"
+  },
+  "batches": [
+    {
+      "name": "workshop",
+      "command": "npx tsx --test --test-concurrency=1 tests/h1-32-workshop.test.ts tests/h1-33-second-generation.test.ts tests/h1-34-visual-workshop.test.ts tests/h1-35-design-conversation.test.ts tests/fashion-scenario.test.ts tests/fashion-sewing.test.ts",
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "log": "tests-workshop.txt"
+    },
+    {
+      "name": "flagship",
+      "command": "npx tsx --test --test-concurrency=1 tests/h1-36-flagship.test.ts tests/h1-37-development.test.ts tests/h1-38-specification.test.ts tests/h1-39-repairs.test.ts tests/h1-40-checkers.test.ts tests/h1-41-testplan.test.ts",
+      "tests": 106,
+      "pass": 106,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "log": "tests-flagship.txt"
+    },
+    {
+      "name": "atelier",
+      "command": "npx tsx --test --test-concurrency=1 tests/atelier.test.ts tests/atelier-tools.test.ts",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "log": "tests-atelier.txt"
+    },
+    {
+      "name": "agents",
+      "command": "npx tsx --test --test-concurrency=1 tests/agent-bounds.test.ts tests/agent-cognition.test.ts tests/agentic-execution.test.ts tests/agentic-live.test.ts tests/asre-agent-tools.test.ts tests/deploy-pull-agent.test.ts tests/engineering-agent.test.ts tests/live-agent.test.ts",
+      "tests": 129,
+      "pass": 128,
+      "fail": 0,
+      "skipped": 1,
+      "exitCode": 0,
+      "log": "tests-agents.txt"
+    },
+    {
+      "name": "p1-p2-integrity",
+      "command": "npx tsx --test --test-concurrency=1 tests/p1-capability-scope.test.ts tests/p2-product-variants.test.ts tests/workforce-registration-integrity.test.ts",
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "log": "tests-p1p2.txt"
+    }
+  ],
+  "totals": {
+    "tests": 336,
+    "pass": 335,
+    "fail": 0,
+    "skipped": 1,
+    "exitCode": 0
+  },
+  "variantRuns": {
+    "fashion": [
+      "fashion-v1-attempt",
+      "fashion-v2-corrected",
+      "fashion-v3-retained"
+    ],
+    "jewellery": [
+      "jewellery-v1-attempt",
+      "jewellery-v2-corrected",
+      "jewellery-v3-retained"
+    ],
+    "records": "variant-records.json",
+    "measurements": "measurements.json",
+    "measurementReport": "MEASUREMENTS.md"
+  },
+  "negativeTests": {
+    "outOfScopeFlagshipVariantForFashionScope": "refused: outside this agent's capability scope; nothing executed",
+    "outOfScopeFashionVariationForDesignerScopeWithApprovalId": "refused before approval consumption; no files written",
+    "outOfScopeJewelleryVariationForBuilderScope": "refused; no files written",
+    "outOfRangeFlagshipAxis": "refused: wallMm outside [0.8, 2]"
+  },
+  "repairNote": "P1's toleranceStacks repair made checkTestCoverage validate the six existing VEST_SPECIFICATION stacks. The existing tests were linked to those existing stacks in VEST_TEST_PLAN (t-v-01, t-v-06, t-v-07, t-v-09, t-v-13, t-v-32). No vest dimensions, masses, prices, fits or benchmark values changed."
+}

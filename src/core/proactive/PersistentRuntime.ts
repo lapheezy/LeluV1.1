@@ -27,6 +27,7 @@ import AgentStore from "../agents/AgentStore";
 import NotificationProvider from "../notifications/NotificationProvider";
 import MultiChatStore from "../multichat/MultiChatStore";
 import KvStore from "../storage/KvStore";
+import SelfInitiatedThread from "./SelfInitiatedThread";
 
 const KEY = "proactive.runtime.checkpoint.v1";
 const TICK_MS = 30_000;
@@ -121,6 +122,12 @@ export default class PersistentRuntime {
       if (settings.routineLearning && settings.notificationLevel !== "normal") {
         this.evaluateRoutines();
       }
+      // A recent chat memory left quiet for long enough is a reason to start
+      // a thread of her own. The timing rule and the model call live in
+      // SelfInitiatedThread; this tick is the existing clock that asks it.
+      void SelfInitiatedThread.getInstance()
+        .evaluate()
+        .catch((error) => console.warn("[Lélu PersistentRuntime] self-initiated thread failed (contained)", error));
     } catch (error) {
       console.error("[Lélu PersistentRuntime] evaluation failed (contained)", error);
     } finally {
@@ -189,6 +196,11 @@ export default class PersistentRuntime {
     for (const agent of agents) {
       for (const execution of agent.executions) {
         if (execution.createdAt <= checkpoint) {
+          continue;
+        }
+        // A turn of an agent conversation is not a finished task: its
+        // transcript lives in the conversation, not in a notification each.
+        if (agent.tasks.find((t) => t.id === execution.taskId)?.dialogue) {
           continue;
         }
         const conversationId = this.conversationForProject(agent.projectId ?? undefined);

@@ -1,0 +1,751 @@
+[
+  {
+    "kind": "workshop-fashion-variant",
+    "id": "fashion-v1-attempt",
+    "parent": null,
+    "identity": {
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1"
+    },
+    "axes": {
+      "generation": 1,
+      "stage": "attempt",
+      "version": 1,
+      "temperatureC": 10,
+      "interfaceMm": 30,
+      "colorway": "midnight",
+      "configuration": "shell"
+    },
+    "changedAxes": [
+      "temperatureC"
+    ],
+    "axisChanges": {
+      "temperatureC": {
+        "from": 5,
+        "to": 10
+      }
+    },
+    "classification": "independent",
+    "stage": 1,
+    "version": 1,
+    "generation": 1,
+    "accepted": false,
+    "checks": {
+      "total": 14,
+      "pass": 10,
+      "fail": 4,
+      "failures": [
+        "f-hood-neckline",
+        "f-liner-clearance",
+        "f-skirt-layering",
+        "f-thread-reserve"
+      ],
+      "blockingFailures": [
+        "f-hood-neckline",
+        "f-liner-clearance",
+        "f-skirt-layering"
+      ]
+    },
+    "mass": {
+      "totalMassG": 1229.5,
+      "limitG": 1800,
+      "withinLimit": true
+    },
+    "lessons": [
+      {
+        "checkId": "f-hood-neckline",
+        "id": "edge-length-matching",
+        "title": "Two edges that are joined must be the same length",
+        "principle": "A seam joins equal lengths. If a curved edge is longer than the straight edge it meets, the excess must be absorbed by pleats, darts or gathering — or the shorter edge must grow. Difference of more than about 10 mm on a neckline reads as a pucker."
+      },
+      {
+        "checkId": "f-liner-clearance",
+        "id": "layer-clearance",
+        "title": "A layer worn inside another must be smaller, and a layer worn over must be larger",
+        "principle": "Clearance is a dimension, not a feeling. An inner layer needs 20–60 mm less circumference than the shell; an outer module needs at least 20 mm more than the edge it closes over. Cut equal and the inner layer bunches, the outer one strains."
+      },
+      {
+        "checkId": "f-thread-reserve",
+        "id": "geometry-take-up",
+        "title": "Wire used is the path it travels, not the distance it covers",
+        "principle": "A binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out."
+      }
+    ],
+    "drawing": {
+      "view": "front",
+      "viewLabel": "Front",
+      "variant": "midnight",
+      "configuration": "shell",
+      "hash": "5f8d3ca1",
+      "width": 420,
+      "height": 560,
+      "geometry": [
+        {
+          "id": "q-half-bust",
+          "label": "Half bust",
+          "value": 560,
+          "unit": "mm",
+          "source": "quantity q-half-bust"
+        },
+        {
+          "id": "q-body-length",
+          "label": "Body length",
+          "value": 950,
+          "unit": "mm",
+          "source": "quantity q-body-length"
+        },
+        {
+          "id": "drawing-q2-capelet-hem",
+          "label": "Capelet hem",
+          "value": 1100,
+          "unit": "mm",
+          "source": "drawing default 1,100 mm"
+        },
+        {
+          "id": "drawing-q2-capelet-depth",
+          "label": "Capelet fall",
+          "value": 290,
+          "unit": "mm",
+          "source": "drawing default 290 mm"
+        },
+        {
+          "id": "drawing-q2-armhole-arc",
+          "label": "Armhole arc",
+          "value": 231.8,
+          "unit": "mm",
+          "source": "drawing default 231.8 mm"
+        },
+        {
+          "id": "drawing-q2-gather-ratio",
+          "label": "Neck gather",
+          "value": 1,
+          "unit": ":1",
+          "source": "drawing default 1:1"
+        }
+      ]
+    },
+    "artifacts": {
+      "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/variant.json",
+      "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/spec.json",
+      "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/bom.json",
+      "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/mass.json",
+      "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v1-attempt/drawing.svg"
+    },
+    "createdAt": 1797441332783
+  },
+  {
+    "kind": "workshop-fashion-variant",
+    "id": "fashion-v2-corrected",
+    "parent": "fashion-v1-attempt",
+    "identity": {
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1"
+    },
+    "axes": {
+      "generation": 1,
+      "stage": "corrected",
+      "version": 1,
+      "temperatureC": 5,
+      "interfaceMm": 30,
+      "colorway": "moss",
+      "configuration": "shell"
+    },
+    "changedAxes": [
+      "colorway",
+      "stage",
+      "temperatureC"
+    ],
+    "axisChanges": {
+      "colorway": {
+        "from": "midnight",
+        "to": "moss"
+      },
+      "stage": {
+        "from": "attempt",
+        "to": "corrected"
+      },
+      "temperatureC": {
+        "from": 10,
+        "to": 5
+      }
+    },
+    "classification": "guided",
+    "stage": 2,
+    "version": 1,
+    "generation": 1,
+    "accepted": false,
+    "checks": {
+      "total": 14,
+      "pass": 13,
+      "fail": 1,
+      "failures": [
+        "f-thread-reserve"
+      ],
+      "blockingFailures": []
+    },
+    "mass": {
+      "totalMassG": 1343.6,
+      "limitG": 1800,
+      "withinLimit": true
+    },
+    "lessons": [
+      {
+        "checkId": "f-thread-reserve",
+        "id": "geometry-take-up",
+        "title": "Wire used is the path it travels, not the distance it covers",
+        "principle": "A binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out."
+      }
+    ],
+    "drawing": {
+      "view": "front",
+      "viewLabel": "Front",
+      "variant": "moss",
+      "configuration": "shell",
+      "hash": "c4976f6d",
+      "width": 420,
+      "height": 560,
+      "geometry": [
+        {
+          "id": "q-half-bust",
+          "label": "Half bust",
+          "value": 560,
+          "unit": "mm",
+          "source": "quantity q-half-bust"
+        },
+        {
+          "id": "q-body-length",
+          "label": "Body length",
+          "value": 1050,
+          "unit": "mm",
+          "source": "quantity q-body-length"
+        },
+        {
+          "id": "drawing-q2-capelet-hem",
+          "label": "Capelet hem",
+          "value": 1100,
+          "unit": "mm",
+          "source": "drawing default 1,100 mm"
+        },
+        {
+          "id": "drawing-q2-capelet-depth",
+          "label": "Capelet fall",
+          "value": 290,
+          "unit": "mm",
+          "source": "drawing default 290 mm"
+        },
+        {
+          "id": "drawing-q2-armhole-arc",
+          "label": "Armhole arc",
+          "value": 231.8,
+          "unit": "mm",
+          "source": "drawing default 231.8 mm"
+        },
+        {
+          "id": "drawing-q2-gather-ratio",
+          "label": "Neck gather",
+          "value": 1,
+          "unit": ":1",
+          "source": "drawing default 1:1"
+        }
+      ]
+    },
+    "artifacts": {
+      "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/variant.json",
+      "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/spec.json",
+      "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/bom.json",
+      "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/mass.json",
+      "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v2-corrected/drawing.svg"
+    },
+    "createdAt": 1797441332785
+  },
+  {
+    "kind": "workshop-fashion-variant",
+    "id": "fashion-v3-retained",
+    "parent": "fashion-v2-corrected",
+    "identity": {
+      "domain": "fashion",
+      "title": "Modular winter coat, Mk 1"
+    },
+    "axes": {
+      "generation": 1,
+      "stage": "retained",
+      "version": 1,
+      "temperatureC": 0,
+      "interfaceMm": 30,
+      "colorway": "sand",
+      "configuration": "shell"
+    },
+    "changedAxes": [
+      "colorway",
+      "stage",
+      "temperatureC"
+    ],
+    "axisChanges": {
+      "colorway": {
+        "from": "moss",
+        "to": "sand"
+      },
+      "stage": {
+        "from": "corrected",
+        "to": "retained"
+      },
+      "temperatureC": {
+        "from": 5,
+        "to": 0
+      }
+    },
+    "classification": "retained",
+    "stage": 3,
+    "version": 1,
+    "generation": 1,
+    "accepted": true,
+    "checks": {
+      "total": 14,
+      "pass": 14,
+      "fail": 0,
+      "failures": [],
+      "blockingFailures": []
+    },
+    "mass": {
+      "totalMassG": 1421.2,
+      "limitG": 1800,
+      "withinLimit": true
+    },
+    "lessons": [],
+    "drawing": {
+      "view": "front",
+      "viewLabel": "Front",
+      "variant": "sand",
+      "configuration": "shell",
+      "hash": "b82f987b",
+      "width": 420,
+      "height": 560,
+      "geometry": [
+        {
+          "id": "q-half-bust",
+          "label": "Half bust",
+          "value": 560,
+          "unit": "mm",
+          "source": "quantity q-half-bust"
+        },
+        {
+          "id": "q-body-length",
+          "label": "Body length",
+          "value": 1150,
+          "unit": "mm",
+          "source": "quantity q-body-length"
+        },
+        {
+          "id": "drawing-q2-capelet-hem",
+          "label": "Capelet hem",
+          "value": 1100,
+          "unit": "mm",
+          "source": "drawing default 1,100 mm"
+        },
+        {
+          "id": "drawing-q2-capelet-depth",
+          "label": "Capelet fall",
+          "value": 290,
+          "unit": "mm",
+          "source": "drawing default 290 mm"
+        },
+        {
+          "id": "drawing-q2-armhole-arc",
+          "label": "Armhole arc",
+          "value": 231.8,
+          "unit": "mm",
+          "source": "drawing default 231.8 mm"
+        },
+        {
+          "id": "drawing-q2-gather-ratio",
+          "label": "Neck gather",
+          "value": 1,
+          "unit": ":1",
+          "source": "drawing default 1:1"
+        }
+      ]
+    },
+    "artifacts": {
+      "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/variant.json",
+      "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/spec.json",
+      "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/bom.json",
+      "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/mass.json",
+      "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/fashion-v3-retained/drawing.svg"
+    },
+    "createdAt": 1797441332788
+  },
+  {
+    "kind": "workshop-jewellery-variant",
+    "id": "jewellery-v1-attempt",
+    "parent": null,
+    "identity": {
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2"
+    },
+    "axes": {
+      "generation": 2,
+      "stage": "attempt",
+      "version": 2,
+      "finish": "copper",
+      "configuration": "oval"
+    },
+    "changedAxes": [],
+    "axisChanges": {},
+    "classification": "independent",
+    "stage": 1,
+    "version": 2,
+    "generation": 2,
+    "accepted": false,
+    "checks": {
+      "total": 11,
+      "pass": 8,
+      "fail": 3,
+      "failures": [
+        "j2-collar-takeup",
+        "j2-bail-bore",
+        "j2-joint-wraps"
+      ],
+      "blockingFailures": [
+        "j2-collar-takeup",
+        "j2-bail-bore",
+        "j2-joint-wraps"
+      ]
+    },
+    "mass": {
+      "totalMassG": 5.5,
+      "limitG": 35,
+      "withinLimit": true
+    },
+    "lessons": [
+      {
+        "checkId": "j2-collar-takeup",
+        "id": "geometry-take-up",
+        "title": "Wire used is the path it travels, not the distance it covers",
+        "principle": "A binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out."
+      },
+      {
+        "checkId": "j2-bail-bore",
+        "id": "material-clearance",
+        "title": "A setting needs its own width, not the band's",
+        "principle": "The stone does not sit on the band's width; it sits on the setting wire plus the wrap thickness on both sides. Add those before choosing a band, or the wrap has nowhere to land."
+      },
+      {
+        "checkId": "j2-joint-wraps",
+        "id": "joint-wall",
+        "title": "A hole in a wire must leave a wall that can hold",
+        "principle": "A rivet hole removes material from both sides. The remaining wall is (wire − hole) / 2 and it must be at least 0.35 mm in annealed copper, or the end splits when the rivet is set."
+      }
+    ],
+    "drawing": {
+      "view": "front",
+      "viewLabel": "Front",
+      "variant": "copper",
+      "configuration": "oval",
+      "hash": "70a51471",
+      "width": 420,
+      "height": 560,
+      "geometry": [
+        {
+          "id": "q2-stone-perimeter",
+          "label": "Stone perimeter",
+          "value": 37.96,
+          "unit": "mm",
+          "source": "quantity q2-stone-perimeter"
+        },
+        {
+          "id": "drawing-q2-stone-a",
+          "label": "Stone long axis",
+          "value": 11.1,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "drawing-q2-stone-b",
+          "label": "Stone short axis",
+          "value": 7.9,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "label": "Bezel wire",
+          "value": 199.85,
+          "unit": "mm",
+          "source": "quantity q2-bezel-wire"
+        },
+        {
+          "id": "q2-bail-bore",
+          "label": "Bail bore",
+          "value": 1.6,
+          "unit": "mm",
+          "source": "quantity q2-bail-bore"
+        },
+        {
+          "id": "drawing-q2-bezel-binds",
+          "label": "Bezel binds",
+          "value": 4,
+          "unit": "binds",
+          "source": "drawing default 4 binds"
+        },
+        {
+          "id": "q2-total-mass",
+          "label": "Total mass",
+          "value": 5.5,
+          "unit": "g",
+          "source": "quantity q2-total-mass"
+        }
+      ]
+    },
+    "artifacts": {
+      "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/variant.json",
+      "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/spec.json",
+      "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/bom.json",
+      "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/mass.json",
+      "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v1-attempt/drawing.svg"
+    },
+    "createdAt": 1797441332791
+  },
+  {
+    "kind": "workshop-jewellery-variant",
+    "id": "jewellery-v2-corrected",
+    "parent": "jewellery-v1-attempt",
+    "identity": {
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2"
+    },
+    "axes": {
+      "generation": 2,
+      "stage": "corrected",
+      "version": 2,
+      "finish": "oxidised",
+      "configuration": "oval"
+    },
+    "changedAxes": [
+      "finish",
+      "stage"
+    ],
+    "axisChanges": {
+      "finish": {
+        "from": "copper",
+        "to": "oxidised"
+      },
+      "stage": {
+        "from": "attempt",
+        "to": "corrected"
+      }
+    },
+    "classification": "guided",
+    "stage": 2,
+    "version": 2,
+    "generation": 2,
+    "accepted": false,
+    "checks": {
+      "total": 11,
+      "pass": 10,
+      "fail": 1,
+      "failures": [
+        "j2-collar-takeup"
+      ],
+      "blockingFailures": [
+        "j2-collar-takeup"
+      ]
+    },
+    "mass": {
+      "totalMassG": 5.8,
+      "limitG": 35,
+      "withinLimit": true
+    },
+    "lessons": [
+      {
+        "checkId": "j2-collar-takeup",
+        "id": "geometry-take-up",
+        "title": "Wire used is the path it travels, not the distance it covers",
+        "principle": "A binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out."
+      }
+    ],
+    "drawing": {
+      "view": "front",
+      "viewLabel": "Front",
+      "variant": "oxidised",
+      "configuration": "oval",
+      "hash": "25e0dd07",
+      "width": 420,
+      "height": 560,
+      "geometry": [
+        {
+          "id": "q2-stone-perimeter",
+          "label": "Stone perimeter",
+          "value": 37.96,
+          "unit": "mm",
+          "source": "quantity q2-stone-perimeter"
+        },
+        {
+          "id": "drawing-q2-stone-a",
+          "label": "Stone long axis",
+          "value": 11.1,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "drawing-q2-stone-b",
+          "label": "Stone short axis",
+          "value": 7.9,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "label": "Bezel wire",
+          "value": 199.85,
+          "unit": "mm",
+          "source": "quantity q2-bezel-wire"
+        },
+        {
+          "id": "q2-bail-bore",
+          "label": "Bail bore",
+          "value": 3.6,
+          "unit": "mm",
+          "source": "quantity q2-bail-bore"
+        },
+        {
+          "id": "drawing-q2-bezel-binds",
+          "label": "Bezel binds",
+          "value": 4,
+          "unit": "binds",
+          "source": "drawing default 4 binds"
+        },
+        {
+          "id": "q2-total-mass",
+          "label": "Total mass",
+          "value": 5.8,
+          "unit": "g",
+          "source": "quantity q2-total-mass"
+        }
+      ]
+    },
+    "artifacts": {
+      "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/variant.json",
+      "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/spec.json",
+      "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/bom.json",
+      "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/mass.json",
+      "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v2-corrected/drawing.svg"
+    },
+    "createdAt": 1797441332792
+  },
+  {
+    "kind": "workshop-jewellery-variant",
+    "id": "jewellery-v3-retained",
+    "parent": "jewellery-v2-corrected",
+    "identity": {
+      "domain": "jewelry",
+      "title": "Coiled bail pendant, Mk 2"
+    },
+    "axes": {
+      "generation": 2,
+      "stage": "retained",
+      "version": 2,
+      "finish": "brass",
+      "configuration": "oval"
+    },
+    "changedAxes": [
+      "finish",
+      "stage"
+    ],
+    "axisChanges": {
+      "finish": {
+        "from": "oxidised",
+        "to": "brass"
+      },
+      "stage": {
+        "from": "corrected",
+        "to": "retained"
+      }
+    },
+    "classification": "retained",
+    "stage": 3,
+    "version": 2,
+    "generation": 2,
+    "accepted": true,
+    "checks": {
+      "total": 11,
+      "pass": 11,
+      "fail": 0,
+      "failures": [],
+      "blockingFailures": []
+    },
+    "mass": {
+      "totalMassG": 7.1,
+      "limitG": 35,
+      "withinLimit": true
+    },
+    "lessons": [],
+    "drawing": {
+      "view": "front",
+      "viewLabel": "Front",
+      "variant": "brass",
+      "configuration": "oval",
+      "hash": "8a00ab5b",
+      "width": 420,
+      "height": 560,
+      "geometry": [
+        {
+          "id": "q2-stone-perimeter",
+          "label": "Stone perimeter",
+          "value": 37.96,
+          "unit": "mm",
+          "source": "quantity q2-stone-perimeter"
+        },
+        {
+          "id": "drawing-q2-stone-a",
+          "label": "Stone long axis",
+          "value": 11.1,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "drawing-q2-stone-b",
+          "label": "Stone short axis",
+          "value": 7.9,
+          "unit": "mm",
+          "source": "derived from the perimeter at a 1.4:1 ellipse"
+        },
+        {
+          "id": "q2-bezel-wire",
+          "label": "Bezel wire",
+          "value": 199.85,
+          "unit": "mm",
+          "source": "quantity q2-bezel-wire"
+        },
+        {
+          "id": "q2-bail-bore",
+          "label": "Bail bore",
+          "value": 3.6,
+          "unit": "mm",
+          "source": "quantity q2-bail-bore"
+        },
+        {
+          "id": "drawing-q2-bezel-binds",
+          "label": "Bezel binds",
+          "value": 4,
+          "unit": "binds",
+          "source": "drawing default 4 binds"
+        },
+        {
+          "id": "q2-total-mass",
+          "label": "Total mass",
+          "value": 7.1,
+          "unit": "g",
+          "source": "quantity q2-total-mass"
+        }
+      ]
+    },
+    "artifacts": {
+      "variant": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/variant.json",
+      "spec": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/spec.json",
+      "bom": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/bom.json",
+      "mass": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/mass.json",
+      "drawing": "docs/missions/universal-creative-engineering-autonomy/evidence/p2/jewellery-v3-retained/drawing.svg"
+    },
+    "createdAt": 1797441332793
+  }
+]

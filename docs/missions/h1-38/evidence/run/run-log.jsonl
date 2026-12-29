@@ -1,0 +1,19 @@
+{"event":"run-start","at":"2026-12-11T21:22:51.338Z","provider":"groq","model":"openai/gpt-oss-120b","stages":9,"note":"LÉLU's own configured chat provider. Packages are not edited from this output."}
+{"event":"stage-end","id":"01-pendant-read","status":"done","chars":7450,"seconds":4.7,"at":"2026-12-11T21:22:56.065Z"}
+{"event":"stage-end","id":"02-pendant-dimensions","status":"failed","chars":0,"seconds":24.3,"error":"groq HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199481, Requested 970. Please try again in 3m14.832s. Need more tokens? Upgrade to Dev Tier today at https://c","at":"2026-12-11T21:23:20.363Z"}
+{"event":"stage-end","id":"03-pendant-components","status":"failed","chars":0,"seconds":24.3,"error":"groq HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199425, Requested 1029. Please try again in 3m16.128s. Need more tokens? Upgrade to Dev Tier today at https://","at":"2026-12-11T21:23:44.614Z"}
+{"event":"run-start","at":"2026-12-11T21:25:09.658Z","provider":"openrouter","model":"nvidia/nemotron-3-ultra-550b-a55b:free","stages":9,"note":"LÉLU's own configured chat provider. Packages are not edited from this output."}
+{"event":"stage-end","id":"01-pendant-read","status":"done","chars":12260,"seconds":80.6,"at":"2026-12-11T21:26:30.215Z"}
+{"event":"stage-end","id":"02-pendant-dimensions","status":"done","chars":5802,"seconds":127.3,"at":"2026-12-11T21:28:37.556Z"}
+{"event":"stage-end","id":"03-pendant-components","status":"done","chars":9640,"seconds":73,"at":"2026-12-11T21:29:50.534Z"}
+{"event":"stage-end","id":"04-pendant-electrical","status":"done","chars":11182,"seconds":131.6,"at":"2026-12-11T21:32:02.162Z"}
+{"event":"stage-end","id":"05-vest-read","status":"done","chars":12444,"seconds":102.9,"at":"2026-12-11T21:33:45.081Z"}
+{"event":"stage-end","id":"06-vest-dimensions","status":"done","chars":8471,"seconds":68.4,"at":"2026-12-11T21:34:53.433Z"}
+{"event":"stage-end","id":"07-vest-components","status":"done","chars":10283,"seconds":79.1,"at":"2026-12-11T21:36:12.511Z"}
+{"event":"stage-end","id":"08-vest-electrical","status":"failed","chars":0,"seconds":25.7,"error":"empty answer","at":"2026-12-11T21:36:38.216Z"}
+{"event":"stage-end","id":"09-verdict","status":"failed","chars":0,"seconds":18.4,"error":"empty answer","at":"2026-12-11T21:36:56.642Z"}
+{"event":"run-end","at":"2026-12-11T21:36:56.643Z","done":7,"failed":2,"chars":70082,"seconds":707}
+{"event":"run-start","at":"2026-12-11T21:41:27.977Z","provider":"openrouter","model":"nvidia/nemotron-3-ultra-550b-a55b:free","stages":2,"note":"LÉLU's own configured chat provider. Packages are not edited from this output."}
+{"event":"stage-end","id":"08-vest-electrical","status":"done","chars":10041,"seconds":144.4,"at":"2026-12-11T21:43:52.389Z"}
+{"event":"stage-end","id":"09-verdict","status":"done","chars":3592,"seconds":28.9,"at":"2026-12-11T21:44:21.286Z"}
+{"event":"run-end","at":"2026-12-11T21:44:21.287Z","done":2,"failed":0,"chars":13633,"seconds":173.3}

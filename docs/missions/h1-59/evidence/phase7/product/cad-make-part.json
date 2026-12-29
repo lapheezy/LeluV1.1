@@ -1,0 +1,157 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "cad",
+    "make_part",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--probe",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "cad",
+    "operation": "make_part",
+    "tool": {
+      "name": "build123d",
+      "version": "0.14.0",
+      "kernel": "OCCT"
+    },
+    "elapsed_ms": 159.64,
+    "result": {
+      "parameters": {
+        "length": 120.0,
+        "width": 60.0,
+        "height": 16.0,
+        "hole_diameter": 14.0,
+        "fillet_radius": 5.0,
+        "deterministic_step": false
+      },
+      "measured_from_step": {
+        "valid": true,
+        "volume_mm3": 112393.628421,
+        "surface_area_mm2": 20375.575132,
+        "solid_count": 1,
+        "face_count": 11,
+        "edge_count": 27,
+        "bounding_box": {
+          "min_mm": [
+            -60.0,
+            -30.0,
+            -8.0
+          ],
+          "max_mm": [
+            60.0,
+            30.0,
+            8.0
+          ],
+          "size_mm": [
+            120.0,
+            60.0,
+            16.0
+          ]
+        },
+        "cylindrical_faces": [
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 5.0,
+            "diameter_mm": 10.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 125.663706
+          },
+          {
+            "radius_mm": 7.0,
+            "diameter_mm": 14.0,
+            "axis_direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "area_mm2": 703.716754
+          }
+        ]
+      },
+      "measured_from_stl": {
+        "volume_mm3": 112394.144534,
+        "watertight": true,
+        "body_count": 1,
+        "triangle_count": 1032,
+        "bounding_box_size_mm": [
+          120.0,
+          60.0,
+          16.0
+        ]
+      },
+      "measured_hole_diameter_mm": 14.0,
+      "checks": {
+        "step_valid": true,
+        "step_volume_matches_model": true,
+        "hole_diameter_matches_request": true,
+        "stl_watertight": true,
+        "stl_volume_within_1pct": true
+      },
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/exports/bracket.step",
+          "bytes": 35376,
+          "sha256": "2becf9cdce6eac430a89aac46844b02864b61a1229d425163c7bfb64c39632c2"
+        },
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/exports/bracket.stl",
+          "bytes": 51684,
+          "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+        }
+      ],
+      "report_path": "measurements/bracket-cad.json"
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065517-cad-make_part-391e43",
+      "verdict": "PASS",
+      "revision": 24,
+      "pictures": [
+        "validation/20261217T065517-cad-make_part-391e43/front.png",
+        "validation/20261217T065517-cad-make_part-391e43/3q.png",
+        "validation/20261217T065517-cad-make_part-391e43/diff-vs-previous.png"
+      ],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}

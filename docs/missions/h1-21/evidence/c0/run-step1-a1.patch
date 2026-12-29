@@ -1,0 +1,61 @@
+--- a/src/core/selfdev/DevelopmentJournal.ts
++++ b/src/core/selfdev/DevelopmentJournal.ts
+@@ -173,6 +173,7 @@
+     at: 0,
+     detail: "No write has been attempted in this process.",
+   };
++  private writeAttempted = false;
+ 
+   private constructor() {
+     this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];
+@@ -187,8 +188,8 @@
+   public static reset(): void {
+     DevelopmentJournal.instance = null;
+   }
+-
+   private persist(): boolean {
++    this.writeAttempted = true;
+     try {
+       const stored = MediatedStore.getInstance().set(KEY, this.explicit);
+       this.lastPersist = {
+@@ -227,7 +228,7 @@
+       mediated = store.mediated();
+       const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
+       const serving = local.find((provider) => provider.id === providerId) ?? local[0];
+-      durable = serving?.durable === true && this.lastPersist.ok;
++      durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true);
+     } catch {
+       // reported below as not durable
+     }
+--- a/tests/development-journal.test.ts
++++ b/tests/development-journal.test.ts
+@@ -0,0 +1,29 @@
++import { test, describe, beforeEach } from "node:test";
++import assert from "node:assert";
++import DevelopmentJournal from "../src/core/selfdev/DevelopmentJournal";
++
++describe("DevelopmentJournal", () => {
++  beforeEach(() => {
++    DevelopmentJournal.reset();
++  });
++
++  test("writeAttempted is set to true after persist", () => {
++    const journal = DevelopmentJournal.getInstance();
++    
++    // Access private field for test verification
++    const writeAttempted = (journal as any).writeAttempted;
++    assert.strictEqual(writeAttempted, false, "writeAttempted should be false initially");
++
++    // Trigger a persist by recording an entry
++    journal.record({
++      title: "Test Entry",
++      detail: "Testing writeAttempted flag",
++      capabilities: [],
++      evidence: [],
++    });
++
++    const writeAttemptedAfter = (journal as any).writeAttempted;
++    assert.strictEqual(writeAttemptedAfter, true, "writeAttempted should be true after persist");
++  });
++});
++

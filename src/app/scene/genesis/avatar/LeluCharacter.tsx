@@ -21,6 +21,8 @@ import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 
 import LeluModelSource, { type LeluModelState } from "../../../../core/avatar/LeluModelSource";
 import LeluAnimation from "../../../../core/avatar/LeluAnimation";
 import LeluRigRenderer from "../../../../core/avatar/LeluRigRenderer";
+import { getWebglCapability, subscribeWebglCapability } from "../../../../core/runtime/webglCapability";
+import { usePhoneBudget } from "../phoneBudget";
 import { loadLook, lookUrl, viewFor, type LeluForm, type LeluFraming, type LeluLookId, type LoadedLook } from "../../../../core/avatar/LeluRig";
 import { useLeluActivity } from "./leluActivity";
 import { useLeluCharacter } from "./useLeluCharacter";
@@ -36,22 +38,11 @@ function useLeluModel(): LeluModelState {
   return state;
 }
 
-/** Asked once per page: the answer cannot change, and every probe is a WebGL context. */
-let webglAnswer: boolean | null = null;
-function webglAvailable(): boolean {
-  if (webglAnswer !== null) return webglAnswer;
-  if (typeof document === "undefined") return false;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
-    webglAnswer = Boolean(gl);
-    // A probe holds a context (Chromium keeps 16, then drops the OLDEST — which
-    // can be hers) until garbage collection; let it go now.
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  } catch {
-    webglAnswer = false;
-  }
-  return webglAnswer;
+/** Answered from the shared live-context capability — no probe context. */
+function useWebglAvailable(): boolean {
+  const [available, setAvailable] = useState<boolean>(() => getWebglCapability()?.webgl ?? true);
+  useEffect(() => subscribeWebglCapability(() => setAvailable(getWebglCapability()?.webgl ?? false)), []);
+  return available;
 }
 
 /**
@@ -60,7 +51,7 @@ function webglAvailable(): boolean {
  * look rig only where there is no 3D model to show (no Forge server,
  * nothing approved yet) or no WebGL.
  */
-export default function LeluCharacter(props: {
+interface LeluCharacterProps {
   framing: LeluFraming;
   form?: LeluForm;
   look?: LeluLookId;
@@ -69,10 +60,37 @@ export default function LeluCharacter(props: {
   paused?: boolean;
   style?: CSSProperties;
   testId?: string;
-}) {
+}
+
+/**
+ * Phone budget: her approved 3D model is ~266k triangles, 1,405 meshes and
+ * ~230 MB of heap. On a phone budget she uses the light 2D rig (one quad,
+ * one small texture) instead of loading the 3D model at all, so the model's
+ * bytes never enter the JS heap and the world keeps the frame budget.
+ */
+export default function LeluCharacter(props: LeluCharacterProps) {
+  const webgl = useWebglAvailable();
+  const phone = usePhoneBudget();
+  if (phone && webgl) {
+    return (
+      <LeluCharacter2D
+        framing={props.framing}
+        form={props.form}
+        look={props.look}
+        fps={props.paused ? 1 : Math.min(props.fps ?? 24, 12)}
+        paused={props.paused}
+        style={props.style}
+        testId={props.testId}
+      />
+    );
+  }
+  return <LeluCharacterFull {...props} webgl={webgl} />;
+}
+
+function LeluCharacterFull(props: LeluCharacterProps & { webgl: boolean }) {
   const model = useLeluModel();
   const activity = useLeluActivity();
-  const [webgl] = useState(webglAvailable);
+  const { webgl } = props;
   const testId = props.testId ?? "lelu-character";
   if (model.status === "loading" && webgl) {
     // Her model is on its way: show nothing rather than a different her.
@@ -126,6 +144,7 @@ export function LeluCharacter2D({
   form,
   look,
   fps = 30,
+  paused = false,
   style,
   testId = "lelu-character",
 }: {
@@ -134,6 +153,7 @@ export function LeluCharacter2D({
   look?: LeluLookId;
   /** Frame cap: 30 is plenty for an overlay; the panel may ask for 60. */
   fps?: number;
+  paused?: boolean;
   style?: CSSProperties;
   testId?: string;
 }) {
@@ -207,8 +227,9 @@ export function LeluCharacter2D({
     let lastReport = 0;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
+      if (paused) return;
       const { fps: cap, framing: currentFraming, formId: currentForm } = settings.current;
-      if (document.hidden || now - last < 1000 / cap - 2) return;
+      if (document.hidden || paused || now - last < 1000 / cap - 2) return;
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / cap;
       last = now;
       if (canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
@@ -251,7 +272,7 @@ export function LeluCharacter2D({
       cancelAnimationFrame(frame);
       detach();
     };
-  }, [loaded]);
+  }, [loaded, paused]);
 
   const common: CSSProperties = { display: "block", width: "100%", height: "100%", pointerEvents: "none", ...style };
   if (fallback || error) {

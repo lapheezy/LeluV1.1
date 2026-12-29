@@ -1,0 +1,237 @@
+{
+ "mission": "H1.20",
+ "label": "h1-21g-lelu-c1",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Task C. One line of source, one test appended to an existing file. Do not create any file.\n\nTHE FILE: src/app/scene/genesis/conversation/ContinuationRuntime.ts\n\nTHE LINE: line 320. It is exactly this, with six leading spaces:\n\n      return { ...result, alreadyPresent: true };\n\nTHE CHANGE: replace line 320 with exactly this line, same six leading spaces:\n\n      return { ...result, alreadyPresent: result.ok };\n\nUse lineFrom 320 and lineTo 320. Every other line of the file stays as it is.\n\nTHE TEST: tests/continuation-idempotence-h1-21g.test.ts already exists and has 188 lines. Append your test after the last line. Use lineFrom 188 and lineTo 188. Do not create any file: not a helper, not a second test file with a similar name.\n\nTHE TEST MUST CONTAIN THIS ASSERTION, EXACTLY, ON ITS OWN LINE:\n\n  assert.equal(second.alreadyPresent, false);\n\nIn that test: use `freshConversation()` and `ContinuationRuntime.getInstance()` from that file; keep the original `AIService.getInstance().speakInConversation`, replace it with an async stub that returns text: \"\", provider: \"test-provider\", model: \"test-model\", latencyMs: 1, usage: null, failed: true, and restore the original in a finally block. Call `runtime.continueAfterRestore(id)` twice inside Promise.all and name the results `first` and `second`.",
+ "objectiveSource": "docs/missions/h1.21g/repair/lelu-objective-c1.txt",
+ "provider": "groq",
+ "allowCloud": true,
+ "passes": 1,
+ "startedAt": "2026-12-12T23:08:55.213Z",
+ "finishedAt": "2026-12-12T23:10:09.896Z",
+ "wallMs": 74683,
+ "runId": "internal-mxl10tv2-pj8huu",
+ "status": "awaiting-approval",
+ "failure": null,
+ "providerUsed": "Groq",
+ "modelUsed": "openai/gpt-oss-120b",
+ "issue": "ContinuationRuntime currently returns `alreadyPresent: true` for restored continuations, causing idempotence failures. The test expects the second call to indicate `alreadyPresent: false` after a failed AI response, so the runtime must base the flag on the result.ok value instead of always true.",
+ "plan": "Replace the hardcoded alreadyPresent flag with the actual result.ok in ContinuationRuntime, and add a test that verifies the second continuation after a failed AI response reports alreadyPresent false.",
+ "filesInspected": [
+  "src/app/scene/genesis/conversation/ContinuationRuntime.ts",
+  "tests/continuation-idempotence-h1-21g.test.ts"
+ ],
+ "filesChanged": [
+  "src/app/scene/genesis/conversation/ContinuationRuntime.ts",
+  "tests/continuation-idempotence-h1-21g.test.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1657ms",
+   "command": "npx tsx scripts/syntax-check.mjs src/app/scene/genesis/conversation/ContinuationRuntime.ts tests/continuation-idempotence-h1-21g.test.ts",
+   "exitCode": 0,
+   "durationMs": 1657
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 5454ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/continuation-idempotence-h1-21g.test.ts",
+   "exitCode": 0,
+   "durationMs": 5454
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 62205ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 62205
+  }
+ ],
+ "revisions": 0,
+ "diff": [
+  {
+   "path": "src/app/scene/genesis/conversation/ContinuationRuntime.ts",
+   "status": "modified",
+   "addedLines": 1,
+   "removedLines": 1,
+   "patch": "--- a/src/app/scene/genesis/conversation/ContinuationRuntime.ts\n+++ b/src/app/scene/genesis/conversation/ContinuationRuntime.ts\n@@ -317,7 +317,7 @@\n     const running = this.continuing.get(conversationId);\n     if (running) {\n       const result = await running;\n-      return { ...result, alreadyPresent: true };\n+      return { ...result, alreadyPresent: result.ok };\n     }\n     const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));\n     this.continuing.set(conversationId, work);"
+  },
+  {
+   "path": "tests/continuation-idempotence-h1-21g.test.ts",
+   "status": "modified",
+   "addedLines": 25,
+   "removedLines": 1,
+   "patch": "--- a/tests/continuation-idempotence-h1-21g.test.ts\n+++ b/tests/continuation-idempotence-h1-21g.test.ts\n@@ -185,5 +185,29 @@\n     assert.notEqual(secondId, firstId, \"different continuation ids for different turns\");\n     assert.equal(chats.get(id)!.messages.filter((m) => m.id.startsWith(\"h121f-cont-\")).length, 2);\n     assert.equal(calls(), 2, \"provider called once per real turn\");\n-  });\n+});\n+\n+test(\"H1.21G idempotence after failed AI response\", async () => {\n+  const { chats, id } = freshConversation();\n+  const runtime = ContinuationRuntime.getInstance();\n+  const ai = AIService.getInstance();\n+  const original = ai.speakInConversation;\n+  try {\n+    ai.speakInConversation = async () => ({\n+      text: \"\",\n+      provider: \"test-provider\",\n+      model: \"test-model\",\n+      latencyMs: 1,\n+      usage: null,\n+      failed: true,\n+    });\n+    const [first, second] = await Promise.all([\n+      runtime.continueAfterRestore(id),\n+      runtime.continueAfterRestore(id),\n+    ]);\n+    assert.equal(second.alreadyPresent, false);\n+  } finally {\n+    ai.speakInConversation = original;\n+  }\n+});\n });"
+  }
+ ],
+ "baseHashes": {
+  "src/app/scene/genesis/conversation/ContinuationRuntime.ts": "bae83985ae7647cbc19629d8238c35ef840026961bdf7c7b7f95eb05f2b966c0",
+  "tests/continuation-idempotence-h1-21g.test.ts": "6a608c7bc4871cd9d70c243bcc9e420bba53519eaa4724c69499ead8c12ca96b"
+ },
+ "attribution": [
+  {
+   "at": 1797116935214,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Task C. One line of source, one test appended to an existing file. Do not create any file.\n\nTHE FILE: src/app/scene/genesis/conversation/ContinuationRuntime.ts\n\nTHE LINE: line 320. It is exactly this, with six leading spaces:\n\n      return { ...result, alreadyPresent: true };\n\nTHE CHANGE: replace line 320 with exactly this line, same six leading spaces:\n\n      return { ...result, alreadyPresent: result.ok };\n\nUse lineFrom 320 and lineTo 320. Every other line of the file stays as it is.\n\nTHE TEST"
+  },
+  {
+   "at": 1797116935214,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797116937190,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1631 code files (src, plugins, scripts and root) and 417 test files listed in /workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxl10tv2-pj8huu, across 215 real directories."
+  },
+  {
+   "at": 1797116938302,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 1081
+  },
+  {
+   "at": 1797116938303,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read src/app/scene/genesis/conversation/ContinuationRuntime.ts, tests/continuation-idempotence-h1-21g.test.ts from the isolated copy."
+  },
+  {
+   "at": 1797116940573,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 2258
+  },
+  {
+   "at": 1797116940575,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote src/app/scene/genesis/conversation/ContinuationRuntime.ts, tests/continuation-idempotence-h1-21g.test.ts into /workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxl10tv2-pj8huu."
+  },
+  {
+   "at": 1797116942234,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1657
+  },
+  {
+   "at": 1797116947688,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/continuation-idempotence-h1-21g.test.ts",
+   "durationMs": 5454
+  },
+  {
+   "at": 1797117009893,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 62205
+  },
+  {
+   "at": 1797117009896,
+   "actor": "lelu-tool-execution",
+   "action": "diff.produced",
+   "detail": "2 file(s), 26 added / 2 removed line(s)."
+  },
+  {
+   "at": 1797117009896,
+   "actor": "human-approval",
+   "action": "approval.requested",
+   "detail": "Stopped at the approval boundary; nothing was applied to the real project."
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 6,
+  "lelu-reasoning": 2,
+  "automated-validation": 3,
+  "human-approval": 1
+ },
+ "approval": {
+  "required": true,
+  "requestedAt": 1797117009896,
+  "subject": "2 file(s) verified in internal-mxl10tv2-pj8huu",
+  "selfApproved": false,
+  "applyVia": "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself."
+ },
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxl10tv2-pj8huu",
+  "root": "/workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxl10tv2-pj8huu"
+ },
+ "replies": [
+  {
+   "at": 1797116938302,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTask C. One line of source, one test appended to an existing file. Do not create any file.\n\nTHE FILE: src/app/scene/genesis/conversation/ContinuationRuntime.ts\n\nTHE LINE: line 320. It is exactly this, with six leading spaces:\n\n      return { ...result, alreadyPresent: true };\n\nTHE CHANGE: replace line 320 with exactly this line, same six leading spaces:\n\n      return { ...result, alreadyPresent: result.ok };\n\nUse lineFrom 320 and lineTo 320. Every other line of the file stays as it is.\n\nTHE TEST: tests/continuation-idempotence-h1-21g.test.ts already exists and has 188 lines. Append your test after the last line. Use lineFrom 188 and lineTo 188. Do not create any file: not a helper, not a second test file with a similar name.\n\nTHE TEST MUST CONTAIN THIS ASSERTION, EXACTLY, ON ITS OWN LINE:\n\n  assert.equal(second.alreadyPresent, false);\n\nIn that test: use `freshConversation()` and `ContinuationRuntime.getInstance()` from that file; keep the original `AIService.getInstance().speakInConversation`, replace it with an async stub that returns text: \"\", provider: \"test-provider\", model: \"test-model\", latencyMs: 1, usage: null, failed: true, and restore the original in a finally block. Call `runtime.continueAfterRestore(id)` twice inside Promise.all and name the results `first` and `second`.\n\nCANDIDATE SOURCE FILES (40 of 1631; only these are real):\nsrc/app/scene/genesis/conversation/ContinuationRuntime.ts\nsrc/app/scene/genesis/chat/stage/conversationModel.ts\nsrc/app/scene/genesis/render/planetTextureSource.ts\nsrc/app/scene/genesis/avatar/presentationProfile.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/ChatMarkdown.tsx\nsrc/app/scene/genesis/chat/universe/universeModel.ts\nsrc/app/scene/genesis/cosmosLanguage/CosmosLanguageRuntime.tsx\nsrc/app/scene/genesis/engines/EngineRuntime.ts\nsrc/app/scene/genesis/GenesisExecutionTimeline.tsx\nsrc/app/scene/genesis/interface/InterfaceRuntime.tsx\nsrc/app/scene/genesis/moduleWindowContext.ts\nsrc/app/scene/genesis/PlacedModel.tsx\nsrc/app/scene/genesis/PreviousWorkRestore.tsx\nsrc/app/scene/genesis/qualityLimits.ts\nsrc/app/scene/genesis/render/GeoPipeline.ts\nsrc/app/scene/genesis/timeline/GenesisTimeline.ts\nsrc/app/scene/genesis/useGenesisScene.ts\nscripts/verify-memory-recall.ts\nsrc/app/scene/genesis/GenesisScene.tsx\nsrc/app/scene/genesis/WorldScene.tsx\nsrc/app/scene/spatial/SpatialRuntime.ts\nsrc/app/scene/genesis/AdaptiveQuality.tsx\nsrc/app/scene/genesis/atelier/AtelierModelView.tsx\nsrc/app/scene/genesis/avatar/useLeluCharacter.ts\nsrc/app/scene/genesis/cameraOwnership.ts\nsrc/app/scene/genesis/chat/Model3DView.tsx\nsrc/app/scene/genesis/chat/stage/boardSources.ts\nsrc/app/scene/genesis/chat/stage/GalleryStage.tsx\nsrc/app/scene/genesis/cosmosLanguage/useCosmosLanguage.ts\nsrc/app/scene/genesis/engines/CivilizationEngine.ts\nsrc/app/scene/genesis/engines/CreationEngine.ts\nsrc/app/scene/genesis/engines/EvolutionEngine.ts\nsrc/app/scene/genesis/engines/ExpansionEngine.ts\nsrc/app/scene/genesis/engines/GrowthEngine.ts\nsrc/app/scene/genesis/engines/InteractionEngine.ts\nsrc/app/scene/genesis/engines/MemoryEvolutionEngine.ts\nsrc/app/scene/genesis/engines/SimulationEngine.ts\nsrc/app/scene/genesis/engines/TimelineEngine.ts\nsrc/app/scene/genesis/engines/WeatherEngine.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agent-personality-h1-21.test.ts\ntests/agent-personality-h1-21a.test.ts\ntests/agent-personality-h1-21b.test.ts\ntests/agent-personality-h1-21c.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1620,
+    "completionTokens": 306
+   },
+   "text": "{\n  \"files\": [\n    \"src/app/scene/genesis/conversation/ContinuationRuntime.ts\",\n    \"tests/continuation-idempotence-h1-21g.test.ts\"\n  ],\n  \"issue\": \"ContinuationRuntime currently returns `alreadyPresent: true` for restored continuations, causing idempotence failures. The test expects the second call to indicate `alreadyPresent: false` after a failed AI response, so the runtime must base the flag on the result.ok value instead of always true.\",\n  \"plan\": \"Replace line 320 in ContinuationRuntime.ts with `return { ...result, alreadyPresent: result.ok };` to propagate the actual success flag. Then append a new test to `tests/continuation-idempotence-h1-21g.test.ts` after its last line (line 188) that stubs `AIService.getInstance().speakInConversation` to return a failed response, invokes `runtime.continueAfterRestore(id)` twice via `Promise.all`, and asserts `assert.equal(second.alreadyPresent, false);` while restoring the original stub in a finally block.\",\n  \"tests\": [\n    \"tests/continuation-idempotence-h1-21g.test.ts\"\n  ]\n}",
+   "durationMs": 1081
+  },
+  {
+   "at": 1797116940573,
+   "purpose": "implementation",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTask C. One line of source, one test appended to an existing file. Do not create any file.\n\nTHE FILE: src/app/scene/genesis/conversation/ContinuationRuntime.ts\n\nTHE LINE: line 320. It is exactly this, with six leading spaces:\n\n      return { ...result, alreadyPresent: true };\n\nTHE CHANGE: replace line 320 with exactly this line, same six leading spaces:\n\n      return { ...result, alreadyPresent: result.ok };\n\nUse lineFrom 320 and lineTo 320. Every other line of the file stays as it is.\n\nTHE TEST: tests/continuation-idempotence-h1-21g.test.ts already exists and has 188 lines. Append your test after the last line. Use lineFrom 188 and lineTo 188. Do not create any file: not a helper, not a second test file with a similar name.\n\nTHE TEST MUST CONTAIN THIS ASSERTION, EXACTLY, ON ITS OWN LINE:\n\n  assert.equal(second.alreadyPresent, false);\n\nIn that test: use `freshConversation()` and `ContinuationRuntime.getInstance()` from that file; keep the original `AIService.getInstance().speakInConversation`, replace it with an async stub that returns text: \"\", provider: \"test-provider\", model: \"test-model\", latencyMs: 1, usage: null, failed: true, and restore the original in a finally block. Call `runtime.continueAfterRestore(id)` twice inside Promise.all and name the results `first` and `second`.\n\nYOUR ANALYSIS\nContinuationRuntime currently returns `alreadyPresent: true` for restored continuations, causing idempotence failures. The test expects the second call to indicate `alreadyPresent: false` after a failed AI response, so the runtime must base the flag on the result.ok value instead of always true.\n\nYOUR PLAN\nReplace line 320 in ContinuationRuntime.ts with `return { ...result, alreadyPresent: result.ok };` to propagate the actual success flag. Then append a new test to `tests/continuation-idempotence-h1-21g.test.ts` after its last line (line 188) that stubs `AIService.getInstance().speakInConversation` to return a failed response, invokes `runtime.continueAfterRestore(id)` twice via `Promise.all`, and asserts `assert.equal(second.alreadyPresent, false);` while restoring the original stub in a finally block.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\n\n=== src/app/scene/genesis/conversation/ContinuationRuntime.ts (529 lines; showing 213-362) ===\n213|    */\n214|   public async prepare(conversationId: string): Promise<OpeningRecord> {\n215|     const cached = this.cachedOpening(conversationId);\n216|     if (cached) return cached;\n217|     const running = this.pending.get(conversationId);\n218|     if (running) return running;\n219|     const work = this.composeOpening(conversationId).finally(() => this.pending.delete(conversationId));\n220|     this.pending.set(conversationId, work);\n221|     return work;\n222|   }\n223| \n224|   private async composeOpening(conversationId: string): Promise<OpeningRecord> {\n225|     const current = this.classifyConversation(conversationId);\n226|     if (!current) throw new Error(`No conversation ${conversationId} to open.`);\n227|     const { classification, grounding, fingerprint } = current;\n228|     if (!classification.offerable) {\n229|       const record: OpeningRecord = {\n230|         conversationId,\n231|         fingerprint,\n232|         text: null,\n233|         provider: null,\n234|         model: null,\n235|         latencyMs: null,\n236|         state: classification.state,\n237|         reason: classification.reason,\n238|         at: Date.now(),\n239|         problems: [\"not offerable\"],\n240|       };\n241|       return record;\n242|     }\n243| \n244|     let result: ComposeResult;\n245|     try {\n246|       result = await composeLine(grounding, async ({ instruction }) => {\n247|         return AIService.getInstance().speakInConversation({\n248|           instruction,\n249|           conversationId,\n250|           purpose: \"opening\",\n251|         });\n252|       }, \"opening\");\n253|     } catch (error) {\n254|       result = {\n255|         ok: false,\n256|         text: null,\n257|         provider: null,\n258|         model: null,\n259|         latencyMs: null,\n260|         usage: null,\n261|         problems: [error instanceof Error ? error.message : String(error)],\n262|         attempts: 1,\n263|       };\n264|     }\n265| \n266|     const record: OpeningRecord = {\n267|       conversationId,\n268|       fingerprint,\n269|       text: result.text,\n270|       provider: result.provider,\n271|       model: result.model,\n272|       latencyMs: result.latencyMs,\n273|       state: classification.state,\n274|       reason: classification.reason,\n275|       at: Date.now(),\n276|       problems: result.problems,\n277|     };\n278|     this.recordCall({\n279|       at: record.at,\n280|       purpose: \"opening\",\n281|       conversationId,\n282|       state: classification.state,\n283|       provider: result.provider,\n284|       model: result.model,\n285|       latencyMs: result.latencyMs,\n286|       usage: result.usage,\n287|       attempts: result.attempts,\n288|       ok: result.ok,\n289|       problems: result.problems,\n... 22 line(s) elided here to fit the provider's context; the numbers above and below are the file's real ones ...\n312|    * After \"Yes, Restore\". The conversation is already active. Her model reads\n313|    * the real thread and writes the next thing she says; it is appended ONCE,\n314|    * with a stable id, so a re-render or a second press cannot duplicate it.\n315|    */\n316|   public async continueAfterRestore(conversationId: string): Promise<ContinuationResult> {\n317|     const running = this.continuing.get(conversationId);\n318|     if (running) {\n319|       const result = await running;\n320|       return { ...result, alreadyPresent: true };\n321|     }\n322|     const work = this.continueAfterRestoreOnce(conversationId).finally(() => this.continuing.delete(conversationId));\n323|     this.continuing.set(conversationId, work);\n324|     return work;\n325|   }\n326| \n327|   private async continueAfterRestoreOnce(conversationId: string): Promise<ContinuationResult> {\n328|     const store = MultiChatStore.getInstance();\n329|     const conversation = store.get(conversationId);\n330|     if (!conversation) {\n331|       return {\n332|         ok: false,\n333|         conversationId,\n334|         messageId: null,\n335|         text: null,\n336|         provider: null,\n337|         model: null,\n338|         latencyMs: null,\n339|         alreadyPresent: false,\n340|         problems: [\"conversation not found\"],\n341|       };\n342|     }\n343|     // The id must be stable for the turn being continued, not for the whole\n344|     // conversation. H1.21G measured the old form (`...-<last message id>`):\n345|     // after a successful continuation the last message WAS the continuation,\n346|     // so a second restore computed a different id and appended again\n347|     // (3 messages became 5). Anchoring to the last real turn keeps the id\n348|     // the same on every retry, so the duplicate check below wins.\n349|     const lastRealTurn = [...conversation.messages]\n350|       .reverse()\n351|       .find((message) => !message.id.startsWith(\"h121f-cont-\"));\n352|     const messageId = `h121f-cont-${conversationId}-${lastRealTurn?.id ?? \"empty\"}`;\n353|     const existing = conversation.messages.find((message) => message.id === messageId);\n354|     if (existing) {\n355|       return {\n356|         ok: true,\n357|         conversationId,\n358|         messageId,\n359|         text: existing.text,\n360|         provider: existing.provider ?? null,\n361|         model: null,\n362|         latencyMs: null,\n\n=== tests/continuation-idempotence-h1-21g.test.ts (189 lines; showing 33-182) ===\n33|   }\n34| }\n35| \n36| function installBrowser(): MemoryStorage {\n37|   const storage = new MemoryStorage();\n38|   const runtime = globalThis as Record<string, unknown>;\n39|   runtime.window = globalThis;\n40|   runtime.localStorage = storage;\n41|   runtime.sessionStorage = new MemoryStorage();\n42|   return storage;\n43| }\n44| \n45| import AIService from \"../src/core/AIService\";\n46| import MultiChatStore from \"../src/core/multichat/MultiChatStore\";\n47| import ContinuityLedger from \"../src/core/conversation/ContinuityLedger\";\n48| import { resetChatPersistenceForTests } from \"../src/core/multichat/chatPersistence\";\n49| import { resetDefaultPersistenceProvidersForTests } from \"../src/core/persistence/defaultProviders\";\n50| import ContinuationRuntime from \"../src/app/scene/genesis/conversation/ContinuationRuntime\";\n51| \n52| function freshConversation(): { chats: MultiChatStore; id: string } {\n53|   installBrowser();\n54|   resetDefaultPersistenceProvidersForTests();\n55|   resetChatPersistenceForTests();\n56|   MultiChatStore.resetForTests();\n57|   ContinuityLedger.resetForTests();\n58|   ContinuationRuntime.resetForTests();\n59|   const chats = MultiChatStore.getInstance();\n60|   const conversation = chats.create(\"Receipts\");\n61|   chats.addMessage(conversation.id, {\n62|     id: \"u-1\",\n63|     role: \"user\",\n64|     text: \"Which receipts should I sort first?\",\n65|     timestamp: 1_000,\n66|     source: \"local\",\n67|   });\n68|   chats.addMessage(conversation.id, {\n69|     id: \"a-1\",\n70|     role: \"assistant\",\n71|     text: \"Which month do you want to start with?\",\n72|     timestamp: 2_000,\n73|     source: \"ai\",\n74|   });\n75|   return { chats, id: conversation.id };\n76| }\n77| \n78| async function withStub<T>(line: string, run: (calls: () => number) => Promise<T>): Promise<T> {\n79|   const ai = AIService.getInstance();\n80|   const original = ai.speakInConversation;\n81|   let calls = 0;\n82|   ai.speakInConversation = async () => {\n83|     calls += 1;\n84|     return {\n85|       text: line,\n86|       provider: \"test-provider\",\n87|       model: \"test-model\",\n88|       latencyMs: 1,\n89|       usage: null,\n90|       failed: false,\n91|     };\n92|   };\n93|   try {\n94|     return await run(() => calls);\n95|   } finally {\n96|     ai.speakInConversation = original;\n97|   }\n98| }\n99| \n100| test(\"H1.21G a second restore appends nothing and calls no provider\", async () => {\n101|   const { chats, id } = freshConversation();\n102|   const runtime = ContinuationRuntime.getInstance();\n103| \n104|   await withStub(\"Shall we start with the March receipts, or do you want another month first?\", async (calls) => {\n... 30 line(s) elided here to fit the provider's context; the numbers above and below are the file's real ones ...\n135| \n136| test(\"H1.21G a stored nested id from the old code is recognised, not appended to\", async () => {\n137|   const { chats, id } = freshConversation();\n138|   const runtime = ContinuationRuntime.getInstance();\n139|   const nested = `h121f-cont-${id}-h121f-cont-${id}-a-1`;\n140|   chats.addMessage(id, {\n141|     id: nested,\n142|     role: \"assistant\",\n143|     text: \"Resuming: shall we start with the March receipts?\",\n144|     timestamp: 3_000,\n145|     source: \"ai\",\n146|     provider: \"test-provider\",\n147|   });\n148| \n149|   await withStub(\"Shall we start with the March receipts?\", async (calls) => {\n150|     const result = await runtime.continueAfterRestore(id);\n151|     assert.equal(result.ok, true);\n152|     assert.equal(result.alreadyPresent, true);\n153|     assert.equal(result.messageId, nested);\n154|     assert.equal(chats.get(id)!.messages.length, 3);\n155|     assert.equal(calls(), 0, \"the old line already answers this turn\");\n156|   });\n157| });\n158| test(\"H1.21G a second user turn creates a new continuation id\", async () => {\n159|   const { chats, id } = freshConversation();\n160|   const runtime = ContinuationRuntime.getInstance();\n161| \n162|   await withStub(\"Shall we start with the March receipts?\", async (calls) => {\n163|     // first continuation for the first turn\n164|     const first = await runtime.continueAfterRestore(id);\n165|     assert.equal(first.ok, true);\n166|     assert.equal(first.alreadyPresent, false);\n167|     const firstId = first.messageId;\n168|     assert.ok(firstId);\n169| \n170|     // add a second user message (new real turn)\n171|     chats.addMessage(id, {\n172|       id: \"u-2\",\n173|       role: \"user\",\n174|       text: \"Actually, I need the April receipts.\",\n175|       timestamp: 4_000,\n176|       source: \"local\",\n177|     });\n178| \n179|     // second continuation should be new\n180|     const second = await runtime.continueAfterRestore(id);\n181|     assert.equal(second.ok, true);\n182|     assert.equal(second.alreadyPresent, false);\n\nRelevant existing tests: tests/continuation-idempotence-h1-21g.test.ts\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in src/app/scene/genesis/conversation/ContinuationRuntime.ts: import MediatedStore from \"../../../../core/persistence/MediatedStore\";\n  in tests/continuation-idempotence-h1-21g.test.ts: import MediatedStore from \"../src/core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\nen attempted in this process.\",\n  };\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nRules:\n- Edit an existing file by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;\n  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.\n  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.\n- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- You MUST add or extend a node:test test under tests/ that exercises the change.\n- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.\n- Keep the change small; it must pass a strict TypeScript build.\n- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.\n\nReply as JSON: {\"plan\": \"what you change and why, 2-5 sentences\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"} or {\"path\": \"...\", \"create\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 2400,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 4392,
+    "completionTokens": 961
+   },
+   "text": "{\n  \"plan\": \"Replace the hardcoded alreadyPresent flag with the actual result.ok in ContinuationRuntime, and add a test that verifies the second continuation after a failed AI response reports alreadyPresent false.\",\n  \"edits\": [\n    {\n      \"path\": \"src/app/scene/genesis/conversation/ContinuationRuntime.ts\",\n      \"lineFrom\": 320,\n      \"lineTo\": 320,\n      \"replaceLines\": \"      return { ...result, alreadyPresent: result.ok };\"\n    },\n    {\n      \"path\": \"tests/continuation-idempotence-h1-21g.test.ts\",\n      \"lineFrom\": 188,\n      \"lineTo\": 188,\n      \"replaceLines\": \"});\\n\\ntest(\\\"H1.21G idempotence after failed AI response\\\", async () => {\\n  const { chats, id } = freshConversation();\\n  const runtime = ContinuationRuntime.getInstance();\\n  const ai = AIService.getInstance();\\n  const original = ai.speakInConversation;\\n  try {\\n    ai.speakInConversation = async () => ({\\n      text: \\\"\\\",\\n      provider: \\\"test-provider\\\",\\n      model: \\\"test-model\\\",\\n      latencyMs: 1,\\n      usage: null,\\n      failed: true,\\n    });\\n    const [first, second] = await Promise.all([\\n      runtime.continueAfterRestore(id),\\n      runtime.continueAfterRestore(id),\\n    ]);\\n    assert.equal(second.alreadyPresent, false);\\n  } finally {\\n    ai.speakInConversation = original;\\n  }\\n});\"\n    }\n  ],\n  \"tests\": [\n    \"tests/continuation-idempotence-h1-21g.test.ts\"\n  ]\n}",
+   "durationMs": 2258,
+   "outcome": "proposed"
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-12T23:08:58.301Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1081,
+   "chars": 1039,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-12T23:09:00.573Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2258,
+   "chars": 1381,
+   "finishReason": "stop"
+  }
+ ]
+}

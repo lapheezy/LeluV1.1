@@ -241,8 +241,8 @@ export default function GenesisMobileMenu({
           aria-label="Close LÉLU menu"
           title="Close"
           style={{
-            width: 30,
-            height: 30,
+            width: 44,
+            height: 44,
             borderRadius: 999,
             border: "1px solid rgba(148,163,184,0.25)",
             background: "rgba(255,255,255,0.06)",

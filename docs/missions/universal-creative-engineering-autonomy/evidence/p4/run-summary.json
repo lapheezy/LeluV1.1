@@ -1,0 +1,261 @@
+{
+  "kind": "p4-proof-run",
+  "date": "2026-12-16",
+  "files": {
+    "vestRecord": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-reference-record.json",
+    "pendantRecord": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-reference-record.json",
+    "vestSpec": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-spec.json",
+    "pendantSpec": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-spec.json",
+    "vestOverlay": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-overlay.png",
+    "pendantOverlay": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-overlay.png"
+  },
+  "overlays": {
+    "vest": {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/vest-overlay.png",
+      "widthPx": 624,
+      "heightPx": 825,
+      "source": "traced vest mask outline"
+    },
+    "pendant": {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-overlay.png",
+      "widthPx": 1300,
+      "heightPx": 1780,
+      "source": "traced pendant copper silhouette"
+    }
+  },
+  "records": {
+    "vest": {
+      "stated": [
+        "chestWidthMm"
+      ],
+      "measured": [
+        "anchorSpanPx",
+        "scaleMmPerPx",
+        "silhouetteWidthPx",
+        "silhouetteHeightPx",
+        "silhouetteWidthMm",
+        "silhouetteHeightMm",
+        "openingCount"
+      ],
+      "unknown": [
+        "torsoCircumferenceMm",
+        "vestDepthMm",
+        "wallThicknessMm",
+        "backOpeningCount",
+        "backArcMm",
+        "centreFrontLengthMm",
+        "nodeCountTotal",
+        "nodeDiameterMm",
+        "coreNodeDiameterMm",
+        "webPitchMm",
+        "strandWidthMm",
+        "gelThicknessMm",
+        "closureCount",
+        "ledZones",
+        "hapticCount",
+        "batteryMah"
+      ],
+      "h159OnlyUnknown": [
+        "vestDepthMm",
+        "wallThicknessMm",
+        "backOpeningCount",
+        "backArcMm"
+      ],
+      "referencePack": {
+        "manifestPath": "docs/missions/h1-58/reference/vest-reference-pack/ref-pack-manifest.json",
+        "manifestSha256": "5977e918190ff6ad551b4dcb790b4c83ed6e502af13eba13b6d7620a6b2ffe8f",
+        "imageCount": 10,
+        "extractedImageCount": 15,
+        "excludedImageCount": 5,
+        "totalBytes": 2041914,
+        "viewBytes": 1729758,
+        "pages": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          9,
+          13,
+          14,
+          15
+        ],
+        "extractedPages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "excludedPages": [
+          4,
+          5,
+          10,
+          11,
+          12
+        ],
+        "excludedViews": [
+          {
+            "page": 4,
+            "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-04-left-side-profile.jpg",
+            "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-04-left-side-profile.jpg",
+            "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-04-left-side-profile.png",
+            "sha256": "7a5c8c89b9461a2a573b9e59b003779b6e724bac0a7c053a9037be2059d2fb32",
+            "bytes": 41123,
+            "exclusionReason": "base garment only, no vest"
+          },
+          {
+            "page": 5,
+            "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-05-right-side-profile.jpg",
+            "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-05-right-side-profile.jpg",
+            "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-05-right-side-profile.png",
+            "sha256": "a9160f9e6e30a593140cd25eb6dc3535df26f584a7033ed851d6369541651567",
+            "bytes": 39142,
+            "exclusionReason": "base garment only, no vest"
+          },
+          {
+            "page": 10,
+            "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-10-shoulder-neckline-detail.jpg",
+            "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-10-shoulder-neckline-detail.jpg",
+            "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-10-shoulder-neckline-detail.png",
+            "sha256": "d707e75cf4b1a503385da887b0245ebf306c09774022c0e8a65e582a38f93813",
+            "bytes": 93304,
+            "exclusionReason": "base garment only, no vest"
+          },
+          {
+            "page": 11,
+            "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-11-lower-torso-hem-detail.jpg",
+            "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-11-lower-torso-hem-detail.jpg",
+            "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-11-lower-torso-hem-detail.png",
+            "sha256": "736a432197e4de8d618024e4220ea30dca50e122a6beeff2c2a368fa72f0b963",
+            "bytes": 89474,
+            "exclusionReason": "base garment only, no vest"
+          },
+          {
+            "page": 12,
+            "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-12-shoulder-armhole-transition.jpg",
+            "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-12-shoulder-armhole-transition.jpg",
+            "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-12-shoulder-armhole-transition.png",
+            "sha256": "c9769be7aca56f62454242b9faeb11b7ec2f3f0e7258833caf2b4db0bae9a66f",
+            "bytes": 49113,
+            "exclusionReason": "base garment only, no vest"
+          }
+        ],
+        "shapeOnlyPages": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          9
+        ],
+        "statedDimensionPages": [
+          14,
+          15
+        ],
+        "measurementCount": 12,
+        "supportFileCount": 11
+      }
+    },
+    "pendant": {
+      "stated": [],
+      "measured": [
+        "bodyWidthPx",
+        "bodyHeightPx",
+        "heightToWidthRatio",
+        "bodyWidthToHeightRatio",
+        "bezelLeftWidthPx",
+        "bezelRightWidthPx",
+        "bezelWidthAtShoulderPx",
+        "bodyWidthAtBezelScanPx",
+        "bezelWidthToBodyWidthRatio"
+      ],
+      "unknown": [
+        "heightMm",
+        "widthMm",
+        "depthMm",
+        "wallThicknessMm",
+        "bezelWidthMm",
+        "insetThicknessMm",
+        "teardropHeightMm",
+        "teardropWidthMm",
+        "shellDepthMm",
+        "wallMm",
+        "displayDiaMm",
+        "sensorCount",
+        "sensorPadDiaMm",
+        "sensorSpacingMm",
+        "bailBoreMm",
+        "chainLengthMm",
+        "chainWireMm",
+        "batteryMah",
+        "ledCount",
+        "massG"
+      ]
+    }
+  },
+  "specs": {
+    "vest": {
+      "flagshipId": "slime-vest",
+      "hash": "48214550",
+      "validation": {
+        "ok": true,
+        "refused": false,
+        "issues": []
+      },
+      "fieldCount": 14,
+      "referenceFields": 1,
+      "chosenDefaults": 13,
+      "referencePackViews": 10,
+      "referencePackImageCount": 10,
+      "referencePackExtractedImageCount": 15,
+      "referencePackExcludedImageCount": 5,
+      "referencePackExcludedPages": [
+        4,
+        5,
+        10,
+        11,
+        12
+      ],
+      "referencePackViewBytes": 1729758,
+      "referencePackStatedDimensions": 6,
+      "referencePackMeasurements": 12,
+      "productFindings": [
+        {
+          "severity": "minor",
+          "where": "standards"
+        }
+      ]
+    },
+    "pendant": {
+      "flagshipId": "eeg-pendant",
+      "hash": "9844569c",
+      "validation": {
+        "ok": true,
+        "refused": false,
+        "issues": []
+      },
+      "fieldCount": 14,
+      "referenceFields": 0,
+      "chosenDefaults": 14,
+      "productFindings": [
+        {
+          "severity": "minor",
+          "where": "standards"
+        }
+      ]
+    }
+  }
+}

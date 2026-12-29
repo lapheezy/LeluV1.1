@@ -1,0 +1,1792 @@
+{
+ "job": "V137 vest: gel cut at hem row and 10 hand drops on clean hem (long 77.6 mm outer two, short 21.6 mm other eight); hardware flush: disc face 3.4, ring 3.9, bezel 4.0, module 4.0, waist box 4.0 mm thick, recessed 0.5 mm, max 3.5 mm proud; net/mask/width/scale/thickness/edge unchanged from V136; heights reported only",
+ "hole_total": 38,
+ "bezel": {
+  "width_mm": 1.2,
+  "colour": "#2E2E31",
+  "top_z_mm": 10.0,
+  "ring_top_z_mm": 9.5,
+  "ring_r_mm": [
+   26.0,
+   32.0
+  ],
+  "bezel_r_mm": [
+   32.0,
+   33.2
+  ]
+ },
+ "drip_balls": {
+  "count": 12,
+  "r_mm": 5.0
+ },
+ "drip_cores": {
+  "count": 12,
+  "r_mm": 2.2
+ },
+ "hardware_moved_mm": {
+  "chest-disc-l": 0.0,
+  "chest-disc-r": 0.0,
+  "centre-module": 0.0,
+  "waist-box-l": 0.0,
+  "waist-box-r": 0.0
+ },
+ "gel_material": {
+  "base_hex": "#6FA82A",
+  "transmission": 0.82,
+  "roughness": 0.12,
+  "ior": 1.45,
+  "clearcoat": 1.0,
+  "clearcoat_roughness": 0.06,
+  "sss_strength": 0.4,
+  "sss_hex": "#96C85A"
+ },
+ "spec": {
+  "chest_discs": {
+   "diameter_mm": 52,
+   "thickness_mm": 8,
+   "black_face_r_mm": 26,
+   "lime_ring_outer_r_mm": 32,
+   "lime_ring_inner_r_mm": 26,
+   "count": 2,
+   "target_xy": [
+    [
+     -120,
+     418.1
+    ],
+    [
+     120,
+     418.1
+    ]
+   ]
+  },
+  "centre_module": {
+   "w_mm": 24,
+   "h_mm": 70,
+   "thick_mm": 10,
+   "corner_r_mm": 6,
+   "leaf_mark_mm": [
+    14,
+    18
+   ],
+   "leaf_recess_mm": 0.5,
+   "lime_dots": 3,
+   "dot_r_mm": 1.8,
+   "target_xy": [
+    0,
+    324.0
+   ]
+  },
+  "waist_boxes": {
+   "w_mm": 34,
+   "h_mm": 66,
+   "thick_mm": 12,
+   "corner_r_mm": 5,
+   "count": 2,
+   "target_xy": [
+    [
+     -168,
+     188.1
+    ],
+    [
+     168,
+     188.1
+    ]
+   ]
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-gel",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 920272,
+   "volume_mm3": 1444010.34,
+   "bounds_min": [
+    -202.5,
+    0.76,
+    -6.0
+   ],
+   "bounds_max": [
+    202.5,
+    523.33,
+    6.0
+   ]
+  },
+  {
+   "name": "chest-disc-l-face",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 288,
+   "volume_mm3": 7211.47,
+   "bounds_min": [
+    -155.5,
+    369.1,
+    5.5
+   ],
+   "bounds_max": [
+    -103.5,
+    421.1,
+    8.9
+   ]
+  },
+  {
+   "name": "chest-disc-l-bezel",
+   "kind": "charcoal",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 983.02,
+   "bounds_min": [
+    -162.7,
+    361.9,
+    5.5
+   ],
+   "bounds_max": [
+    -96.3,
+    428.3,
+    9.5
+   ]
+  },
+  {
+   "name": "chest-disc-l-ring",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 4263.01,
+   "bounds_min": [
+    -161.5,
+    363.1,
+    5.5
+   ],
+   "bounds_max": [
+    -97.5,
+    427.1,
+    9.4
+   ]
+  },
+  {
+   "name": "chest-disc-r-face",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 288,
+   "volume_mm3": 7211.47,
+   "bounds_min": [
+    112.7,
+    367.6,
+    5.5
+   ],
+   "bounds_max": [
+    164.7,
+    419.6,
+    8.9
+   ]
+  },
+  {
+   "name": "chest-disc-r-bezel",
+   "kind": "charcoal",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 983.02,
+   "bounds_min": [
+    105.5,
+    360.4,
+    5.5
+   ],
+   "bounds_max": [
+    171.9,
+    426.8,
+    9.5
+   ]
+  },
+  {
+   "name": "chest-disc-r-ring",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1536,
+   "volume_mm3": 4263.01,
+   "bounds_min": [
+    106.7,
+    361.6,
+    5.5
+   ],
+   "bounds_max": [
+    170.7,
+    425.6,
+    9.4
+   ]
+  },
+  {
+   "name": "centre-module",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 6595.1,
+   "bounds_min": [
+    -9.8,
+    212.4,
+    5.5
+   ],
+   "bounds_max": [
+    14.2,
+    282.4,
+    9.5
+   ]
+  },
+  {
+   "name": "leaf-mark",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 140,
+   "volume_mm3": 102.44,
+   "bounds_min": [
+    -4.8,
+    248.4,
+    9.45
+   ],
+   "bounds_max": [
+    9.2,
+    266.4,
+    10.05
+   ]
+  },
+  {
+   "name": "waist-box-l",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 8889.26,
+   "bounds_min": [
+    -192.4,
+    137.6,
+    5.5
+   ],
+   "bounds_max": [
+    -158.4,
+    203.6,
+    9.5
+   ]
+  },
+  {
+   "name": "waist-box-r",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 204,
+   "volume_mm3": 8889.26,
+   "bounds_min": [
+    155.1,
+    137.6,
+    5.5
+   ],
+   "bounds_max": [
+    189.1,
+    203.6,
+    9.5
+   ]
+  },
+  {
+   "name": "centre-dot-1",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    0.4,
+    229.6,
+    9.42
+   ],
+   "bounds_max": [
+    4.0,
+    233.2,
+    9.92
+   ]
+  },
+  {
+   "name": "centre-dot-2",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    0.4,
+    222.6,
+    9.42
+   ],
+   "bounds_max": [
+    4.0,
+    226.2,
+    9.92
+   ]
+  },
+  {
+   "name": "centre-dot-3",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 5.03,
+   "bounds_min": [
+    0.4,
+    215.6,
+    9.42
+   ],
+   "bounds_max": [
+    4.0,
+    219.2,
+    9.92
+   ]
+  },
+  {
+   "name": "drip-ball-1",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    -201.58,
+    129.19,
+    -5.0
+   ],
+   "bounds_max": [
+    -191.58,
+    139.19,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-2",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    -166.66,
+    52.96,
+    -5.0
+   ],
+   "bounds_max": [
+    -156.66,
+    62.96,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-3",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    -128.82,
+    74.56,
+    -5.0
+   ],
+   "bounds_max": [
+    -118.82,
+    84.56,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-4",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    -96.35,
+    92.68,
+    -5.0
+   ],
+   "bounds_max": [
+    -86.35,
+    102.68,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-5",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    -91.82,
+    55.96,
+    -5.0
+   ],
+   "bounds_max": [
+    -81.82,
+    65.96,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-6",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    -21.92,
+    77.23,
+    -5.0
+   ],
+   "bounds_max": [
+    -11.92,
+    87.23,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-7",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    10.77,
+    77.16,
+    -5.0
+   ],
+   "bounds_max": [
+    20.77,
+    87.16,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-8",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    36.83,
+    74.56,
+    -5.0
+   ],
+   "bounds_max": [
+    46.83,
+    84.56,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-9",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    73.71,
+    74.56,
+    -5.0
+   ],
+   "bounds_max": [
+    83.71,
+    84.56,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-10",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    116.68,
+    81.22,
+    -5.0
+   ],
+   "bounds_max": [
+    126.68,
+    91.22,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-11",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    140.35,
+    74.56,
+    -5.0
+   ],
+   "bounds_max": [
+    150.35,
+    84.56,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-ball-12",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 505.88,
+   "bounds_min": [
+    154.13,
+    74.56,
+    -5.0
+   ],
+   "bounds_max": [
+    164.13,
+    84.56,
+    5.0
+   ]
+  },
+  {
+   "name": "drip-core-1",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    -198.78,
+    144.24,
+    -3.5
+   ],
+   "bounds_max": [
+    -194.38,
+    148.64,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-2",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    -163.86,
+    68.01,
+    -3.5
+   ],
+   "bounds_max": [
+    -159.46,
+    72.41,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-3",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    -126.02,
+    89.61,
+    -3.5
+   ],
+   "bounds_max": [
+    -121.62,
+    94.01,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-4",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    -93.55,
+    107.73,
+    -3.5
+   ],
+   "bounds_max": [
+    -89.15,
+    112.13,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-5",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    -89.02,
+    71.01,
+    -3.5
+   ],
+   "bounds_max": [
+    -84.62,
+    75.41,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-6",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    -19.12,
+    92.28,
+    -3.5
+   ],
+   "bounds_max": [
+    -14.72,
+    96.68,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-7",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    13.57,
+    92.21,
+    -3.5
+   ],
+   "bounds_max": [
+    17.97,
+    96.61,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-8",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    39.63,
+    89.61,
+    -3.5
+   ],
+   "bounds_max": [
+    44.03,
+    94.01,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-9",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    76.51,
+    89.61,
+    -3.5
+   ],
+   "bounds_max": [
+    80.91,
+    94.01,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-10",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    119.48,
+    96.27,
+    -3.5
+   ],
+   "bounds_max": [
+    123.88,
+    100.67,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-11",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    143.15,
+    89.61,
+    -3.5
+   ],
+   "bounds_max": [
+    147.55,
+    94.01,
+    3.5
+   ]
+  },
+  {
+   "name": "drip-core-12",
+   "kind": "core",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 96,
+   "volume_mm3": 105.23,
+   "bounds_min": [
+    156.93,
+    89.61,
+    -3.5
+   ],
+   "bounds_max": [
+    161.33,
+    94.01,
+    3.5
+   ]
+  },
+  {
+   "name": "melt-blob-1",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    58.9,
+    234.57,
+    -2.8
+   ],
+   "bounds_max": [
+    64.5,
+    240.17,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-2",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -64.5,
+    234.57,
+    -2.8
+   ],
+   "bounds_max": [
+    -58.9,
+    240.17,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-3",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    51.2,
+    341.97,
+    -2.8
+   ],
+   "bounds_max": [
+    56.8,
+    347.57,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-4",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -56.8,
+    341.97,
+    -2.8
+   ],
+   "bounds_max": [
+    -51.2,
+    347.57,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-5",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    98.14,
+    141.5,
+    -2.8
+   ],
+   "bounds_max": [
+    103.74,
+    147.1,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-6",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -103.74,
+    141.5,
+    -2.8
+   ],
+   "bounds_max": [
+    -98.14,
+    147.1,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-7",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    116.27,
+    240.1,
+    -2.8
+   ],
+   "bounds_max": [
+    121.87,
+    245.7,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-8",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -121.87,
+    240.14,
+    -2.8
+   ],
+   "bounds_max": [
+    -116.27,
+    245.74,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-9",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -37.5,
+    414.07,
+    -2.8
+   ],
+   "bounds_max": [
+    -31.9,
+    419.67,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-10",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    31.89,
+    414.07,
+    -2.8
+   ],
+   "bounds_max": [
+    37.49,
+    419.67,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-11",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    141.35,
+    297.06,
+    -2.8
+   ],
+   "bounds_max": [
+    146.95,
+    302.66,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-12",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -146.95,
+    297.06,
+    -2.8
+   ],
+   "bounds_max": [
+    -141.35,
+    302.66,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-13",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -145.35,
+    422.77,
+    -2.8
+   ],
+   "bounds_max": [
+    -139.75,
+    428.37,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-14",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    139.75,
+    422.78,
+    -2.8
+   ],
+   "bounds_max": [
+    145.35,
+    428.38,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-15",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -91.29,
+    316.33,
+    -2.8
+   ],
+   "bounds_max": [
+    -85.69,
+    321.93,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-16",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    85.69,
+    316.33,
+    -2.8
+   ],
+   "bounds_max": [
+    91.29,
+    321.93,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-17",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    141.17,
+    182.19,
+    -2.8
+   ],
+   "bounds_max": [
+    146.77,
+    187.79,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-18",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -146.77,
+    182.21,
+    -2.8
+   ],
+   "bounds_max": [
+    -141.17,
+    187.81,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-19",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    127.07,
+    472.13,
+    -2.8
+   ],
+   "bounds_max": [
+    132.67,
+    477.73,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-20",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -132.66,
+    472.12,
+    -2.8
+   ],
+   "bounds_max": [
+    -127.06,
+    477.72,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-21",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    139.24,
+    252.49,
+    -2.8
+   ],
+   "bounds_max": [
+    144.84,
+    258.09,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-22",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -144.84,
+    252.5,
+    -2.8
+   ],
+   "bounds_max": [
+    -139.24,
+    258.1,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-23",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    95.14,
+    418.56,
+    -2.8
+   ],
+   "bounds_max": [
+    100.74,
+    424.16,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-24",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -100.74,
+    418.58,
+    -2.8
+   ],
+   "bounds_max": [
+    -95.14,
+    424.18,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-25",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    73.96,
+    452.33,
+    -2.8
+   ],
+   "bounds_max": [
+    79.56,
+    457.93,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-26",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -79.57,
+    452.28,
+    -2.8
+   ],
+   "bounds_max": [
+    -73.97,
+    457.88,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-27",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    143.59,
+    136.16,
+    -2.8
+   ],
+   "bounds_max": [
+    149.19,
+    141.76,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-28",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -149.19,
+    136.16,
+    -2.8
+   ],
+   "bounds_max": [
+    -143.59,
+    141.76,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-29",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    159.28,
+    203.24,
+    -2.8
+   ],
+   "bounds_max": [
+    164.88,
+    208.84,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-30",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -164.88,
+    203.22,
+    -2.8
+   ],
+   "bounds_max": [
+    -159.28,
+    208.82,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-31",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    37.02,
+    107.91,
+    -2.8
+   ],
+   "bounds_max": [
+    42.62,
+    113.51,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-32",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -42.61,
+    107.87,
+    -2.8
+   ],
+   "bounds_max": [
+    -37.01,
+    113.47,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-33",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    171.27,
+    241.95,
+    -2.8
+   ],
+   "bounds_max": [
+    176.87,
+    247.55,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-34",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -176.87,
+    241.95,
+    -2.8
+   ],
+   "bounds_max": [
+    -171.27,
+    247.55,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-35",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    4.96,
+    433.09,
+    -2.8
+   ],
+   "bounds_max": [
+    10.56,
+    438.69,
+    2.8
+   ]
+  },
+  {
+   "name": "melt-blob-36",
+   "kind": "lime",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 320,
+   "volume_mm3": 88.84,
+   "bounds_min": [
+    -10.56,
+    433.09,
+    -2.8
+   ],
+   "bounds_max": [
+    -4.96,
+    438.69,
+    2.8
+   ]
+  }
+ ],
+ "guard": {
+  "bgap_ok": true,
+  "width_mm": 405.0,
+  "width_ok": true,
+  "thickness_mm": 12.0,
+  "hole_count_built": 36,
+  "hardware_seats": 2,
+  "hole_count_ok": false,
+  "hole_total": 38,
+  "seats_info": [
+   {
+    "part": "waist-box-l",
+    "kind": "mask_fill",
+    "centroid_mm": [
+     -175.4,
+     170.6
+    ],
+    "filled_area_mm2": 0.0
+   },
+   {
+    "part": "waist-box-r",
+    "kind": "mask_fill",
+    "centroid_mm": [
+     172.1,
+     170.6
+    ],
+    "filled_area_mm2": 0.0
+   }
+  ],
+  "hardware_parts": 5,
+  "hardware_bodies": 10,
+  "hardware_parts_ok": true,
+  "bezel_width_mm": 1.2,
+  "bezel_colour": "#2E2E31",
+  "bezel_count": 2,
+  "bezel_ok": true,
+  "lime_ring_visible_ok": true,
+  "hardware_moved_from_measured_mm": {
+   "chest-disc-l": 0.0,
+   "chest-disc-r": 0.0,
+   "centre-module": 0.0,
+   "waist-box-l": 0.0,
+   "waist-box-r": 0.0
+  },
+  "hardware_moved_ok": true,
+  "lime_ring_proud_mm": 1.5,
+  "leaf_proud_mm": 1.0,
+  "lime_visible_guard": true,
+  "drip_ball_count": 12,
+  "drip_ball_r_mm": 5.0,
+  "drip_ball_ok": true,
+  "drip_core_count": 12,
+  "drip_core_r_mm": 2.2,
+  "drip_core_ok": true,
+  "gel_material": {
+   "base_hex": "#6FA82A",
+   "transmission": 0.82,
+   "roughness": 0.12,
+   "ior": 1.45,
+   "clearcoat": 1.0,
+   "clearcoat_roughness": 0.06,
+   "sss_strength": 0.4,
+   "sss_hex": "#96C85A"
+  },
+  "part_embed_mm": 0.05,
+  "hardware_gaps_mm": {
+   "chest-disc-l-bezel": 0.0,
+   "chest-disc-l": 0.0,
+   "chest-disc-r-bezel": 0.0,
+   "chest-disc-r": 0.0,
+   "centre-module": 0.0,
+   "leaf-mark": 0.0,
+   "waist-box-l": 0.0,
+   "waist-box-r": 0.0
+  },
+  "gaps_ok": true,
+  "all_bodies_watertight": true,
+  "bodies": 74,
+  "nonmanifold_total": 0,
+  "top_smoothing_mm": 2.5,
+  "top_jag_mean_deg_raw": 5.62,
+  "top_jag_mean_deg_new": 2.56,
+  "height_mm": 522.57,
+  "height_ok": false,
+  "thickness_strand_centre_mm": 12.0,
+  "thickness_ok": true,
+  "gel_edge_dev_max_mm": 0.978,
+  "gel_edge_dev_mean_mm": 0.108,
+  "gel_edge_ok": true,
+  "spike_corners": 0,
+  "min_convex_corner_r_mm": 2.68,
+  "no_spikes_ok": true,
+  "photo_strand_width_mm": 19.6,
+  "photo_hole_edge_thickness_mm": 8.5,
+  "strand_width_mm": 19.6,
+  "strand_width_meas_mm": 0.0,
+  "strand_width_ok": true,
+  "edge_thickness_mm": 4.0,
+  "edge_thickness_ok": true,
+  "melt_blobs": 36,
+  "smooth_normals": true,
+  "no_stair_steps_ok": true,
+  "hole_count_report": 36,
+  "max_part_proud_mm": 3.5,
+  "hardware_recess_mm": 0.5,
+  "part_thickness_mm": {
+   "chest_disc_face": 3.4,
+   "chest_disc_ring": 3.9,
+   "chest_disc_bezel": 4.0,
+   "centre_module": 4.0,
+   "waist_box": 4.0
+  },
+  "hem_drop_count": 10,
+  "hem_long_mm": 77.6,
+  "hem_short_mm": 21.6,
+  "hem_spikes_ok": true,
+  "hardware_flush_ok": true,
+  "hole_net_unchanged_v136": true,
+  "body_height_mm": 77.81,
+  "pass": true
+ },
+ "pictures": {
+  "front": "V137-front.png",
+  "three_quarter": "V137-three-quarter.png",
+  "side": "V137-side.png",
+  "front_vs_reference": "V137-front-vs-reference.png",
+  "zooms": {
+   "chest-disc-l": "V137-zoom-chest-disc-l.png",
+   "chest-disc-r": "V137-zoom-chest-disc-r.png",
+   "centre-module": "V137-zoom-centre-module.png",
+   "waist-box-l": "V137-zoom-waist-box-l.png",
+   "waist-box-r": "V137-zoom-waist-box-r.png",
+   "strands_hole": "V137-zoom-strands.png",
+   "hem_drips": "V137-zoom-hem-drips.png",
+   "side_chest_disc": "V137-zoom-side-chest-disc.png"
+  },
+  "overlay": "V137-overlay.png"
+ },
+ "seconds": 76.1
+}

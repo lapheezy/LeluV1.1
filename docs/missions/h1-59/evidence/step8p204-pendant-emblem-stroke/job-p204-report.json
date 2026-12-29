@@ -1,0 +1,1659 @@
+{
+ "job": "P204 pendant emblem built from committed P202 path: breaks closed at axis and junctions, 0.564 mm strokes, current thickness, black glossy glass with inner lens rim and cyan-violet soft glow",
+ "job_id": "P204",
+ "clock_start": "2026-12-21T17:16:46Z",
+ "reference": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+ "scale_mm_per_px": 0.019646,
+ "origin_px": {
+  "x_c": 935.0,
+  "y_tip": 3067.0
+ },
+ "path_source": "docs/missions/h1-59/evidence/step8p202-pendant-emblem-path/P202-path.json",
+ "spec": {
+  "emblem": {
+   "source": "P202 accepted path centreline, one constant 0.564 mm stroke, flat caps",
+   "stroke_width_mm": 0.564,
+   "bounds_mm": [
+    -5.794,
+    9.32,
+    5.789,
+    22.783
+   ],
+   "holes": 7
+  },
+  "glass": {
+   "base_rgb": [
+    4,
+    6,
+    11
+   ],
+   "inner_lens_rim_offset_mm": 1.25
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-frame",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.000642813308,
+   "shells": 1,
+   "faces": 321680,
+   "volume_mm3": -491.26,
+   "bounds_min": [
+    -9.525,
+    0.0,
+    -3.65
+   ],
+   "bounds_max": [
+    9.525,
+    30.75,
+    3.95
+   ]
+  },
+  {
+   "name": "part-black-inset",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.001097507072,
+   "shells": 1,
+   "faces": 247064,
+   "volume_mm3": -1917.66,
+   "bounds_min": [
+    -7.976,
+    1.737,
+    -3.65
+   ],
+   "bounds_max": [
+    7.976,
+    28.81,
+    4.5
+   ]
+  },
+  {
+   "name": "part-back-plate",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.000576857343,
+   "shells": 1,
+   "faces": 23284,
+   "volume_mm3": -312.99,
+   "bounds_min": [
+    -7.976,
+    1.737,
+    -4.75
+   ],
+   "bounds_max": [
+    7.976,
+    28.81,
+    -3.65
+   ]
+  },
+  {
+   "name": "part-bail",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 1.281643e-06,
+   "shells": 1,
+   "faces": 2016,
+   "volume_mm3": 14.26,
+   "bounds_min": [
+    -1.299,
+    33.5,
+    3.017
+   ],
+   "bounds_max": [
+    1.599,
+    38.8,
+    5.783
+   ]
+  },
+  {
+   "name": "part-jumper-ring",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.010759608482,
+   "shells": 1,
+   "faces": 2048,
+   "volume_mm3": 5.61,
+   "bounds_min": [
+    -2.2,
+    30.35,
+    4.0
+   ],
+   "bounds_max": [
+    2.2,
+    34.75,
+    4.8
+   ]
+  },
+  {
+   "name": "part-emblem",
+   "kind": "emblem",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 2.6631868e-05,
+   "shells": 1,
+   "faces": 2588,
+   "volume_mm3": 60.56,
+   "bounds_min": [
+    -5.794,
+    9.32,
+    3.2
+   ],
+   "bounds_max": [
+    5.789,
+    22.783,
+    4.75
+   ]
+  },
+  {
+   "name": "part-eeg-strip",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.001771410406,
+   "shells": 1,
+   "faces": 23084,
+   "volume_mm3": -31.19,
+   "bounds_min": [
+    -11.0,
+    10.308,
+    -0.55
+   ],
+   "bounds_max": [
+    -5.835,
+    21.326,
+    0.55
+   ]
+  },
+  {
+   "name": "part-module",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.001649965859,
+   "shells": 1,
+   "faces": 14452,
+   "volume_mm3": -11.61,
+   "bounds_min": [
+    9.119,
+    9.457,
+    2.0
+   ],
+   "bounds_max": [
+    10.949,
+    14.32,
+    4.045
+   ]
+  },
+  {
+   "name": "part-chain-01",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941749164,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -2.835,
+    36.048,
+    4.05
+   ],
+   "bounds_max": [
+    0.535,
+    38.852,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-02",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941611019,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -2.964,
+    38.626,
+    4.05
+   ],
+   "bounds_max": [
+    -0.231,
+    42.013,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-03",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494186667,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -2.524,
+    40.615,
+    3.1
+   ],
+   "bounds_max": [
+    -1.365,
+    43.963,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-04",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941952575,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -3.658,
+    42.565,
+    4.05
+   ],
+   "bounds_max": [
+    -0.926,
+    45.953,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-05",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494186667,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -3.218,
+    44.554,
+    3.1
+   ],
+   "bounds_max": [
+    -2.06,
+    47.903,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-06",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941610581,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -4.353,
+    46.504,
+    4.05
+   ],
+   "bounds_max": [
+    -1.62,
+    49.892,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-07",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941845241,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -3.913,
+    48.494,
+    3.1
+   ],
+   "bounds_max": [
+    -2.755,
+    51.842,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-08",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941954472,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -5.047,
+    50.444,
+    4.05
+   ],
+   "bounds_max": [
+    -2.315,
+    53.831,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-09",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494185137,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -4.607,
+    52.433,
+    3.1
+   ],
+   "bounds_max": [
+    -3.449,
+    55.781,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-10",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941955918,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -5.742,
+    54.383,
+    4.05
+   ],
+   "bounds_max": [
+    -3.009,
+    57.77,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-11",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941847336,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -5.302,
+    56.372,
+    3.1
+   ],
+   "bounds_max": [
+    -4.144,
+    59.72,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-12",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941609135,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -6.437,
+    58.322,
+    4.05
+   ],
+   "bounds_max": [
+    -3.704,
+    61.709,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-13",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941860357,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -5.997,
+    60.311,
+    3.1
+   ],
+   "bounds_max": [
+    -4.838,
+    63.66,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-14",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494161937,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -7.131,
+    62.261,
+    4.05
+   ],
+   "bounds_max": [
+    -4.399,
+    65.649,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-15",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941847336,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -6.691,
+    64.25,
+    3.1
+   ],
+   "bounds_max": [
+    -5.533,
+    67.599,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-16",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941613278,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -7.826,
+    66.201,
+    4.05
+   ],
+   "bounds_max": [
+    -5.093,
+    69.588,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-17",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941842047,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -7.386,
+    68.19,
+    3.1
+   ],
+   "bounds_max": [
+    -6.228,
+    71.538,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-18",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494161937,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -8.52,
+    70.14,
+    4.05
+   ],
+   "bounds_max": [
+    -5.788,
+    73.527,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-19",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941847336,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -8.08,
+    72.129,
+    3.1
+   ],
+   "bounds_max": [
+    -6.922,
+    75.477,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-20",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941611083,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -9.215,
+    74.079,
+    4.05
+   ],
+   "bounds_max": [
+    -6.482,
+    77.466,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-21",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941859592,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -8.775,
+    76.068,
+    3.1
+   ],
+   "bounds_max": [
+    -7.617,
+    79.416,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-22",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004942298558,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -9.909,
+    78.018,
+    4.05
+   ],
+   "bounds_max": [
+    -7.177,
+    81.406,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-23",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941837545,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -9.47,
+    80.007,
+    3.1
+   ],
+   "bounds_max": [
+    -8.311,
+    83.356,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-24",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941604684,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -10.604,
+    81.957,
+    4.05
+   ],
+   "bounds_max": [
+    -7.872,
+    85.345,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-25",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941862798,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -10.164,
+    83.947,
+    3.1
+   ],
+   "bounds_max": [
+    -9.006,
+    87.295,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-26",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.0049415989,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -11.299,
+    85.897,
+    4.05
+   ],
+   "bounds_max": [
+    -8.566,
+    89.284,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-27",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941883169,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -10.859,
+    87.886,
+    3.1
+   ],
+   "bounds_max": [
+    -9.701,
+    91.234,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-28",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494161937,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -11.993,
+    89.836,
+    4.05
+   ],
+   "bounds_max": [
+    -9.261,
+    93.223,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-29",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941859592,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -11.553,
+    91.825,
+    3.1
+   ],
+   "bounds_max": [
+    -10.395,
+    95.173,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-30",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494161937,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -12.688,
+    93.775,
+    4.05
+   ],
+   "bounds_max": [
+    -9.955,
+    97.163,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-31",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941837545,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -12.248,
+    95.764,
+    3.1
+   ],
+   "bounds_max": [
+    -11.09,
+    99.113,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-32",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941841653,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    -0.535,
+    36.048,
+    4.05
+   ],
+   "bounds_max": [
+    2.835,
+    38.852,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-33",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941773172,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    0.228,
+    38.626,
+    4.05
+   ],
+   "bounds_max": [
+    2.967,
+    42.013,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-34",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941851944,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    1.365,
+    40.615,
+    3.1
+   ],
+   "bounds_max": [
+    2.524,
+    43.963,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-35",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494178582,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    0.923,
+    42.565,
+    4.05
+   ],
+   "bounds_max": [
+    3.661,
+    45.953,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-36",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941859967,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    2.06,
+    44.554,
+    3.1
+   ],
+   "bounds_max": [
+    3.218,
+    47.903,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-37",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941773172,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    1.617,
+    46.504,
+    4.05
+   ],
+   "bounds_max": [
+    4.356,
+    49.892,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-38",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941851944,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    2.755,
+    48.494,
+    3.1
+   ],
+   "bounds_max": [
+    3.913,
+    51.842,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-39",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494178582,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    2.312,
+    50.444,
+    4.05
+   ],
+   "bounds_max": [
+    5.05,
+    53.831,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-40",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941851944,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    3.449,
+    52.433,
+    3.1
+   ],
+   "bounds_max": [
+    4.607,
+    55.781,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-41",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494178582,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    3.006,
+    54.383,
+    4.05
+   ],
+   "bounds_max": [
+    5.745,
+    57.77,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-42",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941843469,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    4.144,
+    56.372,
+    3.1
+   ],
+   "bounds_max": [
+    5.302,
+    59.72,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-43",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941773172,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    3.701,
+    58.322,
+    4.05
+   ],
+   "bounds_max": [
+    6.44,
+    61.709,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-44",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941866281,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    4.838,
+    60.311,
+    3.1
+   ],
+   "bounds_max": [
+    5.997,
+    63.66,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-45",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494178582,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    4.396,
+    62.261,
+    4.05
+   ],
+   "bounds_max": [
+    7.134,
+    65.649,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-46",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941843469,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    5.533,
+    64.25,
+    3.1
+   ],
+   "bounds_max": [
+    6.691,
+    67.599,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-47",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941469226,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    5.09,
+    66.201,
+    4.05
+   ],
+   "bounds_max": [
+    7.829,
+    69.588,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-48",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941866281,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    6.228,
+    68.19,
+    3.1
+   ],
+   "bounds_max": [
+    7.386,
+    71.538,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-49",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941469226,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    5.785,
+    70.14,
+    4.05
+   ],
+   "bounds_max": [
+    8.523,
+    73.527,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-50",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941843469,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    6.922,
+    72.129,
+    3.1
+   ],
+   "bounds_max": [
+    8.08,
+    75.477,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-51",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494148671,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    6.479,
+    74.079,
+    4.05
+   ],
+   "bounds_max": [
+    9.218,
+    77.466,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-52",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941843469,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    7.617,
+    76.068,
+    3.1
+   ],
+   "bounds_max": [
+    8.775,
+    79.416,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-53",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004942094603,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    7.174,
+    78.018,
+    4.05
+   ],
+   "bounds_max": [
+    9.912,
+    81.406,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-54",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941866295,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    8.311,
+    80.007,
+    3.1
+   ],
+   "bounds_max": [
+    9.47,
+    83.356,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-55",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941451743,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    7.869,
+    81.957,
+    4.05
+   ],
+   "bounds_max": [
+    10.607,
+    85.345,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-56",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941841781,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    9.006,
+    83.947,
+    3.1
+   ],
+   "bounds_max": [
+    10.164,
+    87.295,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-57",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941451743,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    8.563,
+    85.897,
+    4.05
+   ],
+   "bounds_max": [
+    11.302,
+    89.284,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-58",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494184985,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    9.701,
+    87.886,
+    3.1
+   ],
+   "bounds_max": [
+    10.859,
+    91.234,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-59",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.00494148671,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    9.258,
+    89.836,
+    4.05
+   ],
+   "bounds_max": [
+    11.996,
+    93.223,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-60",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941830842,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    10.395,
+    91.825,
+    3.1
+   ],
+   "bounds_max": [
+    11.553,
+    95.173,
+    5.7
+   ]
+  },
+  {
+   "name": "part-chain-61",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004942119901,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    9.952,
+    93.775,
+    4.05
+   ],
+   "bounds_max": [
+    12.691,
+    97.163,
+    4.75
+   ]
+  },
+  {
+   "name": "part-chain-62",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "min_face_area_mm2": 0.004941866295,
+   "shells": 1,
+   "faces": 960,
+   "volume_mm3": 2.77,
+   "bounds_min": [
+    11.09,
+    95.764,
+    3.1
+   ],
+   "bounds_max": [
+    12.248,
+    99.113,
+    5.7
+   ]
+  }
+ ],
+ "overall_bounds": {
+  "min": [
+   -12.688,
+   0.0,
+   -4.75
+  ],
+  "max": [
+   12.691,
+   99.113,
+   5.783
+  ]
+ },
+ "checks": {
+  "pass": false,
+  "all_watertight": true,
+  "bodies": 70,
+  "open_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_sliver_faces": 0,
+  "render_vs_photo_IoU": 0.7478,
+  "render_vs_photo_max_boundary_px": 24.17,
+  "iou_limit": 0.9,
+  "boundary_limit_px": 6.0,
+  "vertical_line_max_gap_mm": 1.575,
+  "vertical_line_limit_mm": 0.05,
+  "stroke_width_built_mm": 0.5635,
+  "stroke_width_min_mm": 0.4935,
+  "stroke_width_max_mm": 0.8378,
+  "stroke_width_photo_mm": 0.564,
+  "stroke_width_tol_mm": 0.02,
+  "stroke_width_ok": false,
+  "end_caps_not_flat": 7,
+  "end_caps_flat_ok": false,
+  "mirror_symmetry_max_dev_mm": 0.18694,
+  "mirror_symmetry_symdiff_area_mm2": 0.748226,
+  "mirror_limit_mm": 0.02,
+  "emblem_bounds_mm": [
+   -5.794,
+   9.32,
+   5.789,
+   22.783
+  ],
+  "emblem_area_mm2": 44.043,
+  "emblem_holes": 7,
+  "emblem_margin_mm": 2.179,
+  "emblem_inside_glass": true,
+  "glass_sample_rgb": [
+   13,
+   20,
+   33
+  ],
+  "glass_luminance": 19.5,
+  "glass_is_near_black": true,
+  "inner_lens_rim_from_glass_edge_mm": 1.25,
+  "slotted_screws_present": false,
+  "bail_width_mm": 2.898,
+  "bail_height_mm": 5.3,
+  "bail_top_y_mm": 38.8,
+  "ring_od_mm": 4.4,
+  "ring_top_y_mm": 34.75,
+  "ring_bottom_y_mm": 30.35,
+  "ring_through_bail_slot_ok": true,
+  "lug_width_mm": 1.83,
+  "lug_height_mm": 4.863,
+  "lug_outer_x_mm": 10.949,
+  "lug_proud_z_mm": 4.045
+ },
+ "clock": {
+  "elapsed_s": 97.1,
+  "step_seconds": {
+   "front_1x": 61.4,
+   "emblem_zoom": 23.6
+  },
+  "slowest_step": "front_1x",
+  "slowest_seconds": 61.4,
+  "limit_minutes": 5
+ },
+ "pictures": {
+  "front_20px_per_mm": "docs/missions/h1-59/evidence/step8p204-pendant-emblem-stroke/P204-front.png",
+  "emblem_zoom": "docs/missions/h1-59/evidence/step8p204-pendant-emblem-stroke/P204-emblem-zoom.png",
+  "emblem_photo_vs_render": "docs/missions/h1-59/evidence/step8p204-pendant-emblem-stroke/P204-emblem-photo-vs-render.png",
+  "mask_comparison": "docs/missions/h1-59/evidence/step8p204-pendant-emblem-stroke/P204-mask-comparison.png"
+ },
+ "seconds": 97.1
+}

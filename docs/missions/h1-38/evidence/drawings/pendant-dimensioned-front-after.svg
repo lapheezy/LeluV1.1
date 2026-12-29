@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-label="LÉLU EEG Sensor Pendant — dimensioned elevation">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1180" height="800" fill="#0a0b0d"/>
+  <rect width="1180" height="800" fill="url(#grid)"/>
+  <text x="34" y="48" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="20" letter-spacing="2.2">LÉLU EEG SENSOR PENDANT — DIMENSIONED ELEVATION</text>
+  <text x="34" y="72" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.1">Teardrop path drawn from section 2: dome, tangent sides, radiused point. Every dimension line ends on a feature of that path.</text>
+  <line x1="34" y1="88" x2="1146" y2="88" stroke="rgba(232,228,220,0.16)"/>
+  <path d="M 377.5 206 L 377.5 166 Q 377.5 148 420 148 Q 462.5 148 462.5 166 L 462.5 206" fill="none" stroke="#f0b98a" stroke-width="2.2"/>
+  <polygon points="541.63,353.85 542.92,347.72 543.9,341.53 544.57,335.31 544.93,329.06 544.98,322.8 544.71,316.54 544.13,310.3 543.24,304.11 542.04,297.96 540.53,291.88 538.72,285.89 536.62,279.99 534.21,274.21 531.53,268.55 528.56,263.04 525.32,257.68 521.82,252.49 518.06,247.48 514.05,242.66 509.81,238.06 505.34,233.67 500.66,229.51 495.78,225.59 490.71,221.92 485.46,218.51 480.04,215.36 474.47,212.49 468.77,209.91 462.95,207.61 457.01,205.61 450.99,203.9 444.88,202.5 438.72,201.41 432.5,200.63 426.26,200.16 420,200 413.74,200.16 407.5,200.63 401.28,201.41 395.12,202.5 389.01,203.9 382.99,205.61 377.05,207.61 371.23,209.91 365.53,212.49 359.96,215.36 354.54,218.51 349.29,221.92 344.22,225.59 339.34,229.51 334.66,233.67 330.19,238.06 325.95,242.66 321.94,247.48 318.18,252.49 314.68,257.68 311.44,263.04 308.47,268.55 305.79,274.21 303.38,279.99 301.28,285.89 299.47,291.88 297.96,297.96 296.76,304.11 295.87,310.3 295.29,316.54 295.02,322.8 295.07,329.06 295.43,335.31 296.1,341.53 297.08,347.72 298.37,353.85 342.16,538.46 342.9,541.34 343.75,544.19 344.7,547.01 345.75,549.79 346.91,552.53 348.17,555.22 349.53,557.86 350.98,560.46 352.53,562.99 354.18,565.47 355.91,567.88 357.74,570.23 359.65,572.51 361.64,574.72 363.71,576.85 365.86,578.9 368.09,580.87 370.39,582.76 372.75,584.56 375.18,586.27 377.68,587.89 380.23,589.41 382.83,590.84 385.49,592.18 388.2,593.41 390.95,594.54 393.74,595.57 396.56,596.49 399.42,597.31 402.31,598.02 405.22,598.62 408.15,599.12 411.1,599.5 414.06,599.78 417.03,599.94 420,600 422.97,599.94 425.94,599.78 428.9,599.5 431.85,599.12 434.78,598.62 437.69,598.02 440.58,597.31 443.44,596.49 446.26,595.57 449.05,594.54 451.8,593.41 454.51,592.18 457.17,590.84 459.77,589.41 462.32,587.89 464.82,586.27 467.25,584.56 469.61,582.76 471.91,580.87 474.14,578.9 476.29,576.85 478.36,574.72 480.35,572.51 482.26,570.23 484.09,567.88 485.82,565.47 487.47,562.99 489.02,560.46 490.47,557.86 491.83,555.22 493.09,552.53 494.25,549.79 495.3,547.01 496.25,544.19 497.1,541.34 497.84,538.46" fill="rgba(240,185,138,0.05)" stroke="#f0b98a" stroke-width="2.4"/>
+  <polygon points="420,201.03 395.32,206.8 381.35,212.58 370.8,218.35 362.18,224.13 354.87,229.9 348.56,235.68 343.02,241.45 338.14,247.23 333.82,253 329.98,258.78 326.59,264.55 323.59,270.33 320.96,276.1 318.67,281.88 316.71,287.65 315.05,293.43 313.69,299.2 312.61,304.98 311.81,310.75 311.29,316.53 311.03,322.3 308.26,328.08 309.63,333.85 311,339.63 312.37,345.4 313.74,351.18 315.11,356.95 316.48,362.73 317.85,368.5 319.22,374.28 320.59,380.05 321.96,385.83 323.33,391.6 324.7,397.38 326.07,403.15 327.44,408.93 328.81,414.7 330.18,420.48 331.55,426.25 332.92,432.03 507.08,432.03 508.45,426.25 509.82,420.48 511.19,414.7 512.56,408.93 513.93,403.15 515.3,397.38 516.67,391.6 518.04,385.83 519.41,380.05 520.78,374.28 522.15,368.5 523.52,362.73 524.89,356.95 526.26,351.18 527.63,345.4 529,339.63 530.37,333.85 531.74,328.08 528.97,322.3 528.71,316.53 528.19,310.75 527.39,304.98 526.31,299.2 524.95,293.43 523.29,287.65 521.33,281.88 519.04,276.1 516.41,270.33 513.41,264.55 510.02,258.78 506.18,253 501.86,247.23 496.98,241.45 491.44,235.68 485.13,229.9 477.82,224.13 469.2,218.35 458.65,212.58 444.68,206.8 420,201.03" fill="rgba(125,211,252,0.06)" stroke="rgba(125,211,252,0.75)" stroke-width="1.5"/>
+  <text x="420" y="260" text-anchor="middle" fill="rgba(232,228,220,0.5)" font-family="ui-monospace, monospace" font-size="11">INSET PANE</text>
+  <polyline points="544.91,340 542.92,348.4 540.93,356.8 538.93,365.2 536.94,373.6 534.95,382 532.96,390.4 530.96,398.8 528.97,407.2 526.98,415.6 524.99,424 523,432.4 521,440.8 519.01,449.2 517.02,457.6 515.03,466 513.03,474.4 511.04,482.8 509.05,491.2 507.06,499.6 505.07,508" fill="none" stroke="#f0b98a" stroke-width="7" stroke-opacity="0.35"/>
+  <polyline points="530.68,400 529.35,405.6 528.02,411.2 526.7,416.8 525.37,422.4 524.04,428 522.71,433.6 521.38,439.2 520.05,444.8 518.73,450.4 517.4,456 516.07,461.6 514.74,467.2 513.41,472.8 512.09,478.4 510.76,484 509.43,489.6 508.1,495.2 506.77,500.8 505.44,506.4 504.12,512" fill="none" stroke="#f0b98a" stroke-width="7" stroke-opacity="0.35"/>
+  <line x1="420" y1="200" x2="139" y2="200" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="420" y1="600" x2="139" y2="600" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="145" y1="200" x2="145" y2="600" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="135" y="400" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11" transform="rotate(-90 135 400)">HEIGHT 40 mm</text>
+  <line x1="545" y1="325" x2="545" y2="660" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="295" y1="325" x2="295" y2="660" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="295" y1="652" x2="545" y2="652" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="420" y="672" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11">WIDTH 25 mm</text>
+  <line x1="377.5" y1="148" x2="377.5" y2="130" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="462.5" y1="148" x2="462.5" y2="130" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="377.5" y1="136" x2="462.5" y2="136" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="420" y="128" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11">BAIL 8.5 mm</text>
+  <line x1="529" y1="201.03" x2="579" y2="201.03" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="529" y1="432.03" x2="579" y2="432.03" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="563" y1="201.03" x2="563" y2="432.03" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="575" y="316.53" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11" transform="rotate(-90 575 316.53)">WINDOW 23.1 mm</text>
+  <line x1="311" y1="325" x2="529" y2="325" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="420" y="317" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11">WAIST 21.8 mm</text>
+  <line x1="333" y1="432.03" x2="507" y2="432.03" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="323" y="422.03" text-anchor="end" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11">LOWER 17.4 mm</text>
+  <line x1="544.91" y1="340" x2="213" y2="340" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="505.07" y1="508" x2="213" y2="508" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="221" y1="340" x2="221" y2="508" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="213" y="424" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11" transform="rotate(-90 213 424)">SENSOR PAD PN-24 16.8 mm</text>
+  <line x1="530.68" y1="400" x2="627" y2="400" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="504.12" y1="512" x2="627" y2="512" stroke="rgba(232,228,220,0.28)" stroke-width="0.9" stroke-dasharray="4 4"/>
+  <line x1="619" y1="400" x2="619" y2="512" stroke="#f0b98a" stroke-width="1.1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="641" y="456" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11" transform="rotate(-90 641 456)">MODULE PN-18 11.2 mm</text>
+  <path d="M 476.57 576.57 L 546 626" fill="none" stroke="#f0b98a" stroke-width="1"/>
+  <text x="550" y="630" text-anchor="start" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11">POINT R8</text>
+  <text x="780" y="176" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="11">DRAWN FEATURES AND THEIR VALUES (SECTION 2)</text>
+  <text x="780" y="202" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">40 mm</text>
+  <text x="780" y="216" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-proposed-height · PROPOSED</text>
+  <text x="780" y="242" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">25 mm</text>
+  <text x="780" y="256" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-proposed-width · PROPOSED</text>
+  <text x="780" y="282" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">R 8 mm</text>
+  <text x="780" y="296" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-point-radius · PROPOSED</text>
+  <text x="780" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">8.5 mm</text>
+  <text x="780" y="336" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-bail-width · PROPOSED</text>
+  <text x="780" y="362" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">23.1 mm</text>
+  <text x="780" y="376" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-window-height · PROPOSED</text>
+  <text x="780" y="402" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">21.8 mm at the waist</text>
+  <text x="780" y="416" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-window-width · PROPOSED</text>
+  <text x="780" y="442" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">17.4 mm at the band line</text>
+  <text x="780" y="456" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-window-width-low · PROPOSED</text>
+  <text x="780" y="482" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">16.8 mm</text>
+  <text x="780" y="496" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-pad-length · PROPOSED</text>
+  <text x="780" y="522" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="11.5">11.2 mm</text>
+  <text x="780" y="536" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">dim-module-height · PROPOSED</text>
+  <text x="780" y="570" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">Not on this sheet: depth 9.5 mm, wall 1.1 mm,</text>
+  <text x="780" y="586" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">cavity depth unknown until it is measured.</text>
+  <text x="34" y="778" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

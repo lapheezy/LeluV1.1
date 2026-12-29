@@ -1,0 +1,27 @@
+--- a/tests/development-journal.test.ts
++++ b/tests/development-journal.test.ts
+@@ -2,8 +2,23 @@
+ import test from "node:test";
+ import DevelopmentJournal from "../src/core/selfdev/DevelopmentJournal";
+ import { installRuntimePersistence } from "../plugins/runtimePersistence";
+-import { chmodSync, unlinkSync } from "node:fs"; import { tmpdir } from "node:os";
++import { chmodSync, unlinkSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
++let previousInstallation: any;
++let tempFile: string;
+ 
++test.beforeEach(() => {
++  tempFile = join(tmpdir(), `lelu-runtime-${Date.now()}-${Math.random()}.json`);
++  previousInstallation = installRuntimePersistence(tempFile);
++});
++
++test.afterEach(() => {
++  if (previousInstallation?.installed && previousInstallation.file) {
++    installRuntimePersistence(previousInstallation.file);
++  } else {
++    installRuntimePersistence();
++  }
++  try { unlinkSync(tempFile); } catch {}
++});
+ test("durability reports true before any write", () => {
+   // Install a temporary durable runtime persistence provider
+   const tempPath = `${tmpdir()}/lelu-runtime-${Date.now()}.json`;

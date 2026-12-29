@@ -1,0 +1,84 @@
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+chat input visible; starting real turns
+sent at 2026-12-18T20:31:17.901Z: just got back from the beach, feet in the sand and a cold drink in my 
+reply casual-slang: [OpenRouter] fair — that sounds like a proper evening ngl. mine's been quiet, just sorting through some project notes with a drink beside me. how was the water?
+  register=casual humor=none emotion=neutral moves=fair
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:32:11.229Z: URGENT: our checkout page just went down. the browser shows 502 from /
+[console] Failed to load resource: the server responded with a status of 404 ()
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply technical-urgent: [OpenRouter] A 502 from /api/pay means the payment backend is down or failing behind the gateway.  Check the gateway logs for upstream connection errors or timeouts. Verify the payment service process is running and listening on its 
+  register=technical humor=none emotion=steady moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:34:21.359Z: my dog passed away this morning. i keep looking for him by the door.
+reply serious-sad: [OpenRouter] hm. that spot by the door holds his shape still.
+  register=supportive humor=none emotion=warm moves=hm.
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:35:11.312Z: mi abuela cumple 90 años. escríbele una línea en español y luego dime 
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+reply other-language: [offline] I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversa
+  register=casual humor=none emotion=neutral moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:36:23.362Z: tell me a short story you read or heard, not from your own life. somet
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 413 (Payload Too Large)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+reply short-story: [offline] I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversa
+  register=creative humor=none emotion=neutral moves=none
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T20:37:29.534Z: my cat just walked across my keyboard and sent 'hhhhhhhhhh' to my boss
+reply playful-joke: [Groq] hang on. Your boss might read “hhhhhhhhhh” as a mysterious typo or a secret code—either way it’s a conversation starter. A quick, light‑hearted apology that blames the cat’s cameo can defuse any tension and maybe even ea
+  register=playful humor=light emotion=excited moves=hang on
+waiting for the app to start a conversation on its own...
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+self-initiated record: status=delivered conv=f493cd24-1b87-498e-b018-c2a7d4f280b4
+self-initiated text: Lowkey, did the cat’s cameo land you a laugh or a reprimand from the boss?
+self-initiated active: Following up: my cat just walked across my keyboard a… messages=1
+opener check: FAIL — the opener "i'm in offline mode" appears in 2 lines (other-language, short-story); vary the openers
+openers: casual-slang=fair | technical-urgent=a 502 from /api/pay | serious-sad=hm | other-language=i'm in offline mode | short-story=i'm in offline mode | playful-joke=hang on | self-initiated=lowkey
+part25 markdown: PASS — 0 hit(s)
+part25 casualSlang: PASS — clear casual slang present
+part25 storySource: FAIL — does not name the real source of the learned story (a named folktale, book, author or historical account) and does not admit it cannot place where it read it
+part25 storyCloser: PASS — story stops cleanly
+wrote app-run.json; conversations: Following up: my cat just walked across my keyboard a…(1) | my cat just walked across my keyboar(2) | Engineering(3)

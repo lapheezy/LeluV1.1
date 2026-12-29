@@ -25,7 +25,7 @@
 import { arrangeWorkspace, setStage, type StewardHost } from "./layout/stewardActions";
 import { transformConversation } from "./chat/stage/transformActions";
 import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "./GenesisCore";
 import GenesisModuleHost, { type ModuleRenderers } from "./GenesisModuleHost";
@@ -60,6 +60,7 @@ import { ATELIER_OPEN_EVENT } from "../../../core/atelier/AtelierTools";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
 import GenesisCommandPalette from "./GenesisCommandPalette";
+import PreviousWorkRestore from "./PreviousWorkRestore";
 import { genesisTheme } from "./GenesisTheme";
 import GenesisChat from "./GenesisChat";
 import ChatErrorBoundary from "./chat/ChatErrorBoundary";
@@ -111,8 +112,10 @@ const GenesisNotificationsPanel = lazy(() => import("./GenesisNotificationsPanel
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisVisualStudio = lazy(() => import("./GenesisVisualStudio"));
 // Code-split: this panel's chunk loads the first time it is opened.
+const GenesisProvidersPanel = lazy(() => import("./GenesisProvidersPanel"));
 const GenesisEarthCore = lazy(() => import("./GenesisEarthCore"));
-import GenesisCosmosPanel from "./GenesisCosmosPanel";
+const GenesisCosmosPanel = lazy(() => import("./GenesisCosmosPanel"));
+import ZodiacTransitDock from "./cosmos/ZodiacTransitDock";
 import CreativeObjectsDock from "./cosmos/CreativeObjectsDock";
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisIdentityPanel = lazy(() => import("./GenesisIdentityPanel"));
@@ -123,6 +126,8 @@ const VoiceStudioPanel = lazy(() => import("./integration/VoiceStudioPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const InfrastructureMonitorPanel = lazy(() => import("./integration/InfrastructureMonitorPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
+const ObservatoryPanel = lazy(() => import("./society/ObservatoryPanel"));
+const MotionPanel = lazy(() => import("./cosmos/MotionPanel"));
 const SecurityCenterPanel = lazy(() => import("./integration/SecurityCenterPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisEngineeringCommandPanel = lazy(() => import("./GenesisEngineeringCommandPanel"));
@@ -134,6 +139,7 @@ const GenesisEngineeringCommandPanel = lazy(() => import("./GenesisEngineeringCo
  */
 const MODULE_RENDERERS: ModuleRenderers = {
   reasoning: ({ onClose }) => <GenesisReasoningPanel onClose={onClose} />,
+  providers: ({ onClose }) => <GenesisProvidersPanel onClose={onClose} />,
   diagnostics: ({ onClose }) => <GenesisDiagnosticsPanel onClose={onClose} />,
   executive: ({ onClose }) => <GenesisExecutivePanel onClose={onClose} />,
   memory: ({ onClose }) => <GenesisMemoryPanel onClose={onClose} />,
@@ -167,28 +173,40 @@ const MODULE_RENDERERS: ModuleRenderers = {
   "voice-studio": ({ onClose }) => <VoiceStudioPanel onClose={onClose} />,
   "infra-monitor": ({ onClose }) => <InfrastructureMonitorPanel onClose={onClose} />,
   "security-center": ({ onClose }) => <SecurityCenterPanel onClose={onClose} />,
+  observatory: ({ onClose }) => <ObservatoryPanel onClose={onClose} />,
+  motion: ({ onClose }) => <MotionPanel onClose={onClose} />,
   command: ({ onClose }) => <GenesisEngineeringCommandPanel onClose={onClose} />,
 };
 
 /** Every module that can be a window — what LÉLU's interface tools can see and arrange. */
 const MODULE_WINDOW_IDS = Object.keys(MODULE_RENDERERS);
 const moduleLabel = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-import CognitiveLoop from "../../../core/cognition/CognitiveLoop";
-import AvatarPresenceBridge from "../../../core/avatar/AvatarPresenceBridge";
+import { whenBrainLoaded } from "./chat/brainLoader";
 import VisualInterface from "./VisualInterface";
 import useVisual from "../../../core/visual/useVisual";
 import VisualEngine from "../../../core/visual/VisualEngine";
-import CosmosHome from "./home/CosmosHome";
+const CosmosHome = lazy(() => import("./home/CosmosHome"));
+import CoreChat from "./home/CoreChat";
+import CosmosWorkspace from "./home/CosmosWorkspace";
+import { experience as currentExperience, subscribeExperience, setExperience as setExperienceMode } from "../../../core/experience/ExperienceMode";
+import HomeStoreForExperience from "./home/homeStore";
+import PerformanceModeBridge from "./PerformanceModeBridge";
+import CosmosTheme from "../worlds/CosmosTheme";
+import ThemeVars from "../worlds/ThemeVars";
+import "./performance.css";
+import "./home/coreControls";
 import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
 import CosmosObjectsDock from "./cosmos/CosmosObjectsDock";
 const ChatUniverse = lazy(() => import("./chat/universe/ChatUniverse"));
-import { useUniverseOpen } from "./chat/universe/universeOpen";
+import { useUniverseOpen, setUniverseOpen } from "./chat/universe/universeOpen";
+import { useChatWindowMemory } from "./chat/universe/useChatWindowMemory";
+import { OPEN_UNIVERSE_EVENT, stashUniverseDraft } from "./chat/universe/universeEvents";
 import SpatialRevealBridge from "./spatial/SpatialRevealBridge";
 const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow"));
-import { useHomeStore } from "./home/useHomeLive";
+import { useHomeStore } from "./home/useHomeStore";
 import AgentEventBus from "../../../core/agent/AgentEvents";
-import ExplorationController from "./ExplorationController";
 import { useVoice } from "../../../core/voice/useVoice";
+import ExplorationController from "./ExplorationController";
 import GenesisPresenceEngine from "./GenesisPresenceEngine";
 import WorldRegistry, { type DestinationKind } from "./WorldRegistry";
 import CosmosEntityRegistry from "../../../core/cosmos/CosmosEntityRegistry";
@@ -334,8 +352,8 @@ export default function GenesisInterface() {
     switchConversation,
     applyModuleLayout,
   } = useGenesis();
-  const voice = useVoice();
   const surface = useSurface();
+  const voice = useVoice();
 
   /*
    * A screen that changes size re-fits the arrangement.
@@ -468,8 +486,8 @@ export default function GenesisInterface() {
     // The real, currently-rendered panel set — module-hosted panels plus
     // the special-cased full-page surfaces below (chat/self-evolution/
     // cosmos aren't in MODULE_RENDERERS but do have a real mount). This
-    // is intentionally NOT the full GenesisPanel type union — "providers"
-    // and "workspaces" are type values with no renderer at all, so they
+    // is intentionally NOT the full GenesisPanel type union — "workspaces"
+    // is a type value with no renderer at all, so it
     // correctly stay unsupported rather than silently accepted.
     const supportedPanels = [...Object.keys(MODULE_RENDERERS), "chat", "self-evolution", "cosmos", "none"];
     const stewardHost = (): StewardHost => ({
@@ -674,18 +692,32 @@ export default function GenesisInterface() {
 
     presence.start();
 
-    // The avatar follows LIVE cognition from here on: the bridge
-    // subscribes to the thinking/speaking/listening signals AIService
-    // already emits during a real turn. Nothing else drives it, so the
-    // avatar cannot display a state that did not occur.
-    AvatarPresenceBridge.getInstance().start();
+    // The avatar bridge subscribes to AIService's thinking/speaking/listening
+    // signals, so it starts once the brain has loaded on idle after first
+    // paint (it used to pull AIService into the interface chunk). Nothing else
+    // drives it, so the avatar cannot display a state that did not occur.
+    let active = true;
+    let avatarBridge: { start: () => void; stop: () => void } | null = null;
+    const stopWaiting = whenBrainLoaded(() => {
+      void import("../../../core/avatar/AvatarPresenceBridge")
+        .then(({ default: AvatarPresenceBridge }) => {
+          if (!active) return;
+          avatarBridge = AvatarPresenceBridge.getInstance();
+          // Started by its full name: tests/write-cascades.test.ts looks for
+          // this call to prove it is never keyed on a per-render value.
+          AvatarPresenceBridge.getInstance().start();
+        })
+        .catch(() => {});
+    });
 
     // Clean stale cosmos entities periodically
     const cleanupInterval = setInterval(() => cosmosRegistry.cleanStale(), 300_000);
 
     return () => {
+      active = false;
+      stopWaiting();
       presence.stop();
-      AvatarPresenceBridge.getInstance().stop();
+      avatarBridge?.stop();
       clearInterval(cleanupInterval);
     };
   }, []);
@@ -695,13 +727,15 @@ export default function GenesisInterface() {
     presenceRef.current.setSelfExploration(state.selfExplorationEnabled);
   }, [state.selfExplorationEnabled]);
 
-  /* Earth Core hold → voice activation. Opens chat and starts listening. */
+  /*
+   * The dial's voice action. It opens the conversation and toggles the ONE
+   * VoiceEngine — it never navigates to a different scene, because voice is
+   * an overlay on the chat, not a place.
+   */
   function handleCoreHoldVoice() {
-    // Ensure chat panel is open
     if (state.activePanel !== "chat") {
       openPanel("chat");
     }
-    // Toggle voice engine — same pipeline as chat mic button
     voice.engine.toggle();
   }
 
@@ -710,12 +744,25 @@ export default function GenesisInterface() {
      Cognition workspace for the cycle report). */
   useEffect(() => {
     if (state.minimized) {
-      CognitiveLoop.getInstance().stop();
       return;
     }
-    CognitiveLoop.getInstance().start();
+    // The cognitive loop is the brain's background cycle: it loads after the
+    // brain warms on idle (not at first paint), then runs exactly as before.
+    let active = true;
+    let loop: { start: () => void; stop: () => void } | null = null;
+    const stopWaiting = whenBrainLoaded(() => {
+      void import("../../../core/cognition/CognitiveLoop")
+        .then(({ default: CognitiveLoop }) => {
+          if (!active) return;
+          loop = CognitiveLoop.getInstance();
+          loop.start();
+        })
+        .catch(() => {});
+    });
     return () => {
-      CognitiveLoop.getInstance().stop();
+      active = false;
+      stopWaiting();
+      loop?.stop();
       ExplorationController.getInstance().stopAll();
     };
   }, [state.minimized]);
@@ -785,25 +832,88 @@ export default function GenesisInterface() {
   // phone's vertical menu list; every panel is still one tap away in the
   // app library, and ⌘K.
   const homeStore = useHomeStore();
+  /*
+   * One navigation at a time.
+   *
+   * The workspace has the circular Spatial Bar; the immersive Cosmos has
+   * the in-scene spatial navigator (scene travel, portals, camera). Before
+   * this, both toolbars were on screen together, which is exactly the
+   * redundant navigation the interface reconstruction removes. The body
+   * flag lets the in-scene navigator (mounted in another lazy layer) follow
+   * the same owner without importing this component.
+   */
+  useEffect(() => {
+    document.body.dataset.leluImmersive = homeStore.immersive ? "true" : "false";
+    return () => {
+      delete document.body.dataset.leluImmersive;
+    };
+  }, [homeStore.immersive]);
   const [homeSheet, setHomeSheet] = useState<HomeSheet>(null);
   // On a phone, when chat (or a window) owns the screen, Home is not rendered
   // at all — it is not hidden under the conversation.
   const showHome = !state.minimized && state.activePanel === "none" && !sceneIsV2 && !systemEnvironmentActive && !homeStore.immersive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen;
   const universeOpen = useUniverseOpen();
+  useChatWindowMemory();
+  /* The Chat Universe (734 KB) is not mounted until the first open request —
+     it was loading right after first paint even though nothing showed it.
+     The first `lelu-open-universe` event (or any other owner setting open)
+     mounts it; a draft that rides on that first event is held for it. */
+  const [universeMounted, setUniverseMounted] = useState(false);
+  const universeMountedRef = useRef(universeMounted);
+  universeMountedRef.current = universeMounted;
+  useEffect(() => {
+    if (universeOpen) setUniverseMounted(true);
+  }, [universeOpen]);
+  useEffect(() => {
+    const onFirstOpen = (event: Event) => {
+      if (universeMountedRef.current) return;
+      const draft = (event as CustomEvent<{ draft?: string } | null>).detail?.draft;
+      if (typeof draft === "string" && draft.trim()) stashUniverseDraft(draft.slice(0, 2000));
+      setUniverseOpen(true);
+      setUniverseMounted(true);
+    };
+    window.addEventListener(OPEN_UNIVERSE_EVENT, onFirstOpen);
+    return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, onFirstOpen);
+  }, []);
+  const ogExperience = useSyncExternalStore(subscribeExperience, currentExperience, currentExperience) === "og";
   const narrowScreen = typeof window !== "undefined" && window.innerWidth <= 720;
-  const navHidden =
-    state.minimized ||
-    surface.chatOwnsScreen ||
+  /*
+   * THE DIAL IS NEVER UNMOUNTED.
+   *
+   * Navigation used to be withdrawn — first a second floating radial, then
+   * the whole spatial bar — whenever another surface took the screen:
+   * inside the immersive Cosmos, behind a phone window, behind the Universe
+   * drawer. That is exactly how a person ends up trapped in a world with no
+   * way home. The dial now collapses instead: the utility row steps aside
+   * and the one circular launcher stays at the bottom right, clear of the
+   * safe area, in every one of those states.
+   *
+   * A conversation that owns the phone screen keeps the dial too — but in
+   * the reserved slot its own header holds (`data-lelu-nav-slot`), at the top
+   * of the screen, not over the composer, the microphone, the send control or
+   * the keyboard. Same component, same registry, one navigation.
+   */
+  // The Chat Universe and its chat windows cover the bar (z 480 over 260) on EVERY screen size, so while
+  // they are open the dial lives in their header slot there too (measured: on a 1440 px desktop the dial
+  // could not be reached inside a conversation, so there was no way back to the primary Cosmos).
+  /*
+   * THE DIAL'S SLOT IS FOR ONE SURFACE, NOT FOR A CROWDED SCREEN.
+   *
+   * On a phone a conversation (or a window that owns the screen) keeps 44 px in its title bar for the one
+   * dial, so navigation is never painted over the composer. With SEVERAL windows open the slots belong to
+   * different windows stacked or tiled next to each other: the dial was portalled into the top window's
+   * header, where it covered that window's own status and controls (measured on a 390×844 emulated phone:
+   * split, tile and stack all had the dial inside the uppermost window's chrome). Multi-window arrangements
+   * therefore keep the dial in its collapsed corner, below the windows the steward leaves for it.
+   */
+  const openModuleWindows = Object.values(state.modules).filter((m) => m.presentation === "inline" || m.presentation === "expanded").length;
+  const phoneMultiWindow = typeof window !== "undefined" && window.innerWidth < 720 && openModuleWindows > 1;
+  const navSlotMode = universeOpen || (typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
+  // In the Cosmos the dial stays at the bottom centre, under the core chat box (owner: "the dial menu at
+  // the bottom"); the old utility row is gone, so the bar is the dial alone.
+  const dialOnly =
     surface.workspaceOwnsScreen ||
-    // A conversation is open above the Cosmos (the floating Universe mode),
-    // which is nearly the whole screen on a phone: the rail sat ACROSS the
-    // composer and the send button. On a narrow screen it steps aside and
-    // comes back the moment the conversation closes. Desktop keeps it —
-    // there the windows float clear of it.
     (universeOpen && narrowScreen) ||
-    // On a phone an application window is the screen. The bottom nav was
-    // painting over its last controls and composer; the window's own close
-    // and the ⌘K palette remain the way out.
     (state.activePanel !== "none" && typeof window !== "undefined" && window.innerWidth < 720);
 
   /*
@@ -897,11 +1007,36 @@ export default function GenesisInterface() {
           animation: "lelu-environment-enter 0.38s ease",
         }}
       >
+          <PerformanceModeBridge />
+          <ExperienceLanding />
+          {/*
+           * The active theme's palette on <html>, for every window open over the Cosmos. Mounted for the
+           * whole session (unlike the theme's own drawn layer below, which steps aside when a surface owns
+           * the screen), so switching the theme updates the windows already on screen.
+           */}
+          <ThemeVars />
+          {/* The Cosmos's theme (the world engine's active world), behind the landing; none = primary Cosmos. */}
+          {!sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosTheme /> : null}
+          {/* The first screen: the primary Cosmos with one chat box rising from her core. */}
+          {!ogExperience && homeStore.immersive && (state.activePanel === "none" || openModuleIds.length > 0) && !sceneIsV2 && !systemEnvironmentActive ? (
+            <>
+              {/* The chat engine stays mounted while a module owns the screen
+                  or is minimized, so an in-flight turn is never unmounted by
+                  opening a panel. It is hidden, not destroyed. Any window on
+                  screen counts, however it was opened: the box floats above
+                  windows and covered a chat's own composer and the yes/no
+                  she asks for inside it. */}
+              <CoreChat hidden={state.activePanel !== "none" || openModuleWindows > 0 || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
+              {state.activePanel === "none" && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosWorkspace /> : null}
+            </>
+          ) : null}
           {showHome ? (
-            <CosmosHome
-              onOpenLibrary={(group) => setHomeSheet({ kind: "library", group })}
-              onOpenWindows={() => setHomeSheet({ kind: "windows" })}
-            />
+            <Suspense fallback={null}>
+              <CosmosHome
+                onOpenLibrary={(group) => setHomeSheet({ kind: "library", group })}
+                onOpenWindows={() => setHomeSheet({ kind: "windows" })}
+              />
+            </Suspense>
           ) : null}
 
           {/* Live tool activity is rendered by GenesisChat's execution
@@ -1003,15 +1138,19 @@ export default function GenesisInterface() {
           rather than unmounting it: a reply still streaming belongs to the
           mounted chat that sent it, and unmounting mid-turn left the
           reopened chat with no Stop control, no streamed text and a turn
-          queue that no longer knew the turn was running. It unmounts only
-          when the whole interface is minimized. Its own boundary logs a
-          render error and offers to reopen the conversation. */}
-      {state.minimized ? null : (
-        <ChatErrorBoundary onLeave={handleExitChat}>
-          {/* Send engine only — draws nothing. The Chat Universe is the chat. */}
-          <GenesisChat hidden />
-        </ChatErrorBoundary>
-      )}
+          queue that no longer knew the turn was running. Its own boundary logs
+          a render error and offers to reopen the conversation.
+
+          It also stays mounted while the Cosmos is MINIMISED. `state.minimized`
+          hides the scene, not the interface: the core chat box keeps its
+          composer on screen and every composer sends through this engine, the
+          event's only handler. Unmounting it there made every send from a
+          minimised scene vanish with the draft already cleared — measured in
+          H1.23, and now reported to the composer instead of lost. */}
+      <ChatErrorBoundary onLeave={handleExitChat}>
+        {/* Send engine only — draws nothing. The Chat Universe is the chat. */}
+        <GenesisChat hidden />
+      </ChatErrorBoundary>
 
       {/* The Universe is the workspace. Looking at the Cosmos is not the
           workspace: entering it (CosmosObjectsDock) closes the Universe's
@@ -1020,22 +1159,27 @@ export default function GenesisInterface() {
           because its open event is the one way back to the conversation
           from inside the Cosmos (the interfaces' "Talk to LÉLU", Home's
           draft hand-off); unmounting it here dropped that event. */}
-      <Suspense fallback={null}>
-        <ChatUniverse />
-      </Suspense>
+      {universeMounted ? (
+        <Suspense fallback={null}>
+          <ChatUniverse />
+        </Suspense>
+      ) : null}
       {/* A chat-created object is revealed in the live Genesis world: closing
           chat lands on the world framed on it instead of the home dashboard. */}
       <SpatialRevealBridge />
       {/* The door into the Cosmos, and the camera controls once inside. */}
       <CosmosObjectsDock />
       
-      {/* Unmounted (not hidden) while a conversation or window owns the phone screen. */}
-      {navHidden && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) ? null : (
+      {/* THE NAVIGATION: one dial at the bottom centre, collapsed to itself
+          wherever another surface owns the room. Never a second menu, never
+          a horizontal row of destinations. */}
+      {state.minimized ? null : (
         <SpatialNav
           sheet={homeSheet}
           setSheet={setHomeSheet}
+          dialOnly={dialOnly}
+          slotMode={navSlotMode}
           onHoldVoice={handleCoreHoldVoice}
-          hidden={navHidden}
           selfExploration={state.selfExplorationEnabled}
           onToggleSelfExploration={() => setSelfExploration(!state.selfExplorationEnabled)}
         />
@@ -1064,7 +1208,9 @@ export default function GenesisInterface() {
       ) : null}
 
       {state.activePanel === "cosmos" ? (
-        <GenesisCosmosPanel onClose={handleExitChat} />
+        <Suspense fallback={null}>
+          <GenesisCosmosPanel onClose={handleExitChat} />
+        </Suspense>
       ) : null}
 
       {/* The controls for the creations travel with the world, not a panel:
@@ -1073,6 +1219,29 @@ export default function GenesisInterface() {
           it and a thumb press lands on a button. */}
       {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
 
+      {/* The live zodiac readout (rising sign, true positions, natal transits). It shows itself
+          only while the camera is near the zodiac, or when asked for with "lelu-zodiac-open". */}
+      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <ZodiacTransitDock /> : null}
+
+      {/* H1.21E: one grounded offer to resume interrupted work. It renders
+          nothing unless the continuity ledger holds an open item. */}
+      <PreviousWorkRestore />
+
     </div>
   );
+}
+
+/** WP21.4: each experience's landing. Unified opens into the Cosmos; OG opens on the original dashboard Home. */
+function ExperienceLanding() {
+  const mode = useSyncExternalStore(subscribeExperience, currentExperience, currentExperience);
+  useEffect(() => {
+    HomeStoreForExperience.setImmersive(mode !== "og");
+    document.documentElement.dataset.leluExperience = mode;
+  }, [mode]);
+  // In OG, the way back is always one tap away.
+  return mode === "og" ? (
+    <button type="button" className="og-back" data-og-back onClick={() => setExperienceMode("unified")} aria-label="Back to Unified Cosmos Chat">
+      ← Unified Cosmos Chat
+    </button>
+  ) : null;
 }

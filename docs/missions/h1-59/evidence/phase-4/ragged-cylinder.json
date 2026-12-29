@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "worker": "mesh",
+  "operation": "ragged_edge",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 288.67,
+  "result": {
+    "source": {
+      "path": ".lelu-engineering/projects/h1-59-phase2/exports/cylinder.stl",
+      "bytes": 19284,
+      "sha256": "dbdb7bc1449f013e85db87c4c085274f6a19105de1dd2bd1a495dbf8b1fb75ae"
+    },
+    "view": "front",
+    "boundary": "top",
+    "span": [
+      0.15,
+      0.85
+    ],
+    "mm_per_px": 0.5,
+    "columns": 90,
+    "fit_degree": 3,
+    "max_deviation_mm": 0.0,
+    "rms_deviation_mm": 0.0,
+    "reversals": 0,
+    "limits": {
+      "tolerance_mm": 1.0,
+      "max_reversals": 3
+    },
+    "verdict": "PASS",
+    "files": [
+      {
+        "path": ".lelu-engineering/projects/h1-59-phase2/observations/cylinder-top-edge.png",
+        "bytes": 1334,
+        "sha256": "195298660f6669a7b3c9bb212a80f6bc8ba271b66b29a539c5be633731e2ad49"
+      }
+    ]
+  }
+}

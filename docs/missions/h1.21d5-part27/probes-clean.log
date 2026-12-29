@@ -1,0 +1,11 @@
+started 2026-12-19T01:18:20Z
+--- OpenRouter probe (key slot OPENROUTER_API_KEY_7, model nvidia/nemotron-3-ultra-550b-a55b:free, say ok) ---
+
+         
+{"id":"gen-1797643100-HFqsOTIUlxj7wVL1qzoO","object":"chat.completion","created":1797643100,"model":"nvidia/nemotron-3-ultra-550b-a55b:free","provider":"Nvidia","system_fingerprint":null,"service_tier":null,"choices":[{"index":0,"logprobs":null,"finish_reason":"length","native_finish_reason":"length","message":{"role":"assistant","content":null,"refusal":null,"reasoning":"The user wants me to","reasoning_details":[{"type":"reasoning.text","text":"The user wants me to","format":"unknown","index":0}]}}],"usage":{"prompt_tokens":18,"completion_tokens":5,"total_tokens":23,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":5,"image_tokens":0,"audio_tokens":0}}}
+HTTP_STATUS:200
+--- Groq probe (key slot GROQ_API_KEY_1, model openai/gpt-oss-120b, say ok) ---
+{"id":"chatcmpl-171a180d-a2cd-4bab-8081-bad9c844e389","object":"chat.completion","created":1797643103,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning":"The user"},"logprobs":null,"finish_reason":"length"}],"usage":{"queue_time":0.22037826,"prompt_tokens":73,"prompt_time":0.001317108,"completion_tokens":5,"completion_time":0.006929063,"total_tokens":78,"total_time":0.008246171,"completion_tokens_details":{"reasoning_tokens":3}},"usage_breakdown":null,"system_fingerprint":"fp_0be54467ae","x_groq":{"id":"req_01ma5y1trfet9apnjwqgb2kh6k","seed":218411403},"service_tier":"on_demand"}
+
+HTTP_STATUS:200
+finished 2026-12-19T01:18:23Z

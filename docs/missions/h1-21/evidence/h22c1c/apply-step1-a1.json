@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-06T09:06:50.117Z",
+ "principal": {
+  "previousScope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "wasInstalled": true,
+  "revoked": true,
+  "scope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "issuedBy": "owner:h1-21-independent-engineering"
+ },
+ "runId": "internal-mxbm883j-qa6hke",
+ "outcome": {
+  "ok": true,
+  "runId": "internal-mxbm883j-qa6hke",
+  "detail": "Applied 2 file(s) from run internal-mxbm883j-qa6hke and read each one back: plugins/labEngine.ts, tests/labEngineLoad.test.ts. Backups are in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxbm883j-qa6hke.",
+  "applied": [
+   "plugins/labEngine.ts",
+   "tests/labEngineLoad.test.ts"
+  ],
+  "hashes": {
+   "plugins/labEngine.ts": "e453b1f335c93e0911a57637495f42a349bb7c3b4076bee5c671176e71592974",
+   "tests/labEngineLoad.test.ts": "fe44004ae394bb577d2bba23b293930043e7b67e7098ebfe0f11d9032096e459"
+  },
+  "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxbm883j-qa6hke",
+  "rolledBack": false
+ }
+}

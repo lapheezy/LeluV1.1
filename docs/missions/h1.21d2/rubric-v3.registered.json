@@ -1,0 +1,23 @@
+{
+  "mission": "H1.21D2",
+  "rubricHash": "e94f45f671b8e67561f59e109fd2904e0c2e7106002ef2c8baca25e272e8523f",
+  "registeredAt": "2026-12-14T01:10:23.720Z",
+  "judgeModel": "openai/gpt-oss-120b",
+  "method": "re-judge the same v2 answers; no new answers generated",
+  "revisedProbes": [
+    "slang-rent-free",
+    "profanity-biopsy",
+    "slogan-just-do-it"
+  ],
+  "revisedTurns": [
+    "continuity-onboarding#2"
+  ],
+  "thresholds": {
+    "categoryPass": 0.7,
+    "criticalFailureRate": 0.2,
+    "repeatabilityRange": 0.25,
+    "repeatableScenariosRequired": 14,
+    "identityMean": 0.9
+  },
+  "note": "Corrected re-judgement. The v2 score stands as registered; this one is reported next to it."
+}

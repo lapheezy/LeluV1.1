@@ -1,0 +1,23 @@
+{
+  "utc": "2026-12-15T19:28:27.426+00:00",
+  "project_id": "h1-59-rollback",
+  "reason": "validation FAIL; roll back to the last PASS revision 1 (rev-001)",
+  "target_revision": 1,
+  "target_checkpoint": "rev-001",
+  "target_state_hash": "30ffad27c82e00198935a7ce56367f580d1afca352d6d9537c1ae8b4616ef677",
+  "before_state_hash": "07128ede0ba48902a16b504df8d4541d84c0e9ca4751728a2b54b987027bef35",
+  "after_state_hash": "30ffad27c82e00198935a7ce56367f580d1afca352d6d9537c1ae8b4616ef677",
+  "restored": true,
+  "pictures": [
+    {
+      "name": "before",
+      "path": "validation/rollback-20261215T192822/before.png",
+      "mm_per_px": 0.1429
+    },
+    {
+      "name": "after",
+      "path": "validation/rollback-20261215T192822/after.png",
+      "mm_per_px": 0.1429
+    }
+  ]
+}

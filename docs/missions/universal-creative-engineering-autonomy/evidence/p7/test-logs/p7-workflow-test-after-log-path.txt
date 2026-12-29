@@ -1,0 +1,11 @@
+[perf] APP_START @ 1339ms
+✔ one vest workflow runs all 11 stages, saves files that belong to the run, and delivers only after validation (32629.709097ms)
+✔ a failed stage records retries/corrective action, skips the rest, keeps the draft and never claims delivery (1512.544532ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35605.499422

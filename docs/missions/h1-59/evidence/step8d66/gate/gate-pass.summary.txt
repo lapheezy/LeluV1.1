@@ -1,0 +1,68 @@
+D66 EXPORT GATE (D65 ASSEMBLY) PASS EXIT 0: 31 bodies / 30 beads / 30 gaps max 0.000000 mm
+assembly sha256 11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2
+raw saved assembly zero-area 0 / raw edges >2 faces 0
+body checks: 31 bodies, all watertight True, 0 boundary True, 0 non-manifold True, 0 zero-area True
+31 body checks (shell + 30 beads):
+  body 01 shell    faces 639322 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 406271.322 mm3
+  body 02 bead_01  faces 2992 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 3560.736 mm3
+  body 03 bead_02  faces 2040 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 2028.624 mm3
+  body 04 bead_03  faces 1760 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1837.735 mm3
+  body 05 bead_04  faces 1616 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 2044.432 mm3
+  body 06 bead_05  faces 1584 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1790.602 mm3
+  body 07 bead_06  faces 1528 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1799.611 mm3
+  body 08 bead_07  faces 1368 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1719.720 mm3
+  body 09 bead_08  faces 1248 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1473.265 mm3
+  body 10 bead_09  faces 1160 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1401.915 mm3
+  body 11 bead_10  faces 1128 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1231.092 mm3
+  body 12 bead_11  faces 1128 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1418.481 mm3
+  body 13 bead_12  faces 1072 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1260.812 mm3
+  body 14 bead_13  faces 1040 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1334.820 mm3
+  body 15 bead_14  faces 1008 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1533.199 mm3
+  body 16 bead_15  faces 960 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1146.621 mm3
+  body 17 bead_16  faces 904 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1303.188 mm3
+  body 18 bead_17  faces 744 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1093.872 mm3
+  body 19 bead_18  faces 688 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 755.876 mm3
+  body 20 bead_19  faces 640 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 1181.902 mm3
+  body 21 bead_20  faces 632 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 780.525 mm3
+  body 22 bead_21  faces 624 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 696.370 mm3
+  body 23 bead_22  faces 600 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 791.029 mm3
+  body 24 bead_23  faces 592 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 825.380 mm3
+  body 25 bead_24  faces 576 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 706.050 mm3
+  body 26 bead_25  faces 528 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 603.274 mm3
+  body 27 bead_26  faces 488 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 543.187 mm3
+  body 28 bead_27  faces 408 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 522.319 mm3
+  body 29 bead_28  faces 384 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 860.297 mm3
+  body 30 bead_29  faces 352 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 401.925 mm3
+  body 31 bead_30  faces 344 watertight True boundary 0 nonmanifold 0 zero_area 0 volume 339.094 mm3
+30 gaps (loop vertex to shell vertex max distance):
+  F01 front 0.000000 mm
+  F02 front 0.000000 mm
+  F03 front 0.000000 mm
+  F04 front 0.000000 mm
+  F05 front 0.000000 mm
+  F06 front 0.000000 mm
+  F07 front 0.000000 mm
+  F08 front 0.000000 mm
+  F09 front 0.000000 mm
+  F10 front 0.000000 mm
+  F11 front 0.000000 mm
+  F12 front 0.000000 mm
+  F13 front 0.000000 mm
+  F14 front 0.000000 mm
+  F15 front 0.000000 mm
+  B01 back 0.000000 mm
+  B02 back 0.000000 mm
+  B03 back 0.000000 mm
+  B04 back 0.000000 mm
+  B05 back 0.000000 mm
+  B06 back 0.000000 mm
+  B07 back 0.000000 mm
+  B08 back 0.000000 mm
+  B09 back 0.000000 mm
+  B10 back 0.000000 mm
+  B11 back 0.000000 mm
+  B12 back 0.000000 mm
+  B13 back 0.000000 mm
+  B14 back 0.000000 mm
+  B15 back 0.000000 mm
+bead-bead min 11.5637 mm; bead volume min 339.094 mm3; bounds_ok True

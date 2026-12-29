@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1172" width="1600" height="1172" role="img" aria-label="LÉLU Slime Vest — inspection sheet">
+  <rect width="1600" height="1172" fill="#0a0b0d"/>
+  <text x="40" y="48" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="24" letter-spacing="2.4">LÉLU SLIME VEST — INSPECTION SHEET</text>
+  <text x="40" y="76" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="12" letter-spacing="0.8">7 points, one row each. The number on the drawing is the row id in the table and in the return form.</text>
+  <line x1="40" y1="94" x2="1560" y2="94" stroke="rgba(232,228,220,0.18)"/>
+  <g transform="translate(150, 10) scale(1.05)">
+  <path d="M 300 180 L 500 180 L 560 260 L 560 560 L 240 560 L 240 260 Z" fill="rgba(125,211,252,0.08)" stroke="#f0b98a" stroke-width="2"/>
+  <circle cx="330" cy="260" r="16" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
+  <circle cx="470" cy="260" r="16" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
+  <circle cx="330" cy="350" r="16" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
+  <circle cx="470" cy="350" r="16" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
+  <circle cx="330" cy="440" r="16" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
+  <circle cx="470" cy="440" r="16" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
+  <rect x="380" y="200" width="40" height="30" fill="none" stroke="#f0b98a" stroke-width="1.4"/>
+  <line x1="180" y1="300" x2="300" y2="400" stroke="#7dd3fc" stroke-width="1.2"/>
+  <circle cx="300" cy="400" r="3" fill="#7dd3fc"/>
+  <circle cx="180" cy="300" r="13" fill="#0a0b0d" stroke="#7dd3fc" stroke-width="1.6"/>
+  <text x="180" y="305" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="13">1</text>
+  <line x1="470" y1="220" x2="400" y2="300" stroke="#7dd3fc" stroke-width="1.2"/>
+  <circle cx="400" cy="300" r="3" fill="#7dd3fc"/>
+  <circle cx="470" cy="220" r="13" fill="#0a0b0d" stroke="#7dd3fc" stroke-width="1.6"/>
+  <text x="470" y="225" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="13">2</text>
+  <line x1="180" y1="400" x2="300" y2="350" stroke="#7dd3fc" stroke-width="1.2"/>
+  <circle cx="300" cy="350" r="3" fill="#7dd3fc"/>
+  <circle cx="180" cy="400" r="13" fill="#0a0b0d" stroke="#7dd3fc" stroke-width="1.6"/>
+  <text x="180" y="405" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="13">3</text>
+  <line x1="570" y1="300" x2="400" y2="260" stroke="#7dd3fc" stroke-width="1.2"/>
+  <circle cx="400" cy="260" r="3" fill="#7dd3fc"/>
+  <circle cx="570" cy="300" r="13" fill="#0a0b0d" stroke="#7dd3fc" stroke-width="1.6"/>
+  <text x="570" y="305" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="13">4</text>
+  <line x1="620" y1="470" x2="540" y2="480" stroke="#7dd3fc" stroke-width="1.2"/>
+  <circle cx="540" cy="480" r="3" fill="#7dd3fc"/>
+  <circle cx="620" cy="470" r="13" fill="#0a0b0d" stroke="#7dd3fc" stroke-width="1.6"/>
+  <text x="620" y="475" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="13">5</text>
+  <line x1="470" y1="160" x2="400" y2="220" stroke="#7dd3fc" stroke-width="1.2"/>
+  <circle cx="400" cy="220" r="3" fill="#7dd3fc"/>
+  <circle cx="470" cy="160" r="13" fill="#0a0b0d" stroke="#7dd3fc" stroke-width="1.6"/>
+  <text x="470" y="165" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="13">6</text>
+  <line x1="180" y1="560" x2="330" y2="560" stroke="#7dd3fc" stroke-width="1.2"/>
+  <circle cx="330" cy="560" r="3" fill="#7dd3fc"/>
+  <circle cx="180" cy="560" r="13" fill="#0a0b0d" stroke="#7dd3fc" stroke-width="1.6"/>
+  <text x="180" y="565" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="13">7</text>
+  </g>
+  <text x="400" y="650" text-anchor="middle" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11">FRONT FACE — NOT TO SCALE</text>
+  <text x="44" y="708" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">#</text>
+  <text x="78" y="708" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">ROW ID</text>
+  <text x="232" y="708" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">WHAT TO MEASURE · WHERE</text>
+  <text x="572" y="708" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">INSTRUMENT</text>
+  <text x="764" y="708" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">RES</text>
+  <text x="860" y="708" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">N</text>
+  <text x="1000" y="708" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">READING</text>
+  <text x="1150" y="708" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">DATE</text>
+  <text x="1270" y="708" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">INSTR</text>
+  <text x="1390" y="708" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">INIT</text>
+  <line x1="40" y1="770" x2="1560" y2="770" stroke="rgba(232,228,220,0.10)"/>
+  <text x="44" y="742" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="14">1</text>
+  <text x="78" y="742" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">d-v-201</text>
+  <text x="232" y="738" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Chest of the model in the sheet</text>
+  <text x="232" y="754" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="9.5">Around the chest under the arms, on the person, or pit to…</text>
+  <text x="572" y="738" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="9.5">Tape measure, 1 mm graduations</text>
+  <text x="572" y="754" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="9">no cutting</text>
+  <text x="764" y="738" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">1 mm</text>
+  <text x="764" y="754" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="8.5"></text>
+  <text x="860" y="738" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">3 readings</text>
+  <rect x="1000" y="724" width="130" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1150" y="724" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1270" y="724" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1390" y="724" width="90" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <line x1="40" y1="826" x2="1560" y2="826" stroke="rgba(232,228,220,0.10)"/>
+  <text x="44" y="798" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="14">2</text>
+  <text x="78" y="798" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">d-v-202</text>
+  <text x="232" y="794" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Opening geometry: widest hole and the strand</text>
+  <text x="232" y="810" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="9.5">Front panel, flat on the table, the largest opening near…</text>
+  <text x="572" y="794" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="9.5">Steel rule, 1 mm graduations</text>
+  <text x="572" y="810" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="9">no cutting</text>
+  <text x="764" y="794" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">1 mm</text>
+  <text x="764" y="810" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="8.5"></text>
+  <text x="860" y="794" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">3 openings</text>
+  <rect x="1000" y="780" width="130" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1150" y="780" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1270" y="780" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1390" y="780" width="90" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <line x1="40" y1="882" x2="1560" y2="882" stroke="rgba(232,228,220,0.10)"/>
+  <text x="44" y="854" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="14">3</text>
+  <text x="78" y="854" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">d-v-203</text>
+  <text x="232" y="850" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Hardness of the reference gel</text>
+  <text x="232" y="866" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="9.5">A flat area of the front panel, away from a node and away…</text>
+  <text x="572" y="850" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="9.5">Shore 00 durometer, ASTM D2240</text>
+  <text x="572" y="866" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="9">no cutting</text>
+  <text x="764" y="850" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">1 Shore A</text>
+  <text x="764" y="866" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="8.5"></text>
+  <text x="860" y="850" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">5 readings</text>
+  <rect x="1000" y="836" width="130" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1150" y="836" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1270" y="836" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1390" y="836" width="90" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <line x1="40" y1="938" x2="1560" y2="938" stroke="rgba(232,228,220,0.10)"/>
+  <text x="44" y="910" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="14">4</text>
+  <text x="78" y="910" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">d-v-204</text>
+  <text x="232" y="906" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Node internal stack height</text>
+  <text x="232" y="922" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="9.5">One node, cut through the centre, from the puck floor to…</text>
+  <text x="572" y="906" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="9.5">Depth micrometer or comparator</text>
+  <text x="572" y="922" fill="#f0b98a" font-family="ui-monospace, monospace" font-size="9">PART MUST BE OPENED</text>
+  <text x="764" y="906" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">0.1 mm</text>
+  <text x="764" y="922" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="8.5"></text>
+  <text x="860" y="906" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">2 nodes</text>
+  <rect x="1000" y="892" width="130" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1150" y="892" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1270" y="892" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1390" y="892" width="90" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <line x1="40" y1="994" x2="1560" y2="994" stroke="rgba(232,228,220,0.10)"/>
+  <text x="44" y="966" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="14">5</text>
+  <text x="78" y="966" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">d-v-205</text>
+  <text x="232" y="962" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Buckle make and model, webbing width</text>
+  <text x="232" y="978" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="9.5">One side buckle: the maker's mark on the face, and the we…</text>
+  <text x="572" y="962" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="9.5">Macro photo, then caliper</text>
+  <text x="572" y="978" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="9">no cutting</text>
+  <text x="764" y="962" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">0.1 mm</text>
+  <text x="764" y="978" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="8.5"></text>
+  <text x="860" y="962" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">Both buckles</text>
+  <rect x="1000" y="948" width="130" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1150" y="948" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1270" y="948" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1390" y="948" width="90" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <line x1="40" y1="1050" x2="1560" y2="1050" stroke="rgba(232,228,220,0.10)"/>
+  <text x="44" y="1022" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="14">6</text>
+  <text x="78" y="1022" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">d-v-206</text>
+  <text x="232" y="1018" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">True gel colour under neutral light</text>
+  <text x="232" y="1034" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="9.5">Front panel, unlit, on a neutral grey background, three s…</text>
+  <text x="572" y="1018" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="9.5">Colour meter under D65</text>
+  <text x="572" y="1034" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="9">no cutting</text>
+  <text x="764" y="1018" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">ΔE 0.1</text>
+  <text x="764" y="1034" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="8.5"></text>
+  <text x="860" y="1018" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">3 spots</text>
+  <rect x="1000" y="1004" width="130" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1150" y="1004" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1270" y="1004" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1390" y="1004" width="90" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <line x1="40" y1="1106" x2="1560" y2="1106" stroke="rgba(232,228,220,0.10)"/>
+  <text x="44" y="1078" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="14">7</text>
+  <text x="78" y="1078" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">V-31</text>
+  <text x="232" y="1074" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Mass of adhesive dispensed per garment</text>
+  <text x="232" y="1090" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="9.5">The dispenser before and after one build</text>
+  <text x="572" y="1074" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="9.5">Balance, 0.01 g</text>
+  <text x="572" y="1090" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="9">no cutting</text>
+  <text x="764" y="1074" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">0.01 g</text>
+  <text x="764" y="1090" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="8.5"></text>
+  <text x="860" y="1074" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="10">One build</text>
+  <rect x="1000" y="1060" width="130" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1150" y="1060" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1270" y="1060" width="100" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <rect x="1390" y="1060" width="90" height="34" fill="none" stroke="rgba(232,228,220,0.35)" stroke-width="1"/>
+  <text x="40" y="1154" fill="#8d8a83" font-family="ui-monospace, monospace" font-size="11">NO READING IS TAKEN YET — every row stays open until a number comes back in evidence/MEASUREMENT-RETURN.md</text>
+</svg>

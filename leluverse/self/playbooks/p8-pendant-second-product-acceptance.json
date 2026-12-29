@@ -1,0 +1,48 @@
+{
+  "id": "p8-pendant-second-product-acceptance",
+  "title": "Run the pendant through the same 11-stage product workflow, prove the default supervised-agent ceiling, and run six-layer acceptance in the cloud browser",
+  "why": "The owner asked for a second product (pendant) through the same workflow engine rather than a second pipeline, a real default-env supervised jewellery agent run, the supervised-agent default request ceiling fix without disabling providers, six-layer acceptance evidence and the final 18-item mission report. The work reuses P4 pendant reference/spec, P2 workshop.jewellery.variation and flagship.product, the existing Couture pendant tool, the pinned local Python 3D/PDF runtime, the existing ProductWorkflow record and the Projects UI. No paid API, Meshy stays off, no Anthropic, no LangGraph/LangChain, /api/engineer closed, approval gates kept, H1-59/H1-58 reference/H1-33 untouched, D59 paused.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "pendant-workflow",
+      "title": "Run the real pendant workflow through the product-agnostic engine (Layer 3)",
+      "kind": "tsx",
+      "script": "scripts/p8-workflow-proof.ts",
+      "why": "Run npx tsx scripts/p8-workflow-proof.ts (optional --output <dir>; default docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant). The committed proof is run wf_24b99b09: all 11 stages succeeded in about 2 s, 39 delivered files, 698,657 bytes, draft retained 26 files; P4 pendant record/spec copied byte-identically, 20 unknowns stay null, 14 chosen defaults keep notes (copper bezel 1.6 mm), P2 jewellery variants p8-pendant-base 8/11 -> p8-pendant-variant 10/11 with real defect j2-collar-takeup -> p8-pendant-retained 11/11 (7.1 g), flagship eeg-pendant 34 components / 58 dimensions / 34 BOM lines / 28 tests / 58.59 g shipped / 46.59 g worn, Couture object obj-jewelry-5, shell STL 524 triangles watertight manifold extents 22x34x9.2 mm mass estimate 11.17 g, GLB 524 triangles in real metres 0.022x0.034x0.0092 m, PDF datasheet 2 pages, revision 2 datasheet 2 pages, validation 82/82, delivery 114/114. The STL and GLB are the copper shell only; no pendant STEP, GLB untextured."
+    },
+    {
+      "id": "verify-pendant",
+      "title": "Open every delivered pendant file and verify sha256, lineage and runtime read-back",
+      "kind": "tsx",
+      "script": "scripts/p8-verify-workflow.ts",
+      "why": "Run npx tsx scripts/p8-verify-workflow.ts wf_24b99b09. Expected exit 0 and evidence/p8/pendant/workflow-verification.json with 37/37 checks passed: 39/39 files opened and hashed inside the run directory, 698,657 bytes, 11 complete stage records, 8 saved JSON documents carry runId + projectId, P4 copies untouched, chosen defaults/unknowns, variant lineage and real defect correction, flagship package numbers, and independent trimesh/pypdfium2 read-back of STL, GLB and both PDFs."
+    },
+    {
+      "id": "vest-rerun",
+      "title": "Re-run the vest through the same generalised engine and prove D58 identity",
+      "kind": "note",
+      "script": "scripts/p8-verify-vest-rerun.ts",
+      "why": "Run npx tsx scripts/p7-workflow-proof.ts --out docs/missions/universal-creative-engineering-autonomy/evidence/p8/vest-rerun --project \"P8 vest re-run after generalisation\", then npx tsx scripts/p8-verify-vest-rerun.ts. Committed run wf_27724f12: 11/11 stages, 39 delivered files, 81,809,235 bytes, per-stage validation check counts identical to accepted P7 (delivery 115 checks, validation 92/92), 13 pieces / 10 BOM / 10 sewing steps / 111/111 checks per size, 347,246 triangles genus 30 manifold, STL sha256 69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af byte-identical to H1-59 D58, verification 8/8 checks. Total bytes differ from accepted P7 wf_32c78b33 (81,809,110) only in generated timestamp-bearing JSON/PDF metadata; stable numbers and STL hash are identical."
+    },
+    {
+      "id": "jewellery-agent-default-env",
+      "title": "Run the real supervised Jewelry Designer agent with default operator settings (Layer 2 + ceiling fix)",
+      "kind": "tsx",
+      "script": "scripts/p8-agent-proof.ts",
+      "why": "Needs free Groq/OpenRouter keys in .env.local and about 70 s (65 s pause if another Groq run just happened). Committed run wf_58ff6954: default env LELU_REQUEST_CEILING_BYTES / LELU_PROVIDER_RUNG_BUDGET_MS / LELU_CHAIN_BUDGET_MS all null; Groq openai/gpt-oss-120b answered first in 3.3 s; OpenRouter was ordered as fallback and not needed; 10/10 scoped schemas sent including workshop_jewellery_variation; agent chose 1 tool call workshop.jewellery.variation and delivered 5 files 25,866 bytes; 7/7 checks in npx tsx scripts/p8-verify-agent-run.ts. Default ceilings: tool-required supervised requests use 96,000 B instead of Groq's 10,880 B conversational share; supervised rung/chain budgets default 120 s / 240 s; explicit operator knobs still win. No provider disabled."
+    },
+    {
+      "id": "browser-six-layer",
+      "title": "Cloud-browser Layer 4/5 acceptance for pendant and vest through the real app",
+      "kind": "note",
+      "why": "Start Vite on 0.0.0.0:3007 with __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS set to the exact preview host, call cloud_show_dev_server(3007), open the preview URL in the full cloud browser. In Projects create P8 Pendant Workflow Proof via the form and click Run pendant workflow; expect run wf_42a63401 succeeded 11/11 stages, 39 delivered files 699,436 bytes, draft retained 26 files, project card 40 items, assets listed with sha256. Reload: the project persists with 40 items / 39 outputs / 1 workflow run, reopen project and see wf_42a63401. Minimize Projects: sole minimized projects tab visible in WorkspaceBar; click it to restore; click project card to return to the workflow panel. Then create P8 Vest App Proof and click Run vest workflow; expect wf_cb261240 succeeded 11/11 stages, 39 files 81,809,364 bytes, draft 14, validation 92/92, STL D58 hash. Run npx tsx scripts/p8-verify-app-runs.ts: 8/8 checks, 78 app-delivered files opened and hashed. Screenshots 01-08 under evidence/p8/shots/ and facts in evidence/p8/browser-proof.json. If a browser-owned project id is missing from the server ProjectStore, ProjectStore.ensure adopts it before stages; the first browser attempt failed this way and was fixed."
+    },
+    {
+      "id": "gate",
+      "title": "Run typecheck, new P8 tests, layer test batches and full npm test",
+      "kind": "note",
+      "why": "npm run typecheck exit 0. New tests: npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/p8-second-product.test.ts -> 5/5 pass (ceiling 10,880 -> 96,000 with explicit override still binding, tool preservation, full pendant workflow on a browser-owned project id with 39 hashed files, wrapper, ProductStore). Layer 1 capability batch 35/35 pass; Layer 2 agent/workspace batch 10/10 pass. Full npm test log is evidence/p8/test-logs/full-test.txt with real passed/failed/skipped counts; the 15 pre-existing failures plus the 2 genesis-interface failures stay documented, never deleted or skipped. Do not add paid API calls; Meshy off; no Anthropic/LangGraph/LangChain."
+    }
+  ]
+}

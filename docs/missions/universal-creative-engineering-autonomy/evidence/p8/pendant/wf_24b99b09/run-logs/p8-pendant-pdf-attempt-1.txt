@@ -1,0 +1,9 @@
+# P8 pendant datasheet PDF · run wf_24b99b09 · project 86585a56-f924-40fd-b295-211e937c3754 · attempt 1
+# command: .lelu-engineering/shared/venv/bin/python scripts/p8-pendant-pdf.py
+# env: P8_DOC_JSON=/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/technical-documentation.json P8_PDF_OUT=/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/pendant-datasheet.pdf
+# exitCode=0 durationMs=391
+--- stdout ---
+PDF: /workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/pendant-datasheet.pdf · 6365 bytes · 2 page(s) · sha256=73ef1ec75776334b09c226ce83350ef0cd59eeabb30747ac5630dbe73b5f0d80
+PAGES=2
+
+--- stderr ---

@@ -1,0 +1,2 @@
+D65 EXPORT GATE REFUSE EXIT 2: docs/missions/h1-59/evidence/step8d65/beads-d65.stl: component_count 30 (need 31)
+bodies 30 (need 31), raw zero-area 0, raw edges >2 0

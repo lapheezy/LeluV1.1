@@ -67,6 +67,60 @@ const CALLBACK_CUE =
 const STOP_PHRASE = /\b(?:stop saying|don'?t say|never say|i hate when you say)\s+["“']?([^"'”.!?\n]{2,60})["”']?/i;
 const LIKE_PHRASE = /\b(?:i (?:like|love) (?:how|when) you (?:say|put|phrase|explain)(?: it)?(?: like)?)\s+["“']?([^"'”.!?\n]{2,60})["”']?/i;
 const QUOTED = /["“]([^"”]{2,40})["”]/g;
+/** A single-quoted term. Anchored so an apostrophe in "don't" is not a quote. */
+const SINGLE_QUOTED = /(?:^|[\s(])['‘]([^'’\n]{2,40})['’](?=[\s.,!?)]|$)/g;
+
+/**
+ * A meaning stated IN the sentence. The old path only accepted a term and
+ * never looked for its explanation, which is why a taught term was stored
+ * with an empty meaning.
+ */
+const TEACHINGS: ReadonlyArray<RegExp> = [
+  // 'when i say X, i mean Y' and 'if i say X i mean Y'
+  /\b(?:when|if) i (?:say|use|call (?:something|it))\s+["“']?([a-z][a-z0-9' -]{1,38}?)["”']?\s*,?\s*i mean\s+([^.!?\n]{3,140})/i,
+  // 'when i say something is "X", i mean Y'
+  /\b(?:when|if) i (?:say|call it)\s+[^"“'\n]{0,40}?["“']([^"”'\n]{2,40})["”']\s*,?\s*i mean\s+([^.!?\n]{3,140})/i,
+  // '"X" means Y'
+  /["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
+  // 'term — meaning' (em dash definition)
+  /\b([a-z][a-z0-9' -]{1,38}?)\s*—\s*([^.!?\n]{3,140})/i,
+];
+
+/** 'no — i meant X as in Y, not X as in Z'. A correction must be LEARNED. */
+const CORRECTION_MEANING =
+  /\bi meant\s+["“']?([a-z][a-z0-9' -]{1,30}?)["”']?\s+as in\s+([^,.;!?\n]{2,60})(?:,?\s*not\s+(?:as in\s+)?([^,.;!?\n]{2,60}))?/i;
+
+export interface TaughtTerm {
+  term: string;
+  meaning: string;
+  corrected: boolean;
+}
+
+/** Every term the message teaches, with the meaning it gives. Exported for tests. */
+export function extractTeachings(text: string): TaughtTerm[] {
+  if (!text) return [];
+  const found = new Map<string, TaughtTerm>();
+  for (const pattern of TEACHINGS) {
+    const match = pattern.exec(text);
+    if (!match) continue;
+    const term = match[1]!.trim().toLowerCase();
+    const meaning = match[2]!.trim().replace(/\s+/g, " ");
+    if (term.length < 2 || meaning.length < 2) continue;
+    found.set(term, { term, meaning, corrected: false });
+  }
+  const correction = CORRECTION_MEANING.exec(text);
+  if (correction) {
+    const term = correction[1]!.trim().toLowerCase();
+    const positive = correction[2]!.trim().replace(/\s+/g, " ");
+    const negative = correction[3]?.trim().replace(/\s+/g, " ");
+    found.set(term, {
+      term,
+      meaning: negative ? `${positive} (not ${negative})` : positive,
+      corrected: true,
+    });
+  }
+  return [...found.values()];
+}
 
 /** Words that look like slang to this observer. Exported for tests. */
 export function extractLingo(text: string): string[] {
@@ -82,8 +136,9 @@ export function extractLingo(text: string): string[] {
     if (KNOWN_SLANG.has(token)) found.add(token);
   }
   // A term the user puts in quotes is usually a term they are teaching her.
-  for (const match of text.matchAll(QUOTED)) {
-    const term = match[1].trim().toLowerCase();
+  // Single quotes count too: a real chat does not require one punctuation mark.
+  for (const match of [...text.matchAll(QUOTED), ...text.matchAll(SINGLE_QUOTED)]) {
+    const term = match[1]!.trim().toLowerCase();
     if (term.split(/\s+/).length <= 3 && term.length >= 2) found.add(term);
   }
   return [...found];
@@ -92,6 +147,7 @@ export function extractLingo(text: string): string[] {
 export interface ObservedTurn {
   prompt: string;
   reply?: string;
+  /** The conversation this exchange belongs to; scopes a single exposure. */
   conversationId?: string;
   at?: number;
 }
@@ -132,8 +188,20 @@ export default class LanguageObserver {
         profile.addDialEvidence(cue.dial, cue.delta, cue.note, at);
       }
 
+      // A stated meaning is stored with the term, in the conversation it was
+      // taught in. The plain pass then skips those terms so one turn is one
+      // exposure, not two.
+      const teachings = extractTeachings(prompt);
+      for (const teaching of teachings) {
+        profile.observeLingo(teaching.term, at, teaching.meaning, {
+          conversationId: input.conversationId,
+          corrected: teaching.corrected,
+        });
+      }
+      const taught = new Set(teachings.map((teaching) => teaching.term));
       for (const term of extractLingo(prompt)) {
-        profile.observeLingo(term, at);
+        if (taught.has(term)) continue;
+        profile.observeLingo(term, at, "", { conversationId: input.conversationId });
       }
 
       if (CORRECTION_CUE.test(prompt)) profile.noteCorrection(at);

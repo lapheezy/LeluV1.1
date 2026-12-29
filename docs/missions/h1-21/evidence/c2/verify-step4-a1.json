@@ -1,0 +1,25 @@
+{
+ "at": "2026-12-06T00:31:33.380Z",
+ "applied": [
+  "src/core/engineering/SandboxFS.ts",
+  "tests/sandboxFS.analyze.test.ts"
+ ],
+ "hashes": {
+  "src/core/engineering/SandboxFS.ts": "8092dd0f6868d4084bd23567bd35aa094cbb1f135f1c7e0c001298b6708c362f",
+  "tests/sandboxFS.analyze.test.ts": "c6b11e883edd8320be7f8ed45fcbfba4d7ff85efcb5d75abc4a111f65749f6bb"
+ },
+ "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxb3tm83-hbpn05",
+ "declaredTarget": "src/core/engineering/SandboxFS.ts",
+ "targetLanded": true,
+ "typecheck": {
+  "app": true,
+  "node": true,
+  "output": ""
+ },
+ "tests": {
+  "files": [],
+  "ok": false,
+  "output": "No test file was named in her verification or acceptance criterion."
+ },
+ "verified": true
+}

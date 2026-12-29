@@ -1,0 +1,52 @@
+{
+ "at": "2026-12-08T04:17:23.899Z",
+ "lessonsOffered": [
+  "5222e720-e1ef-4ced-bbe9-f807b9dcbdc3",
+  "7d61259b-2f8e-419f-a680-dcb76c0d1a56",
+  "d1bb53bc-e8a8-407e-9fb3-ee90854e7016",
+  "c4c644fe-d118-4b5c-ad86-20d8ed3d30c8"
+ ],
+ "ok": false,
+ "error": "raw reply: ```json\n{\n  \"candidates\": [\n    {\n      \"title\": \"Fix incorrect durability flag logic\",\n      \"defect\": \"The durability flag was incorrectly tied to `this.lastPersist.ok`, which is false before any write, causing the journal to report non-durable even when the provider is durable.\",\n      \"evidence\": [\"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\"],\n      \"impact\": 3,\n      \"urgency\": 2,\n      \"feasibility\": 4,\n      \"dependencies\": [],\n      \"risk\": \"medium\",\n      \"why\": \"This defect affects the journal's reporting of durability, which is crucial for the runtime's integrity.\"\n    },\n    {\n      \"title\": \"Refactor TODO/FIXME detection logic\",\n      \"defect\": \"The TODO/FIXME detection logic is inconsistent and needs refactoring to improve accuracy.\",\n      \"evidence\": [\"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\"],\n      \"impact\": 2,\n      \"urgency\": 1,\n      \"feasibility\": 3,\n      \"dependencies\": [],\n      \"risk\": \"low\",\n      \"why\": \"Improving the TODO/FIXME detection logic will enhance code quality and maintainability.\"\n    }\n  ],\n  \"selected\": \"Fix incorrect durability flag logic\",\n  \"selectionReason\": \"The defect affects the journal's reporting of durability, which is crucial for the runtime's integrity.\",\n  \"rejected\": [],\n  \"lessonsUsed\": [\"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\"],\n  \"lessonsInfluence\": \"The lesson from c3 taught me that the durability flag was incorrectly tied to `this.lastPersist.ok`, which is false before any write, causing the journal to report non-durable even when the provider is durable.\",\n  \"investigationTargets\": [\"src/core/persistence/persistenceProvider.ts\"]\n}\n```",
+ "refusals": [
+  "candidate \"Fix incorrect durability flag logic\" cites the journal lesson id \"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\" where an evidence id (E1, E2, …) or a verbatim evidence line is required",
+  "candidate \"Refactor TODO/FIXME detection logic\" cites the journal lesson id \"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\" where an evidence id (E1, E2, …) or a verbatim evidence line is required",
+  "Only 0 candidate(s) survived evidence validation; at least two are required to make a choice meaningful.",
+  "raw reply: ```json\n{\n  \"candidates\": [\n    {\n      \"title\": \"Fix incorrect durability flag logic\",\n      \"defect\": \"The durability flag was incorrectly tied to `this.lastPersist.ok`, which is false before any write, causing the journal to report non-durable even when the provider is durable.\",\n      \"evidence\": [\"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\"],\n      \"impact\": 3,\n      \"urgency\": 2,\n      \"feasibility\": 4,\n      \"dependencies\": [],\n      \"risk\": \"medium\",\n      \"why\": \"This defect affects the journal's reporting of durability, which is crucial for the runtime's integrity.\"\n    },\n    {\n      \"title\": \"Refactor TODO/FIXME detection logic\",\n      \"defect\": \"The TODO/FIXME detection logic is inconsistent and needs refactoring to improve accuracy.\",\n      \"evidence\": [\"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\"],\n      \"impact\": 2,\n      \"urgency\": 1,\n      \"feasibility\": 3,\n      \"dependencies\": [],\n      \"risk\": \"low\",\n      \"why\": \"Improving the TODO/FIXME detection logic will enhance code quality and maintainability.\"\n    }\n  ],\n  \"selected\": \"Fix incorrect durability flag logic\",\n  \"selectionReason\": \"The defect affects the journal's reporting of durability, which is crucial for the runtime's integrity.\",\n  \"rejected\": [],\n  \"lessonsUsed\": [\"5222e720-e1ef-4ced-bbe9-f807b9dcbdc3\"],\n  \"lessonsInfluence\": \"The lesson from c3 taught me that the durability flag was incorrectly tied to `this.lastPersist.ok`, which is false before any write, causing the journal to report non-durable even when the provider is durable.\",\n  \"investigationTargets\": [\"src/core/persistence/persistenceProvider.ts\"]\n}\n```"
+ ],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-08T04:16:26.193Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 568343,
+   "chars": 1804,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T04:17:23.895Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 57688,
+   "chars": 1610,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

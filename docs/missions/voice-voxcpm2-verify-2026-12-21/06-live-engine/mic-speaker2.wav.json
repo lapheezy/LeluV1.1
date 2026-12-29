@@ -1,0 +1,31 @@
+{
+ "spec": "sil:8,q,sil:12,q,sil:28",
+ "totalSeconds": 58,
+ "timeline": [
+  {
+   "item": "sil:8",
+   "at": 0,
+   "seconds": 8
+  },
+  {
+   "item": "q",
+   "at": 8,
+   "seconds": 5
+  },
+  {
+   "item": "sil:12",
+   "at": 13,
+   "seconds": 12
+  },
+  {
+   "item": "q",
+   "at": 25,
+   "seconds": 5
+  },
+  {
+   "item": "sil:28",
+   "at": 30,
+   "seconds": 28
+  }
+ ]
+}

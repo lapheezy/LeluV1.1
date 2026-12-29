@@ -1,0 +1,1474 @@
+{
+  "scope": [
+    "core",
+    "fashion",
+    "couture",
+    "creative",
+    "forge",
+    "product"
+  ],
+  "total": 279,
+  "count": 75,
+  "tools": [
+    {
+      "id": "ai.generate",
+      "name": "AI Generation",
+      "description": "Generate text through AI providers with fallback chain",
+      "category": "AI",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "artifact.create",
+      "name": "Create Workspace Artifact",
+      "description": "Make a note, diagram or table in the workspace, beside the conversation",
+      "category": "Workspace",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "artifact.edit",
+      "name": "Edit Workspace Artifact",
+      "description": "Change an artifact in the workspace — its title, text or notes, diagram nodes and connections, table rows — and show the new revision",
+      "category": "Workspace",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "artifact.read",
+      "name": "Read Workspace Artifact",
+      "description": "Read an artifact in the workspace (the one the user selected by default): a capture, a page, a note, a diagram or a table",
+      "category": "Workspace",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.character",
+      "name": "Change A Persistent Character",
+      "description": "Change LÉLU's persistent 3D character (hairstyle, clothing, accessories, materials, body proportions, pose) as a new version that keeps her identity. preview=true says which components would rebuild and why without building. Only affected components are rebuilt.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.export",
+      "name": "Export A 3D Asset",
+      "description": "File a character version or a reconstruction in the 3D Forge (inspected, zero credits) and export it with Blender (glb, obj, stl, fbx, blend) through the Forge's own export gate.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.history",
+      "name": "Character Versions",
+      "description": "A persistent character's version history: list, compare two versions (component and voxel differences), undo, redo, checkout a version, or restore an earlier version entirely or only some groups (e.g. the hairstyle).",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.job",
+      "name": "Inspect Reconstruction",
+      "description": "Inspect a reconstruction job: progress, the ranked competing hypotheses, uncertainty (evidence classes per side), geometry facts, and which additional view would help most. Always report what is OBSERVED vs INFERRED vs GENERATED; never present inferred geometry as confirmed.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.observe",
+      "name": "Add A View To A Reconstruction",
+      "description": "Refine a finished reconstruction with one more view of the same object (incremental: only touched regions change; contradictions are kept on record).",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.reconstruct",
+      "name": "Reconstruct 3D From Images",
+      "description": "Analyse one or more views of an object (front/back/left/right PNG) and reconstruct it locally: competing geometry hypotheses, a numerical voxel record with confidence and provenance, a validated GLB filed in the 3D Forge. Returns a job id. Always report what is OBSERVED vs INFERRED vs GENERATED; never present inferred geometry as confirmed.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "asre.status",
+      "name": "Spatial Engine Status",
+      "description": "Which of LÉLU's local 3D reconstruction engines run on this machine (TS silhouette engine, TripoSR CPU, Blender). Zero spend.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.assess",
+      "name": "Assess a Design",
+      "description": "Calculate a direction's BOM, cost (unknown prices stay unknown), mass, interferences between parts, the evidence level it can honestly claim, the qualified reviews it needs, and claims without support; or compare all directions",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.component",
+      "name": "Change a Component",
+      "description": "Change, add or remove one component of one direction; the BOM, drawings, 3D models and production documents all follow (a new version; the old one is kept)",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.derive",
+      "name": "Fork or Combine Directions",
+      "description": "Make a new direction from one (fork) or several (combine) existing directions; originals are kept",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.directions",
+      "name": "Add Design Directions",
+      "description": "Add genuinely different design directions to a project — each with its own technical architecture, components (stable IDs like C-01, real mm dimensions and positions, materials, quantities, unit costs only when known, sources), function, limitations and validation needs. Cosmetic variations of the same design are refused",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.export",
+      "name": "Export Design Files and Documents",
+      "description": "Write design files for a direction — STL, OBJ, glTF (3D), DXF, orthographic/exploded/wiring/workflow SVG drawings — and production documents: a BOM spreadsheet, an engineering dossier (DOCX/PDF) and a review presentation (PPTX). Every file is re-opened and checked. STEP is not supported",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.open",
+      "name": "Open a Design Project",
+      "description": "Show a project in a Cosmos window: the directions side by side with their drawings, 3D model, BOM and evidence",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.project",
+      "name": "Start a Design Project",
+      "description": "Start an Atelier research-to-production project from the user's brief, the supplied material you actually inspected (say how and what you found; anything not inspected is recorded as not inspected) and the sources you found. Use for product, object, device or physical design requests",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.select",
+      "name": "Select a Direction",
+      "description": "Choose the direction to take forward",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "atelier.sources",
+      "name": "Add Sources",
+      "description": "Add research sources to a project (products, papers, patents, standards, suppliers, datasheets); mark ones that could not be opened as inaccessible",
+      "category": "Atelier",
+      "families": [
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "avatar.companion",
+      "name": "Companion Mode",
+      "description": "Show or hide yourself as the companion figure over the app, change your size, or change your form (embodied or hologram) and framing (full body or face); auto lets each interface choose",
+      "category": "Creative",
+      "families": [
+        "world",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "avatar.gesture",
+      "name": "Gesture",
+      "description": "Move your own 3D body: wave, dance, bow, nod/agree, shrug, make a heart, cheer, jump, look around, walk, sit on your sofa, stand up, walk off for a bit or come back",
+      "category": "Creative",
+      "families": [
+        "world",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "avatar.move",
+      "name": "Move",
+      "description": "Walk somewhere or turn toward something: in your world the person, your own spot, the Core, Studio, Lab or Vault, or step away; over the interface the left, right or middle of the screen",
+      "category": "Creative",
+      "families": [
+        "world",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "capabilities.list",
+      "name": "List Acquired Capabilities",
+      "description": "List the acquired-capability marketplace: provenance, licence, dependencies, registered tools, activation state and available updates.",
+      "category": "Acquisition",
+      "families": [
+        "core",
+        "admin"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "capability.discover",
+      "name": "Discover Capabilities",
+      "description": "List the tools and agents LÉLU can use right now, whether each is ready, needs approval or is blocked (and why), and how each has performed",
+      "category": "Agency",
+      "families": [
+        "core",
+        "agents"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "description": "Conversational interaction through text",
+      "category": "Communication",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "couture.design",
+      "name": "Design with the Creative Engine",
+      "description": "Fashion design to sewing. action=tech-pack makes a whole outfit ready to sew in one call: true-scale patterns for each garment (wide-cargo-trousers, oversized-bomber, crossover-bralette), cutting layouts, fabric metres, bill of materials and the sewing order, delivered as a document in the chat (PDF/Word). Also: draft a single pattern from body measurements, build a simulated garment, compare textiles, build a parametric product or jewellery, inspect an object. Everything runs locally: no generation API.",
+      "category": "Creative",
+      "families": [
+        "fashion",
+        "couture",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "couture.objects",
+      "name": "Operate a Creative Object",
+      "description": "Place a creation in the Cosmos, make it float, move/rotate/scale it, take a component off and put it back, reuse it in another creation, duplicate it, take it out of the Cosmos WITHOUT deleting it, restore it, save it to the library, undo and redo. Deterministic: no model call is involved in carrying it out.",
+      "category": "Creative",
+      "families": [
+        "fashion",
+        "couture",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ",
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "creative.art",
+      "name": "Generative Art",
+      "description": "Make procedural/generative artwork on the device (flow fields, circle packing, ridgelines, constellations, Truchet, trees, mosaics, orbits) — an editable SVG, exportable as PNG. Use for 'generative art', 'procedural pattern', 'make me an abstract visual', moodboard textures. No image API.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "procedural / generative artwork",
+      "input": "style, seed, palette, density, size",
+      "output": "SVG (editable), PNG, JSON program",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "≤ 4096×4096; ~6k primitives",
+      "license": "LÉLU code (no third-party art library)",
+      "resources": "CPU, < 1 s, < 1 MB",
+      "fallbacks": [
+        "PNG via Canvas",
+        "SVG only outside a browser"
+      ]
+    },
+    {
+      "id": "creative.build",
+      "name": "Construct an Artifact",
+      "description": "Build a complete, layered, interactive artifact from validated parameters. Builders: gearbox, v8, cabin, molecule, circuit, cell, fabric, furniture, garment — every part with its layer and explanation, exported as GLB and shown in the conversation.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "construct an artifact from parameters",
+      "input": "builder (or a subject in words) + parameter overrides",
+      "output": "GLB, glTF, JSON; layered live view with steps and derivation",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "400 objects per scene; builders: gearbox, v8, cabin, molecule, circuit, cell, fabric, furniture, garment",
+      "license": "three.js — MIT",
+      "resources": "CPU for construction (< 5 ms), GPU for the live view",
+      "fallbacks": [
+        "WebGPU",
+        "WebGL2",
+        "export-only (no live view)"
+      ]
+    },
+    {
+      "id": "creative.chart",
+      "name": "Interactive Visualization",
+      "description": "Build a working interactive chart (hover tooltips, legend toggles, sortable table, cited sources) from given numbers or live public data via a data connector. Exports HTML, SVG, PNG, CSV.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "interactive data visualization",
+      "input": "labels/series (or a data connector + columns)",
+      "output": "self-contained interactive HTML, SVG, PNG, CSV",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "5,000 points, 12 series",
+      "license": "LÉLU code",
+      "resources": "CPU, milliseconds",
+      "fallbacks": [
+        "static SVG",
+        "CSV table"
+      ]
+    },
+    {
+      "id": "creative.diagram",
+      "name": "Diagram (Mermaid)",
+      "description": "Draw a diagram from Mermaid source or from nodes/edges: architecture, flowchart, sequence, class, ER, state, mind map, timeline, gantt. Exports .mmd, SVG, PNG.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "diagrams from text or structure",
+      "input": "Mermaid source or nodes/edges/groups",
+      "output": ".mmd source, SVG, PNG",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "40k characters of source",
+      "license": "Mermaid — MIT",
+      "resources": "Mermaid chunk loaded on first use",
+      "fallbacks": [
+        ".mmd source outside a browser"
+      ]
+    },
+    {
+      "id": "creative.domains",
+      "name": "Construction Domains",
+      "description": "The builders this engine has, their domains and the words that select them.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "list what can be built",
+      "input": "none",
+      "output": "builder ids, domains, labels, keywords",
+      "runtime": "browser+server",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "—",
+      "license": "—",
+      "resources": "none",
+      "fallbacks": []
+    },
+    {
+      "id": "creative.engine",
+      "name": "Engine Experience",
+      "description": "Build a complete four-stroke internal combustion engine as an interactive scene: every part, eight toggleable layers (block, piston & crank, valvetrain, fuel & ignition, intake/exhaust, cooling, lubrication, output), exploded view, labels and the animated cycle driven by real slider-crank kinematics — exported as GLB.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "an interactive four-stroke engine",
+      "input": "nothing (a fixed, complete engine program)",
+      "output": "GLB, glTF (embedded), JSON program; layered live view with the animated cycle",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "8 layers, 33 parts, 4 strokes, 720° of crankshaft",
+      "license": "three.js — MIT",
+      "resources": "GPU for the live view (one canvas); CPU for export (20–120 ms)",
+      "fallbacks": [
+        "WebGPU",
+        "WebGL2",
+        "export-only (no live view)"
+      ]
+    },
+    {
+      "id": "creative.export",
+      "name": "Export a Visual or Drawing",
+      "description": "Write a visual (svg, png, json, mmd, html, csv, glb, gltf, webm) or an Excalidraw drawing (excalidraw, svg, png) as a file, re-open it and verify it.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "write and verify a file",
+      "input": "artifact + format",
+      "output": "file bytes, SHA-256, read-back checks",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "96 MB of exports kept in memory",
+      "license": "Excalidraw — MIT (drawings)",
+      "resources": "as the medium",
+      "fallbacks": [
+        "File System Access save",
+        "download link"
+      ]
+    },
+    {
+      "id": "creative.film",
+      "name": "Short Film → WebM",
+      "description": "Assemble a short film on the device: scenes of generative art, charts, diagrams or gradients with titles, camera moves, crossfades and a synthesised soundtrack, encoded to WebM with WebCodecs (MediaRecorder fallback). No video API.",
+      "category": "Creative Kit",
+      "families": [
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "short films",
+      "input": "scenes (visual, duration, titles, motion), transition, soundtrack",
+      "output": "WebM (VP9/VP8 + Opus), JSON program",
+      "runtime": "browser",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "90 s, 24 scenes, ≤ 1080p",
+      "license": "Mediabunny — MPL-2.0 (unmodified dependency); Web platform APIs",
+      "resources": "device CPU/GPU encoder; faster than real time with WebCodecs",
+      "fallbacks": [
+        "WebCodecs VP9",
+        "WebCodecs VP8/AV1",
+        "MediaRecorder (real time)",
+        "JSON program only (no browser)"
+      ]
+    },
+    {
+      "id": "creative.inspect",
+      "name": "Explain a Constructed System",
+      "description": "Explain one system of an artifact from its own layer notes, part notes and steps — the same text the viewer shows, so the answer cannot drift from what is on screen.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "explain one system of a construction",
+      "input": "a topic (layer or step) and optionally an artifact",
+      "output": "the layer note, its parts and their notes, the matching step",
+      "runtime": "browser+server",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "only what the artifact itself records",
+      "license": "—",
+      "resources": "none",
+      "fallbacks": [
+        "says which layers it does have instead of inventing one"
+      ]
+    },
+    {
+      "id": "creative.modify",
+      "name": "Modify a Constructed Artifact",
+      "description": "Change an existing construction through its own parameters, as a new revision of the same artifact: dependants are recomputed, valid keys and ranges enforced, and what changed is reported.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "change a construction as a new revision",
+      "input": "artifact + words or explicit parameters",
+      "output": "a new revision of the same artifact, with what changed",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "the builder's own parameter ranges",
+      "license": "three.js — MIT",
+      "resources": "CPU (< 5 ms per revision)",
+      "fallbacks": [
+        "rebuild from the previous parameters if the builder cannot honour a change"
+      ]
+    },
+    {
+      "id": "creative.scene3d",
+      "name": "3D Scene → GLB",
+      "description": "Construct a detailed 3D scene with three.js — presets (forest, city, desert, ocean, space, crystal-cave, runway) and/or objects (primitives, terrain, trees, rocks, buildings, crystals, garment forms), arrays, materials, lights, camera, animation — and export GLB/glTF.",
+      "category": "Creative Kit",
+      "families": [
+        "creative",
+        "product"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "3D scenes and environments",
+      "input": "preset and/or objects, lights, camera, animation",
+      "output": "GLB, glTF (embedded), JSON program; live view",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "400 object groups, 4,000 instances",
+      "license": "three.js — MIT",
+      "resources": "CPU for export (20–500 ms); GPU for the live view",
+      "fallbacks": [
+        "WebGPU",
+        "WebGL2",
+        "export-only (no live view)"
+      ]
+    },
+    {
+      "id": "creator.build",
+      "name": "Build Creator Project",
+      "description": "Turn a stated objective into a real project scaffold, written through the engineering workspace runtime and validated by its real typecheck.",
+      "category": "Acquisition",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 2,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "device.capabilities",
+      "name": "Device Capabilities",
+      "description": "What this browser/device can execute: WebGPU/WebGL2, OffscreenCanvas, Workers, WebCodecs, MediaRecorder, Web Audio, IndexedDB, File System Access, speech — and the path each creative tool will take.",
+      "category": "System",
+      "families": [
+        "core",
+        "device"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "measure what this device can execute",
+      "input": "—",
+      "output": "capability report + chosen paths",
+      "runtime": "browser",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "—",
+      "license": "—",
+      "resources": "< 2 s probe",
+      "fallbacks": []
+    },
+    {
+      "id": "forge.approve",
+      "name": "Run 3D Generation",
+      "description": "Submit a planned job to Meshy, spending its estimated credits",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 3,
+      "permissions": [
+        "EXTERNAL_ACTION"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.dress",
+      "name": "Dress LÉLU",
+      "description": "Switch her look and swap worn pieces in one step: a slot given an item id puts that piece on and takes off whatever was in the slot; a slot given null comes off. Refused as a whole if any id is unknown, so she is never left half-dressed",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.job",
+      "name": "3D Forge Job",
+      "description": "Progress, credits and the measured inspection (mesh, texture, rig, animation) of one 3D generation job",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.library",
+      "name": "3D Asset Library",
+      "description": "Every finished, inspected 3D asset (characters, outfits, props, environments) with its job id, and what is currently placed in the Cosmos",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.look",
+      "name": "Change LÉLU's Look",
+      "description": "Switch which approved look of a character the Cosmos shows (e.g. hood_up / hood_down); empty look returns to the base rig",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.place",
+      "name": "Place 3D Asset in Cosmos",
+      "description": "Put a finished 3D asset into LÉLU's Cosmos at a position, rotation and height, or attach it to a bone of her rig (Head, Neck, Spine02, LeftHand…) so it moves with her; move, re-attach, detach or remove existing placements. Persists across sessions, never spends credits, never deletes the asset",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.plan",
+      "name": "Plan 3D Generation",
+      "description": "File a Meshy job (image-to-3d, multi-image-to-3d, text-to-3d, remesh, retexture, rigging, animation, image-to-image) with its credit estimate. Spends nothing; identical requests return the existing job",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.promote",
+      "name": "Approve 3D Asset",
+      "description": "Make a finished, inspected job the character's base mesh, rig, or a named animation — refused unless the inspection proves it fits",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.status",
+      "name": "3D Forge Status",
+      "description": "Whether 3D generation is configured, credits used, and each character's approved model, rig and animations",
+      "category": "3D Forge",
+      "families": [
+        "forge"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.wardrobe",
+      "name": "Her Wardrobe",
+      "description": "Everything she can switch between: every approved look, and every worn slot (hair, earrings, bag, shoes, outerwear…) with the pieces registered for it and whether each is on",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "forge.wear",
+      "name": "Wear / Remove Wearable",
+      "description": "Put a wearable component on or take it off (e.g. slot hood: worn=true is hood up, false is hood down) without changing the character model",
+      "category": "3D Forge",
+      "families": [
+        "forge",
+        "fashion"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.ask",
+      "name": "Ask The Character Foundry",
+      "description": "Say what you want in your own words — reconstruct her, improve the face, change the hairstyle, add jewelry, render a profile, compare versions, explain a failure — and the Foundry maps the sentence to a real operation and runs it. Returns the operation it chose and what actually ran.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.compare",
+      "name": "Compare A Render To The Reference",
+      "description": "Compare a stored render of a version against the original reference photograph: silhouette overlap, landmark deltas against the measured sheet, hair strand agreement and colour distance — each with its caveat, and 'not measurable' where the build never measured the feature.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.project",
+      "name": "Character Foundry Versions",
+      "description": "A Foundry project's immutable versions: list, inspect the validation of one, restore an earlier version as a new version, and verify every stored model's hash. Nothing is overwritten or deleted.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.render",
+      "name": "Render Character Views",
+      "description": "Render named views of the persistent character with Blender Cycles (CPU): face-close-up, eyes, nose-lips, hairline, curl-detail, hair-full, jewelry, portrait-front, portrait-three-quarter, profile, rear, upper-body, full-body. The images appear in the conversation.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "foundry.status",
+      "name": "Character Foundry Status",
+      "description": "What the local Character Foundry can do on THIS machine: CPU/GPU/RAM, Blender, which reconstruction engines are adopted and which were refused for licence, account or hardware reasons. Zero spend, no account.",
+      "category": "3D Reconstruction",
+      "families": [
+        "creative",
+        "science"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "plan.create",
+      "name": "Create Plan",
+      "description": "Create a multi-step plan for a complex task",
+      "category": "Planning",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "reason.evaluate",
+      "name": "Evaluate Hypotheses",
+      "description": "Evaluate competing hypotheses with confidence scoring",
+      "category": "Reasoning",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "references.apply",
+      "name": "Use a reference",
+      "description": "Make a reference a full-screen 2D workspace (the image is the environment the thread floats over), or take the active world's palette from it.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "references.for",
+      "name": "References for a visual object",
+      "description": "Which references inform a family, layer, place or planned world (e.g. family:volcano, planned:retro-video-store, character-style:cel-shaded-american-anime), and whether that target exists yet.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "references.search",
+      "name": "Search references",
+      "description": "Search the owner's local visual references by text, category (franchise, character, environment, vehicle, architecture, animation, clothing, visual-style…), franchise, or what they inform.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "references.unresolved",
+      "name": "Unresolved references",
+      "description": "Atlas entries with no usable image (blocked, no preview, PDF, logo only, mismatched) and planned targets still waiting to be built.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.compare",
+      "name": "Compare Revisions",
+      "description": "What changed between two revisions of an artifact",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.create",
+      "name": "Create a Document, Presentation or Spreadsheet",
+      "description": "Make a real artifact the user can open, revise and download: a document (exports DOCX, PDF, Markdown, HTML, TXT, RTF), a presentation (PPTX with native charts, tables and speaker notes; PDF, HTML) or a workbook (XLSX with formulas and native charts; CSV). Optionally export it at once; every exported file is re-opened and checked before it is reported. Use for 'make this into a PowerPoint', 'write a report', 'put this data in a spreadsheet', 'show the data as a chart'. Only include facts, numbers and sources you actually have",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "documents, decks, workbooks, graphs, Excalidraw drawings, visuals",
+      "input": "artifact spec",
+      "output": "artifact; DOCX/PPTX/XLSX/PDF/… for documents",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "Studio limits (blocks, slides, rows, 5k drawing elements)",
+      "license": "docx, pptxgenjs, exceljs, pdf-lib, Excalidraw, React Flow — MIT/Apache",
+      "resources": "CPU",
+      "fallbacks": []
+    },
+    {
+      "id": "studio.export",
+      "name": "Export an Artifact to a File",
+      "description": "Write an artifact revision as a file (docx, pptx, xlsx, pdf, csv, md, html, txt, rtf), re-open the written bytes and verify that its contents are really there. Reports each check, the size and the SHA-256",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.list",
+      "name": "List Artifacts",
+      "description": "Every Creation Studio artifact (documents, presentations, spreadsheets), newest first, with its id, revision and exports",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.open",
+      "name": "Open Artifacts in Cosmos",
+      "description": "Open one or more artifacts as Cosmos windows; two or more are placed side by side (e.g. 'open the report and the spreadsheet next to each other')",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.read",
+      "name": "Read an Artifact",
+      "description": "Read an artifact's content, revisions and exports — or re-open one of its exported files and report what the file itself contains. Use to answer questions about a document, deck or spreadsheet, to explain a chart, or before revising one",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.restore",
+      "name": "Restore a Revision",
+      "description": "Bring an earlier revision back as a new revision; nothing in between is lost",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "studio.revise",
+      "name": "Revise an Artifact",
+      "description": "Change an existing artifact as a NEW revision (earlier revisions are kept): change a chart's type or data, add/move/remove slides or blocks, set cells or formulas, add sheets or sources, or replace the whole spec. Use for 'make the chart a line chart', 'move slide 4 to the front', 'add a column for tax'",
+      "category": "Creation Studio",
+      "families": [
+        "studio",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "system.config",
+      "name": "Read Configuration Status",
+      "description": "Report which capabilities are configured and, for the ones that are not, which environment variable is missing. Names and presence only — this cannot read a secret's value. Use it when something is unavailable and you need to say why.",
+      "category": "System",
+      "families": [
+        "core",
+        "self"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": true,
+      "hasProfile": false
+    },
+    {
+      "id": "tools.catalog",
+      "name": "Tool Capability Catalog",
+      "description": "Every registered tool with its capability families, risk, permissions and profile: what it executes, inputs/outputs, where it runs, whether it works offline or needs network/credentials, limits, license, resources and fallbacks. Scoped to the requesting agent's capability scope.",
+      "category": "System",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "READ"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": true,
+      "purpose": "discover tools by capability, family and scope",
+      "input": "optional filter and family",
+      "output": "tool metadata + profiles, scoped to the requesting agent",
+      "runtime": "browser (any)",
+      "offline": true,
+      "network": "none",
+      "credentials": "none",
+      "limits": "all registered tools; scope-filtered when the request carries a capabilityScope",
+      "license": "—",
+      "resources": "none",
+      "fallbacks": []
+    },
+    {
+      "id": "workspace.format",
+      "name": "Arrange my workspace",
+      "description": "Arrange your workspace (recent updates, previous work, self development, future work & tasks) in a format: Bento, Uniform grid, Masonry, Split, Stage, Lanes (board), Column / feed, Strip + body, Carousel rows, Deck, Focus, Layered, Orbit, Depth planes, Radial fan, Constellation, Card table, Orbit band + bento, Freeform, Retro terminal. Without `format`, reports the current one.",
+      "category": "Workspace",
+      "families": [
+        "core"
+      ],
+      "riskLevel": 0,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    },
+    {
+      "id": "workspace.from_image",
+      "name": "Make a workspace from an image",
+      "description": "Turn any image into a full-screen 2D workspace variant: one of the owner's references, a photo, or a visual you made or that is in the conversation (by URL or data URL). The image stays on this device.",
+      "category": "References",
+      "families": [
+        "research",
+        "fashion",
+        "product",
+        "creative"
+      ],
+      "riskLevel": 1,
+      "permissions": [
+        "WRITE"
+      ],
+      "available": true,
+      "permitted": false,
+      "hasProfile": false
+    }
+  ]
+}

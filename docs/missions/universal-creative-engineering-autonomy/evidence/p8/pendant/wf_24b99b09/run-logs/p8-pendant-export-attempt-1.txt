@@ -1,0 +1,13 @@
+# P8 pendant workflow run wf_24b99b09 · project 86585a56-f924-40fd-b295-211e937c3754 · attempt 1
+# command: .lelu-engineering/shared/venv/bin/python scripts/p8-pendant-export.py
+# env: P8_OUT_DIR=/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09 P8_PENDANT_SPEC=/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-spec.json
+# exitCode=0 signal= durationMs=1018
+--- stdout ---
+STL: 524 triangles, watertight=True, manifold=True, 26284 bytes
+GLB: 524 triangles, watertight=True, 10216 bytes
+extents: [22.0, 34.0, 9.2] mm, spec match=True, copper shell mass estimate 11.17 g
+summary: /workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/exports-summary.json
+
+--- stderr ---
+/workspace/chats/03d84718c8a2f416c3834644/scripts/p8-pendant-export.py:209: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "createdAt": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",

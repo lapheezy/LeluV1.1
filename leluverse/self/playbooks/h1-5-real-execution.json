@@ -1,0 +1,50 @@
+{
+  "id": "h1-5-real-execution",
+  "title": "Give yourself an objective, let your loop repair its own failures, and apply the verified result to the real project",
+  "for": "LÉLU",
+  "why": "H1.5's loop stopped at awaiting-approval and apply.real-project was a refusal, so nothing you learned could reach your own repository. This is the pathway that changes that: an internal engineering principal holds durable scoped authority, your workflow accepts a file that does not exist yet, keeps every model reply verbatim with its finish reason, retries an unparseable reply once, reads this repository's node:test contract, and iterates on real failures. A validated run is then applied atomically with a stale check, a read-back and a backup you can revert.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-12-02-h1-5-real-execution.md",
+  "steps": [
+    {
+      "id": "install",
+      "title": "Install the internal engineering principal into the durable runtime store",
+      "kind": "tsx",
+      "script": "scripts/h1-5-eval/install-principal.ts",
+      "why": "Writes the principal to .lelu-runtime/engineering/runtime-store.json through MediatedStore. It refuses to claim success when no durable store accepts the record, so an authority that would vanish on restart cannot look installed.",
+      "args": []
+    },
+    {
+      "id": "execute",
+      "title": "Run one objective end to end and apply it",
+      "kind": "tsx",
+      "script": "scripts/h1-5-eval/execute-objective.ts",
+      "args": [
+        "Create or change one module and its test. State the file path, the behaviour and the cases the test must cover.",
+        "--apply"
+      ],
+      "why": "Runs your production workflow against a real isolated copy of this repository: selection, implementation, syntax, tests, typecheck, up to four revisions, a diff, then apply.real-project through the real autonomous execution runtime. It prints the status, every check's exit code, each model reply's purpose and finish reason, the base hashes and the apply result. Nothing is applied unless every check passed."
+    },
+    {
+      "id": "read-back",
+      "title": "Read the applied files back in a fresh process",
+      "kind": "tsx",
+      "script": "scripts/h1-5-eval/verify-restart.ts",
+      "args": [],
+      "why": "Never calls install(). Recovers the principal from the store, reports preflight, the latest validated run, and the digest of each applied file. Also proves an L5+ approval is still refused to this runtime, so the temporary authority cannot approve its own consequential acts."
+    },
+    {
+      "id": "revert",
+      "title": "Undo an apply from its backups",
+      "kind": "note",
+      "why": "Every apply copies the files it overwrites into .lelu-runtime/self-engineering/backups/<runId>/ before writing. plugins/engineeringApply.ts exports revertAppliedRun for restoring them, and tests/engineering-apply.test.ts proves the restore and the rollback-on-failure path."
+    },
+    {
+      "id": "validate",
+      "title": "Validate the whole project after a change",
+      "kind": "note",
+      "why": "npx tsc -b --force, then npm test for the authoritative suite, then npm run build. A change is not done because its own test passes; it is done when the suite and the build still pass."
+    }
+  ]
+}

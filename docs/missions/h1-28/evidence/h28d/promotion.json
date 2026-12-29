@@ -1,0 +1,26 @@
+{
+ "at": "2026-12-08T11:25:21.859Z",
+ "ok": false,
+ "reason": "no revision passed the complete checks within 3",
+ "revisions": [
+  {
+   "revision": 1,
+   "digest": "bc4cb2ca1c0b40ded7c7883d1c33518875e866a678d40c7e937feb8a52f3e5a0",
+   "copyId": "h28d-A1-r1-613fe1e2",
+   "chars": 4999,
+   "checks": [
+    {
+     "name": "typecheck",
+     "ok": true
+    },
+    {
+     "name": "tests",
+     "ok": false
+    }
+   ],
+   "replacementAttempts": 1,
+   "stopped": "her diagnosis was refused: raw reply: {\n  \"cause\":\"The test `blank lines inside the file are real lines` failed because the function `split` is incorrectly filtering out empty lines. The function should handle empty lines as valid lines.\",\n  \"evidence\":[\"AssertionError: Expected values to be strictly deep-equal: actual: { added: 0, removed: 0 }, expected: { added: 1, removed: 0 }\"],\n  \"decision\":\"retry\",\n  \"revisedObjective\":\"In plugins/lineDiff.ts, replace the measured span so that lineChangeCounts(\\\"a\\\\nb\\\", \\\"a\\\\nb\\\\n\\\") is {0,0}, a blank line inside a file is still a line, and a one-line edit produces \\\"@@ -1,3 +1,3 @@\\\" for a 3-line file.\",\n  \"steps\":[],\n  \"reason\":\"\"}\n```"
+  }
+ ],
+ "protected": null
+}

@@ -1,0 +1,355 @@
+{
+  "kind": "vest-ref-pack-overlay-metrics",
+  "date": "2026-12-16",
+  "sourceManifest": "docs/missions/h1-58/reference/vest-reference-pack/ref-pack-manifest.json",
+  "methods": {
+    "greenThreshold": "g > 55 && g > r * 1.18 && g > b * 1.08 && (g - b) > 18",
+    "neutralBright": "mean(r,g,b) > 75 && |r-g| < 45 && |g-b| < 45",
+    "largestGreenComponent": "4-connected component; bounding box and fill are plain pixel work",
+    "scalePolicy": "only pages 14 and 15 state numeric dimensions; all other pages shape-only with sizes unknown"
+  },
+  "pages": {
+    "1": {
+      "page": 1,
+      "widthPx": 710,
+      "heightPx": 1536,
+      "greenPixelCount": 98494,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-01-original-concept-reference.png",
+      "vestVisible": true,
+      "largestGreenComponent": {
+        "x": 211,
+        "y": 481,
+        "widthPx": 258,
+        "heightPx": 316,
+        "areaPx": 29050,
+        "heightToWidthRatio": 1.2248,
+        "fillFraction": 0.3563
+      },
+      "overlayNote": "cyan box around largest connected green region (vest on model) and banner; board is not a single scaled view"
+    },
+    "2": {
+      "page": 2,
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "greenPixelCount": 477711,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-02-front-elevation-standalone.png",
+      "vestVisible": true,
+      "largestGreenComponent": {
+        "x": 244,
+        "y": 15,
+        "widthPx": 835,
+        "heightPx": 1077,
+        "areaPx": 434441,
+        "heightToWidthRatio": 1.2898,
+        "fillFraction": 0.4831
+      },
+      "overlayNote": "cyan traced boundary of largest green gel component, cyan bbox, yellow dashed centre lines; no mm scale marked"
+    },
+    "3": {
+      "page": 3,
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "greenPixelCount": 292613,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-03-front-elevation-alternate.png",
+      "vestVisible": true,
+      "largestGreenComponent": {
+        "x": 410,
+        "y": 16,
+        "widthPx": 717,
+        "heightPx": 917,
+        "areaPx": 280028,
+        "heightToWidthRatio": 1.2789,
+        "fillFraction": 0.4259
+      },
+      "overlayNote": "cyan traced boundary of largest green gel component, cyan bbox, yellow dashed centre lines; no mm scale marked"
+    },
+    "4": {
+      "page": 4,
+      "widthPx": 1024,
+      "heightPx": 1536,
+      "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-04-left-side-profile.png",
+      "vestVisible": false,
+      "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
+    },
+    "5": {
+      "page": 5,
+      "widthPx": 1086,
+      "heightPx": 1448,
+      "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-05-right-side-profile.png",
+      "vestVisible": false,
+      "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
+    },
+    "6": {
+      "page": 6,
+      "widthPx": 1199,
+      "heightPx": 1312,
+      "greenPixelCount": 301113,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-06-back-elevation.png",
+      "vestVisible": true,
+      "largestGreenComponent": {
+        "x": 256,
+        "y": 58,
+        "widthPx": 687,
+        "heightPx": 1037,
+        "areaPx": 300286,
+        "heightToWidthRatio": 1.5095,
+        "fillFraction": 0.4215
+      },
+      "overlayNote": "cyan traced boundary of largest green gel component, cyan bbox, yellow dashed centre lines; no mm scale marked"
+    },
+    "7": {
+      "page": 7,
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "greenPixelCount": 613954,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-07-top-down-shoulders-neckline.png",
+      "vestVisible": true,
+      "largestGreenComponent": {
+        "x": 96,
+        "y": 41,
+        "widthPx": 1121,
+        "heightPx": 1109,
+        "areaPx": 594674,
+        "heightToWidthRatio": 0.9893,
+        "fillFraction": 0.4783
+      },
+      "overlayNote": "cyan traced boundary of largest green gel component, cyan bbox, yellow dashed centre lines; no mm scale marked"
+    },
+    "8": {
+      "page": 8,
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "greenPixelCount": 374572,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-08-bottom-underside-interior.png",
+      "vestVisible": true,
+      "largestGreenComponent": {
+        "x": 132,
+        "y": 11,
+        "widthPx": 1027,
+        "heightPx": 902,
+        "areaPx": 306740,
+        "heightToWidthRatio": 0.8783,
+        "fillFraction": 0.3311
+      },
+      "overlayNote": "cyan traced boundary of largest green gel component, cyan bbox, yellow dashed centre lines; no mm scale marked"
+    },
+    "9": {
+      "page": 9,
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "greenPixelCount": 559463,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-09-top-down-alternate-frame.png",
+      "vestVisible": true,
+      "largestGreenComponent": {
+        "x": 118,
+        "y": 12,
+        "widthPx": 1068,
+        "heightPx": 1157,
+        "areaPx": 549989,
+        "heightToWidthRatio": 1.0833,
+        "fillFraction": 0.4451
+      },
+      "overlayNote": "cyan traced boundary of largest green gel component, cyan bbox, yellow dashed centre lines; no mm scale marked"
+    },
+    "10": {
+      "page": 10,
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-10-shoulder-neckline-detail.png",
+      "vestVisible": false,
+      "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
+    },
+    "11": {
+      "page": 11,
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-11-lower-torso-hem-detail.png",
+      "vestVisible": false,
+      "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
+    },
+    "12": {
+      "page": 12,
+      "widthPx": 1199,
+      "heightPx": 1312,
+      "greenPixelCount": 0,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-12-shoulder-armhole-transition.png",
+      "vestVisible": false,
+      "overlayNote": "orange frame and banner: 0 green gel pixels, no slime vest visible"
+    },
+    "13": {
+      "page": 13,
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "greenPixelCount": 411199,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-13-technical-turnaround-geometry-board.png",
+      "vestVisible": true,
+      "overlayNote": "cyan frame and banner: 20-panel board, no numeric dimensions or scale"
+    },
+    "14": {
+      "page": 14,
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "greenPixelCount": 344472,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-14-design-modular-component-board.png",
+      "measurements": [
+        {
+          "id": "shoulderArrowSpanPx",
+          "value": 69,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 horizontal shoulder arrow",
+          "confidence": "medium",
+          "method": "neutral bright pixels (mean > 75, channel spread < 45) at rows y=868..877, x=893..961 inclusive",
+          "statedDimension": "shoulderWidthMm 420 mm (42 cm / 16.5 in)",
+          "impliedScaleMmPerPx": 6.087,
+          "note": "420 mm / 69 px = 6.0869565 mm/px; the arrow ends are at x=893 and x=961."
+        },
+        {
+          "id": "lengthArrowSpanPx",
+          "value": 91,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 vertical length arrow",
+          "confidence": "medium",
+          "method": "neutral bright pixels at x=862..869, y=886..976 inclusive",
+          "statedDimension": "lengthMm 500 mm (50 cm / 19.7 in)",
+          "impliedScaleMmPerPx": 5.4945,
+          "note": "500 mm / 91 px = 5.4945055 mm/px; the arrow ends are at y=886 and y=976. The two arrows differ by 10.8%, so this panel does not give one uniform scale."
+        },
+        {
+          "id": "bottomArrowSpanPx",
+          "value": 69,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 bottom horizontal arrow",
+          "confidence": "medium",
+          "method": "neutral bright pixels at rows y=985..994, x=893..961 inclusive",
+          "note": "The bottom arrow is unlabelled and has the same span as the shoulder arrow; it is recorded in pixels only and is not given an independent millimetre scale."
+        },
+        {
+          "id": "panel34VestBoundingBoxWidthPx",
+          "value": 85,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 green gel pixels",
+          "confidence": "medium",
+          "method": "green threshold g>55, g>r*1.18, g>b*1.08, g-b>18 inside x=860..985, y=870..980; bbox x=885..969",
+          "note": "Includes side buckles/glow; shape reference only, not anchored to the shoulder arrow."
+        },
+        {
+          "id": "panel34VestBoundingBoxHeightPx",
+          "value": 98,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 green gel pixels",
+          "confidence": "medium",
+          "method": "green threshold inside x=860..985, y=870..980; bbox y=881..978",
+          "note": "Includes hem drips; shape reference only, not anchored to the length arrow."
+        }
+      ],
+      "scaleSpreadPercent": 10.8,
+      "vestVisible": true,
+      "overlayNote": "yellow panel box; magenta boxes on shoulder, length and bottom arrows; yellow dashed box around stated chest range text"
+    },
+    "15": {
+      "page": 15,
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "greenPixelCount": 244985,
+      "excluded": false,
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-15-material-surface-layer-reference.png",
+      "measurements": [
+        {
+          "id": "frontWidthArrowSpanPx",
+          "value": 95,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel horizontal arrow under front drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels at rows y=964..968, x=925..1019 inclusive",
+          "statedDimension": "widthFrontMm 420 mm (42 cm / 16.5 in)",
+          "impliedScaleMmPerPx": 4.4211,
+          "note": "420 mm / 95 px = 4.4210526 mm/px; arrow ends x=925 and x=1019."
+        },
+        {
+          "id": "backWidthArrowSpanPx",
+          "value": 91,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel horizontal arrow under back drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels at rows y=964..968, x=1052..1142 inclusive",
+          "statedDimension": "widthBackMm 420 mm (42 cm / 16.5 in)",
+          "impliedScaleMmPerPx": 4.6154,
+          "note": "420 mm / 91 px = 4.6153846 mm/px; arrow ends x=1052 and x=1142."
+        },
+        {
+          "id": "lengthArrowSpanPx",
+          "value": 116,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel vertical length arrow at right",
+          "confidence": "medium",
+          "method": "neutral bright pixels at x=1153..1165, y=836..951 inclusive",
+          "statedDimension": "lengthMm 500 mm (50 cm / 19.7 in)",
+          "impliedScaleMmPerPx": 4.3103,
+          "note": "500 mm / 116 px = 4.3103448 mm/px; arrow ends y=836 and y=951. The three arrows differ by 7.1%, so this board does not give one uniform scale."
+        },
+        {
+          "id": "frontLineDrawingWidthPx",
+          "value": 107,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel front line drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels inside x=905..1035, y=832..958; bbox x=918..1024, y=833..956",
+          "note": "Front line drawing bounding box is 107x124 px; the 420 mm arrow is 95 px, so the outline is wider than the arrow. Shape reference only."
+        },
+        {
+          "id": "frontLineDrawingHeightPx",
+          "value": 124,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel front line drawing",
+          "confidence": "medium",
+          "method": "same bbox y=833..956",
+          "note": "Line drawing height includes hem drips; shape reference only."
+        },
+        {
+          "id": "backLineDrawingWidthPx",
+          "value": 99,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel back line drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels inside x=1038..1148, y=832..958; bbox x=1047..1145, y=833..956",
+          "note": "Back line drawing bounding box is 99x124 px; the front drawing is 107 px wide though both arrows state 420 mm. Shape reference only."
+        },
+        {
+          "id": "backLineDrawingHeightPx",
+          "value": 124,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel back line drawing",
+          "confidence": "medium",
+          "method": "same bbox y=833..956",
+          "note": "Line drawing height includes hem drips; shape reference only."
+        }
+      ],
+      "scaleSpreadPercent": 7.1,
+      "vestVisible": true,
+      "overlayNote": "yellow dimensions panel and colour variants boxes; cyan boxes around front/back line drawings; magenta boxes around the three measured arrows"
+    }
+  }
+}

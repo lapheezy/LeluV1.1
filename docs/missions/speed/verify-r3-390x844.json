@@ -1,0 +1,66 @@
+{
+ "send": {
+  "prompt": "speed check eqfh",
+  "sendMsAfterBoot": 2754,
+  "accepted": true,
+  "cleared": true,
+  "reply": "No model provider answered just now — Fireworks (404) — they are out of quota, rate limited, or unreachable. The app is still online, and my memory, tools and history still work. Ask me again in a moment.",
+  "replyMsAfterSend": 7378,
+  "brainRequests": [
+   {
+    "file": "AIService-DOgFBuPm.js",
+    "startedMsAfterSend": -2500,
+    "finishedMsAfterSend": 5501
+   },
+   {
+    "file": "Orchestrator-BV3zO2Pa.js",
+    "startedMsAfterSend": -2355,
+    "finishedMsAfterSend": 5644
+   },
+   {
+    "file": "ProactiveCore-jCejUIgh.js",
+    "startedMsAfterSend": -2038,
+    "finishedMsAfterSend": 5963
+   }
+  ],
+  "brainReadyBeforeSend": false,
+  "brainRequestedAtSend": false
+ },
+ "canvases": [
+  "480x270",
+  "487x1055",
+  "300x150"
+ ],
+ "voice": {
+  "clicked": true,
+  "label": "Stop listening (cosmos-core)",
+  "published": {
+   "phase": "listening",
+   "active": true,
+   "micStreamActive": true
+  }
+ },
+ "errorsPage1": {
+  "pageErrors": [],
+  "windowErrors": [],
+  "unhandled": []
+ },
+ "coreTap": {
+  "before": {
+   "universe": null,
+   "canvases": 3,
+   "atCore": "CANVAS"
+  },
+  "after": {
+   "universe": "open",
+   "chatCards": 3,
+   "newChatControl": true,
+   "ccxHidden": true
+  }
+ },
+ "errorsPage2": {
+  "pageErrors": [],
+  "windowErrors": [],
+  "unhandled": []
+ }
+}

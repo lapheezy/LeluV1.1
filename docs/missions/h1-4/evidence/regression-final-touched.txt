@@ -1,0 +1,275 @@
+
+===== tests/h1-4-local-development-identity.test.ts (PASS) =====
+✔ the identity is off unless the owner set the flag to exactly 1 (0.944399ms)
+✔ loopback addresses are recognised, and only loopback addresses (0.308095ms)
+✔ a local loopback request is admitted when the owner enabled it (2.547819ms)
+✔ a forwarded request is never local, whatever its peer address says (0.33262ms)
+✔ a non-loopback peer, host or origin is refused (0.196337ms)
+✔ a production environment or a non-development runtime is refused (0.13509ms)
+✔ the identity cannot hold production apply (0.20014ms)
+✔ its status names no credential and carries no value from the environment (0.117146ms)
+✔ the owner gate admits the engineering surfaces on loopback, and nothing else (32.890102ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 209.689301
+
+===== tests/h1-4-internal-engineering.test.ts (PASS) =====
+✔ a verified change stops at the owner's approval and is never applied (3.217522ms)
+✔ a real check failure is read, and one revision is driven by it (0.712036ms)
+✔ an edit to a file larger than the prompt window keeps the whole file (0.56981ms)
+✔ no relevant test file is a failure, not a green run (0.404487ms)
+✔ a model that chooses no real file fails without writing anything (0.235076ms)
+✔ a provider refusal is Blocked with its real reason, not a crash (0.295667ms)
+✔ an edit whose search text does not match exactly once is rejected (0.272043ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.228338
+
+===== tests/permission-contract.test.ts (PASS) =====
+✔ no tool, agent or runtime module can change the autonomy level (52.549507ms)
+✔ the self-test restores the level it probes (0.195354ms)
+✔ the server, not the page, enforces identity and a single-use grant for changing the real project (0.413051ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.847227
+
+===== tests/access-gate.test.ts (PASS) =====
+✔ without a passphrase the gate is open and warns (24.154104ms)
+✔ with a passphrase: nothing private without a session; login issues a working one (25.197573ms)
+✔ login attempts are rate limited per address (12.020778ms)
+✔ the voice agent's token opens exactly its two routes, nothing else (12.134428ms)
+✔ without LELU_VOICE_AGENT_TOKEN configured, no agent header opens anything (4.188695ms)
+✔ email + password: the first screen is Email, Password, Show and Sign In — nothing else (7.581728ms)
+✔ email + password: the right password signs in (gate cookie + the app's Supabase session); the old passphrase does not (7.282848ms)
+✔ email + password: a wrong password, an unlisted account and a malformed email are refused with a plain message (6.359711ms)
+✔ email + password stays OFF until LELU_ACCESS_EMAILS is set: deploying the code cannot lock anyone out (3.067042ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250.246391
+
+===== tests/authz-relationships.test.ts (PASS) =====
+✔ the device chain grants exactly the capabilities it names (0.955762ms)
+✔ a grant for one device is not a grant for another (0.179065ms)
+✔ an expired session grant stops working with no maintenance job (0.149707ms)
+✔ revoking a session removes its authority immediately (0.184004ms)
+✔ organization membership implies project membership, and nothing else (0.197436ms)
+✔ a direct relationship beats an implied one, and is reported as the source (0.097144ms)
+✔ listObjects returns only live relationships of the requested type (0.57765ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.255766
+
+===== tests/engineering-workspace.test.ts (PASS) =====
+[perf] APP_START @ 888ms
+✔ no authenticated session means no authorization, whatever the autonomy level (1.405164ms)
+✔ identity alone is not enough — the autonomy level still gates it (0.776236ms)
+✔ project.apply is not even offered to a model without authorization (1.62746ms)
+✔ a model calling project.apply without authorization is refused, with the real reason (0.975608ms)
+✔ the command whitelist is the only thing the runtime will run (0.193134ms)
+✔ every workspace tool is registered as risky enough to be gated (0.12907ms)
+✔ workspace tools are unavailable until a real runtime is measured (1.330728ms)
+✔ git tools are registered at the right risk levels (0.095346ms)
+✔ with no identity provider configured, apply identity fails closed (0.6581ms)
+✔ a missing credential is refused before any network call (0.271889ms)
+✔ the identity check never echoes the token it was given (1.566552ms)
+✔ git tools are registered at the right risk levels (0.088312ms)
+✔ a truncated tool call never empties a file (1.176981ms)
+✔ project.write advertises that it replaces the whole file (1.534374ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1336.042535
+
+===== tests/local-only-operation.test.ts (PASS) =====
+✔ no Supabase configuration is local-only, not an implicit cloud project (2.043301ms)
+✔ local identity survives without IndexedDB and without Supabase (0.761442ms)
+✔ local projects and conversations persist through the shared KvStore (3.847697ms)
+✔ knowledge nodes, relationships and revisions survive a new graph (0.58741ms)
+✔ a blocked local write is reported as a failure, never as success (0.156018ms)
+✔ corrupt local data is treated as absent, not as a crash (0.10629ms)
+✔ a configured Supabase adapter still initializes separately and makes no write (16.51922ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.642465
+
+===== tests/engineering-agent.test.ts (PASS) =====
+✔ a missing credential is reported as did-not-start, never as a failed run (1.669967ms)
+✔ the sandbox clone is pinned to the exact base commit, and the token never enters a prompt (2.443888ms)
+✔ the agent object is created once and reused across runs (0.73469ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 269.785227
+
+===== tests/engineering-chain.test.ts (PASS) =====
+[perf] APP_START @ 874ms
+✔ every coding tool the registry declares has a real executor (0.786432ms)
+✔ a registered tool with no executor says so, not 'no such tool' (1.379023ms)
+✔ sandbox.write stores exactly what it was given (2.35224ms)
+✔ ToolRegistry.execute runs the same executors as a model tool call (1.485268ms)
+✔ a GitHub write with no signed-in identity is refused before any request (2.114567ms)
+✔ the proxy refuses every GitHub write without a verified identity (1.458067ms)
+✔ the proxy knows which branch a write would change (0.408982ms)
+✔ validation runs the project's own test suite, with time to finish (0.255739ms)
+✔ the execution timeout starts when the job starts, not when the worker is created (0.218255ms)
+✔ a request that names a tool reaches the model, not a keyword scaffold (0.413467ms)
+✔ naming the model's tools keeps device and project keyword resolvers out of the turn (0.415285ms)
+✔ the dev server does not watch LÉLU's workspace copies (0.155469ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1322.900638
+
+===== tests/engineering-command-center.test.ts (PASS) =====
+[perf] APP_START @ 1032ms
+✔ repo.pipeline is offered only with a canonical-write grant (1.080041ms)
+✔ deactivating an acquired capability removes its tool from the offered set (1.571276ms)
+✔ removal requires a named operator and clears the registries (1.462818ms)
+✔ the council reviews with every specialist in parallel (0.964572ms)
+✔ the creator plans runnable files for every project kind (0.546187ms)
+✔ the acquired bounded cache evicts LRU entries and expires stale ones (0.237529ms)
+✔ the command center reports real executive state and refuses unnamed cleanup (0.830649ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1087.059159
+
+===== tests/engineering-orchestrator.test.ts (PASS) =====
+✔ the requested engine is used when it is healthy (1.473591ms)
+✔ an explicitly requested engine that is down is refused, not replaced (0.201873ms)
+✔ with no explicit request the preference order applies, and a down engine is skipped (0.19121ms)
+✔ two tasks cannot hold one workspace at the same time (21.381651ms)
+✔ a change with no test run is NOT verified (0.249589ms)
+✔ a failing test run is NOT verified, and the failure text is kept (0.18259ms)
+✔ a change outside the allowed paths is NOT verified (0.13966ms)
+✔ a verified task still needs approval before it can merge (0.160692ms)
+✔ a backend that throws becomes a recorded failure, not an exception (0.227432ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.215537
+
+===== tests/engineering-workspace.test.ts (PASS) =====
+[perf] APP_START @ 900ms
+✔ no authenticated session means no authorization, whatever the autonomy level (1.362234ms)
+✔ identity alone is not enough — the autonomy level still gates it (0.876933ms)
+✔ project.apply is not even offered to a model without authorization (1.74401ms)
+✔ a model calling project.apply without authorization is refused, with the real reason (1.101361ms)
+✔ the command whitelist is the only thing the runtime will run (0.15044ms)
+✔ every workspace tool is registered as risky enough to be gated (0.108267ms)
+✔ workspace tools are unavailable until a real runtime is measured (1.469352ms)
+✔ git tools are registered at the right risk levels (0.12246ms)
+✔ with no identity provider configured, apply identity fails closed (0.636798ms)
+✔ a missing credential is refused before any network call (0.305431ms)
+✔ the identity check never echoes the token it was given (1.464282ms)
+✔ git tools are registered at the right risk levels (0.12329ms)
+✔ a truncated tool call never empties a file (1.131185ms)
+✔ project.write advertises that it replaces the whole file (1.564916ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1347.406338
+
+===== tests/h1-2-engineering-status.test.ts (PASS) =====
+✔ no token and no identity authority: 503 disabled — infrastructure, not permission (2.827906ms)
+✔ identity-only mode: an anonymous status read is 401, not 503 (0.474405ms)
+✔ identity-only mode: the owner gets the capability report and the authority that decided it (0.742594ms)
+✔ identity-only mode: a member (absent role claim) is allowed; a guest and an unknown role are 403 (0.511139ms)
+✔ token mode: a missing or wrong token is 401 on status, and the correct one reports the runtime (1.153447ms)
+✔ POST and GET agree about the authority on the same host (0.633698ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.747675
+
+===== tests/h1-4-internal-engineering.test.ts (PASS) =====
+✔ a verified change stops at the owner's approval and is never applied (3.218801ms)
+✔ a real check failure is read, and one revision is driven by it (0.777474ms)
+✔ an edit to a file larger than the prompt window keeps the whole file (0.718661ms)
+✔ no relevant test file is a failure, not a green run (0.414249ms)
+✔ a model that chooses no real file fails without writing anything (0.251005ms)
+✔ a provider refusal is Blocked with its real reason, not a crash (0.327287ms)
+✔ an edit whose search text does not match exactly once is rejected (0.259292ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.710667
+
+===== tests/proposal-engineering.test.ts (PASS) =====
+[perf] APP_START @ 1033ms
+✔ edits: exact unique search/replace, new files only under src/ or tests/, nothing outside what was inspected (2.017223ms)
+✔ generate: selects real files only, reads them, returns the change, the plan and the agent that answered (0.831836ms)
+✔ generate: no usable change is a failure with the reason — never an empty success (0.312181ms)
+✔ the real adapter: apply keeps a backup and rollbackApply restores modified files and removes created ones (9.831054ms)
+✔ targeted check operations accept only strict project-relative paths (0.24607ms)
+✔ a proposal saved mid-run is not left showing in progress after a reload (0.257027ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1100.940065

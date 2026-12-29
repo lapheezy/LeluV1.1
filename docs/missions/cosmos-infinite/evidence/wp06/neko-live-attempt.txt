@@ -1,0 +1,41 @@
+# Neko live attempt in this workspace — 2026-12-19T15:59:36Z
+
+## 1. docker info
+/bin/bash: line 1: docker: command not found
+
+## 2. dockerd
+/bin/bash: line 1: dockerd: command not found
+
+## 3. capabilities
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+
+## 4. sudo
+sudo: The "no new privileges" flag is set, which prevents sudo from running as root.
+sudo: If sudo is running in a container, you may need to adjust the container configuration to disable the flag.
+
+## 5. Neko release assets (GitHub API, latest 5 releases)
+v3.2.0 (no binary assets)
+v3.1.6 (no binary assets)
+v3.1.5 (no binary assets)
+v3.1.0 (no binary assets)
+v3.0.0 (no binary assets)
+
+## 6. local Chromium / Xvfb / Java / GStreamer
+chromium: not found
+chromium-browser: not found
+google-chrome: not found
+Xvfb: not found
+java: not found
+gst-launch-1.0: not found
+
+## 7. apt install xvfb (no root, empty lists)
+Building dependency tree...
+Reading state information...
+E: Unable to locate package xvfb
+
+## 8. Playwright browsers present
+chromium_headless_shell-1234
+ffmpeg-1011
+
+Conclusion: no container runtime, no root, no Neko release binary and no X11/GStreamer stack in this workspace, so a real Neko service cannot be started here.

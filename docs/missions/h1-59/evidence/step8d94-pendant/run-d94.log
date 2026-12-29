@@ -1,0 +1,15 @@
+BODY body wt True bnd 0 nm 0 zero 0 bbox [-12.5, 0.0, -4.75] [12.5, 40.0, 4.75] vol 6628.35
+BODY bezel wt True bnd 0 nm 0 zero 0 bbox [-12.5, 0.0, 4.45] [12.5, 40.0, 5.95] vol 238.636
+BODY bail_ring wt True bnd 0 nm 0 zero 0 bbox [-4.25, 39.2, -1.2] [4.25, 45.2, 1.2] vol 116.309
+BODY pad_1 wt True bnd 0 nm 0 zero 0 bbox [-5.25, 12.5, -5.35] [-2.25, 15.5, -4.15] vol 8.458
+BODY pad_2 wt True bnd 0 nm 0 zero 0 bbox [-5.25, 20.0, -5.35] [-2.25, 23.0, -4.15] vol 8.458
+BODY pad_3 wt True bnd 0 nm 0 zero 0 bbox [2.25, 12.5, -5.35] [5.25, 15.5, -4.15] vol 8.458
+BODY pad_4 wt True bnd 0 nm 0 zero 0 bbox [2.25, 20.0, -5.35] [5.25, 23.0, -4.15] vol 8.458
+BEZEL_GAP 0.0 PAD_GAP 0.0 BEZEL_OVERLAP 0.3 PAD_OVERLAP 0.6 BAIL_OVERLAP 0.8
+BAIL_BORE_RAY_CLEAR True
+SAVED_COMPONENTS 7 all_watertight True bnd 0 nm 0 zero 0
+BBOX [25.0, 45.2, 11.3] BEZEL_WIDTH 1.6
+PICTURE front (447, 265, 3) nonbg 0.552 mean [201.0, 210.1, 221.5]
+PICTURE back (447, 265, 3) nonbg 0.552 mean [217.7, 219.5, 221.8]
+PICTURE side (447, 142, 3) nonbg 0.572 mean [202.3, 207.3, 213.5]
+DONE seconds 0.17

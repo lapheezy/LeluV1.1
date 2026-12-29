@@ -1,0 +1,41 @@
+{
+  "id": "h1-6-implement-selected-improvement",
+  "title": "Implement the improvement you selected, keep the old data readable, and prove the running app loads it",
+  "for": "LÉLU",
+  "why": "H1.6 WP03 turned the WP02 finding into a real change: six direct browser-storage calls in GenesisCore.tsx removed, the workspace preference routed through KvStore at the same key, 19 migration and failure tests, a production build served over HTTP before and after a restart, and the WP02 proposal updated with measured results. The order in this playbook is the order that catches mistakes: read the owner before choosing it, record the bytes before and after, and prove adoption with content, not with a 200.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-11-30-h1-6-wp03-workspace-persistence.md",
+  "steps": [
+    {
+      "id": "read-owner",
+      "title": "Read the persistence owner and the candidate authority before editing, then decide",
+      "kind": "note",
+      "why": "The plan named KvStore with MediatedStore; reading LocalPersistenceProvider showed it writes only to the first storage it finds and never mirrors to sessionStorage, which would remove the fallback the preference needs. A plan is a hypothesis until the code agrees."
+    },
+    {
+      "id": "migration-tests",
+      "title": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-6-workspace-preference.test.ts",
+      "kind": "note",
+      "why": "Nineteen cases for the contract the old code really had: existing localStorage and sessionStorage values, stale precedence, failed and blocked storage, reload, clearing, and both legacy window.name shapes. Add a case to this file whenever the storage contract changes."
+    },
+    {
+      "id": "typecheck-tests",
+      "title": "npx tsc -b --force",
+      "kind": "note",
+      "why": "The adapter lives under src/, so the application programme type-checks it, and the queue's new ImplementationRecord has to compile against the proposal it is attached to."
+    },
+    {
+      "id": "build-and-adopt",
+      "title": "npm run build && bash scripts/h1-6/prove-runtime-adoption.sh",
+      "kind": "note",
+      "why": "Serves the production build with vite preview, fetches the workspacePreference chunk, and checks content type, the legacy marker inside the served bytes and SHA-256 equality with the built file, then repeats after a server restart. A 200 alone is not proof: the SPA fallback returns 200 for any path."
+    },
+    {
+      "id": "record",
+      "title": "npx tsx scripts/h1-6/record-implementation.ts && npx tsx scripts/h1-6/record-implementation.ts --verify",
+      "kind": "note",
+      "why": "Measures the finding before and after, hashes the changed files against the WP02 commit, runs typecheck and the three suites, checks the build and adoption records, then merges the WP02 proposal into the real queue and attaches the implementation results (status Integrated). The verifier reads the store from a second process and re-runs the detector."
+    }
+  ]
+}

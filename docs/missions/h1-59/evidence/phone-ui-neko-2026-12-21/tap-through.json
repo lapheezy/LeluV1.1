@@ -1,0 +1,6 @@
+{
+  "startedAt": "2026-12-21T20:11:10.183142Z",
+  "done": false,
+  "rows": [],
+  "error": "Background script created (scripts/tap-through-preview.mjs) but no step ran yet: headless Chromium could not start in this VM (system libraries missing for Playwright browser; Neko Chromium over CDP not usable by Playwright)."
+}

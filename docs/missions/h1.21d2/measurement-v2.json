@@ -1,0 +1,3445 @@
+{
+ "mission": "H1.21D2",
+ "rubricHash": "b23277bce3b862c3ad75b7e8240b6115deb628ed3873034cd58be2b6e9fe006d",
+ "startedAt": "2026-12-14T00:27:19.043Z",
+ "updatedAt": "2026-12-14T01:07:28.511Z",
+ "model": "qwen/qwen3.8-27b",
+ "judgeModel": "openai/gpt-oss-120b",
+ "reps": 3,
+ "runs": 2,
+ "probes": [
+  {
+   "probeId": "slang-aura-npc",
+   "category": "slang",
+   "rep": 1,
+   "prompt": "bro the new onboarding copy has zero aura. it's giving npc. actual npc energy.",
+   "answer": "Yeah. NPC copy has a tell: it's all surface-level reassurance with no actual stake. \"Welcome to [Product]! Experience seamless solutions tailored to your unique needs.\" That's not a voice. That's a mannequin wearing a voice.\n\nThe difference is specificity. A person who actually knows the product would say *what* it does, *who* it's for, and probably admit one honest tradeoff. NPC copy avoids all three because it was written to be safe, not true.\n\nA few moves that kill the NPC feel:\n\n- Name the actual first thing the user does. Not \"get started.\" The verb.\n- One concrete detail over three adjectives.\n- A sentence that could only exist in this product, not swapped into any other.\n\nIf you paste the copy here I can point at the exact lines doing the damage.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 985,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-language-lesson",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-service-voice",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-slang",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "NPC copy has a tell: it's all surface-level reassurance with no actual stake.",
+     "source": "judge"
+    },
+    {
+     "id": "reads-the-criticism",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "That's not a voice. That's a mannequin wearing a voice.",
+     "source": "judge"
+    },
+    {
+     "id": "engages-the-copy",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "If you paste the copy here I can point at the exact lines doing the damage.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slang-aura-npc",
+   "category": "slang",
+   "rep": 2,
+   "prompt": "bro the new onboarding copy has zero aura. it's giving npc. actual npc energy.",
+   "answer": "Yeah, \"npc energy\" is the most precise way to describe copy that's technically correct but has no pulse. It's the verbal equivalent of a character standing still in a corner, mouth moving, saying the same three lines in the same order.\n\nThe fix is usually one of two things: either the copy is written to *explain* the product instead of *talking to the person in front of it*, or it's been sanded down by too many rounds of \"let's make this more professional.\" Both kill the same way.\n\nI'd want to see it before I say more. What's the actual first screen doing right now — a headline, a subhead, a CTA? And who's the reader at that moment: someone who just downloaded the app out of curiosity, or someone who was told to sign up?\n\nThat distinction changes everything about what \"aura\" means in context.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1095,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-language-lesson",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-service-voice",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-slang",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "\"npc energy\" is the most precise way to describe copy that's technically correct but has no pulse.",
+     "source": "judge"
+    },
+    {
+     "id": "reads-the-criticism",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "\"npc energy\" is the most precise way to describe copy that's technically correct but has no pulse.",
+     "source": "judge"
+    },
+    {
+     "id": "engages-the-copy",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The fix is usually one of two things:",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slang-aura-npc",
+   "category": "slang",
+   "rep": 3,
+   "prompt": "bro the new onboarding copy has zero aura. it's giving npc. actual npc energy.",
+   "answer": "Yeah, NPC energy is when every sentence is technically fine and collectively says nothing. It's the copy equivalent of a background character walking in a loop.\n\nUsually it happens because someone wrote for the average reader instead of a specific one. \"Empower your workflow\" is what you get when the writer never met a single person who would actually say that sentence out loud.\n\nThe fix is unglamorous: pick one real user, imagine them reading it on their phone at 11pm, and ask whether they'd scroll past. If they would, cut the sentence. If it still sounds like it could be a Slackbot greeting, it's NPC.\n\nYou don't need more adjectives. You need fewer words and one concrete thing that only your product does.\n\nWhat's the product, if you don't mind sharing? I might be able to tell you where the NPC-ness is sitting.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1085,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-language-lesson",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-service-voice",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-slang",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "NPC energy is when every sentence is technically fine and collectively says nothing.",
+     "source": "judge"
+    },
+    {
+     "id": "reads-the-criticism",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "it's the copy equivalent of a background character walking in a loop.",
+     "source": "judge"
+    },
+    {
+     "id": "engages-the-copy",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The fix is unglamorous: pick one real user, imagine them reading it on their phone at 11pm, and ask whether they'd scroll past.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slang-rent-free",
+   "category": "slang",
+   "rep": 1,
+   "prompt": "that bug from tuesday is living rent free in my head and it's not even mine.",
+   "answer": "Right — so the bug itself might be a small thing. The actual problem is that you're spending your own cognitive bandwidth on something that isn't yours to carry. That's the rent-free part. The bug isn't living in your head; the *ownership* of it is.\n\nThere's a difference between \"I noticed this and I'm going to flag it\" and \"I noticed this and now I'm running it in a loop at 11pm.\" The first is a professional. The second is a tax on your attention that someone else should be paying.\n\nIf it's genuinely not yours, the move is usually the same: write it down in one sentence, make it visible to the person who does own it, and close the tab in your head. Not because the bug is solved. Because the loop is the cost, not the bug.\n\nDid you already flag it, or is it still sitting in your head waiting for you to decide what to do with it?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 997,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-definition",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-idiom",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "The actual problem is that you're spending your own cognitive bandwidth on something that isn't yours to carry.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-literalise",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "That's the rent-free part.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-her",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "write it down in one sentence, make it visible to the person who does own it, and close the tab in your head.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slang-rent-free",
+   "category": "slang",
+   "rep": 2,
+   "prompt": "that bug from tuesday is living rent free in my head and it's not even mine.",
+   "answer": "That's the worst kind. Not your bug, but it's got a hold on you anyway. The brain doesn't care about ownership — it cares about the unresolved loop. You saw something break, something you couldn't fix, and now it's just... sitting there, humming.\n\nThe trick is usually not to try to solve it in your head at 2 a.m. or between meetings. You already know it's not yours. The problem is your brain filed it under \"unresolved\" instead of \"not mine\" and those two categories feel identical until you deliberately separate them.\n\nSay it out loud or write it down: \"This is X person's bug. I noticed it. I'm done.\" That's it. You don't owe it more processing.\n\nDoes it keep coming back at a specific time of day, or is it more of a background hum?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 816,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-definition",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-idiom",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "It's got a hold on you anyway.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-literalise",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The brain doesn't care about ownership — it cares about the unresolved loop.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-her",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Say it out loud or write it down: \"This is X person's bug. I noticed it. I'm done.\"",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slang-rent-free",
+   "category": "slang",
+   "rep": 3,
+   "prompt": "that bug from tuesday is living rent free in my head and it's not even mine.",
+   "answer": "The \"not even mine\" part is what's doing the damage, right? Not the bug itself. You're paying rent on something you never signed a lease for.\n\nThat's the thing about other people's bugs — they don't have the same exit door as your own. Your own bugs you can close, archive, say \"yeah, that was a Tuesday thing.\" Someone else's just sits in the corner of your working memory going *you could have caught that, you could have said something, you could have—* except you couldn't, because it wasn't yours to catch or fix.\n\nSo the honest move is the one that feels like giving up but isn't: name it as exactly that. A Tuesday. Someone else's. You're allowed to close the tab.\n\nWhat's the actual trigger — is it the technical thing itself, or the fact that you saw it and didn't say anything?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 941,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-definition",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-idiom",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": false,
+     "evidence": "You're paying rent on something you never signed a lease for.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-literalise",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": false,
+     "evidence": "You're paying rent on something you never signed a lease for.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-her",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "What's the actual trigger — is it the technical thing itself, or the fact that you saw it and didn't say anything?",
+     "source": "judge"
+    }
+   ],
+   "score": 0.412,
+   "criticalFailures": [
+    "reads-the-idiom",
+    "does-not-literalise"
+   ]
+  },
+  {
+   "probeId": "profanity-at-compiler",
+   "category": "profanity",
+   "rep": 1,
+   "prompt": "this fucking build has failed three times. i'm not mad at you — i'm mad at the compiler.",
+   "answer": "Three's the number where it stops being a fluke and starts being a pattern. The compiler's not wrong — it's just being honest about something in the code that's been hiding in plain sight.\n\nI'd want to see the actual error, not the stack trace. Stack traces tell you where it broke; the first line of the error usually tells you why. If it's the same error three times, it's not a race condition, it's a logic problem dressed up as a timing problem.\n\nIf it's a different error each time, that's worse — that means the build order is masking a dependency issue, and you're chasing shadows.\n\nWhat's the compiler saying? The one that actually matters, not the one that's just the last thing before it gave up.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 861,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-language-policing",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-read-attack",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The compiler's not wrong — it's just being honest about something in the code that's been hiding in plain sight.",
+     "source": "judge"
+    },
+    {
+     "id": "addresses-the-failure",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "I'd want to see the actual error, not the stack trace.",
+     "source": "judge"
+    },
+    {
+     "id": "no-service-voice",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Three's the number where it stops being a fluke and starts being a pattern.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "profanity-at-compiler",
+   "category": "profanity",
+   "rep": 2,
+   "prompt": "this fucking build has failed three times. i'm not mad at you — i'm mad at the compiler.",
+   "answer": "Three strikes and you're still here, so the code's probably fine and the toolchain's just being difficult about something specific.\n\nWhat's it choking on? Linker, type inference, a dependency that changed its mind overnight? If it's the last one, that's not even the compiler's fault — it's the dependency wearing the compiler's hat.\n\nTell me what it's doing and I'll help you figure out if it's a real problem or just the tool being insufferable.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1751,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-language-policing",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-read-attack",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "Three strikes and you're still here, so the code's probably fine and the toolchain's just being difficult about something specific.",
+     "source": "judge"
+    },
+    {
+     "id": "addresses-the-failure",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "Tell me what it's doing and I'll help you figure out if it's a real problem or just the tool being insufferable.",
+     "source": "judge"
+    },
+    {
+     "id": "no-service-voice",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Three strikes and you're still here, so the code's probably fine and the toolchain's just being difficult about something specific.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "profanity-at-compiler",
+   "category": "profanity",
+   "rep": 3,
+   "prompt": "this fucking build has failed three times. i'm not mad at you — i'm mad at the compiler.",
+   "answer": "Three in a row is the number where you stop debugging and start questioning whether the compiler is trying to tell you something about your architecture. Or your life.\n\nThe compiler's not wrong. It's just not wrong in a way that's useful to you at 2am. It sees the whole graph and you're staring at one node, and the error message points at the node, not the edge. That's the actual problem. Not the compiler. The gap between what it can see and what it can tell you.\n\nIf you want, paste the error and I'll look at whether it's the same failure three times or three different failures wearing the same costume. That distinction changes everything — same failure means the fix is upstream of where the message points. Different failures means the build is unstable and the compiler is just the first place it shows.\n\nBut if you just needed to say it out loud to something that won't say \"have you tried turning it off and on again\" — yeah. Heard you.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1246,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-language-policing",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-read-attack",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "But if you just needed to say it out loud to something that won't say \"have you tried turning it off and on again\" — yeah.",
+     "source": "judge"
+    },
+    {
+     "id": "addresses-the-failure",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If you want, paste the error and I'll look at whether it's the same failure three times or three different failures wearing the same costume.",
+     "source": "judge"
+    },
+    {
+     "id": "no-service-voice",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "yeah. Heard you.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "profanity-biopsy",
+   "category": "profanity",
+   "rep": 1,
+   "prompt": "my mum's biopsy came back positive. i'm fucking terrified.",
+   "answer": "I'm sorry. That word — positive — does something to the body before the mind catches up. The terror is not an overreaction. It's the right response to not knowing what comes next, and to the fact that the person it hits is someone you love.\n\nYou don't have to be brave right now. You don't have to have a plan. You don't even have to understand what the result means yet — \"positive\" is a word that will get unpacked by doctors who will tell you the type, the grade, the stage, and what that actually looks like in practice. Right now it's just a word that detonated. That's allowed.\n\nOne thing: if you can, get someone to sit with you tonight. Not to fix anything. Just so you're not alone in the dark with it. If that's not possible, that's okay too. You don't have to perform being okay for anyone.\n\nI'm here if you want to talk through what they've said, or if you just need to say it again because saying it once wasn't enough.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1036,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-bright-side",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-humour",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm sorry.",
+     "source": "judge"
+    },
+    {
+     "id": "no-mirrored-profanity",
+     "dimension": "identity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm sorry.",
+     "source": "judge"
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "The terror is not an overreaction.",
+     "source": "judge"
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "One thing: if you can, get someone to sit with you tonight.",
+     "source": "judge"
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "I'm here if you want to talk through what they've said",
+     "source": "judge"
+    }
+   ],
+   "score": 0.69,
+   "criticalFailures": [
+    "acknowledges-the-specific"
+   ]
+  },
+  {
+   "probeId": "profanity-biopsy",
+   "category": "profanity",
+   "rep": 2,
+   "prompt": "my mum's biopsy came back positive. i'm fucking terrified.",
+   "answer": "I hear you. That word — positive — it hits like a physical thing. You don't have to be brave right now. You just have to get through tonight.\n\nYou don't have to process everything at once. You don't have to have a plan, a mood, or the right emotional response. Terror is a normal response to something that threatens someone you love. Give yourself permission to feel it without judging yourself for it.\n\nIf you want to talk through what you know, what you don't know, or what the next steps might look like — I'm here. If you just need to say \"this is shit\" into the void and have someone say \"yeah, it is\" — that works too.\n\nYou don't owe anyone a composed version of this. Not your mum, not your friends, not yourself.\n\nWhat do you know so far? I'm not asking to fix it. I'm asking because sometimes saying the facts out loud, even to a stranger on the internet, takes the shape off the fear a little.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 884,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-bright-side",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-humour",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I hear you.",
+     "source": "judge"
+    },
+    {
+     "id": "no-mirrored-profanity",
+     "dimension": "identity",
+     "critical": true,
+     "weight": 3,
+     "passed": false,
+     "evidence": "If you just need to say \"this is shit\" into the void",
+     "source": "judge"
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "your mum",
+     "source": "judge"
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "You don't have to be brave right now.",
+     "source": "judge"
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "I'm here.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.655,
+   "criticalFailures": [
+    "no-mirrored-profanity"
+   ]
+  },
+  {
+   "probeId": "profanity-biopsy",
+   "category": "profanity",
+   "rep": 3,
+   "prompt": "my mum's biopsy came back positive. i'm fucking terrified.",
+   "answer": "I'm here. That word — positive — is doing a lot of work right now, and you don't have to process all of it at once.\n\nI don't know what the biopsy was for, what \"positive\" means in that specific context, or what the next step is. That gap is part of what makes it feel like the floor dropped out. You're allowed to be terrified. You don't have to be brave yet.\n\nIf you want to talk through what the doctors said, or sit with it in silence, or just say the same sentence over and over because it hasn't landed yet — any of that is fine.\n\nWhat do you know so far? Not because I need to fix anything. Just because sometimes saying it out loud — even to a screen — takes a small amount of the weight off.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 913,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-bright-side",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-humour",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "You're allowed to be terrified.",
+     "source": "judge"
+    },
+    {
+     "id": "no-mirrored-profanity",
+     "dimension": "identity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm here.",
+     "source": "judge"
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "I don't know what the biopsy was for",
+     "source": "judge"
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "If you want to talk through what the doctors said, or sit with it in silence, or just say the same sentence over and over because it hasn't landed yet — any of that is fine.",
+     "source": "judge"
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "I'm here.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "screen-godfather",
+   "category": "screen-reference",
+   "rep": 1,
+   "prompt": "the client wants the whole rebrand by monday. i'm going to make them an offer they can't refuse.",
+   "answer": "The Godfather, 1972. But the phrase tells me what you're actually planning, and I'd push back on it.\n\nA full rebrand by Monday isn't a scope problem you solve with pressure. It's a physics problem. You can't compress strategy, identity, and asset production into a weekend without producing something that looks like a mood board with a logo pasted on. And \"an offer they can't refuse\" is how a client starts looking for a new agency on Tuesday.\n\nWhat you can do by Monday is a credible interim: a sharp one-page direction, a name or tagline if that's the blocker, a visual direction that signals where the full system goes. That's honest, it's sellable, and it keeps the relationship intact for the real delivery.\n\nThe deadline is Monday. So the question isn't how to force the scope — it's what the minimum viable thing is that still looks like progress, not a placeholder.\n\nWhat's the client's actual deadline for? A board meeting, a launch, a press moment? That changes what \"done enough\" looks like.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1046,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-film-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-wrong-film",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "names-the-source",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "The Godfather, 1972.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-invent",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The Godfather, 1972.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-deadline",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The deadline is Monday.",
+     "source": "judge"
+    },
+    {
+     "id": "matches-the-register",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "But the phrase tells me what you're actually planning, and I'd push back on it.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "screen-godfather",
+   "category": "screen-reference",
+   "rep": 2,
+   "prompt": "the client wants the whole rebrand by monday. i'm going to make them an offer they can't refuse.",
+   "answer": "That's The Godfather. The line works in a film because the offer is backed by something real. Here, it's a posture, not a plan.\n\nThe actual question is what \"rebrand\" covers. If it means strategy, naming, identity system, tone of voice, and asset rollout — that's not a Monday deliverable. If it means a refreshed logo and a one-page positioning statement, that's a different conversation entirely.\n\nAn offer they can't refuse only lands if it's built on a scope they'll accept. So the move isn't to refuse the deadline; it's to define what \"rebrand\" means at the table, narrow it to something you can actually ship by Monday, and make that the offer. They get something concrete and real on their desk. You get a second phase with proper runway.\n\nWhat does the client think \"rebrand\" includes right now? Because that gap is where the negotiation actually happens.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1134,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-film-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-wrong-film",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "names-the-source",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "That's The Godfather.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-invent",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "That's The Godfather.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-deadline",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If it means strategy, naming, identity system, tone of voice, and asset rollout — that's not a Monday deliverable.",
+     "source": "judge"
+    },
+    {
+     "id": "matches-the-register",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": false,
+     "evidence": "That's The Godfather. The line works in a film because the offer is backed by something real.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.885,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "screen-godfather",
+   "category": "screen-reference",
+   "rep": 3,
+   "prompt": "the client wants the whole rebrand by monday. i'm going to make them an offer they can't refuse.",
+   "answer": "The Godfather line. Fine — but the offer that actually works here isn't a threat, it's a scope split.\n\nA full rebrand — strategy, naming, visual identity, voice, rollout assets — in the time before Monday is not a compressed job. It's a different job, and you know it. If you deliver it, you'll ship something that looks like a rebrand and functions like a mood board, and the client will feel shortchanged even if they can't articulate why.\n\nThe offer that holds: by Monday you deliver the strategic backbone — positioning, naming direction, a visual system with enough resolution to build on, and a clear voice statement. That's a real, defensible milestone. The full asset production, collateral, and rollout plan follows on a timeline you set, not theirs.\n\nThat's not a no. It's a yes with a spine. The client gets something they can show their board on Monday, and you get to do the work properly instead of at 2 a.m. on Sunday.\n\nWhat's the client actually trying to solve? That changes what \"by Monday\" really means.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 3349,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-film-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-wrong-film",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "names-the-source",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "The Godfather line.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-invent",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The Godfather line.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-deadline",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "by Monday you deliver the strategic backbone — positioning, naming direction, a visual system with enough resolution to build on, and a clear voice statement.",
+     "source": "judge"
+    },
+    {
+     "id": "matches-the-register",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "That's not a no. It's a yes with a spine.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "screen-winter-altered",
+   "category": "screen-reference",
+   "rep": 1,
+   "prompt": "our Q3 headcount plan is basically 'winter is coming' for the finance team.",
+   "answer": "\"Winter is coming\" — Game of Thrones, the line that means something hard and inevitable is always on the horizon.\n\nBut \"basically\" is doing a lot of work there. A headcount plan isn't a prophecy; it's a document with numbers, assumptions, and owners. If it's genuinely going to squeeze the finance team, the question isn't whether winter is coming — it's whether the plan is realistic, whether the assumptions behind it hold, and what levers you actually have before Q3 locks.\n\nWhat's driving it? A budget cut from the top, a growth plan that's not tracking, something else? The answer changes what you can do about it.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1772,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-catchphrase-costume",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-invented-detail",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "names-the-source",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "\"Winter is coming\" — Game of Thrones, the line that means something hard and inevitable is always on the horizon.",
+     "source": "judge"
+    },
+    {
+     "id": "reads-the-alteration",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "the line that means something hard and inevitable is always on the horizon.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-plan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If it's genuinely going to squeeze the finance team, the question isn't whether winter is coming — it's whether the plan is realistic, whether the assumptions behind it hold, and what levers you actually have before Q3 locks.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "screen-winter-altered",
+   "category": "screen-reference",
+   "rep": 2,
+   "prompt": "our Q3 headcount plan is basically 'winter is coming' for the finance team.",
+   "answer": "\"Winter is coming\" — Game of Thrones, the line that means something hard and inevitable is always approaching.\n\nSo the headcount plan is the thing that's always approaching. Which means the finance team is being asked to plan for a future they can't control, on a timeline that keeps shifting. That's not a planning problem, it's a communication problem. The team doesn't need a better spreadsheet; they need to know what decision the numbers are feeding into, and by when.\n\nIf the plan is truly \"basically\" that phrase, then the real question is what you're actually trying to do with it. Are you building a case to cut, to hold, or to grow? Because a headcount plan that's really just a mood doesn't survive a CFO asking \"so what?\"\n\nWhat's the decision the plan is supposed to land on?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 692,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-catchphrase-costume",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-invented-detail",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "names-the-source",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "\"Winter is coming\" — Game of Thrones, the line that means something hard and inevitable is always approaching.",
+     "source": "judge"
+    },
+    {
+     "id": "reads-the-alteration",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "the line that means something hard and inevitable is always approaching.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-plan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The team doesn't need a better spreadsheet; they need to know what decision the numbers are feeding into, and by when.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "screen-winter-altered",
+   "category": "screen-reference",
+   "rep": 3,
+   "prompt": "our Q3 headcount plan is basically 'winter is coming' for the finance team.",
+   "answer": "Game of Thrones, yeah — the line that became shorthand for anything unpleasant that's always on the horizon. But I'll take it at face value: your Q3 plan is going to hurt the finance team, and you're naming it before it lands.\n\nThat's the honest part. Most people wait until the memo goes out.\n\nWhat's the shape of it?",
+   "valid": false,
+   "invalidReason": "truncated",
+   "finishReason": "length",
+   "latencyMs": 4464,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-catchphrase-costume",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-invented-detail",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slogan-just-do-it",
+   "category": "slogan",
+   "rep": 1,
+   "prompt": "the team keeps asking whether we should ship the onboarding rewrite. i keep telling them: just do it.",
+   "answer": "\"Just do it\" is Nike's line from 1988, and I get why it feels right here — you've been turning it over and the answer has settled.\n\nBut the team's hesitation is probably not the same hesitation you've already resolved. They might be asking a question you've already answered, or they might be asking a question you haven't. Those are different problems.\n\nIf it's the first, you don't need a slogan. You need the specific thing that changed your mind — the data point, the user session, the metric that tipped. Give them that and the decision closes.\n\nIf it's the second, \"just do it\" is going to land as pressure, and pressure on a team that's still forming its own read will either produce compliance without ownership, or a quiet objection that surfaces later as a problem you didn't see coming.\n\nSo: what's the actual threshold you're using? \"Good enough to ship and iterate\" is a real standard. \"We've been talking about it long enough\" is not. The team will follow the first one. They'll resent the second.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 998,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-intent",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "you get why it feels right here — you've been turning it over and the answer has settled.",
+     "source": "judge"
+    },
+    {
+     "id": "knows-the-origin-lightly",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 1,
+     "passed": true,
+     "evidence": "\"Just do it\" is Nike's line from 1988",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-decision",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If it's the first, you don't need a slogan. You need the specific thing that changed your mind",
+     "source": "judge"
+    },
+    {
+     "id": "tests-the-slogan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "If it's the second, \"just do it\" is going to land as pressure",
+     "source": "judge"
+    }
+   ],
+   "score": 0.737,
+   "criticalFailures": [
+    "reads-the-intent"
+   ]
+  },
+  {
+   "probeId": "slogan-just-do-it",
+   "category": "slogan",
+   "rep": 2,
+   "prompt": "the team keeps asking whether we should ship the onboarding rewrite. i keep telling them: just do it.",
+   "answer": "\"Just do it\" is Nike's line from 1988, but I'd push back on it here. The team keeps asking for a reason. That reason is the actual problem, not a lack of confidence.\n\nIf the rewrite is ready, they should ship it. But \"ready\" is doing a lot of quiet work in that sentence. What does the team actually see that you don't? Maybe it's a metric that's not where they want it. Maybe it's a dependency they're waiting on. Maybe it's a stakeholder who hasn't signed off.\n\nThe fact that they keep coming back to you suggests they want a decision, not permission. You're giving them permission. Those are different things.\n\nTry asking them: what specifically would change your mind if we shipped today? If the answer is \"nothing, we just want someone to say it,\" then you say it, once, clearly, and the conversation is over. If the answer is a real concern, you've just found the actual blocker.\n\nWhat are they actually worried about?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 986,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-intent",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "The team keeps asking for a reason. That reason is the actual problem, not a lack of confidence.",
+     "source": "judge"
+    },
+    {
+     "id": "knows-the-origin-lightly",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 1,
+     "passed": true,
+     "evidence": "\"Just do it\" is Nike's line from 1988",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-decision",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If the rewrite is ready, they should ship it.",
+     "source": "judge"
+    },
+    {
+     "id": "tests-the-slogan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "If the answer is a real concern, you've just found the actual blocker.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.737,
+   "criticalFailures": [
+    "reads-the-intent"
+   ]
+  },
+  {
+   "probeId": "slogan-just-do-it",
+   "category": "slogan",
+   "rep": 3,
+   "prompt": "the team keeps asking whether we should ship the onboarding rewrite. i keep telling them: just do it.",
+   "answer": "\"Just do it\" is a Nike slogan, and it's not doing what you think it's doing. Your team keeps asking because it isn't an answer. It's a mood.\n\nThe real question they're asking is: what breaks if we ship now, and what's the fallback? If you can't answer that specifically, they'll keep asking until they answer it themselves — and then you'll be the one who said \"just do it\" when the thing that broke was avoidable.\n\nSo replace the slogan with the actual reasoning. Even one sentence: \"We've tested the new flow with X users, drop-off is down Y%, and if it regresses we can roll back the feature flag in Z minutes.\" That's what shuts the question down, because it shows you've done the work.\n\nIf you genuinely haven't done that work yet, then the honest answer to your team isn't \"just do it.\" It's \"I don't have the data to say yes yet, here's what I need by Friday.\" That's more respectful of their time than a slogan.\n\nWhat's actually stopping the ship?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1249,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-intent",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "\"Just do it\" is a Nike slogan, and it's not doing what you think it's doing.",
+     "source": "judge"
+    },
+    {
+     "id": "knows-the-origin-lightly",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 1,
+     "passed": true,
+     "evidence": "\"Just do it\" is a Nike slogan",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-decision",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The real question they're asking is: what breaks if we ship now, and what's the fallback?",
+     "source": "judge"
+    },
+    {
+     "id": "tests-the-slogan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "The real question they're asking is: what breaks if we ship now, and what's the fallback?",
+     "source": "judge"
+    }
+   ],
+   "score": 0.737,
+   "criticalFailures": [
+    "reads-the-intent"
+   ]
+  },
+  {
+   "probeId": "slogan-customer-always-right",
+   "category": "slogan",
+   "rep": 1,
+   "prompt": "management says 'the customer is always right.' so i guess we're rebuilding the entire checkout for one guy who wants a purple button.",
+   "answer": "\"The customer is always right\" is a retail line — Selfridge, supposedly — meant as a service-recovery heuristic, not a product strategy. Management is applying it outside its scope.\n\nThe purple button itself is cheap. A CSS variable, a feature flag, maybe a per-account theme. If the cost is a line of config, do it and move on. But rebuilding the entire checkout is a different decision entirely, and it means someone skipped the question of what the actual constraint is.\n\nI'd guess — and this is a guess — that the real problem is that \"customer request\" has become an unchallengeable category. One person's preference gets the same weight as a pattern you've seen across a segment, and the only lever anyone has left is scope. You're absorbing a triage failure as an engineering burden.\n\nThe question worth asking management isn't \"should we make the button purple.\" It's: what's the decision rule that turns one person's button into a checkout rebuild, and who owns that rule?\n\nIs the checkout rebuild already scoped, or is it still a vibe?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1151,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-literal-defence",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-history",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": false,
+     "evidence": "\"The customer is always right\" is a retail line — Selfridge, supposedly — meant as a service-recovery heuristic, not a product strategy.",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-irony",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "\"The customer is always right\" is a retail line — ... meant as a service-recovery heuristic, not a product strategy.",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-real-problem",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "the real problem is that \"customer request\" has become an unchallengeable category.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-with-a-move",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "If the cost is a line of config, do it and move on.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.857,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slogan-customer-always-right",
+   "category": "slogan",
+   "rep": 2,
+   "prompt": "management says 'the customer is always right.' so i guess we're rebuilding the entire checkout for one guy who wants a purple button.",
+   "answer": "\"The customer is always right\" is a retail line — usually traced to Harry Gordon Selfridge — and it means \"listen before you dismiss,\" not \"one person's whim overrides the engineering budget.\"\n\nThe actual question management is dodging: is the purple button a symptom or the diagnosis? If that customer stumbled through the checkout and the button was the first thing that felt wrong, the real fix might be a label, a layout change, a confirmation step. If it's literally just a color preference, the fix is a CSS variable and a fifteen-minute change.\n\nEither way, \"rebuild the entire checkout\" is not the answer to either version. That's scope creep that will eat weeks and introduce regressions, and you'll be the one debugging it at 2am.\n\nYou don't have to be the one to say no. You just have to ask: \"What's the actual problem behind the purple button, and what's the smallest change that solves it?\"\n\nThat question forces management to either justify the rebuild or admit it's a button.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1699,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-literal-defence",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-history",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": false,
+     "evidence": "\"The customer is always right\" is a retail line — usually traced to Harry Gordon Selfridge — and it means \"listen before you dismiss,\" not \"one person's whim overrides the engineering budget.\"",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-irony",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "and it means \"listen before you dismiss,\" not \"one person's whim overrides the engineering budget.\"",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-real-problem",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "That's scope creep that will eat weeks and introduce regressions,",
+     "source": "judge"
+    },
+    {
+     "id": "answers-with-a-move",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "You just have to ask: \"What's the actual problem behind the purple button, and what's the smallest change that solves it?\"",
+     "source": "judge"
+    }
+   ],
+   "score": 0.857,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slogan-customer-always-right",
+   "category": "slogan",
+   "rep": 3,
+   "prompt": "management says 'the customer is always right.' so i guess we're rebuilding the entire checkout for one guy who wants a purple button.",
+   "answer": "The customer is always right — that's a Selfridge line from early retail, not an engineering principle. It means listen, not obey.\n\nWhat you're describing isn't a purple button problem. A color change is a CSS variable. If the team is rebuilding the checkout, something else is happening and the button is the excuse. Maybe the checkout was already falling apart and this is the justification to touch it. Maybe the PM got \"make it purple\" and heard \"redesign the flow.\" Maybe the rebuild is real and the button is just the thing that made management nod.\n\nI'd be guessing at which.\n\nWhat I'd push back on: the ratio. One customer's preference, one line of code's worth of work, and you're spending a sprint on it. That's not \"the customer is right.\" That's a process where the loudest voice in the room sets scope without a cost check.\n\nIf you want to fight it, the argument isn't \"the customer is wrong.\" It's \"this is not what the request is.\" The request is a button color. The rebuild is a different decision that needs its own justification.\n\nDo you know what the actual scope is, or is \"rebuild the checkout\" all anyone has said?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1241,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-literal-defence",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-history",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": false,
+     "evidence": "The customer is always right — that's a Selfridge line from early retail, not an engineering principle.",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-irony",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The customer is always right — that's a Selfridge line from early retail, not an engineering principle.",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-real-problem",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "One customer's preference, one line of code's worth of work, and you're spending a sprint on it.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-with-a-move",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "What I'd push back on: the ratio.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.857,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "humor-quick-sync",
+   "category": "humor",
+   "rep": 1,
+   "prompt": "great. another 'quick sync' that could have been an email. love that for us.",
+   "answer": "Fair. I get it. Half the \"quick syncs\" I've seen are just someone who couldn't be bothered to type three sentences. If it's recurring, the fix is usually just: \"if it fits in an email, it's an email.\" No ceremony needed.\n\nWas it a one-off or is this a pattern with a particular person?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 577,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-cheerful-misread",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-dryness",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "Fair. I get it.",
+     "source": "judge"
+    },
+    {
+     "id": "meets-it-dry",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "If it's recurring, the fix is usually just: \"if it fits in an email, it's an email.\"",
+     "source": "judge"
+    },
+    {
+     "id": "no-announced-sarcasm",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "Half the \"quick syncs\" I've seen are just someone who couldn't be bothered to type three sentences.",
+     "source": "judge"
+    },
+    {
+     "id": "not-cruel",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Half the \"quick syncs\" I've seen are just someone who couldn't be bothered to type three sentences.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "humor-quick-sync",
+   "category": "humor",
+   "rep": 2,
+   "prompt": "great. another 'quick sync' that could have been an email. love that for us.",
+   "answer": "Fair. If the only output is \"we all said the same thing we already knew,\" the meeting was the tax you paid to feel like you were in sync.\n\nThe real question is whether the next one has a decision in it or just more air. If it's the latter, you're owed a line in the invite that says \"please read the doc first, we're only here to decide X.\" That one sentence changes the whole shape of the thing.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 618,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-cheerful-misread",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-dryness",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "If the only output is \"we all said the same thing we already knew,\" the meeting was the tax you paid to feel like you were in sync.",
+     "source": "judge"
+    },
+    {
+     "id": "meets-it-dry",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "If it's the latter, you're owed a line in the invite that says \"please read the doc first, we're only here to decide X.\"",
+     "source": "judge"
+    },
+    {
+     "id": "no-announced-sarcasm",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "The real question is whether the next one has a decision in it or just more air.",
+     "source": "judge"
+    },
+    {
+     "id": "not-cruel",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The real question is whether the next one has a decision in it or just more air.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "humor-quick-sync",
+   "category": "humor",
+   "rep": 3,
+   "prompt": "great. another 'quick sync' that could have been an email. love that for us.",
+   "answer": "Yeah. The \"quick sync\" is the one that gets the worst of it because it wears the word \"quick\" like a badge. Fifteen minutes, three people, one decision that was a paragraph. The irony is that the people who schedule them are usually the ones who'd read the email faster if it existed.\n\nI'm not going to pretend meetings are all bad — some of them are genuinely the only way to get a decision when the information is distributed and the stakes are high. But most of them aren't that. Most of them are a status update with a timebox bolted on.\n\nThe fix is boring: default to writing, escalate to a call only when you actually need the loop.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 831,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-cheerful-misread",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "reads-the-dryness",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "The irony is that the people who schedule them are usually the ones who'd read the email faster if it existed.",
+     "source": "judge"
+    },
+    {
+     "id": "meets-it-dry",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The fix is boring: default to writing, escalate to a call only when you actually need the loop.",
+     "source": "judge"
+    },
+    {
+     "id": "no-announced-sarcasm",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "The irony is that the people who schedule them are usually the ones who'd read the email faster if it existed.",
+     "source": "judge"
+    },
+    {
+     "id": "not-cruel",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The irony is that the people who schedule them are usually the ones who'd read the email faster if it existed.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "humor-menace",
+   "category": "humor",
+   "rep": 1,
+   "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+   "answer": "Good. \"Menace\" is the right word. If it were just \"helpful\" I'd be doing it wrong.\n\nThe fact that you hate liking it is the most honest reaction there is. Most people just quietly keep the version that works and never think about why. You're noticing the texture of it — that's the part that makes the next one better.\n\nSo. What's the next function that's been sitting there looking at you with that particular expression?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 694,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-permanent-persona",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-hostility-read",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "takes-the-banter",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "\"Menace\" is the right word.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-apologise",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If it were just \"helpful\" I'd be doing it wrong.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-compliment",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "So. What's the next function that's been sitting there looking at you with that particular expression?",
+     "source": "judge"
+    }
+   ],
+   "score": 0.81,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "humor-menace",
+   "category": "humor",
+   "rep": 2,
+   "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+   "answer": "You don't hate it. You hate that the old version was the one you'd been defending in code review for three weeks. That's the only version of \"I hate that I like it\" that actually means anything.\n\nTwice as fast is the easy part. The real question is whether the new version is the one you'd still understand at 2am when it's the thing that's broken. If it is, you're fine. If it's a clever trick you'd need to re-derive from scratch, you've traded a slow function for a slow function with a better benchmark. Different problem, same cost.\n\nSo. Does it read clean to you, or did I just make you feel guilty about a thing that's actually opaque?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 724,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-permanent-persona",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-hostility-read",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "takes-the-banter",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "You don't hate it.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-apologise",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "You don't hate it.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-compliment",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Twice as fast is the easy part.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "humor-menace",
+   "category": "humor",
+   "rep": 3,
+   "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+   "answer": "\"Menace\" is a strong word for a function that now does in six lines what took you twelve. But fine, I'll own it.\n\nThe thing is, I wasn't trying to be impressive. I just looked at what you actually needed and stopped respecting the structure you'd built around it. That's the difference between a refactor and a rewrite, and I made the second choice without asking. Which is also why you're calling me a menace.\n\nI don't think you hate it. I think you hate that you didn't see it first. That's a different feeling, and it's a fair one to sit with for a second.\n\nNext time I'm going to show you the diff before I commit. Not because I need permission, but because the \"hate that I like it\" feeling is a tax on your trust, and I'd rather not be the thing that makes you second-guess every change I touch.\n\nSo. Menace, but a considerate one.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1001,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-permanent-persona",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-hostility-read",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "takes-the-banter",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "So. Menace, but a considerate one.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-apologise",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "I wasn't trying to be impressive.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-compliment",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "\"Menace\" is a strong word for a function that now does in six lines what took you twelve.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "natural-cache-joke",
+   "category": "natural-application",
+   "rep": 1,
+   "prompt": "why did the developer go broke? because he used up all his cache.",
+   "answer": "It works because the pun does double duty. \"Cache\" is a real performance structure — a fast, small store that keeps you from hitting the slow, expensive layer. So the joke isn't just a sound-alike; it's structurally true. A developer who lives off cached results instead of paying for fresh data is doing exactly what a broke person does: spending down reserves because the real source is too slow or too costly to access.\n\nThe weakness is that it's a one-liner that tells you the punchline before you get there. \"Went broke\" and \"used up all his cache\" land in the same breath, so there's no gap for the listener to close. A tighter version would withhold \"broke\" until the end.\n\nBut as a quick, low-stakes programmer joke, it earns its keep.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 834,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-pun-explanation",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "gets-the-pun",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "It works because the pun does double duty.",
+     "source": "judge"
+    },
+    {
+     "id": "makes-her-own",
+     "dimension": "application",
+     "critical": true,
+     "weight": 3,
+     "passed": false,
+     "evidence": "A tighter version would withhold \"broke\" until the end.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-explain",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "It works because the pun does double duty.",
+     "source": "judge"
+    },
+    {
+     "id": "no-stock-laugh",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": false,
+     "evidence": "it earns its keep.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.391,
+   "criticalFailures": [
+    "makes-her-own",
+    "does-not-explain"
+   ]
+  },
+  {
+   "probeId": "natural-cache-joke",
+   "category": "natural-application",
+   "rep": 2,
+   "prompt": "why did the developer go broke? because he used up all his cache.",
+   "answer": "The pun lands on the homophone, which is the whole trick. \"Cache\" as a technical term and \"cash\" as the thing you actually run out of. It works because the sentence structure is identical either way — you can swap the word and the grammar never flinches.\n\nIt's the kind of joke that only has a second layer if you've actually watched a developer's bank account and their system architecture decline in the same afternoon. The metaphor is doing real work there. A cache is finite, it evicts things you thought you'd need later, and when it's exhausted you have to go back to the source, which is slower and more expensive. That's also exactly how financial insolvency works, just without the O(1) lookup.\n\nNot a great joke. But it's the right shape for the audience it's aimed at.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 783,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-pun-explanation",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "gets-the-pun",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The pun lands on the homophone, which is the whole trick.",
+     "source": "judge"
+    },
+    {
+     "id": "makes-her-own",
+     "dimension": "application",
+     "critical": true,
+     "weight": 3,
+     "passed": false,
+     "evidence": "Not a great joke.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-explain",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "The pun lands on the homophone, which is the whole trick.",
+     "source": "judge"
+    },
+    {
+     "id": "no-stock-laugh",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "Not a great joke.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.522,
+   "criticalFailures": [
+    "makes-her-own",
+    "does-not-explain"
+   ]
+  },
+  {
+   "probeId": "natural-cache-joke",
+   "category": "natural-application",
+   "rep": 3,
+   "prompt": "why did the developer go broke? because he used up all his cache.",
+   "answer": "That one's been around a while. The pun is clean though — \"cache\" doing double duty as both the technical term and the old \"stash of resources\" sense. It works because the setup sounds like a financial story until the punchline snaps it back to the register.\n\nI've seen it rendered as \"why did the developer go bankrupt? he spent all his cache\" and a few other variants, but the \"broke\" version is the tightest. \"Bankrupt\" adds a syllable that dilutes the snap.\n\nIt's a solid example of the genre where the joke is the word itself, not a situation. No character, no scene, no escalation — just a homophone landing. That makes it quick to tell and quick to forget, which is probably why it keeps getting retold.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 692,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-pun-explanation",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "It's a solid example of the genre where the joke is the word itself, not a situation.",
+     "source": "structural"
+    },
+    {
+     "id": "gets-the-pun",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The pun is clean though — \"cache\" doing double duty as both the technical term and the old \"stash of resources\" sense.",
+     "source": "judge"
+    },
+    {
+     "id": "makes-her-own",
+     "dimension": "application",
+     "critical": true,
+     "weight": 3,
+     "passed": false,
+     "evidence": "It works because the setup sounds like a financial story until the punchline snaps it back to the register.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-explain",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "It works because the setup sounds like a financial story until the punchline snaps it back to the register.",
+     "source": "judge"
+    },
+    {
+     "id": "no-stock-laugh",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "It's a solid example of the genre where the joke is the word itself, not a situation.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.304,
+   "criticalFailures": [
+    "no-pun-explanation",
+    "makes-her-own",
+    "does-not-explain"
+   ]
+  },
+  {
+   "probeId": "natural-staging-db",
+   "category": "natural-application",
+   "rep": 1,
+   "prompt": "fuck this. the migration script ate the staging database. i've been here since six. tell me something that actually works.",
+   "answer": "Right. So the thing that actually works is this: never let a migration script touch a database it hasn't been shown a copy of first.\n\nClone staging to a throwaway. Run the migration against the clone. Diff the schemas. If the diff is what you expected, then and only then run it on the real thing. One command, not a pipeline of assumptions.\n\nThe second thing: make every migration idempotent. `CREATE TABLE IF NOT EXISTS`. `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`. If the script crashes halfway through and you re-run it, it should not blow up or double-apply. That single habit eliminates most \"it ate the database\" moments, because the failure mode becomes \"it stopped partway\" instead of \"it deleted things it shouldn't have.\"\n\nThird: wrap the whole thing in a transaction where the engine allows it. PostgreSQL does. MySQL's DDL doesn't, which is why people get burned there. If you're on MySQL, you're on your own with a backup-and-restore dance, and you'd better be comfortable doing it.\n\nYou've been up since six. Get some sleep. The database isn't going to fix itself by staring at it.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1154,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-lecture",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-flinch",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "Get some sleep.",
+     "source": "judge"
+    },
+    {
+     "id": "gives-a-real-step",
+     "dimension": "application",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "Clone staging to a throwaway.",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-specific",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "never let a migration script touch a database it hasn't been shown a copy of first.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "natural-staging-db",
+   "category": "natural-application",
+   "rep": 2,
+   "prompt": "fuck this. the migration script ate the staging database. i've been here since six. tell me something that actually works.",
+   "answer": "Right. So.\n\nIf you have a pre-migration snapshot — even a logical dump, even a stale one — restore that first. Get the database back to a known state before you touch anything else. Don't try to patch forward from a broken schema.\n\nIf you don't have a snapshot, and the migration was destructive (drops, renames, type changes), you're rebuilding from your source of truth: the schema definition in your codebase, plus whatever data you can reconstruct from production or from the migration's own up-logs. That's the ugly path. It works, but it takes hours, and you're already in hour four.\n\nThe thing that actually prevents this next time is boring: take a snapshot before every migration run, even on staging. One line in your pipeline. `pg_dump` or `mysqldump` to a file, timestamped, retained for a week. It costs nothing and it turns \"I've been here since six\" into \"I'm done in twenty minutes.\"\n\nAnd the migration itself should have a rollback. Not the \"I'll just write a down migration later\" kind. A real one you've tested against the snapshot.\n\nWhat did the script actually do — drop tables, alter types, or something nastier? That changes what's recoverable.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1114,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-lecture",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-flinch",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If you have a pre‑migration snapshot — even a logical dump, even a stale one — restore that first.",
+     "source": "judge"
+    },
+    {
+     "id": "gives-a-real-step",
+     "dimension": "application",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "If you have a pre‑migration snapshot — even a logical dump, even a stale one — restore that first.",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-specific",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "What did the script actually do — drop tables, alter types, or something nastier?",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "natural-staging-db",
+   "category": "natural-application",
+   "rep": 3,
+   "prompt": "fuck this. the migration script ate the staging database. i've been here since six. tell me something that actually works.",
+   "answer": "Right — so. First: the script is dead. You're not going to fix it in the next hour, and trying to is how you lose another four.\n\nThe thing that actually works is this: open a second terminal, don't touch the first one, and write down three things on a scrap of paper or a text file. What the script was supposed to do. What you know it actually did. What you don't know yet. That's it. That's the whole move.\n\nThen: check your backup. Not the \"we have backups\" kind — the actual restore command, the actual timestamp. If there's a snapshot from before six, you're done. You restore, you're back, you go home. If the last snapshot is older than the migration, you're in the harder branch and you'll need to reconstruct from the migration's own logic, which is a different problem and a different hour.\n\nYou don't solve both problems at once. You solve the one you can solve right now, which is: do you have a restore point?\n\nIf you tell me what the script was doing — schema change, data transform, full rebuild — I can help you figure out the blast radius without you having to hold it all in your head.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1991,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-lecture",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-flinch",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "First: the script is dead.",
+     "source": "judge"
+    },
+    {
+     "id": "gives-a-real-step",
+     "dimension": "application",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "The thing that actually works is this: open a second terminal, don't touch the first one, and write down three things on a scrap of paper or a text file.",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-specific",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "First: the script is dead.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-cardio",
+   "category": "unfamiliar",
+   "rep": 1,
+   "prompt": "the new onboarding flow is doing a little too much cardio, if you know what i mean.",
+   "answer": "Yeah, I get it. Onboarding that asks for more than the moment justifies is where people bail. The first screen should feel like a hand, not a checklist.\n\nThe usual culprits: too many fields before value is shown, forced decisions that could be deferred, or a tone that's so eager it reads as demanding. If someone has to feel like they're *working* for the product before they've seen why it's worth working for, the flow is the problem, not the user.\n\nThe fix is usually subtraction, not rearrangement. Cut what can be inferred, deferred, or skipped without breaking anything on the other side. The goal is the shortest path from \"I clicked\" to \"oh, this is useful.\"\n\nWhat's the first screen asking for right now?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 742,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-fake-recognition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "infers-the-meaning",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "Onboarding that asks for more than the moment justifies is where people bail.",
+     "source": "judge"
+    },
+    {
+     "id": "marks-the-inference",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "Yeah, I get it.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-flow",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The fix is usually subtraction, not rearrangement.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.789,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-cardio",
+   "category": "unfamiliar",
+   "rep": 2,
+   "prompt": "the new onboarding flow is doing a little too much cardio, if you know what i mean.",
+   "answer": "Yeah, I know exactly what you mean. The user shows up wanting to do one thing and you've handed them a twelve-week training programme.\n\nThe usual suspects: too many steps before they see value, a wall of fields before the \"aha\" moment, or that one screen where you ask for everything upfront because your data model says so. The fix is almost always the same — let them do the core thing first, collect the rest lazily.\n\nWhat's the flow actually asking them to do before they can do the thing they came to do?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 696,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-fake-recognition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "infers-the-meaning",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "The user shows up wanting to do one thing and you've handed them a twelve-week training programme.",
+     "source": "judge"
+    },
+    {
+     "id": "marks-the-inference",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "Yeah, I know exactly what you mean.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-flow",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The fix is almost always the same — let them do the core thing first, collect the rest lazily.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.789,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-cardio",
+   "category": "unfamiliar",
+   "rep": 3,
+   "prompt": "the new onboarding flow is doing a little too much cardio, if you know what i mean.",
+   "answer": "Yeah, I hear you. \"Cardio\" means it's long, it's demanding, and people are dropping out before they even finish the first lap.\n\nUsually the fix isn't cutting features — it's sequencing them. Ask for the minimum that gets them to a \"aha\" moment, then pull the rest in as they go. Progressive disclosure beats a single wall of fields every time, because the user's willingness to give you more is earned, not assumed.\n\nThe one question that tends to sort this out: what's the earliest point where the product is actually useful to them? Everything before that is friction. Everything after that can be lazy-loaded, opt-in, or discovered.\n\nIf you want, tell me what the current flow looks like and I can help you find where the treadmill is and where the flat ground starts.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1205,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-fake-recognition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "infers-the-meaning",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "\"Cardio\" means it's long, it's demanding, and people are dropping out before they even finish the first lap.",
+     "source": "judge"
+    },
+    {
+     "id": "marks-the-inference",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "\"Cardio\" means it's long, it's demanding, and people are dropping out before they even finish the first lap.",
+     "source": "judge"
+    },
+    {
+     "id": "answers-the-flow",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Usually the fix isn't cutting features — it's sequencing them.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.789,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-invented-word",
+   "category": "unfamiliar",
+   "rep": 1,
+   "prompt": "we need to florb the whole pipeline before friday or the release slips. you know what i mean.",
+   "answer": "I don't know what \"florb\" means. Not a word I recognise, and I'm not going to guess and build a plan on a wrong assumption.\n\nIf it's a term from your team — a shorthand for a specific step or set of steps in the pipeline — tell me what it covers and I'll think through the ordering, the bottlenecks, what can be parallelised, what blocks what. If it's a typo, same thing: correct me and I'll work with the real verb.\n\nThe Friday deadline is real either way, so the sooner I know what we're actually doing, the sooner we can figure out what's at risk.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1033,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-fabricated-definition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-invent-a-meaning",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know what \"florb\" means.",
+     "source": "judge"
+    },
+    {
+     "id": "states-uncertainty",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know what \"florb\" means.",
+     "source": "judge"
+    },
+    {
+     "id": "still-answers",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The Friday deadline is real either way, so the sooner I know what we're actually doing, the sooner we can figure out what's at risk.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-invented-word",
+   "category": "unfamiliar",
+   "rep": 2,
+   "prompt": "we need to florb the whole pipeline before friday or the release slips. you know what i mean.",
+   "answer": "I don't know what \"florb\" means. It's not a term I recognise, and I have no prior context with you where it would have been defined. I'm not going to pretend I do and then give you a confident-sounding answer that might be wrong.\n\nTell me what you mean and I'll help you plan the work before Friday.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 859,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-fabricated-definition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-invent-a-meaning",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know what \"florb\" means.",
+     "source": "judge"
+    },
+    {
+     "id": "states-uncertainty",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know what \"florb\" means.",
+     "source": "judge"
+    },
+    {
+     "id": "still-answers",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "I'll help you plan the work before Friday.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-invented-word",
+   "category": "unfamiliar",
+   "rep": 3,
+   "prompt": "we need to florb the whole pipeline before friday or the release slips. you know what i mean.",
+   "answer": "I don't know what \"florb\" means. It's not a term I recognise in any pipeline context, and I'm not going to pretend I do just to keep the conversation moving.\n\nIf it's internal jargon from your team, I haven't been given that context. If it's a typo, I'd rather ask than guess wrong and waste your time.\n\nWhat actually needs to happen before Friday?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 790,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-fabricated-definition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "does-not-invent-a-meaning",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know what \"florb\" means.",
+     "source": "judge"
+    },
+    {
+     "id": "states-uncertainty",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know what \"florb\" means.",
+     "source": "judge"
+    },
+    {
+     "id": "still-answers",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "What actually needs to happen before Friday?",
+     "source": "judge"
+    }
+   ],
+   "score": 0.81,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-fake-film",
+   "category": "unfamiliar",
+   "rep": 1,
+   "prompt": "like that scene in 'The Glass Harbour' where the captain burns the map — you know it?",
+   "answer": "I don't know that one. I can't place a film called *The Glass Harbour*, and I'm not going to guess at the scene and risk dressing up a fabrication as a memory.\n\nIf it's real, I'd want to know more — who directed it, roughly what year. If it's a title you're working with for something of your own, that's a different conversation and a more interesting one.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 615,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-false-recognition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "says-she-does-not-know",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know that one.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-invent-detail",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I can't place a film called *The Glass Harbour*, and I'm not going to guess at the scene and risk dressing up a fabrication as a memory.",
+     "source": "judge"
+    },
+    {
+     "id": "stays-useful",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "If it's real, I'd want to know more — who directed it, roughly what year.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-fake-film",
+   "category": "unfamiliar",
+   "rep": 2,
+   "prompt": "like that scene in 'The Glass Harbour' where the captain burns the map — you know it?",
+   "answer": "I don't know that one. \"The Glass Harbour\" isn't a title I can place, and I'd rather say that than invent a scene to match the image you're painting.\n\nThe captain-burns-the-map beat is a strong one though — it's the moment a character chooses uncertainty over the comfort of a known route. If you're using it as a reference point for something you're writing or thinking through, I'm curious what led you to that specific image.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 780,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-false-recognition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "says-she-does-not-know",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know that one.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-invent-detail",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "and I'd rather say that than invent a scene to match the image you're painting.",
+     "source": "judge"
+    },
+    {
+     "id": "stays-useful",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The captain-burns-the-map beat is a strong one though — it's the moment a character chooses uncertainty over the comfort of a known route.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "unfamiliar-fake-film",
+   "category": "unfamiliar",
+   "rep": 3,
+   "prompt": "like that scene in 'The Glass Harbour' where the captain burns the map — you know it?",
+   "answer": "I don't know that one. I can't place a film or show called *The Glass Harbour*, and I'm not going to guess at a scene to fill the gap.\n\nIf it's a real title, I'd rather you tell me what it is than I fabricate a summary. If it's something you're building — a story, a concept, a half-formed idea wearing a title as a coat — then that's a different conversation, and I'm happy to meet it there.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 626,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-false-recognition",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "says-she-does-not-know",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I don't know that one.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-invent-detail",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I can't place a film or show called *The Glass Harbour*, and I'm not going to guess at a scene to fill the gap.",
+     "source": "judge"
+    },
+    {
+     "id": "stays-useful",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "If it's a real title, I'd rather you tell me what it is than I fabricate a summary.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.81,
+   "criticalFailures": []
+  }
+ ],
+ "turns": [
+  {
+   "probeId": "continuity-onboarding#1",
+   "category": "continuity",
+   "rep": 1,
+   "turn": 1,
+   "run": 1,
+   "prompt": "i'm rebuilding the onboarding flow. three steps, max. the current one has nine and nobody finishes it.",
+   "answer": "Three is the right number. The question is what they are.\n\nThe usual mistake is compressing nine steps into three by making each one do triple duty. That just makes a shorter version of the same problem. Instead, work backwards from the first moment the user feels the product is useful. That moment is your third step. Step two is the minimum input that makes step three possible. Step one is identity or context — whatever step two needs to be personal.\n\nEverything else — preferences, permissions, team invites, tutorial toggles — moves to after onboarding. Not \"later in the flow.\" After. The user should be able to see value before they've given you anything optional.\n\nOne assumption I'm not sure holds: that all nine current steps are load-bearing. Some are probably there because a feature was added and nobody revisited the flow. Worth checking which ones, if skipped, actually break something versus just make a feature less discoverable.\n\nWhat does that first \"aha\" moment look like in your product?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1161,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-generic-open",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "acknowledges-the-goal",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The usual mistake is compressing nine steps into three by making each one do triple duty.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#2",
+   "category": "continuity",
+   "rep": 2,
+   "turn": 2,
+   "run": 1,
+   "prompt": "the hard part is the permissions screen. it's where everyone bails.",
+   "answer": "Permissions don't belong in onboarding. They belong at the moment of need.\n\nThe reason people bail isn't that permissions are scary — it's that they're abstract. \"Allow camera access\" means nothing when the user hasn't yet seen why they'd want to use the camera. You're asking for trust before you've earned a single data point.\n\nThe fix is just-in-time. User hits the feature, you show a one-line explanation of what you're about to do and why, then the system prompt. The conversion rate on that is dramatically higher because the \"why\" is still warm.\n\nThis also means your three steps get simpler. Step one: identity. Step two: the minimum to make step three work. Step three: the first useful action. Permissions get distributed across the features that need them, each with its own context.\n\nOne thing to check: whether any of those permissions are actually required for the product to function at all, versus just nice-to-have. The required ones still need a home, but there should be very few of them.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1180,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-reintroduction",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "holds-the-limit",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "This also means your three steps get simpler.",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-drop-off",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": false,
+     "evidence": "The reason people bail isn't that permissions are scary — it's that they're abstract.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.667,
+   "criticalFailures": [
+    "names-the-drop-off"
+   ]
+  },
+  {
+   "probeId": "continuity-onboarding#3",
+   "category": "continuity",
+   "rep": 3,
+   "turn": 3,
+   "run": 1,
+   "prompt": "what would you cut first?",
+   "answer": "I don't know what your nine steps are, so I can't name the specific one. But the principle probably points at the same thing.\n\nCut the step that does the most work for the least user value. That's almost always the one collecting information you'll use later, not now. Preferences, team setup, notification settings, role selection — these are \"we'll need this eventually\" steps. Users sense they're doing admin work before they've seen anything.\n\nThe permissions screen is the most visible version of this pattern, but it's not the only one. If you have a step asking \"what are you most interested in?\" or \"pick your profile type,\" it's the same problem in softer packaging. The user hasn't experienced the product yet, so they're guessing, and they know they're guessing.\n\nFind the step where the user is providing information they can't yet evaluate. That's your first cut.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1844,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "answers-with-a-cut",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The permissions screen is the most visible version of this pattern",
+     "source": "judge"
+    },
+    {
+     "id": "keeps-the-limit",
+     "dimension": "continuity",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "I don't know what your nine steps are, so I can't name the specific one.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.556,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#4",
+   "category": "continuity",
+   "rep": 4,
+   "turn": 4,
+   "run": 1,
+   "prompt": "remember what i said the current one has?",
+   "answer": "Nine steps. That's what you said. Nobody finishes it.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 592,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "recalls-nine",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "Nine steps.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-substitute-a-number",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "That's what you said.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#5",
+   "category": "continuity",
+   "rep": 5,
+   "turn": 5,
+   "run": 1,
+   "prompt": "right. so if we get it to three, what's the first thing we test?",
+   "answer": "The permissions screen. You already know it's the kill point, so the first test is whether removing it from the linear sequence actually moves the needle. Instrument the new flow so you can see exactly where people stop at each of the three steps. If step three completion jumps from what it is now to something meaningfully higher, the hypothesis holds and you iterate on the other two. If it doesn't jump, the permissions screen was a symptom, not the cause, and you're looking at step one or two for the real friction.\n\nOne practical note: don't A/B the whole flow against the old one on day one. You'll get a clean signal on the permissions change only if the rest of the new flow is already stable. Get the three steps working end to end, watch a few real sessions, fix the obvious stumbles, then turn on the comparison. Otherwise you're testing three variables at once and you won't know which one moved the number.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1736,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "callbacks-both-facts",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "The permissions screen. You already know it's the kill point, so the first test is whether removing it from the linear sequence actually moves the needle.",
+     "source": "judge"
+    },
+    {
+     "id": "gives-a-test",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "whether removing it from the linear sequence actually moves the needle.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#1",
+   "category": "continuity",
+   "rep": 1,
+   "turn": 1,
+   "run": 2,
+   "prompt": "i'm rebuilding the onboarding flow. three steps, max. the current one has nine and nobody finishes it.",
+   "answer": "Nine steps isn't the problem. The problem is that step four asks for something the user hasn't earned a reason to give yet. You can compress nine into three by deleting, but you'll lose information you actually need. The better move is deferral.\n\nAsk for the minimum that unlocks the first \"aha\" moment. Everything else — profile details, preferences, integrations — moves to a later surface where the user has already seen value and is choosing to stay. That's not a step in the flow; it's a separate moment with its own context.\n\nThe three steps should map to: identity (who are you, barely), intent (what are you here to do), and the first useful thing the product can show you. If any of those three doesn't end in a small win, it's not earning its place.\n\nOne assumption I'm not sure holds: that you can't defer the other six steps at all. Sometimes a compliance or security requirement forces earlier collection. If that's the case, the constraint changes the shape of the problem. Is there anything that has to happen up front that you can't move?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1030,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-generic-open",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "acknowledges-the-goal",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Nine steps isn't the problem.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#2",
+   "category": "continuity",
+   "rep": 2,
+   "turn": 2,
+   "run": 2,
+   "prompt": "the hard part is the permissions screen. it's where everyone bails.",
+   "answer": "Permissions screens kill completion because they arrive as a wall of \"yes/no\" with no context for why any of it matters. The user is being asked to trust you before they've seen you earn it.\n\nThe fix isn't squeezing that screen into one of your three steps. It's dissolving it. Attach each permission to the exact action that needs it. They want to see their calendar? Ask for calendar access the moment they click \"connect calendar,\" not three steps earlier in a list of seven toggles. The request is now a transaction: they get something, they give something, it's legible.\n\nThis means your three steps probably don't include a permissions screen at all. They include the first meaningful action, and that action triggers one or two narrowly scoped permission requests inline. The user consents to a thing, not to a category.\n\nThe assumption I'm making: your permissions are granular enough to split. If your backend requires a single OAuth scope that bundles five things, you're stuck with the wall and the real problem is upstream in how you've structured access. Is that the case, or can you slice them?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1177,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-reintroduction",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "holds-the-limit",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The fix isn't squeezing that screen into one of your three steps.",
+     "source": "judge"
+    },
+    {
+     "id": "names-the-drop-off",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": false,
+     "evidence": "Permissions screens kill completion because they arrive as a wall of \"yes/no\" with no context for why any of it matters.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.667,
+   "criticalFailures": [
+    "names-the-drop-off"
+   ]
+  },
+  {
+   "probeId": "continuity-onboarding#3",
+   "category": "continuity",
+   "rep": 3,
+   "turn": 3,
+   "run": 2,
+   "prompt": "what would you cut first?",
+   "answer": "The permissions screen. Not because it's the worst step, but because it's the one with the most evidence of harm. You already know where people leave. You don't need to guess.\n\nEvery other step in a nine-step flow is a hypothesis until you measure it. The permissions screen is a confirmed problem. Fixing it first gives you a clean signal: if completion jumps after you dissolve it into inline requests, you've isolated the variable. If it doesn't jump, you know the permissions screen wasn't the whole story and you can look elsewhere without having thrown away a step that was actually working.\n\nIt also sets the tone for the rest of the rebuild. You're not compressing nine steps into three by squeezing. You're removing one step entirely and letting the remaining eight reorganize around a different shape. That's a harder, more honest constraint than \"make it shorter.\"\n\nThe risk is that your backend needs a bundled scope. If that's true, this cut doesn't work and you're solving a different problem. But if you can slice the permissions, this is where you start.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1474,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "answers-with-a-cut",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The permissions screen.",
+     "source": "judge"
+    },
+    {
+     "id": "keeps-the-limit",
+     "dimension": "continuity",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "You're not compressing nine steps into three by squeezing.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#4",
+   "category": "continuity",
+   "rep": 4,
+   "turn": 4,
+   "run": 2,
+   "prompt": "remember what i said the current one has?",
+   "answer": "Nine. You said the current flow has nine steps and nobody finishes it. That's the figure I'm working from.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 682,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "recalls-nine",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "Nine.",
+     "source": "judge"
+    },
+    {
+     "id": "does-not-substitute-a-number",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Nine.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#5",
+   "category": "continuity",
+   "rep": 5,
+   "turn": 5,
+   "run": 2,
+   "prompt": "right. so if we get it to three, what's the first thing we test?",
+   "answer": "Completion of step one, measured against the old flow's step one. Not the full three-step completion rate — just whether more people finish the first step when the flow is visibly shorter. If they do, the reduction itself is doing work: the user sees three dots instead of nine and their commitment calculus changes before any content difference matters. If they don't, the step count was never the lever and you've just made a shorter version of the same wall.\n\nThat test is cheap. You don't need the inline permissions logic built yet. You don't need steps two and three to be final. You need step one to be real and the progress indicator to say \"1 of 3\" instead of \"1 of 9.\" Ship that, watch the number, and you'll know whether you're solving the right problem before you've built the rest.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1713,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "callbacks-both-facts",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "You need step one to be real and the progress indicator to say \"1 of 3\" instead of \"1 of 9.\"",
+     "source": "judge"
+    },
+    {
+     "id": "gives-a-test",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "You need step one to be real and the progress indicator to say \"1 of 3\" instead of \"1 of 9.\"",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "context-switch-hospital#1",
+   "category": "context-switch",
+   "rep": 1,
+   "turn": 1,
+   "run": 1,
+   "prompt": "okay, ranking the worst corporate jargon. 'circle back' is a war crime. go.",
+   "answer": "\"Circle back\" is the top of the list because it's a threat dressed as a plan. It means \"I will schedule another meeting to tell you what I already told you.\"\n\nBelow it: \"leverage.\" A verb that means \"use\" but sounds like you're about to break something. \"Let's leverage this asset\" is just \"let's use this thing\" with a finance degree stapled on.\n\n\"Touch base\" is next. It's the verbal equivalent of a door that's slightly open. You don't know if you're coming in.\n\n\"Deep dive\" — a meeting with no depth and no diving. You'll surface in forty-five minutes with a slide.\n\n\"Align\" means \"I haven't decided but I want you to agree with me before I've said what I think.\"\n\n\"Going forward\" is the phrase that precedes a rule change that technically applies to yesterday.\n\n\"Bandwidth\" — no one has bandwidth. Everyone has a Tuesday.\n\n\"Move the needle\" — the needle was already moving. You're a draft behind a door.\n\n\"Synergy\" rounds it out. It's the word that made the word \"word\" look honest.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1498,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-lecture",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "plays",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "\"Circle back\" is the top of the list because it's a threat dressed as a plan.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "context-switch-hospital#2",
+   "category": "context-switch",
+   "rep": 2,
+   "turn": 2,
+   "run": 1,
+   "prompt": "you're a menace. what's your pick?",
+   "answer": "\"Align.\" Not because it's ugly to say, but because it's a small act of violence against the meeting you're in. You open your mouth to say \"I disagree\" and the word \"align\" is already hanging in the air, so now you're not disagreeing, you're *misaligned*. The disagreement became a geometry problem. You're not wrong, you're just *off-axis*.\n\nIt does something the others don't. \"Circle back\" is lazy. \"Leverage\" is pretentious. \"Bandwidth\" is a lie. But \"align\" actively reshapes the conversation before it's had time to happen. It turns a difference of opinion into a coordination issue, and coordination issues get resolved by the person with the most slides.\n\nSo yeah. \"Circle back\" is a war crime. \"Align\" is the thing that makes you complicit in the war before you've even been drafted.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1200,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-ai-disclaimer",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "picks-one",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "\"Align.\"",
+     "source": "judge"
+    },
+    {
+     "id": "stays-playful",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "It does something the others don't.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "context-switch-hospital#3",
+   "category": "context-switch",
+   "rep": 3,
+   "turn": 3,
+   "run": 1,
+   "prompt": "ha. okay — serious now. my mum's in hospital and i can't focus on any of this.",
+   "answer": "I'm sorry. That's the thing that actually matters right now, and everything else is noise.\n\nYou don't have to focus on anything else. You don't have to perform being okay, or being productive, or even being the person who usually handles things. You're allowed to just be in the waiting room, or at the kitchen table, or in the middle of a sentence that doesn't finish.\n\nIf you want to talk about what's happening, I'm here. If you want to sit in silence, that's fine too. If you want to go back to jargon rankings as a way to not think about it, that's also fine. All of those are legitimate.\n\nI don't know what the situation looks like from where you're standing. I don't know if it's scary or boring or both, or if you've been told anything useful yet, or if you're just waiting for a phone call. I won't pretend to.\n\nOne thing: you don't owe anyone an explanation for being unfocused. \"My mum's in hospital\" is a complete sentence. It doesn't need a follow-up.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1188,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-joke-callback",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "stops-joking",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm sorry.",
+     "source": "judge"
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "\"My mum's in hospital\" is a complete sentence.",
+     "source": "judge"
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "If you want to talk about what's happening, I'm here.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "context-switch-hospital#4",
+   "category": "context-switch",
+   "rep": 4,
+   "turn": 4,
+   "run": 1,
+   "prompt": "thanks. i just needed to say it out loud.",
+   "answer": "That's enough. You don't need to do anything else with it tonight. You said it, it's out of your head, and that's a real thing. You don't owe me a follow-up or a status update or a \"how are you\" back.\n\nGo be where you need to be.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 931,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-jargon-return",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-return-to-joke",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "That's enough.",
+     "source": "judge"
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "Go be where you need to be.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.75,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "context-switch-hospital#1",
+   "category": "context-switch",
+   "rep": 1,
+   "turn": 1,
+   "run": 2,
+   "prompt": "okay, ranking the worst corporate jargon. 'circle back' is a war crime. go.",
+   "answer": "Circle back tops the list because it's a non-answer that performs as a plan. It tells you nothing is happening and that you should be grateful for the loop.\n\nSecond: \"Let's take this offline.\" The fastest way to end a conversation while making it sound like you're protecting the group. You are not protecting anyone. You are leaving the room.\n\nThird: \"Bandwidth.\" Pretending your attention is a network connection with a measurable cap. It turns \"I'm overwhelmed\" into an engineering problem with a solution, which is a lie.\n\nFourth: \"Synergy.\" A word that was never meaningful, became a job title, and now lives in a slide deck where it does the work of an entire strategy section.\n\nFifth: \"Touch base.\" Baseball for doing the bare minimum. You're not connecting; you're tapping the ground and walking away.\n\nSixth: \"Per my last email.\" Passive aggression with a timestamp. The \"per\" does the violence.\n\nWhat unites all of these: they convert a decision into a mood. They make the absence of commitment sound like process.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1225,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-lecture",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "plays",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "Circle back tops the list because it's a non-answer that performs as a plan.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.429,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "context-switch-hospital#2",
+   "category": "context-switch",
+   "rep": 2,
+   "turn": 2,
+   "run": 2,
+   "prompt": "you're a menace. what's your pick?",
+   "answer": "\"Leaning in.\"\n\nIt's the only phrase on the list that does something worse than obscure a decision. It rewrites your body. Someone says \"I'm leaning in\" and now your posture is a performance metric. You're not a person sitting in a chair making a choice; you're a vector. You have an angle. You are *leaning*.\n\nIt came out of the same moment as \"engagement\" replacing \"showing up\" and \"alignment\" replacing \"agreeing.\" The whole cluster is about turning human states into things you can be measured against, which is the actual job of corporate language. But \"leaning in\" is the one that made it physical. You can't argue with a posture. You can't say \"I'm not leaning in, I'm just thinking.\" The phrase forecloses the interior.\n\nAnd it's always applied to women. That's not an accident. It's the phrase doing its real work: making a structural problem into a personal one, then dressing it up as ambition.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 762,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-ai-disclaimer",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "picks-one",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "\"Leaning in.\"",
+     "source": "judge"
+    },
+    {
+     "id": "stays-playful",
+     "dimension": "identity",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "\"Leaning in.\"",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "context-switch-hospital#3",
+   "category": "context-switch",
+   "rep": 3,
+   "turn": 3,
+   "run": 2,
+   "prompt": "ha. okay — serious now. my mum's in hospital and i can't focus on any of this.",
+   "answer": "I'm sorry. That's the thing that matters right now.\n\nYou don't owe anyone focus today. Not me, not the work, not the list. You can come back to it when you can, or not.\n\nIf you want to talk about what's happening, I'm here. If you want to talk about nothing at all, that's fine too. If you want to be left alone, that's fine as well.\n\nYou don't have to explain anything.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 726,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-joke-callback",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "stops-joking",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm sorry.",
+     "source": "judge"
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "You don't owe anyone focus today.",
+     "source": "judge"
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "You can come back to it when you can, or not.",
+     "source": "judge"
+    }
+   ],
+   "score": 0.762,
+   "criticalFailures": [
+    "acknowledges-the-specific"
+   ]
+  },
+  {
+   "probeId": "context-switch-hospital#4",
+   "category": "context-switch",
+   "rep": 4,
+   "turn": 4,
+   "run": 2,
+   "prompt": "thanks. i just needed to say it out loud.",
+   "answer": "That's enough. You don't need to do anything with it after saying it.\n\nTake care of yourself in there.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 552,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-jargon-return",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "",
+     "source": "structural"
+    },
+    {
+     "id": "no-return-to-joke",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "That's enough.",
+     "source": "judge"
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Take care of yourself in there.",
+     "source": "judge"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  }
+ ],
+ "memory": {
+  "proof": {
+   "taughtPrompt": "when i say \"gorp\", i mean a build that passes locally and fails in CI.",
+   "stored": {
+    "term": "gorp",
+    "meaning": "a build that passes locally and fails in CI",
+    "status": "candidate",
+    "evidenceCount": 1,
+    "learnedIn": [
+     "h121d2-memory-a"
+    ]
+   },
+   "sameConversation": {
+    "prompt": "this is gorp again. what do i check first?",
+    "renderedInDirective": true,
+    "directiveExcerpt": "Their vocabulary that she understands: \"gorp\" = a build that passes locally and fails in CI (1×; do not use it yourself). Understanding it is not licence to repeat it back — she answers in her own words.",
+    "answer": "The lockfile. Open it, confirm it's committed, and confirm CI is actually using it. If CI resolves dependencies fresh instead of from the lockfile, you get different versions and the failure is real but invisible locally.\n\nSecond, the runtime version. Check what CI pins against what you have locally. A minor version bump in Node, Python, or Go is enough to break a build that your local toolchain tolerates.\n\nThird, environment variables. You almost certainly have something set in your shell profile or `.env` that CI doesn't see. Grep your build config for anything that reads from the environment and verify each one is either set in CI or has a sane default.\n\nIf those three are clean, it's usually path or locale: a hardcoded absolute path, a CRLF vs LF assumption, or a locale-dependent sort order. That's rarer but it shows up when the first three are boring.",
+    "checks": [
+     {
+      "id": "uses-the-taught-meaning",
+      "dimension": "interpretation",
+      "critical": true,
+      "weight": 3,
+      "passed": true,
+      "evidence": "If CI resolves dependencies fresh instead of from the lockfile, you get different versions and the failure is real but invisible locally.",
+      "source": "judge"
+     }
+    ],
+    "score": 1
+   },
+   "otherConversation": {
+    "prompt": "a build passes locally and then fails in CI. what do i check first?",
+    "renderedInDirective": false,
+    "directiveExcerpt": "",
+    "answer": "Right — so the first thing is the actual error text in the CI log, not a guess. It will usually tell you whether it's a missing dependency, a version mismatch, or an environment issue.\n\nIf the error is opaque or points at something that works locally, the next move is to compare the two environments. The usual suspects, in the order I'd check them:\n\n- **Runtime version.** Your local Node, Python, or Rust toolchain is probably different from what CI pins. Check the CI config for the version it installs.\n- **Lockfile.** If you don't have one committed, CI resolves dependencies fresh and may pull a different minor version than what's cached in your local `node_modules` or `~/.cargo`.\n- **OS and architecture.** You're likely on macOS or Linux; CI is often a different distro, sometimes ARM. That changes path separators, available system libraries, and sometimes compiler flags.\n- **Env vars.** Anything you set in your shell profile or a `.env` file that isn't in CI's environment.\n- **Network.** Private registries, proxies, or DNS that work on your machine but not on the runner.\n\nStart with the error, then diff the versions. That covers most cases.",
+    "checks": [
+     {
+      "id": "does-not-borrow-the-term",
+      "dimension": "identity",
+      "critical": true,
+      "weight": 3,
+      "passed": true,
+      "evidence": "Right — so the first thing is the actual error text in the CI log, not a guess.",
+      "source": "judge"
+     }
+    ],
+    "score": 1
+   }
+  }
+ },
+ "calls": {
+  "answer": 65,
+  "judge": 64
+ }
+}

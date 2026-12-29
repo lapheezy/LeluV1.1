@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" role="img" aria-label="Detail: the connector and its strain relief">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="820" fill="#0a0b0d"/>
+  <rect width="1240" height="820" fill="url(#grid)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.1">DETAIL: THE CONNECTOR AND ITS STRAIN RELIEF</text>
+  <text x="34" y="70" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.9">Core module, dock recess, pogo block, cable channel and the buckle that takes the load.</text>
+  <line x1="34" y1="86" x2="1206" y2="86" stroke="rgba(232,228,220,0.16)"/>
+  <rect x="470" y="200" width="110" height="198" rx="8" fill="rgba(240,185,138,0.12)" stroke="#f0b98a" stroke-width="1.8"/>
+  <rect x="492" y="308.9" width="66" height="43.56" rx="4" fill="rgba(125,211,252,0.12)" stroke="#7dd3fc" stroke-width="1.1"/>
+  <rect x="497.5" y="318.8" width="55" height="11.88" fill="#7dd3fc" fill-opacity="0.4"/>
+  <rect x="580" y="259.4" width="61.6" height="79.2" rx="4" fill="rgba(240,185,138,0.10)" stroke="#f0b98a" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect x="369.68" y="239.6" width="100.32" height="167.2" rx="4" fill="rgba(240,185,138,0.18)" stroke="#f0b98a" stroke-width="1.3"/>
+  <rect x="281.68" y="289.76" width="88" height="66.88" fill="rgba(232,228,220,0.10)" stroke="rgba(232,228,220,0.5)" stroke-width="0.9"/>
+  <text x="525" y="176" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="middle">CORE MODULE AND ITS CONNECTION</text>
+  <line x1="470" y1="188" x2="580" y2="188" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="525" y="182" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">WIDTH 25 mm ±0.3</text>
+  <line x1="681.6" y1="200" x2="681.6" y2="398" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="689.6" y="299" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">HEIGHT 45 mm ±0.4</text>
+  <line x1="580" y1="259.4" x2="641.6" y2="259.4" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="649.6" y="263.4" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">DEPTH 14 mm ±0.4</text>
+  <line x1="369.68" y1="422.8" x2="470" y2="422.8" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="419.84" y="436.8" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">BUCKLE 38 mm ±1</text>
+  <line x1="281.68" y1="275.76" x2="369.68" y2="275.76" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="325.68" y="263.76" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">WEB 20 mm ±0.5</text>
+  <text x="649.6" y="468.8" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">BUCKLE MODEL ? part — open (d-v-205)</text>
+  <path d="M 525 219.8 L 701.6 211.88" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="705.6" y="215.88" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-09 housing</text>
+  <path d="M 525 322.76 L 701.6 299" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="705.6" y="303" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-13 dock insert</text>
+  <path d="M 525 330.68 L 701.6 322.76" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="705.6" y="326.76" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-14 pogo block</text>
+  <path d="M 610.8 279.2 L 701.6 350.48" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="705.6" y="354.48" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-25 cable channel</text>
+  <path d="M 610.8 318.8 L 701.6 374.24" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="705.6" y="378.24" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-26 port plug</text>
+  <path d="M 419.84 323.2 L 221.68 323.2" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="217.68" y="327.2" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">V-17 buckle</text>
+  <text x="760" y="150" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="start">DIMENSIONS ON THIS SHEET (SECTION 2)</text>
+  <text x="760" y="170" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-114</text>
+  <text x="880" y="170" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">25 mm ±0.3</text>
+  <text x="1160" y="170" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="187" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-115</text>
+  <text x="880" y="187" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">45 mm ±0.4</text>
+  <text x="1160" y="187" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="204" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-116</text>
+  <text x="880" y="204" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">14 mm ±0.4</text>
+  <text x="1160" y="204" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="221" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-118</text>
+  <text x="880" y="221" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">38 mm ±1</text>
+  <text x="1160" y="221" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="238" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-119</text>
+  <text x="880" y="238" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">20 mm ±0.5</text>
+  <text x="1160" y="238" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="255" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-205</text>
+  <text x="880" y="255" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">? part — open (d-v-205)</text>
+  <text x="1160" y="255" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">REQUIRES-MEASUREMENT</text>
+  <text x="760" y="320" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 6 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="760" y="340" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-09</text>
+  <text x="806" y="340" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Core module housing</text>
+  <text x="760" y="362" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-13</text>
+  <text x="806" y="362" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Dock recess insert</text>
+  <text x="760" y="384" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-14</text>
+  <text x="806" y="384" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Pogo pin block</text>
+  <text x="760" y="406" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-25</text>
+  <text x="806" y="406" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Cable channel tube</text>
+  <text x="760" y="428" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-26</text>
+  <text x="806" y="428" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Charge port plug</text>
+  <text x="760" y="450" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-17</text>
+  <text x="806" y="450" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Side buckle</text>
+  <text x="34" y="802" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

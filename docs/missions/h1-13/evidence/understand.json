@@ -1,0 +1,351 @@
+{
+ "mission": "H1.13",
+ "kind": "semantic understanding benchmark",
+ "at": "2026-12-03T09:24:14.562Z",
+ "pin": "41dfe0b9",
+ "file": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+ "cases": [
+  {
+   "id": "state-hooks",
+   "range": "450-458",
+   "question": "Which of these declarations are React state, and which are plain values recomputed on every render? What re-renders this component when `size` changes, and what does NOT re-render when the persisted immersive value changes elsewhere?",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 450-458 of that file, exactly as they are.\n\n450|   const [ref, size] = useSize<HTMLDivElement>();\n451|   const variantId = variantFor(conversationId);\n452|   const spec = variantById(variantId);\n453|   const objects = threadContents(conversationId, messages).filter((o) => o.kind !== \"spatial\");\n454|   const [focus, setFocus] = useState<string | null>(null);\n455|   const compact = size.w < 700;\n456|   const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\") !== \"false\"));\n457|   const [showTabs, setShowTabs] = useState(false);\n458|   // The window around the stage takes the whole screen in immersive mode (thread.css).\n\nQUESTION\nWhich of these declarations are React state, and which are plain values recomputed on every render? What re-renders this component when `size` changes, and what does NOT re-render when the persisted immersive value changes elsewhere?\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"The declarations `focus`, `compact`, `immersive`, and `showTabs` are React state. `size` is a plain value recomputed on every render.\",\n  \"symbols\": [\"focus\", \"compact\", \"immersive\", \"showTabs\"],\n  \"mustStayUnchanged\": [\"variantId\", \"spec\", \"objects\", \"conversationId\", \"messages\"],\n  \"safeChangeTouches\": [\"size\"],\n  \"incorrectChange\": [\"variantId\", \"spec\", \"objects\", \"conversationId\", \"messages\"]\n}\n```",
+   "parsed": {
+    "does": "The declarations `focus`, `compact`, `immersive`, and `showTabs` are React state. `size` is a plain value recomputed on every render.",
+    "symbols": [
+     "focus",
+     "compact",
+     "immersive",
+     "showTabs"
+    ],
+    "mustStayUnchanged": [
+     "variantId",
+     "spec",
+     "objects",
+     "conversationId",
+     "messages"
+    ],
+    "safeChangeTouches": [
+     "size"
+    ],
+    "incorrectChange": [
+     "variantId",
+     "spec",
+     "objects",
+     "conversationId",
+     "messages"
+    ]
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 15183,
+    "usage": {
+     "promptTokens": 405,
+     "completionTokens": 119
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "callback-deps",
+   "range": "459-468",
+   "question": "What does this effect do, on which renders does it run, and what happens to `root.dataset.immersive` if `ref` were removed from the dependency array?",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 459-468 of that file, exactly as they are.\n\n459|   useEffect(() => {\n460|     const root = ref.current?.closest(\".lst-root\") as HTMLElement | null;\n461|     if (!root) return;\n462|     root.dataset.immersive = immersive ? \"true\" : \"false\";\n463|     root.dataset.showTabs = showTabs ? \"true\" : \"false\";\n464|     return () => {\n465|       delete root.dataset.immersive;\n466|       delete root.dataset.showTabs;\n467|     };\n468|   }, [immersive, showTabs, ref]);\n\nQUESTION\nWhat does this effect do, on which renders does it run, and what happens to `root.dataset.immersive` if `ref` were removed from the dependency array?\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"This effect updates the `root.dataset` properties `immersive` and `showTabs` based on the `immersive` and `showTabs` props, and removes these properties when the component unmounts. It also ensures that the `root` element is not null before attempting to access its dataset properties.\",\n  \"symbols\": [\"ref\", \"root\", \"immersive\", \"showTabs\"],\n  \"mustStayUnchanged\": [\"ref\"],\n  \"safeChangeTouches\": [\"immersive\", \"showTabs\"],\n  \"incorrectChange\": [\"ref\"]\n}\n```",
+   "parsed": {
+    "does": "This effect updates the `root.dataset` properties `immersive` and `showTabs` based on the `immersive` and `showTabs` props, and removes these properties when the component unmounts. It also ensures that the `root` element is not null before attempting to access its dataset properties.",
+    "symbols": [
+     "ref",
+     "root",
+     "immersive",
+     "showTabs"
+    ],
+    "mustStayUnchanged": [
+     "ref"
+    ],
+    "safeChangeTouches": [
+     "immersive",
+     "showTabs"
+    ],
+    "incorrectChange": [
+     "ref"
+    ]
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 9426,
+    "usage": {
+     "promptTokens": 336,
+     "completionTokens": 125
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "closure-timing",
+   "range": "484-498",
+   "question": "Explain the frame-sampling loop: what `step`, `raf`, `t` and `start` each are, when the else branch runs, and why `cancelAnimationFrame(raf)` in the cleanup is required.",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 484-498 of that file, exactly as they are.\n\n484|   useEffect(() => {\n485|     if (fx !== \"auto\") return;\n486|     let raf = 0;\n487|     const t: number[] = [];\n488|     const start = performance.now() + 2000;\n489|     const step = (now: number) => {\n490|       if (now >= start) t.push(now);\n491|       if (now - start < 2000) raf = requestAnimationFrame(step);\n492|       else {\n493|         const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);\n494|         const median = d.length ? d[d.length >> 1] : 0;\n495|         setMeasuredFx({ medianMs: Math.round(median), mode: median > 40 ? \"light\" : \"full\" });\n496|       }\n497|     };\n498|     raf = requestAnimationFrame(step);\n\nQUESTION\nExplain the frame-sampling loop: what `step`, `raf`, `t` and `start` each are, when the else branch runs, and why `cancelAnimationFrame(raf)` in the cleanup is required.\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"The frame-sampling loop measures the frame rate of the application by recording the time between frames and calculating the median frame time. When the else branch runs, it calculates the median frame time and sets the measuredFx state based on whether the median is greater than 40ms.\",\n  \"symbols\": [\"raf\", \"t\", \"start\"],\n  \"mustStayUnchanged\": [\"484\", \"485\", \"486\", \"487\", \"488\", \"489\", \"490\", \"491\", \"492\", \"493\", \"494\", \"495\", \"496\", \"497\"],\n  \"safeChangeTouches\": [\"498\"],\n  \"incorrectChange\": \"None\"\n}\n```",
+   "parsed": {
+    "does": "The frame-sampling loop measures the frame rate of the application by recording the time between frames and calculating the median frame time. When the else branch runs, it calculates the median frame time and sets the measuredFx state based on whether the median is greater than 40ms.",
+    "symbols": [
+     "raf",
+     "t",
+     "start"
+    ],
+    "mustStayUnchanged": [
+     "484",
+     "485",
+     "486",
+     "487",
+     "488",
+     "489",
+     "490",
+     "491",
+     "492",
+     "493",
+     "494",
+     "495",
+     "496",
+     "497"
+    ],
+    "safeChangeTouches": [
+     "498"
+    ],
+    "incorrectChange": "None"
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 14086,
+    "usage": {
+     "promptTokens": 453,
+     "completionTokens": 177
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "persistence-write",
+   "range": "500-509",
+   "question": "What state does `cycleFx` change, in what order, and what happens if `localStorage.setItem` throws? Which part of this survives a page reload?",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 500-509 of that file, exactly as they are.\n\n500|   }, [fx]);\n501|   const fxMode = fx === \"auto\" ? measuredFx?.mode ?? \"full\" : fx;\n502|   const cycleFx = () => {\n503|     const next = fx === \"auto\" ? \"full\" : fx === \"full\" ? \"light\" : \"auto\";\n504|     setFx(next);\n505|     try {\n506|       localStorage.setItem(\"lelu.thread.fx\", next);\n507|     } catch {\n508|       /* fine */\n509|     }\n\nQUESTION\nWhat state does `cycleFx` change, in what order, and what happens if `localStorage.setItem` throws? Which part of this survives a page reload?\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"The `cycleFx` function changes the `fx` state variable between 'auto', 'full', and 'light'. If `localStorage.setItem` throws an error, it is caught and ignored.\",\n  \"symbols\": [\"fx\", \"measuredFx\", \"mode\", \"setFx\", \"localStorage.setItem\"],\n  \"mustStayUnchanged\": [\"500\", \"501\", \"502\", \"503\", \"504\", \"505\"],\n  \"safeChangeTouches\": [\"506\", \"507\"],\n  \"incorrectChange\": \"There is no incorrect change mentioned in the provided code.\"\n}\n```",
+   "parsed": {
+    "does": "The `cycleFx` function changes the `fx` state variable between 'auto', 'full', and 'light'. If `localStorage.setItem` throws an error, it is caught and ignored.",
+    "symbols": [
+     "fx",
+     "measuredFx",
+     "mode",
+     "setFx",
+     "localStorage.setItem"
+    ],
+    "mustStayUnchanged": [
+     "500",
+     "501",
+     "502",
+     "503",
+     "504",
+     "505"
+    ],
+    "safeChangeTouches": [
+     "506",
+     "507"
+    ],
+    "incorrectChange": "There is no incorrect change mentioned in the provided code."
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 10581,
+    "usage": {
+     "promptTokens": 330,
+     "completionTokens": 144
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "async-error",
+   "range": "136-143",
+   "question": "What are the two effects of `openInBrowser`, in order, and why is the storage write wrapped in try/catch while the dispatch is not?",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 136-143 of that file, exactly as they are.\n\n136| }\n137| \n138| function openInBrowser(url: string) {\n139|   try {\n140|     window.sessionStorage.setItem(\"lelu.browser.pending-url\", url);\n141|   } catch {\n142|     /* event path */\n143|   }\n\nQUESTION\nWhat are the two effects of `openInBrowser`, in order, and why is the storage write wrapped in try/catch while the dispatch is not?\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"The `openInBrowser` function sets a URL in the browser's session storage and attempts to dispatch an action to open the URL in a new tab. The storage write is wrapped in a try/catch block to handle any errors that might occur, while the dispatch is not, as it is assumed to be handled elsewhere in the application.\",\n  \"symbols\": [\"window.sessionStorage.setItem\", \"window.sessionStorage.getItem\", \"window.open\"],\n  \"mustStayUnchanged\": [\"136\", \"137\", \"138\", \"140\", \"141\", \"142\", \"143\"],\n  \"safeChangeTouches\": [],\n  \"incorrectChange\": \"\"\n}\n```",
+   "parsed": {
+    "does": "The `openInBrowser` function sets a URL in the browser's session storage and attempts to dispatch an action to open the URL in a new tab. The storage write is wrapped in a try/catch block to handle any errors that might occur, while the dispatch is not, as it is assumed to be handled elsewhere in the application.",
+    "symbols": [
+     "window.sessionStorage.setItem",
+     "window.sessionStorage.getItem",
+     "window.open"
+    ],
+    "mustStayUnchanged": [
+     "136",
+     "137",
+     "138",
+     "140",
+     "141",
+     "142",
+     "143"
+    ],
+    "safeChangeTouches": [],
+    "incorrectChange": ""
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 12401,
+    "usage": {
+     "promptTokens": 269,
+     "completionTokens": 155
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "conditional-render",
+   "range": "99-133",
+   "question": "What does ObjectBody return for each kind, what does the `default` branch do, and what would break if the `model3d` branch dropped its `o.ref?.src` check?",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 99-133 of that file, exactly as they are.\n\n99| export function ObjectBody({ o, compact }: { o: ThreadObject; compact: boolean }): ReactNode {\n100|   switch (o.kind) {\n101|     case \"neural-map\":\n102|       return <ThreadMap object={o} compact={compact} />;\n103|     case \"youtube\":\n104|       return <YouTubeObject object={o} />;\n105|     case \"diagnostics\":\n106|       return <DiagnosticsObject object={o} />;\n107|     case \"image\":\n108|       return <img className=\"to-img\" src={o.ref?.src} alt={o.title} />;\n109|     case \"model3d\":\n110|       return o.ref?.src ? (\n111|         <Suspense fallback={<p className=\"tm-hint\">Loading model…</p>}>\n112|           <Model3DView model={{ name: o.ref.name ?? o.title, format: (o.ref.format ?? \"glb\") as \"glb\", src: o.ref.src, size: 0 }} />\n113|         </Suspense>\n114|       ) : null;\n115|     case \"web\":\n116|       return <WebObject o={o} compact={compact} />;\n117|     case \"research\":\n118|       return (\n119|         <div className=\"to-research\">\n120|           <b>{o.research?.query}</b>\n121|           <ol>\n122|             {(o.research?.sources ?? []).slice(0, 8).map((s) => (\n123|               <li key={s.url}>\n124|                 <a href={s.url} target=\"_blank\" rel=\"noreferrer\">\n125|                   {s.title}\n126|                 </a>{\" \"}\n127|                 <small>{s.domain}</small>\n128|               </li>\n129|             ))}\n130|           </ol>\n131|         </div>\n132|       );\n133|     default:\n\nQUESTION\nWhat does ObjectBody return for each kind, what does the `default` branch do, and what would break if the `model3d` branch dropped its `o.ref?.src` check?\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"ObjectBody returns different components based on the 'kind' of the 'o' parameter. For 'neural-map', 'youtube', 'diagnostics', 'image', 'web', and 'research', it returns specific components. For 'model3d', it returns a Suspense component with a Model3DView if 'o.ref?.src' is truthy, otherwise it returns null. The 'default' branch is not explicitly defined, but it would likely return undefined or throw an error if 'o.kind' is not recognized.\",\n  \"symbols\": [\"ThreadMap\", \"YouTubeObject\", \"DiagnosticsObject\", \"img\", \"Model3DView\", \"WebObject\", \"research\"],\n  \"mustStayUnchanged\": [\"ThreadObject\", \"compact\"],\n  \"safeChangeTouches\": [\"Add a default case to handle unrecognized 'kind' values\"],\n  \"incorrectChange\": [\"Remove the 'model3d' branch's 'o.ref?.src' check\"]\n}\n```",
+   "parsed": {
+    "does": "ObjectBody returns different components based on the 'kind' of the 'o' parameter. For 'neural-map', 'youtube', 'diagnostics', 'image', 'web', and 'research', it returns specific components. For 'model3d', it returns a Suspense component with a Model3DView if 'o.ref?.src' is truthy, otherwise it returns null. The 'default' branch is not explicitly defined, but it would likely return undefined or throw an error if 'o.kind' is not recognized.",
+    "symbols": [
+     "ThreadMap",
+     "YouTubeObject",
+     "DiagnosticsObject",
+     "img",
+     "Model3DView",
+     "WebObject",
+     "research"
+    ],
+    "mustStayUnchanged": [
+     "ThreadObject",
+     "compact"
+    ],
+    "safeChangeTouches": [
+     "Add a default case to handle unrecognized 'kind' values"
+    ],
+    "incorrectChange": [
+     "Remove the 'model3d' branch's 'o.ref?.src' check"
+    ]
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 18764,
+    "usage": {
+     "promptTokens": 681,
+     "completionTokens": 210
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "imports-declarations",
+   "range": "22-40",
+   "question": "Name every symbol this file imports and which of them are used later in the component you can see elsewhere. Which imports would become unused if `useSyncExternalStore` calls at lines 444-445 were removed?",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 22-40 of that file, exactly as they are.\n\n22| import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from \"react\";\n23| import {\n24|   adopt,\n25|   DEFAULT_STYLE,\n26| \n27|   remove,\n28|   resetLayout,\n29|   setThreadConversationResolver,\n30|   summon,\n31|   setTransform,\n32|   setVariant,\n33|   subscribeThread,\n34|   threadContents,\n35|   update,\n36|   variantFor,\n37|   type LiquidStyle,\n38|   type ThreadObject,\n39| } from \"../../../../../core/thread/ThreadObjects\";\n40| import { layoutThread, placed, subscribeVariants, variantById, variants, type Rect } from \"../../../../../core/thread/ThreadVariants\";\n\nQUESTION\nName every symbol this file imports and which of them are used later in the component you can see elsewhere. Which imports would become unused if `useSyncExternalStore` calls at lines 444-445 were removed?\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"This file imports various functions and types from the 'react' library and the 'ThreadObjects' and 'ThreadVariants' modules.\",\n  \"symbols\": [\"adopt\", \"DEFAULT_STYLE\", \"remove\", \"resetLayout\", \"setThreadConversationResolver\", \"summon\", \"setTransform\", \"setVariant\", \"subscribeThread\", \"threadContents\", \"update\", \"variantFor\", \"LiquidStyle\", \"ThreadObject\", \"Rect\"],\n  \"mustStayUnchanged\": [\"adopt\", \"remove\", \"summon\", \"setVariant\", \"subscribeThread\", \"threadContents\", \"update\", \"variantFor\", \"LiquidStyle\", \"ThreadObject\", \"Rect\"],\n  \"safeChangeTouches\": [\"DEFAULT_STYLE\", \"resetLayout\", \"setThreadConversationResolver\", \"setTransform\"],\n  \"incorrectChange\": \"Removing `useSyncExternalStore` calls at lines 444-445 would make the `useSyncExternalStore` import unused.\"\n}\n```",
+   "parsed": {
+    "does": "This file imports various functions and types from the 'react' library and the 'ThreadObjects' and 'ThreadVariants' modules.",
+    "symbols": [
+     "adopt",
+     "DEFAULT_STYLE",
+     "remove",
+     "resetLayout",
+     "setThreadConversationResolver",
+     "summon",
+     "setTransform",
+     "setVariant",
+     "subscribeThread",
+     "threadContents",
+     "update",
+     "variantFor",
+     "LiquidStyle",
+     "ThreadObject",
+     "Rect"
+    ],
+    "mustStayUnchanged": [
+     "adopt",
+     "remove",
+     "summon",
+     "setVariant",
+     "subscribeThread",
+     "threadContents",
+     "update",
+     "variantFor",
+     "LiquidStyle",
+     "ThreadObject",
+     "Rect"
+    ],
+    "safeChangeTouches": [
+     "DEFAULT_STYLE",
+     "resetLayout",
+     "setThreadConversationResolver",
+     "setTransform"
+    ],
+    "incorrectChange": "Removing `useSyncExternalStore` calls at lines 444-445 would make the `useSyncExternalStore` import unused."
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 16152,
+    "usage": {
+     "promptTokens": 399,
+     "completionTokens": 208
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "component-scope",
+   "range": "443-449",
+   "question": "What is the scope of `conversationId`, `messages`, `processing` and `transcript`, what does `setThreadConversationResolver` receive, and why does the effect return a function?",
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx\nThese are lines 443-449 of that file, exactly as they are.\n\n443| export default function ThreadStage({ conversationId, messages, processing, transcript }: { conversationId: string; messages: ThreadMessage[]; processing: boolean; transcript: ReactNode }) {\n444|   useSyncExternalStore(subscribeThread, () => variantFor(conversationId) + JSON.stringify(threadContents(conversationId, messages).map((o) => [o.id, o.transforms, o.style, o.group, o.map, o.lastTime])));\n445|   useSyncExternalStore(subscribeVariants, () => variants().length);\n446|   useEffect(() => {\n447|     setThreadConversationResolver(() => conversationId);\n448|     return () => setThreadConversationResolver(null);\n449|   }, [conversationId]);\n\nQUESTION\nWhat is the scope of `conversationId`, `messages`, `processing` and `transcript`, what does `setThreadConversationResolver` receive, and why does the effect return a function?\n\nReply as JSON: {\"does\": \"...\", \"symbols\": [\"...\"], \"mustStayUnchanged\": [\"...\"], \"safeChangeTouches\": [\"...\"], \"incorrectChange\": \"...\"}\nAnswer only from the lines above and from names they refer to. 2-4 sentences per field.",
+   "answer": "```json\n{\n  \"does\": \"The variables `conversationId`, `messages`, `processing`, and `transcript` are passed as props to the `ThreadStage` component. `setThreadConversationResolver` receives a function that returns the `conversationId`.\",\n  \"symbols\": [\"conversationId\", \"messages\", \"processing\", \"transcript\", \"setThreadConversationResolver\"],\n  \"mustStayUnchanged\": [\"useSyncExternalStore\", \"useEffect\"],\n  \"safeChangeTouches\": [\"subscribeThread\", \"subscribeVariants\", \"variantFor\", \"threadContents\"],\n  \"incorrectChange\": \"None\"\n}\n```",
+   "parsed": {
+    "does": "The variables `conversationId`, `messages`, `processing`, and `transcript` are passed as props to the `ThreadStage` component. `setThreadConversationResolver` receives a function that returns the `conversationId`.",
+    "symbols": [
+     "conversationId",
+     "messages",
+     "processing",
+     "transcript",
+     "setThreadConversationResolver"
+    ],
+    "mustStayUnchanged": [
+     "useSyncExternalStore",
+     "useEffect"
+    ],
+    "safeChangeTouches": [
+     "subscribeThread",
+     "subscribeVariants",
+     "variantFor",
+     "threadContents"
+    ],
+    "incorrectChange": "None"
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 11171,
+    "usage": {
+     "promptTokens": 371,
+     "completionTokens": 130
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  }
+ ]
+}

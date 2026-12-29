@@ -1,0 +1,48 @@
+{
+  "id": "h1-21d2-cultural-fluency",
+  "title": "Re-measure cultural fluency with the v2 rubric, and check the reference, constraint and slang-memory fixes",
+  "why": "H1.21D ended at a pre-registered FAIL (2 of 8), and its own audit found that 12 of 17 critical failures were the rubric's wording, not the answers. H1.21D2 replaces the word lists on positive checks with judged questions, keeps the negative checks deterministic, and re-runs the nine categories on her real pipeline. It also fixes three measured gaps: a film reference she did not name, a three-step constraint she lost, and a slang-learning path that stored a term without its meaning. This playbook repeats the measurement and the three checks, and states what each one proves.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "protocol",
+      "title": "Read the pre-registered protocol and its hash",
+      "kind": "note",
+      "why": "docs/missions/h1.21d2/PROTOCOL.md states what was wrong with the H1.21D wording and how v2 fixes it. The hash covers the judge instruction and every probe, question, forbidden term, weight and critical flag. The runner refuses to continue if the rubric changed after registration. Do not edit the rubric after a run and re-report the same hash."
+    },
+    {
+      "id": "unit",
+      "title": "Run the fix tests",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/cultural-fluency-h1-21d2.test.ts — known reference named, unknown reference refused, a limit and a current figure carried, a term taught once used in its own conversation and not in another. All must pass."
+    },
+    {
+      "id": "measure",
+      "title": "Run the v2 measurement",
+      "kind": "tsx",
+      "script": "scripts/h121d2-measure.ts",
+      "args": ["--reps=3", "--runs=2", "--budget=190"],
+      "why": "15 probes x 3 repetitions plus 2 multi-turn scripts x 2 runs, straight through LELU_SYSTEM_PROMPT + composeVoice with the live provider. Writes docs/missions/h1.21d2/measurement-v2.json after every answer and SCORE.json at the end. The score is criteria passed out of 8, with per-category means and critical-failure rates. A provider failure is NOT TESTED, not a pass."
+    },
+    {
+      "id": "transcript",
+      "title": "Hold the live conversations and keep the transcript",
+      "kind": "tsx",
+      "script": "scripts/h121d2-transcript.ts",
+      "args": ["--budget=40"],
+      "why": "Three real conversations, 14 turns, saved to docs/missions/evidence/h1.21d2-transcript.json with the line before each answer. Nothing is rewritten or re-generated. Use these lines when a person asks what she actually said."
+    },
+    {
+      "id": "read",
+      "title": "Read the failures, not only the score",
+      "kind": "note",
+      "why": "For every failed check, read the answer and the sentence the judge quoted. A judge verdict is evidence, not ground truth. If a failure is the rubric's fault again, say so and register a v3; do not quietly call it a pass."
+    },
+    {
+      "id": "limits",
+      "title": "State what is not proven",
+      "kind": "note",
+      "why": "Three repetitions give a range, not a stable rate. The judge and the answer are different models on the same provider. The rubric's intent notes are Freebuff's. Her own code change for the memory defect was invalid; the implemented fix is Freebuff's and must not be called hers."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+=== HER TASK C TEST IN THE REAL TREE ===
+[perf] APP_START @ 1564ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ H1.21G a second restore appends nothing and calls no provider (30.588629ms)
+✔ H1.21G two simultaneous restores share one provider call (2.714296ms)
+✔ H1.21G a stored nested id from the old code is recognised, not appended to (1.208052ms)
+▶ H1.21G a second user turn creates a new continuation id
+  ✔ H1.21G idempotence after failed AI response (1.141842ms)
+✔ H1.21G a second user turn creates a new continuation id (3.210278ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2741.99579
+TEST_EXIT=0

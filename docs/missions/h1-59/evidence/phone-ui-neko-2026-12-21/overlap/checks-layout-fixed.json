@@ -1,0 +1,70 @@
+{
+  "innerWidth": 390,
+  "innerHeight": 844,
+  "dpr": 3,
+  "topRow": [
+    {
+      "name": "Live link",
+      "box": [
+        8,
+        8,
+        71,
+        41
+      ]
+    }
+  ],
+  "topOverlaps": [],
+  "topPass": true,
+  "variantTabs": [],
+  "tabOverlaps": [],
+  "tabPass": true,
+  "badgeBox": [
+    8,
+    8,
+    71,
+    41
+  ],
+  "headerBox": null,
+  "gap": null,
+  "headerPass": false,
+  "signinExists": false,
+  "signinPass": true,
+  "log": [
+    {
+      "type": "route",
+      "to": "/",
+      "ts": "2026-12-21T20:57:23.796Z",
+      "ms": 0,
+      "vw": 390,
+      "vh": 844,
+      "dpr": 3
+    },
+    {
+      "type": "tap",
+      "label": "Chat controls",
+      "route": "/",
+      "ts": "2026-12-21T20:57:42.015Z",
+      "vw": 390,
+      "vh": 844,
+      "dpr": 3
+    },
+    {
+      "type": "tap",
+      "label": "Chat workspace",
+      "route": "/",
+      "ts": "2026-12-21T20:57:42.786Z",
+      "vw": 390,
+      "vh": 844,
+      "dpr": 3
+    },
+    {
+      "type": "mount",
+      "route": "/",
+      "component": "Chat workspace",
+      "ts": "2026-12-21T20:57:42.787Z",
+      "vw": 390,
+      "vh": 844,
+      "dpr": 3
+    }
+  ]
+}

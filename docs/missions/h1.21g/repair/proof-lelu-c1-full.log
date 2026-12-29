@@ -1,0 +1,38 @@
+=== C1 EXACT APPLIED STATE (hashes match the applier record): her test, focused suite, tsc ===
+[perf] APP_START @ 1127ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ H1.21G a second restore appends nothing and calls no provider (32.400753ms)
+✔ H1.21G two simultaneous restores share one provider call (1.680634ms)
+✔ H1.21G a stored nested id from the old code is recognised, not appended to (1.005822ms)
+▶ H1.21G a second user turn creates a new continuation id
+  ✔ H1.21G idempotence after failed AI response (0.963972ms)
+✔ H1.21G a second user turn creates a new continuation id (2.729816ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2007.167126
+HER_TEST_EXIT=0
+✔ a continuation round drops the self-description and keeps what the work depends on (4.020859ms)
+✔ contexts without sections, or with nothing to drop, are returned unchanged (0.263621ms)
+[perf] APP_START @ 1158ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ H1.21G a second restore appends nothing and calls no provider (36.013452ms)
+✔ H1.21G two simultaneous restores share one provider call (1.798194ms)
+✔ H1.21G a stored nested id from the old code is recognised, not appended to (1.125043ms)
+▶ H1.21G a second user turn creates a new continuation id
+  ✔ H1.21G idempotence after failed AI response (1.292882ms)
+✔ H1.21G a second user turn creates a new continuation id (3.079707ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1850.212321
+FOCUSED_EXIT=0
+TSC_EXIT=0

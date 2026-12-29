@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-05T22:39:20.999Z",
+ "parsed": {
+  "lesson": "Consolidating logic into a shared utility is insufficient if the consuming modules are not actually updated to import and use it. In this cycle, the shared utility `technicalDebt.ts` was created and `SelfStudy.ts` was updated, but `labEngine.ts` and `StudyAgentRouter.ts` remained unchanged, leaving the original inconsistency intact. The 'verified copy' status in the tree check likely masked the fact that the specific target files were not modified, leading to a false sense of completion for steps 1 and 3.",
+  "worked": "Creating the shared utility `src/core/utils/technicalDebt.ts` and successfully updating `src/core/cognition/SelfStudy.ts` to use it, which passed typechecking and tests.",
+  "failed": "Steps 1 and 3 failed because the declared target files (`plugins/labEngine.ts` and `src/core/cognition/StudyAgentRouter.ts`) were not actually modified to use the new shared utility, despite the tree verification passing. This indicates a disconnect between the verification mechanism and the actual file changes required.",
+  "doNext": "Audit the verification logic for 'tree==verified copy' to ensure it checks for actual content changes in the declared target files, not just the existence of the shared utility or general typecheck success. Additionally, review `plugins/labEngine.ts` and `src/core/cognition/StudyAgentRouter.ts` to manually confirm they still contain divergent regex patterns.",
+  "confidence": "high"
+ },
+ "allGreen": false,
+ "entryId": "d1bb53bc-e8a8-407e-9fb3-ee90854e7016",
+ "journalDurability": {
+  "providerId": "runtime-file",
+  "mediated": true,
+  "durable": true,
+  "lastWrite": {
+   "ok": true,
+   "at": 1796510360999,
+   "detail": "The provider accepted the write (runtime-file)."
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-05T22:39:20.998Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 1860,
+   "chars": 1451,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+--- src/core/selfdev/IndependentEngineeringCycle.ts	2026-12-07 22:18:05.787574282 +0000
++++ .lelu-runtime/h1-21/workspaces/internal-mxdui37o-sjbrzq/src/core/selfdev/IndependentEngineeringCycle.ts	2026-12-07 22:34:56.747957963 +0000
+@@ -400,7 +400,7 @@
+   const ranked = [...candidates].sort((a, b) => b.score - a.score);
+   const selectedTitle = typeof reply.selected === "string" ? reply.selected.trim() : "";
+   const selected = ranked.find((candidate) => candidate.title === selectedTitle);
+-  if (!selected) {
++if (!investigationTargets.length) return { ok: false, result: null, error: 'No investigation targets provided.', refusals };
+     return {
+       ok: false,
+       result: null,
+@@ -464,7 +464,7 @@
+       reply: { provider: "", model: "", durationMs: 0, text: "" },
+     },
+   };
+-}
++if (!investigationTargets.length) return { ok: false, result: null, error: 'No investigation targets provided.', refusals };
+ 
+ export function buildPlanningPrompt(
+   objective: string,

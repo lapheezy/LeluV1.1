@@ -1,0 +1,140 @@
+[
+  {
+    "viewport": "390x844",
+    "instantUTC": "2026-12-26T01:36:23.291Z",
+    "rising": "20° Libra 11′ 34″",
+    "midheaven": "26° Cancer 38′ 46″",
+    "worstArcsec": 11.04,
+    "rows": [
+      {
+        "body": "sun",
+        "page": "4° Capricorn 16′ 31″",
+        "horizonsDeg": 274.2752967,
+        "errArcsec": 0.07
+      },
+      {
+        "body": "moon",
+        "page": "2° Leo 45′ 29″",
+        "horizonsDeg": 122.7571964,
+        "errArcsec": 3.09
+      },
+      {
+        "body": "mercury",
+        "page": "0° Capricorn 28′ 27″",
+        "horizonsDeg": 270.4746184,
+        "errArcsec": 1.63
+      },
+      {
+        "body": "venus",
+        "page": "17° Scorpio 41′ 59″",
+        "horizonsDeg": 227.6998412,
+        "errArcsec": 0.43
+      },
+      {
+        "body": "mars",
+        "page": "9° Virgo 00′ 14″",
+        "horizonsDeg": 159.0040845,
+        "errArcsec": 0.7
+      },
+      {
+        "body": "jupiter",
+        "page": "26° Leo 44′ 51″ R",
+        "horizonsDeg": 146.7479768,
+        "errArcsec": 1.72
+      },
+      {
+        "body": "saturn",
+        "page": "8° Aries 08′ 09″",
+        "horizonsDeg": 8.1387432,
+        "errArcsec": 10.48
+      },
+      {
+        "body": "uranus",
+        "page": "2° Gemini 29′ 34″ R",
+        "horizonsDeg": 62.4931313,
+        "errArcsec": 1.27
+      },
+      {
+        "body": "neptune",
+        "page": "1° Aries 39′ 58″",
+        "horizonsDeg": 1.6630435,
+        "errArcsec": 11.04
+      },
+      {
+        "body": "pluto",
+        "page": "4° Aquarius 10′ 46″",
+        "horizonsDeg": 304.1799646,
+        "errArcsec": 1.87
+      }
+    ]
+  },
+  {
+    "viewport": "360x780",
+    "instantUTC": "2026-12-26T01:36:57.251Z",
+    "rising": "20° Libra 17′ 32″",
+    "midheaven": "26° Cancer 46′ 52″",
+    "worstArcsec": 11.03,
+    "rows": [
+      {
+        "body": "sun",
+        "page": "4° Capricorn 16′ 32″",
+        "horizonsDeg": 274.275697,
+        "errArcsec": 0.51
+      },
+      {
+        "body": "moon",
+        "page": "2° Leo 45′ 50″",
+        "horizonsDeg": 122.7630937,
+        "errArcsec": 2.86
+      },
+      {
+        "body": "mercury",
+        "page": "0° Capricorn 28′ 29″",
+        "horizonsDeg": 270.4752378,
+        "errArcsec": 1.86
+      },
+      {
+        "body": "venus",
+        "page": "17° Scorpio 42′ 00″",
+        "horizonsDeg": 227.7002146,
+        "errArcsec": 0.77
+      },
+      {
+        "body": "mars",
+        "page": "9° Virgo 00′ 15″",
+        "horizonsDeg": 159.0041539,
+        "errArcsec": 0.05
+      },
+      {
+        "body": "jupiter",
+        "page": "26° Leo 44′ 51″ R",
+        "horizonsDeg": 146.7479602,
+        "errArcsec": 1.66
+      },
+      {
+        "body": "saturn",
+        "page": "8° Aries 08′ 09″",
+        "horizonsDeg": 8.1387539,
+        "errArcsec": 10.51
+      },
+      {
+        "body": "uranus",
+        "page": "2° Gemini 29′ 34″ R",
+        "horizonsDeg": 62.4931181,
+        "errArcsec": 1.23
+      },
+      {
+        "body": "neptune",
+        "page": "1° Aries 39′ 58″",
+        "horizonsDeg": 1.6630465,
+        "errArcsec": 11.03
+      },
+      {
+        "body": "pluto",
+        "page": "4° Aquarius 10′ 46″",
+        "horizonsDeg": 304.1799757,
+        "errArcsec": 1.91
+      }
+    ]
+  }
+]

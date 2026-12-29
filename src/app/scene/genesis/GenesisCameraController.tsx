@@ -49,6 +49,7 @@ import {
 
 import {
   cameraOwner,
+  claimCinematicCamera,
   noteUserCameraEnd,
   noteUserCameraStart,
 } from "./cameraOwnership";
@@ -66,6 +67,9 @@ import {
   scaleFromDistance,
 } from "./cosmos/CosmosScales";
 
+import { getEarthWorld }
+  from "./eagleEye/earthView";
+
 import { useSpatialCamera }
   from "../spatial/useSpatialCamera";
 
@@ -75,6 +79,8 @@ interface GenesisCameraControllerProps {
 
 const ORIGIN = new Vector3(0, 0, 0);
 const UP_AXIS = new Vector3(0, 1, 0);
+// Scratch vector for walking: avoids a Vector3 allocation each frame while moving.
+const WALK_RIGHT = new Vector3();
 
 export default function GenesisCameraController({
   navigator,
@@ -91,6 +97,18 @@ export default function GenesisCameraController({
    * object out of the middle of the screen while it was being looked at.
    */
   const cameraHeld = useRef(false);
+  /*
+   * The orbit target of the latest live frame, kept outside OrbitControls:
+   * on unmount the controls ref is already null when the cleanup runs, so
+   * this is the only copy of the target left to store with the camera pose.
+   */
+  const lastTarget = useRef(new Vector3(0, 0, 0));
+  /*
+   * True once this mount has applied the remembered pose (or found none).
+   * The live-frame save must not run before that, or the canvas default
+   * (0, 0, 5) overwrites the very pose the mount is about to restore.
+   */
+  const poseRestored = useRef(false);
 
   /*
    * Spatial transitions move THIS camera through THIS OrbitControls —
@@ -170,10 +188,16 @@ export default function GenesisCameraController({
       if (remembered) {
         camera.position.set(remembered.position[0], remembered.position[1], remembered.position[2]);
         controls.target.set(remembered.target[0], remembered.target[1], remembered.target[2]);
+        /* The planet drift is autonomous-only; leaving the world for chat
+           released the claim, so re-claim it or the restored target would be
+           pulled back to the origin. The user's next drag still takes over. */
+        claimCinematicCamera();
       } else {
         controls.target.set(0, 0, 0);
       }
+      lastTarget.current.copy(controls.target);
       controls.update();
+      poseRestored.current = true;
     };
     apply();
     return () => {
@@ -190,11 +214,12 @@ export default function GenesisCameraController({
   const lastPoseSave = useRef(0);
   useEffect(
     () => () => {
-      const controls = controlsRef.current;
-      if (!controls) return;
+      // The controls ref is detached before this cleanup on unmount, so the
+      // target comes from the last live frame instead of from the ref.
+      const target = controlsRef.current?.target ?? lastTarget.current;
       rememberCameraPose({
         position: [camera.position.x, camera.position.y, camera.position.z],
-        target: [controls.target.x, controls.target.y, controls.target.z],
+        target: [target.x, target.y, target.z],
         fov: (camera as PerspectiveCamera).isPerspectiveCamera ? (camera as PerspectiveCamera).fov : undefined,
       });
     },
@@ -215,6 +240,10 @@ export default function GenesisCameraController({
 
       const targetPos = new Vector3(detail.pos.x, detail.pos.y, detail.pos.z);
       const lookAt = new Vector3(detail.lookAt.x, detail.lookAt.y, detail.lookAt.z);
+      // The destination is the pose this view will be left at: store it now,
+      // so a surface change before the next live frame still returns here.
+      rememberCameraPose({ position: [targetPos.x, targetPos.y, targetPos.z], target: [lookAt.x, lookAt.y, lookAt.z] });
+      lastTarget.current.copy(lookAt);
       flyCameraTo(camera as PerspectiveCamera, controls, targetPos, lookAt);
     }
 
@@ -323,7 +352,14 @@ export default function GenesisCameraController({
      * anything. Now it only runs near the planet it exists to serve, only when
      * no reveal or hand owns the camera, and only while it still has work.
      */
+    // While the viewer is looking at the secondary Eagle Eye Earth, the core
+    // planet-following drift must not pull the target back to the core.
+    const earth = getEarthWorld();
+    const viewingSecondaryEarth =
+      earth.radius > 0 &&
+      controls.target.distanceTo(earth.center) < controls.target.distanceTo(PLANET_CENTER);
     if (
+      !viewingSecondaryEarth &&
       !cameraHeld.current &&
       // M22.12 one flight at a time: a flight owns the target until it lands.
       !cameraFlightActive() &&
@@ -351,7 +387,7 @@ export default function GenesisCameraController({
       const forward = camera.position.clone().sub(controls.target);
       if (forward.lengthSq() > 1e-8) {
         forward.normalize();
-        const right = new Vector3().crossVectors(forward, UP_AXIS).normalize();
+        const right = WALK_RIGHT.crossVectors(forward, UP_AXIS).normalize();
         const speed = Math.max(0.02, camera.position.distanceTo(controls.target)) * 1.4 * delta;
 
         if (k["w"] || k["arrowup"]) {
@@ -375,10 +411,14 @@ export default function GenesisCameraController({
 
     controls.update();
 
+    lastTarget.current.copy(controls.target);
+
     // Keep the pose fresh for a surface that unmounts this world (chat on a
     // phone): the last live frame is the view the user expects to return to.
+    // Not before this mount has restored the remembered pose, or the canvas
+    // default (0, 0, 5) would overwrite the pose being restored.
     const now = performance.now();
-    if (now - lastPoseSave.current > 400) {
+    if (poseRestored.current && now - lastPoseSave.current > 400) {
       lastPoseSave.current = now;
       rememberCameraPose({
         position: [camera.position.x, camera.position.y, camera.position.z],
@@ -457,7 +497,9 @@ export default function GenesisCameraController({
       minDistance={0.06}
       maxDistance={1500}
       maxPolarAngle={Math.PI * 0.98}
-      target={[0, 0, 0]}
+      /* No `target` prop: OrbitControls already starts at (0, 0, 0), and a
+         prop array is re-applied on every re-render, which reset a restored
+         or framed target back to the origin. */
       onStart={() => {
         if (userCameraActive.current) return;
         userCameraActive.current = true;

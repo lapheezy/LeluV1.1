@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "outline": 1,
+    "front_bays": 18,
+    "shoulder_holes": 10,
+    "back_openings": 14,
+    "total": 43
+  },
+  "built_beads": 43,
+  "watertight_beads": 43,
+  "faces": 512112,
+  "note": "tubes only; not yet joined to the gel"
+}

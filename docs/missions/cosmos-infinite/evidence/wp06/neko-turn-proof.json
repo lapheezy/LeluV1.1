@@ -1,0 +1,47 @@
+{
+  "capturedAt": "2026-12-19T17:26:28.565297+00:00",
+  "result": "failed",
+  "iceServer": {
+    "urls": [
+      "turn:global.relay.metered.ca:80",
+      "turn:global.relay.metered.ca:80?transport=tcp",
+      "turn:global.relay.metered.ca:443",
+      "turns:global.relay.metered.ca:443?transport=tcp"
+    ],
+    "username": "openrelayproject"
+  },
+  "dns": {
+    "host": "global.relay.metered.ca",
+    "addressesSeen": [
+      "172.232.172.172",
+      "172.238.47.203",
+      "172.238.47.216"
+    ],
+    "cname": "turnservers.trafficmanager.net"
+  },
+  "network": {
+    "tcp80": "reachable",
+    "tcp443": "reachable",
+    "tcp443_plain_turn": "server closes connection (empty response); 443 requires TLS (turns:)",
+    "tcp443_tls": "TLS handshake ok, cert CN=*.relay.metered.ca"
+  },
+  "rawTurnProbe": {
+    "port80_plain": "Allocate challenge returned 401 with realm; authenticated Allocate got no reply (timeout)",
+    "port443_tls": "Allocate challenge returned 401; authenticated Allocate got no reply (timeout)"
+  },
+  "chromiumProbe": {
+    "policy": "relay",
+    "urls": [
+      "turn:global.relay.metered.ca:80?transport=tcp",
+      "turns:global.relay.metered.ca:443?transport=tcp"
+    ],
+    "errors": [
+      "pc1 ERR 400 TURN allocate error. turn:global.relay.metered.ca:80?transport=tcp",
+      "pc1 ERR 400 TURN allocate error. turns:global.relay.metered.ca:443?transport=tcp"
+    ],
+    "candidates": [],
+    "selectedPair": null,
+    "bytesReceived": 0
+  },
+  "conclusion": "global.relay.metered.ca is reachable, but the public openrelayproject credential is rejected (TURN allocate error 400; web sources report OpenRelay public credential stopped in late 2026). No relay candidate and no relay media. Real Metered TURN credentials must be supplied via NEKO_WEBRTC_ICESERVERS_JSON."
+}

@@ -60,8 +60,11 @@ import KnowledgeLibrary, { GAP_STATUSES, type KnowledgeEntry } from "./Knowledge
 import SelfModel from "./SelfModel";
 import StudyAgentRouter, { type Investigation } from "./StudyAgentRouter";
 import { backgroundTimeout, type BackgroundTimer } from "../runtime/BackgroundTimer";
+import { lessonFromTarget, lessonSubject, nextLesson } from "../astro/curriculum";
+import LearningLedger from "../conversation/LearningLedger";
+import ObjectiveLearning from "./ObjectiveLearning";
 import { computePriority, type PriorityAdjustment } from "./Prioritization";
-import ImprovementQueue, { isSettledByOwner } from "../selfdev/ImprovementQueue";
+import ImprovementQueue, { isSelfStudyOrigin, isSettledByOwner } from "../selfdev/ImprovementQueue";
 import UsageBudgetGate from "../observability/UsageBudgetGate";
 import {
   categoryFor,
@@ -824,6 +827,10 @@ export default class SelfStudyEngine {
         });
       }
 
+      /* 11 — RECORD A FIELD STUDY, AND KEEP THE NEXT LESSON WAITING ------- */
+      if (investigation.session) this.recordFieldStudy(objective, investigation.session, memoryConsolidated);
+      this.keepFieldStudy();
+
       /* Re-prioritize what remains, from the state we now have. */
       this.prioritize(state);
 
@@ -1062,6 +1069,7 @@ export default class SelfStudyEngine {
       contradiction: "evidence contradicted what I believed, and a failure outranks curiosity",
       unresolved: "an earlier attempt produced no usable evidence",
       revalidation: "it is the belief that has gone longest without being re-checked",
+      "field-study": "it is the next thing due in a field I study so I can use it for other people",
     };
     const why = provenance[origin] ?? "it was the highest-priority open question";
     const from =
@@ -1331,6 +1339,45 @@ export default class SelfStudyEngine {
     return created;
   }
 
+  /**
+   * Astrology is a field she studies for the people she talks to, so one lesson always waits in the buffer
+   * while one is due: a subject she has not studied, or one whose rule is ready to be tested again. It
+   * competes on priority like every other question and never holds more than one place.
+   */
+  private keepFieldStudy(): void {
+    if (this.objectives.open().some((item) => item.domain === "astrology")) return;
+    const due = nextLesson();
+    if (!due) return;
+    this.enqueue({
+      question: due.again ? `${due.lesson.title}: do the rules I settled on still hold on new cases?` : due.lesson.question,
+      detail: due.lesson.why,
+      origin: "field-study",
+      domain: "astrology",
+      priority: 64,
+      createdInCycle: this.cycle,
+      // One sitting per hour and subject: the hour makes a later test of the same subject a new objective.
+      target: `${lessonSubject(due.lesson.id)}@${new Date().toISOString().slice(0, 13)}`,
+    });
+  }
+
+  /** What the session proved goes to the same ledgers her other learning uses. */
+  private recordFieldStudy(objective: StudyObjective, session: NonNullable<Investigation["session"]>, durable: boolean): void {
+    const lesson = lessonFromTarget(objective.target);
+    const missed = session.check.asked - session.check.right - session.check.heldBack;
+    const title = `astrology ${lesson?.title.toLowerCase() ?? session.lessonId}`;
+    LearningLedger.getInstance().record(missed > 0 ? "study-check-missed" : "study-check-held", {
+      subject: lessonSubject(session.lessonId),
+      detail: `${title}: ${session.check.right} of ${session.check.asked} right, ${missed} wrong`,
+    });
+    if (session.ruleAfter === session.ruleBefore) return;
+    ObjectiveLearning.getInstance().recordStudied({
+      topic: title,
+      lesson: `In astrology, do not go by “${session.ruleBefore}” It failed ${missed} of ${session.check.asked} tests. Go by: ${session.ruleAfter}`,
+      objectiveId: objective.id,
+      persistedDurably: durable,
+    });
+  }
+
   private enqueue(input: StudyObjectiveInput): StudyObjective | null {
     // Every study states its purpose before it runs.
     return this.objectives.add({
@@ -1349,6 +1396,11 @@ export default class SelfStudyEngine {
    * replaces.
    */
   private routeForKnowledge(entry: KnowledgeEntry): { domain: StudyDomain; target?: string } {
+    // A lesson is checked by practising it again, never by a web search.
+    if (entry.domain === "astrology") {
+      return { domain: "astrology", target: lessonFromTarget(entry.subject) ? entry.subject : lessonSubject("applied") };
+    }
+
     // An entry recorded FROM a file is re-verified against that file.
     if (entry.source?.startsWith("source:")) {
       return { domain: "source", target: entry.source.slice("source:".length) };
@@ -1632,13 +1684,19 @@ export default class SelfStudyEngine {
    */
   private propose(objective: StudyObjective, conclusion: StudyConclusion, tool: string): StudyConclusion {
     if (conclusion.verdict !== "change" || !conclusion.change) return conclusion;
-    const own = this.selfStudyProposals().filter((proposal) => proposal.origin?.subject === conclusion.subject);
+    const own = this.selfStudyProposals().filter((proposal) => {
+      const origin = proposal.origin;
+      return isSelfStudyOrigin(origin) && origin.subject === conclusion.subject;
+    });
 
     const open = own.find((proposal) => !CLOSED_PROPOSAL_STATUSES.includes(proposal.status));
     if (open) return { ...conclusion, proposalId: open.id, held: undefined };
 
     const rejected = own.find(
-      (proposal) => proposal.status === "Rejected" && proposal.origin?.fingerprint === conclusion.evidenceFingerprint,
+      (proposal) => {
+        const origin = proposal.origin;
+        return proposal.status === "Rejected" && isSelfStudyOrigin(origin) && origin.fingerprint === conclusion.evidenceFingerprint;
+      },
     );
     if (rejected) {
       return {
@@ -1742,7 +1800,12 @@ export default class SelfStudyEngine {
     return {
       conclusions,
       pendingProposal: pending
-        ? { id: pending.id, title: pending.title, status: pending.status, subject: pending.origin?.subject ?? "" }
+        ? {
+            id: pending.id,
+            title: pending.title,
+            status: pending.status,
+            subject: isSelfStudyOrigin(pending.origin) ? pending.origin.subject : "",
+          }
         : null,
     };
   }
@@ -1782,10 +1845,10 @@ export default class SelfStudyEngine {
       // Written by SUBJECT: a second study of the same file, subsystem or
       // capability updates its entry instead of adding a parallel one.
       this.knowledge.upsertBySubject(conclusion.subject, {
-        domain: objective.domain === "research" ? "ai" : "selfdev",
-        title: isSourcePath(conclusion.subject) || !conclusion.subject.includes(":")
+        domain: objective.domain === "astrology" ? "astrology" : objective.domain === "research" ? "ai" : "selfdev",
+        title: lessonFromTarget(objective.domain === "astrology" ? conclusion.subject : undefined)?.title ?? (isSourcePath(conclusion.subject) || !conclusion.subject.includes(":")
           ? conclusion.subject
-          : objective.question.replace(/\?$/, ""),
+          : objective.question.replace(/\?$/, "")),
         detail: `${evaluation}\n\nEvidence (${investigation.tool}, ${investigation.origin}):\n${investigation.evidence.slice(0, 6).join("\n")}`,
         status,
         category: conclusion.category,
@@ -1817,7 +1880,7 @@ export default class SelfStudyEngine {
     if (!investigation.ok || investigation.evidence.length === 0) {
       return false;
     }
-    const kind = objective.domain === "research" ? "knowledge" : "system";
+    const kind = objective.domain === "research" || objective.domain === "astrology" ? "knowledge" : "system";
     const summary = [
       `Self-study cycle ${this.cycle}: ${objective.question}`,
       evaluation.split("\n").slice(0, 3).join(" "),
@@ -1910,7 +1973,8 @@ export default class SelfStudyEngine {
     /* Evidence of a failure. Keyed by the FAILURE ITSELF, not by the
        question that surfaced it: the same broken thing found again is
        the same question, so it dedupes instead of nesting. */
-    const failureLine = investigation.evidence.find((line) =>
+    // A wrong answer in a practice session is learning, not a broken part of her.
+    const failureLine = objective.domain === "astrology" ? undefined : investigation.evidence.find((line) =>
       /\b(fail|failed|failing|error|unreachable|missing|not implemented|cannot)\b/i.test(line),
     );
     if (failureLine) {

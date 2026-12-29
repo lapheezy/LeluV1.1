@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Exploded assembly">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">EXPLODED ASSEMBLY</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">15 parts · 5 stages · 27 min of assembly</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU EEG Sensor Pendant · v1 · 9844569c</text>
+  <g><g>
+        <rect x="156" y="170" width="210" height="42" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(232,228,220,0.5)" stroke-width="1"/>
+        <text x="166" y="188" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5" font-weight="600">1. Front shell and bezel</text>
+        <text x="166" y="202" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-01 · 4 min</text>
+        <line x1="366" y1="191" x2="406" y2="183" stroke="rgba(232,228,220,0.24)" stroke-dasharray="3 4"/>
+        <text x="412" y="187" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="9.5">Inspect the planished face; press the cover …</text>
+      </g><g>
+        <rect x="184" y="244" width="210" height="42" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(232,228,220,0.26)" stroke-width="1"/>
+        <text x="194" y="262" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5" font-weight="600">2. Display stack</text>
+        <text x="194" y="276" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-03 · PN-04 · PN-05 · 5 min</text>
+        <line x1="394" y1="265" x2="434" y2="273" stroke="rgba(232,228,220,0.24)" stroke-dasharray="3 4"/>
+        <text x="440" y="277" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="9.5">Bond the light guide to the OLED, then the s…</text>
+      </g><g>
+        <rect x="156" y="318" width="210" height="42" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(232,228,220,0.26)" stroke-width="1"/>
+        <text x="166" y="336" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5" font-weight="600">3. Board and cell</text>
+        <text x="166" y="350" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-06 · PN-07 · PN-09 · PN-14 · 6 min</text>
+        <line x1="366" y1="339" x2="406" y2="331" stroke="rgba(232,228,220,0.24)" stroke-dasharray="3 4"/>
+        <text x="412" y="335" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="9.5">Screw the board on two bosses, connect the c…</text>
+      </g><g>
+        <rect x="184" y="392" width="210" height="42" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(232,228,220,0.26)" stroke-width="1"/>
+        <text x="194" y="410" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5" font-weight="600">4. Back plate and contacts</text>
+        <text x="194" y="424" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-02 · PN-08 · PN-12 · PN-13 · 5 min</text>
+        <line x1="394" y1="413" x2="434" y2="421" stroke="rgba(232,228,220,0.24)" stroke-dasharray="3 4"/>
+        <text x="440" y="425" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="9.5">Fit the pads and the gasket, close the magne…</text>
+      </g><g>
+        <rect x="156" y="466" width="210" height="42" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(232,228,220,0.26)" stroke-width="1"/>
+        <text x="166" y="484" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5" font-weight="600">5. Bail, chain and test</text>
+        <text x="166" y="498" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-10 · PN-11 · 7 min</text>
+        <line x1="366" y1="487" x2="406" y2="479" stroke="rgba(232,228,220,0.24)" stroke-dasharray="3 4"/>
+        <text x="412" y="483" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="9.5">Braze the bail, hang the chain, run a charge…</text>
+      </g><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="170" y1="556" x2="170" y2="564"/>
+    <line x1="380" y1="556" x2="380" y2="564"/>
+    <line x1="170" y1="560" x2="380" y2="560" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="275" y="553" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">build order 1 → 5</text><text x="34" y="730" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10">The order is a proposal: it is how the parts can be reached, not how they are cheapest to assemble.</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">Exploded stack from the bill of materials; no perspective and no render.</text>
+</svg>

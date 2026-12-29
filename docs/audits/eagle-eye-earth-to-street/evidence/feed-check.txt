@@ -1,0 +1,77 @@
+Eagle Eye Earth-to-Street — real feed check evidence (read-only)
+Run 2026-12-22 21:05–21:15 UTC from the cloud VM. curl with a desktop UA; no auth bypassed.
+
+== 1) fl511.com (official) — blocked at CloudFront ==
+$ curl -s -o /dev/null -w "HTTP %{http_code}" https://fl511.com/
+HTTP 403  (server: CloudFront, x-cache: Error from cloudfront, body: "ERROR: The request could not be satisfied")
+https://fl511.com/cctv        -> HTTP 403
+https://fl511.com/map         -> HTTP 403
+https://fl511.com/robots.txt  -> HTTP 403
+POST https://fl511.com/List/GetData/Cameras (DataTables form, Referer https://fl511.com/cctv, X-Requested-With: XMLHttpRequest) -> HTTP 403
+https://fl511.com/map/Cctv/1  -> HTTP 403
+
+== 2) FL511 public GIS mirror (ArcGIS Online, unofficial) ==
+Service: https://services.arcgis.com/3wFbqsFPLeKqOlIK/arcgis/rest/services/FL511_Traffic_Cameras/FeatureServer/0
+Item 8c0046dd833347bea1c39decec1d3abb: title FL511_Traffic_Cameras | owner jray5500 | snippet "Traffic Cameras from FL 511" | created 1646762503000 modified 1646765708000 (2022-03-08) | licenseInfo "" | termsOfUse None | capabilities Query | maxRecordCount 2000
+Fields: OBJECTID_1, ID, DESCRIPT, COUNTY, HIGHWAY, DIRECTION, LATITUDE, LONGITUDE, TIMESTAMP, IMAGE
+
+GET .../query?where=1%3D1&returnCountOnly=true&f=json
+{"count":4057,"extent":null}
+COUNTY LIKE '%Hills%'                         -> {"count":261}
+HIGHWAY LIKE '%I-4%'                          -> {"count":211}
+HIGHWAY LIKE '%I-75%'                         -> {"count":578}
+DESCRIPT LIKE '%Dale Mabry%'                  -> {"count":8}
+max(TIMESTAMP)                                -> "10/21/2020 4:55:00 PM"   (stale; sample rows 07/20/2026)
+
+where=HIGHWAY LIKE '%I-275%' AND COUNTY LIKE '%Hills%' (6 rows):
+{"ID": "2544", "DESCRIPT": "I-275 N of Sligh Ave", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "S", "LATITUDE": 28.01261, "LONGITUDE": -82.45492, "TIMESTAMP": "07/20/2026 8:23:10 PM", "IMAGE": "https://images-dis.divas.cloud/DGI/chan-10957_h.jpg"}
+{"ID": "2847", "DESCRIPT": "I-275 SB ramp from SR-60", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "S", "LATITUDE": 27.944353, "LONGITUDE": -82.542828, "TIMESTAMP": "07/20/2026 8:24:10 PM", "IMAGE": "https://images-dis.divas.cloud/DGI/chan-10914_h.jpg"}
+{"ID": "2848", "DESCRIPT": "I-275 SB at SR-60", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "S", "LATITUDE": 27.944493, "LONGITUDE": -82.540901, "TIMESTAMP": "07/20/2026 8:20:10 PM", "IMAGE": "https://images-dis.divas.cloud/DGI/chan-10931_h.jpg"}
+{"ID": "2851", "DESCRIPT": "I-275 at Fowler Ave", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "S", "LATITUDE": 28.05426, "LONGITUDE": -82.45511, "TIMESTAMP": "07/20/2026 8:24:05 PM", "IMAGE": "https://images-dis.divas.cloud/DGI/chan-10870_h.jpg"}
+{"ID": "2938", "DESCRIPT": "I-275 at Fletcher Ave", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "N", "LATITUDE": 28.06788, "LONGITUDE": -82.45447, "TIMESTAMP": "07/20/2026 8:12:06 PM", "IMAGE": "https://images-dis.divas.cloud/DGI/chan-10927_h.jpg"}
+{"ID": "3276", "DESCRIPT": "I-275 SB at I-4", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "S", "LATITUDE": 27.96464, "LONGITUDE": -82.45341, "TIMESTAMP": "07/20/2026 8:06:06 PM", "IMAGE": "https://images-dis.divas.cloud/DGI/chan-11086_h.jpg"}
+
+where=DESCRIPT LIKE '%Dale Mabry%' (8 rows, first shown):
+{"ID": "1043", "DESCRIPT": "Dale Mabry at Hillsborough Ave", "COUNTY": "Hillsborough", "HIGHWAY": "for City of Tampa cameras", "DIRECTION": "N", "LATITUDE": 27.995833, "LONGITUDE": -82.505, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-10182_h.jpg"}
+{"ID": "1267", "DESCRIPT": "Gandy at Dale Mabry Hwy", "COUNTY": "Hillsborough", "HIGHWAY": "SR 600/Gandy Blvd", "DIRECTION": "E", "LATITUDE": 27.893438, "LONGITUDE": -82.506656, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-11034_h.jpg"}
+{"ID": "828", "DESCRIPT": "at Dale Mabry", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "S", "LATITUDE": 27.955132, "LONGITUDE": -82.505893, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-4487_h.jpg"}
+{"ID": "829", "DESCRIPT": "at Dale Mabry", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "N", "LATITUDE": 27.95481, "LONGITUDE": -82.50508, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-4488_h.jpg"}
+{"ID": "832", "DESCRIPT": "NB N of Dale Mabry/Himes", "COUNTY": "Hillsborough", "HIGHWAY": "I-275", "DIRECTION": "N", "LATITUDE": 27.955426, "LONGITUDE": -82.496061, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-4503_h.jpg"}
+{"ID": "836", "DESCRIPT": "Dale Mabry at Cherry St", "COUNTY": "Hillsborough", "HIGHWAY": "US 92", "DIRECTION": "S", "LATITUDE": 27.962414, "LONGITUDE": -82.505671, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-4521_h.jpg"}
+{"ID": "837", "DESCRIPT": "Dale Mabry at Tampa Bay Blvd", "COUNTY": "Hillsborough", "HIGHWAY": "US 92", "DIRECTION": "S", "LATITUDE": 27.972572, "LONGITUDE": -82.5057, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-4523_h.jpg"}
+{"ID": "841", "DESCRIPT": "Dale Mabry at Lemon St", "COUNTY": "Hillsborough", "HIGHWAY": "US 92", "DIRECTION": "N", "LATITUDE": 27.949885, "LONGITUDE": -82.505393, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-4522_h.jpg"}
+
+where=HIGHWAY='I-4' AND COUNTY='Hillsborough' (first 2):
+{"ID": "3172", "DESCRIPT": "I-4 W of Branch Forbes Rd", "COUNTY": "Hillsborough", "HIGHWAY": "I-4", "DIRECTION": "E", "LATITUDE": 28.027105, "LONGITUDE": -82.203505, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-11090_h.jpg"}
+{"ID": "3174", "DESCRIPT": "WBM at Selmon Connector", "COUNTY": "Hillsborough", "HIGHWAY": "I-4", "DIRECTION": "W", "LATITUDE": 27.965337, "LONGITUDE": -82.426947, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-11089_h.jpg"}
+where=HIGHWAY='I-75' AND COUNTY='Hillsborough' (first 2):
+{"ID": "1114", "DESCRIPT": "SB north of Big Bend Rd", "COUNTY": "Hillsborough", "HIGHWAY": "I-75", "DIRECTION": "S", "LATITUDE": 27.805517, "LONGITUDE": -82.35293, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-11045_h.jpg"}
+{"ID": "1115", "DESCRIPT": "I-75 SB at 247.9", "COUNTY": "Hillsborough", "HIGHWAY": "I-75", "DIRECTION": "S", "LATITUDE": 27.819412, "LONGITUDE": -82.352518, "IMAGE": "https://images-dis.divas.cloud/DGI/chan-10191_h.jpg"}
+
+== 3) FDOT DIVAS snapshot host (IMAGE url) ==
+$ curl -sD - -o snap1.jpg https://images-dis.divas.cloud/DGI/chan-10927_h.jpg
+HTTP/1.1 200 OK
+content-type: image/jpeg
+content-length: 37795
+last-modified: Tue, 22 Dec 2026 21:11:14 GMT
+server: Microsoft-IIS/10.0
+file snap1.jpg -> JPEG image data, baseline, precision 8, 720x480, components 3
+magic ffd8fffe; sha1 d882791a8b9ea53128154b9724f08e7ca5518986
+refetch 20 s later -> HTTP 200, same size 37795, same sha1, same Last-Modified
+
+More channels (HTTP, bytes, type, Last-Modified):
+I-275 SB at I-4 (3276) chan-11086_h.jpg            HTTP 200  56709B image/jpeg  Tue, 22 Dec 2026 21:11:17 GMT
+I-4 W of Branch Forbes Rd (3172) chan-11090_h.jpg  HTTP 200  77655B image/jpeg  Tue, 22 Dec 2026 21:11:21 GMT
+I-75 SB north of Big Bend Rd (1114) chan-11045_h.jpg HTTP 200 44808B image/jpeg Tue, 22 Dec 2026 21:11:20 GMT
+I-275 at Dale Mabry SB (828) chan-4487_h.jpg       HTTP 200  52339B image/jpeg  Tue, 22 Dec 2026 21:13:32 GMT
+I-275 SB ramp from SR-60 (2847) chan-10914_h.jpg   HTTP 200  38786B image/jpeg  Tue, 22 Dec 2026 21:11:13 GMT
+Dale Mabry at Hillsborough Ave (1043) chan-10182_h.jpg HTTP 404 text/html   (mirror row's channel is dead)
+
+== 4) Street imagery providers ==
+Mapillary without token:
+$ curl -s -w "\nHTTP %{http_code}" "https://graph.mapillary.com/images?fields=id&bbox=-82.5,27.9,-82.4,28.0&limit=1"
+{"error": {"message": "Invalid OAuth 2.0 Access Token", "type": "MLYApiException", "code": 190}}
+HTTP 500
+KartaView public API:
+$ curl -s -m 15 -w "HTTP %{http_code} time %{time_total}" "https://api.openstreetcam.org/2.0/sequence/?lat=27.95&lng=-82.46&radius=200"
+HTTP 000  time 0.733950   (connection failed from this VM — unproven here)

@@ -1,0 +1,52 @@
+{
+  "timings": [
+    {
+      "step": "parameters + parts library",
+      "status": "ok",
+      "minutes": 0.0,
+      "seconds": 0.01,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.0
+    },
+    {
+      "step": "before: top view + mirror overlay + photo overlay + cheap check",
+      "status": "ok",
+      "minutes": 0.154,
+      "seconds": 9.27,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.155
+    },
+    {
+      "step": "two candidates in parallel: cut region + replace patch",
+      "status": "ok",
+      "minutes": 0.221,
+      "seconds": 13.28,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.376
+    },
+    {
+      "step": "candidate A/B: quick top views + overlays + cheap checks",
+      "status": "ok",
+      "minutes": 0.411,
+      "seconds": 24.63,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.787
+    },
+    {
+      "step": "timing table + slowest step report",
+      "status": "ok",
+      "minutes": 0.0,
+      "seconds": 0.0,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.787
+    }
+  ],
+  "total_minutes": 0.787,
+  "max_step_minutes": 0.411,
+  "slowest_step": "candidate A/B: quick top views + overlays + cheap checks"
+}

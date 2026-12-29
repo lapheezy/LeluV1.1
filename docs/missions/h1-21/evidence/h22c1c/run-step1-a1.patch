@@ -1,0 +1,34 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -39,6 +39,17 @@
+ } from "node:fs";
+ import path from "node:path";
+ import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt.js";
++function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
++  const results: Array<{ file: string; count: number }> = [];
++  for (const file of files) {
++    const fullPath = path.join(root, file);
++    const content = readFileSync(fullPath, "utf8");
++    const count = countTechnicalDebtMarkers(content.split("\n"));
++    results.push({ file, count });
++  }
++  return results;
++}
++void markerHits;
+ void countTechnicalDebtMarkers;
+ export const LAB_DIR = ".lelu-lab";
+ export const LAB_STATE_DIR = path.join(LAB_DIR, "state");
+--- a/tests/labEngineLoad.test.ts
++++ b/tests/labEngineLoad.test.ts
+@@ -0,0 +1,11 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as labEngine from '../plugins/labEngine';
++
++test('labEngine module loads without errors', () => {
++  // Ensure the module's primary exports are present.
++  assert.ok(labEngine.LAB_DIR);
++  assert.ok(labEngine.LAB_STATE_DIR);
++  assert.ok(labEngine.EXPERIMENT_DIR);
++});
++

@@ -1,0 +1,14 @@
+Task M1, second attempt. Your first attempt found the right file, the right line and a correct pattern. It failed for one reason.
+
+WHAT HAPPENED: on each revision pass the workspace ALREADY contains the edit you sent before. You sent the same replacement again. So the new pattern and the test now appear three times, and the third copy dropped the trailing comma. The run stopped at src/core/identity/voice/LanguageObserver.ts line 88 with "Invalid character" and at tests/cultural-fluency-h1-21d2.test.ts lines 127-146 with three duplicate tests. A revision pass must not re-apply an edit that is already in the file. If your edit is correct, send no edit.
+
+THE TASK, unchanged:
+- src/core/identity/voice/LanguageObserver.ts, line 84, exactly:
+  /["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
+  Replace line 84 with: that same line 84 re-emitted, then one comment line, then your dash-definition RegExp with two leading spaces and a trailing comma. Group 1 is the term, group 2 is the meaning. It must match "gorp — a build that passes locally and fails in CI".
+- tests/cultural-fluency-h1-21d2.test.ts, line 129, exactly:
+  });
+  Replace line 129 with: that same line re-emitted, one empty line, and ONE test. The test must contain, on its own line:
+  assert.equal(extractTeachings("gorp — a build that passes locally and fails in CI")[0]?.term, "gorp");
+
+Do not create a file. Do not touch line 85 of the source or line 130 of the test. Check syntax, the test file and the typecheck before you stop.

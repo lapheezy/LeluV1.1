@@ -11,11 +11,12 @@
  * ==========================================================
  */
 
-import { useRef, useEffect, useState, useMemo } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
-import { Group, Color, AdditiveBlending, BufferAttribute, BufferGeometry, DynamicDrawUsage, type Points } from "three";
+import WorldLabelGuard from "../worldLabelGuard";
+import { Group, Color, AdditiveBlending, BufferAttribute, BufferGeometry, DynamicDrawUsage, BackSide, type Points } from "three";
 import CosmosStore from "./CosmosStore";
 import { claimCinematicCamera } from "../cameraOwnership";
 import type {
@@ -37,8 +38,14 @@ import {
   CosmicEntities,
 } from "./CosmosVisuals";
 import SolarSystem from "./SolarSystem";
+import MotionBody from "./MotionBody";
+import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
+import ZodiacSky from "./ZodiacSky";
+import { ZODIAC_CENTER } from "./zodiacView";
+import LivingRegions from "../society/LivingRegions";
+import AroundCamera from "../environment/AroundCamera";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -76,7 +83,7 @@ function CosmosCameraBlend() {
  * ------------------------------------------------------------------ */
 
 function LeluCore({ entity }: { entity: CosmosEntity }) {
-  const meshRef = useRef<Group>(null);
+  const meshRef = React.useRef<Group>(null);
 
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
@@ -131,6 +138,8 @@ function LeluCore({ entity }: { entity: CosmosEntity }) {
         </mesh>
       ))}
       <Html position={[0, 1.8, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: "rgba(220, 240, 255, 0.95)",
           fontSize: "11px",
@@ -143,6 +152,8 @@ function LeluCore({ entity }: { entity: CosmosEntity }) {
         }}>
           LÉLU
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -200,6 +211,8 @@ function ShamanCore({ entity }: { entity: CosmosEntity }) {
         />
       </mesh>
       <Html position={[0, 1.3, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: "rgba(200, 220, 255, 0.9)",
           fontSize: "10px",
@@ -212,6 +225,8 @@ function ShamanCore({ entity }: { entity: CosmosEntity }) {
         }}>
           SHAMAN
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -328,6 +343,8 @@ function ExecutiveGalaxyNode({ galaxy }: { galaxy: ExecutiveGalaxy }) {
         );
       })}
       <Html position={[0, 1.2, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: `hsl(${dna.hue}, 70%, 85%)`,
           fontSize: "9px",
@@ -341,6 +358,8 @@ function ExecutiveGalaxyNode({ galaxy }: { galaxy: ExecutiveGalaxy }) {
         }}>
           {galaxy.name}
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -406,6 +425,8 @@ function AgentUniverseNode({ universe }: { universe: import("./CosmosTypes").Age
         </mesh>
       )}
       <Html position={[0, 0.35 * growthScale, 0]} center distanceFactor={25} style={{ pointerEvents: "none" }}>
+        <WorldLabelGuard>
+
         <div style={{
           color: `hsl(${dna.hue}, 60%, 80%)`,
           fontSize: "7px",
@@ -418,6 +439,8 @@ function AgentUniverseNode({ universe }: { universe: import("./CosmosTypes").Age
         }}>
           {universe.name}
         </div>
+      
+        </WorldLabelGuard>
       </Html>
     </group>
   );
@@ -707,7 +730,13 @@ function InfiniteBlackHoles() {
  * COSMOS LAYER — exported for GenesisController
  * ------------------------------------------------------------------ */
 
-export default function CosmosLayer() {
+/* Where each traveller rests. Plain constants, the same object every render,
+ * so a body is registered once and never re-registered. */
+const SOLAR_HOME = { x: 60, y: -5, z: -50 };
+const CORE_HOME = { x: 0, y: 0, z: -25 };
+const ZODIAC_HOME = ZODIAC_CENTER;
+
+export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   const [state, setState] = useState<CosmosState>(() => CosmosStore.getInstance().getState());
 
   useEffect(() => {
@@ -715,8 +744,9 @@ export default function CosmosLayer() {
   }, []);
 
   useEffect(() => {
+    if (lean) return;
     InfiniteCosmos.getInstance().preloadAround(0, 0, 0);
-  }, []);
+  }, [lean]);
 
   /*
    * Placement hazards, taken from what this scene actually draws.
@@ -739,9 +769,51 @@ export default function CosmosLayer() {
     CosmosObjectStore.getInstance().setHazards("core", hazards);
   }, [state.entities]);
 
+  /*
+   * Lean Cosmos (phone budget / software renderer): the deep decor stays
+   * unmounted, but the real objects layer is mounted, so the pendant and the
+   * vest are still drawn from their low-detail STL files.
+   */
+  if (lean) {
+    return (
+      <group position={[0, 0, 0]}>
+        <CosmosCameraBlend />
+        {/* Dark space shell behind the objects so they read clearly over the
+            DOM sky (the deep decor is not mounted in lean mode). */}
+        <AroundCamera>
+          <mesh scale={[80, 80, 80]} renderOrder={-100}>
+            <sphereGeometry args={[1, 16, 12]} />
+            <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
+          </mesh>
+        </AroundCamera>
+        {/* ─── SOLAR SYSTEM ─── */}
+        <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
+          <SolarSystem />
+        </MotionBody>
+        {/* ─── CORE ─── */}
+        {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
+          <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
+            <LeluCore entity={entity} />
+          </MotionBody>
+        ))}
+        {/* The zodiac is part of what LÉLU shows even on a phone: a lean build of it
+            (no star names; sign names stay, next to their symbols) so the ring,
+            constellations and true positions are never dropped by the phone budget.
+            At rest the offset is zero: the wheel stands exactly at ZODIAC_CENTER. */}
+        <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+          <ZodiacSky lean />
+        </MotionBody>
+        <MotionFollow />
+        <CosmosObjectsLayer />
+        <LivingRegions lean />
+      </group>
+    );
+  }
+
   return (
     <group position={[0, 0, 0]}>
       <CosmosCameraBlend />
+      <MotionFollow />
       <InfiniteCosmosTracker />
 
       <ambientLight intensity={0.08} color="#a5b4fc" />
@@ -763,10 +835,14 @@ export default function CosmosLayer() {
       <FloatingCitiesVisual />
 
       {/* ─── ZODIAC OBSERVATORY ─── */}
-      <ZodiacObservatoryVisual />
+      <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+        <ZodiacObservatoryVisual />
+      </MotionBody>
 
       {/* ─── SOLAR SYSTEM ─── */}
-      <SolarSystem />
+      <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
+        <SolarSystem />
+      </MotionBody>
 
       {/* ─── NAVIGABLE MAP ─── */}
       {/* Rooms, agent/project planets and the records placed in the room
@@ -774,14 +850,23 @@ export default function CosmosLayer() {
           replaced. */}
       <CosmosRooms3D />
 
+      {/* ─── LIVING REGIONS ─── */}
+      {/* What the agent society founded and built, drawn from its saved world. */}
+      <LivingRegions />
+
       {/* ─── USER OBJECTS ─── */}
       {/* What was built and placed here: real objects with their own ids,
-          transforms and motion, drawn from their own construction. */}
+          transforms and motion, drawn from their own construction.
+          Mounted at every size: the layer itself keeps the phone budget
+          (built primitive-heavy objects stay off a lean device, real asset
+          parts draw from their low-detail STL files and are never hidden). */}
       <CosmosObjectsLayer />
 
       {/* ─── EXISTING ENTITY LAYER ─── */}
       {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
-        <LeluCore key={entity.id} entity={entity} />
+        <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
+          <LeluCore entity={entity} />
+        </MotionBody>
       ))}
       {state.entities.filter((e) => e.level === "shaman").map((entity) => (
         <ShamanCore key={entity.id} entity={entity} />

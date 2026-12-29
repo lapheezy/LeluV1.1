@@ -1,0 +1,10 @@
+--- a/src/core/cognition/StudyAgentRouter.ts
++++ b/src/core/cognition/StudyAgentRouter.ts
+@@ -27,6 +27,7 @@
+  */
+ 
+ import AIService from "../AIService";
++import { countTechnicalDebtMarkers } from "../utils/technicalDebt";
+ import AgentStore from "../agents/AgentStore";
+ import ArchitectureMap from "../selfdev/ArchitectureMap";
+ import CapabilityRegistry from "../selfdev/CapabilityRegistry";

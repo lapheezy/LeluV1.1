@@ -1,0 +1,233 @@
+{
+ "mission": "H1.20",
+ "label": "h1-21g-lelu-b1",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Task B (one test, no source change).\n\nThe continuation rule is: one continuation per real turn. A repeat restore of the same turn must add nothing, but a NEW user turn must be allowed to be continued again, with a new message id.\n\nIn tests/continuation-idempotence-h1-21g.test.ts, add one test in the same style and with the same imports as the tests already there. It must:\n1. create a fresh conversation and add one continuation with the stubbed provider,\n2. add a second user message to that conversation,\n3. call continueAfterRestore again and assert that it is ok, that alreadyPresent is false, that a second continuation message now exists, and that the two continuation ids are different.\n\nUse only the imports and helpers that already exist in that file. Do not invent a module path, a package, or a helper.",
+ "objectiveSource": "docs/missions/h1.21g/repair/lelu-objective-b.txt",
+ "provider": "groq",
+ "allowCloud": true,
+ "passes": 1,
+ "startedAt": "2026-12-12T20:55:47.394Z",
+ "finishedAt": "2026-12-12T20:57:00.200Z",
+ "wallMs": 72806,
+ "runId": "internal-mxkw9mf8-2x4foo",
+ "status": "awaiting-approval",
+ "failure": null,
+ "providerUsed": "Groq",
+ "modelUsed": "openai/gpt-oss-120b",
+ "issue": "The test suite needs an additional test to verify that after restoring a conversation and adding a second user message, a new continuation is created with a different ID, ensuring idempotence of the continuation process.",
+ "plan": "Add a new test to verify that after adding a second user message and calling continueAfterRestore again, a new continuation is created with a different ID. This uses existing imports and helpers, ensuring the continuation rule works across multiple real turns.",
+ "filesInspected": [
+  "tests/continuation-idempotence-h1-21g.test.ts"
+ ],
+ "filesChanged": [
+  "tests/continuation-idempotence-h1-21g.test.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 1357ms",
+   "command": "npx tsx scripts/syntax-check.mjs tests/continuation-idempotence-h1-21g.test.ts",
+   "exitCode": 0,
+   "durationMs": 1357
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 5577ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/continuation-idempotence-h1-21g.test.ts",
+   "exitCode": 0,
+   "durationMs": 5577
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 62588ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 62588
+  }
+ ],
+ "revisions": 0,
+ "diff": [
+  {
+   "path": "tests/continuation-idempotence-h1-21g.test.ts",
+   "status": "modified",
+   "addedLines": 31,
+   "removedLines": 0,
+   "patch": "--- a/tests/continuation-idempotence-h1-21g.test.ts\n+++ b/tests/continuation-idempotence-h1-21g.test.ts\n@@ -155,4 +155,35 @@\n     assert.equal(calls(), 0, \"the old line already answers this turn\");\n   });\n });\n+test(\"H1.21G a second user turn creates a new continuation id\", async () => {\n+  const { chats, id } = freshConversation();\n+  const runtime = ContinuationRuntime.getInstance();\n \n+  await withStub(\"Shall we start with the March receipts?\", async (calls) => {\n+    // first continuation for the first turn\n+    const first = await runtime.continueAfterRestore(id);\n+    assert.equal(first.ok, true);\n+    assert.equal(first.alreadyPresent, false);\n+    const firstId = first.messageId;\n+    assert.ok(firstId);\n+\n+    // add a second user message (new real turn)\n+    chats.addMessage(id, {\n+      id: \"u-2\",\n+      role: \"user\",\n+      text: \"Actually, I need the April receipts.\",\n+      timestamp: 4_000,\n+      source: \"local\",\n+    });\n+\n+    // second continuation should be new\n+    const second = await runtime.continueAfterRestore(id);\n+    assert.equal(second.ok, true);\n+    assert.equal(second.alreadyPresent, false);\n+    const secondId = second.messageId;\n+    assert.ok(secondId);\n+    assert.notEqual(secondId, firstId, \"different continuation ids for different turns\");\n+    assert.equal(chats.get(id)!.messages.filter((m) => m.id.startsWith(\"h121f-cont-\")).length, 2);\n+    assert.equal(calls(), 2, \"provider called once per real turn\");\n+  });\n+});"
+  }
+ ],
+ "baseHashes": {
+  "tests/continuation-idempotence-h1-21g.test.ts": "b899501fa2e25fe02597ad4c7d0491fa7e6f68291e055aceaa763a317b7d2ad4"
+ },
+ "attribution": [
+  {
+   "at": 1797108947396,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Task B (one test, no source change).\n\nThe continuation rule is: one continuation per real turn. A repeat restore of the same turn must add nothing, but a NEW user turn must be allowed to be continued again, with a new message id.\n\nIn tests/continuation-idempotence-h1-21g.test.ts, add one test in the same style and with the same imports as the tests already there. It must:\n1. create a fresh conversation and add one continuation with the stubbed provider,\n2. add a second user message to that conve"
+  },
+  {
+   "at": 1797108947396,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797108947839,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1631 code files (src, plugins, scripts and root) and 417 test files listed in /workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxkw9mf8-2x4foo, across 215 real directories."
+  },
+  {
+   "at": 1797108949033,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 1169
+  },
+  {
+   "at": 1797108949034,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read tests/continuation-idempotence-h1-21g.test.ts from the isolated copy."
+  },
+  {
+   "at": 1797108950658,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "durationMs": 1622
+  },
+  {
+   "at": 1797108950661,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote tests/continuation-idempotence-h1-21g.test.ts into /workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxkw9mf8-2x4foo."
+  },
+  {
+   "at": 1797108950676,
+   "actor": "automated-validation",
+   "action": "test.excluded",
+   "detail": "tests/continuation-idempotence-h1-21g.test.ts excluded: it does not reference any changed module (none), so passing it would prove nothing about this change."
+  },
+  {
+   "at": 1797108952033,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 1357
+  },
+  {
+   "at": 1797108957610,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/continuation-idempotence-h1-21g.test.ts",
+   "durationMs": 5577
+  },
+  {
+   "at": 1797109020198,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 62588
+  },
+  {
+   "at": 1797109020200,
+   "actor": "lelu-tool-execution",
+   "action": "diff.produced",
+   "detail": "1 file(s), 31 added / 0 removed line(s)."
+  },
+  {
+   "at": 1797109020200,
+   "actor": "human-approval",
+   "action": "approval.requested",
+   "detail": "Stopped at the approval boundary; nothing was applied to the real project."
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 6,
+  "lelu-reasoning": 2,
+  "automated-validation": 4,
+  "human-approval": 1
+ },
+ "approval": {
+  "required": true,
+  "requestedAt": 1797109020200,
+  "subject": "1 file(s) verified in internal-mxkw9mf8-2x4foo",
+  "selfApproved": false,
+  "applyVia": "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself."
+ },
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxkw9mf8-2x4foo",
+  "root": "/workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxkw9mf8-2x4foo"
+ },
+ "replies": [
+  {
+   "at": 1797108949033,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTask B (one test, no source change).\n\nThe continuation rule is: one continuation per real turn. A repeat restore of the same turn must add nothing, but a NEW user turn must be allowed to be continued again, with a new message id.\n\nIn tests/continuation-idempotence-h1-21g.test.ts, add one test in the same style and with the same imports as the tests already there. It must:\n1. create a fresh conversation and add one continuation with the stubbed provider,\n2. add a second user message to that conversation,\n3. call continueAfterRestore again and assert that it is ok, that alreadyPresent is false, that a second continuation message now exists, and that the two continuation ids are different.\n\nUse only the imports and helpers that already exist in that file. Do not invent a module path, a package, or a helper.\n\nCANDIDATE SOURCE FILES (40 of 1631; only these are real):\nsrc/core/native/capabilities/helpers.ts\nsrc/core/user/UserProfile.ts\nsrc/core/agents/AgentKnowledgeExchange.ts\nsrc/core/identity/personality/AgentPersonalityProfile.ts\nsrc/core/identity/PersonalityMemoryProvider.ts\nsrc/core/notifications/NotificationProvider.ts\nsrc/core/perception/ScreenShare.ts\nsrc/core/persistence/LocalPersistenceProvider.ts\nsrc/core/persistence/PersistenceProvider.ts\nsrc/core/persistence/SupabasePersistenceProvider.ts\nsrc/og/components/core/ProcessingProvider.tsx\nsrc/providers/NewsProvider.ts\nplugins/persistentPiper.ts\nscripts/earth-pipeline-test.ts\nscripts/h121d-provider.ts\nscripts/run-pipeline-test.ts\nscripts/verify-memory-recall.ts\nscripts/verify-transform-command.ts\nsrc/app/scene/genesis/avatar/presentationProfile.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/home/homeStyle.ts\nsrc/app/scene/genesis/PreviousWorkRestore.tsx\nsrc/app/scene/genesis/render/planetTextureSource.ts\nsrc/app/scene/genesis/thrownMessage.ts\nsrc/core/acquisition/AcquisitionSource.ts\nsrc/core/acquisition/GitHubSource.ts\nsrc/core/acquisition/RepositorySource.ts\nsrc/core/asre/foundry/compare.ts\nsrc/core/asre/reference/provider.ts\nsrc/core/asre/temporal/compare.ts\nsrc/core/atelier/AtelierPackage.ts\nsrc/core/avatar/AvatarProfile.ts\nsrc/core/avatar/LeluModelSource.ts\nsrc/core/avatar/outfitCommand.ts\nsrc/core/identity/SupabaseIdentityProvider.ts\nsrc/core/identity/voice/LinguisticProfile.ts\nsrc/core/memory/ingestSource.ts\nsrc/core/memory/MemoryProvider.ts\nsrc/core/native/capabilities/share.ts\nsrc/core/retrieval/GroundedSource.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agent-personality-h1-21.test.ts\ntests/agent-personality-h1-21a.test.ts\ntests/agent-personality-h1-21b.test.ts\ntests/agent-personality-h1-21c.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1348,
+    "completionTokens": 415
+   },
+   "text": "{\n  \"files\": [\n    \"tests/continuation-idempotence-h1-21g.test.ts\"\n  ],\n  \"issue\": \"The test suite needs an additional test to verify that after restoring a conversation and adding a second user message, a new continuation is created with a different ID, ensuring idempotence of the continuation process.\",\n  \"plan\": \"Create (or update) the test file tests/continuation-idempotence-h1-21g.test.ts, importing the same helpers as the existing tests in that file. Add a new test that creates a fresh conversation, adds a stubbed continuation, adds a second user message, calls continueAfterRestore, and asserts that the operation succeeds, alreadyPresent is false, a second continuation message exists, and the two continuation IDs differ.\",\n  \"tests\": [\n    \"tests/continuation-idempotence-h1-21g.test.ts\"\n  ]\n}",
+   "durationMs": 1169
+  },
+  {
+   "at": 1797108950658,
+   "purpose": "implementation",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTask B (one test, no source change).\n\nThe continuation rule is: one continuation per real turn. A repeat restore of the same turn must add nothing, but a NEW user turn must be allowed to be continued again, with a new message id.\n\nIn tests/continuation-idempotence-h1-21g.test.ts, add one test in the same style and with the same imports as the tests already there. It must:\n1. create a fresh conversation and add one continuation with the stubbed provider,\n2. add a second user message to that conversation,\n3. call continueAfterRestore again and assert that it is ok, that alreadyPresent is false, that a second continuation message now exists, and that the two continuation ids are different.\n\nUse only the imports and helpers that already exist in that file. Do not invent a module path, a package, or a helper.\n\nYOUR ANALYSIS\nThe test suite needs an additional test to verify that after restoring a conversation and adding a second user message, a new continuation is created with a different ID, ensuring idempotence of the continuation process.\n\nYOUR PLAN\nCreate (or update) the test file tests/continuation-idempotence-h1-21g.test.ts, importing the same helpers as the existing tests in that file. Add a new test that creates a fresh conversation, adds a stubbed continuation, adds a second user message, calls continueAfterRestore, and asserts that the operation succeeds, alreadyPresent is false, a second continuation message exists, and the two continuation IDs differ.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\n\n=== tests/continuation-idempotence-h1-21g.test.ts (158 lines; showing 9-158) ===\n9|  */\n10| \n11| import assert from \"node:assert/strict\";\n12| import { test } from \"node:test\";\n13| \n14| class MemoryStorage {\n15|   private readonly data = new Map<string, string>();\n16|   public get length(): number {\n17|     return this.data.size;\n18|   }\n19|   public getItem(key: string): string | null {\n20|     return this.data.get(key) ?? null;\n21|   }\n22|   public setItem(key: string, value: string): void {\n23|     this.data.set(key, String(value));\n24|   }\n25|   public removeItem(key: string): void {\n26|     this.data.delete(key);\n27|   }\n28|   public clear(): void {\n29|     this.data.clear();\n30|   }\n31|   public key(index: number): string | null {\n32|     return [...this.data.keys()][index] ?? null;\n33|   }\n34| }\n35| \n36| function installBrowser(): MemoryStorage {\n37|   const storage = new MemoryStorage();\n38|   const runtime = globalThis as Record<string, unknown>;\n39|   runtime.window = globalThis;\n40|   runtime.localStorage = storage;\n41|   runtime.sessionStorage = new MemoryStorage();\n42|   return storage;\n43| }\n44| \n45| import AIService from \"../src/core/AIService\";\n46| import MultiChatStore from \"../src/core/multichat/MultiChatStore\";\n47| import ContinuityLedger from \"../src/core/conversation/ContinuityLedger\";\n48| import { resetChatPersistenceForTests } from \"../src/core/multichat/chatPersistence\";\n49| import { resetDefaultPersistenceProvidersForTests } from \"../src/core/persistence/defaultProviders\";\n50| import ContinuationRuntime from \"../src/app/scene/genesis/conversation/ContinuationRuntime\";\n51| \n52| function freshConversation(): { chats: MultiChatStore; id: string } {\n53|   installBrowser();\n54|   resetDefaultPersistenceProvidersForTests();\n55|   resetChatPersistenceForTests();\n56|   MultiChatStore.resetForTests();\n57|   ContinuityLedger.resetForTests();\n58|   ContinuationRuntime.resetForTests();\n59|   const chats = MultiChatStore.getInstance();\n60|   const conversation = chats.create(\"Receipts\");\n61|   chats.addMessage(conversation.id, {\n62|     id: \"u-1\",\n63|     role: \"user\",\n64|     text: \"Which receipts should I sort first?\",\n65|     timestamp: 1_000,\n66|     source: \"local\",\n67|   });\n68|   chats.addMessage(conversation.id, {\n69|     id: \"a-1\",\n70|     role: \"assistant\",\n71|     text: \"Which month do you want to start with?\",\n72|     timestamp: 2_000,\n73|     source: \"ai\",\n74|   });\n75|   return { chats, id: conversation.id };\n76| }\n77| \n78| async function withStub<T>(line: string, run: (calls: () => number) => Promise<T>): Promise<T> {\n79|   const ai = AIService.getInstance();\n80|   const original = ai.speakInConversation;\n81|   let calls = 0;\n82|   ai.speakInConversation = async () => {\n83|     calls += 1;\n84|     return {\n85|       text: line,\n86|       provider: \"test-provider\",\n87|       model: \"test-model\",\n88|       latencyMs: 1,\n89|       usage: null,\n90|       failed: false,\n91|     };\n92|   };\n93|   try {\n94|     return await run(() => calls);\n95|   } finally {\n96|     ai.speakInConversation = original;\n97|   }\n98| }\n99| \n100| test(\"H1.21G a second restore appends nothing and calls no provider\", async () => {\n101|   const { chats, id } = freshConversation();\n102|   const runtime = ContinuationRuntime.getInstance();\n103| \n104|   await withStub(\"Shall we start with the March receipts, or do you want another month first?\", async (calls) => {\n105|     const first = await runtime.continueAfterRestore(id);\n106|     assert.equal(first.ok, true);\n107|     assert.equal(first.alreadyPresent, false);\n108|     assert.equal(chats.get(id)!.messages.length, 3);\n109|     const afterFirst = calls();\n110| \n111|     const second = await runtime.continueAfterRestore(id);\n112|     assert.equal(second.ok, true);\n113|     assert.equal(second.alreadyPresent, true);\n114|     assert.equal(second.messageId, first.messageId);\n115|     assert.equal(chats.get(id)!.messages.length, 3, \"one continuation per real turn\");\n116|     assert.equal(calls(), afterFirst, \"the repeat did not ask the model again\");\n117|     assert.equal(chats.get(id)!.messages.filter((message) => message.id.startsWith(\"h121f-cont-\")).length, 1);\n118|   });\n119| });\n120| \n121| test(\"H1.21G two simultaneous restores share one provider call\", async () => {\n122|   const { chats, id } = freshConversation();\n123|   const runtime = ContinuationRuntime.getInstance();\n124| \n125|   await withStub(\"Shall we start with the March receipts?\", async (calls) => {\n126|     const [first, second] = await Promise.all([runtime.continueAfterRestore(id), runtime.continueAfterRestore(id)]);\n127|     assert.equal(calls(), 1, \"one provider call for two callers\");\n128|     assert.equal(first.ok, true);\n129|     assert.equal(second.ok, true);\n130|     assert.equal(first.messageId, second.messageId);\n131|     assert.equal(second.alreadyPresent, true);\n132|     assert.equal(chats.get(id)!.messages.filter((message) => message.id.startsWith(\"h121f-cont-\")).length, 1);\n133|   });\n134| });\n135| \n136| test(\"H1.21G a stored nested id from the old code is recognised, not appended to\", async () => {\n137|   const { chats, id } = freshConversation();\n138|   const runtime = ContinuationRuntime.getInstance();\n139|   const nested = `h121f-cont-${id}-h121f-cont-${id}-a-1`;\n140|   chats.addMessage(id, {\n141|     id: nested,\n142|     role: \"assistant\",\n143|     text: \"Resuming: shall we start with the March receipts?\",\n144|     timestamp: 3_000,\n145|     source: \"ai\",\n146|     provider: \"test-provider\",\n147|   });\n148| \n149|   await withStub(\"Shall we start with the March receipts?\", async (calls) => {\n150|     const result = await runtime.continueAfterRestore(id);\n151|     assert.equal(result.ok, true);\n152|     assert.equal(result.alreadyPresent, true);\n153|     assert.equal(result.messageId, nested);\n154|     assert.equal(chats.get(id)!.messages.length, 3);\n155|     assert.equal(calls(), 0, \"the old line already answers this turn\");\n156|   });\n157| });\n158| \n\nRelevant existing tests: tests/continuation-idempotence-h1-21g.test.ts\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in tests/continuation-idempotence-h1-21g.test.ts: import MediatedStore from \"../src/core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\nen attempted in this process.\",\n  };\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nRules:\n- Edit an existing file by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;\n  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.\n  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.\n- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- You MUST add or extend a node:test test under tests/ that exercises the change.\n- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.\n- Keep the change small; it must pass a strict TypeScript build.\n- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.\n\nReply as JSON: {\"plan\": \"what you change and why, 2-5 sentences\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"} or {\"path\": \"...\", \"create\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 2400,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3200,
+    "completionTokens": 640
+   },
+   "text": "{\n  \"plan\": \"Add a new test to verify that after adding a second user message and calling continueAfterRestore again, a new continuation is created with a different ID. This uses existing imports and helpers, ensuring the continuation rule works across multiple real turns.\",\n  \"edits\": [\n    {\n      \"path\": \"tests/continuation-idempotence-h1-21g.test.ts\",\n      \"lineFrom\": 158,\n      \"lineTo\": 158,\n      \"replaceLines\": \"test(\\\"H1.21G a second user turn creates a new continuation id\\\", async () => {\\n  const { chats, id } = freshConversation();\\n  const runtime = ContinuationRuntime.getInstance();\\n\\n  await withStub(\\\"Shall we start with the March receipts?\\\", async (calls) => {\\n    // first continuation for the first turn\\n    const first = await runtime.continueAfterRestore(id);\\n    assert.equal(first.ok, true);\\n    assert.equal(first.alreadyPresent, false);\\n    const firstId = first.messageId;\\n    assert.ok(firstId);\\n\\n    // add a second user message (new real turn)\\n    chats.addMessage(id, {\\n      id: \\\"u-2\\\",\\n      role: \\\"user\\\",\\n      text: \\\"Actually, I need the April receipts.\\\",\\n      timestamp: 4_000,\\n      source: \\\"local\\\",\\n    });\\n\\n    // second continuation should be new\\n    const second = await runtime.continueAfterRestore(id);\\n    assert.equal(second.ok, true);\\n    assert.equal(second.alreadyPresent, false);\\n    const secondId = second.messageId;\\n    assert.ok(secondId);\\n    assert.notEqual(secondId, firstId, \\\"different continuation ids for different turns\\\");\\n    assert.equal(chats.get(id)!.messages.filter((m) => m.id.startsWith(\\\"h121f-cont-\\\")).length, 2);\\n    assert.equal(calls(), 2, \\\"provider called once per real turn\\\");\\n  });\\n});\"\n    }\n  ],\n  \"tests\": [\n    \"tests/continuation-idempotence-h1-21g.test.ts\"\n  ]\n}",
+   "durationMs": 1622,
+   "outcome": "proposed"
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-12T20:55:49.033Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1169,
+   "chars": 809,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-12T20:55:50.657Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1622,
+   "chars": 1793,
+   "finishReason": "stop"
+  }
+ ]
+}

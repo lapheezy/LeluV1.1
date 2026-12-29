@@ -183,7 +183,7 @@ export function fromCreationArtifact(artifact: StudioArtifact): CanonicalStudioP
         ...(artifact.original ? { original: { ...artifact.original } } : {}),
       },
     ],
-    meta: {},
+    meta: artifact.projectId ? { projectId: artifact.projectId } : {},
   };
 }
 
@@ -217,7 +217,7 @@ export function fromSoftwareProject(project: StudioProject): CanonicalStudioProj
       ...(project.discovered === undefined ? {} : { discovered: project.discovered }),
       ...(project.discoveredBuilt === undefined ? {} : { discoveredBuilt: project.discoveredBuilt }),
     },
-    meta: { projectId: project.id },
+    meta: { projectId: project.id, ...(project.projectId ? { workspaceProjectId: project.projectId } : {}) },
   };
 }
 
@@ -247,6 +247,7 @@ export function toSoftwareProject(project: CanonicalStudioProject): StudioProjec
     documentation: software.documentation,
     previewUrl: software.previewUrl,
     lastOpenedAt: software.lastOpenedAt,
+    ...(typeof project.meta.workspaceProjectId === "string" ? { projectId: project.meta.workspaceProjectId } : {}),
     ...(software.discovered === undefined ? {} : { discovered: software.discovered }),
     ...(software.discoveredBuilt === undefined ? {} : { discoveredBuilt: software.discoveredBuilt }),
   };
@@ -286,6 +287,7 @@ function asArtifact(value: unknown): StudioArtifact | null {
     createdAt: typeof value.createdAt === "number" ? value.createdAt : 0,
     updatedAt: typeof value.updatedAt === "number" ? value.updatedAt : 0,
     ...(typeof value.conversationId === "string" ? { conversationId: value.conversationId } : {}),
+    ...(typeof value.projectId === "string" ? { projectId: value.projectId } : {}),
     revisions,
     exports: Array.isArray(value.exports)
       ? (value.exports.filter(isObject) as unknown as StudioArtifact["exports"])
@@ -320,6 +322,7 @@ function asSoftwareProject(value: unknown): StudioProject | null {
     documentation: typeof value.documentation === "string" ? value.documentation : "",
     previewUrl: typeof value.previewUrl === "string" ? value.previewUrl : null,
     lastOpenedAt: typeof value.lastOpenedAt === "number" ? value.lastOpenedAt : null,
+    ...(typeof value.projectId === "string" ? { projectId: value.projectId } : {}),
     ...(typeof value.discovered === "boolean" ? { discovered: value.discovered } : {}),
     ...(typeof value.discoveredBuilt === "boolean" ? { discoveredBuilt: value.discoveredBuilt } : {}),
   };

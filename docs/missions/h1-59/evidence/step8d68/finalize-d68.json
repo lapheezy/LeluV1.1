@@ -1,0 +1,157 @@
+{
+  "job": "D68 incremental shoulder fix from D67",
+  "base_commit": "57595861",
+  "engine_commit": "9d30e29a",
+  "approval": "one owner instruction in this chat; no mid-job questions",
+  "judge_pick": {
+    "pick": "B",
+    "candidate_name": "B-full-patch-z440",
+    "mirror_error_before_mm": 48.303,
+    "mirror_error_after_mm": 8.898,
+    "reasons": [
+      "From straight above, B shows two full-length outer shoulder/side-wing lines that mirror about x=0 and join the chest and back continuously; the blocky left region and its missing opposite shoulder are gone.",
+      "B replaces the whole faulty shoulder/side-wing region up to z=440 mm (more complete coverage than A at z=430 mm) and keeps the accepted upper crown above it.",
+      "B is a valid one-piece solid: watertight true, 1 component, genus 30 (30 holes), zero-area triangles 0, bounds 468 x 230.76 x 570.55 mm unchanged.",
+      "Mirror error drops from 48.303 mm max / 6.036 mm mean before to 8.898 mm max / 1.274 mm mean after; both candidates reach the same 8.898 mm because the remaining mismatch is at asymmetric hole/bead cutouts, not the outer shoulder lines.",
+      "Top view overlay shows teal overlap on both shoulder lines; remaining red/green is inside the band at the asymmetric hole loops."
+    ],
+    "concerns": [
+      "Residual 8.898 mm outline mirror error comes from asymmetric hole openings/bead rims still visible in the top silhouette; the hole pattern itself must stay asymmetric per the accepted D65 loops.",
+      "Hole openings create notches at the upper band; if Heru wants the entire silhouette including hole notches to mirror exactly, hole loops would need symmetric placement, which would change the accepted 30-loop pattern.",
+      "A and B look almost the same in the low-res top view; B is preferred only for more complete region replacement through z=440."
+    ],
+    "judge": "shape judge via strong free model lane; existing LE LU Designer+Fashion role"
+  },
+  "selected_candidate": "B-full-patch-z440",
+  "candidate_npz": "docs/missions/h1-59/evidence/step8d68-fast/candidate-B-z440.npz",
+  "final_stl": "docs/missions/h1-59/evidence/step8d68/vest-moulded-d68.stl",
+  "final_stl_sha256": "e89dd1850ac37728d2292e0b6d7a2f0da32b4e48408132b1102b27640e2a6d75",
+  "final_stl_bytes": 10569084,
+  "final_cheap_check": {
+    "label": "D68 final STL",
+    "seconds": 1.66,
+    "watertight": true,
+    "components": 1,
+    "triangles": 211380,
+    "boundary_edges": 0,
+    "edges_gt2": 0,
+    "zero_area_triangles": 0,
+    "genus_euler": 30.0,
+    "bounds_min": [
+      -234.0,
+      -115.63,
+      0.5
+    ],
+    "bounds_max": [
+      234.0,
+      115.13,
+      571.05
+    ]
+  },
+  "manifold_status": "No error",
+  "manifold_genus": 30,
+  "raw_stl_stats": {
+    "path": "docs/missions/h1-59/evidence/step8d68/vest-moulded-d68.stl",
+    "raw_load_process": false,
+    "weld_precision_decimals": 4,
+    "raw_faces": 211380,
+    "welded_vertices": 105632,
+    "raw_zero_area_triangles": 0,
+    "raw_edges_more_than_2_faces": 0,
+    "raw_boundary_edges": 0,
+    "raw_repeated_vertex_triangles": 0
+  },
+  "cleanup": {
+    "collapse1_iters": 3,
+    "collapse2_iters": 2,
+    "faces_in": 211952,
+    "faces_out": 211380,
+    "duplicate_pairs_dropped": 3
+  },
+  "loops": {
+    "count": 30,
+    "ok": 30,
+    "front": 15,
+    "back": 15,
+    "max_surface_gap_mm": 0.003405
+  },
+  "mirror_before": {
+    "mirror_max_mm": 48.303,
+    "mirror_mean_mm": 6.036,
+    "row_max_mm": 307.0,
+    "material_iou": 0.6885,
+    "outline_area_mm2": 35622.2,
+    "outline_bounds_mm": [
+      -233.75,
+      -115.75,
+      234.25,
+      115.25
+    ]
+  },
+  "mirror_after": {
+    "mirror_max_mm": 8.898,
+    "mirror_mean_mm": 1.274,
+    "row_max_mm": 15.0,
+    "material_iou": 0.79,
+    "outline_area_mm2": 29304.8,
+    "outline_bounds_mm": [
+      -233.75,
+      -115.75,
+      234.25,
+      115.25
+    ]
+  },
+  "top_view_first_pictures": {
+    "before_top": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-top.png",
+    "before_mirror": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-mirror-overlay.png",
+    "before_blocky": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-blocky-region.png",
+    "before_reference_overlay": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/D68-BEFORE-D67-reference-overlay.png",
+    "candidate_A_top": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/A-small-patch-z430-top.png",
+    "candidate_B_top": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/B-full-patch-z440-top.png",
+    "chosen_reference_overlay": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d68-fast/B-full-patch-z440-reference-overlay.png"
+  },
+  "timing": {
+    "timings": [
+      {
+        "step": "before: D67 top view + mirror overlay + blocky region",
+        "status": "ok",
+        "minutes": 0.222,
+        "seconds": 13.35,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.222
+      },
+      {
+        "step": "two candidates in parallel: cut D67 region + insert saved shoulder part",
+        "status": "ok",
+        "minutes": 0.052,
+        "seconds": 3.1,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.274
+      },
+      {
+        "step": "candidates A/B: top views + mirror overlays + reference overlays",
+        "status": "ok",
+        "minutes": 0.272,
+        "seconds": 16.3,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.546
+      },
+      {
+        "step": "timing table + slowest step",
+        "status": "ok",
+        "minutes": 0.0,
+        "seconds": 0.0,
+        "limit_minutes": 5.0,
+        "error": null,
+        "clock_total_minutes_at_end": 0.546
+      }
+    ],
+    "total_minutes": 0.546,
+    "max_step_minutes": 0.272,
+    "slowest_step": "candidates A/B: top views + mirror overlays + reference overlays"
+  },
+  "finalize_seconds": 7.04
+}

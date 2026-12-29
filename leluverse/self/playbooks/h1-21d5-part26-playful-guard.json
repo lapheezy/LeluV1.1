@@ -1,0 +1,33 @@
+{
+  "id": "h1-21d5-part26-playful-guard",
+  "title": "Run the Part 26 playful guard and provider health-checked proof",
+  "why": "Part 26 adds a deterministic no-advice guard for playful turns and health-checks OpenRouter before and during the proof. Round 1 fixed d and passed 6/7 voice; the fix round fixed f's source/closer but d gave a phonetic respelling, f ran 5 sentences with an interpretation, and g hit the OpenRouter free daily 429 outage. One clean provider rerun is still needed.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "checks",
+      "title": "Run typecheck and focused tests",
+      "kind": "note",
+      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/part26-playful-guard.test.ts tests/part25-close-last-three.test.ts tests/part24-voice-hard-checks.test.ts tests/outfit-switching.test.ts`. Focused tests were 116 pass / 0 fail at 2c698f0f and 12 pass / 0 fail after the source/closer fix. The Part 26 test fails the Groq e line and 'Need a draft…?' and passes the round-1 e line."
+    },
+    {
+      "id": "proof",
+      "title": "Health-check OpenRouter and run the seven-moment proof on the default chain",
+      "kind": "note",
+      "spend": 1,
+      "why": "Check a real OpenRouter chat completion first, not just /models: all three keys hit 429 free-models-per-day. Start Vite with no provider override and no budget overrides (`env -u VITE_DEFAULT_PROVIDER -u VITE_LELU_PROVIDER_RUNG_BUDGET_MS -u VITE_LELU_CHAIN_BUDGET_MS npx vite --host 0.0.0.0 --strictPort --port 5173`). Run `LELU_PROOF_PART=26 LELU_PROOF_OUT=docs/missions/h1.21d5-part26/round2 node scripts/h1-21d5/live-proof.mjs`. Round 1 (9dccb73, round1/) passed d and 6/7 voice; f failed the old source pattern and used 'The detail that stays'. Fix round (f327d114, round2/) passed source/closer/playful checks but d gave a phonetic respelling, f ran 5 sentences with an interpretation, and g returned the offline notice on 429. Treat provider:'offline' as an invalid turn, not a voice result."
+    },
+    {
+      "id": "judge",
+      "title": "Judge voice and screen strictly and record round accounting",
+      "kind": "note",
+      "why": "Round 1 strict judge: voice 6 PASS / 1 FAIL (f), screen 7/7 PASS. Fix round strict judge: voice 4 PASS (a, b, c, e) / 2 FAIL (d phonetic respelling, f 5 sentences/interpretation) / 1 outage (g), screen 6/7 PASS. Deterministic checks: round 1 markdown/slang/source PASS, closer FAIL on old f; round 2 all PASS. Two proof rounds used; no third round."
+    },
+    {
+      "id": "suite",
+      "title": "Run the full suite on the final app/test head without racing the proof",
+      "kind": "note",
+      "why": "Run `npm test` on the final head in an isolated worktree (or after restoring runtime character files) so the proof's character.json writes cannot race tests/outfit-switching.test.ts. The earlier concurrent suite on 9dccb73 had a 4th failure in outfit-switching.test.ts for that reason. The final suite on f327d114 in the worktree was 4124 tests, 4086 pass, 5 fail, 33 skipped (857 s): the 3 known Foundry/Genesis failures plus 2 resource-sandbox.test.ts failures from the symlinked node_modules being outside the sandbox allowlist; resource-sandbox.test.ts passes 7/7 in the main workspace."
+    }
+  ]
+}

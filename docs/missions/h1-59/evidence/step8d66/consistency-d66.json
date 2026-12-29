@@ -1,0 +1,271 @@
+{
+  "step": "D66",
+  "source": {
+    "assembly_sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+    "shell_sha256": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55",
+    "beads_sha256": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff"
+  },
+  "sheet": "drawing-d66.json sheet_printed_values (from vest-acceptance-d66.dxf)",
+  "rows": [
+    {
+      "key": "overall_width_mm",
+      "kind": "length",
+      "printed_on_sheet": 468.0,
+      "printed_display": "468.000",
+      "measured_d65_stl": 468.001907,
+      "measured_display": "468.0019",
+      "abs_diff": 0.001907,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "overall_height_mm",
+      "kind": "length",
+      "printed_on_sheet": 570.55,
+      "printed_display": "570.550",
+      "measured_d65_stl": 570.548307,
+      "measured_display": "570.5483",
+      "abs_diff": 0.001693,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "overall_depth_mm",
+      "kind": "length",
+      "printed_on_sheet": 230.75,
+      "printed_display": "230.750",
+      "measured_d65_stl": 230.753174,
+      "measured_display": "230.7532",
+      "abs_diff": 0.003174,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "collar_half_width_front_mm",
+      "kind": "length",
+      "printed_on_sheet": 105.1,
+      "printed_display": "105.100",
+      "measured_d65_stl": 105.1,
+      "measured_display": "105.1000",
+      "abs_diff": 0.0,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "collar_half_width_back_mm",
+      "kind": "length",
+      "printed_on_sheet": 97.29,
+      "printed_display": "97.290",
+      "measured_d65_stl": 97.29,
+      "measured_display": "97.2900",
+      "abs_diff": 0.0,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "shoulder_top_front_left_mm",
+      "kind": "length",
+      "printed_on_sheet": 571.045,
+      "printed_display": "571.045",
+      "measured_d65_stl": 571.045,
+      "measured_display": "571.0450",
+      "abs_diff": 0.0,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "shoulder_top_front_right_mm",
+      "kind": "length",
+      "printed_on_sheet": 571.046,
+      "printed_display": "571.046",
+      "measured_d65_stl": 571.046,
+      "measured_display": "571.0460",
+      "abs_diff": 0.0,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "shoulder_top_back_left_mm",
+      "kind": "length",
+      "printed_on_sheet": 571.029,
+      "printed_display": "571.029",
+      "measured_d65_stl": 571.029,
+      "measured_display": "571.0290",
+      "abs_diff": 0.0,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "shoulder_top_back_right_mm",
+      "kind": "length",
+      "printed_on_sheet": 571.029,
+      "printed_display": "571.029",
+      "measured_d65_stl": 571.029,
+      "measured_display": "571.0290",
+      "abs_diff": 0.0,
+      "tolerance": 0.05,
+      "unit": "mm",
+      "pass": true
+    },
+    {
+      "key": "hole_count_total",
+      "kind": "count",
+      "printed_on_sheet": 30,
+      "printed_display": "30",
+      "measured_d65_stl": 30.0,
+      "measured_display": "30",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    },
+    {
+      "key": "hole_count_front",
+      "kind": "count",
+      "printed_on_sheet": 15,
+      "printed_display": "15",
+      "measured_d65_stl": 15.0,
+      "measured_display": "15",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    },
+    {
+      "key": "hole_count_back",
+      "kind": "count",
+      "printed_on_sheet": 15,
+      "printed_display": "15",
+      "measured_d65_stl": 15.0,
+      "measured_display": "15",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    },
+    {
+      "key": "bead_count_total",
+      "kind": "count",
+      "printed_on_sheet": 30,
+      "printed_display": "30",
+      "measured_d65_stl": 30.0,
+      "measured_display": "30",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    },
+    {
+      "key": "bead_count_front",
+      "kind": "count",
+      "printed_on_sheet": 15,
+      "printed_display": "15",
+      "measured_d65_stl": 15.0,
+      "measured_display": "15",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    },
+    {
+      "key": "bead_count_back",
+      "kind": "count",
+      "printed_on_sheet": 15,
+      "printed_display": "15",
+      "measured_d65_stl": 15.0,
+      "measured_display": "15",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    },
+    {
+      "key": "shell_count",
+      "kind": "count",
+      "printed_on_sheet": 1,
+      "printed_display": "1",
+      "measured_d65_stl": 1.0,
+      "measured_display": "1",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    },
+    {
+      "key": "body_count_total",
+      "kind": "count",
+      "printed_on_sheet": 31,
+      "printed_display": "31",
+      "measured_d65_stl": 31.0,
+      "measured_display": "31",
+      "abs_diff": 0.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "pass": true
+    }
+  ],
+  "max_count_diff": 0.0,
+  "max_length_diff_mm": 0.003174,
+  "count_tolerance": 0,
+  "length_tolerance_mm": 0.05,
+  "loop_count": 30,
+  "loop_to_shell_max_gap_mm": 0.0,
+  "dxf_readback": {
+    "holes_entities": 30,
+    "beads_entities": 30,
+    "holes_match": true,
+    "beads_match": true,
+    "dimensions_pass": true,
+    "dimensions": [
+      {
+        "raw_measurement_sheet_mm": 234.001,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 468.0019
+      },
+      {
+        "raw_measurement_sheet_mm": 285.2742,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 570.5483
+      },
+      {
+        "raw_measurement_sheet_mm": 115.3766,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 230.7532
+      },
+      {
+        "raw_measurement_sheet_mm": 115.3766,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 230.7532
+      },
+      {
+        "raw_measurement_sheet_mm": 52.55,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 105.1
+      },
+      {
+        "raw_measurement_sheet_mm": 48.645,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 97.29
+      },
+      {
+        "raw_measurement_sheet_mm": 285.5225,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 571.045
+      },
+      {
+        "raw_measurement_sheet_mm": 285.5145,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 571.029
+      }
+    ]
+  },
+  "pass": true
+}

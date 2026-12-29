@@ -1,0 +1,283 @@
+[AgentDepthGuard] chain project-alpha refused at depth 4 (max 3) — not spawning further work.
+[MemoryOrchestrator] broken failed to persist: Error: store unavailable
+    at Object.persist (/workspace/chats/03d84718c8a2f416c3834644/tests/agent-bounds.test.ts:100:13)
+    at <anonymous> (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/MemoryProvider.ts:190:26)
+    at Array.map (<anonymous>)
+    at MemoryOrchestrator.persist (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/MemoryProvider.ts:188:16)
+    at TestContext.<anonymous> (/workspace/chats/03d84718c8a2f416c3834644/tests/agent-bounds.test.ts:104:37)
+    at Test.runInAsyncScope (node:async_hooks:227:14)
+    at Test.run (node:internal/test_runner/test:1402:25)
+    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    at Test.postRun (node:internal/test_runner/test:1542:19)
+    at Test.run (node:internal/test_runner/test:1467:12)
+✔ an agent chain is refused once it is too deep (1.351372ms)
+✔ agents fanning out sideways are not restricted (0.158434ms)
+✔ depth is released when a run unwinds (0.179547ms)
+✔ what an agent contributes to memory is an insight, not its transcript (0.446221ms)
+✔ a memory provider failing does not fail the agent (2.522107ms)
+[perf] APP_START @ 840ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ an agent with no active objective runs no cycle and calls no model (10.304598ms)
+✔ an active objective produces a cognition cycle without a new user message (4.868319ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a completed action becomes context for the next cycle (1604.885447ms)
+✔ a failed action is recorded as a failure, not as progress (2.152744ms)
+✔ an agent that judges the objective complete stops and runs no further cycles (7.140613ms)
+✔ repeated failure makes the agent yield instead of looping forever (1.421328ms)
+✔ an exhausted cycle budget yields, and is never reported as completion (1.718435ms)
+✔ an exhausted action budget and a passed deadline each yield with their own reason (1.818704ms)
+✔ an agent that cannot proceed reports the gap rather than inventing execution (4.269545ms)
+✔ an agent that needs information yields for information, not for a capability gap (5.227041ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a repeated action is corrected once, and stopped if it comes back (1605.967159ms)
+✔ each agent owns its own objectives (1.55316ms)
+✔ objectives and cycle records survive a fresh runtime (1.218009ms)
+✔ every cycle produces an inspectable record and a real event (1.034853ms)
+✔ a wake runs cycles only for actionable objectives (3.669751ms)
+[perf] APP_START @ 874ms
+[Lélu ProjectScheduler] Started — checking every 60s
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a tool registered at runtime is discoverable, dispatchable and tracked (8.926974ms)
+✔ the catalog reports blocked tools with the reason, and lists the agency tools (2.223201ms)
+✔ a multi-step plan runs real tools in order, passes outputs forward, and verifies (38.238043ms)
+✔ a failed verification fails the task instead of reporting success (16.926014ms)
+✔ a refused step is not retried, and its dependants are skipped, not run (2.150574ms)
+✔ a transient failure is retried and then succeeds (4.350281ms)
+✔ agent steps delegate with earlier outputs, and independent branches both run (11.343651ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a sensitive step waits for approval, then runs once with exactly the approved arguments (10.451341ms)
+✔ an approval does not transfer to different arguments (0.676471ms)
+✔ a rejected step fails the task with the reason and never runs (8.593754ms)
+✔ approval never lifts a destructive (L4) tool above the autonomy level (0.726046ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ cancel stops a running task between steps; later steps never run (20.685843ms)
+✔ a task interrupted mid-run is recovered as paused and resumes from the last finished step (6.169546ms)
+✔ the planner validates a model's plan and repairs it once with the exact errors (4.352022ms)
+✔ the planner refuses rather than running a plan that is still invalid (3.77339ms)
+✔ plan validation rejects forward references and dangling dependencies (2.966508ms)
+✔ task.start through the dispatcher is how a model runs a plan end to end (10.495095ms)
+✔ there is no tool that approves: the model can only list pending approvals (2.958917ms)
+✔ interpolation reports missing references; verification checks real output (0.174186ms)
+✔ reflection turns repeated failures into proposals for review — never approvals (24.400827ms)
+[perf] APP_START @ 892ms
+OK   [5:18:08 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:08 PM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":5}
+OK   [5:18:08 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":5,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":6,"toolSchemaBytes":2810,"totalBytes":6962,"estimatedTokens":1741,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","memory_recall","research_web","artifact_create"]}
+OK   [5:18:08 PM] [ProviderResolver] Tool livekit_tqg8y5c -> ok
+  metadata: {"tool":"livekit_tqg8y5c","ok":true,"round":1}
+OK   [5:18:08 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:08 PM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":5}
+OK   [5:18:08 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":5,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":6,"toolSchemaBytes":2810,"totalBytes":6962,"estimatedTokens":1741,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","memory_recall","research_web","artifact_create"]}
+OK   [5:18:08 PM] [ProviderResolver] Tool livekit_tq3ctkp -> ok
+  metadata: {"tool":"livekit_tq3ctkp","ok":true,"round":1}
+OK   [5:18:08 PM] [ProviderResolver] Primary generated response
+  metadata: {"provider":"scripted","model":"m","latencyMs":1,"responseLength":12,"activeProvider":"scripted"}
+[AnthropicProvider] Initialized { hasKey: true, model: 'claude-opus-5-5' }
+✔ stopping a turn mid tool loop runs no further tool and does not fall back (29.932685ms)
+✔ a provider's raw blocks are carried onto the replayed assistant tool turn (11.643399ms)
+[Lélu ProjectScheduler] Started — checking every 60s
+[Orchestrator] Processing request: First create a project called Orchestrated tpzzvb and then confirm it exists
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ the Anthropic request is aborted in flight and not retried (11.559706ms)
+✔ AIService.cancelActiveTurn is a no-op when nothing is running (8.555534ms)
+✔ the Orchestrator plans a multi-step request and executes it for real (36.69174ms)
+[perf] APP_START @ 925ms
+✔ the spatial tools are registered once, executable, offered, and small (5.846427ms)
+✔ routing: a spatial turn carries the spatial tools within the turn budget; an unrelated turn does not (17.045846ms)
+✔ LÉLU reconstructs, inspects, explains uncertainty honestly and asks for the most useful view (652.164775ms)
+﹣ LÉLU edits only what she must, restores, compares and exports through the Forge (17435.552236ms) # no Blender here: export not exercised
+✔ explainJob never describes an unfinished job's geometry (0.708274ms)
+✔ a GitHub-approved request waits for the owner's console approval, then runs exactly once (1087.101805ms)
+✔ no run: approval for a different code (520.589023ms)
+✔ no run: group-writable approval file (522.212629ms)
+✔ no run: approval naming a different commit (525.066292ms)
+✔ rejected: unsigned commit (forgery) (250.179646ms)
+✔ rejected: signature with a bad reason (249.566681ms)
+✔ rejected: pushed directly, not merged on github.com (256.313209ms)
+✔ rejected: commit not on the deploy branch (259.273339ms)
+✔ rejected: no pull request behind the commit (256.860641ms)
+✔ rejected: PR merged by someone else (258.163656ms)
+✔ rejected: PR from a fork (250.295156ms)
+✔ rejected: PR into another branch (253.423748ms)
+✔ rejected: no approval label (256.526206ms)
+✔ rejected: approval label applied by someone else (259.203644ms)
+✔ rejected: approval label applied only after the merge (256.317537ms)
+✔ rejected: approval label removed before the merge (258.806366ms)
+✔ rejected request: action not allow-listed (257.945706ms)
+✔ rejected request: shell metacharacters in the action (260.577946ms)
+✔ rejected request: unexpected key (smuggled command) (260.208994ms)
+✔ rejected request: another repository (264.644418ms)
+✔ rejected request: another branch (260.457088ms)
+✔ rejected request: expired (267.282728ms)
+✔ rejected request: valid for too long (260.70741ms)
+✔ rejected request: bad request id (257.711386ms)
+✔ rejected request: artifact path outside the allow-list (254.305262ms)
+✔ rejected request: artifact for an action that takes none (263.074365ms)
+✔ rejected request: apply without a patch (269.004082ms)
+✔ rejected request: malformed JSON (260.864115ms)
+✔ artifact substitution: the file at the approved commit must match the approved hash (257.591947ms)
+✔ replay: a new approved commit reusing a spent request_id is refused (813.684231ms)
+✔ a rejected commit is not retried on the next poll (498.359765ms)
+✔ a GitHub outage is not a verdict: the approved request still runs once GitHub answers (803.295536ms)
+✔ a missing credential is reported as did-not-start, never as a failed run (1.811833ms)
+✔ the sandbox clone is pinned to the exact base commit, and the token never enters a prompt (2.702034ms)
+✔ the agent object is created once and reused across runs (0.744757ms)
+[perf] APP_START @ 945ms
+[Lélu ProjectScheduler] Started — checking every 60s
+OK   [5:18:40 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:40 PM] [ProviderResolver] Trying SpyNative
+  metadata: {"provider":"SpyNative","priority":1,"promptLength":17}
+OK   [5:18:40 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"SpyNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":17,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":8,"toolSchemaBytes":4207,"totalBytes":8371,"estimatedTokens":2093,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","research_web","repo_research","browser_read","kb_search","browser_capture"]}
+OK   [5:18:40 PM] [ProviderResolver] Tool no_such_tool -> failed
+  metadata: {"tool":"no_such_tool","ok":false,"round":1}
+OK   [5:18:40 PM] [ProviderResolver] SpyNative generated response
+  metadata: {"provider":"spy","model":"spy-1","latencyMs":1,"responseLength":33,"activeProvider":"spy"}
+OK   [5:18:40 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest news about nebula research","provider":"EmptySource","latencyMs":1,"rawCount":0}
+OK   [5:18:40 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":1,"totalResults":0}
+OK   [5:18:40 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research news today","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [5:18:40 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":0,"totalResults":0}
+OK   [5:18:40 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [5:18:40 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":1,"totalResults":0}
+OK   [5:18:40 PM] [ResearchResolver] Knowledge providers returned no usable results.
+  metadata: {"query":"latest news about nebula research","attempted":["EmptySource"]}
+OK   [5:18:40 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest news about nebula research","provider":"EmptySource","latencyMs":1,"rawCount":0}
+OK   [5:18:40 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":1,"totalResults":0}
+OK   [5:18:40 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research news today","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [5:18:40 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":0,"totalResults":0}
+OK   [5:18:40 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [5:18:40 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":0,"totalResults":0}
+OK   [5:18:40 PM] [ResearchResolver] Knowledge providers returned no usable results.
+  metadata: {"query":"latest news about nebula research","attempted":["EmptySource"]}
+OK   [5:18:40 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:40 PM] [ProviderResolver] Trying SpyNative
+  metadata: {"provider":"SpyNative","priority":1,"promptLength":11}
+OK   [5:18:40 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"SpyNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":11,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":8,"toolSchemaBytes":4207,"totalBytes":8365,"estimatedTokens":2092,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","research_web","repo_research","browser_read","kb_search","browser_capture"]}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":1}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":2}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":3}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":4}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":5}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":6}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":7}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":8}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":9}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":10}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":11}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":12}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":13}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":14}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":15}
+OK   [5:18:40 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":16}
+OK   [5:18:40 PM] [ProviderResolver] SpyNative generated response
+  metadata: {"provider":"spy","model":"spy-1","latencyMs":1,"responseLength":21,"activeProvider":"spy"}
+OK   [5:18:40 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [5:18:40 PM] [ProviderResolver] Trying Spy
+  metadata: {"provider":"Spy","priority":1,"promptLength":22}
+OK   [5:18:40 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Spy","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":22,"contextBytes":978,"providerOverheadBytes":5142,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":6142,"estimatedTokens":1536,"estimation":"bytes/4","toolNames":[]}
+OK   [5:18:40 PM] [ProviderResolver] Spy generated response
+  metadata: {"provider":"spy","model":"spy","latencyMs":1,"responseLength":2,"activeProvider":"spy"}
+✔ a turn's activity is folded from its real search and page events (3.331891ms)
+✔ events that are not activity change nothing, and a browser sentence is not a page (0.173726ms)
+✔ finishing a turn settles what was still running, honestly (0.416407ms)
+✔ a task is owned by its conversation; an unknown task is owned by none (0.187266ms)
+✔ the activity recorder keeps only its own conversation's events (2.013253ms)
+✔ steering is accepted only while a turn is running, and leftovers are handed back (9.88136ms)
+✔ the tool loop hands mid-turn messages to the model before its next round (61.738767ms)
+✔ an OpenAI-shaped stream keeps its tool calls, assembled from fragments (3.019392ms)
+✔ an OpenAI-shaped HTTP error is thrown with the API's own message (1.957907ms)
+✔ Anthropic streams with tools on, and returns the tool_use blocks whole (9.460806ms)
+✔ an Anthropic stream error event is an error, not an empty reply (0.724515ms)
+✔ tool calls are described in words for the activity line (0.358882ms)
+✔ browser.read reports a page it could not open as a structured failure, with its events (1.473512ms)
+✔ browser.read without a url opens nothing (0.371334ms)
+✔ an empty prefetch hands the turn to the model, telling it what came back empty (5.486534ms)
+✔ with no model to answer, the empty retrieval is still reported honestly (2.70931ms)
+✔ the model's stated research focus picks the providers (0.363776ms)
+✔ an inbox notification is silent, unread, and read once opened (1.229571ms)
+✔ a reply in another chat goes to the inbox; in the open chat it does not (5.22036ms)
+✔ a Google News redirect that 'reads' as two words is a failure, with what to do instead (0.997329ms)
+✔ the same page asked for twice in one turn is fetched once (1.071407ms)
+✔ a site that refuses the server-side reader is reported as that, not as the reader being down (1.010912ms)
+✔ a chat turn's tool work stays in the chat — it does not open a panel over it (0.418838ms)
+✔ a page read is one step, however many events report it (0.290516ms)
+✔ a research-only tool loop stops at the research limit and is told to answer (21.890131ms)
+✔ temperature is never sent to a Claude model that rejects sampling (0.422098ms)
+✔ the model is given only this conversation's history, up to the current message (3.21616ms)
+✔ another chat's research is used only when the user linked it, and is labelled by its chat (18.69047ms)
+✔ a merged chat holds both histories labelled by source, and leaves the originals unchanged (2.952696ms)
+✔ the activity shows which chats' research a reply used, and which it did not (0.251643ms)
+✔ three or more chats merge into one new chat, each message keeping the chat it came from (2.705124ms)
+✔ a live turn is drawn only in the conversation it belongs to (0.759499ms)
+✔ consent comes from what the user said: naming the chat, 'the other chat', or yes to her asking (2.954656ms)
+✔ a chat is only named by its title on word boundaries, and this turn's own words are never another chat's research (3.979368ms)
+✔ chats_read refuses an unmentioned chat without reading it, and reads one the user brought up (3.153244ms)
+✔ chats_merge and chats_link act only on the user's request, and a merge does not pull the user away (4.284335ms)
+✔ finding a chat by name picks the closest title, not a merge that contains it (0.355362ms)
+✔ what the user says while the turn is running counts as their words (2.957396ms)
+✔ naming another chat in the message brings its research in, labelled; 'my other chat' brings only the best match (4.098619ms)
+✔ merging and linking from the conversation are named in the activity (0.22942ms)
+✔ context lines quoting another chat are labelled with that chat; this chat's are not (0.845236ms)
+✔ 'remember this for this chat' is kept to that chat, not long-term memory (0.711894ms)
+✔ the provider sees other chats' content labelled, at the last step before the call (2.399256ms)
+✔ memory.store keeps 'for this chat' to the chat, and labels what it stores with its chat (1.193537ms)
+ℹ tests 129
+ℹ suites 0
+ℹ pass 128
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 39502.876518

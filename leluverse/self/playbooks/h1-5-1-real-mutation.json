@@ -1,0 +1,29 @@
+{
+  "id": "h1-5-1-real-mutation",
+  "title": "Prove a real mutation again: change an existing agent, objective and journal record, and verify it across a restart",
+  "for": "LÉLU",
+  "why": "A permission check is not execution, and a returned true is not proof. This is how the H1.5.1 evidence was produced on 2026-11-30: two separate OS processes, one real runtime store file, mutations through AgentStore / AgentObjectives / DevelopmentJournal, and an independent hash read-back of the file after every change. Run it to re-check that the pathway still changes things, still records intent before the act, still refuses replay, and still survives a restart.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-11-30-h1-5-1-real-autonomous-mutation.md",
+  "steps": [
+    {
+      "id": "verify",
+      "title": "bash scripts/h1-5-1/run-verification.sh",
+      "kind": "note",
+      "why": "Runs the write process and then the verify process, each a separate PID. Writes docs/missions/h1-5-1/evidence/real-mutation.json and real-mutation-verify.json, and a TSV with both exit codes. Exit 0 means all three mutations were independently read back and the old lease was refused after restart."
+    },
+    {
+      "id": "tests",
+      "title": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-5-1-real-autonomous-mutation.test.ts",
+      "kind": "note",
+      "why": "Eleven properties: the three real mutations, ownership and cross-domain refusal, revocation, expiry, refusal when intent is not durable, UNVERIFIED when the result is not durable, tamper detection, one-shot recovery, and duplicate/restart behaviour."
+    },
+    {
+      "id": "types-and-build",
+      "title": "npx tsc -b --force && npm run build",
+      "kind": "note",
+      "why": "The runtime lives under src/, so the application programme type-checks it. Both must exit 0 before the evidence is trustworthy."
+    }
+  ]
+}

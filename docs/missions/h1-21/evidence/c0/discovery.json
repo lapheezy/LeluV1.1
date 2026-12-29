@@ -1,0 +1,9 @@
+{
+ "mode": "directed",
+ "directiveSource": "H1.21 section 1 (mission-assigned)",
+ "targets": [
+  "src/core/selfdev/DevelopmentJournal.ts",
+  "src/core/autonomy/ExecutionAuditLog.ts"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

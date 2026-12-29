@@ -1,0 +1,232 @@
+{
+  "kind": "p5-vest-cutting-layout",
+  "standardWidthsMm": {
+    "gel": 1200,
+    "lining": 1400,
+    "trim": 800
+  },
+  "layouts": [
+    {
+      "fabric": "gel",
+      "widthMm": 1200,
+      "lengthMm": 583,
+      "utilisation": 0.51,
+      "placements": [
+        {
+          "garment": "slime-vest",
+          "piece": "vest-front-right",
+          "label": "VEST FRONT RIGHT",
+          "copy": 1,
+          "x": 0,
+          "y": 0,
+          "w": 210,
+          "h": 583,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-front-left",
+          "label": "VEST FRONT LEFT",
+          "copy": 1,
+          "x": 220,
+          "y": 0,
+          "w": 236,
+          "h": 581,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-back",
+          "label": "VEST BACK",
+          "copy": 1,
+          "x": 466,
+          "y": 0,
+          "w": 425,
+          "h": 512,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-hem-drip",
+          "label": "HEM DRIP",
+          "copy": 1,
+          "x": 901,
+          "y": 0,
+          "w": 43,
+          "h": 77,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-hem-drip",
+          "label": "HEM DRIP",
+          "copy": 2,
+          "x": 954,
+          "y": 0,
+          "w": 43,
+          "h": 77,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-hem-drip",
+          "label": "HEM DRIP",
+          "copy": 3,
+          "x": 1007,
+          "y": 0,
+          "w": 43,
+          "h": 77,
+          "mirrored": false
+        }
+      ]
+    },
+    {
+      "fabric": "lining",
+      "widthMm": 1400,
+      "lengthMm": 583,
+      "utilisation": 0.432,
+      "placements": [
+        {
+          "garment": "slime-vest",
+          "piece": "vest-front-right-lining",
+          "label": "VEST FRONT RIGHT LINING",
+          "copy": 1,
+          "x": 0,
+          "y": 0,
+          "w": 210,
+          "h": 583,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-front-left-lining",
+          "label": "VEST FRONT LEFT LINING",
+          "copy": 1,
+          "x": 220,
+          "y": 0,
+          "w": 236,
+          "h": 581,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-back-lining",
+          "label": "VEST BACK LINING",
+          "copy": 1,
+          "x": 466,
+          "y": 0,
+          "w": 425,
+          "h": 512,
+          "mirrored": false
+        }
+      ]
+    },
+    {
+      "fabric": "trim",
+      "widthMm": 800,
+      "lengthMm": 184,
+      "utilisation": 0.226,
+      "placements": [
+        {
+          "garment": "slime-vest",
+          "piece": "vest-side-closure",
+          "label": "SIDE CLOSURE",
+          "copy": 1,
+          "x": 0,
+          "y": 0,
+          "w": 59,
+          "h": 130,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-side-closure",
+          "label": "SIDE CLOSURE",
+          "copy": 2,
+          "x": 69,
+          "y": 0,
+          "w": 59,
+          "h": 130,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-side-closure",
+          "label": "SIDE CLOSURE",
+          "copy": 3,
+          "x": 138,
+          "y": 0,
+          "w": 59,
+          "h": 130,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-side-closure",
+          "label": "SIDE CLOSURE",
+          "copy": 4,
+          "x": 207,
+          "y": 0,
+          "w": 59,
+          "h": 130,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-shoulder-strap",
+          "label": "SHOULDER STRAP",
+          "copy": 1,
+          "x": 276,
+          "y": 0,
+          "w": 37,
+          "h": 100,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-shoulder-strap",
+          "label": "SHOULDER STRAP",
+          "copy": 2,
+          "x": 323,
+          "y": 0,
+          "w": 37,
+          "h": 100,
+          "mirrored": true
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-neckline-trim",
+          "label": "NECKLINE TRIM",
+          "copy": 1,
+          "x": 370,
+          "y": 0,
+          "w": 351,
+          "h": 46,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-armhole-trim-left",
+          "label": "ARMHOLE TRIM LEFT",
+          "copy": 1,
+          "x": 0,
+          "y": 140,
+          "w": 123,
+          "h": 44,
+          "mirrored": false
+        },
+        {
+          "garment": "slime-vest",
+          "piece": "vest-armhole-trim-right",
+          "label": "ARMHOLE TRIM RIGHT",
+          "copy": 1,
+          "x": 133,
+          "y": 140,
+          "w": 134,
+          "h": 44,
+          "mirrored": false
+        }
+      ]
+    }
+  ]
+}

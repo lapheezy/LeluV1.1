@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-11-29T18:37:58.671Z",
+  "results": [
+    {
+      "label": "small",
+      "conversations": 10,
+      "messages": 300,
+      "seedMs": 8.298782,
+      "restoreMs": 1.866491,
+      "addMessageP50": 0.267287,
+      "addMessageP95": 0.675521,
+      "addMessageMax": 0.675521,
+      "storedBytes": 84438,
+      "bytesPerMessage": 281.46
+    },
+    {
+      "label": "medium",
+      "conversations": 60,
+      "messages": 6000,
+      "seedMs": 53.483199,
+      "restoreMs": 21.697381,
+      "addMessageP50": 0.14476,
+      "addMessageP95": 0.264531,
+      "addMessageMax": 0.264531,
+      "storedBytes": 1660790,
+      "bytesPerMessage": 276.79833333333335
+    },
+    {
+      "label": "large",
+      "conversations": 200,
+      "messages": 40000,
+      "seedMs": 281.949548,
+      "restoreMs": 132.910796,
+      "addMessageP50": 0.176823,
+      "addMessageP95": 0.236146,
+      "addMessageMax": 0.236146,
+      "storedBytes": 11073552,
+      "bytesPerMessage": 276.8388
+    }
+  ]
+}

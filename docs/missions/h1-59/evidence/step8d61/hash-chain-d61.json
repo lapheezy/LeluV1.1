@@ -1,0 +1,53 @@
+{
+  "step": "D61",
+  "order": [
+    "shell",
+    "loops",
+    "beads",
+    "assembly",
+    "pictures",
+    "gate"
+  ],
+  "entries": [
+    {
+      "name": "shell",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d60/vest-body-d60.stl",
+      "sha256": "08eabaef0a3338e671e677f33dfed0d342d92a643fcb7e9c1355b6dcbb14c3ff",
+      "prev_sha256": null
+    },
+    {
+      "name": "loops",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/loops-d61.json",
+      "sha256": "dbe6562368e200a350e0748fb496f4386b610de86664718e5de0b0e917800cde",
+      "prev_sha256": "08eabaef0a3338e671e677f33dfed0d342d92a643fcb7e9c1355b6dcbb14c3ff"
+    },
+    {
+      "name": "beads",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/beads-d61.stl",
+      "sha256": "84a3feacb47198160b608eb1f31778548eb6af4f22c4ad9e99aa1e862c8f64e0",
+      "prev_sha256": "dbe6562368e200a350e0748fb496f4386b610de86664718e5de0b0e917800cde"
+    },
+    {
+      "name": "assembly",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/vest-assembly-d61.stl",
+      "sha256": "2e3c084783bab96ae44d6f9eee0b309649d5e87aaf1a08313fba9df4b203597a",
+      "prev_sha256": "84a3feacb47198160b608eb1f31778548eb6af4f22c4ad9e99aa1e862c8f64e0"
+    },
+    {
+      "name": "pictures",
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/render-d61.json",
+      "files_json": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/render-d61.json",
+      "sha256": "841ace5a7ed440ae8b91ad30f73c57a258f084d563e67bea78c202b316e8c74c",
+      "files": {
+        "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/pics/step8d61-bead-set-front.png": "830b12edd25debb5c7fefe77134c6cb05be7b6f22d50bf823e22185ad200cf8b",
+        "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/pics/step8d61-bead-set-back.png": "489dacd238f7b62a652306c8343086ef6b069aabee4b0fdb83e3c92e372ac8b3",
+        "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/pics/step8d61-assembly-front.png": "5d49c3a7e382e4c1ca7ea0088383827d7bf0e7da632e78afd114e9be3015d23a",
+        "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/pics/step8d61-assembly-back.png": "a69033041486d6b525de197c6e242c4c3865e27ff5801f8f35d81bcce9772838",
+        "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/pics/step8d61-assembly-three-quarter.png": "a44261540cbd0017e844d7676f4db05bf152f061141a298ced20f7536faef5e9",
+        "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/pics/step8d61-closeup-front-F07.png": "1874609633e0f2ddf08e221c3ad3df6a2c79fbab2fef20772b35468b2b1be8a9",
+        "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d61/pics/step8d61-closeup-back-B08.png": "874ede2fee4422c1b63a9923429783859d5534788fcd7090bb983b7d5aa707d7"
+      },
+      "prev_sha256": "2e3c084783bab96ae44d6f9eee0b309649d5e87aaf1a08313fba9df4b203597a"
+    }
+  ]
+}

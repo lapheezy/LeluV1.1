@@ -1,0 +1,263 @@
+{
+ "job": "D111 Voronoi net with opened outline and rounded junctions",
+ "clock_start": "2026-12-20T13:53:47Z",
+ "mask": {
+  "file": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+  "mirror_axis_px": 339.0,
+  "right_half_centres": 16
+ },
+ "outline": {
+  "opening_disc_mm": 9.0,
+  "area_before_mm2": 133103.9,
+  "area_after_mm2": 130070.3,
+  "contour_smooth_blur_mm": 2.0
+ },
+ "voronoi": {
+  "centres_total": 32,
+  "centres_mm": [
+   [
+    160.8,
+    28.9
+   ],
+   [
+    -160.8,
+    28.9
+   ],
+   [
+    157.3,
+    198.2
+   ],
+   [
+    -157.3,
+    198.2
+   ],
+   [
+    89.2,
+    190.5
+   ],
+   [
+    -89.2,
+    190.5
+   ],
+   [
+    141.6,
+    209.3
+   ],
+   [
+    -141.6,
+    209.3
+   ],
+   [
+    160.1,
+    291.5
+   ],
+   [
+    -160.1,
+    291.5
+   ],
+   [
+    66.1,
+    303.0
+   ],
+   [
+    -66.1,
+    303.0
+   ],
+   [
+    175.4,
+    320.2
+   ],
+   [
+    -175.4,
+    320.2
+   ],
+   [
+    4.1,
+    354.8
+   ],
+   [
+    -4.1,
+    354.8
+   ],
+   [
+    130.9,
+    312.1
+   ],
+   [
+    -130.9,
+    312.1
+   ],
+   [
+    6.8,
+    406.2
+   ],
+   [
+    -6.8,
+    406.2
+   ],
+   [
+    161.2,
+    416.1
+   ],
+   [
+    -161.2,
+    416.1
+   ],
+   [
+    61.5,
+    399.2
+   ],
+   [
+    -61.5,
+    399.2
+   ],
+   [
+    172.0,
+    453.9
+   ],
+   [
+    -172.0,
+    453.9
+   ],
+   [
+    112.9,
+    429.4
+   ],
+   [
+    -112.9,
+    429.4
+   ],
+   [
+    113.6,
+    482.9
+   ],
+   [
+    -113.6,
+    482.9
+   ],
+   [
+    146.8,
+    479.0
+   ],
+   [
+    -146.8,
+    479.0
+   ]
+  ],
+  "shrink_mm": 11.0,
+  "band_mm_expected": 22.0,
+  "cells": 32,
+  "holes_before_closing": 30,
+  "holes_dropped_before_closing": [
+   {
+    "index": 2,
+    "centre": [
+     157.3,
+     198.2
+    ],
+    "reason": "cell vanished after 11 mm shrink"
+   },
+   {
+    "index": 3,
+    "centre": [
+     -157.3,
+     198.2
+    ],
+    "reason": "cell vanished after 11 mm shrink"
+   }
+  ]
+ },
+ "closing": {
+  "disc_mm": 9.0,
+  "disc_fallback_mm": 9.0,
+  "holes_after_closing": 26,
+  "hole_widths_mm": [
+   18.0,
+   18.2,
+   13.0,
+   13.9,
+   32.9,
+   32.9,
+   42.5,
+   42.7,
+   26.3,
+   25.9,
+   43.2,
+   42.8,
+   37.3,
+   37.2,
+   30.1,
+   33.8,
+   33.7,
+   29.9,
+   65.8,
+   65.8,
+   22.0,
+   21.9,
+   31.0,
+   31.1,
+   60.4,
+   60.3
+  ],
+  "min_hole_width_mm": 13.0,
+  "min_required_mm": 25.0,
+  "any_hole_closed": true
+ },
+ "smoothing": {
+  "sdf_blur_mm": 3.0,
+  "level_set_mm": 0.5,
+  "raster_mm": 0.25,
+  "opening_on_gel": "none"
+ },
+ "symmetry": {
+  "max_mirror_deviation_mm": 0.0,
+  "limit_mm": 0.2,
+  "pass": true
+ },
+ "geometry": {
+  "width_mm": 405.0,
+  "height_mm": 490.5,
+  "depth_mm": 12.0,
+  "centre_x_mm": 0.0,
+  "thickness_mm": 12.0,
+  "lip_radius_mm": 6.0,
+  "holes_in_final_mask": 26,
+  "dropped_debris_faces": 0,
+  "surface_grid_mm": 1.5
+ },
+ "mesh": {
+  "watertight": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 212604,
+  "volume_mm3": 745129.9,
+  "bounds_min": [
+   -202.5,
+   50.46,
+   -6.0
+  ],
+  "bounds_max": [
+   202.5,
+   540.96,
+   6.0
+  ]
+ },
+ "saved_component_count": 1,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  490.5,
+  12.0
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d111-vest-outline-round/vest-front-d111.stl",
+ "stl_sha256": "b58eb05f5c1f5d47a4815b8a11a8a8c5be53a82e15ab07edb58919f480d8d3c7",
+ "stl_bytes": 10630284,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d111-vest-outline-round/D111-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d111-vest-outline-round/D111-vest-front-vs-reference.png",
+  "zoom": "docs/missions/h1-59/evidence/step8d111-vest-outline-round/D111-zoom-junction-strap.png"
+ },
+ "seconds": 64.81
+}

@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-06T21:12:39.138Z",
+ "principal": {
+  "previousScope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "wasInstalled": true,
+  "revoked": true,
+  "scope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "issuedBy": "owner:h1-21-independent-engineering"
+ },
+ "runId": "internal-mxcc7091-foq1t6",
+ "outcome": {
+  "ok": true,
+  "runId": "internal-mxcc7091-foq1t6",
+  "detail": "Applied 2 file(s) from run internal-mxcc7091-foq1t6 and read each one back: plugins/labEngine.ts, tests/labEngineMarkers.test.ts. Backups are in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxcc7091-foq1t6.",
+  "applied": [
+   "plugins/labEngine.ts",
+   "tests/labEngineMarkers.test.ts"
+  ],
+  "hashes": {
+   "plugins/labEngine.ts": "92f64d03ad755a202264dcc741520c1e7f4061fdb1f9263d3ff3791175833486",
+   "tests/labEngineMarkers.test.ts": "853b99fdb89833a250b55ae85d4ff63765ce0be1647048440b15e92afdf962cc"
+  },
+  "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxcc7091-foq1t6",
+  "rolledBack": false
+ }
+}

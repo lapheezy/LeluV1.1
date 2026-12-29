@@ -1,0 +1,3 @@
+journal: {"file":"journal/2026-12-16-vest-p6-local-runtime.md","date":"2026-12-16","title":"P6 — local-runtime vest exports, 8 standalone views, Forge library and Cosmos placement","commits":["f725ec94"],"playbooks":["p6-vest-local-runtime"],"textLength":5914}
+playbook: {"id":"p6-vest-local-runtime","steps":[{"id":"merge","kind":"note","script":null},{"id":"export","kind":"python","script":"scripts/p6-vest-export.py"},{"id":"views","kind":"note","script":null},{"id":"forge-cosmos","kind":"note","script":null},{"id":"proofs","kind":"note","script":null},{"id":"gate","kind":"note","script":null}],"spend":0,"spendsCredits":0}
+P6 journal and playbook validation PASS

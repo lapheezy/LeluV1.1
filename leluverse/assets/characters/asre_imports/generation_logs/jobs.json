@@ -1,0 +1,144 @@
+[
+  {
+    "id": "fj_mxqlk574_0dbde1",
+    "character": "asre_imports",
+    "kind": "asre",
+    "purpose": "Imported GLB \"vest-d58-unfinished-gel.glb\"",
+    "request": {
+      "operation": "asre",
+      "collection": "asre_imports",
+      "model": "840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829",
+      "source": {
+        "kind": "import",
+        "name": "vest-d58-unfinished-gel.glb"
+      },
+      "parentJobId": null,
+      "provenance": {
+        "evidence": "UNKNOWN: an imported file carries no ASRE evidence"
+      },
+      "conventions": {
+        "upAxis": "+Y",
+        "units": "metres (assumed)",
+        "bounds": {
+          "min": [
+            -0.2145373374223709,
+            0.026194114238023758,
+            -0.1119319275021553
+          ],
+          "max": [
+            0.21627749502658844,
+            0.5598300695419312,
+            0.11254379898309708
+          ]
+        },
+        "standsOnFloor": false,
+        "centred": true,
+        "warnings": [
+          "lowest point is at y = 0.026 m, not on the floor (edit with ground: true)"
+        ]
+      },
+      "spend": "zero: local ASRE, no paid API"
+    },
+    "requestKey": "fb78531550f2aa007530ed85aecba4d2bee72d3e8b4ef85d60ea3c289b2cad42",
+    "estimatedCredits": 0,
+    "status": "SUCCEEDED",
+    "meshyTaskId": null,
+    "progress": 100,
+    "consumedCredits": 0,
+    "error": null,
+    "identityLock": null,
+    "createdAt": 1797453759568,
+    "updatedAt": 1797453759578,
+    "submittedAt": 1797453759568,
+    "finishedAt": 1797453759568,
+    "output": {
+      "dir": "characters/asre_imports/meshes/v001_asre_import",
+      "files": [
+        {
+          "role": "model",
+          "file": "characters/asre_imports/meshes/v001_asre_import/model.glb",
+          "bytes": 6250508,
+          "sha256": "840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829"
+        },
+        {
+          "role": "asre-metadata",
+          "file": "characters/asre_imports/meshes/v001_asre_import/asre.json",
+          "bytes": 925,
+          "sha256": "7665ca803bd421743fb68728c5628a04a8d6f22538ff17eb5a2768bff077307c"
+        }
+      ]
+    },
+    "validation": {
+      "ok": true,
+      "problems": [],
+      "warnings": [],
+      "bytes": 6250508,
+      "generator": "https://github.com/mikedh/trimesh",
+      "geometry": {
+        "meshes": 1,
+        "primitives": 1,
+        "vertices": 173565,
+        "triangles": 347246,
+        "bounds": {
+          "min": [
+            -0.2145373374223709,
+            0.026194114238023758,
+            -0.1119319275021553
+          ],
+          "max": [
+            0.21627749502658844,
+            0.5598300695419312,
+            0.11254379898309708
+          ],
+          "size": [
+            0.43081483244895935,
+            0.5336359553039074,
+            0.22447572648525238
+          ]
+        },
+        "dracoCompressed": false
+      },
+      "surface": {
+        "materials": 0,
+        "textures": 0,
+        "images": 0,
+        "baseColorTextured": false,
+        "pbrMaps": false
+      },
+      "rig": {
+        "skins": 0,
+        "joints": 0,
+        "humanoidBonesFound": [],
+        "humanoidBonesMissing": [
+          "hips",
+          "spine",
+          "neck",
+          "head",
+          "leftUpperArm",
+          "rightUpperArm",
+          "leftForearm",
+          "rightForearm",
+          "leftHand",
+          "rightHand",
+          "leftUpperLeg",
+          "rightUpperLeg",
+          "leftLowerLeg",
+          "rightLowerLeg",
+          "leftFoot",
+          "rightFoot"
+        ],
+        "weightValidity": null,
+        "skinnedVertices": 0
+      },
+      "motion": {
+        "clips": []
+      },
+      "verdict": {
+        "meshValid": true,
+        "textured": false,
+        "rigValid": false,
+        "animated": false
+      }
+    }
+  }
+]

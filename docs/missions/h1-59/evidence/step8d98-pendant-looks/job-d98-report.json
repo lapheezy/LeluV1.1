@@ -1,0 +1,400 @@
+{
+ "job": "D98 look-first EEG copper pendant",
+ "values": {
+  "height_mm": 40.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "bezel_mm": 1.6,
+  "wall_mm": 1.1,
+  "back_plate_mm": 1.1,
+  "bail_width_mm": 8.5,
+  "bail_bore_mm": 1.8,
+  "contact_dia_mm": 3.0,
+  "sensor_spacing_mm": 7.5,
+  "sensor_count": 4
+ },
+ "spec_source": "docs/missions/h1-38/EEG-PENDANT-SPEC.md (PN-01..PN-34)",
+ "bodies": [
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 836,
+   "volume_mm3": 5588.7,
+   "bounds_min": [
+    -12.5,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    12.5,
+    40.0,
+    4.75
+   ],
+   "name": "copper_frame"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 384,
+   "volume_mm3": 729.3,
+   "bounds_min": [
+    -10.82,
+    2.04,
+    3.03
+   ],
+   "bounds_max": [
+    10.82,
+    38.27,
+    4.43
+   ],
+   "name": "black_inset"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 1256.7,
+   "bounds_min": [
+    -16.31,
+    8.69,
+    -2.6
+   ],
+   "bounds_max": [
+    -7.99,
+    27.31,
+    5.55
+   ],
+   "name": "sensor_strip"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 725.8,
+   "bounds_min": [
+    8.69,
+    6.29,
+    -2.2
+   ],
+   "bounds_max": [
+    15.81,
+    18.91,
+    5.9
+   ],
+   "name": "module_block"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 96,
+   "volume_mm3": 2.9,
+   "bounds_min": [
+    11.55,
+    13.55,
+    5.5
+   ],
+   "bounds_max": [
+    13.25,
+    15.25,
+    6.8
+   ],
+   "name": "fastener_a"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 96,
+   "volume_mm3": 2.9,
+   "bounds_min": [
+    11.55,
+    9.95,
+    5.5
+   ],
+   "bounds_max": [
+    13.25,
+    11.65,
+    6.8
+   ],
+   "name": "fastener_b"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 528,
+   "volume_mm3": 133.1,
+   "bounds_min": [
+    -4.25,
+    39.2,
+    -1.1
+   ],
+   "bounds_max": [
+    4.25,
+    47.2,
+    1.1
+   ],
+   "name": "bail_ring"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 768,
+   "volume_mm3": 11.9,
+   "bounds_min": [
+    -2.65,
+    38.35,
+    -2.65
+   ],
+   "bounds_max": [
+    2.65,
+    39.45,
+    2.65
+   ],
+   "name": "jumper_ring"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 768,
+   "volume_mm3": 7.3,
+   "bounds_min": [
+    -3.77,
+    49.28,
+    -1.97
+   ],
+   "bounds_max": [
+    0.17,
+    50.32,
+    1.97
+   ],
+   "name": "chain_link_1"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 768,
+   "volume_mm3": 7.3,
+   "bounds_min": [
+    -5.32,
+    51.88,
+    -1.97
+   ],
+   "bounds_max": [
+    -1.38,
+    52.92,
+    1.97
+   ],
+   "name": "chain_link_2"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 768,
+   "volume_mm3": 7.3,
+   "bounds_min": [
+    -6.87,
+    54.48,
+    -1.97
+   ],
+   "bounds_max": [
+    -2.93,
+    55.52,
+    1.97
+   ],
+   "name": "chain_link_3"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 768,
+   "volume_mm3": 7.3,
+   "bounds_min": [
+    -0.17,
+    49.28,
+    -1.97
+   ],
+   "bounds_max": [
+    3.77,
+    50.32,
+    1.97
+   ],
+   "name": "chain_link_4"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 768,
+   "volume_mm3": 7.3,
+   "bounds_min": [
+    1.38,
+    51.88,
+    -1.97
+   ],
+   "bounds_max": [
+    5.32,
+    52.92,
+    1.97
+   ],
+   "name": "chain_link_5"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 768,
+   "volume_mm3": 7.3,
+   "bounds_min": [
+    2.93,
+    54.48,
+    -1.97
+   ],
+   "bounds_max": [
+    6.87,
+    55.52,
+    1.97
+   ],
+   "name": "chain_link_6"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 144,
+   "volume_mm3": 8.4,
+   "bounds_min": [
+    -5.25,
+    12.5,
+    -5.35
+   ],
+   "bounds_max": [
+    -2.25,
+    15.5,
+    -4.15
+   ],
+   "name": "pad_1"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 144,
+   "volume_mm3": 8.4,
+   "bounds_min": [
+    -5.25,
+    20.0,
+    -5.35
+   ],
+   "bounds_max": [
+    -2.25,
+    23.0,
+    -4.15
+   ],
+   "name": "pad_2"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 144,
+   "volume_mm3": 8.4,
+   "bounds_min": [
+    2.25,
+    12.5,
+    -5.35
+   ],
+   "bounds_max": [
+    5.25,
+    15.5,
+    -4.15
+   ],
+   "name": "pad_3"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 144,
+   "volume_mm3": 8.4,
+   "bounds_min": [
+    2.25,
+    20.0,
+    -5.35
+   ],
+   "bounds_max": [
+    5.25,
+    23.0,
+    -4.15
+   ],
+   "name": "pad_4"
+  }
+ ],
+ "saved_component_count": 18,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  32.12,
+  55.52,
+  12.15
+ ],
+ "bezel_width_mm": 1.6,
+ "bail_overlap_mm": 0.8,
+ "pad_overlap_mm": 0.6,
+ "bail_bore_ray_clear": true,
+ "stl": "docs/missions/h1-59/evidence/step8d98-pendant-looks/pendant-copper-d98.stl",
+ "stl_sha256": "da3bffe803b2fd75fb75499a58e84b644f4f0521a04aad2f900682e5f6bbb003",
+ "stl_bytes": 421484,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d98-pendant-looks/D98-pendant-front.png",
+  "back": "docs/missions/h1-59/evidence/step8d98-pendant-looks/D98-pendant-back.png",
+  "side": "docs/missions/h1-59/evidence/step8d98-pendant-looks/D98-pendant-side.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d98-pendant-looks/D98-pendant-front-vs-reference.png"
+ },
+ "seconds": 2.84
+}

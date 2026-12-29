@@ -1,0 +1,12 @@
+✔ Part 24 echo check: the Part 23 serious line fails on a five-word run; the Part 24 line passes (4.536005ms)
+✔ Part 24 story-closer check: the Part 23 story fails on moral, stock reflection and final question; the Part 24 story passes (1.55027ms)
+✔ Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass (1.511958ms)
+✔ Part 24 technical check: the Part 23 line fails on its casual opener; the Part 24 line opens straight with the point (0.965273ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.548245

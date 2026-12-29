@@ -1,0 +1,26 @@
+words 10
+{
+ "engine": "moss-tts-nano",
+ "worker": "moss-tts-nano warm, 4 threads, cores 0-3",
+ "text": "Paris is the capital of France and it is beautiful.",
+ "words": 10,
+ "firstAudioSeconds": 0.366,
+ "totalSeconds": 2.972,
+ "audioSeconds": 3.21,
+ "rtf": 0.926,
+ "streamChunks": 76,
+ "chunksDetail": "worker emits fixed-size PCM chunks; first chunk is not per-sentence",
+ "secondRunWav": {
+  "wallSeconds": 3.697,
+  "bytes": 399404,
+  "headers": {
+   "X-Lelu-Engine": "moss-tts-nano",
+   "X-Lelu-Voice": "lelu-reference",
+   "X-Lelu-Synthesis-Ms": "3693",
+   "X-Lelu-First-Audio-Ms": "270",
+   "X-Lelu-Audio-Seconds": "4.16",
+   "X-Lelu-Rtf": "0.888",
+   "X-Lelu-Cached": "0"
+  }
+ }
+}

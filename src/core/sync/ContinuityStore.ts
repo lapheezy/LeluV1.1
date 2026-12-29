@@ -32,6 +32,9 @@ const STATES: ContinuitySyncState[] = [
   "retry_required",
   "authentication_required",
   "cloud_unavailable",
+  "offline",
+  "recovery_required",
+  "persistence_failure",
 ];
 
 function emptyState(): ContinuityPersistedState {
@@ -150,6 +153,10 @@ export default class ContinuityStore {
   private static instance: ContinuityStore | null = null;
   private state: ContinuityPersistedState = emptyState();
   private loaded = false;
+  /** The stored sidecar existed but could not be used; it was rebuilt. */
+  private recovery = false;
+  /** The last save could not be written to durable storage. */
+  private writeFailed = false;
 
   public static getInstance(): ContinuityStore {
     if (!ContinuityStore.instance) ContinuityStore.instance = new ContinuityStore();
@@ -178,11 +185,31 @@ export default class ContinuityStore {
       conflicts: next.conflicts.slice(-MAX_CONFLICTS),
     };
     try {
-      KvStore.getInstance().set(KEY, this.state);
+      // H1.2 discarded this boolean, so a refused write looked like a save and
+      // the outbox silently disappeared on reload. It is reported now.
+      this.writeFailed = !KvStore.getInstance().set(KEY, this.state);
     } catch {
       // A storage failure must not break the write that triggered continuity.
-      // The in-memory state remains usable for this session.
+      // The in-memory state remains usable for this session, and the failure
+      // is surfaced instead of being swallowed.
+      this.writeFailed = true;
     }
+  }
+
+  /** Was the persisted sidecar unusable and therefore rebuilt? */
+  public recoveryRequired(): boolean {
+    return this.recovery;
+  }
+
+  /** Did the last save fail to reach durable storage? */
+  public persistenceFailure(): boolean {
+    return this.writeFailed;
+  }
+
+  /** Test seam: clear the failure flags without deleting stored data. */
+  public clearFailureFlags(): void {
+    this.recovery = false;
+    this.writeFailed = false;
   }
 
   public resetInline(): void {
@@ -193,9 +220,31 @@ export default class ContinuityStore {
   private load(): void {
     if (this.loaded) return;
     this.loaded = true;
+    let rawText: string | null = null;
     try {
-      this.state = sanitize(KvStore.getInstance().get<unknown>(KEY));
+      // Read the TEXT so a corrupt value can be told apart from "nothing was
+      // ever stored". `get()` returns null for both, which is how a corrupt
+      // sidecar used to look like a clean first boot.
+      rawText = KvStore.getInstance().getRaw(KEY);
     } catch {
+      rawText = null;
+    }
+    if (rawText === null) {
+      this.state = emptyState();
+      return;
+    }
+    try {
+      const parsed = JSON.parse(rawText) as unknown;
+      const next = sanitize(parsed);
+      const storedRecords = (parsed as { records?: unknown }).records;
+      // A sidecar that held records but yielded none was not faithfully
+      // loaded. That is recovery, and it must be visible.
+      if (Array.isArray(storedRecords) && storedRecords.length > 0 && next.records.length === 0) {
+        this.recovery = true;
+      }
+      this.state = next;
+    } catch {
+      this.recovery = true;
       this.state = emptyState();
     }
   }

@@ -1,0 +1,77 @@
+{
+ "job": "D109 symmetric front gel panel from mirrored mask half",
+ "clock_start": "2026-12-20T13:33:45Z",
+ "mask": {
+  "file": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+  "half": "right half of mask (from gel centre line), mirrored about x=0",
+  "upscale": 8,
+  "opening_disc_mm": 7.0,
+  "sdf_blur_sigma_mm": 10.0,
+  "level_set_mm": 0.5
+ },
+ "level_set": {
+  "outer_contours": 3,
+  "holes_before_cleanup": 5,
+  "holes_kept": 5,
+  "holes_dropped": [],
+  "hole_areas_mm2": [
+   582.8,
+   582.8,
+   2620.0,
+   2620.0,
+   3645.5
+  ]
+ },
+ "symmetry": {
+  "max_mirror_deviation_mm": 0.0,
+  "mean_mirror_deviation_mm": 0.0,
+  "limit_mm": 0.2,
+  "pass": true
+ },
+ "geometry": {
+  "width_mm": 405.0,
+  "height_mm": 460.65,
+  "depth_mm": 12.0,
+  "centre_x_mm": 0.0,
+  "thickness_mm": 12.0,
+  "lip_radius_mm": 6.0,
+  "holes": 5,
+  "dropped_debris_faces": 2096,
+  "surface_grid_mm": 1.5
+ },
+ "mesh": {
+  "watertight": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 186716,
+  "volume_mm3": 801188.3,
+  "bounds_min": [
+   -202.5,
+   0.0,
+   -6.0
+  ],
+  "bounds_max": [
+   202.5,
+   460.65,
+   6.0
+  ]
+ },
+ "saved_component_count": 1,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  460.65,
+  12.0
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d109-vest-sdf-mirror/vest-front-d109.stl",
+ "stl_sha256": "6252de3cb10a2f248affbd22dc59656942da470f1a73791d2ba816ce6e67adf5",
+ "stl_bytes": 9335884,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d109-vest-sdf-mirror/D109-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d109-vest-sdf-mirror/D109-vest-front-vs-reference.png",
+  "zoom": "docs/missions/h1-59/evidence/step8d109-vest-sdf-mirror/D109-zoom-shoulder-lip.png"
+ },
+ "seconds": 135.05
+}

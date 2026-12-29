@@ -1,0 +1,43 @@
+{
+  "id": "l4-sky",
+  "level": 4,
+  "title": "A sky wherever you go",
+  "kind": "code",
+  "objective": "A real fault, seen when the camera followed the solar system: the sky is a ball around home (CosmicBackdrop, and in the lean scene of CosmosLayer.tsx a dark shell of scale 80). Whoever travels out of it sees black, or the television snow of the weather that lies behind the scene.\n1) Write src/app/scene/genesis/environment/AroundCamera.tsx, default export AroundCamera({ children }): a <group name=\"around-camera\"> that stands at the camera's place in every frame, so its children always surround the camera. It does not turn with the camera. The groups above it may be moved, turned and scaled (the sky's are), and it must still stand at the camera in the world: set the parent's world matrix straight first (updateWorldMatrix(true, false)), then turn the camera's world place into the parent's own coordinates.\n2) In src/app/scene/genesis/environment/Cosmos.tsx put <CosmicBackdrop /> inside <AroundCamera>.\n3) In src/app/scene/genesis/cosmos/CosmosLayer.tsx put the dark shell of the lean scene (the mesh with scale={[80, 80, 80]}) inside <AroundCamera>.\nWrite tests/around-camera.test.tsx: it stands at the camera after the camera has moved far away, also inside a group that is moved, turned and scaled.",
+  "initialState": "Far from home there is no sky.",
+  "expectedOutcome": "There is a sky everywhere.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "As few lines as possible in the two existing files; do not rewrite them.",
+    "No new Vector3 in every frame, no React state.",
+    "Your test file uses node:test and node:assert/strict; `mount` is in ./support/fiberStage."
+  ],
+  "needs": [
+    "l3-follow"
+  ],
+  "writes": [
+    "src/app/scene/genesis/environment/AroundCamera.tsx",
+    "src/app/scene/genesis/environment/Cosmos.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "tests/around-camera.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/environment/Cosmos.tsx",
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "tests/support/fiberStage.tsx"
+  ],
+  "regression": [
+    "tests/motion-follow.test.tsx"
+  ],
+  "acceptance": "l4-sky.tsx",
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}

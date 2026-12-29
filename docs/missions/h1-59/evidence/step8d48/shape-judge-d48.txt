@@ -1,0 +1,6 @@
+D48 SHAPE JUDGE — FAIL
+Shoulders: PARTIAL/FAIL — symmetric bands with no old folded tab or stub, but the front view shows flat rectangular band tops with square corners at z=545 and the old cut edge still shows square steps at the outer sides.
+Neckline: new 5-point symmetric spline is smooth (min radius 116.78 mm), lowest at centre z=500.
+Fit: PASS — 20-point distance 0.171 min, 0.299 max mm; outside reference outline 0.0 mm2.
+Passing checks: 30 holes, 1.5 mm thick, 99,648 triangles, 1 component, watertight, 0 boundary, 0 nonmanifold, band face angle 5.3 deg, left/right mirror distance 0.0 mm.
+The real combined top rim after boolean union was not measured; cut-line corners and square band tops remain.

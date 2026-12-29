@@ -85,6 +85,225 @@ export interface SketchDocument {
 
 export type SketchExportFormat = "png" | "jpg" | "svg";
 
+/**
+ * ==========================================================
+ * SELECTION GEOMETRY
+ *
+ * The document model has always been able to draw; it could not answer
+ * "which element is under this point?" or "move/resize this element".
+ * Those are pure questions about the elements, so they live here — the
+ * canvas surface stays a renderer, and the same functions are testable
+ * without a DOM.
+ * ==========================================================
+ */
+
+export interface SketchBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The box a single element occupies, in document pixels. */
+export function elementBounds(element: SketchElement): SketchBounds {
+  if (element.kind === "text") {
+    // No font metrics outside a canvas: a deliberate, stable estimate.
+    return {
+      x: element.x,
+      y: element.y,
+      width: Math.max(1, element.text.length * element.fontSize * 0.55),
+      height: Math.max(1, element.fontSize * 1.2),
+    };
+  }
+  if (element.kind === "image") {
+    return { x: element.x, y: element.y, width: Math.max(1, element.width), height: Math.max(1, element.height) };
+  }
+  const points = element.points;
+  if (points.length === 0) {
+    return { x: 0, y: 0, width: 0, height: 0 };
+  }
+  let minX = points[0].x;
+  let minY = points[0].y;
+  let maxX = points[0].x;
+  let maxY = points[0].y;
+  for (const point of points) {
+    if (point.x < minX) minX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y > maxY) maxY = point.y;
+  }
+  const pad = element.size / 2;
+  return { x: minX - pad, y: minY - pad, width: maxX - minX + pad * 2, height: maxY - minY + pad * 2 };
+}
+
+/** The box around every element in a selection, or null when empty. */
+export function selectionBounds(elements: readonly SketchElement[]): SketchBounds | null {
+  if (elements.length === 0) {
+    return null;
+  }
+  const boxes = elements.map(elementBounds);
+  const left = Math.min(...boxes.map((b) => b.x));
+  const top = Math.min(...boxes.map((b) => b.y));
+  const right = Math.max(...boxes.map((b) => b.x + b.width));
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height));
+  return { x: left, y: top, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
+}
+
+function distanceToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lengthSq = dx * dx + dy * dy;
+  if (lengthSq === 0) {
+    return Math.hypot(px - ax, py - ay);
+  }
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+/**
+ * Is this point on the element? Strokes hit on their path (with a
+ * tolerance in document pixels), shapes on their outline, and text/images
+ * on their box — the same rule a person would use with a pointer.
+ */
+export function hitTestElement(element: SketchElement, x: number, y: number, tolerance = 6): boolean {
+  if (element.kind !== "stroke") {
+    const box = elementBounds(element);
+    return x >= box.x - tolerance && x <= box.x + box.width + tolerance && y >= box.y - tolerance && y <= box.y + box.height + tolerance;
+  }
+  const reach = Math.max(tolerance, element.size / 2 + tolerance);
+  if (element.shape === "rect" || element.shape === "ellipse") {
+    const box = elementBounds(element);
+    if (element.fill) {
+      return x >= box.x - reach && x <= box.x + box.width + reach && y >= box.y - reach && y <= box.y + box.height + reach;
+    }
+    // Outline: near any of the four edges.
+      return (
+      (x >= box.x - reach && x <= box.x + box.width + reach && Math.abs(y - box.y) <= reach) ||
+      (x >= box.x - reach && x <= box.x + box.width + reach && Math.abs(y - (box.y + box.height)) <= reach) ||
+      (y >= box.y - reach && y <= box.y + box.height + reach && Math.abs(x - box.x) <= reach) ||
+      (y >= box.y - reach && y <= box.y + box.height + reach && Math.abs(x - (box.x + box.width)) <= reach)
+    );
+  }
+  const points = element.points;
+  if (points.length === 1) {
+    return Math.hypot(x - points[0].x, y - points[0].y) <= reach;
+  }
+  for (let i = 1; i < points.length; i += 1) {
+    if (distanceToSegment(x, y, points[i - 1].x, points[i - 1].y, points[i].x, points[i].y) <= reach) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The topmost element at a point, from the visible, unlocked layers —
+ * the same precedence the renderer uses (later layers and later
+ * elements are drawn on top).
+ */
+export function findElementAt(
+  doc: SketchDocument,
+  x: number,
+  y: number,
+  tolerance = 6,
+): { layerId: string; element: SketchElement } | null {
+  for (let layerIndex = doc.layers.length - 1; layerIndex >= 0; layerIndex -= 1) {
+    const layer = doc.layers[layerIndex];
+    if (!layer.visible || layer.locked) {
+      continue;
+    }
+    for (let elementIndex = layer.elements.length - 1; elementIndex >= 0; elementIndex -= 1) {
+      const element = layer.elements[elementIndex];
+      if (hitTestElement(element, x, y, tolerance)) {
+        return { layerId: layer.id, element };
+      }
+    }
+  }
+  return null;
+}
+
+/** Move an element by a delta, keeping its own representation. */
+export function translateElement(element: SketchElement, dx: number, dy: number): SketchElement {
+  if (element.kind === "stroke") {
+    return { ...element, points: element.points.map((point) => ({ x: point.x + dx, y: point.y + dy })) };
+  }
+  return { ...element, x: element.x + dx, y: element.y + dy };
+}
+
+/**
+ * Scale an element about an origin. Strokes keep their number of points,
+ * so a moved/resized stroke is still the same editable path; text scales
+ * its font with its box, and images scale their frame.
+ */
+export function scaleElementAbout(element: SketchElement, factor: number, origin: SketchPoint): SketchElement {
+  const safe = Math.max(0.05, factor);
+  const sx = (value: number) => origin.x + (value - origin.x) * safe;
+  const sy = (value: number) => origin.y + (value - origin.y) * safe;
+  if (element.kind === "stroke") {
+    return {
+      ...element,
+      points: element.points.map((point) => ({ x: sx(point.x), y: sy(point.y) })),
+      size: Math.max(0.5, element.size * safe),
+    };
+  }
+  if (element.kind === "text") {
+    return { ...element, x: sx(element.x), y: sy(element.y), fontSize: Math.max(6, element.fontSize * safe) };
+  }
+  const box = elementBounds(element);
+  return {
+    ...element,
+    x: sx(element.x),
+    y: sy(element.y),
+    width: Math.max(1, box.width * safe),
+    height: Math.max(1, box.height * safe),
+  };
+}
+
+/** Remove one element from whichever layer holds it. */
+export function removeElement(doc: SketchDocument, elementId: string): SketchDocument {
+  return {
+    ...doc,
+    layers: doc.layers.map((layer) => ({
+      ...layer,
+      elements: layer.elements.filter((element) => element.id !== elementId),
+    })),
+  };
+}
+
+/** Copy an element onto its own layer, slightly offset, and select the copy. */
+export function duplicateElement(
+  doc: SketchDocument,
+  elementId: string,
+): { doc: SketchDocument; elementId: string | null } {
+  const layer = doc.layers.find((item) => item.elements.some((element) => element.id === elementId));
+  const source = layer?.elements.find((element) => element.id === elementId);
+  if (!layer || !source) {
+    return { doc, elementId: null };
+  }
+  const id = makeId("el");
+  const copy = translateElement(structuredClone(source), 12, 12);
+  copy.id = id;
+  return {
+    doc: {
+      ...doc,
+      layers: doc.layers.map((item) => (item.id === layer.id ? { ...item, elements: [...item.elements, copy] } : item)),
+    },
+    elementId: id,
+  };
+}
+
+/** Replace one element in place, in whichever layer holds it. */
+export function replaceElement(doc: SketchDocument, next: SketchElement): SketchDocument {
+  return {
+    ...doc,
+    layers: doc.layers.map((layer) => ({
+      ...layer,
+      elements: layer.elements.map((element) => (element.id === next.id ? next : element)),
+    })),
+  };
+}
+
+
 type Listener = (documents: SketchDocument[]) => void;
 
 function makeId(prefix: string): string {

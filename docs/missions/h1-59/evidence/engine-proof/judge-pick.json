@@ -1,0 +1,17 @@
+{
+ "pick": "B",
+ "candidate_name": "B-envelope",
+ "mirror_error_mm": 0.484,
+ "reasons": [
+  "From straight above, B keeps two full-length shoulder lines on both sides of x=0.",
+  "B mirror error is 0.484 mm max (0.052 mm mean), much better than A at 2.554 mm max (0.245 mm mean).",
+  "B keeps full outer size 468 mm wide x 231 mm deep and continuous chest/back outer shoulders; A cuts open gaps front and back and narrows to 408.5 mm.",
+  "B material IoU 0.9046 and row extent max 0.5 mm, so left and right shoulders match in the overlay."
+ ],
+ "concerns": [
+  "B shows two seam bars (x=-100 and x=+100) from the union with the mirror; the final D68 patch should keep one centre seam or blend them cleanly.",
+  "B has 17 mesh components and genus 41 in the quick check; the final D68 must be one piece, 30 holes (15+15), genus 30.",
+  "Hole patterns stay asymmetric in the top mask; only shoulder outer lines were the shape goal and holes must stay open."
+ ],
+ "judge": "shape judge via strong free model lane; existing LE LU Designer+Fashion role"
+}

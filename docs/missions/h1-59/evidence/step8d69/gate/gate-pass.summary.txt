@@ -1,0 +1,9 @@
+D69 EXPORT GATE (ONE-PIECE MOULDED VEST) PASS: worker exit 0 | 1 body, 30 holes, raw 0/0
+D69 STL sha256 ae6861698968fe715c8794afefb801faf6fb3a11af16d914b5e81479eb7ac07c  bytes 11353684
+worker verdict PASS reasons [] exit 0 exported_sha ae6861698968fe715c8794afefb801faf6fb3a11af16d914b5e81479eb7ac07c
+component_count 1 (need 1) | watertight True | boundary 0 | nonmanifold 0 | zero_area 0 | genus 30.0
+raw saved STL: zero-area 0 | edges >2 faces 0 | boundary 0 | repeated-vertex faces 0 | faces 227072
+holes: 30 / 30 (15 front + 15 back verified on D69 STL; max loop-surface gap 0.002539 mm)
+body check: faces 227072 vertices 113478 volume 494039.5314 mm3 winding True
+worker raw zero-area 0 / raw edges >2 0; worker components 1
+ALL D69 CHECKS PASS True: True

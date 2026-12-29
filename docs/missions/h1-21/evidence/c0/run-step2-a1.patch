@@ -1,0 +1,97 @@
+--- a/src/core/selfdev/DevelopmentJournal.ts
++++ b/src/core/selfdev/DevelopmentJournal.ts
+@@ -228,7 +228,7 @@
+       mediated = store.mediated();
+       const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
+       const serving = local.find((provider) => provider.id === providerId) ?? local[0];
+-      durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true);
++       durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true);
+     } catch {
+       // reported below as not durable
+     }
+--- a/tests/engineering-change.test.ts
++++ b/tests/engineering-change.test.ts
+@@ -0,0 +1,83 @@
++/**
++ * ==========================================================
++ * LÉLU — ENGINEERING CHANGE: DURABILITY LOGIC
++ *
++ * CATEGORY: unit. Verifies the fix in DevelopmentJournal.durability()
++ * where the absence of a write attempt is no longer conflated with a
++ * failed write attempt.
++ * ==========================================================
++ */
++
++import assert from "node:assert/strict";
++import test from "node:test";
++import DevelopmentJournal from "../src/core/selfdev/DevelopmentJournal";
++
++test("durability reflects provider capability when no write has been attempted", () => {
++  // Mock a durable provider
++  const mockStore = {
++    provider: { durable: true },
++    persist: async () => ({ ok: true }),
++  } as any;
++
++  const journal = new DevelopmentJournal(mockStore);
++
++  // Before any write, writeAttempted is false.
++  // durability() should return true because providerDurable is true.
++  const status = journal.durability();
++  assert.equal(status.durable, true, "Should be durable if provider is durable and no write attempted");
++});
++
++test("durability reflects provider capability AND write success when a write has been attempted", () => {
++  // Mock a durable provider
++  const mockStore = {
++    provider: { durable: true },
++    persist: async () => ({ ok: true }),
++  } as any;
++
++  const journal = new DevelopmentJournal(mockStore);
++
++  // Simulate a successful write
++  (journal as any).writeAttempted = true;
++  (journal as any).lastPersist = { ok: true };
++
++  const status = journal.durability();
++  assert.equal(status.durable, true, "Should be durable if provider is durable and write succeeded");
++});
++
++test("durability is false when a write has been attempted but failed, even if provider is durable", () => {
++  // Mock a durable provider
++  const mockStore = {
++    provider: { durable: true },
++    persist: async () => ({ ok: false }),
++  } as any;
++
++  const journal = new DevelopmentJournal(mockStore);
++
++  // Simulate a failed write
++  (journal as any).writeAttempted = true;
++  (journal as any).lastPersist = { ok: false };
++
++  const status = journal.durability();
++  assert.equal(status.durable, false, "Should not be durable if write failed, even if provider is durable");
++});
++
++test("durability is false when provider is not durable, regardless of write state", () => {
++  // Mock a non-durable provider
++  const mockStore = {
++    provider: { durable: false },
++    persist: async () => ({ ok: true }),
++  } as any;
++
++  const journal = new DevelopmentJournal(mockStore);
++
++  // Case 1: No write attempted
++  const status1 = journal.durability();
++  assert.equal(status1.durable, false, "Should not be durable if provider is not durable");
++
++  // Case 2: Write attempted and succeeded
++  (journal as any).writeAttempted = true;
++  (journal as any).lastPersist = { ok: true };
++  const status2 = journal.durability();
++  assert.equal(status2.durable, false, "Should not be durable if provider is not durable, even if write succeeded");
++});
++

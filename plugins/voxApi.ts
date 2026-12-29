@@ -41,8 +41,12 @@ const MAX_CHARS = 900;
  * timeout that fires mid-sentence is worse than a late one: allow 1 s/char
  * plus 90 s of slack, capped at 10 minutes.
  */
-export function speechTimeoutMs(chars: number): number {
-  return Math.min(600_000, 90_000 + chars * 1000);
+export function speechTimeoutMs(chars: number, rtf: number | null = null): number {
+  // A quality voice on a CPU (VoxCPM2, RTF 20-26 measured) needs about
+  // 0.08 s * rtf per character. The default (RTF 5) keeps the old 1 s/char;
+  // a slower worker is allowed proportionally more, still capped at 10 minutes.
+  const perCharMs = 1000 * (rtf !== null && Number.isFinite(rtf) && rtf > 5 ? rtf / 5 : 1);
+  return Math.min(600_000, 90_000 + chars * perCharMs);
 }
 
 function json(res: ServerResponse, status: number, payload: unknown): void {
@@ -106,16 +110,41 @@ export async function relayWorkerSpeech(options: {
   res: ServerResponse;
   fetchImpl?: typeof fetch;
   extraHeaders?: Record<string, string>;
+  /**
+   * Stream only from a worker whose measured RTF is at most this. Above it the
+   * worker produces audio slower than it plays, and a PCM stream of it plays
+   * as fragments separated by silence; one whole WAV per sentence plays
+   * cleanly instead. Omit to always honour `stream` (the /vox/speech route).
+   */
+  maxStreamRtf?: number;
+  /**
+   * The page buffers a stream itself and starts playing only once the rest of
+   * the sentence cannot overtake it (live conversation). Then a worker slower
+   * than real time still streams: she starts about one sentence-length sooner
+   * than with a whole WAV, and never plays in fragments.
+   */
+  clientBuffers?: boolean;
 }): Promise<"handled" | "no-ready-worker"> {
-  const { pool, text, format, stream, res } = options;
+  const { pool, text, res } = options;
+  let { format, stream } = options;
   const doFetch = options.fetchImpl ?? fetch;
   const chosen = await pool.select({ timeoutMs: 3000 });
   if (!chosen) return "no-ready-worker";
   const worker = pool.worker(chosen.worker);
   if (!worker) return "no-ready-worker";
+  let streamingNote: string | null = null;
+  if (stream && options.clientBuffers && chosen.rtf !== null && options.maxStreamRtf !== undefined && chosen.rtf > options.maxStreamRtf) {
+    streamingNote = "buffered";
+  } else if (stream && options.maxStreamRtf !== undefined && chosen.rtf !== null && chosen.rtf > options.maxStreamRtf) {
+    // Not faked either way: the worker is asked for the whole sentence and
+    // the page is told why it is not streamed.
+    stream = false;
+    format = "wav";
+    streamingNote = "off:slower-than-realtime";
+  }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(new Error("timeout")), speechTimeoutMs(text.length));
+  const timer = setTimeout(() => controller.abort(new Error("timeout")), speechTimeoutMs(text.length, chosen.rtf));
   // STOP: the page closes the request; the worker stops with it.
   res.on("close", () => {
     if (!res.writableFinished) controller.abort(new Error("client closed"));
@@ -156,6 +185,9 @@ export async function relayWorkerSpeech(options: {
   const rate = l16SampleRate(upstream.headers.get("content-type"));
   if (rate && !upstream.headers.has("x-lelu-sample-rate")) res.setHeader("X-Lelu-Sample-Rate", String(rate));
   for (const [name, value] of Object.entries(options.extraHeaders ?? {})) res.setHeader(name, value);
+  if (streamingNote) res.setHeader("X-Lelu-Streaming", streamingNote);
+  // The worker's measured pace, for a page that decides when to start playing.
+  if (chosen.rtf !== null) res.setHeader("X-Lelu-Worker-Rtf", String(chosen.rtf));
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Lelu-Worker", worker.id);
   try {

@@ -1,0 +1,20 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -24,6 +24,7 @@
+  *     which lives in the HTTP layer, not here.
+  * ==========================================================
+  */
++import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt.js";
+ 
+ import { execFile } from "node:child_process";
+ import { createHash } from "node:crypto";
+@@ -872,8 +873,7 @@
+       });
+     }
+ 
+-    const scanned = filesInspected.size > 0 ? [...filesInspected] : allFiles.filter((file) => file.startsWith("src/"));
+-    const markers = countPattern(scanned, root, /\b(TODO|FIXME|XXX|not implemented|placeholder)\b/gi);
++const markers = countTechnicalDebtMarkers(root);
+     if (markers.length > 0) {
+       findings.push({
+         id: "unfinished-markers",

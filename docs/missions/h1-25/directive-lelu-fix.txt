@@ -1,0 +1,24 @@
+OBJECTIVE — the test is right and the implementation is wrong. Fix the implementation.
+
+Files you may change, and no others:
+  plugins/labEngine.ts
+
+The file you may NOT change:
+  tests/labEngineMarkers.test.ts   it is correct as written and must stay byte-identical
+
+1. `markerTotals(files: string[], root: string)` in plugins/labEngine.ts must return
+   `{ files, markers }` where `files` is how many entries `markerHits` returned and
+   `markers` is the sum of those entries' `count` values.
+
+2. The implementation no longer does that: its `files` value is one larger than the
+   number of entries `markerHits` returned. That is why tests/labEngineMarkers.test.ts
+   now fails: its fixture contains one file with markers, and the implementation
+   reports two.
+
+3. Correct `plugins/labEngine.ts` so the failing test passes. Do not delete, skip,
+   weaken or edit the test, and do not change any other file.
+
+ACCEPTANCE — both must be shown, not asserted:
+  ./node_modules/.bin/tsc -p tsconfig.node.json --noEmit                     → exit 0
+  ./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs \
+      --test --test-concurrency=1 tests/labEngineMarkers.test.ts            → pass

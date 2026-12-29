@@ -66,6 +66,7 @@ import { resolveVoiceIdentity, voiceSettingsPayload } from "../src/core/voice/vo
 import { speechProfile, type SpeechProfileId } from "../src/core/voice/speechProfile.ts";
 import { getPersistentPiper, PiperError, type PiperPoolSnapshot } from "./persistentPiper.ts";
 import { relayWorkerSpeech } from "./voxApi.ts";
+import { resolveProviderCredentials } from "../src/core/model/ProviderCredentials.ts";
 import { VoxcpmPool, parseVoxcpmWorkers, resolveVoiceProvider } from "../src/core/voice/gpuWorkers.ts";
 
 type ReadEnv = (key: string) => string | undefined;
@@ -311,6 +312,23 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     ? new VoxcpmPool(parseVoxcpmWorkers(readEnv ?? ((name) => process.env[name])), { cooldownMs: 15_000 })
     : null;
   const WORKER_VOICE_ID = "worker:lelu-reference";
+  // A worker far slower than real time (VoxCPM2 on a CPU: RTF 5–10 measured)
+  // is asked for whole sentences instead of a stream that plays as fragments.
+  // 2.0 keeps MOSS-TTS-Nano (RTF 0.8–1.3 on the VPS) streaming as before.
+  const workerStreamMaxRtf = Number(readSecret(readEnv, ["VOXCPM_STREAM_MAX_RTF"]) || "2");
+
+  /**
+   * The chosen worker's last measured real-time factor, from the pool's
+   * cached health (no network call). The page sizes its wait on it: VoxCPM2
+   * on a CPU needs 5–10 s per second of speech, and a fixed 15 s header
+   * timeout aborted every sentence it was still generating.
+   */
+  function lastWorkerRtf(): number | null {
+    const snapshot = speechWorkers?.snapshot();
+    if (!snapshot) return null;
+    const chosen = snapshot.workers.find((entry) => entry.id === snapshot.chosen) ?? snapshot.workers.find((entry) => entry.last?.available);
+    return chosen?.last?.rtf ?? null;
+  }
 
   function localVoiceId(): string | null {
     const config = localVoiceConfig();
@@ -541,6 +559,20 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       next();
       return;
     }
+    // The worker's pace is part of the answer (see lastWorkerRtf). Before the
+    // pool has ever checked it, ask once — bounded at 3 s — so the page's
+    // first sentence is not given a fast engine's timeout.
+    if (speechWorkers && lastWorkerRtf() === null) {
+      void speechWorkers
+        .select({ timeoutMs: 3000 })
+        .catch(() => null)
+        .then(() => answerStatus(res));
+      return;
+    }
+    answerStatus(res);
+  }
+
+  function answerStatus(res: ConnectLikeRes): void {
     const { keyCount, voiceId, modelId, sttModelId } = voiceConfig();
     // Presence, not health: this makes no network call and claims nothing
     // about whether a credential is still accepted upstream. ElevenLabs is
@@ -552,13 +584,15 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     // TTS route falls back to Piper, then to an honest 503, if it is down).
     const worker = speechWorkers && (!usable || resolveVoiceProvider(readEnv) === "voxcpm") ? WORKER_VOICE_ID : null;
     const local = usable || worker ? null : localVoiceId();
+    const localStt = readSecret(readEnv, ["STT_BASE_URL"]);
     sendJson(res, {
       configured: usable || Boolean(worker) || Boolean(local),
-      stt: usable,
+      stt: usable || Boolean(localStt),
       voiceId: worker ?? local ?? voiceId,
       modelId,
-      sttModelId,
-      ...(worker ? { provider: "speech-worker", localVoice: true } : {}),
+      sttModelId: localStt ? readSecret(readEnv, ["STT_MODEL_ID"]) || "faster-whisper-base.en" : sttModelId,
+      ...(localStt ? { sttProvider: "local-whisper", localStt: true } : {}),
+      ...(worker ? { provider: "speech-worker", localVoice: true, workerRtf: lastWorkerRtf() } : {}),
       ...(local ? { provider: "local-piper", localVoice: true } : {}),
       ...(keyCount > 0 && !spend.allowed ? { spend: spend.code } : {}),
     });
@@ -610,6 +644,8 @@ export function createVoiceApi(readEnv?: ReadEnv): {
           stream: wantsStream,
           res: res as unknown as ServerResponse,
           extraHeaders: { "X-Lelu-Voice-Provider": WORKER_VOICE_ID, ...(wantsStream ? { "X-Lelu-Streaming": "worker" } : {}) },
+          maxStreamRtf: workerStreamMaxRtf,
+          clientBuffers: body.buffered === true,
         });
         if (outcome === "handled") return;
       }
@@ -764,7 +800,8 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     if (!admit(req, res, "stt", STT_LIMIT)) return;
     void (async () => {
       const { keyCount, sttModelId } = voiceConfig();
-      if (keyCount === 0) {
+      const localStt = readSecret(readEnv, ["STT_BASE_URL"]);
+      if (keyCount === 0 && !localStt) {
         sendJson(res, { ok: false, error: "ElevenLabs is not configured." }, 503);
         return;
       }
@@ -782,6 +819,23 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       }
       if (audio.byteLength < 200) {
         sendJson(res, { ok: false, error: "No audio to transcribe." }, 400);
+        return;
+      }
+      // Local Whisper worker (services/stt/server.py): used when STT_BASE_URL is set.
+      // It is free and needs no key; its JSON { text, language, ms, model } is relayed as-is.
+      if (localStt) {
+        try {
+          const query = new URL(req.url ?? "/", "http://localhost").search;
+          const upstream = await fetch(`${localStt.replace(/\/+$/, "")}/api/voice/stt${query}`, {
+            method: "POST",
+            headers: { "content-type": type },
+            body: audio,
+          });
+          const payload = (await upstream.json()) as Record<string, unknown>;
+          sendJson(res, payload, upstream.status);
+        } catch (error) {
+          sendJson(res, { ok: false, error: `Local STT failed: ${(error as Error).message}` }, 502);
+        }
         return;
       }
       const lang = new URL(req.url ?? "/", "http://localhost").searchParams.get("lang") ?? "";
@@ -958,14 +1012,18 @@ export function createVoiceApi(readEnv?: ReadEnv): {
           : local
             ? "local-piper"
             : "none";
+    const localStt = readSecret(readEnv, ["STT_BASE_URL"]);
+    const groqReady = resolveProviderCredentials("groq", readEnv).credentials.length > 0;
     sendJson(res, {
       ok: true,
       at: Date.now(),
       server: "ok",
       asr: {
-        provider: elevenLabsUsable ? "elevenlabs-scribe" : "groq-whisper-relay",
-        model: elevenLabsUsable ? sttModelId : "whisper-large-v3-turbo",
-        configured: true,
+        // This said `configured: true` always, so a server with no key claimed
+        // it could hear. The names now match what a transcription would use.
+        provider: elevenLabsUsable ? "elevenlabs-scribe" : localStt ? "local-whisper" : groqReady ? "groq-whisper-relay" : "none",
+        model: elevenLabsUsable ? sttModelId : localStt ? readSecret(readEnv, ["STT_MODEL_ID"]) || "faster-whisper-base.en" : groqReady ? "whisper-large-v3-turbo" : null,
+        configured: elevenLabsUsable || Boolean(localStt) || groqReady,
       },
       ai: {
         // The response providers are the client's to probe: this route does

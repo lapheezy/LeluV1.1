@@ -1,0 +1,94 @@
+{
+  "live": {
+    "activeId": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+    "conversations": [
+      {
+        "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+        "title": "Bakery logo proof",
+        "messages": [],
+        "continuationIds": []
+      },
+      {
+        "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "title": "Greenhouse calibration",
+        "messages": [
+          {
+            "id": "u-1797104426493",
+            "role": "user",
+            "provider": null,
+            "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+          }
+        ],
+        "continuationIds": []
+      },
+      {
+        "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+        "title": "Engineering",
+        "messages": [],
+        "continuationIds": []
+      }
+    ]
+  },
+  "raw": {
+    "key": "lelu.persistence.multichat.workspace.v1",
+    "present": true,
+    "envelopeKeys": [
+      "checksum",
+      "payload",
+      "revision",
+      "schema",
+      "version",
+      "writtenAt"
+    ],
+    "revision": 4,
+    "activeId": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+    "conversations": [
+      {
+        "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+        "title": "Bakery logo proof",
+        "messages": [],
+        "continuationIds": []
+      },
+      {
+        "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "title": "Greenhouse calibration",
+        "messages": [
+          {
+            "id": "u-1797104426493",
+            "role": "user",
+            "provider": null,
+            "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+          }
+        ],
+        "continuationIds": []
+      },
+      {
+        "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+        "title": "Engineering",
+        "messages": [],
+        "continuationIds": []
+      }
+    ]
+  },
+  "journal": {
+    "present": true,
+    "entries": 0
+  },
+  "ledger": {
+    "keys": [
+      "version",
+      "items",
+      "active",
+      "dismissed"
+    ]
+  },
+  "evidence": [
+    {
+      "purpose": "opening",
+      "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "provider": "OpenRouter",
+      "ok": true,
+      "at": 1797104433911
+    }
+  ]
+}

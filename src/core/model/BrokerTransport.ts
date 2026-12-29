@@ -155,6 +155,8 @@ export function authHeaders(
 
 interface StatusCache {
   providers: Record<string, boolean>;
+  /** True only when the server ANSWERED and named no provider with a credential. */
+  keyless: boolean;
   fetchedAt: number;
 }
 
@@ -182,14 +184,19 @@ async function loadStatus(): Promise<StatusCache> {
         signal: AbortSignal.timeout(8_000),
       });
       if (!response.ok) throw new Error(`status ${response.status}`);
-      const body = (await response.json()) as { providers?: Record<string, boolean> };
-      cache = { providers: body.providers ?? {}, fetchedAt: Date.now() };
+      const body = (await response.json()) as { providers?: Record<string, boolean>; states?: Record<string, { state?: string }> };
+      const states = Object.values(body.states ?? {});
+      const keyless =
+        states.length > 0 &&
+        states.every((entry) => entry.state === "UNCONFIGURED") &&
+        !Object.values(body.providers ?? {}).some(Boolean);
+      cache = { providers: body.providers ?? {}, keyless, fetchedAt: Date.now() };
       return cache;
     } catch {
       // The broker being unreachable is not the same as nothing being
       // configured, but a provider cannot send without it either way. Cache
       // the empty answer briefly so a dead broker is not polled per request.
-      cache = { providers: {}, fetchedAt: Date.now() };
+      cache = { providers: {}, keyless: false, fetchedAt: Date.now() };
       return cache;
     } finally {
       inFlight = null;
@@ -212,6 +219,22 @@ export async function primeBrokerStatus(): Promise<Record<string, boolean>> {
 /** What the server last said about this provider. Undefined = not yet known. */
 export function brokerKnows(id: BrokeredProviderId): boolean | undefined {
   return cache?.providers[id];
+}
+
+/**
+ * What to tell a person when the server holds no model key at all, or null.
+ *
+ * "No key" and "a key that is resting" need different things from the reader:
+ * one is fixed by adding a key, the other by waiting. Null unless the server
+ * said every provider is UNCONFIGURED; an unanswered status proves nothing.
+ */
+export function missingKeyNotice(): string | null {
+  if (!cache?.keyless) return null;
+  return (
+    "No AI model key is set on this server, so I can't write a real reply. " +
+    "Add one, for example GROQ_API_KEY or OPENROUTER_API_KEY, in the server's environment and restart it. " +
+    "The app itself is online, and my memory, tools and history still work."
+  );
 }
 
 /**

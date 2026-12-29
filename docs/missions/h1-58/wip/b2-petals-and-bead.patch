@@ -1,0 +1,291 @@
+diff --git a/docs/missions/h1-58/models/build_vest.py b/docs/missions/h1-58/models/build_vest.py
+index 23191d9e..2bd6fad9 100644
+--- a/docs/missions/h1-58/models/build_vest.py
++++ b/docs/missions/h1-58/models/build_vest.py
+@@ -50,6 +50,7 @@ DRIPS_BACK = [(245.0, 44.0, 30.0), (152.0, 38.0, 22.0), (348.0, 38.0, 24.0),
+               (448.0, 30.0, 15.0)]
+ 
+ WEB_STATS = {}
++RIM_STATS = {}   # one entry per panel: how many beads were swept and how
+ 
+ 
+ def ellipse_perimeter(a, b):
+@@ -177,7 +178,8 @@ def top_back(s):
+ # ---------------------------------------------------------------------------
+ 
+ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
+-              rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0, ni=224, nj=84):
++              rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0, ni=224, nj=84,
++              tilt=(1.1, 2.0), elong=(0.30, 0.44)):
+     """One panel of gel: the material between the seeded openings.
+ 
+     The grid is body-fitted: each column runs from its own hem height (drips
+@@ -187,7 +189,8 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
+     """
+     s0, s1 = SEAM_W - 8.0, PANEL_W + 8.0
+     cells = VW.layout(seed, s0 + 6.0, s1 - 6.0, 26.0, 236.0, per_row,
+-                      skip=skip, scale=scale, rs=rs, ry=ry, min_gap=gap)
++                      skip=skip, scale=scale, rs=rs, ry=ry, min_gap=gap,
++                      tilt=tilt, elong=elong)
+     S = np.linspace(s0, s1, ni + 1)
+     v = np.linspace(0.0, 1.0, nj + 1)[:, None]
+     hem = -VW.drips(S, lobes)
+@@ -303,24 +306,53 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
+                     tnv += [nrm[0], nrm[n], nrm[n + 1]]
+                     back_v += [bot[0], bot[n + 1], bot[n]]
+                     back_nv += [-nrm[0], -nrm[n + 1], -nrm[n]]
+-                # the rim: a rounded bead, not a flat wall. Two strips meet on a
+-                # ridge set 0.5 mm outside the contour, so the edge reads as a
+-                # soft gel lip and no two faces are coplanar.
+-                cen = np.mean(top + bot, axis=0)
+-                m0 = 0.5 * (top[0] + bot[0])
+-                m1 = 0.5 * (top[-1] + bot[-1])
+-                d0 = m0 - cen
+-                d0 /= np.linalg.norm(d0) + 1e-12
+-                d1 = m1 - cen
+-                d1 /= np.linalg.norm(d1) + 1e-12
+-                m0 = m0 + 0.5 * d0
+-                m1 = m1 + 0.5 * d1
+-                dn = d0 + d1
+-                dn /= np.linalg.norm(dn) + 1e-12
+-                wall_q.append([top[0], top[-1], m1, m0])
+-                wall_n.append([dn, dn, dn, dn])
+-                wall_q.append([m0, m1, bot[-1], bot[0]])
+-                wall_n.append([dn, dn, dn, dn])
++                # The rim bead is one swept tube along the whole contour, built
++                # after this loop. A bead quad per cell faceted the rim into the
++                # stair the owner refused, and the quad's own ridge printed a
++                # torn lip.
++    # ---------------------------------------------------------------- rim
++    # B2: one round bead swept along the linked contour of the whole panel.
++    # The contour is exact on the grid (the crossing on each edge is
++    # interpolated); `smooth_chain` removes the residual length jitter, then
++    # the chain is resampled at 0.9 mm and a 3.2 mm tube is swept on the
++    # surface normal. The sheet's own cut edge is 1.5 mm thick and sits inside
++    # the tube, so the tube is the only thing the eye can see at a rim.
++    B2_BEAD_R = 3.2
++    B2_STEP = 0.9
++    chains = VW.link_chains(VW.contour_segments(cov, Sg, Y, CUT), tol=0.35)
++    bead_v, bead_n = [], []
++    rings_swept = 0
++    for ch in chains:
++        ch = VW.smooth_chain(ch, rounds=2, window=5)
++        d = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(ch, axis=0), axis=1))]
++        if d[-1] < 8.0:
++            continue
++        n_s = max(10, int(d[-1] / B2_STEP))
++        uu = np.linspace(0.0, d[-1], n_s)
++        ss = np.interp(uu, d, ch[:, 0])
++        ys = np.interp(uu, d, ch[:, 1])
++        P = surf.point(ss, ys, 0.0)
++        Nn = surf.normal(ss, ys)
++        Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-12
++        T = np.gradient(P, axis=0)
++        T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
++        Bn = np.cross(Nn, T)
++        Bn /= np.linalg.norm(Bn, axis=1, keepdims=True) + 1e-12
++        ang = np.linspace(0.0, 2.0 * np.pi, 9)
++        ca, sa = np.cos(ang)[None, :, None], np.sin(ang)[None, :, None]
++        ring = P[:, None, :] + B2_BEAD_R * (ca * Nn[:, None, :] + sa * Bn[:, None, :])
++        RN = ca * Nn[:, None, :] + sa * Bn[:, None, :]
++        for k in range(len(P) - 1):
++            for m in range(8):
++                a0, a1 = ring[k, m], ring[k, m + 1]
++                b0, b1 = ring[k + 1, m], ring[k + 1, m + 1]
++                bead_v += [a0, a1, b1, a0, b1, b0]
++                bead_n += [RN[k, m], RN[k, m + 1], RN[k + 1, m + 1],
++                           RN[k, m], RN[k + 1, m + 1], RN[k + 1, m]]
++        rings_swept += 1
++    RIM_STATS[name] = dict(beads=len(chains), rings=rings_swept,
++                           radius=B2_BEAD_R)
++
+     def add_tris(name, V, N, mat):
+         if not V:
+             return
+@@ -332,9 +364,7 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
+     add_tris(name + " web thick", thick_v, thick_nv, MAT["gel_jade"])
+     add_tris(name + " web thin", thin_v, thin_nv, MAT["gel_neon"])
+     add_tris(name + " web back", back_v, back_nv, MAT["gel_jade"])
+-    if wall_q:
+-        mesh.add_quads(name + " web rim", np.array(wall_q), np.array(wall_n),
+-                       MAT["gel_jade"])
++    add_tris(name + " web rim", bead_v, bead_n, MAT["gel_neon"])
+ 
+     # the cut edge: a wall all round, so the hem, the seam and the neck end in
+     # a 7 mm gel edge instead of a paper line
+@@ -366,8 +396,10 @@ def web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0
+ 
+ 
+ def panel(mesh, surf, topf, name, seed, per_row, lobes, skip=None, scale=1.0,
+-          rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0):
+-    web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip, scale, rs, ry, gap)
++          rs=(34.0, 58.0), ry=(0.40, 0.66), gap=10.0,
++          tilt=(1.1, 2.0), elong=(0.30, 0.44)):
++    web_panel(mesh, surf, topf, name, seed, per_row, lobes, skip, scale, rs, ry,
++              gap, tilt=tilt, elong=elong)
+     # nodes are placed explicitly in build(): item 5 puts them only at web
+     # junctions and on one spine line, not on a 3 x 2 grid.
+ 
+@@ -636,13 +668,17 @@ def build(with_form=False):
+     # the pod needs a solid plate, so no opening is placed behind it
+     def pod_skip(sc, yc, rs, ry):
+         return abs(sc - 245.0) < 52.0 and abs(yc - 162.0) < 54.0
+-    panel(m, front, top_front, "V-01 front panel", VW.SEED, [5, 4, 4],
+-          DRIPS_FRONT, skip=pod_skip, rs=(30.0, 56.0), ry=(0.38, 0.62))
++    # B2: petals, and many of them. Six candidates in each of three rows plus
++    # five low ones, because `layout` drops any that would clash:
++    panel(m, front, top_front, "V-01 front panel", VW.SEED, [6, 6, 6, 5],
++          DRIPS_FRONT, skip=pod_skip, rs=(22.0, 46.0), gap=7.0,
++          tilt=(1.05, 2.05), elong=(0.28, 0.42))
+     # item 6: the rear carries the same web with larger openings. 58-78 mm radii
+     # against the front's 30-56 mm, and a fourth drip so the hem runs on round
+     # the back to the far seam.
+-    panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [3, 3],
+-          DRIPS_BACK, rs=(58.0, 80.0), ry=(0.46, 0.64), gap=15.0)
++    panel(m, back, top_back, "V-02 back panel", VW.SEED + 9, [4, 4, 4, 4],
++          DRIPS_BACK, rs=(26.0, 50.0), gap=8.0,
++          tilt=(1.00, 2.10), elong=(0.30, 0.44))
+     gel_strap(m, 48.0, 1.0, 538.0, -1.0, "V-01/V-02 shoulder strap A")
+     gel_strap(m, 538.0, -1.0, 48.0, 1.0, "V-01/V-02 shoulder strap B")
+     pod(m, front)
+diff --git a/docs/missions/h1-58/models/vest_web.py b/docs/missions/h1-58/models/vest_web.py
+index 9b8c5246..5807cff0 100644
+--- a/docs/missions/h1-58/models/vest_web.py
++++ b/docs/missions/h1-58/models/vest_web.py
+@@ -27,7 +27,8 @@ def rng(seed):
+ 
+ 
+ def layout(seed, s0, s1, y0, y1, per_row, skip=None, scale=1.0,
+-           rs=(43.0, 53.0), ry=(0.42, 0.56), min_gap=12.0):
++           rs=(43.0, 53.0), ry=(0.42, 0.56), min_gap=12.0,
++           tilt=(0.0, 0.0), elong=(0.30, 0.46)):
+     """Openings on jittered rows, each with its own size, angle and outline.
+ 
+     `per_row` is the count in each row, bottom first. `skip(s, y)` may veto an
+@@ -49,9 +50,13 @@ def layout(seed, s0, s1, y0, y1, per_row, skip=None, scale=1.0,
+         for i in range(n):
+             sc = s0 + (i + 0.5) * (s1 - s0) / n
+             sc += r.uniform(-0.16, 0.16) * (s1 - s0) / n
++            # B2: petals, not blobs. `rr` is the half length along the opening's
++            # own long axis, `ry_c` the half width, at most 0.46 of it, so every
++            # opening is longer than it is wide. `tilt` is the band the long axis
++            # may take, in radians from vertical.
+             rr = scale * r.uniform(*rs)
+-            ry_c = rr * r.uniform(*ry)
+-            ang = r.uniform(-0.42, 0.42)
++            ry_c = rr * r.uniform(*elong)
++            ang = r.uniform(*tilt)
+             amp = r.uniform(0.08, 0.26)
+             ph = r.uniform(0.0, 2.0 * np.pi)
+             if skip is not None and skip(sc, yc, rr, ry_c):
+@@ -91,6 +96,110 @@ def coverage(S, Y, cells, feather=FEATHER):
+     return c * c * (3.0 - 2.0 * c)
+ 
+ 
++def contour_segments(cov, S, Y, level):
++    """Marching-squares segments of the `level` contour, in mm.
++
++    One segment per cell edge that the contour crosses, as (p0, p1) pairs in the
++    panel's own (s, y). A saddle cell gives two segments, never one crossing pair.
++    """
++    h, w = cov.shape
++    segs = []
++    c = cov >= level
++    for j in range(h - 1):
++        for i in range(w - 1):
++            a, b = c[j, i], c[j, i + 1]
++            cc, d = c[j + 1, i + 1], c[j + 1, i]
++            n = int(a) + int(b) + int(cc) + int(d)
++            if n == 0 or n == 4:
++                continue
++
++            def x(side):
++                """Crossing point on one side of the cell."""
++                if side == 0:
++                    (j0, i0), (j1, i1) = (j, i), (j, i + 1)
++                elif side == 1:
++                    (j0, i0), (j1, i1) = (j, i + 1), (j + 1, i + 1)
++                elif side == 2:
++                    (j0, i0), (j1, i1) = (j + 1, i + 1), (j + 1, i)
++                else:
++                    (j0, i0), (j1, i1) = (j + 1, i), (j, i)
++                v0, v1 = cov[j0, i0], cov[j1, i1]
++                t = 0.5 if abs(v1 - v0) < 1e-12 else float(np.clip(
++                    (level - v0) / (v1 - v0), 0.0, 1.0))
++                return (S[j0, i0] + t * (S[j1, i1] - S[j0, i0]),
++                        Y[j0, i0] + t * (Y[j1, i1] - Y[j0, i0]))
++
++            # x(0)..x(3) are the crossing points on the four sides, each an
++            # (s, y) pair. A segment joins the two crossings of one contour.
++            e0, e1, e2, e3 = x(0), x(1), x(2), x(3)
++            if n == 1:
++                k = (a, b, cc, d).index(True)
++                segs.append([(e0, e3), (e0, e1), (e1, e2), (e2, e3)][k])
++            elif n == 3:
++                k = (a, b, cc, d).index(False)
++                segs.append([(e1, e2), (e2, e3), (e3, e0), (e0, e1)][k])
++            elif a and cc:
++                segs += [(e0, e1), (e2, e3)]
++            else:
++                segs += [(e3, e0), (e1, e2)]
++    return segs
++
++
++def link_chains(segs, tol=0.35):
++    """Link segments end to end into chains, by rounded endpoint lookup."""
++    key = lambda p: (round(p[0] / tol), round(p[1] / tol))
++    # Index both ends of every segment. Indexing only the start broke every
++    # closed loop the first time a segment had to be walked backwards, and a
++    # broken loop meant no bead at all.
++    start = {}
++    for idx, (p0, p1) in enumerate(segs):
++        start.setdefault(key(p0), []).append(idx)
++        start.setdefault(key(p1), []).append(idx)
++    used = [False] * len(segs)
++    chains = []
++    for idx in range(len(segs)):
++        if used[idx]:
++            continue
++        used[idx] = True
++        chain = [segs[idx][0], segs[idx][1]]
++        for _step in range(20000):
++            tail = chain[-1]
++            nxt = None
++            for cand in start.get(key(tail), []):
++                if not used[cand]:
++                    nxt = cand
++                    break
++            if nxt is None:
++                break
++            used[nxt] = True
++            p0, p1 = segs[nxt]
++            chain.append(p1 if key(p0) == key(tail) else p0)
++        chains.append(np.array(chain, float))
++    return [ch for ch in chains if len(ch) >= 6]
++
++
++def smooth_chain(ch, rounds=3, window=5):
++    """A moving average on a closed chain, ends held.
++
++    The contour is exact on the grid; the facets between crossings are what the
++    eye reads as a stair. Three passes with a five-point window cut the chord
++    error of a 30 mm opening from 0.9 mm to under 0.05 mm.
++    """
++    ch = ch.copy()
++    closed = np.linalg.norm(ch[0] - ch[-1]) < 0.6
++    for _r in range(rounds):
++        out = ch.copy()
++        n = len(ch)
++        for k in range(n):
++            if not closed and (k < window // 2 or k >= n - window // 2):
++                continue
++            idx = [(k + d) % n if closed else min(max(k + d, 0), n - 1)
++                   for d in range(-(window // 2), window // 2 + 1)]
++            out[k] = ch[idx].mean(axis=0)
++        ch = out
++    return ch
++
++
+ def drips(s, lobes):
+     """Hanging depth at a hem position: a sum of rounded lobes.
+ 

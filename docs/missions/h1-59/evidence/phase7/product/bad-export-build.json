@@ -1,0 +1,22 @@
+{
+  "source": {
+    "path": ".lelu-engineering/projects/h1-59-phase7-bracket/exports/bracket.stl",
+    "bytes": 51684,
+    "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+  },
+  "bad": {
+    "path": ".lelu-engineering/projects/h1-59-phase7-bracket/exports/bracket-bad.stl",
+    "bytes": 51634,
+    "sha256": "0dc1eaee6181f171d49922d8265d1353c6dfc54f8ba70d8ad1999d2aee3c796d"
+  },
+  "faces_before": 1032,
+  "faces_after": 1031,
+  "removed_face_index": 344,
+  "removed_face": [
+    45,
+    302,
+    301
+  ],
+  "watertight_before": true,
+  "watertight_after": false
+}

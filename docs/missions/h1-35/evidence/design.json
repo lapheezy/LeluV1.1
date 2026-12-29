@@ -1,0 +1,552 @@
+{
+  "mission": "H1.35",
+  "at": "2026-12-09T22:59:30.997Z",
+  "inference": "off",
+  "note": "Every action below was read from the request's own words. No model was called in this run. The browser run records the provider turns separately.",
+  "turns": [
+    {
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "text": "Give this pendant a more sculptural appearance.",
+      "action": "revise",
+      "ok": true,
+      "changes": [
+        {
+          "id": "q2-bezel-binds",
+          "label": "Bezel binds",
+          "unit": "binds",
+          "from": 4,
+          "to": 6
+        }
+      ],
+      "recorded": 2,
+      "reply": "Bezel binds: 4 → 6 binds.\n\nThe geometry the drawing is built from changed: Bezel binds 4 → 6 binds.\n\nThe detail view shows it: the wire crosses the stone more often, so the setting reads as a wrapped form instead of a rim.\n\nThe drawing pass moves bezel binds by 2 binds; the bezel and collar wire plans are not recomputed by the drawing pass, so they are quoted unchanged.\n\nI drew Bezel detail, Faceted variant again (2 drawings, hash 1e4830b9). The earlier drawings stay on the project with their own hashes; nothing was overwritten.\n\nI read the request from its own words; no model was called for this turn."
+    },
+    {
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "text": "Try oxidized copper instead.",
+      "action": "variant",
+      "ok": true,
+      "changes": [],
+      "recorded": 5,
+      "reply": "This changes the finish, not the form: finish the piece in oxidised copper.\n\nI drew 5 views in finish oxidised (5 recorded). The numbers are unchanged — Stone perimeter 37.96 mm · Stone long axis 11.1 mm · Stone short axis 7.9 mm · Bezel wire 199.85 mm · Bail bore 3.6 mm · Bezel binds 4 binds · Total mass 7.1 g — so I am not calling it a design revision.\n\nThe original drawings stay on the project, and the finish oxidised set is kept beside them."
+    },
+    {
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "text": "Show me the original and revised versions together.",
+      "action": "compare",
+      "ok": true,
+      "changes": [],
+      "recorded": 0,
+      "reply": "The original drawings are still on the project: Front (Polished copper, 3a04e7c1), Side (Polished copper, 32a979b0), Bail top (Polished copper, 410134f5), Bezel detail (Polished copper, f511e2dc), Faceted variant (Polished copper, 9c76e0d1), Front (Oxidised, 11b6b158).\n\nThe revised drawings kept beside them: Bezel detail (Polished copper, chat-q2-bezel-binds, 1e4830b9), Faceted variant (Polished copper, chat-q2-bezel-binds, 7686047c).\n\nEvery drawing carries the pass (jewelry-mk2-3-gen2-rev0), its view, its finish and its hash, so a comparison is like for like."
+    },
+    {
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "text": "Make the capelet more dramatic.",
+      "action": "revise",
+      "ok": true,
+      "changes": [
+        {
+          "id": "q2-capelet-depth",
+          "label": "Capelet fall",
+          "unit": "mm",
+          "from": 290,
+          "to": 450
+        }
+      ],
+      "recorded": 3,
+      "reply": "Capelet fall: 290 → 450 mm.\n\nThe geometry the drawing is built from changed: Capelet fall 290 → 450 mm.\n\nThe side view shows it: the detachable layer falls further down the shell, so its edge separates from the coat's own line.\n\nThe drawing pass adds 160 mm to capelet fall; at the capelet hem it is about 176000 mm² of extra cloth, and the file's fabric and mass totals are not recomputed by the drawing pass.\n\nI drew Side, Capelet detail, Configurations again (3 drawings, hash a05de187). The earlier drawings stay on the project with their own hashes; nothing was overwritten.\n\nI read the request from its own words; no model was called for this turn."
+    },
+    {
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "text": "Show me another sleeve configuration.",
+      "action": "configuration",
+      "ok": true,
+      "changes": [],
+      "recorded": 7,
+      "reply": "This changes the configuration, not the form: show the sleeveless gilet configuration.\n\nI drew 7 views in configuration gilet (7 recorded). The numbers are unchanged — Half bust 550 mm · Body length 1025 mm · Capelet hem 1100 mm · Capelet fall 290 mm · Armhole arc 231.82 mm · Neck gather 2.75 :1 — so I am not calling it a design revision.\n\nThis design records no separate sleeve: the sleeve cap is part of the shell (armhole arc and cap arc are both computed), so the sleeveless gilet is the closest second configuration."
+    },
+    {
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "text": "Make the capelet more dramatic.",
+      "action": "revise",
+      "ok": true,
+      "changes": [
+        {
+          "id": "q2-capelet-depth",
+          "label": "Capelet fall",
+          "unit": "mm",
+          "from": 290,
+          "to": 450
+        }
+      ],
+      "recorded": 3,
+      "reply": "Capelet fall: 290 → 450 mm.\n\nThe geometry the drawing is built from changed: Capelet fall 290 → 450 mm.\n\nThe side view shows it: the detachable layer falls further down the shell, so its edge separates from the coat's own line.\n\nThe drawing pass adds 160 mm to capelet fall; at the capelet hem it is about 176000 mm² of extra cloth, and the file's fabric and mass totals are not recomputed by the drawing pass.\n\nI drew Side, Capelet detail, Configurations again (3 drawings, hash a05de187). The earlier drawings stay on the project with their own hashes; nothing was overwritten.\n\nI read the request from its own words; no model was called for this turn."
+    }
+  ],
+  "fashion": {
+    "project": {
+      "id": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "name": "H1.35 evidence · Fashion"
+    },
+    "design": {
+      "title": "Convertible storm coat, Mk 2",
+      "domain": "fashion",
+      "version": 2,
+      "stage": 3,
+      "accepted": true
+    },
+    "judgements": [
+      {
+        "id": "capelet-flat-silhouette",
+        "title": "The capelet hem sits on the chest line",
+        "evidence": "Capelet hem 1100 mm against chest 1100 mm (2 × half bust 550 mm). The two lines coincide, so the detachable layer has no silhouette of its own.",
+        "request": "Make the capelet more dramatic.",
+        "implication": "A deeper fall separates the layer from the shell; it needs more shell fabric and one more gather per side at the neck.",
+        "severity": "high"
+      }
+    ],
+    "archive": [
+      {
+        "passKey": "fashion-mk2-3-gen2-rev2",
+        "drawings": 20,
+        "originals": 14,
+        "revisions": 6,
+        "variants": [
+          "Midnight"
+        ],
+        "configurations": [
+          "shell",
+          "gilet"
+        ]
+      }
+    ],
+    "conversation": [
+      {
+        "role": "you",
+        "action": null,
+        "provider": null,
+        "text": "Make the capelet more dramatic."
+      },
+      {
+        "role": "lelu",
+        "action": "revise",
+        "provider": "reading",
+        "text": "Capelet fall: 290 → 450 mm.\n\nThe geometry the drawing is built from changed: Capelet fall 290 → 450 mm.\n\nThe side view shows it: the detachable layer falls further down the shell, so its edge separates from the coat's own line.\n\nThe drawing pass adds 160 mm to capelet fall; at the capelet hem it is about 176000 mm² of extra cloth, and the file's fabric and mass totals are not recomputed by the drawing pass.\n\nI drew Side, Capelet detail, Configurations again (3 drawings, hash a05de187). The earlier drawings stay on the project with their own hashes; nothing was overwritten.\n\nI read the request from its own words; no model was called for this turn."
+      },
+      {
+        "role": "you",
+        "action": null,
+        "provider": null,
+        "text": "Show me another sleeve configuration."
+      },
+      {
+        "role": "lelu",
+        "action": "configuration",
+        "provider": "reading",
+        "text": "This changes the configuration, not the form: show the sleeveless gilet configuration.\n\nI drew 7 views in configuration gilet (7 recorded). The numbers are unchanged — Half bust 550 mm · Body length 1025 mm · Capelet hem 1100 mm · Capelet fall 290 mm · Armhole arc 231.82 mm · Neck gather 2.75 :1 — so I am not calling it a design revision.\n\nThis design records no separate sleeve: the sleeve cap is part of the shell (armhole arc and cap arc are both computed), so the sleeveless gilet is the closest second configuration."
+      },
+      {
+        "role": "you",
+        "action": null,
+        "provider": null,
+        "text": "Make the capelet more dramatic."
+      },
+      {
+        "role": "lelu",
+        "action": "revise",
+        "provider": "reading",
+        "text": "Capelet fall: 290 → 450 mm.\n\nThe geometry the drawing is built from changed: Capelet fall 290 → 450 mm.\n\nThe side view shows it: the detachable layer falls further down the shell, so its edge separates from the coat's own line.\n\nThe drawing pass adds 160 mm to capelet fall; at the capelet hem it is about 176000 mm² of extra cloth, and the file's fabric and mass totals are not recomputed by the drawing pass.\n\nI drew Side, Capelet detail, Configurations again (3 drawings, hash a05de187). The earlier drawings stay on the project with their own hashes; nothing was overwritten.\n\nI read the request from its own words; no model was called for this turn."
+      }
+    ],
+    "drawings": [
+      {
+        "itemId": "7e8d7907-3dce-4f1e-a8c7-a862a8304bd4",
+        "view": "Front",
+        "variant": "Midnight",
+        "hash": "8faa3f71",
+        "revision": null
+      },
+      {
+        "itemId": "453d7f20-8724-4f53-b9bb-2eddef89edc6",
+        "view": "Back",
+        "variant": "Midnight",
+        "hash": "2a2e871b",
+        "revision": null
+      },
+      {
+        "itemId": "78c00deb-b6ae-45ec-8810-1032a41769a8",
+        "view": "Side",
+        "variant": "Midnight",
+        "hash": "d1dd0742",
+        "revision": null
+      },
+      {
+        "itemId": "f739f8da-f1e2-421c-8692-451d057e2647",
+        "view": "Front flat",
+        "variant": "Midnight",
+        "hash": "abd05748",
+        "revision": null
+      },
+      {
+        "itemId": "ce8682c1-3a93-4a1c-9ffd-9f59db33c54d",
+        "view": "Back flat",
+        "variant": "Midnight",
+        "hash": "ff2f90cb",
+        "revision": null
+      },
+      {
+        "itemId": "20d2175b-b9b4-4424-ac38-e43eb79aecca",
+        "view": "Capelet detail",
+        "variant": "Midnight",
+        "hash": "48d9fc05",
+        "revision": null
+      },
+      {
+        "itemId": "68fdbcde-efe9-470f-89f7-4329e5d3a82e",
+        "view": "Configurations",
+        "variant": "Midnight",
+        "hash": "27712de6",
+        "revision": null
+      },
+      {
+        "itemId": "074fa96a-63d9-4a54-ae5c-5c071bad3ef5",
+        "view": "Side",
+        "variant": "Midnight",
+        "hash": "a05de187",
+        "revision": "chat-q2-capelet-depth"
+      },
+      {
+        "itemId": "b9503a0b-4969-465f-bd61-cf28c2fe590d",
+        "view": "Capelet detail",
+        "variant": "Midnight",
+        "hash": "10a0e299",
+        "revision": "chat-q2-capelet-depth"
+      },
+      {
+        "itemId": "9792abe9-d120-4cff-b030-fdcadd330afd",
+        "view": "Configurations",
+        "variant": "Midnight",
+        "hash": "b91113c4",
+        "revision": "chat-q2-capelet-depth"
+      },
+      {
+        "itemId": "5de621a4-b359-4a12-85a8-85ebc4229cf1",
+        "view": "Front",
+        "variant": "Midnight",
+        "hash": "8661e712",
+        "revision": null
+      },
+      {
+        "itemId": "c0dc4e37-9e37-49b1-adca-e471baf2881e",
+        "view": "Back",
+        "variant": "Midnight",
+        "hash": "3fe1c342",
+        "revision": null
+      },
+      {
+        "itemId": "97c7231b-88f8-4af6-99c8-c18683361fef",
+        "view": "Side",
+        "variant": "Midnight",
+        "hash": "879c53b7",
+        "revision": null
+      },
+      {
+        "itemId": "e8468b04-2e4e-4eb9-b0be-23e73123cd84",
+        "view": "Front flat",
+        "variant": "Midnight",
+        "hash": "d08d363b",
+        "revision": null
+      },
+      {
+        "itemId": "0fcb0b5f-af85-4cf9-aac9-b6a0d1b4aa23",
+        "view": "Back flat",
+        "variant": "Midnight",
+        "hash": "5ef2cfc8",
+        "revision": null
+      },
+      {
+        "itemId": "29e5fb4e-0dae-48b9-8422-5343265c3838",
+        "view": "Capelet detail",
+        "variant": "Midnight",
+        "hash": "49411c44",
+        "revision": null
+      },
+      {
+        "itemId": "6052da9d-f4b1-44ab-ad07-95126cec50ac",
+        "view": "Configurations",
+        "variant": "Midnight",
+        "hash": "62c3357d",
+        "revision": null
+      },
+      {
+        "itemId": "132cc8b6-af6e-44f5-8420-fd33e70d0bb0",
+        "view": "Side",
+        "variant": "Midnight",
+        "hash": "a05de187",
+        "revision": "chat-q2-capelet-depth"
+      },
+      {
+        "itemId": "02a605ef-81c8-4cfd-ad91-fb2ba5f37795",
+        "view": "Capelet detail",
+        "variant": "Midnight",
+        "hash": "10a0e299",
+        "revision": "chat-q2-capelet-depth"
+      },
+      {
+        "itemId": "9e4b4d81-dd1c-4f6c-8223-223111f3e10b",
+        "view": "Configurations",
+        "variant": "Midnight",
+        "hash": "b91113c4",
+        "revision": "chat-q2-capelet-depth"
+      }
+    ]
+  },
+  "jewelry": {
+    "project": {
+      "id": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "name": "H1.35 evidence · Jewelry"
+    },
+    "design": {
+      "title": "Coiled bail pendant, Mk 2",
+      "domain": "jewelry",
+      "version": 2,
+      "stage": 3,
+      "accepted": true
+    },
+    "judgements": [
+      {
+        "id": "bezel-bare",
+        "title": "The bezel leaves 9.5 mm of bare stone between binds",
+        "evidence": "Stone perimeter 37.96 mm over 4 binds is 9.5 mm spacing; the wire is 0.8 mm.",
+        "request": "Give this pendant a more sculptural appearance.",
+        "implication": "Two more binds (6) close the spacing to 6.3 mm and add 76 mm of bezel wire.",
+        "severity": "high"
+      }
+    ],
+    "archive": [
+      {
+        "passKey": "jewelry-mk2-3-gen2-rev0",
+        "drawings": 12,
+        "originals": 10,
+        "revisions": 2,
+        "variants": [
+          "Polished copper",
+          "Oxidised"
+        ],
+        "configurations": [
+          "oval"
+        ]
+      }
+    ],
+    "conversation": [
+      {
+        "role": "you",
+        "action": null,
+        "provider": null,
+        "text": "Give this pendant a more sculptural appearance."
+      },
+      {
+        "role": "lelu",
+        "action": "revise",
+        "provider": "reading",
+        "text": "Bezel binds: 4 → 6 binds.\n\nThe geometry the drawing is built from changed: Bezel binds 4 → 6 binds.\n\nThe detail view shows it: the wire crosses the stone more often, so the setting reads as a wrapped form instead of a rim.\n\nThe drawing pass moves bezel binds by 2 binds; the bezel and collar wire plans are not recomputed by the drawing pass, so they are quoted unchanged.\n\nI drew Bezel detail, Faceted variant again (2 drawings, hash 1e4830b9). The earlier drawings stay on the project with their own hashes; nothing was overwritten.\n\nI read the request from its own words; no model was called for this turn."
+      },
+      {
+        "role": "you",
+        "action": null,
+        "provider": null,
+        "text": "Try oxidized copper instead."
+      },
+      {
+        "role": "lelu",
+        "action": "variant",
+        "provider": "reading",
+        "text": "This changes the finish, not the form: finish the piece in oxidised copper.\n\nI drew 5 views in finish oxidised (5 recorded). The numbers are unchanged — Stone perimeter 37.96 mm · Stone long axis 11.1 mm · Stone short axis 7.9 mm · Bezel wire 199.85 mm · Bail bore 3.6 mm · Bezel binds 4 binds · Total mass 7.1 g — so I am not calling it a design revision.\n\nThe original drawings stay on the project, and the finish oxidised set is kept beside them."
+      },
+      {
+        "role": "you",
+        "action": null,
+        "provider": null,
+        "text": "Show me the original and revised versions together."
+      },
+      {
+        "role": "lelu",
+        "action": "compare",
+        "provider": "reading",
+        "text": "The original drawings are still on the project: Front (Polished copper, 3a04e7c1), Side (Polished copper, 32a979b0), Bail top (Polished copper, 410134f5), Bezel detail (Polished copper, f511e2dc), Faceted variant (Polished copper, 9c76e0d1), Front (Oxidised, 11b6b158).\n\nThe revised drawings kept beside them: Bezel detail (Polished copper, chat-q2-bezel-binds, 1e4830b9), Faceted variant (Polished copper, chat-q2-bezel-binds, 7686047c).\n\nEvery drawing carries the pass (jewelry-mk2-3-gen2-rev0), its view, its finish and its hash, so a comparison is like for like."
+      }
+    ],
+    "drawings": [
+      {
+        "itemId": "a2d045a8-da83-4ed8-9884-a24b57e3d2fb",
+        "view": "Front",
+        "variant": "Polished copper",
+        "hash": "3a04e7c1",
+        "revision": null
+      },
+      {
+        "itemId": "ccdef0b8-d1b9-4542-a0e9-1245db8b4caf",
+        "view": "Side",
+        "variant": "Polished copper",
+        "hash": "32a979b0",
+        "revision": null
+      },
+      {
+        "itemId": "a2411531-412a-4d81-af80-4ae5628517cf",
+        "view": "Bail top",
+        "variant": "Polished copper",
+        "hash": "410134f5",
+        "revision": null
+      },
+      {
+        "itemId": "806a68be-daea-4334-b2fa-85159f911755",
+        "view": "Bezel detail",
+        "variant": "Polished copper",
+        "hash": "f511e2dc",
+        "revision": null
+      },
+      {
+        "itemId": "3276f7ac-6028-4ed5-945e-40590b123d66",
+        "view": "Faceted variant",
+        "variant": "Polished copper",
+        "hash": "9c76e0d1",
+        "revision": null
+      },
+      {
+        "itemId": "564a3a16-4639-4f8c-832f-ecd27a1194df",
+        "view": "Bezel detail",
+        "variant": "Polished copper",
+        "hash": "1e4830b9",
+        "revision": "chat-q2-bezel-binds"
+      },
+      {
+        "itemId": "87f56413-cb48-4a1f-87db-f500c1255761",
+        "view": "Faceted variant",
+        "variant": "Polished copper",
+        "hash": "7686047c",
+        "revision": "chat-q2-bezel-binds"
+      },
+      {
+        "itemId": "9391187d-dcf1-4dec-82f0-8c96d0162bce",
+        "view": "Front",
+        "variant": "Oxidised",
+        "hash": "11b6b158",
+        "revision": null
+      },
+      {
+        "itemId": "98cfa276-9bfb-4905-b004-546ed527685b",
+        "view": "Side",
+        "variant": "Oxidised",
+        "hash": "72c99e3a",
+        "revision": null
+      },
+      {
+        "itemId": "e783de31-711b-4a31-9b30-2a09b408d109",
+        "view": "Bail top",
+        "variant": "Oxidised",
+        "hash": "366b04f5",
+        "revision": null
+      },
+      {
+        "itemId": "24a644ea-4030-4497-94e8-d54661619ece",
+        "view": "Bezel detail",
+        "variant": "Oxidised",
+        "hash": "c906952e",
+        "revision": null
+      },
+      {
+        "itemId": "a3611536-ae34-428f-a0b6-cff551c0352d",
+        "view": "Faceted variant",
+        "variant": "Oxidised",
+        "hash": "81028e30",
+        "revision": null
+      }
+    ]
+  },
+  "journal": [
+    {
+      "kind": "workshop-step",
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "ok": true,
+      "message": "Attempt recorded: 3 blocking contradiction(s) — not accepted."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "ok": true,
+      "message": "Correction recorded: 15/15 checks pass."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "ok": true,
+      "message": "Mk 2 attempt recorded: 8/11 checks pass, 3 blocking — not accepted."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "ok": true,
+      "message": "Mk 2 correction recorded: 1 blocking open — the collar wire is still planned as a chord."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "ok": true,
+      "message": "Mk 2 accepted: 11/11. Collar wire 1.96 m."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "799daa3d-23f4-4d1a-9224-02d871acac53",
+      "ok": true,
+      "message": "Recorded 5 drawings for Coiled bail pendant, Mk 2: Front, Side, Bail top, Bezel detail, Faceted variant."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Attempt recorded at 5 °C: 3 blocking contradiction(s) — not accepted."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Correction recorded: three flaws cleared by computed remedies; the thread plan is still open."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Take-up applied to the seam plan: 22.03 m of thread. The design is accepted."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Mk 2 attempt recorded at 5 °C: 4 blocking contradiction(s), including the engine's missing edge-finish model — not accepted."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Engine revision 2 recorded: 2 bound edge(s), 2.89 m of tape planned. Revision 1 failed on the same parameters."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Mk 2 correction recorded: 11/13 checks pass, 1 blocking open — the tape and thread plans still need the principle."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Mk 2 accepted: 13/13. Tape 1.82 m, thread 13.29 m."
+    },
+    {
+      "kind": "workshop-step",
+      "projectId": "39533560-9860-4a7e-b86a-a4e9cfa01ff1",
+      "ok": true,
+      "message": "Recorded 7 drawings for Convertible storm coat, Mk 2: Front, Back, Side, Front flat, Back flat, Capelet detail, Configurations."
+    }
+  ]
+}

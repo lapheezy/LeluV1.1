@@ -1,0 +1,10 @@
+{
+ "mode": "directed",
+ "directiveSource": "text",
+ "targets": [
+  "src/app/scene/genesis/DevelopmentRecordTab.tsx",
+  "src/app/scene/genesis/GenesisAvatarPanel.tsx",
+  "src/app/scene/genesis/GenesisChat.tsx"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

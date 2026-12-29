@@ -1,0 +1,49 @@
+{
+ "at": "2026-12-06T09:25:54.513Z",
+ "targets": [
+  "tests/development-journal.test.ts",
+  "src/core/selfdev/DevelopmentJournal.ts"
+ ],
+ "fileSizes": [
+  {
+   "path": "tests/development-journal.test.ts",
+   "chars": 1404
+  },
+  {
+   "path": "src/core/selfdev/DevelopmentJournal.ts",
+   "chars": 13753
+  }
+ ],
+ "ok": false,
+ "error": "Her reasoning could not run: every reasoning rung failed — Groq server: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4734, Requested 4177. Please try again in 6.8325s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+ "refusals": [
+  "the reply contained no JSON object: {\n  \"approach\": \"Add a second test to `tests/development-journal.test.ts` that checks the `writeAttempted` flag before and after a journal write, while leaving the existing durability test, imports, b"
+ ],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-06T09:25:54.240Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3365,
+   "chars": 4015,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  },
+  {
+   "at": "2026-12-06T09:25:54.512Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": false,
+   "durationMs": 272,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4734, Requested 4177. Please try again in 6.8325s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "server"
+  }
+ ]
+}

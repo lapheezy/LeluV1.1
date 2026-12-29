@@ -1,0 +1,31 @@
+{
+  "pass": true,
+  "exit_code": 0,
+  "shell": {
+    "watertight": true,
+    "components": 1,
+    "boundary_edges": 0,
+    "triangles": 376812,
+    "volume_mm3": 731705.308
+  },
+  "assembly": {
+    "watertight": true,
+    "bodies": 43,
+    "volume_mm3": 773995.418
+  },
+  "beads": {
+    "count": 42,
+    "total_volume_mm3": 42290.11,
+    "min_gap_mm": 0.0666,
+    "volumes_ge_100": true,
+    "volume_ratio_80_120": true
+  },
+  "checks": {
+    "shell_watertight": true,
+    "assembly_watertight": true,
+    "body_count_43": true,
+    "bead_count_42": true,
+    "bead_total_42290_107": true,
+    "min_gap_ge_0_05": true
+  }
+}

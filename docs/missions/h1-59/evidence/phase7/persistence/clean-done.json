@@ -1,0 +1,59 @@
+{
+  "project": "killbuild",
+  "runtime": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/phase7-persistence",
+  "steps": [
+    {
+      "step": "project_create",
+      "ok": true
+    },
+    {
+      "step": "checkpoint_start",
+      "ok": true,
+      "state_hash": "4784b8303ec670557fc2f0a4fc02fee0c47567ed74b547b61b635fba70a8830b"
+    },
+    {
+      "step": "cad_make_part",
+      "ok": true
+    },
+    {
+      "step": "gate_pass",
+      "ok": true,
+      "verdict": "PASS"
+    },
+    {
+      "step": "render_front",
+      "ok": true
+    },
+    {
+      "step": "schematic",
+      "ok": true
+    },
+    {
+      "step": "render_schematic",
+      "ok": true
+    },
+    {
+      "step": "checkpoint_done",
+      "ok": true,
+      "state_hash": "9b7e4d31680a62b1c8ad36c47b7ee863a5d21f3477063321e6c205c2db8b55c8"
+    }
+  ],
+  "start_checkpoint": {
+    "project_id": "killbuild",
+    "checkpoint": "start",
+    "path": ".lelu-engineering/phase7-persistence/projects/killbuild/checkpoints/start.json",
+    "state_hash": "4784b8303ec670557fc2f0a4fc02fee0c47567ed74b547b61b635fba70a8830b",
+    "file_count": 1,
+    "total_bytes": 190,
+    "created_utc": "2026-12-17T06:58:45.822+00:00"
+  },
+  "done_checkpoint": {
+    "project_id": "killbuild",
+    "checkpoint": "done",
+    "path": ".lelu-engineering/phase7-persistence/projects/killbuild/checkpoints/done.json",
+    "state_hash": "9b7e4d31680a62b1c8ad36c47b7ee863a5d21f3477063321e6c205c2db8b55c8",
+    "file_count": 44,
+    "total_bytes": 322517,
+    "created_utc": "2026-12-17T06:59:09.824+00:00"
+  }
+}

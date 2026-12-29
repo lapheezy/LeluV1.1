@@ -15,9 +15,57 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="LÉLU" />
     <meta name="description" content="LÉLU — your living intelligence system. Voice, vision, memory, and cognition in one environment." />
+    <style>
+      /* First-byte loading screen: visible before any script or CSS bundle arrives. */
+      html, body { margin: 0; background: #020617; color: #f5f3ff; }
+      #lelu-boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(circle at 50% 35%, #1b0b3a 0%, #020617 70%); font: 600 16px/1.4 Inter, system-ui, -apple-system, sans-serif; letter-spacing: 0.04em; z-index: 2147483647; }
+      #lelu-boot .boot-ring { width: 52px; height: 52px; border-radius: 50%; border: 3px solid rgba(236, 200, 255, 0.22); border-top-color: #e879f9; animation: lelu-boot-spin 0.9s linear infinite; }
+      #lelu-boot small { font-weight: 400; font-size: 12px; color: rgba(245, 243, 255, 0.65); }
+      @keyframes lelu-boot-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #lelu-boot .boot-ring { animation-duration: 2.4s; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="root"><div id="lelu-boot" role="status" aria-live="polite"><span class="boot-ring" aria-hidden="true"></span><span>LÉLU is loading…</span><small>The page comes up in a moment.</small></div></div>
+    <script type="module" src="/src/main.tsx" id="lelu-entry"></script>
+    <script>
+      (function () {
+        var done = false;
+        function boot() { return document.getElementById("lelu-boot"); }
+        function fail() {
+          if (done) return;
+          var b = boot();
+          if (!b) return;
+          b.innerHTML = '<span style="text-align:center;padding:0 20px;font-size:17px">LÉLU could not start. Check the connection.</span><button id="lelu-reload" type="button" style="margin-top:4px;padding:12px 24px;min-height:44px;border-radius:999px;border:0;background:#e879f9;color:#160428;font:600 15px system-ui,sans-serif;cursor:pointer">Reload</button>';
+          var r = document.getElementById("lelu-reload");
+          if (r) r.addEventListener("click", function () { location.reload(); });
+        }
+        window.__leluMarkBooted = function () {
+          done = true;
+          var b = boot();
+          if (b && b.parentNode) b.parentNode.removeChild(b);
+        };
+        setTimeout(fail, 12000);
+        var retries = 0;
+        function watch(el) {
+          el.addEventListener("error", function () {
+            if (done) return;
+            if (retries >= 2) { fail(); return; }
+            retries += 1;
+            var original = el.getAttribute("src") || "/src/main.tsx";
+            var clean = original.split("?")[0];
+            var next = document.createElement("script");
+            next.type = "module";
+            next.id = "lelu-entry-retry-" + retries;
+            next.src = clean + "?boot-retry=" + retries + "-" + Date.now();
+            watch(next);
+            el.parentNode.removeChild(el);
+            document.body.appendChild(next);
+          });
+        }
+        var entry = document.getElementById("lelu-entry");
+        if (entry) watch(entry);
+      })();
+    </script>
   </body>
 </html>

@@ -1,0 +1,11 @@
+{
+ "at": "2026-12-06T15:58:43.181Z",
+ "file": "src/core/utils/technicalDebt.ts",
+ "find": "  return count;",
+ "replace": "  return count + 1;",
+ "test": "tests/technicalDebt.test.ts",
+ "exitCode": 1,
+ "restored": true,
+ "caught": true,
+ "tail": "ernal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 7,\n    expected: 6,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/technicalDebt.test.ts:1:390\n✖ countTechnicalDebtMarkers is case-insensitive (0.267721ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 2\n  \n      at TestContext.<anonymous> (/workspace/chats/54030455d45ef9f3b92fef34/tests/technicalDebt.test.ts:21:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at tests/technicalDebt.test.ts:1:574\n✖ countTechnicalDebtMarkers returns 0 for clean code (0.187175ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (/workspace/chats/54030455d45ef9f3b92fef34/tests/technicalDebt.test.ts:27:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+}

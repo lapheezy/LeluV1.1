@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-19T17:26:28.566288+00:00",
+  "mode": "frame-fallback",
+  "webrtc": "not used; public TURN credential rejected",
+  "endpoint": "/neko/frame.jpg",
+  "httpStatus": 200,
+  "contentType": "image/jpeg",
+  "headerX_Neko_Frame": "fallback",
+  "source": "Neko Xvfb display :99.0 (1280x720), captured via libX11 XGetImage in rootfs, encoded with sharp",
+  "naturalSize": [
+    1280,
+    720
+  ],
+  "remoteProof": "Preview browser (not loopback) loaded /neko/frame.jpg?t=... repeatedly with HTTP 200 and rendered the Freebuff sign-in page inside LELU Browser Neko live mode",
+  "remoteNetworkRequestsObserved": [
+    "/neko/frame.jpg?t=... -> 200 (Image)"
+  ],
+  "pictureFrame": "docs/missions/cosmos-infinite/evidence/wp06/20-neko-frame-fallback.jpg",
+  "pictureRemote": "docs/missions/cosmos-infinite/evidence/wp06/21-app-neko-frame-fallback.png"
+}

@@ -1,0 +1,34 @@
+Objective: finish the technical-debt migration in `plugins/labEngine.ts`.
+
+Target: `plugins/labEngine.ts` line 876 still builds its own regex:
+const markers = countPattern(scanned, root, /\b(TODO|FIXME|XXX|not implemented|placeholder)\b/gi);
+
+The shared implementation already exists: `src/core/utils/technicalDebt.ts` exports
+`countTechnicalDebtMarkers(lines: string[]): number`.
+
+Do exactly these three edits:
+1. Add the import after `import path from "node:path";`:
+   import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt.js";
+   The `.js` extension is required: plugins/ is compiled under node16 module resolution.
+2. Add one helper function next to the existing `countPattern` helper (leave `countPattern` itself unchanged):
+   function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
+     const hits: Array<{ file: string; count: number }> = [];
+     for (const file of files) {
+       if (!/\.(ts|tsx|mjs|js)$/.test(file)) continue;
+       let text: string;
+       try {
+         text = readFileSync(path.join(root, file), "utf8");
+       } catch {
+         continue;
+       }
+       const count = countTechnicalDebtMarkers(text.split("\n"));
+       if (count > 0) hits.push({ file, count });
+     }
+     return hits.sort((a, b) => b.count - a.count);
+   }
+3. Replace the `const markers = countPattern(scanned, root, /.../gi);` line with:
+   const markers = markerHits(scanned, root);
+   The `if (markers.length > 0)` finding block below it uses markers[].count and markers[].file and must not change.
+
+Constraints: no dangling braces, no duplicate `const markers`, no duplicate import, no edits to any other file.
+Acceptance: `npx tsc -p tsconfig.node.json --noEmit` exits 0, and `plugins/labEngine.ts` no longer contains a TODO/FIXME regex literal of its own.

@@ -1,0 +1,117 @@
+{
+ "source": "reference/lelu-vest-sheet.png",
+ "box": [
+  618,
+  1296,
+  1242,
+  2121
+ ],
+ "height_px": 824,
+ "widths": [
+  {
+   "height_pct": 0,
+   "width_px": 15,
+   "width_over_height": 0.0182
+  },
+  {
+   "height_pct": 5,
+   "width_px": 471,
+   "width_over_height": 0.5716
+  },
+  {
+   "height_pct": 10,
+   "width_px": 495,
+   "width_over_height": 0.6007
+  },
+  {
+   "height_pct": 15,
+   "width_px": 534,
+   "width_over_height": 0.6481
+  },
+  {
+   "height_pct": 20,
+   "width_px": 540,
+   "width_over_height": 0.6553
+  },
+  {
+   "height_pct": 25,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 30,
+   "width_px": 576,
+   "width_over_height": 0.699
+  },
+  {
+   "height_pct": 35,
+   "width_px": 582,
+   "width_over_height": 0.7063
+  },
+  {
+   "height_pct": 40,
+   "width_px": 570,
+   "width_over_height": 0.6917
+  },
+  {
+   "height_pct": 45,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 50,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 55,
+   "width_px": 558,
+   "width_over_height": 0.6772
+  },
+  {
+   "height_pct": 60,
+   "width_px": 549,
+   "width_over_height": 0.6663
+  },
+  {
+   "height_pct": 65,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 70,
+   "width_px": 486,
+   "width_over_height": 0.5898
+  },
+  {
+   "height_pct": 75,
+   "width_px": 444,
+   "width_over_height": 0.5388
+  },
+  {
+   "height_pct": 80,
+   "width_px": 543,
+   "width_over_height": 0.659
+  },
+  {
+   "height_pct": 85,
+   "width_px": 552,
+   "width_over_height": 0.6699
+  },
+  {
+   "height_pct": 90,
+   "width_px": 504,
+   "width_over_height": 0.6117
+  },
+  {
+   "height_pct": 95,
+   "width_px": 510,
+   "width_over_height": 0.6189
+  },
+  {
+   "height_pct": 100,
+   "width_px": 21,
+   "width_over_height": 0.0255
+  }
+ ]
+}

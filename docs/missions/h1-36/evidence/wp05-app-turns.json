@@ -1,0 +1,3105 @@
+{
+  "Slime Vest": {
+    "id": "08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+    "specs": [
+      {
+        "id": "slime-vest",
+        "version": 5,
+        "title": "LÉLU Slime Vest",
+        "reference": "Translucent green gel vest built as a web of strands around flowing openings, biofeedback nodes, a removable core node at the centre, adjustable side closures and LED state indicators. The reference board itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Reduce the gel thickness to 4 mm.",
+        "interpretedBy": "model",
+        "params": {
+          "vestLengthMm": 560,
+          "torsoCircumferenceMm": 980,
+          "nodeCount": 13,
+          "nodeDiaMm": 34,
+          "coreNodeDiaMm": 72,
+          "webPitchMm": 58,
+          "strandWidthMm": 17,
+          "gelThicknessMm": 4,
+          "closureCount": 4,
+          "ledZones": 6,
+          "hapticCount": 4,
+          "batteryMah": 1200
+        },
+        "quantities": [
+          {
+            "id": "q-vest-area",
+            "label": "Vest surface area",
+            "value": 4719.7,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "56 cm × 98 cm × 0.86 (armholes and neck removed)"
+          },
+          {
+            "id": "q-open-area",
+            "label": "Open area",
+            "value": 52.7,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "1 − (strand 17 / pitch 58 + 0.18)"
+          },
+          {
+            "id": "q-cells",
+            "label": "Web cells",
+            "value": 162,
+            "unit": "cells",
+            "basis": "derived",
+            "formula": "area / (pitch² × 0.866)"
+          },
+          {
+            "id": "q-gel-mass",
+            "label": "Gel mass",
+            "value": 937.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4719.7 cm² × 0.4 cm × 1.05 g/cm³ × 0.47"
+          },
+          {
+            "id": "q-harness-mass",
+            "label": "Harness and conductor mass",
+            "value": 188.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4 g per 100 cm² of laminated conductor ribbon"
+          },
+          {
+            "id": "q-node-mass",
+            "label": "Node mass",
+            "value": 253,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "13 × 15 g + core node 58 g"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 1200,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "pouch cell in the lumbar pocket"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 215.8,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 12 + LEDs + haptics + node front ends"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 20.6,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "4440 mWh / 215.8 mW"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total mass",
+            "value": 1403.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "gel + harness + nodes + core + cell"
+          },
+          {
+            "id": "q-core-node",
+            "label": "Core node diameter",
+            "value": 72,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "removable dock at the sternum"
+          },
+          {
+            "id": "q-strain",
+            "label": "Strain to enter the vest",
+            "value": 68,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "(shoulder entry − resting circumference) / circumference + 60 % handling"
+          },
+          {
+            "id": "q-states",
+            "label": "State presentations",
+            "value": 6,
+            "unit": "states",
+            "basis": "assumed",
+            "formula": "one LED zone per proposed emotional state"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-open-area",
+            "claim": "The web leaves enough open area to vent a moving body",
+            "status": "pass",
+            "detail": "Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.",
+            "blocks": true
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The vest stays light enough to wear for an evening",
+            "status": "pass",
+            "detail": "Total mass 1403.6 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.",
+            "blocks": true
+          },
+          {
+            "id": "ch-closures",
+            "claim": "Two independent closures per side hold the vest under load",
+            "status": "pass",
+            "detail": "4 closure(s): a single buckle on each side releases the whole front when one fails.",
+            "blocks": true
+          },
+          {
+            "id": "ch-node-pitch",
+            "claim": "Nodes do not overlap the core dock",
+            "status": "pass",
+            "detail": "Core radius 36 mm + node diameter 34 mm against half the front panel.",
+            "blocks": false
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the LEDs and haptics for an evening",
+            "status": "pass",
+            "detail": "Runtime 20.6 h from 4440 mWh at 215.8 mW.",
+            "blocks": false
+          },
+          {
+            "id": "ch-stretch",
+            "claim": "The gel can stretch over the shoulders without tearing",
+            "status": "pass",
+            "detail": "Shoulder entry needs 68 % strain; the gel's working strain is 180 %.",
+            "blocks": true
+          },
+          {
+            "id": "ch-haptic",
+            "claim": "Every haptic actuator sits on a node that can carry it",
+            "status": "pass",
+            "detail": "4 actuators across 13 nodes.",
+            "blocks": true
+          }
+        ],
+        "components": [
+          {
+            "id": "v-gel",
+            "name": "Gel web shell",
+            "role": "Structure and skin interface",
+            "material": "Platinum-cured silicone gel, 6 mm, translucent green",
+            "size": "520 mm drop"
+          },
+          {
+            "id": "v-web",
+            "name": "Flow channels",
+            "role": "Openings that let the vest move and vent",
+            "material": "Moulded voids between strands",
+            "size": "17 mm strands, 58 mm pitch"
+          },
+          {
+            "id": "v-core",
+            "name": "Core node",
+            "role": "Removable controller and hub",
+            "material": "Polycarbonate shell over a sealed board",
+            "size": "Ø 72 mm"
+          },
+          {
+            "id": "v-nodes",
+            "name": "Biofeedback nodes",
+            "role": "Proposed pulse, motion and skin-conductance sensing",
+            "material": "Silicone housing, gold contacts",
+            "size": "Ø 34 mm × 9"
+          },
+          {
+            "id": "v-haptic",
+            "name": "Haptic actuators",
+            "role": "Pulse feedback at four nodes",
+            "material": "Linear resonant actuators",
+            "size": "Ø 10 mm × 4"
+          },
+          {
+            "id": "v-led",
+            "name": "LED state zones",
+            "role": "Six proposed state presentations",
+            "material": "Diffused light guides in the strands",
+            "size": "6 zones × 4 LEDs"
+          },
+          {
+            "id": "v-closure",
+            "name": "Side closures",
+            "role": "Adjustable fit, two per side",
+            "material": "Anodised aluminium hooks and magnetic guides",
+            "size": "4 closures"
+          },
+          {
+            "id": "v-harness",
+            "name": "Conductor ribbon",
+            "role": "Power and data around the web",
+            "material": "Laminated copper ribbon in the gel",
+            "size": "22 g per 100 cm²"
+          },
+          {
+            "id": "v-battery",
+            "name": "Lumbar cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 1 200 mAh",
+            "size": "70 × 40 × 6 mm"
+          },
+          {
+            "id": "v-pogo",
+            "name": "Dock contacts",
+            "role": "Core node charging and data",
+            "material": "Gold pogo pins, magnetic alignment",
+            "size": "6 pins"
+          }
+        ],
+        "limitations": [
+          "Sensing a physiological state is proposed, not validated: no sensor is shown to read emotion.",
+          "Gel durability, tackiness and cleaning cycles are not measured.",
+          "Heat build-up under the gel at an open area of this size is not modelled."
+        ],
+        "createdAt": 1796928271419,
+        "hash": "39f8d032"
+      },
+      {
+        "id": "slime-vest",
+        "version": 4,
+        "title": "LÉLU Slime Vest",
+        "reference": "Translucent green gel vest built as a web of strands around flowing openings, biofeedback nodes, a removable core node at the centre, adjustable side closures and LED state indicators. The reference board itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Reduce the gel thickness to 4 mm so the extra nodes do not break the mass budget.",
+        "interpretedBy": "reading",
+        "params": {
+          "vestLengthMm": 560,
+          "torsoCircumferenceMm": 980,
+          "nodeCount": 13,
+          "nodeDiaMm": 34,
+          "coreNodeDiaMm": 72,
+          "webPitchMm": 58,
+          "strandWidthMm": 17,
+          "gelThicknessMm": 6,
+          "closureCount": 4,
+          "ledZones": 6,
+          "hapticCount": 4,
+          "batteryMah": 1200
+        },
+        "quantities": [
+          {
+            "id": "q-vest-area",
+            "label": "Vest surface area",
+            "value": 4719.7,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "56 cm × 98 cm × 0.86 (armholes and neck removed)"
+          },
+          {
+            "id": "q-open-area",
+            "label": "Open area",
+            "value": 52.7,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "1 − (strand 17 / pitch 58 + 0.18)"
+          },
+          {
+            "id": "q-cells",
+            "label": "Web cells",
+            "value": 162,
+            "unit": "cells",
+            "basis": "derived",
+            "formula": "area / (pitch² × 0.866)"
+          },
+          {
+            "id": "q-gel-mass",
+            "label": "Gel mass",
+            "value": 1406.7,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4719.7 cm² × 0.6 cm × 1.05 g/cm³ × 0.47"
+          },
+          {
+            "id": "q-harness-mass",
+            "label": "Harness and conductor mass",
+            "value": 188.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4 g per 100 cm² of laminated conductor ribbon"
+          },
+          {
+            "id": "q-node-mass",
+            "label": "Node mass",
+            "value": 253,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "13 × 15 g + core node 58 g"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 1200,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "pouch cell in the lumbar pocket"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 215.8,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 12 + LEDs + haptics + node front ends"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 20.6,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "4440 mWh / 215.8 mW"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total mass",
+            "value": 1872.5,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "gel + harness + nodes + core + cell"
+          },
+          {
+            "id": "q-core-node",
+            "label": "Core node diameter",
+            "value": 72,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "removable dock at the sternum"
+          },
+          {
+            "id": "q-strain",
+            "label": "Strain to enter the vest",
+            "value": 68,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "(shoulder entry − resting circumference) / circumference + 60 % handling"
+          },
+          {
+            "id": "q-states",
+            "label": "State presentations",
+            "value": 6,
+            "unit": "states",
+            "basis": "assumed",
+            "formula": "one LED zone per proposed emotional state"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-open-area",
+            "claim": "The web leaves enough open area to vent a moving body",
+            "status": "pass",
+            "detail": "Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.",
+            "blocks": true
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The vest stays light enough to wear for an evening",
+            "status": "fail",
+            "detail": "Total mass 1872.5 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.",
+            "blocks": true
+          },
+          {
+            "id": "ch-closures",
+            "claim": "Two independent closures per side hold the vest under load",
+            "status": "pass",
+            "detail": "4 closure(s): a single buckle on each side releases the whole front when one fails.",
+            "blocks": true
+          },
+          {
+            "id": "ch-node-pitch",
+            "claim": "Nodes do not overlap the core dock",
+            "status": "pass",
+            "detail": "Core radius 36 mm + node diameter 34 mm against half the front panel.",
+            "blocks": false
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the LEDs and haptics for an evening",
+            "status": "pass",
+            "detail": "Runtime 20.6 h from 4440 mWh at 215.8 mW.",
+            "blocks": false
+          },
+          {
+            "id": "ch-stretch",
+            "claim": "The gel can stretch over the shoulders without tearing",
+            "status": "pass",
+            "detail": "Shoulder entry needs 68 % strain; the gel's working strain is 180 %.",
+            "blocks": true
+          },
+          {
+            "id": "ch-haptic",
+            "claim": "Every haptic actuator sits on a node that can carry it",
+            "status": "pass",
+            "detail": "4 actuators across 13 nodes.",
+            "blocks": true
+          }
+        ],
+        "components": [
+          {
+            "id": "v-gel",
+            "name": "Gel web shell",
+            "role": "Structure and skin interface",
+            "material": "Platinum-cured silicone gel, 6 mm, translucent green",
+            "size": "520 mm drop"
+          },
+          {
+            "id": "v-web",
+            "name": "Flow channels",
+            "role": "Openings that let the vest move and vent",
+            "material": "Moulded voids between strands",
+            "size": "17 mm strands, 58 mm pitch"
+          },
+          {
+            "id": "v-core",
+            "name": "Core node",
+            "role": "Removable controller and hub",
+            "material": "Polycarbonate shell over a sealed board",
+            "size": "Ø 72 mm"
+          },
+          {
+            "id": "v-nodes",
+            "name": "Biofeedback nodes",
+            "role": "Proposed pulse, motion and skin-conductance sensing",
+            "material": "Silicone housing, gold contacts",
+            "size": "Ø 34 mm × 9"
+          },
+          {
+            "id": "v-haptic",
+            "name": "Haptic actuators",
+            "role": "Pulse feedback at four nodes",
+            "material": "Linear resonant actuators",
+            "size": "Ø 10 mm × 4"
+          },
+          {
+            "id": "v-led",
+            "name": "LED state zones",
+            "role": "Six proposed state presentations",
+            "material": "Diffused light guides in the strands",
+            "size": "6 zones × 4 LEDs"
+          },
+          {
+            "id": "v-closure",
+            "name": "Side closures",
+            "role": "Adjustable fit, two per side",
+            "material": "Anodised aluminium hooks and magnetic guides",
+            "size": "4 closures"
+          },
+          {
+            "id": "v-harness",
+            "name": "Conductor ribbon",
+            "role": "Power and data around the web",
+            "material": "Laminated copper ribbon in the gel",
+            "size": "22 g per 100 cm²"
+          },
+          {
+            "id": "v-battery",
+            "name": "Lumbar cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 1 200 mAh",
+            "size": "70 × 40 × 6 mm"
+          },
+          {
+            "id": "v-pogo",
+            "name": "Dock contacts",
+            "role": "Core node charging and data",
+            "material": "Gold pogo pins, magnetic alignment",
+            "size": "6 pins"
+          }
+        ],
+        "limitations": [
+          "Sensing a physiological state is proposed, not validated: no sensor is shown to read emotion.",
+          "Gel durability, tackiness and cleaning cycles are not measured.",
+          "Heat build-up under the gel at an open area of this size is not modelled."
+        ],
+        "createdAt": 1796927876053,
+        "hash": "fc8843dc"
+      },
+      {
+        "id": "slime-vest",
+        "version": 3,
+        "title": "LÉLU Slime Vest",
+        "reference": "Translucent green gel vest built as a web of strands around flowing openings, biofeedback nodes, a removable core node at the centre, adjustable side closures and LED state indicators. The reference board itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Add four more biofeedback nodes.",
+        "interpretedBy": "model",
+        "params": {
+          "vestLengthMm": 560,
+          "torsoCircumferenceMm": 980,
+          "nodeCount": 13,
+          "nodeDiaMm": 34,
+          "coreNodeDiaMm": 72,
+          "webPitchMm": 58,
+          "strandWidthMm": 17,
+          "gelThicknessMm": 5,
+          "closureCount": 4,
+          "ledZones": 6,
+          "hapticCount": 4,
+          "batteryMah": 1200
+        },
+        "quantities": [
+          {
+            "id": "q-vest-area",
+            "label": "Vest surface area",
+            "value": 4719.7,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "56 cm × 98 cm × 0.86 (armholes and neck removed)"
+          },
+          {
+            "id": "q-open-area",
+            "label": "Open area",
+            "value": 52.7,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "1 − (strand 17 / pitch 58 + 0.18)"
+          },
+          {
+            "id": "q-cells",
+            "label": "Web cells",
+            "value": 162,
+            "unit": "cells",
+            "basis": "derived",
+            "formula": "area / (pitch² × 0.866)"
+          },
+          {
+            "id": "q-gel-mass",
+            "label": "Gel mass",
+            "value": 1172.3,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4719.7 cm² × 0.5 cm × 1.05 g/cm³ × 0.47"
+          },
+          {
+            "id": "q-harness-mass",
+            "label": "Harness and conductor mass",
+            "value": 188.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4 g per 100 cm² of laminated conductor ribbon"
+          },
+          {
+            "id": "q-node-mass",
+            "label": "Node mass",
+            "value": 253,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "13 × 15 g + core node 58 g"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 1200,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "pouch cell in the lumbar pocket"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 215.8,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 12 + LEDs + haptics + node front ends"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 20.6,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "4440 mWh / 215.8 mW"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total mass",
+            "value": 1638.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "gel + harness + nodes + core + cell"
+          },
+          {
+            "id": "q-core-node",
+            "label": "Core node diameter",
+            "value": 72,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "removable dock at the sternum"
+          },
+          {
+            "id": "q-strain",
+            "label": "Strain to enter the vest",
+            "value": 68,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "(shoulder entry − resting circumference) / circumference + 60 % handling"
+          },
+          {
+            "id": "q-states",
+            "label": "State presentations",
+            "value": 6,
+            "unit": "states",
+            "basis": "assumed",
+            "formula": "one LED zone per proposed emotional state"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-open-area",
+            "claim": "The web leaves enough open area to vent a moving body",
+            "status": "pass",
+            "detail": "Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.",
+            "blocks": true
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The vest stays light enough to wear for an evening",
+            "status": "fail",
+            "detail": "Total mass 1638.1 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.",
+            "blocks": true
+          },
+          {
+            "id": "ch-closures",
+            "claim": "Two independent closures per side hold the vest under load",
+            "status": "pass",
+            "detail": "4 closure(s): a single buckle on each side releases the whole front when one fails.",
+            "blocks": true
+          },
+          {
+            "id": "ch-node-pitch",
+            "claim": "Nodes do not overlap the core dock",
+            "status": "pass",
+            "detail": "Core radius 36 mm + node diameter 34 mm against half the front panel.",
+            "blocks": false
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the LEDs and haptics for an evening",
+            "status": "pass",
+            "detail": "Runtime 20.6 h from 4440 mWh at 215.8 mW.",
+            "blocks": false
+          },
+          {
+            "id": "ch-stretch",
+            "claim": "The gel can stretch over the shoulders without tearing",
+            "status": "pass",
+            "detail": "Shoulder entry needs 68 % strain; the gel's working strain is 180 %.",
+            "blocks": true
+          },
+          {
+            "id": "ch-haptic",
+            "claim": "Every haptic actuator sits on a node that can carry it",
+            "status": "pass",
+            "detail": "4 actuators across 13 nodes.",
+            "blocks": true
+          }
+        ],
+        "components": [
+          {
+            "id": "v-gel",
+            "name": "Gel web shell",
+            "role": "Structure and skin interface",
+            "material": "Platinum-cured silicone gel, 6 mm, translucent green",
+            "size": "520 mm drop"
+          },
+          {
+            "id": "v-web",
+            "name": "Flow channels",
+            "role": "Openings that let the vest move and vent",
+            "material": "Moulded voids between strands",
+            "size": "17 mm strands, 58 mm pitch"
+          },
+          {
+            "id": "v-core",
+            "name": "Core node",
+            "role": "Removable controller and hub",
+            "material": "Polycarbonate shell over a sealed board",
+            "size": "Ø 72 mm"
+          },
+          {
+            "id": "v-nodes",
+            "name": "Biofeedback nodes",
+            "role": "Proposed pulse, motion and skin-conductance sensing",
+            "material": "Silicone housing, gold contacts",
+            "size": "Ø 34 mm × 9"
+          },
+          {
+            "id": "v-haptic",
+            "name": "Haptic actuators",
+            "role": "Pulse feedback at four nodes",
+            "material": "Linear resonant actuators",
+            "size": "Ø 10 mm × 4"
+          },
+          {
+            "id": "v-led",
+            "name": "LED state zones",
+            "role": "Six proposed state presentations",
+            "material": "Diffused light guides in the strands",
+            "size": "6 zones × 4 LEDs"
+          },
+          {
+            "id": "v-closure",
+            "name": "Side closures",
+            "role": "Adjustable fit, two per side",
+            "material": "Anodised aluminium hooks and magnetic guides",
+            "size": "4 closures"
+          },
+          {
+            "id": "v-harness",
+            "name": "Conductor ribbon",
+            "role": "Power and data around the web",
+            "material": "Laminated copper ribbon in the gel",
+            "size": "22 g per 100 cm²"
+          },
+          {
+            "id": "v-battery",
+            "name": "Lumbar cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 1 200 mAh",
+            "size": "70 × 40 × 6 mm"
+          },
+          {
+            "id": "v-pogo",
+            "name": "Dock contacts",
+            "role": "Core node charging and data",
+            "material": "Gold pogo pins, magnetic alignment",
+            "size": "6 pins"
+          }
+        ],
+        "limitations": [
+          "Sensing a physiological state is proposed, not validated: no sensor is shown to read emotion.",
+          "Gel durability, tackiness and cleaning cycles are not measured.",
+          "Heat build-up under the gel at an open area of this size is not modelled."
+        ],
+        "createdAt": 1796927813274,
+        "hash": "e0bf61bd"
+      },
+      {
+        "id": "slime-vest",
+        "version": 2,
+        "title": "LÉLU Slime Vest",
+        "reference": "Translucent green gel vest built as a web of strands around flowing openings, biofeedback nodes, a removable core node at the centre, adjustable side closures and LED state indicators. The reference board itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Make the vest drop longer, to 560 mm.",
+        "interpretedBy": "reading",
+        "params": {
+          "vestLengthMm": 560,
+          "torsoCircumferenceMm": 980,
+          "nodeCount": 9,
+          "nodeDiaMm": 34,
+          "coreNodeDiaMm": 72,
+          "webPitchMm": 58,
+          "strandWidthMm": 17,
+          "gelThicknessMm": 5,
+          "closureCount": 4,
+          "ledZones": 6,
+          "hapticCount": 4,
+          "batteryMah": 1200
+        },
+        "quantities": [
+          {
+            "id": "q-vest-area",
+            "label": "Vest surface area",
+            "value": 4719.7,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "56 cm × 98 cm × 0.86 (armholes and neck removed)"
+          },
+          {
+            "id": "q-open-area",
+            "label": "Open area",
+            "value": 52.7,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "1 − (strand 17 / pitch 58 + 0.18)"
+          },
+          {
+            "id": "q-cells",
+            "label": "Web cells",
+            "value": 162,
+            "unit": "cells",
+            "basis": "derived",
+            "formula": "area / (pitch² × 0.866)"
+          },
+          {
+            "id": "q-gel-mass",
+            "label": "Gel mass",
+            "value": 1172.3,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4719.7 cm² × 0.5 cm × 1.05 g/cm³ × 0.47"
+          },
+          {
+            "id": "q-harness-mass",
+            "label": "Harness and conductor mass",
+            "value": 188.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4 g per 100 cm² of laminated conductor ribbon"
+          },
+          {
+            "id": "q-node-mass",
+            "label": "Node mass",
+            "value": 193,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "9 × 15 g + core node 58 g"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 1200,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "pouch cell in the lumbar pocket"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 209.4,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 12 + LEDs + haptics + node front ends"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 21.2,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "4440 mWh / 209.4 mW"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total mass",
+            "value": 1578.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "gel + harness + nodes + core + cell"
+          },
+          {
+            "id": "q-core-node",
+            "label": "Core node diameter",
+            "value": 72,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "removable dock at the sternum"
+          },
+          {
+            "id": "q-strain",
+            "label": "Strain to enter the vest",
+            "value": 68,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "(shoulder entry − resting circumference) / circumference + 60 % handling"
+          },
+          {
+            "id": "q-states",
+            "label": "State presentations",
+            "value": 6,
+            "unit": "states",
+            "basis": "assumed",
+            "formula": "one LED zone per proposed emotional state"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-open-area",
+            "claim": "The web leaves enough open area to vent a moving body",
+            "status": "pass",
+            "detail": "Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.",
+            "blocks": true
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The vest stays light enough to wear for an evening",
+            "status": "fail",
+            "detail": "Total mass 1578.1 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.",
+            "blocks": true
+          },
+          {
+            "id": "ch-closures",
+            "claim": "Two independent closures per side hold the vest under load",
+            "status": "pass",
+            "detail": "4 closure(s): a single buckle on each side releases the whole front when one fails.",
+            "blocks": true
+          },
+          {
+            "id": "ch-node-pitch",
+            "claim": "Nodes do not overlap the core dock",
+            "status": "pass",
+            "detail": "Core radius 36 mm + node diameter 34 mm against half the front panel.",
+            "blocks": false
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the LEDs and haptics for an evening",
+            "status": "pass",
+            "detail": "Runtime 21.2 h from 4440 mWh at 209.4 mW.",
+            "blocks": false
+          },
+          {
+            "id": "ch-stretch",
+            "claim": "The gel can stretch over the shoulders without tearing",
+            "status": "pass",
+            "detail": "Shoulder entry needs 68 % strain; the gel's working strain is 180 %.",
+            "blocks": true
+          },
+          {
+            "id": "ch-haptic",
+            "claim": "Every haptic actuator sits on a node that can carry it",
+            "status": "pass",
+            "detail": "4 actuators across 9 nodes.",
+            "blocks": true
+          }
+        ],
+        "components": [
+          {
+            "id": "v-gel",
+            "name": "Gel web shell",
+            "role": "Structure and skin interface",
+            "material": "Platinum-cured silicone gel, 6 mm, translucent green",
+            "size": "520 mm drop"
+          },
+          {
+            "id": "v-web",
+            "name": "Flow channels",
+            "role": "Openings that let the vest move and vent",
+            "material": "Moulded voids between strands",
+            "size": "17 mm strands, 58 mm pitch"
+          },
+          {
+            "id": "v-core",
+            "name": "Core node",
+            "role": "Removable controller and hub",
+            "material": "Polycarbonate shell over a sealed board",
+            "size": "Ø 72 mm"
+          },
+          {
+            "id": "v-nodes",
+            "name": "Biofeedback nodes",
+            "role": "Proposed pulse, motion and skin-conductance sensing",
+            "material": "Silicone housing, gold contacts",
+            "size": "Ø 34 mm × 9"
+          },
+          {
+            "id": "v-haptic",
+            "name": "Haptic actuators",
+            "role": "Pulse feedback at four nodes",
+            "material": "Linear resonant actuators",
+            "size": "Ø 10 mm × 4"
+          },
+          {
+            "id": "v-led",
+            "name": "LED state zones",
+            "role": "Six proposed state presentations",
+            "material": "Diffused light guides in the strands",
+            "size": "6 zones × 4 LEDs"
+          },
+          {
+            "id": "v-closure",
+            "name": "Side closures",
+            "role": "Adjustable fit, two per side",
+            "material": "Anodised aluminium hooks and magnetic guides",
+            "size": "4 closures"
+          },
+          {
+            "id": "v-harness",
+            "name": "Conductor ribbon",
+            "role": "Power and data around the web",
+            "material": "Laminated copper ribbon in the gel",
+            "size": "22 g per 100 cm²"
+          },
+          {
+            "id": "v-battery",
+            "name": "Lumbar cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 1 200 mAh",
+            "size": "70 × 40 × 6 mm"
+          },
+          {
+            "id": "v-pogo",
+            "name": "Dock contacts",
+            "role": "Core node charging and data",
+            "material": "Gold pogo pins, magnetic alignment",
+            "size": "6 pins"
+          }
+        ],
+        "limitations": [
+          "Sensing a physiological state is proposed, not validated: no sensor is shown to read emotion.",
+          "Gel durability, tackiness and cleaning cycles are not measured.",
+          "Heat build-up under the gel at an open area of this size is not modelled."
+        ],
+        "createdAt": 1796927784536,
+        "hash": "977db28c"
+      },
+      {
+        "id": "slime-vest",
+        "version": 1,
+        "title": "LÉLU Slime Vest",
+        "reference": "Translucent green gel vest built as a web of strands around flowing openings, biofeedback nodes, a removable core node at the centre, adjustable side closures and LED state indicators. The reference board itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "reference",
+        "interpretedBy": "reference",
+        "params": {
+          "vestLengthMm": 520,
+          "torsoCircumferenceMm": 980,
+          "nodeCount": 9,
+          "nodeDiaMm": 34,
+          "coreNodeDiaMm": 72,
+          "webPitchMm": 58,
+          "strandWidthMm": 17,
+          "gelThicknessMm": 5,
+          "closureCount": 4,
+          "ledZones": 6,
+          "hapticCount": 4,
+          "batteryMah": 1200
+        },
+        "quantities": [
+          {
+            "id": "q-vest-area",
+            "label": "Vest surface area",
+            "value": 4382.6,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "52 cm × 98 cm × 0.86 (armholes and neck removed)"
+          },
+          {
+            "id": "q-open-area",
+            "label": "Open area",
+            "value": 52.7,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "1 − (strand 17 / pitch 58 + 0.18)"
+          },
+          {
+            "id": "q-cells",
+            "label": "Web cells",
+            "value": 150,
+            "unit": "cells",
+            "basis": "derived",
+            "formula": "area / (pitch² × 0.866)"
+          },
+          {
+            "id": "q-gel-mass",
+            "label": "Gel mass",
+            "value": 1088.5,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4382.6 cm² × 0.5 cm × 1.05 g/cm³ × 0.47"
+          },
+          {
+            "id": "q-harness-mass",
+            "label": "Harness and conductor mass",
+            "value": 175.3,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "4 g per 100 cm² of laminated conductor ribbon"
+          },
+          {
+            "id": "q-node-mass",
+            "label": "Node mass",
+            "value": 193,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "9 × 15 g + core node 58 g"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 1200,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "pouch cell in the lumbar pocket"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 209.4,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 12 + LEDs + haptics + node front ends"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 21.2,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "4440 mWh / 209.4 mW"
+          },
+          {
+            "id": "q-total-mass",
+            "label": "Total mass",
+            "value": 1480.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "gel + harness + nodes + core + cell"
+          },
+          {
+            "id": "q-core-node",
+            "label": "Core node diameter",
+            "value": 72,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "removable dock at the sternum"
+          },
+          {
+            "id": "q-strain",
+            "label": "Strain to enter the vest",
+            "value": 68,
+            "unit": "%",
+            "basis": "derived",
+            "formula": "(shoulder entry − resting circumference) / circumference + 60 % handling"
+          },
+          {
+            "id": "q-states",
+            "label": "State presentations",
+            "value": 6,
+            "unit": "states",
+            "basis": "assumed",
+            "formula": "one LED zone per proposed emotional state"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-open-area",
+            "claim": "The web leaves enough open area to vent a moving body",
+            "status": "pass",
+            "detail": "Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.",
+            "blocks": true
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The vest stays light enough to wear for an evening",
+            "status": "pass",
+            "detail": "Total mass 1480.8 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.",
+            "blocks": true
+          },
+          {
+            "id": "ch-closures",
+            "claim": "Two independent closures per side hold the vest under load",
+            "status": "pass",
+            "detail": "4 closure(s): a single buckle on each side releases the whole front when one fails.",
+            "blocks": true
+          },
+          {
+            "id": "ch-node-pitch",
+            "claim": "Nodes do not overlap the core dock",
+            "status": "pass",
+            "detail": "Core radius 36 mm + node diameter 34 mm against half the front panel.",
+            "blocks": false
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the LEDs and haptics for an evening",
+            "status": "pass",
+            "detail": "Runtime 21.2 h from 4440 mWh at 209.4 mW.",
+            "blocks": false
+          },
+          {
+            "id": "ch-stretch",
+            "claim": "The gel can stretch over the shoulders without tearing",
+            "status": "pass",
+            "detail": "Shoulder entry needs 68 % strain; the gel's working strain is 180 %.",
+            "blocks": true
+          },
+          {
+            "id": "ch-haptic",
+            "claim": "Every haptic actuator sits on a node that can carry it",
+            "status": "pass",
+            "detail": "4 actuators across 9 nodes.",
+            "blocks": true
+          }
+        ],
+        "components": [
+          {
+            "id": "v-gel",
+            "name": "Gel web shell",
+            "role": "Structure and skin interface",
+            "material": "Platinum-cured silicone gel, 6 mm, translucent green",
+            "size": "520 mm drop"
+          },
+          {
+            "id": "v-web",
+            "name": "Flow channels",
+            "role": "Openings that let the vest move and vent",
+            "material": "Moulded voids between strands",
+            "size": "17 mm strands, 58 mm pitch"
+          },
+          {
+            "id": "v-core",
+            "name": "Core node",
+            "role": "Removable controller and hub",
+            "material": "Polycarbonate shell over a sealed board",
+            "size": "Ø 72 mm"
+          },
+          {
+            "id": "v-nodes",
+            "name": "Biofeedback nodes",
+            "role": "Proposed pulse, motion and skin-conductance sensing",
+            "material": "Silicone housing, gold contacts",
+            "size": "Ø 34 mm × 9"
+          },
+          {
+            "id": "v-haptic",
+            "name": "Haptic actuators",
+            "role": "Pulse feedback at four nodes",
+            "material": "Linear resonant actuators",
+            "size": "Ø 10 mm × 4"
+          },
+          {
+            "id": "v-led",
+            "name": "LED state zones",
+            "role": "Six proposed state presentations",
+            "material": "Diffused light guides in the strands",
+            "size": "6 zones × 4 LEDs"
+          },
+          {
+            "id": "v-closure",
+            "name": "Side closures",
+            "role": "Adjustable fit, two per side",
+            "material": "Anodised aluminium hooks and magnetic guides",
+            "size": "4 closures"
+          },
+          {
+            "id": "v-harness",
+            "name": "Conductor ribbon",
+            "role": "Power and data around the web",
+            "material": "Laminated copper ribbon in the gel",
+            "size": "22 g per 100 cm²"
+          },
+          {
+            "id": "v-battery",
+            "name": "Lumbar cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 1 200 mAh",
+            "size": "70 × 40 × 6 mm"
+          },
+          {
+            "id": "v-pogo",
+            "name": "Dock contacts",
+            "role": "Core node charging and data",
+            "material": "Gold pogo pins, magnetic alignment",
+            "size": "6 pins"
+          }
+        ],
+        "limitations": [
+          "Sensing a physiological state is proposed, not validated: no sensor is shown to read emotion.",
+          "Gel durability, tackiness and cleaning cycles are not measured.",
+          "Heat build-up under the gel at an open area of this size is not modelled."
+        ],
+        "createdAt": 1796926911546,
+        "hash": "1805ba80"
+      }
+    ],
+    "turns": [
+      {
+        "role": "user",
+        "text": "Make the vest drop longer, to 560 mm.",
+        "at": 1796927744501,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Vest drop 520 → 560 mm.\n\nthe hem sits lower and the gel area grows.\n\nThe vest is now 1578.1 g with 52.7 % open area and 21.2 h of light.\n\nThe new version fails 1 check(s): The vest stays light enough to wear for an evening — Total mass 1578.1 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.\n\nI drew Front elevation, Rear elevation from the new numbers (2 drawings, hash aef97f06). Version 1 (1805ba80) stays on the project with its own drawings; nothing was overwritten.\n\noffline answered in 15751 ms, but its reply named no change I could carry out. I read the request from its own words, and the drawings above come from that reading.",
+        "at": 1796927784878,
+        "provider": "offline",
+        "model": "offline",
+        "latencyMs": 15751,
+        "interpretedBy": "reading",
+        "action": "revise"
+      },
+      {
+        "role": "user",
+        "text": "Add four more biofeedback nodes.",
+        "at": 1796927801444,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Node count 9 → 13 nodes.\n\nmore sensing sites and more gel to carry them.\n\nThe vest is now 1638.1 g with 52.7 % open area and 20.6 h of light.\n\nThe new version fails 1 check(s): The vest stays light enough to wear for an evening — Total mass 1638.1 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.\n\nI drew Front elevation, Layer breakdown from the new numbers (2 drawings, hash 66065ab9). Version 2 (977db28c) stays on the project with its own drawings; nothing was overwritten.\n\nThe request was understood by Groq (openai/gpt-oss-120b), 11666 ms.",
+        "at": 1796927813610,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 11666,
+        "interpretedBy": "model",
+        "action": "revise"
+      },
+      {
+        "role": "user",
+        "text": "Reduce the gel thickness to 4 mm so the extra nodes do not break the mass budget.",
+        "at": 1796927824654,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Gel thickness 5 → 6 mm.\n\nmore gel is more mass and more cushioning.\n\nThe vest is now 1872.5 g with 52.7 % open area and 20.6 h of light.\n\nThe new version fails 1 check(s): The vest stays light enough to wear for an evening — Total mass 1872.5 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.\n\nI drew Side elevation, Layer breakdown from the new numbers (2 drawings, hash b8f5864c). Version 3 (e0bf61bd) stays on the project with its own drawings; nothing was overwritten.\n\noffline answered in 21132 ms, but its reply named no change I could carry out. I read the request from its own words, and the drawings above come from that reading.",
+        "at": 1796927876383,
+        "provider": "offline",
+        "model": "offline",
+        "latencyMs": 21132,
+        "interpretedBy": "reading",
+        "action": "revise"
+      },
+      {
+        "role": "user",
+        "text": "Reduce the gel thickness to 4 mm.",
+        "at": 1796928256296,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Gel thickness 6 → 4 mm.\n\nmore gel is more mass and more cushioning.\n\nThe vest is now 1403.6 g with 52.7 % open area and 20.6 h of light.\n\nNo check fails on v5.\n\nI drew Side elevation, Layer breakdown from the new numbers (2 drawings, hash bccdd67a). Version 4 (fc8843dc) stays on the project with its own drawings; nothing was overwritten.\n\nThe request was understood by OpenRouter (nvidia/nemotron-3-ultra-550b-a55b:free), 14993 ms.",
+        "at": 1796928271784,
+        "provider": "OpenRouter",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "latencyMs": 14993,
+        "interpretedBy": "model",
+        "action": "revise"
+      }
+    ],
+    "renders": [
+      {
+        "passKey": "flagship-slime-vest-v5",
+        "view": "Layer breakdown",
+        "hash": "24a66dfb",
+        "revision": "f-vest-gel",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-slime-vest-v5",
+        "view": "Side elevation",
+        "hash": "bccdd67a",
+        "revision": "f-vest-gel",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-slime-vest-v4",
+        "view": "Layer breakdown",
+        "hash": "91141596",
+        "revision": "f-vest-gel",
+        "interpretedBy": "reading"
+      },
+      {
+        "passKey": "flagship-slime-vest-v4",
+        "view": "Side elevation",
+        "hash": "b8f5864c",
+        "revision": "f-vest-gel",
+        "interpretedBy": "reading"
+      },
+      {
+        "passKey": "flagship-slime-vest-v3",
+        "view": "Layer breakdown",
+        "hash": "ee427c0f",
+        "revision": "f-vest-nodes",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-slime-vest-v3",
+        "view": "Front elevation",
+        "hash": "66065ab9",
+        "revision": "f-vest-nodes",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-slime-vest-v2",
+        "view": "Rear elevation",
+        "hash": "126f5d56",
+        "revision": "f-vest-length",
+        "interpretedBy": "reading"
+      },
+      {
+        "passKey": "flagship-slime-vest-v2",
+        "view": "Front elevation",
+        "hash": "aef97f06",
+        "revision": "f-vest-length",
+        "interpretedBy": "reading"
+      },
+      {
+        "passKey": "flagship-slime-vest-v1",
+        "view": "State presentations",
+        "hash": "cb84a3e7",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-slime-vest-v1",
+        "view": "Layer breakdown",
+        "hash": "342d8e6b",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-slime-vest-v1",
+        "view": "Core node dock",
+        "hash": "7578b436",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-slime-vest-v1",
+        "view": "Side elevation",
+        "hash": "ec50870b",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-slime-vest-v1",
+        "view": "Rear elevation",
+        "hash": "a424f8a8",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-slime-vest-v1",
+        "view": "Front elevation",
+        "hash": "0a9e6a8c",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      }
+    ]
+  },
+  "EEG Pendant": {
+    "id": "113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+    "specs": [
+      {
+        "id": "eeg-pendant",
+        "version": 5,
+        "title": "LÉLU EEG Sensor Pendant",
+        "reference": "Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark, dry EEG pads on the inner face, a coil bail and a fine chain. The reference image itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Shorten the chain to 400 mm.",
+        "interpretedBy": "model",
+        "params": {
+          "teardropHeightMm": 34,
+          "teardropWidthMm": 28,
+          "shellDepthMm": 14,
+          "wallMm": 1.1,
+          "displayDiaMm": 17,
+          "sensorCount": 4,
+          "sensorPadDiaMm": 3,
+          "sensorSpacingMm": 5,
+          "bailBoreMm": 2.6,
+          "chainLengthMm": 400,
+          "chainWireMm": 1.2,
+          "batteryMah": 90,
+          "ledCount": 6
+        },
+        "quantities": [
+          {
+            "id": "q-teardrop",
+            "label": "Teardrop envelope",
+            "value": 34,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "height 34 × width 28 × depth 14",
+            "note": "read from the reference silhouette"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Copper shell area",
+            "value": 1558.3,
+            "unit": "mm²",
+            "basis": "derived",
+            "formula": "Knud Thomsen spheroid area × 0.78 teardrop factor"
+          },
+          {
+            "id": "q-shell-mass",
+            "label": "Copper shell mass",
+            "value": 15.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1558.3 mm² × 1.1 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-display",
+            "label": "Display diameter",
+            "value": 17,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "round OLED behind a dark cover glass"
+          },
+          {
+            "id": "q-bezel",
+            "label": "Bezel around the display",
+            "value": 5.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(width 28 − display 17) / 2"
+          },
+          {
+            "id": "q-sensor-span",
+            "label": "Sensor field across",
+            "value": 18,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(4 − 1) × 5 + 3"
+          },
+          {
+            "id": "q-contact-area",
+            "label": "Skin contact area",
+            "value": 0.28,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "4 × π(3/2)²"
+          },
+          {
+            "id": "q-chain",
+            "label": "Chain length",
+            "value": 400,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen so the piece sits at the sternum"
+          },
+          {
+            "id": "q-chain-mass",
+            "label": "Chain mass",
+            "value": 4.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "π(1.2/2)² × 400 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-bail-bore",
+            "label": "Bail bore",
+            "value": 2.6,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "coil inner diameter"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 90,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "3.7 V pouch behind the display"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 33.4,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 8 + front end 6 + display 12 + LEDs + housekeeping 2"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 10,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "333 mWh / 33.4 mW"
+          },
+          {
+            "id": "q-cavity",
+            "label": "Cavity volume",
+            "value": 5.32,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55"
+          },
+          {
+            "id": "q-packed",
+            "label": "Packed electronics volume",
+            "value": 4.06,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "display stack + board + cell, each with its own clearance"
+          },
+          {
+            "id": "q-mass",
+            "label": "Total mass",
+            "value": 24.8,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + display + chain + cell + board + pads"
+          },
+          {
+            "id": "q-wall",
+            "label": "Enclosure wall",
+            "value": 1.1,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "drawn copper wall either side of the cavity"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-wall-land",
+            "claim": "The recess leaves a wall that can hold a thread and a gasket land",
+            "status": "pass",
+            "detail": "Wall 1.1 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.",
+            "blocks": true
+          },
+          {
+            "id": "ch-bail-bore",
+            "claim": "The bail bore passes the chain without trapping it",
+            "status": "pass",
+            "detail": "Bore 2.6 mm against a 1.2 mm chain wire: 2.2 × the wire, and 2 × is the minimum for free movement.",
+            "blocks": true
+          },
+          {
+            "id": "ch-sensor-field",
+            "claim": "The sensor field fits the inner face",
+            "status": "pass",
+            "detail": "Field 18 mm across 4 pads at 5 mm pitch; the inner face is 23.8 mm wide.",
+            "blocks": true
+          },
+          {
+            "id": "ch-display-fit",
+            "claim": "The display fits with a bezel on each side",
+            "status": "pass",
+            "detail": "Display 17 mm + 2 × wall 1.1 + 3 mm bezel = 22.2 mm against 28 mm width.",
+            "blocks": true
+          },
+          {
+            "id": "ch-cavity",
+            "claim": "The cavity holds the board, the cell and the display stack",
+            "status": "pass",
+            "detail": "Cavity 5.32 cm³ against a packed stack of 4.06 cm³.",
+            "blocks": true
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the display, the radio and the sensor for a working day",
+            "status": "pass",
+            "detail": "Runtime 10 h at 33.4 mW average load from 333 mWh.",
+            "blocks": false
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The pendant stays wearable on a fine chain",
+            "status": "pass",
+            "detail": "Total mass 24.8 g; above 25 g a 1.2 mm chain digs into the neck over a day.",
+            "blocks": false
+          }
+        ],
+        "components": [
+          {
+            "id": "c-shell",
+            "name": "Copper teardrop shell",
+            "role": "Enclosure, front face and display bezel",
+            "material": "C110 copper, 1.1 mm, planished then lacquered",
+            "size": "34 × 22 × 9.2 mm"
+          },
+          {
+            "id": "c-display",
+            "name": "Dark display stack",
+            "role": "Shows the illuminated LÉLU mark and state",
+            "material": "1.4 mm cover glass over a 17 mm round OLED",
+            "size": "Ø 17 mm"
+          },
+          {
+            "id": "c-mark",
+            "name": "Illuminated mark",
+            "role": "Blue edge-lit LÉLU symbol in the cover glass",
+            "material": "Laser-etched light guide, 4 LEDs",
+            "size": "12 mm glyph"
+          },
+          {
+            "id": "c-afe",
+            "name": "EEG front end",
+            "role": "Four dry-contact channels, filtered and digitised",
+            "material": "ADS1299-class AFE on a 16 × 22 mm board",
+            "size": "16 × 22 × 3.2 mm"
+          },
+          {
+            "id": "c-mcu",
+            "name": "Microcontroller and radio",
+            "role": "Sampling, BLE link, display and LED control",
+            "material": "nRF52-class SoC",
+            "size": "6 × 6 mm"
+          },
+          {
+            "id": "c-pads",
+            "name": "Dry sensor pads",
+            "role": "Skin contact through the back plate",
+            "material": "Gold-plated copper, spring-loaded",
+            "size": "Ø 3 mm × 4"
+          },
+          {
+            "id": "c-battery",
+            "name": "Pouch cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 90 mAh",
+            "size": "24 × 18 × 3.2 mm"
+          },
+          {
+            "id": "c-bail",
+            "name": "Precision bail",
+            "role": "Pendant attachment",
+            "material": "Copper coil, 1.1 mm wire",
+            "size": "Ø 2.6 mm bore"
+          },
+          {
+            "id": "c-chain",
+            "name": "Cable chain",
+            "role": "Wearing",
+            "material": "Copper, 1.2 mm cable links",
+            "size": "550 mm"
+          },
+          {
+            "id": "c-gasket",
+            "name": "Gasket and back plate",
+            "role": "Seals the cavity, carries the pads",
+            "material": "Silicone gasket, 0.6 mm; copper back plate",
+            "size": "0.6 mm land"
+          }
+        ],
+        "limitations": [
+          "A dry-contact EEG reading at the sternum is not established; the contact area and spacing are computed, the signal quality is not.",
+          "The thermal path from the display and cell to the skin is not modelled.",
+          "Water resistance is claimed by a gasket land only; no ingress test has been done."
+        ],
+        "createdAt": 1796927440999,
+        "hash": "195d8e1f"
+      },
+      {
+        "id": "eeg-pendant",
+        "version": 4,
+        "title": "LÉLU EEG Sensor Pendant",
+        "reference": "Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark, dry EEG pads on the inner face, a coil bail and a fine chain. The reference image itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Reduce the sensor pitch to 5 mm so the field fits the inner face.",
+        "interpretedBy": "model",
+        "params": {
+          "teardropHeightMm": 34,
+          "teardropWidthMm": 28,
+          "shellDepthMm": 14,
+          "wallMm": 1.1,
+          "displayDiaMm": 17,
+          "sensorCount": 4,
+          "sensorPadDiaMm": 3,
+          "sensorSpacingMm": 5,
+          "bailBoreMm": 2.6,
+          "chainLengthMm": 550,
+          "chainWireMm": 1.2,
+          "batteryMah": 90,
+          "ledCount": 6
+        },
+        "quantities": [
+          {
+            "id": "q-teardrop",
+            "label": "Teardrop envelope",
+            "value": 34,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "height 34 × width 28 × depth 14",
+            "note": "read from the reference silhouette"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Copper shell area",
+            "value": 1558.3,
+            "unit": "mm²",
+            "basis": "derived",
+            "formula": "Knud Thomsen spheroid area × 0.78 teardrop factor"
+          },
+          {
+            "id": "q-shell-mass",
+            "label": "Copper shell mass",
+            "value": 15.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1558.3 mm² × 1.1 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-display",
+            "label": "Display diameter",
+            "value": 17,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "round OLED behind a dark cover glass"
+          },
+          {
+            "id": "q-bezel",
+            "label": "Bezel around the display",
+            "value": 5.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(width 28 − display 17) / 2"
+          },
+          {
+            "id": "q-sensor-span",
+            "label": "Sensor field across",
+            "value": 18,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(4 − 1) × 5 + 3"
+          },
+          {
+            "id": "q-contact-area",
+            "label": "Skin contact area",
+            "value": 0.28,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "4 × π(3/2)²"
+          },
+          {
+            "id": "q-chain",
+            "label": "Chain length",
+            "value": 550,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen so the piece sits at the sternum"
+          },
+          {
+            "id": "q-chain-mass",
+            "label": "Chain mass",
+            "value": 5.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "π(1.2/2)² × 550 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-bail-bore",
+            "label": "Bail bore",
+            "value": 2.6,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "coil inner diameter"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 90,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "3.7 V pouch behind the display"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 33.4,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 8 + front end 6 + display 12 + LEDs + housekeeping 2"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 10,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "333 mWh / 33.4 mW"
+          },
+          {
+            "id": "q-cavity",
+            "label": "Cavity volume",
+            "value": 5.32,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55"
+          },
+          {
+            "id": "q-packed",
+            "label": "Packed electronics volume",
+            "value": 4.06,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "display stack + board + cell, each with its own clearance"
+          },
+          {
+            "id": "q-mass",
+            "label": "Total mass",
+            "value": 26.3,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + display + chain + cell + board + pads"
+          },
+          {
+            "id": "q-wall",
+            "label": "Enclosure wall",
+            "value": 1.1,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "drawn copper wall either side of the cavity"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-wall-land",
+            "claim": "The recess leaves a wall that can hold a thread and a gasket land",
+            "status": "pass",
+            "detail": "Wall 1.1 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.",
+            "blocks": true
+          },
+          {
+            "id": "ch-bail-bore",
+            "claim": "The bail bore passes the chain without trapping it",
+            "status": "pass",
+            "detail": "Bore 2.6 mm against a 1.2 mm chain wire: 2.2 × the wire, and 2 × is the minimum for free movement.",
+            "blocks": true
+          },
+          {
+            "id": "ch-sensor-field",
+            "claim": "The sensor field fits the inner face",
+            "status": "pass",
+            "detail": "Field 18 mm across 4 pads at 5 mm pitch; the inner face is 23.8 mm wide.",
+            "blocks": true
+          },
+          {
+            "id": "ch-display-fit",
+            "claim": "The display fits with a bezel on each side",
+            "status": "pass",
+            "detail": "Display 17 mm + 2 × wall 1.1 + 3 mm bezel = 22.2 mm against 28 mm width.",
+            "blocks": true
+          },
+          {
+            "id": "ch-cavity",
+            "claim": "The cavity holds the board, the cell and the display stack",
+            "status": "pass",
+            "detail": "Cavity 5.32 cm³ against a packed stack of 4.06 cm³.",
+            "blocks": true
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the display, the radio and the sensor for a working day",
+            "status": "pass",
+            "detail": "Runtime 10 h at 33.4 mW average load from 333 mWh.",
+            "blocks": false
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The pendant stays wearable on a fine chain",
+            "status": "fail",
+            "detail": "Total mass 26.3 g; above 25 g a 1.2 mm chain digs into the neck over a day.",
+            "blocks": false
+          }
+        ],
+        "components": [
+          {
+            "id": "c-shell",
+            "name": "Copper teardrop shell",
+            "role": "Enclosure, front face and display bezel",
+            "material": "C110 copper, 1.1 mm, planished then lacquered",
+            "size": "34 × 22 × 9.2 mm"
+          },
+          {
+            "id": "c-display",
+            "name": "Dark display stack",
+            "role": "Shows the illuminated LÉLU mark and state",
+            "material": "1.4 mm cover glass over a 17 mm round OLED",
+            "size": "Ø 17 mm"
+          },
+          {
+            "id": "c-mark",
+            "name": "Illuminated mark",
+            "role": "Blue edge-lit LÉLU symbol in the cover glass",
+            "material": "Laser-etched light guide, 4 LEDs",
+            "size": "12 mm glyph"
+          },
+          {
+            "id": "c-afe",
+            "name": "EEG front end",
+            "role": "Four dry-contact channels, filtered and digitised",
+            "material": "ADS1299-class AFE on a 16 × 22 mm board",
+            "size": "16 × 22 × 3.2 mm"
+          },
+          {
+            "id": "c-mcu",
+            "name": "Microcontroller and radio",
+            "role": "Sampling, BLE link, display and LED control",
+            "material": "nRF52-class SoC",
+            "size": "6 × 6 mm"
+          },
+          {
+            "id": "c-pads",
+            "name": "Dry sensor pads",
+            "role": "Skin contact through the back plate",
+            "material": "Gold-plated copper, spring-loaded",
+            "size": "Ø 3 mm × 4"
+          },
+          {
+            "id": "c-battery",
+            "name": "Pouch cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 90 mAh",
+            "size": "24 × 18 × 3.2 mm"
+          },
+          {
+            "id": "c-bail",
+            "name": "Precision bail",
+            "role": "Pendant attachment",
+            "material": "Copper coil, 1.1 mm wire",
+            "size": "Ø 2.6 mm bore"
+          },
+          {
+            "id": "c-chain",
+            "name": "Cable chain",
+            "role": "Wearing",
+            "material": "Copper, 1.2 mm cable links",
+            "size": "550 mm"
+          },
+          {
+            "id": "c-gasket",
+            "name": "Gasket and back plate",
+            "role": "Seals the cavity, carries the pads",
+            "material": "Silicone gasket, 0.6 mm; copper back plate",
+            "size": "0.6 mm land"
+          }
+        ],
+        "limitations": [
+          "A dry-contact EEG reading at the sternum is not established; the contact area and spacing are computed, the signal quality is not.",
+          "The thermal path from the display and cell to the skin is not modelled.",
+          "Water resistance is claimed by a gasket land only; no ingress test has been done."
+        ],
+        "createdAt": 1796927306359,
+        "hash": "55fb16e9"
+      },
+      {
+        "id": "eeg-pendant",
+        "version": 3,
+        "title": "LÉLU EEG Sensor Pendant",
+        "reference": "Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark, dry EEG pads on the inner face, a coil bail and a fine chain. The reference image itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Open the shell depth to 14 mm.",
+        "interpretedBy": "model",
+        "params": {
+          "teardropHeightMm": 34,
+          "teardropWidthMm": 28,
+          "shellDepthMm": 14,
+          "wallMm": 1.1,
+          "displayDiaMm": 17,
+          "sensorCount": 4,
+          "sensorPadDiaMm": 3,
+          "sensorSpacingMm": 7.5,
+          "bailBoreMm": 2.6,
+          "chainLengthMm": 550,
+          "chainWireMm": 1.2,
+          "batteryMah": 90,
+          "ledCount": 6
+        },
+        "quantities": [
+          {
+            "id": "q-teardrop",
+            "label": "Teardrop envelope",
+            "value": 34,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "height 34 × width 28 × depth 14",
+            "note": "read from the reference silhouette"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Copper shell area",
+            "value": 1558.3,
+            "unit": "mm²",
+            "basis": "derived",
+            "formula": "Knud Thomsen spheroid area × 0.78 teardrop factor"
+          },
+          {
+            "id": "q-shell-mass",
+            "label": "Copper shell mass",
+            "value": 15.4,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1558.3 mm² × 1.1 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-display",
+            "label": "Display diameter",
+            "value": 17,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "round OLED behind a dark cover glass"
+          },
+          {
+            "id": "q-bezel",
+            "label": "Bezel around the display",
+            "value": 5.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(width 28 − display 17) / 2"
+          },
+          {
+            "id": "q-sensor-span",
+            "label": "Sensor field across",
+            "value": 25.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(4 − 1) × 7.5 + 3"
+          },
+          {
+            "id": "q-contact-area",
+            "label": "Skin contact area",
+            "value": 0.28,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "4 × π(3/2)²"
+          },
+          {
+            "id": "q-chain",
+            "label": "Chain length",
+            "value": 550,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen so the piece sits at the sternum"
+          },
+          {
+            "id": "q-chain-mass",
+            "label": "Chain mass",
+            "value": 5.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "π(1.2/2)² × 550 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-bail-bore",
+            "label": "Bail bore",
+            "value": 2.6,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "coil inner diameter"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 90,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "3.7 V pouch behind the display"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 33.4,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 8 + front end 6 + display 12 + LEDs + housekeeping 2"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 10,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "333 mWh / 33.4 mW"
+          },
+          {
+            "id": "q-cavity",
+            "label": "Cavity volume",
+            "value": 5.32,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55"
+          },
+          {
+            "id": "q-packed",
+            "label": "Packed electronics volume",
+            "value": 4.06,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "display stack + board + cell, each with its own clearance"
+          },
+          {
+            "id": "q-mass",
+            "label": "Total mass",
+            "value": 26.3,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + display + chain + cell + board + pads"
+          },
+          {
+            "id": "q-wall",
+            "label": "Enclosure wall",
+            "value": 1.1,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "drawn copper wall either side of the cavity"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-wall-land",
+            "claim": "The recess leaves a wall that can hold a thread and a gasket land",
+            "status": "pass",
+            "detail": "Wall 1.1 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.",
+            "blocks": true
+          },
+          {
+            "id": "ch-bail-bore",
+            "claim": "The bail bore passes the chain without trapping it",
+            "status": "pass",
+            "detail": "Bore 2.6 mm against a 1.2 mm chain wire: 2.2 × the wire, and 2 × is the minimum for free movement.",
+            "blocks": true
+          },
+          {
+            "id": "ch-sensor-field",
+            "claim": "The sensor field fits the inner face",
+            "status": "fail",
+            "detail": "Field 25.5 mm across 4 pads at 7.5 mm pitch; the inner face is 23.8 mm wide.",
+            "blocks": true
+          },
+          {
+            "id": "ch-display-fit",
+            "claim": "The display fits with a bezel on each side",
+            "status": "pass",
+            "detail": "Display 17 mm + 2 × wall 1.1 + 3 mm bezel = 22.2 mm against 28 mm width.",
+            "blocks": true
+          },
+          {
+            "id": "ch-cavity",
+            "claim": "The cavity holds the board, the cell and the display stack",
+            "status": "pass",
+            "detail": "Cavity 5.32 cm³ against a packed stack of 4.06 cm³.",
+            "blocks": true
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the display, the radio and the sensor for a working day",
+            "status": "pass",
+            "detail": "Runtime 10 h at 33.4 mW average load from 333 mWh.",
+            "blocks": false
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The pendant stays wearable on a fine chain",
+            "status": "fail",
+            "detail": "Total mass 26.3 g; above 25 g a 1.2 mm chain digs into the neck over a day.",
+            "blocks": false
+          }
+        ],
+        "components": [
+          {
+            "id": "c-shell",
+            "name": "Copper teardrop shell",
+            "role": "Enclosure, front face and display bezel",
+            "material": "C110 copper, 1.1 mm, planished then lacquered",
+            "size": "34 × 22 × 9.2 mm"
+          },
+          {
+            "id": "c-display",
+            "name": "Dark display stack",
+            "role": "Shows the illuminated LÉLU mark and state",
+            "material": "1.4 mm cover glass over a 17 mm round OLED",
+            "size": "Ø 17 mm"
+          },
+          {
+            "id": "c-mark",
+            "name": "Illuminated mark",
+            "role": "Blue edge-lit LÉLU symbol in the cover glass",
+            "material": "Laser-etched light guide, 4 LEDs",
+            "size": "12 mm glyph"
+          },
+          {
+            "id": "c-afe",
+            "name": "EEG front end",
+            "role": "Four dry-contact channels, filtered and digitised",
+            "material": "ADS1299-class AFE on a 16 × 22 mm board",
+            "size": "16 × 22 × 3.2 mm"
+          },
+          {
+            "id": "c-mcu",
+            "name": "Microcontroller and radio",
+            "role": "Sampling, BLE link, display and LED control",
+            "material": "nRF52-class SoC",
+            "size": "6 × 6 mm"
+          },
+          {
+            "id": "c-pads",
+            "name": "Dry sensor pads",
+            "role": "Skin contact through the back plate",
+            "material": "Gold-plated copper, spring-loaded",
+            "size": "Ø 3 mm × 4"
+          },
+          {
+            "id": "c-battery",
+            "name": "Pouch cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 90 mAh",
+            "size": "24 × 18 × 3.2 mm"
+          },
+          {
+            "id": "c-bail",
+            "name": "Precision bail",
+            "role": "Pendant attachment",
+            "material": "Copper coil, 1.1 mm wire",
+            "size": "Ø 2.6 mm bore"
+          },
+          {
+            "id": "c-chain",
+            "name": "Cable chain",
+            "role": "Wearing",
+            "material": "Copper, 1.2 mm cable links",
+            "size": "550 mm"
+          },
+          {
+            "id": "c-gasket",
+            "name": "Gasket and back plate",
+            "role": "Seals the cavity, carries the pads",
+            "material": "Silicone gasket, 0.6 mm; copper back plate",
+            "size": "0.6 mm land"
+          }
+        ],
+        "limitations": [
+          "A dry-contact EEG reading at the sternum is not established; the contact area and spacing are computed, the signal quality is not.",
+          "The thermal path from the display and cell to the skin is not modelled.",
+          "Water resistance is claimed by a gasket land only; no ingress test has been done."
+        ],
+        "createdAt": 1796927270073,
+        "hash": "85ece51e"
+      },
+      {
+        "id": "eeg-pendant",
+        "version": 2,
+        "title": "LÉLU EEG Sensor Pendant",
+        "reference": "Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark, dry EEG pads on the inner face, a coil bail and a fine chain. The reference image itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "Widen the shell to 28 mm.",
+        "interpretedBy": "model",
+        "params": {
+          "teardropHeightMm": 34,
+          "teardropWidthMm": 28,
+          "shellDepthMm": 9.2,
+          "wallMm": 1.1,
+          "displayDiaMm": 17,
+          "sensorCount": 4,
+          "sensorPadDiaMm": 3,
+          "sensorSpacingMm": 7.5,
+          "bailBoreMm": 2.6,
+          "chainLengthMm": 550,
+          "chainWireMm": 1.2,
+          "batteryMah": 90,
+          "ledCount": 6
+        },
+        "quantities": [
+          {
+            "id": "q-teardrop",
+            "label": "Teardrop envelope",
+            "value": 34,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "height 34 × width 28 × depth 9.2",
+            "note": "read from the reference silhouette"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Copper shell area",
+            "value": 1379.6,
+            "unit": "mm²",
+            "basis": "derived",
+            "formula": "Knud Thomsen spheroid area × 0.78 teardrop factor"
+          },
+          {
+            "id": "q-shell-mass",
+            "label": "Copper shell mass",
+            "value": 13.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1379.6 mm² × 1.1 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-display",
+            "label": "Display diameter",
+            "value": 17,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "round OLED behind a dark cover glass"
+          },
+          {
+            "id": "q-bezel",
+            "label": "Bezel around the display",
+            "value": 5.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(width 28 − display 17) / 2"
+          },
+          {
+            "id": "q-sensor-span",
+            "label": "Sensor field across",
+            "value": 25.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(4 − 1) × 7.5 + 3"
+          },
+          {
+            "id": "q-contact-area",
+            "label": "Skin contact area",
+            "value": 0.28,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "4 × π(3/2)²"
+          },
+          {
+            "id": "q-chain",
+            "label": "Chain length",
+            "value": 550,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen so the piece sits at the sternum"
+          },
+          {
+            "id": "q-chain-mass",
+            "label": "Chain mass",
+            "value": 5.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "π(1.2/2)² × 550 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-bail-bore",
+            "label": "Bail bore",
+            "value": 2.6,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "coil inner diameter"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 90,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "3.7 V pouch behind the display"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 33.4,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 8 + front end 6 + display 12 + LEDs + housekeeping 2"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 10,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "333 mWh / 33.4 mW"
+          },
+          {
+            "id": "q-cavity",
+            "label": "Cavity volume",
+            "value": 3.16,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55"
+          },
+          {
+            "id": "q-packed",
+            "label": "Packed electronics volume",
+            "value": 4.06,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "display stack + board + cell, each with its own clearance"
+          },
+          {
+            "id": "q-mass",
+            "label": "Total mass",
+            "value": 24.5,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + display + chain + cell + board + pads"
+          },
+          {
+            "id": "q-wall",
+            "label": "Enclosure wall",
+            "value": 1.1,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "drawn copper wall either side of the cavity"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-wall-land",
+            "claim": "The recess leaves a wall that can hold a thread and a gasket land",
+            "status": "pass",
+            "detail": "Wall 1.1 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.",
+            "blocks": true
+          },
+          {
+            "id": "ch-bail-bore",
+            "claim": "The bail bore passes the chain without trapping it",
+            "status": "pass",
+            "detail": "Bore 2.6 mm against a 1.2 mm chain wire: 2.2 × the wire, and 2 × is the minimum for free movement.",
+            "blocks": true
+          },
+          {
+            "id": "ch-sensor-field",
+            "claim": "The sensor field fits the inner face",
+            "status": "fail",
+            "detail": "Field 25.5 mm across 4 pads at 7.5 mm pitch; the inner face is 23.8 mm wide.",
+            "blocks": true
+          },
+          {
+            "id": "ch-display-fit",
+            "claim": "The display fits with a bezel on each side",
+            "status": "pass",
+            "detail": "Display 17 mm + 2 × wall 1.1 + 3 mm bezel = 22.2 mm against 28 mm width.",
+            "blocks": true
+          },
+          {
+            "id": "ch-cavity",
+            "claim": "The cavity holds the board, the cell and the display stack",
+            "status": "fail",
+            "detail": "Cavity 3.16 cm³ against a packed stack of 4.06 cm³.",
+            "blocks": true
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the display, the radio and the sensor for a working day",
+            "status": "pass",
+            "detail": "Runtime 10 h at 33.4 mW average load from 333 mWh.",
+            "blocks": false
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The pendant stays wearable on a fine chain",
+            "status": "pass",
+            "detail": "Total mass 24.5 g; above 25 g a 1.2 mm chain digs into the neck over a day.",
+            "blocks": false
+          }
+        ],
+        "components": [
+          {
+            "id": "c-shell",
+            "name": "Copper teardrop shell",
+            "role": "Enclosure, front face and display bezel",
+            "material": "C110 copper, 1.1 mm, planished then lacquered",
+            "size": "34 × 22 × 9.2 mm"
+          },
+          {
+            "id": "c-display",
+            "name": "Dark display stack",
+            "role": "Shows the illuminated LÉLU mark and state",
+            "material": "1.4 mm cover glass over a 17 mm round OLED",
+            "size": "Ø 17 mm"
+          },
+          {
+            "id": "c-mark",
+            "name": "Illuminated mark",
+            "role": "Blue edge-lit LÉLU symbol in the cover glass",
+            "material": "Laser-etched light guide, 4 LEDs",
+            "size": "12 mm glyph"
+          },
+          {
+            "id": "c-afe",
+            "name": "EEG front end",
+            "role": "Four dry-contact channels, filtered and digitised",
+            "material": "ADS1299-class AFE on a 16 × 22 mm board",
+            "size": "16 × 22 × 3.2 mm"
+          },
+          {
+            "id": "c-mcu",
+            "name": "Microcontroller and radio",
+            "role": "Sampling, BLE link, display and LED control",
+            "material": "nRF52-class SoC",
+            "size": "6 × 6 mm"
+          },
+          {
+            "id": "c-pads",
+            "name": "Dry sensor pads",
+            "role": "Skin contact through the back plate",
+            "material": "Gold-plated copper, spring-loaded",
+            "size": "Ø 3 mm × 4"
+          },
+          {
+            "id": "c-battery",
+            "name": "Pouch cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 90 mAh",
+            "size": "24 × 18 × 3.2 mm"
+          },
+          {
+            "id": "c-bail",
+            "name": "Precision bail",
+            "role": "Pendant attachment",
+            "material": "Copper coil, 1.1 mm wire",
+            "size": "Ø 2.6 mm bore"
+          },
+          {
+            "id": "c-chain",
+            "name": "Cable chain",
+            "role": "Wearing",
+            "material": "Copper, 1.2 mm cable links",
+            "size": "550 mm"
+          },
+          {
+            "id": "c-gasket",
+            "name": "Gasket and back plate",
+            "role": "Seals the cavity, carries the pads",
+            "material": "Silicone gasket, 0.6 mm; copper back plate",
+            "size": "0.6 mm land"
+          }
+        ],
+        "limitations": [
+          "A dry-contact EEG reading at the sternum is not established; the contact area and spacing are computed, the signal quality is not.",
+          "The thermal path from the display and cell to the skin is not modelled.",
+          "Water resistance is claimed by a gasket land only; no ingress test has been done."
+        ],
+        "createdAt": 1796927203429,
+        "hash": "2e9b310a"
+      },
+      {
+        "id": "eeg-pendant",
+        "version": 1,
+        "title": "LÉLU EEG Sensor Pendant",
+        "reference": "Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark, dry EEG pads on the inner face, a coil bail and a fine chain. The reference image itself was not present in the workspace: these traits are read from the mission's written description.",
+        "reason": "reference",
+        "interpretedBy": "reference",
+        "params": {
+          "teardropHeightMm": 34,
+          "teardropWidthMm": 22,
+          "shellDepthMm": 9.2,
+          "wallMm": 1.1,
+          "displayDiaMm": 17,
+          "sensorCount": 4,
+          "sensorPadDiaMm": 3,
+          "sensorSpacingMm": 7.5,
+          "bailBoreMm": 2.6,
+          "chainLengthMm": 550,
+          "chainWireMm": 1.2,
+          "batteryMah": 90,
+          "ledCount": 6
+        },
+        "quantities": [
+          {
+            "id": "q-teardrop",
+            "label": "Teardrop envelope",
+            "value": 34,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "height 34 × width 22 × depth 9.2",
+            "note": "read from the reference silhouette"
+          },
+          {
+            "id": "q-shell-area",
+            "label": "Copper shell area",
+            "value": 1124.9,
+            "unit": "mm²",
+            "basis": "derived",
+            "formula": "Knud Thomsen spheroid area × 0.78 teardrop factor"
+          },
+          {
+            "id": "q-shell-mass",
+            "label": "Copper shell mass",
+            "value": 11.1,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "1124.9 mm² × 1.1 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-display",
+            "label": "Display diameter",
+            "value": 17,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "round OLED behind a dark cover glass"
+          },
+          {
+            "id": "q-bezel",
+            "label": "Bezel around the display",
+            "value": 2.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(width 22 − display 17) / 2"
+          },
+          {
+            "id": "q-sensor-span",
+            "label": "Sensor field across",
+            "value": 25.5,
+            "unit": "mm",
+            "basis": "derived",
+            "formula": "(4 − 1) × 7.5 + 3"
+          },
+          {
+            "id": "q-contact-area",
+            "label": "Skin contact area",
+            "value": 0.28,
+            "unit": "cm²",
+            "basis": "derived",
+            "formula": "4 × π(3/2)²"
+          },
+          {
+            "id": "q-chain",
+            "label": "Chain length",
+            "value": 550,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "chosen so the piece sits at the sternum"
+          },
+          {
+            "id": "q-chain-mass",
+            "label": "Chain mass",
+            "value": 5.6,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "π(1.2/2)² × 550 mm × 8.96 g/cm³"
+          },
+          {
+            "id": "q-bail-bore",
+            "label": "Bail bore",
+            "value": 2.6,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "coil inner diameter"
+          },
+          {
+            "id": "q-battery",
+            "label": "Cell capacity",
+            "value": 90,
+            "unit": "mAh",
+            "basis": "assumed",
+            "formula": "3.7 V pouch behind the display"
+          },
+          {
+            "id": "q-load",
+            "label": "Average load",
+            "value": 33.4,
+            "unit": "mW",
+            "basis": "derived",
+            "formula": "MCU 8 + front end 6 + display 12 + LEDs + housekeeping 2"
+          },
+          {
+            "id": "q-runtime",
+            "label": "Runtime",
+            "value": 10,
+            "unit": "h",
+            "basis": "derived",
+            "formula": "333 mWh / 33.4 mW"
+          },
+          {
+            "id": "q-cavity",
+            "label": "Cavity volume",
+            "value": 2.42,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55"
+          },
+          {
+            "id": "q-packed",
+            "label": "Packed electronics volume",
+            "value": 3.52,
+            "unit": "cm³",
+            "basis": "derived",
+            "formula": "display stack + board + cell, each with its own clearance"
+          },
+          {
+            "id": "q-mass",
+            "label": "Total mass",
+            "value": 22,
+            "unit": "g",
+            "basis": "derived",
+            "formula": "shell + display + chain + cell + board + pads"
+          },
+          {
+            "id": "q-wall",
+            "label": "Enclosure wall",
+            "value": 1.1,
+            "unit": "mm",
+            "basis": "assumed",
+            "formula": "drawn copper wall either side of the cavity"
+          }
+        ],
+        "checks": [
+          {
+            "id": "ch-wall-land",
+            "claim": "The recess leaves a wall that can hold a thread and a gasket land",
+            "status": "pass",
+            "detail": "Wall 1.1 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.",
+            "blocks": true
+          },
+          {
+            "id": "ch-bail-bore",
+            "claim": "The bail bore passes the chain without trapping it",
+            "status": "pass",
+            "detail": "Bore 2.6 mm against a 1.2 mm chain wire: 2.2 × the wire, and 2 × is the minimum for free movement.",
+            "blocks": true
+          },
+          {
+            "id": "ch-sensor-field",
+            "claim": "The sensor field fits the inner face",
+            "status": "fail",
+            "detail": "Field 25.5 mm across 4 pads at 7.5 mm pitch; the inner face is 17.8 mm wide.",
+            "blocks": true
+          },
+          {
+            "id": "ch-display-fit",
+            "claim": "The display fits with a bezel on each side",
+            "status": "fail",
+            "detail": "Display 17 mm + 2 × wall 1.1 + 3 mm bezel = 22.2 mm against 22 mm width.",
+            "blocks": true
+          },
+          {
+            "id": "ch-cavity",
+            "claim": "The cavity holds the board, the cell and the display stack",
+            "status": "fail",
+            "detail": "Cavity 2.42 cm³ against a packed stack of 3.52 cm³.",
+            "blocks": true
+          },
+          {
+            "id": "ch-runtime",
+            "claim": "The cell runs the display, the radio and the sensor for a working day",
+            "status": "pass",
+            "detail": "Runtime 10 h at 33.4 mW average load from 333 mWh.",
+            "blocks": false
+          },
+          {
+            "id": "ch-mass",
+            "claim": "The pendant stays wearable on a fine chain",
+            "status": "pass",
+            "detail": "Total mass 22 g; above 25 g a 1.2 mm chain digs into the neck over a day.",
+            "blocks": false
+          }
+        ],
+        "components": [
+          {
+            "id": "c-shell",
+            "name": "Copper teardrop shell",
+            "role": "Enclosure, front face and display bezel",
+            "material": "C110 copper, 1.1 mm, planished then lacquered",
+            "size": "34 × 22 × 9.2 mm"
+          },
+          {
+            "id": "c-display",
+            "name": "Dark display stack",
+            "role": "Shows the illuminated LÉLU mark and state",
+            "material": "1.4 mm cover glass over a 17 mm round OLED",
+            "size": "Ø 17 mm"
+          },
+          {
+            "id": "c-mark",
+            "name": "Illuminated mark",
+            "role": "Blue edge-lit LÉLU symbol in the cover glass",
+            "material": "Laser-etched light guide, 4 LEDs",
+            "size": "12 mm glyph"
+          },
+          {
+            "id": "c-afe",
+            "name": "EEG front end",
+            "role": "Four dry-contact channels, filtered and digitised",
+            "material": "ADS1299-class AFE on a 16 × 22 mm board",
+            "size": "16 × 22 × 3.2 mm"
+          },
+          {
+            "id": "c-mcu",
+            "name": "Microcontroller and radio",
+            "role": "Sampling, BLE link, display and LED control",
+            "material": "nRF52-class SoC",
+            "size": "6 × 6 mm"
+          },
+          {
+            "id": "c-pads",
+            "name": "Dry sensor pads",
+            "role": "Skin contact through the back plate",
+            "material": "Gold-plated copper, spring-loaded",
+            "size": "Ø 3 mm × 4"
+          },
+          {
+            "id": "c-battery",
+            "name": "Pouch cell",
+            "role": "Power",
+            "material": "3.7 V LiPo, 90 mAh",
+            "size": "24 × 18 × 3.2 mm"
+          },
+          {
+            "id": "c-bail",
+            "name": "Precision bail",
+            "role": "Pendant attachment",
+            "material": "Copper coil, 1.1 mm wire",
+            "size": "Ø 2.6 mm bore"
+          },
+          {
+            "id": "c-chain",
+            "name": "Cable chain",
+            "role": "Wearing",
+            "material": "Copper, 1.2 mm cable links",
+            "size": "550 mm"
+          },
+          {
+            "id": "c-gasket",
+            "name": "Gasket and back plate",
+            "role": "Seals the cavity, carries the pads",
+            "material": "Silicone gasket, 0.6 mm; copper back plate",
+            "size": "0.6 mm land"
+          }
+        ],
+        "limitations": [
+          "A dry-contact EEG reading at the sternum is not established; the contact area and spacing are computed, the signal quality is not.",
+          "The thermal path from the display and cell to the skin is not modelled.",
+          "Water resistance is claimed by a gasket land only; no ingress test has been done."
+        ],
+        "createdAt": 1796926876864,
+        "hash": "9844569c"
+      }
+    ],
+    "turns": [
+      {
+        "role": "user",
+        "text": "Widen the shell to 28 mm.",
+        "at": 1796927161153,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Teardrop width 22 → 28 mm.\n\nthe shell widens, so the bezel and the sensor field re-fit.\n\nThe specification is now 2e9b310a: 24.5 g total, 10 h runtime.\n\nThe new version fails 2 check(s): The sensor field fits the inner face — Field 25.5 mm across 4 pads at 7.5 mm pitch; the inner face is 23.8 mm wide. The cavity holds the board, the cell and the display stack — Cavity 3.16 cm³ against a packed stack of 4.06 cm³.\n\nI drew Front elevation, Rear elevation from the new numbers (2 drawings, hash 4f0b5428). Version 1 (9844569c) stays on the project with its own drawings; nothing was overwritten.\n\nThe request was understood by Groq (openai/gpt-oss-120b), 19843 ms.",
+        "at": 1796927203713,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 19843,
+        "interpretedBy": "model",
+        "action": "revise"
+      },
+      {
+        "role": "user",
+        "text": "Open the shell depth to 14 mm.",
+        "at": 1796927241353,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Shell depth 9.2 → 14 mm.\n\nthe cavity gains room for the display stack, the board and the cell.\n\nThe specification is now 85ece51e: 26.3 g total, 10 h runtime.\n\nThe new version fails 2 check(s): The sensor field fits the inner face — Field 25.5 mm across 4 pads at 7.5 mm pitch; the inner face is 23.8 mm wide. The pendant stays wearable on a fine chain — Total mass 26.3 g; above 25 g a 1.2 mm chain digs into the neck over a day.\n\nI drew Side section, Exploded assembly from the new numbers (2 drawings, hash 60b4cd88). Version 2 (2e9b310a) stays on the project with its own drawings; nothing was overwritten.\n\nThe request was understood by Groq (openai/gpt-oss-120b), 9731 ms.",
+        "at": 1796927270386,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 9731,
+        "interpretedBy": "model",
+        "action": "revise"
+      },
+      {
+        "role": "user",
+        "text": "Reduce the sensor pitch to 5 mm so the field fits the inner face.",
+        "at": 1796927290148,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Sensor pitch 7.5 → 5 mm.\n\nthe field spreads or closes.\n\nThe specification is now 55fb16e9: 26.3 g total, 10 h runtime.\n\nThe new version fails 1 check(s): The pendant stays wearable on a fine chain — Total mass 26.3 g; above 25 g a 1.2 mm chain digs into the neck over a day.\n\nI drew Rear elevation from the new numbers (1 drawing, hash 65a774a6). Version 3 (85ece51e) stays on the project with its own drawings; nothing was overwritten.\n\nThe request was understood by Groq (openai/gpt-oss-120b), 16059 ms.",
+        "at": 1796927306683,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 16059,
+        "interpretedBy": "model",
+        "action": "revise"
+      },
+      {
+        "role": "user",
+        "text": "Shorten the chain to 400 mm.",
+        "at": 1796927405522,
+        "provider": null,
+        "model": null,
+        "latencyMs": null,
+        "interpretedBy": null,
+        "action": null
+      },
+      {
+        "role": "lelu",
+        "text": "Chain length 550 → 400 mm.\n\nthe drop changes where the piece sits.\n\nThe specification is now 195d8e1f: 24.8 g total, 10 h runtime.\n\nNo check fails on v5.\n\nI drew Front elevation from the new numbers (1 drawing, hash 78251f29). Version 4 (55fb16e9) stays on the project with its own drawings; nothing was overwritten.\n\nThe request was understood by Groq (openai/gpt-oss-120b), 16534 ms.",
+        "at": 1796927441201,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 16534,
+        "interpretedBy": "model",
+        "action": "revise"
+      }
+    ],
+    "renders": [
+      {
+        "passKey": "flagship-eeg-pendant-v5",
+        "view": "Front elevation",
+        "hash": "78251f29",
+        "revision": "f-pendant-chain",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v4",
+        "view": "Rear elevation",
+        "hash": "65a774a6",
+        "revision": "f-pendant-spacing",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v3",
+        "view": "Exploded assembly",
+        "hash": "6632b819",
+        "revision": "f-pendant-depth",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v3",
+        "view": "Side section",
+        "hash": "60b4cd88",
+        "revision": "f-pendant-depth",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v2",
+        "view": "Rear elevation",
+        "hash": "cae29a21",
+        "revision": "f-pendant-width",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v2",
+        "view": "Front elevation",
+        "hash": "4f0b5428",
+        "revision": "f-pendant-width",
+        "interpretedBy": "model"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "EEG contact macro",
+        "hash": "223a22bb",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "Exploded assembly",
+        "hash": "a2955231",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "Side section",
+        "hash": "87fbb2a1",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "Rear elevation",
+        "hash": "122f5742",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      },
+      {
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "Front elevation",
+        "hash": "4900ed2d",
+        "revision": "reference",
+        "interpretedBy": "reference"
+      }
+    ]
+  }
+}

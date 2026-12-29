@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 726" width="1100" height="726" role="img" aria-label="LÉLU Slime Vest — wiring diagram">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="726" fill="#0a0b0d"/>
+  <rect width="1100" height="726" fill="url(#grid)"/>
+  <text x="34" y="48" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="20" letter-spacing="2.2">LÉLU SLIME VEST — WIRING DIAGRAM</text>
+  <text x="34" y="72" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.1">11 blocks, 15 nets, drawn from the package's electrical section.</text>
+  <line x1="34" y1="88" x2="1066" y2="88" stroke="rgba(232,228,220,0.16)"/>
+  <line x1="690" y1="315" x2="170" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="430" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="950" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="170" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="170" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="430" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="430" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="950" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="170" y2="453" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="315" x2="430" y2="453" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="177" x2="430" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="430" y1="177" x2="170" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="430" y1="177" x2="690" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="177" x2="430" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="177" x2="430" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="177" x2="950" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="177" x2="690" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="177" x2="950" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="177" x2="170" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="453" x2="170" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="430" y1="453" x2="170" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="453" x2="170" y2="177" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="453" x2="690" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="170" y1="177" x2="950" y2="315" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <line x1="690" y1="177" x2="170" y2="453" stroke="rgba(125,211,252,0.28)" stroke-width="1.1"/>
+  <rect x="60" y="140" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="72" y="162" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Main micro-controller</text>
+  <text x="72" y="182" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 6.5 mA</text>
+  <text x="72" y="202" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-mcu</text>
+  <rect x="320" y="140" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="332" y="162" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Bio-potential front end</text>
+  <text x="332" y="182" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 3.2 mA</text>
+  <text x="332" y="202" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-afe</text>
+  <rect x="580" y="140" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="592" y="162" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Electrode drive and shield</text>
+  <text x="592" y="182" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 1.4 mA</text>
+  <text x="592" y="202" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-front</text>
+  <rect x="840" y="140" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="852" y="162" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Haptic driver</text>
+  <text x="852" y="182" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 12 mA</text>
+  <text x="852" y="202" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-haptic</text>
+  <rect x="60" y="278" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="72" y="300" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">LED zones</text>
+  <text x="72" y="320" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 18 mA</text>
+  <text x="72" y="340" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-led</text>
+  <rect x="320" y="278" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="332" y="300" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Environment and motion sensors</text>
+  <text x="332" y="320" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 0.9 mA</text>
+  <text x="332" y="340" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-env</text>
+  <rect x="580" y="278" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="592" y="300" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Power management and charger</text>
+  <text x="592" y="320" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V7 · 0.6 mA</text>
+  <text x="592" y="340" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-power</text>
+  <rect x="840" y="278" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="852" y="300" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Local logging</text>
+  <text x="852" y="320" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 3 mA</text>
+  <text x="852" y="340" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-log</text>
+  <rect x="60" y="416" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="72" y="438" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Safety supervisor</text>
+  <text x="72" y="458" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 0.3 mA</text>
+  <text x="72" y="478" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-safety</text>
+  <rect x="320" y="416" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="332" y="438" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Radio link</text>
+  <text x="332" y="458" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 9.5 mA</text>
+  <text x="332" y="478" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-radio</text>
+  <rect x="580" y="416" width="220" height="74" rx="8" fill="rgba(240,185,138,0.06)" stroke="#f0b98a" stroke-width="1.2"/>
+  <text x="592" y="438" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="12.5">Dock contact sense</text>
+  <text x="592" y="458" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">3V0 · 0.5 mA</text>
+  <text x="592" y="478" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">el-v-dock</text>
+  <text x="60" y="560" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">POWER: 2200 mAh @ 3.7 V — LOAD 55.9 mA — RUNTIME 31.5 h</text>
+  <text x="60" y="582" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="11">15 NETS — see section 5 for the signal and failure mode of each</text>
+  <text x="60" y="620" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 7 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="60" y="640" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-10</text>
+  <text x="106" y="640" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Core PCB — 3V0 rail, 6.5 mA</text>
+  <text x="60" y="662" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-06</text>
+  <text x="106" y="662" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Node PCB — 3V0 rail, 3.2 mA</text>
+  <text x="60" y="684" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-15</text>
+  <text x="106" y="684" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Haptic actuator — 3V0 rail, 12 mA</text>
+  <text x="373.3333333333333" y="640" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-16</text>
+  <text x="419.3333333333333" y="640" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">LED zone strip — 3V0 rail, 18 mA</text>
+  <text x="373.3333333333333" y="662" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-35</text>
+  <text x="419.3333333333333" y="662" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Protection and monitoring IC — 3V0 rail, 0.3 mA</text>
+  <text x="373.3333333333333" y="684" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-34</text>
+  <text x="419.3333333333333" y="684" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Antenna flex — 3V0 rail, 9.5 mA</text>
+  <text x="686.6666666666666" y="640" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-14</text>
+  <text x="732.6666666666666" y="640" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Pogo pin block — 3V0 rail, 0.5 mA</text>
+  <text x="34" y="704" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

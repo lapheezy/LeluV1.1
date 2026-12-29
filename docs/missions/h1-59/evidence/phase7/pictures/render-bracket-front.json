@@ -1,0 +1,71 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "render",
+    "mesh_png",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "render",
+    "operation": "mesh_png",
+    "tool": {
+      "name": "trimesh+ezdxf+numpy rasteriser",
+      "version": "trimesh 5.2.5, opencv 5.1.0, ezdxf 1.4.5"
+    },
+    "elapsed_ms": 46.77,
+    "result": {
+      "source": {
+        "path": ".lelu-engineering/projects/h1-59-phase7-bracket/exports/bracket.stl",
+        "bytes": 51684,
+        "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+      },
+      "view": {
+        "axis": "front",
+        "azimuth_deg": null,
+        "elevation_deg": null,
+        "up_axis": "z",
+        "title": "PHASE 7 - BOLTED MOUNTING BRACKET - FRONT"
+      },
+      "render": {
+        "width_px": 572,
+        "height_px": 156,
+        "mm_per_px": 0.25,
+        "painted_pixels": 30720,
+        "triangles": 1032,
+        "viewport_mm": {
+          "width": 143.0,
+          "height": 39.0
+        },
+        "model_size_mm": [
+          120.0,
+          60.0,
+          16.0
+        ]
+      },
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/observations/phase7-bracket-front.png",
+          "bytes": 20487,
+          "sha256": "d69dba86d014205650cab30134d158b51b2b2da0b7cf487ef86fdb3daf97c1dd"
+        }
+      ]
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065551-render-mesh_png-c62326",
+      "verdict": "PASS",
+      "revision": 29,
+      "pictures": [
+        "validation/20261217T065551-render-mesh_png-c62326/output.png"
+      ],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}

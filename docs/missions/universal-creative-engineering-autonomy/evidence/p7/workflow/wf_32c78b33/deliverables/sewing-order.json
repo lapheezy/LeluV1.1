@@ -1,0 +1,18 @@
+{
+  "kind": "p7-vest-sewing-order",
+  "runId": "wf_32c78b33",
+  "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+  "count": 10,
+  "steps": [
+    "Cut gel: front left ×1, front right ×1, back ×1, hem drips ×3. Cut each traced front opening from the gel fronts (opening fragments at centre front join when the fronts are closed). Cut lining: front left/right and back ×1, matching every opening. Cut trim: shoulder straps ×2, neckline trim ×1, armhole trims left/right ×1, side closures ×4. Do not cut the hardware placement template.",
+    "Lay the gel fronts right sides together at centre front; close the centre-front seam with the 10 mm seam allowance, matching the traced opening edges where an opening crosses centre front. Weld or sew the seam and press flat.",
+    "Sew the lining fronts at centre front the same way, leaving the traced openings clear. Lay each lining front to its gel front wrong sides together and baste around the opening edges and outer edges, keeping every opening cut open.",
+    "Attach the shoulder straps to the front shoulder edges (10 mm), notch to notch. Join the back panel to the straps at the back shoulders, then close the side seams of the shell (10 mm) and lining (10 mm).",
+    "Bind the back neckline with the neckline trim (right sides together, 10 mm), turn the trim to the inside and topstitch. Bind each front armhole with its matching armhole trim the same way, matching the armhole notch.",
+    "Sew the 4 side-closure straps: fold each 38.1 mm strap lengthwise, topstitch both long edges, then set a side buckle at each end through the marked buckle holes. Attach two straps to each side of the vest at the side seam notches.",
+    "Sew the 3 hem drips to the lower gel hem, centred on their traced drip positions, welding or sewing 10 mm and blending the seam edge.",
+    "Bind the bagged lining to the shell around the neckline, armholes and side openings; turn through one side opening and close it. Keep all front openings and back panel slots open.",
+    "Hardware: drill the front node holes and the back core-dock hole using the placement template. Fit: 1 × Core dock (polycarbonate shell + pogo dock), Ø 72 mm, 9 × Biofeedback node modules, Ø 34 mm, 4 × Side buckle / side closure, anodised aluminium with magnetic guide, 4 × Haptic actuator, Ø 10 mm linear resonant, 6 × LED state zone, diffused light guide, 1 × Lumbar battery cell, 3.7 V LiPo 1200 mAh. Connect the lumbar battery and conductor ribbon on the back panel.",
+    "Final check: measure the 405 mm chest width across the finished front and back, verify the 100 mm test square on the true-scale sheet, check every seam and opening edge, and clean the gel."
+  ]
+}

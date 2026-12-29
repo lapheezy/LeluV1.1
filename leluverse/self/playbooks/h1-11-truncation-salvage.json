@@ -1,0 +1,36 @@
+{
+  "id": "h1-11-truncation-salvage",
+  "title": "Read the run record before believing an empty edit set",
+  "why": "H1.10 reported 'no files (0 revisions)' for a run whose implementation call had been aborted at its 180 s deadline. The reply was not empty in intent: when the same kind of reply is cut off at the token limit it still contains every edit it finished. Measured on 2026-12-03: 35 complete line edits were recovered from one truncated reply and all 35 applied through the line-addressed applier. Check finishReason and outcome before changing the model, the prompt or the retry count.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "record",
+      "title": "Read the run record, not the session summary",
+      "kind": "note",
+      "why": "The run JSON in .lelu-runtime/<mission>/engineering/runs/ carries replies with prompt, text, finishReason, usage and outcome per call."
+    },
+    {
+      "id": "forms",
+      "title": "Confirm the model can express an edit at all",
+      "kind": "tsx",
+      "script": "scripts/h1-11/bench-mutation.ts",
+      "args": ["--models=qwen2.5-coder:3b"],
+      "why": "Separates 'cannot express an edit' from 'the edit was lost', with a real file and a syntax check."
+    },
+    {
+      "id": "cycle",
+      "title": "Run the cycle and read implement's failure kind",
+      "kind": "tsx",
+      "script": "scripts/h1-11/session.ts",
+      "args": ["--stage=implement"],
+      "why": "no-edits / truncated / malformed / rejected are different problems; the session now reports which."
+    },
+    {
+      "id": "replay",
+      "title": "Apply a truncated reply's salvaged edits before re-generating",
+      "kind": "note",
+      "why": "salvageEditObjects() keeps every complete edit object in a cut-off reply; replaying them costs no inference."
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"ok":true,"count":3,"entries":[{"type":"route","to":"/","ts":"2026-12-21T20:21:53.491Z","ms":0,"vw":1280,"vh":633,"dpr":1},{"type":"tap","label":"Chat controls","route":"/","ts":"2026-12-21T20:22:23.347Z","vw":1280,"vh":633,"dpr":1},{"type":"tap","label":"Chat workspace","route":"/","ts":"2026-12-21T20:22:34.866Z","vw":1280,"vh":633,"dpr":1}]}

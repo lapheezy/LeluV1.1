@@ -1,0 +1,26 @@
+P6 export hash verification (2026-12-16)
+69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af  docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-d58.stl
+840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829  docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-d58.glb
+9124e19191a6868c4e16cc2b3e9216023961d214796c5e6bd0aa6b7db5b12c44  docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-d58.step
+0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65  docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-pattern-true-scale.dxf
+fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e  docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-pattern-true-scale.svg
+6534a7a462fe5bf9d52aca47ea71700d5a8272a1ca716acc9f40e4f9dcf7a232  docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-pattern-true-scale.pdf
+840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829  leluverse/assets/characters/asre_imports/meshes/v001_asre_import/model.glb
+69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af  docs/missions/h1-59/evidence/step8d58/vest-body-d58.stl
+--- sizes ---
+docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-d58.stl 17362384
+docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-d58.glb 6250508
+docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-d58.step 56458129
+docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-pattern-true-scale.dxf 323180
+docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-pattern-true-scale.svg 62226
+docs/missions/universal-creative-engineering-autonomy/evidence/p6/vest-pattern-true-scale.pdf 24472
+--- views manifest ---
+front 1050x1278 5da519015de5 match=true
+back 1050x1278 79e7d311bc26 match=true
+left 591x1278 bea53156fc4c match=true
+right 591x1278 ad9202c899af match=true
+top 1050x591 ea742276a596 match=true
+bottom 1050x591 7da2650e0ea8 match=true
+three-quarter-front 933x1293 6d2e072e506c match=true
+three-quarter-back 959x1363 919678d33720 match=true
+allMatch=true

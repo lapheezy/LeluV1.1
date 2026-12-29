@@ -25,7 +25,9 @@ import AgentEventBus, { type AgentEvent } from "../agent/AgentEvents";
 import AvatarCommandBus, { type AvatarCommandKind } from "../avatar/AvatarCommandBus";
 import UIStateStore from "../cognition/UIStateStore";
 import SelfModel from "../cognition/SelfModel";
+import { missingKeyNotice } from "../model/BrokerTransport";
 import ImprovementQueue from "../selfdev/ImprovementQueue";
+import { mapAwarenessText } from "../selfdev/NeuralMapSteward";
 import KvStore from "../storage/KvStore";
 import { ownerForTask } from "../multichat/TurnOwnership";
 import { backgroundInterval, type BackgroundTimer } from "../runtime/BackgroundTimer";
@@ -746,6 +748,13 @@ class ExecutiveRuntimeImpl {
     } catch {
       // best-effort; queue may not be initialized yet
     }
+    // What the person is looking at in the Neural Map, and her last development cycle (WP14).
+    try {
+      const map = mapAwarenessText();
+      if (map) lines.push(map);
+    } catch {
+      // best-effort
+    }
     lines.push(
       "RULES: Report only VERIFIED actions as done. If telemetry contradicts what you intended, say so plainly.",
     );
@@ -865,6 +874,7 @@ class ExecutiveRuntimeImpl {
       );
     } else if (readyCount === 0) {
       parts.push(
+        missingKeyNotice() ??
         "My AI provider chain is in fallback right now — every configured provider is retrying after failures, so I'm running on local memory and tools until one recovers. That's an API outage, not a disconnection from you.",
       );
     }

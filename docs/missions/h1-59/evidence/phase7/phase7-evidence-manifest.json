@@ -1,0 +1,310 @@
+{
+  "root": "docs/missions/h1-59/evidence/phase7",
+  "file_count": 76,
+  "files": {
+    "checks/phase7-final-check.json": {
+      "bytes": 3799,
+      "sha256": "aabb93ba1a997346b4e72edf1420503fb5e1c000ba8260188d0070e12a860304"
+    },
+    "checks/phase7-own-check.json": {
+      "bytes": 22886,
+      "sha256": "f98d4e628c944511d94758ebd4b47f4b77b43566be47eb832b2eff39b90334e6"
+    },
+    "drawing/bracket.dxf": {
+      "bytes": 42413,
+      "sha256": "d7f6a2ff49e897361cbe85d90014a545f1d8cb9e8479cd99806f8da9ade4fab1"
+    },
+    "drawing/bracket.pdf": {
+      "bytes": 1635,
+      "sha256": "c61a225a2f0839da08bf13768f37b75ff6fea760f3ea8e6b3a56b1f033ab4903"
+    },
+    "drawing/bracket.svg": {
+      "bytes": 1066,
+      "sha256": "dcfa0f200dc99fedec1258027e26d175dfd48c7354e9516b2724012ff02dcede"
+    },
+    "drawing/check-dxf.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "drawing/check-dxf.json": {
+      "bytes": 2096,
+      "sha256": "0550fcb831bd5159627dd75018b3f3ff8d23be606defcd3de3e208d266945936"
+    },
+    "drawing/drawing-input.json": {
+      "bytes": 196,
+      "sha256": "f790e2a439bffb592ed1e4b7678e102c0b4e2c05133b47cb54f41f786d0a4791"
+    },
+    "drawing/drawing.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "drawing/drawing.json": {
+      "bytes": 3351,
+      "sha256": "0261dd345864cf1d09999c57217317577762fea23f2d174721763afe17e260c3"
+    },
+    "drawing/render-pdf.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "drawing/render-pdf.json": {
+      "bytes": 1573,
+      "sha256": "ab0684f96e88b9a0d28ddbc0712dc2a27aa79c35df08c4bf36b4e8d5dcc681d5"
+    },
+    "isolation/bad-project-id.exit.txt": {
+      "bytes": 7,
+      "sha256": "ba874e67f557e4e7dad27a3b7074d7e2a7bd0b389fbe638396563bd0c925e89c"
+    },
+    "isolation/bad-project-id.json": {
+      "bytes": 387,
+      "sha256": "88430d38eab5bac98ba89f5aaa18c3442343f465c3ed04ff1832e4dee88297b9"
+    },
+    "isolation/isolation.json": {
+      "bytes": 1545,
+      "sha256": "fb2ce90b5dbb8467f82d46ada73d2614459d12735682c72d727c6179a1b9990f"
+    },
+    "isolation/path-escape.exit.txt": {
+      "bytes": 7,
+      "sha256": "ba874e67f557e4e7dad27a3b7074d7e2a7bd0b389fbe638396563bd0c925e89c"
+    },
+    "isolation/path-escape.json": {
+      "bytes": 1190,
+      "sha256": "61b7e3c006f76176db1021920593ae9122aa599b20c8daa10fc7283a28f22e3c"
+    },
+    "isolation/project-show.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "isolation/project-show.json": {
+      "bytes": 718,
+      "sha256": "826f7d6d809a2c081e9c40a0c6fe9621413c60460892b1ec160027c71bdf9244"
+    },
+    "isolation/projects-list.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "isolation/projects-list.json": {
+      "bytes": 894,
+      "sha256": "ac2a95d8ab4326c62d76bb3cad321276577f72c9b691162565c2404810a457e5"
+    },
+    "persistence/clean-build.log": {
+      "bytes": 107,
+      "sha256": "9fc2b4bd3a9156ae8601cb0b4884dc5d38ee917099c869fef7be5ee3cce3d0f5"
+    },
+    "persistence/clean-done-manifest.json": {
+      "bytes": 9950,
+      "sha256": "b6e3346d5acb6ed445c1afe402ea9552b96d6c1b67fa75ddf0d11f96771c53ec"
+    },
+    "persistence/clean-done.json": {
+      "bytes": 1557,
+      "sha256": "2a55c01765ebaa86729b9583d00428e01fed31361dfc76e21759732de3822acf"
+    },
+    "persistence/killed-build.log": {
+      "bytes": 73,
+      "sha256": "dc830a6d6ac73328f17da8efd382bc2e4a3315520e28f90c04c8a79644933224"
+    },
+    "persistence/killed-done-manifest.json": {
+      "bytes": 9949,
+      "sha256": "8d56744925ba2abde3f7cd485bf4cf1c739f4e41dd80a3f171875617ad931beb"
+    },
+    "persistence/killed-done.json": {
+      "bytes": 2017,
+      "sha256": "414171550828f20c26ff3e1bee303da1d4fdcdb4a5f6cfa9f0892fc35584e01e"
+    },
+    "persistence/killed-mid-run.json": {
+      "bytes": 453,
+      "sha256": "02421099bcc6fd302bc669aa48d47a608320a0dc6bada38c9e798a495e3b749e"
+    },
+    "persistence/persistence-compare.json": {
+      "bytes": 8800,
+      "sha256": "b499ba5c28793730de76210845ffd5cfaad2712e5724a3e25a2ccc75d00bcf0b"
+    },
+    "persistence/resume-after-kill.json": {
+      "bytes": 978,
+      "sha256": "3161dd7532e30c85461972525a685bbe236c52fc77e88c39107aa7b483121e51"
+    },
+    "persistence/resumed-build.log": {
+      "bytes": 107,
+      "sha256": "9fc2b4bd3a9156ae8601cb0b4884dc5d38ee917099c869fef7be5ee3cce3d0f5"
+    },
+    "pictures/phase7-bracket-drawing-sheet.png": {
+      "bytes": 30418,
+      "sha256": "5483fca52e28f62d210c657a3a9e077c58624a0f805be17abade9a0da1b6279a"
+    },
+    "pictures/phase7-bracket-front.png": {
+      "bytes": 20487,
+      "sha256": "d69dba86d014205650cab30134d158b51b2b2da0b7cf487ef86fdb3daf97c1dd"
+    },
+    "pictures/phase7-bracket-three-quarter.png": {
+      "bytes": 26793,
+      "sha256": "bd8de9f6ded6b7c8d6a91e2e9a6c70b1e7e94f15df45433352cd293917c0e992"
+    },
+    "pictures/phase7-led-schematic.png": {
+      "bytes": 128102,
+      "sha256": "c95b074303569090f35ad9b1ccd4c8fea646cd95d674fb3fca879b00df07129c"
+    },
+    "pictures/render-bracket-front.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "pictures/render-bracket-front.json": {
+      "bytes": 1814,
+      "sha256": "3b65fa3d6421bdd6057950c3669b7c6417e19743f1a46d047828b72eb80b8e20"
+    },
+    "pictures/render-bracket-three-quarter.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "pictures/render-bracket-three-quarter.json": {
+      "bytes": 1829,
+      "sha256": "50e04f313850176cfd9e171ddde74f084a18380c2b4743479b686963d85c12d6"
+    },
+    "product/bad-export-build.json": {
+      "bytes": 594,
+      "sha256": "c8bf3d4aff40ee1dc4799640ccc62ace1c79458ba361abfeacc3442bb00650f9"
+    },
+    "product/bracket-bad.stl": {
+      "bytes": 51634,
+      "sha256": "0dc1eaee6181f171d49922d8265d1353c6dfc54f8ba70d8ad1999d2aee3c796d"
+    },
+    "product/bracket-gated.stl": {
+      "bytes": 51684,
+      "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+    },
+    "product/bracket.step": {
+      "bytes": 35376,
+      "sha256": "2becf9cdce6eac430a89aac46844b02864b61a1229d425163c7bfb64c39632c2"
+    },
+    "product/bracket.stl": {
+      "bytes": 51684,
+      "sha256": "5b13c5bc3a9fce6203f7f487beeb31ffb8eaba16e3d4dfb20c895bdf5d855a26"
+    },
+    "product/cad-input.json": {
+      "bytes": 117,
+      "sha256": "707bf4a5d304b461cbc3ad07627cf6575c123c4e57c507680fba687dd7f372a9"
+    },
+    "product/cad-make-part.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "product/cad-make-part.json": {
+      "bytes": 3842,
+      "sha256": "6e9e48cbd7fc5a65f4b1cbcfa0fede0e39a104cba7ba732448ba0d711994944f"
+    },
+    "product/cad-measure-step.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "product/cad-measure-step.json": {
+      "bytes": 2637,
+      "sha256": "b24e47d558baecb99827d39f7f802fe8503ad30187d665c8da4d24b9f988320d"
+    },
+    "product/gate-pass.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "product/gate-pass.json": {
+      "bytes": 5599,
+      "sha256": "8ff8a4054ad285a17796c2cd85c39966bb0363708409f05ebc4640bff8493b1d"
+    },
+    "product/gate-refuse.exit.txt": {
+      "bytes": 7,
+      "sha256": "ba874e67f557e4e7dad27a3b7074d7e2a7bd0b389fbe638396563bd0c925e89c"
+    },
+    "product/gate-refuse.json": {
+      "bytes": 1265,
+      "sha256": "124a1cdd6d6ab793259417712144d2bd296635399fe10f40272b50989e49997f"
+    },
+    "product/mesh-inspect.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "product/mesh-inspect.json": {
+      "bytes": 1444,
+      "sha256": "02d060ac262964b946c8bf29d8a1ab65b69a1197c2e8746116734b9c56a149f9"
+    },
+    "product/project-create.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "product/project-create.json": {
+      "bytes": 741,
+      "sha256": "845ef329d3787d5287c470025bd24890ffa1f2071ce678886e200c2c7d28812f"
+    },
+    "product/project-meta.json": {
+      "bytes": 277,
+      "sha256": "d1d78040370cae95e2fd91077594da33ea02000a63e0ba31817fcc1d08a6c3d9"
+    },
+    "reuse/critical-evidence-before.json": {
+      "bytes": 536,
+      "sha256": "7a07cc771a77ced8160b69735f1476db341352fc5341d2a12a18cfb0e890622c"
+    },
+    "reuse/cross-project-reuse.json": {
+      "bytes": 20396,
+      "sha256": "b32bbb799a906add49e8052dd54a44a39ef16609fd7ec1779f8b5746e03f506b"
+    },
+    "reuse/history-bracket.jsonl": {
+      "bytes": 11764,
+      "sha256": "d23d7069a607109348feefe1938d01616968c63fa67abe38661854612e471ea7"
+    },
+    "reuse/probe-call.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "reuse/probe-call.json": {
+      "bytes": 1459,
+      "sha256": "382a4234e81ae490a540793c6d89dcc8da589a69a9f14e2e89efe9c79a389ea1"
+    },
+    "reuse/registry-after.json": {
+      "bytes": 19807,
+      "sha256": "461ded9536ada94672771022e9a1897c614b0ae99218ce22a108f8ff277918e1"
+    },
+    "reuse/registry-probe.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reuse/registry-probe.stdout": {
+      "bytes": 176,
+      "sha256": "76f88122a4d69360ba9abc9a073b5e30f51c81dc9ebdcd65106b8cd0cb7a2f75"
+    },
+    "reuse/vest-hash-after.json": {
+      "bytes": 120929,
+      "sha256": "c72d45e7e0a9eb8eeb22ca9efd31f036be4241855a326aaade3d049f750cb000"
+    },
+    "reuse/vest-hash-before.json": {
+      "bytes": 120886,
+      "sha256": "73f4e2cfa765beed1f143b249a984361b7818163cfeb2a5fb172f68054a1e112"
+    },
+    "reuse/vest-untouched.json": {
+      "bytes": 1553,
+      "sha256": "870464ec5df59f451b423b0ecb487dc56485174720b59571327b763f02fb1ed3"
+    },
+    "schematic/led-indicator-netlist.json": {
+      "bytes": 2047,
+      "sha256": "98d0aeb173f20a93ce4f62dded1b9f9611fde09df166e33e25f982ece0193e12"
+    },
+    "schematic/led-indicator.svg": {
+      "bytes": 9742,
+      "sha256": "002de1fc861949b6c60ccb631244663198e20780fb383411199f74985d49cb3d"
+    },
+    "schematic/render-svg.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "schematic/render-svg.json": {
+      "bytes": 1549,
+      "sha256": "8ec9911e0d5450fbedd3fc8a21d3e3393bd88712dc01fa14d568a5f6b2459cea"
+    },
+    "schematic/schematic-input.json": {
+      "bytes": 1780,
+      "sha256": "01cf55e1627671195b21113c9353248462a5b1c63dab58ccbb6adf74445933a2"
+    },
+    "schematic/schematic.exit.txt": {
+      "bytes": 7,
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    },
+    "schematic/schematic.json": {
+      "bytes": 5658,
+      "sha256": "fc9e8bd8cd99efd23d8caf6981d077dd09390afc978d616979ad7dd8f99f3c50"
+    }
+  }
+}

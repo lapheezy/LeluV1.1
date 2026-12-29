@@ -1,0 +1,162 @@
+{
+  "live": {
+    "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+    "conversations": [
+      {
+        "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+        "title": "Bakery logo proof",
+        "messages": [],
+        "continuationIds": []
+      },
+      {
+        "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "title": "Greenhouse calibration",
+        "messages": [
+          {
+            "id": "u-1797104426493",
+            "role": "user",
+            "provider": null,
+            "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+          },
+          {
+            "id": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+            "role": "assistant",
+            "provider": "project",
+            "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?"
+          }
+        ],
+        "continuationIds": [
+          "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493"
+        ]
+      },
+      {
+        "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+        "title": "Engineering",
+        "messages": [
+          {
+            "id": "dd2bff94-243a-4a31-8c83-044c1c4883e4",
+            "role": "assistant",
+            "provider": null,
+            "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper."
+          },
+          {
+            "id": "81f76384-d323-4a35-8cab-6b29871ec0cd",
+            "role": "assistant",
+            "provider": null,
+            "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper."
+          },
+          {
+            "id": "d59db311-d8eb-4779-bc9b-44a4b71fca1c",
+            "role": "assistant",
+            "provider": null,
+            "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper."
+          }
+        ],
+        "continuationIds": []
+      }
+    ]
+  },
+  "raw": {
+    "key": "lelu.persistence.multichat.workspace.v1",
+    "present": true,
+    "envelopeKeys": [
+      "checksum",
+      "payload",
+      "revision",
+      "schema",
+      "version",
+      "writtenAt"
+    ],
+    "revision": 8,
+    "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+    "conversations": [
+      {
+        "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+        "title": "Bakery logo proof",
+        "messages": [],
+        "continuationIds": []
+      },
+      {
+        "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "title": "Greenhouse calibration",
+        "messages": [
+          {
+            "id": "u-1797104426493",
+            "role": "user",
+            "provider": null,
+            "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+          },
+          {
+            "id": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+            "role": "assistant",
+            "provider": "project",
+            "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?"
+          }
+        ],
+        "continuationIds": [
+          "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493"
+        ]
+      },
+      {
+        "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+        "title": "Engineering",
+        "messages": [
+          {
+            "id": "dd2bff94-243a-4a31-8c83-044c1c4883e4",
+            "role": "assistant",
+            "provider": null,
+            "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper."
+          },
+          {
+            "id": "81f76384-d323-4a35-8cab-6b29871ec0cd",
+            "role": "assistant",
+            "provider": null,
+            "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper."
+          },
+          {
+            "id": "d59db311-d8eb-4779-bc9b-44a4b71fca1c",
+            "role": "assistant",
+            "provider": null,
+            "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper."
+          }
+        ],
+        "continuationIds": []
+      }
+    ]
+  },
+  "journal": {
+    "present": true,
+    "entries": 0
+  },
+  "ledger": {
+    "keys": [
+      "version",
+      "items",
+      "active",
+      "dismissed"
+    ]
+  },
+  "evidence": [
+    {
+      "purpose": "opening",
+      "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "provider": "OpenRouter",
+      "ok": true,
+      "at": 1797104433911
+    },
+    {
+      "purpose": "continuation",
+      "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "provider": "project",
+      "ok": true,
+      "at": 1797104450694
+    },
+    {
+      "purpose": "opening",
+      "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "provider": "OpenRouter",
+      "ok": true,
+      "at": 1797104488283
+    }
+  ]
+}

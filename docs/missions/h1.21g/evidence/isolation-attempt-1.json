@@ -1,0 +1,416 @@
+{
+  "C": {
+    "conversationId": "a1b68ab3-230a-453d-b177-b06ac8a97c55",
+    "classification": {
+      "state": "unfinished",
+      "reason": "3 item(s) are open",
+      "offerable": true,
+      "openItems": [
+        {
+          "id": "mxjfxv4h-a2ifvg",
+          "kind": "objective",
+          "text": "the kitchen inventory",
+          "status": "open",
+          "conversationId": "a1b68ab3-230a-453d-b177-b06ac8a97c55",
+          "createdAt": 1797021058768,
+          "updatedAt": 1797021058769,
+          "deferred": false
+        },
+        {
+          "id": "mxjfxv4h-gq3r63",
+          "kind": "objective",
+          "text": "the recipe index",
+          "status": "open",
+          "conversationId": "a1b68ab3-230a-453d-b177-b06ac8a97c55",
+          "createdAt": 1797021058768,
+          "updatedAt": 1797021058768,
+          "deferred": false
+        },
+        {
+          "id": "mxjfxv4h-0fty6i",
+          "kind": "objective",
+          "text": "the shopping list",
+          "status": "open",
+          "conversationId": "a1b68ab3-230a-453d-b177-b06ac8a97c55",
+          "createdAt": 1797021058768,
+          "updatedAt": 1797021058768,
+          "deferred": false
+        }
+      ],
+      "unansweredQuestion": null
+    },
+    "opening": {
+      "conversationId": "a1b68ab3-230a-453d-b177-b06ac8a97c55",
+      "fingerprint": "a1b68ab3-230a-453d-b177-b06ac8a97c55|1797021077973|5|h121f-cont-a1b68ab3-230a-453d-b177-b06ac8a97c55-h121f-cont-a1b68ab3-230a-453d-b177-b06ac8a97c55-a-mxjfxvrb-6|mxjfxv4h-0fty6i:1797021058768,mxjfxv4h-a2ifvg:1797021058769,mxjfxv4h-gq3r63:1797021058768|none",
+      "text": "Shall we begin cataloguing pantry staples for the kitchen inventory, then move on to the fridge items?",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 712,
+      "state": "unfinished",
+      "reason": "3 item(s) are open",
+      "at": 1797021580232,
+      "problems": []
+    },
+    "transcript": {
+      "id": "a1b68ab3-230a-453d-b177-b06ac8a97c55",
+      "title": "Kitchen move — inventory work",
+      "messages": [
+        {
+          "id": "u-mxjfxv4g-4",
+          "role": "user",
+          "text": "I want to work on three things: the kitchen inventory, the recipe index, and the shopping list.",
+          "provider": null
+        },
+        {
+          "id": "u-mxjfxv4h-5",
+          "role": "user",
+          "text": "Let's work on the kitchen inventory.",
+          "provider": null
+        },
+        {
+          "id": "a-mxjfxvrb-6",
+          "role": "assistant",
+          "text": "First I’ll start gathering the kitchen inventory. Do you already have a list of items to build on?",
+          "provider": "Groq"
+        },
+        {
+          "id": "h121f-cont-a1b68ab3-230a-453d-b177-b06ac8a97c55-a-mxjfxvrb-6",
+          "role": "assistant",
+          "text": "Resuming from asking if you have an existing list. I recommend we jot down every item you see in the kitchen, then group them by category. The trade‑off is speed versus detail—a quick list gets us moving, a thorough one takes longer. I’m assuming you have at least a rough sense of what’s there. Do you want to start with a simple list now?",
+          "provider": "Groq"
+        },
+        {
+          "id": "h121f-cont-a1b68ab3-230a-453d-b177-b06ac8a97c55-h121f-cont-a1b68ab3-230a-453d-b177-b06ac8a97c55-a-mxjfxvrb-6",
+          "role": "assistant",
+          "text": "Resuming from my request for your current inventory list. I’m assuming you have at least some items noted already. Should we start by cataloguing pantry staples like flour, rice, and canned goods, then move on to fridge and freezer items?",
+          "provider": "Groq"
+        }
+      ]
+    }
+  },
+  "isolation": {
+    "conversations": {
+      "greenhouse": {
+        "id": "b6ae68e5-5263-4431-aa70-437918e5d042",
+        "opening": {
+          "conversationId": "b6ae68e5-5263-4431-aa70-437918e5d042",
+          "fingerprint": "b6ae68e5-5263-4431-aa70-437918e5d042|1797021580233|1|u-mxjg91hl-1|mxjg91hm-ls4bgx:1797021580233|none",
+          "text": "I can help recalibrate the greenhouse humidity sensor. How would you like to start?",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 984,
+          "state": "unfinished",
+          "reason": "1 item(s) are open and the last turn was the person's, unanswered",
+          "at": 1797021581231,
+          "problems": []
+        },
+        "continuation": {
+          "ok": false,
+          "conversationId": "b6ae68e5-5263-4431-aa70-437918e5d042",
+          "messageId": null,
+          "text": null,
+          "provider": "project",
+          "model": "knowledge",
+          "latencyMs": 25593,
+          "alreadyPresent": false,
+          "problems": [
+            "claims “camera” failed, but the record never mentions it",
+            "longer than 130 words",
+            "contains /\\[[^\\]]*\\]/"
+          ]
+        },
+        "before": {
+          "id": "b6ae68e5-5263-4431-aa70-437918e5d042",
+          "title": "Greenhouse sensor calibration",
+          "messages": [
+            {
+              "id": "u-mxjg91hl-1",
+              "role": "user",
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high.",
+              "provider": null
+            }
+          ]
+        }
+      },
+      "bakery": {
+        "id": "fb942eaa-8333-4579-9078-36a7f3f0ee57",
+        "opening": {
+          "conversationId": "fb942eaa-8333-4579-9078-36a7f3f0ee57",
+          "fingerprint": "fb942eaa-8333-4579-9078-36a7f3f0ee57|1797021580235|1|u-mxjg91hn-2|mxjg91hn-p4wf8r:1797021580235|none",
+          "text": "Shall I send the bakery logo proof to the printer in the new serif typeface now?",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 763,
+          "state": "unfinished",
+          "reason": "1 item(s) are open and the last turn was the person's, unanswered",
+          "at": 1797021582005,
+          "problems": []
+        },
+        "continuation": {
+          "ok": true,
+          "conversationId": "fb942eaa-8333-4579-9078-36a7f3f0ee57",
+          "messageId": "h121f-cont-fb942eaa-8333-4579-9078-36a7f3f0ee57-u-mxjg91hn-2",
+          "text": "Resuming from the bakery logo proof objective — I need the final logo file in the new serif typeface and the printer's spec sheet (bleed, color profile, file format). Do you have both ready, or should I pull the latest version from the design folder first?",
+          "provider": "OpenRouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "latencyMs": 6388,
+          "alreadyPresent": false,
+          "problems": []
+        },
+        "before": {
+          "id": "fb942eaa-8333-4579-9078-36a7f3f0ee57",
+          "title": "Bakery logo proof",
+          "messages": [
+            {
+              "id": "u-mxjg91hn-2",
+              "role": "user",
+              "text": "We still need to send the bakery logo proof to the printer, in the new serif typeface.",
+              "provider": null
+            },
+            {
+              "id": "h121f-cont-fb942eaa-8333-4579-9078-36a7f3f0ee57-u-mxjg91hn-2",
+              "role": "assistant",
+              "text": "Resuming from the bakery logo proof objective — I need the final logo file in the new serif typeface and the printer's spec sheet (bleed, color profile, file format). Do you have both ready, or should I pull the latest version from the design folder first?",
+              "provider": "OpenRouter"
+            }
+          ]
+        }
+      }
+    },
+    "checks": [
+      {
+        "id": "C-opening-retry",
+        "expectation": "with the same record, her model composes an opening for the kitchen project",
+        "observed": {
+          "text": "Shall we begin cataloguing pantry staples for the kitchen inventory, then move on to the fridge items?",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "problems": []
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-ledger",
+        "expectation": "open work stays with the conversation that recorded it",
+        "observed": {
+          "greenhouse": [
+            "recalibrate the greenhouse humidity sensor; it reads twelve percent too high"
+          ],
+          "bakery": [
+            "send the bakery logo proof to the printer, in the new serif typeface"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-messages",
+        "expectation": "no message, question or project detail crosses conversations",
+        "observed": {
+          "bakeryWordsInGreen": [],
+          "greenWordsInBakery": []
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-openings",
+        "expectation": "each opening names only its own work",
+        "observed": {
+          "greenhouse": "I can help recalibrate the greenhouse humidity sensor. How would you like to start?",
+          "bakery": "Shall I send the bakery logo proof to the printer in the new serif typeface now?"
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-continuations",
+        "expectation": "each continuation uses only its own conversation's facts",
+        "observed": {
+          "greenhouse": null,
+          "bakery": "Resuming from the bakery logo proof objective — I need the final logo file in the new serif typeface and the printer's spec sheet (bleed, color profile, file format). Do you have both ready, or should I pull the latest version from the design folder first?"
+        },
+        "pass": false
+      },
+      {
+        "id": "iso2-evidence-tags",
+        "expectation": "every provider call carries the conversation it was made for",
+        "observed": {
+          "greenhousePurposes": [
+            "opening:b6ae68e5-5263-4431-aa70-437918e5d042",
+            "continuation:b6ae68e5-5263-4431-aa70-437918e5d042",
+            "continuation:b6ae68e5-5263-4431-aa70-437918e5d042",
+            "continuation:b6ae68e5-5263-4431-aa70-437918e5d042"
+          ],
+          "bakeryPurposes": [
+            "opening:fb942eaa-8333-4579-9078-36a7f3f0ee57",
+            "continuation:fb942eaa-8333-4579-9078-36a7f3f0ee57"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-message-ids",
+        "expectation": "both conversations have their own message ids and their own provider replies",
+        "observed": {
+          "greenhouse": [
+            "u-mxjg91hl-1"
+          ],
+          "bakery": [
+            "u-mxjg91hn-2",
+            "h121f-cont-fb942eaa-8333-4579-9078-36a7f3f0ee57-u-mxjg91hn-2"
+          ]
+        },
+        "pass": false
+      },
+      {
+        "id": "iso2-reload-ids",
+        "expectation": "after reload both conversations keep exactly the same messages, in order",
+        "observed": {
+          "before": {
+            "greenhouse": [
+              "u-mxjg91hl-1"
+            ],
+            "bakery": [
+              "u-mxjg91hn-2",
+              "h121f-cont-fb942eaa-8333-4579-9078-36a7f3f0ee57-u-mxjg91hn-2"
+            ]
+          },
+          "after": {
+            "greenhouse": [
+              "u-mxjg91hl-1"
+            ],
+            "bakery": [
+              "u-mxjg91hn-2",
+              "h121f-cont-fb942eaa-8333-4579-9078-36a7f3f0ee57-u-mxjg91hn-2"
+            ]
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-reload-content",
+        "expectation": "after reload the text is identical and still separate",
+        "observed": {
+          "greenhouseSame": true,
+          "bakerySame": true,
+          "bakeryWordsInGreen": [],
+          "greenWordsInBakery": []
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-reload-ledger",
+        "expectation": "after reload each conversation still owns only its own open work",
+        "observed": {
+          "greenhouse": [
+            "recalibrate the greenhouse humidity sensor; it reads twelve percent too high"
+          ],
+          "bakery": [
+            "send the bakery logo proof to the printer, in the new serif typeface"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "iso2-reload-active",
+        "expectation": "the active conversation is the same one after reload",
+        "observed": {
+          "before": "b6ae68e5-5263-4431-aa70-437918e5d042",
+          "after": "b6ae68e5-5263-4431-aa70-437918e5d042"
+        },
+        "pass": true
+      },
+      {
+        "id": "repeat-restore-duplicates",
+        "expectation": "a second restore of the same conversation must not append a second reply",
+        "observed": {
+          "firstMessageId": null,
+          "secondMessageId": null,
+          "alreadyPresent": false,
+          "countBefore": 1,
+          "countAfter": 1,
+          "appended": 0,
+          "lastMessage": {
+            "id": "u-mxjg91hl-1",
+            "role": "user",
+            "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+          }
+        },
+        "pass": false
+      }
+    ],
+    "repeatedRestore": {
+      "first": {
+        "ok": false,
+        "conversationId": "b6ae68e5-5263-4431-aa70-437918e5d042",
+        "messageId": null,
+        "text": null,
+        "provider": "project",
+        "model": "knowledge",
+        "latencyMs": 25593,
+        "alreadyPresent": false,
+        "problems": [
+          "claims “camera” failed, but the record never mentions it",
+          "longer than 130 words",
+          "contains /\\[[^\\]]*\\]/"
+        ]
+      },
+      "second": {
+        "ok": false,
+        "conversationId": "b6ae68e5-5263-4431-aa70-437918e5d042",
+        "messageId": null,
+        "text": null,
+        "provider": "project",
+        "model": "knowledge",
+        "latencyMs": 25211,
+        "alreadyPresent": false,
+        "problems": [
+          "claims “camera” failed, but the record never mentions it",
+          "longer than 130 words",
+          "contains /\\[[^\\]]*\\]/"
+        ]
+      },
+      "countBefore": 1,
+      "countAfter": 1,
+      "lastMessage": {
+        "id": "u-mxjg91hl-1",
+        "role": "user",
+        "source": "local",
+        "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high.",
+        "timestamp": 1797021580233
+      },
+      "conversationAfter": {
+        "id": "b6ae68e5-5263-4431-aa70-437918e5d042",
+        "title": "Greenhouse sensor calibration",
+        "messages": [
+          {
+            "id": "u-mxjg91hl-1",
+            "role": "user",
+            "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high.",
+            "provider": null
+          }
+        ]
+      }
+    },
+    "storageKeys": [
+      "lelu.persistence.multichat.workspace.v1",
+      "lelu.persistence.multichat.journal.v1",
+      "lelu.persistence.agents.v1",
+      "lelu.persistence.lelu.agents.seeded.resource-intelligence",
+      "lelu.projects.v1",
+      "lelu.lelu.executive.probe",
+      "lelu.persistence.multichat.journal.v1.previous",
+      "lelu.lelu.improvements.v1",
+      "lelu.lelu.knowledge.v1",
+      "lelu.lelu.capabilities.v1",
+      "lelu.persistence.lelu.thread.objects.v1",
+      "lelu.persistence.multichat.workspace.v1.previous",
+      "lelu.usage.v1",
+      "lelu.usage.rollups.v1",
+      "lelu.identity.voice.v1",
+      "lelu.lelu.conversation.registry.v1",
+      "lelu.persistence.h1.21f.evidence.v1",
+      "lelu.persistence.h1.21f.openings.v1",
+      "lelu.persistence.h1.21e.continuity.v1",
+      "lelu.lelu.toolstats.v1"
+    ]
+  }
+}

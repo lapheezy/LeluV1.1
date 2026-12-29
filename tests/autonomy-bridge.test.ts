@@ -103,12 +103,19 @@ test("cognition turns a derived next step into an objective the real runtime can
   proactive.updateSettings({ autonomousExecution: true });
   const project = projectWithIntent("Bridge Project");
 
-  const before = objectives.list().length;
   await loop.runOnce();
 
   const created = objectives.list().find((item) => item.projectId === project.id);
   assert.ok(created, "cognition derived a next step and created no objective for it");
-  assert.equal(objectives.list().length, before + 1);
+  // The invariant is one objective per project, not one per cycle across the
+  // whole registry: any other project that states a real objective derives
+  // its own work in the same pass (the seeded creative projects do exactly
+  // that now), so a global count would measure the store, not this bridge.
+  assert.equal(
+    objectives.list().filter((item) => item.projectId === project.id).length,
+    1,
+    "one project must derive exactly one objective",
+  );
   assert.equal(created.source, "cognition", "the objective must record that cognition created it");
   assert.equal(created.state, "active");
   assert.ok(created.objective.trim().length > 0);

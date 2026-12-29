@@ -1,0 +1,23 @@
+{
+ "at": "2026-12-06T01:08:55.391Z",
+ "applied": [
+  "tests/development-journal.test.ts"
+ ],
+ "hashes": {
+  "tests/development-journal.test.ts": "2464df49bea0eef78bbcab02951620a34ddd8ef543b269532454f48946544386"
+ },
+ "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxb56qh2-hvc9he",
+ "declaredTarget": "tests/development-journal.test.ts",
+ "targetLanded": true,
+ "typecheck": {
+  "app": true,
+  "node": true,
+  "output": ""
+ },
+ "tests": {
+  "files": [],
+  "ok": false,
+  "output": "No test file was named in her verification or acceptance criterion."
+ },
+ "verified": true
+}

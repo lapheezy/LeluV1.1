@@ -1,0 +1,742 @@
+{
+  "shared_worker_code": [
+    "engineering/capabilities/bench.py:22e644cbcbdb584f9ae84a61db2e7f3a11c02be9263f9cdb8f835bcfd9987d06",
+    "engineering/capabilities/probe.py:67a9dd00135bcdefa71bb53de9907b794e2a961ba174773bd83afe837b7448a5",
+    "engineering/proofs/cut_proof.py:9389b654647ed77677b27d431ace8fa9d5f75b45144bdaf99f62cb2d41c9228d",
+    "engineering/proofs/phase7_build.py:8f820dea66a701db762e26c7247318b1048ac758cd2ee4a361c26304c8c1b4e7",
+    "engineering/proofs/phase7_finalize.py:76ad4724b4afa027edb2445d91a6cbff1efdc7ceb090335e4359939ba8965abc",
+    "engineering/proofs/phase7_main.py:3070b723adfe3fd93a72f5017f9e25786f35dc179480d62005e239e18221a436",
+    "engineering/proofs/phase7_persistence.py:303197acf6112e11afa55c1d7063903cf2eccd8aa17e56ad8e5e616f108ab616",
+    "engineering/runtime/bootstrap.py:822f38a661c68bb0a239330d71f2ebc78c8aaf8247f17cd0b1d9626027028bd5",
+    "engineering/service/cli.py:9d196aff2030ff83cc7700b22ec31114409f04ed81ff79b8b96ba8f7d3f72991",
+    "engineering/service/observe.py:9ca69d660bf38792c87f7859c784649690dd89a74e3b8dda7a4597447797d1c5",
+    "engineering/service/seed_projects.py:bc073b05caa34c5d77cf36f7ce430757e66b497b39cf80c1e800f16ee3e43489",
+    "engineering/service/supervisor.py:c196cab63b1f19aef1f60e60f5d9b57ef4a753149d60f8a6d2508c38897d8c71",
+    "engineering/service/workspace.py:5d29116fa3ba6a5dfcc95786c48019f5840c1b759b5324f7d119dc6c59bd1b3c",
+    "engineering/tests/bench_warm_cad.py:aadcd677773426023638b920f00bdfe613fa281466e43b14b540b96ef84251c7",
+    "engineering/tests/make_artifacts.py:cc48a8519b79088aa6c2c06131dcb23091b05ab0dc0380d02fd42b45cba14e0f",
+    "engineering/tests/test_observe.py:af7a251f5b80a81ddfdf91a0538b8c51871987953b60d2e99d22a9fdf6618f8a",
+    "engineering/tests/test_workers.py:3b31327184cbe5a89f21c84634e57ea5d187ffa94f898befe43623f1095e5d92",
+    "engineering/tests/test_workspace.py:6058392f829a285a5eeea92fca65791a6a012e9fb80c5dd2da1e75bb7b6091ed",
+    "engineering/workers/cad_worker.py:0a9954bfa39fd55732b2a9da9f70c52c45a2c7c18c255274c38a3c53e222d1ef",
+    "engineering/workers/common.py:75ecf17a9db710f26f5e3c7ae641e72914473c2ca5807bcb74b070dd2145fe86",
+    "engineering/workers/draw_worker.py:f7c1843df21a00cea1a2a9cc7fa64f2adc7a1776a5b0811e173854fefcc3b920",
+    "engineering/workers/mesh_worker.py:ffd5b240fe65582c711de6c951cfbf89e6879c0301fe8d882e2f801ed6d01ba0",
+    "engineering/workers/render_worker.py:6b0ad56e030b1122c273d6f7837a38d2fe8dd4389624fcf5f08b4e1b79be388b",
+    "engineering/workers/vision_worker.py:c4fa920dc8f1e6afc31a106f7e2696ada1c74033687fad30c15727b832a85377"
+  ],
+  "shared_venv": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/shared/venv/bin/python",
+  "shared_sysroot_present": true,
+  "registry_sha256": "461ded9536ada94672771022e9a1897c614b0ae99218ce22a108f8ff277918e1",
+  "registry_entries_used": {
+    "build123d": {
+      "worker": "cad",
+      "version": "0.14.0",
+      "license": "Apache-2.0",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "cadquery-ocp-novtk": {
+      "worker": "cad",
+      "version": "8.0.1.1.0",
+      "license": "Apache-2.0",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "trimesh": {
+      "worker": "mesh",
+      "version": "5.2.5",
+      "license": "MIT License",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "manifold3d": {
+      "worker": "mesh",
+      "version": "4.0.0",
+      "license": "Apache Software License",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "ezdxf": {
+      "worker": "draw",
+      "version": "1.4.5",
+      "license": "MIT License",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "svgwrite": {
+      "worker": "draw",
+      "version": "1.4.3",
+      "license": "MIT License",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "reportlab": {
+      "worker": "draw",
+      "version": "5.1.3",
+      "license": "BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc.",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "numpy": {
+      "worker": "mesh",
+      "version": "2.5.5",
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    },
+    "renderer (headless)": {
+      "worker": "render",
+      "version": "5.2.5",
+      "license": "MIT License",
+      "health_status": "ok",
+      "decision": "INTEGRATE"
+    }
+  },
+  "registry_worker_operations": {
+    "cad": [
+      "health",
+      "make_part",
+      "measure_step"
+    ],
+    "mesh": [
+      "boolean",
+      "compare",
+      "components",
+      "defects",
+      "export_gate",
+      "health",
+      "inspect",
+      "ragged_edge",
+      "repair",
+      "revision_diff",
+      "silhouette"
+    ],
+    "vision": [
+      "contour",
+      "difference",
+      "health"
+    ],
+    "draw": [
+      "check_dxf",
+      "drawing",
+      "health",
+      "schematic"
+    ],
+    "render": [
+      "dxf_png",
+      "health",
+      "mesh_png",
+      "pdf_png",
+      "svg_png"
+    ]
+  },
+  "operation_calls": [
+    {
+      "utc": "2026-12-17T06:52:08.887+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "cad",
+      "operation": "make_part",
+      "ok": true,
+      "elapsed_ms": 4782.0,
+      "tool": "build123d",
+      "tools_checked": [
+        "build123d",
+        "cadquery-ocp-novtk"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:15.061+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "cad",
+      "operation": "measure_step",
+      "ok": true,
+      "elapsed_ms": 2416.6,
+      "tool": "build123d",
+      "tools_checked": [
+        "build123d",
+        "cadquery-ocp-novtk"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:20.647+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": true,
+      "elapsed_ms": 1810.0,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:27.215+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "export_gate",
+      "ok": true,
+      "elapsed_ms": 1799.6,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:33.901+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "export_gate",
+      "ok": false,
+      "elapsed_ms": 944.4,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": {
+        "code": "export_refused",
+        "message": "vest export gate refused exports/bracket-bad.stl: watertight false; boundary_edges 3 (need 0); is_volume false",
+        "hint": "the model did not export; fix the listed faults and run the gate again"
+      }
+    },
+    {
+      "utc": "2026-12-17T06:52:40.436+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "drawing",
+      "ok": true,
+      "elapsed_ms": 1413.4,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:42.938+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "check_dxf",
+      "ok": true,
+      "elapsed_ms": 699.9,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:45.794+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "mesh_png",
+      "ok": true,
+      "elapsed_ms": 2414.9,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:47.412+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "mesh_png",
+      "ok": true,
+      "elapsed_ms": 1290.5,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:48.965+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "pdf_png",
+      "ok": true,
+      "elapsed_ms": 1181.4,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:50.015+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "schematic",
+      "ok": true,
+      "elapsed_ms": 670.0,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:53.041+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "svg_png",
+      "ok": true,
+      "elapsed_ms": 1283.8,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:52:55.270+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": true,
+      "elapsed_ms": 1831.2,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:53:00.747+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": false,
+      "elapsed_ms": 919.2,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": {
+        "code": "path_escape",
+        "message": "'../h1-58-vest/exports/vest-assembly-d61.stl' resolves outside project 'h1-59-phase7-bracket'",
+        "hint": "use a path relative to the project root"
+      }
+    },
+    {
+      "utc": "2026-12-17T06:53:30.505+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "cad",
+      "operation": "make_part",
+      "ok": true,
+      "elapsed_ms": 4383.0,
+      "tool": "build123d",
+      "tools_checked": [
+        "build123d",
+        "cadquery-ocp-novtk"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:53:36.564+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "cad",
+      "operation": "measure_step",
+      "ok": true,
+      "elapsed_ms": 2222.6,
+      "tool": "build123d",
+      "tools_checked": [
+        "build123d",
+        "cadquery-ocp-novtk"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:53:41.171+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": true,
+      "elapsed_ms": 884.3,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:53:47.771+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "export_gate",
+      "ok": true,
+      "elapsed_ms": 1777.1,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:53:54.266+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "export_gate",
+      "ok": false,
+      "elapsed_ms": 914.5,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": {
+        "code": "export_refused",
+        "message": "vest export gate refused exports/bracket-bad.stl: watertight false; boundary_edges 3 (need 0); is_volume false",
+        "hint": "the model did not export; fix the listed faults and run the gate again"
+      }
+    },
+    {
+      "utc": "2026-12-17T06:54:00.055+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "drawing",
+      "ok": true,
+      "elapsed_ms": 726.0,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:02.372+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "check_dxf",
+      "ok": true,
+      "elapsed_ms": 717.1,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:03.977+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "mesh_png",
+      "ok": true,
+      "elapsed_ms": 1189.2,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:05.628+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "mesh_png",
+      "ok": true,
+      "elapsed_ms": 1284.1,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:07.174+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "pdf_png",
+      "ok": true,
+      "elapsed_ms": 1173.3,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:08.254+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "schematic",
+      "ok": true,
+      "elapsed_ms": 667.7,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:11.276+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "svg_png",
+      "ok": true,
+      "elapsed_ms": 1351.5,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:13.488+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": true,
+      "elapsed_ms": 1850.7,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:54:19.081+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": false,
+      "elapsed_ms": 864.8,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": {
+        "code": "path_escape",
+        "message": "'../h1-58-vest/exports/vest-assembly-d61.stl' resolves outside project 'h1-59-phase7-bracket'",
+        "hint": "use a path relative to the project root"
+      }
+    },
+    {
+      "utc": "2026-12-17T06:55:17.489+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "cad",
+      "operation": "make_part",
+      "ok": true,
+      "elapsed_ms": 4592.2,
+      "tool": "build123d",
+      "tools_checked": [
+        "build123d",
+        "cadquery-ocp-novtk"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:23.497+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "cad",
+      "operation": "measure_step",
+      "ok": true,
+      "elapsed_ms": 2209.2,
+      "tool": "build123d",
+      "tools_checked": [
+        "build123d",
+        "cadquery-ocp-novtk"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:28.713+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": true,
+      "elapsed_ms": 998.4,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:35.293+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "export_gate",
+      "ok": true,
+      "elapsed_ms": 1853.5,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:42.004+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "export_gate",
+      "ok": false,
+      "elapsed_ms": 925.7,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": {
+        "code": "export_refused",
+        "message": "vest export gate refused exports/bracket-bad.stl: watertight false; boundary_edges 3 (need 0); is_volume false",
+        "hint": "the model did not export; fix the listed faults and run the gate again"
+      }
+    },
+    {
+      "utc": "2026-12-17T06:55:47.622+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "drawing",
+      "ok": true,
+      "elapsed_ms": 719.9,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:50.127+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "check_dxf",
+      "ok": true,
+      "elapsed_ms": 675.4,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:51.754+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "mesh_png",
+      "ok": true,
+      "elapsed_ms": 1233.1,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:53.369+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "mesh_png",
+      "ok": true,
+      "elapsed_ms": 1271.7,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:54.860+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "pdf_png",
+      "ok": true,
+      "elapsed_ms": 1139.8,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:55.975+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "draw",
+      "operation": "schematic",
+      "ok": true,
+      "elapsed_ms": 690.7,
+      "tool": "ezdxf+svgwrite+reportlab",
+      "tools_checked": [
+        "ezdxf",
+        "svgwrite",
+        "reportlab"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:55:59.076+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "render",
+      "operation": "svg_png",
+      "ok": true,
+      "elapsed_ms": 1377.7,
+      "tool": "trimesh+ezdxf+numpy rasteriser",
+      "tools_checked": [
+        "renderer (headless)"
+      ],
+      "error": null
+    },
+    {
+      "utc": "2026-12-17T06:56:01.324+00:00",
+      "project": "h1-59-phase7-bracket",
+      "group": "mesh",
+      "operation": "inspect",
+      "ok": true,
+      "elapsed_ms": 1765.0,
+      "tool": "trimesh+manifold3d",
+      "tools_checked": [
+        "trimesh",
+        "manifold3d",
+        "numpy"
+      ],
+      "error": null
+    }
+  ],
+  "calls_with_registry_check": 41
+}

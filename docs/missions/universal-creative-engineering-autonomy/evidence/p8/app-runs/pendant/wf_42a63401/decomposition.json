@@ -1,0 +1,725 @@
+{
+  "kind": "p8-pendant-decomposition",
+  "runId": "wf_42a63401",
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+  "product": "eeg-pendant",
+  "summary": "Decomposed the pendant job into 11 stages, 34 components and 6 tools.",
+  "plan": {
+    "product": "eeg-pendant",
+    "stages": [
+      "reference-input",
+      "interpretation",
+      "requirements",
+      "decomposition",
+      "design-variations",
+      "component-construction",
+      "3d-modeling",
+      "technical-documentation",
+      "validation",
+      "revision",
+      "delivery"
+    ],
+    "components": [
+      {
+        "ref": "PN-01",
+        "name": "Frame, teardrop",
+        "qty": 1,
+        "material": "C110 copper, 1.1 mm wall, milled from 12 mm plate stock",
+        "purpose": "Carries the inset, the two side parts, the bail eyelet and the back plate; it is the whole structure.",
+        "interfaces": [
+          "Stepped recess for the glass",
+          "Gasket land on the back face",
+          "Brazed eyelet at the shoulder",
+          "Two tapped M1.4 holes on the right wall"
+        ],
+        "dependsOn": [
+          "PN-22",
+          "PN-28"
+        ],
+        "connectsTo": [
+          "PN-02",
+          "PN-16",
+          "PN-17",
+          "PN-24",
+          "PN-18"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-02",
+        "name": "Inset glass",
+        "qty": 1,
+        "material": "Aluminosilicate glass, 0.7 mm",
+        "purpose": "Seals the front, protects the light guide and carries the printed black mask.",
+        "interfaces": [
+          "Bonded into the frame recess with a 0.15 mm adhesive layer",
+          "Optical window over the light guide"
+        ],
+        "dependsOn": [
+          "PN-01",
+          "PN-25"
+        ],
+        "connectsTo": [
+          "PN-03"
+        ],
+        "basis": "inferred"
+      },
+      {
+        "ref": "PN-03",
+        "name": "Light guide",
+        "qty": 1,
+        "material": "Optical PMMA",
+        "purpose": "Turns six point sources into the lit triangle, circle and bar of the emblem.",
+        "interfaces": [
+          "Edge-coupled to the LED array",
+          "Sits in a pocket behind the glass"
+        ],
+        "dependsOn": [
+          "PN-04"
+        ],
+        "connectsTo": [
+          "PN-02",
+          "PN-05"
+        ],
+        "basis": "inferred"
+      },
+      {
+        "ref": "PN-04",
+        "name": "LED array",
+        "qty": 1,
+        "material": "InGaN LED die on polyimide",
+        "purpose": "Lights the emblem: three cyan at the apex side, three violet at the base side.",
+        "interfaces": [
+          "FPC tail soldered to the PCB",
+          "Optical edge coupling into PN-03"
+        ],
+        "dependsOn": [
+          "PN-05"
+        ],
+        "connectsTo": [
+          "PN-03"
+        ],
+        "basis": "inferred"
+      },
+      {
+        "ref": "PN-05",
+        "name": "Main PCB",
+        "qty": 1,
+        "material": "FR4, 1 oz copper",
+        "purpose": "Holds the radio, the front end, the charger and every connection between them.",
+        "interfaces": [
+          "Two M1.2 mounting holes",
+          "FPC connector for the LED array",
+          "Pogo pad array on the back face",
+          "Battery connector"
+        ],
+        "dependsOn": [
+          "PN-06",
+          "PN-07",
+          "PN-10",
+          "PN-13"
+        ],
+        "connectsTo": [
+          "PN-11",
+          "PN-15",
+          "PN-04",
+          "PN-30",
+          "PN-29"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-06",
+        "name": "Radio module",
+        "qty": 1,
+        "material": "nRF52840-class SoC module",
+        "purpose": "Runs the device, samples the front end and sends data over Bluetooth Low Energy.",
+        "interfaces": [
+          "SPI to the AFE",
+          "I2C to the fuel gauge",
+          "2.4 GHz radio"
+        ],
+        "dependsOn": [
+          "PN-05"
+        ],
+        "connectsTo": [
+          "PN-07",
+          "PN-12"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-07",
+        "name": "Biopotential front end",
+        "qty": 1,
+        "material": "Silicon, 0.5 mm pitch",
+        "purpose": "Amplifies microvolt skin signals with the low noise and high input impedance EEG needs.",
+        "interfaces": [
+          "SPI plus DRDY to the radio",
+          "Two differential inputs from the contact pads",
+          "Bias and reference nets"
+        ],
+        "dependsOn": [
+          "PN-05"
+        ],
+        "connectsTo": [
+          "PN-15",
+          "PN-08"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-08",
+        "name": "Reference crystal",
+        "qty": 1,
+        "material": "Quartz, 3225 package",
+        "purpose": "Gives the AFE a stable clock so the sample rate does not drift with temperature.",
+        "interfaces": [
+          "Two pins to the AFE clock input"
+        ],
+        "dependsOn": [],
+        "connectsTo": [
+          "PN-07"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-09",
+        "name": "Passive set",
+        "qty": 1,
+        "material": "Thick-film and ceramic",
+        "purpose": "Decoupling, input filters, ESD parts and the LED ballast resistors.",
+        "interfaces": [
+          "Soldered to the PCB"
+        ],
+        "dependsOn": [],
+        "connectsTo": [
+          "PN-05"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-10",
+        "name": "Low-noise regulator",
+        "qty": 1,
+        "material": "Silicon, SOT-23-5",
+        "purpose": "Makes a quiet 3.0 V rail; the front end cannot work off a switching rail.",
+        "interfaces": [
+          "Battery rail in, 3V0 out, enable from the radio"
+        ],
+        "dependsOn": [
+          "PN-11"
+        ],
+        "connectsTo": [
+          "PN-05",
+          "PN-07"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-11",
+        "name": "Pouch cell",
+        "qty": 1,
+        "material": "LiPo, 3.7 V nominal",
+        "purpose": "Stores about eight hours of run time.",
+        "interfaces": [
+          "JST-SH 1.25 mm connector",
+          "Two welded tabs",
+          "Sits on 0.5 mm foam with a 1 mm air gap to the shell"
+        ],
+        "dependsOn": [
+          "PN-31",
+          "PN-29"
+        ],
+        "connectsTo": [
+          "PN-13",
+          "PN-10"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-12",
+        "name": "Fuel gauge",
+        "qty": 1,
+        "material": "Silicon, 1.5 × 1.5 mm",
+        "purpose": "Reports the state of charge honestly, so the app does not guess.",
+        "interfaces": [
+          "I2C to the radio",
+          "Sense resistor in the battery return"
+        ],
+        "dependsOn": [
+          "PN-11"
+        ],
+        "connectsTo": [
+          "PN-06"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-13",
+        "name": "Charger",
+        "qty": 1,
+        "material": "Silicon, 2 × 2 mm",
+        "purpose": "Charges the cell from USB-C at 100 mA and protects against over-voltage and reverse current.",
+        "interfaces": [
+          "USB VBUS and CC pins",
+          "Battery rail out",
+          "Charge status to the radio"
+        ],
+        "dependsOn": [
+          "PN-14"
+        ],
+        "connectsTo": [
+          "PN-11",
+          "PN-05"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-14",
+        "name": "USB-C receptacle",
+        "qty": 1,
+        "material": "Stainless shell, gold contacts",
+        "purpose": "Charging port, in the right-wall module.",
+        "interfaces": [
+          "Solder tails to a small FPC",
+          "O-ring seal against the module pocket"
+        ],
+        "dependsOn": [
+          "PN-18",
+          "PN-32"
+        ],
+        "connectsTo": [
+          "PN-13"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-15",
+        "name": "Skin contact pads",
+        "qty": 5,
+        "material": "Brass, 0.5 µm gold over 2 µm nickel",
+        "purpose": "Carry the skin potential from the wall pad and the back face into the front end.",
+        "interfaces": [
+          "Press fit: one in the wall pad, four in the back plate",
+          "Spring finger to a five-pad PCB array"
+        ],
+        "dependsOn": [
+          "PN-24",
+          "PN-17"
+        ],
+        "connectsTo": [
+          "PN-05"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-16",
+        "name": "Gasket",
+        "qty": 1,
+        "material": "Platinum-cured silicone",
+        "purpose": "Seals the joint between frame and back plate.",
+        "interfaces": [
+          "Gasket land in the frame",
+          "Compressed against the back plate"
+        ],
+        "dependsOn": [
+          "PN-01",
+          "PN-17"
+        ],
+        "connectsTo": [
+          "PN-27"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-17",
+        "name": "Back plate",
+        "qty": 1,
+        "material": "C110 copper",
+        "purpose": "Closes the cavity, carries the four back contacts and the serial mark.",
+        "interfaces": [
+          "Four M1.2 screws into the frame inserts",
+          "Contact bores for PN-15"
+        ],
+        "dependsOn": [
+          "PN-01",
+          "PN-28"
+        ],
+        "connectsTo": [
+          "PN-16",
+          "PN-15",
+          "PN-27"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-18",
+        "name": "Micro-controller module",
+        "qty": 1,
+        "material": "C110 copper",
+        "purpose": "Houses the USB-C port and the physical connection to the main board, and is the module the photograph labels.",
+        "interfaces": [
+          "Two M1.4 fasteners to the frame",
+          "USB-C pocket and O-ring",
+          "Short FPC into the cavity"
+        ],
+        "dependsOn": [
+          "PN-01",
+          "PN-19"
+        ],
+        "connectsTo": [
+          "PN-14",
+          "PN-05"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-19",
+        "name": "Module fasteners",
+        "qty": 2,
+        "material": "A2 stainless",
+        "purpose": "Hold the module to the frame.",
+        "interfaces": [
+          "Torx T5 drive",
+          "Threads into PN-01"
+        ],
+        "dependsOn": [],
+        "connectsTo": [
+          "PN-18",
+          "PN-01"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-20",
+        "name": "Bail",
+        "qty": 1,
+        "material": "C110 copper strip",
+        "purpose": "Takes the chain and hangs the pendant.",
+        "interfaces": [
+          "Passes through the jumper ring",
+          "1.8 mm bore against a 1.2 mm ring wire"
+        ],
+        "dependsOn": [
+          "PN-21"
+        ],
+        "connectsTo": [
+          "PN-21"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-21",
+        "name": "Jumper ring",
+        "qty": 1,
+        "material": "Copper wire",
+        "purpose": "Lets the bail swivel so the pendant hangs flat.",
+        "interfaces": [
+          "Through the bail",
+          "Through the eyelet"
+        ],
+        "dependsOn": [
+          "PN-20",
+          "PN-22"
+        ],
+        "connectsTo": [
+          "PN-20",
+          "PN-22"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-22",
+        "name": "Eyelet",
+        "qty": 1,
+        "material": "C110 copper",
+        "purpose": "The permanent attachment point at the top of the frame.",
+        "interfaces": [
+          "Brazed joint to PN-01",
+          "Bore for PN-21"
+        ],
+        "dependsOn": [
+          "PN-01"
+        ],
+        "connectsTo": [
+          "PN-21",
+          "PN-01"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-23",
+        "name": "Chain",
+        "qty": 1,
+        "material": "Copper",
+        "purpose": "Hangs the pendant at the sternum.",
+        "interfaces": [
+          "Clasp at the nape",
+          "Ends through the bail"
+        ],
+        "dependsOn": [
+          "PN-20"
+        ],
+        "connectsTo": [
+          "PN-20"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-24",
+        "name": "Sensor tab",
+        "qty": 1,
+        "material": "C110 copper with a gold contact",
+        "purpose": "Stands out from the left wall with its own contact, carries the skin-facing electrode and the engraved legend, and stands off the wall to reach skin.",
+        "interfaces": [
+          "Epoxy bond to the left wall",
+          "Contact spring to the PCB"
+        ],
+        "dependsOn": [
+          "PN-01",
+          "PN-15",
+          "PN-25"
+        ],
+        "connectsTo": [
+          "PN-01",
+          "PN-05"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-25",
+        "name": "Structural adhesive",
+        "qty": 1,
+        "material": "Medical-grade epoxy",
+        "purpose": "Bonds the glass inset and the sensor pad to the frame without a visible fastener.",
+        "interfaces": [
+          "Glass to copper",
+          "Pad to copper"
+        ],
+        "dependsOn": [],
+        "connectsTo": [
+          "PN-02",
+          "PN-24",
+          "PN-01"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-26",
+        "name": "Conformal coating",
+        "qty": 1,
+        "material": "Acrylic resin",
+        "purpose": "Stops condensation on the board from shorting the front end.",
+        "interfaces": [
+          "Board surfaces",
+          "Masked keep-outs"
+        ],
+        "dependsOn": [
+          "PN-05"
+        ],
+        "connectsTo": [
+          "PN-05"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-27",
+        "name": "Frame screws",
+        "qty": 4,
+        "material": "A2 stainless",
+        "purpose": "Compress the gasket and hold the back plate.",
+        "interfaces": [
+          "Torx T4",
+          "Thread into brass inserts"
+        ],
+        "dependsOn": [
+          "PN-28"
+        ],
+        "connectsTo": [
+          "PN-17",
+          "PN-16"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-28",
+        "name": "Thread inserts",
+        "qty": 4,
+        "material": "Brass",
+        "purpose": "Give the frame screws a thread that survives servicing.",
+        "interfaces": [
+          "Press fit in the frame",
+          "M1.2 internal thread"
+        ],
+        "dependsOn": [
+          "PN-01"
+        ],
+        "connectsTo": [
+          "PN-27"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-29",
+        "name": "Thermal and cushion pad",
+        "qty": 1,
+        "material": "Silicone gap filler",
+        "purpose": "Spreads charger heat into the frame and stops the cell from fretting.",
+        "interfaces": [
+          "Cell to frame",
+          "Charger IC to shell"
+        ],
+        "dependsOn": [
+          "PN-11"
+        ],
+        "connectsTo": [
+          "PN-11",
+          "PN-01"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-30",
+        "name": "Chip antenna",
+        "qty": 1,
+        "material": "Ceramic chip antenna",
+        "purpose": "Radiates the BLE link; the metal shell would otherwise block it.",
+        "interfaces": [
+          "50 Ω feed to the radio",
+          "Keep-out in the copper frame"
+        ],
+        "dependsOn": [
+          "PN-06"
+        ],
+        "connectsTo": [
+          "PN-06"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-31",
+        "name": "Battery protection board",
+        "qty": 1,
+        "material": "Silicon plus polyimide",
+        "purpose": "Cuts the cell on over-current, over-voltage and under-voltage.",
+        "interfaces": [
+          "Cell tabs in, protected output out"
+        ],
+        "dependsOn": [
+          "PN-11"
+        ],
+        "connectsTo": [
+          "PN-11",
+          "PN-13"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-32",
+        "name": "Port O-ring",
+        "qty": 1,
+        "material": "Silicone 70 Shore A",
+        "purpose": "Seals the USB-C pocket against sweat and rain.",
+        "interfaces": [
+          "Groove in the module pocket",
+          "Compressed by the receptacle flange"
+        ],
+        "dependsOn": [
+          "PN-18"
+        ],
+        "connectsTo": [
+          "PN-14"
+        ],
+        "basis": "proposed"
+      },
+      {
+        "ref": "PN-34",
+        "name": "Module button",
+        "qty": 1,
+        "material": "Stainless steel cap over a silicone boot",
+        "purpose": "Gives the wearer one physical control on the right module, beside the port.",
+        "interfaces": [
+          "Pressed into the PN-18 module pocket",
+          "Two tails soldered to the module FPC"
+        ],
+        "dependsOn": [
+          "PN-18"
+        ],
+        "connectsTo": [
+          "PN-18",
+          "PN-05"
+        ],
+        "basis": "observed"
+      },
+      {
+        "ref": "PN-33",
+        "name": "Packaging set",
+        "qty": 1,
+        "material": "PE bag, PU foam",
+        "purpose": "Protects the finished piece in transit and carries the serial record with it.",
+        "interfaces": [
+          "Holds the pendant with the chain coiled",
+          "Serial label inside the lid"
+        ],
+        "dependsOn": [
+          "PN-01"
+        ],
+        "connectsTo": [
+          "PN-23",
+          "PN-17"
+        ],
+        "basis": "proposed"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "component-construction",
+        "to": "3d-modeling",
+        "passes": "P4 chosen-default params -> local shell STL/GLB"
+      },
+      {
+        "from": "3d-modeling",
+        "to": "technical-documentation",
+        "passes": "mesh health + package BOM/mass/drawing -> datasheet PDF"
+      },
+      {
+        "from": "validation",
+        "to": "revision",
+        "passes": "validation.json read-back -> datasheet rev2"
+      }
+    ],
+    "tools": [
+      {
+        "stage": "design-variations",
+        "tool": "workshop.jewellery.variation",
+        "capability": "P2 jewellery engine (Second.ts Mk 2) with lineage"
+      },
+      {
+        "stage": "component-construction",
+        "tool": "flagship.product",
+        "capability": "flagship eeg-pendant spec/BOM/mass/drawing package"
+      },
+      {
+        "stage": "component-construction",
+        "tool": "couture.design action=product template=pendant",
+        "capability": "Couture jewellery bezel-set pendant construction"
+      },
+      {
+        "stage": "3d-modeling",
+        "tool": "p8-pendant-export (scripts/p8-pendant-export.py)",
+        "capability": "local 3D runtime: STL + GLB shell, read-back"
+      },
+      {
+        "stage": "technical-documentation",
+        "tool": "p8-pendant-pdf + technical-documentation.json/md",
+        "capability": "datasheet PDF + JSON/Markdown from real package files"
+      },
+      {
+        "stage": "revision",
+        "tool": "p8-pendant-pdf rev2",
+        "capability": "documentation revision carrying the validation record"
+      }
+    ]
+  }
+}

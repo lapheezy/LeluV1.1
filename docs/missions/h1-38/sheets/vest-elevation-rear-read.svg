@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 744" width="800" height="744" role="img" aria-label="Dimensioned rear elevation read card">
+  <rect width="800" height="744" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="34" letter-spacing="2">DIMENSIONED REAR ELEVATION</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Six back nodes and the side closure, with the armhole,</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">the side seam and the four segment joints dimensioned.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-101</text>
+  <text x="294" y="288" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">980 mm ±10</text>
+  <text x="44" y="322" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-103</text>
+  <text x="294" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">250 mm ±5</text>
+  <text x="44" y="356" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-105</text>
+  <text x="294" y="356" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">240 mm ±5</text>
+  <text x="44" y="390" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-111</text>
+  <text x="294" y="390" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">34 mm ±0.3</text>
+  <text x="44" y="424" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-113</text>
+  <text x="294" y="424" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">92 mm ±4</text>
+  <text x="44" y="458" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-seam-width</text>
+  <text x="294" y="458" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">48 mm ±2</text>
+  <text x="44" y="492" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-138</text>
+  <text x="294" y="492" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">12 mm ±1</text>
+  <text x="44" y="526" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-139</text>
+  <text x="294" y="526" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">281 mm ±2</text>
+  <text x="44" y="560" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-140</text>
+  <text x="294" y="560" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">177 mm ±2</text>
+  <text x="44" y="594" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-144</text>
+  <text x="294" y="594" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">4 count</text>
+  <text x="44" y="644" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">6 part callout(s) on the full sheet</text>
+  <text x="44" y="684" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: vest-elevation-rear.svg</text></g>
+  <text x="44" y="720" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

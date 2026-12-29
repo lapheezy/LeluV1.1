@@ -1,0 +1,48 @@
+{
+ "at": "2026-12-06T01:03:27.094Z",
+ "failure": "",
+ "ok": false,
+ "error": "the reply contained no JSON object: {\n  \"cause\": \"The produced change only described a plan and did not actually edit tests/development-journal.test.ts, so the required import statements were never added, leaving the TypeScript compilat",
+ "refusals": [
+  "the reply contained no JSON object: {\n  \"cause\": \"The produced change only described a plan and did not actually edit tests/development-journal.test.ts, so the required import statements were never added, leaving the TypeScript compilat"
+ ],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-06T01:03:24.307Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1047,
+   "chars": 620,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-06T01:03:25.741Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1258,
+   "chars": 1005,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  },
+  {
+   "at": "2026-12-06T01:03:27.094Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1352,
+   "chars": 1268,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

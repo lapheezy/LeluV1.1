@@ -1,0 +1,8 @@
+{
+  "pick": "D71-keep",
+  "valid": [],
+  "d71_combined_mean": 45.03,
+  "reasons": [
+    "Local Boolean trim cuts against reference front/back silhouette; candidates checked for genus 30, 1 body, watertight and top view change."
+  ]
+}

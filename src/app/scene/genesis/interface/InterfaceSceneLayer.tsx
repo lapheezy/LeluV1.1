@@ -41,6 +41,7 @@ import { isDefaultLook } from "../../../../core/interface/InterfaceOrchestrator"
 import type { EnvironmentTokens, LightingTokens } from "../../../../core/interface/DesignTokens";
 import type { SceneObject } from "../../../../core/interface/SceneModel";
 import useInterface from "./useInterface";
+import { phoneBudgetActive } from "../phoneBudget";
 
 const isPhone = () => typeof window !== "undefined" && window.innerWidth < 720;
 
@@ -350,6 +351,11 @@ function Model({ object }: { object: SceneObject }) {
 }
 
 function ObjectBody({ object, segments }: { object: SceneObject; segments: number }) {
+  // Phone budget: imported GLTF scene objects can hold a thousand meshes
+  // (measured: one object = 1,356 meshes / 270k triangles). They are not
+  // mounted on a phone-sized measured device; lights, planets, flora and
+  // all other composed objects stay.
+  if (object.kind === "model" && phoneBudgetActive()) return null;
   switch (object.kind) {
     case "planet":
     case "moon":

@@ -1,0 +1,10 @@
+{
+ "mode": "directed",
+ "directiveSource": "H1.25 mission section 2",
+ "targets": [
+  "src/app/scene/genesis/DevelopmentRecordTab.tsx",
+  "src/app/scene/genesis/ExplorationController.ts",
+  "src/app/scene/genesis/GenesisActions.ts"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

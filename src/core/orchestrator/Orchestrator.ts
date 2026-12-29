@@ -29,6 +29,7 @@ import WorkspaceRuntime, { type WorkspaceOperation } from "../engineering/Worksp
 import TaskEngine, { type Task } from "../tasks/TaskEngine";
 import AgentEventBus from "../agent/AgentEvents";
 import TaskExecutor from "../agentic/TaskExecutor";
+import { compileDirect } from "../creative/kit/DirectCompiler";
 import { createTask, planTask } from "../agentic/TaskPlanner";
 import ProjectStore from "../projects/ProjectStore";
 import GitHubIntegration from "../engineering/GitHubIntegration";
@@ -65,6 +66,27 @@ type OrchestratorListener = (event: {
 }) => void;
 
 // ---------- ORCHESTRATOR ----------
+
+/**
+ * Does this read like a multi-step job rather than a question?
+ *
+ * "what should I look at first?" is a question, not a sequence. The old
+ * `\b(first|second|third|finally)\b` pattern matched the word "first" at the
+ * end of that question and sent an ordinary chat turn into task planning.
+ * A sequence marker now needs a following action ("first, check the form") or
+ * an explicit "step 1" / "first step".
+ */
+export function isMultiStepRequest(rawRequest: string): boolean {
+  const request = rawRequest.toLowerCase();
+  const textIndicators = [
+    /\b(and then|after that|next|also|while you'?re at it)\b/,
+    /\b(?:first|second|third|finally),?\s+(?:then\s+)?(?:do|check|build|create|write|open|run|add|fix|review|inspect|analy[sz]e|test|deploy|set|make|plan|start)\b/,
+    /\bstep \d+\b|\bfirst step\b/,
+    /\b(prepare|set up|get ready|organize)\b.*\b(for|to)\b/,
+    /\b(analyze|review|audit|inspect|check)\b/,
+  ];
+  return request.length > 200 || textIndicators.some((pattern) => pattern.test(request));
+}
 
 export default class Orchestrator {
   private static instance: Orchestrator | null = null;
@@ -207,8 +229,14 @@ export default class Orchestrator {
       // direct path: that path carries the conversation's own turns, and the
       // answer is in them. Planning it as fresh steps is how "review what we
       // discussed" became "acquire a repository" / "which dataset?".
+      // A request that compiles to a deterministic job (a sewing tech pack, a
+      // drawing, a construction) is not planned as steps: measured live, the
+      // planner turned "make my outfit … for sewing" into notes and reference
+      // lookups and never drafted a pattern. The chat pipeline runs it directly.
+      const direct = compileDirect(request);
+      const deterministic = Boolean(direct && direct.steps.length > 0 && direct.steps.every((step) => (step.tool === "couture.design" && step.args.action === "tech-pack") || (step.tool === "studio.create" && step.args.kind === "drawing") || /^creative\.(build|modify)$/.test(step.tool) || step.tool === "diagnostics.run" || step.tool === "neural.show" || step.tool === "performance.mode" || step.tool === "theme.set" || step.tool === "workspace.format"));
       const needsMultiStep =
-        !isMissionResume(request) && !CONVERSATION_REFERENCE.test(request) && this.isMultiStepRequest(request);
+        !deterministic && !isMissionResume(request) && !CONVERSATION_REFERENCE.test(request) && this.isMultiStepRequest(request);
       if (needsMultiStep) {
         const planned = await this.planAndExecute(request, context, taskId);
         if (planned) {
@@ -355,17 +383,7 @@ export default class Orchestrator {
   }
 
   private isMultiStepRequest(rawRequest: string, _intent?: { category: string }): boolean {
-    // The patterns are lowercase: "Review the deploy" and "review the
-    // deploy" are the same request. MEASURED (Mission 3): only the
-    // lowercase form matched, so routing changed with the first letter.
-    const request = rawRequest.toLowerCase();
-    const textIndicators = [
-      /\b(and then|after that|next|also|while you'?re at it)\b/,
-      /\b(first|second|third|finally|step \d)\b/,
-      /\b(prepare|set up|get ready|organize)\b.*\b(for|to)\b/,
-      /\b(analyze|review|audit|inspect|check)\b/,
-    ];
-    return request.length > 200 || textIndicators.some((pattern) => pattern.test(request));
+    return isMultiStepRequest(rawRequest);
   }
 
   private engineeringOperation(request: string, category: string): WorkspaceOperation | null {

@@ -156,7 +156,7 @@ test("a past exchange's images/surfaces stay attached to its reply", () => {
   assert.equal(anchored.get("a2")?.images[0], "data:image/png;base64,BB");
 });
 
-test("the transcript renders both roles, as markdown for LÉLU", () => {
+test("the transcript renders both roles, with LÉLU replies as plain text", () => {
   const markup = renderToStaticMarkup(
     <GenesisChatTranscript
       messages={[msg("u", "user", "hi **there**", 1), msg("a", "assistant", "- **bold** point\n- second", 2)]}
@@ -166,7 +166,9 @@ test("the transcript renders both roles, as markdown for LÉLU", () => {
   );
   assert.match(markup, /role="log"/);
   assert.match(markup, /data-lelu-message="user"[^>]*>hi \*\*there\*\*</, "user text is shown verbatim");
-  assert.match(markup, /<li><strong>bold<\/strong> point<\/li>/, "assistant markdown is rendered");
+  assert.match(markup, /data-lelu-message="assistant"[^>]*>.*bold point/s, "assistant text is shown as plain words");
+  const assistantMarkup = markup.slice(markup.indexOf('data-lelu-message="assistant"'));
+  assert.doesNotMatch(assistantMarkup, /<strong>|<li>|\*\*/, "Part 25: replies are plain text, never rendered or literal markdown");
 });
 
 /* ---------------------------- visual viewport -------------------------- */

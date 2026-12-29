@@ -1,0 +1,27 @@
+Objective: correct `plugins/labEngine.ts` so the technical-debt migration is complete and no placeholder statements remain.
+
+The file currently contains (lines 42-53) a `markerHits` whose body records EVERY file, even when its marker count is 0, and two `void ...;` statements. `countPattern` (line 405) is now used only by the line you are about to replace, so it must go.
+
+Make these four edits in one patch:
+1. Replace the whole `markerHits` function body with exactly this (keep the same name and signature, no `void` lines anywhere):
+function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
+  const hits: Array<{ file: string; count: number }> = [];
+  for (const file of files) {
+    if (!/\\.(ts|tsx|mjs|js)$/.test(file)) continue;
+    let text: string;
+    try {
+      text = readFileSync(path.join(root, file), "utf8");
+    } catch {
+      continue;
+    }
+    const count = countTechnicalDebtMarkers(text.split("\\n"));
+    if (count > 0) hits.push({ file, count });
+  }
+  return hits.sort((a, b) => b.count - a.count);
+}
+2. Delete the lines `void markerHits;` and `void countTechnicalDebtMarkers;`.
+3. Delete the whole `function countPattern(files: string[], root: string, pattern: RegExp): Array<{ file: string; count: number }> { ... }` declaration (line 405): its single caller is replaced in edit 4.
+4. Replace the line `const markers = countPattern(scanned, root, /\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi);` with `const markers = markerHits(scanned, root);`.
+
+Do not change the `const scanned` line, the `if (markers.length > 0)` block, or any other file.
+Acceptance: `npx tsc -p tsconfig.node.json --noEmit` exits 0; the file contains no `void markerHits;`, no `countPattern`, and exactly one `const markers =` line reading `markerHits(scanned, root)`.

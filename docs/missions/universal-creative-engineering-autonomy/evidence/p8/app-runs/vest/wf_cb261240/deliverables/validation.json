@@ -1,0 +1,647 @@
+{
+  "kind": "p7-vest-validation",
+  "runId": "wf_cb261240",
+  "projectId": "5ffd17f4-34df-4c9c-8a75-f41a9ba6319a",
+  "ok": true,
+  "passed": 92,
+  "total": 92,
+  "checks": [
+    {
+      "name": "file exists: vest-reference-record.json",
+      "ok": true,
+      "detail": "61463 bytes · sha256 f45d940912df…"
+    },
+    {
+      "name": "file belongs to run directory: vest-reference-record.json",
+      "ok": true,
+      "detail": "inputs/vest-reference-record.json"
+    },
+    {
+      "name": "file exists: vest-spec.json",
+      "ok": true,
+      "detail": "242170 bytes · sha256 6fa37597b339…"
+    },
+    {
+      "name": "file belongs to run directory: vest-spec.json",
+      "ok": true,
+      "detail": "inputs/vest-spec.json"
+    },
+    {
+      "name": "file exists: vest-block-params.json",
+      "ok": true,
+      "detail": "79556 bytes · sha256 d4c21efc8664…"
+    },
+    {
+      "name": "file belongs to run directory: vest-block-params.json",
+      "ok": true,
+      "detail": "vest-block-params.json"
+    },
+    {
+      "name": "file exists: requirements.json",
+      "ok": true,
+      "detail": "5412 bytes · sha256 b64810a62ba1…"
+    },
+    {
+      "name": "file belongs to run directory: requirements.json",
+      "ok": true,
+      "detail": "requirements.json"
+    },
+    {
+      "name": "file exists: decomposition.json",
+      "ok": true,
+      "detail": "2199 bytes · sha256 d304ed703573…"
+    },
+    {
+      "name": "file belongs to run directory: decomposition.json",
+      "ok": true,
+      "detail": "decomposition.json"
+    },
+    {
+      "name": "file exists: design-variations.json",
+      "ok": true,
+      "detail": "1034 bytes · sha256 535b4ce944e8…"
+    },
+    {
+      "name": "file belongs to run directory: design-variations.json",
+      "ok": true,
+      "detail": "design-variations.json"
+    },
+    {
+      "name": "file exists: vest-pattern-true-scale.svg",
+      "ok": true,
+      "detail": "62226 bytes · sha256 fbe9727208e4…"
+    },
+    {
+      "name": "file belongs to run directory: vest-pattern-true-scale.svg",
+      "ok": true,
+      "detail": "deliverables/vest-pattern-true-scale.svg"
+    },
+    {
+      "name": "file exists: vest-pattern-true-scale.dxf",
+      "ok": true,
+      "detail": "323180 bytes · sha256 0355528fc063…"
+    },
+    {
+      "name": "file belongs to run directory: vest-pattern-true-scale.dxf",
+      "ok": true,
+      "detail": "deliverables/vest-pattern-true-scale.dxf"
+    },
+    {
+      "name": "file exists: pieces.json",
+      "ok": true,
+      "detail": "10326 bytes · sha256 0f58cccb7228…"
+    },
+    {
+      "name": "file belongs to run directory: pieces.json",
+      "ok": true,
+      "detail": "deliverables/pieces.json"
+    },
+    {
+      "name": "file exists: cutting-layout.json",
+      "ok": true,
+      "detail": "537 bytes · sha256 8e812a48c549…"
+    },
+    {
+      "name": "file belongs to run directory: cutting-layout.json",
+      "ok": true,
+      "detail": "deliverables/cutting-layout.json"
+    },
+    {
+      "name": "file exists: cutting-layout-gel.svg",
+      "ok": true,
+      "detail": "1650 bytes · sha256 2c880ea1977f…"
+    },
+    {
+      "name": "file belongs to run directory: cutting-layout-gel.svg",
+      "ok": true,
+      "detail": "deliverables/cutting-layout-gel.svg"
+    },
+    {
+      "name": "file exists: cutting-layout-lining.svg",
+      "ok": true,
+      "detail": "1047 bytes · sha256 b2d1ad45fec7…"
+    },
+    {
+      "name": "file belongs to run directory: cutting-layout-lining.svg",
+      "ok": true,
+      "detail": "deliverables/cutting-layout-lining.svg"
+    },
+    {
+      "name": "file exists: cutting-layout-trim.svg",
+      "ok": true,
+      "detail": "2305 bytes · sha256 657b79b3a49b…"
+    },
+    {
+      "name": "file belongs to run directory: cutting-layout-trim.svg",
+      "ok": true,
+      "detail": "deliverables/cutting-layout-trim.svg"
+    },
+    {
+      "name": "file exists: bom.json",
+      "ok": true,
+      "detail": "2504 bytes · sha256 194b02b74e7f…"
+    },
+    {
+      "name": "file belongs to run directory: bom.json",
+      "ok": true,
+      "detail": "deliverables/bom.json"
+    },
+    {
+      "name": "file exists: sewing-order.json",
+      "ok": true,
+      "detail": "2707 bytes · sha256 95656c1b8ecb…"
+    },
+    {
+      "name": "file belongs to run directory: sewing-order.json",
+      "ok": true,
+      "detail": "deliverables/sewing-order.json"
+    },
+    {
+      "name": "file exists: seam-checks.json",
+      "ok": true,
+      "detail": "15451 bytes · sha256 5da16658347d…"
+    },
+    {
+      "name": "file belongs to run directory: seam-checks.json",
+      "ok": true,
+      "detail": "deliverables/seam-checks.json"
+    },
+    {
+      "name": "file exists: grading.json",
+      "ok": true,
+      "detail": "854 bytes · sha256 a450bf549ad4…"
+    },
+    {
+      "name": "file belongs to run directory: grading.json",
+      "ok": true,
+      "detail": "deliverables/grading.json"
+    },
+    {
+      "name": "file exists: tech-pack.md",
+      "ok": true,
+      "detail": "7836 bytes · sha256 09bb8213dc88…"
+    },
+    {
+      "name": "file belongs to run directory: tech-pack.md",
+      "ok": true,
+      "detail": "deliverables/tech-pack.md"
+    },
+    {
+      "name": "file exists: p6-export-attempt-1.txt",
+      "ok": true,
+      "detail": "1959 bytes · sha256 67dac46efe95…"
+    },
+    {
+      "name": "file belongs to run directory: p6-export-attempt-1.txt",
+      "ok": true,
+      "detail": "run-logs/p6-export-attempt-1.txt"
+    },
+    {
+      "name": "file exists: vest-d58.stl",
+      "ok": true,
+      "detail": "17362384 bytes · sha256 69d1679434ae…"
+    },
+    {
+      "name": "file belongs to run directory: vest-d58.stl",
+      "ok": true,
+      "detail": "vest-d58.stl"
+    },
+    {
+      "name": "file exists: vest-d58.glb",
+      "ok": true,
+      "detail": "6250508 bytes · sha256 840319386cf5…"
+    },
+    {
+      "name": "file belongs to run directory: vest-d58.glb",
+      "ok": true,
+      "detail": "vest-d58.glb"
+    },
+    {
+      "name": "file exists: vest-d58.step",
+      "ok": true,
+      "detail": "56458129 bytes · sha256 8007422c5a8d…"
+    },
+    {
+      "name": "file belongs to run directory: vest-d58.step",
+      "ok": true,
+      "detail": "vest-d58.step"
+    },
+    {
+      "name": "file exists: vest-pattern-true-scale.svg",
+      "ok": true,
+      "detail": "62226 bytes · sha256 fbe9727208e4…"
+    },
+    {
+      "name": "file belongs to run directory: vest-pattern-true-scale.svg",
+      "ok": true,
+      "detail": "vest-pattern-true-scale.svg"
+    },
+    {
+      "name": "file exists: vest-pattern-true-scale.dxf",
+      "ok": true,
+      "detail": "323180 bytes · sha256 0355528fc063…"
+    },
+    {
+      "name": "file belongs to run directory: vest-pattern-true-scale.dxf",
+      "ok": true,
+      "detail": "vest-pattern-true-scale.dxf"
+    },
+    {
+      "name": "file exists: vest-pattern-true-scale.pdf",
+      "ok": true,
+      "detail": "24472 bytes · sha256 39b07a59fc0b…"
+    },
+    {
+      "name": "file belongs to run directory: vest-pattern-true-scale.pdf",
+      "ok": true,
+      "detail": "vest-pattern-true-scale.pdf"
+    },
+    {
+      "name": "file exists: exports-summary.json",
+      "ok": true,
+      "detail": "4326 bytes · sha256 df46c663f554…"
+    },
+    {
+      "name": "file belongs to run directory: exports-summary.json",
+      "ok": true,
+      "detail": "exports-summary.json"
+    },
+    {
+      "name": "file exists: slime-vest-pattern-true-scale.svg",
+      "ok": true,
+      "detail": "62226 bytes · sha256 fbe9727208e4…"
+    },
+    {
+      "name": "file belongs to run directory: slime-vest-pattern-true-scale.svg",
+      "ok": true,
+      "detail": "couture-tool/slime-vest-pattern-true-scale.svg"
+    },
+    {
+      "name": "file exists: slime-vest-pattern-true-scale.dxf",
+      "ok": true,
+      "detail": "323180 bytes · sha256 0355528fc063…"
+    },
+    {
+      "name": "file belongs to run directory: slime-vest-pattern-true-scale.dxf",
+      "ok": true,
+      "detail": "couture-tool/slime-vest-pattern-true-scale.dxf"
+    },
+    {
+      "name": "file exists: cutting-gel.svg",
+      "ok": true,
+      "detail": "1650 bytes · sha256 2c880ea1977f…"
+    },
+    {
+      "name": "file belongs to run directory: cutting-gel.svg",
+      "ok": true,
+      "detail": "couture-tool/cutting-gel.svg"
+    },
+    {
+      "name": "file exists: cutting-lining.svg",
+      "ok": true,
+      "detail": "1047 bytes · sha256 b2d1ad45fec7…"
+    },
+    {
+      "name": "file belongs to run directory: cutting-lining.svg",
+      "ok": true,
+      "detail": "couture-tool/cutting-lining.svg"
+    },
+    {
+      "name": "file exists: cutting-trim.svg",
+      "ok": true,
+      "detail": "2305 bytes · sha256 657b79b3a49b…"
+    },
+    {
+      "name": "file belongs to run directory: cutting-trim.svg",
+      "ok": true,
+      "detail": "couture-tool/cutting-trim.svg"
+    },
+    {
+      "name": "file exists: tech-pack.md",
+      "ok": true,
+      "detail": "7683 bytes · sha256 ee33b20071b2…"
+    },
+    {
+      "name": "file belongs to run directory: tech-pack.md",
+      "ok": true,
+      "detail": "couture-tool/tech-pack.md"
+    },
+    {
+      "name": "file exists: vest-tech-pack.pdf",
+      "ok": true,
+      "detail": "20970 bytes · sha256 0d78da6d2876…"
+    },
+    {
+      "name": "file belongs to run directory: vest-tech-pack.pdf",
+      "ok": true,
+      "detail": "deliverables/vest-tech-pack.pdf"
+    },
+    {
+      "name": "file exists: vest-tech-pack.docx",
+      "ok": true,
+      "detail": "13332 bytes · sha256 fcfcddd8a4ea…"
+    },
+    {
+      "name": "file belongs to run directory: vest-tech-pack.docx",
+      "ok": true,
+      "detail": "deliverables/vest-tech-pack.docx"
+    },
+    {
+      "name": "file exists: technical-documentation.json",
+      "ok": true,
+      "detail": "7235 bytes · sha256 883149311e34…"
+    },
+    {
+      "name": "file belongs to run directory: technical-documentation.json",
+      "ok": true,
+      "detail": "technical-documentation.json"
+    },
+    {
+      "name": "SVG true-scale vest-back net width is 405 mm",
+      "ok": true,
+      "detail": "net 405.00 mm, cut 425.00 mm, SVG 1500 mm sheet"
+    },
+    {
+      "name": "DXF true-scale vest-back net width is 405 mm",
+      "ok": true,
+      "detail": "net 405.00 mm, units mm=true"
+    },
+    {
+      "name": "vest block params file carries runId",
+      "ok": true,
+      "detail": "wf_cb261240"
+    },
+    {
+      "name": "requirements file carries runId",
+      "ok": true,
+      "detail": "wf_cb261240"
+    },
+    {
+      "name": "decomposition file carries runId",
+      "ok": true,
+      "detail": "wf_cb261240"
+    },
+    {
+      "name": "design variations file carries runId",
+      "ok": true,
+      "detail": "wf_cb261240"
+    },
+    {
+      "name": "pieces count is positive",
+      "ok": true,
+      "detail": "13 pieces"
+    },
+    {
+      "name": "BOM has lines",
+      "ok": true,
+      "detail": "10 lines"
+    },
+    {
+      "name": "sewing order has steps",
+      "ok": true,
+      "detail": "10 steps"
+    },
+    {
+      "name": "grading rows are S/M/L and all pass",
+      "ok": true,
+      "detail": "S:385, M:405, L:425"
+    },
+    {
+      "name": "seam/pattern checks all pass in saved file",
+      "ok": true,
+      "detail": "111/111"
+    },
+    {
+      "name": "tech-pack.md names the Slime Vest and the run",
+      "ok": true,
+      "detail": "7786 chars"
+    },
+    {
+      "name": "P6 STL file matches the H1-59 D58 source by sha256",
+      "ok": true,
+      "detail": "STL sha256 69d1679434ae…; 347246 triangles; genus 30; manifold=true"
+    },
+    {
+      "name": "P6 GLB saved and manifold genus 30",
+      "ok": true,
+      "detail": "347246 triangles, 6250508 bytes"
+    },
+    {
+      "name": "P6 STEP read-back ok",
+      "ok": true,
+      "detail": "29560 faces, 56458129 bytes"
+    },
+    {
+      "name": "P6 pattern PDF saved from true-scale SVG",
+      "ok": true,
+      "detail": "24472 bytes, page [1500,1694] mm"
+    },
+    {
+      "name": "technical doc JSON carries runId and document id",
+      "ok": true,
+      "detail": "art_d469e3edd49a r1"
+    },
+    {
+      "name": "tech-pack PDF opens with PDF header",
+      "ok": true,
+      "detail": "20970 bytes"
+    },
+    {
+      "name": "tech-pack DOCX opens as ZIP container",
+      "ok": true,
+      "detail": "13332 bytes"
+    },
+    {
+      "name": "PDF and DOCX exports reported verified with hashes",
+      "ok": true,
+      "detail": "pdf:20970B:verified, docx:13332B:verified"
+    },
+    {
+      "name": "exported pdf bytes match the recorded sha256",
+      "ok": true,
+      "detail": "20970 bytes · 0d78da6d2876…"
+    },
+    {
+      "name": "exported docx bytes match the recorded sha256",
+      "ok": true,
+      "detail": "13332 bytes · fcfcddd8a4ea…"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/inputs/vest-reference-record.json",
+      "sha256": "f45d940912dfb27f88ab1ab41aff2ff03ce4ab2a1ae6d84aedf87009f11ac8bd",
+      "bytes": 61463
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/inputs/vest-spec.json",
+      "sha256": "6fa37597b339ef51d1b79effc9a031b9c3ef82f1f1e8dfb0cf6542c54b3b4eae",
+      "bytes": 242170
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-block-params.json",
+      "sha256": "d4c21efc8664c97982382156d6f5ffecd86eb3166830f7b881c9410bbb795772",
+      "bytes": 79556
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/requirements.json",
+      "sha256": "b64810a62ba1312acd57aaeb883b8c2eb577cb877edd8dc280f76274ae561149",
+      "bytes": 5412
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/decomposition.json",
+      "sha256": "d304ed70357394f39a86a5dc6fef5486e7d8c34da04f3274472a824145d11d06",
+      "bytes": 2199
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/design-variations.json",
+      "sha256": "535b4ce944e86e7e7f53bf52251842ec719aab93dbebb8e4bcc6fc2cef2f9185",
+      "bytes": 1034
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-pattern-true-scale.svg",
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "bytes": 62226
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-pattern-true-scale.dxf",
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "bytes": 323180
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/pieces.json",
+      "sha256": "0f58cccb72288361930e41c39c2e76f217accb422319379a8ee6ec3e3c7f0fd8",
+      "bytes": 10326
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout.json",
+      "sha256": "8e812a48c549210ce15aaadcf2fe08ae73f8986e2560f72a882aac927630cb46",
+      "bytes": 537
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-gel.svg",
+      "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+      "bytes": 1650
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-lining.svg",
+      "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+      "bytes": 1047
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/cutting-layout-trim.svg",
+      "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+      "bytes": 2305
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/bom.json",
+      "sha256": "194b02b74e7f41dd4f515821238ed13f9cc62d5069990158e8082b4dd21431e7",
+      "bytes": 2504
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/sewing-order.json",
+      "sha256": "95656c1b8ecb25ae0f1de50e3f292a396ad63fc3cedb8db535dd215b9f9463fa",
+      "bytes": 2707
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/seam-checks.json",
+      "sha256": "5da16658347d874a85b57bb52d7a0a1864c3ea119d1879cbaf53250173af4f95",
+      "bytes": 15451
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/grading.json",
+      "sha256": "a450bf549ad4ca5643af46e761f27c1f31b0e5f77ca81d0af81d63b74768fbbd",
+      "bytes": 854
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/tech-pack.md",
+      "sha256": "09bb8213dc8838d4539b9bc7511dacf58036a91b3ea1cb96c467c45a7ed7419d",
+      "bytes": 7836
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/run-logs/p6-export-attempt-1.txt",
+      "sha256": "67dac46efe9587cbc8fb8ec05863513fcd649c1b78184e83564786b60cbe307b",
+      "bytes": 1959
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-d58.stl",
+      "sha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+      "bytes": 17362384
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-d58.glb",
+      "sha256": "840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829",
+      "bytes": 6250508
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-d58.step",
+      "sha256": "8007422c5a8d81b078d5ea7cd4a098ebc91fbe76a70dcd40cd00967cb99d7545",
+      "bytes": 56458129
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-pattern-true-scale.svg",
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "bytes": 62226
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-pattern-true-scale.dxf",
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "bytes": 323180
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/vest-pattern-true-scale.pdf",
+      "sha256": "39b07a59fc0baa17ae83ad6e405f54944e94fed21fe59e083bb30f336a726b30",
+      "bytes": 24472
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/exports-summary.json",
+      "sha256": "df46c663f554d04876ff1440e6060d4c548fd380b1c4c2db2ae701f451d3cbe7",
+      "bytes": 4326
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/slime-vest-pattern-true-scale.svg",
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "bytes": 62226
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/slime-vest-pattern-true-scale.dxf",
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "bytes": 323180
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/cutting-gel.svg",
+      "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+      "bytes": 1650
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/cutting-lining.svg",
+      "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+      "bytes": 1047
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/cutting-trim.svg",
+      "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+      "bytes": 2305
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/couture-tool/tech-pack.md",
+      "sha256": "ee33b20071b24a91c7f7b36caa4a64402961869b0b12edcc0576791c955554e4",
+      "bytes": 7683
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.pdf",
+      "sha256": "0d78da6d2876ee2f0d720f87fc63276ec6572207cef5250526cedad5ba88c4e9",
+      "bytes": 20970
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack.docx",
+      "sha256": "fcfcddd8a4ea61e8637ac277e93bc183ed7db5aeb390abe3c2db186a57024269",
+      "bytes": 13332
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/technical-documentation.json",
+      "sha256": "883149311e346fe20775b2b03779d81a57aeb51f014159e073cda9c8119f291c",
+      "bytes": 7235
+    }
+  ]
+}

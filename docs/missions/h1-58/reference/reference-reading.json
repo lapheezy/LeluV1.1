@@ -1,0 +1,305 @@
+{
+  "mission": "H1.58",
+  "phase": "A",
+  "built_utc": "2026-12-13",
+  "rule": "Every statement names its source and carries one of four tags. observed = measured on a reference file held in this repository. estimated = read by eye from a picture that exists only in a chat window. proposed = a design decision by H1.38 or this phase. unresolved = the sources conflict, or nobody has measured it.",
+  "verified_observations": 0,
+  "reference_files_held": 0,
+  "why_zero": "docs/missions/h1-58/reference/MANIFEST.json lists 13 required views. Received: 0. No reference image file exists in this repository, so nothing can be tagged observed.",
+  "sources": [
+    {
+      "id": "h1-36-vest-spec",
+      "path": "docs/missions/h1-36/evidence/slime-vest/spec.json",
+      "kind": "model interpretation of a written brief",
+      "class": "proposed",
+      "hash": "1805ba80"
+    },
+    {
+      "id": "h1-36-pendant-spec",
+      "path": "docs/missions/h1-36/evidence/eeg-pendant/spec.json",
+      "kind": "model interpretation of a written brief",
+      "class": "proposed",
+      "hash": "9844569c"
+    },
+    {
+      "id": "h1-37-reading-vest",
+      "path": "docs/missions/h1-37/evidence/reference-reading-slime-vest.json",
+      "kind": "model reading of the written brief, no picture",
+      "class": "proposed"
+    },
+    {
+      "id": "h1-37-reading-pendant",
+      "path": "docs/missions/h1-37/evidence/reference-reading-eeg-pendant.json",
+      "kind": "model reading of the written brief, no picture",
+      "class": "proposed"
+    },
+    {
+      "id": "h1-37-addendum",
+      "path": "docs/missions/h1-37/H1-37-ACCEPTANCE.md",
+      "kind": "addendum, 2026-12-11: two pictures seen in chat, never saved",
+      "class": "estimated"
+    },
+    {
+      "id": "h1-37-journal",
+      "path": "leluverse/self/journal/2026-12-11-h1-37-photographs-arrived.md",
+      "kind": "journal entry, same two pictures, same limit",
+      "class": "estimated"
+    }
+  ],
+  "products": {
+    "slime-vest": {
+      "counts": {
+        "facets": 9,
+        "observed": 0,
+        "estimated": 6,
+        "proposed": 1,
+        "unresolved": 2
+      },
+      "facets": [
+        {
+          "id": "v-hem",
+          "facet": "silhouette",
+          "statement": "The vest is cropped above the navel. H1.38 used a 520 mm drop; the model now uses a 330 mm centre-front length.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "vest-front, vest-worn"
+        },
+        {
+          "id": "v-openings",
+          "facet": "construction",
+          "statement": "The openings are irregular and flowing, between about 30 and 90 mm across, not a uniform round perforation.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "vest-closeup-web-node, vest-front"
+        },
+        {
+          "id": "v-strands",
+          "facet": "construction",
+          "statement": "The gel is a net of strands 10 to 25 mm wide with rounded, flowing edges; the cells between them are the openings.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "vest-closeup-web-node"
+        },
+        {
+          "id": "v-nodes",
+          "facet": "placement",
+          "statement": "Twelve biofeedback nodes are visible, six on the front and six on the back, not nine.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "vest-front, vest-rear"
+        },
+        {
+          "id": "v-core",
+          "facet": "placement",
+          "statement": "The core is a black module about 45 x 25 mm at the sternum on a short strap, not a 72 mm round dock.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "vest-front"
+        },
+        {
+          "id": "v-material",
+          "facet": "material",
+          "statement": "Translucent green gel, pale mint at thin edges and deeper jade where it thickens, with a wet surface and no fabric weave.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "vest-closeup-web-node, vest-front"
+        },
+        {
+          "id": "v-closures",
+          "facet": "construction",
+          "statement": "Two closures per side: webbing through a buckle, with a hinge and a keeper.",
+          "tag": "proposed",
+          "source": "h1-36-vest-spec, written brief: four side closures",
+          "measured": false,
+          "settled_by": "vest-left, vest-right"
+        },
+        {
+          "id": "v-depth",
+          "facet": "proportion",
+          "statement": "Chest depth and waist depth. The model assumes depth = 0.5 x width; no source states a depth.",
+          "tag": "unresolved",
+          "source": "h1-36-vest-spec has no depth row; build_vest.py:62 DEPTH_RATIO is a proposal",
+          "measured": false,
+          "settled_by": "vest-left, vest-worn"
+        },
+        {
+          "id": "v-armhole",
+          "facet": "geometry",
+          "statement": "Armhole depth. H1.38 carries 240 mm and marks the row UNRESOLVED against the 250 mm side seam.",
+          "tag": "unresolved",
+          "source": "docs/missions/h1-38/SLIME-VEST-SPEC.md row d-v-105",
+          "measured": false,
+          "settled_by": "vest-left, vest-right"
+        }
+      ]
+    },
+    "eeg-pendant": {
+      "counts": {
+        "facets": 10,
+        "observed": 0,
+        "estimated": 7,
+        "proposed": 2,
+        "unresolved": 1
+      },
+      "facets": [
+        {
+          "id": "p-outline",
+          "facet": "geometry",
+          "statement": "Teardrop body, width about 0.63 of the height, with a rounded shoulder and a soft point.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "pendant-front"
+        },
+        {
+          "id": "p-window",
+          "facet": "proportion",
+          "statement": "The dark window covers about 0.58 of the body height.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "pendant-front, pendant-macro-emblem"
+        },
+        {
+          "id": "p-emblem",
+          "facet": "geometry",
+          "statement": "The emblem is a triangle with a circle across it and a horizontal bar, lit cyan at the apex and violet at the base. Not three bars.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "pendant-macro-emblem"
+        },
+        {
+          "id": "p-pad",
+          "facet": "construction",
+          "statement": "The left wall carries one raised pad engraved EEG SENSOR.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "pendant-left, pendant-macro-usbc"
+        },
+        {
+          "id": "p-module",
+          "facet": "construction",
+          "statement": "The right wall carries a separate module marked MICRO-CONTROLLER, set lower than the pad.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "pendant-right"
+        },
+        {
+          "id": "p-bail",
+          "facet": "construction",
+          "statement": "A flat strap bail hangs from a jumper ring through a brazed eyelet. Not a wire coil.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "pendant-macro-bail-chain"
+        },
+        {
+          "id": "p-chain",
+          "facet": "construction",
+          "statement": "Heavy oval links about 4 mm long. Not a 1.2 mm cable chain.",
+          "tag": "estimated",
+          "source": "h1-37-addendum",
+          "measured": false,
+          "settled_by": "pendant-macro-bail-chain"
+        },
+        {
+          "id": "p-back",
+          "facet": "placement",
+          "statement": "The rear face and its dry-contact pads: count, size and layout. Four pads are assumed from typical EEG designs.",
+          "tag": "unresolved",
+          "source": "h1-37-reading-pendant (4 pads, assumed); no rear picture exists",
+          "measured": false,
+          "settled_by": "pendant-rear"
+        },
+        {
+          "id": "p-depth",
+          "facet": "proportion",
+          "statement": "Body depth 9.5 mm, with a 1.6 mm bezel.",
+          "tag": "proposed",
+          "source": "h1-38 EEG-PENDANT-SPEC.md rows dim-proposed-depth and dim-proposed-bezel",
+          "measured": false,
+          "settled_by": "pendant-left, pendant-right"
+        },
+        {
+          "id": "p-port",
+          "facet": "construction",
+          "statement": "A USB-C service port on the rear module: a steel bezel, a mouth and a tongue.",
+          "tag": "proposed",
+          "source": "added in H1.58 phase 10 as a design decision; no reference shows it",
+          "measured": false,
+          "settled_by": "pendant-macro-usbc, pendant-rear"
+        }
+      ]
+    }
+  },
+  "carried_corrections": {
+    "note": "H1.37 read two pictures in a chat window and corrected nine traits. They are carried here with their honest tag: estimated, because no file exists. Every one of them is now built into the model or listed as a defect in PHASE-A-AUDIT.md.",
+    "tag": "estimated",
+    "source": "h1-37-addendum",
+    "rows": [
+      {
+        "trait": "emblem",
+        "h1_37_said": "three parallel bars",
+        "picture_shows": "a triangle, a circle across it and a horizontal bar, cyan to violet",
+        "model_now": "triangle cyan, circle and bar violet, build_pendant.py:242-320"
+      },
+      {
+        "trait": "side features",
+        "h1_37_said": "pads on both side walls",
+        "picture_shows": "one engraved sensor pad on the left, one micro-controller module on the right, at different heights",
+        "model_now": "left pad only; right module is inside the rear, build_pendant.py:503"
+      },
+      {
+        "trait": "bail",
+        "h1_37_said": "a wire coil",
+        "picture_shows": "a flat strap bail on a jumper ring on a brazed eyelet",
+        "model_now": "flat strap and jumper ring; the eyelet was removed, build_pendant.py:543"
+      },
+      {
+        "trait": "chain",
+        "h1_37_said": "1.2 mm cable chain",
+        "picture_shows": "large oval links, about 4 mm, roughly 3 x the chosen gauge",
+        "model_now": "4.0 x 3.0 mm links on 1.2 mm wire, 208 links, 18.08 mm above the bail"
+      },
+      {
+        "trait": "display share",
+        "h1_37_said": "0.62 of the height, unverified",
+        "picture_shows": "about 0.58",
+        "model_now": "window 23.1 of a 40 mm body, 0.58"
+      },
+      {
+        "trait": "vest hem",
+        "h1_37_said": "below the waist",
+        "picture_shows": "above the navel, cropped",
+        "model_now": "330 mm centre front, cropped"
+      },
+      {
+        "trait": "vest web",
+        "h1_37_said": "an even 58 mm lattice",
+        "picture_shows": "irregular openings 30 to 90 mm between strands 10 to 25 mm",
+        "model_now": "22 mm round holes on a 46 mm pitch, 1.6 mm ribs: NOT corrected"
+      },
+      {
+        "trait": "vest core",
+        "h1_37_said": "a 72 mm round dock",
+        "picture_shows": "a black 45 x 25 mm module on a short strap",
+        "model_now": "25 x 45 mm module at the sternum"
+      },
+      {
+        "trait": "vest nodes",
+        "h1_37_said": "nine, assumed",
+        "picture_shows": "twelve visible, six front and six back",
+        "model_now": "12 nodes, six per panel, on an even grid"
+      }
+    ]
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "id": "pp_mxmolsvr_b1211439",
+  "name": "vest-part3",
+  "kind": "garment",
+  "createdAt": 1797217011063,
+  "updatedAt": 1797217115049,
+  "status": "succeeded",
+  "backend": "procedural",
+  "backendReason": "Procedural, because the remote lane is unavailable: THREE_API_KEY is not set. The three.ws Forge lane cannot run; nothing is sent, and no local model is called in its place. Local measured generators (docs/missions/3d-benchmark-part1/gel/pipeline_build.py). Blender is not installed, so export runs in-process; the job says so.",
+  "backendFailure": null,
+  "capabilities": [
+    {
+      "id": "three.ws",
+      "available": false,
+      "detail": "THREE_API_KEY is not set. The three.ws Forge lane cannot run; nothing is sent, and no local model is called in its place."
+    },
+    {
+      "id": "procedural",
+      "available": true,
+      "detail": "Local measured generators (docs/missions/3d-benchmark-part1/gel/pipeline_build.py). Blender is not installed, so export runs in-process; the job says so."
+    }
+  ],
+  "steps": [
+    {
+      "id": "intake",
+      "status": "done",
+      "startedAt": 1797217011064,
+      "ms": 0,
+      "detail": "0 view(s) stored, 0 distinct"
+    },
+    {
+      "id": "view-analysis",
+      "status": "done",
+      "startedAt": 1797217011065,
+      "ms": 0,
+      "detail": "0 view(s): no named angle; missing front, back, side"
+    },
+    {
+      "id": "backend",
+      "status": "done",
+      "startedAt": 1797217011065,
+      "ms": 0,
+      "detail": "Procedural, because the remote lane is unavailable: THREE_API_KEY is not set. The three.ws Forge lane cannot run; nothing is sent, and no local model is called in its place. Local measured generators (docs/missions/3d-benchmark-part1/gel/pipeline_build.py). Blender is not installed, so export runs in-process; the job says so."
+    },
+    {
+      "id": "generate",
+      "status": "done",
+      "startedAt": 1797217011065,
+      "ms": 2345,
+      "detail": "generated garment (triangles 253,478 vertices 703,244 parts 133 in 2.1 s)"
+    },
+    {
+      "id": "assemble",
+      "status": "done",
+      "startedAt": 1797217013410,
+      "ms": 21,
+      "detail": "133 mesh(s), 133 primitive(s)"
+    },
+    {
+      "id": "validate",
+      "status": "done",
+      "startedAt": 1797217013432,
+      "ms": 31,
+      "detail": "253,478 triangles, 68 materials, mesh valid"
+    },
+    {
+      "id": "export",
+      "status": "done",
+      "startedAt": 1797217013463,
+      "ms": 5,
+      "detail": "20,027,680 B exported"
+    },
+    {
+      "id": "reimport",
+      "status": "done",
+      "startedAt": 1797217013469,
+      "ms": 33,
+      "detail": "253,478 triangles read back from disk, sha256 45863e9d22bb"
+    },
+    {
+      "id": "preview",
+      "status": "done",
+      "startedAt": 1797217013502,
+      "ms": 27701,
+      "detail": "27701 ms"
+    },
+    {
+      "id": "final",
+      "status": "done",
+      "startedAt": 1797217041203,
+      "ms": 73845,
+      "detail": "73844 ms"
+    }
+  ],
+  "progress": 100,
+  "previewMs": 27701,
+  "finalMs": 73844,
+  "validation": {
+    "ok": true,
+    "problems": [],
+    "warnings": [],
+    "bytes": 20027680,
+    "generator": "H1.58 build_models.py (lelu_geometry.write_glb)",
+    "geometry": {
+      "meshes": 133,
+      "primitives": 133,
+      "vertices": 703244,
+      "triangles": 253478,
+      "bounds": {
+        "min": [
+          -195.9760284423828,
+          -84.17365264892578,
+          -142.13694763183594
+        ],
+        "max": [
+          195.9760284423828,
+          342,
+          143.80638122558594
+        ],
+        "size": [
+          391.9520568847656,
+          426.1736526489258,
+          285.9433288574219
+        ]
+      },
+      "dracoCompressed": false
+    },
+    "surface": {
+      "materials": 68,
+      "textures": 0,
+      "images": 0,
+      "baseColorTextured": false,
+      "pbrMaps": false
+    },
+    "rig": {
+      "skins": 0,
+      "joints": 0,
+      "humanoidBonesFound": [],
+      "humanoidBonesMissing": [
+        "hips",
+        "spine",
+        "neck",
+        "head",
+        "leftUpperArm",
+        "rightUpperArm",
+        "leftForearm",
+        "rightForearm",
+        "leftHand",
+        "rightHand",
+        "leftUpperLeg",
+        "rightUpperLeg",
+        "leftLowerLeg",
+        "rightLowerLeg",
+        "leftFoot",
+        "rightFoot"
+      ],
+      "weightValidity": null,
+      "skinnedVertices": 0
+    },
+    "motion": {
+      "clips": []
+    },
+    "verdict": {
+      "meshValid": true,
+      "textured": false,
+      "rigValid": false,
+      "animated": false
+    }
+  },
+  "reimport": {
+    "bytes": 20027680,
+    "sha256": "45863e9d22bb9ae1890e1bdf4279e1f93ddf69ea9e9cbf856f47a10504545baa",
+    "triangles": 253478,
+    "vertices": 703244,
+    "materials": 68,
+    "matchesExport": true,
+    "notes": []
+  },
+  "outputs": {
+    "model": "products/vest-part3/pipeline/pp_mxmolsvr_b1211439/export/model.glb",
+    "preview": "products/vest-part3/pipeline/pp_mxmolsvr_b1211439/preview.png",
+    "final": "products/vest-part3/pipeline/pp_mxmolsvr_b1211439/final.png"
+  },
+  "views": [],
+  "logs": [
+    "Procedural, because the remote lane is unavailable: THREE_API_KEY is not set. The three.ws Forge lane cannot run; nothing is sent, and no local model is called in its place. Local measured generators (docs/missions/3d-benchmark-part1/gel/pipeline_build.py). Blender is not installed, so export runs in-process; the job says so.",
+    "view analysis: 0 view(s): no named angle; missing front, back, side",
+    "done on procedural; preview 27701 ms, final 73844 ms"
+  ]
+}

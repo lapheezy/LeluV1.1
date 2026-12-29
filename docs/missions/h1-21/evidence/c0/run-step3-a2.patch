@@ -1,0 +1,45 @@
+--- a/tests/development-journal.test.ts
++++ b/tests/development-journal.test.ts
+@@ -1,29 +1,22 @@
+-import { test, describe, beforeEach } from "node:test";
+-import assert from "node:assert";
++import { describe, it, mock } from "node:test";
++import assert from "node:assert/strict";
+ import DevelopmentJournal from "../src/core/selfdev/DevelopmentJournal";
++import * as persistenceModule from "../src/core/selfdev/persistence/MediatedStore";
+ 
+ describe("DevelopmentJournal", () => {
+-  beforeEach(() => {
+-    DevelopmentJournal.reset();
+-  });
++  it("reports durable as true in a fresh process with a durable provider", () => {
++    // Mock the persistence provider health to report a durable local provider
++    const mockHealth = mock.method(persistenceModule, "persistenceProviderHealth", () => [
++      { id: "kvstore-direct", kind: "local", durable: true, healthy: true },
++    ]);
+ 
+-  test("writeAttempted is set to true after persist", () => {
++    DevelopmentJournal.reset();
+     const journal = DevelopmentJournal.getInstance();
++    const durability = journal.durability();
+     
+-    // Access private field for test verification
+-    const writeAttempted = (journal as any).writeAttempted;
+-    assert.strictEqual(writeAttempted, false, "writeAttempted should be false initially");
+-
+-    // Trigger a persist by recording an entry
+-    journal.record({
+-      title: "Test Entry",
+-      detail: "Testing writeAttempted flag",
+-      capabilities: [],
+-      evidence: [],
+-    });
++    assert.equal(durability.durable, true);
++    assert.equal(durability.lastWrite.ok, false);
+ 
+-    const writeAttemptedAfter = (journal as any).writeAttempted;
+-    assert.strictEqual(writeAttemptedAfter, true, "writeAttempted should be true after persist");
++    mockHealth.mock.restore();
+   });
+ });
+-

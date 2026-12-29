@@ -1,0 +1,593 @@
+{
+  "kind": "p8-pendant-validation",
+  "runId": "wf_24b99b09",
+  "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+  "product": "eeg-pendant",
+  "ok": true,
+  "passed": 82,
+  "total": 82,
+  "checks": [
+    {
+      "name": "file exists: pendant-reference-record.json",
+      "ok": true,
+      "detail": "9874 bytes · sha256 b5cbaed33a4d…"
+    },
+    {
+      "name": "file belongs to run directory: pendant-reference-record.json",
+      "ok": true,
+      "detail": "inputs/pendant-reference-record.json"
+    },
+    {
+      "name": "file exists: pendant-spec.json",
+      "ok": true,
+      "detail": "195425 bytes · sha256 5d305ea44332…"
+    },
+    {
+      "name": "file belongs to run directory: pendant-spec.json",
+      "ok": true,
+      "detail": "inputs/pendant-spec.json"
+    },
+    {
+      "name": "file exists: pendant-interpretation.json",
+      "ok": true,
+      "detail": "18064 bytes · sha256 b49f146923d4…"
+    },
+    {
+      "name": "file belongs to run directory: pendant-interpretation.json",
+      "ok": true,
+      "detail": "pendant-interpretation.json"
+    },
+    {
+      "name": "file exists: requirements.json",
+      "ok": true,
+      "detail": "3614 bytes · sha256 57db8a001401…"
+    },
+    {
+      "name": "file belongs to run directory: requirements.json",
+      "ok": true,
+      "detail": "requirements.json"
+    },
+    {
+      "name": "file exists: decomposition.json",
+      "ok": true,
+      "detail": "19269 bytes · sha256 317aa24f97f2…"
+    },
+    {
+      "name": "file belongs to run directory: decomposition.json",
+      "ok": true,
+      "detail": "decomposition.json"
+    },
+    {
+      "name": "file exists: variant.json",
+      "ok": true,
+      "detail": "4168 bytes · sha256 832df7b4144e…"
+    },
+    {
+      "name": "file belongs to run directory: variant.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/base/variant.json"
+    },
+    {
+      "name": "file exists: spec.json",
+      "ok": true,
+      "detail": "12684 bytes · sha256 f8ce99f2bb74…"
+    },
+    {
+      "name": "file belongs to run directory: spec.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/base/spec.json"
+    },
+    {
+      "name": "file exists: bom.json",
+      "ok": true,
+      "detail": "4043 bytes · sha256 3a449999df90…"
+    },
+    {
+      "name": "file belongs to run directory: bom.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/base/bom.json"
+    },
+    {
+      "name": "file exists: mass.json",
+      "ok": true,
+      "detail": "697 bytes · sha256 c9a46dd99465…"
+    },
+    {
+      "name": "file belongs to run directory: mass.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/base/mass.json"
+    },
+    {
+      "name": "file exists: drawing.svg",
+      "ok": true,
+      "detail": "4266 bytes · sha256 4463b4f68824…"
+    },
+    {
+      "name": "file belongs to run directory: drawing.svg",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/base/drawing.svg"
+    },
+    {
+      "name": "file exists: variant.json",
+      "ok": true,
+      "detail": "3689 bytes · sha256 15c6d844ce4a…"
+    },
+    {
+      "name": "file belongs to run directory: variant.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/variant/variant.json"
+    },
+    {
+      "name": "file exists: spec.json",
+      "ok": true,
+      "detail": "12232 bytes · sha256 c71afab2a4e7…"
+    },
+    {
+      "name": "file belongs to run directory: spec.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/variant/spec.json"
+    },
+    {
+      "name": "file exists: bom.json",
+      "ok": true,
+      "detail": "4057 bytes · sha256 c14b6b557865…"
+    },
+    {
+      "name": "file belongs to run directory: bom.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/variant/bom.json"
+    },
+    {
+      "name": "file exists: mass.json",
+      "ok": true,
+      "detail": "713 bytes · sha256 39b537af1e80…"
+    },
+    {
+      "name": "file belongs to run directory: mass.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/variant/mass.json"
+    },
+    {
+      "name": "file exists: drawing.svg",
+      "ok": true,
+      "detail": "4145 bytes · sha256 30ae2d14540a…"
+    },
+    {
+      "name": "file belongs to run directory: drawing.svg",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/variant/drawing.svg"
+    },
+    {
+      "name": "file exists: variant.json",
+      "ok": true,
+      "detail": "2978 bytes · sha256 d50c3a62ec80…"
+    },
+    {
+      "name": "file belongs to run directory: variant.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/retained/variant.json"
+    },
+    {
+      "name": "file exists: spec.json",
+      "ok": true,
+      "detail": "12023 bytes · sha256 82f20aad55ed…"
+    },
+    {
+      "name": "file belongs to run directory: spec.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/retained/spec.json"
+    },
+    {
+      "name": "file exists: bom.json",
+      "ok": true,
+      "detail": "4078 bytes · sha256 b28c9e074803…"
+    },
+    {
+      "name": "file belongs to run directory: bom.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/retained/bom.json"
+    },
+    {
+      "name": "file exists: mass.json",
+      "ok": true,
+      "detail": "717 bytes · sha256 c2f158e69e1b…"
+    },
+    {
+      "name": "file belongs to run directory: mass.json",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/retained/mass.json"
+    },
+    {
+      "name": "file exists: drawing.svg",
+      "ok": true,
+      "detail": "4145 bytes · sha256 1432d8a152c0…"
+    },
+    {
+      "name": "file belongs to run directory: drawing.svg",
+      "ok": true,
+      "detail": "deliverables/jewellery-variants/retained/drawing.svg"
+    },
+    {
+      "name": "file exists: design-variations.json",
+      "ok": true,
+      "detail": "5085 bytes · sha256 891b9ba011b8…"
+    },
+    {
+      "name": "file belongs to run directory: design-variations.json",
+      "ok": true,
+      "detail": "design-variations.json"
+    },
+    {
+      "name": "file exists: spec.json",
+      "ok": true,
+      "detail": "166426 bytes · sha256 66d62ea47e37…"
+    },
+    {
+      "name": "file belongs to run directory: spec.json",
+      "ok": true,
+      "detail": "deliverables/product-package/spec.json"
+    },
+    {
+      "name": "file exists: bom.json",
+      "ok": true,
+      "detail": "36491 bytes · sha256 f77e88a4547d…"
+    },
+    {
+      "name": "file belongs to run directory: bom.json",
+      "ok": true,
+      "detail": "deliverables/product-package/bom.json"
+    },
+    {
+      "name": "file exists: mass.json",
+      "ok": true,
+      "detail": "3248 bytes · sha256 de7fbad1ba10…"
+    },
+    {
+      "name": "file belongs to run directory: mass.json",
+      "ok": true,
+      "detail": "deliverables/product-package/mass.json"
+    },
+    {
+      "name": "file exists: drawing.svg",
+      "ok": true,
+      "detail": "6847 bytes · sha256 a35da7ffdb85…"
+    },
+    {
+      "name": "file belongs to run directory: drawing.svg",
+      "ok": true,
+      "detail": "deliverables/product-package/drawing.svg"
+    },
+    {
+      "name": "file exists: couture-pendant.json",
+      "ok": true,
+      "detail": "2551 bytes · sha256 00ec02d4dda3…"
+    },
+    {
+      "name": "file belongs to run directory: couture-pendant.json",
+      "ok": true,
+      "detail": "deliverables/couture-pendant.json"
+    },
+    {
+      "name": "file exists: p8-pendant-export-attempt-1.txt",
+      "ok": true,
+      "detail": "1253 bytes · sha256 72b18afa3c44…"
+    },
+    {
+      "name": "file belongs to run directory: p8-pendant-export-attempt-1.txt",
+      "ok": true,
+      "detail": "run-logs/p8-pendant-export-attempt-1.txt"
+    },
+    {
+      "name": "file exists: pendant-shell.stl",
+      "ok": true,
+      "detail": "26284 bytes · sha256 bd11d0de420f…"
+    },
+    {
+      "name": "file belongs to run directory: pendant-shell.stl",
+      "ok": true,
+      "detail": "pendant-shell.stl"
+    },
+    {
+      "name": "file exists: pendant-shell.glb",
+      "ok": true,
+      "detail": "10216 bytes · sha256 5cac5bd4f490…"
+    },
+    {
+      "name": "file belongs to run directory: pendant-shell.glb",
+      "ok": true,
+      "detail": "pendant-shell.glb"
+    },
+    {
+      "name": "file exists: exports-summary.json",
+      "ok": true,
+      "detail": "8112 bytes · sha256 7ba2df8649ca…"
+    },
+    {
+      "name": "file belongs to run directory: exports-summary.json",
+      "ok": true,
+      "detail": "exports-summary.json"
+    },
+    {
+      "name": "file exists: technical-documentation.json",
+      "ok": true,
+      "detail": "30012 bytes · sha256 6cb636d2ed2f…"
+    },
+    {
+      "name": "file belongs to run directory: technical-documentation.json",
+      "ok": true,
+      "detail": "deliverables/technical-documentation.json"
+    },
+    {
+      "name": "file exists: technical-documentation.md",
+      "ok": true,
+      "detail": "7613 bytes · sha256 e0a95182c815…"
+    },
+    {
+      "name": "file belongs to run directory: technical-documentation.md",
+      "ok": true,
+      "detail": "deliverables/technical-documentation.md"
+    },
+    {
+      "name": "file exists: p8-pendant-pdf-attempt-1.txt",
+      "ok": true,
+      "detail": "884 bytes · sha256 fa67d81af03c…"
+    },
+    {
+      "name": "file belongs to run directory: p8-pendant-pdf-attempt-1.txt",
+      "ok": true,
+      "detail": "run-logs/p8-pendant-pdf-attempt-1.txt"
+    },
+    {
+      "name": "file exists: pendant-datasheet.pdf",
+      "ok": true,
+      "detail": "6365 bytes · sha256 73ef1ec75776…"
+    },
+    {
+      "name": "file belongs to run directory: pendant-datasheet.pdf",
+      "ok": true,
+      "detail": "deliverables/pendant-datasheet.pdf"
+    },
+    {
+      "name": "interpretation file carries runId and 14 chosen defaults",
+      "ok": true,
+      "detail": "14 chosen defaults; 20 unknowns"
+    },
+    {
+      "name": "requirements file carries runId and 7 requirements",
+      "ok": true,
+      "detail": "7 requirements"
+    },
+    {
+      "name": "decomposition file carries runId and 34 components with no dangling refs",
+      "ok": true,
+      "detail": "34 components, 6 tools"
+    },
+    {
+      "name": "design variations JSON carries runId",
+      "ok": true,
+      "detail": "wf_24b99b09"
+    },
+    {
+      "name": "jewellery variation lineage is intact and the real defect was corrected",
+      "ok": true,
+      "detail": "p8-pendant-base (8/11) -> p8-pendant-variant (10/11) -> p8-pendant-retained (11/11)"
+    },
+    {
+      "name": "flagship pendant package counts are intact",
+      "ok": true,
+      "detail": "components 34, dimensions 58, BOM 34, tests 28"
+    },
+    {
+      "name": "flagship pendant mass is 58.59 g shipped / 46.59 g worn",
+      "ok": true,
+      "detail": "58.59 g / 46.59 g"
+    },
+    {
+      "name": "pendant package drawing is readable SVG",
+      "ok": true,
+      "detail": "6839 bytes"
+    },
+    {
+      "name": "pendant STL is the saved closed mesh hash and manifold",
+      "ok": true,
+      "detail": "524 triangles · 26284 bytes · extents [22,34,9.2]"
+    },
+    {
+      "name": "pendant GLB is the saved mesh hash and triangle-identical to STL",
+      "ok": true,
+      "detail": "524 triangles · 10216 bytes"
+    },
+    {
+      "name": "technical datasheet JSON carries runId and package numbers",
+      "ok": true,
+      "detail": "58 dims, 34 BOM lines"
+    },
+    {
+      "name": "technical datasheet Markdown keeps scale and limitation notes",
+      "ok": true,
+      "detail": "7543 bytes"
+    },
+    {
+      "name": "technical datasheet PDF is real and page-read",
+      "ok": true,
+      "detail": "6365 bytes · 2 page(s)"
+    },
+    {
+      "name": "draft exists and is retained before delivery",
+      "ok": true,
+      "detail": "23 draft artifacts retained"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/inputs/pendant-reference-record.json",
+      "sha256": "b5cbaed33a4df84cc7f079526168c37dd4ae65b66232c5ccd2b4e86a0bd29839",
+      "bytes": 9874
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/inputs/pendant-spec.json",
+      "sha256": "5d305ea4433231b460a713e203b87545b118efc0599a4cbf1a46c0085b7a2145",
+      "bytes": 195425
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/pendant-interpretation.json",
+      "sha256": "b49f146923d48d773ceb1b06acb4eb1ca117f01267c5acdf5f1bba9568459bcf",
+      "bytes": 18064
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/requirements.json",
+      "sha256": "57db8a001401d25223e0c53f1372cf14ee5c707d25faca67ae1d71ecb7c96520",
+      "bytes": 3614
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/decomposition.json",
+      "sha256": "317aa24f97f2affb88d01f84eb7927905dfa1280921b15669410bc23274d6cd5",
+      "bytes": 19269
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/variant.json",
+      "sha256": "832df7b4144e637748f6ec31ccb63dc799734d0b288e0de82d806fb0d398ec8a",
+      "bytes": 4168
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/spec.json",
+      "sha256": "f8ce99f2bb74dcf74b0ee26ca6b9a061fce488e724990150d254ab1d7a21f677",
+      "bytes": 12684
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/bom.json",
+      "sha256": "3a449999df90ce257a0561e90c70c699ef77c0954bb0943821c99f31a8f62cf3",
+      "bytes": 4043
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/mass.json",
+      "sha256": "c9a46dd99465dd669c8cb5bb7a01bc0ad2a0d137a05d792459c32e4fe13804cc",
+      "bytes": 697
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/drawing.svg",
+      "sha256": "4463b4f68824878473f45113e36e698a4df14eec0d5cf00736f6910213210d30",
+      "bytes": 4266
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/variant.json",
+      "sha256": "15c6d844ce4a57eaa94045779d10f54e421ca3e6b03c5610aa176f4448bc4deb",
+      "bytes": 3689
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/spec.json",
+      "sha256": "c71afab2a4e741df6bf21d5c982b68242e1bfe8d2ef16572cffd3e49dea80994",
+      "bytes": 12232
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/bom.json",
+      "sha256": "c14b6b55786559540ab780571c6cf4670ce1e54597516216bb914c8dc6503b78",
+      "bytes": 4057
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/mass.json",
+      "sha256": "39b537af1e800968fa0e6e75a0d6f658062fc23d00cc1265526c683a183c82b3",
+      "bytes": 713
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/drawing.svg",
+      "sha256": "30ae2d14540aaf45e3186335d4c3c4dfe91a249e33dd24a1b32c2101d1bbe4f8",
+      "bytes": 4145
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/variant.json",
+      "sha256": "d50c3a62ec808e8b21d43695a9a05431fa85365f213ef2e82deee0e382eaa0f3",
+      "bytes": 2978
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/spec.json",
+      "sha256": "82f20aad55ed53231bd6e68899d0a11d0962a75dba9f23764e54ac5ee48e8e1a",
+      "bytes": 12023
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/bom.json",
+      "sha256": "b28c9e074803cfe5a2d7425b966baf8b3001a9add0f916e43f08b837e9c1cea1",
+      "bytes": 4078
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/mass.json",
+      "sha256": "c2f158e69e1b5ec7351a5acbf838d51753bd337c6b6995d31b3c3eba15175e82",
+      "bytes": 717
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/drawing.svg",
+      "sha256": "1432d8a152c0e8f2a7d53fe921c28d66ec3a03c2a0b1237af08b278793dde183",
+      "bytes": 4145
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/design-variations.json",
+      "sha256": "891b9ba011b8b34152b5d502e134bce158a7542c8c8477684d75da705ee7f572",
+      "bytes": 5085
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/spec.json",
+      "sha256": "66d62ea47e3756b7731814ac1c9eebd35e9f35f62f5d7d91b3524c003d75820b",
+      "bytes": 166426
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/bom.json",
+      "sha256": "f77e88a4547d4f108b64187d1ec834228ed7b7e81b04553444aa4d00ffa7518d",
+      "bytes": 36491
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/mass.json",
+      "sha256": "de7fbad1ba102da2c57102df3e1a0a3aca6b4b1a1d6b06b88c7fe1a02f3d5b2d",
+      "bytes": 3248
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/product-package/drawing.svg",
+      "sha256": "a35da7ffdb85faa790c2a8e152861dc1b3423ae5ba72c7f02e0dae29f56a4369",
+      "bytes": 6847
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/couture-pendant.json",
+      "sha256": "00ec02d4dda3f8dc14c5718832513930119e15fad03686115005ed56eac31e1b",
+      "bytes": 2551
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/run-logs/p8-pendant-export-attempt-1.txt",
+      "sha256": "72b18afa3c44ac2cc50ea603d2178457c5cf9ba5e87742af0917e2ec29f7773c",
+      "bytes": 1253
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/pendant-shell.stl",
+      "sha256": "bd11d0de420f2b27ecdd9812d936425b7aa8045775332decb4ceef89d52d72fd",
+      "bytes": 26284
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/pendant-shell.glb",
+      "sha256": "5cac5bd4f4901c0448b717578c4b3705c89cbda8b42c2d846118471eadea03a8",
+      "bytes": 10216
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/exports-summary.json",
+      "sha256": "7ba2df8649ca65b65efa43a647ce864fec15597e6698bfd4c642172864578c11",
+      "bytes": 8112
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/technical-documentation.json",
+      "sha256": "6cb636d2ed2fde5ce91000deefc6700a2a6fa55b4cc5f6db251293e794606c2e",
+      "bytes": 30012
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/technical-documentation.md",
+      "sha256": "e0a95182c8150fe2ce89f42ea852dd993d26683dd93475e6126a75d3cdb2c68e",
+      "bytes": 7613
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/run-logs/p8-pendant-pdf-attempt-1.txt",
+      "sha256": "fa67d81af03cad184a661afc1a2fbe2695d80b9abee2dda4c47e21e0e67bd1cc",
+      "bytes": 884
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/pendant-datasheet.pdf",
+      "sha256": "73ef1ec75776334b09c226ce83350ef0cd59eeabb30747ac5630dbe73b5f0d80",
+      "bytes": 6365
+    }
+  ]
+}

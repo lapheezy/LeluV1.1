@@ -1,0 +1,411 @@
+{
+ "mission": "H1.9",
+ "kind": "discovery (alias-aware)",
+ "generatedAt": "2026-12-02T22:34:34.863Z",
+ "tree": {
+  "files": 1304,
+  "tests": 397,
+  "digest": "6aca6caad17a2fe8",
+  "aliases": [
+   "@og → src/og"
+  ],
+  "unresolvedImports": [
+   "src/core/engineering/SandboxFS.ts → ./ui.js",
+   "src/core/neural/multiverse/Aspects.ts → ./cognitiveArchitecture.generated.json",
+   "src/core/studio/StudioAssets.ts → ./StudioProjectTypes.js",
+   "tests/access-gate.test.ts → ../plugins/accessGate",
+   "tests/agent-cognition.test.ts → ./support/isolation",
+   "tests/anthropic-integration.test.ts → ../plugins/modelApi",
+   "tests/anthropic-integration.test.ts → ./support/spendAuthorized",
+   "tests/api-ecosystem.test.ts → ../plugins/sourceCatalogApi",
+   "tests/api-ecosystem.test.ts → ../plugins/requestGuard",
+   "tests/arxiv-server-relay.test.ts → ../plugins/aiProxyApi"
+  ],
+  "unresolvedCount": 198
+ },
+ "diagnostics": {
+  "updatedAt": 1796250874862,
+  "findings": [
+   {
+    "id": "software-0-9e153a",
+    "category": "software",
+    "severity": "ok",
+    "message": "8/9 AI providers enabled.",
+    "evidence": "Local (on-device), OpenRouter, Groq, Cerebras, Mistral, Fireworks, Gemini, GitHub Models"
+   },
+   {
+    "id": "software-1-8003dd",
+    "category": "software",
+    "severity": "info",
+    "message": "35 knowledge provider(s) registered.",
+    "evidence": "arxiv, crossref, gdelt, github, hackernews, nasa, news, instagram, nominatim, openalex, open-meteo, openstreetmap, rss, wikidata, wikimedia, wikipedia, youtube, nasa-apod, nasa-neo, nasa-donki, nasa-eonet, nasa-epic, nasa-exoplanet, nasa-osdr, nasa-insight, spacex, noaa, geoapify, gnews, guardian, newsdata, dictionary, openlibrary, frankfurter, usgs-earthquakes"
+   },
+   {
+    "id": "cognition-2-222cc7",
+    "category": "cognition",
+    "severity": "ok",
+    "message": "Memory retrieval works (0 memories read).",
+    "evidence": "AIService.getMemories(50)"
+   },
+   {
+    "id": "cognition-3-86d6f4",
+    "category": "cognition",
+    "severity": "ok",
+    "message": "Self-model active (last updated 12/2/2026, 10:34:34 PM).",
+    "evidence": "identity: LÉLU"
+   },
+   {
+    "id": "cognition-4-ac771c",
+    "category": "cognition",
+    "severity": "info",
+    "message": "4 knowledge gap(s) tracked.",
+    "evidence": "KnowledgeLibrary.gaps()"
+   },
+   {
+    "id": "cognition-5-eb5c84",
+    "category": "cognition",
+    "severity": "ok",
+    "message": "0 blocked queue item(s).",
+    "evidence": "WorkQueue BLOCKED count"
+   },
+   {
+    "id": "agents-6-663952",
+    "category": "agents",
+    "severity": "ok",
+    "message": "11 agent(s) configured (0 paused).",
+    "evidence": "AgentStore.list()"
+   },
+   {
+    "id": "creative-7-ba9080",
+    "category": "creative",
+    "severity": "ok",
+    "message": "Creative stores healthy: 0 sketch(es), 0 render(s), 0 video project(s).",
+    "evidence": "store counts"
+   },
+   {
+    "id": "creative-8-234d68",
+    "category": "creative",
+    "severity": "info",
+    "message": "Avatar identity: Lélu.",
+    "evidence": "AvatarStore.get()"
+   },
+   {
+    "id": "storage-9-408614",
+    "category": "storage",
+    "severity": "ok",
+    "message": "Sandbox uses 0 KB of the 512 KB cap.",
+    "evidence": "SandboxFS.sizeKB()"
+   },
+   {
+    "id": "storage-10-962843",
+    "category": "storage",
+    "severity": "ok",
+    "message": "0 persisted key(s).",
+    "evidence": "KvStore.keys()"
+   },
+   {
+    "id": "capabilities-11-885e68",
+    "category": "capabilities",
+    "severity": "info",
+    "message": "19 available, 3 partial, 2 experimental, 2 provider-dependent, 0 planned.",
+    "evidence": "CapabilityRegistry.statusCounts()"
+   },
+   {
+    "id": "capabilities-12-a8e019",
+    "category": "capabilities",
+    "severity": "info",
+    "message": "Architecture map: 13 subsystems mapped, 77 curated files, 0 real source files.",
+    "evidence": "ArchitectureMap"
+   }
+  ],
+  "summary": {
+   "ok": 8,
+   "info": 5,
+   "warn": 0,
+   "error": 0
+  },
+  "healthy": true
+ },
+ "census": {
+  "silentCatchSites": 387,
+  "documentedSilentCatchSites": 387,
+  "undocumentedSilentCatchSites": 0,
+  "persistenceBypassSites": 29
+ },
+ "findings": 57,
+ "candidates": [
+  {
+   "rank": 1,
+   "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "kind": "persistence-bypass",
+   "title": "5 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+   "score": 63,
+   "confidence": "verified",
+   "siteCount": 5,
+   "modules": [
+    "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+   ],
+   "subsystems": [
+    "src/app/scene"
+   ],
+   "owner": "Frontend & interface",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 2,
+   "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
+   "kind": "persistence-bypass",
+   "title": "3 direct storage call(s) outside the persistence owner in src/core/voice/VoiceEngine.ts",
+   "score": 62,
+   "confidence": "verified",
+   "siteCount": 3,
+   "modules": [
+    "src/core/voice/VoiceEngine.ts"
+   ],
+   "subsystems": [
+    "Voice system"
+   ],
+   "owner": "Voice system",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 3,
+   "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/og/components/core/WindowManager.tsx",
+   "score": 60,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/og/components/core/WindowManager.tsx"
+   ],
+   "subsystems": [
+    "src/og/components"
+   ],
+   "owner": "src/og/components/core/WindowManager.tsx (directory family)",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 4,
+   "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+   "kind": "persistence-bypass",
+   "title": "3 direct storage call(s) outside the persistence owner in src/og/components/core/panels/VoicePanel.tsx",
+   "score": 60,
+   "confidence": "verified",
+   "siteCount": 3,
+   "modules": [
+    "src/og/components/core/panels/VoicePanel.tsx"
+   ],
+   "subsystems": [
+    "src/og/components"
+   ],
+   "owner": "src/og/components/core/panels/VoicePanel.tsx (directory family)",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 5,
+   "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+   "kind": "persistence-bypass",
+   "title": "1 direct storage call(s) outside the persistence owner in src/core/interface/WorkspaceSteward.ts",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 1,
+   "modules": [
+    "src/core/interface/WorkspaceSteward.ts"
+   ],
+   "subsystems": [
+    "src/core/interface"
+   ],
+   "owner": "src/core/interface/WorkspaceSteward.ts (directory family)",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 6,
+   "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx"
+   ],
+   "subsystems": [
+    "src/app/scene"
+   ],
+   "owner": "Frontend & interface",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 7,
+   "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx"
+   ],
+   "subsystems": [
+    "src/app/scene"
+   ],
+   "owner": "Frontend & interface",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 8,
+   "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/GenesisBrowserPanel.tsx",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/GenesisBrowserPanel.tsx"
+   ],
+   "subsystems": [
+    "src/app/scene"
+   ],
+   "owner": "Frontend & interface",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 9,
+   "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/home/CosmosWorkspace.tsx",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/home/CosmosWorkspace.tsx"
+   ],
+   "subsystems": [
+    "src/app/scene"
+   ],
+   "owner": "Frontend & interface",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 10,
+   "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/LeluV2Presence.tsx",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/app/scene/genesis/LeluV2Presence.tsx"
+   ],
+   "subsystems": [
+    "src/app/scene"
+   ],
+   "owner": "Frontend & interface",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 11,
+   "id": "persistence-bypass@src/core/diagnostics/suites.ts",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/core/diagnostics/suites.ts",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/core/diagnostics/suites.ts"
+   ],
+   "subsystems": [
+    "src/core/diagnostics"
+   ],
+   "owner": "src/core/diagnostics/suites.ts (directory family)",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 12,
+   "id": "persistence-bypass@src/core/native/capabilities/push.ts",
+   "kind": "persistence-bypass",
+   "title": "2 direct storage call(s) outside the persistence owner in src/core/native/capabilities/push.ts",
+   "score": 59,
+   "confidence": "verified",
+   "siteCount": 2,
+   "modules": [
+    "src/core/native/capabilities/push.ts"
+   ],
+   "subsystems": [
+    "src/core/native"
+   ],
+   "owner": "src/core/native/capabilities/push.ts (directory family)",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 13,
+   "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
+   "kind": "persistence-bypass",
+   "title": "1 direct storage call(s) outside the persistence owner in src/core/perf/LatencyProbe.ts",
+   "score": 56,
+   "confidence": "verified",
+   "siteCount": 1,
+   "modules": [
+    "src/core/perf/LatencyProbe.ts"
+   ],
+   "subsystems": [
+    "src/core/perf"
+   ],
+   "owner": "src/core/perf/LatencyProbe.ts (directory family)",
+   "sharedAuthority": "src/core/persistence/MediatedStore.ts"
+  },
+  {
+   "rank": 14,
+   "id": "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
+   "kind": "untested-module",
+   "title": "src/core/acquisition/AcquisitionRuntime.ts is imported by 11 module(s) and tested by none",
+   "score": 52,
+   "confidence": "observed",
+   "siteCount": 1,
+   "modules": [
+    "src/core/acquisition/AcquisitionRuntime.ts"
+   ],
+   "subsystems": [
+    "src/core/acquisition"
+   ],
+   "owner": "src/core/acquisition/AcquisitionRuntime.ts (directory family)",
+   "sharedAuthority": null
+  }
+ ],
+ "clusters": [
+  {
+   "authority": "src/core/persistence/MediatedStore.ts",
+   "findings": 13,
+   "sites": 29,
+   "subsystems": [
+    "src/app/scene",
+    "Voice system",
+    "src/og/components",
+    "src/core/interface",
+    "src/core/diagnostics",
+    "src/core/native",
+    "src/core/perf"
+   ],
+   "findingsIds": [
+    "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "persistence-bypass@src/core/voice/VoiceEngine.ts",
+    "persistence-bypass@src/og/components/core/WindowManager.tsx",
+    "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+    "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+    "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+    "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+    "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx"
+   ]
+  }
+ ],
+ "deterministicSelection": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+ "selectionRule": "Exclude speculative findings while a measured defect exists; exclude feasibility < 8/25; take the highest total; break ties by fewest sites, then by id.",
+ "persistence": {
+  "proposalId": "2d31b9c8-5ebe-491e-853c-32ae5cceeb52",
+  "proposalReused": false,
+  "journalEntryId": "fefa204b-e1dc-4808-afaf-4995e54ff26a",
+  "memoryEntryId": "d462ee78-5e77-4d19-b0f1-f802c37e80c0",
+  "failures": []
+ }
+}

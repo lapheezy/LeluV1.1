@@ -1,0 +1,21 @@
+{
+ "spec": "sil:20,g1,sil:330",
+ "totalSeconds": 352.56,
+ "timeline": [
+  {
+   "item": "sil:20",
+   "at": 0,
+   "seconds": 20
+  },
+  {
+   "item": "g1",
+   "at": 20,
+   "seconds": 2.56
+  },
+  {
+   "item": "sil:330",
+   "at": 22.56,
+   "seconds": 330
+  }
+ ]
+}

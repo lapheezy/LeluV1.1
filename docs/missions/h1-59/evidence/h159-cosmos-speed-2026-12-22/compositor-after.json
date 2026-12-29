@@ -1,0 +1,22 @@
+{
+  "tag": "after",
+  "at": "2026-12-22T21:18:29.724Z",
+  "baseline": 35.2,
+  "counts": {
+    "fixed": 16,
+    "backdrop": 0,
+    "filters": [],
+    "blurred": [],
+    "animated": 5,
+    "canvases": [
+      "480x270 ",
+      "1024x659 ",
+      "104x142 "
+    ]
+  },
+  "noBackdrop": 60,
+  "noFilterShadow": 60,
+  "noAnimation": 60,
+  "noCanvas": 60,
+  "hiddenAll": 60
+}

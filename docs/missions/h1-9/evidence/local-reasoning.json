@@ -1,0 +1,280 @@
+{
+ "mission": "H1.9",
+ "kind": "local reasoning capability benchmark",
+ "generatedAt": "2026-12-02T22:31:57.280Z",
+ "runtime": {
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "policy": {
+   "order": [
+    "local"
+   ],
+   "allowCloud": false,
+   "note": "zero-credential path only"
+  },
+  "models": [
+   "qwen2.5-coder:1.5b",
+   "qwen2.5-coder:3b"
+  ]
+ },
+ "groundTruth": {
+  "explainTarget": "src/core/runtime/local/LocalLLMAdapter.ts",
+  "expectedSymbols": [
+   "LocalLLMAdapter"
+  ],
+  "dependencyTarget": "src/core/persistence/MediatedStore",
+  "dependencyImporters": [
+   "src/core/agents/AgentStore.ts",
+   "src/core/asre/SpatialSummon.ts",
+   "src/core/autonomy/ExecutionAuditLog.ts",
+   "src/core/avatar/LeluCharacterStore.ts",
+   "src/core/avatar/OutfitAutopilot.ts",
+   "src/core/cognition/AgentObjectives.ts",
+   "src/core/cognition/KnowledgeGraph.ts",
+   "src/core/conversation/SurfaceContinuity.ts",
+   "src/core/cosmos/objects/CosmosObjectStore.ts",
+   "src/core/cosmos/objects/verification.ts",
+   "src/core/engineering/InternalEngineeringPrincipal.ts",
+   "src/core/experience/ExperienceMode.ts",
+   "src/core/interface/InterfaceCompositionStore.ts",
+   "src/core/interface/WorkspaceStewardStore.ts",
+   "src/core/neural/multiverse/SavedViews.ts",
+   "src/core/performance/PerformanceMode.ts",
+   "src/core/persistence/AutonomyDomainAccess.ts",
+   "src/core/projects/MissionLedger.ts",
+   "src/core/selfdev/DevelopmentJournal.ts",
+   "src/core/selfdev/EngineeringMemory.ts",
+   "src/core/thread/ThreadObjects.ts",
+   "src/core/thread/ThreadVariants.ts",
+   "src/core/workspace/briefing.ts",
+   "src/og/components/universe/ChatPanel.tsx"
+  ],
+  "dependencyCandidates": [
+   "src/App.tsx",
+   "src/app/BuildStamp.tsx",
+   "src/app/scene/genesis/AdaptiveQuality.tsx",
+   "src/app/scene/genesis/AvatarPortrait.tsx",
+   "src/app/scene/genesis/CoreHoldGesture.tsx",
+   "src/app/scene/genesis/CosmosSkyBackdrop.tsx",
+   "src/core/agents/AgentStore.ts",
+   "src/core/asre/SpatialSummon.ts",
+   "src/core/autonomy/ExecutionAuditLog.ts",
+   "src/core/avatar/LeluCharacterStore.ts",
+   "src/core/avatar/OutfitAutopilot.ts",
+   "src/core/cognition/AgentObjectives.ts"
+  ],
+  "selectionCandidates": [
+   {
+    "id": "duplicated-helper@createSupabaseFetch:4c6d58b0",
+    "title": "2 identical copies of createSupabaseFetch",
+    "sites": 2,
+    "modules": [
+     "src/og/integrations/supabase/auth-middleware.ts",
+     "src/og/integrations/supabase/client.ts"
+    ]
+   },
+   {
+    "id": "duplicated-helper@escapeHtml:0ec42119",
+    "title": "2 identical copies of escapeHtml",
+    "sites": 2,
+    "modules": [
+     "src/core/acquisition/CreatorStudio.ts",
+     "src/core/router/finalRound.ts"
+    ]
+   },
+   {
+    "id": "duplicated-helper@extractJsonObject:c37cbe87",
+    "title": "2 identical copies of extractJsonObject",
+    "sites": 2,
+    "modules": [
+     "src/core/engineering/InternalEngineeringWorkflow.ts",
+     "src/core/selfdev/ProposalEngineer.ts"
+    ]
+   },
+   {
+    "id": "duplicated-helper@mulberry32:6cc36df5",
+    "title": "3 identical copies of mulberry32",
+    "sites": 3,
+    "modules": [
+     "src/app/scene/genesis/environment/CosmicBackdrop.tsx",
+     "src/app/scene/genesis/render/PlanetBiomes.ts",
+     "src/app/scene/genesis/render/PlanetExplorer.tsx"
+    ]
+   },
+   {
+    "id": "duplicated-helper@mulberry32:ff390d1f",
+    "title": "2 identical copies of mulberry32",
+    "sites": 2,
+    "modules": [
+     "src/app/scene/genesis/render/PlanetTextures.ts",
+     "src/app/scene/genesis/render/PlanetVisual.tsx"
+    ]
+   }
+  ],
+  "planTarget": "duplicated-helper@createSupabaseFetch:4c6d58b0",
+  "findings": 57
+ },
+ "byModel": [
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "tasks": 4,
+   "replied": 4,
+   "meanScore": 0.75,
+   "meanTokensPerSecond": 8.66,
+   "perTask": {
+    "explain-module": 1,
+    "structured-selection": 1,
+    "dependency-analysis": 0,
+    "implementation-plan": 1
+   },
+   "limitations": [
+    "dependency-analysis: undefined"
+   ]
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "tasks": 4,
+   "replied": 0,
+   "meanScore": null,
+   "meanTokensPerSecond": null,
+   "perTask": {
+    "explain-module": null,
+    "structured-selection": null,
+    "dependency-analysis": null,
+    "implementation-plan": null
+   },
+   "limitations": [
+    "explain-module: no reply to score",
+    "structured-selection: no reply to score",
+    "dependency-analysis: no reply to score",
+    "implementation-plan: no reply to score"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "task": "explain-module",
+   "model": "qwen2.5-coder:1.5b",
+   "ok": true,
+   "durationMs": 13623,
+   "chars": 388,
+   "completionTokens": 88,
+   "tokensPerSecond": 6.46,
+   "truncated": false,
+   "score": 1,
+   "detail": "named 1/1 exports",
+   "reply": "The `LocalLLMAdapter` file exports several symbols, including `BackendSpec`, `DEFAULT_BACKENDS`, `DISCOVERY_TTL_MS`, `PROBE_TIMEOUT_MS`, `GENERATE_TIMEOUT_MS`, `CUSTOM_ENDPOINT_KEY`, and `DiscoveryState`. The file is designed to provide a real local inference over HTTP for LÉLU's existing provider contract (AIProvider), allowing for on-device generation without the need for cloud keys.",
+   "at": "2026-12-02T22:30:23.626Z"
+  },
+  {
+   "task": "structured-selection",
+   "model": "qwen2.5-coder:1.5b",
+   "ok": true,
+   "durationMs": 15595,
+   "chars": 633,
+   "completionTokens": 156,
+   "tokensPerSecond": 10,
+   "truncated": false,
+   "structured": {
+    "valid": true
+   },
+   "score": 1,
+   "detail": "valid id=true, subsystems=5, rationale=true",
+   "reply": "```json\n{\n  \"selectedId\": \"duplicated-helper@mulberry32:6cc36df5\",\n  \"subsystems\": [\"src/app/scene/genesis/environment/CosmicBackdrop.tsx\", \"src/app/scene/genesis/render/PlanetBiomes.ts\", \"src/app/scene/genesis/render/PlanetExplorer.tsx\", \"src/app/scene/genesis/render/PlanetTextures.ts\", \"src/app/scene/genesis/render/PlanetVisual.tsx\"],\n  \"why\": \"The mulberry32 function is used in multiple places across the scene generation and rendering subsystems, which could lead to inconsistencies or bugs if not properly managed. This duplication requires a comprehensive review and refactoring to ensure consistency and reliability.\"\n}\n```",
+   "at": "2026-12-02T22:30:37.307Z"
+  },
+  {
+   "task": "dependency-analysis",
+   "model": "qwen2.5-coder:1.5b",
+   "ok": true,
+   "durationMs": 2804,
+   "chars": 77,
+   "completionTokens": 26,
+   "tokensPerSecond": 9.27,
+   "truncated": false,
+   "structured": {
+    "valid": true
+   },
+   "score": 0,
+   "detail": "recall 0/6, false positives 1/1",
+   "reply": "```json\n{\n  \"importers\": [\n    \"src/core/persistence/MediatedStore\"\n  ]\n}\n```",
+   "at": "2026-12-02T22:30:52.906Z"
+  },
+  {
+   "task": "implementation-plan",
+   "model": "qwen2.5-coder:1.5b",
+   "ok": true,
+   "durationMs": 46618,
+   "chars": 1497,
+   "completionTokens": 416,
+   "tokensPerSecond": 8.92,
+   "truncated": false,
+   "structured": {
+    "valid": true
+   },
+   "score": 1,
+   "detail": "grounded=true, components=2, fabricated=0",
+   "reply": "```json\n{\n  \"rootCause\": \"The duplicate `createSupabaseFetch` function in `src/og/integrations/supabase/auth-middleware.ts` is causing a conflict with the `createSupabaseFetch` function in `src/og/integrations/supabase/client.ts`.\",\n  \"affectedComponents\": [\n    {\n      \"path\": \"src/og/integrations/supabase/auth-middleware.ts\",\n      \"change\": \"Remove the duplicate `createSupabaseFetch` function.\"\n    },\n    {\n      \"path\": \"src/og/integrations/supabase/client.ts\",\n      \"change\": \"Remove the duplicate `createSupabaseFetch` function.\"\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"path\": \"src/og/integrations/supabase/auth-middleware.ts\",\n      \"role\": \"The `createSupabaseFetch` function is used in the `requireSupabaseAuth` middleware.\"\n    },\n    {\n      \"path\": \"src/og/integrations/supabase/client.ts\",\n      \"role\": \"The `createSupabaseFetch` function is used in the `readConfig` function.\"\n    }\n  ],\n  \"sequence\": [\n    \"Remove the duplicate `createSupabaseFetch` function in `src/og/integrations/supabase/auth-middleware.ts`.\",\n    \"Remove the duplicate `createSupabaseFetch` function in `src/og/integrations/supabase/client.ts`.\"\n  ],\n  \"testStrategy\": [\n    {\n      \"file\": \"tests/auth-middleware.test.ts\",\n      \"covers\": \"The `requireSupabaseAuth` middleware should not throw an error when Supabase is configured.\"\n    },\n    {\n      \"file\": \"tests/client.test.ts\",\n      \"covers\": \"The `readConfig` function should not throw an error when Supabase is configured.\"\n    }\n  ]\n}\n```",
+   "at": "2026-12-02T22:30:55.715Z"
+  },
+  {
+   "task": "explain-module",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "completionTokens": null,
+   "tokensPerSecond": null,
+   "truncated": false,
+   "score": null,
+   "scoreDetail": "no reply to score",
+   "error": "every reasoning rung failed — Local (on-device) server: local server replied HTTP 500: {\"error\":{\"message\":\"llama-server process has terminated: signal: killed\",\"type\":\"api_error\",\"param\":null,\"code\":null}}\n | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)",
+   "reply": "",
+   "at": "2026-12-02T22:31:42.421Z"
+  },
+  {
+   "task": "structured-selection",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "completionTokens": null,
+   "tokensPerSecond": null,
+   "truncated": false,
+   "score": null,
+   "scoreDetail": "no reply to score",
+   "error": "every reasoning rung failed — Local (on-device) server: local server replied HTTP 500: {\"error\":{\"message\":\"llama-server process has terminated: signal: killed\",\"type\":\"api_error\",\"param\":null,\"code\":null}}\n | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)",
+   "reply": "",
+   "at": "2026-12-02T22:31:48.974Z"
+  },
+  {
+   "task": "dependency-analysis",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "completionTokens": null,
+   "tokensPerSecond": null,
+   "truncated": false,
+   "score": null,
+   "scoreDetail": "no reply to score",
+   "error": "every reasoning rung failed — Local (on-device) server: local server replied HTTP 500: {\"error\":{\"message\":\"llama-server process has terminated: signal: killed\",\"type\":\"api_error\",\"param\":null,\"code\":null}}\n | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)",
+   "reply": "",
+   "at": "2026-12-02T22:31:51.548Z"
+  },
+  {
+   "task": "implementation-plan",
+   "model": "qwen2.5-coder:3b",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "completionTokens": null,
+   "tokensPerSecond": null,
+   "truncated": false,
+   "score": null,
+   "scoreDetail": "no reply to score",
+   "error": "every reasoning rung failed — Local (on-device) server: local server replied HTTP 500: {\"error\":{\"message\":\"llama-server process has terminated: signal: killed\",\"type\":\"api_error\",\"param\":null,\"code\":null}}\n | Groq skipped=policy allowCloud=false (zero-credential path only) | OpenRouter skipped=policy allowCloud=false (zero-credential path only)",
+   "reply": "",
+   "at": "2026-12-02T22:31:54.567Z"
+  }
+ ]
+}

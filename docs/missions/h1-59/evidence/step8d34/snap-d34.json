@@ -1,0 +1,391 @@
+{
+  "loops": [
+    {
+      "name": "outline",
+      "points": 6199,
+      "perimeter": 3099.1622783252888,
+      "area": 558185.0,
+      "max_snap_mm": 7.622031146380462e-06,
+      "mean_snap_mm": 1.7326262836390515e-06
+    },
+    {
+      "name": "front-bay-01",
+      "points": 1180,
+      "perimeter": 590.0,
+      "area": 14433.0,
+      "max_snap_mm": 4.804146329585808e-06,
+      "mean_snap_mm": 1.40494933063569e-06
+    },
+    {
+      "name": "front-bay-02",
+      "points": 836,
+      "perimeter": 418.0,
+      "area": 7613.0,
+      "max_snap_mm": 8.00972246158022e-06,
+      "mean_snap_mm": 2.0602007171740273e-06
+    },
+    {
+      "name": "front-bay-05",
+      "points": 744,
+      "perimeter": 372.0,
+      "area": 6782.0,
+      "max_snap_mm": 7.015265818125781e-06,
+      "mean_snap_mm": 1.422645161675991e-06
+    },
+    {
+      "name": "front-bay-03",
+      "points": 760,
+      "perimeter": 380.0,
+      "area": 6550.0,
+      "max_snap_mm": 5.002193589284705e-06,
+      "mean_snap_mm": 1.486984768105838e-06
+    },
+    {
+      "name": "front-bay-06",
+      "points": 656,
+      "perimeter": 328.0,
+      "area": 5310.0,
+      "max_snap_mm": 6.586624238402153e-06,
+      "mean_snap_mm": 1.5242266854631928e-06
+    },
+    {
+      "name": "front-bay-04",
+      "points": 632,
+      "perimeter": 316.0,
+      "area": 4369.0,
+      "max_snap_mm": 3.997681424448678e-06,
+      "mean_snap_mm": 1.187531903791996e-06
+    },
+    {
+      "name": "opening-2",
+      "points": 530,
+      "perimeter": 264.7147790565883,
+      "area": 3409.0,
+      "max_snap_mm": 6.720704835878068e-06,
+      "mean_snap_mm": 1.2591619271867845e-06
+    },
+    {
+      "name": "front-bay-07",
+      "points": 524,
+      "perimeter": 262.0,
+      "area": 3280.0,
+      "max_snap_mm": 4.795468227300019e-06,
+      "mean_snap_mm": 1.5287950865799385e-06
+    },
+    {
+      "name": "front-bay-08",
+      "points": 536,
+      "perimeter": 268.0,
+      "area": 2687.0,
+      "max_snap_mm": 7.630845575498096e-06,
+      "mean_snap_mm": 2.4588236764074965e-06
+    },
+    {
+      "name": "opening-1",
+      "points": 452,
+      "perimeter": 226.0,
+      "area": 2432.0,
+      "max_snap_mm": 8.292281702645043e-06,
+      "mean_snap_mm": 2.0345815627012948e-06
+    },
+    {
+      "name": "opening-5",
+      "points": 436,
+      "perimeter": 218.0,
+      "area": 2249.0,
+      "max_snap_mm": 7.5211952125776715e-06,
+      "mean_snap_mm": 2.1920578466644185e-06
+    },
+    {
+      "name": "opening-6",
+      "points": 452,
+      "perimeter": 226.0,
+      "area": 2248.0,
+      "max_snap_mm": 4.883159021057893e-06,
+      "mean_snap_mm": 1.2164803388003618e-06
+    },
+    {
+      "name": "opening-3",
+      "points": 440,
+      "perimeter": 220.0,
+      "area": 2244.0,
+      "max_snap_mm": 5.042947215036988e-06,
+      "mean_snap_mm": 1.4049963396579977e-06
+    },
+    {
+      "name": "opening-10",
+      "points": 424,
+      "perimeter": 212.0,
+      "area": 2117.0,
+      "max_snap_mm": 3.805035088730476e-06,
+      "mean_snap_mm": 1.0357884110095171e-06
+    },
+    {
+      "name": "front-bay-11",
+      "points": 388,
+      "perimeter": 194.0,
+      "area": 1724.0,
+      "max_snap_mm": 7.557470596346065e-06,
+      "mean_snap_mm": 2.2679807538321134e-06
+    },
+    {
+      "name": "front-bay-09",
+      "points": 372,
+      "perimeter": 186.0,
+      "area": 1610.0,
+      "max_snap_mm": 8.188091209384814e-06,
+      "mean_snap_mm": 1.9395116220321456e-06
+    },
+    {
+      "name": "front-bay-13",
+      "points": 364,
+      "perimeter": 182.0,
+      "area": 1602.0,
+      "max_snap_mm": 7.515499283446343e-06,
+      "mean_snap_mm": 1.975632573954156e-06
+    },
+    {
+      "name": "opening-11",
+      "points": 360,
+      "perimeter": 180.0,
+      "area": 1535.0,
+      "max_snap_mm": 4.870369625901826e-06,
+      "mean_snap_mm": 1.257937746631319e-06
+    },
+    {
+      "name": "opening-7",
+      "points": 355,
+      "perimeter": 177.4142135623731,
+      "area": 1473.0,
+      "max_snap_mm": 5.810013508218985e-06,
+      "mean_snap_mm": 1.4612866628166236e-06
+    },
+    {
+      "name": "front-bay-10",
+      "points": 344,
+      "perimeter": 172.0,
+      "area": 1447.0,
+      "max_snap_mm": 6.174645776664001e-06,
+      "mean_snap_mm": 1.5853126661458988e-06
+    },
+    {
+      "name": "opening-14",
+      "points": 356,
+      "perimeter": 178.0,
+      "area": 1441.0,
+      "max_snap_mm": 7.666861606050349e-06,
+      "mean_snap_mm": 1.808999666679252e-06
+    },
+    {
+      "name": "opening-9",
+      "points": 348,
+      "perimeter": 174.0,
+      "area": 1433.0,
+      "max_snap_mm": 6.412461764386892e-06,
+      "mean_snap_mm": 1.5044278291980539e-06
+    },
+    {
+      "name": "front-bay-12",
+      "points": 332,
+      "perimeter": 166.0,
+      "area": 1345.0,
+      "max_snap_mm": 7.487217748364153e-06,
+      "mean_snap_mm": 2.106182885153532e-06
+    },
+    {
+      "name": "front-bay-14",
+      "points": 320,
+      "perimeter": 160.0,
+      "area": 1128.0,
+      "max_snap_mm": 6.5072097643087515e-06,
+      "mean_snap_mm": 1.5288602106015126e-06
+    },
+    {
+      "name": "front-bay-15",
+      "points": 272,
+      "perimeter": 136.0,
+      "area": 896.0,
+      "max_snap_mm": 7.0273609621112945e-06,
+      "mean_snap_mm": 1.5655310309371219e-06
+    },
+    {
+      "name": "shoulder-04-back",
+      "points": 216,
+      "perimeter": 108.0,
+      "area": 552.0,
+      "max_snap_mm": 4.381328358782796e-06,
+      "mean_snap_mm": 1.2890381787010202e-06
+    },
+    {
+      "name": "shoulder-04-front",
+      "points": 216,
+      "perimeter": 108.0,
+      "area": 552.0,
+      "max_snap_mm": 4.822807542913798e-06,
+      "mean_snap_mm": 1.3453378791994688e-06
+    },
+    {
+      "name": "shoulder-02-back",
+      "points": 212,
+      "perimeter": 106.0,
+      "area": 537.0,
+      "max_snap_mm": 5.077568214407977e-06,
+      "mean_snap_mm": 1.3770579672150392e-06
+    },
+    {
+      "name": "shoulder-02-front",
+      "points": 212,
+      "perimeter": 106.0,
+      "area": 537.0,
+      "max_snap_mm": 4.698639604725889e-06,
+      "mean_snap_mm": 1.4467983339458544e-06
+    },
+    {
+      "name": "shoulder-01-back",
+      "points": 208,
+      "perimeter": 104.0,
+      "area": 485.0,
+      "max_snap_mm": 6.743609136969247e-06,
+      "mean_snap_mm": 1.8274474365519887e-06
+    },
+    {
+      "name": "shoulder-01-front",
+      "points": 208,
+      "perimeter": 104.0,
+      "area": 485.0,
+      "max_snap_mm": 7.357004436759177e-06,
+      "mean_snap_mm": 1.9560567271740064e-06
+    },
+    {
+      "name": "front-bay-18",
+      "points": 196,
+      "perimeter": 98.0,
+      "area": 483.0,
+      "max_snap_mm": 3.76106230915134e-06,
+      "mean_snap_mm": 1.102621743757197e-06
+    },
+    {
+      "name": "front-bay-16",
+      "points": 172,
+      "perimeter": 86.0,
+      "area": 363.0,
+      "max_snap_mm": 4.283506255783307e-06,
+      "mean_snap_mm": 1.23889165409708e-06
+    },
+    {
+      "name": "shoulder-03-back",
+      "points": 140,
+      "perimeter": 70.0,
+      "area": 231.0,
+      "max_snap_mm": 4.279611934535659e-06,
+      "mean_snap_mm": 1.4627777412109197e-06
+    },
+    {
+      "name": "shoulder-03-front",
+      "points": 140,
+      "perimeter": 70.0,
+      "area": 231.0,
+      "max_snap_mm": 4.896957641782027e-06,
+      "mean_snap_mm": 1.7025878611157694e-06
+    },
+    {
+      "name": "front-bay-17",
+      "points": 156,
+      "perimeter": 78.0,
+      "area": 225.0,
+      "max_snap_mm": 3.7702050533704405e-06,
+      "mean_snap_mm": 1.1801019982209072e-06
+    },
+    {
+      "name": "opening-8",
+      "points": 136,
+      "perimeter": 68.0,
+      "area": 216.0,
+      "max_snap_mm": 7.000193159736861e-06,
+      "mean_snap_mm": 2.3694311524738307e-06
+    },
+    {
+      "name": "opening-12",
+      "points": 132,
+      "perimeter": 66.0,
+      "area": 210.0,
+      "max_snap_mm": 6.915758317605746e-06,
+      "mean_snap_mm": 2.035038318232084e-06
+    },
+    {
+      "name": "shoulder-05-back",
+      "points": 140,
+      "perimeter": 70.0,
+      "area": 176.0,
+      "max_snap_mm": 5.662773096455394e-06,
+      "mean_snap_mm": 1.3540314513500926e-06
+    },
+    {
+      "name": "shoulder-05-front",
+      "points": 140,
+      "perimeter": 70.0,
+      "area": 176.0,
+      "max_snap_mm": 7.142028249445392e-06,
+      "mean_snap_mm": 1.4686457661025414e-06
+    },
+    {
+      "name": "opening-4",
+      "points": 96,
+      "perimeter": 48.0,
+      "area": 112.0,
+      "max_snap_mm": 7.149548697514289e-06,
+      "mean_snap_mm": 2.3984054166921245e-06
+    },
+    {
+      "name": "opening-13",
+      "points": 80,
+      "perimeter": 40.0,
+      "area": 70.0,
+      "max_snap_mm": 7.44854178612233e-06,
+      "mean_snap_mm": 2.1895126940126704e-06
+    }
+  ],
+  "max_snap_mm": 8.292281702645043e-06,
+  "outline_worst": [
+    {
+      "dist": 7.622031146380462e-06,
+      "xyz": [
+        -207.4282150318542,
+        5.83023411043922e-15,
+        205.5
+      ]
+    },
+    {
+      "dist": 7.622031146376937e-06,
+      "xyz": [
+        -207.4282150318542,
+        -1.7490702331317658e-14,
+        205.5
+      ]
+    },
+    {
+      "dist": 7.605399626682473e-06,
+      "xyz": [
+        -188.81877901232227,
+        5.981727919317111e-15,
+        304.5
+      ]
+    },
+    {
+      "dist": 7.605399626682106e-06,
+      "xyz": [
+        -188.81877901232227,
+        -1.7945183757951333e-14,
+        304.5
+      ]
+    },
+    {
+      "dist": 7.604333680332551e-06,
+      "xyz": [
+        -213.7546310177447,
+        5.8645039379105455e-15,
+        87.0
+      ]
+    }
+  ]
+}

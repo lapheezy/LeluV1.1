@@ -53,7 +53,9 @@ test("the server, not the page, enforces identity and a single-use grant for cha
     const start = api.indexOf(`if (action === "${action}")`);
     assert.ok(start > 0, `${action} handler exists`);
     const body = api.slice(start, start + 1400);
-    assert.match(body, /verifyIdentity\(req\)/, `${action} verifies identity on the server`);
+    // H1.4 passes the serving runtime so the loopback policy can see it; the
+    // requirement is unchanged — the SERVER verifies the request's identity.
+    assert.match(body, /verifyIdentity\(req(?:,\s*adapter\.runtime)?\)/, `${action} verifies identity on the server`);
   }
   assert.match(api, /options\.verifyIdentity \?\? verifyRequestIdentity/, "production uses the Supabase verifier; only tests inject one");
   const apply = api.slice(api.indexOf('if (action === "apply")'), api.indexOf('if (action === "apply")') + 2400);

@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "worker": "mesh",
+  "operation": "inspect",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 7636.0,
+  "result": {
+    "path": "exports/vest-body-d65.stl",
+    "health": {
+      "vertices": 319603,
+      "triangles": 639322,
+      "volume_mm3": 406271.321672,
+      "area_mm2": 627647.351823,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": -58,
+      "component_count": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "bounding_box_size_mm": [
+        468.001907,
+        224.4757,
+        570.548307
+      ],
+      "raw_load_process": false,
+      "weld_precision_decimals": 4,
+      "raw_faces": 639322,
+      "welded_vertices": 319603,
+      "raw_zero_area_triangles": 0,
+      "raw_edges_more_than_2_faces": 0,
+      "raw_boundary_edges": 0,
+      "raw_repeated_vertex_triangles": 0
+    }
+  },
+  "_exit_code": 0,
+  "_observation": {
+    "op_id": "20261217T094551-mesh-inspect-1a05df",
+    "verdict": "PASS",
+    "revision": 35,
+    "pictures": [
+      "validation/20261217T094551-mesh-inspect-1a05df/front.png",
+      "validation/20261217T094551-mesh-inspect-1a05df/3q.png",
+      "validation/20261217T094551-mesh-inspect-1a05df/diff-vs-previous.png"
+    ],
+    "failed_checks": [],
+    "reasons": []
+  }
+}

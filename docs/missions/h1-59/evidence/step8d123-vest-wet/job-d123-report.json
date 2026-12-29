@@ -1,0 +1,100 @@
+{
+ "job": "D123 wet surface relief, Blinn-Phong shading, part bevels, 8 px/mm with 3x supersampling",
+ "clock_start": "2026-12-20T15:03:59Z",
+ "source_evidence": "docs/missions/h1-59/evidence/step8d121-vest-buckle-bulge",
+ "relief": {
+  "noise_amp_mm": 0.8,
+  "wavelengths_mm": [
+   30.0,
+   24.0,
+   18.0
+  ],
+  "dimple_depth_mm": 1.2,
+  "dimple_radius_mm": [
+   4.0,
+   7.0
+  ],
+  "dimples": 90,
+  "edge_fade_mm": 8.0,
+  "max_thickness_change_mm": 1.883
+ },
+ "shading": {
+  "model": "Blinn-Phong",
+  "sheen_shininess": 12,
+  "sheen_strength": 0.25,
+  "hot_shininess": 90,
+  "hot_strength": 0.9,
+  "ambient": 0.06,
+  "key": 0.85,
+  "fill": 0.25,
+  "rim": 0.35,
+  "key_dir_to_light": [
+   -0.501,
+   0.581,
+   0.641
+  ],
+  "fill_dir_to_light": [
+   0.805,
+   0.054,
+   0.591
+  ],
+  "thick_hex": "#2f6a06",
+  "thin_hex": "#a8d92a",
+  "occlusion": 0.35,
+  "occlusion_depth_mm": 5.0,
+  "shadow_strength": 0.15,
+  "shadow_soft_edge_mm": 3.0
+ },
+ "parts_change": {
+  "bevel_mm": 1.5,
+  "stud_raise_mm": 2.0,
+  "leaf_raise_mm": 1.0,
+  "charcoal_hex": "#1c1c1e",
+  "roughness": 0.35
+ },
+ "render": {
+  "px_per_mm": 8.0,
+  "supersampling": 3,
+  "raster_px_per_mm": 24.0,
+  "front_px": [
+   3368,
+   4284
+  ],
+  "zoom_drip_px": [
+   768,
+   1056
+  ],
+  "zoom_junction_px": [
+   900,
+   900
+  ],
+  "triangles": 218312,
+  "seconds_front_raster": 52.7,
+  "seconds_zooms": 7.0
+ },
+ "guard": {
+  "width_mm": 405.0,
+  "width_ok": true,
+  "height_mm": 519.5,
+  "height_ok": true,
+  "gel_watertight": true,
+  "gel_components": 1,
+  "gel_one_body_ok": true,
+  "parts": 11,
+  "parts_watertight": true,
+  "parts_ok": true,
+  "open_holes_inherited": 16,
+  "overhang_mm2_inherited": 0.0,
+  "max_thickness_change_mm": 1.883,
+  "thickness_limit_mm": 2.0,
+  "thickness_ok": true,
+  "pass": true
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d123-vest-wet/D123-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d123-vest-wet/D123-vest-front-vs-reference.png",
+  "zoom_drip": "docs/missions/h1-59/evidence/step8d123-vest-wet/D123-zoom-drip.png",
+  "zoom_band_junction": "docs/missions/h1-59/evidence/step8d123-vest-wet/D123-zoom-band-junction.png"
+ },
+ "seconds_total": 67.58
+}

@@ -1,0 +1,45 @@
+{
+  "piece": "E2 export gate",
+  "finished_solid": "docs/missions/h1-59/evidence/step8d4full/vest-full-d4.stl",
+  "commit": "c73427df",
+  "pass": {
+    "command_file": "gate-pass.command.txt",
+    "exit": 0,
+    "verdict": "PASS",
+    "health": {
+      "vertices": 311886,
+      "triangles": 624268,
+      "volume_mm3": 865720.242405,
+      "area_mm2": 1224261.175701,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "component_count": 1,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "bounding_box_size_mm": [433.536591, 203.024818, 572.922887]
+    },
+    "zero_area_triangles": 0,
+    "teeth": [],
+    "note": "PASS is the health gate with teeth disabled; the separate teeth branch is below."
+  },
+  "refuse": {
+    "command_file": "gate-refuse.command.txt",
+    "file": "exports/vest-hardware-full.stl",
+    "exit": 2,
+    "verdict": "REFUSED",
+    "reason": "component_count 6 (need 1)"
+  },
+  "teeth_branch": {
+    "command_file": "teeth-branch.command.txt",
+    "exit": 0,
+    "view": "back",
+    "boundary": "top",
+    "span": [0.0, 1.0],
+    "max_deviation_mm": 322.1844,
+    "rms_deviation_mm": 62.2921,
+    "reversals": 84,
+    "verdict": "FAIL"
+  }
+}

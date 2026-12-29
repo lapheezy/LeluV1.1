@@ -11,10 +11,19 @@
  *
  * The rule is now FAIL CLOSED:
  *
- *   no LELU_ENGINEER_TOKEN configured → 503, the runtime is disabled
+ *   no LELU_ENGINEER_TOKEN configured → this token authority says 503
  *   token configured, none presented    → 401
  *   token configured, wrong token       → 401
  *   token configured, correct token     → the request proceeds
+ *
+ * TOKEN IS ONE OF TWO AUTHORITIES (see the gate in plugins/engineerApi).
+ * When no token is configured and a LÉLU/Supabase identity authority IS,
+ * a verified identity holding the `engineering` capability is required
+ * instead — this verdict is simply not consulted then. When neither is
+ * configured the runtime still exposes nothing (503). This distinction
+ * matters: a host with owner sign-in and no token is NOT "disabled", it
+ * is identity-gated, and the refusal that used to claim otherwise sent
+ * operators looking for a token they did not need.
  *
  * There is deliberately NO loopback exemption. Behind a reverse proxy
  * every request arrives from 127.0.0.1, so an exemption for local

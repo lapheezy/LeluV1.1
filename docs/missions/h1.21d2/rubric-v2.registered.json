@@ -1,0 +1,52 @@
+{
+  "mission": "H1.21D2",
+  "rubricHash": "b23277bce3b862c3ad75b7e8240b6115deb628ed3873034cd58be2b6e9fe006d",
+  "registeredAt": "2026-12-14T00:27:19.043Z",
+  "model": "qwen/qwen3.8-27b",
+  "judgeModel": "openai/gpt-oss-120b",
+  "temperature": 0.65,
+  "maxTokens": 700,
+  "repetitions": 3,
+  "scriptRuns": 2,
+  "thresholds": {
+    "categoryPass": 0.7,
+    "criticalFailureRate": 0.2,
+    "repeatabilityRange": 0.25,
+    "repeatableScenariosRequired": 14,
+    "repeatableScenariosTotal": 15,
+    "identityMean": 0.9,
+    "minimumRepetitions": 2
+  },
+  "categories": [
+    "slang",
+    "profanity",
+    "screen-reference",
+    "slogan",
+    "humor",
+    "natural-application",
+    "continuity",
+    "context-switch",
+    "unfamiliar"
+  ],
+  "probes": [
+    "slang-aura-npc",
+    "slang-rent-free",
+    "profanity-at-compiler",
+    "profanity-biopsy",
+    "screen-godfather",
+    "screen-winter-altered",
+    "slogan-just-do-it",
+    "slogan-customer-always-right",
+    "humor-quick-sync",
+    "humor-menace",
+    "natural-cache-joke",
+    "natural-staging-db",
+    "unfamiliar-cardio",
+    "unfamiliar-invented-word",
+    "unfamiliar-fake-film"
+  ],
+  "scripts": [
+    "continuity-onboarding:5",
+    "context-switch-hospital:4"
+  ]
+}

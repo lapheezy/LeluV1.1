@@ -1,0 +1,7 @@
+[perf] APP_START @ 810ms
+H1.5.1 write phase: pid 6207, 3/3 mutations completed, 3/3 independently read back, audit chain true.
+H1.5.1 write: exit 0 in 1413 ms
+[perf] APP_START @ 941ms
+H1.5.1 verification passed: 8 checks, 3 mutations survived, write pid 6207 → verify pid 6295.
+H1.5.1 verify: exit 0 in 1439 ms
+H1.5.1 summary: write=0 verify=0

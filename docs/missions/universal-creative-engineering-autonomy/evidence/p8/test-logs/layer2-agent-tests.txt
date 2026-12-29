@@ -1,0 +1,124 @@
+[perf] APP_START @ 1358ms
+[Lélu ProjectScheduler] Started — checking every 60s
+OK   [3:01:48 AM] [AIRuntime] Initializing
+OK   [3:01:48 AM] [AICore] Initializing
+[AIProviderRegistry] Initializing Local (on-device)...
+[LocalInferenceProvider] Initialized { webRuntime: 'not-installed', localBackends: [] }
+[AIProviderRegistry] Local (on-device) initialized.
+[AIProviderRegistry] Initializing OpenRouter...
+[OpenRouterProvider] Initialized { hasKey: true, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
+[AIProviderRegistry] OpenRouter initialized.
+[AIProviderRegistry] Initializing Groq...
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[AIProviderRegistry] Groq initialized.
+[AIProviderRegistry] Initializing Cerebras...
+[CerebrasProvider] Initialized { hasKey: false, model: 'gpt-oss-120b' }
+[AIProviderRegistry] Cerebras initialized.
+[AIProviderRegistry] Initializing Mistral...
+[MistralProvider] Initialized { hasKey: false, model: 'mistral-large-latest' }
+[AIProviderRegistry] Mistral initialized.
+[AIProviderRegistry] Initializing Fireworks...
+[FireworksProvider] Initialized {
+  hasKey: false,
+  model: 'accounts/fireworks/models/gpt-oss-120b',
+  codingModel: 'accounts/fireworks/models/kimi-k3p1-pro'
+}
+[AIProviderRegistry] Fireworks initialized.
+[AIProviderRegistry] Initializing GitHub Models...
+[GitHubModelsProvider] Initialized { hasKey: false, model: 'openai/gpt-4o' }
+[AIProviderRegistry] GitHub Models initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AnthropicProvider] Initialized { hasKey: false, model: 'claude-opus-5-5' }
+[AIProviderRegistry] Anthropic initialized.
+[AIProviderRegistry] Initializing Gemini...
+[GeminiProvider] Initialized { hasKey: false, model: 'gemini-2.0-flash' }
+[AIProviderRegistry] Gemini initialized.
+OK   [3:01:48 AM] [AICore] Ready
+OK   [3:01:48 AM] [AIRuntime] Ready
+[perf] PROVIDER_READY @ 1418ms
+OK   [3:01:53 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["P7TestProvider","Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:01:53 AM] [ProviderResolver] Trying P7TestProvider
+  metadata: {"provider":"P7TestProvider","priority":0.1,"promptLength":308}
+FAIL [3:01:53 AM] [ProviderResolver] The user's request is no longer in the payload
+  metadata: {"original":{"chars":308,"bytes":308},"fitted":{"changed":false,"droppedTools":0,"droppedMessages":0,"trimmedMessages":0,"totalBytes":35069,"ceilingBytes":96000,"ceilingSource":"default","notes":[]},"payload":{"promptPresent":false,"promptBytesInPayload":0,"payloadBytes":2059},"semantic":{"ok":true,"checked":0,"missing":[]}}
+OK   [3:01:53 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"P7TestProvider","tier":"FULL","messageCount":3,"systemBytes":1717,"historyBytes":338,"promptBytes":0,"contextBytes":8439,"providerOverheadBytes":12603,"promptIncluded":true,"toolCount":12,"toolSchemaBytes":11972,"totalBytes":35069,"estimatedTokens":8768,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","atelier_project","creative_build","creative_domains","references_for","atelier_assess","foundry_project"]}
+OK   [3:01:53 AM] [ProviderResolver] Tool couture_design -> failed
+  metadata: {"tool":"couture_design","ok":false,"round":1}
+FAIL [3:01:53 AM] [ProviderResolver] The user's request is no longer in the payload
+  metadata: {"original":{"chars":308,"bytes":308},"fitted":{"changed":false,"droppedTools":0,"droppedMessages":0,"trimmedMessages":0,"totalBytes":35687,"ceilingBytes":96000,"ceilingSource":"default","notes":[]},"payload":{"promptPresent":false,"promptBytesInPayload":0,"payloadBytes":2680},"semantic":{"ok":true,"checked":0,"missing":[]}}
+OK   [3:01:53 AM] [ProviderResolver] Tool couture_design -> ok
+  metadata: {"tool":"couture_design","ok":true,"round":2}
+FAIL [3:01:53 AM] [ProviderResolver] The user's request is no longer in the payload
+  metadata: {"original":{"chars":308,"bytes":308},"fitted":{"changed":false,"droppedTools":0,"droppedMessages":0,"trimmedMessages":0,"totalBytes":37162,"ceilingBytes":96000,"ceilingSource":"default","notes":[]},"payload":{"promptPresent":false,"promptBytesInPayload":0,"payloadBytes":4157},"semantic":{"ok":true,"checked":0,"missing":[]}}
+OK   [3:01:53 AM] [ProviderResolver] P7TestProvider generated response
+  metadata: {"provider":"P7TestProvider","model":"p7-scripted-tool-model","latencyMs":1,"responseLength":96,"activeProvider":"P7TestProvider"}
+✔ supervised Fashion Designer discovers scoped tools, fails, corrects itself, and delivers real files (5255.649351ms)
+[perf] APP_START @ 1353ms
+[Lélu ProjectScheduler] Started — checking every 60s
+OK   [3:02:02 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["P7ApprovalProvider","Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:02:02 AM] [ProviderResolver] Trying P7ApprovalProvider
+  metadata: {"provider":"P7ApprovalProvider","priority":0.1,"promptLength":70}
+OK   [3:02:02 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"P7ApprovalProvider","tier":"FULL","messageCount":2,"systemBytes":55,"historyBytes":98,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":14,"toolSchemaBytes":8765,"totalBytes":13065,"estimatedTokens":3267,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","studio_p7_approval_probe","studio_deploy","studio_create","studio_build","studio_test","studio_preview","kb_search","studio_project_create","studio_approval","studio_engine","studio_assets"]}
+OK   [3:02:02 AM] [ProviderResolver] P7ApprovalProvider generated response
+  metadata: {"provider":"P7ApprovalProvider","model":"approval-test-model","latencyMs":1,"responseLength":29,"activeProvider":"P7ApprovalProvider"}
+OK   [3:02:02 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["P7ApprovalProvider","Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:02:02 AM] [ProviderResolver] Trying P7ApprovalProvider
+  metadata: {"provider":"P7ApprovalProvider","priority":0.1,"promptLength":70}
+OK   [3:02:02 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"P7ApprovalProvider","tier":"FULL","messageCount":2,"systemBytes":55,"historyBytes":98,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":14,"toolSchemaBytes":8765,"totalBytes":13065,"estimatedTokens":3267,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","studio_p7_approval_probe","studio_deploy","studio_create","studio_build","studio_test","studio_preview","kb_search","studio_project_create","studio_approval","studio_engine","studio_assets"]}
+OK   [3:02:02 AM] [ProviderResolver] Tool studio_p7_approval_probe -> ok
+  metadata: {"tool":"studio_p7_approval_probe","ok":true,"round":1}
+OK   [3:02:02 AM] [ProviderResolver] P7ApprovalProvider generated response
+  metadata: {"provider":"P7ApprovalProvider","model":"approval-test-model","latencyMs":1,"responseLength":29,"activeProvider":"P7ApprovalProvider"}
+OK   [3:02:02 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["P7ApprovalProvider","Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:02:02 AM] [ProviderResolver] Trying P7ApprovalProvider
+  metadata: {"provider":"P7ApprovalProvider","priority":0.1,"promptLength":70}
+OK   [3:02:02 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"P7ApprovalProvider","tier":"FULL","messageCount":2,"systemBytes":55,"historyBytes":98,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":14,"toolSchemaBytes":8765,"totalBytes":13065,"estimatedTokens":3267,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","studio_p7_approval_probe","studio_deploy","studio_create","studio_build","studio_test","studio_preview","kb_search","studio_project_create","studio_approval","studio_engine","studio_assets"]}
+OK   [3:02:02 AM] [ProviderResolver] P7ApprovalProvider generated response
+  metadata: {"provider":"P7ApprovalProvider","model":"approval-test-model","latencyMs":1,"responseLength":29,"activeProvider":"P7ApprovalProvider"}
+OK   [3:02:02 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["P7ApprovalProvider","Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:02:02 AM] [ProviderResolver] Trying P7ApprovalProvider
+  metadata: {"provider":"P7ApprovalProvider","priority":0.1,"promptLength":70}
+OK   [3:02:02 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"P7ApprovalProvider","tier":"FULL","messageCount":2,"systemBytes":55,"historyBytes":98,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":14,"toolSchemaBytes":8765,"totalBytes":13065,"estimatedTokens":3267,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","studio_p7_approval_probe","studio_deploy","studio_create","studio_build","studio_test","studio_preview","kb_search","studio_project_create","studio_approval","studio_engine","studio_assets"]}
+OK   [3:02:02 AM] [ProviderResolver] P7ApprovalProvider generated response
+  metadata: {"provider":"P7ApprovalProvider","model":"approval-test-model","latencyMs":1,"responseLength":29,"activeProvider":"P7ApprovalProvider"}
+OK   [3:02:02 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["P7Refusing","P7Backup","Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [3:02:02 AM] [ProviderResolver] Trying P7Refusing
+  metadata: {"provider":"P7Refusing","priority":0.1,"promptLength":26}
+OK   [3:02:02 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"P7Refusing","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":54,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4201,"estimatedTokens":1051,"estimation":"bytes/4","toolNames":[]}
+FAIL [3:02:02 AM] [ProviderResolver] P7Refusing failed; falling back to the next provider.
+  metadata: {"provider":"P7Refusing","priority":0.1,"fallbackReason":"429 rate limit: exact refusal \"quota spent; try later\" (code TPM-0042)","latencyMs":4}
+OK   [3:02:02 AM] [ProviderResolver] Trying P7Backup
+  metadata: {"provider":"P7Backup","priority":0.2,"promptLength":26}
+OK   [3:02:02 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"P7Backup","tier":"FULL","messageCount":1,"systemBytes":0,"historyBytes":54,"promptBytes":0,"providerOverheadBytes":4147,"promptIncluded":true,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4201,"estimatedTokens":1051,"estimation":"bytes/4","toolNames":[]}
+OK   [3:02:02 AM] [ProviderResolver] P7Backup generated response
+  metadata: {"provider":"P7Backup","model":"backup-model","latencyMs":1,"responseLength":25,"activeProvider":"P7Backup"}
+✔ refused tools leave no file and no half-saved object (13.002278ms)
+✔ restricted tool: pending approval dispatches nothing, approved runs once, rejected never runs (87.834865ms)
+✔ provider lane records every refusal word for word and keeps the refusing provider enabled (6.405386ms)
+✔ desktop with a sole minimized window keeps the workspace bar visible (1.01123ms)
+✔ desktop with no windows stays clean and renders no bar (0.133812ms)
+✔ desktop with open windows renders the floating bar (0.121101ms)
+✔ phone with a sole minimized window renders the fixed top bar (no sheet exists to carry it) (0.136602ms)
+✔ phone with one inline window carries the compact bar in its sheet (0.156574ms)
+✔ phone split/tile with several windows uses the fixed top bar; other layouts stay sheet-carried (0.18041ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16113.101337

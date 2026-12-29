@@ -1,0 +1,38 @@
+{
+  "id": "h1-21d5-voice-and-self-initiation",
+  "title": "Prove her voice in the running app and let her start a thread from memory",
+  "why": "Part 17 asked for proof in the real app, not counts. This playbook starts the app, runs the three ordinary chat topics and waits for the existing PersistentRuntime tick to start a thread from recent chat memory after 90 seconds of quiet. It writes the conversation records, screenshots, logs and two separate judge verdicts. It also lists the honest limits: the optional sign-in card is hidden for clean shots, Groq may refuse and OpenRouter answers, and only 2 of the 5 lines in the Part 17 run used an authored move.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "start",
+      "title": "Start the dev server",
+      "kind": "note",
+      "why": "From the repository root: setsid env VITE_DEFAULT_PROVIDER=groq npx vite --host 0.0.0.0 --strictPort --port 5173 > logs/vite-h1-21d5.log 2>&1 < /dev/null & — then curl http://127.0.0.1:5173/ and expect 200. No sign-in is used."
+    },
+    {
+      "id": "browser-libs",
+      "title": "Point Chromium at the extracted libraries and fonts",
+      "kind": "note",
+      "why": "The VM needs LD_LIBRARY_PATH=$HOME/libs/usr/lib/x86_64-linux-gnu:$HOME/libs/lib/x86_64-linux-gnu and FONTCONFIG_FILE=$HOME/fonts.conf. Without them the real app cannot launch or render text in Playwright."
+    },
+    {
+      "id": "live",
+      "title": "Run the real app proof",
+      "kind": "note",
+      "why": "node scripts/h1-21d5/live-proof.mjs — three ordinary topics in one thread, then wait up to 260 seconds for the app to start a new thread from recent chat memory after 90 seconds of quiet. The harness never signs in; it removes the optional sign-in card for clean screenshots. Evidence is written to docs/missions/h1.21d5/app-run.json and five PNGs. A provider refusal is recorded, and the app tries the other lane; if both lanes fail, the record says failed instead of inventing a reply."
+    },
+    {
+      "id": "judges",
+      "title": "Open the separate executive judges",
+      "kind": "note",
+      "why": "One judge reads only the saved replies and the voice files (PersonalitySpec.ts, VoiceComposer.ts, ConversationStance.ts, LinguisticProfile.ts, ReplyChecks.ts, LeluSystemPrompt.ts) and gives PASS or FAIL per line; a generic or standard-assistant reply is FAIL. A second judge reads the saved screenshots, app-run.json, logs, script and SelfInitiatedThread/PersistentRuntime/ProactiveCore and checks the screen against the record, the trigger, the timing rule and the no-sign-in claim. Their verdicts are docs/missions/h1.21d5/judge-voice.md and judge-screen-record.md."
+    },
+    {
+      "id": "limits",
+      "title": "State what the run does not prove",
+      "kind": "note",
+      "why": "The screenshots show the latest exchange card, not the whole thread; the whole thread is in app-run.json finalConversations. The optional sign-in card was hidden by the harness, and signedIn:false is harness-declared, not read from auth state. provider-events.log is a filtered tail of the shared Vite log, so the run's own fallback is read from live-proof.log and app-run.json provider fields. Authored moves were used in only 2 of 5 lines; 'notification' in the self-initiated opening is an unstated assumption; 'That's a good sentence.' opens the self-initiated reply; the project reply is one sentence over the terse target; the known joke false pass in tests/reply-checks.test.ts remains named."
+    }
+  ]
+}

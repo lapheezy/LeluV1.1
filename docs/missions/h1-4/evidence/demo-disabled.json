@@ -1,0 +1,38 @@
+{
+ "mode": "disabled",
+ "base": "http://127.0.0.1:5200",
+ "at": "2026-12-02T03:23:03.778Z",
+ "checks": [
+  {
+   "name": "a runtime without the owner flag refuses the internal workflow",
+   "ok": true,
+   "detail": "status 401: No access token was presented. Applying changes to the real project requires an authenticated session (a LÉLU session cookie or a Supabase access token)."
+  },
+  {
+   "name": "and it refuses to start a run",
+   "ok": true,
+   "detail": "status 401: No access token was presented. Applying changes to the real project requires an authenticated session (a LÉLU session cookie or a Supabase access token)."
+  },
+  {
+   "name": "the disabled runtime leaked no credential",
+   "ok": true,
+   "detail": "no key material in either response"
+  }
+ ],
+ "status": {
+  "status": 401,
+  "body": "{\"ok\":false,\"error\":\"No access token was presented. Applying changes to the real project requires an authenticated session (a LÉLU session cookie or a Supabase access token).\"}",
+  "json": {
+   "ok": false,
+   "error": "No access token was presented. Applying changes to the real project requires an authenticated session (a LÉLU session cookie or a Supabase access token)."
+  }
+ },
+ "run": {
+  "status": 401,
+  "body": "{\"ok\":false,\"error\":\"No access token was presented. Applying changes to the real project requires an authenticated session (a LÉLU session cookie or a Supabase access token).\"}",
+  "json": {
+   "ok": false,
+   "error": "No access token was presented. Applying changes to the real project requires an authenticated session (a LÉLU session cookie or a Supabase access token)."
+  }
+ }
+}

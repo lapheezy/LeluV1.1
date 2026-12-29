@@ -1,0 +1,9 @@
+Task A, retry. Same objective, one piece of guidance from the last attempt.
+
+In src/app/scene/genesis/conversation/ContinuationRuntime.ts, continueAfterRestore has a second entry point: a caller that arrives while a restore for the same conversation is still running awaits that running call. The problem: if the shared call FAILS, the waiting caller is handed the failed result with alreadyPresent: true, even though nothing was written.
+
+Make the smallest change so a failed shared call is reported as alreadyPresent: false, while a successful shared call keeps alreadyPresent: true. Do not add a method. Keep the indentation of the surrounding code.
+
+Then add exactly ONE test to tests/continuation-idempotence-h1-21g.test.ts and leave every existing line of that file in place.
+
+GUIDANCE FROM THE LAST ATTEMPT: your source change was in the right place and did the right thing, but the test file was replaced and its imports were wrong, so no test could run. This time, use only the helpers and imports that are ALREADY at the top of tests/continuation-idempotence-h1-21g.test.ts (`freshConversation`, `withStub`, the default import of ContinuationRuntime). Do not write `../../` paths, do not use a named import of ContinuationRuntime, do not write `new ContinuationRuntime()`, and do not reference a global store. Add your test at the end of the file, in the shape of the three tests that are already there: stub AIService.speakInConversation so it returns failed: true, call continueAfterRestore twice with Promise.all, and assert that the second result has ok: false and alreadyPresent: false.

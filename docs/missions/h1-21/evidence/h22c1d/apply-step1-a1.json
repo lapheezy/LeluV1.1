@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-06T09:21:41.317Z",
+ "principal": {
+  "previousScope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "wasInstalled": true,
+  "revoked": true,
+  "scope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "issuedBy": "owner:h1-21-independent-engineering"
+ },
+ "runId": "internal-mxbmptv7-61g2k5",
+ "outcome": {
+  "ok": true,
+  "runId": "internal-mxbmptv7-61g2k5",
+  "detail": "Applied 2 file(s) from run internal-mxbmptv7-61g2k5 and read each one back: plugins/labEngine.ts, tests/markerHits.test.ts. Backups are in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxbmptv7-61g2k5.",
+  "applied": [
+   "plugins/labEngine.ts",
+   "tests/markerHits.test.ts"
+  ],
+  "hashes": {
+   "plugins/labEngine.ts": "1594496fe685300ec2a33b5873e137be5c5b39de65f4bab5c3865942dd84dc32",
+   "tests/markerHits.test.ts": "4bf9b3cba863170a1b0ab5e3f8e3679cc981d2df6f0888c97cc9ec9b064de2a8"
+  },
+  "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxbmptv7-61g2k5",
+  "rolledBack": false
+ }
+}

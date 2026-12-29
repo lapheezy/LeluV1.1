@@ -1,0 +1,421 @@
+[perf] APP_START @ 1218ms
+✔ the spatial tools are registered once, executable, offered, and small (5.384755ms)
+✔ routing: a spatial turn carries the spatial tools within the turn budget; an unrelated turn does not (16.43697ms)
+✔ LÉLU reconstructs, inspects, explains uncertainty honestly and asks for the most useful view (735.807258ms)
+﹣ LÉLU edits only what she must, restores, compares and exports through the Forge (17833.689722ms) # no Blender here: export not exercised
+✔ explainJob never describes an unfinished job's geometry (0.881899ms)
+[perf] APP_START @ 1039ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ cognition turns a derived next step into an objective the real runtime can run (80.000854ms)
+✔ a project whose own plan states an operation gives the objective that contract (8.43926ms)
+✔ a plan that names no dispatchable operation gives the objective no invented contract (4.798602ms)
+✔ one objective per project: a second cycle does not queue the same work again (16.408318ms)
+✔ work in flight is counted by state, so finished work stops blocking the project (0.656226ms)
+OK   [4:50:33 PM] [AIRuntime] Initializing
+OK   [4:50:33 PM] [AICore] Initializing
+[AIProviderRegistry] Initializing Local (on-device)...
+[LocalInferenceProvider] Initialized { webRuntime: 'not-installed', localBackends: [] }
+[AIProviderRegistry] Local (on-device) initialized.
+[AIProviderRegistry] Initializing OpenRouter...
+[OpenRouterProvider] Initialized { hasKey: true, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
+[AIProviderRegistry] OpenRouter initialized.
+[AIProviderRegistry] Initializing Groq...
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[AIProviderRegistry] Groq initialized.
+[AIProviderRegistry] Initializing Cerebras...
+[CerebrasProvider] Initialized { hasKey: false, model: 'gpt-oss-120b' }
+[AIProviderRegistry] Cerebras initialized.
+[AIProviderRegistry] Initializing Mistral...
+[MistralProvider] Initialized { hasKey: false, model: 'mistral-large-latest' }
+[AIProviderRegistry] Mistral initialized.
+[AIProviderRegistry] Initializing Fireworks...
+[FireworksProvider] Initialized {
+  hasKey: false,
+  model: 'accounts/fireworks/models/gpt-oss-120b',
+  codingModel: 'accounts/fireworks/models/kimi-k3p1-pro'
+}
+[AIProviderRegistry] Fireworks initialized.
+[AIProviderRegistry] Initializing GitHub Models...
+[GitHubModelsProvider] Initialized { hasKey: false, model: 'openai/gpt-4o' }
+[AIProviderRegistry] GitHub Models initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AnthropicProvider] Initialized { hasKey: false, model: 'claude-opus-5-5' }
+[AIProviderRegistry] Anthropic initialized.
+[AIProviderRegistry] Initializing Gemini...
+[GeminiProvider] Initialized { hasKey: false, model: 'gemini-2.0-flash' }
+[AIProviderRegistry] Gemini initialized.
+OK   [4:50:33 PM] [AICore] Ready
+[Brain] Memory initialization failed; continuing without persistent memory. ReferenceError: indexedDB is not defined
+    at <anonymous> (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/IndexedDBStore.ts:70:11)
+    at new Promise (<anonymous>)
+    at IndexedDBStore.initialize (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/IndexedDBStore.ts:58:11)
+    at IndexedDBStore.getDatabase (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/IndexedDBStore.ts:175:16)
+    at IndexedDBStore.all (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/IndexedDBStore.ts:501:18)
+    at PatternMemory.initialize (/workspace/chats/03d84718c8a2f416c3834644/src/brain/PatternMemory.ts:89:24)
+    at Brain.initialize (/workspace/chats/03d84718c8a2f416c3834644/src/brain/Brain.ts:263:25)
+    at AIRuntime.doInitialize (/workspace/chats/03d84718c8a2f416c3834644/src/core/AIRuntime.ts:237:22)
+    at async AIRuntime.initialize (/workspace/chats/03d84718c8a2f416c3834644/src/core/AIRuntime.ts:211:7)
+    at async Promise.allSettled (index 0)
+OK   [4:50:33 PM] [AIRuntime] Ready
+[perf] PROVIDER_READY @ 1181ms
+OK   [4:50:33 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:33 PM] [ProviderResolver] Trying BridgeTestProvider
+  metadata: {"provider":"BridgeTestProvider","priority":-1,"promptLength":551}
+OK   [4:50:33 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["OBJECTIVE","BRIDGE","WORK","FAR","DONE","BLOCKED"],"ceiling":"default"}
+OK   [4:50:33 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"BridgeTestProvider","tier":"FULL","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":553,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":14,"toolSchemaBytes":6406,"totalBytes":11600,"estimatedTokens":2900,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","resources_gaps","resources_register","resources_sandbox","sandbox_read","project_preview","project_search","sandbox_execute","artifact_read","chats_read","studio_write"]}
+OK   [4:50:33 PM] [ProviderResolver] Tool sandbox_write -> ok
+  metadata: {"tool":"sandbox_write","ok":true,"round":1}
+OK   [4:50:33 PM] [ProviderResolver] BridgeTestProvider generated response
+  metadata: {"provider":"BridgeTestProvider","model":"bridge-test","latencyMs":1,"responseLength":69,"activeProvider":"BridgeTestProvider"}
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+OK   [4:50:33 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:33 PM] [ProviderResolver] Trying ClaimOnlyProvider
+  metadata: {"provider":"ClaimOnlyProvider","priority":-1,"promptLength":494}
+OK   [4:50:33 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["OBJECTIVE","WORK","FAR","DONE","BLOCKED"],"ceiling":"default"}
+OK   [4:50:33 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ClaimOnlyProvider","tier":"FULL","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":496,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":14,"toolSchemaBytes":7066,"totalBytes":12203,"estimatedTokens":3051,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_gaps","resources_register","chats_read","resources_discover","chats_list","resources_audit","memory_store","resources_evaluate","memory_recall","studio_engine","resources_sandbox"]}
+OK   [4:50:33 PM] [ProviderResolver] Reply claims tool results with no tool behind them
+  metadata: {"claims":["the test results"]}
+OK   [4:50:33 PM] [ProviderResolver] ClaimOnlyProvider generated response
+  metadata: {"provider":"ClaimOnlyProvider","model":"claim-only","latencyMs":1,"responseLength":273,"activeProvider":"ClaimOnlyProvider"}
+OK   [4:50:33 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:33 PM] [ProviderResolver] Trying ClaimOnlyProvider
+  metadata: {"provider":"ClaimOnlyProvider","priority":-1,"promptLength":820}
+OK   [4:50:33 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["sandbox_write","OBJECTIVE","WORK","FAR","WHAT","YOU","LEARNED","FROM","EARLIER","LIKE","THIS","BRIDGE","DONE","BLOCKED"],"ceiling":"default"}
+OK   [4:50:33 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ClaimOnlyProvider","tier":"FULL","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":822,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":14,"toolSchemaBytes":6406,"totalBytes":11869,"estimatedTokens":2968,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","resources_gaps","resources_register","resources_sandbox","sandbox_read","project_preview","project_search","sandbox_execute","artifact_read","chats_read","studio_write"]}
+OK   [4:50:33 PM] [ProviderResolver] Reply claims tool results with no tool behind them
+  metadata: {"claims":["the test results"]}
+OK   [4:50:33 PM] [ProviderResolver] ClaimOnlyProvider generated response
+  metadata: {"provider":"ClaimOnlyProvider","model":"claim-only","latencyMs":1,"responseLength":273,"activeProvider":"ClaimOnlyProvider"}
+OK   [4:50:33 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:33 PM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":2.5,"promptLength":624}
+OK   [4:50:33 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["OBJECTIVE","WORK","FAR","DONE","BLOCKED"],"ceiling":"provider"}
+OK   [4:50:33 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"REDUCED","totalBytes":6509,"toolCount":4,"droppedTools":10,"droppedMessages":0,"trimmedMessages":0,"notes":["10 tool schema(s) withheld to fit the provider ceiling"]}
+OK   [4:50:33 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"REDUCED","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":630,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":4,"toolSchemaBytes":1238,"totalBytes":6509,"estimatedTokens":1628,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_gaps"]}
+✔ with autonomous execution off, cognition still decides but runs nothing (4.412807ms)
+✔ the tool the model asks for really executes and really changes state (1.455042ms)
+✔ a tool that is not permitted is refused with the real reason, not run (0.417787ms)
+▶ the runtime closes the loop on real results
+  ✔ it executes the objective, observes the real result, and evaluates from it (54.690237ms)
+  ✔ a completion is never inferred from the model's text alone (14.518107ms)
+✔ the runtime closes the loop on real results (72.151592ms)
+✔ the default autonomy level can verify sandbox work (10.006123ms)
+✔ L3 does not grant real-project authority (0.565114ms)
+OK   [4:50:35 PM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"openai/gpt-oss-120b","latencyMs":1589,"responseLength":1832,"usage":{"queue_time":0.227594658,"prompt_tokens":1424,"prompt_time":0.08947781,"completion_tokens":625,"completion_time":1.313621341,"total_tokens":2049,"total_time":1.403099151,"completion_tokens_details":{"reasoning_tokens":187}},"finishReason":"stop","activeProvider":"Groq"}
+OK   [4:50:35 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:35 PM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":2.5,"promptLength":615}
+OK   [4:50:35 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["OBJECTIVE","WORK","FAR","DONE","BLOCKED"],"ceiling":"provider"}
+OK   [4:50:35 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"REDUCED","totalBytes":6500,"toolCount":4,"droppedTools":10,"droppedMessages":0,"trimmedMessages":0,"notes":["10 tool schema(s) withheld to fit the provider ceiling"]}
+OK   [4:50:35 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"REDUCED","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":621,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":4,"toolSchemaBytes":1238,"totalBytes":6500,"estimatedTokens":1625,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_gaps"]}
+OK   [4:50:35 PM] [ProviderResolver] Tool capabilities_list -> ok
+  metadata: {"tool":"capabilities_list","ok":true,"round":1}
+OK   [4:50:35 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"NONE","totalBytes":6859,"toolCount":0,"droppedTools":4,"droppedMessages":0,"trimmedMessages":0,"notes":["4 tool schema(s) withheld to fit the provider ceiling","still above the ceiling after trimming; the prompt itself is larger than the provider accepts"]}
+OK   [4:50:37 PM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"openai/gpt-oss-120b","latencyMs":1886,"responseLength":2902,"usage":{"queue_time":0.175734716,"prompt_tokens":1775,"prompt_time":0.084270395,"completion_tokens":747,"completion_time":1.578738228,"total_tokens":2522,"total_time":1.663008623,"completion_tokens_details":{"reasoning_tokens":58}},"finishReason":"stop","activeProvider":"Groq"}
+OK   [4:50:37 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:37 PM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":2.5,"promptLength":801}
+OK   [4:50:37 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["sandbox_write","OBJECTIVE","WORK","FAR","WHAT","YOU","LEARNED","FROM","EARLIER","LIKE","THIS","BRIDGE","DONE","BLOCKED"],"ceiling":"provider"}
+OK   [4:50:37 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"REDUCED","totalBytes":6602,"toolCount":4,"droppedTools":10,"droppedMessages":0,"trimmedMessages":0,"notes":["10 tool schema(s) withheld to fit the provider ceiling"]}
+OK   [4:50:37 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"REDUCED","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":803,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":4,"toolSchemaBytes":1158,"totalBytes":6602,"estimatedTokens":1651,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write"]}
+OK   [4:50:38 PM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"openai/gpt-oss-120b","latencyMs":652,"responseLength":72,"usage":{"queue_time":0.167724838,"prompt_tokens":1452,"prompt_time":0.077923175,"completion_tokens":132,"completion_time":0.279271346,"total_tokens":1584,"total_time":0.357194521,"completion_tokens_details":{"reasoning_tokens":110}},"finishReason":"stop","activeProvider":"Groq"}
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+OK   [4:50:38 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:38 PM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":2.5,"promptLength":1025}
+OK   [4:50:38 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["sandbox_write","OBJECTIVE","WORK","FAR","WHAT","YOU","LEARNED","FROM","EARLIER","LIKE","THIS","BRIDGE","DONE","BLOCKED"],"ceiling":"provider"}
+OK   [4:50:38 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"REDUCED","totalBytes":6523,"toolCount":3,"droppedTools":11,"droppedMessages":0,"trimmedMessages":0,"notes":["11 tool schema(s) withheld to fit the provider ceiling"]}
+OK   [4:50:38 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"REDUCED","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":1027,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":3,"toolSchemaBytes":855,"totalBytes":6523,"estimatedTokens":1631,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate"]}
+OK   [4:50:39 PM] [ProviderResolver] Tool capabilities_list -> ok
+  metadata: {"tool":"capabilities_list","ok":true,"round":1}
+OK   [4:50:39 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"NONE","totalBytes":7013,"toolCount":0,"droppedTools":3,"droppedMessages":0,"trimmedMessages":0,"notes":["3 tool schema(s) withheld to fit the provider ceiling","still above the ceiling after trimming; the prompt itself is larger than the provider accepts"]}
+OK   [4:50:41 PM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"openai/gpt-oss-120b","latencyMs":1306,"responseLength":1973,"usage":{"queue_time":0.168152247,"prompt_tokens":1840,"prompt_time":0.077879116,"completion_tokens":493,"completion_time":1.029271788,"total_tokens":2333,"total_time":1.107150904,"completion_tokens_details":{"reasoning_tokens":64}},"finishReason":"stop","activeProvider":"Groq"}
+OK   [4:50:41 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:41 PM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":2.5,"promptLength":1069}
+OK   [4:50:41 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["sandbox_write","OBJECTIVE","WORK","FAR","WHAT","YOU","LEARNED","FROM","EARLIER","LIKE","THIS","BRIDGE","DONE","BLOCKED"],"ceiling":"provider"}
+OK   [4:50:41 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"REDUCED","totalBytes":6567,"toolCount":3,"droppedTools":11,"droppedMessages":0,"trimmedMessages":0,"notes":["11 tool schema(s) withheld to fit the provider ceiling"]}
+OK   [4:50:41 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"REDUCED","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":1071,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":3,"toolSchemaBytes":855,"totalBytes":6567,"estimatedTokens":1642,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate"]}
+OK   [4:50:41 PM] [ProviderResolver] Groq refused the request as too large; retrying with a reduced tool set.
+  metadata: {"provider":"Groq","fallbackReason":"Groq failed 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7429, Request"}
+OK   [4:50:41 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["sandbox_write","OBJECTIVE","WORK","FAR","WHAT","YOU","LEARNED","FROM","EARLIER","LIKE","THIS","BRIDGE","DONE","BLOCKED"],"ceiling":"provider"}
+OK   [4:50:41 PM] [ProviderResolver] Request budget enforced before send
+  metadata: {"provider":"Groq","ceilingBytes":6784,"ceilingSource":"provider","tier":"REDUCED","totalBytes":6251,"toolCount":2,"droppedTools":1,"droppedMessages":0,"trimmedMessages":0,"notes":["1 tool schema(s) withheld to fit the provider ceiling"]}
+OK   [4:50:41 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"REDUCED","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":1071,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":2,"toolSchemaBytes":539,"totalBytes":6251,"estimatedTokens":1563,"estimation":"bytes/4","toolNames":["sandbox_write","sandbox_read"]}
+FAIL [4:50:41 PM] [ProviderResolver] Groq failed; falling back to the next provider.
+  metadata: {"provider":"Groq","priority":2.5,"fallbackReason":"Groq failed 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199986, Requested 1696. Please try again in 12m6.624s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing","latencyMs":95}
+OK   [4:50:41 PM] [ProviderResolver] Trying OpenRouter
+  metadata: {"provider":"OpenRouter","priority":2,"promptLength":1069}
+OK   [4:50:41 PM] [ProviderResolver] Request kept; some references were shortened
+  metadata: {"missing":["sandbox_write","OBJECTIVE","WORK","FAR","WHAT","YOU","LEARNED","FROM","EARLIER","LIKE","THIS","BRIDGE","DONE","BLOCKED"],"ceiling":"default"}
+OK   [4:50:41 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"OpenRouter","tier":"FULL","messageCount":1,"systemBytes":494,"historyBytes":0,"promptBytes":1071,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":14,"toolSchemaBytes":6406,"totalBytes":12118,"estimatedTokens":3030,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","sandbox_write","resources_gaps","resources_register","resources_sandbox","project_preview","sandbox_execute","sandbox_read","project_search","artifact_read","chats_read","studio_write"]}
+OK   [4:50:41 PM] [ProviderResolver] Budget refused the call before dispatch.
+  metadata: {"provider":"OpenRouter","scope":"device","reason":"Background model use is paused until 2026-12-17T00:00:00.000Z: Groq reported its daily limit. Conversation is not affected."}
+[perf] APP_START @ 954ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ a task left 'running' by a previous session is marked interrupted on load, not running forever (2.680132ms)
+✔ tasks that finished before the restart are left exactly as they were (2.631487ms)
+✔ run() records who delegated the task (14.360283ms)
+✔ an interrupted task can be resumed through the same runner, and both records are linked (3.899861ms)
+✔ a failed task can be resumed; a completed or already-resumed one cannot (1.77956ms)
+✔ a delegation that throws is recorded as failed with its error, never left running (0.929904ms)
+✔ delegations() is one ledger across agents, newest first, filterable by status and delegator (8.007001ms)
+✔ a GitHub-approved request waits for the owner's console approval, then runs exactly once (1134.411277ms)
+✔ no run: approval for a different code (550.739926ms)
+✔ no run: group-writable approval file (553.482068ms)
+✔ no run: approval naming a different commit (519.751762ms)
+✔ rejected: unsigned commit (forgery) (257.84161ms)
+✔ rejected: signature with a bad reason (259.883144ms)
+✔ rejected: pushed directly, not merged on github.com (276.096875ms)
+✔ rejected: commit not on the deploy branch (262.851572ms)
+✔ rejected: no pull request behind the commit (259.571982ms)
+✔ rejected: PR merged by someone else (270.44332ms)
+✔ rejected: PR from a fork (262.697676ms)
+✔ rejected: PR into another branch (263.272724ms)
+✔ rejected: no approval label (264.95657ms)
+✔ rejected: approval label applied by someone else (278.318973ms)
+✔ rejected: approval label applied only after the merge (273.536559ms)
+✔ rejected: approval label removed before the merge (272.450167ms)
+✔ rejected request: action not allow-listed (272.326237ms)
+✔ rejected request: shell metacharacters in the action (272.736719ms)
+✔ rejected request: unexpected key (smuggled command) (262.960599ms)
+✔ rejected request: another repository (283.260028ms)
+✔ rejected request: another branch (279.752621ms)
+✔ rejected request: expired (269.031445ms)
+✔ rejected request: valid for too long (273.096461ms)
+✔ rejected request: bad request id (270.202209ms)
+✔ rejected request: artifact path outside the allow-list (292.62768ms)
+✔ rejected request: artifact for an action that takes none (286.06961ms)
+✔ rejected request: apply without a patch (275.427812ms)
+✔ rejected request: malformed JSON (285.142365ms)
+✔ artifact substitution: the file at the approved commit must match the approved hash (287.408188ms)
+✔ replay: a new approved commit reusing a spent request_id is refused (881.819035ms)
+✔ a rejected commit is not retried on the next poll (533.469165ms)
+✔ a GitHub outage is not a verdict: the approved request still runs once GitHub answers (848.355746ms)
+✔ a missing credential is reported as did-not-start, never as a failed run (1.968547ms)
+✔ the sandbox clone is pinned to the exact base commit, and the token never enters a prompt (2.846796ms)
+✔ the agent object is created once and reused across runs (0.935044ms)
+[perf] APP_START @ 1062ms
+[Lélu ProjectScheduler] Started — checking every 60s
+OK   [4:50:56 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:56 PM] [ProviderResolver] Trying SpyNative
+  metadata: {"provider":"SpyNative","priority":1,"promptLength":17}
+OK   [4:50:56 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"SpyNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":17,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":8,"toolSchemaBytes":4207,"totalBytes":8371,"estimatedTokens":2093,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","research_web","repo_research","browser_read","kb_search","browser_capture"]}
+OK   [4:50:56 PM] [ProviderResolver] Tool no_such_tool -> failed
+  metadata: {"tool":"no_such_tool","ok":false,"round":1}
+OK   [4:50:56 PM] [ProviderResolver] SpyNative generated response
+  metadata: {"provider":"spy","model":"spy-1","latencyMs":1,"responseLength":33,"activeProvider":"spy"}
+OK   [4:50:56 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest news about nebula research","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [4:50:56 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":1,"totalResults":0}
+OK   [4:50:56 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research news today","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [4:50:56 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":0,"totalResults":0}
+OK   [4:50:56 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [4:50:56 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":1,"totalResults":0}
+OK   [4:50:56 PM] [ResearchResolver] Knowledge providers returned no usable results.
+  metadata: {"query":"latest news about nebula research","attempted":["EmptySource"]}
+OK   [4:50:56 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest news about nebula research","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [4:50:56 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":0,"totalResults":0}
+OK   [4:50:56 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research news today","provider":"EmptySource","latencyMs":1,"rawCount":0}
+OK   [4:50:56 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":1,"totalResults":0}
+OK   [4:50:56 PM] [ResearchResolver] EmptySource returned 0 usable result(s)
+  metadata: {"query":"latest  about nebula research","provider":"EmptySource","latencyMs":0,"rawCount":0}
+OK   [4:50:56 PM] [ResearchResolver] Research complete
+  metadata: {"elapsedMs":0,"totalResults":0}
+OK   [4:50:56 PM] [ResearchResolver] Knowledge providers returned no usable results.
+  metadata: {"query":"latest news about nebula research","attempted":["EmptySource"]}
+OK   [4:50:56 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:56 PM] [ProviderResolver] Trying SpyNative
+  metadata: {"provider":"SpyNative","priority":1,"promptLength":11}
+OK   [4:50:56 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"SpyNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":11,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":8,"toolSchemaBytes":4207,"totalBytes":8365,"estimatedTokens":2092,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","research_web","repo_research","browser_read","kb_search","browser_capture"]}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":1}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":2}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":3}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":4}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":5}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":6}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":7}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":8}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":9}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":10}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":11}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":12}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":13}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":14}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":15}
+OK   [4:50:56 PM] [ProviderResolver] Tool research_web -> failed
+  metadata: {"tool":"research_web","ok":false,"round":16}
+OK   [4:50:56 PM] [ProviderResolver] SpyNative generated response
+  metadata: {"provider":"spy","model":"spy-1","latencyMs":1,"responseLength":21,"activeProvider":"spy"}
+OK   [4:50:56 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:50:56 PM] [ProviderResolver] Trying Spy
+  metadata: {"provider":"Spy","priority":1,"promptLength":22}
+OK   [4:50:56 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Spy","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":22,"contextBytes":978,"providerOverheadBytes":5142,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":6142,"estimatedTokens":1536,"estimation":"bytes/4","toolNames":[]}
+OK   [4:50:56 PM] [ProviderResolver] Spy generated response
+  metadata: {"provider":"spy","model":"spy","latencyMs":1,"responseLength":2,"activeProvider":"spy"}
+✔ a turn's activity is folded from its real search and page events (3.729286ms)
+✔ events that are not activity change nothing, and a browser sentence is not a page (0.172005ms)
+✔ finishing a turn settles what was still running, honestly (0.420638ms)
+✔ a task is owned by its conversation; an unknown task is owned by none (0.22381ms)
+✔ the activity recorder keeps only its own conversation's events (6.196534ms)
+✔ steering is accepted only while a turn is running, and leftovers are handed back (10.120381ms)
+✔ the tool loop hands mid-turn messages to the model before its next round (53.230493ms)
+✔ an OpenAI-shaped stream keeps its tool calls, assembled from fragments (2.720875ms)
+✔ an OpenAI-shaped HTTP error is thrown with the API's own message (1.782371ms)
+✔ Anthropic streams with tools on, and returns the tool_use blocks whole (8.954765ms)
+✔ an Anthropic stream error event is an error, not an empty reply (0.745837ms)
+✔ tool calls are described in words for the activity line (0.305477ms)
+✔ browser.read reports a page it could not open as a structured failure, with its events (1.471042ms)
+✔ browser.read without a url opens nothing (0.337731ms)
+✔ an empty prefetch hands the turn to the model, telling it what came back empty (5.545066ms)
+✔ with no model to answer, the empty retrieval is still reported honestly (3.627473ms)
+✔ the model's stated research focus picks the providers (0.783341ms)
+✔ an inbox notification is silent, unread, and read once opened (1.788368ms)
+✔ a reply in another chat goes to the inbox; in the open chat it does not (11.204611ms)
+✔ a Google News redirect that 'reads' as two words is a failure, with what to do instead (1.128802ms)
+✔ the same page asked for twice in one turn is fetched once (0.988819ms)
+✔ a site that refuses the server-side reader is reported as that, not as the reader being down (1.110094ms)
+✔ a chat turn's tool work stays in the chat — it does not open a panel over it (0.397096ms)
+✔ a page read is one step, however many events report it (0.273144ms)
+✔ a research-only tool loop stops at the research limit and is told to answer (24.603176ms)
+✔ temperature is never sent to a Claude model that rejects sampling (0.493945ms)
+✔ the model is given only this conversation's history, up to the current message (2.482433ms)
+✔ another chat's research is used only when the user linked it, and is labelled by its chat (9.559333ms)
+✔ a merged chat holds both histories labelled by source, and leaves the originals unchanged (2.692002ms)
+✔ the activity shows which chats' research a reply used, and which it did not (0.21812ms)
+✔ three or more chats merge into one new chat, each message keeping the chat it came from (2.651919ms)
+✔ a live turn is drawn only in the conversation it belongs to (0.814613ms)
+✔ consent comes from what the user said: naming the chat, 'the other chat', or yes to her asking (2.938559ms)
+✔ a chat is only named by its title on word boundaries, and this turn's own words are never another chat's research (3.917549ms)
+✔ chats_read refuses an unmentioned chat without reading it, and reads one the user brought up (3.015721ms)
+✔ chats_merge and chats_link act only on the user's request, and a merge does not pull the user away (4.521107ms)
+✔ finding a chat by name picks the closest title, not a merge that contains it (0.373284ms)
+✔ what the user says while the turn is running counts as their words (3.643938ms)
+✔ naming another chat in the message brings its research in, labelled; 'my other chat' brings only the best match (8.710895ms)
+✔ merging and linking from the conversation are named in the activity (0.243292ms)
+✔ context lines quoting another chat are labelled with that chat; this chat's are not (1.014141ms)
+✔ 'remember this for this chat' is kept to that chat, not long-term memory (0.862128ms)
+✔ the provider sees other chats' content labelled, at the last step before the call (4.071207ms)
+✔ memory.store keeps 'for this chat' to the chat, and labels what it stores with its chat (1.214499ms)
+[perf] APP_START @ 1010ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ H: a conversation-local project is invisible outside its conversation (8.871009ms)
+✔ H: a durable project started elsewhere is injected with its origin stated (0.497015ms)
+✔ H: another user's project is refused, contents and all (0.369233ms)
+✔ H: session-local projects do not survive the session (0.307968ms)
+✔ H: a project written before 2.2.1 keeps working, unowned and unlabelled (0.261593ms)
+✔ I: an agent run's scope is persisted with its task (1.765829ms)
+✔ I: a delegated agent request carries the conversation id (720.884918ms)
+✔ J: a known conversation reads only its own turns (3.230466ms)
+✔ J: an unknown conversation id gets no history at all (16.503785ms)
+✔ J: a missing conversation id never reads the shared window when chats exist (0.812532ms)
+✔ J: the shared window is reachable only as an explicit first-run bootstrap (0.204319ms)
+✔ K: deleting a memory removes its cognitive observation too (10.620735ms)
+✔ K: deleting a conversation purges its session material, keeps durable facts (5.738944ms)
+✔ K: state() refuses unattributed observations and other conversations' nodes (1.950787ms)
+✔ L: two users' memories never mix, even in the same conversation id (2.825063ms)
+✔ L: concurrent writes from two users stay separated (8.264736ms)
+✔ L: another user's matching memory is never handed on to a synthesiser or provider (1.550679ms)
+✔ L: policy version remains the M22 contract (0.089118ms)
+✔ the self/identity model does not depend on Supabase (1.394605ms)
+✔ memory tiers are distinct spaces, not one bucket (0.272584ms)
+✔ agent working memory is capped, so it cannot grow without end (0.305628ms)
+✔ a bundle carries knowledge and provenance, not a schema (0.353982ms)
+✔ empty entries never make it into a bundle (0.163675ms)
+✔ only genuine bundles are importable (0.344621ms)
+✔ importing the same archive twice does not double LÉLU's memory (0.877429ms)
+✔ a huge archive is imported in a bounded batch, not all at once (11.303498ms)
+✔ migrated memories keep their attribution across the move (0.33893ms)
+✔ export reads through the provider interface, not a store's API (0.858977ms)
+[perf] APP_START @ 1057ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every template has an owning executive, and every owner is on the Executive Board (2.466502ms)
+✔ seeded agents carry their template id and map to their real executive, not a UUID miss (1.588103ms)
+✔ an agent stored before templateId existed is backfilled by name on load (11.866949ms)
+✔ an explicit assignment wins and persists; a user-made agent belongs to Agent Forge (1.257873ms)
+✔ an unassigned objective goes to the agent whose description matches, with the reason (1.507915ms)
+✔ an objective no agent describes is placed by its wording, security first (0.476232ms)
+✔ assignment authority: board-wide for user/LÉLU/Forge, own galaxy for an executive or agent (0.44631ms)
+✔ dispatch runs the routed agent and the task records executive, reason and delegator — across a restart (3.43455ms)
+✔ a refused assignment runs nothing and says why (0.865588ms)
+✔ interrupted work whose agent became unavailable is re-routed within the same executive (2.936154ms)
+✔ with nobody available in the galaxy, resume refuses instead of guessing (0.99878ms)
+✔ the Cosmos draws each agent in its owner's galaxy and lights only the working agent's galaxy (30.112788ms)
+✔ a model tool call reaches SHAMAN: agent_delegate routes, runs, and returns the result to the conversation (16.09342ms)
+✔ agent_resume continues interrupted work through SHAMAN (2.797372ms)
+ℹ tests 146
+ℹ suites 0
+ℹ pass 145
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 48178.360408

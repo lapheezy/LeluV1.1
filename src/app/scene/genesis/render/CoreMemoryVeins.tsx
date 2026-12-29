@@ -23,10 +23,12 @@ import { useMemo, useRef } from "react";
 import { Color, Group, Mesh, MeshBasicMaterial } from "three";
 
 import { useGenesisScene } from "../useGenesisScene";
+import { phoneBudgetActive } from "../phoneBudget";
 
 export default function CoreMemoryVeins() {
   // Stable scene context: both getters are read inside the frame.
   const scene = useGenesisScene("CoreMemoryVeins");
+  const low = phoneBudgetActive();
 
   const group = useRef<Group>(null);
 
@@ -109,7 +111,7 @@ export default function CoreMemoryVeins() {
           position={vein.position}
           rotation={[vein.tiltX, vein.tiltY, vein.tiltZ]}
         >
-          <torusGeometry args={[vein.orbitRadius, 0.012, 12, 160]} />
+          <torusGeometry args={[vein.orbitRadius, 0.012, low ? 6 : 12, low ? 48 : 160]} />
           <meshBasicMaterial
             color="#a7f6ff"
             transparent

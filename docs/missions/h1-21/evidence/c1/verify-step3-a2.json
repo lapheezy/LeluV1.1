@@ -1,0 +1,30 @@
+{
+ "at": "2026-12-05T22:39:18.907Z",
+ "method": "byte comparison against the isolated copy that passed the checks, then the project's own checks in the real tree",
+ "runRecord": "docs/missions/h1-21/evidence/c1/run-step3-a2.json",
+ "workspace": {
+  "id": "internal-mxazo1iq-3saxs6",
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/workspaces/internal-mxazo1iq-3saxs6"
+ },
+ "comparison": [
+  {
+   "path": "tests/technicalDebt.test.ts",
+   "realHash": "6b573f04f2d4168a15da4f08172e83fb0407f5fa477203a42886ebe168d7b372",
+   "copyHash": "6b573f04f2d4168a15da4f08172e83fb0407f5fa477203a42886ebe168d7b372",
+   "identical": true
+  }
+ ],
+ "declaredTarget": "src/core/cognition/StudyAgentRouter.ts",
+ "targetLanded": false,
+ "typecheck": {
+  "app": true,
+  "node": true,
+  "output": "\n"
+ },
+ "tests": {
+  "files": [],
+  "ok": false,
+  "output": "No test file was named by her acceptance criterion."
+ },
+ "verified": false
+}

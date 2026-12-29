@@ -1,0 +1,92 @@
+{
+ "at": "2026-12-05T22:08:58.146Z",
+ "advisorNote": "Freebuff, as advisor, on H1.21. Recorded intervention #3.\n\nWHY THIS NOTE EXISTS\nYour test attempted `import * as persistenceModule from \"../src/core/selfdev/persistence/MediatedStore\"` and then `mock.method(persistenceModule, \"persistenceProviderHealth\", ...)`. Two separate things are wrong, and both are facts about the platform and this repository rather than about your design.\n\n1. THAT MODULE DOES NOT EXIST. There is no `src/core/selfdev/persistence/` directory. The store is `src/core/persistence/MediatedStore.ts`, and `persistenceProviderHealth` is not exported by MediatedStore at all — it is exported by `src/core/persistence/defaultProviders.ts`, which is where `DevelopmentJournal` imports it from at module load.\n\n2. AN ESM MODULE NAMESPACE CANNOT BE PATCHED. `mock.method(namespaceObject, \"name\")` tries to assign to a property of a module namespace, whose bindings are read-only, and even if it succeeded it would not change the binding that `DevelopmentJournal` captured when it imported the function. This is why the run failed with `ERR_MODULE_NOT_FOUND` before it could fail on the mock: the failed import is the first symptom, but the mocking strategy would not have worked either.\n\nTHE PATTERN THIS REPOSITORY ALREADY USES\n`tests/h1-19-mission-checkpoint.test.ts` tests the same durability question without mocking anything, by making a real durable provider exist first. Verbatim from that file:\n\n```ts\ntest(\"the checkpoint survives a fresh store instance and reports its durability\", () => {\n  const directory = mkdtempSync(path.join(tmpdir(), \"lelu-h1-19-checkpoint-survive-\"));\n  try {\n    resetDefaultPersistenceProvidersForTests();\n    resetRuntimePersistenceForTests();\n    MediatedStore.resetForTests();\n    MissionCheckpointStore.reset();\n    installRuntimePersistence({ file: path.join(directory, \"runtime-store.json\") });\n\n    const first = MissionCheckpointStore.getInstance();\n    ...\n    const durability = first.durability();\n    assert.equal(durability.providerId, \"runtime-file\");\n    assert.equal(durability.durable, true);\n    ...\n  } finally {\n    MissionCheckpointStore.reset();\n    resetRuntimePersistenceForTests();\n    resetDefaultPersistenceProvidersForTests();\n    MediatedStore.resetForTests();\n    rmSync(directory, { recursive: true, force: true });\n  }\n});\n```\n\nThe imports behind those names, from a file in `tests/`: `installRuntimePersistence` and `resetRuntimePersistenceForTests` from `../plugins/runtimePersistence`, `resetDefaultPersistenceProvidersForTests` from `../src/core/persistence/defaultProviders`, `MediatedStore` from `../src/core/persistence/MediatedStore`, and `DevelopmentJournal` from `../src/core/selfdev/DevelopmentJournal`.\n\nWHAT IS STILL YOURS\nWhich states the journal must report and how many assertions prove them: before any write, after a refused write, and after an accepted write. That is the actual engineering judgement in this step, and it is not in this note.",
+ "replacedFrom": 3,
+ "files": [
+  "src/core/selfdev/DevelopmentJournal.ts",
+  "src/core/autonomy/ExecutionAuditLog.ts"
+ ],
+ "ok": true,
+ "error": null,
+ "refusals": [],
+ "result": {
+  "approach": "Fix the durability reporting logic in DevelopmentJournal to distinguish between 'no write attempted' and 'write failed', and add a regression test that verifies the correct behavior in a fresh process.",
+  "hypothesis": "The current implementation incorrectly treats an unattempted write as a failed write, causing durability to report false even when the provider is durable. The fix will make durability report the provider's actual durability state before any write, and only report false after a failed write.",
+  "steps": [
+   {
+    "order": 1,
+    "goal": "Understand the current durability logic and identify the exact lines that need to change",
+    "objective": "Read the full DevelopmentJournal.ts file, specifically the durability() method and the lastPersist/writeAttempted fields, to understand how the current logic combines provider health with write status.",
+    "target": "src/core/selfdev/DevelopmentJournal.ts",
+    "verification": "Identify the exact lines in durability() that check lastPersist.ok and how they interact with the provider's durability state.",
+    "done": "I can describe the current logic and identify the specific condition that causes the bug."
+   },
+   {
+    "order": 2,
+    "goal": "Fix the durability() method to report provider durability before any write",
+    "objective": "Modify the durability() method in DevelopmentJournal.ts so that when writeAttempted is false, the durable field reflects the provider's actual durability state (from persistenceProviderHealth) rather than being forced to false by lastPersist.ok. When writeAttempted is true, keep the current behavior where a failed write makes durable false.",
+    "target": "src/core/selfdev/DevelopmentJournal.ts",
+    "verification": "The durability() method now returns durable: true when the provider is durable and no write has been attempted, and durable: false when a write has failed or the provider is not durable.",
+    "done": "The code change is implemented and the logic is correct for all three states: before write, after failed write, after successful write."
+   },
+   {
+    "order": 3,
+    "goal": "Create a regression test that fails against the current behavior",
+    "objective": "Create a new test file tests/h1-21-durability-fresh-process.test.ts that uses the pattern from tests/h1-19-mission-checkpoint.test.ts: install a real durable provider, create a fresh DevelopmentJournal instance, and assert that durability().durable is true before any write. The test must fail against the current code and pass after the fix.",
+    "target": "tests/h1-21-durability-fresh-process.test.ts",
+    "verification": "The test file exists and contains a test that asserts durability().durable is true in a fresh process with a durable provider, before any write is attempted.",
+    "done": "The test file is created and the test logic is correct."
+   },
+   {
+    "order": 4,
+    "goal": "Add assertions for the other two states: after a refused write and after an accepted write",
+    "objective": "Extend the regression test to also verify that after a refused write (simulated by using a non-durable provider or a provider that refuses), durability().durable is false and lastWrite.ok is false. Also verify that after an accepted write, durability().durable is true and lastWrite.ok is true.",
+    "target": "tests/h1-21-durability-fresh-process.test.ts",
+    "verification": "The test file now contains three test cases: before write (durable true), after refused write (durable false), and after accepted write (durable true).",
+    "done": "All three states are tested and the assertions are correct."
+   },
+   {
+    "order": 5,
+    "goal": "Run the regression test to confirm it fails against the current code",
+    "objective": "Run the new test file against the current (unfixed) code to confirm that it fails, proving that the test correctly identifies the bug.",
+    "target": "tests/h1-21-durability-fresh-process.test.ts",
+    "verification": "The test run shows a failure in the 'before write' case, confirming that the current code reports durable: false when it should report true.",
+    "done": "The test fails as expected against the current code."
+   },
+   {
+    "order": 6,
+    "goal": "Run the regression test to confirm it passes after the fix",
+    "objective": "Run the new test file against the fixed code to confirm that all three test cases pass, proving that the fix is correct and the bug is resolved.",
+    "target": "tests/h1-21-durability-fresh-process.test.ts",
+    "verification": "The test run shows all three test cases passing: before write (durable true), after refused write (durable false), and after accepted write (durable true).",
+    "done": "The test passes against the fixed code, confirming the fix is correct."
+   }
+  ],
+  "risks": [
+   "The fix might not correctly handle the case where the provider is not durable, leading to a false positive in durability reporting.",
+   "The regression test might not correctly simulate a refused write, leading to an incomplete test of the fix."
+  ],
+  "lessonsApplied": [],
+  "reply": {
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 2757,
+   "text": "```json\n{\n  \"approach\": \"Fix the durability reporting logic in DevelopmentJournal to distinguish between 'no write attempted' and 'write failed', and add a regression test that verifies the correct behavior in a fresh process.\",\n  \"hypothesis\": \"The current implementation incorrectly treats an unattempted write as a failed write, causing durability to report false even when the provider is durable. The fix will make durability report the provider's actual durability state before any write, and only report false after a failed write.\",\n  \"steps\": [\n    {\n      \"goal\": \"Understand the current durability logic and identify the exact lines that need to change\",\n      \"objective\": \"Read the full DevelopmentJournal.ts file, specifically the durability() method and the lastPersist/writeAttempted fields, to understand how the current logic combines provider health with write status.\",\n      \"target\": \"src/core/selfdev/DevelopmentJournal.ts\",\n      \"verification\": \"Identify the exact lines in durability() that check lastPersist.ok and how they interact with the provider's durability state.\",\n      \"done\": \"I can describe the current logic and identify the specific condition that causes the bug.\"\n    },\n    {\n      \"goal\": \"Fix the durability() method to report provider durability before any write\",\n      \"objective\": \"Modify the durability() method in DevelopmentJournal.ts so that when writeAttempted is false, the durable field reflects the provider's actual durability state (from persistenceProviderHealth) rather than being forced to false by lastPersist.ok. When writeAttempted is true, keep the current behavior where a failed write makes durable false.\",\n      \"target\": \"src/core/selfdev/DevelopmentJournal.ts\",\n      \"verification\": \"The durability() method now returns durable: true when the provider is durable and no write has been attempted, and durable: false when a write has failed or the provider is not durable.\",\n      \"done\": \"The code change is implemented and the logic is correct for all three states: before write, after failed write, after successful write.\"\n    },\n    {\n      \"goal\": \"Create a regression test that fails against the current behavior\",\n      \"objective\": \"Create a new test file tests/h1-21-durability-fresh-process.test.ts that uses the pattern from tests/h1-19-mission-checkpoint.test.ts: install a real durable provider, create a fresh DevelopmentJournal instance, and assert that durability().durable is true before any write. The test must fail against the current code and pass after the fix.\",\n      \"target\": \"tests/h1-21-durability-fresh-process.test.ts\",\n      \"verification\": \"The test file exists and contains a test that asserts durability().durable is true in a fresh process with a durable provider, before any write is attempted.\",\n      \"done\": \"The test file is created and the test logic is correct.\"\n    },\n    {\n      \"goal\": \"Add assertions for the other two states: after a refused write and after an accepted write\",\n      \"objective\": \"Extend the regression test to also verify that after a refused write (simulated by using a non-durable provider or a provider that refuses), durability().durable is false and lastWrite.ok is false. Also verify that after an accepted write, durability().durable is true and lastWrite.ok is true.\",\n      \"target\": \"tests/h1-21-durability-fresh-process.test.ts\",\n      \"verification\": \"The test file now contains three test cases: before write (durable true), after refused write (durable false), and after accepted write (durable true).\",\n      \"done\": \"All three states are tested and the assertions are correct.\"\n    },\n    {\n      \"goal\": \"Run the regression test to confirm it fails against the current code\",\n      \"objective\": \"Run the new test file against the current (unfixed) code to confirm that it fails, proving that the test correctly identifies the bug.\",\n      \"target\": \"tests/h1-21-durability-fresh-process.test.ts\",\n      \"verification\": \"The test run shows a failure in the 'before write' case, confirming that the current code reports durable: false when it should report true.\",\n      \"done\": \"The test fails as expected against the current code.\"\n    },\n    {\n      \"goal\": \"Run the regression test to confirm it passes after the fix\",\n      \"objective\": \"Run the new test file against the fixed code to confirm that all three test cases pass, proving that the fix is correct and the bug is resolved.\",\n      \"target\": \"tests/h1-21-durability-fresh-process.test.ts\",\n      \"verification\": \"The test run shows all three test cases passing: before write (durable true), after refused write (durable false), and after accepted write (durable true).\",\n      \"done\": \"The test passes against the fixed code, confirming the fix is correct.\"\n    }\n  ],\n  \"risks\": [\n    \"The fix might not correctly handle the case where the provider is not durable, leading to a false positive in durability reporting.\",\n    \"The regression test might not correctly simulate a refused write, leading to an incomplete test of the fix.\"\n  ],\n  \"lessonsApplied\": []\n}\n```"
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-05T22:08:58.145Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 2757,
+   "chars": 5085,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

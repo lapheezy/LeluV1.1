@@ -1,0 +1,14 @@
+Add a regression test for concurrent restores in tests/continuation-concurrency-h1-21g.test.ts.
+
+The runtime now coalesces concurrent calls: a second continueAfterRestore for the same conversation awaits the first and returns alreadyPresent true. The test must prove that.
+
+Requirements:
+- Use node:test: import { test } from "node:test"; import assert from "node:assert/strict".
+- Before importing MultiChatStore, ContinuationRuntime and AIService, install an in-memory localStorage and set globalThis.window = globalThis, as tests/h1-2-durable-continuity.test.ts does. The store needs it.
+- Create one conversation with MultiChatStore.getInstance().create("Concurrent restore"), add one user message, and record it with ContinuityLedger.getInstance().observeUserTurn({ prompt, conversationId }).
+- Replace AIService.getInstance().speakInConversation with a stub that waits about 300 ms and returns { text: "Shall we start with the October receipts?", provider: "stub", model: "stub", latencyMs: 300, usage: null, failed: false }. Count the calls.
+- Call ContinuationRuntime.getInstance().continueAfterRestore(conversationId) twice with Promise.all.
+- Assert: the stub was called once; the conversation has exactly one message whose id starts with "h121f-cont-"; both results have ok true and the same messageId; the second result has alreadyPresent true.
+- Restore the original speakInConversation at the end.
+
+Do not change any source file. Create only this test file.

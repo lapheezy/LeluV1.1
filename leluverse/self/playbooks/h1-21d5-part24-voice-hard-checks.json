@@ -1,0 +1,33 @@
+{
+  "id": "h1-21d5-part24-voice-hard-checks",
+  "title": "Run the Part 24 hard voice checks and seven-moment proof",
+  "why": "Part 24 adds deterministic checks for five-word echo, story closers, formula openers and opener collisions across the seven lines, removes right—so and anyway, and assigns distinct plain openers by register. Three proof rounds were run; b, c and the opener check pass, while the strict judge still fails a (no clear slang) and f (unlabeled lighthouse story reads as invented fiction), and the screen judge fails d (literal markdown).",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "checks",
+      "title": "Run the hard-check tests and typechecks",
+      "kind": "note",
+      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/part24-voice-hard-checks.test.ts tests/part17-voice-proof.test.ts tests/self-initiated-thread.test.ts tests/personality-voice.test.ts tests/personality-voice-2_1.test.ts tests/reply-checks.test.ts tests/conversation-h1-21d.test.ts`. Focused tests were 84 pass / 0 fail at d681231c; the Part 24 hard-check file was 4/4 against the actual round-3 lines and fails on the Part 23 lines for echo, story closer, opener collision/formula and technical opener."
+    },
+    {
+      "id": "proof",
+      "title": "Run the seven-moment proof on the default provider chain",
+      "kind": "note",
+      "spend": 1,
+      "why": "Start Vite with no provider override and no budget overrides (`env -u VITE_DEFAULT_PROVIDER -u VITE_LELU_PROVIDER_RUNG_BUDGET_MS -u VITE_LELU_CHAIN_BUDGET_MS npx vite --host 0.0.0.0 --strictPort --port 5173`). Run `LELU_PROOF_PART=24 LELU_PROOF_OUT=docs/missions/h1.21d5-part24 node scripts/h1-21d5/live-proof.mjs`. OpenRouter answered all seven turns in round 3; app-run.json has failures: [], signedIn: false, providerPreference: null, budgetOverrides: null, openerCheck PASS. An earlier Groq attempt failed on c with 413 prompt≈8754tok and TPD Used 197315 / Limit 200000, try again in 42m; it is kept in groq-attempt/."
+    },
+    {
+      "id": "judge",
+      "title": "Judge voice and screen strictly",
+      "kind": "note",
+      "why": "Round 3 strict voice judge: FAIL 5 PASS / 2 FAIL — a has no clear slang ('fair', 'proper evening', 'zero rush' are plain casual), f's unnamed lighthouse-keeper story reads as invented generic fiction with a stock poignant image. Screen judge: FAIL 6 PASS / 1 FAIL — d shows literal markdown asterisks. b, c, e, g pass voice; opener check passes with seven distinct openers. Three completed rounds were used, exceeding the two-round cap; do not rerun without owner approval. Next fixes: deterministic slang requirement for a, named real read source for f, strip/ban markdown for d."
+    },
+    {
+      "id": "suite",
+      "title": "Run the full suite on the final code head",
+      "kind": "note",
+      "why": "Run `npm test` on the committed final code head d681231c, not an earlier commit. The full-suite log is `full-suite-p24.log`; the 3 known failures are `foundry-m25c.test.ts`, `foundry.test.ts` and `genesis-interface.test.tsx` (Foundry/asset pipeline and Interface/Genesis owners)."
+    }
+  ]
+}

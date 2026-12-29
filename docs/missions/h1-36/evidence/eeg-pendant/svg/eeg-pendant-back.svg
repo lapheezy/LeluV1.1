@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Rear elevation">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="copperDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b06a41"/><stop offset="100%" stop-color="#6d3520"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.38" cy="0.3" r="0.85">
+      <stop offset="0%" stop-color="#22303c"/><stop offset="58%" stop-color="#0b1116"/><stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#39c98a" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="strand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b9ffd8" stop-opacity="0.9"/><stop offset="100%" stop-color="#2fae7d" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">REAR ELEVATION</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.4">EEG pendant · dimensions in mm</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU EEG Sensor Pendant · v2 · b853cb97</text>
+  <g><ellipse cx="360" cy="594" rx="138.6" ry="16" fill="rgba(0,0,0,0.55)"/><path d="M 360 150 C 455.48 158.36 514 300.48 514 367.36 C 514 476.04 430.84000000000003 551.28 360 568 C 289.15999999999997 551.28 206 476.04 206 367.36 C 206 300.48 264.52 158.36 360 150 Z" fill="url(#copperDark)" stroke="#e8b58f" stroke-width="1"/><path d="M 360 150 C 455.48 158.36 514 300.48 514 367.36 C 514 476.04 430.84000000000003 551.28 360 568 C 289.15999999999997 551.28 206 476.04 206 367.36 C 206 300.48 264.52 158.36 360 150 Z" transform="translate(0, -4)" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/><path d="M 360 158 C 450.024 165.876 505.2 299.768 505.2 362.77599999999995 C 505.2 465.164 426.79200000000003 536.048 360 551.8 C 293.20799999999997 536.048 214.8 465.164 214.8 362.77599999999995 C 214.8 299.768 269.976 165.876 360 158 Z" fill="none" stroke="rgba(20,10,6,0.55)" stroke-width="1.2" stroke-dasharray="5 4"/><g>
+      <circle cx="140" cy="425.88" r="19.5" fill="#1a0f0a"/>
+      <circle cx="140" cy="425.88" r="16.5" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+      <circle cx="140" cy="425.88" r="9.075000000000001" fill="#f0c9a4"/>
+      <circle cx="140" cy="425.88" r="3.96" fill="#2a150c"/>
+    </g><g>
+      <circle cx="228" cy="425.88" r="19.5" fill="#1a0f0a"/>
+      <circle cx="228" cy="425.88" r="16.5" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+      <circle cx="228" cy="425.88" r="9.075000000000001" fill="#f0c9a4"/>
+      <circle cx="228" cy="425.88" r="3.96" fill="#2a150c"/>
+    </g><g>
+      <circle cx="316" cy="425.88" r="19.5" fill="#1a0f0a"/>
+      <circle cx="316" cy="425.88" r="16.5" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+      <circle cx="316" cy="425.88" r="9.075000000000001" fill="#f0c9a4"/>
+      <circle cx="316" cy="425.88" r="3.96" fill="#2a150c"/>
+    </g><g>
+      <circle cx="404" cy="425.88" r="19.5" fill="#1a0f0a"/>
+      <circle cx="404" cy="425.88" r="16.5" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+      <circle cx="404" cy="425.88" r="9.075000000000001" fill="#f0c9a4"/>
+      <circle cx="404" cy="425.88" r="3.96" fill="#2a150c"/>
+    </g><g>
+      <circle cx="492" cy="425.88" r="19.5" fill="#1a0f0a"/>
+      <circle cx="492" cy="425.88" r="16.5" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+      <circle cx="492" cy="425.88" r="9.075000000000001" fill="#f0c9a4"/>
+      <circle cx="492" cy="425.88" r="3.96" fill="#2a150c"/>
+    </g><g>
+      <circle cx="580" cy="425.88" r="19.5" fill="#1a0f0a"/>
+      <circle cx="580" cy="425.88" r="16.5" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+      <circle cx="580" cy="425.88" r="9.075000000000001" fill="#f0c9a4"/>
+      <circle cx="580" cy="425.88" r="3.96" fill="#2a150c"/>
+    </g><g><circle cx="348" cy="509.48" r="3.4" fill="#ffd9a8" stroke="#5b3320" stroke-width="0.8"/><circle cx="360" cy="509.48" r="3.4" fill="#ffd9a8" stroke="#5b3320" stroke-width="0.8"/><circle cx="372" cy="509.48" r="3.4" fill="#ffd9a8" stroke="#5b3320" stroke-width="0.8"/></g><text x="360" y="333.91999999999996" text-anchor="middle" fill="rgba(255,220,190,0.5)" font-family="ui-sans-serif, system-ui" font-size="13" letter-spacing="4">LÉLU</text><g><line x1="140" y1="425.88" x2="80" y2="499.88" stroke="rgba(232,228,220,0.4)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="140" cy="425.88" r="2.4" fill="rgba(232,228,220,0.7)"/>
+  <text x="74" y="495.88" fill="rgba(232,228,220,0.78)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">6 dry pads Ø 3 mm</text></g><g><line x1="372" y1="509.48" x2="510" y2="555.48" stroke="rgba(232,228,220,0.4)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="372" cy="509.48" r="2.4" fill="rgba(232,228,220,0.7)"/>
+  <text x="516" y="551.48" fill="rgba(232,228,220,0.78)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">pogo charge contacts</text></g><g><line x1="267.6" y1="184" x2="120" y2="176" stroke="rgba(232,228,220,0.4)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="267.6" cy="184" r="2.4" fill="rgba(232,228,220,0.7)"/>
+  <text x="114" y="172" fill="rgba(232,228,220,0.78)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">gasket land</text></g><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9" fill="none">
+    <line x1="123.5" y1="468.38" x2="596.5" y2="468.38"/>
+    <line x1="123.5" y1="468.38" x2="596.5" y2="468.38" stroke-dasharray="0"/>
+  </g>
+  <text x="360" y="462.38" fill="rgba(232,228,220,0.55)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">field 43 mm</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">Shows the dry-pad field, the pogo contacts and the gasket land.</text>
+</svg>

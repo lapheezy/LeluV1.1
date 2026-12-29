@@ -17,7 +17,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import { emitCognition } from "../agent/AgentEvents";
 import { computePriority, clampPriority, type PriorityAdjustment } from "./Prioritization";
 
@@ -226,7 +226,7 @@ type Listener = () => void;
 export default class AgentObjectives {
   private static instance: AgentObjectives | null = null;
 
-  private readonly kv = KvStore.getInstance();
+  private readonly kv = MediatedStore.getInstance();
   private listeners = new Set<Listener>();
 
   private constructor() {}

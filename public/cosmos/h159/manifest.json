@@ -1,0 +1,205 @@
+{
+  "at": "2026-12-22T20:42:23.345Z",
+  "objects": {
+    "p222-pendant": {
+      "source": "docs/missions/h1-59/evidence/step8p222-pendant-apex-smooth",
+      "sourceFiles": [
+        "part-frame.stl",
+        "part-black-inset.stl",
+        "part-emblem.stl",
+        "part-bail.stl",
+        "part-module.stl",
+        "part-back-plate.stl",
+        "part-jumper-ring.stl",
+        "part-chain-01.stl"
+      ],
+      "box": {
+        "mn": [
+          -9.525485038757324,
+          0.00003855723480228335,
+          -4.75
+        ],
+        "mx": [
+          10.948814392089844,
+          39.46717834472656,
+          6.255000114440918
+        ]
+      },
+      "parts": [
+        {
+          "id": "frame",
+          "sourceFile": "part-frame.stl",
+          "sourceTriangles": 56140,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-frame.stl",
+            "triangles": 5750,
+            "bytes": 287584,
+            "sha": "4048870cbbee7882"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-frame.low.stl",
+            "triangles": 1346,
+            "bytes": 67384,
+            "sha": "ce2f42ec8bc2c750"
+          }
+        },
+        {
+          "id": "black-inset",
+          "sourceFile": "part-black-inset.stl",
+          "sourceTriangles": 247064,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-black-inset.stl",
+            "triangles": 1928,
+            "bytes": 96484,
+            "sha": "55b8bfe9d5143936"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-black-inset.low.stl",
+            "triangles": 384,
+            "bytes": 19284,
+            "sha": "8ca866dd72ebf5b1"
+          }
+        },
+        {
+          "id": "emblem",
+          "sourceFile": "part-emblem.stl",
+          "sourceTriangles": 10008,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-emblem.stl",
+            "triangles": 996,
+            "bytes": 49884,
+            "sha": "2f446bd0fcfbbab6"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-emblem.low.stl",
+            "triangles": 308,
+            "bytes": 15484,
+            "sha": "0f3525cf2c4d1786"
+          }
+        },
+        {
+          "id": "bail",
+          "sourceFile": "part-bail.stl",
+          "sourceTriangles": 474,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-bail.stl",
+            "triangles": 300,
+            "bytes": 15084,
+            "sha": "f1f6d66e1683f016"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-bail.low.stl",
+            "triangles": 78,
+            "bytes": 3984,
+            "sha": "c635553f6acc288b"
+          }
+        },
+        {
+          "id": "module",
+          "sourceFile": "part-module.stl",
+          "sourceTriangles": 14452,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-module.stl",
+            "triangles": 328,
+            "bytes": 16484,
+            "sha": "205720d7591e908f"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-module.low.stl",
+            "triangles": 80,
+            "bytes": 4084,
+            "sha": "aab80f69c8239a47"
+          }
+        },
+        {
+          "id": "back-plate",
+          "sourceFile": "part-back-plate.stl",
+          "sourceTriangles": 23284,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-back-plate.stl",
+            "triangles": 568,
+            "bytes": 28484,
+            "sha": "498dba4e8f647aa2"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-back-plate.low.stl",
+            "triangles": 140,
+            "bytes": 7084,
+            "sha": "ffebb5f7c005f471"
+          }
+        },
+        {
+          "id": "jumper-ring",
+          "sourceFile": "part-jumper-ring.stl",
+          "sourceTriangles": 2048,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-jumper-ring.stl",
+            "triangles": 168,
+            "bytes": 8484,
+            "sha": "f2351b965b6e3a68"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+            "triangles": 56,
+            "bytes": 2884,
+            "sha": "bf42a88dbcde0cad"
+          }
+        },
+        {
+          "id": "chain-01",
+          "sourceFile": "part-chain-01.stl",
+          "sourceTriangles": 960,
+          "high": {
+            "url": "/cosmos/h159/p222-pendant-chain-01.stl",
+            "triangles": 160,
+            "bytes": 8084,
+            "sha": "ae24fdcde311014f"
+          },
+          "low": {
+            "url": "/cosmos/h159/p222-pendant-chain-01.low.stl",
+            "triangles": 50,
+            "bytes": 2584,
+            "sha": "3594293dfb18e4b3"
+          }
+        }
+      ]
+    },
+    "d103-vest": {
+      "source": "docs/missions/h1-59/evidence/step8d103-vest-look-on-d94",
+      "sourceFiles": [
+        "vest-gel-d103.stl"
+      ],
+      "box": {
+        "mn": [
+          -203,
+          59.601444244384766,
+          -214.25515747070312
+        ],
+        "mx": [
+          203,
+          499.984619140625,
+          7.999899864196777
+        ]
+      },
+      "parts": [
+        {
+          "id": "vest-gel",
+          "sourceFile": "vest-gel-d103.stl",
+          "sourceTriangles": 5700,
+          "high": {
+            "url": "/cosmos/h159/d103-vest-vest-gel.stl",
+            "triangles": 5700,
+            "bytes": 285084,
+            "sha": "eef0c3b9eac74d94"
+          },
+          "low": {
+            "url": "/cosmos/h159/d103-vest-vest-gel.low.stl",
+            "triangles": 778,
+            "bytes": 38984,
+            "sha": "530c6c1957118295"
+          }
+        }
+      ]
+    }
+  }
+}

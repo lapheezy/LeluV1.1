@@ -1,0 +1,122 @@
+{
+  "step": "D62",
+  "sheet": {
+    "size_mm": [
+      841.0,
+      594.0
+    ],
+    "scale": "1:2",
+    "units": "mm"
+  },
+  "model_bbox_mm": {
+    "min": [
+      -234.001,
+      -115.628,
+      0.5
+    ],
+    "max": [
+      234.0,
+      115.124,
+      571.001
+    ],
+    "width": 468.001,
+    "depth": 230.752,
+    "height": 570.501
+  },
+  "dxf_readback": {
+    "units_$INSUNITS": 4,
+    "dimensions": [
+      {
+        "raw_measurement_sheet_mm": 234.0003,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 468.0007
+      },
+      {
+        "raw_measurement_sheet_mm": 285.2505,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 570.5011
+      },
+      {
+        "raw_measurement_sheet_mm": 115.3762,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 230.7523
+      },
+      {
+        "raw_measurement_sheet_mm": 115.3762,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 230.7523
+      }
+    ],
+    "matched": {
+      "width": {
+        "target_mm": 468.001,
+        "closest_mm": 468.0007,
+        "delta_mm": 0.0
+      },
+      "height": {
+        "target_mm": 570.501,
+        "closest_mm": 570.5011,
+        "delta_mm": 0.0
+      },
+      "depth": {
+        "target_mm": 230.752,
+        "closest_mm": 230.7523,
+        "delta_mm": 0.0
+      }
+    },
+    "entity_layers": {
+      "OUTLINE": 4,
+      "HOLES": 30,
+      "BEADS": 30,
+      "BEADS_VIEW": 15,
+      "DIMENSIONS": 4,
+      "TEXT": 7,
+      "BOM": 9
+    },
+    "holes_entities": 30,
+    "bead_entities": 30,
+    "checks": {
+      "units_mm": true,
+      "width_matches_stl_bbox": true,
+      "height_matches_stl_bbox": true,
+      "depth_matches_stl_bbox": true,
+      "holes_30_in_dxf": true,
+      "beads_30_in_dxf": true,
+      "d60_front_area_35165_5_in_drawing": true,
+      "d60_back_area_33479_1_in_drawing": true,
+      "counts_text_30_holes_30_beads": true,
+      "bom_text_present": true
+    },
+    "pass": true
+  },
+  "d61_numbers": {
+    "front_area_mm2": 35165.5,
+    "back_area_mm2": 33479.1,
+    "holes": 30,
+    "beads": 30,
+    "tunnels": 30,
+    "traced_loops": 30
+  },
+  "files": {
+    "dxf": {
+      "file": "vest-acceptance-d62.dxf",
+      "bytes": 326650,
+      "sha256": "6ce343de916f045dc44ebdf7c16548ff5438a6bf448e6a05bd5f93c244195fdf"
+    },
+    "svg": {
+      "file": "vest-acceptance-d62.svg",
+      "bytes": 158305,
+      "sha256": "c27514283ae0da7c540be97440dd37eaeffcacd2ee6d3e238fc6ddc94d7c223d"
+    },
+    "pdf": {
+      "file": "vest-acceptance-d62.pdf",
+      "bytes": 57757,
+      "sha256": "eb88d4703fcbacf0b1718dd539bf07e4caec996bbee7a50724526bc1abce6116"
+    }
+  },
+  "pdf_page_mm": [
+    841.0,
+    594.0
+  ],
+  "sheet_png": "docs/missions/h1-59/evidence/step8d62/pics/step8d62-drawing-sheet.png"
+}

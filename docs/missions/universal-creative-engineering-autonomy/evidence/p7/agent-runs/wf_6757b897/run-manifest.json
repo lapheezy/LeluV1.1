@@ -1,0 +1,79 @@
+{
+  "kind": "agent-supervision-manifest",
+  "runId": "wf_6757b897",
+  "recordId": "wf_6757b897",
+  "projectId": "f24c5fe9-a32b-485b-a1fc-e8ac85c83814",
+  "agent": {
+    "id": "386c8a67-59c4-48ff-9bce-aa63d4bce8ee",
+    "name": "Fashion Designer",
+    "templateId": "fashion",
+    "capabilityScope": [
+      "core",
+      "fashion",
+      "jewellery",
+      "couture",
+      "creative",
+      "forge",
+      "product"
+    ]
+  },
+  "provider": "Groq",
+  "model": "openai/gpt-oss-120b",
+  "task": "Fashion Designer task for project f24c5fe9-a32b-485b-a1fc-e8ac85c83814: for the Slime Vest (garment slime-vest, size M, reference reference-vest-h1-58, name Slime Vest, projectId f24c5fe9-a32b-485b-a1fc-e8ac85c83814), first check the couture material \"unobtanium\" with couture_design using the material action. If the material check is refused, notice the failure and correct your call, then use couture_design with the tech-pack action to produce the Slime Vest tech-pack and report the files.",
+  "createdAt": "2026-12-17T01:42:06.447Z",
+  "runDir": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897",
+  "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/run.json",
+  "files": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.svg",
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "bytes": 62226,
+      "stageId": "tool-1-couture-design"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/slime-vest-pattern-true-scale.dxf",
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "bytes": 323180,
+      "stageId": "tool-1-couture-design"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-gel.svg",
+      "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+      "bytes": 1650,
+      "stageId": "tool-1-couture-design"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-lining.svg",
+      "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+      "bytes": 1047,
+      "stageId": "tool-1-couture-design"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/cutting-trim.svg",
+      "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+      "bytes": 2305,
+      "stageId": "tool-1-couture-design"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/tech-pack.md",
+      "sha256": "f061fdebf4ee7e3d5e8c9f61ef3e91f4834ceca2ae69b99a567e07e7a4e4d86d",
+      "bytes": 7641,
+      "stageId": "tool-1-couture-design"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.pdf",
+      "sha256": "a83dcdbfbff29b7c4732d309a0543e9d185fc47a3a3927c49b710e7076acfc16",
+      "bytes": 20927,
+      "stageId": "tool-1-couture-design"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/agent-runs/wf_6757b897/deliverables/couture-tool/vest-tech-pack.docx",
+      "sha256": "ca743f24fced4a3ef60932659f2f54bd02805fc0548207cc9bf76b72a5187b87",
+      "bytes": 13299,
+      "stageId": "tool-1-couture-design"
+    }
+  ],
+  "corrections": [
+    "Attempt 1 failed (\"couture.design\" no material \"unobtanium\"); attempt 2 corrected the arguments ({\"action\":\"material\",\"material\":\"unobtanium\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\"} -> {\"action\":\"tech-pack\",\"garments\":[\"slime-vest\"],\"name\":\"Slime Vest\",\"projectId\":\"f24c5fe9-a32b-485b-a1fc-e8ac85c83814\",\"reference\":\"reference-vest-h1-58\",\"size\":\"M\"}) and succeeded."
+  ]
+}

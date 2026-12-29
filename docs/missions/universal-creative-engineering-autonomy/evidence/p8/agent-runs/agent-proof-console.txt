@@ -1,0 +1,52 @@
+[perf] APP_START @ 1065ms
+[Lélu ProjectScheduler] Started — checking every 60s
+OK   [2:50:05 AM] [AIRuntime] Initializing
+OK   [2:50:05 AM] [AICore] Initializing
+[AIProviderRegistry] Initializing Local (on-device)...
+[LocalInferenceProvider] Initialized { webRuntime: 'not-installed', localBackends: [] }
+[AIProviderRegistry] Local (on-device) initialized.
+[AIProviderRegistry] Initializing OpenRouter...
+[OpenRouterProvider] Initialized { hasKey: true, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' }
+[AIProviderRegistry] OpenRouter initialized.
+[AIProviderRegistry] Initializing Groq...
+[GroqProvider] Initialized { hasKey: true, model: 'openai/gpt-oss-120b' }
+[AIProviderRegistry] Groq initialized.
+[AIProviderRegistry] Initializing Cerebras...
+[CerebrasProvider] Initialized { hasKey: false, model: 'gpt-oss-120b' }
+[AIProviderRegistry] Cerebras initialized.
+[AIProviderRegistry] Initializing Mistral...
+[MistralProvider] Initialized { hasKey: false, model: 'mistral-large-latest' }
+[AIProviderRegistry] Mistral initialized.
+[AIProviderRegistry] Initializing Fireworks...
+[FireworksProvider] Initialized {
+  hasKey: false,
+  model: 'accounts/fireworks/models/gpt-oss-120b',
+  codingModel: 'accounts/fireworks/models/kimi-k3p1-pro'
+}
+[AIProviderRegistry] Fireworks initialized.
+[AIProviderRegistry] Initializing GitHub Models...
+[GitHubModelsProvider] Initialized { hasKey: false, model: 'openai/gpt-4o' }
+[AIProviderRegistry] GitHub Models initialized.
+[AIProviderRegistry] Initializing Anthropic...
+[AnthropicProvider] Initialized { hasKey: false, model: 'claude-opus-5-5' }
+[AIProviderRegistry] Anthropic initialized.
+[AIProviderRegistry] Initializing Gemini...
+[GeminiProvider] Initialized { hasKey: false, model: 'gemini-2.0-flash' }
+[AIProviderRegistry] Gemini initialized.
+OK   [2:50:05 AM] [AICore] Ready
+OK   [2:50:05 AM] [AIRuntime] Ready
+[perf] PROVIDER_READY @ 1182ms
+[p8-agent-proof] default env: {"requestCeilingBytes":null,"providerRungBudgetMs":null,"chainBudgetMs":null}; starting jewelry run for project edeba91a-356a-4ab3-b498-944d9fe45ddd
+OK   [2:50:06 AM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Groq","OpenRouter","Local","Fireworks","Cerebras"],"recommendedModel":null}
+OK   [2:50:06 AM] [ProviderResolver] Trying Groq
+  metadata: {"provider":"Groq","priority":2.5,"promptLength":362}
+OK   [2:50:06 AM] [ProviderResolver] Request budget
+  metadata: {"provider":"Groq","tier":"FULL","messageCount":3,"systemBytes":1791,"historyBytes":390,"promptBytes":0,"contextBytes":8600,"providerOverheadBytes":12764,"promptIncluded":true,"toolCount":10,"toolSchemaBytes":9659,"totalBytes":33204,"estimatedTokens":8301,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","workshop_jewellery_variation","couture_design","foundry_project","creative_inspect","device_capabilities","capability_discover","atelier_project"]}
+OK   [2:50:07 AM] [ProviderResolver] Tool workshop_jewellery_variation -> ok
+  metadata: {"tool":"workshop_jewellery_variation","ok":true,"round":1}
+OK   [2:50:09 AM] [ProviderResolver] Groq generated response
+  metadata: {"provider":"Groq","model":"openai/gpt-oss-120b","latencyMs":1339,"responseLength":772,"usage":{"queue_time":0.176579838,"prompt_tokens":5325,"prompt_time":0.288163411,"completion_tokens":392,"completion_time":0.821593781,"total_tokens":5717,"total_time":1.109757192,"completion_tokens_details":{"reasoning_tokens":122}},"finishReason":"stop","activeProvider":"Groq"}
+[p8-agent-proof] run wf_58ff6954 ok=true provider=Groq model=openai/gpt-oss-120b tools=1 files=5 bytes=25866 in 3266 ms
+[p8-agent-proof] schemas offered=10 sent=10 (system_config, tools_catalog, capabilities_list, workshop_jewellery_variation, couture_design, foundry_project, creative_inspect, device_capabilities, capability_discover, atelier_project)
+[p8-agent-proof] default env ceiling=null rung=null chain=null

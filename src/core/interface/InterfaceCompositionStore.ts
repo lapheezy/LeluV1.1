@@ -18,7 +18,7 @@
  * ==========================================================
  */
 
-import KvStore from "../storage/KvStore";
+import MediatedStore from "../persistence/MediatedStore";
 import {
   applyEdit,
   builtInCompositions,
@@ -74,7 +74,7 @@ class Store {
   private load(): void {
     if (this.loaded) return;
     this.loaded = true;
-    const saved = typeof window !== "undefined" ? KvStore.getInstance().get<Persisted>(KEY) : null;
+    const saved = typeof window !== "undefined" ? MediatedStore.getInstance().get<Persisted>(KEY) : null;
     if (!saved) return;
     this.state = {
       ...this.state,
@@ -87,7 +87,7 @@ class Store {
 
   private persist(): void {
     if (typeof window === "undefined") return;
-    KvStore.getInstance().set(KEY, { user: this.state.user, trash: this.state.trash, history: this.history, future: this.future });
+    MediatedStore.getInstance().set(KEY, { user: this.state.user, trash: this.state.trash, history: this.history, future: this.future });
   }
 
   private commit(patch: Partial<InterfaceCompositionState>, persist = true): void {

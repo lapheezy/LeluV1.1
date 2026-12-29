@@ -1,0 +1,234 @@
+{
+  "step": "D66",
+  "source": {
+    "assembly": "docs/missions/h1-59/evidence/step8d65/vest-assembly-d65.stl",
+    "assembly_sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+    "shell": "docs/missions/h1-59/evidence/step8d65/vest-body-d65.stl",
+    "shell_sha256": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55",
+    "beads": "docs/missions/h1-59/evidence/step8d65/beads-d65.stl",
+    "beads_sha256": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff"
+  },
+  "sheet": {
+    "size_mm": [
+      841.0,
+      594.0
+    ],
+    "scale": "1:2",
+    "units": "mm"
+  },
+  "model_bbox_mm": {
+    "min": [
+      -234.001,
+      -115.627,
+      0.499
+    ],
+    "max": [
+      234.001,
+      115.126,
+      571.048
+    ],
+    "width": 468.002,
+    "depth": 230.753,
+    "height": 570.548
+  },
+  "measured_from_d65_stl": {
+    "collar_half_width_front_mm": 105.1,
+    "collar_half_width_back_mm": 97.29,
+    "shoulder_top_front_left_mm": 571.045,
+    "shoulder_top_front_right_mm": 571.046,
+    "shoulder_top_back_left_mm": 571.029,
+    "shoulder_top_back_right_mm": 571.029,
+    "collar_bottom_front_mm": 457.109,
+    "collar_bottom_back_mm": 537.002,
+    "hole_count_total": 30,
+    "hole_count_front": 15,
+    "hole_count_back": 15,
+    "bead_count_total": 30,
+    "bead_count_front": 15,
+    "bead_count_back": 15,
+    "shell_count": 1,
+    "body_count_total": 31
+  },
+  "sheet_printed_values": {
+    "overall_width_mm": 468.0,
+    "overall_height_mm": 570.55,
+    "overall_depth_mm": 230.75,
+    "collar_half_width_front_mm": 105.1,
+    "collar_half_width_back_mm": 97.29,
+    "shoulder_top_front_left_mm": 571.045,
+    "shoulder_top_front_right_mm": 571.046,
+    "shoulder_top_back_left_mm": 571.029,
+    "shoulder_top_back_right_mm": 571.029,
+    "hole_count_total": 30,
+    "hole_count_front": 15,
+    "hole_count_back": 15,
+    "bead_count_total": 30,
+    "bead_count_front": 15,
+    "bead_count_back": 15,
+    "shell_count": 1,
+    "body_count_total": 31
+  },
+  "dxf_readback": {
+    "units_$INSUNITS": 4,
+    "dimensions": [
+      {
+        "raw_measurement_sheet_mm": 234.001,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 468.0019
+      },
+      {
+        "raw_measurement_sheet_mm": 285.2742,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 570.5483
+      },
+      {
+        "raw_measurement_sheet_mm": 115.3766,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 230.7532
+      },
+      {
+        "raw_measurement_sheet_mm": 115.3766,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 230.7532
+      },
+      {
+        "raw_measurement_sheet_mm": 52.55,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 105.1
+      },
+      {
+        "raw_measurement_sheet_mm": 48.645,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 97.29
+      },
+      {
+        "raw_measurement_sheet_mm": 285.5225,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 571.045
+      },
+      {
+        "raw_measurement_sheet_mm": 285.5145,
+        "dimlfac": 2.0,
+        "true_measurement_mm": 571.029
+      }
+    ],
+    "matched": {
+      "overall_width_mm": {
+        "label": "WIDTH",
+        "view": "front",
+        "target_mm": 468.002,
+        "dimension_mm": 468.0019,
+        "delta_mm": 0.0001,
+        "pass": true
+      },
+      "overall_height_mm": {
+        "label": "HEIGHT",
+        "view": "front",
+        "target_mm": 570.548,
+        "dimension_mm": 570.5483,
+        "delta_mm": 0.0003,
+        "pass": true
+      },
+      "overall_depth_mm": {
+        "label": "DEPTH",
+        "view": "side",
+        "target_mm": 230.753,
+        "dimension_mm": 230.7532,
+        "delta_mm": 0.0002,
+        "pass": true
+      },
+      "overall_depth_top_mm": {
+        "label": "DEPTH (TOP)",
+        "view": "top",
+        "target_mm": 230.753,
+        "dimension_mm": 230.7532,
+        "delta_mm": 0.0002,
+        "pass": true
+      },
+      "collar_half_width_front_mm": {
+        "label": "COLLAR HALF-WIDTH FRONT",
+        "view": "front",
+        "target_mm": 105.1,
+        "dimension_mm": 105.1,
+        "delta_mm": 0.0,
+        "pass": true
+      },
+      "collar_half_width_back_mm": {
+        "label": "COLLAR HALF-WIDTH BACK",
+        "view": "back",
+        "target_mm": 97.29,
+        "dimension_mm": 97.29,
+        "delta_mm": 0.0,
+        "pass": true
+      },
+      "shoulder_top_front_left_mm": {
+        "label": "SHOULDER TOP FRONT",
+        "view": "front",
+        "target_mm": 571.045,
+        "dimension_mm": 571.045,
+        "delta_mm": 0.0,
+        "pass": true
+      },
+      "shoulder_top_back_left_mm": {
+        "label": "SHOULDER TOP BACK",
+        "view": "back",
+        "target_mm": 571.029,
+        "dimension_mm": 571.029,
+        "delta_mm": 0.0,
+        "pass": true
+      }
+    },
+    "entity_layers": {
+      "OUTLINE": 4,
+      "HOLES": 30,
+      "BEADS": 30,
+      "BEADS_VIEW": 15,
+      "DIMENSIONS": 8,
+      "TEXT": 7,
+      "BOM": 13
+    },
+    "holes_entities": 30,
+    "bead_entities": 30,
+    "checks": {
+      "units_mm": true,
+      "all_8_dimensions_match_d65_within_0p05mm": true,
+      "holes_30_in_dxf": true,
+      "beads_30_in_dxf": true,
+      "counts_text_15_front_15_back_30_beads": true,
+      "bom_text_present": true,
+      "collar_half_width_text_present": true,
+      "shoulder_tops_text_present": true,
+      "d65_assembly_sha_in_sheet": true,
+      "d65_shell_sha_in_sheet": true,
+      "d65_beads_sha_in_sheet": true,
+      "d66_title_on_sheet": true
+    },
+    "pass": true
+  },
+  "files": {
+    "dxf": {
+      "file": "vest-acceptance-d66.dxf",
+      "bytes": 336919,
+      "sha256": "25976b1e1d79e1fa0136dfb7f9ca923987ee931d77e590dc5dce4ffc7232f693"
+    },
+    "svg": {
+      "file": "vest-acceptance-d66.svg",
+      "bytes": 208171,
+      "sha256": "eb757efdc6b0efaeed56e8dfeb5ef551a7695091690198774a57adf9b4fc8f75"
+    },
+    "pdf": {
+      "file": "vest-acceptance-d66.pdf",
+      "bytes": 71174,
+      "sha256": "6c0ab2432dde0bb20b238138186be77ce3ec7bcdd92a977dd103997052d26365"
+    }
+  },
+  "pdf_page_mm": [
+    841.0,
+    594.0
+  ],
+  "sheet_png": {
+    "file": "pics/step8d66-drawing-sheet.png",
+    "bytes": 801946,
+    "sha256": "c287e8c67df1ed35299fe6f756f4b58bd972c6170b1d08008851c2e0882c74d9"
+  }
+}

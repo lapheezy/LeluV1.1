@@ -1,0 +1,11 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$NEKO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy neko:8080 {
+		# Neko uses WebSocket for signaling; Caddy proxies it automatically.
+		header_up Host {host}
+	}
+}

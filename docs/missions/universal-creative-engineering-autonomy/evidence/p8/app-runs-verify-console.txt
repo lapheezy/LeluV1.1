@@ -1,0 +1,1 @@
+[p8-verify-app-runs] 8/8 checks passed, 78 app-delivered files opened + hashed, OK

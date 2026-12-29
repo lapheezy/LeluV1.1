@@ -249,8 +249,10 @@ test("voice composer: the directive carries identity, stance, familiarity, her m
   assert.ok(composition.text.includes("Familiarity:"), "familiarity is stated as measured fact");
   assert.ok(composition.text.includes("Never, in her own voice:"), "the forbidden postures are stated");
   assert.ok(composition.text.includes("As an AI language model"), "the banned lexicon is explicit");
-  assert.ok(composition.text.includes("at most ONE per reply"), "her moves are capped against catchphrase loops");
+  assert.ok(composition.text.includes("Open straight with the point"), "working turns open on the point");
   assert.equal(composition.stance.register, "technical");
+  const casual = composeVoice({ prompt: "hey, how's your evening going?" });
+  assert.ok(casual.text.includes("at most ONE per reply"), "her plain openers are capped against catchphrase loops");
   assert.ok(composition.version >= 1, "the profile version is reported");
 });
 

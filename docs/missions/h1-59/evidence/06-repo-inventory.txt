@@ -1,0 +1,122 @@
+== package.json scripts (typecheck/test/build) ==
+build = tsc -b && vite build
+typecheck = tsc -b --force
+lint = oxlint
+test = tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 $(ls tests/*.test.ts tests/*.test.tsx | grep -v autonomy-end-to-end)
+dependencies 43 devDependencies 14
+
+== 3D/drawing dependencies in package.json ==
+{'@excalidraw/excalidraw': '^0.18.1', '@react-three/drei': '^10.7.7', '@react-three/fiber': '^9.6.1', '@xyflow/react': '^12.12.1', 'docx': '^9.15.2', 'exceljs': '^4.4.0', 'mermaid': '^11.12.0', 'pdf-lib': '^1.17.1', 'pptxgenjs': '^4.0.1', 'three': '^0.185.1'}
+
+== Python requirement files ==
+none
+
+== test file count ==
+429
+excluded by npm test:
+tests/autonomy-end-to-end.test.ts
+
+== engineering source dirs ==
+AnthropicEngineeringAgent.ts
+EngineeringAccess.ts
+EngineeringAuthorization.ts
+EngineeringOrchestrator.ts
+EngineeringWorkspace.ts
+GitHubIntegration.ts
+InternalEngineeringPrincipal.ts
+InternalEngineeringReasoner.ts
+InternalEngineeringWorkflow.ts
+OpenCodeBackend.ts
+ProjectEdit.ts
+ReasoningRouter.ts
+SandboxFS.ts
+SandboxRuntime.ts
+WorkspaceRuntime.ts
+behavioral
+sandbox.worker.ts
+
+Development.ts
+DevelopmentDrawings.ts
+Directions.ts
+DrawingChecks.ts
+Drawings.ts
+Engineering.ts
+Reference.ts
+Review.ts
+Spec.ts
+Specification.ts
+TestChecks.ts
+Turn.ts
+spec
+
+PendantDrawings.ts
+PendantSpecification.ts
+VestSpecification.ts
+dimensionBaseline.ts
+fits.ts
+lineBasis.ts
+masses.ts
+measurements.ts
+quoteTracker.ts
+referenceRows.ts
+rfqIndex.ts
+rfqPacks.ts
+testplans.ts
+variants.ts
+vestFits.ts
+
+== engineering-related test files ==
+engineering-agent.test.ts
+engineering-apply.test.ts
+engineering-chain.test.ts
+engineering-command-center.test.ts
+engineering-memory-persistence-failure.test.ts
+engineering-memory-persistence.test.ts
+engineering-orchestrator.test.ts
+engineering-workflow-recovery.test.ts
+engineering-workspace.test.ts
+h1-2-engineering-status.test.ts
+h1-36-flagship.test.ts
+h1-37-development.test.ts
+h1-38-specification.test.ts
+h1-39-lelu-chain-mass.test.ts
+h1-39-repairs.test.ts
+h1-4-internal-engineering.test.ts
+h1-6-autonomous-engineering-cognition.test.ts
+proposal-engineering.test.ts
+studio-graph-drawing.test.ts
+
+== h1-58 models ==
+27
+python imports:
+     24 import numpy as np
+     20 import os
+     12 import sys
+     12 import json
+      9 import math
+      7 import build_vest
+      6 import ref_mask as R
+      5 import time
+      5 from PIL import Image, ImageDraw
+      4 import build_pendant
+      4 from PIL import Image
+      3 import vest_web as VW
+      3 import fidelity as F
+      3 import fidelity
+      3 import build_vest as bv
+
+== h1-58 viewer ==
+total 1.3M
+drwxr-xr-x 5 fba0245b95165046188a5a5333 freebuff 4.0K Dec 15 17:50 addons
+-rw-r--r-- 1 fba0245b95165046188a5a5333 freebuff 7.0K Dec 15 17:50 app.js
+-rw-r--r-- 1 fba0245b95165046188a5a5333 freebuff 2.5K Dec 15 17:50 index.html
+-rw-r--r-- 1 fba0245b95165046188a5a5333 freebuff 1.3M Dec 15 17:50 three.module.js
+GLBs:
+-rw-r--r-- 1 fba0245b95165046188a5a5333 freebuff 1.4M Dec 15 17:50 docs/missions/h1-58/models/pendant.glb
+-rw-r--r-- 1 fba0245b95165046188a5a5333 freebuff  11M Dec 15 17:50 docs/missions/h1-58/models/vest.glb
+
+== existing workspace/capability modules ==
+src/core/engineering/EngineeringWorkspace.ts
+src/core/projects/flagship/Drawings.ts
+src/core/projects/flagship/Engineering.ts
+src/core/selfdev/CapabilityRegistry.ts

@@ -1,0 +1,40 @@
+{
+  "step": "D78",
+  "clock_start": "01:45:55",
+  "tests": [
+    {
+      "edit": "narrow bottom z12..30 symmetric to 94 mm half-width",
+      "front_max_mm": 98.5,
+      "front_mean_mm": 15.28,
+      "back_max_mm": 215.5,
+      "back_mean_mm": 24.34,
+      "kept": false,
+      "reason": "front max worsened 54.5 to 98.5 mm; back max barely moved"
+    },
+    {
+      "edit": "raise outer hem fingers z<80 |x|>60 by 35 mm",
+      "front_max_mm": 161.0,
+      "front_mean_mm": 15.64,
+      "back_max_mm": 219.0,
+      "back_mean_mm": 24.92,
+      "kept": false,
+      "reason": "front max worsened 54.5 to 161.0 mm and back max barely moved"
+    }
+  ],
+  "d77_top_change_bbox": {
+    "x_mm": [
+      -192.6,
+      192.6
+    ],
+    "y_mm": [
+      -84.9,
+      90.1
+    ]
+  },
+  "kept": 0,
+  "final": "D77 geometry unchanged; no D78 edit passed",
+  "back_finding": "Back max 220.5 mm and mean 25.99 mm come from the back reference row mask: at z 17..22 mm it spans only -169.5..-19.0 (one left drip tip), while the model is symmetric +-201. Any symmetric silhouette edit that helps that row makes the front worse. Back-only vertex edits cannot change the full x-z silhouette metric because the front stays wider.",
+  "missing": "journal, playbook, GLB, 3MF, drawing, gate/consistency not finished before hard stop",
+  "slowest_step": "diagnostic and candidate metric tests, about 1 min",
+  "source": "docs/missions/h1-59/evidence/step8d77/vest-moulded-d77.stl"
+}

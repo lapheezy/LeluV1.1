@@ -1,0 +1,291 @@
+{
+  "note": "Every prompt here is LÉLU's specification written as a camera brief: the numbers come from docs/missions/h1-36/evidence/<project>/spec.json, the composition and light come from the model's renderDirection. The raster is produced by a hosted image model through Freebuff renderer support; her own renderer draws the technical views. The prompt text and the file hash are recorded in provenance.json.",
+  "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief",
+  "renderedAt": "2026-12-10T18:50:17.541Z",
+  "specs": {
+    "pendant": "b853cb97",
+    "vest": "1805ba80"
+  },
+  "entries": [
+    {
+      "file": "renders/pendant/p-bail.jpg",
+      "briefId": "p-bail",
+      "view": "bail and chain detail",
+      "spec": "v2 b853cb97",
+      "bytes": 65077,
+      "sha256": "e6e78c5ae975be92d065ad137be4e8476a638f585fbaaf130439b4384596a2f4",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-electronics.jpg",
+      "briefId": "p-electronics",
+      "view": "internal electronics",
+      "spec": "v2 b853cb97",
+      "bytes": 80465,
+      "sha256": "df4e8b2b4a491dd2b01f654a96aced1516ad08dfe0e9e248db4190e17dc394d8",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-exploded.jpg",
+      "briefId": "p-exploded",
+      "view": "exploded assembly",
+      "spec": "v2 b853cb97",
+      "bytes": 45219,
+      "sha256": "abc3ab83ebd693db1e3c2078ac2e4702acc1b58e6298b82197b88fde61c98068",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-front-v2.jpg",
+      "briefId": "p-front",
+      "view": "front elevation",
+      "spec": "v2 b853cb97",
+      "bytes": 54406,
+      "sha256": "f7d90afaf3de68cbf15de87cf7bc2a5794b53ffe049d1cdc6dc570803625207f",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-front.jpg",
+      "briefId": "p-front",
+      "view": "front elevation",
+      "spec": "v2 b853cb97",
+      "bytes": 60812,
+      "sha256": "745cca75172dc1220111d99a708be47ce3812c20a7cd4bce9323da4a2b834fd9",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-hero.jpg",
+      "briefId": "p-hero",
+      "view": "hero three-quarter",
+      "spec": "v2 b853cb97",
+      "bytes": 55710,
+      "sha256": "4df43d6c8b50100ba7217a95265b6649894f04dd7bdf2a1cae23f7ddc6d182e2",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-macro.jpg",
+      "briefId": "p-macro",
+      "view": "sensor macro",
+      "spec": "v2 b853cb97",
+      "bytes": 96314,
+      "sha256": "349e72cd52187dd136ac89eb2406cd01e0f33331c65a953e699dd78668e05c3a",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-rear-v2.jpg",
+      "briefId": "p-rear",
+      "view": "rear elevation",
+      "spec": "v2 b853cb97",
+      "bytes": 54084,
+      "sha256": "792b422c21fb0ebae63187ee9d98b3cda5df64037b9b8b0a437557806b3b1ae7",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-rear.jpg",
+      "briefId": "p-rear",
+      "view": "rear elevation",
+      "spec": "v2 b853cb97",
+      "bytes": 89117,
+      "sha256": "c38bf1fcaf8b19aef063309425db0240dcb604fa7e4e36a6917774c4d431709f",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-side-v2.jpg",
+      "briefId": "p-side",
+      "view": "side profile",
+      "spec": "v2 b853cb97",
+      "bytes": 52396,
+      "sha256": "d1ffaf4c3b5899eed00114e24c9f9dd6a50c9b46862729b59b63e27a13716492",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-side.jpg",
+      "briefId": "p-side",
+      "view": "side profile",
+      "spec": "v2 b853cb97",
+      "bytes": 56477,
+      "sha256": "f247aaa55c4c8a37fd99adc10f022448c67a9c54d8c613440683f6d684c4092f",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-three-quarter.jpg",
+      "briefId": "p-three-quarter",
+      "view": "three-quarter",
+      "spec": "v2 b853cb97",
+      "bytes": 43222,
+      "sha256": "15a72e2a5d25225fce09027a7969609751c0749a3e5d353521deba75faed04f4",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-turnaround-v2.jpg",
+      "briefId": "p-turnaround-v2",
+      "view": "turnaround, refinement 2 (image-to-image)",
+      "spec": "v2 b853cb97",
+      "bytes": 75584,
+      "sha256": "4e3880a0244bec5e671fbf44e5ffec3647411df870f70e58cabb5a5794c1a076",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-turnaround.jpg",
+      "briefId": "p-turnaround",
+      "view": "turnaround, attempt 1",
+      "spec": "v2 b853cb97",
+      "bytes": 53954,
+      "sha256": "6ee6ec5034d43a3b553098d7499b5be221246c13f438008fceae7765fc9dea63",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/pendant/p-worn.jpg",
+      "briefId": "p-worn",
+      "view": "worn on body",
+      "spec": "v2 b853cb97",
+      "bytes": 97329,
+      "sha256": "53f784fd1d0ebdb17af42ca394b47b43c679c2fcd4efed7716120605d32a1501",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-closure.jpg",
+      "briefId": "v-closure",
+      "view": "side closure macro",
+      "spec": "v2 1805ba80",
+      "bytes": 117760,
+      "sha256": "e4ca1b704a06ee39646495cb13c261911de1539930d90ab7aa72f87474f8386f",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-core.jpg",
+      "briefId": "v-core",
+      "view": "core node dock",
+      "spec": "v2 1805ba80",
+      "bytes": 98748,
+      "sha256": "7c7cecffae0df3d6cc93bf0e0835ebf74082d98a9c639a2eedbc2cd616a72931",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-exploded.jpg",
+      "briefId": "v-exploded",
+      "view": "layer breakdown",
+      "spec": "v2 1805ba80",
+      "bytes": 88678,
+      "sha256": "c1e9aa65219e3cdd48b12b99b79a89a7c98e2b855d90a36a03a5e98a48a61e07",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-flow.jpg",
+      "briefId": "v-flow",
+      "view": "slime-flow geometry",
+      "spec": "v2 1805ba80",
+      "bytes": 70031,
+      "sha256": "cbe01a158623d2d80757f192e81ae47780fdeff9ca794386d96763b70ed21f34",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-hero.jpg",
+      "briefId": "v-hero",
+      "view": "front hero on model",
+      "spec": "v2 1805ba80",
+      "bytes": 97231,
+      "sha256": "0b899d058b2bd2920623265d9da1b83ab7d16f0cb8ab487487935b45f6d326da",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-material.jpg",
+      "briefId": "v-material",
+      "view": "material study",
+      "spec": "v2 1805ba80",
+      "bytes": 71984,
+      "sha256": "6423aa3d6cd4b6bc659323f101e435643854aa165ade95fa82cd6ebafc740d59",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-node.jpg",
+      "briefId": "v-node",
+      "view": "sensor node macro",
+      "spec": "v2 1805ba80",
+      "bytes": 72759,
+      "sha256": "bb323aa2976ab9c5b6388ece63d4b81ec657ba60bed0ce2fc0a56fbd1fbdb695",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-rear-v2.jpg",
+      "briefId": "v-rear",
+      "view": "rear on model",
+      "spec": "v2 1805ba80",
+      "bytes": 92774,
+      "sha256": "f425f165ad0ee3aef2a32e43548948de32d9fd21a6a7fbce3bb624bcdae531f3",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-rear.jpg",
+      "briefId": "v-rear",
+      "view": "rear on model",
+      "spec": "v2 1805ba80",
+      "bytes": 69853,
+      "sha256": "a035a59353817aded103c65180f270d6fcd3459c862ed709917785ccfcfeccc5",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-side-v2.jpg",
+      "briefId": "v-side",
+      "view": "side on model",
+      "spec": "v2 1805ba80",
+      "bytes": 68512,
+      "sha256": "dfd244891fba606d0959a4df8cb6fd363ec4c7ab907a46d57bc1b2df090863dc",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-side.jpg",
+      "briefId": "v-side",
+      "view": "side on model",
+      "spec": "v2 1805ba80",
+      "bytes": 80224,
+      "sha256": "bd91057caceda9546fb226f2e238c8c073a2666b188f62e5391b5f72f7b9b270",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-states.jpg",
+      "briefId": "v-states",
+      "view": "six state presentations",
+      "spec": "v2 1805ba80",
+      "bytes": 99569,
+      "sha256": "309b69b49ba6d803faff20ac52de7b897eb0e797e03a823747006eea39c5ca45",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-three-quarter-v2.jpg",
+      "briefId": "v-three-quarter",
+      "view": "three-quarter on model",
+      "spec": "v2 1805ba80",
+      "bytes": 88027,
+      "sha256": "edba9e59cd1b003559299c42de43ec5a43871965a21761a2ecf34040017fa744",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-three-quarter.jpg",
+      "briefId": "v-three-quarter",
+      "view": "three-quarter on model",
+      "spec": "v2 1805ba80",
+      "bytes": 96448,
+      "sha256": "304f3f1dbb71bf8f8e2a04fbd6cdfa0d231aa54c0cab04b4c25270cbee8e002e",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-turnaround-v2.jpg",
+      "briefId": "v-turnaround-v2",
+      "view": "turnaround, refinement 2 (image-to-image)",
+      "spec": "v2 1805ba80",
+      "bytes": 117179,
+      "sha256": "5e6a1931067891fc89339d78db4e2cb168c06326661692f3358393a1b77e9b41",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    },
+    {
+      "file": "renders/vest/v-turnaround.jpg",
+      "briefId": "v-turnaround",
+      "view": "turnaround, attempt 1",
+      "spec": "v2 1805ba80",
+      "bytes": 108566,
+      "sha256": "7b4a1b4fbd94fe0cb183d1532a1900898680c4248df15e5d8fccbe9ede2f8706",
+      "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief"
+    }
+  ],
+  "unmatched": []
+}

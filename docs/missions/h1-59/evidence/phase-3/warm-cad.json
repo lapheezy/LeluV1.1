@@ -1,0 +1,53 @@
+{
+  "cold": {
+    "wall_s": 2.647,
+    "ok": true,
+    "worker_elapsed_ms": 179.9,
+    "note": "fresh process: interpreter + OCCT import + make_part"
+  },
+  "warm": {
+    "first_call_s": 1.981,
+    "second_call_s": 0.056,
+    "third_call_s": 0.051,
+    "same_pid": true,
+    "peak_rss_mb": 450.4,
+    "calls": [
+      {
+        "call": 1,
+        "wall_s": 1.981,
+        "server_elapsed_ms": 167.78,
+        "ok": true,
+        "pid": 23533,
+        "peak_rss_mb": 446.7
+      },
+      {
+        "call": 2,
+        "wall_s": 0.056,
+        "server_elapsed_ms": 55.44,
+        "ok": true,
+        "pid": 23533,
+        "peak_rss_mb": 448.9
+      },
+      {
+        "call": 3,
+        "wall_s": 0.051,
+        "server_elapsed_ms": 50.61,
+        "ok": true,
+        "pid": 23533,
+        "peak_rss_mb": 450.4
+      }
+    ],
+    "note": "first call starts the supervisor; the 2nd and 3rd reuse the same process"
+  },
+  "idle": {
+    "idle_timeout_s": 2.0,
+    "first_ok": true,
+    "exited_after_s": 2.0,
+    "socket_gone": true,
+    "restart_ok": true,
+    "restart_wall_s": 1.817,
+    "new_pid": true,
+    "pid_before": 23543,
+    "pid_after": 23554
+  }
+}

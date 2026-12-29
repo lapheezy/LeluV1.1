@@ -1,0 +1,14 @@
+D60 SHAPE JUDGE VERDICT: FAIL (visual + literal spec gaps; mesh topology PASS) (auditor, 2026-12-17)
+
+Picture evidence on fresh D60 pictures (same scale):
+- PASS F8 close-up step8d60-f8-closeup-8px.png: model green reaches orange outline left of F8, no dark band/ledge; F8 is a closed slit in plain panel; round knob gone.
+- PASS compare-front step8d60-compare-front.png: one continuous smooth outline, plain strip left of F8/F7, no pasted patch or kink.
+- PASS compare-back step8d60-compare-back.png: no untraced slits; back lower-right clean.
+- FAIL 3q step8d60-body-three-quarter.png: lower-left clean, but a thin green blade/fin still stands off the lower-right edge below the right arm (back panel finger peeks past the body). Explicit clean-right-edge requirement not met.
+- FAIL literal F8-left raw-mask deviation: 4.879 mm max vs raw mask at three removed fin tips; 0.943 mm vs fin-removed mask (<=1.0). Spikes removed: 404 front tiny pixel-contour pieces, 15 back pieces.
+- Method used: continuous 3 mm rolling ball whole front outline after radius-2 open (not 1 mm whole or 3->1->3 blend). Turns between 2 mm chords: before 92.79 deg, 453 turns >45; after 38.34 deg, 0 turns >45.
+- Outline-to-STL gel gap front-left z180-330,x<-140: min 0.000, max 0.003 mm (<=0.3 PASS).
+- Loops: 30 traced, 0 untraced, 0 extra; tunnels 30.
+- Drift: fit 0.139-0.269 mm (D59 0.173-0.278); gel outside raw outline 31.133 mm^2 front / 0.005 back; rim corners under 8 mm 19, smallest 4.75 mm.
+- STL: sha256 08eabaef0a3338e671e677f33dfed0d342d92a643fcb7e9c1355b6dcbb14c3ff; V 213429, E 640461, F 426974, Euler 60, genus 30, watertight, 1 comp, 0 boundary, 0 edges >2 faces at 4- and 5-decimal vertex match; 15+15 holes; front 35165.5 / back 33479.1 mm2; F7 1913.1, F8 1134.3; strand 25.52 mm; band angle 2.73 deg.
+Beads NOT started because shape judge did not pass D60.

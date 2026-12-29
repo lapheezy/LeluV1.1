@@ -1,0 +1,90 @@
+{
+  "phase": "P3",
+  "commands": {
+    "typecheck": { "command": "npm run typecheck", "exitCode": 0 },
+    "studio": {
+      "files": [
+        "tests/studio.test.ts",
+        "tests/studio-unified-model.test.ts",
+        "tests/studio-graph-drawing.test.ts",
+        "tests/integration-studios.test.ts",
+        "tests/creation-studio.test.ts",
+        "tests/creation-studio-tools.test.ts"
+      ],
+      "tests": 86,
+      "pass": 86,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "project": {
+      "files": [
+        "tests/project-edit.test.ts",
+        "tests/project-interpretation.test.ts",
+        "tests/p3-project-design-runs.test.ts",
+        "tests/p2-product-variants.test.ts",
+        "tests/p1-capability-scope.test.ts"
+      ],
+      "tests": 30,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "p3Test": { "file": "tests/p3-project-design-runs.test.ts", "tests": 5, "pass": 5, "fail": 0, "exitCode": 0 }
+    },
+    "creative": {
+      "files": [
+        "tests/creative-kit.test.ts",
+        "tests/creative-placement.test.ts",
+        "tests/creative-autonomy.test.ts",
+        "tests/creative-build.test.ts",
+        "tests/creative-continuity.test.ts",
+        "tests/creative-correction.test.ts",
+        "tests/creative-framing.test.ts",
+        "tests/couture-objects.test.ts",
+        "tests/couture-scene-transform.test.ts"
+      ],
+      "tests": 96,
+      "pass": 96,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "workshop": {
+      "files": ["tests/h1-32-workshop.test.ts", "tests/h1-34-visual-workshop.test.ts"],
+      "tests": 21,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "flagship": {
+      "files": ["tests/h1-36-flagship.test.ts"],
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "agent": {
+      "files": [
+        "tests/live-agent.test.ts",
+        "tests/engineering-agent.test.ts",
+        "tests/deploy-pull-agent.test.ts",
+        "tests/agent-bounds.test.ts",
+        "tests/agent-cognition.test.ts",
+        "tests/agentic-execution.test.ts",
+        "tests/agentic-live.test.ts",
+        "tests/asre-agent-tools.test.ts",
+        "tests/workforce-registration-integrity.test.ts"
+      ],
+      "tests": 133,
+      "pass": 132,
+      "fail": 0,
+      "skipped": 1,
+      "exitCode": 0
+    }
+  },
+  "newFailures": 0,
+  "preexistingP0FailuresUntouched": 15
+}

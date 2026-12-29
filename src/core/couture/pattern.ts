@@ -159,11 +159,24 @@ export interface PatternPoint {
   curve?: { cx: number; cy: number };
 }
 
+export interface PatternCutout {
+  id: string;
+  label: string;
+  /** Closed cut-out polygon in piece space (mm). Openings are void, not cloth. */
+  points: Vec2[];
+  areaMm2?: number;
+  /** The traced reference opening this cut came from, when one opening is split by a seam. */
+  openingId?: string;
+  source?: string;
+}
+
 export interface PatternPiece {
   id: string;
   name: string;
   label: string;
   outline: PatternPoint[];
+  /** Internal cut-outs (openings) removed from the piece; none on the three base blocks. */
+  cutouts?: PatternCutout[];
   /** Pieces to cut: 1 for a half-pattern cut on a fold (it mirrors to the full panel). */
   cut: number;
   onFold: boolean;

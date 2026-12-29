@@ -1,0 +1,69 @@
+{
+ "at": "2026-12-06T00:38:17.713Z",
+ "failure": "typecheck, syntax, typecheck, syntax, typecheck",
+ "ok": false,
+ "error": "No step survived validation; nothing could be executed.",
+ "refusals": [
+  "step 1: no acceptance criterion",
+  "step 2: no acceptance criterion",
+  "step 3: no acceptance criterion",
+  "No step survived validation; nothing could be executed."
+ ],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-06T00:36:22.437Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2123,
+   "chars": 760,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-06T00:36:28.057Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 5604,
+   "chars": 1103,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-06T00:37:06.301Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 2461,
+   "chars": 678,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-06T00:37:43.011Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 3610,
+   "chars": 1189,
+   "finishReason": "length",
+   "truncated": true
+  },
+  {
+   "at": "2026-12-06T00:38:17.713Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1932,
+   "chars": 2221,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

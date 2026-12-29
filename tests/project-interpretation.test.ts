@@ -60,6 +60,13 @@ test("ordinary conversation is not dragged into the project path", () => {
   for (const phrase of ["hello", "who are you?", "what time is it?", "thanks!"]) {
     assert.notEqual(detector.detect(phrase), "project", `"${phrase}" must stay conversational`);
   }
+  // H1.21D5: "make it shorter" matched `make` + `it` and, when no provider
+  // answered, ProjectResolver turned the question into a "Project created"
+  // card. A how-to question is chat.
+  assert.equal(
+    detector.detect("different question \u2014 my standup runs forty-five minutes. how do i make it shorter?"),
+    "chat",
+  );
 });
 
 test("resuming a mission stays with the continuity tools, not project creation", () => {

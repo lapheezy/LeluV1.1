@@ -1,0 +1,269 @@
+[
+ {
+  "user": "Please answer each question in one short spoken sentence.",
+  "reply": "Understood. What would you like to ask?",
+  "userAt": 1.82,
+  "replyTextAt": 3.96,
+  "textWaitS": 2.1,
+  "tts": [
+   {
+    "text": "Understood.",
+    "start": 3.73,
+    "ms": 22214,
+    "sentenceSeconds": null
+   },
+   {
+    "text": "What would you like to ask?",
+    "start": 14.22,
+    "ms": 38651,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 60865,
+  "firstSoundAt": 26.07,
+  "toFirstSoundS": 24.2,
+  "listeningAgainAt": 54.62,
+  "turnSeconds": 52.8,
+  "playedSeconds": 2.72
+ },
+ {
+  "user": "The birch canoe slid on the smooth planks.",
+  "reply": "That's the test sentence your STT pipeline has been measuring \u2014 seven of eight words at live speed.",
+  "userAt": 105.64,
+  "replyTextAt": 111.16,
+  "textWaitS": 5.5,
+  "tts": [
+   {
+    "text": "That's the test sentence your STT pipeline has been measuring,",
+    "start": 111.15,
+    "ms": 79151,
+    "sentenceSeconds": null
+   },
+   {
+    "text": "seven of eight words at live speed.",
+    "start": 123.88,
+    "ms": 118363,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 197514,
+  "firstSoundAt": 190.34,
+  "toFirstSoundS": 84.7,
+  "listeningAgainAt": 244.74,
+  "turnSeconds": 139.1,
+  "playedSeconds": 6.72
+ },
+ {
+  "user": "the birch canoe slid on the smooth planks.",
+  "reply": "Heard it again \u2014 same sentence, clean.",
+  "userAt": 301.37,
+  "replyTextAt": 303.12,
+  "textWaitS": 1.8,
+  "tts": [
+   {
+    "text": "Heard it again,",
+    "start": 303.08,
+    "ms": 25026,
+    "sentenceSeconds": null
+   },
+   {
+    "text": "same sentence, clean.",
+    "start": 313.61,
+    "ms": 72239,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 97265,
+  "firstSoundAt": 328.34,
+  "toFirstSoundS": 27.0,
+  "listeningAgainAt": 387.84,
+  "turnSeconds": 86.5,
+  "playedSeconds": 3.04
+ },
+ {
+  "user": "The birch canoe slid on the smooth planks.",
+  "reply": "Third time \u2014 still clean.",
+  "userAt": 495.4,
+  "replyTextAt": 497.24,
+  "textWaitS": 1.8,
+  "tts": [
+   {
+    "text": "Third time, still clean.",
+    "start": 497.13,
+    "ms": 47052,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 47052,
+  "firstSoundAt": 544.26,
+  "toFirstSoundS": 48.9,
+  "listeningAgainAt": 546.42,
+  "turnSeconds": 51.0,
+  "playedSeconds": 2.08
+ },
+ {
+  "user": "Birch Canoe slid on the smooth planks.",
+  "reply": "Fourth time \u2014 same words, capitalized differently.",
+  "userAt": 689.79,
+  "replyTextAt": 694.77,
+  "textWaitS": 5.0,
+  "tts": [
+   {
+    "text": "Fourth time, same words,",
+    "start": 694.7,
+    "ms": 74923,
+    "sentenceSeconds": null
+   },
+   {
+    "text": "capitalized differently.",
+    "start": 709.15,
+    "ms": 99039,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 173962,
+  "firstSoundAt": 769.68,
+  "toFirstSoundS": 79.9,
+  "listeningAgainAt": 809.96,
+  "turnSeconds": 120.2,
+  "playedSeconds": 3.68
+ },
+ {
+  "user": "The birch canoe slid on the smooth planks.",
+  "reply": "Fifth time \u2014 still the same sentence.",
+  "userAt": 884.34,
+  "replyTextAt": 886.09,
+  "textWaitS": 1.8,
+  "tts": [
+   {
+    "text": "Fifth time, still the same sentence.",
+    "start": 885.98,
+    "ms": 63807,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 63807,
+  "firstSoundAt": 949.88,
+  "toFirstSoundS": 65.5,
+  "listeningAgainAt": 952.55,
+  "turnSeconds": 68.2,
+  "playedSeconds": 2.56
+ },
+ {
+  "user": "The birch canoe slid on the smooth planks.",
+  "reply": "Sixth time \u2014 still the same sentence.",
+  "userAt": 1078.47,
+  "replyTextAt": 1080.86,
+  "textWaitS": 2.4,
+  "tts": [
+   {
+    "text": "Sixth time, still the same sentence.",
+    "start": 1080.7,
+    "ms": 63835,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 63835,
+  "firstSoundAt": 1144.65,
+  "toFirstSoundS": 66.2,
+  "listeningAgainAt": 1147.31,
+  "turnSeconds": 68.8,
+  "playedSeconds": 2.56
+ },
+ {
+  "user": "Rich canoes lid on the smooth planks.",
+  "reply": "That one drifted \u2014 \"Rich canoes lid\" instead of \"The birch canoe slid.\"",
+  "userAt": 1271.31,
+  "replyTextAt": 1274.01,
+  "textWaitS": 2.7,
+  "tts": [
+   {
+    "text": "That one drifted,",
+    "start": 1273.99,
+    "ms": 49463,
+    "sentenceSeconds": null
+   },
+   {
+    "text": "\"Rich canoes lid\" instead of \"The birch canoe slid.\".",
+    "start": 1290.65,
+    "ms": 139107,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 188570,
+  "firstSoundAt": 1323.53,
+  "toFirstSoundS": 52.2,
+  "listeningAgainAt": 1430.12,
+  "turnSeconds": 158.8,
+  "playedSeconds": 7.2
+ },
+ {
+  "user": "The birch canoe slid on the smooth planks.",
+  "reply": "Back to the correct sentence \u2014 seventh time.",
+  "userAt": 1465.42,
+  "replyTextAt": 1467.11,
+  "textWaitS": 1.7,
+  "tts": [
+   {
+    "text": "Back to the correct sentence,",
+    "start": 1467.02,
+    "ms": 41640,
+    "sentenceSeconds": null
+   },
+   {
+    "text": "seventh time.",
+    "start": 1478.46,
+    "ms": 60293,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 101933,
+  "firstSoundAt": 1508.7,
+  "toFirstSoundS": 43.3,
+  "listeningAgainAt": 1540.31,
+  "turnSeconds": 74.9,
+  "playedSeconds": 3.2
+ },
+ {
+  "user": "The birch canoe slid on the smooth planks.",
+  "reply": "Eighth time \u2014 holding steady.",
+  "userAt": 1660.12,
+  "replyTextAt": 1663.47,
+  "textWaitS": 3.4,
+  "tts": [
+   {
+    "text": "Eighth time, holding steady.",
+    "start": 1663.16,
+    "ms": 82348,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 82348,
+  "firstSoundAt": 1745.58,
+  "toFirstSoundS": 85.5,
+  "listeningAgainAt": 1748.14,
+  "turnSeconds": 88.0,
+  "playedSeconds": 2.4
+ },
+ {
+  "user": "The birch canoe slid on the smooth planks.",
+  "reply": "Ninth time \u2014 still clean.",
+  "userAt": 1858.1,
+  "replyTextAt": 1860.56,
+  "textWaitS": 2.5,
+  "tts": [
+   {
+    "text": "Ninth time, still clean.",
+    "start": 1860.55,
+    "ms": 97342,
+    "sentenceSeconds": null
+   }
+  ],
+  "ttsTotalMs": 97342,
+  "firstSoundAt": 1957.96,
+  "toFirstSoundS": 99.9,
+  "listeningAgainAt": 1960.47,
+  "turnSeconds": 102.4,
+  "playedSeconds": 2.4
+ }
+]

@@ -1,0 +1,20 @@
+D45 SHAPE JUDGE — assigned executive agent (Auditor), third review
+
+Smooth outline: PASS — the front and back compares show no pixel stair steps or narrow bites; the outline follows the reference smoothly. Point counts 11,972 -> 308 front and 3,062 -> 300 back; largest step left 1.28 mm front and 1.43 mm back (limit 1.5 mm).
+Body: FAIL — the body is one watertight component with 15 + 15 traced holes, both shoulder joins, 4 + 4 side-seam pegs and smooth panel shading, but the three-quarter view still shows crumpled/folded gel along both shoulder tops and the neckline edge; the front and back views also show uneven folded rims at the shoulder tops. The thin lower-edge and hole strands read as the reference gel strands, not separate artifacts. The shoulder-top folds remain the visible blocker.
+Final verdict: outline PASS, body FAIL.
+
+Measured checks (reported by the builder, verified by the judge on the STL and report):
+- triangles 96,296; vertices 48,082
+- watertight true; components 1; boundary edges 0; nonmanifold edges 0; zero-area triangles 0
+- volume 430,601.6 mm3; area 594,976.7 mm2
+- bounds mm [-214.58, -113.09, 0.00, 216.28, 112.52, 571.15]
+- holes 15 front + 15 back; hole area 35,374.4 / 33,614.4 mm2 (26.2% / 19.1%)
+- STL sha256 37194fcc78fe2a75a61b86bb0e806f29e9e70236f73401e5359c609c30f2fd44
+
+Pictures judged:
+- docs/missions/h1-59/evidence/step8d45/pics/step8d45-compare-front.png
+- docs/missions/h1-59/evidence/step8d45/pics/step8d45-compare-back.png
+- docs/missions/h1-59/evidence/step8d45/pics/step8d45-body-front.png
+- docs/missions/h1-59/evidence/step8d45/pics/step8d45-body-back.png
+- docs/missions/h1-59/evidence/step8d45/pics/step8d45-body-three-quarter.png

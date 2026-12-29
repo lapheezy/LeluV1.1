@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "worker": "mesh",
+  "operation": "ragged_edge",
+  "tool": {
+    "name": "trimesh+manifold3d",
+    "version": "trimesh 5.2.5, manifold3d 4.0.0",
+    "kernel": "manifold"
+  },
+  "elapsed_ms": 32016.23,
+  "result": {
+    "source": {
+      "path": ".lelu-engineering/projects/h1-58-vest/exports/vest-full-d4.stl",
+      "bytes": 31213484,
+      "sha256": "02144b877d82940ba021d1051b02579eade6e5d1949352d208ee191212340201"
+    },
+    "view": "back",
+    "boundary": "top",
+    "span": [
+      0.0,
+      1.0
+    ],
+    "mm_per_px": 0.25,
+    "columns": 1734,
+    "fit_degree": 3,
+    "max_deviation_mm": 322.1844,
+    "rms_deviation_mm": 62.2921,
+    "reversals": 84,
+    "limits": {
+      "tolerance_mm": 1.0,
+      "max_reversals": 3
+    },
+    "verdict": "FAIL",
+    "files": [
+      {
+        "path": ".lelu-engineering/projects/h1-58-vest/observations/step8e2-teeth-edge.png",
+        "bytes": 66290,
+        "sha256": "4003a4fdacc33878bf7bc4d106728083b4e3b02a227244002945ccb8fe74188f"
+      }
+    ]
+  },
+  "_exit_code": 0,
+  "_observation": {
+    "op_id": "20261216T012016-mesh-ragged_edge-3d2dc4",
+    "verdict": "PASS",
+    "revision": 27,
+    "pictures": [
+      "validation/20261216T012016-mesh-ragged_edge-3d2dc4/output.png",
+      "validation/20261216T012016-mesh-ragged_edge-3d2dc4/front.png",
+      "validation/20261216T012016-mesh-ragged_edge-3d2dc4/3q.png",
+      "validation/20261216T012016-mesh-ragged_edge-3d2dc4/diff-vs-previous.png"
+    ],
+    "failed_checks": [],
+    "reasons": []
+  }
+}

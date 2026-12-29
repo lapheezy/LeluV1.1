@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-label="Rear elevation">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="700" fill="#0a0b0d"/>
+  <rect width="1200" height="700" fill="url(#grid)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.1">REAR ELEVATION</text>
+  <text x="34" y="70" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.9">Back plate, four screws in a cross pattern, four skin contacts and the gasket land.</text>
+  <line x1="34" y1="86" x2="1166" y2="86" stroke="rgba(232,228,220,0.16)"/>
+  <polygon points="427.3,273.08 428.51,267.19 429.37,261.24 429.86,255.25 430,249.24 429.77,243.23 429.18,237.25 428.24,231.31 426.94,225.44 425.29,219.66 423.29,213.99 420.96,208.45 418.3,203.06 415.32,197.84 412.03,192.81 408.45,187.98 404.58,183.38 400.44,179.02 396.05,174.92 391.42,171.08 386.57,167.54 381.51,164.29 376.26,161.35 370.85,158.73 365.3,156.44 359.61,154.48 353.82,152.88 347.94,151.62 342,150.72 336.01,150.18 330,150 323.99,150.18 318,150.72 312.06,151.62 306.18,152.88 300.39,154.48 294.7,156.44 289.15,158.73 283.74,161.35 278.49,164.29 273.43,167.54 268.58,171.08 263.95,174.92 259.56,179.02 255.42,183.38 251.55,187.98 247.97,192.81 244.68,197.84 241.7,203.06 239.04,208.45 236.71,213.99 234.71,219.66 233.06,225.44 231.76,231.31 230.82,237.25 230.23,243.23 230,249.24 230.14,255.25 230.63,261.24 231.49,267.19 232.7,273.08 267.73,420.77 268.45,423.53 269.29,426.26 270.25,428.94 271.34,431.58 272.54,434.17 273.85,436.71 275.27,439.18 276.81,441.59 278.45,443.92 280.19,446.19 282.03,448.37 283.97,450.46 285.99,452.47 288.11,454.39 290.31,456.21 292.59,457.93 294.94,459.54 297.36,461.05 299.85,462.45 302.39,463.74 305,464.91 307.65,465.97 310.34,466.91 313.08,467.72 315.85,468.42 318.64,468.98 321.46,469.43 324.3,469.75 327.15,469.94 330,470 332.85,469.94 335.7,469.75 338.54,469.43 341.36,468.98 344.15,468.42 346.92,467.72 349.66,466.91 352.35,465.97 355,464.91 357.61,463.74 360.15,462.45 362.64,461.05 365.06,459.54 367.41,457.93 369.69,456.21 371.89,454.39 374.01,452.47 376.03,450.46 377.97,448.37 379.81,446.19 381.55,443.92 383.19,441.59 384.73,439.18 386.15,436.71 387.46,434.17 388.66,431.58 389.75,428.94 390.71,426.26 391.55,423.53 392.27,420.77" fill="rgba(240,185,138,0.05)" stroke="#f0b98a" stroke-width="2.4"/>
+  <rect x="252" y="210" width="156" height="210" rx="22" fill="none" stroke="#f0b98a" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="260" y="218" width="140" height="194" rx="18" fill="none" stroke="rgba(125,211,252,0.6)" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="274" cy="234" r="7" fill="none" stroke="#e8e4dc" stroke-width="1.2"/><circle cx="274" cy="234" r="2" fill="#e8e4dc"/>
+  <circle cx="386" cy="234" r="7" fill="none" stroke="#e8e4dc" stroke-width="1.2"/><circle cx="386" cy="234" r="2" fill="#e8e4dc"/>
+  <circle cx="274" cy="396" r="7" fill="none" stroke="#e8e4dc" stroke-width="1.2"/><circle cx="274" cy="396" r="2" fill="#e8e4dc"/>
+  <circle cx="386" cy="396" r="7" fill="none" stroke="#e8e4dc" stroke-width="1.2"/><circle cx="386" cy="396" r="2" fill="#e8e4dc"/>
+  <circle cx="306" cy="300" r="15" fill="rgba(125,211,252,0.10)" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="306" cy="300" r="6" fill="#7dd3fc" fill-opacity="0.5"/>
+  <circle cx="354" cy="300" r="15" fill="rgba(125,211,252,0.10)" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="354" cy="300" r="6" fill="#7dd3fc" fill-opacity="0.5"/>
+  <circle cx="306" cy="336" r="15" fill="rgba(125,211,252,0.10)" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="306" cy="336" r="6" fill="#7dd3fc" fill-opacity="0.5"/>
+  <circle cx="354" cy="336" r="15" fill="rgba(125,211,252,0.10)" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="354" cy="336" r="6" fill="#7dd3fc" fill-opacity="0.5"/>
+  <circle cx="330" cy="176" r="10" fill="none" stroke="#f0b98a" stroke-width="1.6"/>
+  <line x1="408" y1="246" x2="458" y2="246" stroke="rgba(232,228,220,0.28)" stroke-width="0.8" stroke-dasharray="4 4"/>
+  <line x1="408" y1="380.4" x2="458" y2="380.4" stroke="rgba(232,228,220,0.28)" stroke-width="0.8" stroke-dasharray="4 4"/>
+  <line x1="450" y1="246" x2="450" y2="380.4" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="442" y="313.2" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">PAD LENGTH 16.8 mm ±0.2</text>
+  <line x1="306" y1="360" x2="354" y2="360" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="330" y="374" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">PAD WIDTH 8 mm ±0.2</text>
+  <text x="252" y="184" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">FASTENER ? mm (unmeasured)</text>
+  <text x="330" y="132" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="middle">REAR — BACK PLATE OUT</text>
+  <path d="M 386 234 L 450 196" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="454" y="200" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-27 screw</text>
+  <path d="M 386 226 L 450 170" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="454" y="174" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">PN-28 insert</text>
+  <path d="M 354 300 L 220 270" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="216" y="274" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">PN-15 contact</text>
+  <path d="M 260 218 L 210 190" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="206" y="194" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">PN-16 gasket land</text>
+  <path d="M 252 310 L 210 320" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="206" y="324" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">PN-17 back plate</text>
+  <path d="M 330 176 L 220 156" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="216" y="160" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">PN-22 eyelet</text>
+  <text x="560" y="190" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="start">DIMENSIONS ON THIS SHEET (SECTION 2)</text>
+  <text x="560" y="210" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">dim-pad-length</text>
+  <text x="710" y="210" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">16.8 mm ±0.2</text>
+  <text x="860" y="210" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="560" y="227" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">dim-pad-width</text>
+  <text x="710" y="227" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">8 mm ±0.2</text>
+  <text x="860" y="227" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="560" y="244" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">dim-fastener-size</text>
+  <text x="710" y="244" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">? mm</text>
+  <text x="860" y="244" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">REQUIRES-MEASUREMENT</text>
+  <text x="560" y="300" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 6 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="560" y="320" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-17</text>
+  <text x="606" y="320" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Back plate, C110 copper</text>
+  <text x="560" y="342" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-27</text>
+  <text x="606" y="342" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Frame screws, A2 stainless</text>
+  <text x="560" y="364" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-28</text>
+  <text x="606" y="364" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Brass thread inserts</text>
+  <text x="860" y="320" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-15</text>
+  <text x="906" y="320" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Skin contact pads</text>
+  <text x="860" y="342" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-16</text>
+  <text x="906" y="342" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Gasket</text>
+  <text x="860" y="364" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-22</text>
+  <text x="906" y="364" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Eyelet, seen from behind</text>
+  <text x="34" y="682" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

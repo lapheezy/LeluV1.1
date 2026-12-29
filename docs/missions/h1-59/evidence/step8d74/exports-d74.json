@@ -1,0 +1,38 @@
+{
+  "step": {
+    "skipped": true,
+    "reason": "10-minute clock; GLB and 3MF exported"
+  },
+  "source_stl": "docs/missions/h1-59/evidence/step8d74/vest-moulded-d74.stl",
+  "source_sha256": "6f34b001f018a6b47b9eea6b1d9f921dcfb25311fc31c0f91925aa244f310202",
+  "source_triangles": 226986,
+  "solid_name": "LELU_VEST_MOULDED_D74",
+  "single_body": true,
+  "glb": {
+    "file": "exports/vest-moulded-d74.glb",
+    "bytes": 4085852,
+    "sha256": "8b84b3e75e6bc2568841b43668fa33d12cf42bce4343703f0bab937d3c786549",
+    "convention": "Y-up metres: [x,y,z]_mm -> [x,z,-y]*0.001 m",
+    "nodes": 1,
+    "geometries": 1,
+    "node_names": [
+      "LELU_VEST_MOULDED_D74"
+    ],
+    "node_names_match": true,
+    "single_named_solid": true
+  },
+  "threemf": {
+    "file": "exports/vest-moulded-d74.3mf",
+    "bytes": 2866175,
+    "sha256": "0947851c8aee4c4cbb9e6590b7281e7d1a9c052cbcf28d97b47f49ae6045ec07",
+    "units": "millimeter",
+    "objects": 1,
+    "build_items": 1,
+    "object_names": [
+      "LELU_VEST_MOULDED_D74"
+    ],
+    "names_match": true,
+    "single_named_solid": true
+  },
+  "elapsed_s": 3.5
+}

@@ -1,0 +1,188 @@
+{
+  "kind": "p5-vest-hardware",
+  "items": [
+    {
+      "id": "core-dock",
+      "item": "Core dock (polycarbonate shell + pogo dock), Ø 72 mm",
+      "quantity": 1,
+      "diameterMm": 72,
+      "placement": "vest-back at (170.1, 422.39) mm drill hole",
+      "note": "Hardware item; diameter and position are construction choices from vest-spec values."
+    },
+    {
+      "id": "nodes",
+      "item": "Biofeedback node modules, Ø 34 mm",
+      "quantity": 9,
+      "diameterMm": 34,
+      "placement": "vest-front-left (5) and vest-front-right (4) drill holes",
+      "note": "Hardware items; placements marked as drill holes on the front panels."
+    },
+    {
+      "id": "side-buckles",
+      "item": "Side buckle / side closure, anodised aluminium with magnetic guide",
+      "quantity": 4,
+      "placement": "vest-side-closure pieces, two buckle holes per strap",
+      "note": "Hardware items; one buckle at each end of each side-closure strap."
+    },
+    {
+      "id": "haptic-actuators",
+      "item": "Haptic actuator, Ø 10 mm linear resonant",
+      "quantity": 4,
+      "placement": "under node modules on front panels"
+    },
+    {
+      "id": "led-zones",
+      "item": "LED state zone, diffused light guide",
+      "quantity": 6,
+      "placement": "traced gel strands, six zones"
+    },
+    {
+      "id": "lumbar-battery",
+      "item": "Lumbar battery cell, 3.7 V LiPo 1200 mAh",
+      "quantity": 1,
+      "placement": "back panel lower channel"
+    }
+  ],
+  "drillHoles": [
+    {
+      "piece": "vest-front-left",
+      "label": "VEST FRONT LEFT",
+      "holes": [
+        {
+          "x": -129.1,
+          "y": 274.6
+        },
+        {
+          "x": -71.7,
+          "y": 538.2
+        },
+        {
+          "x": -43,
+          "y": 76.9
+        },
+        {
+          "x": -172.1,
+          "y": 142.8
+        },
+        {
+          "x": -172.1,
+          "y": 406.4
+        }
+      ]
+    },
+    {
+      "piece": "vest-front-right",
+      "label": "VEST FRONT RIGHT",
+      "holes": [
+        {
+          "x": 38,
+          "y": 198
+        },
+        {
+          "x": 38,
+          "y": 528.1
+        },
+        {
+          "x": 126.5,
+          "y": 66
+        },
+        {
+          "x": 38,
+          "y": 99
+        }
+      ]
+    },
+    {
+      "piece": "vest-back",
+      "label": "VEST BACK",
+      "holes": [
+        {
+          "x": 170.1,
+          "y": 422.39
+        }
+      ]
+    },
+    {
+      "piece": "vest-front-left-lining",
+      "label": "VEST FRONT LEFT LINING",
+      "holes": [
+        {
+          "x": -129.1,
+          "y": 274.6
+        },
+        {
+          "x": -71.7,
+          "y": 538.2
+        },
+        {
+          "x": -43,
+          "y": 76.9
+        },
+        {
+          "x": -172.1,
+          "y": 142.8
+        },
+        {
+          "x": -172.1,
+          "y": 406.4
+        }
+      ]
+    },
+    {
+      "piece": "vest-front-right-lining",
+      "label": "VEST FRONT RIGHT LINING",
+      "holes": [
+        {
+          "x": 38,
+          "y": 198
+        },
+        {
+          "x": 38,
+          "y": 528.1
+        },
+        {
+          "x": 126.5,
+          "y": 66
+        },
+        {
+          "x": 38,
+          "y": 99
+        }
+      ]
+    },
+    {
+      "piece": "vest-back-lining",
+      "label": "VEST BACK LINING",
+      "holes": [
+        {
+          "x": 170.1,
+          "y": 422.39
+        }
+      ]
+    },
+    {
+      "piece": "vest-side-closure",
+      "label": "SIDE CLOSURE",
+      "holes": [
+        {
+          "x": 19.05,
+          "y": 22
+        },
+        {
+          "x": 19.05,
+          "y": 88
+        }
+      ]
+    },
+    {
+      "piece": "vest-hardware-placement",
+      "label": "HARDWARE PLACEMENT TEMPLATE",
+      "holes": [
+        {
+          "x": 46,
+          "y": 46
+        }
+      ]
+    }
+  ]
+}

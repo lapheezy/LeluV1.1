@@ -1,0 +1,240 @@
+{
+ "job": "P129 pendant: P128 body plus luminous raised emblem (triangle, circle, cross, lower arc, baseline) on black glass",
+ "clock_start": "2026-12-20T15:41:00Z",
+ "spec": {
+  "height_mm": 40.0,
+  "body_height_mm": 34.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "widest_y_mm": 28.4,
+  "outline": "closed cubic spline through 14 right-half points, mirrored",
+  "tip_radius_mm": 1.2,
+  "frame_mm": 1.6,
+  "gap_mm": 0.6,
+  "back_plate_mm": 1.1,
+  "emblem": {
+   "line_width_mm": 0.7,
+   "raised_mm": 0.25,
+   "halo_mm": 2.0,
+   "colour": "cyan top to violet bottom",
+   "scale": 0.62,
+   "margin_mm": 1.675,
+   "parts": [
+    "triangle",
+    "circle",
+    "vertical line",
+    "horizontal line",
+    "lower arc",
+    "baseline"
+   ]
+  },
+  "bail": {
+   "width_mm": 7.0,
+   "height_mm": 7.5,
+   "y_range_mm": [
+    32.5,
+    40.0
+   ],
+   "thick_mm": 2.4,
+   "wall_mm": 1.1,
+   "bore_mm": [
+    4.6,
+    1.1
+   ],
+   "corner_mm": 1.2,
+   "fillet_skirt_mm": 1.5,
+   "centre_y_mm": 36.25,
+   "note": "brief said 9.0 tall from y 32.5 to 40 (that span is 7.5); used y 32.5..40"
+  },
+  "jumper_ring": {
+   "wire_mm": 1.4,
+   "od_mm": 5.4,
+   "centre_y_mm": 33.8,
+   "centre_z_mm": 3.8,
+   "top_y_mm": 36.5,
+   "bottom_y_mm": 31.1
+  },
+  "inset": {
+   "rim_z_mm": 3.55,
+   "crown_mm": 0.95,
+   "top_z_mm": 4.5,
+   "note": "crown reduced from 1.2 to 0.95 so emblem top (crown + 0.25) stays at z 4.75 for depth 9.5"
+  },
+  "bezel": {
+   "flat_width_mm": 0.9,
+   "outer_chamfer_mm": 0.5,
+   "inner_step_mm": 0.5,
+   "flat_top_z_mm": 3.95,
+   "groove_floor_z_mm": 3.45
+  },
+  "frame_top_z_mm": 4.75,
+  "back_z_mm": -4.75,
+  "materials": {
+   "copper": "C110, roughness 0.28 warm specular #c67c42, strong polished rim on outer chamfer",
+   "black": "glossy #0b0b0e, roughness 0.03, tight specular + reflection band upper third"
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-frame",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 26172,
+   "volume_mm3": 1448.12,
+   "bounds_min": [
+    -12.505,
+    0.0,
+    -3.65
+   ],
+   "bounds_max": [
+    12.505,
+    34.025,
+    3.95
+   ]
+  },
+  {
+   "name": "part-black-inset",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 54488,
+   "volume_mm3": 3331.63,
+   "bounds_min": [
+    -10.305,
+    2.404,
+    -3.65
+   ],
+   "bounds_max": [
+    10.305,
+    31.825,
+    4.5
+   ]
+  },
+  {
+   "name": "part-back-plate",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 22336,
+   "volume_mm3": 689.72,
+   "bounds_min": [
+    -12.505,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    12.505,
+    34.025,
+    -3.65
+   ]
+  },
+  {
+   "name": "part-bail",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 8356,
+   "volume_mm3": 122.05,
+   "bounds_min": [
+    -3.5,
+    32.5,
+    -1.2
+   ],
+   "bounds_max": [
+    3.5,
+    40.0,
+    1.2
+   ]
+  },
+  {
+   "name": "part-jumper-ring",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 2048,
+   "volume_mm3": 19.1,
+   "bounds_min": [
+    -2.7,
+    31.1,
+    3.1
+   ],
+   "bounds_max": [
+    2.7,
+    36.5,
+    4.5
+   ]
+  },
+  {
+   "name": "part-emblem",
+   "kind": "emblem",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 8000,
+   "volume_mm3": 39.83,
+   "bounds_min": [
+    -4.867,
+    11.723,
+    3.2
+   ],
+   "bounds_max": [
+    4.867,
+    21.557,
+    4.75
+   ]
+  }
+ ],
+ "overall_bounds": {
+  "min": [
+   -12.505,
+   0.0,
+   -4.75
+  ],
+  "max": [
+   12.505,
+   40.0,
+   4.75
+  ]
+ },
+ "guard": {
+  "height_mm": 40.0,
+  "width_mm": 25.01,
+  "depth_mm": 9.5,
+  "height_ok": true,
+  "width_ok": true,
+  "depth_ok": true,
+  "frame_mm": 1.6,
+  "frame_ok": true,
+  "bodies": 6,
+  "all_watertight": true,
+  "no_crystals_no_gem_drops": true,
+  "emblem_scale": 0.62,
+  "emblem_inside_glass": true,
+  "emblem_margin_mm": 1.675,
+  "emblem_margin_ok": true,
+  "pass": true
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8p129-pendant-emblem/P129-front.png",
+  "emblem_zoom": "docs/missions/h1-59/evidence/step8p129-pendant-emblem/P129-emblem-zoom.png"
+ },
+ "seconds": 22.26
+}

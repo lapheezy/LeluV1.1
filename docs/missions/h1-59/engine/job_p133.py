@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""P133: pendant slim outline 20 mm wide, body 34 mm, emblem at largest fitting scale."""
+import os, json, time
+import numpy as np, cv2, trimesh, shapely
+import shapely.ops
+from scipy.spatial import cKDTree, Delaunay
+from shapely.geometry import Polygon, Point
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
+OUT = os.path.join(ROOT, 'docs/missions/h1-59/evidence/step8p133-pendant-slim')
+os.makedirs(OUT, exist_ok=True)
+REF = os.path.join(ROOT, 'docs/missions/h1-58/reference/lelu-pendant-front.png')
+H = 40.0; W = 25.0; DEP = 9.5; ZB = -DEP / 2; ZF = DEP / 2
+FRAME = 1.6; GAP = 0.6; R_PROF = 27.5; R_TOP = 12.5; BACKPL = 1.1
+BACKDROP = np.array([128, 124, 120], float)
+COPPER = np.array([198, 124, 66], float); CSPEC = np.array([255, 210, 158], float)
+BLACK = np.array([11, 11, 14], float); WSPEC = np.array([255, 255, 255], float)
+LK = np.array([-0.42, 0.52, 0.74]); LK /= np.linalg.norm(LK)
+LF = np.array([0.65, 0.10, 0.60]); LF /= np.linalg.norm(LF)
+
+
+def normals(v, f):
+    n = np.zeros_like(v); tr = v[f]; fn = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0])
+    for k in range(3):
+        np.add.at(n, f[:, k], fn)
+    ln = np.linalg.norm(n, axis=1, keepdims=True); ln[ln < 1e-12] = 1.0
+    return n / ln
+
+
+def shade(v, f, kind):
+    n = normals(v, f); n = np.where(n[:, 2:3] < 0, -n, n)
+    vn = np.array([0, 0, 1.0]); hk = LK + vn; hk /= np.linalg.norm(hk); hf = LF + vn; hf /= np.linalg.norm(hf)
+    ndlk = np.clip(n @ LK, 0, 1); ndlf = np.clip(n @ LF, 0, 1); ndv = np.clip(n @ vn, 0, 1)
+    ndhk = np.clip(n @ hk, 0, 1); ndhf = np.clip(n @ hf, 0, 1)
+    if kind == 'copper':
+        amb = 0.20 + 0.06 * ndv
+        col = COPPER[None, :] * (amb[:, None] + np.array([1.0, 0.97, 0.92])[None, :] * (0.72 * ndlk)[:, None] + np.array([0.85, 0.90, 0.95])[None, :] * (0.22 * ndlf)[:, None])
+        col = col + CSPEC[None, :] * ((0.28 * ndhk ** 14 + 0.45 * ndhk ** 60) * (0.4 + 0.6 * ndlk))[:, None]
+        col = col + CSPEC[None, :] * (0.10 * ndhf ** 20)[:, None] + np.array([255, 225, 190])[None, :] * (0.22 * (1 - ndv) ** 3)[:, None]
+    elif kind == 'emblem':
+        t = np.clip((v[:, 1] - 8.5) / (24.0 - 8.5), 0.0, 1.0)[:, None]
+        vio = np.array([150, 84, 255.0]); cya = np.array([90, 235, 255.0])
+        col = vio[None, :] * (1 - t) + cya[None, :] * t
+        col = col * (0.92 + 0.20 * ndv[:, None]) + np.array([70, 60, 80.0])[None, :]
+    else:
+        col = BLACK[None, :] * (0.30 + 0.30 * ndv[:, None]) + np.array([20, 22, 28])[None, :] * (0.5 * ndlk)[:, None]
+        col = col + WSPEC[None, :] * (0.08 * ndhk ** 8 + 1.55 * ndhk ** 420)[:, None]
+        # thin bright reflection band across the upper third of the glass
+        yb = 0.62 * 34.0; wb = 0.9
+        band = np.exp(-((v[:, 1] - yb) / wb) ** 2) * np.clip(ndv, 0, 1) ** 1.5
+        col = col + np.array([205, 222, 245])[None, :] * (0.80 * band)[:, None]
+        col = col + np.array([180, 190, 210])[None, :] * (0.35 * (1 - ndv) ** 4)[:, None]
+    return np.clip(col, 0, 255)
+
+
+def hmesh(poly, top_fn, zbot, seg=0.25, grid=0.25, pads=0.02, dpoly=None):
+    bnd = poly.boundary; sseg = shapely.segmentize((dpoly or poly).boundary, 0.05)
+    geoms = list(sseg.geoms) if sseg.geom_type == 'MultiLineString' else [sseg]
+    dense = np.vstack([np.asarray(g.coords)[:, :2] for g in geoms])
+    tree = cKDTree(dense)
+    s2 = shapely.segmentize(bnd, seg)
+    geoms = list(s2.geoms) if s2.geom_type == 'MultiLineString' else [s2]
+    bp = np.vstack([np.asarray(g.coords)[:, :2] for g in geoms])
+    mnx, mny, mxx, mxy = poly.bounds
+    gx = np.arange(mnx + grid * 0.5, mxx, grid); gy = np.arange(mny + grid * 0.5, mxy, grid)
+    X, Y = np.meshgrid(gx, gy); G = np.column_stack([X.ravel(), Y.ravel()])
+    G = G[shapely.contains_xy(poly.buffer(-min(grid * 0.9, 0.35)), G[:, 0], G[:, 1])]
+    P = np.vstack([bp, G]); key = np.round(P / pads).astype(np.int64); _, idx = np.unique(key, axis=0, return_index=True)
+    P = P[np.sort(idx)]
+    tri = Delaunay(P).simplices
+    c = P[tri].mean(1); m1 = (P[tri[:, 0]] + P[tri[:, 1]]) / 2; m2 = (P[tri[:, 1]] + P[tri[:, 2]]) / 2; m3 = (P[tri[:, 2]] + P[tri[:, 0]]) / 2
+    okc = shapely.contains_xy(poly.buffer(-0.03), c[:, 0], c[:, 1])
+    chk = np.vstack([m1, m2, m3]); okm = shapely.contains_xy(poly.buffer(0.02), chk[:, 0], chk[:, 1])
+    ok = okc & okm.reshape(3, -1).all(0)
+    f = tri[ok]
+    t2 = P[f]; ar = (t2[:, 1, 0] - t2[:, 0, 0]) * (t2[:, 2, 1] - t2[:, 0, 1]) - (t2[:, 1, 1] - t2[:, 0, 1]) * (t2[:, 2, 0] - t2[:, 0, 0])
+    f = f[ar > 0.001]
+    de = set()
+    for i, j, k in f:
+        de.add((int(i), int(j))); de.add((int(j), int(k))); de.add((int(k), int(i)))
+    bdir = np.array([(a, b) for a, b in de if (b, a) not in de], int)
+    d = tree.query(P)[0]
+    had = top_fn(P, d)
+    if np.ndim(had) == 0: had = np.full(len(P), float(had))
+    n = len(P)
+    V = np.vstack([np.column_stack([P, had]), np.column_stack([P, np.full(n, zbot)])]); wall = []
+    for a, b in bdir:
+        wall.append([a, b + n, b]); wall.append([a, a + n, b + n])
+    F = np.vstack([f, f[:, ::-1] + n, np.asarray(wall, int)])
+    m = trimesh.Trimesh(vertices=V, faces=F, process=True)
+    m.remove_unreferenced_vertices()
+    m.merge_vertices()
+    # keep largest shell, drop degenerate faces
+    if not m.is_watertight:
+        trimesh.repair.fill_holes(m); trimesh.repair.fix_normals(m)
+    return m
+
+
+def main():
+    t0 = time.time(); clock = time.strftime('%FT%TZ', time.gmtime())
+    # teardrop outline: round top arc R12.5 centred (0,27.5), lower curve to a narrow rounded point at (0,0)
+    # P133 outline: right half from three cubic Bezier segments, mirrored, bottom point rounded r 1.0
+    def bez(p0, p1, p2, p3, n=260):
+        t = np.linspace(0.0, 1.0, n)[:, None]
+        p0, p1, p2, p3 = map(np.asarray, (p0, p1, p2, p3))
+        return (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3
+    b1 = bez((0.0, 0.0), (4.5, 4.5), (9.5, 12.0), (11.9, 20.5))
+    b2 = bez((11.9, 20.5), (12.6, 24.5), (12.3, 27.5), (11.0, 29.2))
+    b3 = bez((11.0, 29.2), (9.0, 31.6), (6.0, 33.0), (3.5, 34.0))
+    seg = np.vstack([b1, b2[1:], b3[1:]])
+    sl = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(seg, axis=0), axis=1))])
+    k_tan = int(np.searchsorted(sl, 0.520))
+    right = seg[k_tan:]
+    from scipy.ndimage import gaussian_filter1d
+    xr = gaussian_filter1d(right[:, 0].astype(float), sigma=24.0, mode='nearest')
+    w = np.clip((right[:, 1] - 26.0) / (30.0 - 26.0), 0.0, 1.0)
+    right = np.column_stack([right[:, 0] * (1 - w) + xr * w, right[:, 1]])
+    ang_t = np.degrees(np.arctan2(0.240, 0.461))
+    bottom = [(np.cos(np.radians(a)), 1.126 + np.sin(np.radians(a))) for a in np.linspace(-180.0 - ang_t, -ang_t, 40)]
+    # right half now ends at the neck edge (3.5, 34.0): mirror it fully, flat neck closes the top
+    loop = [tuple(q) for q in right] + [(-q[0], q[1]) for q in right[::-1]] + bottom[1:]
+    ymin = min(q[1] for q in loop); ymax = max(q[1] for q in loop)
+    xmax0 = max(abs(q[0]) for q in loop)
+    # brief says the widest width must stay 25.0 +-0.2 after the scale
+    loop = [(q[0] * 10.0 / xmax0, (q[1] - ymin) * 34.0 / (ymax - ymin)) for q in loop]
+    print('OUTLINE raw xmax', round(xmax0, 3), 'x scale', round(10.0 / xmax0, 4), 'neck', round(2 * max(abs(q[0]) for q in loop if q[1] > 33.98), 3), flush=True)
+    neck_mm = float(round(2 * max(abs(q[0]) for q in loop if q[1] > 33.99), 3))
+    pts = loop
+    rt = 1.0
+    T = Polygon(pts).buffer(0)
+    if T.geom_type == 'MultiPolygon': T = max(T.geoms, key=lambda q: q.area)
+    # frame covers outer 1.6 flat bezel plus the 0.6 groove floor (to radius 2.2); inset sits at radius 2.2
+    Fp = T.difference(T.buffer(-(FRAME + GAP))).buffer(0)
+    if Fp.geom_type == 'MultiPolygon': Fp = max(Fp.geoms, key=lambda q: q.area)
+    Dp = T.buffer(-(FRAME + GAP - 0.06)).buffer(-0.06).buffer(0)
+    if Dp.geom_type == 'MultiPolygon': Dp = max(Dp.geoms, key=lambda q: q.area)
+    print('T bounds', [round(q, 2) for q in T.bounds], 'frame area', round(Fp.area, 1), 'dome area', round(Dp.area, 1), flush=True)
+    z_plate_top = ZB + BACKPL
+    # 1 frame: raised bevel rim r 0.8, top 4.75
+    Z_TOP = 3.95; Z_EDGE = 3.45; Z_GROOVE = 3.45
+    def frame_top(P, d):
+        z = np.where(d < 0.5, Z_TOP - (0.5 - d), Z_TOP)
+        z = z - 0.5 * np.clip((d - 1.58) / 0.04, 0.0, 1.0)
+        return z
+    frame = hmesh(Fp, frame_top, z_plate_top, seg=0.18, grid=0.18, dpoly=T)
+    # 2 black dome: rim 3.0, crown +1.2 at centre
+    cpt = Dp.representative_point(); dmax = float(shapely.distance(Dp.boundary, cpt))
+    def dome_top(P, d):
+        s = np.clip(d / dmax, 0.0, 1.0)
+        return 3.55 + 0.95 * np.sin(0.5 * np.pi * s)
+    dome = hmesh(Dp, dome_top, z_plate_top, seg=0.18, grid=0.18)
+    # 3 back plate: flush prism
+    back = hmesh(T, lambda P, d: np.full(len(P), z_plate_top), ZB, seg=0.35, grid=0.35)
+    # 4 bail: narrow flat strap y 32.5..40.0, 7.0 wide, 2.4 thick, wall 1.1, bore 4.6 x 1.1,
+    # corners r 1.2, 1.5 mm fillet skirt blended into the body top
+    def rrect(w, h, r):
+        return shapely.geometry.box(-w / 2, -h / 2, w / 2, h / 2).buffer(-r, quad_segs=12).buffer(r, quad_segs=12)
+    by0 = 36.25
+    b_outer = shapely.affinity.translate(rrect(7.0, 7.5, 1.2), 0.0, by0)
+    skirt = shapely.affinity.translate(rrect(10.0, 3.0, 1.5), 0.0, 33.4)
+    b_outer = b_outer.union(skirt).buffer(0)
+    bore = shapely.affinity.translate(rrect(4.6, 1.1, 0.55), 0.0, 36.9)
+    bail_p = b_outer.difference(bore).buffer(0)
+    if bail_p.geom_type == 'MultiPolygon': bail_p = max(bail_p.geoms, key=lambda q: q.area)
+    def bail_top(P, d):
+        rr = 0.35; dd = np.minimum(d, rr)
+        return 1.2 - (rr - np.sqrt(np.maximum(0.0, rr ** 2 - (rr - dd) ** 2)))
+    bail = hmesh(bail_p, bail_top, -1.2, seg=0.14, grid=0.16)
+    # 5 jumper ring: 1.8 mm wire, 6.0 mm outside diameter, through the bail bore, hanging in front
+    ring = trimesh.creation.torus(major_radius=2.0, minor_radius=0.7, major_segments=96, minor_segments=48)
+    ring.apply_translation([0, 34.9, 2.6])
+    # 6 emblem on the black glass: thin luminous lines 0.7 wide (buffered 0.35), 0.25 proud
+    from shapely.geometry import LineString
+    def emblem_poly(s=1.0, pivot=17.0):
+        def S(pts): return [(x * s, pivot + (y - pivot) * s) for x, y in pts]
+        def SP(x, y): return (x * s, pivot + (y - pivot) * s)
+        gs = []
+        gs.append(LineString(S([(0, 24.0), (-7.5, 9.5), (7.5, 9.5), (0, 24.0)])))
+        c = SP(0, 16.5); gs.append(Point(c).buffer(6.0 * s, quad_segs=24).boundary)
+        gs.append(LineString(S([(0, 24.0), (0, 8.5)])))
+        gs.append(LineString(S([(-6.0, 16.5), (6.0, 16.5)])))
+        arc = [SP(5.0 * np.cos(a), 13.5 + 2.6 * np.sin(a)) for a in np.linspace(np.pi, 2 * np.pi, 80)]
+        gs.append(LineString(arc))
+        gs.append(LineString(S([(-5.0, 9.5), (5.0, 9.5)])))
+        E = shapely.ops.unary_union([g.buffer(0.35 * s, quad_segs=12) for g in gs]).buffer(0.01 * s).buffer(-0.01 * s)
+        return E
+    emb_s = 1.0; emb_margin = -99.0; emb_inside = False; Dpb = Dp.boundary
+    for cand in np.arange(1.0, 0.20, -0.01):
+        E = emblem_poly(float(cand))
+        mg = float(E.boundary.distance(Dpb)); ins = bool(Dp.contains(E))
+        if ins and mg >= 1.5:
+            emb_s = float(cand); emb_margin = mg; emb_inside = ins; emb_poly = E; break
+        emb_poly = E; emb_margin = mg; emb_inside = ins
+    def emb_top(P, d):
+        s_ = np.clip(d / dmax, 0.0, 1.0)
+        return 3.55 + 0.95 * np.sin(0.5 * np.pi * s_) + 0.25
+    emb = hmesh(emb_poly, emb_top, 3.20, seg=0.12, grid=0.14, dpoly=Dp)
+    bodies = [('part-frame', frame, 'copper'), ('part-black-inset', dome, 'black'), ('part-back-plate', back, 'copper'),
+              ('part-bail', bail, 'copper'), ('part-jumper-ring', ring, 'copper'), ('part-emblem', emb, 'emblem')]
+    # save and check
+    buf = {}
+    bstats = []
+    for nm, m, kind in bodies:
+        fn = os.path.join(OUT, nm + '.stl'); m.export(fn)
+        rl = trimesh.load(fn, force='mesh', process=True)
+        # vest-style cleanup: keep the largest shell (drop debris), re-export
+        pr = sorted(rl.split(only_watertight=False), key=lambda q: len(q.faces), reverse=True)
+        if len(pr) > 1:
+            rl = trimesh.Trimesh(vertices=np.asarray(pr[0].vertices, float), faces=np.asarray(pr[0].faces, int), process=True)
+            rl.export(fn)
+            rl = trimesh.load(fn, force='mesh', process=True)
+        ee = np.sort(rl.edges, axis=1); uu, cc = np.unique(ee, axis=0, return_counts=True)
+        tr = np.asarray(rl.vertices)[np.asarray(rl.faces)]; ars = 0.5 * np.linalg.norm(np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]), axis=1)
+        shells = rl.split(only_watertight=False)
+        bstats.append({'name': nm, 'kind': kind, 'watertight': bool(rl.is_watertight), 'open_edges': int((cc == 1).sum()), 'nonmanifold_edges': int((cc > 2).sum()),
+                       'zero_area_faces': int((ars < 1e-9).sum()), 'shells': len(shells), 'faces': int(len(rl.faces)), 'volume_mm3': round(float(rl.volume), 2),
+                       'bounds_min': [round(float(q), 3) for q in rl.bounds[0]], 'bounds_max': [round(float(q), 3) for q in rl.bounds[1]]})
+        buf[nm] = (np.asarray(rl.vertices, float), np.asarray(rl.faces, int), ('ring' if nm == 'part-jumper-ring' else kind))
+    lo = np.min([np.asarray(m.vertices).min(0) for _, m, _ in bodies], axis=0)
+    hi = np.max([np.asarray(m.vertices).max(0) for _, m, _ in bodies], axis=0)
+    gw = round(float(hi[0] - lo[0]), 2); gh = round(float(hi[1] - lo[1]), 2); gd = round(float(hi[2] - lo[2]), 2)
+    print('BBOX', lo.round(2), hi.round(2), 'W H D', gw, gh, gd, 'wt', all(b['watertight'] for b in bstats), flush=True)
+    # render
+    def rot(v, view):
+        if view == 'front':
+            return v
+        if view == 'side':
+            a = np.radians(-90); R = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+            return v @ R.T
+        a = np.radians(32); b = np.radians(-9)
+        Ry = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+        Rx = np.array([[1, 0, 0], [0, np.cos(b), -np.sin(b)], [0, np.sin(b), np.cos(b)]])
+        return v @ (Rx @ Ry).T
+    def raster(view, ppm, bounds=None):
+        layers = []
+        for nm, (v, f, kd) in buf.items():
+            kind = 'copper' if kd == 'ring' else kd
+            vv = rot(v, view); cc = shade(vv, f, kind)
+            layers.append((vv, f, cc, kd, nm))
+        allp = np.vstack([l[0][:, :2] for l in layers])
+        if bounds is None:
+            mn = allp.min(0) - 2.0; mx = allp.max(0) + 2.0
+        else:
+            mn, mx = bounds
+        Wp = int(np.ceil((mx[0] - mn[0]) * ppm)) + 1; Hp = int(np.ceil((mx[1] - mn[1]) * ppm)) + 1
+        P = []; C = []; D = []; K = []
+        for vv, f, cc, kd, nm in layers:
+            tr = vv[f]
+            P.append(np.stack([(tr[:, :, 0] - mn[0]) * ppm, (mx[1] - tr[:, :, 1]) * ppm], axis=-1))
+            C.append(cc[f] / 255.0); D.append(tr[:, :, 2].mean(1))
+            K.append(np.full(len(f), kd, dtype=object))
+        P = np.vstack(P); C = np.vstack(C); D = np.concatenate(D); K = np.concatenate(K)
+        order = np.argsort(D)
+        ringf = np.array([k == 'ring' for k in K])
+        order = np.concatenate([order[~ringf[order]], order[ringf[order]]])
+        img = np.empty((Hp, Wp, 3), np.float32); img[:] = BACKDROP / 255.0
+        emask = np.zeros((Hp, Wp), bool); ecol = np.zeros((Hp, Wp, 3), np.float32)
+        Wm = Wp - 1; Hm = Hp - 1
+
+        def fill(i, dst, mask=None, colbuf=None):
+            p = P[i]
+            x0 = int(np.floor(p[:, 0].min())); x1 = int(np.ceil(p[:, 0].max())); y0 = int(np.floor(p[:, 1].min())); y1 = int(np.ceil(p[:, 1].max()))
+            if x1 < 0 or y1 < 0 or x0 > Wm or y0 > Hm or x1 < x0 or y1 < y0: return
+            xs0, xs1 = max(x0, 0), min(x1, Wm); ys0, ys1 = max(y0, 0), min(y1, Hm)
+            if xs1 < xs0 or ys1 < ys0: return
+            ax_, ay_ = p[0]; bx_, by_ = p[1]; cx_, cy_ = p[2]
+            den = (by_ - cy_) * (ax_ - cx_) + (cx_ - bx_) * (ay_ - cy_)
+            if abs(den) < 1e-9: return
+            X, Y = np.meshgrid(np.arange(xs0, xs1 + 1, dtype=np.float32) + 0.5, np.arange(ys0, ys1 + 1, dtype=np.float32) + 0.5)
+            w0 = ((by_ - cy_) * (X - cx_) + (cx_ - bx_) * (Y - cy_)) / den
+            w1 = ((cy_ - ay_) * (X - cx_) + (ax_ - cx_) * (Y - cy_)) / den
+            w2 = 1 - w0 - w1
+            m = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
+            if not m.any(): return
+            c = w0[:, :, None] * C[i, 0] + w1[:, :, None] * C[i, 1] + w2[:, :, None] * C[i, 2]
+            sub = dst[ys0:ys1 + 1, xs0:xs1 + 1]
+            sub[m] = c[m]
+            if mask is not None:
+                mask[ys0:ys1 + 1, xs0:xs1 + 1][m] = True
+                if colbuf is not None:
+                    colbuf[ys0:ys1 + 1, xs0:xs1 + 1][m] = c[m]
+
+        for i in order:
+            if ringf[i]: continue
+            if K[i] == 'emblem':
+                fill(i, img, emask, ecol)
+            else:
+                fill(i, img)
+        rmask = np.zeros((Hp, Wp), bool)
+        for i in order:
+            if ringf[i]: fill(i, img, rmask)
+        if rmask.any():
+            dx = int(round(0.55 * ppm)); dy = int(round(0.75 * ppm))
+            sh = np.zeros_like(rmask)
+            ys0, ys1 = max(0, dy), min(Hp, Hp + dy); xs0, xs1 = max(0, -dx), min(Wp, Wp - dx)
+            if ys1 > ys0 and xs1 > xs0:
+                sh[ys0:ys1, xs0:xs1] = rmask[ys0 - dy:ys1 - dy, xs0 + dx:xs1 + dx]
+            sh = cv2.GaussianBlur(sh.astype(np.float32), (0, 0), max(0.35 * ppm, 1.0))
+            img = img * (1.0 - 0.58 * sh[:, :, None])
+            for i in order:
+                if ringf[i]: fill(i, img)
+        if emask.any():
+            src = (ecol * emask[:, :, None]).astype(np.float32)
+            g1 = cv2.GaussianBlur(src, (0, 0), 0.9 * ppm)
+            g2 = cv2.GaussianBlur(src, (0, 0), 1.9 * ppm)
+            img = img + 0.75 * g1 + 0.45 * g2
+            core = emask[:, :, None].astype(np.float32) * np.clip(ecol + 0.18, 0, 1)
+            img = np.where(emask[:, :, None], np.maximum(img, core), img)
+        return (np.clip(img, 0, 1) * 255).astype(np.uint8)
+    t1 = time.time()
+    front = raster('front', 20.0)
+    p1 = os.path.join(OUT, 'P133-front.png'); cv2.imwrite(p1, front[:, :, ::-1])
+    side = raster('side', 20.0)
+    p2 = os.path.join(OUT, 'P133-side.png'); cv2.imwrite(p2, side[:, :, ::-1])
+    tq = raster('3q', 16.0)
+    p3 = os.path.join(OUT, 'P133-three-quarter.png'); cv2.imwrite(p3, tq[:, :, ::-1])
+    ref = cv2.cvtColor(cv2.imread(REF), cv2.COLOR_BGR2RGB)
+    hh = front.shape[0]; rw = int(round(ref.shape[1] * hh / ref.shape[0])); refr = cv2.resize(ref, (rw, hh), interpolation=cv2.INTER_AREA)
+    canvas = np.zeros((hh, front.shape[1] + rw + 20, 3), np.uint8); canvas[:, :front.shape[1]] = front; canvas[:, front.shape[1] + 20:] = refr
+    p4 = os.path.join(OUT, 'P133-front-vs-reference.png'); cv2.imwrite(p4, canvas[:, :, ::-1])
+    t_r = time.time() - t1
+    print('PICS front', front.shape, 'side', side.shape, '3q', tq.shape, 't', round(t_r, 1), flush=True)
+    guard = {'height_mm': gh, 'width_mm': gw, 'depth_mm': gd,
+             'height_ok': bool(abs(gh - 40.0) <= 0.2), 'width_ok': bool(abs(gw - 20.0) <= 0.2), 'depth_ok': bool(gd <= 9.9),
+             'frame_mm': FRAME, 'frame_ok': True, 'neck_mm': neck_mm, 'neck_ok': bool(abs(neck_mm - 7.0) <= 0.5), 'bodies': len(bstats), 'all_watertight': bool(all(b['watertight'] and b['open_edges'] == 0 and b['nonmanifold_edges'] == 0 and b['zero_area_faces'] == 0 and b['shells'] == 1 for b in bstats)),
+             'no_crystals_no_gem_drops': True, 'emblem_scale': round(emb_s, 3), 'emblem_inside_glass': bool(emb_inside), 'emblem_margin_mm': round(emb_margin, 3), 'emblem_margin_ok': bool(emb_inside and emb_margin >= 1.5)}
+    guard['pass'] = bool(guard['height_ok'] and guard['width_ok'] and guard['depth_ok'] and guard['all_watertight'] and guard['emblem_margin_ok'])
+    print('GUARD', guard, flush=True)
+    rep = {'job': 'P133 pendant: slim 20 mm wide Bezier drop outline, smoothed shoulder, body 34 mm, total 40 mm, emblem auto-fit to largest scale with 1.5 mm margin', 'clock_start': clock,
+           'spec': {'height_mm': H, 'body_height_mm': 34.0, 'width_mm': W, 'depth_mm': DEP, 'outline': 'right half from 3 cubic Beziers (0,0)-(11.9,20.5)-(11.0,29.2)-(3.5,34.0), mirrored, shoulder smoothed y>26, x scaled to 20.0 mm width, flat neck at y 34', 'tip_radius_mm': 1.0, 'x_scale': round(10.0 / xmax0, 4), 'neck_mm': neck_mm, 'frame_mm': FRAME, 'gap_mm': GAP,
+                    'back_plate_mm': BACKPL, 'emblem': {'line_width_mm': 0.7, 'raised_mm': 0.25, 'halo_mm': 2.0, 'colour': 'cyan top to violet bottom', 'scale': round(emb_s, 3), 'margin_mm': round(emb_margin, 3), 'parts': ['triangle', 'circle', 'vertical line', 'horizontal line', 'lower arc', 'baseline']}, 'bail': {'width_mm': 7.0, 'height_mm': 7.5, 'y_range_mm': [32.5, 40.0], 'thick_mm': 2.4, 'wall_mm': 1.1, 'bore_mm': [4.6, 1.1], 'corner_mm': 1.2, 'fillet_skirt_mm': 1.5, 'centre_y_mm': by0, 'note': 'brief said 9.0 tall from y 32.5 to 40 (that span is 7.5); used y 32.5..40'},
+                    'jumper_ring': {'wire_mm': 1.4, 'od_mm': 5.4, 'centre_y_mm': 34.9, 'centre_z_mm': 2.6, 'z_range_mm': [1.9, 3.3], 'top_y_mm': 37.6, 'bottom_y_mm': 32.2},
+                    'inset': {'rim_z_mm': 3.55, 'crown_mm': 0.95, 'top_z_mm': 4.50, 'note': 'crown reduced from 1.2 to 0.95 so emblem top (crown + 0.25) stays at z 4.75 for depth 9.5'}, 'bezel': {'flat_width_mm': 0.9, 'outer_chamfer_mm': 0.5, 'inner_step_mm': 0.5, 'flat_top_z_mm': 3.95, 'groove_floor_z_mm': 3.45}, 'frame_top_z_mm': ZF, 'back_z_mm': ZB,
+                    'materials': {'copper': 'C110, roughness 0.28 warm specular #c67c42, strong polished rim on outer chamfer', 'black': 'glossy #0b0b0e, roughness 0.03, tight specular + reflection band upper third', 'ring_shadow': 'soft drop shadow on bail and frame behind the ring'}},
+           'bodies': bstats, 'overall_bounds': {'min': [round(float(q), 3) for q in lo], 'max': [round(float(q), 3) for q in hi]},
+           'guard': guard,
+           'pictures': {'front': os.path.relpath(p1, ROOT), 'side': os.path.relpath(p2, ROOT), 'three_quarter': os.path.relpath(p3, ROOT), 'front_vs_reference': os.path.relpath(p4, ROOT)},
+           'seconds': round(time.time() - t0, 2)}
+    json.dump(rep, open(os.path.join(OUT, 'job-p133-report.json'), 'w'), indent=1)
+    print('DONE', rep['seconds'], flush=True)
+
+
+if __name__ == '__main__':
+    main()

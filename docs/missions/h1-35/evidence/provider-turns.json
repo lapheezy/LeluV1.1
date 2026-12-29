@@ -1,0 +1,101 @@
+{
+  "mission": "H1.35",
+  "observedAt": "2026-12-09",
+  "environment": "local Vite dev server on port 3010, Cloud browser at 1024x768, same origin broker /api/model",
+  "status": {
+    "method": "GET /api/model/status",
+    "openrouter": { "state": "COMPLETION_VERIFIED", "httpStatus": 200, "lastSuccessAt": 1796853583900 },
+    "groq": { "state": "CONFIGURED" },
+    "otherProviders": "UNCONFIGURED"
+  },
+  "probes": [
+    {
+      "call": "AIService.chat",
+      "prompt": "Reply with exactly one word: pong",
+      "provider": "OpenRouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "latencyMs": 10035,
+      "reply": "pong",
+      "tokens": 7203,
+      "note": "A real provider completion through the same path a chat turn uses."
+    },
+    {
+      "call": "AIService.reason",
+      "prompt": "The person wrote: \"Make the capelet more dramatic.\" Turn it into JSON.",
+      "provider": "OpenRouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "latencyMs": 10026,
+      "reply": "The user wants me to turn their request ... {\\\"kind\\\":\\\"revise\\\",\\\"quantityId\\\":\\\"q2-capelet-depth\\\",...}",
+      "note": "The free model writes its reasoning before the object. The parser now takes the LAST complete JSON object that names an intent."
+    }
+  ],
+  "designTurns": [
+    {
+      "project": "Fashion (browser store)",
+      "request": "Make the capelet more dramatic.",
+      "provider": "lelu-direct",
+      "model": "tools",
+      "latencyMs": 95130,
+      "modelCalls": 0,
+      "cause": "The first prompt travelled through the conversational router, which compiled the design vocabulary (draw, configuration) into a local tool plan instead of asking a model. Fixed by calling the provider resolver directly (AIService.reason).",
+      "designAction": "revise, capelet fall 290 -> 450 mm, 3 drawings, recorded as read from the request's own words"
+    },
+    {
+      "project": "Fashion (browser store)",
+      "request": "Make the capelet more dramatic.",
+      "provider": "OpenRouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "latencyMs": 15236,
+      "accepted": false,
+      "cause": "The reply's object did not pass validation (prose before the object; no part alias support yet).",
+      "designAction": "revise from the workshop's reading, capelet fall 290 -> 450 mm"
+    },
+    {
+      "project": "Fashion (browser store)",
+      "request": "Make the capelet more dramatic.",
+      "provider": "Groq",
+      "model": "openai/gpt-oss (reasoning)",
+      "latencyMs": 4979,
+      "accepted": false,
+      "cause": "The reply was cut at maxTokens 160 while the model reasoned before the first brace. Raised to 500.",
+      "designAction": "revise from the workshop's reading"
+    },
+    {
+      "project": "Fashion (browser store)",
+      "request": "Make the capelet more dramatic.",
+      "provider": "offline",
+      "model": "offline",
+      "latencyMs": 16845,
+      "accepted": false,
+      "cause": "Provider timeout; one retry also got no answer.",
+      "designAction": "revise from the workshop's reading"
+    },
+    {
+      "project": "Jewelry (browser store)",
+      "request": "Give this pendant a more sculptural appearance.",
+      "provider": "offline",
+      "model": "offline",
+      "latencyMs": 12757,
+      "accepted": false,
+      "cause": "Provider timeout.",
+      "designAction": "revise, bezel binds 4 -> 6, drawings recorded"
+    },
+    {
+      "project": "Jewelry (browser store)",
+      "request": "Try oxidized copper instead.",
+      "provider": "offline",
+      "model": "offline",
+      "accepted": false,
+      "cause": "Provider timeout.",
+      "designAction": "variant oxidised, 5 drawings, geometry unchanged and said so"
+    }
+  ],
+  "universeChat": {
+    "route": "Command Palette -> Open chat with the Projects window open",
+    "composer": "mounted, enabled, placeholder 'Message LÉLU…'",
+    "preFixMeasurement": "H1.34: 0 textarea and 0 contenteditable after the same command, because the Universe dropped its own composer whenever any module was expanded.",
+    "messageSent": true,
+    "replyCaptured": false,
+    "note": "The browser became unavailable before the reply to that message was read from MultiChatStore. No reply is claimed."
+  }
+}

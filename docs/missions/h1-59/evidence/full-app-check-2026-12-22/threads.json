@@ -1,0 +1,253 @@
+{
+  "errors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "chats": [
+    {
+      "draft": "ALPHA-ONE-7731",
+      "disabled": false
+    },
+    {
+      "mark": "ALPHA-ONE-7731",
+      "sendWallMs": 6689,
+      "ownMarkVisible": true,
+      "otherMarksVisible": [],
+      "cards": [
+        "ALPHA-ONE-7731 I'm in offline mode right",
+        "New chat No messages yet now",
+        "Engineering I found something: Capabilit",
+        "New Chat",
+        "ALPHA-ONE-7731I'm in offline mode right ",
+        "EngineeringI found something: Capability",
+        "New chatNo messages yetnow"
+      ]
+    },
+    {
+      "draft": "BRAVO-TWO-8842",
+      "disabled": false
+    },
+    {
+      "mark": "BRAVO-TWO-8842",
+      "sendWallMs": 6284,
+      "ownMarkVisible": false,
+      "otherMarksVisible": [
+        "ALPHA-ONE-7731"
+      ],
+      "cards": [
+        "ALPHA-ONE-7731 I'm in offline mode right",
+        "New chat No messages yet now",
+        "Engineering I found something: Capabilit",
+        "New Chat",
+        "ALPHA-ONE-7731I'm in offline mode right ",
+        "EngineeringI found something: Capability",
+        "New chatNo messages yetnow"
+      ]
+    },
+    {
+      "draft": "CHARLIE-THREE-9953",
+      "disabled": false
+    },
+    {
+      "mark": "CHARLIE-THREE-9953",
+      "sendWallMs": 6299,
+      "ownMarkVisible": false,
+      "otherMarksVisible": [
+        "ALPHA-ONE-7731"
+      ],
+      "cards": [
+        "ALPHA-ONE-7731 I'm in offline mode right",
+        "New chat No messages yet now",
+        "Engineering I found something: Capabilit",
+        "New Chat",
+        "ALPHA-ONE-7731I'm in offline mode right ",
+        "EngineeringI found something: Capability",
+        "New chatNo messages yetnow"
+      ]
+    }
+  ],
+  "switches": [
+    {
+      "pass": 0,
+      "entry": 0,
+      "label": "ALPHA-ONE-7731 I'm in offline ",
+      "ms": 413,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 0,
+      "entry": 1,
+      "label": "New chat No messages yet now",
+      "ms": 364,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 0,
+      "entry": 2,
+      "label": "Engineering I found something:",
+      "ms": 373,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 0,
+      "entry": 3,
+      "label": "New Chat",
+      "ms": 369,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 0,
+      "entry": 4,
+      "label": "ALPHA-ONE-7731I'm in offline m",
+      "ms": 367,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 0,
+      "entry": 5,
+      "label": "EngineeringI found something: ",
+      "ms": 366,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 0,
+      "entry": 6,
+      "label": "New chatNo messages yetnow",
+      "ms": 365,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 1,
+      "entry": 0,
+      "label": "ALPHA-ONE-7731 I'm in offline ",
+      "ms": 368,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 1,
+      "entry": 1,
+      "label": "New chat No messages yet now",
+      "ms": 381,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 1,
+      "entry": 2,
+      "label": "Engineering I found something:",
+      "ms": 378,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 1,
+      "entry": 3,
+      "label": "New Chat",
+      "ms": 370,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 1,
+      "entry": 4,
+      "label": "ALPHA-ONE-7731I'm in offline m",
+      "ms": 360,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 1,
+      "entry": 5,
+      "label": "EngineeringI found something: ",
+      "ms": 362,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    },
+    {
+      "pass": 1,
+      "entry": 6,
+      "label": "New chatNo messages yetnow",
+      "ms": 366,
+      "marksShown": [
+        "ALPHA-ONE-7731",
+        "BRAVO-TWO-8842",
+        "CHARLIE-THREE-9953"
+      ]
+    }
+  ],
+  "projects": {
+    "text": "Input Cognition Memory Tool Provider Result Response Local (on-d… OpenRouter Groq Cerebras Mistral Fireworks Anthropic Gemini Input Cognition Memory Tool Provider Result Response Input Cognition Memory Tool Provider Result Response ⌘K Command Palette ‹ ◈ projects ▦ ⓘ ✕ Projects · organize creative work ◈ Neural PROJECTS · 2 ＋ Create project Jewelry Copper-woven and copper-wrapped pieces: forms bui",
+    "createButton": 1,
+    "created": [
+      {
+        "name": "WORKSPACE-RED-11",
+        "visible": true
+      },
+      {
+        "name": "WORKSPACE-BLUE-22",
+        "visible": true
+      }
+    ],
+    "afterText": "Input Cognition Memory Tool Provider Result Response Local (on-d… OpenRouter Groq Cerebras Mistral Fireworks Anthropic Gemini Input Cognition Memory Tool Provider Result Response Input Cognition Memory Tool Provider Result Response ⌘K Command Palette ‹ ◈ projects ▦ ⓘ ✕ Projects · organize creative work ◈ Neural PROJECTS · 4 ＋ Create project WORKSPACE-BLUE-22 0 item(s) · 0 agent(s) · active WORKSPACE-RED-11 0 item(s) · 0 agent(s) · active Jewelry Copper-woven and copper-wrapped pieces: forms buil"
+  },
+  "actions": {
+    "engineerStatus": 503,
+    "modelProviders": {
+      "anthropic": false,
+      "groq": false,
+      "openrouter": false,
+      "cerebras": false,
+      "mistral": false,
+      "fireworks": false,
+      "gemini": false,
+      "githubModels": false
+    }
+  }
+}

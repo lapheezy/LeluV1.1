@@ -1,0 +1,47 @@
+{
+  "id": "h1-38-lelu-reproduction",
+  "title": "Have LÉLU redo the H1.38 analysis with her own provider, and keep the run on record",
+  "why": "The first H1.38 pass was drafted through helper passes, which broke the rule that LÉLU owns the analysis. This playbook hands the reference brief to her own configured chat provider and has her write both products herself, stage by stage, with the four basis labels. Her output is saved verbatim and never merged into the generated packages: where her numbers and the packages disagree, the disagreement is the finding. The runner walks a ladder of credentials and models, because Groq's daily ceiling stopped the first attempt after stage 1 and OpenRouter's free tier stopped the second after stage 7. The frames are rebuilt from the run log with sharp; they are not browser captures, and each one says so.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Give the image a font before it renders anything",
+      "kind": "note",
+      "why": "The runner streams a live page and writes stage files; that part needs no font. The frames do: librsvg cannot find a font without a fontconfig file and a TTF. Put DejaVu Sans Mono in tmp/fonts/, write tmp/fonts.conf naming that directory and a cache directory, and pass FONTCONFIG_FILE as an absolute path to every render step. Without it the text renders as empty boxes, which is a silent failure that looks like a design fault."
+    },
+    {
+      "id": "run",
+      "title": "Run her nine stages",
+      "kind": "tsx",
+      "script": "scripts/h1-38/lelu-reproduce.mts",
+      "why": "Reads the credential through the project's own contract (src/core/model/ProviderCredentials.ts) and never prints it. Writes one markdown file per stage into docs/missions/h1-38/lelu/, one JSON line per stage into evidence/run/run-log.jsonl, and rewrites evidence/run/live.html after each streamed chunk so the work can be photographed while it happens. Accepts `--only id,id` to re-run named stages after a failure, which is how the two empty-answer stages were recovered without redoing the other seven."
+    },
+    {
+      "id": "merge",
+      "title": "Put the nine stages back into one document",
+      "kind": "tsx",
+      "script": "scripts/h1-38/merge-reproduction.mts",
+      "why": "The run writes one file per stage so a failure cannot cost the others; this puts them in document order with a header that states how many stages are present and how many words are in them. Nothing is edited. Run it after any `--only` re-run, or the combined document will be missing the stages that were recovered."
+    },
+    {
+      "id": "frames",
+      "title": "Render the run record and the drawing sheets to PNG",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-run-shots.mts",
+      "why": "Builds one frame per chosen stage from run-log.jsonl and the saved stage text, then rasterises the six drawing sheets. No browser can start in this image (the Playwright shell needs libglib-2.0 and there is no root; the cloud browser refuses file:// and 127.0.0.1), so the frames are rebuilt from the record and their footer says exactly that. Do not present them as browser screenshots."
+    },
+    {
+      "id": "verify",
+      "title": "Read her output against the packages, and label what you find",
+      "kind": "note",
+      "why": "The point of a reproduction is disagreement. Check every row she marks observed: P27 of the pendant table gives three sensor pads and calls it observed while its own text admits one pad is visible, which is a proposal wearing an observation's label. Then check the drawings against their own numbers: the pendant elevation draws a circle for a teardrop whose P02 states a 1.3:1 aspect. Write the findings into docs/missions/h1-38/VERIFICATION.md, and keep her text unedited."
+    },
+    {
+      "id": "gate",
+      "title": "Run the focused checks before you commit",
+      "kind": "note",
+      "why": "The reproduction scripts are outside the app's tsconfig, so `npx tsc -b --force` does not cover them: their check is that they ran and the counts in run-log.jsonl match the files on disk. Then run tests/h1-38-specification.test.ts, because this work must not disturb the packages it sits beside, and write the journal entry with the script names so the procedure is repeatable."
+    }
+  ]
+}

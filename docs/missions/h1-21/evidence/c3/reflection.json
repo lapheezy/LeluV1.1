@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-06T00:49:19.448Z",
+ "parsed": {
+  "lesson": "I learned that the durability flag was being incorrectly tied to `this.lastPersist.ok`, which is false before any write, causing the journal to report non‑durable even when the provider is durable. The pre‑write durability assertion exposed this regression clearly. I also discovered that adding a getter without a backing field or proper placement corrupts the class definition, leading to broken builds.",
+  "worked": "The pre‑write durability test (step 1) successfully failed with the old expression and passed with the current one, confirming the root cause of the regression.",
+  "failed": "The attempt to add a `writeAttempted` getter (step 2) was abandoned because it introduced a syntax error – the getter lacked a backing field and was inserted in the wrong location. All subsequent steps (3‑6) remain pending.",
+  "doNext": "Implement a proper private backing field for `writeAttempted`, update the write logic to set it, expose the flag to the test suite, add a post‑write durability assertion, and ensure the singleton is correctly reset between tests. After that, re‑run the full suite to verify both durability and write‑attempt tracking.",
+  "confidence": "medium"
+ },
+ "allGreen": false,
+ "entryId": "5222e720-e1ef-4ced-bbe9-f807b9dcbdc3",
+ "journalDurability": {
+  "providerId": "runtime-file",
+  "mediated": true,
+  "durable": true,
+  "lastWrite": {
+   "ok": true,
+   "at": 1796518159446,
+   "detail": "The provider accepted the write (runtime-file)."
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-06T00:49:19.445Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "openai/gpt-oss-120b",
+   "ok": true,
+   "durationMs": 1313,
+   "chars": 1176,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

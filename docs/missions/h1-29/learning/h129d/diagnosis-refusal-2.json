@@ -1,0 +1,163 @@
+{
+ "at": "2026-12-08T13:11:41.086Z",
+ "revision": 2,
+ "refusal": "malformed: The replacement reproduces the anchored lines unchanged, so it changes nothing.",
+ "ok": false,
+ "error": "the reply contained no JSON object: {\n  \"cause\": \"The replacement function does not correctly count the number of opening and closing braces in the input string.\",\n  \"evidence\": [\"malformed: The replacement reproduces the anchored lines unchanged, so it changes nothing.\"],\n  \"decision\": \"retry\",\n  \"revisedObjective\": \"In src/core/self",
+ "refusals": [
+  "the reply contained no JSON object: {\n  \"cause\": \"The replacement function does not correctly count the number of opening and closing braces in the input string.\",\n  \"evidence\": [\"malformed: The replacement reproduces the anchored lines unchanged, so it changes nothing.\"],\n  \"decision\": \"retry\",\n  \"revisedObjective\": \"In src/core/self"
+ ],
+ "result": null,
+ "grounding": {
+  "grounded": false,
+  "matched": ""
+ },
+ "router": [
+  {
+   "at": "2026-12-08T13:09:35.202Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 10838,
+   "chars": 367,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:09:44.314Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 9110,
+   "chars": 189,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:09:48.083Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 3761,
+   "chars": 189,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:10:19.524Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 31440,
+   "chars": 1736,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:10:28.005Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 8478,
+   "chars": 419,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:10:37.112Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 9106,
+   "chars": 414,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:10:48.106Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 10991,
+   "chars": 189,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:10:52.675Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 4568,
+   "chars": 189,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:11:24.250Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 31572,
+   "chars": 1931,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:11:32.453Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 8200,
+   "chars": 468,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  },
+  {
+   "at": "2026-12-08T13:11:41.086Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 8633,
+   "chars": 468,
+   "finishReason": "stop",
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

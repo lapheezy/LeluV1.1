@@ -26,22 +26,27 @@
 
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
+import { createSocietyApi, installSociety, stopSociety } from "./plugins/societyHost.ts";
 import { createVoiceApi } from "./plugins/voiceApi.ts";
 import { getPersistentPiper, shutdownPersistentPipers } from "./plugins/persistentPiper.ts";
 import { createLivekitApi } from "./plugins/livekitApi.ts";
 import { createVoxApi } from "./plugins/voxApi.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
+import { createProductWorkflowApi } from "./plugins/productWorkflowApi.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
 import path from "node:path";
 import { loadEnvFilesIntoProcess } from "./plugins/loadEnvFiles.ts";
+import { installRuntimePersistence } from "./plugins/runtimePersistence.ts";
+import { installAutonomousExecution } from "./plugins/autonomyExecutionBoot.ts";
 import {
   applyBridgeToGlobals,
   bridgeScriptBody,
 } from "./plugins/runtimeKeyBridge.ts";
 import { createNodeEngineerAdapter } from "./plugins/nodeAdapters.ts";
 import { createEngineerApi } from "./plugins/engineerApi.ts";
+import { createSelfEngineeringApi } from "./plugins/selfEngineeringApi.ts";
 import { createEnvApi } from "./plugins/envApi.ts";
 import { createAisBridge } from "./plugins/aisBridgePlugin.ts";
 import { createInstagramApi } from "./plugins/instagramApi.ts";
@@ -49,15 +54,18 @@ import { createRssApi } from "./plugins/rssApi.ts";
 import { createQuad9Api } from "./plugins/quad9Plugin.ts";
 import { createNekoApi } from "./plugins/nekoApi.ts";
 import { createGithubApi } from "./plugins/githubApi.ts";
+import { createLabApi } from "./plugins/labApi.ts";
 import { createModelApi } from "./plugins/modelApi.ts";
 import { createExecutionEvidenceApi } from "./plugins/executionEvidenceApi.ts";
 import { createAcquisitionApi } from "./plugins/acquisitionApi.ts";
 import { createMeshyForgeApi } from "./plugins/meshyForgeApi.ts";
+import { createProductPipelineApi } from "./plugins/productPipelineApi.ts";
 import { createAsreApi } from "./plugins/asreApi.ts";
 import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createAccessGate } from "./plugins/accessGate.ts";
 import { createIntegrationApi } from "./plugins/integrationApi.ts";
 import { createBrowseApi } from "./plugins/browseApi.ts";
+import { createYouTubeApi } from "./plugins/youtubeApi.ts";
 import { createSpendApi } from "./plugins/spendPolicy.ts";
 import { createResourceApi } from "./plugins/resourceApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
@@ -99,6 +107,26 @@ if (envSummary.filesLoaded.length > 0) {
       Object.entries(envSummary.keys)
         .map(([k, v]) => `${k}=${v ? "SET" : "absent"}`)
         .join(" | "),
+  );
+}
+
+// Give LÉLU's internal runtime a durable local authority when the operator
+// asked for one (LELU_RUNTIME_STORE). With the variable unset nothing changes:
+// the registry keeps its default local provider and this log says so.
+const runtimePersistence = installRuntimePersistence();
+console.log(`[LÉLU runtime] internal autonomy persistence: ${runtimePersistence.reason}`);
+
+// Internal autonomy may act only inside what the operator declared, and never
+// on its own at boot: this issues the process lease (or says why it cannot)
+// and starts nothing. A lease that outlives its declared scope is refused at
+// the moment of every act, not only here.
+const autonomousExecution = await installAutonomousExecution();
+console.log(
+  `[LÉLU runtime] governed autonomous execution: ${autonomousExecution.enabled ? autonomousExecution.leaseReason : autonomousExecution.reason}`,
+);
+if (autonomousExecution.auditChecked) {
+  console.log(
+    `[LÉLU runtime] execution audit: ${autonomousExecution.audit.entries} entr(ies), chain ${autonomousExecution.audit.chainOk ? "intact" : "BROKEN"}.`,
   );
 }
 
@@ -187,6 +215,15 @@ const MIME: Record<string, string> = {
 
 function serveStatic(req: IncomingMessage, res: ServerResponse): void {
   const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  // An API path nothing answered is an error, not a page. The fallback below
+  // sent the app shell with 200, so a caller read HTML as a successful reply.
+  if (urlPath === "/api" || urlPath.startsWith("/api/")) {
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(JSON.stringify({ ok: false, error: `No API route answers ${req.method ?? "GET"} ${urlPath}.` }));
+    return;
+  }
   const requested = urlPath === "/" ? "/index.html" : urlPath;
 
   let filePath = path.join(DIST_DIR, requested);
@@ -456,9 +493,32 @@ const rssApi = createRssApi((key) => process.env[key]);
 const quad9Api = createQuad9Api((key) => process.env[key]);
 const nekoApi = createNekoApi((key) => process.env[key]);
 
+// Public HTTPS link of the detached live stack (scripts/live-voice-stack.sh writes it).
+middlewares.use("/api/public-link", (_req, res) => {
+  const linkFile = process.env.PUBLIC_LINK_FILE || "/tmp/lelu-live-voice/public-url.txt";
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const url = readFileSync(linkFile, "utf8").trim().split(/\s+/)[0];
+    if (!/^https:\/\//.test(url)) throw new Error("no public link recorded yet");
+    res.statusCode = 200;
+    res.end(JSON.stringify({ ok: true, url, updatedAt: statSync(linkFile).mtime.toISOString() }));
+  } catch (error) {
+    res.statusCode = 503;
+    res.end(JSON.stringify({ ok: false, error: error instanceof Error ? error.message : String(error) }));
+  }
+});
+
 createEngineerApi(createNodeEngineerAdapter("node-server")).attach(middlewares);
+// H1.4: LÉLU's own internal engineering workflow (receive → inspect → reason →
+// propose → verify in an isolated copy → request owner approval). It never
+// applies or approves a change; authorization is the same chain the engineering
+// runtime uses, plus the explicitly enabled loopback development identity.
+createSelfEngineeringApi({ adapter: createNodeEngineerAdapter("node-server") }).attach(middlewares);
 createSelfViewApi().attach(middlewares);
 createSelfJournalApi().attach(middlewares);
+// The agent society: every registered agent, kept going by this process.
+createSocietyApi().attach(middlewares);
 // Intelligence integrations: real service probes, real OPA decisions and
 // real security scans. Mounted HERE as well as in Vite dev, so the deployed
 // runtime is not a lesser version of the development one.
@@ -476,6 +536,8 @@ middlewares.use(
 );
 // Studio: the software-studio routes, same mount point as every other API.
 createStudioApi().attach(middlewares);
+// Product workflow file bridge: the same artefacts/ file access as Vite dev.
+createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(middlewares as never);
 createEnvApi((key) => process.env[key], "node-server", {
   aisStatus: () => aisBridge.getStatus(),
 }).attach(middlewares);
@@ -485,10 +547,14 @@ rssApi.attach(middlewares);
 quad9Api.attach(middlewares);
 nekoApi.attach(middlewares);
 createGithubApi().attach(middlewares);
+// The self-development laboratory — the same middleware the Vite dev server
+// mounts, so the engineering environment is not a dev-only capability.
+createLabApi({ root: process.cwd() }).attach(middlewares);
 // Page reader and knowledge relay — the same implementations Vite dev mounts.
 // Both require a Supabase-verified signed-in user (plugins/requestGuard.ts);
 // the reader fetches through plugins/safeFetch.ts (SSRF containment).
 createBrowseApi().attach(middlewares);
+createYouTubeApi().attach(middlewares);
 // Global spending policy: status + the user's own consent (plugins/spendPolicy.ts).
 createSpendApi().attach(middlewares);
 createResourceApi().attach(middlewares);
@@ -518,6 +584,10 @@ createAcquisitionApi({
 // LÉLU 3D Forge — the only holder of the Meshy credential (see meshyForgeApi.ts).
 const forgeApi = createMeshyForgeApi((key) => process.env[key]);
 forgeApi.attach(middlewares);
+// Product pipeline: references → capability-chosen backend → geometry →
+// validation → export → reimport → preview → final. Answers at once; the work
+// continues in the background so no request waits on a model.
+createProductPipelineApi((key: string) => process.env[key], { projectRoot: process.cwd() }).attach(middlewares);
 // ASRE files its finished geometry in the same Forge ledger (job kind "asre").
 createAsreApi((key) => process.env[key], { forgeStore: forgeApi.forge.store }).attach(middlewares);
 // Character Foundry: reference intelligence, immutable versions and Cycles renders — local only.
@@ -536,7 +606,68 @@ middlewares.use("/api/ai", (req, res) => {
   })();
 });
 
-const accessGate = createAccessGate((key) => process.env[key]);
+// Neko new-session routes: the current public tunnel link, the live JPEG frame, and
+// the UI event log. All three are open and read/write only to this machine's session files.
+const NEKO_SESSION_DIR = process.env.NEKO_SESSION_DIR || "/tmp/neko-session";
+const NEKO_LINK_FILE = path.join(NEKO_SESSION_DIR, "public-link.txt");
+const NEKO_FRAME_FILE = path.join(NEKO_SESSION_DIR, "frame.jpg");
+const uiLog: { at: number; event: string; detail?: unknown }[] = [];
+function handleNekoSessionRoutes(req: IncomingMessage, res: ServerResponse): boolean {
+  const pathname = (req.url ?? "").split("?")[0];
+  if (pathname === "/api/public-link" && (req.method ?? "GET") === "GET") {
+    let link = "";
+    try { link = readFileSync(NEKO_LINK_FILE, "utf8").trim(); } catch { link = ""; }
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(JSON.stringify({ link: link || null, ok: Boolean(link) }));
+    return true;
+  }
+  if (pathname === "/neko/frame.jpg" && (req.method ?? "GET") === "GET") {
+    if (!existsSync(NEKO_FRAME_FILE)) {
+      res.statusCode = 503;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ ok: false, error: "no frame yet" }));
+      return true;
+    }
+    const stat = statSync(NEKO_FRAME_FILE);
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Content-Length", String(stat.size));
+    res.setHeader("Cache-Control", "no-store");
+    createReadStream(NEKO_FRAME_FILE).pipe(res);
+    return true;
+  }
+  if (pathname === "/api/ui-log") {
+    if ((req.method ?? "GET") === "GET") {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify({ ok: true, entries: uiLog.slice(-200) }));
+      return true;
+    }
+    if (req.method === "POST") {
+      void readRequestBody(req).then((body) => {
+        let event = "unknown";
+        let detail: unknown = undefined;
+        try {
+          const parsed = JSON.parse(body || "{}") as { event?: unknown; detail?: unknown };
+          if (typeof parsed.event === "string") event = parsed.event.slice(0, 200);
+          detail = parsed.detail;
+        } catch { event = body.slice(0, 200) || "empty"; }
+        uiLog.push({ at: Date.now(), event, detail });
+        if (uiLog.length > 500) uiLog.splice(0, uiLog.length - 500);
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify({ ok: true, count: uiLog.length }));
+      });
+      return true;
+    }
+  }
+  return false;
+}
+
+const accessGate = createAccessGate((key) => process.env[key], console.log, { runtime: "node-server" });
 const STARTED_AT = Date.now();
 const VERSION = (() => {
   try {
@@ -569,6 +700,7 @@ const server = createServer((req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "same-origin");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  if (handleNekoSessionRoutes(req, res)) return;
   accessGate.handle(req, res, () => {
     /*
      * `/api/health` answers with the SAME liveness JSON as `/healthz`.
@@ -599,6 +731,9 @@ server.keepAliveTimeout = 61_000;
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.on(signal, () => {
     console.log(`[LÉLU runtime] ${signal}: closing (in-flight requests finish, max 10 s).`);
+    // First: agents save where they are and let go of the lock, so the next
+    // process continues at once instead of waiting for the lock to go stale.
+    stopSociety();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 10_000).unref();
   });
@@ -639,6 +774,10 @@ server.on("close", shutdownPersistentPipers);
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.on(signal, () => shutdownPersistentPipers());
 }
+
+// Last, so the runtime key bridge and every route exist before an agent acts.
+const agentSociety = await installSociety();
+console.log(`[LÉLU runtime] ${agentSociety.reason}`);
 
 server.listen(PORT, HOST, () => {
   const aisState = aisKey ? "configured" : "not configured (AISSTREAM_API_KEY missing)";

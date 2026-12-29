@@ -1,0 +1,101 @@
+{
+  "kind": "p8-pendant-couture-pendant",
+  "runId": "wf_42a63401",
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+  "product": "eeg-pendant",
+  "tool": "couture.design",
+  "arguments": {
+    "action": "product",
+    "template": "pendant",
+    "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+    "name": "P8 pendant · Couture bezel-set pendant study"
+  },
+  "result": {
+    "ok": true,
+    "content": "Built P8 pendant · Couture bezel-set pendant study (obj-jewelry-5) from pendant: 4 components (Pendant body, Bezel setting, Stone, Bail). Estimated 19.29 g. "
+  },
+  "objectId": "obj-jewelry-5",
+  "variables": [
+    {
+      "name": "discDiameter",
+      "label": "Disc diameter",
+      "unit": "mm",
+      "value": 34,
+      "min": 18,
+      "max": 60,
+      "derived": false,
+      "source": "template default"
+    },
+    {
+      "name": "thickness",
+      "label": "Metal thickness",
+      "unit": "mm",
+      "value": 2.2,
+      "min": 1.2,
+      "max": 5,
+      "derived": false,
+      "source": "template default"
+    },
+    {
+      "name": "stoneDiameter",
+      "label": "Stone diameter",
+      "unit": "mm",
+      "value": 8,
+      "min": 3,
+      "max": 20,
+      "derived": false,
+      "source": "template default"
+    },
+    {
+      "name": "bezelWall",
+      "label": "Bezel wall",
+      "unit": "mm",
+      "value": 1.1,
+      "min": 0.6,
+      "max": 3,
+      "derived": false,
+      "source": "template default"
+    },
+    {
+      "name": "stoneSeat",
+      "label": "Stone seat depth (derived)",
+      "unit": "mm",
+      "value": 1.76,
+      "min": 0,
+      "max": 12,
+      "derived": true,
+      "source": "= min(3, max(1.2, stoneDiameter * 0.22))"
+    },
+    {
+      "name": "bailRadius",
+      "label": "Bail radius",
+      "unit": "mm",
+      "value": 4.2,
+      "min": 3,
+      "max": 9,
+      "derived": false,
+      "source": "template default"
+    }
+  ],
+  "checks": [
+    {
+      "name": "stone fits the disc",
+      "ok": true,
+      "detail": "10.2 mm bezel inside a 34 mm disc"
+    },
+    {
+      "name": "bezel wall is thick enough to roll",
+      "ok": true,
+      "detail": "1.1 mm wall"
+    },
+    {
+      "name": "bail is clear of the setting",
+      "ok": true,
+      "detail": "bail centre 20.4 mm from the disc centre, stone radius 4 mm"
+    }
+  ],
+  "limitations": [
+    "Weight is an estimate from the generated volume and a handbook density; no casting yield, sprue or shrinkage allowance.",
+    "No structural or stone-security validation: prong/bezel retention is drawn, not tested."
+  ]
+}

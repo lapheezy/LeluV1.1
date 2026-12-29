@@ -34,6 +34,7 @@ import ImprovementQueue, {
 } from "./ImprovementQueue";
 import ProposalEngineer, { type ProposalSourceAccess } from "./ProposalEngineer";
 import EngineeringWorkspace from "../engineering/EngineeringWorkspace";
+import { verifyChangedTestAssertions } from "../engineering/TestAcceptance";
 import EngineeringAuthorization from "../engineering/EngineeringAuthorization";
 import AgentEventBus from "../agent/AgentEvents";
 import VersionHistory from "./VersionHistory";
@@ -331,8 +332,20 @@ export default class SelfDevelopmentLoop {
     events.emit({ type: "tool_started", taskId, tool: "dev.test", label: "Executing test files in the isolated worker" });
     const testsTool = await this.tools.runTests();
     const tests = testsTool.data as SandboxRunResult | undefined;
-    const testsOk = Boolean(testsTool.ok && tests);
-    const testSummary = tests ? `${tests.tests.filter((test) => test.passed).length}/${tests.tests.length} test(s) passed.` : testsTool.output;
+    /*
+     * ZERO TESTS IS NOT A PASS.
+     *
+     * The worker exits 0 when every test it ran passed, and with no tests it ran
+     * none, so `0/0` reached the candidate step as green. H1.21G: a run whose
+     * only evidence was "no tests failed" was accepted. The run now needs at
+     * least one test.
+     */
+    const testsOk = Boolean(testsTool.ok && tests && tests.tests.length > 0);
+    const testSummary = tests
+      ? tests.tests.length === 0
+        ? "No test ran (0 tests), so nothing was verified."
+        : `${tests.tests.filter((test) => test.passed).length}/${tests.tests.length} test(s) passed.`
+      : testsTool.output;
     this.addStep(steps, "test", testsOk ? "done" : "failed", testSummary);
     if (testsOk) {
       events.emit({ type: "tool_result", taskId, tool: "dev.test", result: testSummary });
@@ -569,10 +582,23 @@ export default class SelfDevelopmentLoop {
     execution.tests = testFiles;
     events.emit({ type: "tool_started", taskId, tool: "dev.test", label: testFiles.length ? `Running ${testFiles.join(", ")}` : "No relevant test file identified" });
     const tests = testFiles.length > 0 ? await workspace.checkFiles(workspaceId, "test-files", testFiles) : null;
+    /* The exit code is not the claim: the changed test bytes must add an
+       assertion at the top level of a test that runs. */
+    const testAcceptance = verifyChangedTestAssertions({
+      files: generated.files
+        .filter((file) => testFiles.includes(file.path))
+        .map((file) => ({ path: file.path, text: file.content })),
+      testFiles,
+    });
     check(
       "test",
-      tests === null ? null : tests.ok,
-      tests === null ? "No relevant test file was identified or created — no tests ran." : "error" in tests ? tests.error : `${testFiles.join(", ")} — ${testSummaryOf(tests.output)} (exit ${tests.exitCode})`,
+      tests === null ? false : tests.ok && testAcceptance.ok,
+      tests === null
+        ? "No relevant test file was identified or created — no tests ran."
+        : "error" in tests
+          ? tests.error
+          : `${testFiles.join(", ")} — ${testSummaryOf(tests.output)} (exit ${tests.exitCode})` +
+            (testAcceptance.ok ? "" : ` · acceptance refused: ${testAcceptance.refusal.detail}`),
     );
 
     /* typecheck — the whole copy, with the change in it */
@@ -580,7 +606,7 @@ export default class SelfDevelopmentLoop {
     const typecheck = await workspace.validate(workspaceId, "typecheck");
     check("typecheck", typecheck.ok, "error" in typecheck ? typecheck.error : `exit ${typecheck.exitCode} in ${Math.round(typecheck.durationMs / 1000)}s${typecheck.ok ? "" : `: ${firstLines(typecheck.output)}`}`);
 
-    const green = syntaxOk !== false && (tests === null || tests.ok) && typecheck.ok;
+    const green = syntaxOk !== false && tests !== null && tests.ok && testAcceptance.ok && typecheck.ok;
     execution.finished = Date.now();
     if (!green) {
       const failing = execution.checks.filter((item) => item.ok === false).map((item) => item.name).join(", ");
@@ -908,6 +934,20 @@ export default class SelfDevelopmentLoop {
         events.emit({ type: "task_failed", taskId, label: `Apply failed: ${proposal.title}`, error: applied.error });
         this.lastRun = this.finish(proposal, false, "Failed", steps, applied.error, started);
       }
+      return this.lastRun;
+    }
+    /*
+     * AN APPLY THAT WROTE NOTHING IS A FAILURE, NOT A SUCCESS.
+     *
+     * The adapter used to drop requested paths that were not in the workspace's
+     * diff, so an edit set whose ranges changed no bytes came back `ok` with an
+     * empty `applied` list, and this loop marked the proposal Integrated having
+     * written nothing. The adapter now refuses that; this is the second gate.
+     */
+    if (applied.applied.length === 0) {
+      this.fail(proposalId, "The apply reported success but wrote no file — the edit set was silently discarded.", execution);
+      events.emit({ type: "task_failed", taskId, label: `Nothing was written: ${proposal.title}`, error: "empty apply" });
+      this.lastRun = this.finish(proposal, false, "Failed", steps, "Applied no files — the edit set was not written.", started);
       return this.lastRun;
     }
     execution.filesChanged = applied.applied;

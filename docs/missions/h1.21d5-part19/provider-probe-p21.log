@@ -1,0 +1,26 @@
+Part 21 provider probe — 2026-12-17T16:32:05Z
+--- Groq key 1: HTTP 200
+  x-ratelimit-limit-requests: 100
+  x-ratelimit-limit-tokens: 8000
+  x-ratelimit-remaining-requests: 37
+  x-ratelimit-remaining-tokens: 7918
+  x-ratelimit-reset-requests: 15h7m12s
+  x-ratelimit-reset-tokens: 615ms
+{"id":"chatcmpl-0ad1e7f8-2971-425f-8ac6-de9052172392","object":"chat.completion","created":1797525126,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning":"The"},"logprobs":null,"finish_reason":"length"}],"usage":{"queue_time":0.215299585,"prompt_tokens":78,"prompt_time":0.014529744,"completion_tokens":4,"completion_time":0.00832904,"total_toke
+--- Groq key 2: HTTP 200
+  x-ratelimit-limit-requests: 100
+  x-ratelimit-limit-tokens: 8000
+  x-ratelimit-remaining-requests: 79
+  x-ratelimit-remaining-tokens: 7918
+  x-ratelimit-reset-requests: 5h2m24s
+  x-ratelimit-reset-tokens: 615ms
+{"id":"chatcmpl-ec003fa5-694c-4b76-9f23-177d385a68fb","object":"chat.completion","created":1797525127,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning":"The"},"logprobs":null,"finish_reason":"length"}],"usage":{"queue_time":0.179919721,"prompt_tokens":78,"prompt_time":0.003509926,"completion_tokens":4,"completion_time":0.008782614,"total_tok
+--- Groq key 3: HTTP 200
+  x-ratelimit-limit-requests: 100
+  x-ratelimit-limit-tokens: 8000
+  x-ratelimit-remaining-requests: 62
+  x-ratelimit-remaining-tokens: 7918
+  x-ratelimit-reset-requests: 9h7m12s
+  x-ratelimit-reset-tokens: 615ms
+{"id":"chatcmpl-95e2d6e6-7081-477f-90dd-a3bae90b4006","object":"chat.completion","created":1797525127,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning":"The"},"logprobs":null,"finish_reason":"length"}],"usage":{"queue_time":0.117951539,"prompt_tokens":78,"prompt_time":0.003238413,"completion_tokens":4,"completion_time":0.008258215,"total_tok
+OpenRouter: not probed in Part 21 (task asks for a single Groq probe)

@@ -1,0 +1,59 @@
+{
+  "id": "h1-39-repair-defects",
+  "title": "Repair a defect in a generated product package, and keep the repair from coming back",
+  "why": "H1.38 published two packages that a validator had passed and an audit had read, and they still contained four defects a builder would have hit: a proposal labelled as an observation, a drawing that disagreed with its own table, a load quoted above the break load, and twenty-one unknowns that said 'measure it' and nothing else. The lesson is that a generated document needs a machine check for each class of error, not a careful read. This playbook fixes the source data, adds the check, regenerates the documents and drawings, and keeps a before and after render so a reader can see what changed. Never edit the generated markdown by hand: the next run will overwrite it and the numbers will drift.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "locate",
+      "title": "Find the owning row before you touch a sentence",
+      "kind": "note",
+      "why": "Every number in the markdown comes from src/core/projects/flagship/spec/. Search that file for the value or the wording, not the document. If the defect is in LÉLU's own output under docs/missions/h1-38/lelu/, it is her text: correct it in place, mark the correction with a date, and record the original wording in lelu/CORRECTIONS.md so the record shows what she actually wrote."
+    },
+    {
+      "id": "class-check",
+      "title": "Add the check that makes the class of error impossible",
+      "kind": "note",
+      "why": "A single-row fix is worth little if the next row repeats the mistake. In H1.39 that meant observedContradiction() in Specification.ts: an observed row whose note says the quantity was required, proposed or inferred now fails as a blocker, and a requires-measurement row without a quantity, part, instrument and accuracy fails too. Feed the old, wrong text to the new rule in a test so the rule is proven against a real failure, not a synthetic one."
+    },
+    {
+      "id": "regenerate-documents",
+      "title": "Regenerate both packages from the data",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-packages.mts",
+      "why": "Rewrites both packages, the roadmap and their validation sections from the specification files. Read the 'Validated' line afterwards: 0 blocker and 0 major is the gate, and the one minor (no standard cited) is expected until a standard is read. If the tally rose, the new rule found something real, so fix the row rather than the rule."
+    },
+    {
+      "id": "regenerate-drawings",
+      "title": "Regenerate the sheets, then look at them",
+      "kind": "tsx",
+      "script": "scripts/h1-38/render-sheets.mts",
+      "why": "The pendant elevation is drawn from the geometry in section 2 — dome radius, tangent side, point radius, bezel-inset pane — rather than from a box with a corner radius. A drawing that is not looked at is a guess: the first H1.39 attempt sampled the arcs the wrong way and drew a lance with two spikes, which no test would have caught."
+    },
+    {
+      "id": "rasterise",
+      "title": "Rasterise the sheet to a real render, before and after",
+      "kind": "tsx",
+      "script": "scripts/h1-38/rasterise-drawings.mts",
+      "why": "Run it with FONTCONFIG_FILE=$PWD/tmp/fonts.conf or every label is a row of boxes. Keep the pre-repair SVG from git show HEAD:... next to the new one and render both, so the evidence folder holds the defect and the repair at the same scale and pixel width. These are renders, not screenshots: say so in evidence/INDEX.md."
+    },
+    {
+      "id": "derive",
+      "title": "Replace a bare engineering number with arithmetic",
+      "kind": "note",
+      "why": "A mass, a load or a clearance that nobody derived is a claim. For the chain, that meant link geometry, copper density, wire cross-section and a handbook UTS, written out in evidence/chain-derivation.md so a reader can check every step. If the number depends on something unmeasured, say which row owns the measurement and leave the value unknown rather than tidy."
+    },
+    {
+      "id": "record",
+      "title": "Update the checklist, not just the chat",
+      "kind": "note",
+      "why": "CHECKLIST.md is the authoritative backlog: one row per requirement, its owner file, its state and the proof that would close it. A repair changes a row's state and adds a line to the repair log. A new defect becomes a new row. If the checklist and the documents disagree, the documents are wrong."
+    },
+    {
+      "id": "gate",
+      "title": "Run the checks that cover the change",
+      "kind": "note",
+      "why": "Two test files, both with tsx because the render scripts sit outside the app tsconfig: tests/h1-38-specification.test.ts for the packages, tests/h1-39-repairs.test.ts for the repairs and their evidence. Command: ./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/h1-38-specification.test.ts tests/h1-39-repairs.test.ts. Then commit locally; pushing needs the owner's word."
+    }
+  ]
+}

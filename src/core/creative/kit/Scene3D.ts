@@ -47,6 +47,12 @@ export interface SceneObject {
   flat?: boolean;
   /** Size parameters (width/height/depth/radius/tube/segments/detail…), by shape. */
   size: Record<string, number>;
+  /**
+   * Real mesh files for a shape with no parametric form ("asset"): URL of the
+   * high and low detail STL, and their triangle counts. Kept on the Cosmos
+   * object snapshot so the Cosmos draws the real file, not a proxy.
+   */
+  asset?: { url: string; low?: string; triangles?: number; lowTriangles?: number; label?: string };
   /** Copies of this object in a pattern. */
   repeat?: { count: number; pattern: "ring" | "grid" | "line" | "scatter" | "spiral"; radius: number; spacing: number; jitter: number; seed: number };
   animate?: { type: "spin" | "bob" | "orbit" | "pulse"; speed: number; amount: number };

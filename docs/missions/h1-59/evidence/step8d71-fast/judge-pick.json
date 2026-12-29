@@ -1,0 +1,8 @@
+{
+  "pick": "A-chest405-neck54",
+  "reasons": [
+    "Both candidates narrow the side wings to chest 405 mm (front width 405 mm, aspect 0.710), matching the front reference 404.3 mm and the fixed chest 405 mm rule. The back reference is 378.9 mm because it is worn on a body with sleeves and perspective; the standalone front reference and chest 405 rule set the width.",
+    "Candidate A deepens the neckline to 54 mm, matching the back reference 54.4 mm and close to the front reference 49.6 mm; candidate B only reaches 49 mm, so A matches the reference neckline better.",
+    "Both keep exact left-right symmetry, one body, 30 holes, collar/shoulder heights and smooth top outline."
+  ]
+}

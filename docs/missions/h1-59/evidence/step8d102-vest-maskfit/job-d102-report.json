@@ -1,0 +1,232 @@
+{
+ "job": "D102 mask-fit gel membrane vest",
+ "clock_start": "2026-12-20T00:15:57Z",
+ "geometry": {
+  "type": "mask-fit thick gel membrane with rounded hole edges + shoulder bands + declared hardware",
+  "width_mm": 405.0,
+  "thickness_mm": 14.0,
+  "fillet_radius_mm": 7.0,
+  "bend_radius_mm": 202.5,
+  "holes": 12,
+  "hardware_bodies": 9
+ },
+ "bodies": [
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 149500,
+   "volume_mm3": 2988550.4,
+   "bounds_min": [
+    -202.5,
+    -37.53,
+    -107.02
+   ],
+   "bounds_max": [
+    202.5,
+    504.0,
+    107.02
+   ],
+   "name": "gel_web"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 24131.3,
+   "bounds_min": [
+    -13.8,
+    168.2,
+    104.0
+   ],
+   "bounds_max": [
+    13.8,
+    265.8,
+    113.0
+   ],
+   "name": "sternum_module"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 12,
+   "volume_mm3": 301.0,
+   "bounds_min": [
+    -1.8,
+    193.0,
+    112.5
+   ],
+   "bounds_max": [
+    1.8,
+    231.0,
+    114.7
+   ],
+   "name": "sternum_light_bar"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 276,
+   "volume_mm3": 129.5,
+   "bounds_min": [
+    -4.9,
+    237.7,
+    112.4
+   ],
+   "bounds_max": [
+    4.9,
+    256.3,
+    113.5
+   ],
+   "name": "sternum_leaf_mark"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 15908.6,
+   "bounds_min": [
+    -192.35,
+    343.5,
+    41.66
+   ],
+   "bounds_max": [
+    -158.96,
+    386.5,
+    83.34
+   ],
+   "name": "chest_disc_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 864,
+   "volume_mm3": 1043.8,
+   "bounds_min": [
+    -189.14,
+    351.3,
+    54.1
+   ],
+   "bounds_max": [
+    -171.74,
+    378.7,
+    77.46
+   ],
+   "name": "chest_ring_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 15908.6,
+   "bounds_min": [
+    158.96,
+    343.5,
+    41.66
+   ],
+   "bounds_max": [
+    192.35,
+    386.5,
+    83.34
+   ],
+   "name": "chest_disc_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 864,
+   "volume_mm3": 1043.8,
+   "bounds_min": [
+    171.74,
+    351.3,
+    54.1
+   ],
+   "bounds_max": [
+    189.14,
+    378.7,
+    77.46
+   ],
+   "name": "chest_ring_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 15845.9,
+   "bounds_min": [
+    -199.2,
+    102.8,
+    -8.0
+   ],
+   "bounds_max": [
+    -176.8,
+    147.2,
+    8.0
+   ],
+   "name": "waist_buckle_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 15845.9,
+   "bounds_min": [
+    176.8,
+    102.8,
+    -8.0
+   ],
+   "bounds_max": [
+    199.2,
+    147.2,
+    8.0
+   ],
+   "name": "waist_buckle_R"
+  }
+ ],
+ "saved_component_count": 10,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  541.53,
+  221.72
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d102-vest-maskfit/vest-membrane-d102.stl",
+ "stl_sha256": "9d84ff8fe78e9d04172ceb070b94f1d76587abbe04f7fbfa6d141a72162b503f",
+ "stl_bytes": 7632084,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d102-vest-maskfit/D102-vest-front.png",
+  "three-quarter": "docs/missions/h1-59/evidence/step8d102-vest-maskfit/D102-vest-three-quarter.png",
+  "top": "docs/missions/h1-59/evidence/step8d102-vest-maskfit/D102-vest-top.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d102-vest-maskfit/D102-vest-front-vs-reference.png"
+ },
+ "seconds": 40.9
+}

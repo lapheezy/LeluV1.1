@@ -1,0 +1,38 @@
+Task M1. One source line changed, one test added to an existing file. Do not create any file.
+
+THE DEFECT: when a person writes a term as a plain dash definition, your observer stores nothing. For example, "gorp — a build that passes locally and fails in CI" is not learned, so the term needs three exposures elsewhere before you can use it. The double-quote gate and the "when i say X, i mean Y" gate already work. The gate that is still closed is the dash definition.
+
+THE FILE: src/core/identity/voice/LanguageObserver.ts
+Its length is 247 lines.
+
+THE LINE: line 84. It is exactly this line, with its two leading spaces:
+
+  /["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
+
+THE CHANGE: replace lines 84 to 84 with exactly three lines, in this order:
+1. that same line 84, unchanged and re-emitted,
+2. one comment line, two leading spaces, starting with //,
+3. your new RegExp for a dash definition, two leading spaces.
+
+Your new pattern must capture the term in group 1 and the meaning in group 2, like the patterns above it. It must match the text between the quotes in this sentence: "gorp — a build that passes locally and fails in CI" (the dash is an em dash, U+2014).
+
+Do not touch line 85. Do not touch line 83 or any other line of the file.
+
+THE TEST: tests/cultural-fluency-h1-21d2.test.ts has 130 lines. Line 130 is exactly `});` and must stay unchanged. Its line 129 is exactly:
+
+  });
+
+Replace lines 129 to 129 with exactly three things, in this order:
+1. that same line 129, unchanged and re-emitted,
+2. one empty line,
+3. your test, as an `it(...)` inside the describe block that ends at line 130.
+
+Do not touch line 128. Do not create any file.
+
+THE TEST MUST CONTAIN THIS ASSERTION, EXACTLY, ON ITS OWN LINE:
+
+  assert.equal(extractTeachings("gorp — a build that passes locally and fails in CI")[0]?.term, "gorp");
+
+The test uses `extractTeachings`, which is already imported at the top of that file, and `assert`, which is also imported. Reset the profile at the start of the test with `LinguisticProfile.reset();` only if you need it; it is already imported. Keep the test short.
+
+Run the source file's syntax, the test file and the typecheck before you stop.

@@ -12,13 +12,25 @@ export function mediaRecorderSupported(): boolean {
   );
 }
 
-const MIME_CANDIDATES = [
+/**
+ * What a phone browser can record, in order of use.
+ *
+ * Android Chrome records WebM/Opus (48 kHz). Safari on iPhone does not
+ * support WebM: it records AAC in an MP4 container (`audio/mp4`, and on
+ * some iOS versions only the codecs form `audio/mp4;codecs=mp4a.40.2`).
+ * The server accepts both containers and labels them by their bytes.
+ */
+export const RECORDER_MIME_CANDIDATES = [
   "audio/webm;codecs=opus",
   "audio/webm",
   "audio/ogg;codecs=opus",
   "audio/ogg",
+  "audio/mp4;codecs=mp4a.40.42",
+  "audio/mp4;codecs=mp4a.40.2",
   "audio/mp4",
 ];
+
+const MIME_CANDIDATES = RECORDER_MIME_CANDIDATES;
 
 export function pickRecorderMimeType(): string {
   if (!mediaRecorderSupported()) {

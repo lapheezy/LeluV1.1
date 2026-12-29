@@ -1,0 +1,12 @@
+{
+  "pick": "B-front-back-avg-profile",
+  "scores": {
+    "A-front-width-profile": 54.730000000000004,
+    "B-front-back-avg-profile": 48.37
+  },
+  "reasons": [
+    "Both candidates start from D71 (405 mm wide, neckline 54 mm) and reshape the width profile by height to match the reference front/back outline, keeping exact left-right symmetry, one body, 30 holes and top view smooth.",
+    "Candidate A uses the front reference width profile; candidate B uses the average of front and back reference profiles scaled to 405 mm.",
+    "Judge picked B-front-back-avg-profile by the pictures and the lower combined front+back outline error (front 23.2 + back 25.1 mean mm)."
+  ]
+}

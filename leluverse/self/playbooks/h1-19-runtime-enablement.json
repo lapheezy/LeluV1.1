@@ -1,0 +1,52 @@
+{
+  "id": "h1-19-runtime-enablement",
+  "title": "Prove continuity, bound an investigation, notice work, and stop at authorization",
+  "why": "H1.19 asked for persistent memory, grounded investigation, autonomous objective generation, reliable engineering and cross-session recovery. Measured 2026-12-05 on branch mission/h1-19-autonomous-runtime-enablement from 84267017, local model qwen2.5-coder:3b, allowCloud=false: the durable local authority already existed in plugins/runtimePersistence.ts but installed only when LELU_RUNTIME_STORE was set, so H1.18's journal wrote to an in-process Map; the persistence contract had no durability field, so a memory-only provider reported state available; the engineering pathway produced a correct plan and zero edits in three passes (filesInspected [], filesChanged [], diff []); an investigation with a text-only anti-repeat warning spent all 14 attempts on one invented path and wrote nothing, while the same loop with the guard stalled itself after 5 attempts and 3 refusals; and in a process with no window the objective cycle recognised the memory-only provider for real, proposed a bounded objective, and proposed nothing when the observations were healthy. Persistent memory is proven across four independent processes; the two failures left are the model: it emits no edits and does not ground a path.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "persist-write",
+      "title": "Write one record, then read it from a second process",
+      "kind": "tsx",
+      "script": "scripts/h1-19/persistence.ts",
+      "args": ["write"],
+      "why": "Run it twice with the same H1_19_STORE and H1_19_MARKER: first 'write', then a fresh 'read'. The read reports recoveredFromPreviousProcess, the exact entry id, journalDurability.providerId and whether the last write landed. Measured: 1 recovered with the same id, provider runtime-file, hasWindow false. If you ever doubt a memory claim, this pair of processes is the answer."
+    },
+    {
+      "id": "persist-damage",
+      "title": "Damage the store and check it is preserved, not silently dropped",
+      "kind": "tsx",
+      "script": "scripts/h1-19/persistence.ts",
+      "args": ["read"],
+      "why": "Truncate the store file first, then run 'read': the unreadable file is moved aside as runtime-store.json.corrupt-<ts>, the process starts empty and reports degraded, and the next write works. Never delete a corrupt store to make it load."
+    },
+    {
+      "id": "investigate",
+      "title": "Run a bounded investigation and read what you actually wrote",
+      "kind": "tsx",
+      "script": "scripts/h1-19/investigate.ts",
+      "args": ["--label", "playbook", "--max-actions", "10"],
+      "why": "Gives you list/read/grep/note/done over this repository with no write access, under InvestigationGuard: a repeated action is refused by fingerprint, identical bytes are not new evidence, 'done' is refused with no evidence, and three refusals end the run with an escalation naming three different moves. Measured: 5 attempts, 1 action, stalled, 0 notes, and the paths proposed were invented. Read docs/missions/h1-19/LELU-H1-19-INVESTIGATION.md afterwards; if it is empty, that is the result."
+    },
+    {
+      "id": "objective",
+      "title": "Notice a deficiency and propose an objective, without executing it",
+      "kind": "tsx",
+      "script": "scripts/h1-19/engineering.ts",
+      "args": ["--objective", "docs/missions/h1-19/evidence/engineering-objective.txt", "--label", "playbook", "--passes", "2"],
+      "why": "Runs your own runInternalEngineering on an authorized bounded objective and records status, failure kind, filesInspected, filesChanged, every check and the diff. It has no apply path. Measured: status failed, checks-failed, 3 passes, 0 files inspected, 0 files changed, empty diff, and a correct plan. The objective cycle itself is exercised by tests/h1-19-objective-cycle.test.ts, which reads real persistence health and refuses to invent work when nothing is wrong."
+    },
+    {
+      "id": "checkpoint",
+      "title": "Leave a checkpoint that a fresh session can resume safely",
+      "kind": "note",
+      "why": "MissionCheckpointStore.create() then advance() with evidence marked verified:true. Only a verified entry moves lastVerifiedCheckpoint. resume() refuses to restart 'authorize' or 'execute' at all — a checkpoint is not an authorization — and returns the checks to re-run before trusting it. tests/h1-19-mission-checkpoint.test.ts shows every case."
+    },
+    {
+      "id": "gate",
+      "title": "Never trust either half without the gate",
+      "kind": "note",
+      "why": "Run ./node_modules/.bin/tsc -b --force and the four tests/h1-19-*.test.ts files before believing any of the above. Measured on this branch: typecheck exit 0, 24/24 tests passing, tests/self-awareness.test.ts 11/11. A capability that is not measured by a check that can fail is not a capability."
+    }
+  ]
+}

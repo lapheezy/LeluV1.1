@@ -1,0 +1,49 @@
+{
+  "timestamp": "2026-12-18T20:54:36.541Z",
+  "channelEndpoint": "GET /api/youtube/channel?handle=%40NASA",
+  "videoEndpoint": "GET /api/youtube/video?id=dQw4w9WgXcQ",
+  "channelResult": {
+    "ok": true,
+    "title": "NASA",
+    "handle": "@NASA",
+    "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+    "subscriberCount": "15.2 million subscribers",
+    "videoCount": "6.2K",
+    "videosReturned": 40,
+    "playlistsReturned": 30
+  },
+  "videoResult": {
+    "ok": true,
+    "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+    "lengthSeconds": 213,
+    "views": "1,847,870,439 views",
+    "frames": "hq1,hq2,hq3,hqdefault,maxresdefault all HTTP 200 image/jpeg",
+    "captionTracks": 6,
+    "transcript": {
+      "state": "blocked",
+      "reason": "YouTube timedtext returned HTTP 200 with an empty body from this server; caption tracks exist (6) but the transcript could not be downloaded.",
+      "dependency": "Authorized YouTube session or a transcript API key"
+    }
+  },
+  "nasaVideoFallback": {
+    "id": "yMoGiIeDH9s",
+    "title": "Andre Douglas Artemis III Crew Announcement Resource Reel",
+    "author": "NASA Video",
+    "views": "92,815 views",
+    "publishDate": "Jun 10, 2026",
+    "metadataLimited": true,
+    "playability": "LOGIN_REQUIRED",
+    "playabilityReason": "Sign in to confirm you’re not a bot",
+    "frames": "5/5 public frames reachable"
+  },
+  "playbackTest": {
+    "state": "BLOCKED",
+    "reason": "Embedded YouTube player in the cloud browser shows \"Sign in to confirm you’re not a bot / This helps protect our community / Sign in / Learn more\" after clicking the play control.",
+    "dependency": "User sign-in to YouTube in the browser (LÉLU cannot sign in for anyone). Frame probe still loaded 3/3 preview frames while the player reported unstarted/sign-in wall, so frames-while-playing could not be verified."
+  },
+  "rejectedInput": {
+    "url": "GET /api/youtube/channel?handle=https://evil.example/@NASA",
+    "status": 400,
+    "code": "invalid_channel"
+  }
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Cross-section">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">CROSS-SECTION</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">Does not fit: 2.4 mm over</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU EEG Sensor Pendant · v1 · 9844569c</text>
+  <g><g><rect x="200" y="220" width="300" height="36.4" fill="url(#hatch2)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="241.2" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Cover glass</text>
+        <text x="510" y="255.2" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-03 · 1.4 mm ± 0.05</text>
+        <line x1="194" y1="220" x2="200" y2="220" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="274" width="300" height="28.6" fill="url(#hatch)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="291.3" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">OLED</text>
+        <text x="510" y="305.3" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-04 · 1.1 mm ± 0.1</text>
+        <line x1="194" y1="274" x2="200" y2="274" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="328" width="300" height="20.8" fill="url(#hatch2)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="341.4" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Light guide</text>
+        <text x="510" y="355.4" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-05 · 0.8 mm ± 0.05</text>
+        <line x1="194" y1="328" x2="200" y2="328" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="382" width="300" height="150.8" fill="url(#hatch)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="460.4" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Board and cell</text>
+        <text x="510" y="474.4" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-06 / PN-09 · 5.8 mm ± 0.2</text>
+        <line x1="194" y1="382" x2="200" y2="382" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="436" width="300" height="36.4" fill="url(#hatch2)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="457.2" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Air gap and gasket</text>
+        <text x="510" y="471.2" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-12 · 1.4 mm ± 0.3</text>
+        <line x1="194" y1="436" x2="200" y2="436" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="490" width="300" height="28.6" fill="url(#hatch)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="507.3" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Back plate</text>
+        <text x="510" y="521.3" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">PN-02 · 1.1 mm ± 0.05</text>
+        <line x1="194" y1="490" x2="200" y2="490" stroke="rgba(232,228,220,0.3)"/></g><line x1="180" y1="220" x2="180" y2="520" stroke="rgba(232,228,220,0.5)" stroke-width="1"/><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="162" y1="220" x2="170" y2="220"/>
+    <line x1="162" y1="520" x2="170" y2="520"/>
+    <line x1="166" y1="220" x2="166" y2="520" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="159" y="370" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end" transform="rotate(-90 159 370)">9.2 mm available</text><text x="200" y="194" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5">STACK 11.6 mm > AVAILABLE 9.2 mm → DOES NOT FIT</text><text x="34" y="730" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10">Centre plane, front to back, through the display and the sensor row</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">Thicknesses are estimates from comparable parts, not drawings from a supplier.</text>
+</svg>

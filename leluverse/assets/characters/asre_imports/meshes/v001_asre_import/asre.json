@@ -1,0 +1,46 @@
+{
+ "request": {
+  "operation": "asre",
+  "collection": "asre_imports",
+  "model": "840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829",
+  "source": {
+   "kind": "import",
+   "name": "vest-d58-unfinished-gel.glb"
+  },
+  "parentJobId": null
+ },
+ "provenance": {
+  "evidence": "UNKNOWN: an imported file carries no ASRE evidence"
+ },
+ "conventions": {
+  "upAxis": "+Y",
+  "units": "metres (assumed)",
+  "bounds": {
+   "min": [
+    -0.2145373374223709,
+    0.026194114238023758,
+    -0.1119319275021553
+   ],
+   "max": [
+    0.21627749502658844,
+    0.5598300695419312,
+    0.11254379898309708
+   ]
+  },
+  "standsOnFloor": false,
+  "centred": true,
+  "warnings": [
+   "lowest point is at y = 0.026 m, not on the floor (edit with ground: true)"
+  ]
+ },
+ "validation": {
+  "verdict": {
+   "meshValid": true,
+   "textured": false,
+   "rigValid": false,
+   "animated": false
+  },
+  "problems": [],
+  "warnings": []
+ }
+}

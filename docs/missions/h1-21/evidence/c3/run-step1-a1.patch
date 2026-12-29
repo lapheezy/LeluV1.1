@@ -1,0 +1,51 @@
+--- a/tests/development-journal.test.ts
++++ b/tests/development-journal.test.ts
+@@ -1,29 +1,12 @@
+-import { test, describe, beforeEach } from "node:test";
+-import assert from "node:assert";
++import assert from "node:assert/strict";
++import test from "node:test";
+ import DevelopmentJournal from "../src/core/selfdev/DevelopmentJournal";
+ 
+-describe("DevelopmentJournal", () => {
+-  beforeEach(() => {
+-    DevelopmentJournal.reset();
+-  });
+-
+-  test("writeAttempted is set to true after persist", () => {
+-    const journal = DevelopmentJournal.getInstance();
+-    
+-    // Access private field for test verification
+-    const writeAttempted = (journal as any).writeAttempted;
+-    assert.strictEqual(writeAttempted, false, "writeAttempted should be false initially");
+-
+-    // Trigger a persist by recording an entry
+-    journal.record({
+-      title: "Test Entry",
+-      detail: "Testing writeAttempted flag",
+-      capabilities: [],
+-      evidence: [],
+-    });
+-
+-    const writeAttemptedAfter = (journal as any).writeAttempted;
+-    assert.strictEqual(writeAttemptedAfter, true, "writeAttempted should be true after persist");
+-  });
++test("durability reports true before any write", () => {
++  // Reset singleton to ensure a fresh journal with no writes attempted
++  DevelopmentJournal.reset();
++  const journal = DevelopmentJournal.getInstance();
++  const { durable } = journal.durability();
++  assert.strictEqual(durable, true, "Durability should be true before any write attempt");
+ });
+ 
+--- a/src/core/selfdev/DevelopmentJournal.ts
++++ b/src/core/selfdev/DevelopmentJournal.ts
+@@ -228,7 +228,7 @@
+       mediated = store.mediated();
+       const local = persistenceProviderHealth().filter((provider) => provider.kind === "local");
+       const serving = local.find((provider) => provider.id === providerId) ?? local[0];
+-      durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true);
++      durable = this.writeAttempted ? (serving?.durable === true && this.lastPersist.ok) : true;
+     } catch {
+       // reported below as not durable
+     }

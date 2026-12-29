@@ -1,0 +1,31 @@
+{
+ "id": "verify-identity-independence",
+ "title": "Check that my identity, admission and engineering authority do not depend on Supabase",
+ "for": "LÉLU",
+ "why": "On 2026-11-29 my identity was moved out of a single infrastructure provider. Before that, engineering authorization asked Supabase who the operator was, so with no project — or during an outage — there was no owner and apply was refused. Now my own signed session proves the operator, roles come from my own capability table, and Supabase is one persistence/identity provider among several. This replays the five architectural properties locally: no project, no account, no network.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-11-29-supabase-recalibration.md",
+ "steps": [
+  {
+   "id": "properties",
+   "title": "Replay the five identity and persistence properties without a Supabase project",
+   "kind": "tsx",
+   "script": "scripts/verify-identity-independence.ts",
+   "args": [],
+   "why": "Exits 1 if engineering authorization imports a persistence client again, if a LÉLU session stops verifying without a network call, if a missing provider stops failing closed, or if local persistence stops working while the cloud is absent."
+  },
+  {
+   "id": "suite",
+   "title": "Run the deterministic suite that covers identity, session, persistence and offline behaviour",
+   "kind": "note",
+   "why": "`npm test` includes tests/identity-independence, tests/lelu-session, tests/persistence-provider and tests/supabase-unavailable. They need no account and make no request. Compare failures to the recorded pre-existing list (9 on 2026-11-29) instead of assuming a green or red suite on its own."
+  },
+  {
+   "id": "live",
+   "title": "Only where a configured project exists: the live hydration check",
+   "kind": "note",
+   "why": "npm run verify:hydration needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and a dedicated e2e-session.json. It exits 2 when that fixture is absent, which means NOT RUN — never a pass."
+  }
+ ]
+}

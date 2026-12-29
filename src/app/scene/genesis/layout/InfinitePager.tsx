@@ -40,7 +40,7 @@ import {
 } from "./infinitePager";
 import { WindowOverview, useWindowOverviewOpen } from "./windowOverview";
 import { APPS } from "../home/homeCatalog";
-import { HomeIcon } from "../home/HomeModules";
+import { HomeIcon } from "../home/HomeIcon";
 import "./infinitePager.css";
 
 /** Does the active layout ask for the strip (and for her conversation as its first page)? */
@@ -116,12 +116,24 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* The pages can take a few frames to regain their full width after the preview;
+     a jump made before that is clamped to the narrow strip and lands pages short. */
+  const whenFullWidth = (go: () => void, frames = 30) => {
+    requestAnimationFrame(() => {
+      const strip = stripRef.current;
+      if (!strip) return;
+      const wide = strip.scrollWidth >= strip.children.length * strip.clientWidth - 2;
+      if (wide || frames <= 0) go();
+      else whenFullWidth(go, frames - 1);
+    });
+  };
+
   /* Leaving the zoomed-out preview: back to full-width pages, on the current one. */
   const wasZoom = useRef(zoom);
   useEffect(() => {
     if (wasZoom.current && !zoom) {
       const id = InfinitePagerStore.get().current;
-      if (id) requestAnimationFrame(() => requestAnimationFrame(() => goTo(id, "auto")));
+      if (id) whenFullWidth(() => goTo(id, "auto"));
     }
     wasZoom.current = zoom;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -190,10 +202,10 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
   const pickFromZoom = (id: string) => {
     InfinitePagerStore.update((st) => ({ ...st, current: id }));
     WindowOverview.set(false);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    whenFullWidth(() => {
       goTo(id, "auto");
       onActivate(id);
-    }));
+    });
   };
 
   const current = idsOf(pages[index]);

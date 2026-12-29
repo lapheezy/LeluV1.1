@@ -1,0 +1,55 @@
+✔ her change list is git itself: the newest commit, any author, is in it (59.348343ms)
+✖ journal entries are well-formed and name playbooks that exist (9.521764ms)
+✖ every playbook step is runnable or an explicit instruction, and its script exists (6.517077ms)
+✔ the runner refuses to spend credits without a named approval (1.602715ms)
+✔ the runner only runs scripts under scripts/, without a shell, and threads outputs between steps (8.309229ms)
+✔ what she is told in every conversation names the change, its author and how to redo it (0.402396ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 299.868957
+
+✖ failing tests:
+
+test at tests/self-change-awareness.test.ts:1:1080
+✖ journal entries are well-formed and name playbooks that exist (9.521764ms)
+  AssertionError [ERR_ASSERTION]: journal/2026-12-15-h1-58-round33-shoulder-edge-guards.md names missing playbook h1-58-cast-shoulder-sheet.json
+      at TestContext.<anonymous> (/workspace/chats/03d84718c8a2f416c3834644/tests/self-change-awareness.test.ts:39:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/self-change-awareness.test.ts:1:1487
+✖ every playbook step is runnable or an explicit instruction, and its script exists (6.517077ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(pb.id && pb.title && pb.why, pb.id)
+  
+      at TestContext.<anonymous> (/workspace/chats/03d84718c8a2f416c3834644/tests/self-change-awareness.test.ts:45:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

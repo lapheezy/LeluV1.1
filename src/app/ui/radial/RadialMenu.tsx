@@ -293,6 +293,8 @@ export default function RadialMenu({ id, label, items, onTap, holdMs = 320, chil
     const { anchor, layout, mode } = open;
     const current = highlight >= 0 ? items[highlight] : null;
     const labelAbove = anchor.y > 120;
+    // The caption is up to 320 px wide and centred on the anchor: keep it on screen when the control is at an edge.
+    const captionHalf = Math.min(320, (typeof window === "undefined" ? 390 : window.innerWidth) - 24) / 2;
     return createPortal(
       <div
         className="lrm-layer"
@@ -375,7 +377,7 @@ export default function RadialMenu({ id, label, items, onTap, holdMs = 320, chil
         <div
           className="lrm-caption"
           aria-live="polite"
-          style={{ left: anchor.x, top: labelAbove ? anchor.y - layout.radius - itemSize / 2 - 34 : anchor.y + layout.radius + itemSize / 2 + 10 }}
+          style={{ left: Math.min(Math.max(anchor.x, captionHalf + 12), Math.max(captionHalf + 12, (typeof window === "undefined" ? 390 : window.innerWidth) - captionHalf - 12)), top: labelAbove ? anchor.y - layout.radius - itemSize / 2 - 34 : anchor.y + layout.radius + itemSize / 2 + 10 }}
         >
           {current ? current.label : mode === "hold" ? "Slide to choose · release here to cancel" : label}
         </div>

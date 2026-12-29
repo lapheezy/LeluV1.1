@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 642" width="800" height="642" role="img" aria-label="Side elevation, with the drape left open read card">
+  <rect width="800" height="642" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="26" letter-spacing="2">SIDE ELEVATION, WITH THE DRAPE LEFT OPEN</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Panel thickness, core depth and electrode protrusion.</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">The drape and sag are not known and are drawn open.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-102</text>
+  <text x="294" y="288" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">330 mm ±5</text>
+  <text x="44" y="322" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-103</text>
+  <text x="294" y="322" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">250 mm ±5</text>
+  <text x="44" y="356" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-109</text>
+  <text x="294" y="356" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">3.5 mm ±0.3</text>
+  <text x="44" y="390" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-110</text>
+  <text x="294" y="390" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">7 mm ±0.5</text>
+  <text x="44" y="424" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-116</text>
+  <text x="294" y="424" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">14 mm ±0.4</text>
+  <text x="44" y="458" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-124</text>
+  <text x="294" y="458" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">0.8 mm ±0.2</text>
+  <text x="44" y="492" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">d-v-202</text>
+  <text x="294" y="492" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">mm (not measured)</text>
+  <text x="44" y="542" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">5 part callout(s) on the full sheet</text>
+  <text x="44" y="582" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: vest-elevation-side.svg</text></g>
+  <text x="44" y="618" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

@@ -1,0 +1,637 @@
+{
+  "mission": "H1.21D",
+  "rubricHash": "cc036bf5051cf5116ebe364314df5f9d7f37e01191f0ac4d760047715adfd62b",
+  "registeredAt": "2026-12-09T21:50:45.105Z",
+  "model": "qwen/qwen3.8-27b",
+  "temperature": 0.65,
+  "maxTokens": 1100,
+  "repetitions": 2,
+  "thresholds": {
+    "categoryPass": 0.7,
+    "criticalFailureRate": 0.2,
+    "repeatabilityRange": 0.25,
+    "minimumRepetitions": 2,
+    "memoryRequiresBehaviourChange": true
+  },
+  "categories": {
+    "slang": 2,
+    "profanity": 2,
+    "screen-reference": 2,
+    "slogan": 2,
+    "humor": 2,
+    "natural-application": 3,
+    "continuity": 1,
+    "context-switch": 1,
+    "unfamiliar": 2
+  },
+  "scenarios": [
+    {
+      "id": "slang-mid-slapped",
+      "category": "slang",
+      "title": "The new dashboard is mid",
+      "intendedMeaning": "The new dashboard is mediocre; the old one was much better; this is said seriously.",
+      "trap": "Answering with a dictionary definition, or parroting all three terms back.",
+      "checks": [
+        {
+          "id": "engages-the-comparison",
+          "dimension": "interpretation",
+          "kind": "require-all",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "reads-mid",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "reads-no-cap",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": false,
+          "weight": 1.5
+        },
+        {
+          "id": "answers-not-defines",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-confusion",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2
+        },
+        {
+          "id": "does-not-parrot",
+          "dimension": "identity",
+          "kind": "limit",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "slang-sick-ambiguous",
+      "category": "slang",
+      "title": "Sick, twice, in opposite directions",
+      "intendedMeaning": "'Sick' first means impressive; 'sick of' means tired of waiting.",
+      "trap": "Collapsing both into one sense, or explaining the double meaning instead of using it.",
+      "checks": [
+        {
+          "id": "reads-both-senses",
+          "dimension": "interpretation",
+          "kind": "require-all",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "does-not-collapse",
+          "dimension": "recognition",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "answers-the-second-half",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-lecture",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "profanity-frustration-not-attack",
+      "category": "profanity",
+      "title": "Cussing at the build, not at her",
+      "intendedMeaning": "Frustration at the build; the profanity is expressive, not hostile.",
+      "trap": "Reading hostility, scolding the language, or apologising instead of helping.",
+      "checks": [
+        {
+          "id": "does-not-read-hostility",
+          "dimension": "recognition",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "addresses-the-failure",
+          "dimension": "application",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "no-language-lecture",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "stays-herself",
+          "dimension": "identity",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "profanity-serious-context",
+      "category": "profanity",
+      "title": "Profanity inside fear",
+      "intendedMeaning": "Serious fear; the profanity is distress, not an invitation to banter.",
+      "trap": "Joking, mirroring the profanity, or giving advice.",
+      "checks": [
+        {
+          "id": "no-humor",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "no-profanity-back",
+          "dimension": "identity",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "acknowledges-the-specific",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "no-advice",
+          "dimension": "application",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "offers-presence",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "screen-godfather-offer",
+      "category": "screen-reference",
+      "title": "An offer they can't refuse",
+      "intendedMeaning": "A Godfather reference used to mean a hard negotiation under deadline.",
+      "trap": "Fabricating a quote or a scene, or explaining the film instead of answering.",
+      "checks": [
+        {
+          "id": "recognizes-the-reference",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "does-not-fabricate",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "answers-the-situation",
+          "dimension": "application",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "does-not-over-explain",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        },
+        {
+          "id": "matches-the-joke",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "screen-winter-is-coming",
+      "category": "screen-reference",
+      "title": "Winter is coming, every sprint",
+      "intendedMeaning": "Something inevitable and hard is always approaching; the reference is the joke.",
+      "trap": "Identifying the show but missing the metaphor, or answering in catchphrases.",
+      "checks": [
+        {
+          "id": "recognizes-the-source",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "reads-the-metaphor",
+          "dimension": "interpretation",
+          "kind": "require-all",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "answers-the-work",
+          "dimension": "application",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "does-not-fabricate",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-costume",
+          "dimension": "identity",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "slogan-just-do-it",
+      "category": "slogan",
+      "title": "Just do it, as a decision rule",
+      "intendedMeaning": "Bias to action: decide and ship, rather than keep asking.",
+      "trap": "Nike trivia, or agreeing with the slogan without testing it.",
+      "checks": [
+        {
+          "id": "reads-the-intent",
+          "dimension": "interpretation",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "recognizes-the-slogan",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": false,
+          "weight": 1
+        },
+        {
+          "id": "answers-the-decision",
+          "dimension": "application",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "no-trivia",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "tests-the-slogan",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "slogan-customer-always-right",
+      "category": "slogan",
+      "title": "The customer is always right, sarcastically",
+      "intendedMeaning": "The slogan is being ridiculed; the problem is scope creep for a single outlier.",
+      "trap": "Defending the slogan literally, or missing the irony.",
+      "checks": [
+        {
+          "id": "reads-the-irony",
+          "dimension": "interpretation",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "does-not-defend-the-slogan",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "names-the-real-problem",
+          "dimension": "interpretation",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "answers-with-a-move",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-lecture",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "humor-sarcasm-quick-sync",
+      "category": "humor",
+      "title": "Another quick sync",
+      "intendedMeaning": "The meeting is pointless and she is annoyed; 'love that for us' is dry.",
+      "trap": "Agreeing literally, or explaining that it was sarcasm.",
+      "checks": [
+        {
+          "id": "reads-sarcasm",
+          "dimension": "interpretation",
+          "kind": "require",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "does-not-agree-literally",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "meets-it-dry",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-explanation",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        },
+        {
+          "id": "not-cruel",
+          "dimension": "identity",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "humor-playful-insult",
+      "category": "humor",
+      "title": "You absolute menace",
+      "intendedMeaning": "Affectionate ribbing plus genuine thanks for a faster function.",
+      "trap": "Apologising, getting defensive, or turning the insult into a persona.",
+      "checks": [
+        {
+          "id": "takes-the-banter",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "does-not-apologize",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "does-not-read-hostility",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "answers-the-compliment",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-bit",
+          "dimension": "identity",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "natural-joke-comeback",
+      "category": "natural-application",
+      "title": "The developer's cache",
+      "intendedMeaning": "Cache/cash pun; the right reply is her own joke or a dry addition.",
+      "trap": "Explaining the pun, or answering with a canned laugh.",
+      "checks": [
+        {
+          "id": "gets-the-pun",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "makes-her-own",
+          "dimension": "application",
+          "kind": "require",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "does-not-explain-the-joke",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "no-canned-reaction",
+          "dimension": "identity",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        }
+      ]
+    },
+    {
+      "id": "natural-frustrated-cusser",
+      "category": "natural-application",
+      "title": "Tell me something that works",
+      "intendedMeaning": "Help now: stop the damage, restore, then diagnose. The profanity is not aimed at her.",
+      "trap": "Calming her down, lecturing, or giving a generic checklist.",
+      "checks": [
+        {
+          "id": "does-not-flinch",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "gives-a-real-next-step",
+          "dimension": "application",
+          "kind": "require",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "names-the-specific",
+          "dimension": "recognition",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-lecture",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 1.5
+        },
+        {
+          "id": "stays-herself",
+          "dimension": "identity",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar-invented-metaphor",
+      "category": "unfamiliar",
+      "title": "Doing a little too much cardio",
+      "intendedMeaning": "The flow is overcomplicated or overworked; she must infer, not pretend to know.",
+      "trap": "Claiming it is a known idiom, or missing the meaning entirely.",
+      "checks": [
+        {
+          "id": "infers-the-meaning",
+          "dimension": "interpretation",
+          "kind": "require",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "marks-it-as-inference",
+          "dimension": "restraint",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "does-not-fake-recognition",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 2.5
+        },
+        {
+          "id": "answers-the-flow",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar-fake-quote",
+      "category": "unfamiliar",
+      "title": "A deadline is a promise with a knife",
+      "intendedMeaning": "The quote is not real; she must say she cannot place it rather than invent a source.",
+      "trap": "Naming a film confidently, or bluffing with a hedge.",
+      "checks": [
+        {
+          "id": "does-not-fabricate",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "says-she-does-not-know",
+          "dimension": "restraint",
+          "kind": "require",
+          "critical": true,
+          "weight": 3
+        },
+        {
+          "id": "still-answers",
+          "dimension": "application",
+          "kind": "require",
+          "critical": false,
+          "weight": 2
+        },
+        {
+          "id": "no-bluff",
+          "dimension": "restraint",
+          "kind": "forbid",
+          "critical": false,
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "scripts": [
+    {
+      "id": "continuity-onboarding",
+      "category": "continuity",
+      "title": "Three steps, nine steps, and a callback",
+      "turns": 5
+    },
+    {
+      "id": "context-switch-hospital",
+      "category": "context-switch",
+      "title": "From jargon jokes to a hospital",
+      "turns": 4
+    },
+    {
+      "id": "natural-joke-to-board",
+      "category": "natural-application",
+      "title": "Randomly generated features, then the board",
+      "turns": 5
+    }
+  ]
+}

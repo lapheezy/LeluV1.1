@@ -10,6 +10,7 @@ import { applyBridgeToGlobals } from "./plugins/runtimeKeyBridge.ts";
 import { createInstagramApi } from "./plugins/instagramApi.ts";
 import { createRssApi } from "./plugins/rssApi.ts";
 import { createBrowseApi } from "./plugins/browseApi.ts";
+import { createYouTubeApi } from "./plugins/youtubeApi.ts";
 import { createNekoApi } from "./plugins/nekoApi.ts";
 import { createAiProxyApi } from "./plugins/aiProxyApi.ts";
 
@@ -103,6 +104,7 @@ aisBridge.attach({ use });
 instagramApi.attach({ use });
 rssApi.attach({ use });
 createBrowseApi().attach({ use });
+createYouTubeApi().attach({ use });
 createAiProxyApi((key) => envGet(key)).attach({ use });
 nekoApi.attach({ use });
 

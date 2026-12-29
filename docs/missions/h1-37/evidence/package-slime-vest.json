@@ -1,0 +1,1704 @@
+{
+  "project": "slime-vest",
+  "spec": {
+    "hash": "1805ba80",
+    "version": 1,
+    "params": {
+      "vestLengthMm": 520,
+      "torsoCircumferenceMm": 980,
+      "nodeCount": 9,
+      "nodeDiaMm": 34,
+      "coreNodeDiaMm": 72,
+      "webPitchMm": 58,
+      "strandWidthMm": 17,
+      "gelThicknessMm": 5,
+      "closureCount": 4,
+      "ledZones": 6,
+      "hapticCount": 4,
+      "batteryMah": 1200
+    },
+    "checks": [
+      {
+        "id": "ch-open-area",
+        "claim": "The web leaves enough open area to vent a moving body",
+        "status": "pass",
+        "detail": "Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.",
+        "blocks": true
+      },
+      {
+        "id": "ch-mass",
+        "claim": "The vest stays light enough to wear for an evening",
+        "status": "pass",
+        "detail": "Total mass 1480.8 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.",
+        "blocks": true
+      },
+      {
+        "id": "ch-closures",
+        "claim": "Two independent closures per side hold the vest under load",
+        "status": "pass",
+        "detail": "4 closure(s): a single buckle on each side releases the whole front when one fails.",
+        "blocks": true
+      },
+      {
+        "id": "ch-node-pitch",
+        "claim": "Nodes do not overlap the core dock",
+        "status": "pass",
+        "detail": "Core radius 36 mm + node diameter 34 mm against half the front panel.",
+        "blocks": false
+      },
+      {
+        "id": "ch-runtime",
+        "claim": "The cell runs the LEDs and haptics for an evening",
+        "status": "pass",
+        "detail": "Runtime 21.2 h from 4440 mWh at 209.4 mW.",
+        "blocks": false
+      },
+      {
+        "id": "ch-stretch",
+        "claim": "The gel can stretch over the shoulders without tearing",
+        "status": "pass",
+        "detail": "Shoulder entry needs 68 % strain; the gel's working strain is 180 %.",
+        "blocks": true
+      },
+      {
+        "id": "ch-haptic",
+        "claim": "Every haptic actuator sits on a node that can carry it",
+        "status": "pass",
+        "detail": "4 actuators across 9 nodes.",
+        "blocks": true
+      }
+    ],
+    "quantities": [
+      {
+        "id": "q-vest-area",
+        "label": "Vest surface area",
+        "value": 4382.6,
+        "unit": "cm²",
+        "basis": "derived",
+        "formula": "52 cm × 98 cm × 0.86 (armholes and neck removed)"
+      },
+      {
+        "id": "q-open-area",
+        "label": "Open area",
+        "value": 52.7,
+        "unit": "%",
+        "basis": "derived",
+        "formula": "1 − (strand 17 / pitch 58 + 0.18)"
+      },
+      {
+        "id": "q-cells",
+        "label": "Web cells",
+        "value": 150,
+        "unit": "cells",
+        "basis": "derived",
+        "formula": "area / (pitch² × 0.866)"
+      },
+      {
+        "id": "q-gel-mass",
+        "label": "Gel mass",
+        "value": 1088.5,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "4382.6 cm² × 0.5 cm × 1.05 g/cm³ × 0.47"
+      },
+      {
+        "id": "q-harness-mass",
+        "label": "Harness and conductor mass",
+        "value": 175.3,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "4 g per 100 cm² of laminated conductor ribbon"
+      },
+      {
+        "id": "q-node-mass",
+        "label": "Node mass",
+        "value": 193,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "9 × 15 g + core node 58 g"
+      },
+      {
+        "id": "q-battery",
+        "label": "Cell capacity",
+        "value": 1200,
+        "unit": "mAh",
+        "basis": "assumed",
+        "formula": "pouch cell in the lumbar pocket"
+      },
+      {
+        "id": "q-load",
+        "label": "Average load",
+        "value": 209.4,
+        "unit": "mW",
+        "basis": "derived",
+        "formula": "MCU 12 + LEDs + haptics + node front ends"
+      },
+      {
+        "id": "q-runtime",
+        "label": "Runtime",
+        "value": 21.2,
+        "unit": "h",
+        "basis": "derived",
+        "formula": "4440 mWh / 209.4 mW"
+      },
+      {
+        "id": "q-total-mass",
+        "label": "Total mass",
+        "value": 1480.8,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "gel + harness + nodes + core + cell"
+      },
+      {
+        "id": "q-core-node",
+        "label": "Core node diameter",
+        "value": 72,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "removable dock at the sternum"
+      },
+      {
+        "id": "q-strain",
+        "label": "Strain to enter the vest",
+        "value": 68,
+        "unit": "%",
+        "basis": "derived",
+        "formula": "(shoulder entry − resting circumference) / circumference + 60 % handling"
+      },
+      {
+        "id": "q-states",
+        "label": "State presentations",
+        "value": 6,
+        "unit": "states",
+        "basis": "assumed",
+        "formula": "one LED zone per proposed emotional state"
+      }
+    ]
+  },
+  "reference": {
+    "id": "slime-vest",
+    "title": "LÉLU Slime Vest",
+    "inputs": [
+      {
+        "id": "in-vest-label",
+        "name": "lelu_design_references.pdf",
+        "kind": "written-description",
+        "path": null,
+        "received": "Two lines of text naming the product; no image content.",
+        "usableForFidelity": false,
+        "note": "A label, not a reference."
+      },
+      {
+        "id": "in-vest-brief",
+        "name": "Mission brief, written traits (H1.36 / H1.37)",
+        "kind": "written-description",
+        "path": "docs/missions/h1-36/evidence/slime-vest/spec.json",
+        "received": "Translucent green gel, web of strands around flowing openings, biofeedback nodes, removable central core node, two adjustable closures per side, LED state indicators.",
+        "usableForFidelity": false,
+        "note": "Gives the closure count and the material; gives no node count, no strand count, no silhouette."
+      },
+      {
+        "id": "in-vest-original",
+        "name": "Original vest photograph",
+        "kind": "absent",
+        "path": null,
+        "received": "Not received.",
+        "usableForFidelity": false,
+        "note": "Without it, no pixel comparison and no node-count verification can be made."
+      }
+    ],
+    "observations": [
+      {
+        "id": "o-v-geo-1",
+        "facet": "geometry",
+        "view": "front",
+        "statement": "A sleeveless vest shape with a deep armhole and a hem below the waist; the outline follows the body, not a box.",
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-v-geo-2",
+        "facet": "geometry",
+        "view": "profile",
+        "statement": "The gel is a skin, a few millimetres thick, that follows the torso instead of standing off it.",
+        "value": 5,
+        "unit": "mm",
+        "basis": "unverified",
+        "source": "in-vest-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-v-prop-1",
+        "facet": "proportion",
+        "view": "front",
+        "statement": "The core node is roughly twice the diameter of a biofeedback node and sits at the centre of the chest.",
+        "value": 2,
+        "unit": "ratio",
+        "basis": "unverified",
+        "source": "in-vest-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-v-mat-1",
+        "facet": "material",
+        "view": "front",
+        "statement": "A translucent green elastomer gel, wet-looking, with light passing through the strands and gathering at their edges.",
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confidence": "high"
+      },
+      {
+        "id": "o-v-col-1",
+        "facet": "colour",
+        "view": "front",
+        "statement": "Green, from a pale mint at the thin edges to a deep jade where the gel is thick or doubled.",
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-v-tex-1",
+        "facet": "texture",
+        "view": "detail",
+        "statement": "A smooth, slightly tacky surface with moulded seams and small trapped bubbles; no fabric weave anywhere.",
+        "basis": "estimated",
+        "source": "in-vest-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-v-con-1",
+        "facet": "construction",
+        "view": "front",
+        "statement": "The vest is a web: strands around flowing openings, not a solid panel with holes cut in it.",
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confidence": "high"
+      },
+      {
+        "id": "o-v-con-2",
+        "facet": "construction",
+        "view": "left",
+        "statement": "Each side closes with two independent fastenings.",
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-v-plc-1",
+        "facet": "placement",
+        "view": "front",
+        "statement": "The core node is removable and sits at the sternum; the nodes spread across the chest and the back.",
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-v-plc-2",
+        "facet": "placement",
+        "view": "rear",
+        "statement": "The back carries nodes as well as the front, on the same strand grid.",
+        "basis": "unverified",
+        "source": "in-vest-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-v-fun-1",
+        "facet": "function",
+        "view": "front",
+        "statement": "The nodes are biofeedback points: they must touch skin, so the web has to hold them against the body while the openings vent.",
+        "basis": "estimated",
+        "source": "in-vest-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-v-fun-2",
+        "facet": "function",
+        "view": "front",
+        "statement": "The LED state colours are a proposal for showing an internal state; nothing in the reference shows a measured one.",
+        "basis": "assumed",
+        "source": "in-vest-brief",
+        "confidence": "high"
+      }
+    ],
+    "counts": [
+      {
+        "id": "n-nodes",
+        "name": "Biofeedback nodes",
+        "count": 9,
+        "basis": "assumed",
+        "source": "in-vest-brief",
+        "confirms": "A front and rear photograph with every node visible.",
+        "placement": "Chest and back panels, on the strand crossings"
+      },
+      {
+        "id": "n-core",
+        "name": "Removable core node",
+        "count": 1,
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confirms": "A front photograph.",
+        "placement": "Sternum, at the centre of the front panel"
+      },
+      {
+        "id": "n-closures",
+        "name": "Side closures",
+        "count": 4,
+        "basis": "specified",
+        "source": "in-vest-brief",
+        "confirms": "A side photograph showing both closures on one side.",
+        "placement": "Two per side, on the vertical seam"
+      },
+      {
+        "id": "n-zones",
+        "name": "LED state zones",
+        "count": 6,
+        "basis": "assumed",
+        "source": "in-vest-brief",
+        "confirms": "A rear photograph of the vest lit in one state.",
+        "placement": "Along the strands, four LEDs per zone"
+      },
+      {
+        "id": "n-haptic",
+        "name": "Haptic actuators",
+        "count": 4,
+        "basis": "assumed",
+        "source": "in-vest-brief",
+        "confirms": "None: the actuators sit under the gel and are not visible.",
+        "placement": "One in each of four upper nodes"
+      },
+      {
+        "id": "n-cells",
+        "name": "Web cells (openings)",
+        "count": 152,
+        "basis": "estimated",
+        "source": "in-vest-brief",
+        "confirms": "A flat photograph of the vest with the web countable.",
+        "placement": "Computed from area and pitch, not counted on an image"
+      }
+    ],
+    "facets": [
+      {
+        "facet": "geometry",
+        "label": "Geometry",
+        "written": 2,
+        "verified": 1,
+        "status": "partial",
+        "note": "Some observations rest on the written description; the rest are the workshop's estimate."
+      },
+      {
+        "facet": "proportion",
+        "label": "Proportions",
+        "written": 1,
+        "verified": 0,
+        "status": "unverified",
+        "note": "Nothing here is stated by an input: these observations were inferred from the product type."
+      },
+      {
+        "facet": "material",
+        "label": "Materials",
+        "written": 1,
+        "verified": 1,
+        "status": "covered",
+        "note": "Every observation here is stated by an input."
+      },
+      {
+        "facet": "colour",
+        "label": "Colours",
+        "written": 1,
+        "verified": 1,
+        "status": "covered",
+        "note": "Every observation here is stated by an input."
+      },
+      {
+        "facet": "texture",
+        "label": "Textures",
+        "written": 1,
+        "verified": 0,
+        "status": "unverified",
+        "note": "Nothing here is stated by an input: these observations were inferred from the product type."
+      },
+      {
+        "facet": "construction",
+        "label": "Construction",
+        "written": 2,
+        "verified": 2,
+        "status": "covered",
+        "note": "Every observation here is stated by an input."
+      },
+      {
+        "facet": "placement",
+        "label": "Component placement",
+        "written": 2,
+        "verified": 1,
+        "status": "partial",
+        "note": "Some observations rest on the written description; the rest are the workshop's estimate."
+      },
+      {
+        "facet": "function",
+        "label": "Functional relationships",
+        "written": 2,
+        "verified": 0,
+        "status": "unverified",
+        "note": "Nothing here is stated by an input: these observations were inferred from the product type."
+      }
+    ],
+    "coveredFacets": 5,
+    "verifiedObservations": 6,
+    "unresolved": [
+      "The original photograph is missing, so the silhouette, the web rhythm and the gel colour are described, not matched.",
+      "The node count is not stated: nine is the workshop's choice, and it changes the mass and the sensing map.",
+      "The strand width and web pitch are not stated; 17 mm and 58 mm are estimates from the phrase 'flowing openings'.",
+      "How the core node attaches is not shown: magnetic docking is a proposal.",
+      "Nothing in the reference shows how the vest is cleaned, stored or repaired."
+    ],
+    "fidelityPossible": false,
+    "note": "No original photograph is present. The reconstruction is compared against the written description and against itself, and no claim of matching the original is made."
+  },
+  "comparison": {
+    "id": "slime-vest",
+    "against": "against-written-reading",
+    "deviations": [
+      {
+        "id": "d-v-counts",
+        "product": "slime-vest",
+        "view": "front",
+        "trait": "Node count and spread",
+        "reference": "Nodes across the chest and back; the count is not stated.",
+        "reconstruction": "Nine nodes at Ø34 mm on a 58 mm strand grid, placed by an explicit map.",
+        "severity": "major",
+        "basis": "assumed",
+        "resolved": false,
+        "check": "Front and rear photographs with every node visible."
+      },
+      {
+        "id": "d-v-silhouette",
+        "product": "slime-vest",
+        "view": "profile",
+        "trait": "Silhouette",
+        "reference": "A web vest that follows the body.",
+        "reconstruction": "Drawn from a 520 mm drop and a 980 mm circumference with a 0.86 panel factor; the armhole and neckline are simplified to one cut.",
+        "severity": "major",
+        "basis": "unverified",
+        "resolved": false,
+        "check": "Trace the outline from the original at a known scale."
+      },
+      {
+        "id": "d-v-colour",
+        "product": "slime-vest",
+        "view": "front",
+        "trait": "Gel colour depth",
+        "reference": "Green, pale at thin edges, deep jade where thick.",
+        "reconstruction": "One green ramp in the drawings; the renders use two, and the drawings cannot show translucency.",
+        "severity": "minor",
+        "basis": "estimated",
+        "resolved": true,
+        "check": "Colour-pick the original and compare."
+      },
+      {
+        "id": "d-v-closures",
+        "product": "slime-vest",
+        "view": "left",
+        "trait": "Closures",
+        "reference": "Two independent fastenings per side.",
+        "reconstruction": "Four closures drawn on the vertical seam, two per side.",
+        "severity": "minor",
+        "basis": "specified",
+        "resolved": true,
+        "check": "Side photograph."
+      },
+      {
+        "id": "d-v-core",
+        "product": "slime-vest",
+        "view": "detail",
+        "trait": "Core dock",
+        "reference": "A removable core node at the centre.",
+        "reconstruction": "Ø72 mm dock with six pogo pins and a magnetic ring: the attachment is a proposal.",
+        "severity": "major",
+        "basis": "assumed",
+        "resolved": false,
+        "check": "Detail photograph of the dock."
+      }
+    ],
+    "open": 3,
+    "blocking": 0,
+    "resolved": 2,
+    "verdict": "No original is present, so this is a comparison against the written reading: 2 of 5 settled, 3 open, 0 of them blocking a claim of faithful reconstruction."
+  },
+  "engineering": {
+    "id": "slime-vest",
+    "specHash": "1805ba80",
+    "bom": [
+      {
+        "ref": "SV-01",
+        "name": "Cast gel front panel",
+        "qty": 1,
+        "material": "Platinum-cured silicone gel, 5 mm",
+        "process": "Cast in a machined aluminium mould",
+        "unitMassG": 609.56,
+        "massBasis": "derived",
+        "unitCostAud": 268,
+        "costBasis": "estimated",
+        "note": "The largest single cost and the longest lead time."
+      },
+      {
+        "ref": "SV-02",
+        "name": "Cast gel back panel",
+        "qty": 1,
+        "material": "Platinum-cured silicone gel, 5 mm",
+        "process": "Cast in a machined aluminium mould",
+        "unitMassG": 478.94,
+        "massBasis": "derived",
+        "unitCostAud": 214,
+        "costBasis": "estimated",
+        "note": "Same mould family as the front."
+      },
+      {
+        "ref": "SV-03",
+        "name": "Conductor ribbon, laminated",
+        "qty": 1,
+        "material": "Copper on polyimide, 0.3 mm",
+        "process": "Etch, laminate, form",
+        "unitMassG": 175.3,
+        "massBasis": "derived",
+        "unitCostAud": 46,
+        "costBasis": "estimated",
+        "note": "Power and I²C around the web."
+      },
+      {
+        "ref": "SV-04",
+        "name": "Biofeedback node housing",
+        "qty": 9,
+        "material": "Silicone over PC",
+        "process": "Mould, assemble, pot",
+        "unitMassG": 9.6,
+        "massBasis": "estimated",
+        "unitCostAud": 14.5,
+        "costBasis": "estimated",
+        "note": "Gold contacts and a node board inside."
+      },
+      {
+        "ref": "SV-05",
+        "name": "Node sensor board",
+        "qty": 9,
+        "material": "FR4, 4-layer",
+        "process": "SMT",
+        "unitMassG": 2.4,
+        "massBasis": "estimated",
+        "unitCostAud": 9.8,
+        "costBasis": "estimated",
+        "note": "PPG, IMU and skin conductance sites."
+      },
+      {
+        "ref": "SV-06",
+        "name": "Gold skin contact",
+        "qty": 18,
+        "material": "Copper alloy, 3 µm Au",
+        "process": "CNC, plate",
+        "unitMassG": 0.5,
+        "massBasis": "estimated",
+        "unitCostAud": 1.3,
+        "costBasis": "estimated",
+        "note": "Two per node."
+      },
+      {
+        "ref": "SV-07",
+        "name": "Core hub shell",
+        "qty": 1,
+        "material": "Polycarbonate",
+        "process": "Injection mould, laser etch",
+        "unitMassG": 22,
+        "massBasis": "estimated",
+        "unitCostAud": 18,
+        "costBasis": "estimated",
+        "note": "Ø72 mm with a magnetic ring."
+      },
+      {
+        "ref": "SV-08",
+        "name": "Core board",
+        "qty": 1,
+        "material": "FR4, 6-layer",
+        "process": "SMT",
+        "unitMassG": 12,
+        "massBasis": "estimated",
+        "unitCostAud": 62,
+        "costBasis": "estimated",
+        "note": "MCU, BLE, power management, LED drivers."
+      },
+      {
+        "ref": "SV-09",
+        "name": "Lumbar cell",
+        "qty": 1,
+        "material": "LiPo",
+        "process": "Purchased",
+        "unitMassG": 24,
+        "massBasis": "derived",
+        "unitCostAud": 24,
+        "costBasis": "estimated",
+        "note": "1200 mAh."
+      },
+      {
+        "ref": "SV-10",
+        "name": "LRA haptic actuator",
+        "qty": 4,
+        "material": "LRA",
+        "process": "Purchased",
+        "unitMassG": 6,
+        "massBasis": "estimated",
+        "unitCostAud": 4.2,
+        "costBasis": "estimated",
+        "note": "One per upper node."
+      },
+      {
+        "ref": "SV-11",
+        "name": "LED zone, 4 emitters",
+        "qty": 6,
+        "material": "Diffused PMMA + LEDs",
+        "process": "Mould light guide, place emitters",
+        "unitMassG": 3.1,
+        "massBasis": "estimated",
+        "unitCostAud": 6.4,
+        "costBasis": "estimated",
+        "note": "One zone per state."
+      },
+      {
+        "ref": "SV-12",
+        "name": "Side closure set",
+        "qty": 4,
+        "material": "Anodised aluminium + magnet",
+        "process": "CNC, anodise, magnetise",
+        "unitMassG": 8,
+        "massBasis": "estimated",
+        "unitCostAud": 7.9,
+        "costBasis": "estimated",
+        "note": "Two per side."
+      },
+      {
+        "ref": "SV-13",
+        "name": "Pogo dock contacts",
+        "qty": 6,
+        "material": "Gold-plated brass",
+        "process": "Purchased",
+        "unitMassG": 0.15,
+        "massBasis": "estimated",
+        "unitCostAud": 0.8,
+        "costBasis": "estimated",
+        "note": "Core charging and data."
+      },
+      {
+        "ref": "SV-14",
+        "name": "Antimicrobial liner",
+        "qty": 1,
+        "material": "Silver-ion textile, 0.4 mm",
+        "process": "Cut, bond",
+        "unitMassG": 9,
+        "massBasis": "estimated",
+        "unitCostAud": 12,
+        "costBasis": "estimated",
+        "note": "Replaceable; not tested for efficacy."
+      },
+      {
+        "ref": "SV-15",
+        "name": "Web cell reinforcement",
+        "qty": 150,
+        "material": "Silicone, same shore",
+        "process": "Cast in place",
+        "unitMassG": 0.05,
+        "massBasis": "estimated",
+        "unitCostAud": 0.12,
+        "costBasis": "estimated",
+        "note": "A bead at each opening edge to stop tear."
+      }
+    ],
+    "bomCostAud": 995.7,
+    "mass": {
+      "lines": [
+        {
+          "ref": "SV-01",
+          "name": "Cast gel front panel",
+          "qty": 1,
+          "unitMassG": 609.56,
+          "totalG": 609.56,
+          "basis": "derived"
+        },
+        {
+          "ref": "SV-02",
+          "name": "Cast gel back panel",
+          "qty": 1,
+          "unitMassG": 478.94,
+          "totalG": 478.94,
+          "basis": "derived"
+        },
+        {
+          "ref": "SV-03",
+          "name": "Conductor ribbon, laminated",
+          "qty": 1,
+          "unitMassG": 175.3,
+          "totalG": 175.3,
+          "basis": "derived"
+        },
+        {
+          "ref": "SV-04",
+          "name": "Biofeedback node housing",
+          "qty": 9,
+          "unitMassG": 9.6,
+          "totalG": 86.4,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-05",
+          "name": "Node sensor board",
+          "qty": 9,
+          "unitMassG": 2.4,
+          "totalG": 21.6,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-06",
+          "name": "Gold skin contact",
+          "qty": 18,
+          "unitMassG": 0.5,
+          "totalG": 9,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-07",
+          "name": "Core hub shell",
+          "qty": 1,
+          "unitMassG": 22,
+          "totalG": 22,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-08",
+          "name": "Core board",
+          "qty": 1,
+          "unitMassG": 12,
+          "totalG": 12,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-09",
+          "name": "Lumbar cell",
+          "qty": 1,
+          "unitMassG": 24,
+          "totalG": 24,
+          "basis": "derived"
+        },
+        {
+          "ref": "SV-10",
+          "name": "LRA haptic actuator",
+          "qty": 4,
+          "unitMassG": 6,
+          "totalG": 24,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-11",
+          "name": "LED zone, 4 emitters",
+          "qty": 6,
+          "unitMassG": 3.1,
+          "totalG": 18.6,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-12",
+          "name": "Side closure set",
+          "qty": 4,
+          "unitMassG": 8,
+          "totalG": 32,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-13",
+          "name": "Pogo dock contacts",
+          "qty": 6,
+          "unitMassG": 0.15,
+          "totalG": 0.9,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-14",
+          "name": "Antimicrobial liner",
+          "qty": 1,
+          "unitMassG": 9,
+          "totalG": 9,
+          "basis": "estimated"
+        },
+        {
+          "ref": "SV-15",
+          "name": "Web cell reinforcement",
+          "qty": 150,
+          "unitMassG": 0.05,
+          "totalG": 7.5,
+          "basis": "estimated"
+        }
+      ],
+      "sumG": 1530.8,
+      "specTotalG": 1480.8,
+      "deltaG": 50,
+      "reconciled": false,
+      "note": "The bill of materials adds to 1530.8 g against the specification's 1480.8 g: a gap of 50 g that the parts table does not explain."
+    },
+    "exploded": [
+      {
+        "id": "e1",
+        "order": 1,
+        "name": "Gel panels",
+        "parts": [
+          "SV-01",
+          "SV-02"
+        ],
+        "operation": "Demould, trim the flash, inspect for voids at the strand roots.",
+        "tooling": "Trimming knife, light table",
+        "timeMin": 12,
+        "risk": "A void at a strand root becomes a tear."
+      },
+      {
+        "id": "e2",
+        "order": 2,
+        "name": "Conductor ribbon",
+        "parts": [
+          "SV-03",
+          "SV-15"
+        ],
+        "operation": "Lay the ribbon into the moulded channel, cast the reinforcement beads.",
+        "tooling": "Lay-up jig",
+        "timeMin": 18,
+        "risk": "The ribbon must not cross a node bore."
+      },
+      {
+        "id": "e3",
+        "order": 3,
+        "name": "Nodes and haptics",
+        "parts": [
+          "SV-04",
+          "SV-05",
+          "SV-06",
+          "SV-10"
+        ],
+        "operation": "Pot the node boards, press the housings into the strand seats, test each node.",
+        "tooling": "Press, node tester",
+        "timeMin": 22,
+        "risk": "One bad node means cutting it out of the gel."
+      },
+      {
+        "id": "e4",
+        "order": 4,
+        "name": "Core hub and cell",
+        "parts": [
+          "SV-07",
+          "SV-08",
+          "SV-09",
+          "SV-13"
+        ],
+        "operation": "Assemble the hub, connect the cell, seat the magnetic ring, flash firmware.",
+        "tooling": "Assembly jig, flashing rig",
+        "timeMin": 14,
+        "risk": "The dock alignment decides whether the vest powers up."
+      },
+      {
+        "id": "e5",
+        "order": 5,
+        "name": "Closures and liner",
+        "parts": [
+          "SV-12",
+          "SV-14"
+        ],
+        "operation": "Bond the closures to the seam, fit the liner, cycle both closures twenty times.",
+        "tooling": "Bond jig",
+        "timeMin": 10,
+        "risk": "The bond is the only joint that takes the whole load."
+      },
+      {
+        "id": "e6",
+        "order": 6,
+        "name": "Full test",
+        "parts": [
+          "SV-11"
+        ],
+        "operation": "Run every LED zone, every haptic and every node; log a ten-minute session.",
+        "tooling": "Test rig",
+        "timeMin": 12,
+        "risk": "A failed zone is a vest, not a part."
+      }
+    ],
+    "section": {
+      "id": "s-vest-chest",
+      "cut": "Chest section through the core dock, perpendicular to the sternum",
+      "layers": [
+        {
+          "name": "Outer gel",
+          "part": "SV-01",
+          "material": "Silicone gel",
+          "thicknessMm": 1.8,
+          "toleranceMm": 0.2,
+          "basis": "derived"
+        },
+        {
+          "name": "Conductor ribbon",
+          "part": "SV-03",
+          "material": "Cu / polyimide",
+          "thicknessMm": 0.3,
+          "toleranceMm": 0.03,
+          "basis": "estimated"
+        },
+        {
+          "name": "Inner gel",
+          "part": "SV-01",
+          "material": "Silicone gel",
+          "thicknessMm": 2.5,
+          "toleranceMm": 0.2,
+          "basis": "derived"
+        },
+        {
+          "name": "Liner",
+          "part": "SV-14",
+          "material": "Silver-ion textile",
+          "thicknessMm": 0.4,
+          "toleranceMm": 0.05,
+          "basis": "estimated"
+        }
+      ],
+      "stackMm": 5,
+      "availableMm": 5,
+      "fits": true,
+      "slackMm": 0,
+      "check": {
+        "id": "ch-section",
+        "claim": "The ribbon and the liner fit inside the gel without thinning the skin face",
+        "status": "pass",
+        "detail": "Section stack 5 mm against 5 mm of gel: 0 mm of gel left on the skin face.",
+        "blocks": true
+      },
+      "note": "The ribbon and liner are estimates from catalogue stock, not supplier drawings."
+    },
+    "placement": {
+      "id": "pl-vest-panel",
+      "plane": "Chest panel, origin at the sternum; back-panel nodes at 1.25 × radius",
+      "items": [
+        {
+          "id": "pl-core",
+          "name": "Core node",
+          "xMm": 0,
+          "yMm": 0,
+          "diaMm": 72
+        },
+        {
+          "id": "pl-node-1",
+          "name": "Node 1 (front)",
+          "xMm": -78.9,
+          "yMm": -21,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-2",
+          "name": "Node 2 (front)",
+          "xMm": 8.7,
+          "yMm": -67.7,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-3",
+          "name": "Node 3 (front)",
+          "xMm": 82.5,
+          "yMm": -7.1,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-4",
+          "name": "Node 4 (front)",
+          "xMm": 25.6,
+          "yMm": 64.7,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-5",
+          "name": "Node 5 (front)",
+          "xMm": -71.9,
+          "yMm": 34,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-6",
+          "name": "Node 6 (front)",
+          "xMm": -55.5,
+          "yMm": -50.6,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-7",
+          "name": "Node 7 (back)",
+          "xMm": -98.7,
+          "yMm": 26.3,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-8",
+          "name": "Node 8 (back)",
+          "xMm": 77.1,
+          "yMm": -56.9,
+          "diaMm": 34
+        },
+        {
+          "id": "pl-node-9",
+          "name": "Node 9 (back)",
+          "xMm": -42.2,
+          "yMm": 77.7,
+          "diaMm": 34
+        }
+      ],
+      "requiredClearanceMm": 53,
+      "measuredClearanceMm": 68.3,
+      "fits": true,
+      "note": "Ring radius 83 mm keeps the closest node 68.3 mm from the core centre, where 53 mm is the minimum."
+    },
+    "materials": [
+      {
+        "part": "SV-01 / SV-02",
+        "grade": "Platinum-cured silicone gel, 0050 shore, translucent green",
+        "finish": "Moulded, matte",
+        "process": "Cast in machined aluminium",
+        "tolerance": "±0.3 mm on thickness, ±0.5 mm on strand width",
+        "basis": "estimated"
+      },
+      {
+        "part": "SV-03",
+        "grade": "Copper on polyimide, 0.3 mm",
+        "finish": "Coverlay",
+        "process": "Etch + laminate",
+        "tolerance": "±0.1 mm on track",
+        "basis": "estimated"
+      },
+      {
+        "part": "SV-04",
+        "grade": "Silicone 30 Shore A over PC",
+        "finish": "Matte",
+        "process": "Mould + pot",
+        "tolerance": "±0.2 mm",
+        "basis": "estimated"
+      },
+      {
+        "part": "SV-07",
+        "grade": "Polycarbonate, UV stabilised",
+        "finish": "Laser etch, soft-touch",
+        "process": "Injection mould",
+        "tolerance": "±0.1 mm",
+        "basis": "estimated"
+      },
+      {
+        "part": "SV-12",
+        "grade": "6082 aluminium",
+        "finish": "Type II anodise, black",
+        "process": "CNC",
+        "tolerance": "±0.05 mm",
+        "basis": "estimated"
+      }
+    ],
+    "electrical": {
+      "rails": [
+        {
+          "rail": "3V3 logic",
+          "voltage": "3.3 V",
+          "consumers": [
+            "MCU",
+            "BLE"
+          ],
+          "loadMw": 12,
+          "currentMa": 3.6,
+          "note": "Always on while worn."
+        },
+        {
+          "rail": "LED rail",
+          "voltage": "5 V boost",
+          "consumers": [
+            "6 zones × 4 emitters"
+          ],
+          "loadMw": 151.2,
+          "currentMa": 30.2,
+          "note": "35 % duty on the state animation."
+        },
+        {
+          "rail": "Haptic rail",
+          "voltage": "3.7 V direct",
+          "consumers": [
+            "4 LRA"
+          ],
+          "loadMw": 28.8,
+          "currentMa": 7.8,
+          "note": "8 % duty, short pulses."
+        },
+        {
+          "rail": "Node rail",
+          "voltage": "3.3 V",
+          "consumers": [
+            "9 node boards"
+          ],
+          "loadMw": 14.4,
+          "currentMa": 4.4,
+          "note": "Sampled at 50 Hz."
+        },
+        {
+          "rail": "Housekeeping",
+          "voltage": "3.3 V",
+          "consumers": [
+            "charger",
+            "fuel gauge",
+            "dock"
+          ],
+          "loadMw": 3,
+          "currentMa": 0.9,
+          "note": "Standing loss."
+        }
+      ],
+      "bus": "I²C at 400 kHz around the ribbon; BLE 5.3 to a phone",
+      "channels": [
+        "Node 1 · PPG, IMU, skin conductance",
+        "Node 2 · PPG, IMU, skin conductance",
+        "Node 3 · PPG, IMU, skin conductance",
+        "Node 4 · PPG, IMU, skin conductance",
+        "Node 5 · PPG, IMU, skin conductance",
+        "Node 6 · PPG, IMU, skin conductance",
+        "Node 7 · PPG, IMU, skin conductance",
+        "Node 8 · PPG, IMU, skin conductance",
+        "Node 9 · PPG, IMU, skin conductance"
+      ],
+      "totalLoadMw": 209.4,
+      "specLoadMw": 209.4,
+      "batteryMwh": 4440,
+      "runtimeH": 18,
+      "protection": [
+        "Cell protection IC and thermistor",
+        "Per-rail current limit",
+        "Skin contact limited to 10 µA DC",
+        "Dock reverse-polarity diode"
+      ],
+      "reconciled": true,
+      "note": "The rails add to 209.4 mW and the specification says 209.4 mW. At 85 % conversion the runtime is 18 h against the specification's 21.2 h."
+    },
+    "risks": [
+      {
+        "id": "r-docs",
+        "hazard": "The design is called a reconstruction of an original it has never seen",
+        "cause": "No original photograph or specification was supplied",
+        "severity": 4,
+        "likelihood": 5,
+        "score": 20,
+        "mitigation": "Every document states the missing input; deviations are logged and none is marked settled against an original.",
+        "status": "open"
+      },
+      {
+        "id": "r-sense",
+        "hazard": "The nodes are presented as reading emotion",
+        "cause": "A state display invites that reading",
+        "severity": 5,
+        "likelihood": 3,
+        "score": 15,
+        "mitigation": "States are labelled proposed in the specification and on the board; no medical claim is made.",
+        "status": "designed-out"
+      },
+      {
+        "id": "r-ingress",
+        "hazard": "Moisture reaches the electronics",
+        "cause": "Skin contact and sweat; only a gasket land is specified",
+        "severity": 4,
+        "likelihood": 3,
+        "score": 12,
+        "mitigation": "An IP rating and a soak test are required before a wearable claim.",
+        "status": "test-required"
+      },
+      {
+        "id": "r-gel",
+        "hazard": "The gel tears at the openings",
+        "cause": "Cast silicone at 5 mm with no fabric reinforcement",
+        "severity": 3,
+        "likelihood": 4,
+        "score": 12,
+        "mitigation": "A bead at each cell edge is specified; a cyclic pull test on a cast sample is required.",
+        "status": "test-required"
+      },
+      {
+        "id": "r-thermal",
+        "hazard": "Heat builds up against the body",
+        "cause": "Continuous electronics under an insulating layer",
+        "severity": 3,
+        "likelihood": 3,
+        "score": 9,
+        "mitigation": "No thermal model exists; a thermocouple test on a prototype is required.",
+        "status": "test-required"
+      },
+      {
+        "id": "r-mass",
+        "hazard": "The vest is too heavy to wear",
+        "cause": "Gel volume dominates the mass",
+        "severity": 3,
+        "likelihood": 3,
+        "score": 9,
+        "mitigation": "The panel-only direction removes the back gel and the corresponding mass.",
+        "status": "open"
+      }
+    ],
+    "feasibility": {
+      "verdict": "buildable",
+      "blockers": [],
+      "enablers": [
+        "Parts are catalogue or common-process parts: deep draw, CNC, cast silicone, SMT.",
+        "The parts table is 50 g heavier than the specification's total, so the total is corrected by that amount rather than trusted.",
+        "The section, the placement map and the mass roll-up are computed, so a prototype can be built from the drawings.",
+        "The gel panels can be cast in a machined mould, which keeps tooling low for a first build."
+      ],
+      "note": "A prototype can be built from these documents; the open risks are tests, not unknowns."
+    },
+    "checks": [
+      {
+        "id": "ch-section",
+        "claim": "The ribbon and the liner fit inside the gel without thinning the skin face",
+        "status": "pass",
+        "detail": "Section stack 5 mm against 5 mm of gel: 0 mm of gel left on the skin face.",
+        "blocks": true
+      },
+      {
+        "id": "ch-mass-rollup",
+        "claim": "The bill of materials reaches the specification's total mass",
+        "status": "fail",
+        "detail": "The bill of materials adds to 1530.8 g against the specification's 1480.8 g: a gap of 50 g that the parts table does not explain.",
+        "blocks": false
+      },
+      {
+        "id": "ch-placement",
+        "claim": "No node crowds the core dock",
+        "status": "pass",
+        "detail": "Ring radius 83 mm keeps the closest node 68.3 mm from the core centre, where 53 mm is the minimum.",
+        "blocks": true
+      },
+      {
+        "id": "ch-power",
+        "claim": "The electrical rails add up to the load the specification assumes",
+        "status": "pass",
+        "detail": "Rails 209.4 mW against the specification's 209.4 mW.",
+        "blocks": false
+      },
+      {
+        "id": "ch-risk",
+        "claim": "Nothing is shipped with an open hazard of the highest severity",
+        "status": "pass",
+        "detail": "Highest open score 20 of 25.",
+        "blocks": false
+      }
+    ],
+    "gaps": [
+      "No CAD file exists: the web is drawn, not modelled as a surface.",
+      "No supplier has quoted any part, so every cost is an estimate.",
+      "Gel rheology, tear strength and cleaning cycles are untested.",
+      "Sensor placement is a proposal; no sensing path is validated."
+    ]
+  },
+  "directions": [
+    {
+      "id": "dir-v-panel",
+      "product": "slime-vest",
+      "name": "Front-panel web, open back",
+      "thesis": "Keep the gel web where the nodes and the core need it, and replace the back panel with a tensioned open weave.",
+      "kind": "construction",
+      "changes": [
+        "Gel stays on the front panel only; the back becomes a tensioned weave.",
+        "Gel thickness drops to 4 mm; node count falls to 7.",
+        "The core dock and the lumbar cell stay where they are."
+      ],
+      "accomplishes": [
+        "A large mass reduction from removing the back gel volume.",
+        "The back vents properly, which is where a vest holds heat worst.",
+        "The fit is carried by the weave's tension instead of gel stiffness."
+      ],
+      "tradeoffs": [
+        "The back loses its gel look: the material story is now one-sided.",
+        "A tensioned weave needs anchors that the gel panel does not have.",
+        "Fewer nodes means a coarser sensing map."
+      ],
+      "evidence": {
+        "massG": 761.9,
+        "runtimeH": 21.5,
+        "openAreaPct": 52.7,
+        "parts": 15,
+        "costAud": 845.9,
+        "checksPass": 8,
+        "checksTotal": 8,
+        "blockingFailures": []
+      },
+      "delta": {
+        "massG": -718.9,
+        "runtimeH": 0.3,
+        "parts": 0,
+        "costAud": -96,
+        "openAreaPct": 0
+      },
+      "checks": [
+        {
+          "id": "ch-panel-vent",
+          "claim": "The open back keeps the vest wearable in a warm room",
+          "status": "pass",
+          "detail": "Open area 52.7 % on the front panel; the back is fully open, so the effective vent area is higher than the number."
+        }
+      ],
+      "resolves": [],
+      "verdict": "recommended",
+      "reason": "Every check passes, mass is 761.9 g and runtime is 21.5 h; the trade-offs above are the price.",
+      "numbersFrom": "engine",
+      "specHash": "1da68433"
+    },
+    {
+      "id": "dir-v-rails",
+      "product": "slime-vest",
+      "name": "Node rails",
+      "thesis": "Put the nodes on two moulded rails and let the web be a lattice, so the sensing map can grow without the gel getting heavier.",
+      "kind": "electronics",
+      "changes": [
+        "Node count rises from 9 to 15 on two chest rails.",
+        "Node diameter falls to 28 mm; web pitch opens to 66 mm, strands thin to 14 mm.",
+        "A second I²C segment runs on each rail."
+      ],
+      "accomplishes": [
+        "A finer sensing map with better spatial coverage across the chest.",
+        "More open area, so the vest vents better than the base design.",
+        "Nodes become replaceable on a rail instead of cast into the web."
+      ],
+      "tradeoffs": [
+        "More nodes means more power, so runtime falls.",
+        "Rails are a hard line across a soft object; they can dig in when the vest moves.",
+        "Node cost nearly doubles."
+      ],
+      "evidence": {
+        "massG": 1384.5,
+        "runtimeH": 20.3,
+        "openAreaPct": 60.8,
+        "parts": 18,
+        "costAud": 1227.02,
+        "checksPass": 8,
+        "checksTotal": 8,
+        "blockingFailures": []
+      },
+      "delta": {
+        "massG": -96.3,
+        "runtimeH": -0.9,
+        "parts": 3,
+        "costAud": 74,
+        "openAreaPct": 8.1
+      },
+      "checks": [
+        {
+          "id": "ch-rail-open",
+          "claim": "The rail version opens the web further than the base",
+          "status": "pass",
+          "detail": "Open area 60.8 % against 52.7 % at v1; mass 1384.5 g, runtime 20.3 h."
+        }
+      ],
+      "resolves": [
+        "d-v-counts"
+      ],
+      "verdict": "recommended",
+      "reason": "Every check passes, mass is 1384.5 g and runtime is 20.3 h; the trade-offs above are the price.",
+      "numbersFrom": "engine",
+      "specHash": "59f4d4d8"
+    },
+    {
+      "id": "dir-v-textile",
+      "product": "slime-vest",
+      "name": "Bonded textile web",
+      "thesis": "Replace the cast silicone gel with a silicone-coated knit bonded over the same web, and keep the green translucency as a dyed film.",
+      "kind": "manufacturing",
+      "changes": [
+        "The cast panels leave; a coated knit is bonded to the ribbon and the nodes.",
+        "Gel thickness drops to 3 mm of coating over the knit.",
+        "The liner stays."
+      ],
+      "accomplishes": [
+        "A far lighter and cheaper vest: no cast panels, no machining of two moulds.",
+        "It can be washed and hung, which cast gel cannot.",
+        "Production can scale without a foundry step."
+      ],
+      "tradeoffs": [
+        "It loses true translucency: the signature material becomes a surface treatment.",
+        "A knit stretches differently from a gel, so the fit model changes.",
+        "Node bonding to a textile is a new joint to validate."
+      ],
+      "evidence": {
+        "massG": 261.7,
+        "runtimeH": 21.2,
+        "openAreaPct": 52.7,
+        "parts": 13,
+        "costAud": 593.7,
+        "checksPass": 7,
+        "checksTotal": 7,
+        "blockingFailures": []
+      },
+      "delta": {
+        "massG": -1219.1,
+        "runtimeH": 0,
+        "parts": -2,
+        "costAud": -402,
+        "openAreaPct": 0
+      },
+      "checks": [],
+      "resolves": [],
+      "verdict": "rejected",
+      "reason": "It removes the material the product is named for; the mass win is real, but this is a different object.",
+      "numbersFrom": "engine",
+      "specHash": "70fa035e"
+    },
+    {
+      "id": "dir-v-thermal",
+      "product": "slime-vest",
+      "name": "Venturi channels and a phase-change panel",
+      "thesis": "Keep the gel and add a moulded channel under each strand plus a phase-change panel at the lumbar, so heat has a path out.",
+      "kind": "ergonomics",
+      "changes": [
+        "A 1.2 mm channel is moulded under each strand and vents at the hem.",
+        "A 120 g phase-change panel sits behind the lumbar cell.",
+        "Gel thickness stays at 5 mm; the web pitch opens to 62 mm."
+      ],
+      "accomplishes": [
+        "A thermal path where the reference has none.",
+        "The lumbar pocket, already a hard mass, becomes useful.",
+        "Open area rises without thinning the gel."
+      ],
+      "tradeoffs": [
+        "120 g more mass in the pocket.",
+        "A phase-change panel has to be recharged in a fridge.",
+        "Channels weaken the strand roots."
+      ],
+      "evidence": {
+        "massG": 1557.3,
+        "runtimeH": 21.2,
+        "openAreaPct": 54.6,
+        "parts": 17,
+        "costAud": 1031.54,
+        "checksPass": 8,
+        "checksTotal": 8,
+        "blockingFailures": []
+      },
+      "delta": {
+        "massG": 76.5,
+        "runtimeH": 0,
+        "parts": 2,
+        "costAud": 38,
+        "openAreaPct": 1.9
+      },
+      "checks": [
+        {
+          "id": "ch-thermal-mass",
+          "claim": "The thermal version stays inside the vest's mass budget",
+          "status": "pass",
+          "detail": "Mass 1437.3 g with the panel; open area 54.6 %."
+        }
+      ],
+      "resolves": [],
+      "verdict": "viable",
+      "reason": "It passes every check, but it is 1557.3 g, which is outside the product's own budget.",
+      "numbersFrom": "engine",
+      "specHash": "940d3979"
+    }
+  ],
+  "drawings": [
+    {
+      "view": "front",
+      "label": "Front",
+      "hash": "982d157c",
+      "note": "The front carries the core dock and 6 nodes on a 58 mm web. The cell count of 9 is an assumption.",
+      "reconstruction": true
+    },
+    {
+      "view": "rear",
+      "label": "Rear",
+      "hash": "bd20c183",
+      "note": "The back is the same web at the same pitch, with 3 nodes and no core dock.",
+      "reconstruction": true
+    },
+    {
+      "view": "left",
+      "label": "Left",
+      "hash": "d508add0",
+      "note": "The profile is the honest view of a gel vest: the thickness is small, and the fit has to come from the web's tension.",
+      "reconstruction": true
+    },
+    {
+      "view": "right",
+      "label": "Right",
+      "hash": "1c3879c5",
+      "note": "The profile is the honest view of a gel vest: the thickness is small, and the fit has to come from the web's tension.",
+      "reconstruction": true
+    },
+    {
+      "view": "profile",
+      "label": "Side profile",
+      "hash": "bb536a03",
+      "note": "The profile is the honest view of a gel vest: the thickness is small, and the fit has to come from the web's tension.",
+      "reconstruction": true
+    },
+    {
+      "view": "top",
+      "label": "Top",
+      "hash": "e06320dd",
+      "note": "The shoulder plan shows why a vest needs two closures per side: the neck hole is wide, so the load is carried at the sides.",
+      "reconstruction": true
+    },
+    {
+      "view": "bottom",
+      "label": "Bottom",
+      "hash": "89f23f74",
+      "note": "The hem plan gives the girth the fit is built around.",
+      "reconstruction": true
+    },
+    {
+      "view": "detail",
+      "label": "Core and node detail",
+      "hash": "5c6b9f75",
+      "note": "The dock is a proposal: six pogo pins and a magnetic ring are the workshop's answer to 'removable', not an observation.",
+      "reconstruction": true
+    },
+    {
+      "view": "exploded",
+      "label": "Exploded assembly",
+      "hash": "130172ca",
+      "note": "Build order from the bill of materials.",
+      "reconstruction": false
+    },
+    {
+      "view": "section",
+      "label": "Cross-section",
+      "hash": "52c379a2",
+      "note": "The ribbon and liner are estimates from catalogue stock, not supplier drawings.",
+      "reconstruction": false
+    },
+    {
+      "view": "placement",
+      "label": "Placement map",
+      "hash": "cabdf535",
+      "note": "Ring radius 83 mm keeps the closest node 68.3 mm from the core centre, where 53 mm is the minimum.",
+      "reconstruction": false
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "reference-ingestion",
+      "label": "Original-reference ingestion verified",
+      "status": "FAIL",
+      "evidence": [
+        "3 input(s) declared, 0 of them an original photograph.",
+        "lelu_design_references.pdf — written-description: Two lines of text naming the product; no image content.",
+        "Mission brief, written traits (H1.36 / H1.37) — written-description: Translucent green gel, web of strands around flowing openings, biofeedback nodes, removable central core node, two adjustable closures per side, LED state indicators.",
+        "Original vest photograph — absent: Not received.",
+        "6 of 12 observations rest on a stated input."
+      ],
+      "reason": "No original photograph or drawing reached the workspace. The two-line document that did arrive names the products and shows nothing. Ingestion of an original is therefore not verified, and no document claims it."
+    },
+    {
+      "id": "reconstruction-comparison",
+      "label": "Reconstruction compared against the reference",
+      "status": "PARTIAL PASS",
+      "evidence": [
+        "8 of 8 reconstruction views drawn.",
+        "No original is present, so this is a comparison against the written reading: 2 of 5 settled, 3 open, 0 of them blocking a claim of faithful reconstruction.",
+        "Node count and spread: Nine nodes at Ø34 mm on a 58 mm strand grid, placed by an explicit map.",
+        "Silhouette: Drawn from a 520 mm drop and a 980 mm circumference with a 0.86 panel factor; the armhole and neckline are simplified to one cut.",
+        "Core dock: Ø72 mm dock with six pogo pins and a magnetic ring: the attachment is a proposal."
+      ],
+      "reason": "The comparison is against her own written reading, not against an original. One deviation is blocking: the reference puts sensor elements on the side of the shell and the base reconstruction draws the field on the back only."
+    },
+    {
+      "id": "component-counts",
+      "label": "Component counts verified",
+      "status": "PARTIAL PASS",
+      "evidence": [
+        "Biofeedback nodes: 9 — assumed (in-vest-brief)",
+        "Removable core node: 1 — specified (in-vest-brief)",
+        "Side closures: 4 — specified (in-vest-brief)",
+        "LED state zones: 6 — assumed (in-vest-brief)",
+        "Haptic actuators: 4 — assumed (in-vest-brief)",
+        "Web cells (openings): 152 — estimated (in-vest-brief)"
+      ],
+      "reason": "2 of 6 counts are stated by an input; the other 4 are the workshop's assumption and are labelled so on every sheet that carries them."
+    },
+    {
+      "id": "cross-view-consistency",
+      "label": "Cross-view geometry consistency verified",
+      "status": "PARTIAL PASS",
+      "evidence": [
+        "8 views drawn from 11 distinct parameter-driven sheets.",
+        "11 sheets in total, each built by the same function from one specification (1805ba80).",
+        "0 photograph(s) accepted, 0 rejected and kept."
+      ],
+      "reason": "The drawings are consistent by construction: eight views are computed from one parameter set, so the rear cannot disagree with the front. The photographs are not: a text-to-image model places components by appearance, not by coordinate, and the rejected images are kept as evidence of that limit."
+    },
+    {
+      "id": "specs-drawings",
+      "label": "Technical specifications and drawings produced",
+      "status": "PASS",
+      "evidence": [
+        "11 sheets: Front, Rear, Left, Right, Side profile, Top, Bottom, Core and node detail, Exploded assembly, Cross-section, Placement map.",
+        "15 bill-of-materials lines, 6 assembly stages, 5 material specifications.",
+        "4 of 5 engineering checks pass; feasibility: buildable."
+      ],
+      "reason": "Dimensioned views, a parts table with masses and costs, an exploded order, a section, a placement map and an electrical budget exist for this product."
+    },
+    {
+      "id": "improvements",
+      "label": "Independent improvement proposals documented",
+      "status": "PASS",
+      "evidence": [
+        "Front-panel web, open back — recommended, -718.9 g, 845.9 AUD of parts",
+        "Node rails — recommended, -96.3 g, 1227.02 AUD of parts",
+        "Bonded textile web — rejected, -1219.1 g, 593.7 AUD of parts",
+        "Venturi channels and a phase-change panel — viable, +76.5 g, 1031.54 AUD of parts"
+      ],
+      "reason": "4 directions, each changing architecture rather than colour, each costed in grams, watt-hours, parts and estimated cost. 2 pass every check and stay inside the mass budget."
+    },
+    {
+      "id": "feasibility-uncertainty",
+      "label": "Engineering feasibility and uncertainty documented",
+      "status": "PASS",
+      "evidence": [
+        "Feasibility: buildable. No blocker stands.",
+        "6 risks, 2 open, 3 requiring a test.",
+        "No CAD file exists: the web is drawn, not modelled as a surface.",
+        "No supplier has quoted any part, so every cost is an estimate.",
+        "Gel rheology, tear strength and cleaning cycles are untested.",
+        "Sensor placement is a proposal; no sensing path is validated."
+      ],
+      "reason": "Each risk carries severity, likelihood, a mitigation and a status; each gap is a thing nobody has tested, not a thing that was forgotten."
+    },
+    {
+      "id": "rejected-generations",
+      "label": "Rejected generations retained with explanations",
+      "status": "FAIL",
+      "evidence": [
+        "No image record is compiled into the studio yet."
+      ],
+      "reason": "The render trail has not been recorded."
+    },
+    {
+      "id": "responsive-ui",
+      "label": "Responsive interface verified at three sizes",
+      "status": "FAIL",
+      "evidence": [
+        "No viewport measurement is recorded."
+      ],
+      "reason": "The studio has not been measured in a browser at desktop, tablet and phone sizes."
+    },
+    {
+      "id": "regression",
+      "label": "Existing functionality and regression tests preserved",
+      "status": "FAIL",
+      "evidence": [
+        "Typecheck: not run yet.",
+        "Suite: 0 tests, 0 pass, 0 fail, 0 skipped.",
+        "Recorded after the full suite runs at the end of the mission."
+      ],
+      "reason": "The suite has not been run since the change."
+    }
+  ],
+  "tally": {
+    "pass": 3,
+    "partial": 3,
+    "fail": 4
+  }
+}

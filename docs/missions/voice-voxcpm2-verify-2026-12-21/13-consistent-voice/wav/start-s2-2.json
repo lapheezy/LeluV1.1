@@ -1,0 +1,13 @@
+{
+ "phase": "start",
+ "label": "s2",
+ "text": "I can see the stars from here. If you want, I will read you the whole night sky, name by name, until you fall asleep.",
+ "rep": 2,
+ "file": "start-s2-2.wav",
+ "bytes": 675884,
+ "wallMs": 159218,
+ "synthesisMs": 159197,
+ "audioSeconds": 7.04,
+ "rtf": 22.61,
+ "cached": "0"
+}

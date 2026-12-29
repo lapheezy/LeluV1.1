@@ -1,0 +1,74 @@
+{
+  "step": {
+    "file": "exports/vest-moulded-d68.step",
+    "bytes": 193383780,
+    "sha256": "8307ee38277f19c0daad3205a77290ae1e2e1c2e5385b9de7cb417cd48e13c09",
+    "schema": "AP214CD",
+    "units": "mm",
+    "units_mm_in_file": true,
+    "header_ok": true,
+    "surfacecurve_mode_set": false,
+    "write_ok": true,
+    "read_back_ok": true,
+    "solids_read_back": 1,
+    "readback_total_faces": 77604,
+    "readback_total_volume_mm3": 489297.806,
+    "readback_per_solid": [
+      {
+        "index": 1,
+        "faces": 77604,
+        "volume_mm3": 489297.806
+      }
+    ],
+    "named_products_in_file": 1,
+    "names_read_back_in_file": [
+      "LELU_VEST_MOULDED_D68"
+    ],
+    "expected_names": [
+      "LELU_VEST_MOULDED_D68"
+    ],
+    "single_named_solid": true,
+    "simplify_tolerance_mm": 0.15,
+    "orig_triangles": 211380,
+    "step_triangles": 77604,
+    "orig_genus": 30,
+    "step_genus": 30,
+    "orig_volume_mm3": 489543.17,
+    "step_volume_mm3": 489297.8,
+    "kept_out_of_git": true,
+    "workspace_only": true,
+    "note": "Faceted AP214CD STEP B-rep of the single D68 moulded solid; simplified at 0.15 mm with genus 30 preserved (0.30 mm changed genus 30 -> 27 on the incremental mesh). STL/GLB/3MF carry the exact D68 triangles. Kept workspace-only per instruction; sha256 and size recorded."
+  },
+  "source_stl": "docs/missions/h1-59/evidence/step8d68/vest-moulded-d68.stl",
+  "source_sha256": "e89dd1850ac37728d2292e0b6d7a2f0da32b4e48408132b1102b27640e2a6d75",
+  "source_triangles": 211380,
+  "solid_name": "LELU_VEST_MOULDED_D68",
+  "single_body": true,
+  "glb": {
+    "file": "exports/vest-moulded-d68.glb",
+    "bytes": 3804944,
+    "sha256": "d66d8ef825778f173a397c9f1ef98e5da6f36e41dde3fe23f23c10b95aec4129",
+    "convention": "Y-up metres: [x,y,z]_mm -> [x,z,-y]*0.001 m",
+    "nodes": 1,
+    "geometries": 1,
+    "node_names": [
+      "LELU_VEST_MOULDED_D68"
+    ],
+    "node_names_match": true,
+    "single_named_solid": true
+  },
+  "threemf": {
+    "file": "exports/vest-moulded-d68.3mf",
+    "bytes": 2673096,
+    "sha256": "45118f689d5bdd32b82e4592d2cb284dd7a26e2bb7281d96ec4bcff3f18a7e80",
+    "units": "millimeter",
+    "objects": 1,
+    "build_items": 1,
+    "object_names": [
+      "LELU_VEST_MOULDED_D68"
+    ],
+    "names_match": true,
+    "single_named_solid": true
+  },
+  "elapsed_s": 164.0
+}

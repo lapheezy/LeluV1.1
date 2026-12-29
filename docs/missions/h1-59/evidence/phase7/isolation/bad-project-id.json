@@ -1,0 +1,19 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "project",
+    "show",
+    "--project",
+    "../h1-58-vest"
+  ],
+  "exit_code": 2,
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "bad_project_id",
+      "message": "project_id '../h1-58-vest' is not a single safe path segment",
+      "hint": null
+    }
+  },
+  "stderr_tail": ""
+}

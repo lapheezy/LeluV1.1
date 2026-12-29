@@ -1,0 +1,5 @@
+P5 Slime Vest — true-scale measurement check
+expected chest width: 405.00 mm (piece vest-back, net)
+SVG sheet: 1500 mm wide; vest-back net width 405.00 mm; cut width 425.00 mm; net height 491.10 mm; test square 100 mm; scale text present
+DXF sheet: 1500 mm wide; NET_VEST-BACK width 405.00 mm; net height 491.15 mm; test square 100 x 100 mm; units mm true; scale text present
+result: PASS

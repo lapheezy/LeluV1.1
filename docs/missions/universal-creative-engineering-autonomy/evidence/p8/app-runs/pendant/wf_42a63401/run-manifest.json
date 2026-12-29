@@ -1,0 +1,279 @@
+{
+  "kind": "product-workflow-manifest",
+  "runId": "wf_42a63401",
+  "recordId": "wf_42a63401",
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+  "tool": "pendant.product-chain",
+  "product": "eeg-pendant",
+  "workflow": "pendant-product-chain",
+  "createdAt": "2026-12-17T03:08:38.100Z",
+  "runDir": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401",
+  "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/run.json",
+  "files": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/inputs/pendant-reference-record.json",
+      "sha256": "b5cbaed33a4df84cc7f079526168c37dd4ae65b66232c5ccd2b4e86a0bd29839",
+      "bytes": 9874,
+      "stageId": "reference-input"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/inputs/pendant-spec.json",
+      "sha256": "5d305ea4433231b460a713e203b87545b118efc0599a4cbf1a46c0085b7a2145",
+      "bytes": 195425,
+      "stageId": "reference-input"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/pendant-interpretation.json",
+      "sha256": "39233363e3cc738a2718e02c3763359356ee2f98498a6f37e6ba70b99e124835",
+      "bytes": 18064,
+      "stageId": "interpretation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/requirements.json",
+      "sha256": "2418008508fd6c207fb4c1b7be635da9f785b27a2930cd5f1947f936b77f714a",
+      "bytes": 3614,
+      "stageId": "requirements"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/decomposition.json",
+      "sha256": "87f6e68ce82330972a2858355064c9e6d70e1cad9eb565ccaa3f5d29924d1374",
+      "bytes": 19269,
+      "stageId": "decomposition"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/variant.json",
+      "sha256": "28b189a4a0eaa88ac9830d0bf1b8baca36ca058b36dae38fe8f88e8b1a2c52ac",
+      "bytes": 4168,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/spec.json",
+      "sha256": "54aaaf50e6ac0d6e4cf8d939ee48e0564a1d4a9e1206746f5601a7ea3436ba3f",
+      "bytes": 12684,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/bom.json",
+      "sha256": "141b6fa08d86d2ff32788736550de85f22d4c5a80c2988518e74f39f72f415a9",
+      "bytes": 4043,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/mass.json",
+      "sha256": "509e5e392b318742776eeec765005c035011256c9dc793f4699868d681955968",
+      "bytes": 697,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/drawing.svg",
+      "sha256": "4463b4f68824878473f45113e36e698a4df14eec0d5cf00736f6910213210d30",
+      "bytes": 4266,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/variant.json",
+      "sha256": "8fdc77313ac530bd9e598040980ff36e2a2be4f2174b60c50a13fcc7f87adba1",
+      "bytes": 3689,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/spec.json",
+      "sha256": "cf9ff7c0b509d70f081b63b7bcc41bb26f683dcc761a23a13846ad3a00dc19f9",
+      "bytes": 12232,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/bom.json",
+      "sha256": "92b04aac046ab1544521f26ac2a1ac58e6af6ad4ed952cacbd12d1c46e024acf",
+      "bytes": 4057,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/mass.json",
+      "sha256": "30dce7ffbb9926b38c4bccffefd491e73774a017bea06cf8c642e79a1b9f4b0a",
+      "bytes": 713,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/drawing.svg",
+      "sha256": "30ae2d14540aaf45e3186335d4c3c4dfe91a249e33dd24a1b32c2101d1bbe4f8",
+      "bytes": 4145,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/variant.json",
+      "sha256": "abe5a493a6812cd85b101d0457c624d660e64ac3379f2aa6653d63e5c9b71176",
+      "bytes": 2978,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/spec.json",
+      "sha256": "d4657f4585f8ec78f5b770146018083d4f21500c547965852ab07f4e4aa88f77",
+      "bytes": 12023,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/bom.json",
+      "sha256": "2717e04f962c58681e2c94e2f9e091942aa53cce46d3724abe7806527593d4c6",
+      "bytes": 4078,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/mass.json",
+      "sha256": "029848755e9d89d1f5fe0fdd30b0aa5448a1d4c9e3f9568829fc8cc5c7a5320c",
+      "bytes": 717,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/drawing.svg",
+      "sha256": "1432d8a152c0e8f2a7d53fe921c28d66ec3a03c2a0b1237af08b278793dde183",
+      "bytes": 4145,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/design-variations.json",
+      "sha256": "f47efa0acee32850a1fc8d4b05e025d0b6894d944b6764695b0dcc4d8f49a290",
+      "bytes": 5220,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/spec.json",
+      "sha256": "0a1b91fe16696ef0adb37cdf2a0360a9a4166aac2e6059469d9cbf39ed54d69c",
+      "bytes": 166426,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/bom.json",
+      "sha256": "d7c581fd5957d2421008c9f8f2b3ea490b8ce1351d64aa1da625c1195b0dae4b",
+      "bytes": 36491,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/mass.json",
+      "sha256": "871362f603c72a812ae2c7c6759eeb3825fedddb546d2fa7852ba020ffdb86ec",
+      "bytes": 3248,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/drawing.svg",
+      "sha256": "a35da7ffdb85faa790c2a8e152861dc1b3423ae5ba72c7f02e0dae29f56a4369",
+      "bytes": 6847,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/couture-pendant.json",
+      "sha256": "fdf22f2fafe9df98780d2ac1c665d4ca511d2a66636bbead8ff24e8397f69819",
+      "bytes": 2551,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/run-logs/p8-pendant-export-attempt-1.txt",
+      "sha256": "b8a8cd79f4111c42684ed7a1ce4f93ddb0e609afc57a0e598455f14648b6266d",
+      "bytes": 1271,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/pendant-shell.stl",
+      "sha256": "bd11d0de420f2b27ecdd9812d936425b7aa8045775332decb4ceef89d52d72fd",
+      "bytes": 26284,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/pendant-shell.glb",
+      "sha256": "5cac5bd4f4901c0448b717578c4b3705c89cbda8b42c2d846118471eadea03a8",
+      "bytes": 10216,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/exports-summary.json",
+      "sha256": "a0c3c7362b5ee50a2da8e3d826c23c60ac3799f340f98a07398fae56bfd5b4bd",
+      "bytes": 8112,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation.json",
+      "sha256": "12cc1bf546896158097157fa6ee4bda7642c51d9d7a515d417f08e717e98258f",
+      "bytes": 30147,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation.md",
+      "sha256": "2411ac19e5a4168a7d9cf2fded981013262f71cf1fcd7829d98c4ee7dc8577e7",
+      "bytes": 7613,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/run-logs/p8-pendant-pdf-attempt-1.txt",
+      "sha256": "8adb6264f7e8cbcd24cb5ecc76f36be54fbecb1617b99c732619ab06c20559d5",
+      "bytes": 911,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/pendant-datasheet.pdf",
+      "sha256": "4d1ad119ad1ee03feef88e03dcbad9c3e7cef596117dbf7d7258cef091a17610",
+      "bytes": 6362,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/validation.json",
+      "sha256": "6d1201b4f410324f71d5b1c0b786048ece9510ad8627e22043d208d14d426b20",
+      "bytes": 21170,
+      "stageId": "validation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation-rev2.json",
+      "sha256": "0afb721bd86c12cd9d2bddfc7ea967343a33e3bf1c123154377bedeea7d6fe9c",
+      "bytes": 30454,
+      "stageId": "revision"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation-rev2.md",
+      "sha256": "dceebe60c931bc315c913160b9ac9b606943f9c06513abd04f662b03cbda00e7",
+      "bytes": 7804,
+      "stageId": "revision"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/run-logs/p8-pendant-pdf-rev2-attempt-1.txt",
+      "sha256": "919e81666556b7189920c9457515e03bec850af1db76f94c36ec584bbd62b0b6",
+      "bytes": 926,
+      "stageId": "revision"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/pendant-datasheet-rev2.pdf",
+      "sha256": "dd5372677b37dfd04f6f893c8919a899d761c92f28ffdf3afc55b83871eed129",
+      "bytes": 6502,
+      "stageId": "revision"
+    }
+  ],
+  "drafts": {
+    "retained": true,
+    "artifacts": [
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/base/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/variant/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/jewellery-variants/retained/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/product-package/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/couture-pendant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation.md",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/pendant-datasheet.pdf",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation-rev2.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/technical-documentation-rev2.md",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/pendant/wf_42a63401/deliverables/pendant-datasheet-rev2.pdf"
+    ]
+  }
+}

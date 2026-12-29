@@ -1,0 +1,37 @@
+{
+  "id": "l2-names",
+  "level": 2,
+  "title": "Every place has a name",
+  "kind": "code",
+  "objective": "A real fault, found by drawing your map: about half of all sectors are called \"Silent undefined\", \"Pale undefined\" and so on. (The reviewer had told you that the names were fine. That was wrong.)\nFind out how the word undefined gets into a name, and repair the cause in src/core/cosmos/space/Sectors.ts. First add a test to tests/cosmos-sectors.test.ts that shows the fault, then repair it.\nWhat must hold: every sector, near or as far as a million sectors away in any direction, has a name of two words, both from your two lists. The names of a thousand neighbours are at least 300 different ones. A name still follows from the key alone.",
+  "initialState": "About every second sector has no second word.",
+  "expectedOutcome": "No place in space is called undefined.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "As few lines as possible; do not rewrite the file.",
+    "ids, centres, seeds, kinds and sectorPath stay as they are."
+  ],
+  "needs": [
+    "l2-sectors"
+  ],
+  "writes": [
+    "src/core/cosmos/space/Sectors.ts",
+    "tests/cosmos-sectors.test.ts"
+  ],
+  "startAt": [
+    "src/core/cosmos/space/Sectors.ts",
+    "tests/cosmos-sectors.test.ts"
+  ],
+  "regression": [],
+  "acceptance": "l2-names.ts",
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}

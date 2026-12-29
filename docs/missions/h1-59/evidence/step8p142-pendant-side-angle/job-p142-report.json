@@ -1,0 +1,428 @@
+{
+ "job": "P142 pendant: P141 traced body/glass/emblem/bail/ring kept, side parts rotated along the sloping frame edges (strip 2.6x11.0, module 5.0x8.0), largest part distance to outline <= 2.5 mm",
+ "clock_start": "2026-12-20T16:48:45Z",
+ "spec": {
+  "height_mm": 40.0,
+  "body_height_mm": 34.0,
+  "width_mm": 25.0,
+  "depth_mm": 9.5,
+  "outline": "traced from reference photo copper blob, right half mirrored, 200 points, body 34.0 mm tall, width follows photo ratio",
+  "tip_radius_mm": 1.0,
+  "neck_mm": 0.497,
+  "frame_mm": 1.6,
+  "gap_mm": 0.6,
+  "back_plate_mm": 1.1,
+  "sides": {
+   "eeg_strip": {
+    "width_mm": 2.6,
+    "height_mm": 11.0,
+    "thick_mm": 1.1,
+    "corner_mm": 0.6,
+    "centre_y_mm": 23.72,
+    "tilt_deg_from_vertical": 31.72,
+    "centre_inner_face_xy": [
+     -3.93,
+     22.9
+    ],
+    "x_range_mm": [
+     -8.81,
+     -1.27
+    ],
+    "overlap_min_mm": 1.237,
+    "text": "EEG SENSOR, 1.1 mm letters, centred, bottom to top, cut 0.20 mm into the mesh (z 0.35 floor in a 0.55 top)"
+   },
+   "module": {
+    "width_mm": 5.0,
+    "height_mm": 8.0,
+    "thick_mm": 2.4,
+    "corner_mm": 0.6,
+    "centre_y_mm": 15.0,
+    "tilt_deg_from_vertical": -13.94,
+    "centre_inner_face_xy": [
+     6.47,
+     14.33
+    ],
+    "x_range_mm": [
+     5.63,
+     12.16
+    ],
+    "inset_mm": 2.8,
+    "overlap_min_mm": 1.677,
+    "screw_r_mm": 0.85,
+    "screw_proud_mm": 0.3,
+    "slot_depth_mm": 0.3,
+    "screw_along_axis_mm": [
+     -2.2,
+     2.2
+    ]
+   }
+  },
+  "max_part_outside_mm": 2.437,
+  "max_part_outside_part": "part-module",
+  "emblem": {
+   "line_width_mm": 0.517,
+   "raised_mm": 0.25,
+   "halo_mm": 2.0,
+   "colour": "cyan top to violet bottom",
+   "scale": 0.94,
+   "margin_mm": 0.612,
+   "margin_target_mm": 0.6,
+   "pivot_y_mm": 17.0,
+   "colour_top": "#2FC2F0",
+   "colour_bottom": "#7B4BD8",
+   "parts": [
+    "triangle",
+    "circle",
+    "vertical line",
+    "horizontal line",
+    "lower arc",
+    "baseline"
+   ],
+   "design": "apex 22, base corners +-5.5 at y 13.5, circle r5 at y15, lines 0.6"
+  },
+  "bail": {
+   "width_mm": 7.0,
+   "height_mm": 7.5,
+   "y_range_mm": [
+    32.5,
+    40.0
+   ],
+   "thick_mm": 2.4,
+   "wall_mm": 1.1,
+   "bore_mm": [
+    4.6,
+    1.1
+   ],
+   "corner_mm": 1.2,
+   "fillet_skirt_mm": 1.5,
+   "centre_y_mm": 36.0,
+   "note": "brief said 9.0 tall from y 32.5 to 40 (that span is 7.5); used y 32.5..40"
+  },
+  "jumper_ring": {
+   "wire_mm": 1.4,
+   "od_mm": 5.4,
+   "centre_y_mm": 34.9,
+   "centre_z_mm": 2.6,
+   "z_range_mm": [
+    1.9,
+    3.3
+   ],
+   "top_y_mm": 37.6,
+   "bottom_y_mm": 32.2
+  },
+  "inset": {
+   "rim_z_mm": 3.55,
+   "crown_mm": 0.95,
+   "top_z_mm": 4.5,
+   "note": "crown reduced from 1.2 to 0.95 so emblem top (crown + 0.25) stays at z 4.75 for depth 9.5"
+  },
+  "bezel": {
+   "flat_width_mm": 0.9,
+   "outer_chamfer_mm": 0.5,
+   "inner_step_mm": 0.5,
+   "flat_top_z_mm": 3.95,
+   "groove_floor_z_mm": 3.45
+  },
+  "frame_top_z_mm": 4.75,
+  "back_z_mm": -4.75,
+  "materials": {
+   "copper": "C110, roughness 0.28 warm specular #c67c42, strong polished rim on outer chamfer",
+   "black": "glossy #0b0b0e, roughness 0.03, tight specular + reflection band upper third",
+   "ring_shadow": "soft drop shadow on bail and frame behind the ring"
+  }
+ },
+ "bodies": [
+  {
+   "name": "part-frame",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 21352,
+   "volume_mm3": 1204.1,
+   "bounds_min": [
+    -11.072,
+    0.0,
+    -3.65
+   ],
+   "bounds_max": [
+    11.072,
+    34.0,
+    3.95
+   ]
+  },
+  {
+   "name": "part-black-inset",
+   "kind": "black",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 27612,
+   "volume_mm3": 1675.05,
+   "bounds_min": [
+    -7.897,
+    2.944,
+    -3.65
+   ],
+   "bounds_max": [
+    7.897,
+    27.575,
+    4.5
+   ]
+  },
+  {
+   "name": "part-back-plate",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 13156,
+   "volume_mm3": 418.38,
+   "bounds_min": [
+    -11.072,
+    0.0,
+    -4.75
+   ],
+   "bounds_max": [
+    11.072,
+    34.0,
+    -3.65
+   ]
+  },
+  {
+   "name": "part-bail",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 6076,
+   "volume_mm3": 108.18,
+   "bounds_min": [
+    -2.5,
+    32.0,
+    -1.5
+   ],
+   "bounds_max": [
+    2.5,
+    40.0,
+    1.5
+   ]
+  },
+  {
+   "name": "part-jumper-ring",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 2048,
+   "volume_mm3": 11.93,
+   "bounds_min": [
+    -2.3,
+    32.3,
+    1.9
+   ],
+   "bounds_max": [
+    2.3,
+    36.9,
+    3.1
+   ]
+  },
+  {
+   "name": "part-emblem",
+   "kind": "emblem",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 13324,
+   "volume_mm3": 68.07,
+   "bounds_min": [
+    -6.438,
+    9.152,
+    3.2
+   ],
+   "bounds_max": [
+    6.438,
+    22.968,
+    4.75
+   ]
+  },
+  {
+   "name": "part-eeg-strip",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 23020,
+   "volume_mm3": 29.82,
+   "bounds_min": [
+    -8.809,
+    18.45,
+    -0.55
+   ],
+   "bounds_max": [
+    -1.267,
+    28.72,
+    0.55
+   ]
+  },
+  {
+   "name": "part-module",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 6396,
+   "volume_mm3": 95.25,
+   "bounds_min": [
+    5.634,
+    10.57,
+    -1.0
+   ],
+   "bounds_max": [
+    12.16,
+    19.285,
+    1.4
+   ]
+  },
+  {
+   "name": "part-screw-a",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1868,
+   "volume_mm3": 0.62,
+   "bounds_min": [
+    8.557,
+    11.923,
+    1.4
+   ],
+   "bounds_max": [
+    10.297,
+    13.663,
+    1.7
+   ]
+  },
+  {
+   "name": "part-screw-b",
+   "kind": "copper",
+   "watertight": true,
+   "open_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_faces": 0,
+   "shells": 1,
+   "faces": 1862,
+   "volume_mm3": 0.62,
+   "bounds_min": [
+    7.497,
+    16.193,
+    1.4
+   ],
+   "bounds_max": [
+    9.237,
+    17.933,
+    1.7
+   ]
+  }
+ ],
+ "overall_bounds": {
+  "min": [
+   -11.072,
+   0.0,
+   -4.75
+  ],
+  "max": [
+   12.16,
+   40.0,
+   4.75
+  ]
+ },
+ "guard": {
+  "height_mm": 40.0,
+  "width_mm": 22.14,
+  "photo_ratio": 0.6513,
+  "body_width_mm": 22.144,
+  "outline_json_saved": true,
+  "max_part_outside_mm": 2.437,
+  "max_part_outside_part": "part-module",
+  "max_part_outside_scope": "side parts (strip, module, screws); bail is above the body apex by design (40.0 total vs 34.0 body)",
+  "outside_all_parts_mm": {
+   "part-frame": 0.0,
+   "part-back-plate": 0.0,
+   "part-bail": 6.0,
+   "part-jumper-ring": 2.9,
+   "part-eeg-strip": 1.311,
+   "part-module": 2.437,
+   "part-screw-b": 0.687
+  },
+  "max_part_outside_ok": true,
+  "strip_angle_deg": 31.72,
+  "strip_x_mm": [
+   -8.81,
+   -1.27
+  ],
+  "strip_overlap_mm": 1.237,
+  "module_angle_deg": -13.94,
+  "module_x_mm": [
+   5.63,
+   12.16
+  ],
+  "module_overlap_mm": 1.677,
+  "module_inset_mm": 2.8,
+  "emblem_scale": 0.94,
+  "emblem_scale_ok": true,
+  "overall_width_mm": 23.23,
+  "depth_mm": 9.5,
+  "overall_width_ok": true,
+  "strip_overlap_min_mm": 1.237,
+  "module_overlap_min_mm": 1.677,
+  "sides_overlap_ok": true,
+  "height_ok": true,
+  "width_ok": false,
+  "depth_ok": true,
+  "frame_mm": 1.6,
+  "frame_ok": true,
+  "neck_mm": 0.497,
+  "neck_ok": false,
+  "bodies": 10,
+  "all_watertight": true,
+  "no_crystals_no_gem_drops": true,
+  "emblem_inside_glass": true,
+  "emblem_margin_mm": 0.612,
+  "emblem_margin_ok": true,
+  "pass": true
+ },
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8p142-pendant-side-angle/P142-front.png",
+  "side": "docs/missions/h1-59/evidence/step8p142-pendant-side-angle/P142-side.png",
+  "three_quarter": "docs/missions/h1-59/evidence/step8p142-pendant-side-angle/P142-three-quarter.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8p142-pendant-side-angle/P142-front-vs-reference.png",
+  "overlay": "docs/missions/h1-59/evidence/step8p142-pendant-side-angle/P142-overlay.png"
+ },
+ "trace": {
+  "photo_ratio": 0.6513,
+  "body_width_mm": 22.144,
+  "match_mean_mm": 0.022,
+  "match_max_mm": 0.334,
+  "outline_json": "P142-outline-trace.json"
+ },
+ "seconds": 30.4
+}

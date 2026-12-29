@@ -1,0 +1,127 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "draw",
+    "drawing",
+    "--project",
+    "h1-59-phase7-bracket",
+    "--in",
+    "-"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "worker": "draw",
+    "operation": "drawing",
+    "tool": {
+      "name": "ezdxf+svgwrite+reportlab",
+      "version": "ezdxf 1.4.5, svgwrite 1.4.3"
+    },
+    "elapsed_ms": 35.13,
+    "result": {
+      "source_of_dimensions": "cad make_part measured_from_step exports/bracket.step",
+      "model_dimensions_mm": {
+        "length": 120.0,
+        "height": 60.0,
+        "hole_diameter": 14.0,
+        "hole_center_x": 60.0
+      },
+      "scale": {
+        "ratio": "1:1",
+        "dimscale": 1.0
+      },
+      "units": "millimetres",
+      "check": {
+        "units": {
+          "$INSUNITS": 4,
+          "meaning": "millimetres"
+        },
+        "dimension_scale": 1.0,
+        "dimension_count": 4,
+        "dimensions": [
+          {
+            "type": 0,
+            "measurement_mm": 120.0,
+            "text": "<>"
+          },
+          {
+            "type": 0,
+            "measurement_mm": 60.0,
+            "text": "<>"
+          },
+          {
+            "type": 0,
+            "measurement_mm": 60.0,
+            "text": "<>"
+          },
+          {
+            "type": 3,
+            "measurement_mm": 14.0,
+            "text": "<>"
+          }
+        ],
+        "matched": {
+          "length": {
+            "expected_mm": 120.0,
+            "closest_dimension_mm": 120.0,
+            "delta_mm": 0.0,
+            "ok": true
+          },
+          "height": {
+            "expected_mm": 60.0,
+            "closest_dimension_mm": 60.0,
+            "delta_mm": 0.0,
+            "ok": true
+          },
+          "hole_center_x": {
+            "expected_mm": 60.0,
+            "closest_dimension_mm": 60.0,
+            "delta_mm": 0.0,
+            "ok": true
+          },
+          "hole_diameter": {
+            "expected_mm": 14.0,
+            "closest_dimension_mm": 14.0,
+            "delta_mm": 0.0,
+            "ok": true
+          }
+        },
+        "checks": {
+          "units_are_millimetres": true,
+          "scale_is_one_to_one": true,
+          "at_least_three_dimensions": true,
+          "every_dimension_matches_model": true
+        }
+      },
+      "files": [
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/drawings/bracket.dxf",
+          "bytes": 42413,
+          "sha256": "d7f6a2ff49e897361cbe85d90014a545f1d8cb9e8479cd99806f8da9ade4fab1"
+        },
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/drawings/bracket.svg",
+          "bytes": 1066,
+          "sha256": "dcfa0f200dc99fedec1258027e26d175dfd48c7354e9516b2724012ff02dcede"
+        },
+        {
+          "path": ".lelu-engineering/projects/h1-59-phase7-bracket/drawings/bracket.pdf",
+          "bytes": 1635,
+          "sha256": "c61a225a2f0839da08bf13768f37b75ff6fea760f3ea8e6b3a56b1f033ab4903"
+        }
+      ]
+    },
+    "_exit_code": 0,
+    "_observation": {
+      "op_id": "20261217T065547-draw-drawing-e46fa4",
+      "verdict": "PASS",
+      "revision": 29,
+      "pictures": [
+        "validation/20261217T065547-draw-drawing-e46fa4/drawing-dxf.png"
+      ],
+      "failed_checks": [],
+      "reasons": []
+    }
+  },
+  "stderr_tail": ""
+}

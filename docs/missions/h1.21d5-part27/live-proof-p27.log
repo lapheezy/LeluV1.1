@@ -1,0 +1,49 @@
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+chat input visible; starting real turns
+health preflight (OpenRouter): UNREACHABLE status=429 — HTTP 429 {"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+health preflight (OpenRouter): UNREACHABLE status=429 — HTTP 429 {"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day
+health preflight (OpenRouter): UNREACHABLE status=429 — HTTP 429 {"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+health preflight (OpenRouter): UNREACHABLE status=429 — HTTP 429 {"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day
+sent at 2026-12-18T21:59:24.563Z: just got back from the beach, feet in the sand and a cold drink in my 
+[console] Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+health during casual-slang: offline notice; OpenRouter reachable=false — waiting 12s and retrying (attempt 2)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T22:00:00.761Z: just got back from the beach, feet in the sand and a cold drink in my 
+health during casual-slang: offline notice; OpenRouter reachable=false — waiting 12s and retrying (attempt 3)
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: net::ERR_CONNECTION_REFUSED
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)
+sent at 2026-12-18T22:00:42.989Z: just got back from the beach, feet in the sand and a cold drink in my 
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at activeSnapshot (/workspace/chats/2d4eb23678b614abecb0a95e/scripts/h1-21d5/live-proof.mjs:153:15)
+    at sendAndWait (/workspace/chats/2d4eb23678b614abecb0a95e/scripts/h1-21d5/live-proof.mjs:222:24)
+    at async file:///workspace/chats/2d4eb23678b614abecb0a95e/scripts/h1-21d5/live-proof.mjs:324:18 {
+  log: []
+}
+
+Node.js v24.22.1

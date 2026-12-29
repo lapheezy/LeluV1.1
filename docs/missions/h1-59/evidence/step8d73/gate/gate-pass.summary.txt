@@ -1,0 +1,9 @@
+D73 EXPORT GATE (ONE-PIECE MOULDED VEST) PASS: worker exit 0 | 1 body, 30 holes, raw 0/0
+D73 STL sha256 6f34b001f018a6b47b9eea6b1d9f921dcfb25311fc31c0f91925aa244f310202  bytes 11349384
+worker verdict PASS reasons [] exit 0 exported_sha 6f34b001f018a6b47b9eea6b1d9f921dcfb25311fc31c0f91925aa244f310202
+component_count 1 (need 1) | watertight True | boundary 0 | nonmanifold 0 | zero_area 0 | genus 30.0
+raw saved STL: zero-area 0 | edges >2 faces 0 | boundary 0 | repeated-vertex faces 0 | faces 226986
+holes: 30 / 30 (15 front + 15 back verified on D73 STL; max loop-surface gap 0.003714 mm)
+body check: faces 226986 vertices 113435 volume 424762.3076 mm3 winding True
+worker raw zero-area 0 / raw edges >2 0; worker components 1
+ALL D73 CHECKS PASS True: True

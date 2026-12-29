@@ -1,0 +1,44 @@
+D65 SHAPE JUDGE VERDICT: PASS
+
+I viewed all 6 D65 pictures. The bead-set front and back show 15 gold rings each (30 total). The assembly front, back and three-quarter views show a raised gold bead on all 30 rims. The F07 close-up shows the 1.5 mm wall bead standing on the rim. All pictures have fresh D65 titles.
+
+| Check | Required | Measured | Result |
+|---|---|---|---|
+| D65 shell raw zero-area / raw non-manifold | 0 / 0 on saved STL before cleanup | 0 / 0 (639,322 faces) | PASS |
+| D64 inspector now catches fault | D64 raw zero-area 2, raw edges >2 faces 2 | inspect-d64.json: 2 / 2; D65: 0 / 0 | PASS |
+| Shell topology | watertight, 1 component, 0 boundary, genus 30 | watertight, 1 component, 0 boundary, raw 0 non-manifold, Euler -58 (genus 30) | PASS |
+| Loops / holes | 30 loops (15+15), hole reference areas 35,165.6 / 33,479.0 | 30 (15+15); reference areas 35,165.6 / 33,479.0 | PASS |
+| D64 shape numbers | unchanged within 0.01 mm | front/back collar 105.1 / 97.29; shoulder tops 571.045/571.046 front, 571.029/571.029 back; collar bottom 457.109 / 537.002; mirror max 0.387 / 0.010; exact match to measure-d64.json | PASS |
+| 30 beads | closed tube per hole, 1 mm base, 4 mm tube, 1.5 mm wall, watertight, volume >=100 mm3 | 30 beads, all watertight, volumes 339.09-3560.73 mm3, 30,136 faces | PASS |
+| 30 gaps | 0.000, max <=0.05 | all 0.000 mm | PASS |
+| Bead-bead clearance | >=1 mm | minimum 11.5637 mm, 0 pairs <1 mm | PASS |
+| Bead bounds | inside shell bounds +-6 mm | inside | PASS |
+| Assembly | 31 closed bodies, all watertight, 0 boundary, 0 non-manifold, 0 zero-area raw | 31 bodies, all checks true, raw 0 / 0 | PASS |
+| Export gate | PASS exit 0 on assembly, REFUSE exit 2 on bad file | PASS exit 0, 31 bodies, raw 0/0; REFUSE exit 2 on beads-d65.stl (30 bodies, need 31) | PASS |
+| D60-D64 untouched | no changes | git diff cccdce2b on D60-D64 evidence/scripts is empty | PASS |
+| Journal / hash chain / verdict file / commit / push | required | completed after this audit (journal, hash-chain-d65.json, shape-judge-d65.txt, commit/push) | DONE |
+
+Four-dimension audit:
+
+1. SPEC - 7/10
+- Core D65 shape, bead, assembly and gate behavior is present and correct.
+- Missing deliverables at audit time: journal entry, hash-chain-d65.json, saved shape-judge-d65.txt, and commit/push (all added after this audit).
+- Gate-pass worker output does not print the 30 gap values; gate-d65.py adds gate-pass.summary.txt with all 30 gaps and 31-body checks.
+
+2. DESIGN - 7/10
+- The inspector fix is in one shared helper (_raw_stl_counts) used by both op_inspect and op_export_gate; raw checking has one owner.
+- repair_shell() in build_d65.py hardcodes face indices 553983, 554070, 234962, 234986 and vertex IDs. Assertions guard them.
+- measure_d65.py and render_d65.py are copies of D64/D61 scripts with stale internal d60 names/comments.
+
+3. CORRECTNESS - 8/10
+- Independently loaded the three saved STLs and confirmed raw zero-area 0, raw edges >2 faces 0, raw boundary 0 for shell, bead set and assembly.
+- Confirmed 31 bodies, all watertight, 0 boundary, 0 non-manifold, 0 zero-area; 30 gaps all 0.000; bead-bead minimum 11.5637 mm; volumes >=100 mm3.
+- Confirmed inspect now reports D64 raw zero-area 2 and raw edges >2 faces 2, and D65 0/0; gate PASS exit 0 and REFUSE exit 2.
+- build_d65.py was rerun so beads-d65-report.json raw_before 2 is reproducible.
+
+4. QUALITY - 7/10
+- Raw-check logic is duplicated between build_d65.py::raw_stl_stats and mesh_worker.py::_raw_stl_counts.
+- measure_d65.py keeps dead d60 variables and comments; render_d65.py keeps unused D61/D60 naming.
+- The repair removes two extra faces (234962, 234986) beyond the two reported sliver faces; the report and journal explain the extra collinear seam sliver.
+
+Most valuable next pass: commit and push D65 with the hash chain and saved verdict, leaving D60-D64 untouched; then proceed to the re-export of STEP/GLB/3MF/drawing, the one-piece mould, and hardware rings.

@@ -1,0 +1,90 @@
+{
+  "kind": "p7-vest-revision",
+  "runId": "wf_cb261240",
+  "projectId": "5ffd17f4-34df-4c9c-8a75-f41a9ba6319a",
+  "tool": "studio.revise",
+  "arguments": {
+    "artifact": "art_d469e3edd49a",
+    "ops": "addBlock(paragraph)",
+    "note": "P7 validation summary added from the unified workflow run",
+    "export": [
+      "pdf",
+      "docx"
+    ]
+  },
+  "result": {
+    "ok": true,
+    "content": "Revised [art_d469e3edd49a] “Slime Vest — tech pack (size M)”: revision 2 (from 1; earlier revisions are kept).\nChanges: added a paragraph at 17\n✓ Slime-Vest-tech-pack-size-M.pdf (21.3 KB, sha256 e77ef297c7c6…) — re-opened and verified:\n    ✓ opens — read as PDF\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 130/130 expected passages found\n    ✓ pages — 5 pages\n✓ Slime-Vest-tech-pack-size-M.docx (13.2 KB, sha256 ff7e10b13db1…) — re-opened and verified:\n    ✓ opens — read as DOCX\n    ✓ title — Slime Vest — tech pack (size M)\n    ✓ content — 130/130 expected passages found\n    ✓ tables — 3 found, 3 expected",
+    "data": {
+      "id": "art_d469e3edd49a",
+      "rev": 2,
+      "changes": [
+        "added a paragraph at 17"
+      ]
+    }
+  },
+  "version": 2,
+  "changes": [
+    "added a paragraph at 17"
+  ],
+  "exports": [
+    {
+      "format": "pdf",
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack-rev2.pdf",
+      "bytes": 21767,
+      "sha256": "e77ef297c7c64e6c61c5996b1d0af8bb19831d7e81bce20264210ae65abfa3d5",
+      "verificationOk": true,
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "detail": "read as PDF"
+        },
+        {
+          "name": "title",
+          "ok": true,
+          "detail": "Slime Vest — tech pack (size M)"
+        },
+        {
+          "name": "content",
+          "ok": true,
+          "detail": "130/130 expected passages found"
+        },
+        {
+          "name": "pages",
+          "ok": true,
+          "detail": "5 pages"
+        }
+      ]
+    },
+    {
+      "format": "docx",
+      "file": "docs/missions/universal-creative-engineering-autonomy/evidence/p8/app-runs/vest/wf_cb261240/deliverables/vest-tech-pack-rev2.docx",
+      "bytes": 13532,
+      "sha256": "00f4220ace4d8c7342556c1a758bad98abef0f8f40b7b23d608bcb1bae8a8228",
+      "verificationOk": true,
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "detail": "read as DOCX"
+        },
+        {
+          "name": "title",
+          "ok": true,
+          "detail": "Slime Vest — tech pack (size M)"
+        },
+        {
+          "name": "content",
+          "ok": true,
+          "detail": "130/130 expected passages found"
+        },
+        {
+          "name": "tables",
+          "ok": true,
+          "detail": "3 found, 3 expected"
+        }
+      ]
+    }
+  ]
+}

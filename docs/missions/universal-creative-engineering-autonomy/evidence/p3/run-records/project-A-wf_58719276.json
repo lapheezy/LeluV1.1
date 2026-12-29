@@ -1,0 +1,92 @@
+{
+  "kind": "product-workflow-run",
+  "id": "wf_58719276",
+  "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+  "tool": "workshop.fashion.variation",
+  "title": "Product workflow · fashion variation",
+  "product": "fashion",
+  "startedAt": 1797444245796,
+  "endedAt": 1797444261737,
+  "steps": [
+    {
+      "index": 1,
+      "at": 1797444245796,
+      "toolOrEngine": "ProjectStore",
+      "action": "validate project",
+      "status": "succeeded",
+      "result": {
+        "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+        "projectName": "P3 Project A - Fashion"
+      }
+    },
+    {
+      "index": 2,
+      "at": 1797444254669,
+      "toolOrEngine": "workshop/Fashion.ts",
+      "action": "design variant",
+      "status": "succeeded",
+      "result": {
+        "domain": "fashion",
+        "title": "Modular winter coat, Mk 1",
+        "generation": 1,
+        "version": 1,
+        "checks": {
+          "total": 14,
+          "pass": 10
+        }
+      }
+    },
+    {
+      "index": 3,
+      "at": 1797444254669,
+      "toolOrEngine": "workshop/Visual.ts",
+      "action": "render drawing",
+      "status": "succeeded",
+      "result": {
+        "view": "front",
+        "configuration": "shell",
+        "hash": "f7679d08",
+        "width": 420,
+        "height": 560
+      }
+    },
+    {
+      "index": 4,
+      "at": 1797444261737,
+      "toolOrEngine": "filesystem",
+      "action": "write variant artifacts",
+      "status": "succeeded",
+      "result": {
+        "count": 5,
+        "root": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants"
+      },
+      "artifacts": [
+        "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/variant.json",
+        "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/spec.json",
+        "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/bom.json",
+        "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/mass.json",
+        "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/drawing.svg"
+      ]
+    },
+    {
+      "index": 5,
+      "at": 1797444261737,
+      "toolOrEngine": "CreativeObjects",
+      "action": "save project design object",
+      "status": "succeeded",
+      "result": {
+        "objectId": "obj-garment-1",
+        "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+        "kind": "garment"
+      }
+    }
+  ],
+  "artifacts": [
+    "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/variant.json",
+    "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/spec.json",
+    "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/bom.json",
+    "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/mass.json",
+    "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/drawing.svg"
+  ],
+  "status": "succeeded"
+}

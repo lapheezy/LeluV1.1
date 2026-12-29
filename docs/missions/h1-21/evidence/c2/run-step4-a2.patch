@@ -1,0 +1,144 @@
+--- a/src/core/engineering/SandboxFS.ts
++++ b/src/core/engineering/SandboxFS.ts
+@@ -14,6 +14,7 @@
+  */
+ 
+ import KvStore from "../storage/KvStore";
++import { countTechnicalDebtMarkers } from "../utils/technicalDebt";
+ 
+ export interface SandboxFileRecord {
+   path: string;
+@@ -278,10 +279,10 @@
+     return {
+       lines: lines.length,
+       characters: content.length,
+-      sizeKB: Math.round((content.length * 2) / 1024),
+-      todoCount: (content.match(/TODO|FIXME/g) ?? []).length,
++      todoCount: countTechnicalDebtMarkers(lines),
+       functionCount: (content.match(/\b(function\s+\w+|=>|def\s+\w+)\b/g) ?? []).length,
+       braceBalance: balance,
++      sizeKB: Math.round(content.length / 1024),
+     };
+   }
+ }
+--- a/tests/sandboxfs.test.ts
++++ b/tests/sandboxfs.test.ts
+@@ -0,0 +1,118 @@
++/**
++ * ==========================================================
++ * LÉLU — SANDBOX FS TECHNICAL DEBT DETECTION
++ *
++ * CATEGORY: unit. Verifies that SandboxFS uses the shared
++ * countTechnicalDebtMarkers utility for TODO/FIXME detection
++ * and that the analyze method returns a complete AnalysisResult.
++ * ==========================================================
++ */
++
++import assert from "node:assert/strict";
++import test from "node:test";
++import { SandboxFS } from "../src/core/engineering/SandboxFS";
++import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt";
++
++// Mock KvStore to avoid filesystem dependencies in tests
++class MockKvStore {
++  private store = new Map<string, string>();
++
++  async get(key: string): Promise<string | null> {
++    return this.store.get(key) ?? null;
++  }
++
++  async set(key: string, value: string): Promise<void> {
++    this.store.set(key, value);
++  }
++
++  async delete(key: string): Promise<void> {
++    this.store.delete(key);
++  }
++}
++
++test("SandboxFS.analyze uses shared countTechnicalDebtMarkers for todoCount", async () => {
++  const kvStore = new MockKvStore();
++  const sandbox = new SandboxFS(kvStore);
++
++  // Create a file with known technical debt markers
++  const content = `// TODO: implement this
++// FIXME: broken logic
++// TODO: another task
++const x = 1;
++`;
++
++  await sandbox.writeFile("test.ts", content);
++
++  const result = await sandbox.analyze("test.ts");
++
++  // Verify todoCount matches the shared utility
++  const expectedCount = countTechnicalDebtMarkers(content);
++  assert.equal(result.todoCount, expectedCount);
++  assert.equal(result.todoCount, 3); // 2 TODOs + 1 FIXME
++
++  // Verify complete AnalysisResult structure
++  assert.equal(typeof result.lines, "number");
++  assert.equal(typeof result.characters, "number");
++  assert.equal(typeof result.sizeKB, "number");
++  assert.equal(typeof result.functionCount, "number");
++  assert.equal(typeof result.braceBalance, "number");
++
++  // Verify specific values
++  assert.equal(result.lines, 5);
++  assert.equal(result.characters, content.length);
++  assert.ok(result.sizeKB >= 0);
++});
++
++test("SandboxFS.analyze returns zero todoCount for clean code", async () => {
++  const kvStore = new MockKvStore();
++  const sandbox = new SandboxFS(kvStore);
++
++  const content = `function clean() {
++  return 42;
++}
++`;
++
++  await sandbox.writeFile("clean.ts", content);
++
++  const result = await sandbox.analyze("clean.ts");
++
++  const expectedCount = countTechnicalDebtMarkers(content);
++  assert.equal(result.todoCount, expectedCount);
++  assert.equal(result.todoCount, 0);
++});
++
++test("SandboxFS.analyze handles empty file", async () => {
++  const kvStore = new MockKvStore();
++  const sandbox = new SandboxFS(kvStore);
++
++  await sandbox.writeFile("empty.ts", "");
++
++  const result = await sandbox.analyze("empty.ts");
++
++  assert.equal(result.lines, 0);
++  assert.equal(result.characters, 0);
++  assert.equal(result.sizeKB, 0);
++  assert.equal(result.todoCount, 0);
++  assert.equal(result.functionCount, 0);
++  assert.equal(result.braceBalance, 0);
++});
++
++test("SandboxFS.analyze detects mixed TODO and FIXME markers", async () => {
++  const kvStore = new MockKvStore();
++  const sandbox = new SandboxFS(kvStore);
++
++  const content = `/* TODO: refactor */
++// FIXME: memory leak
++// TODO: add tests
++// FIXME: race condition
++`;
++
++  await sandbox.writeFile("mixed.ts", content);
++
++  const result = await sandbox.analyze("mixed.ts");
++
++  const expectedCount = countTechnicalDebtMarkers(content);
++  assert.equal(result.todoCount, expectedCount);
++  assert.equal(result.todoCount, 4); // 2 TODOs + 2 FIXMEs
++});
++

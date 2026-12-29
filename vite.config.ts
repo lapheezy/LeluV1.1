@@ -1,4 +1,5 @@
 import { vlyPlugin } from "@vly-ai/integrations";
+import { lazyVlyScreenshotPlugin } from "./plugins/lazyVlyScreenshot.ts";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -8,6 +9,7 @@ import glsl from "vite-plugin-glsl";
 import glslIncludes from "./plugins/glslIncludes.js";
 import { createAisBridge } from "./plugins/aisBridgePlugin.ts";
 import { engineerApiPlugin } from "./plugins/engineerApi.ts";
+import { selfEngineeringApiPlugin } from "./plugins/selfEngineeringApi.ts";
 import { createIntegrationApi } from "./plugins/integrationApi.ts";
 import { createNodeEngineerAdapter } from "./plugins/nodeAdapters.ts";
 import { createEnvApi } from "./plugins/envApi.ts";
@@ -15,21 +17,26 @@ import { createModelApi } from "./plugins/modelApi.ts";
 import { createExecutionEvidenceApi } from "./plugins/executionEvidenceApi.ts";
 import { createAcquisitionApi } from "./plugins/acquisitionApi.ts";
 import { createMeshyForgeApi } from "./plugins/meshyForgeApi.ts";
+import { createProductPipelineApi } from "./plugins/productPipelineApi.ts";
 import { createAsreApi } from "./plugins/asreApi.ts";
 import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createInstagramApi } from "./plugins/instagramApi.ts";
 import { createRssApi } from "./plugins/rssApi.ts";
 import { createBrowseApi } from "./plugins/browseApi.ts";
+import { createYouTubeApi } from "./plugins/youtubeApi.ts";
 import { createSpendApi } from "./plugins/spendPolicy.ts";
 import { createResourceApi } from "./plugins/resourceApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
+import { createSocietyApi, installSociety, stopSociety } from "./plugins/societyHost.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
+import { createProductWorkflowApi } from "./plugins/productWorkflowApi.ts";
 import { createAiProxyApi } from "./plugins/aiProxyApi.ts";
 import { createQuad9Api } from "./plugins/quad9Plugin.ts";
 import { createNekoApi } from "./plugins/nekoApi.ts";
 import { githubApiPlugin } from "./plugins/githubApi.ts";
+import { labApiPlugin } from "./plugins/labApi.ts";
 import { voiceApiPlugin } from "./plugins/voiceApi.ts";
 import { livekitApiPlugin } from "./plugins/livekitApi.ts";
 import { voxApiPlugin } from "./plugins/voxApi.ts";
@@ -96,6 +103,7 @@ export default defineConfig(({ mode, command }) => {
   // Server-side page reader: gives BrowserTool a CORS-free path so a
   // browsed page's TEXT can actually reach cognition (see browseApi.ts).
   const browseApi = createBrowseApi();
+  const youtubeApi = createYouTubeApi();
   // Evaluated source inventory + gated public-apis discovery (sourceCatalogApi.ts).
   const sourceCatalogApi = createSourceCatalogApi();
   // Server-side AI credential relay: the provider keys stay in the
@@ -110,6 +118,8 @@ export default defineConfig(({ mode, command }) => {
   // LÉLU 3D Forge: Meshy jobs, the credit ledger and the asset store. The
   // Meshy key is read here, server-side, and nowhere else.
   const forgeApi = createMeshyForgeApi(envReader, { poll: command === "serve" });
+  // The product pipeline shares the Forge asset root and answers at once.
+  const productApi = createProductPipelineApi(envReader, { projectRoot: process.cwd() });
   // ASRE: local zero-spend reconstruction (TripoSR CPU, Blender) and the component character.
   // Its finished geometry is filed in the SAME Forge ledger (job kind "asre").
   const asreApi = createAsreApi(envReader, { forgeStore: forgeApi.forge.store });
@@ -122,12 +132,14 @@ export default defineConfig(({ mode, command }) => {
       configureServer(server: any) {
         modelApi.attach(server.middlewares);
         forgeApi.attach(server.middlewares);
+        productApi.attach(server.middlewares);
         asreApi.attach(server.middlewares);
         foundryApi.attach(server.middlewares);
       },
       configurePreviewServer(server: any) {
         modelApi.attach(server.middlewares);
         forgeApi.attach(server.middlewares);
+        productApi.attach(server.middlewares);
         asreApi.attach(server.middlewares);
         foundryApi.attach(server.middlewares);
       },
@@ -215,6 +227,7 @@ export default defineConfig(({ mode, command }) => {
       tailwindcss(),
 
       vlyPlugin(),
+      lazyVlyScreenshotPlugin(),
 
       {
         name: "ais-bridge",
@@ -233,6 +246,12 @@ export default defineConfig(({ mode, command }) => {
       // middleware the standalone server (server.ts) mounts — the capability
       // is identical in dev and in the deployed runtime.
       engineerApiPlugin(createNodeEngineerAdapter("vite-dev")),
+
+      // H1.4: the internal engineering workflow, the same middleware the
+      // standalone runtime mounts. A run reasons with LÉLU's free Groq
+      // provider, works in an isolated copy of the tracked source, and stops
+      // at the owner's approval. It has no apply path.
+      selfEngineeringApiPlugin(createNodeEngineerAdapter("vite-dev")),
 
       // The intelligence integrations: real service probes, real OPA
       // decisions and real security scans (plugins/integrationApi.ts).
@@ -286,6 +305,33 @@ export default defineConfig(({ mode, command }) => {
         },
       },
 
+      // The agent society (plugins/societyHost.ts). If the runtime server is
+      // already leading it, this process only stands by.
+      {
+        name: "lelu-society",
+        configureServer(server: any) {
+          createSocietyApi().attach(server.middlewares);
+          void installSociety().then((status) => console.log(`[LÉLU society] ${status.reason}`));
+          server.httpServer?.once("close", stopSociety);
+        },
+      },
+
+      // Product workflow file bridge: product variation tools compute in the
+      // browser and write their real artefact files under artifacts/ through
+      // the same workspace root the Node runtime uses.
+      {
+        name: "lelu-product-workflow",
+        configureServer(server: any) {
+          createProductWorkflowApi({
+            workspaceRoot: process.cwd(),
+            loadEngine: async () => (await server.ssrLoadModule("/src/core/projects/ProductWorkflowEngine.ts")) as never,
+          }).attach(server.middlewares);
+        },
+        configurePreviewServer(server: any) {
+          createProductWorkflowApi({ workspaceRoot: process.cwd() }).attach(server.middlewares);
+        },
+      },
+
       // Session 3C — the software studio runtime: real scaffolds, builds,
       // tests, same-origin previews, approvals and deployment preparation.
       {
@@ -326,12 +372,14 @@ export default defineConfig(({ mode, command }) => {
         name: "browse-api",
         configureServer(server: any) {
           browseApi.attach(server.middlewares);
+          youtubeApi.attach(server.middlewares);
           createSpendApi().attach(server.middlewares);
           createResourceApi().attach(server.middlewares);
           sourceCatalogApi.attach(server.middlewares);
         },
         configurePreviewServer(server: any) {
           browseApi.attach(server.middlewares);
+          youtubeApi.attach(server.middlewares);
           sourceCatalogApi.attach(server.middlewares);
         },
       },
@@ -359,14 +407,21 @@ export default defineConfig(({ mode, command }) => {
       {
         name: "neko-api",
         configureServer(server: any) {
-          nekoApi.attach(server.middlewares);
+          nekoApi.attach(server.middlewares, server.httpServer);
         },
         configurePreviewServer(server: any) {
-          nekoApi.attach(server.middlewares);
+          nekoApi.attach(server.middlewares, server.httpServer);
         },
       },
 
       githubApiPlugin(envReader),
+
+      // The self-development laboratory: repository authority, evidence-based
+      // discovery, isolated experiment worktrees, genealogy and experimental
+      // previews. Real git, real files, real commands — see plugins/labApi.ts
+      // for the boundary it refuses to cross (no push, no merge, no deploy).
+      labApiPlugin({ root: process.cwd() }),
+
       voiceApiPlugin(envReader),
       livekitApiPlugin(envReader),
       voxApiPlugin(envReader),
@@ -445,7 +500,12 @@ export default defineConfig(({ mode, command }) => {
       // LÉLU's workspace copies live in .lelu-sandbox. Watching them made
       // every copy and every edit she made there force a full reload of the
       // live app — ending the very chat turn doing the work.
-      watch: { ignored: ["**/.lelu-sandbox/**"] },
+      // The self-engineering workflow copies the tracked source into
+      // .lelu-runtime/self-engineering/workspaces. Watching that copy made
+      // the dev server clear its cache and full-reload in the middle of a
+      // run (it sees the copy's tsconfig.json change). The copy is runtime
+      // state, never source this server serves.
+      watch: { ignored: ["**/.lelu-sandbox/**", "**/.lelu-runtime/**"] },
       proxy: {
         "/api/ai": {
           target: "https://models.inference.ai.azure.com",

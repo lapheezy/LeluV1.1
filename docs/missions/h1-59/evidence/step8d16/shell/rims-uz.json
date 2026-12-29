@@ -1,0 +1,133 @@
+{
+  "method": "vertices of back rim mapped to (u,z), distance to exact ellipse in (u,z); 3D step between consecutive rim vertices",
+  "rows": [
+    {
+      "opening": 1,
+      "rim_vertices": 806,
+      "max_residual_uz": 2.5562,
+      "max_step_3d": 5.5862,
+      "reversals": 0,
+      "width": 64.6,
+      "height": 47.97
+    },
+    {
+      "opening": 2,
+      "rim_vertices": 895,
+      "max_residual_uz": 2.9853,
+      "max_step_3d": 3.5491,
+      "reversals": 0,
+      "width": 76.2,
+      "height": 57.12
+    },
+    {
+      "opening": 3,
+      "rim_vertices": 841,
+      "max_residual_uz": 2.5241,
+      "max_step_3d": 3.4816,
+      "reversals": 0,
+      "width": 67.0,
+      "height": 42.7
+    },
+    {
+      "opening": 4,
+      "rim_vertices": 438,
+      "max_residual_uz": 0.5165,
+      "max_step_3d": 5.1938,
+      "reversals": 0,
+      "width": 14.32,
+      "height": 10.2
+    },
+    {
+      "opening": 5,
+      "rim_vertices": 720,
+      "max_residual_uz": 2.4562,
+      "max_step_3d": 14.6463,
+      "reversals": 0,
+      "width": 61.8,
+      "height": 46.3
+    },
+    {
+      "opening": 6,
+      "rim_vertices": 831,
+      "max_residual_uz": 2.7035,
+      "max_step_3d": 3.7144,
+      "reversals": 0,
+      "width": 68.4,
+      "height": 41.87
+    },
+    {
+      "opening": 7,
+      "rim_vertices": 806,
+      "max_residual_uz": 2.1452,
+      "max_step_3d": 2.8721,
+      "reversals": 0,
+      "width": 55.0,
+      "height": 34.1
+    },
+    {
+      "opening": 8,
+      "rim_vertices": 345,
+      "max_residual_uz": 0.7598,
+      "max_step_3d": 10.0069,
+      "reversals": 0,
+      "width": 20.56,
+      "height": 13.47
+    },
+    {
+      "opening": 9,
+      "rim_vertices": 799,
+      "max_residual_uz": 2.0123,
+      "max_step_3d": 3.4188,
+      "reversals": 0,
+      "width": 52.0,
+      "height": 35.21
+    },
+    {
+      "opening": 10,
+      "rim_vertices": 844,
+      "max_residual_uz": 2.4506,
+      "max_step_3d": 3.127,
+      "reversals": 0,
+      "width": 62.4,
+      "height": 43.25
+    },
+    {
+      "opening": 11,
+      "rim_vertices": 815,
+      "max_residual_uz": 2.0716,
+      "max_step_3d": 2.495,
+      "reversals": 0,
+      "width": 53.0,
+      "height": 36.88
+    },
+    {
+      "opening": 12,
+      "rim_vertices": 50,
+      "max_residual_uz": 0.6923,
+      "max_step_3d": 7.0808,
+      "reversals": 2,
+      "width": 21.59,
+      "height": 12.71
+    },
+    {
+      "opening": 13,
+      "rim_vertices": 421,
+      "max_residual_uz": 0.4416,
+      "max_step_3d": 6.0115,
+      "reversals": 0,
+      "width": 12.28,
+      "height": 7.32
+    },
+    {
+      "opening": 14,
+      "rim_vertices": 805,
+      "max_residual_uz": 1.961,
+      "max_step_3d": 2.9272,
+      "reversals": 0,
+      "width": 51.6,
+      "height": 35.49
+    }
+  ],
+  "max_residual_uz": 2.9853,
+  "reversals_total": 2
+}

@@ -1,0 +1,625 @@
+{
+ "label": "desktop-live",
+ "base": "http://127.0.0.1:4173/",
+ "input": "none",
+ "viewport": "desktop 1440x900",
+ "webgl": "enabled (software rendering, no GPU in this container)",
+ "microphoneTaps": 1,
+ "scenario": null,
+ "messages": [],
+ "voice": {
+  "phase": "idle",
+  "active": false,
+  "diagnostics": {
+   "sttSupported": true,
+   "ttsSupported": true,
+   "micAvailable": true,
+   "groqKeyAvailable": true,
+   "secureContext": true,
+   "micPermission": "granted",
+   "recognitionSupported": true,
+   "ttsAvailable": true,
+   "micStreamActive": false,
+   "recognitionActive": false,
+   "transcriptReceived": false,
+   "responseReceived": false,
+   "ttsRequested": false,
+   "audioGenerated": false,
+   "audioPlaying": false,
+   "ttsStage": "idle",
+   "streaming": false,
+   "staleStreamsDropped": 0,
+   "firstTextLatencyMs": null,
+   "firstAudioLatencyMs": null,
+   "ttsQueueDepth": 0,
+   "firstAudibleLatencyMs": null,
+   "audioContextState": "running",
+   "speakerDevices": 3,
+   "warmSynthesis": null,
+   "bargeIns": 0,
+   "earsReady": false,
+   "userSpeaking": false,
+   "lastOnsetAt": 1797963430085,
+   "speechHeld": false,
+   "holds": 0,
+   "holdsResumed": 0,
+   "lastHold": null,
+   "lastInterruption": null,
+   "transcriptionsInFlight": 0,
+   "nonSpeechTurns": 0,
+   "speechToTranscriptMs": 500,
+   "pendingTurn": null,
+   "lastTurnCommit": null,
+   "fullDuplex": true,
+   "speechOutcome": {
+    "started": 0,
+    "recorded": 0,
+    "unexplained": 0,
+    "spoken": 0,
+    "silent": 0,
+    "noticeSpoken": 0,
+    "byOutcome": {},
+    "last": null
+   },
+   "micStreamsOpen": 0,
+   "micStreamsAcquired": 1,
+   "micStreamsReleased": 1,
+   "micInterrupted": false,
+   "captureRecoveries": 0,
+   "captureLosses": 0,
+   "pageVisible": true,
+   "lifecycleListeners": 4
+  },
+  "turns": [],
+  "turnLatency": null
+ },
+ "media": [],
+ "pcm": [
+  {
+   "t": -9.58,
+   "event": "scheduled",
+   "dueAt": -9.58,
+   "duration": 0,
+   "ctx": "running"
+  },
+  {
+   "t": -9.54,
+   "event": "ended",
+   "duration": 0
+  },
+  {
+   "t": 0.06,
+   "event": "scheduled",
+   "dueAt": 0.06,
+   "duration": 0,
+   "ctx": "running"
+  },
+  {
+   "t": 0.1,
+   "event": "ended",
+   "duration": 0
+  },
+  {
+   "t": 0.1,
+   "event": "scheduled",
+   "dueAt": 0.1,
+   "duration": 0,
+   "ctx": "running"
+  },
+  {
+   "t": 0.11,
+   "event": "ended",
+   "duration": 0
+  },
+  {
+   "t": 49.12,
+   "event": "scheduled",
+   "dueAt": 49.12,
+   "duration": 0,
+   "ctx": "running"
+  },
+  {
+   "t": 49.35,
+   "event": "ended",
+   "duration": 0
+  }
+ ],
+ "tracks": [
+  {
+   "at": 0.1,
+   "kind": "audio",
+   "readyState": "ended"
+  }
+ ],
+ "resources": [
+  {
+   "t": 2,
+   "voxcpm2RssMiB": 6783,
+   "serverRssMiB": 61,
+   "chromiumRssMiB": 0
+  },
+  {
+   "t": 4,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 6,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 8,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 1,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 10.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 12.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 14.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 16,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 18,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 20,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 22.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 62,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 24,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 62,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 26.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 62,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 28.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 62,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 30.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 62,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 32,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 34.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 36.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 38.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 40.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 42.1,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 44.3,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 46.4,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 48.3,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 50.4,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  },
+  {
+   "t": 52.3,
+   "voxcpm2RssMiB": 6783,
+   "voxcpm2Cpu": 0,
+   "serverRssMiB": 61,
+   "serverCpu": 0,
+   "chromiumRssMiB": 0,
+   "chromiumCpu": 0
+  }
+ ],
+ "screenshots": [
+  "desktop-live-01-loaded.jpg",
+  "desktop-live-02-hearing.jpg",
+  "desktop-live-05-before-end.jpg",
+  "desktop-live-06-ended.jpg"
+ ],
+ "timeline": [
+  {
+   "t": 2.07,
+   "kind": "request",
+   "url": "/api/model/status"
+  },
+  {
+   "t": 2.1,
+   "kind": "response",
+   "url": "/api/model/status",
+   "status": 200,
+   "ms": 33,
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  {
+   "t": 2.9,
+   "kind": "request",
+   "url": "/api/model/status"
+  },
+  {
+   "t": 3.07,
+   "kind": "response",
+   "url": "/api/model/status",
+   "status": 200,
+   "ms": 167,
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  {
+   "t": 4.54,
+   "kind": "request",
+   "url": "/api/model/openrouter/chat/completions"
+  },
+  {
+   "t": 12.03,
+   "kind": "screenshot",
+   "file": "desktop-live-01-loaded.jpg"
+  },
+  {
+   "t": 0.07,
+   "kind": "mic-tapped",
+   "note": "the only tap on the microphone this session"
+  },
+  {
+   "t": 0.08,
+   "kind": "state",
+   "status": null,
+   "label": null,
+   "error": null
+  },
+  {
+   "t": 0.11,
+   "kind": "request",
+   "url": "/api/voice/status"
+  },
+  {
+   "t": 0.15,
+   "kind": "response",
+   "url": "/api/voice/status",
+   "status": 200,
+   "ms": 48,
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   }
+  },
+  {
+   "t": 0.22,
+   "kind": "request",
+   "url": "/api/voice/status"
+  },
+  {
+   "t": 0.33,
+   "kind": "response",
+   "url": "/api/voice/status",
+   "status": 200,
+   "ms": 105,
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   }
+  },
+  {
+   "t": 0.33,
+   "kind": "state",
+   "phase": "listening",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": false,
+   "status": "starting",
+   "label": "Starting the microphone\u2026",
+   "error": null
+  },
+  {
+   "t": 0.54,
+   "kind": "state",
+   "phase": "listening",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": false,
+   "status": "listening",
+   "label": "Listening",
+   "error": null
+  },
+  {
+   "t": 0.79,
+   "kind": "response",
+   "url": "/api/model/openrouter/chat/completions",
+   "status": 200,
+   "ms": 8276,
+   "headers": {
+    "content-type": "application/json"
+   }
+  },
+  {
+   "t": 0.95,
+   "kind": "state",
+   "phase": "listening",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": true,
+   "status": "hearing",
+   "label": "Hearing you\u2026",
+   "error": null
+  },
+  {
+   "t": 1.02,
+   "kind": "screenshot",
+   "file": "desktop-live-02-hearing.jpg"
+  },
+  {
+   "t": 20.9,
+   "kind": "request",
+   "url": "/api/voice/stt"
+  },
+  {
+   "t": 21.05,
+   "kind": "state",
+   "phase": "processing",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": false,
+   "status": "transcribing",
+   "label": "Transcribing",
+   "error": null
+  },
+  {
+   "t": 21.23,
+   "kind": "response",
+   "url": "/api/voice/stt",
+   "status": 200,
+   "ms": 325,
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   }
+  },
+  {
+   "t": 21.37,
+   "kind": "state",
+   "phase": "listening",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": false,
+   "status": "listening",
+   "label": "Listening",
+   "error": null
+  },
+  {
+   "t": 27.87,
+   "kind": "state",
+   "phase": "listening",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": true,
+   "status": "hearing",
+   "label": "Hearing you\u2026",
+   "error": null
+  },
+  {
+   "t": 41.37,
+   "kind": "request",
+   "url": "/api/voice/stt"
+  },
+  {
+   "t": 41.54,
+   "kind": "state",
+   "phase": "processing",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": false,
+   "status": "transcribing",
+   "label": "Transcribing",
+   "error": null
+  },
+  {
+   "t": 41.71,
+   "kind": "response",
+   "url": "/api/voice/stt",
+   "status": 200,
+   "ms": 333,
+   "headers": {
+    "content-type": "application/json; charset=utf-8"
+   }
+  },
+  {
+   "t": 41.95,
+   "kind": "state",
+   "phase": "listening",
+   "active": true,
+   "ttsStage": "idle",
+   "audioPlaying": false,
+   "held": false,
+   "userSpeaking": false,
+   "status": "listening",
+   "label": "Listening",
+   "error": null
+  },
+  {
+   "t": 48.38,
+   "kind": "screenshot",
+   "file": "desktop-live-05-before-end.jpg"
+  },
+  {
+   "t": 50.02,
+   "kind": "session-ended-by-tap"
+  },
+  {
+   "t": 52.28,
+   "kind": "screenshot",
+   "file": "desktop-live-06-ended.jpg"
+  }
+ ],
+ "droppedEvents": {
+  "console": 118345,
+  "pageerror": 343,
+  "note": "WebGLRenderer retry loop in headless Chromium without GPU"
+ }
+}

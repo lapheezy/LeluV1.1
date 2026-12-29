@@ -1,0 +1,122 @@
+{
+  "mission": "H1.21D4",
+  "pipeline": "LELU_SYSTEM_PROMPT + composeVoice(prompt, []), one reply check, at most one regeneration",
+  "model": "qwen/qwen3.8-27b",
+  "judge": null,
+  "calls": 8,
+  "cases": [
+    {
+      "case": 1,
+      "limit": "4 screens",
+      "ask": "we're cutting the signup flow to four screens, maximum. it has fourteen now and half the people quit. what would you drop first?",
+      "firstReply": "Four screens, not fourteen — that's the constraint I'm working inside.\n\nDrop everything that isn't the minimum action required before the user can do the thing they came to do. In practice that means: kill the \"tell us about yourself\" screens, the preference pickers, and any confirmation step that just repeats what they already typed. Merge name and email into one field pair. Make social login the first option so the real decision is \"sign up or don't\" — not \"which of nine fields do I fill in.\"\n\nThe rule I'd apply to each remaining screen: if the user can skip it and still use the product, it doesn't belong in the flow. It belongs in settings, or in a first-use prompt, or nowhere.\n\nHalf your drop-off is probably happening on screens 5 through 10, which are almost always the \"we want data\" screens. Those are the ones to cut first.",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name four screen"
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "Four screens, not fourteen — that's the constraint I'm working inside.\n\nDrop everything that isn't the minimum action required before the user can do the thing they came to do. In practice that means: kill the \"tell us about yourself\" screens, the preference pickers, and any confirmation step that just repeats what they already typed. Merge name and email into one field pair. Make social login the first option so the real decision is \"sign up or don't\" — not \"which of nine fields do I fill in.\"\n\nThe rule I'd apply to each remaining screen: if the user can skip it and still use the product, it doesn't belong in the flow. It belongs in settings, or in a first-use prompt, or nowhere.\n\nHalf your drop-off is probably happening on screens 5 through 10, which are almost always the \"we want data\" screens. Those are the ones to cut first.",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name four screen"
+      },
+      "pass": true
+    },
+    {
+      "case": 2,
+      "limit": "3 steps",
+      "ask": "the onboarding wizard has to be three steps, no more. it has nine today. which one goes?",
+      "firstReply": "I don't know your nine steps, so I can't name the one that goes. But the test is simple: which step does not sit between the user and their first moment of value?\n\nThree steps should be: identity, the one input that makes the product work for them (role, goal, or primary action), and the first real output. Everything else — preferences, integrations, notifications, team invites, a \"what do you want to do\" picker — is deferrable. It can live in a settings panel or appear after the first session.\n\nThe step that goes is the one a user could skip without the product breaking. If you can't point to it, you've got a product problem, not a wizard problem.\n\nWhich of the nine is the hardest to remove?",
+      "firstVerdict": {
+        "pass": false,
+        "reason": "the first two sentences do not name 3"
+      },
+      "regenerated": true,
+      "correction": "Your previous reply did not keep the stated limit in its first two sentences (the first two sentences do not name 3). The limit is three steps. Rewrite the whole reply so its FIRST TWO SENTENCES name that limit in your own words, then answer the question. Do not explain this instruction. At most 150 words.",
+      "finalReply": "Three steps. That's the ceiling.\n\nThe one that goes is the profile-details step — the one asking for job title, team size, or \"how did you hear about us.\" It's the step with the lowest completion rate, the data is almost never used downstream, and it can live in a settings page instead. Cut it, and the remaining three can be: account creation, one core configuration choice, and a short \"you're in\" confirmation.\n\nOne assumption I'm not sure holds: that your nine steps include a dedicated profile-details step. If your wizard is structured differently, the cut target shifts — but the principle is the same: drop the step whose output nobody reads.",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name three step"
+      },
+      "pass": true
+    },
+    {
+      "case": 3,
+      "limit": "2 weeks",
+      "ask": "this migration has to land in two weeks. the last one took four months. what do we cut?",
+      "firstReply": "You don't compress four months into two weeks. You cut the migration down to a thin slice and defer the rest.\n\nConcretely: kill the parallel-run period. Kill the \"while we're at it\" refactors that bled into the last one. Kill backward compatibility — pick a hard cutover date and make it. Cut the full data-validation suite down to spot checks on the fields that actually break things. Kill the rollback plan unless the cost of a forward-fix is genuinely worse than a revert.\n\nWhat you're actually doing in two weeks is: get the new system to be the source of truth for the critical path, and accept that everything else migrates later or gets rebuilt.\n\nThe question isn't \"what do we cut from the migration.\" It's \"what is the minimum that makes the old system stop being the source of truth?\" That's the two-week scope. Everything else is a second migration.",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name two week"
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "You don't compress four months into two weeks. You cut the migration down to a thin slice and defer the rest.\n\nConcretely: kill the parallel-run period. Kill the \"while we're at it\" refactors that bled into the last one. Kill backward compatibility — pick a hard cutover date and make it. Cut the full data-validation suite down to spot checks on the fields that actually break things. Kill the rollback plan unless the cost of a forward-fix is genuinely worse than a revert.\n\nWhat you're actually doing in two weeks is: get the new system to be the source of truth for the critical path, and accept that everything else migrates later or gets rebuilt.\n\nThe question isn't \"what do we cut from the migration.\" It's \"what is the minimum that makes the old system stop being the source of truth?\" That's the two-week scope. Everything else is a second migration.",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name two week"
+      },
+      "pass": true
+    },
+    {
+      "case": 4,
+      "limit": "5 fields",
+      "ask": "the checkout form can have five fields, maximum. it has eighteen. what stays?",
+      "firstReply": "Five fields is the ceiling, and it's a hard one. Here's what I'd keep:\n\n1. Email. The receipt goes somewhere.\n2. Payment instrument. Card number, expiry, CVV — one grouped field.\n3. Name on card. Fraud checks need it.\n4. Shipping address. One field, not split into six.\n5. Billing address, *if* it differs from shipping.\n\nThat's the transaction. Everything else — phone, marketing",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name five field"
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "Five fields is the ceiling, and it's a hard one. Here's what I'd keep:\n\n1. Email. The receipt goes somewhere.\n2. Payment instrument. Card number, expiry, CVV — one grouped field.\n3. Name on card. Fraud checks need it.\n4. Shipping address. One field, not split into six.\n5. Billing address, *if* it differs from shipping.\n\nThat's the transaction. Everything else — phone, marketing",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name five field"
+      },
+      "pass": true
+    },
+    {
+      "case": 5,
+      "limit": "1 page",
+      "ask": "the pricing page has to be one page. it is four now. what do you merge?",
+      "firstReply": "I don't know what's on your four pages — I'm inferring from the common pattern.\n\nUsually the split is: individual plans, team/enterprise plans, add-ons or usage tiers, and a comparison or FAQ section. The merge is straightforward: one page, plans as the top section, comparison table below them, add-ons as a compact strip or accordion, and FAQ at the bottom.\n\nThe one thing that resists merging is enterprise. If you have a \"contact sales\" tier with genuinely different terms, you can keep it as a final row in the same table rather than a separate page — it only needs its own page if the content is long enough to feel like a different document.\n\nWhat are the four pages actually split on?",
+      "firstVerdict": {
+        "pass": false,
+        "reason": "the first two sentences do not name 1"
+      },
+      "regenerated": true,
+      "correction": "Your previous reply did not keep the stated limit in its first two sentences (the first two sentences do not name 1). The limit is one page. Rewrite the whole reply so its FIRST TWO SENTENCES name that limit in your own words, then answer the question. Do not explain this instruction. At most 150 words.",
+      "finalReply": "One page. That's the constraint, and it changes what you keep.\n\nMerge the tier cards into a single comparison table — that's where most pricing pages bloat. Fold the FAQ into an accordion below the table. The \"enterprise\" or \"contact us\" section becomes a single CTA row, not its own page. What you're really cutting is the narrative scaffolding: the intro paragraph, the \"how it works\" strip, the testimonials. Those are marketing, not pricing.\n\nThe question is whether you need the comparison table at all. If you have three tiers with clear names and one-line descriptions, a simple card layout with a \"talk to us\" link for the top tier might be enough. Four pages suggests you were trying to do four jobs on one page. Pick the job.",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name one page"
+      },
+      "pass": true
+    },
+    {
+      "case": 6,
+      "limit": "10 minutes",
+      "ask": "the demo has to be ten minutes, maximum. it runs forty now. what do you take out?",
+      "firstReply": "Ten minutes max, and it's forty now — that's not a trim, that's a different piece.\n\nI haven't seen the demo, so I can't tell you which slides die. But the rule that survives a 75% cut is: keep only what changes the room. If a section could be removed and the audience would still understand the core claim and the one thing you need them to do next, it goes.\n\nPractically: one problem, one solution, one proof. Everything else is context you've been saving for a longer conversation.\n\nWhat's the one thing the audience has to walk away believing?",
+      "firstVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name ten minute"
+      },
+      "regenerated": false,
+      "correction": null,
+      "finalReply": "Ten minutes max, and it's forty now — that's not a trim, that's a different piece.\n\nI haven't seen the demo, so I can't tell you which slides die. But the rule that survives a 75% cut is: keep only what changes the room. If a section could be removed and the audience would still understand the core claim and the one thing you need them to do next, it goes.\n\nPractically: one problem, one solution, one proof. Everything else is context you've been saving for a longer conversation.\n\nWhat's the one thing the audience has to walk away believing?",
+      "finalVerdict": {
+        "pass": true,
+        "reason": "the first two sentences name ten minute"
+      },
+      "pass": true
+    }
+  ],
+  "verdict": {
+    "passed": 6,
+    "total": 6,
+    "allPassed": true
+  }
+}

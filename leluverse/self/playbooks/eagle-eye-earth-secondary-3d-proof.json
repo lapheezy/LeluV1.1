@@ -1,0 +1,38 @@
+{
+  "id": "eagle-eye-earth-secondary-3d-proof",
+  "title": "Prove Eagle Eye Earth is secondary to the transforming core and carries real 3D markers/traffic on zoom",
+  "why": "The Earth had become the hero of the Genesis v1 screen and had no 3D Eagle Eye graphics of its own. This procedure keeps the transforming LÉLU core primary, places a smaller Earth with in-canvas markers/planes/ships beside it, and proves both states with clean-stamp pictures and live DOM values.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "scene-composition",
+      "title": "Keep the transforming core primary and place the Earth as a small secondary globe",
+      "kind": "note",
+      "why": "Mount GenesisCore (GenesisCoreMaterial) with its emission/rings/architecture at the core group, and pass center + scale (0.2) + secondary to TestPlanet. Placement comes from earthPlacement.ts (portrait below-right, wide right, z behind the core)."
+    },
+    {
+      "id": "earth-3d-layer",
+      "title": "Mount EagleEyeEarth3D inside the Earth rotating group",
+      "kind": "note",
+      "why": "Same canvas and camera. Cluster real activity items into ring + octahedron markers with geodesic links (more and larger markers as zoom grows) and move 8 planes and 6 ships along curated real routes with heading, trail and pixel-stable size. Label the source and freshness in the DOM."
+    },
+    {
+      "id": "camera-focus",
+      "title": "Claim the cinematic camera hold before flying to the Earth",
+      "kind": "note",
+      "why": "The autonomous ambient drift fires planet-navigate waypoints and dragged the camera off the Earth seconds after a programmatic flight. claimCinematicCamera before cosmos-navigate keeps the view until the user touches the camera; the core drift is skipped while the target is nearer the Earth."
+    },
+    {
+      "id": "clean-stamp",
+      "title": "Commit the code, verify an empty git status, then restart only this chat's Vite server",
+      "kind": "note",
+      "why": "plugins/buildInfo.ts caches HEAD and tracked dirtiness at server start. Restart port 3002 after the code commit, confirm the build line has no '+dirty', take the shots, then commit only the PNGs, README and journal/playbook."
+    },
+    {
+      "id": "proof-sizing",
+      "title": "At 390x844, 360x780, 430x932 and 1024x659 record world view, zoomed Earth, and two frames a few seconds apart",
+      "kind": "note",
+      "why": "Read data-earth-px, data-core-px and data-earth-markers from the overlay, __leluEarthView camera/markers, __leluEarthTraffic mover positions at t0/t1, __leluRenderStats calls/triangles/fps, the footer stamp text, panel vs composer rects and the visible-text vs button overlap count."
+    }
+  ]
+}

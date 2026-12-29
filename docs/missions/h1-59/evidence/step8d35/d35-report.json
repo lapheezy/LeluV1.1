@@ -1,0 +1,804 @@
+{
+  "provenance": [
+    {
+      "name": "outline",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 6199
+    },
+    {
+      "name": "front-bay-01",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 1180
+    },
+    {
+      "name": "front-bay-02",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 836
+    },
+    {
+      "name": "front-bay-05",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 744
+    },
+    {
+      "name": "front-bay-03",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 760
+    },
+    {
+      "name": "front-bay-06",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 656
+    },
+    {
+      "name": "front-bay-04",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 632
+    },
+    {
+      "name": "opening-2",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.1789,
+      "points": 530
+    },
+    {
+      "name": "front-bay-07",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 524
+    },
+    {
+      "name": "front-bay-08",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 536
+    },
+    {
+      "name": "opening-1",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 452
+    },
+    {
+      "name": "opening-5",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 436
+    },
+    {
+      "name": "opening-6",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 452
+    },
+    {
+      "name": "opening-3",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 440
+    },
+    {
+      "name": "opening-10",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 424
+    },
+    {
+      "name": "front-bay-11",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.118,
+      "points": 388
+    },
+    {
+      "name": "front-bay-09",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 372
+    },
+    {
+      "name": "front-bay-13",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 364
+    },
+    {
+      "name": "opening-11",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 360
+    },
+    {
+      "name": "opening-7",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 355
+    },
+    {
+      "name": "front-bay-10",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 344
+    },
+    {
+      "name": "opening-14",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 356
+    },
+    {
+      "name": "opening-9",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 348
+    },
+    {
+      "name": "front-bay-12",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 332
+    },
+    {
+      "name": "front-bay-14",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 320
+    },
+    {
+      "name": "front-bay-15",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 272
+    },
+    {
+      "name": "shoulder-04-back",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 216
+    },
+    {
+      "name": "shoulder-04-front",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 216
+    },
+    {
+      "name": "shoulder-02-back",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 212
+    },
+    {
+      "name": "shoulder-02-front",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 212
+    },
+    {
+      "name": "shoulder-01-back",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 208
+    },
+    {
+      "name": "shoulder-01-front",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 208
+    },
+    {
+      "name": "front-bay-18",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 196
+    },
+    {
+      "name": "front-bay-16",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 172
+    },
+    {
+      "name": "shoulder-03-back",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.118,
+      "points": 140
+    },
+    {
+      "name": "shoulder-03-front",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.118,
+      "points": 140
+    },
+    {
+      "name": "front-bay-17",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 156
+    },
+    {
+      "name": "opening-8",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 136
+    },
+    {
+      "name": "opening-12",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.118,
+      "points": 132
+    },
+    {
+      "name": "shoulder-05-back",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 140
+    },
+    {
+      "name": "shoulder-05-front",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 140
+    },
+    {
+      "name": "opening-4",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 1.5811,
+      "points": 96
+    },
+    {
+      "name": "opening-13",
+      "provenance": "mask",
+      "max_mask_boundary_mm": 0.7071,
+      "points": 80
+    }
+  ],
+  "depth": [
+    {
+      "name": "front-bay-01",
+      "free_length_mm": 191.206,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-02",
+      "free_length_mm": 184.556,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-05",
+      "free_length_mm": 999.0,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-03",
+      "free_length_mm": 190.765,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-06",
+      "free_length_mm": 175.757,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-04",
+      "free_length_mm": 999.0,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-2",
+      "free_length_mm": 191.358,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-07",
+      "free_length_mm": 194.238,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-08",
+      "free_length_mm": 210.566,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-1",
+      "free_length_mm": 187.921,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-5",
+      "free_length_mm": 226.7,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-6",
+      "free_length_mm": 999.0,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-3",
+      "free_length_mm": 184.51,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-10",
+      "free_length_mm": 197.036,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-11",
+      "free_length_mm": 183.608,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-09",
+      "free_length_mm": 999.0,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-13",
+      "free_length_mm": 189.665,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-11",
+      "free_length_mm": 196.523,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-7",
+      "free_length_mm": 190.446,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-10",
+      "free_length_mm": 179.954,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-14",
+      "free_length_mm": 174.02,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-9",
+      "free_length_mm": 999.0,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-12",
+      "free_length_mm": 170.708,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-14",
+      "free_length_mm": 123.707,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-15",
+      "free_length_mm": 87.045,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-04-back",
+      "free_length_mm": 178.052,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-04-front",
+      "free_length_mm": 178.181,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-02-back",
+      "free_length_mm": 171.161,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-02-front",
+      "free_length_mm": 171.095,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-01-back",
+      "free_length_mm": 171.901,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-01-front",
+      "free_length_mm": 172.082,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-18",
+      "free_length_mm": 188.612,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-16",
+      "free_length_mm": 174.15,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-03-back",
+      "free_length_mm": 173.43,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-03-front",
+      "free_length_mm": 173.295,
+      "type": "through-hole"
+    },
+    {
+      "name": "front-bay-17",
+      "free_length_mm": 200.103,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-8",
+      "free_length_mm": 228.94,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-12",
+      "free_length_mm": 999.0,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-05-back",
+      "free_length_mm": 175.125,
+      "type": "through-hole"
+    },
+    {
+      "name": "shoulder-05-front",
+      "free_length_mm": 175.229,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-4",
+      "free_length_mm": 999.0,
+      "type": "through-hole"
+    },
+    {
+      "name": "opening-13",
+      "free_length_mm": 269.467,
+      "type": "through-hole"
+    }
+  ],
+  "shallow": [],
+  "beads": [
+    {
+      "name": "front-bay-01",
+      "volume_mm3": 31.953,
+      "faces": 9440,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-02",
+      "volume_mm3": 32.865,
+      "faces": 6688,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-05",
+      "volume_mm3": 37.028,
+      "faces": 5952,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-03",
+      "volume_mm3": 34.246,
+      "faces": 6080,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-06",
+      "volume_mm3": 36.575,
+      "faces": 5248,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-04",
+      "volume_mm3": 32.46,
+      "faces": 5056,
+      "watertight": true
+    },
+    {
+      "name": "opening-2",
+      "volume_mm3": 37.098,
+      "faces": 4240,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-07",
+      "volume_mm3": 37.067,
+      "faces": 4192,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-08",
+      "volume_mm3": 28.28,
+      "faces": 4288,
+      "watertight": true
+    },
+    {
+      "name": "opening-1",
+      "volume_mm3": 37.915,
+      "faces": 3616,
+      "watertight": true
+    },
+    {
+      "name": "opening-5",
+      "volume_mm3": 37.712,
+      "faces": 3488,
+      "watertight": true
+    },
+    {
+      "name": "opening-6",
+      "volume_mm3": 36.045,
+      "faces": 3616,
+      "watertight": true
+    },
+    {
+      "name": "opening-3",
+      "volume_mm3": 36.669,
+      "faces": 3520,
+      "watertight": true
+    },
+    {
+      "name": "opening-10",
+      "volume_mm3": 38.28,
+      "faces": 3392,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-11",
+      "volume_mm3": 35.077,
+      "faces": 3104,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-09",
+      "volume_mm3": 36.295,
+      "faces": 2976,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-13",
+      "volume_mm3": 38.71,
+      "faces": 2912,
+      "watertight": true
+    },
+    {
+      "name": "opening-11",
+      "volume_mm3": 38.131,
+      "faces": 2880,
+      "watertight": true
+    },
+    {
+      "name": "opening-7",
+      "volume_mm3": 36.589,
+      "faces": 2840,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-10",
+      "volume_mm3": 38.675,
+      "faces": 2752,
+      "watertight": true
+    },
+    {
+      "name": "opening-14",
+      "volume_mm3": 38.85,
+      "faces": 2848,
+      "watertight": true
+    },
+    {
+      "name": "opening-9",
+      "volume_mm3": 37.857,
+      "faces": 2784,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-12",
+      "volume_mm3": 39.076,
+      "faces": 2656,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-14",
+      "volume_mm3": 33.971,
+      "faces": 2560,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-15",
+      "volume_mm3": 29.78,
+      "faces": 2176,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-04-back",
+      "volume_mm3": 38.303,
+      "faces": 1728,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-04-front",
+      "volume_mm3": 38.302,
+      "faces": 1728,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-02-back",
+      "volume_mm3": 37.949,
+      "faces": 1696,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-02-front",
+      "volume_mm3": 37.949,
+      "faces": 1696,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-01-back",
+      "volume_mm3": 36.96,
+      "faces": 1664,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-01-front",
+      "volume_mm3": 36.96,
+      "faces": 1664,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-18",
+      "volume_mm3": 29.668,
+      "faces": 1568,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-16",
+      "volume_mm3": 40.0,
+      "faces": 1376,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-03-back",
+      "volume_mm3": 35.923,
+      "faces": 1120,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-03-front",
+      "volume_mm3": 35.923,
+      "faces": 1120,
+      "watertight": true
+    },
+    {
+      "name": "front-bay-17",
+      "volume_mm3": 30.805,
+      "faces": 1248,
+      "watertight": true
+    },
+    {
+      "name": "opening-8",
+      "volume_mm3": 39.347,
+      "faces": 1088,
+      "watertight": true
+    },
+    {
+      "name": "opening-12",
+      "volume_mm3": 39.589,
+      "faces": 1056,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-05-back",
+      "volume_mm3": 30.166,
+      "faces": 1120,
+      "watertight": true
+    },
+    {
+      "name": "shoulder-05-front",
+      "volume_mm3": 30.163,
+      "faces": 1120,
+      "watertight": true
+    },
+    {
+      "name": "opening-4",
+      "volume_mm3": 41.341,
+      "faces": 768,
+      "watertight": true
+    },
+    {
+      "name": "opening-13",
+      "volume_mm3": 42.39,
+      "faces": 640,
+      "watertight": true
+    }
+  ],
+  "bead_count": 42,
+  "clearance_pairs_under_1mm": [
+    {
+      "a": "front-bay-02",
+      "b": "front-bay-03",
+      "distance_mm": 0.1252
+    },
+    {
+      "a": "front-bay-02",
+      "b": "front-bay-08",
+      "distance_mm": 0.1138
+    },
+    {
+      "a": "front-bay-03",
+      "b": "front-bay-04",
+      "distance_mm": 0.1103
+    },
+    {
+      "a": "front-bay-03",
+      "b": "front-bay-07",
+      "distance_mm": 0.1783
+    },
+    {
+      "a": "front-bay-06",
+      "b": "front-bay-11",
+      "distance_mm": 0.251
+    },
+    {
+      "a": "front-bay-14",
+      "b": "front-bay-15",
+      "distance_mm": 0.1758
+    },
+    {
+      "a": "front-bay-15",
+      "b": "shoulder-01-front",
+      "distance_mm": 0.3347
+    },
+    {
+      "a": "shoulder-04-back",
+      "b": "shoulder-05-back",
+      "distance_mm": 0.9155
+    },
+    {
+      "a": "shoulder-04-front",
+      "b": "shoulder-05-front",
+      "distance_mm": 0.9191
+    },
+    {
+      "a": "shoulder-02-back",
+      "b": "shoulder-01-back",
+      "distance_mm": 0.9521
+    },
+    {
+      "a": "shoulder-02-front",
+      "b": "shoulder-01-front",
+      "distance_mm": 0.9465
+    },
+    {
+      "a": "front-bay-16",
+      "b": "shoulder-03-front",
+      "distance_mm": 0.1211
+    }
+  ],
+  "min_clearance_mm": 0.1103,
+  "bead_set": {
+    "components": 42,
+    "watertight": true,
+    "volume": 1518.947,
+    "triangles": 121704
+  },
+  "gate": {
+    "beads_watertight": true,
+    "bead_count": 42,
+    "min_clearance_ge_1mm": false
+  }
+}

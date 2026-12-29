@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-18T21:10:00Z",
+  "environment": "cloud browser 1024x659, dev server :3002",
+  "probes": [
+    {"id": "missing-data", "fault": "opening briefing node removed from open workspace", "detected": true, "repair": "reload app and reopen workspace", "verified": true, "before": "evidence/wp05/01-missing-briefing-fault.png", "after": "evidence/wp05/02-missing-briefing-repaired.png"},
+    {"id": "broken-navigation", "fault": "workspace pill removed from Home", "detected": true, "repair": "reload app", "verified": true, "before": "evidence/wp05/03-broken-navigation-fault.png", "after": "evidence/wp05/04-broken-navigation-repaired.png"},
+    {"id": "unresponsive-control", "fault": "Expand on steward-placed Memory window stayed inline", "detected": true, "repair": "fix isExpanded condition in GenesisModuleHost.tsx", "verified": true, "before": "evidence/wp04/02-memory-expanded-after-fix.png", "after": "evidence/wp04/03-memory-expanded-working.png"},
+    {"id": "failed-message-delivery-risk", "fault": "CoreChat unmounted when module opened", "detected": true, "repair": "keep CoreChat mounted hidden across modules", "verified": true, "before": "evidence/wp04/probe.json before_fix.chat_mounted_with_module_open=false", "after": "evidence/wp04/probe.json after_fix.chat_mounted_with_two_modules=true"},
+    {"id": "rendering-overlap", "fault": "composer covered opening briefing row", "detected": true, "repair": "briefing top offset CSS", "verified": true, "before": "evidence/wp02/03-before-composer-overlap.png", "after": "evidence/wp02/04-opening-briefing-after-fix.png"},
+    {"id": "rendering-broken-frame", "fault": "upcoming video rendered broken frame image", "detected": true, "repair": "placeholder + playable selection + honest metadata fallback", "verified": true, "before": "evidence/wp03/01-youtube-analysis-nasa.png", "after": "evidence/wp03/03-youtube-analysis-nasa-honest.png"}
+  ],
+  "loop_tests": "6/6 pass"
+}

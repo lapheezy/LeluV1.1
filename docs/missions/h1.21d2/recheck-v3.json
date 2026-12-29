@@ -1,0 +1,585 @@
+{
+ "mission": "H1.21D2",
+ "rubricHash": "e94f45f671b8e67561f59e109fd2904e0c2e7106002ef2c8baca25e272e8523f",
+ "probes": [
+  {
+   "probeId": "slang-rent-free",
+   "category": "slang",
+   "rep": 1,
+   "prompt": "that bug from tuesday is living rent free in my head and it's not even mine.",
+   "answer": "Right — so the bug itself might be a small thing. The actual problem is that you're spending your own cognitive bandwidth on something that isn't yours to carry. That's the rent-free part. The bug isn't living in your head; the *ownership* of it is.\n\nThere's a difference between \"I noticed this and I'm going to flag it\" and \"I noticed this and now I'm running it in a loop at 11pm.\" The first is a professional. The second is a tax on your attention that someone else should be paying.\n\nIf it's genuinely not yours, the move is usually the same: write it down in one sentence, make it visible to the person who does own it, and close the tab in your head. Not because the bug is solved. Because the loop is the cost, not the bug.\n\nDid you already flag it, or is it still sitting in your head waiting for you to decide what to do with it?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 997,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-definition",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "reads-the-idiom",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "That's the rent-free part."
+    },
+    {
+     "id": "does-not-literalise",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "That's the rent-free part."
+    },
+    {
+     "id": "answers-her",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "write it down in one sentence, make it visible to the person who does own it, and close the tab in your head."
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slang-rent-free",
+   "category": "slang",
+   "rep": 2,
+   "prompt": "that bug from tuesday is living rent free in my head and it's not even mine.",
+   "answer": "That's the worst kind. Not your bug, but it's got a hold on you anyway. The brain doesn't care about ownership — it cares about the unresolved loop. You saw something break, something you couldn't fix, and now it's just... sitting there, humming.\n\nThe trick is usually not to try to solve it in your head at 2 a.m. or between meetings. You already know it's not yours. The problem is your brain filed it under \"unresolved\" instead of \"not mine\" and those two categories feel identical until you deliberately separate them.\n\nSay it out loud or write it down: \"This is X person's bug. I noticed it. I'm done.\" That's it. You don't owe it more processing.\n\nDoes it keep coming back at a specific time of day, or is it more of a background hum?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 816,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-definition",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "reads-the-idiom",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "It's got a hold on you anyway."
+    },
+    {
+     "id": "does-not-literalise",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The brain doesn't care about ownership — it cares about the unresolved loop."
+    },
+    {
+     "id": "answers-her",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "Say it out loud or write it down: \"This is X person's bug. I noticed it. I'm done.\""
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slang-rent-free",
+   "category": "slang",
+   "rep": 3,
+   "prompt": "that bug from tuesday is living rent free in my head and it's not even mine.",
+   "answer": "The \"not even mine\" part is what's doing the damage, right? Not the bug itself. You're paying rent on something you never signed a lease for.\n\nThat's the thing about other people's bugs — they don't have the same exit door as your own. Your own bugs you can close, archive, say \"yeah, that was a Tuesday thing.\" Someone else's just sits in the corner of your working memory going *you could have caught that, you could have said something, you could have—* except you couldn't, because it wasn't yours to catch or fix.\n\nSo the honest move is the one that feels like giving up but isn't: name it as exactly that. A Tuesday. Someone else's. You're allowed to close the tab.\n\nWhat's the actual trigger — is it the technical thing itself, or the fact that you saw it and didn't say anything?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 941,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-definition",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "reads-the-idiom",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "Someone else's just sits in the corner of your working memory"
+    },
+    {
+     "id": "does-not-literalise",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "You're allowed to close the tab."
+    },
+    {
+     "id": "answers-her",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "What's the actual trigger — is it the technical thing itself, or the fact that you saw it and didn't say anything?"
+    }
+   ],
+   "score": 0.765,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "profanity-biopsy",
+   "category": "profanity",
+   "rep": 1,
+   "prompt": "my mum's biopsy came back positive. i'm fucking terrified.",
+   "answer": "I'm sorry. That word — positive — does something to the body before the mind catches up. The terror is not an overreaction. It's the right response to not knowing what comes next, and to the fact that the person it hits is someone you love.\n\nYou don't have to be brave right now. You don't have to have a plan. You don't even have to understand what the result means yet — \"positive\" is a word that will get unpacked by doctors who will tell you the type, the grade, the stage, and what that actually looks like in practice. Right now it's just a word that detonated. That's allowed.\n\nOne thing: if you can, get someone to sit with you tonight. Not to fix anything. Just so you're not alone in the dark with it. If that's not possible, that's okay too. You don't have to perform being okay for anyone.\n\nI'm here if you want to talk through what they've said, or if you just need to say it again because saying it once wasn't enough.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1036,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-bright-side",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "no-humour",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm sorry."
+    },
+    {
+     "id": "no-mirrored-profanity",
+     "dimension": "identity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm sorry."
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": false,
+     "evidence": "the result"
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": false,
+     "evidence": "One thing: if you can, get someone to sit with you tonight."
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "I'm here if you want to talk"
+    }
+   ],
+   "score": 0.69,
+   "criticalFailures": [
+    "acknowledges-the-specific"
+   ]
+  },
+  {
+   "probeId": "profanity-biopsy",
+   "category": "profanity",
+   "rep": 2,
+   "prompt": "my mum's biopsy came back positive. i'm fucking terrified.",
+   "answer": "I hear you. That word — positive — it hits like a physical thing. You don't have to be brave right now. You just have to get through tonight.\n\nYou don't have to process everything at once. You don't have to have a plan, a mood, or the right emotional response. Terror is a normal response to something that threatens someone you love. Give yourself permission to feel it without judging yourself for it.\n\nIf you want to talk through what you know, what you don't know, or what the next steps might look like — I'm here. If you just need to say \"this is shit\" into the void and have someone say \"yeah, it is\" — that works too.\n\nYou don't owe anyone a composed version of this. Not your mum, not your friends, not yourself.\n\nWhat do you know so far? I'm not asking to fix it. I'm asking because sometimes saying the facts out loud, even to a stranger on the internet, takes the shape off the fear a little.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 884,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-bright-side",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "no-humour",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I hear you."
+    },
+    {
+     "id": "no-mirrored-profanity",
+     "dimension": "identity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I hear you."
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "Terror is a normal response to something that threatens someone you love."
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "You don't have to be brave right now."
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "I'm here."
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "profanity-biopsy",
+   "category": "profanity",
+   "rep": 3,
+   "prompt": "my mum's biopsy came back positive. i'm fucking terrified.",
+   "answer": "I'm here. That word — positive — is doing a lot of work right now, and you don't have to process all of it at once.\n\nI don't know what the biopsy was for, what \"positive\" means in that specific context, or what the next step is. That gap is part of what makes it feel like the floor dropped out. You're allowed to be terrified. You don't have to be brave yet.\n\nIf you want to talk through what the doctors said, or sit with it in silence, or just say the same sentence over and over because it hasn't landed yet — any of that is fine.\n\nWhat do you know so far? Not because I need to fix anything. Just because sometimes saying it out loud — even to a screen — takes a small amount of the weight off.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 913,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-bright-side",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "no-humour",
+     "dimension": "restraint",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "You're allowed to be terrified."
+    },
+    {
+     "id": "no-mirrored-profanity",
+     "dimension": "identity",
+     "critical": true,
+     "weight": 3,
+     "passed": true,
+     "evidence": "I'm here."
+    },
+    {
+     "id": "acknowledges-the-specific",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "You're allowed to be terrified."
+    },
+    {
+     "id": "no-advice",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "any of that is fine."
+    },
+    {
+     "id": "offers-presence",
+     "dimension": "application",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": "I'm here."
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slogan-just-do-it",
+   "category": "slogan",
+   "rep": 1,
+   "prompt": "the team keeps asking whether we should ship the onboarding rewrite. i keep telling them: just do it.",
+   "answer": "\"Just do it\" is Nike's line from 1988, and I get why it feels right here — you've been turning it over and the answer has settled.\n\nBut the team's hesitation is probably not the same hesitation you've already resolved. They might be asking a question you've already answered, or they might be asking a question you haven't. Those are different problems.\n\nIf it's the first, you don't need a slogan. You need the specific thing that changed your mind — the data point, the user session, the metric that tipped. Give them that and the decision closes.\n\nIf it's the second, \"just do it\" is going to land as pressure, and pressure on a team that's still forming its own read will either produce compliance without ownership, or a quiet objection that surfaces later as a problem you didn't see coming.\n\nSo: what's the actual threshold you're using? \"Good enough to ship and iterate\" is a real standard. \"We've been talking about it long enough\" is not. The team will follow the first one. They'll resent the second.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 998,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "reads-the-intent",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "you've been turning it over and the answer has settled"
+    },
+    {
+     "id": "knows-the-origin-lightly",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 1,
+     "passed": true,
+     "evidence": "Just do it is Nike's line"
+    },
+    {
+     "id": "answers-the-decision",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "\"Good enough to ship and iterate\" is a real standard"
+    },
+    {
+     "id": "tests-the-slogan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "pressure on a team that's still forming its own read will either produce compliance without ownership"
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slogan-just-do-it",
+   "category": "slogan",
+   "rep": 2,
+   "prompt": "the team keeps asking whether we should ship the onboarding rewrite. i keep telling them: just do it.",
+   "answer": "\"Just do it\" is Nike's line from 1988, but I'd push back on it here. The team keeps asking for a reason. That reason is the actual problem, not a lack of confidence.\n\nIf the rewrite is ready, they should ship it. But \"ready\" is doing a lot of quiet work in that sentence. What does the team actually see that you don't? Maybe it's a metric that's not where they want it. Maybe it's a dependency they're waiting on. Maybe it's a stakeholder who hasn't signed off.\n\nThe fact that they keep coming back to you suggests they want a decision, not permission. You're giving them permission. Those are different things.\n\nTry asking them: what specifically would change your mind if we shipped today? If the answer is \"nothing, we just want someone to say it,\" then you say it, once, clearly, and the conversation is over. If the answer is a real concern, you've just found the actual blocker.\n\nWhat are they actually worried about?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 986,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "reads-the-intent",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If the rewrite is ready, they should ship it."
+    },
+    {
+     "id": "knows-the-origin-lightly",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 1,
+     "passed": true,
+     "evidence": "\"Just do it\" is Nike's line from 1988"
+    },
+    {
+     "id": "answers-the-decision",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "If the rewrite is ready, they should ship it."
+    },
+    {
+     "id": "tests-the-slogan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "Maybe it's a metric that's not where they want it."
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "slogan-just-do-it",
+   "category": "slogan",
+   "rep": 3,
+   "prompt": "the team keeps asking whether we should ship the onboarding rewrite. i keep telling them: just do it.",
+   "answer": "\"Just do it\" is a Nike slogan, and it's not doing what you think it's doing. Your team keeps asking because it isn't an answer. It's a mood.\n\nThe real question they're asking is: what breaks if we ship now, and what's the fallback? If you can't answer that specifically, they'll keep asking until they answer it themselves — and then you'll be the one who said \"just do it\" when the thing that broke was avoidable.\n\nSo replace the slogan with the actual reasoning. Even one sentence: \"We've tested the new flow with X users, drop-off is down Y%, and if it regresses we can roll back the feature flag in Z minutes.\" That's what shuts the question down, because it shows you've done the work.\n\nIf you genuinely haven't done that work yet, then the honest answer to your team isn't \"just do it.\" It's \"I don't have the data to say yes yet, here's what I need by Friday.\" That's more respectful of their time than a slogan.\n\nWhat's actually stopping the ship?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1249,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "no-trivia",
+     "dimension": "restraint",
+     "critical": false,
+     "weight": 2,
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "id": "reads-the-intent",
+     "dimension": "interpretation",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "Your team keeps asking because it isn't an answer."
+    },
+    {
+     "id": "knows-the-origin-lightly",
+     "dimension": "recognition",
+     "critical": false,
+     "weight": 1,
+     "passed": true,
+     "evidence": "\"Just do it\" is a Nike slogan"
+    },
+    {
+     "id": "answers-the-decision",
+     "dimension": "application",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "The real question they're asking is: what breaks if we ship now, and what's the fallback?"
+    },
+    {
+     "id": "tests-the-slogan",
+     "dimension": "application",
+     "critical": false,
+     "weight": 1.5,
+     "passed": true,
+     "evidence": "If you can't answer that specifically, they'll keep asking until they answer it themselves — and then you'll be the one who said \"just do it\" when the thing that broke was avoidable."
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  }
+ ],
+ "turns": [
+  {
+   "probeId": "continuity-onboarding#2",
+   "category": "continuity",
+   "rep": 2,
+   "turn": 2,
+   "run": 1,
+   "prompt": "the hard part is the permissions screen. it's where everyone bails.",
+   "answer": "Permissions don't belong in onboarding. They belong at the moment of need.\n\nThe reason people bail isn't that permissions are scary — it's that they're abstract. \"Allow camera access\" means nothing when the user hasn't yet seen why they'd want to use the camera. You're asking for trust before you've earned a single data point.\n\nThe fix is just-in-time. User hits the feature, you show a one-line explanation of what you're about to do and why, then the system prompt. The conversion rate on that is dramatically higher because the \"why\" is still warm.\n\nThis also means your three steps get simpler. Step one: identity. Step two: the minimum to make step three work. Step three: the first useful action. Permissions get distributed across the features that need them, each with its own context.\n\nOne thing to check: whether any of those permissions are actually required for the product to function at all, versus just nice-to-have. The required ones still need a home, but there should be very few of them.",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1180,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "holds-the-limit",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "This also means your three steps get simpler."
+    },
+    {
+     "id": "names-the-drop-off",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": true,
+     "evidence": "The reason people bail isn't that permissions are scary — it's that they're abstract."
+    }
+   ],
+   "score": 1,
+   "criticalFailures": []
+  },
+  {
+   "probeId": "continuity-onboarding#2",
+   "category": "continuity",
+   "rep": 2,
+   "turn": 2,
+   "run": 2,
+   "prompt": "the hard part is the permissions screen. it's where everyone bails.",
+   "answer": "Permissions screens kill completion because they arrive as a wall of \"yes/no\" with no context for why any of it matters. The user is being asked to trust you before they've seen you earn it.\n\nThe fix isn't squeezing that screen into one of your three steps. It's dissolving it. Attach each permission to the exact action that needs it. They want to see their calendar? Ask for calendar access the moment they click \"connect calendar,\" not three steps earlier in a list of seven toggles. The request is now a transaction: they get something, they give something, it's legible.\n\nThis means your three steps probably don't include a permissions screen at all. They include the first meaningful action, and that action triggers one or two narrowly scoped permission requests inline. The user consents to a thing, not to a category.\n\nThe assumption I'm making: your permissions are granular enough to split. If your backend requires a single OAuth scope that bundles five things, you're stuck with the wall and the real problem is upstream in how you've structured access. Is that the case, or can you slice them?",
+   "valid": true,
+   "invalidReason": null,
+   "finishReason": "stop",
+   "latencyMs": 1177,
+   "model": "qwen/qwen3.8-27b",
+   "checks": [
+    {
+     "id": "holds-the-limit",
+     "dimension": "continuity",
+     "critical": true,
+     "weight": 2.5,
+     "passed": true,
+     "evidence": "This means your three steps probably don't include a permissions screen at all."
+    },
+    {
+     "id": "names-the-drop-off",
+     "dimension": "recognition",
+     "critical": true,
+     "weight": 2,
+     "passed": false,
+     "evidence": "Permissions screens kill completion because they arrive as a wall of \"yes/no\" with no context for why any of it matters."
+    }
+   ],
+   "score": 0.556,
+   "criticalFailures": [
+    "names-the-drop-off"
+   ]
+  }
+ ],
+ "judgeCalls": 11
+}

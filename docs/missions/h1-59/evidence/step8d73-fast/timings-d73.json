@@ -1,0 +1,16 @@
+{
+  "timings": [
+    {
+      "step": "two candidates in parallel: local Boolean trim cuts",
+      "status": "ok",
+      "minutes": 0.128,
+      "seconds": 7.69,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.128
+    }
+  ],
+  "total_minutes": 0.128,
+  "max_step_minutes": 0.128,
+  "slowest_step": "two candidates in parallel: local Boolean trim cuts"
+}

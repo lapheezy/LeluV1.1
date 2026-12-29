@@ -125,6 +125,8 @@ export interface CapabilityInput {
   mobile?: boolean;
   /** navigator.connection.saveData: the user asked for less data. */
   saveData?: boolean;
+  /** Few CPU threads (≤ 2) or little memory (≤ 2 GB): a hint for "balanced", never "light" on its own. */
+  lowEndCpu?: boolean;
 }
 
 /**
@@ -144,8 +146,24 @@ export function profileFor(input: CapabilityInput): RenderProfile {
   if (input.webgl === false) return "light";
   if (input.renderer && SOFTWARE_GL_RENDERER.test(input.renderer)) return "light";
   if (input.saveData) return "light";
-  if (input.narrow || input.mobile) return "balanced";
+  if (input.narrow || input.mobile || input.lowEndCpu) return "balanced";
   return "full";
+}
+
+/**
+ * Whether continuous WebGL belongs on this device at all.
+ *
+ * "light" means a software rasteriser, Save-Data, or frames measured under
+ * 30 for three seconds — the document above promises "no continuous WebGL"
+ * there, and until Mission 44.3 only the world honoured it: the avatar kept
+ * asking for 24 frames a second, and ONE skinned frame measured ~1.1 s on
+ * swiftshader, which saturated the main thread and hung the renderer.
+ *
+ * A surface that does not paint continuously keeps its canvas, its model and
+ * its last frame — it simply stops asking for new ones.
+ */
+export function paintsContinuousFrames(profile: RenderProfile): boolean {
+  return profile !== "light";
 }
 
 /**
@@ -163,6 +181,7 @@ export function capabilitySignature(input: CapabilityInput): string {
     input.narrow ? "narrow" : "wide",
     input.mobile ? "mobile" : "stationary",
     input.saveData ? "save-data" : "full-data",
+    input.lowEndCpu ? "low-cpu" : "cpu",
   ].join("|");
 }
 
@@ -322,6 +341,18 @@ export function nextProfile(
  */
 export function skyPaintInterval(profile: RenderProfile): number {
   return profile === "full" ? 0 : profile === "balanced" ? 50 : 80;
+}
+
+/**
+ * The sky's repaint cadence, including the software-renderer case.
+ *
+ * On a software rasteriser one full-screen gradient change repaints the whole
+ * window, so the sky keeps moving at 1 fps instead of 12.5. Measured at
+ * 1024x659 on SwiftShader: the DOM sky's full-screen repaints held the page at
+ * 6-12 rAF fps; with the blur dropped and this cadence the page reaches ~37.
+ */
+export function skyPaintCadence(profile: RenderProfile, softwareRenderer: boolean): number {
+  return softwareRenderer ? 1000 : skyPaintInterval(profile);
 }
 
 /** The slice of `document`/`window` this manager needs, so tests can drive it. */

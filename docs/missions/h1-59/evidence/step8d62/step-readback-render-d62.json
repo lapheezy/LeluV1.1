@@ -1,0 +1,28 @@
+{
+  "step": "D62",
+  "source_step": "docs/missions/h1-59/evidence/step8d62/vest-assembly-d62.step",
+  "solids_read_back": 31,
+  "tessellated_solids": 31,
+  "shell_solid_index": 0,
+  "shell_volume_mm3": 397529.7,
+  "bead_volume_sum_mm3": 37008.4,
+  "triangles": 45908,
+  "bounds_mm": {
+    "min": [
+      -234.021,
+      -115.628,
+      0.464
+    ],
+    "max": [
+      234.019,
+      115.179,
+      570.998
+    ]
+  },
+  "px_per_mm": 4.0,
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d62/pics/step8d62-step-readback-front.png",
+    "docs/missions/h1-59/evidence/step8d62/pics/step8d62-step-readback-three-quarter.png"
+  ],
+  "seconds": 30.4
+}

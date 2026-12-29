@@ -1,0 +1,820 @@
+{
+  "projectId": "ade2f9ca-6b2a-4136-9fde-0d91b14be13a",
+  "workflowId": "wf_fa70162f",
+  "id": "eeg-pendant",
+  "title": "LÉLU EEG Sensor Pendant",
+  "source": "H1.38 product specification",
+  "lineCount": 34,
+  "lines": [
+    {
+      "ref": "PN-01",
+      "name": "Frame, teardrop",
+      "qty": 1,
+      "spec": "C110 copper, milled from 12 mm plate, brushed",
+      "sourcing": "Local machine shop, one-off",
+      "unitCostAud": 18.03,
+      "costBasis": "estimate",
+      "leadTimeDays": 10,
+      "note": "Machining time dominates; a die-cast shell would halve it at 500 units. The material part is verified, the work is not. Broken down: the copper blank at the listed metal price plus 23 minutes of milling.",
+      "price": [
+        {
+          "label": "C110 plate blank, 44 × 29 × 12 mm",
+          "aud": 5.05,
+          "basis": "verified",
+          "source": "materialpricebook.com, C110 copper plate 3/16 in, US$10.85/lb, prices last updated December 2026; RBA AUD/USD 0.6494 at 4.00 pm 11 Dec 2026",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "blank 44 × 29 × 12 mm = 15 312 mm³ × 8.96 g/cm³ = 137.2 g = 0.1372 kg; US$10.85/lb ÷ 0.4536 = US$23.92/kg; 0.1372 × 23.92 = US$3.28; ÷ 0.6494 = A$5.05"
+        },
+        {
+          "label": "Machining, one-off, 23 min at the published casual minimum",
+          "aud": 12.98,
+          "basis": "estimate",
+          "source": "Fair Work Pay Guide MA000010, C12 casual A$33.85/h, effective 1 July 2026, published 2026-07-28",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one-off lathe and mill work, 23 min; 23 / 60 x 33.85 = A$12.98"
+        }
+      ],
+      "kind": "custom",
+      "massG": 10.4,
+      "massBasis": "computed",
+      "massGroup": "body",
+      "massNote": "1 160 mm³ of C110 at 8.96 g/cm³: a 1.1 mm wall band on a 95 mm perimeter, a 9.5 mm deep shell and the 1.6 mm bezel ring."
+    },
+    {
+      "ref": "PN-02",
+      "name": "Inset glass",
+      "qty": 1,
+      "spec": "Aluminosilicate, 0.7 mm, printed, laser-cut",
+      "sourcing": "Specialist glass cutter",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 21,
+      "note": "Minimum order is usually 50 pieces; one piece costs the same as ten. Unquoted: no Australian listing for a 30 mm mineral glass lens was found. Australian Jewellers Supplies prices watch crystals by calibre, not by diameter, and needs a phone confirmation. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 0.79,
+      "massBasis": "computed",
+      "massGroup": "body",
+      "massNote": "Tapered pane, 453 mm² at 0.7 mm, aluminosilicate at 2.5 g/cm³."
+    },
+    {
+      "ref": "PN-03",
+      "name": "Light guide",
+      "qty": 1,
+      "spec": "PMMA 0.8 mm, laser-etched emblem",
+      "sourcing": "Laser cutting service",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 7,
+      "note": "Etch depth controls brightness; a second pass is cheap. Unquoted: no Australian listing for 3 mm clear acrylic rod was found; Core, Jaycar and Altronics sell 3 mm sheet only, and the nearest light guide is a 150 mm fibre with no AUD price. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 0.13,
+      "massBasis": "computed",
+      "massGroup": "body",
+      "massNote": "112 mm³ of PMMA at 1.18 g/cm³: the emblem lines only, not the full pane."
+    },
+    {
+      "ref": "PN-04",
+      "name": "LED array",
+      "qty": 1,
+      "spec": "6 × side-emitting LED on FPC, cyan and violet",
+      "sourcing": "Catalogue",
+      "unitCostAud": 1.26,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Custom FPC has a 100 piece minimum; hand-wired LEDs are the prototype route. Verified per metre. The array is cut from the strip; the flex carrier is still custom. Must meet: 5 V, individually addressable, 30 per metre",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "WS2812B strip, 0.2 m (6 LEDs)",
+          "aud": 1.26,
+          "basis": "verified",
+          "source": "Core Electronics, SKU CE04853, 5 m WS2812B 30 per metre white weatherproof, A$31.50 inc GST, read 2026-12-12; https://core-electronics.com.au/5m-rgb-led-strip-ws2812-30-per-meter-white-strip-weatherproof.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$31.50 / 5 m = A$6.30 per metre; 6 LEDs at 30 per metre = 0.2 m; 0.2 x 6.30 = A$1.26"
+        }
+      ],
+      "massG": 0.1,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Six 0404 side-emitting LEDs on a 0.2 mm FPC, 200 mm²."
+    },
+    {
+      "ref": "PN-05",
+      "name": "Main PCB",
+      "qty": 1,
+      "spec": "4-layer FR4 0.8 mm, ENIG, assembled",
+      "sourcing": "Contract assembly",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 21,
+      "note": "Bare board about 1.80 AUD; assembly and stencil make up the rest at 5 pieces. Unquoted: an assembled 4-layer main board, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 1.3,
+      "massBasis": "computed",
+      "massGroup": "electronics",
+      "massNote": "4-layer 0.8 mm FR-4, 600 mm² at 1.85 g/cm³, plus 0.4 g of soldered parts."
+    },
+    {
+      "ref": "PN-06",
+      "name": "Radio module",
+      "qty": 1,
+      "spec": "nRF52840-class pre-certified module",
+      "sourcing": "Distributor",
+      "unitCostAud": 19.05,
+      "costBasis": "verified",
+      "leadTimeDays": 21,
+      "note": "Pre-certification avoids a 4 000 AUD radio test on the prototype. Verified at Core Electronics. The listing is out of stock today, so the lead time is open. Must meet: 2.4 GHz BLE, pre-certified, chip antenna",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "nRF52832 BLE module, MDBT42Q-512KV2",
+          "aud": 19.05,
+          "basis": "verified",
+          "source": "Core Electronics, SKU ADA4077, nRF52832 Bluetooth Low Energy module MDBT42Q-512KV2, A$19.05 inc GST, out of stock, read 2026-12-12; https://core-electronics.com.au/nrf52832-bluetooth-low-energy-module-mdbt42q-512kv2.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one module at the listed price; 1 x 19.05 = A$19.05"
+        }
+      ],
+      "massG": 0.4,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "nRF52840-class module, 10 × 15 mm with shielding."
+    },
+    {
+      "ref": "PN-07",
+      "name": "Biopotential front end",
+      "qty": 1,
+      "spec": "ADS1299-class, 24-bit, TQFP-64",
+      "sourcing": "Distributor",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 30,
+      "note": "The single most expensive part, and the one the whole product class depends on. Unquoted: no Australian price for the ADS1292 was found; Digi-Key AU and Mouser AU list it but show no AUD figure, and element14 AU does not stock it. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 0.3,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "TQFP-64 body plus its decoupling."
+    },
+    {
+      "ref": "PN-08",
+      "name": "Reference crystal",
+      "qty": 1,
+      "spec": "24 MHz, 3225, 20 ppm",
+      "sourcing": "Distributor",
+      "unitCostAud": 1.41,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Cheap part, big effect on sample-rate drift. Verified at Digi-Key. The listed price is ex GST; the GST is added here. Must meet: 24 MHz, plus or minus 10 ppm, 9 pF, 3.2 x 2.5 mm",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Crystal, 24 MHz, 3225",
+          "aud": 1.41,
+          "basis": "verified",
+          "source": "Digi-Key Australia, Epson TSX-3225 24.0000MF15X-AC3, A$1.28 ex GST at quantity 1, read 2026-12-12; https://www.digikey.com.au/en/products/detail/epson/TSX-3225-24-0000MF15X-AC3/1825444",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$1.28 + 10% GST = A$1.41; 1 x 1.41 = A$1.41"
+        }
+      ],
+      "massG": 0.05,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "3225 crystal with two load capacitors."
+    },
+    {
+      "ref": "PN-09",
+      "name": "Passive set",
+      "qty": 1,
+      "spec": "0402 R and C, about 40 parts",
+      "sourcing": "Distributor",
+      "unitCostAud": 0.95,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Reels, not singles; the cost is per build. Verified at Core Electronics. The book is the purchase unit; 40 pieces is the count on the board. Must meet: 0603, 1% resistors, C0G and X7R capacitors",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "0603 resistor and capacitor set, 40 pieces",
+          "aud": 0.95,
+          "basis": "verified",
+          "source": "Core Electronics, SKU ADA442, SMT 0603 resistor and capacitor book 3725 pieces, A$88.50 inc GST, read 2026-12-12; https://core-electronics.com.au/smt-0603-resistor-and-capacitor-book-3725-pieces.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$88.50 / 3725 = A$0.0238 per piece; 40 pieces x 0.0238 = A$0.95"
+        }
+      ],
+      "massG": 0.2,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "About forty 0402 parts, 5 mg each."
+    },
+    {
+      "ref": "PN-10",
+      "name": "Low-noise regulator",
+      "qty": 1,
+      "spec": "LDO 3V0, 200 mA, 20 µV RMS",
+      "sourcing": "Distributor",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 14,
+      "note": "A switching regulator would save 12 % energy and ruin the noise floor. Unquoted: no Australian price for a low-noise 3.3 V SOT-23 regulator was found; Digi-Key AU is out of stock and Mouser AU shows USD only. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 0.02,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "SOT-23-5 regulator with its 1 µF capacitor."
+    },
+    {
+      "ref": "PN-11",
+      "name": "Pouch cell",
+      "qty": 1,
+      "spec": "LiPo 402030, 90 mAh, with tabs",
+      "sourcing": "Battery supplier",
+      "unitCostAud": 5.65,
+      "costBasis": "verified",
+      "leadTimeDays": 21,
+      "note": "Small pouches are often sold in fives; check the date code. Verified at Core Electronics. The page states a built-in protection circuit. Must meet: 120 mAh, 3.7 V, JST-PH, 28 x 13 x 5 mm",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "LiPo pouch cell, 120 mAh, 3.7 V, protected",
+          "aud": 5.65,
+          "basis": "verified",
+          "source": "Core Electronics, SKU CE04374, polymer lithium ion battery 3.7 V 120 mAh, A$5.65 inc GST, in stock, read 2026-12-12; https://core-electronics.com.au/lipo-polymer-lithium-ion-battery-120mah.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one cell at the listed price; 1 x 5.65 = A$5.65"
+        }
+      ],
+      "massG": 3,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Catalogued 90 mAh 402030 pouch: 2.4 cm³ at the packaged density, consistent with a 2.8 to 3.2 g commercial part."
+    },
+    {
+      "ref": "PN-12",
+      "name": "Fuel gauge",
+      "qty": 1,
+      "spec": "Coulomb counter with 10 mΩ sense",
+      "sourcing": "Distributor",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 21,
+      "note": "Optional for a first prototype; voltage-only is misleading. Unquoted: no Australian price for the MAX17048 was found; element14 AU lists it but shows no AUD figure, and the Digi-Key AU figures were inconsistent. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 0.02,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "1.5 × 1.5 mm gauge with a 10 mΩ shunt."
+    },
+    {
+      "ref": "PN-13",
+      "name": "Charger",
+      "qty": 1,
+      "spec": "Linear 100 mA with thermal regulation and ESD",
+      "sourcing": "Distributor",
+      "unitCostAud": 1.22,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Thermal regulation is what stops a sealed copper shell from cooking the cell. Verified at Digi-Key. The listed price is ex GST; the GST is added here. Must meet: 1-cell Li-ion charger, 15 to 500 mA, SOT-23-5",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "MCP73831 charger IC, SOT-23-5",
+          "aud": 1.22,
+          "basis": "verified",
+          "source": "Digi-Key Australia, MCP73831T-2ACI/OT, A$1.11 ex GST at quantity 1, read 2026-12-12; https://www.digikey.com.au/en/products/detail/microchip-technology/MCP73831T-2ACI-OT/964301",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$1.11 + 10% GST = A$1.22; 1 x 1.22 = A$1.22"
+        }
+      ],
+      "massG": 0.03,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "2 × 2 mm linear charger."
+    },
+    {
+      "ref": "PN-14",
+      "name": "USB-C receptacle",
+      "qty": 1,
+      "spec": "16-pin, waterproof, with O-ring",
+      "sourcing": "Distributor",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 14,
+      "note": "Waterproof receptacles cost roughly double a plain one and save the flap. Unquoted: no Australian price for the USB4110-GF-A USB-C receptacle was found; element14 AU and Digi-Key AU list it but show no AUD figure. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "catalogue",
+      "massG": 0.35,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "16-pin receptacle with a stainless shell."
+    },
+    {
+      "ref": "PN-15",
+      "name": "Skin contact pads",
+      "qty": 5,
+      "spec": "3 mm brass pucks, 0.5 µm gold over nickel",
+      "sourcing": "Plating shop",
+      "unitCostAud": 0.77,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Plating is a batch cost; 5 pucks and 40 pucks cost about the same. Verified at Jaycar. The page does not state the pad chemistry or diameter. Must meet: adhesive snap pad, single use",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "ECG sensor pad, 12-pack",
+          "aud": 0.77,
+          "basis": "verified",
+          "source": "Jaycar, catalogue XC3785, Duinotech spare ECG heart rate sensors pack of 12, A$9.25 inc GST, read 2026-12-12; https://www.jaycar.com.au/duinotech-arduino-compatible-spare-ecg-heart-rate-sensors-pack-of-12/p/XC3785",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$9.25 / 12 = A$0.77 each; the bill carries 5 pads, so 5 x 0.77 = A$3.85"
+        }
+      ],
+      "massG": 0.12,
+      "massBasis": "computed",
+      "massGroup": "fixings",
+      "massNote": "Per puck: 14.1 mm³ of brass at 8.5 g/cm³. The bill carries five."
+    },
+    {
+      "ref": "PN-16",
+      "name": "Gasket",
+      "qty": 1,
+      "spec": "Silicone 0.6 mm, 50 Shore A, die-cut",
+      "sourcing": "Die cutting service",
+      "unitCostAud": 1,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "Adds about 90 AUD once for the steel rule die. Verified at Totally Seals. The minimum order is 20 pieces. Must meet: silicone, 16 mm ID, 2 mm section, plus or minus 0.1 mm",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Silicone O-ring, 16 x 2 mm (20 mm OD)",
+          "aud": 1,
+          "basis": "verified",
+          "source": "Totally Seals, 16 mm x 2 mm silicone O-rings, A$1.00 each inc GST, minimum order 20, read 2026-12-12; https://www.totallyseals.com/en-au/products/16mm-x-2mm-silicone-o-rings",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$1.00 each; the minimum order is 20, so the purchase is A$20.00; 1 x 1.00 = A$1.00 per garment"
+        }
+      ],
+      "massG": 0.1,
+      "massBasis": "computed",
+      "massGroup": "fixings",
+      "massNote": "95 mm perimeter of 1.5 × 0.6 mm section at 1.15 g/cm³."
+    },
+    {
+      "ref": "PN-17",
+      "name": "Back plate",
+      "qty": 1,
+      "spec": "C110 copper, 1.1 mm, milled, four contact bores",
+      "sourcing": "Local machine shop",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 10,
+      "note": "Simplest copper part; could be stamped at volume. Unquoted: a milled copper back plate, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 6.3,
+      "massBasis": "computed",
+      "massGroup": "body",
+      "massNote": "640 mm² face at 1.1 mm of C110 at 8.96 g/cm³."
+    },
+    {
+      "ref": "PN-18",
+      "name": "Micro-controller module",
+      "qty": 1,
+      "spec": "Machined copper, USB-C pocket, two M1.4 holes",
+      "sourcing": "Local machine shop",
+      "unitCostAud": 8.31,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "Small part, two setups; the pocket is the expensive feature. Verified at Core Electronics. Radio compliance for Australia is still the buyer's duty. Must meet: ESP32-C3-MINI-1, 4 MB flash, PCB antenna",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "ESP32-C3-MINI-1 module, 4 MB",
+          "aud": 8.31,
+          "basis": "verified",
+          "source": "Core Electronics, SKU DFR0809, ESP32-C3-MINI-1-N4 module PCB antenna, A$8.31 inc GST, read 2026-12-12; https://core-electronics.com.au/esp32-c3-mini-1-n4-module-pcb-antenna.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one module at the listed price; 1 x 8.31 = A$8.31"
+        }
+      ],
+      "massG": 3.1,
+      "massBasis": "computed",
+      "massGroup": "body",
+      "massNote": "350 mm³ of milled copper: 12.5 × 11.2 mm block with a USB-C pocket and a 2.4 mm wall."
+    },
+    {
+      "ref": "PN-19",
+      "name": "Module fasteners",
+      "qty": 2,
+      "spec": "M1.4 × 2, A2 stainless, torx",
+      "sourcing": "Fastener supplier",
+      "unitCostAud": 0.9,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Sold in 100s; per-piece cost is small. Verified at Bolts Nuts Screws. The single-piece price is used; a pack of 25 is cheaper. Must meet: M2 x 5 mm, 304 stainless, pan head",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "M2 x 5 mm A2 pan head screw",
+          "aud": 0.9,
+          "basis": "verified",
+          "source": "Bolts Nuts Screws, SKU 304PMTM2x5, M2 x 5 mm pan head Phillips machine screw 304 stainless, A$0.90 each at 1 to 24 pieces, read 2026-12-12; https://www.boltsnutsscrews.com.au/products/2mmx5mm-Pan-Head-Phillips-Machine-Screws-Grade-304-Stainless-Steel",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one screw at A$0.90; the bill carries 2 module fasteners, so 2 x 0.90 = A$1.80. At 25 pieces the price is A$0.20 each"
+        }
+      ],
+      "massG": 0.01,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "Per M1.4 × 2 torx screw. The bill carries two."
+    },
+    {
+      "ref": "PN-20",
+      "name": "Bail",
+      "qty": 1,
+      "spec": "Copper strap 1.5 mm, formed, 1.6 mm bore",
+      "sourcing": "Local silversmith",
+      "unitCostAud": 0,
+      "costBasis": "unquoted",
+      "leadTimeDays": 7,
+      "note": "Hand formed, so cost is time, not material. Unquoted: a milled bail, no quote. No supplier price is held, so the line carries no money and is outside the priced total.",
+      "kind": "custom",
+      "massG": 2.6,
+      "massBasis": "computed",
+      "massGroup": "chain",
+      "massNote": "Flat strap 8.5 × 1.5 mm, 22 mm developed, C110 at 8.96 g/cm³."
+    },
+    {
+      "ref": "PN-21",
+      "name": "Jumper ring",
+      "qty": 1,
+      "spec": "1.2 mm copper wire, 6 mm OD, silver-brazed seam",
+      "sourcing": "Local silversmith",
+      "unitCostAud": 0.6,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Two minutes of work at bench rate. Verified at Bunnings. A fishing split ring, not a jewellery jumper ring. Must meet: stainless, 3.2 mm wire, 5.8 mm outside",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Stainless split ring, 5.8 mm",
+          "aud": 0.6,
+          "basis": "verified",
+          "source": "Bunnings, I/N 0769739, Surecatch stainless split rings 5H 15 per packet, A$8.99, read 2026-12-12; https://www.bunnings.com.au/surecatch-stainless-split-rings-5h-55lb-25kg-15-per-packet-for-fishing-lures_p0769739",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$8.99 / 15 = A$0.60; 1 x 0.60 = A$0.60"
+        }
+      ],
+      "massG": 0.15,
+      "massBasis": "computed",
+      "massGroup": "chain",
+      "massNote": "15.1 mm mean path of 1.2 mm copper wire, 1.13 mm² section."
+    },
+    {
+      "ref": "PN-22",
+      "name": "Eyelet",
+      "qty": 1,
+      "spec": "Turned copper, 4 mm OD, brazed",
+      "sourcing": "Local machine shop",
+      "unitCostAud": 0.12,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "The braze is the cost: it is a skilled joint. Verified at Bunnings. Brass plated, not solid brass. Must meet: 4 mm screw eye, closed eye",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Brass screw eye, 4 mm",
+          "aud": 0.12,
+          "basis": "verified",
+          "source": "Bunnings, I/N 0046420, Everhang 4 mm brass screw eyes 25 pack, A$3.10, read 2026-12-12; https://www.bunnings.com.au/everhang-4mm-brass-screw-eyes-25-pack_p0046420",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$3.10 / 25 = A$0.12; 1 x 0.12 = A$0.12"
+        }
+      ],
+      "massG": 0.2,
+      "massBasis": "estimate",
+      "massGroup": "chain",
+      "massNote": "Turned eyelet, 4 mm outside diameter."
+    },
+    {
+      "ref": "PN-23",
+      "name": "Chain",
+      "qty": 1,
+      "spec": "4 × 3 mm oval copper links, 1.2 mm wire, 500 mm, every second link soldered",
+      "sourcing": "Jewellery supplier",
+      "unitCostAud": 7.38,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "About 179 links at 74 mg each is 13.3 g of copper, so copper alone is about 0.8 AUD at metal price; the rest is assembly time. Verified per metre. The metre is the purchase, not the chain length. Must meet: 316 stainless, 2.3 mm ball, by the metre",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Stainless ball chain, 2.3 mm, 1 m",
+          "aud": 7.38,
+          "basis": "verified",
+          "source": "Chain.com.au, ball chain stainless steel 2.3 mm by the metre, A$7.38, read 2026-12-12; https://chain.com.au/collections/ball-chain/products/ball-chain-stainless-steel-2-point-3-mm-by-the-metre",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "sold by the metre; one metre is the minimum purchase, 1 x 7.38 = A$7.38. The chain length is not stated on the drawing"
+        }
+      ],
+      "massG": 13.3,
+      "massBasis": "computed",
+      "massGroup": "chain",
+      "massNote": "179 links at 74 mg, from evidence/chain-derivation.md."
+    },
+    {
+      "ref": "PN-24",
+      "name": "Sensor pad",
+      "qty": 1,
+      "spec": "Copper 16.8 × 8 × 1.2 mm, engraved",
+      "sourcing": "Local machine shop",
+      "unitCostAud": 1.67,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "0.2 mm engraving is the risk: one broken cutter per few parts. Verified at Core Electronics. A wet gel pad, not a dry electrode. Must meet: Ag/AgCl style, latex-free gel, snap stud",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Biometric sensor pad, 10-pack",
+          "aud": 1.67,
+          "basis": "verified",
+          "source": "Core Electronics, SKU SEN-12969, biometric sensor pad 10 pack, A$16.70 inc GST, read 2026-12-12; https://core-electronics.com.au/biomedical-sensor-pad-10-pack.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$16.70 / 10 = A$1.67; 1 x 1.67 = A$1.67"
+        }
+      ],
+      "massG": 1.44,
+      "massBasis": "computed",
+      "massGroup": "body",
+      "massNote": "161 mm³ of copper: 16.8 × 8 × 1.2 mm pad."
+    },
+    {
+      "ref": "PN-25",
+      "name": "Structural adhesive",
+      "qty": 1,
+      "spec": "Two-part medical epoxy, 3 g",
+      "sourcing": "Adhesive supplier",
+      "unitCostAud": 18.95,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "A syringe does many parts; the cost per build is small. Verified at RBW. The syringe is the purchase unit and no per-unit volume is stated. Must meet: two-part epoxy, 1:1, 25 ml dual syringe",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Loctite EA 9235 two-part epoxy, 25 ml",
+          "aud": 18.95,
+          "basis": "verified",
+          "source": "RBW Industrial Supplies, SKU EA 9235-025ML/LOCTITE, Loctite EA 9235 five minute epoxy 25 ml, A$18.95 inc GST, read 2026-12-12; https://rbwindustrial.com.au/products/loctite-ea-9235-5-minute-epoxy-adhesive-e-pox-e-glue-25ml-tube-ea-9235-025ml-loctite",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one 25 ml syringe at the listed price; 1 x 18.95 = A$18.95. This is an upper bound: one syringe bonds many units"
+        }
+      ],
+      "massG": null,
+      "massBasis": "unknown",
+      "massGroup": "fixings",
+      "massNote": "A 0.15 mm bead is a volume nobody has weighed. The bound of 1 g is 0.9 cm³ of epoxy, far more than the bond line needs.",
+      "massMaxG": 1,
+      "massMeasurement": {
+        "quantity": "Mass of adhesive dispensed per unit, weighed before and after the glass and pad are bonded",
+        "part": "the adhesive bead on the frame recess and the pad face",
+        "instrument": "0.01 g balance, one cured dummy unit",
+        "tolerance": "±0.1 g"
+      }
+    },
+    {
+      "ref": "PN-26",
+      "name": "Conformal coating",
+      "qty": 1,
+      "spec": "Acrylic, 25 to 75 µm, 10 mL",
+      "sourcing": "Distributor",
+      "unitCostAud": 30.65,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Brush applied for prototypes, sprayed in production. Verified at Core Electronics. The bottle is the purchase unit. Must meet: IPC-CC-830B, UL 94V-0, xylene and toluene free",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "MG 419D acrylic conformal coating, 55 ml",
+          "aud": 30.65,
+          "basis": "verified",
+          "source": "Core Electronics, SKU CE05761, MG Chemicals 419D acrylic conformal coating II 55 ml, A$30.65 inc GST, read 2026-12-12; https://core-electronics.com.au/mg-chemicals-419c-acrylic-conformal-coating-ii-55ml.html",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one 55 ml bottle at the listed price; 1 x 30.65 = A$30.65. This is an upper bound: one bottle coats many boards"
+        }
+      ],
+      "massG": 0.15,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "50 µm acrylic over 600 mm² of board, at 1.2 g/cm³."
+    },
+    {
+      "ref": "PN-27",
+      "name": "Frame screws",
+      "qty": 4,
+      "spec": "M1.2 × 3, A2 stainless, torx T4",
+      "sourcing": "Fastener supplier",
+      "unitCostAud": 0.9,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Small and easy to lose; buy a hundred. Verified at Bolts Nuts Screws. The single-piece price is used. Must meet: M2 x 5 mm, 304 stainless, pan head",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "M2 x 5 mm A2 pan head screw",
+          "aud": 0.9,
+          "basis": "verified",
+          "source": "Bolts Nuts Screws, SKU 304PMTM2x5, M2 x 5 mm pan head Phillips machine screw 304 stainless, A$0.90 each at 1 to 24 pieces, read 2026-12-12; https://www.boltsnutsscrews.com.au/products/2mmx5mm-Pan-Head-Phillips-Machine-Screws-Grade-304-Stainless-Steel",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one screw at A$0.90; the bill carries 4 screws, so 4 x 0.90 = A$3.60"
+        }
+      ],
+      "massG": 0.005,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "Per M1.2 × 3 torx screw. The bill carries four."
+    },
+    {
+      "ref": "PN-28",
+      "name": "Thread inserts",
+      "qty": 4,
+      "spec": "Brass M1.2, press fit, 2.5 mm long",
+      "sourcing": "Fastener supplier",
+      "unitCostAud": 0.53,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "The part that makes the product serviceable. Verified at 3D Printer Gear. The cheaper of the two M2 lengths is used. Must meet: M2 brass insert, 3 to 3.2 mm long",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "M2 brass heat-set insert",
+          "aud": 0.53,
+          "basis": "verified",
+          "source": "3D Printer Gear, SKU 64439, M2 brass threaded heat-set insert M2x2x3.2, A$0.57, read 2026-12-12; https://3dprintergear.com.au/m2-brass-threaded-heat-set-insert",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one insert at A$0.53 (M2x2x3); the bill carries 4, so 4 x 0.53 = A$2.12. The M2x2x3.2 is A$0.57"
+        }
+      ],
+      "massG": 0.055,
+      "massBasis": "computed",
+      "massGroup": "fixings",
+      "massNote": "Per insert: 6.4 mm³ of brass at 8.5 g/cm³. The bill carries four."
+    },
+    {
+      "ref": "PN-29",
+      "name": "Thermal and cushion pad",
+      "qty": 1,
+      "spec": "0.5 mm silicone gap pad, 6 W/m·K",
+      "sourcing": "Thermal materials supplier",
+      "unitCostAud": 0.5,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Cheap insurance for the cell and the charger. Verified at element14. The division is by area. Must meet: silicone, 1 W/m.K, 1 mm thick",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Thermal gap pad, 20 x 20 x 1 mm",
+          "aud": 0.5,
+          "basis": "verified",
+          "source": "element14 Australia, order code 3518623, Wurth 40111010 thermal gap filler pad 100 x 100 x 1 mm, A$12.40 inc GST, read 2026-12-12; https://au.element14.com/wurth-elektronik/40111010/thermal-gap-filler-pad-silicone/dp/3518623",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$12.40 / 25 = A$0.50 for a 20 x 20 mm piece cut from a 100 x 100 mm pad"
+        }
+      ],
+      "massG": 0.6,
+      "massBasis": "computed",
+      "massGroup": "electronics",
+      "massNote": "300 mm³ of gap filler at 2.0 g/cm³."
+    },
+    {
+      "ref": "PN-30",
+      "name": "Chip antenna",
+      "qty": 1,
+      "spec": "2.4 GHz ceramic, 50 Ω",
+      "sourcing": "Distributor",
+      "unitCostAud": 0.84,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Only needed if the module's own antenna is blocked by copper. Verified at Digi-Key. The page prints the GST-inclusive unit price as A$0.836. Must meet: 2.4 to 2.5 GHz, 50 ohm, 3.2 x 1.6 x 1.3 mm",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "2.4 GHz chip antenna, 2450AT18A100",
+          "aud": 0.84,
+          "basis": "verified",
+          "source": "Digi-Key Australia, Johanson 2450AT18A0100001E, A$0.76 ex GST at quantity 1 cut tape, 160 673 in stock, read 2026-12-12; https://www.digikey.com.au/en/products/detail/johanson-technology-inc/2450AT18A0100001E/1560676",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$0.76 + 10% GST = A$0.84; 1 x 0.84 = A$0.84"
+        }
+      ],
+      "massG": 0.05,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "2.4 GHz ceramic chip antenna."
+    },
+    {
+      "ref": "PN-31",
+      "name": "Battery protection board",
+      "qty": 1,
+      "spec": "PCM with 2 A fuse, 4.25 V cut-off",
+      "sourcing": "Battery supplier",
+      "unitCostAud": 2.9,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "Mandatory for a cell worn on skin. Verified at Zaitronics. A board, not a bare IC. Must meet: 1S, 3 A, over-charge 4.25 V, over-discharge 2.5 V",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "1S Li-ion protection board, 3 A",
+          "aud": 2.9,
+          "basis": "verified",
+          "source": "Zaitronics, SKU Z0117, 1S 3 A 3.7 V 18650 BMS protection board module, A$2.90 inc GST, read 2026-12-12; https://zaitronics.com.au/products/1s-3a-3-7v-18650-bms-li-ion-battery-charger-protection-board-module",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one board at the listed price; 1 x 2.90 = A$2.90"
+        }
+      ],
+      "massG": 0.4,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "PCM board with a 2 A fuse, bonded to the pouch."
+    },
+    {
+      "ref": "PN-32",
+      "name": "Port O-ring",
+      "qty": 1,
+      "spec": "Silicone 70 Shore A, 1.0 mm section, 6 mm ID",
+      "sourcing": "Seal supplier",
+      "unitCostAud": 1,
+      "costBasis": "verified",
+      "leadTimeDays": 7,
+      "note": "Buy an assortment; a twisted ring is a scrap part. Verified at Totally Seals. The minimum order is 20 pieces. Must meet: silicone, 8 mm ID, 2 mm section",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Silicone O-ring, 8 x 2 mm (12 mm OD)",
+          "aud": 1,
+          "basis": "verified",
+          "source": "Totally Seals, 8 mm x 2 mm silicone O-rings, A$1.00 each inc GST, minimum order 20, read 2026-12-12; https://www.totallyseals.com/en-au/products/8mm-x-2mm-silicone-o-rings",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$1.00 each; the minimum order is 20, so the purchase is A$20.00; 1 x 1.00 = A$1.00 per garment"
+        }
+      ],
+      "massG": 0.05,
+      "massBasis": "estimate",
+      "massGroup": "fixings",
+      "massNote": "1.0 mm section silicone O-ring, 6 mm inside diameter."
+    },
+    {
+      "ref": "PN-34",
+      "name": "Module button",
+      "qty": 1,
+      "spec": "6 mm sealed tactile switch in a silicone boot",
+      "sourcing": "Switch supplier",
+      "unitCostAud": 0.34,
+      "costBasis": "verified",
+      "leadTimeDays": 14,
+      "note": "One control only: the reference shows one button, and a second would need a second seal. Verified at Digi-Key. The nearest stocked size is 3.4 x 3.4 mm, not 3 x 4 mm. Must meet: SPST-NO, top actuated, SMD, 1.5 mm high",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Tactile switch, 3.4 x 3.4 mm SMD",
+          "aud": 0.34,
+          "basis": "verified",
+          "source": "Digi-Key Australia, Same Sky TS21-34-035-BK-160-SMT-TR, A$0.31 ex GST at quantity 1 cut tape, read 2026-12-12; https://www.digikey.com.au/en/products/detail/same-sky-formerly-cui-devices/TS21-34-035-BK-160-SMT-TR/21187020",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "A$0.31 + 10% GST = A$0.34; 1 x 0.34 = A$0.34"
+        }
+      ],
+      "massG": 0.2,
+      "massBasis": "estimate",
+      "massGroup": "electronics",
+      "massNote": "Switch body 0.15 g and boot 0.05 g. Not weighed."
+    },
+    {
+      "ref": "PN-33",
+      "name": "Packaging set",
+      "qty": 1,
+      "spec": "ESD bag, foam insert, carton, serial label",
+      "sourcing": "Packaging supplier",
+      "unitCostAud": 1.2,
+      "costBasis": "verified",
+      "leadTimeDays": 10,
+      "note": "Not worn: kept out of the worn mass and out of the neck load. Verified at Neon Packaging. A jewellery box would cost more; this is the catalogue mailer. Must meet: 290 x 330 x 100 mm, 200 gsm kraft",
+      "kind": "catalogue",
+      "price": [
+        {
+          "label": "Kraft mailer satchel, small",
+          "aud": 1.2,
+          "basis": "verified",
+          "source": "Neon Packaging, SKU NE000493-F, kraft mailer satchel small 290 x 330 x 100 mm, A$1.20 inc GST, read 2026-12-12; https://www.neonpackaging.com.au/products/kraft-mailer-small",
+          "checkedOn": "2026-12-12",
+          "arithmetic": "one satchel at the listed price; 1 x 1.20 = A$1.20"
+        }
+      ],
+      "massG": 12,
+      "massBasis": "estimate",
+      "massGroup": "packaging",
+      "massNote": "ESD bag 4 g and a die-cut foam insert 8 g. Not worn."
+    }
+  ],
+  "totalCostAud": 134.4
+}

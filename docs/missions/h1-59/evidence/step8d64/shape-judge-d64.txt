@@ -1,0 +1,35 @@
+D64 SHAPE JUDGE VERDICT: PASS
+
+D64 narrows the collar to the reference half-width while keeping every D63 pass. Measured on the saved STL the same way as measure-d63.txt: front collar half-width 105.1 mm (reference 104.5, +0.6 mm), back 97.29 mm (reference 97.5, -0.21 mm), both within 1 mm. All D63 checks still pass, and fit_20 on the exact D60 sample points is identical to D60 (0.139-0.269 mm, mean 0.213 mm, max <= 0.269 mm), with the 0.200 mm panel offset unchanged.
+
+| Check | Required | Measured | Result |
+|---|---|---|---|
+| Collar half-width front | 104.5 +/- 1 mm | 105.1 mm | PASS |
+| Collar half-width back | 97.5 +/- 1 mm | 97.29 mm | PASS |
+| Mirror symmetry z=440..top | left = right | max 0.387 mm front / 0.010 mm back; mean 0.006 / 0.001 | PASS |
+| Shoulder tops | 571.0 front/back, L/R diff <= 1 mm | 571.045/571.046 front (diff 0.001); 571.029/571.029 back (diff 0.0) | PASS |
+| Collar bottom | 457.0 front / 537.0 back | 457.109 / 537.002 | PASS |
+| Holes | 30 (15+15), areas within 0.5% of 35165.5 / 33479.1 | 30 loops traced; 35164.7 / 33478.3 mm2 (0.002% diff) | PASS |
+| Strand F7-F8 | 25.52 mm | 25.52 mm | PASS |
+| Bands | 2.73 deg, 0.200 mm offset | 2.73 deg, 0.200 mm, mirror 0.0 | PASS |
+| Top rim min radius | >= 8 mm | 9.99 mm front / 9.99 mm back, 0 corners < 8 mm | PASS |
+| Mesh | watertight, 1 comp, 0 boundary, 0 non-manifold, genus 30 | 639,324 tris, watertight, 1 comp, 0/0, Euler -58 = genus 30 | PASS |
+| fit_20 on D60 sample set | max <= 0.269 mm | 20 points, 0.139-0.269 mm, mean 0.213; list identical to D60 | PASS |
+| Pictures | D64 titles, 8 px/mm shoulders with x=0, mirror half, compare 2.0 px/mm, body front/back/3q | 8 pictures present and viewed; all D64 titles correct | PASS |
+| D63 files untouched | no changes | git diff 6ab3cf35 empty for D63 evidence and scripts | PASS |
+| Commit / push | ordinary push | Not yet committed or pushed; hash-chain-d64.json and shape-judge-d64.txt not yet written | PENDING |
+
+Visual review: the shoulders front/back pictures show symmetric shoulders and the narrowed collar with the x=0 axis; the mirror-half picture shows the right half mirrored onto the left with max asymmetry 0.387 mm; the front/back compare pictures show the model outline and holes aligned to the reference; the body front/back/3q views show the narrowed collar and intact 30 holes.
+
+Four-dimension audit:
+- SPEC 9/10 - every requested shape and evidence item is present; only commit/push and the post-verdict hash chain and verdict file remain. No unrequested features added.
+- DESIGN 8/10 - D64 is a clean copy-and-adjust of the D63 pipeline (blockout_d64.py, render_d64.py, measure_d64.py), consistent with the project's per-step script pattern, though the build pipeline is duplicated rather than parameterized from D63.
+- CORRECTNESS 9/10 - independently loaded the saved STL and confirmed topology, SHA, and fit list; viewed all 8 pictures; D63 diff is empty. Commit/push not yet exercised.
+- QUALITY 8/10 - scripts are mostly copied D63 code with targeted D64 changes; some D63 naming remains in internal variables/comments of measure_d64.py, but behavior is correct and evidence is concise.
+
+Top gaps:
+1. Commit and push the D64 files, then write hash-chain-d64.json and shape-judge-d64.txt (procedural completion).
+2. measure_d64.py still has internal d60 variable names and D60 comments; harmless but slightly confusing.
+3. blockout_d64.py duplicates the D63 pipeline instead of sharing a parameterized builder; acceptable for this step, not worth changing before D65.
+
+Most valuable next pass: commit and push D64 with the hash chain and saved verdict, leaving D63 untouched; then proceed to D65.

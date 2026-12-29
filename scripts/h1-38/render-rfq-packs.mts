@@ -1,0 +1,208 @@
+/**
+ * H1.56 — write one RFQ pack per unquoted line.
+ *
+ * Reads the pack data, resolves each sheet id to its SVG, hashes the file, and
+ * writes the one-page form. Also writes the generated index the checker reads,
+ * so a pack can never exist without a drawing and a hash.
+ *
+ * No price, no shop, no lead time is written. Those come from a shop, not from us.
+ *
+ *   npx tsx --tsconfig tsconfig.test.json scripts/h1-38/render-rfq-packs.mts
+ */
+
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { RFQ_PACKS, RFQ_GROUP_ASK } from "../../src/core/projects/flagship/spec/rfqPacks";
+import { PENDANT_SHEETS, VEST_SHEETS } from "../../src/core/projects/flagship/spec/PendantDrawings";
+
+const ROOT = process.cwd();
+const SHEETS = join(ROOT, "docs/missions/h1-38/sheets");
+const OUT = join(ROOT, "docs/missions/h1-38/evidence/rfq");
+const ISSUED = "2026-12-12";
+
+const byId = new Map([...VEST_SHEETS, ...PENDANT_SHEETS].map((sheet) => [sheet.id, sheet]));
+
+function hash(file: string): string {
+  return createHash("sha256").update(readFileSync(join(SHEETS, file))).digest("hex");
+}
+
+function slug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .split("-")
+    .slice(0, 3)
+    .join("-");
+}
+
+mkdirSync(OUT, { recursive: true });
+
+const index: string[] = [];
+const rows: string[] = [];
+
+for (const pack of RFQ_PACKS) {
+  const drawings = pack.sheets.map((id) => {
+    const sheet = byId.get(id);
+    if (!sheet) throw new Error(`${pack.ref}: no sheet ${id}`);
+    return { id, file: sheet.file, sha256: hash(sheet.file) };
+  });
+
+  const file = `RFQ-${pack.ref}-${slug(pack.what)}.md`;
+  const lines: string[] = [];
+  lines.push(`# REQUEST FOR QUOTATION — ${pack.ref} ${pack.what.split(":")[0]}`);
+  lines.push("");
+  lines.push(`**${file.replace(/\.md$/, "")} · issued ${ISSUED} · reply requested within 10 working days**`);
+  lines.push("");
+  lines.push("Buyer: Heru (LÉLU project). Reply to the return address this was sent from. Quote in AUD,");
+  lines.push("ex GST and including GST, both shown.");
+  lines.push("");
+  lines.push("## Part");
+  lines.push("");
+  lines.push("| | |");
+  lines.push("|---|---|");
+  lines.push(`| Part number | \`${pack.ref}\` |`);
+  lines.push(`| Name | ${pack.what} |`);
+  lines.push("| Quantity | 1 prototype, then 10, then 50. Quote all three. |");
+  lines.push(`| Drawing | ${drawings.map((d) => `\`${d.file}\``).join(", ")} — supplied as PDF with this RFQ |`);
+  lines.push(
+    `| Drawing SHA-256 | ${drawings.map((d) => `\`${d.file}\` = \`${d.sha256}\``).join("  ·  ")} |`,
+  );
+  lines.push("");
+  lines.push("## Material");
+  lines.push("");
+  lines.push(pack.material);
+  lines.push("");
+  lines.push("## Process");
+  lines.push("");
+  lines.push(pack.process);
+  lines.push("");
+  lines.push("## Tolerances on the drawing");
+  lines.push("");
+  lines.push(pack.tolerance);
+  lines.push("");
+  lines.push("## Finish");
+  lines.push("");
+  lines.push(pack.finish);
+  lines.push("");
+  lines.push("## Inspection the part must pass");
+  lines.push("");
+  lines.push(pack.inspection);
+  lines.push("");
+  lines.push("## What the reply must state");
+  lines.push("");
+  lines.push("1. Unit price in AUD at 1, at 10 and at 50, ex GST and including GST.");
+  lines.push("2. Tooling, die, fixture or NRE, as a separate line, and who owns the tool.");
+  lines.push("3. Lead time in working days from a released order, at each quantity.");
+  lines.push("4. Whether the price holds at each quantity, and to what date it holds.");
+  lines.push("5. Any tolerance, process or finish in this pack you cannot meet, and what you would do instead.");
+  lines.push("");
+  lines.push("## Note");
+  lines.push("");
+  lines.push(pack.notes);
+  lines.push("");
+  lines.push(`Shop type for this pack: **${pack.group}**. ${RFQ_GROUP_ASK[pack.group]}`);
+  lines.push("");
+  lines.push("No measurement and no test is claimed by this pack. The drawing is a proposal, not a measured part.");
+  lines.push("");
+
+  writeFileSync(join(OUT, file), lines.join("\n"));
+  rows.push(
+    `  { ref: ${JSON.stringify(pack.ref)}, group: ${JSON.stringify(pack.group)}, pack: ${JSON.stringify(file)},\n    sentOn: null, shop: null, replyOn: null, priceAud: null, leadTimeDays: null, state: "waiting", note: "" },`,
+  );
+  index.push(
+    `  {\n    ref: ${JSON.stringify(pack.ref)},\n    group: ${JSON.stringify(pack.group)},\n    file: ${JSON.stringify(file)},\n    drawings: [\n${drawings
+      .map((d) => `      { id: ${JSON.stringify(d.id)}, file: ${JSON.stringify(d.file)}, sha256: ${JSON.stringify(d.sha256)} },`)
+      .join("\n")}\n    ],\n  },`,
+  );
+  console.log(`${file}  ${drawings.map((d) => `${d.file} ${d.sha256.slice(0, 8)}`).join(" ")}`);
+}
+
+const generated = `/**
+ * H1.56 — generated by scripts/h1-38/render-rfq-packs.mts. Do not edit by hand.
+ *
+ * One entry per RFQ pack: the ref, the shop type, the pack file, and every
+ * drawing the pack names with the SHA-256 of the file as written. A drawing that
+ * changes makes this stale, and the quote-set checker and the test both fail.
+ */
+
+import type { RfqGroup } from "./rfqPacks";
+
+export interface RfqDrawingRef {
+  id: string;
+  file: string;
+  sha256: string;
+}
+
+export interface RfqIndexEntry {
+  ref: string;
+  group: RfqGroup;
+  file: string;
+  drawings: RfqDrawingRef[];
+}
+
+export const RFQ_ISSUED = ${JSON.stringify(ISSUED)};
+
+export const RFQ_INDEX: RfqIndexEntry[] = [
+${index.join("\n")}
+];
+`;
+
+writeFileSync(join(ROOT, "src/core/projects/flagship/spec/rfqIndex.ts"), generated);
+console.log(`\nwrote ${RFQ_PACKS.length} packs and spec/rfqIndex.ts`);
+
+/*
+ * The tracker is created once, then edited by hand as replies arrive. The script
+ * never overwrites it: a sent pack and a real price must survive a re-run.
+ */
+const TRACKER = join(ROOT, "src/core/projects/flagship/spec/quoteTracker.ts");
+if (!existsSync(TRACKER)) {
+  const tracker = `/**
+ * H1.56 — the quote tracker. One row per unquoted line, 22 rows.
+ *
+ * Every cell stays empty until a real reply arrives. A shop, a reply date and a
+ * price come from a shop, not from us. The quote-set checker fails when a price
+ * appears before a reply date, and when a line is closed with no shop.
+ *
+ * State: \"waiting\" — no pack sent. \"sent\" — pack left, no reply yet.
+ *        \"replied\" — a reply is in hand, price still being checked.
+ *        \"closed\" — a price is accepted and the line leaves the unquoted pile.
+ */
+
+import type { RfqGroup } from \"./rfqPacks\";
+
+export type QuoteState = \"waiting\" | \"sent\" | \"replied\" | \"closed\";
+
+export interface QuoteRow {
+  ref: string;
+  group: RfqGroup;
+  pack: string;
+  /** ISO date the pack was sent. Empty until Heru sends it. */
+  sentOn: string | null;
+  shop: string | null;
+  replyOn: string | null;
+  priceAud: number | null;
+  leadTimeDays: number | null;
+  state: QuoteState;
+  note: string;
+}
+
+export const QUOTE_TRACKER: QuoteRow[] = [
+${rows.join("\n")}
+];
+
+/** Rows that hold a price. None, until a shop replies. */
+export function pricedRows(): QuoteRow[] {
+  return QUOTE_TRACKER.filter((row) => row.priceAud !== null);
+}
+
+export function rowFor(ref: string): QuoteRow | undefined {
+  return QUOTE_TRACKER.find((row) => row.ref === ref);
+}
+`;
+  writeFileSync(TRACKER, tracker);
+  console.log("wrote spec/quoteTracker.ts (empty rows)");
+} else {
+  console.log("kept spec/quoteTracker.ts (edited by hand, not overwritten)");
+}

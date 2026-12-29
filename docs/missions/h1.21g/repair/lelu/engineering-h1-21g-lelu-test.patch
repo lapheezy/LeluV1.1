@@ -1,0 +1,80 @@
+--- a/tests/continuation-concurrency-h1-21g.test.ts
++++ b/tests/continuation-concurrency-h1-21g.test.ts
+@@ -0,0 +1,77 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++// Install in‑memory localStorage and set global window for the store
++import { LocalStorage } from "node-localstorage";
++globalThis.localStorage = new LocalStorage('./tmp');
++globalThis.window = globalThis;
++
++// Import after the globals are set
++import { MultiChatStore } from "../src/MultiChatStore";
++import { ContinuationRuntime } from "../src/ContinuationRuntime";
++import { AIService } from "../src/AIService";
++import { ContinuityLedger } from "../src/ContinuityLedger";
++
++test("concurrent continueAfterRestore coalesces and returns alreadyPresent", async () => {
++  // Create a conversation and record a user turn
++  const store = MultiChatStore.getInstance();
++  const conversation = await store.create("Concurrent restore");
++  const conversationId = conversation.id;
++  const prompt = "Hello, AI!";
++  await store.addUserMessage(conversationId, prompt);
++  ContinuityLedger.getInstance().observeUserTurn({ prompt, conversationId });
++
++  // Stub AIService.speakInConversation
++  const originalSpeak = AIService.getInstance().speakInConversation;
++  let callCount = 0;
++  const stub = async (convId: string) => {
++    callCount++;
++    await new Promise((res) => setTimeout(res, 300));
++    return {
++      text: "Shall we start with the October receipts?",
++      provider: "stub",
++      model: "stub",
++      latencyMs: 300,
++      usage: null,
++      failed: false,
++    };
++  } as any;
++  AIService.getInstance().speakInConversation = stub;
++    return {
++      text: "Shall we start with the October receipts?",
++      provider: "stub",
++      model: "stub",
++      latencyMs: 300,
++      usage: null,
++      failed: false,
++    };
++  } as any;
++  AIService.getInstance().speakInConversation = stub;
++
++  try {
++    // Run two concurrent restores
++    const [result1, result2] = await Promise.all([
++      ContinuationRuntime.getInstance().continueAfterRestore(conversationId),
++      ContinuationRuntime.getInstance().continueAfterRestore(conversationId),
++    ]);
++
++    // Assertions
++    assert.strictEqual(callCount, 1, "speakInConversation should be called once");
++    assert.ok(result1.ok, "first result should be ok");
++    assert.ok(result2.ok, "second result should be ok");
++    assert.strictEqual(result1.messageId, result2.messageId, "both results should have same messageId");
++    assert.ok(result2.alreadyPresent, "second result should have alreadyPresent true");
++    // Verify the conversation now has exactly one new assistant message with expected id prefix
++    const msgs = await store.getMessages(conversationId);
++    const assistantMsgs = msgs.filter((m) => m.role === "assistant");
++    assert.strictEqual(assistantMsgs.length, 1, "should have exactly one assistant message");
++    assert.ok(
++      assistantMsgs[0].id.startsWith("h121f-cont-"),
++      `assistant message id should start with h121f-cont-, got ${assistantMsgs[0].id}`
++    );
++  } finally {
++    // Restore original method
++    AIService.getInstance().speakInConversation = originalSpeak as any;
++  }
++});
++

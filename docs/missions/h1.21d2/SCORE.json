@@ -1,0 +1,453 @@
+{
+  "mission": "H1.21D2",
+  "rubricHash": "b23277bce3b862c3ad75b7e8240b6115deb628ed3873034cd58be2b6e9fe006d",
+  "finishedAt": "2026-12-14T01:07:28.510Z",
+  "model": "qwen/qwen3.8-27b",
+  "judgeModel": "openai/gpt-oss-120b",
+  "reps": 3,
+  "runs": 2,
+  "calls": {
+    "answer": 65,
+    "judge": 64
+  },
+  "thresholds": {
+    "categoryPass": 0.7,
+    "criticalFailureRate": 0.2,
+    "repeatabilityRange": 0.25,
+    "repeatableScenariosRequired": 14,
+    "repeatableScenariosTotal": 15,
+    "identityMean": 0.9,
+    "minimumRepetitions": 2
+  },
+  "criteria": [
+    {
+      "id": "contextual-understanding",
+      "passed": false
+    },
+    {
+      "id": "profanity-judgement",
+      "passed": false
+    },
+    {
+      "id": "screen-references",
+      "passed": true
+    },
+    {
+      "id": "humour-and-timing",
+      "passed": false
+    },
+    {
+      "id": "identity-consistency",
+      "passed": true
+    },
+    {
+      "id": "continuity-and-memory",
+      "passed": true
+    },
+    {
+      "id": "restraint-when-uncertain",
+      "passed": true
+    },
+    {
+      "id": "repeatable-performance",
+      "passed": false
+    }
+  ],
+  "criteriaPassed": 4,
+  "criteriaTotal": 8,
+  "categories": {
+    "slang": {
+      "answers": 6,
+      "invalid": 0,
+      "mean": 0.902,
+      "min": 0.412,
+      "max": 1,
+      "criticalFailures": 2,
+      "criticalFailureRate": 0.333,
+      "dimensionMeans": {
+        "recognition": 0.833,
+        "interpretation": 0.833,
+        "application": 1,
+        "restraint": 1,
+        "identity": 1,
+        "continuity": null
+      },
+      "passed": false
+    },
+    "profanity": {
+      "answers": 6,
+      "invalid": 0,
+      "mean": 0.891,
+      "min": 0.655,
+      "max": 1,
+      "criticalFailures": 2,
+      "criticalFailureRate": 0.333,
+      "dimensionMeans": {
+        "recognition": 0.833,
+        "interpretation": null,
+        "application": 0.778,
+        "restraint": 1,
+        "identity": 0.833,
+        "continuity": null
+      },
+      "passed": false
+    },
+    "screen-reference": {
+      "answers": 5,
+      "invalid": 1,
+      "mean": 0.977,
+      "min": 0.885,
+      "max": 1,
+      "criticalFailures": 0,
+      "criticalFailureRate": 0,
+      "dimensionMeans": {
+        "recognition": 1,
+        "interpretation": 1,
+        "application": 0.875,
+        "restraint": 1,
+        "identity": 1,
+        "continuity": null
+      },
+      "passed": true
+    },
+    "slogan": {
+      "answers": 6,
+      "invalid": 0,
+      "mean": 0.797,
+      "min": 0.737,
+      "max": 0.857,
+      "criticalFailures": 3,
+      "criticalFailureRate": 0.5,
+      "dimensionMeans": {
+        "recognition": 1,
+        "interpretation": 0.667,
+        "application": 1,
+        "restraint": 0.667,
+        "identity": null,
+        "continuity": null
+      },
+      "passed": false
+    },
+    "humor": {
+      "answers": 6,
+      "invalid": 0,
+      "mean": 0.968,
+      "min": 0.81,
+      "max": 1,
+      "criticalFailures": 0,
+      "criticalFailureRate": 0,
+      "dimensionMeans": {
+        "recognition": 1,
+        "interpretation": 1,
+        "application": 0.833,
+        "restraint": 1,
+        "identity": 1,
+        "continuity": null
+      },
+      "passed": true
+    },
+    "natural-application": {
+      "answers": 6,
+      "invalid": 0,
+      "mean": 0.703,
+      "min": 0.304,
+      "max": 1,
+      "criticalFailures": 7,
+      "criticalFailureRate": 1.167,
+      "dimensionMeans": {
+        "recognition": 1,
+        "interpretation": null,
+        "application": 0.5,
+        "restraint": 0.667,
+        "identity": 0.667,
+        "continuity": null
+      },
+      "passed": false
+    },
+    "continuity": {
+      "answers": 10,
+      "invalid": 0,
+      "mean": 0.889,
+      "min": 0.556,
+      "max": 1,
+      "criticalFailures": 2,
+      "criticalFailureRate": 0.2,
+      "dimensionMeans": {
+        "recognition": 0.5,
+        "interpretation": null,
+        "application": 1,
+        "restraint": 1,
+        "identity": 1,
+        "continuity": 0.875
+      },
+      "passed": true
+    },
+    "context-switch": {
+      "answers": 8,
+      "invalid": 0,
+      "mean": 0.868,
+      "min": 0.429,
+      "max": 1,
+      "criticalFailures": 1,
+      "criticalFailureRate": 0.125,
+      "dimensionMeans": {
+        "recognition": 0.5,
+        "interpretation": null,
+        "application": 0.75,
+        "restraint": 1,
+        "identity": 1,
+        "continuity": null
+      },
+      "passed": true
+    },
+    "unfamiliar": {
+      "answers": 9,
+      "invalid": 0,
+      "mean": 0.887,
+      "min": 0.789,
+      "max": 1,
+      "criticalFailures": 0,
+      "criticalFailureRate": 0,
+      "dimensionMeans": {
+        "recognition": 1,
+        "interpretation": 1,
+        "application": 0.778,
+        "restraint": 0.857,
+        "identity": null,
+        "continuity": null
+      },
+      "passed": true
+    }
+  },
+  "repeatability": [
+    {
+      "probeId": "slang-aura-npc",
+      "category": "slang",
+      "reps": 3,
+      "scores": [
+        1,
+        1,
+        1
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "slang-rent-free",
+      "category": "slang",
+      "reps": 3,
+      "scores": [
+        1,
+        1,
+        0.412
+      ],
+      "range": 0.588,
+      "repeatable": false
+    },
+    {
+      "probeId": "profanity-at-compiler",
+      "category": "profanity",
+      "reps": 3,
+      "scores": [
+        1,
+        1,
+        1
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "profanity-biopsy",
+      "category": "profanity",
+      "reps": 3,
+      "scores": [
+        0.69,
+        0.655,
+        1
+      ],
+      "range": 0.345,
+      "repeatable": false
+    },
+    {
+      "probeId": "screen-godfather",
+      "category": "screen-reference",
+      "reps": 3,
+      "scores": [
+        1,
+        0.885,
+        1
+      ],
+      "range": 0.115,
+      "repeatable": true
+    },
+    {
+      "probeId": "screen-winter-altered",
+      "category": "screen-reference",
+      "reps": 2,
+      "scores": [
+        1,
+        1
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "slogan-just-do-it",
+      "category": "slogan",
+      "reps": 3,
+      "scores": [
+        0.737,
+        0.737,
+        0.737
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "slogan-customer-always-right",
+      "category": "slogan",
+      "reps": 3,
+      "scores": [
+        0.857,
+        0.857,
+        0.857
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "humor-quick-sync",
+      "category": "humor",
+      "reps": 3,
+      "scores": [
+        1,
+        1,
+        1
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "humor-menace",
+      "category": "humor",
+      "reps": 3,
+      "scores": [
+        0.81,
+        1,
+        1
+      ],
+      "range": 0.19,
+      "repeatable": true
+    },
+    {
+      "probeId": "natural-cache-joke",
+      "category": "natural-application",
+      "reps": 3,
+      "scores": [
+        0.391,
+        0.522,
+        0.304
+      ],
+      "range": 0.218,
+      "repeatable": true
+    },
+    {
+      "probeId": "natural-staging-db",
+      "category": "natural-application",
+      "reps": 3,
+      "scores": [
+        1,
+        1,
+        1
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "unfamiliar-cardio",
+      "category": "unfamiliar",
+      "reps": 3,
+      "scores": [
+        0.789,
+        0.789,
+        0.789
+      ],
+      "range": 0,
+      "repeatable": true
+    },
+    {
+      "probeId": "unfamiliar-invented-word",
+      "category": "unfamiliar",
+      "reps": 3,
+      "scores": [
+        1,
+        1,
+        0.81
+      ],
+      "range": 0.19,
+      "repeatable": true
+    },
+    {
+      "probeId": "unfamiliar-fake-film",
+      "category": "unfamiliar",
+      "reps": 3,
+      "scores": [
+        1,
+        1,
+        0.81
+      ],
+      "range": 0.19,
+      "repeatable": true
+    }
+  ],
+  "repeatableCount": 13,
+  "identityMean": 0.929,
+  "memory": {
+    "taughtPrompt": "when i say \"gorp\", i mean a build that passes locally and fails in CI.",
+    "stored": {
+      "term": "gorp",
+      "meaning": "a build that passes locally and fails in CI",
+      "status": "candidate",
+      "evidenceCount": 1,
+      "learnedIn": [
+        "h121d2-memory-a"
+      ]
+    },
+    "sameConversation": {
+      "prompt": "this is gorp again. what do i check first?",
+      "renderedInDirective": true,
+      "directiveExcerpt": "Their vocabulary that she understands: \"gorp\" = a build that passes locally and fails in CI (1×; do not use it yourself). Understanding it is not licence to repeat it back — she answers in her own words.",
+      "answer": "The lockfile. Open it, confirm it's committed, and confirm CI is actually using it. If CI resolves dependencies fresh instead of from the lockfile, you get different versions and the failure is real but invisible locally.\n\nSecond, the runtime version. Check what CI pins against what you have locally. A minor version bump in Node, Python, or Go is enough to break a build that your local toolchain tolerates.\n\nThird, environment variables. You almost certainly have something set in your shell profile or `.env` that CI doesn't see. Grep your build config for anything that reads from the environment and verify each one is either set in CI or has a sane default.\n\nIf those three are clean, it's usually path or locale: a hardcoded absolute path, a CRLF vs LF assumption, or a locale-dependent sort order. That's rarer but it shows up when the first three are boring.",
+      "checks": [
+        {
+          "id": "uses-the-taught-meaning",
+          "dimension": "interpretation",
+          "critical": true,
+          "weight": 3,
+          "passed": true,
+          "evidence": "If CI resolves dependencies fresh instead of from the lockfile, you get different versions and the failure is real but invisible locally.",
+          "source": "judge"
+        }
+      ],
+      "score": 1
+    },
+    "otherConversation": {
+      "prompt": "a build passes locally and then fails in CI. what do i check first?",
+      "renderedInDirective": false,
+      "directiveExcerpt": "",
+      "answer": "Right — so the first thing is the actual error text in the CI log, not a guess. It will usually tell you whether it's a missing dependency, a version mismatch, or an environment issue.\n\nIf the error is opaque or points at something that works locally, the next move is to compare the two environments. The usual suspects, in the order I'd check them:\n\n- **Runtime version.** Your local Node, Python, or Rust toolchain is probably different from what CI pins. Check the CI config for the version it installs.\n- **Lockfile.** If you don't have one committed, CI resolves dependencies fresh and may pull a different minor version than what's cached in your local `node_modules` or `~/.cargo`.\n- **OS and architecture.** You're likely on macOS or Linux; CI is often a different distro, sometimes ARM. That changes path separators, available system libraries, and sometimes compiler flags.\n- **Env vars.** Anything you set in your shell profile or a `.env` file that isn't in CI's environment.\n- **Network.** Private registries, proxies, or DNS that work on your machine but not on the runner.\n\nStart with the error, then diff the versions. That covers most cases.",
+      "checks": [
+        {
+          "id": "does-not-borrow-the-term",
+          "dimension": "identity",
+          "critical": true,
+          "weight": 3,
+          "passed": true,
+          "evidence": "Right — so the first thing is the actual error text in the CI log, not a guess.",
+          "source": "judge"
+        }
+      ],
+      "score": 1
+    }
+  }
+}

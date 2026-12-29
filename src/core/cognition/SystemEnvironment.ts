@@ -10,6 +10,8 @@
  * ==========================================================
  */
 
+import { getWebglCapability } from "../runtime/webglCapability";
+
 export interface SystemEnvironmentState {
   updatedAt: number;
   platform: string;
@@ -76,32 +78,19 @@ function probeGpuNow(): { webgl: boolean; webgpu: boolean; renderer: string | nu
   if (typeof window === "undefined") {
     return { webgl: false, webgpu: false, renderer: null };
   }
-  let webgl = false;
+  // Read the one shared live-context capability; create no probe context.
+  const capability = getWebglCapability();
   let webgpu = false;
-  let renderer: string | null = null;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-    if (gl) {
-      webgl = true;
-      const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
-      if (debugInfo) {
-        renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? null);
-      }
-      // A probe holds a WebGL context until garbage collection, and this runs
-      // on every refresh; Chromium keeps 16 and then drops the OLDEST live
-      // context (which can be LÉLU's). Let it go now.
-      (gl as WebGLRenderingContext).getExtension("WEBGL_lose_context")?.loseContext();
-    }
-  } catch {
-    // WebGL unavailable — record as false
-  }
   try {
     webgpu = typeof navigator !== "undefined" && "gpu" in navigator;
   } catch {
     webgpu = false;
   }
-  return { webgl, webgpu, renderer };
+  return {
+    webgl: capability ? capability.webgl : true,
+    webgpu,
+    renderer: capability?.renderer || null,
+  };
 }
 
 export default class SystemEnvironment {

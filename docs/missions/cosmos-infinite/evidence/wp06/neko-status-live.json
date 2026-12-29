@@ -1,0 +1,1 @@
+{"configured":true,"reachable":true,"service":"m1k1o/neko","url":"http://127.0.0.1:8080","httpStatus":200,"webClient":true,"message":"Neko web client is reachable; WebRTC availability still depends on its UDP/NAT configuration."}

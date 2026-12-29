@@ -1,0 +1,38 @@
+{
+  "mission": "H1.21D4",
+  "path": "AIService.chat() → chatTurn → MemoryBridge.enrich → AIRuntime.process → reply limit check",
+  "conversationId": "h121d4-app-1797240171434",
+  "account": null,
+  "session": null,
+  "credentialsInClient": false,
+  "note": "A fresh conversation id, no sign-in, no stored session. The limit is read by AIService from the constraint block of this conversation.",
+  "turns": [
+    {
+      "ask": "the pricing page has to be one page. it is four now. what do you merge?",
+      "provider": "error",
+      "model": "error",
+      "responseText": "indexedDB is not defined",
+      "check": null,
+      "screenMessage": null,
+      "screenMatchesFinal": false
+    },
+    {
+      "ask": "the onboarding wizard has to be three steps, no more. it has nine today. which one goes?",
+      "provider": "error",
+      "model": "error",
+      "responseText": "indexedDB is not defined",
+      "check": null,
+      "screenMessage": null,
+      "screenMatchesFinal": false
+    },
+    {
+      "ask": "we're cutting the signup flow to four screens, maximum. it has fourteen now. what would you drop first?",
+      "provider": "error",
+      "model": "error",
+      "responseText": "indexedDB is not defined",
+      "check": null,
+      "screenMessage": null,
+      "screenMatchesFinal": false
+    }
+  ]
+}

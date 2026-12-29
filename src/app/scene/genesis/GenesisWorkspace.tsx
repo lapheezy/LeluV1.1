@@ -21,7 +21,7 @@
  */
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   Color,
@@ -33,6 +33,7 @@ import {
 
 import { useGenesisState } from "./GenesisCore";
 import type GenesisNavigator from "./GenesisNavigator";
+import { phoneBudgetActive } from "./phoneBudget";
 
 /** Palette for the world-nodes, keyed by workspace index. */
 const WORLD_COLORS = ["#a78bfa", "#38bdf8", "#f9a8d4", "#7dd3fc", "#c4b5fd"];
@@ -82,6 +83,7 @@ interface WorkspaceNodeProps {
 
 function WorkspaceNode({ id, name, index, count, navigator }: WorkspaceNodeProps) {
   const { state, focusWorkspace, selectDestination } = useGenesisState();
+  const low = phoneBudgetActive();
 
   const node = useRef<Group>(null);
   const ring = useRef<Group>(null);
@@ -160,6 +162,16 @@ function WorkspaceNode({ id, name, index, count, navigator }: WorkspaceNodeProps
     [],
   );
 
+  useEffect(
+    () => () => {
+      coreMaterial.dispose();
+      glowMaterial.dispose();
+      ringMaterial.dispose();
+      sparkMaterial.dispose();
+    },
+    [coreMaterial, glowMaterial, ringMaterial, sparkMaterial],
+  );
+
   function selectWorkspace() {
     focusWorkspace(id);
 
@@ -228,22 +240,22 @@ function WorkspaceNode({ id, name, index, count, navigator }: WorkspaceNodeProps
           document.body.style.cursor = "default";
         }}
       >
-        <sphereGeometry args={[isCelestial ? 0.72 : 0.46, 48, 48]} />
+        <sphereGeometry args={[isCelestial ? 0.72 : 0.46, low ? 16 : 48, low ? 16 : 48]} />
       </mesh>
 
       {/* Atmospheric glow shell — Sun gets a warm expanded halo, Moon a soft silver one */}
       <mesh material={glowMaterial} scale={isCelestial ? 2.2 : 1.6}>
-        <sphereGeometry args={[isCelestial ? 0.72 : 0.46, 32, 32]} />
+        <sphereGeometry args={[isCelestial ? 0.72 : 0.46, low ? 10 : 32, low ? 10 : 32]} />
       </mesh>
 
       {/* Orbit ring + spark — thinner for celestial bodies, no ring for Moon */}
       {!isMoon && (
         <group ref={ring} rotation={[Math.PI / 2.55, 0.35, index * 0.9]}>
           <mesh material={ringMaterial}>
-            <torusGeometry args={[isSun ? 1.2 : 0.8, isSun ? 0.008 : 0.012, 12, 80]} />
+            <torusGeometry args={[isSun ? 1.2 : 0.8, isSun ? 0.008 : 0.012, low ? 6 : 12, low ? 24 : 80]} />
           </mesh>
           <mesh ref={spark} material={sparkMaterial}>
-            <sphereGeometry args={[0.05, 12, 12]} />
+            <sphereGeometry args={[0.05, low ? 6 : 12, low ? 6 : 12]} />
           </mesh>
         </group>
       )}

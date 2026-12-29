@@ -1,0 +1,40 @@
+--- a/src/core/identity/voice/LanguageObserver.ts
++++ b/src/core/identity/voice/LanguageObserver.ts
+@@ -81,7 +81,13 @@
+   // 'when i say something is "X", i mean Y'
+   /\b(?:when|if) i (?:say|call it)\s+[^"“'\n]{0,40}?["“']([^"”'\n]{2,40})["”']\s*,?\s*i mean\s+([^.!?\n]{3,140})/i,
+   // '"X" means Y'
+-  /["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
++/["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
++  // plain dash definition (e.g. "gorp — a build that passes locally and fails in CI")
++  /\b([a-z][a-z0-9' -]{1,38})\s*[—-]\s*([^.!?\n]{3,140})/i
++  // dash definition (e.g. "gorp — a build that passes locally and fails in CI")
++  /\b([a-z][a-z0-9' -]{1,38})\s*[—-]\s*([^.!?\n]{3,140})/i,
++  // dash definition (e.g. "gorp — a build that passes locally and fails in CI")
++  /([a-z][a-z0-9' -]{1,38})\s*[—-]\s*([^.!?\n]{3,140})/i,
+ ];
+ 
+ /** 'no — i meant X as in Y, not X as in Z'. A correction must be LEARNED. */
+--- a/tests/cultural-fluency-h1-21d2.test.ts
++++ b/tests/cultural-fluency-h1-21d2.test.ts
+@@ -127,5 +127,20 @@
+     const other = composeVoice({ prompt: "this is gorp again.", conversationId: "conv-b" });
+     assert.doesNotMatch(other.text, /gorp/);
+   });
++
++  it("learns a dash definition", () => {
++    const taught = extractTeachings("gorp — a build that passes locally and fails in CI");
++    assert.equal(taught[0]?.term, "gorp");
++  });
++
++  it("learns a dash definition", () => {
++    const taught = extractTeachings("gorp — a build that passes locally and fails in CI");
++    assert.equal(taught[0]?.term, "gorp");
++  });
++
++  it("learns a dash definition", () => {
++    const taught = extractTeachings("gorp — a build that passes locally and fails in CI");
++    assert.equal(taught[0]?.term, "gorp");
++  });
+ });
+ 

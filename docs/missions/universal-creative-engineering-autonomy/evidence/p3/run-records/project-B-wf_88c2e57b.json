@@ -1,0 +1,92 @@
+{
+  "kind": "product-workflow-run",
+  "id": "wf_88c2e57b",
+  "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+  "tool": "workshop.jewellery.variation",
+  "title": "Product workflow · jewellery variation",
+  "product": "jewellery",
+  "startedAt": 1797444348024,
+  "endedAt": 1797444359853,
+  "steps": [
+    {
+      "index": 1,
+      "at": 1797444348024,
+      "toolOrEngine": "ProjectStore",
+      "action": "validate project",
+      "status": "succeeded",
+      "result": {
+        "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+        "projectName": "P3 Project B - Jewellery"
+      }
+    },
+    {
+      "index": 2,
+      "at": 1797444352752,
+      "toolOrEngine": "workshop/Second.ts",
+      "action": "design variant",
+      "status": "succeeded",
+      "result": {
+        "domain": "jewelry",
+        "title": "Coiled bail pendant, Mk 2",
+        "generation": 2,
+        "version": 2,
+        "checks": {
+          "total": 11,
+          "pass": 8
+        }
+      }
+    },
+    {
+      "index": 3,
+      "at": 1797444352753,
+      "toolOrEngine": "workshop/Visual.ts",
+      "action": "render drawing",
+      "status": "succeeded",
+      "result": {
+        "view": "front",
+        "configuration": "oval",
+        "hash": "70a51471",
+        "width": 420,
+        "height": 560
+      }
+    },
+    {
+      "index": 4,
+      "at": 1797444359853,
+      "toolOrEngine": "filesystem",
+      "action": "write variant artifacts",
+      "status": "succeeded",
+      "result": {
+        "count": 5,
+        "root": "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants"
+      },
+      "artifacts": [
+        "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/variant.json",
+        "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/spec.json",
+        "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/bom.json",
+        "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/mass.json",
+        "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/drawing.svg"
+      ]
+    },
+    {
+      "index": 5,
+      "at": 1797444359853,
+      "toolOrEngine": "CreativeObjects",
+      "action": "save project design object",
+      "status": "succeeded",
+      "result": {
+        "objectId": "obj-jewelry-2",
+        "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+        "kind": "jewelry"
+      }
+    }
+  ],
+  "artifacts": [
+    "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/variant.json",
+    "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/spec.json",
+    "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/bom.json",
+    "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/mass.json",
+    "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/drawing.svg"
+  ],
+  "status": "succeeded"
+}

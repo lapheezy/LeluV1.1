@@ -1,0 +1,49 @@
+$ git branch --show-current
+mission/h1-59-universal-visual-engineering
+
+$ git rev-parse HEAD
+a79b5da386acd4d73d5861354e2c4bfcb96db42f
+
+$ git branch -a --contains 76e5ba55
+  freebuff/a0245b95165046188a5a5333
++ freebuff/b0b39265f9a3d2126344e5b9
++ freebuff/e042030e250fc7a6b244e990
+  integration/m16-3-wp05-reconciliation
+* mission/h1-59-universal-visual-engineering
+
+$ git show -s --format="%H %ci %s" 76e5ba55
+76e5ba5584c89c130b7895957326f2243acf450b 2026-12-15 05:10:11 +0000 Clean the gel region with the hand cut, then read the bays as enclosed holes
+
+$ git show -s --format="%H %ci %s" 41dfe0b9e6ea1fb6bbe6cc369796e431a7bf39f1
+41dfe0b9e6ea1fb6bbe6cc369796e431a7bf39f1 2026-12-03 09:01:57 +0000 Find out whether her 35 edits were right, and they were not
+
+$ git merge-base --is-ancestor 41dfe0b9 HEAD && echo yes
+yes
+commits after anchor: 153
+
+$ git ls-remote origin | grep -E "803c38|e042030|m16-3-wp05"
+581db6eb7698d19cc709e53e365eae883356d077	refs/heads/freebuff/803c38fafbff07639f706b7b
+1ceb2b51fb26ab49dcd2e0e399b2beebda5fda29	refs/heads/freebuff/e042030e250fc7a6b244e990
+a79b5da386acd4d73d5861354e2c4bfcb96db42f	refs/heads/integration/m16-3-wp05-reconciliation
+
+$ git log --format="%h %ad %s" --date=short -10
+a79b5da3 2026-12-15 H1.58 round 32: curved shoulder walls, shortened right hole, ceiling clamp
+581db6eb 2026-12-15 H1.58 round 31: replace strap bands with two solid gel shoulder sheets
+1ceb2b51 2026-12-15 Separate the H1.58 root pads with a visible slot at each shoulder pair joint
+e1bdf6ec 2026-12-15 Make the H1.58 shoulder bands flat rectangles and cap the back panel gap
+ed9e5722 2026-12-15 Anchor solid strap bands, separate the twelve drip capsules, measure back gap
+9825c05e 2026-12-15 Make the H1.58 vest a full on-body garment and fix bays 14 and 17 by area
+c6cacd58 2026-12-15 Rebuild the vest front from the clean mask outline: web 0.5506 to 0.9358
+dc3cc7af 2026-12-15 Add the web IoU score and cut the sheet bays: web 0.4434 to 0.5506
+329e13d9 2026-12-15 Fix the vest's drip tips from the sheet mask: whole 0.7171 to 0.7273
+fd521199 2026-12-15 Depth-test the orthographic front: 0.7171 baseline, not the solid slab 0.7101
+
+$ git log --oneline --graph --decorate -8
+* a79b5da3 (HEAD -> mission/h1-59-universal-visual-engineering, freebuff/a0245b95165046188a5a5333) H1.58 round 32: curved shoulder walls, shortened right hole, ceiling clamp
+* 581db6eb H1.58 round 31: replace strap bands with two solid gel shoulder sheets
+* 1ceb2b51 Separate the H1.58 root pads with a visible slot at each shoulder pair joint
+* e1bdf6ec Make the H1.58 shoulder bands flat rectangles and cap the back panel gap
+* ed9e5722 Anchor solid strap bands, separate the twelve drip capsules, measure back gap
+* 9825c05e Make the H1.58 vest a full on-body garment and fix bays 14 and 17 by area
+* c6cacd58 Rebuild the vest front from the clean mask outline: web 0.5506 to 0.9358
+* dc3cc7af Add the web IoU score and cut the sheet bays: web 0.4434 to 0.5506

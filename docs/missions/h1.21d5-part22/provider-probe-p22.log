@@ -1,0 +1,16 @@
+Part 22 provider probe — 2026-12-18T00:05:49Z
+--- Groq key 1 (openai/gpt-oss-120b):
+HTTP 200
+x-ratelimit-limit-requests: 100
+x-ratelimit-limit-tokens: 8000
+x-ratelimit-remaining-requests: 58
+x-ratelimit-remaining-tokens: 7918
+x-ratelimit-reset-requests: 10h4m48s
+x-ratelimit-reset-tokens: 615ms
+{"id":"chatcmpl-583670cc-c7ce-4b66-ab70-b4519ed18b48","object":"chat.completion","created":1797552350,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning":"The"},"logprobs":null,"finish_reason":"length"}],"usage":{"queue_time":0.230114921,"prompt_tokens":78,"prompt_time":0.002851848,"completion_tokens":4,"completion_time":0.009209252,"total_tokens":82,"total_time":0.0120611,"completion_tokens_details":{"reasoning_tokens":2}},"usage_breakdown":null,"system_fingerprint":"fp_ca5edfaab2","x_groq":{"id":"req_01ma37g8nxecxatgqmvrm6kg4t","seed":780216999},"service_tier":"on_demand"}
+
+--- OpenRouter key 1 (nvidia/nemotron-3-ultra-550b-a55b:free):
+HTTP 200
+
+         
+{"id":"gen-1797552350-HtSclcKj5kYAIxzQF3hS","object":"chat.completion","created":1797552350,"model":"nvidia/nemotron-3-ultra-550b-a55b:free","provider":"Nvidia","system_fingerprint":null,"service_tier":null,"choices":[{"index":0,"logprobs":null,"finish_reason":"length","native_finish_reason":"length","message":{"role":"assistant","content":null,"refusal":null,"reasoning":"The user wants me","reasoning_details":[{"type":"reasoning.text","text":"The user wants me","format":"unknown","index":0}]}}],"usage":{"prompt_tokens":23,"completion_tokens":4,"total_tokens":27,"cost":0,"is_byok":false,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"audio_tokens":0,"video_tokens":0},"cost_details":{"upstream_inference_cost":0,"upstream_inference_prompt_cost":0,"upstream_inference_completions_cost":0},"completion_tokens_details":{"reasoning_tokens":4,"image_tokens":0,"audio_

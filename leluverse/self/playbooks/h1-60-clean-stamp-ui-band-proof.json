@@ -1,0 +1,38 @@
+{
+  "id": "h1-60-clean-stamp-ui-band-proof",
+  "title": "Proof pictures must carry the pushed commit stamp, and world labels must stay out of the fixed UI band",
+  "why": "Two proof passes in a row showed a stale '+dirty' build stamp because the Vite dev server cached git state at start, and moving 3D DOM labels sat behind the composer and the Eagle Eye panel. This playbook fixes the order and gives a read-only DOM guard for world labels.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "clean-tree-before-server",
+      "title": "Commit the code first, verify a clean tracked tree, then restart the dev server",
+      "kind": "note",
+      "why": "plugins/buildInfo.ts reads HEAD and tracked dirtiness once when Vite starts. A server started on a dirty tree keeps '+dirty' after the commit. Kill only this chat's server port, confirm `git status --porcelain` is empty, start the server, and verify the footer stamp equals the pushed code commit with no '+dirty'. Take every proof shot on that server; commit the shot files afterwards as a separate evidence-only commit and say clearly which commit the stamp shows."
+    },
+    {
+      "id": "label-band-guard",
+      "title": "Hide drei Html world labels while their live rectangle overlaps fixed chrome",
+      "kind": "note",
+      "why": "Wrap world labels in WorldLabelGuard. Each 60 ms rAF check compares the label rect with the header/readout strip, the bottom composer strip (narrow and wide limits), and the live rects of the Eagle Eye panels. Set visibility hidden and pointer-events none while blocked; restore when clear. WorldSvgLabelShield does the same for svg text and leaf .lelu-visual-interface HUD text that overlaps any visible button or fixed UI band. This changes no camera or scene content."
+    },
+    {
+      "id": "slow-desktop-reuses-low-scene",
+      "title": "Reuse the existing phone-budget branches when a wide desktop is measured slow",
+      "kind": "note",
+      "why": "phoneBudgetActive() returns true after the render manager leaves 'full' (sticky for the page). Renderer and controller subscribe to useRenderProfile() so the low geometry re-renders and CosmosLayer unmounts. AdaptiveQuality lets the lean wide desktop lower DPR to 0.6 while narrow phone keeps 0.75."
+    },
+    {
+      "id": "full-readout-and-dynamic-panel",
+      "title": "Let the now line wrap in full and position panels from the readout's measured bottom",
+      "kind": "note",
+      "why": "No ellipsis or line clamp on the now line; count gets flex-shrink 0 and max-content width. ResizeObserver publishes readout bottom; panel top = max(122, bottom + 10), panel max-height = 100dvh - (top + 280), and marker suppression uses the same top. BuildStamp font is clamp(6.8px, 2vw, 9px) so the full stamp fits at 360 and 390."
+    },
+    {
+      "id": "live-dom-layout-proof",
+      "title": "Prove layout with DOM rectangles at 390x844, 360x780, 430x932 and 1024x659",
+      "kind": "note",
+      "why": "Read now/count client vs scroll sizes, readout/filter/panel/composer-input rects, visible world-label guard rects, and the footer stamp text. Report zero overlaps, panel bottom < composer input top, and a readable stamp without '+dirty'."
+    }
+  ]
+}

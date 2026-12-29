@@ -1,0 +1,66 @@
+--- a/src/core/selfdev/AutonomousObjectiveCycle.ts
++++ b/src/core/selfdev/AutonomousObjectiveCycle.ts
+@@ -227,7 +227,7 @@
+             observedAt: at,
+           });
+         }
+-        continue;
++export function collectDefaultObservations(healthListParam?: PersistenceHealth[]): Observation[] {
+       }
+       if (!durableLocal) {
+         observations.push({
+@@ -242,6 +242,54 @@
+           observedAt: at,
+         });
+       }
++    }
++  } catch (error) {
++    observations.push({
++      id: crypto.randomUUID(),
++      source: "persistence-health",
++      subject: "persistence registry",
++      detail: `The persistence registry failed to report: ${error instanceof Error ? error.message : String(error)}`,
++      severity: "high",
++      evidence: ["persistenceProviderHealth() threw"],
++      observedAt: at,
++    });
++  }
++
++  try {
++    const unverified = DevelopmentJournal.getInstance()
++      .entries()
++      .filter((entry) => !entry.verified && (entry.kind === "verification" || entry.kind === "upgrade"))
++      .slice(0, 10);
++    for (const entry of unverified) {
++      observations.push({
++        id: crypto.randomUUID(),
++        source: "journal",
++        subject: entry.title.slice(0, 120),
++        detail: `${entry.kind} entry ${entry.id} is recorded but no named check verified it.`,
++        severity: "low",
++        evidence: [`journal:${entry.id} source=${entry.source} at=${new Date(entry.at).toISOString()}`],
++        observedAt: at,
++      });
++    }
++  } catch {
++    // A journal that cannot be read is not a finding about the repository.
++  }
++
++  try {
++    const healthList = healthListParam ?? persistenceProviderHealth();
++    const localProviders = healthList.filter((h) => h.kind === "local");
++    const hasDurableLocal = localProviders.some((h) => h.durable === true);
++    if (!hasDurableLocal && localProviders.length > 0) {
++      const ids = localProviders.map((h) => h.id).join(", ");
++      observations.push({
++        id: crypto.randomUUID(),
++        source: "persistence-health",
++        subject: "local persistence",
++        detail: `Local persistence is not durable. Checked providers: ${ids}.`,
++        severity: "high",
++        evidence: localProviders.map((h) => `provider:${h.id} durable=${h.durable}`),
++        observedAt: at,
++      });
+     }
+   } catch (error) {
+     observations.push({

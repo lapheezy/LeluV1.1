@@ -27,10 +27,13 @@ export type ProjectItemKind =
   | "note"
   | "reference"
   | "memory"
-  | "output";
+  | "output"
+  | "workflow";
 
 export interface ProjectItem {
   id: string;
+  /** The project that owns this item. Every newly added item records it explicitly. */
+  projectId?: string;
   kind: ProjectItemKind;
   title: string;
   /** Optional content reference (data URL, note text, external link…). */
@@ -39,6 +42,16 @@ export interface ProjectItem {
   text?: string;
   /** Optional attached asset ids (sketch/render/video ids). */
   assetIds?: string[];
+  /**
+   * Small scalar fields that make an item self-describing.
+   *
+   * H1.34 stores a drawing as an SVG in `ref`; the view, colourway, the pass
+   * it belongs to and the revision it carries live here, so the gallery can
+   * read them back without parsing the markup.
+   */
+  meta?: Record<string, string | number>;
+  /** Structured payload for items that carry a full record (product workflow runs). */
+  data?: unknown;
   createdAt: number;
   updatedAt: number;
 }
@@ -117,6 +130,7 @@ export const PROJECT_ITEM_LABELS: Record<ProjectItemKind, string> = {
   reference: "Reference",
   memory: "Memory",
   output: "Output",
+  workflow: "Workflow run",
 };
 
 export default class ProjectStore {
@@ -125,11 +139,49 @@ export default class ProjectStore {
   private readonly kv = KvStore.getInstance();
   private readonly events = AgentEventBus.getInstance();
   private readonly listeners = new Set<ProjectListener>();
+  /**
+   * The project a navigation asked for.
+   *
+   * A workspace has one selected project; navigation (“open this project”)
+   * and the panel are separate surfaces, so the request lives here rather
+   * than in a prop the panel cannot receive. The panel adopts it when it
+   * mounts or updates; nothing else changes selection. It is view state, not
+   * project data, so it is deliberately not persisted.
+   */
+  private focusedId: string | null = null;
+  /**
+   * Strictly increasing timestamp source.
+   *
+   * `Date.now()` has millisecond resolution, so two projects created in
+   * one tick compared equal and `list()` had no defined order between
+   * them — “newest first” was a coin toss determined by V8's sort. Each
+   * write now takes the later of the clock and the last stamp + 1, which
+   * makes the order total and deterministic within a registry.
+   */
+  private lastStamp = 0;
+
+  private stamp(): number {
+    this.lastStamp = Math.max(Date.now(), this.lastStamp + 1);
+    return this.lastStamp;
+  }
 
   private constructor() {
     if (this.list().length === 0) {
       this.seedDefaults();
     }
+  }
+
+  /** Point the workspace at one project (navigation does this before opening). */
+  public focus(id: string): void {
+    if (!this.get(id)) return;
+    this.focusedId = id;
+    this.notify();
+  }
+
+  /** The project navigation asked for, if it still exists. */
+  public focusedProject(): LeluProject | null {
+    if (!this.focusedId) return null;
+    return this.get(this.focusedId) ?? null;
   }
 
   public static getInstance(): ProjectStore {
@@ -143,7 +195,12 @@ export default class ProjectStore {
 
   public list(): LeluProject[] {
     const projects = this.kv.get<LeluProject[]>(ProjectStore.KEY) ?? [];
-    return projects.sort((a, b) => b.updatedAt - a.updatedAt);
+    // Newest first, with a total order: id breaks any legacy tie (records
+    // written before timestamps were monotonic) so the list never reshuffles
+    // between two identical reads.
+    return projects.sort(
+      (a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt || a.id.localeCompare(b.id),
+    );
   }
 
   /** Merge remote records without discarding newer local work. */
@@ -211,33 +268,38 @@ export default class ProjectStore {
     this.persist(mutator(this.list()));
   }
 
-  /** Seed a couple of starter projects so the Workspace opens populated. */
+  /**
+   * Seed the two creative workspaces the product has always shipped.
+   *
+   * They are ordinary projects: same store, same type, same lifecycle as
+   * anything created later, and nothing selects them. Their objective is
+   * their real starting direction (a modular-clothing system; copper
+   * wirework) rather than a placeholder, because an empty project is what
+   * cognition ends up asking "what should I prioritize there?" about.
+   * Seeds run only when the registry is empty, so no existing project is
+   * ever replaced, renamed or duplicated by this.
+   */
   private seedDefaults(): void {
-    const now = Date.now();
+    const now = this.stamp();
     const starters: LeluProject[] = [
       {
         id: crypto.randomUUID(),
         name: "Jewelry",
-        description: "Collection concepts, pendants, renders and reference material.",
+        description: "Copper wirework — wrapped settings, woven bands and hammered forms in one gauge family.",
+        objective:
+          "Copper-woven and copper-wrapped pieces: forms built by hand from wire, where the wrap is the structure and the finish is part of the design.",
         status: "active",
         agentIds: [],
-        items: [
-          {
-            id: crypto.randomUUID(),
-            kind: "note",
-            title: "Collection direction",
-            text: "Ancient Egyptian influence, antique gold, dark gemstones, cinematic candlelit presentation.",
-            createdAt: now,
-            updatedAt: now,
-          },
-        ],
+        items: [],
         createdAt: now,
         updatedAt: now,
       },
       {
         id: crypto.randomUUID(),
         name: "Fashion",
-        description: "Garment concepts, fabric direction, styling and editorial renders.",
+        description: "Modular garment system — shells, liners and zip-off parts on a shared attachment standard.",
+        objective:
+          "Functional, modular clothing: garments built from parts that detach, swap and layer, with one interface standard across the system.",
         status: "active",
         agentIds: [],
         items: [],
@@ -265,7 +327,7 @@ export default class ProjectStore {
       scope?: ProjectScope;
     } = {},
   ): LeluProject {
-    const now = Date.now();
+    const now = this.stamp();
     const project: LeluProject = {
       id: crypto.randomUUID(),
       name: input.name,
@@ -291,6 +353,43 @@ export default class ProjectStore {
     return project;
   }
 
+  /**
+   * Adopt a browser-owned project id into this runtime store.
+   *
+   * The browser owns its project list in localStorage; server-side product
+   * tools still validate that a project exists before writing objects or run
+   * items. Calling this with an existing id returns the stored project intact.
+   */
+  public ensure(id: string, input: { name?: string; description?: string } = {}): LeluProject {
+    const trimmed = id.trim();
+    const existing = trimmed ? this.get(trimmed) : undefined;
+    if (existing) return existing;
+    const now = this.stamp();
+    const project: LeluProject = {
+      id: trimmed || crypto.randomUUID(),
+      name: input.name?.trim() || "Adopted browser project",
+      description: input.description ?? "",
+      status: "active",
+      agentIds: [],
+      items: [],
+      ownerId: null,
+      originConversationId: null,
+      originSessionId: null,
+      originConversationTitle: null,
+      scope: "user-persistent",
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.mutate((projects) => [...projects, project]);
+    this.events.emit({
+      type: "tool_result",
+      taskId: String(now),
+      tool: "projects",
+      result: `Project "${project.name}" adopted`,
+    });
+    return project;
+  }
+
   public update(id: string, patch: Partial<LeluProject>): LeluProject | undefined {
     let updated: LeluProject | undefined;
     this.mutate((projects) =>
@@ -298,7 +397,7 @@ export default class ProjectStore {
         if (project.id !== id) {
           return project;
         }
-        updated = { ...project, ...patch, id: project.id, createdAt: project.createdAt, updatedAt: Date.now() };
+        updated = { ...project, ...patch, id: project.id, createdAt: project.createdAt, updatedAt: this.stamp() };
         return updated;
       }),
     );
@@ -319,7 +418,7 @@ export default class ProjectStore {
 
   /** Persist the current cognitive/task position without duplicating chat history. */
   public checkpoint(id: string, checkpoint: Omit<ProjectCheckpoint, "updatedAt">): LeluProject | undefined {
-    return this.update(id, { checkpoint: { ...checkpoint, updatedAt: Date.now() } });
+    return this.update(id, { checkpoint: { ...checkpoint, updatedAt: this.stamp() } });
   }
 
   /**
@@ -451,6 +550,13 @@ export default class ProjectStore {
     return this.get(id)?.items.find((item) => item.kind === "output");
   }
 
+  /** Product workflow run records owned by this project, newest first. */
+  public workflowRuns(projectId: string): ProjectItem[] {
+    return (this.get(projectId)?.items ?? []).filter(
+      (item) => item.kind === "workflow" && item.projectId === projectId && item.meta?.source === "product-workflow",
+    );
+  }
+
   public remove(id: string): void {
     this.mutate((projects) => projects.filter((project) => project.id !== id));
   }
@@ -486,8 +592,8 @@ export default class ProjectStore {
     if (!project) {
       return undefined;
     }
-    const now = Date.now();
-    const full: ProjectItem = { ...item, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
+    const now = this.stamp();
+    const full: ProjectItem = { ...item, projectId, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
     this.update(projectId, { items: [full, ...project.items] });
     return full;
   }

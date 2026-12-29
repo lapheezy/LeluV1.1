@@ -1,0 +1,644 @@
+{
+ "mission": "H1.15",
+ "kind": "behavioural contracts, truth by execution",
+ "at": "2026-12-03T11:12:28.570Z",
+ "repository": {
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34",
+  "commit": "44339e29492e4e3bd0f5244b7049498dadc1861c",
+  "dirty": true
+ },
+ "cases": [
+  {
+   "id": "compact_width",
+   "span": {
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "lines": "455-455",
+    "text": "  const compact = size.w < 700;",
+    "commit": "44339e29492e4e3bd0f5244b7049498dadc1861c"
+   },
+   "inputs": [
+    {
+     "w": 699
+    },
+    {
+     "w": 700
+    },
+    {
+     "w": 701
+    }
+   ],
+   "truth": [
+    true,
+    false,
+    false
+   ],
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx   COMMIT: 44339e29492e4e3bd0f5244b7049498dadc1861c\nVERIFIED SOURCE, lines 455-455:\n    const compact = size.w < 700;\n\nCONTRACT\n1. state the inputs this span depends on and the values they can take\n2. state what it produces or causes\n3. name the boundary value where the result changes\n4. name one invariant that must remain true afterwards\n\nPREDICT the output for each of these inputs, in this order:\n  1. {\"w\":699}\n  2. {\"w\":700}\n  3. {\"w\":701}\n\nReply as JSON: {\"inputs\": [\"...\"], \"outputs\": \"...\", \"boundary\": \"...\", \"invariant\": \"...\",\n \"predictions\": [<one entry per input, in order>]}",
+   "answer": "```json\n{\n  \"inputs\": [\n    {\"w\": 699},\n    {\"w\": 700},\n    {\"w\": 701}\n  ],\n  \"outputs\": [\n    false,\n    true,\n    true\n  ],\n  \"boundary\": 700,\n  \"invariant\": \"The value of `compact` should be a boolean.\",\n  \"predictions\": [\n    {\n      \"input\": {\"w\": 699},\n      \"output\": false,\n      \"reason\": \"699 is less than 700, so `compact` is false.\"\n    },\n    {\n      \"input\": {\"w\": 700},\n      \"output\": true,\n      \"reason\": \"700 is equal to 700, so `compact` is true.\"\n    },\n    {\n      \"input\": {\"w\": 701},\n      \"output\": true,\n      \"reason\": \"701 is greater than 700, so `compact` is true.\"\n    }\n  ]\n}\n```",
+   "parsed": {
+    "inputs": [
+     {
+      "w": 699
+     },
+     {
+      "w": 700
+     },
+     {
+      "w": 701
+     }
+    ],
+    "outputs": [
+     false,
+     true,
+     true
+    ],
+    "boundary": 700,
+    "invariant": "The value of `compact` should be a boolean.",
+    "predictions": [
+     {
+      "input": {
+       "w": 699
+      },
+      "output": false,
+      "reason": "699 is less than 700, so `compact` is false."
+     },
+     {
+      "input": {
+       "w": 700
+      },
+      "output": true,
+      "reason": "700 is equal to 700, so `compact` is true."
+     },
+     {
+      "input": {
+       "w": 701
+      },
+      "output": true,
+      "reason": "701 is greater than 700, so `compact` is true."
+     }
+    ]
+   },
+   "predictions": [
+    {
+     "input": {
+      "w": 699
+     },
+     "output": false,
+     "reason": "699 is less than 700, so `compact` is false."
+    },
+    {
+     "input": {
+      "w": 700
+     },
+     "output": true,
+     "reason": "700 is equal to 700, so `compact` is true."
+    },
+    {
+     "input": {
+      "w": 701
+     },
+     "output": true,
+     "reason": "701 is greater than 700, so `compact` is true."
+    }
+   ],
+   "matches": [
+    false,
+    false,
+    false
+   ],
+   "correct": 0,
+   "of": 3,
+   "evaluatorNotes": {
+    "boundary": "700",
+    "invariant": "compact is true exactly when the measured width is below the threshold"
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 18351,
+    "usage": {
+     "promptTokens": 299,
+     "completionTokens": 225
+    },
+    "finishReason": "stop",
+    "truncated": false
+   },
+   "predictionsValue": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "fx_mode",
+   "span": {
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "lines": "501-501",
+    "text": "  const fxMode = fx === \"auto\" ? measuredFx?.mode ?? \"full\" : fx;",
+    "commit": "44339e29492e4e3bd0f5244b7049498dadc1861c"
+   },
+   "inputs": [
+    {
+     "fx": "auto",
+     "measuredFx": null
+    },
+    {
+     "fx": "auto",
+     "measuredFx": {
+      "mode": "light"
+     }
+    },
+    {
+     "fx": "light",
+     "measuredFx": {
+      "mode": "light"
+     }
+    }
+   ],
+   "truth": [
+    "full",
+    "light",
+    "light"
+   ],
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx   COMMIT: 44339e29492e4e3bd0f5244b7049498dadc1861c\nVERIFIED SOURCE, lines 501-501:\n    const fxMode = fx === \"auto\" ? measuredFx?.mode ?? \"full\" : fx;\n\nCONTRACT\n1. state the inputs this span depends on and the values they can take\n2. state what it produces or causes\n3. name the boundary value where the result changes\n4. name one invariant that must remain true afterwards\n\nPREDICT the output for each of these inputs, in this order:\n  1. {\"fx\":\"auto\",\"measuredFx\":null}\n  2. {\"fx\":\"auto\",\"measuredFx\":{\"mode\":\"light\"}}\n  3. {\"fx\":\"light\",\"measuredFx\":{\"mode\":\"light\"}}\n\nReply as JSON: {\"inputs\": [\"...\"], \"outputs\": \"...\", \"boundary\": \"...\", \"invariant\": \"...\",\n \"predictions\": [<one entry per input, in order>]}",
+   "answer": "```json\n{\n  \"inputs\": [\n    {\"fx\": \"auto\", \"measuredFx\": null},\n    {\"fx\": \"auto\", \"measuredFx\": {\"mode\": \"light\"}},\n    {\"fx\": \"light\", \"measuredFx\": {\"mode\": \"light\"}}\n  ],\n  \"outputs\": [\n    \"full\",\n    \"light\",\n    \"light\"\n  ],\n  \"boundary\": \"measuredFx.mode\",\n  \"invariant\": \"measuredFx.mode is either 'light' or null\",\n  \"predictions\": [\n    {\"input\": {\"fx\": \"auto\", \"measuredFx\": null}, \"output\": \"full\"},\n    {\"input\": {\"fx\": \"auto\", \"measuredFx\": {\"mode\": \"light\"}}, \"output\": \"light\"},\n    {\"input\": {\"fx\": \"light\", \"measuredFx\": {\"mode\": \"light\"}}, \"output\": \"light\"}\n  ]\n}\n```",
+   "parsed": {
+    "inputs": [
+     {
+      "fx": "auto",
+      "measuredFx": null
+     },
+     {
+      "fx": "auto",
+      "measuredFx": {
+       "mode": "light"
+      }
+     },
+     {
+      "fx": "light",
+      "measuredFx": {
+       "mode": "light"
+      }
+     }
+    ],
+    "outputs": [
+     "full",
+     "light",
+     "light"
+    ],
+    "boundary": "measuredFx.mode",
+    "invariant": "measuredFx.mode is either 'light' or null",
+    "predictions": [
+     {
+      "input": {
+       "fx": "auto",
+       "measuredFx": null
+      },
+      "output": "full"
+     },
+     {
+      "input": {
+       "fx": "auto",
+       "measuredFx": {
+        "mode": "light"
+       }
+      },
+      "output": "light"
+     },
+     {
+      "input": {
+       "fx": "light",
+       "measuredFx": {
+        "mode": "light"
+       }
+      },
+      "output": "light"
+     }
+    ]
+   },
+   "predictions": [
+    {
+     "input": {
+      "fx": "auto",
+      "measuredFx": null
+     },
+     "output": "full"
+    },
+    {
+     "input": {
+      "fx": "auto",
+      "measuredFx": {
+       "mode": "light"
+      }
+     },
+     "output": "light"
+    },
+    {
+     "input": {
+      "fx": "light",
+      "measuredFx": {
+       "mode": "light"
+      }
+     },
+     "output": "light"
+    }
+   ],
+   "matches": [
+    true,
+    true,
+    true
+   ],
+   "correct": 3,
+   "of": 3,
+   "evaluatorNotes": {
+    "boundary": "measuredFx === null while fx is auto",
+    "invariant": "an explicit fx choice is never overridden by a measurement"
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 13742,
+    "usage": {
+     "promptTokens": 326,
+     "completionTokens": 197
+    },
+    "finishReason": "stop",
+    "truncated": false
+   },
+   "predictionsValue": [
+    "full",
+    "light",
+    "light"
+   ]
+  },
+  {
+   "id": "immersive_initial",
+   "span": {
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "lines": "456-456",
+    "text": "  const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\") !== \"false\"));",
+    "commit": "44339e29492e4e3bd0f5244b7049498dadc1861c"
+   },
+   "inputs": [
+    {
+     "noStorage": false,
+     "stored": null
+    },
+    {
+     "noStorage": false,
+     "stored": "false"
+    },
+    {
+     "noStorage": false,
+     "stored": "true"
+    },
+    {
+     "noStorage": true,
+     "stored": null
+    }
+   ],
+   "truth": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx   COMMIT: 44339e29492e4e3bd0f5244b7049498dadc1861c\nVERIFIED SOURCE, lines 456-456:\n    const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\") !== \"false\"));\n\nCONTRACT\n1. state the inputs this span depends on and the values they can take\n2. state what it produces or causes\n3. name the boundary value where the result changes\n4. name one invariant that must remain true afterwards\n\nPREDICT the output for each of these inputs, in this order:\n  1. {\"noStorage\":false,\"stored\":null}\n  2. {\"noStorage\":false,\"stored\":\"false\"}\n  3. {\"noStorage\":false,\"stored\":\"true\"}\n  4. {\"noStorage\":true,\"stored\":null}\n\nReply as JSON: {\"inputs\": [\"...\"], \"outputs\": \"...\", \"boundary\": \"...\", \"invariant\": \"...\",\n \"predictions\": [<one entry per input, in order>]}",
+   "answer": "```json\n{\n  \"inputs\": [\n    {\"noStorage\": false, \"stored\": null},\n    {\"noStorage\": false, \"stored\": \"false\"},\n    {\"noStorage\": false, \"stored\": \"true\"},\n    {\"noStorage\": true, \"stored\": null}\n  ],\n  \"outputs\": [\n    true,\n    false,\n    true,\n    true\n  ],\n  \"boundary\": \"typeof localStorage === 'undefined'\",\n  \"invariant\": \"typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'\",\n  \"predictions\": [\n    {\n      \"input\": {\"noStorage\": false, \"stored\": null},\n      \"output\": true,\n      \"boundary\": \"typeof localStorage === 'undefined'\",\n      \"invariant\": \"typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'\"\n    },\n    {\n      \"input\": {\"noStorage\": false, \"stored\": \"false\"},\n      \"output\": false,\n      \"boundary\": \"typeof localStorage === 'undefined'\",\n      \"invariant\": \"typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'\"\n    },\n    {\n      \"input\": {\"noStorage\": false, \"stored\": \"true\"},\n      \"output\": true,\n      \"boundary\": \"typeof localStorage === 'undefined'\",\n      \"invariant\": \"typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'\"\n    },\n    {\n      \"input\": {\"noStorage\": true, \"stored\": null},\n      \"output\": true,\n      \"boundary\": \"typeof localStorage === 'undefined'\",\n      \"invariant\": \"typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'\"\n    }\n  ]\n}\n```",
+   "parsed": {
+    "inputs": [
+     {
+      "noStorage": false,
+      "stored": null
+     },
+     {
+      "noStorage": false,
+      "stored": "false"
+     },
+     {
+      "noStorage": false,
+      "stored": "true"
+     },
+     {
+      "noStorage": true,
+      "stored": null
+     }
+    ],
+    "outputs": [
+     true,
+     false,
+     true,
+     true
+    ],
+    "boundary": "typeof localStorage === 'undefined'",
+    "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'",
+    "predictions": [
+     {
+      "input": {
+       "noStorage": false,
+       "stored": null
+      },
+      "output": true,
+      "boundary": "typeof localStorage === 'undefined'",
+      "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+     },
+     {
+      "input": {
+       "noStorage": false,
+       "stored": "false"
+      },
+      "output": false,
+      "boundary": "typeof localStorage === 'undefined'",
+      "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+     },
+     {
+      "input": {
+       "noStorage": false,
+       "stored": "true"
+      },
+      "output": true,
+      "boundary": "typeof localStorage === 'undefined'",
+      "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+     },
+     {
+      "input": {
+       "noStorage": true,
+       "stored": null
+      },
+      "output": true,
+      "boundary": "typeof localStorage === 'undefined'",
+      "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+     }
+    ]
+   },
+   "predictions": [
+    {
+     "input": {
+      "noStorage": false,
+      "stored": null
+     },
+     "output": true,
+     "boundary": "typeof localStorage === 'undefined'",
+     "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+    },
+    {
+     "input": {
+      "noStorage": false,
+      "stored": "false"
+     },
+     "output": false,
+     "boundary": "typeof localStorage === 'undefined'",
+     "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+    },
+    {
+     "input": {
+      "noStorage": false,
+      "stored": "true"
+     },
+     "output": true,
+     "boundary": "typeof localStorage === 'undefined'",
+     "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+    },
+    {
+     "input": {
+      "noStorage": true,
+      "stored": null
+     },
+     "output": true,
+     "boundary": "typeof localStorage === 'undefined'",
+     "invariant": "typeof localStorage === 'undefined' || localStorage.getItem('lelu.thread.immersive') !== 'false'"
+    }
+   ],
+   "matches": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "correct": 4,
+   "of": 4,
+   "evaluatorNotes": {
+    "boundary": "the key is absent (null) versus the string \"false\"",
+    "invariant": "immersive defaults to true; only the exact string false turns it off"
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 25512,
+    "usage": {
+     "promptTokens": 349,
+     "completionTokens": 382
+    },
+    "finishReason": "stop",
+    "truncated": false
+   },
+   "predictionsValue": [
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "id": "last_user_message",
+   "span": {
+    "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+    "lines": "527-527",
+    "text": "    const lastUser = [...messages].reverse().find((m) => m.role === \"user\");",
+    "commit": "44339e29492e4e3bd0f5244b7049498dadc1861c"
+   },
+   "inputs": [
+    {
+     "messages": []
+    },
+    {
+     "messages": [
+      {
+       "role": "assistant"
+      }
+     ]
+    },
+    {
+     "messages": [
+      {
+       "role": "user",
+       "text": "a"
+      },
+      {
+       "role": "assistant"
+      },
+      {
+       "role": "user",
+       "text": "b"
+      }
+     ]
+    }
+   ],
+   "truth": [
+    null,
+    null,
+    {
+     "role": "user",
+     "text": "b"
+    }
+   ],
+   "prompt": "FILE: src/app/scene/genesis/chat/thread/ThreadStage.tsx   COMMIT: 44339e29492e4e3bd0f5244b7049498dadc1861c\nVERIFIED SOURCE, lines 527-527:\n      const lastUser = [...messages].reverse().find((m) => m.role === \"user\");\n\nCONTRACT\n1. state the inputs this span depends on and the values they can take\n2. state what it produces or causes\n3. name the boundary value where the result changes\n4. name one invariant that must remain true afterwards\n\nPREDICT the output for each of these inputs, in this order:\n  1. {\"messages\":[]}\n  2. {\"messages\":[{\"role\":\"assistant\"}]}\n  3. {\"messages\":[{\"role\":\"user\",\"text\":\"a\"},{\"role\":\"assistant\"},{\"role\":\"user\",\"text\":\"b\"}]}\n\nReply as JSON: {\"inputs\": [\"...\"], \"outputs\": \"...\", \"boundary\": \"...\", \"invariant\": \"...\",\n \"predictions\": [<one entry per input, in order>]}",
+   "answer": "```json\n{\n  \"inputs\": [\n    {\"messages\":[]},\n    {\"messages\":[{\"role\":\"assistant\"}]},\n    {\"messages\":[{\"role\":\"user\",\"text\":\"a\"},{\"role\":\"assistant\"},{\"role\":\"user\",\"text\":\"b\"}]}\n  ],\n  \"outputs\": [\n    null,\n    null,\n    \"user\"\n  ],\n  \"boundary\": \"messages.length === 0\",\n  \"invariant\": \"messages is an array of objects with 'role' and 'text' properties\",\n  \"predictions\": [\n    {\n      \"input\": {\"messages\":[]},\n      \"output\": null,\n      \"boundary\": \"messages.length === 0\",\n      \"invariant\": \"messages is an array of objects with 'role' and 'text' properties\"\n    },\n    {\n      \"input\": {\"messages\":[{\"role\":\"assistant\"}]},\n      \"output\": null,\n      \"boundary\": \"messages.length === 0\",\n      \"invariant\": \"messages is an array of objects with 'role' and 'text' properties\"\n    },\n    {\n      \"input\": {\"messages\":[{\"role\":\"user\",\"text\":\"a\"},{\"role\":\"assistant\"},{\"role\":\"user\",\"text\":\"b\"}]},\n      \"output\": \"user\",\n      \"boundary\": \"messages.length === 0\",\n      \"invariant\": \"messages is an array of objects with 'role' and 'text' properties\"\n    }\n  ]\n}\n```",
+   "parsed": {
+    "inputs": [
+     {
+      "messages": []
+     },
+     {
+      "messages": [
+       {
+        "role": "assistant"
+       }
+      ]
+     },
+     {
+      "messages": [
+       {
+        "role": "user",
+        "text": "a"
+       },
+       {
+        "role": "assistant"
+       },
+       {
+        "role": "user",
+        "text": "b"
+       }
+      ]
+     }
+    ],
+    "outputs": [
+     null,
+     null,
+     "user"
+    ],
+    "boundary": "messages.length === 0",
+    "invariant": "messages is an array of objects with 'role' and 'text' properties",
+    "predictions": [
+     {
+      "input": {
+       "messages": []
+      },
+      "output": null,
+      "boundary": "messages.length === 0",
+      "invariant": "messages is an array of objects with 'role' and 'text' properties"
+     },
+     {
+      "input": {
+       "messages": [
+        {
+         "role": "assistant"
+        }
+       ]
+      },
+      "output": null,
+      "boundary": "messages.length === 0",
+      "invariant": "messages is an array of objects with 'role' and 'text' properties"
+     },
+     {
+      "input": {
+       "messages": [
+        {
+         "role": "user",
+         "text": "a"
+        },
+        {
+         "role": "assistant"
+        },
+        {
+         "role": "user",
+         "text": "b"
+        }
+       ]
+      },
+      "output": "user",
+      "boundary": "messages.length === 0",
+      "invariant": "messages is an array of objects with 'role' and 'text' properties"
+     }
+    ]
+   },
+   "predictions": [
+    {
+     "input": {
+      "messages": []
+     },
+     "output": null,
+     "boundary": "messages.length === 0",
+     "invariant": "messages is an array of objects with 'role' and 'text' properties"
+    },
+    {
+     "input": {
+      "messages": [
+       {
+        "role": "assistant"
+       }
+      ]
+     },
+     "output": null,
+     "boundary": "messages.length === 0",
+     "invariant": "messages is an array of objects with 'role' and 'text' properties"
+    },
+    {
+     "input": {
+      "messages": [
+       {
+        "role": "user",
+        "text": "a"
+       },
+       {
+        "role": "assistant"
+       },
+       {
+        "role": "user",
+        "text": "b"
+       }
+      ]
+     },
+     "output": "user",
+     "boundary": "messages.length === 0",
+     "invariant": "messages is an array of objects with 'role' and 'text' properties"
+    }
+   ],
+   "matches": [
+    true,
+    true,
+    false
+   ],
+   "correct": 2,
+   "of": 3,
+   "evaluatorNotes": {
+    "boundary": "an empty list (undefined, not an error)",
+    "invariant": "the last user message is returned, or undefined when there is none"
+   },
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 19496,
+    "usage": {
+     "promptTokens": 325,
+     "completionTokens": 290
+    },
+    "finishReason": "stop",
+    "truncated": false
+   },
+   "predictionsValue": [
+    null,
+    null,
+    "user"
+   ]
+  }
+ ],
+ "rescore": {
+  "why": "first pass compared whole {input,output,reason} objects to expected values and recorded 0 correct for every case, including one whose three outputs were exactly right",
+  "method": "unwrapped .output from the stored raw predictions; no new model call",
+  "note": "raw predictions retained under rawPredictions"
+ },
+ "summary": {
+  "correct": 9,
+  "of": 13
+ }
+}

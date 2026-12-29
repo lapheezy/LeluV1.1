@@ -1,0 +1,122 @@
+{
+ "job": "D104 front gel panel from saved h1-58 net layout",
+ "clock_start": "2026-12-20T12:37:12Z",
+ "net_source": {
+  "net_json": "docs/missions/h1-58/reference/lelu-vest-net.json",
+  "bridges_saved": 152,
+  "strand_count_saved": 41,
+  "bays_saved": 18,
+  "note": "net.json bridges are 152 unconnected 0.8-7.7 mm skeleton fragments (no junction node list), so the band layout was read from the saved net mask with its measured band widths; widths vary with real band width, clamped 8..40 mm"
+ },
+ "geometry": {
+  "type": "front panel fused gel skin, rounded edges",
+  "width_mm": 405.0,
+  "thickness_mm": 12.0,
+  "edge_radius_mm": 7.5,
+  "bend_radius_mm": 100.0,
+  "holes": 13,
+  "band_width_range_mm": [
+   8,
+   40
+  ],
+  "panels": 1,
+  "hardware_bodies": 3
+ },
+ "bodies": [
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 75020,
+   "volume_mm3": 1273675.0,
+   "bounds_min": [
+    -202.42,
+    0.0,
+    0.0
+   ],
+   "bounds_max": [
+    202.58,
+    517.4,
+    104.07
+   ],
+   "name": "gel_panel"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 12,
+   "volume_mm3": 29891.5,
+   "bounds_min": [
+    -0.01,
+    199.39,
+    102.28
+   ],
+   "bounds_max": [
+    39.33,
+    280.37,
+    113.71
+   ],
+   "name": "sternum_module"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 22063.6,
+   "bounds_min": [
+    -191.9,
+    372.77,
+    43.62
+   ],
+   "bounds_max": [
+    -136.38,
+    420.97,
+    83.31
+   ],
+   "name": "chest_disc_left"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 17994.7,
+   "bounds_min": [
+    178.77,
+    351.73,
+    9.38
+   ],
+   "bounds_max": [
+    211.19,
+    399.93,
+    52.23
+   ],
+   "name": "chest_disc_right"
+  }
+ ],
+ "saved_component_count": 4,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  413.61,
+  517.4,
+  113.71
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d104-vest-netfit-front/vest-front-d104.stl",
+ "stl_sha256": "0684d7f29ff2679406169c78a61a68c30b0caba5030d4400e5c7c4c35da56e13",
+ "stl_bytes": 3767684,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d104-vest-netfit-front/D104-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d104-vest-netfit-front/D104-vest-front-vs-reference.png"
+ },
+ "seconds": 8.9
+}

@@ -1,0 +1,27 @@
+{
+  "id": "h1-32-design-workshop",
+  "title": "Run the design workshop, read its numbers, and keep the passes honest",
+  "why": "H1.29's atelier could say what to do next; it could not design anything. H1.32 adds two design engines (src/core/projects/workshop/Fashion.ts and Copper.ts) that build a garment system and a copper cuff from body, material and geometry inputs, compute the quantities the design needs (fabric area and consumption, mass, seam and thread length, zip lengths, wire path, copper mass, rivet wall), and check the design against itself. The first pass is deliberately independent and naive, so it fails on real contradictions; a correction applies a taught principle and revalidates; a retention pass applies the same principle to a different design. This playbook is how to reproduce the numbers and the record without a model and without the network.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "design-run",
+      "title": "Compute both designs and write every number to evidence",
+      "kind": "tsx",
+      "script": "scripts/h1-32/design.ts",
+      "why": "Runs the real ProjectStore against a localStorage shim and the real engines: jewellery attempt, jewellery correction, fashion attempt, fashion correction, fashion retention. Writes docs/missions/h1-32/evidence/design.json with each pass's classification, every check and its numbers, the remedy evaluation (chosen and rejected with the check each one clears or breaks), all quantities with their basis, and the stored project items and checkpoints. Expected: jewellery attempt 3 blocking contradictions and a 0.67 m weave plan against a 6.41 m path; jewellery correction 15/15; fashion attempt 3 blocking contradictions and 9.08 m of thread against 22.55 m; fashion correction 13/14 (thread still open); fashion retention 14/14 accepted. No network, no model, no credit."
+    },
+    {
+      "id": "workspace",
+      "title": "Open the workshop in the running app and advance it one pass at a time",
+      "kind": "note",
+      "why": "Ctrl/Cmd-K → 'Open Projects'. The hub lists every project and selects none. Open Fashion or Jewelry; below the atelier the Design workshop card shows the design's stage, its classification, every failing check with the numbers, Freebuff's explanation for the flaw, the components, the derived quantities with their basis, the remedy table after a correction, the configurations or finish variants, the construction plan and the likely failure points. The button advances exactly one pass: attempt, then correction, then (Fashion only) retention, and it refuses retention before the take-up lesson exists. Reload the page: the passes, lessons, corrections and the accepted design are still on the project, and Projects opens on the hub again."
+    },
+    {
+      "id": "gate",
+      "title": "Check the two layers separately: unit behaviour and suite identity",
+      "kind": "note",
+      "why": "Run tests/h1-32-workshop.test.ts with tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1; 14 tests assert that the attempt is independent and rejected, that the contradictions carry numbers, that the remedy table rejects the stand-extension and the shortened hood, that the correction is guided and keeps its rejected alternatives, that retention is refused before the lesson and accepted after it, that the thread plan equals seam × 2 × 1.08 × 1.15, that a recorded cold target changes the next design, that the checkpoint carries the design state, and that projects keep separate histories. Then run npm test and compare the failing test IDENTITIES with the H1.29 baseline log, not just the count."
+    }
+  ]
+}

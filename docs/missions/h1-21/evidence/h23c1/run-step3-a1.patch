@@ -1,0 +1,24 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -668,7 +668,8 @@
+           return JSON.parse(line) as Record<string, unknown>;
+         } catch {
+           return null;
+-        }
++}
++
+       })
+       .filter((entry): entry is Record<string, unknown> => entry !== null)
+       .slice(-limit)
+--- a/tests/markerHits.test.ts
++++ b/tests/markerHits.test.ts
+@@ -0,0 +1,9 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { markerHits } from "../plugins/labEngine.js";
++
++test("markerHits returns empty array for no files", () => {
++  const result = markerHits([], ".");
++  assert.deepStrictEqual(result, []);
++});
++

@@ -1,0 +1,253 @@
+{
+  "mission": "universal-creative-engineering-autonomy",
+  "phase": "P3",
+  "layer4_browser_ran": true,
+  "app": {
+    "url": "https://pv-03d84718c8a2-agent37-59fc09a3-3472-4132-9181-79ee2b091f58.freebuff.site/",
+    "dev_server_port": 3007,
+    "build": "811c495+dirty on mission/universal-creative-engineering-autonomy (development)",
+    "tool": "real cloud browser (preview mode:browser)"
+  },
+  "projects": [
+    {
+      "label": "A",
+      "id": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+      "name": "P3 Project A - Fashion",
+      "description": "Layer 4 fashion variation project",
+      "counts": { "objects": 1, "runs": 1 },
+      "objects": [
+        {
+          "id": "obj-garment-1",
+          "kind": "garment",
+          "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+          "revision": 1,
+          "name": "Modular winter coat, Mk 1 · fashion-586adbfe-mxqfw8bl"
+        }
+      ],
+      "runs": [
+        {
+          "id": "wf_58719276",
+          "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+          "status": "succeeded",
+          "tool": "workshop.fashion.variation",
+          "projectStoreItemId": "277d6e4f-4a4d-432c-af57-ff4028fd6c73",
+          "startedAt": 1797444245796,
+          "endedAt": 1797444261737,
+          "stepCount": 5,
+          "artifactCount": 5,
+          "variantId": "fashion-586adbfe-mxqfw8bl",
+          "recordFile": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/run-records/project-A-wf_58719276.json"
+        }
+      ],
+      "isolationCheck": {
+        "uiText": "objects: 1 · runs: 1",
+        "showsOnlyOwnObject": true,
+        "showsOnlyOwnRun": true,
+        "foreignObjectIdsShown": [],
+        "foreignRunIdsShown": []
+      }
+    },
+    {
+      "label": "B",
+      "id": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+      "name": "P3 Project B - Jewellery",
+      "description": "Layer 4 jewellery variation project",
+      "counts": { "objects": 1, "runs": 1 },
+      "objects": [
+        {
+          "id": "obj-jewelry-2",
+          "kind": "jewelry",
+          "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+          "revision": 2,
+          "originalName": "Coiled bail pendant, Mk 2 · jewellery-f2f81025-mxqfyf7b",
+          "name": "Coiled bail pendant, Mk 2 - P3 edited and saved",
+          "editedAndSaved": true,
+          "persistedAfterReload": true
+        }
+      ],
+      "runs": [
+        {
+          "id": "wf_88c2e57b",
+          "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+          "status": "succeeded",
+          "tool": "workshop.jewellery.variation",
+          "projectStoreItemId": "37ae6bba-348a-4b82-ad06-7fe917c211d1",
+          "startedAt": 1797444348024,
+          "endedAt": 1797444359853,
+          "stepCount": 5,
+          "artifactCount": 5,
+          "variantId": "jewellery-f2f81025-mxqfyf7b",
+          "recordFile": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/run-records/project-B-wf_88c2e57b.json"
+        }
+      ],
+      "isolationCheck": {
+        "uiText": "objects: 1 · runs: 1",
+        "showsOnlyOwnObject": true,
+        "showsOnlyOwnRun": true,
+        "foreignObjectIdsShown": [],
+        "foreignRunIdsShown": []
+      }
+    }
+  ],
+  "isolation": {
+    "projectA": {
+      "objectIds": ["obj-garment-1"],
+      "runIds": ["wf_58719276"],
+      "objectCount": 1,
+      "runCount": 1
+    },
+    "projectB": {
+      "objectIds": ["obj-jewelry-2"],
+      "runIds": ["wf_88c2e57b"],
+      "objectCount": 1,
+      "runCount": 1
+    },
+    "storeFilterResult": {
+      "creativeObjectsForANotInB": true,
+      "creativeObjectsForBNotInA": true,
+      "workflowItemsForANotInB": true,
+      "workflowItemsForBNotInA": true
+    }
+  },
+  "browserSteps": [
+    {
+      "step": "create projects A and B in the real app",
+      "result": "created via the Projects UI and listed as separate projects",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/01-projects-A-and-B-created.png"
+    },
+    {
+      "step": "run fashion variation in project A through the real tool",
+      "result": "workshop.fashion.variation succeeded; saved obj-garment-1 and wf_58719276; 5 files written",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/02-project-A-fashion-variation-saved.png"
+    },
+    {
+      "step": "run jewellery variation in project B through the real tool",
+      "result": "workshop.jewellery.variation succeeded; saved obj-jewelry-2 and wf_88c2e57b; 5 files written",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/03-project-B-jewellery-variation-saved.png"
+    },
+    {
+      "step": "check isolation in the UI",
+      "result": "A shows only obj-garment-1 / wf_58719276 (objects 1, runs 1); B shows only obj-jewelry-2 / wf_88c2e57b (objects 1, runs 1)",
+      "screenshots": [
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/04-project-A-isolation-check.png",
+        "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/03-project-B-jewellery-variation-saved.png"
+      ]
+    },
+    {
+      "step": "minimize the design area",
+      "result": "Projects window minimized with the Minimize projects control; design area no longer present in the DOM",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/05-design-area-minimized.png"
+    },
+    {
+      "step": "restore the design area",
+      "result": "Opened Engineering sandbox so the WorkspaceBar appeared, clicked the minimized projects tab, reopened project A; design area returned with objects: 1 · runs: 1 and saved object intact",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/06-projects-restored-from-workspace-bar.png"
+    },
+    {
+      "step": "reload the page",
+      "result": "after browser reload both projects remain with 1 item each in the Projects hub",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/07-page-reloaded-projects-persisted.png"
+    },
+    {
+      "step": "reopen project A",
+      "result": "A shows objects: 1 · runs: 1, obj-garment-1, wf_58719276",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/08-reopen-project-A-after-reload.png"
+    },
+    {
+      "step": "reopen project B",
+      "result": "B shows objects: 1 · runs: 1, obj-jewelry-2, wf_88c2e57b",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/09-reopen-project-B-after-reload.png"
+    },
+    {
+      "step": "modify one saved object and save it again",
+      "result": "obj-jewelry-2 renamed to 'Coiled bail pendant, Mk 2 - P3 edited and saved'; saved as revision 2 in project B",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/10-project-B-object-edited-and-saved.png"
+    },
+    {
+      "step": "reload again and verify the change returns",
+      "result": "B reopened with obj-jewelry-2 still showing the edited name at revision 2",
+      "screenshot": "docs/missions/universal-creative-engineering-autonomy/evidence/p3/shots/11-reload-edit-returns-with-change.png"
+    }
+  ],
+  "savedFileChecks": [
+    {
+      "path": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/variant.json",
+      "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+      "workflowId": "wf_58719276",
+      "holdsRightProjectId": true,
+      "bytes": 4279
+    },
+    {
+      "path": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/spec.json",
+      "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+      "workflowId": "wf_58719276",
+      "holdsRightProjectId": true,
+      "bytes": 14719
+    },
+    {
+      "path": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/bom.json",
+      "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+      "workflowId": "wf_58719276",
+      "holdsRightProjectId": true,
+      "bytes": 4338
+    },
+    {
+      "path": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/mass.json",
+      "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+      "workflowId": "wf_58719276",
+      "holdsRightProjectId": true,
+      "bytes": 1284
+    },
+    {
+      "path": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/drawing.svg",
+      "projectId": null,
+      "workflowId": null,
+      "holdsRightProjectId": false,
+      "note": "SVG visual asset; JSON metadata files in the same folder hold projectId and workflowId",
+      "bytes": 7411
+    },
+    {
+      "path": "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/variant.json",
+      "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+      "workflowId": "wf_88c2e57b",
+      "holdsRightProjectId": true,
+      "bytes": 4234
+    },
+    {
+      "path": "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/spec.json",
+      "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+      "workflowId": "wf_88c2e57b",
+      "holdsRightProjectId": true,
+      "bytes": 12608
+    },
+    {
+      "path": "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/bom.json",
+      "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+      "workflowId": "wf_88c2e57b",
+      "holdsRightProjectId": true,
+      "bytes": 4039
+    },
+    {
+      "path": "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/mass.json",
+      "projectId": "f2f81025-e989-471d-adc5-e48d0e76f34c",
+      "workflowId": "wf_88c2e57b",
+      "holdsRightProjectId": true,
+      "bytes": 709
+    },
+    {
+      "path": "artifacts/projects/f2f81025-e989-471d-adc5-e48d0e76f34c/product-variants/jewellery-f2f81025-mxqfyf7b/drawing.svg",
+      "projectId": null,
+      "workflowId": null,
+      "holdsRightProjectId": false,
+      "note": "SVG visual asset; JSON metadata files in the same folder hold projectId and workflowId",
+      "bytes": 4254
+    }
+  ],
+  "runRecords": {
+    "store": "ProjectStore localStorage key lelu.projects.v1, one kind=workflow item on each project",
+    "files": [
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p3/run-records/project-A-wf_58719276.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p3/run-records/project-B-wf_88c2e57b.json"
+    ]
+  }
+}

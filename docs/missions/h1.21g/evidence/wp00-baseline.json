@@ -1,0 +1,102 @@
+{
+  "mission": "H1.21G",
+  "capturedAt": "2026-12-11T20:41:41.737Z",
+  "branch": "freebuff/2d4eb23678b614abecb0a95e",
+  "head": "0598e087b6ef7c2db8d43adca3b0f71a269d96b9",
+  "requiredStartingCommit": "0598e087b6ef7c2db8d43adca3b0f71a269d96b9",
+  "worktreeStatus": "?? .h121g-baseline/\n?? docs/missions/h1.21g/",
+  "ancestors": {
+    "h121f": "yes",
+    "h121e": "yes"
+  },
+  "providerConfig": [
+    {
+      "provider": "groq",
+      "keyNamesPresent": [
+        "GROQ_API_KEY_1",
+        "GROQ_API_KEY_2",
+        "GROQ_API_KEY_3",
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_API_KEY_2",
+        "OPENROUTER_API_KEY_7"
+      ]
+    },
+    {
+      "provider": "openrouter",
+      "keyNamesPresent": [
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_API_KEY_2",
+        "OPENROUTER_API_KEY_7"
+      ]
+    },
+    {
+      "provider": "cerebras",
+      "keyNamesPresent": [
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_API_KEY_2",
+        "OPENROUTER_API_KEY_7"
+      ]
+    },
+    {
+      "provider": "mistral",
+      "keyNamesPresent": [
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_API_KEY_2",
+        "OPENROUTER_API_KEY_7"
+      ]
+    },
+    {
+      "provider": "fireworks",
+      "keyNamesPresent": [
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_API_KEY_2",
+        "OPENROUTER_API_KEY_7"
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "keyNamesPresent": [
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_API_KEY_2",
+        "OPENROUTER_API_KEY_7"
+      ]
+    },
+    {
+      "provider": "gemini",
+      "keyNamesPresent": [
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_API_KEY_2",
+        "OPENROUTER_API_KEY_7"
+      ]
+    }
+  ],
+  "testInfrastructure": {
+    "runner": "node:test via tsx",
+    "command": "tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 $(ls tests/*.test.ts tests/*.test.tsx | grep -v autonomy-end-to-end)",
+    "focusedH121F": [
+      "tests/conversational-opening-h1-21f.test.ts",
+      "tests/interface-placement-h1-21f.test.ts"
+    ],
+    "browser": "Cloud Browser only (no local Chromium: missing libglib-2.0.so.0)"
+  },
+  "existingH121FEvidence": [
+    "h1.21f-full-suite.txt",
+    "h1.21f-lelu-proposal.json",
+    "h1.21f-placement-measurements.json",
+    "h1.21f-ui-01-desktop-offer.png",
+    "h1.21f-ui-02-desktop-live-offer.png",
+    "h1.21f-ui-04-narrow-desktop-1024-offer.png",
+    "h1.21f-ui-05-mobile-390-offer.png",
+    "h1.21f-ui-06-mobile-375-offer.png",
+    "h1.21f-ui-07-after-yes-continuation.png",
+    "h1.21f-ui-10-fabricated-continuation-before-guard.png",
+    "h1.21f-ui-11-desktop-offer-model-line.png"
+  ],
+  "worktreeStatusAtStart": "clean (git status --porcelain empty)",
+  "untrackedAtEnd": [
+    "docs/missions/MISSION-H1.21G-ACCEPTANCE.md",
+    "docs/missions/h1.21g/"
+  ],
+  "temporaryBaselineWorktree": ".h121g-baseline at 73594667, full checkout, removed after the suite; not part of the project",
+  "headVerifiedAfterWork": "0598e087b6ef7c2db8d43adca3b0f71a269d96b9"
+}

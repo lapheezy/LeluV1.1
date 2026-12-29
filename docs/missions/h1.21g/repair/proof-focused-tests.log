@@ -1,0 +1,17 @@
+=== FOCUSED CONTINUATION TESTS ===
+✔ a continuation round drops the self-description and keeps what the work depends on (1.429253ms)
+✔ contexts without sections, or with nothing to drop, are returned unchanged (0.19692ms)
+[perf] APP_START @ 1161ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ H1.21G a second restore appends nothing and calls no provider (32.737714ms)
+✔ H1.21G two simultaneous restores share one provider call (2.324856ms)
+✔ H1.21G a stored nested id from the old code is recognised, not appended to (1.543903ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1596.530126
+FOCUSED_EXIT=0

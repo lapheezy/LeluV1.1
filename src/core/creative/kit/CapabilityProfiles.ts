@@ -47,7 +47,7 @@ export const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
   },
   "creative.build": {
     purpose: "construct an artifact from parameters", input: "builder (or a subject in words) + parameter overrides", output: "GLB, glTF, JSON; layered live view with steps and derivation",
-    runtime: "browser (any)", offline: true, network: "none", credentials: "none", limits: "400 objects per scene; builders: gearbox, cabin, molecule",
+    runtime: "browser (any)", offline: true, network: "none", credentials: "none", limits: "400 objects per scene; builders: gearbox, v8, cabin, molecule, circuit, cell, fabric, furniture, garment",
     license: "three.js — MIT", resources: "CPU for construction (< 5 ms), GPU for the live view",
     fallbacks: ["WebGPU", "WebGL2", "export-only (no live view)"],
   },
@@ -55,6 +55,26 @@ export const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
     purpose: "change a construction as a new revision", input: "artifact + words or explicit parameters", output: "a new revision of the same artifact, with what changed",
     runtime: "browser (any)", offline: true, network: "none", credentials: "none", limits: "the builder's own parameter ranges",
     license: "three.js — MIT", resources: "CPU (< 5 ms per revision)", fallbacks: ["rebuild from the previous parameters if the builder cannot honour a change"],
+  },
+  "workshop.fashion.variation": {
+    purpose: "run the fashion workshop engine with structured axes and lineage", input: "axes (generation, stage, temperatureC, interfaceMm, revision, version, colorway, configuration), optional parent variant id", output: "variant.json, spec.json, bom.json, mass.json, drawing.svg",
+    runtime: "local process", offline: true, network: "none", credentials: "none", limits: "generation 1 or 2; stage attempt, corrected or retained; writes files under the chosen outputRoot",
+    license: "LÉLU code", resources: "CPU; writes five files per variant", fallbacks: ["refuses before writing when an axis or parent is invalid"],
+  },
+  "workshop.jewellery.variation": {
+    purpose: "run the jewellery workshop engine with structured axes and lineage", input: "axes (generation, stage, version, finish, configuration), optional parent variant id", output: "variant.json, spec.json, bom.json, mass.json, drawing.svg",
+    runtime: "local process", offline: true, network: "none", credentials: "none", limits: "generation 1 (attempt or corrected) or 2 (attempt, corrected or retained); writes files under the chosen outputRoot",
+    license: "LÉLU code", resources: "CPU; writes five files per variant", fallbacks: ["refuses before writing when an axis or parent is invalid"],
+  },
+  "flagship.product": {
+    purpose: "read and write the existing flagship product specification package", input: "product (eeg-pendant or slime-vest), optional outputRoot", output: "spec.json, bom.json, mass.json, drawing.svg and structured package data",
+    runtime: "local process", offline: true, network: "none", credentials: "none", limits: "existing H1.38 product packages only; no values changed",
+    license: "LÉLU code", resources: "CPU; writes four files", fallbacks: ["refuses an unknown product"],
+  },
+  "flagship.variant": {
+    purpose: "create a flagship variant with structured axes and lineage", input: "product, axes (existing Spec ranges), optional parent variant id", output: "variant.json, spec.json, bom.json, mass.json, drawing.svg",
+    runtime: "local process", offline: true, network: "none", credentials: "none", limits: "existing PENDANT_RANGES / VEST_RANGES; product identity id is preserved",
+    license: "LÉLU code", resources: "CPU; writes five files per variant", fallbacks: ["refuses unknown axes, out-of-range values or a parent with another product identity"],
   },
   "creative.inspect": {
     purpose: "explain one system of a construction", input: "a topic (layer or step) and optionally an artifact", output: "the layer note, its parts and their notes, the matching step",
@@ -107,8 +127,8 @@ export const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
     credentials: "none", limits: "—", license: "—", resources: "< 2 s probe", fallbacks: [],
   },
   "tools.catalog": {
-    purpose: "discover tools by capability", input: "optional filter", output: "profiles", runtime: "browser (any)", offline: true, network: "none",
-    credentials: "none", limits: "—", license: "—", resources: "none", fallbacks: [],
+    purpose: "discover tools by capability, family and scope", input: "optional filter and family", output: "tool metadata + profiles, scoped to the requesting agent", runtime: "browser (any)", offline: true, network: "none",
+    credentials: "none", limits: "all registered tools; scope-filtered when the request carries a capabilityScope", license: "—", resources: "none", fallbacks: [],
   },
   // Existing tools (profiles only — their executors are unchanged).
   "studio.create": {

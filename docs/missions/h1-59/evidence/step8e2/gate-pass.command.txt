@@ -1,0 +1,1 @@
+printf '%s' '{"path":"exports/vest-full-d4.stl","dest":"exports/vest-full-d4-gated.stl","teeth":{"views":[],"boundaries":[]}}' | engineering/bin/lelu-eng mesh export_gate --project h1-58-vest --in -

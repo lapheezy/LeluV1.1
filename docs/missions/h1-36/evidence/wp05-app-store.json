@@ -1,0 +1,978 @@
+[
+  {
+    "name": "Slime Vest",
+    "id": "08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+    "items": [
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Gel thickness: 6 → 4 mm",
+        "at": 1796928271784,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796928271782,
+          "provider": "OpenRouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "latencyMs": 14993,
+          "action": "revise",
+          "quantityId": "f-vest-gel",
+          "targetValue": 4,
+          "interpretedBy": "model",
+          "specHash": "39f8d032",
+          "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-vest-gel\",\"targetValue\":4,\"summary\":\"Reduce gel thickness from 6 mm to 4 mm\"}"
+        },
+        "text": "Gel thickness 6 → 4 mm.\n\nmore gel is more mass and more cushioning.\n\nThe vest is now 1403.6 g with 52.7 % open area and 20.6 h of light.\n\nNo check fails on v5.\n"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Gel thickness: 6 → 4 mm",
+        "at": 1796928271712,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "fc8843dc",
+          "to": "39f8d032",
+          "interpretedBy": "model"
+        },
+        "text": "Request: “Reduce the gel thickness to 4 mm.”\n\nInterpretation (model): Reduce gel thickness from 6 mm to 4 mm\n\nSpecification: v4 fc8843dc → v5 39f8d032\n\nChecks: "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Layer breakdown · v5",
+        "at": 1796928271621,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v5",
+          "view": "alternate",
+          "viewLabel": "Layer breakdown",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "exploded",
+          "kind": "flat",
+          "hash": "24a66dfb",
+          "revision": "f-vest-gel",
+          "request": "Reduce the gel thickness to 4 mm.",
+          "interpretedBy": "model"
+        },
+        "text": "Four layers: gel web, ribbon, nodes, dock and cell. Version 5 (39f8d032). Gel mass 937.8 g · Harness and conductor mass 188.8 g · Node mass 253 g · Total mass 1"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Side elevation · v5",
+        "at": 1796928271513,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v5",
+          "view": "side",
+          "viewLabel": "Side elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "side",
+          "kind": "flat",
+          "hash": "bccdd67a",
+          "revision": "f-vest-gel",
+          "request": "Reduce the gel thickness to 4 mm.",
+          "interpretedBy": "model"
+        },
+        "text": "Shows the gel thickness, the two closures and the flow channels in section. Version 5 (39f8d032). Open area 52.7 % · Gel mass 937.8 g"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU Slime Vest v5",
+        "at": 1796928271421,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 5,
+          "hash": "39f8d032",
+          "interpretedBy": "model"
+        },
+        "text": "{\"id\":\"slime-vest\",\"version\":5,\"title\":\"LÉLU Slime Vest\",\"reference\":\"Translucent green gel vest built as a web of strands around flowing openings, biofeedback "
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Reduce the gel thickness to 4 mm.",
+        "at": 1796928256296,
+        "meta": {
+          "role": "user",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796928256295
+        },
+        "text": "Reduce the gel thickness to 4 mm."
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Gel thickness: 5 → 6 mm",
+        "at": 1796927876383,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796927876381,
+          "provider": "offline",
+          "model": "offline",
+          "latencyMs": 21132,
+          "action": "revise",
+          "quantityId": "f-vest-gel",
+          "targetValue": 6,
+          "interpretedBy": "reading",
+          "specHash": "fc8843dc",
+          "inferenceText": "I couldn't get an answer in time — the model provider took too long to reply and the other providers are unavailable right now. Nothing was lost; ask me again."
+        },
+        "text": "Gel thickness 5 → 6 mm.\n\nmore gel is more mass and more cushioning.\n\nThe vest is now 1872.5 g with 52.7 % open area and 20.6 h of light.\n\nThe new version fails "
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Gel thickness: 5 → 6 mm",
+        "at": 1796927876305,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "e0bf61bd",
+          "to": "fc8843dc",
+          "interpretedBy": "reading"
+        },
+        "text": "Request: “Reduce the gel thickness to 4 mm so the extra nodes do not break the mass budget.”\n\nInterpretation (reading): move gel thickness\n\nSpecification: v3 e0"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Layer breakdown · v4",
+        "at": 1796927876227,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v4",
+          "view": "alternate",
+          "viewLabel": "Layer breakdown",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "exploded",
+          "kind": "flat",
+          "hash": "91141596",
+          "revision": "f-vest-gel",
+          "request": "Reduce the gel thickness to 4 mm so the extra nodes do not break the mass budget.",
+          "interpretedBy": "reading"
+        },
+        "text": "Four layers: gel web, ribbon, nodes, dock and cell. Version 4 (fc8843dc). Gel mass 1406.7 g · Harness and conductor mass 188.8 g · Node mass 253 g · Total mass "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Side elevation · v4",
+        "at": 1796927876152,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v4",
+          "view": "side",
+          "viewLabel": "Side elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "side",
+          "kind": "flat",
+          "hash": "b8f5864c",
+          "revision": "f-vest-gel",
+          "request": "Reduce the gel thickness to 4 mm so the extra nodes do not break the mass budget.",
+          "interpretedBy": "reading"
+        },
+        "text": "Shows the gel thickness, the two closures and the flow channels in section. Version 4 (fc8843dc). Open area 52.7 % · Gel mass 1406.7 g"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU Slime Vest v4",
+        "at": 1796927876055,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 4,
+          "hash": "fc8843dc",
+          "interpretedBy": "reading"
+        },
+        "text": "{\"id\":\"slime-vest\",\"version\":4,\"title\":\"LÉLU Slime Vest\",\"reference\":\"Translucent green gel vest built as a web of strands around flowing openings, biofeedback "
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Reduce the gel thickness to 4 mm so the extra nodes do not b",
+        "at": 1796927824654,
+        "meta": {
+          "role": "user",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796927824653
+        },
+        "text": "Reduce the gel thickness to 4 mm so the extra nodes do not break the mass budget."
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Node count: 9 → 13 nodes",
+        "at": 1796927813610,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796927813609,
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 11666,
+          "action": "revise",
+          "quantityId": "f-vest-nodes",
+          "targetValue": 13,
+          "interpretedBy": "model",
+          "specHash": "e0bf61bd",
+          "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-vest-nodes\",\"targetValue\":13,\"summary\":\"Increase node count from 9 to 13 to add four biofeedback nodes\"}"
+        },
+        "text": "Node count 9 → 13 nodes.\n\nmore sensing sites and more gel to carry them.\n\nThe vest is now 1638.1 g with 52.7 % open area and 20.6 h of light.\n\nThe new version f"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Node count: 9 → 13 nodes",
+        "at": 1796927813511,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "977db28c",
+          "to": "e0bf61bd",
+          "interpretedBy": "model"
+        },
+        "text": "Request: “Add four more biofeedback nodes.”\n\nInterpretation (model): Increase node count from 9 to 13 to add four biofeedback nodes\n\nSpecification: v2 977db28c "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Layer breakdown · v3",
+        "at": 1796927813425,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v3",
+          "view": "alternate",
+          "viewLabel": "Layer breakdown",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "exploded",
+          "kind": "flat",
+          "hash": "ee427c0f",
+          "revision": "f-vest-nodes",
+          "request": "Add four more biofeedback nodes.",
+          "interpretedBy": "model"
+        },
+        "text": "Four layers: gel web, ribbon, nodes, dock and cell. Version 3 (e0bf61bd). Gel mass 1172.3 g · Harness and conductor mass 188.8 g · Node mass 253 g · Total mass "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Front elevation · v3",
+        "at": 1796927813339,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v3",
+          "view": "front",
+          "viewLabel": "Front elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "front",
+          "kind": "flat",
+          "hash": "66065ab9",
+          "revision": "f-vest-nodes",
+          "request": "Add four more biofeedback nodes.",
+          "interpretedBy": "model"
+        },
+        "text": "Shows the web, the node ring, the core dock and the closures; the gel is drawn translucent, not simulated. Version 3 (e0bf61bd). Vest surface area 4719.7 cm² · "
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU Slime Vest v3",
+        "at": 1796927813275,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 3,
+          "hash": "e0bf61bd",
+          "interpretedBy": "model"
+        },
+        "text": "{\"id\":\"slime-vest\",\"version\":3,\"title\":\"LÉLU Slime Vest\",\"reference\":\"Translucent green gel vest built as a web of strands around flowing openings, biofeedback "
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Add four more biofeedback nodes.",
+        "at": 1796927801444,
+        "meta": {
+          "role": "user",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796927801443
+        },
+        "text": "Add four more biofeedback nodes."
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Vest drop: 520 → 560 mm",
+        "at": 1796927784878,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796927784877,
+          "provider": "offline",
+          "model": "offline",
+          "latencyMs": 15751,
+          "action": "revise",
+          "quantityId": "f-vest-length",
+          "targetValue": 560,
+          "interpretedBy": "reading",
+          "specHash": "977db28c",
+          "inferenceText": "I couldn't get an answer in time — the model provider took too long to reply and the other providers are unavailable right now. Nothing was lost; ask me again."
+        },
+        "text": "Vest drop 520 → 560 mm.\n\nthe hem sits lower and the gel area grows.\n\nThe vest is now 1578.1 g with 52.7 % open area and 21.2 h of light.\n\nThe new version fails "
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Vest drop: 520 → 560 mm",
+        "at": 1796927784804,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "1805ba80",
+          "to": "977db28c",
+          "interpretedBy": "reading"
+        },
+        "text": "Request: “Make the vest drop longer, to 560 mm.”\n\nInterpretation (reading): move vest drop\n\nSpecification: v1 1805ba80 → v2 977db28c\n\nChecks: fail The vest stay"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Rear elevation · v2",
+        "at": 1796927784715,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v2",
+          "view": "back",
+          "viewLabel": "Rear elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "back",
+          "kind": "flat",
+          "hash": "126f5d56",
+          "revision": "f-vest-length",
+          "request": "Make the vest drop longer, to 560 mm.",
+          "interpretedBy": "reading"
+        },
+        "text": "Shows the ribbon spine and the lumbar cell pocket. Version 2 (977db28c). Vest surface area 4719.7 cm² · Cell capacity 1200 mAh"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Front elevation · v2",
+        "at": 1796927784641,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v2",
+          "view": "front",
+          "viewLabel": "Front elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "front",
+          "kind": "flat",
+          "hash": "aef97f06",
+          "revision": "f-vest-length",
+          "request": "Make the vest drop longer, to 560 mm.",
+          "interpretedBy": "reading"
+        },
+        "text": "Shows the web, the node ring, the core dock and the closures; the gel is drawn translucent, not simulated. Version 2 (977db28c). Vest surface area 4719.7 cm² · "
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU Slime Vest v2",
+        "at": 1796927784539,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 2,
+          "hash": "977db28c",
+          "interpretedBy": "reading"
+        },
+        "text": "{\"id\":\"slime-vest\",\"version\":2,\"title\":\"LÉLU Slime Vest\",\"reference\":\"Translucent green gel vest built as a web of strands around flowing openings, biofeedback "
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Make the vest drop longer, to 560 mm.",
+        "at": 1796927744501,
+        "meta": {
+          "role": "user",
+          "conversation": "design:08509bf8-943a-47e7-8fcc-bf28a31e4f4b",
+          "at": 1796927744500
+        },
+        "text": "Make the vest drop longer, to 560 mm."
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · State presentations · v1",
+        "at": 1796926911882,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v1",
+          "view": "alternate",
+          "viewLabel": "State presentations",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "states",
+          "kind": "flat",
+          "hash": "cb84a3e7",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Proposed LED presentations; a colour is a design proposal, not a measured emotional state. Version 1 (1805ba80). State presentations 6 states"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Layer breakdown · v1",
+        "at": 1796926911829,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v1",
+          "view": "alternate",
+          "viewLabel": "Layer breakdown",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "exploded",
+          "kind": "flat",
+          "hash": "342d8e6b",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Four layers: gel web, ribbon, nodes, dock and cell. Version 1 (1805ba80). Gel mass 1088.5 g · Harness and conductor mass 175.3 g · Node mass 193 g · Total mass "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Core node dock · v1",
+        "at": 1796926911761,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v1",
+          "view": "detail",
+          "viewLabel": "Core node dock",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "core",
+          "kind": "flat",
+          "hash": "7578b436",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Dock, gasket ring and six pogo contacts; the exploded core is not shown. Version 1 (1805ba80). Core node diameter 72 mm · Node mass 193 g"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Side elevation · v1",
+        "at": 1796926911700,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v1",
+          "view": "side",
+          "viewLabel": "Side elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "side",
+          "kind": "flat",
+          "hash": "ec50870b",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Shows the gel thickness, the two closures and the flow channels in section. Version 1 (1805ba80). Open area 52.7 % · Gel mass 1088.5 g"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Rear elevation · v1",
+        "at": 1796926911657,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v1",
+          "view": "back",
+          "viewLabel": "Rear elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "back",
+          "kind": "flat",
+          "hash": "a424f8a8",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Shows the ribbon spine and the lumbar cell pocket. Version 1 (1805ba80). Vest surface area 4382.6 cm² · Cell capacity 1200 mAh"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU Slime Vest · Front elevation · v1",
+        "at": 1796926911606,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-slime-vest-v1",
+          "view": "front",
+          "viewLabel": "Front elevation",
+          "variant": "slime",
+          "variantLabel": "Slime gel",
+          "configuration": "front",
+          "kind": "flat",
+          "hash": "0a9e6a8c",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Shows the web, the node ring, the core dock and the closures; the gel is drawn translucent, not simulated. Version 1 (1805ba80). Vest surface area 4382.6 cm² · "
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU Slime Vest v1",
+        "at": 1796926911546,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 1,
+          "hash": "1805ba80",
+          "interpretedBy": "reference"
+        },
+        "text": "{\"id\":\"slime-vest\",\"version\":1,\"title\":\"LÉLU Slime Vest\",\"reference\":\"Translucent green gel vest built as a web of strands around flowing openings, biofeedback "
+      }
+    ]
+  },
+  {
+    "name": "EEG Pendant",
+    "id": "113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+    "items": [
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Chain length: 550 → 400 mm",
+        "at": 1796927441201,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927441200,
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 16534,
+          "action": "revise",
+          "quantityId": "f-pendant-chain",
+          "targetValue": 400,
+          "interpretedBy": "model",
+          "specHash": "195d8e1f",
+          "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-chain\",\"targetValue\":400,\"summary\":\"Reduce chain length from 550 mm to 400 mm\"}"
+        },
+        "text": "Chain length 550 → 400 mm.\n\nthe drop changes where the piece sits.\n\nThe specification is now 195d8e1f: 24.8 g total, 10 h runtime.\n\nNo check fails on v5.\n\nI dre"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Chain length: 550 → 400 mm",
+        "at": 1796927441138,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "55fb16e9",
+          "to": "195d8e1f",
+          "interpretedBy": "model"
+        },
+        "text": "Request: “Shorten the chain to 400 mm.”\n\nInterpretation (model): Reduce chain length from 550 mm to 400 mm\n\nSpecification: v4 55fb16e9 → v5 195d8e1f\n\nChecks: al"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Front elevation · v5",
+        "at": 1796927441067,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v5",
+          "view": "front",
+          "viewLabel": "Front elevation",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "front",
+          "kind": "flat",
+          "hash": "78251f29",
+          "revision": "f-pendant-chain",
+          "request": "Shorten the chain to 400 mm.",
+          "interpretedBy": "model"
+        },
+        "text": "Shows the shell silhouette, the display well and the mark. It does not show the finish as a photograph would. Version 5 (195d8e1f). Teardrop envelope 34 mm · Di"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU EEG Sensor Pendant v5",
+        "at": 1796927441020,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 5,
+          "hash": "195d8e1f",
+          "interpretedBy": "model"
+        },
+        "text": "{\"id\":\"eeg-pendant\",\"version\":5,\"title\":\"LÉLU EEG Sensor Pendant\",\"reference\":\"Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark,"
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Shorten the chain to 400 mm.",
+        "at": 1796927405522,
+        "meta": {
+          "role": "user",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927405521
+        },
+        "text": "Shorten the chain to 400 mm."
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Sensor pitch: 7.5 → 5 mm",
+        "at": 1796927306683,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927306683,
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 16059,
+          "action": "revise",
+          "quantityId": "f-pendant-spacing",
+          "targetValue": 5,
+          "interpretedBy": "model",
+          "specHash": "55fb16e9",
+          "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-spacing\",\"targetValue\":5,\"summary\":\"Reduce sensor pitch to 5 mm to fit the inner face\"}"
+        },
+        "text": "Sensor pitch 7.5 → 5 mm.\n\nthe field spreads or closes.\n\nThe specification is now 55fb16e9: 26.3 g total, 10 h runtime.\n\nThe new version fails 1 check(s): The pe"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Sensor pitch: 7.5 → 5 mm",
+        "at": 1796927306560,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "85ece51e",
+          "to": "55fb16e9",
+          "interpretedBy": "model"
+        },
+        "text": "Request: “Reduce the sensor pitch to 5 mm so the field fits the inner face.”\n\nInterpretation (model): Reduce sensor pitch to 5 mm to fit the inner face\n\nSpecifi"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Rear elevation · v4",
+        "at": 1796927306422,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v4",
+          "view": "back",
+          "viewLabel": "Rear elevation",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "back",
+          "kind": "flat",
+          "hash": "65a774a6",
+          "revision": "f-pendant-spacing",
+          "request": "Reduce the sensor pitch to 5 mm so the field fits the inner face.",
+          "interpretedBy": "model"
+        },
+        "text": "Shows the dry-pad field, the pogo contacts and the gasket land. Version 4 (55fb16e9). Sensor field across 18 mm · Skin contact area 0.28 cm² · Enclosure wall 1."
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU EEG Sensor Pendant v4",
+        "at": 1796927306360,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 4,
+          "hash": "55fb16e9",
+          "interpretedBy": "model"
+        },
+        "text": "{\"id\":\"eeg-pendant\",\"version\":4,\"title\":\"LÉLU EEG Sensor Pendant\",\"reference\":\"Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark,"
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Reduce the sensor pitch to 5 mm so the field fits the inner ",
+        "at": 1796927290148,
+        "meta": {
+          "role": "user",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927290147
+        },
+        "text": "Reduce the sensor pitch to 5 mm so the field fits the inner face."
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Shell depth: 9.2 → 14 mm",
+        "at": 1796927270386,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927270382,
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 9731,
+          "action": "revise",
+          "quantityId": "f-pendant-depth",
+          "targetValue": 14,
+          "interpretedBy": "model",
+          "specHash": "85ece51e",
+          "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-depth\",\"targetValue\":14,\"summary\":\"Increase shell depth from 9.2 mm to 14 mm\"}"
+        },
+        "text": "Shell depth 9.2 → 14 mm.\n\nthe cavity gains room for the display stack, the board and the cell.\n\nThe specification is now 85ece51e: 26.3 g total, 10 h runtime.\n\n"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Shell depth: 9.2 → 14 mm",
+        "at": 1796927270314,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "2e9b310a",
+          "to": "85ece51e",
+          "interpretedBy": "model"
+        },
+        "text": "Request: “Open the shell depth to 14 mm.”\n\nInterpretation (model): Increase shell depth from 9.2 mm to 14 mm\n\nSpecification: v2 2e9b310a → v3 85ece51e\n\nChecks: "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Exploded assembly · v3",
+        "at": 1796927270260,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v3",
+          "view": "alternate",
+          "viewLabel": "Exploded assembly",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "exploded",
+          "kind": "flat",
+          "hash": "6632b819",
+          "revision": "f-pendant-depth",
+          "request": "Open the shell depth to 14 mm.",
+          "interpretedBy": "model"
+        },
+        "text": "Six layers in assembly order; every gap is a clearance, not a measurement. Version 3 (85ece51e). Cavity volume 5.32 cm³ · Packed electronics volume 4.06 cm³ · C"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Side section · v3",
+        "at": 1796927270160,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v3",
+          "view": "side",
+          "viewLabel": "Side section",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "side",
+          "kind": "flat",
+          "hash": "60b4cd88",
+          "revision": "f-pendant-depth",
+          "request": "Open the shell depth to 14 mm.",
+          "interpretedBy": "model"
+        },
+        "text": "Shows the stack through the depth: glass, board, cell, back plate and the pads standing proud. Version 3 (85ece51e). Copper shell area 1558.3 mm² · Cavity volum"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU EEG Sensor Pendant v3",
+        "at": 1796927270074,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 3,
+          "hash": "85ece51e",
+          "interpretedBy": "model"
+        },
+        "text": "{\"id\":\"eeg-pendant\",\"version\":3,\"title\":\"LÉLU EEG Sensor Pendant\",\"reference\":\"Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark,"
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Open the shell depth to 14 mm.",
+        "at": 1796927241353,
+        "meta": {
+          "role": "user",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927241352
+        },
+        "text": "Open the shell depth to 14 mm."
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · LÉLU · Teardrop width: 22 → 28 mm",
+        "at": 1796927203713,
+        "meta": {
+          "role": "lelu",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927203712,
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "latencyMs": 19843,
+          "action": "revise",
+          "quantityId": "f-pendant-width",
+          "targetValue": 28,
+          "interpretedBy": "model",
+          "specHash": "2e9b310a",
+          "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-width\",\"targetValue\":28,\"summary\":\"Increase teardrop width to 28 mm\"}"
+        },
+        "text": "Teardrop width 22 → 28 mm.\n\nthe shell widens, so the bezel and the sensor field re-fit.\n\nThe specification is now 2e9b310a: 24.5 g total, 10 h runtime.\n\nThe new"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship decision · Teardrop width: 22 → 28 mm",
+        "at": 1796927203645,
+        "meta": {
+          "source": "flagship-decision",
+          "from": "9844569c",
+          "to": "2e9b310a",
+          "interpretedBy": "model"
+        },
+        "text": "Request: “Widen the shell to 28 mm.”\n\nInterpretation (model): Increase teardrop width to 28 mm\n\nSpecification: v1 9844569c → v2 2e9b310a\n\nChecks: fail The senso"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Rear elevation · v2",
+        "at": 1796927203585,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v2",
+          "view": "back",
+          "viewLabel": "Rear elevation",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "back",
+          "kind": "flat",
+          "hash": "cae29a21",
+          "revision": "f-pendant-width",
+          "request": "Widen the shell to 28 mm.",
+          "interpretedBy": "model"
+        },
+        "text": "Shows the dry-pad field, the pogo contacts and the gasket land. Version 2 (2e9b310a). Sensor field across 25.5 mm · Skin contact area 0.28 cm² · Enclosure wall "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Front elevation · v2",
+        "at": 1796927203534,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v2",
+          "view": "front",
+          "viewLabel": "Front elevation",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "front",
+          "kind": "flat",
+          "hash": "4f0b5428",
+          "revision": "f-pendant-width",
+          "request": "Widen the shell to 28 mm.",
+          "interpretedBy": "model"
+        },
+        "text": "Shows the shell silhouette, the display well and the mark. It does not show the finish as a photograph would. Version 2 (2e9b310a). Teardrop envelope 34 mm · Di"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU EEG Sensor Pendant v2",
+        "at": 1796927203430,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 2,
+          "hash": "2e9b310a",
+          "interpretedBy": "model"
+        },
+        "text": "{\"id\":\"eeg-pendant\",\"version\":2,\"title\":\"LÉLU EEG Sensor Pendant\",\"reference\":\"Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark,"
+      },
+      {
+        "kind": "conversation",
+        "title": "Design chat · you · Widen the shell to 28 mm.",
+        "at": 1796927161153,
+        "meta": {
+          "role": "user",
+          "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+          "at": 1796927161152
+        },
+        "text": "Widen the shell to 28 mm."
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · EEG contact macro · v1",
+        "at": 1796926877144,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v1",
+          "view": "detail",
+          "viewLabel": "EEG contact macro",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "macro",
+          "kind": "flat",
+          "hash": "223a22bb",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "One pad at 6:1: spring travel, gold contact and the skin patch it reads. Version 1 (9844569c). Skin contact area 0.28 cm² · Sensor field across 25.5 mm · Enclos"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Exploded assembly · v1",
+        "at": 1796926877082,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v1",
+          "view": "alternate",
+          "viewLabel": "Exploded assembly",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "exploded",
+          "kind": "flat",
+          "hash": "a2955231",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Six layers in assembly order; every gap is a clearance, not a measurement. Version 1 (9844569c). Cavity volume 2.42 cm³ · Packed electronics volume 3.52 cm³ · C"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Side section · v1",
+        "at": 1796926877024,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v1",
+          "view": "side",
+          "viewLabel": "Side section",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "side",
+          "kind": "flat",
+          "hash": "87fbb2a1",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Shows the stack through the depth: glass, board, cell, back plate and the pads standing proud. Version 1 (9844569c). Copper shell area 1124.9 mm² · Cavity volum"
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Rear elevation · v1",
+        "at": 1796926876966,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v1",
+          "view": "back",
+          "viewLabel": "Rear elevation",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "back",
+          "kind": "flat",
+          "hash": "122f5742",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Shows the dry-pad field, the pogo contacts and the gasket land. Version 1 (9844569c). Sensor field across 25.5 mm · Skin contact area 0.28 cm² · Enclosure wall "
+      },
+      {
+        "kind": "render",
+        "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Front elevation · v1",
+        "at": 1796926876911,
+        "meta": {
+          "source": "design-render",
+          "passKey": "flagship-eeg-pendant-v1",
+          "view": "front",
+          "viewLabel": "Front elevation",
+          "variant": "copper",
+          "variantLabel": "Copper",
+          "configuration": "front",
+          "kind": "flat",
+          "hash": "4900ed2d",
+          "revision": "reference",
+          "request": "reference",
+          "interpretedBy": "reference"
+        },
+        "text": "Shows the shell silhouette, the display well and the mark. It does not show the finish as a photograph would. Version 1 (9844569c). Teardrop envelope 34 mm · Di"
+      },
+      {
+        "kind": "note",
+        "title": "Flagship spec · LÉLU EEG Sensor Pendant v1",
+        "at": 1796926876864,
+        "meta": {
+          "source": "flagship-spec",
+          "version": 1,
+          "hash": "9844569c",
+          "interpretedBy": "reference"
+        },
+        "text": "{\"id\":\"eeg-pendant\",\"version\":1,\"title\":\"LÉLU EEG Sensor Pendant\",\"reference\":\"Copper teardrop pendant with a dark glossy display, a blue illuminated LÉLU mark,"
+      }
+    ]
+  }
+]

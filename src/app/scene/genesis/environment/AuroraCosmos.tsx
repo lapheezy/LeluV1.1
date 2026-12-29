@@ -17,7 +17,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useGenesisScene } from "../useGenesisScene";
 import { sampleCosmosAtmosphere } from "../cosmos/CosmosAtmosphere";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { phoneBudgetActive } from "../phoneBudget";
 import {
   AdditiveBlending,
   BufferGeometry,
@@ -117,13 +118,15 @@ function createRibbonGeometry(seed: RibbonSeed): BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
+  const rows = phoneBudgetActive() ? 6 : RIBBON_ROWS;
+  const segments = phoneBudgetActive() ? 18 : RIBBON_SEGMENTS;
 
-  for (let row = 0; row <= RIBBON_ROWS; row += 1) {
-    const v = row / RIBBON_ROWS;
+  for (let row = 0; row <= rows; row += 1) {
+    const v = row / rows;
     const y = (v - 0.5) * seed.height;
 
-    for (let segment = 0; segment <= RIBBON_SEGMENTS; segment += 1) {
-      const u = segment / RIBBON_SEGMENTS;
+    for (let segment = 0; segment <= segments; segment += 1) {
+      const u = segment / segments;
       const x = (u - 0.5) * seed.width;
       const z = seed.z + Math.sin(u * Math.PI * 2.0 + seed.phase) * 0.4;
       positions.push(x, y, z);
@@ -131,9 +134,9 @@ function createRibbonGeometry(seed: RibbonSeed): BufferGeometry {
     }
   }
 
-  const columns = RIBBON_SEGMENTS + 1;
-  for (let row = 0; row < RIBBON_ROWS; row += 1) {
-    for (let segment = 0; segment < RIBBON_SEGMENTS; segment += 1) {
+  const columns = segments + 1;
+  for (let row = 0; row < rows; row += 1) {
+    for (let segment = 0; segment < segments; segment += 1) {
       const a = row * columns + segment;
       const b = a + 1;
       const c = a + columns;
@@ -209,6 +212,16 @@ export default function AuroraCosmos() {
       return createRibbon(seed);
     });
   }, []);
+
+  useEffect(
+    () => () => {
+      ribbons.forEach(({ geometry, material }) => {
+        geometry.dispose();
+        material.dispose();
+      });
+    },
+    [ribbons],
+  );
 
   useFrame(({ clock }, delta) => {
     if (!root.current) {

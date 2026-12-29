@@ -21,7 +21,7 @@
  */
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -229,6 +229,37 @@ test("a look's own hairstyle and bag come with it; another look's own pieces go"
     // swapping a piece alone does not touch the look's other pieces
     forge.dressOutfit("hero", { wear: { hair: "curls" } });
     assert.deepEqual(worn(), [["bag", "lotus"], ["hair", "curls"]]);
+  } finally {
+    cleanup();
+  }
+});
+
+/**
+ * H1.33: what she is wearing is live state, not the approved manifest.
+ *
+ * The tracked `character.json` records which looks were approved. Dressing
+ * writes the current look to `manifests/live-state.json` and overlays it on
+ * read, so a run of the app cannot dirty the repository or hand a test a
+ * value it did not expect.
+ */
+test("dressing writes live state and leaves the tracked manifest byte-identical", () => {
+  const { store, forge, look, cleanup } = setup();
+  try {
+    forge.addWardrobeItem("hero", { id: "hooded", category: "look", jobId: look.id });
+    const manifestFile = path.join(store.characterDir("hero"), "manifests", "character.json");
+    const before = readFileSync(manifestFile);
+    assert.equal(store.manifest("hero").currentLook ?? null, null);
+
+    forge.dressOutfit("hero", { look: "hooded" });
+
+    assert.equal(store.manifest("hero").currentLook, "hooded", "the live look is what reads see");
+    assert.deepEqual(readFileSync(manifestFile), before, "the tracked manifest did not change");
+    const live = JSON.parse(readFileSync(path.join(store.characterDir("hero"), "manifests", "live-state.json"), "utf8")) as { currentLook: string | null };
+    assert.equal(live.currentLook, "hooded");
+
+    forge.dressOutfit("hero", { look: null });
+    assert.equal(store.manifest("hero").currentLook ?? null, null, "undressing is live state too");
+    assert.deepEqual(readFileSync(manifestFile), before);
   } finally {
     cleanup();
   }

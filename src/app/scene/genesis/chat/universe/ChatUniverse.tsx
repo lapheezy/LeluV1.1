@@ -30,21 +30,25 @@
  * Organisation is the user's: no categories, nothing moved. Artwork is a
  * picture chosen from the chat's own words, never a folder.
  */
+import VoiceEngine from "../../../../../core/voice/VoiceEngine";
 import { useDraft, usePresence } from "../../presence/usePresence";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as Icons from "lucide-react";
 import { CHAT_WINDOW_Z, chatWindowId, conversationIdOf, useGenesis } from "../../GenesisCore";
-import { setUniverseOpen, useUniverseOpen } from "./universeOpen";
-import { processImageFile, processVideoFile, type ProcessedMedia } from "../../../../../core/media/mediaProcessor";
+import { setUniverseOpen, useUniverseOpen, subscribeUniverseOpen, universeOriginalBackdrop } from "./universeOpen";
+import { experience, subscribeExperience } from "../../../../../core/experience/ExperienceMode";
+import { type ProcessedMedia } from "../../../../../core/media/mediaProcessor";
+import { prepareAttachments } from "./attachments";
 import ScreenShare from "../../../../../core/perception/ScreenShare";
 import { explainScreenShareFailure, screenShareSupport } from "../../../../../core/perception/screenCapability";
-import VoiceToggle from "./VoiceToggle";
 import RadialMenu, { type RadialItem } from "../../../../ui/radial/RadialMenu";
-import VoiceEngine from "../../../../../core/voice/VoiceEngine";
+import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";
+import { CircularControl } from "../../../../../core/interaction";
+import { buildDialMenu } from "../../home/dialMenu";
+import { useVoice } from "../../../../../core/voice/useVoice";
 import MultiChatStore, { type ChatConversation } from "../../../../../core/multichat/MultiChatStore";
-import { goHome } from "../../home/homeActions";
 import HomeStore from "../../home/homeStore";
-import { useHomeStore } from "../../home/useHomeLive";
+import { useHomeStore } from "../../home/useHomeStore";
 import { getSceneRenderBudget } from "../../SceneRenderBudget";
 import {
   artFor,
@@ -63,13 +67,8 @@ import { openEvolutionTrail } from "./evolutionTrail";
 import { NeuralEmbedSlot, NeuralToggle } from "../../neural/NeuralEmbedSlot";
 import "./chatUniverse.css";
 
-export const OPEN_UNIVERSE_EVENT = "lelu-open-universe";
-export const UNIVERSE_SEND_EVENT = "lelu-universe-send";
-
-/** Open the Universe; `draft` (optional) is put in its composer for the person to send. */
-export function openChatUniverse(draft?: string): void {
-  window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_EVENT, draft ? { detail: { draft } } : undefined));
-}
+import { OPEN_UNIVERSE_EVENT, dispatchUniverseSend, takeUniverseDraft } from "./universeEvents";
+export { OPEN_UNIVERSE_EVENT, UNIVERSE_SEND_EVENT, dispatchUniverseSend, openChatUniverse } from "./universeEvents";
 
 const ART_BASE = `${import.meta.env?.BASE_URL ?? "/"}universe/`.replace(/\/\/+/g, "/");
 
@@ -85,7 +84,6 @@ interface UniverseFile {
 }
 
 /** The upload cap for a 3D model: past this the bytes are kept on disk only. */
-const MODEL_UPLOAD_LIMIT = 24 * 1024 * 1024;
 
 function useArchived() {
   const store = MultiChatStore.getInstance();
@@ -111,19 +109,6 @@ function Art({ conversation, appearance, className = "lcu-art" }: { conversation
   return <div className={className} style={{ backgroundImage: `url("${src}")` }} />;
 }
 
-const RAIL: Array<{ id: string; label: string; icon: string }> = [
-  { id: "home", label: "Home", icon: "Home" },
-  { id: "chat", label: "Chat ∞", icon: "MessagesSquare" },
-  { id: "browser", label: "Browser", icon: "Globe" },
-  { id: "workspaces", label: "Apps", icon: "LayoutGrid" },
-  { id: "visualstudio", label: "Studio", icon: "Box" },
-  { id: "render", label: "Render", icon: "Play" },
-  { id: "projects", label: "Files", icon: "Folder" },
-  { id: "agents", label: "Agents", icon: "Network" },
-  { id: "memory", label: "Memory", icon: "Layers" },
-  { id: "history", label: "Diary", icon: "BookOpen" },
-  { id: "settings", label: "Settings", icon: "Settings" },
-];
 
 export default function ChatUniverse() {
   const genesis = useGenesis();
@@ -135,7 +120,11 @@ export default function ChatUniverse() {
     return answering ? stored.map((c) => (live.has(c.id) && !c.processing ? { ...c, processing: true } : c)) : stored;
   }, [stored, answering]);
   const home = useHomeStore();
-  const mode = home.cosmosMode;
+  const voice = useVoice();
+  // The OG experience (or "open the original") shows the hub on its own backdrop; the saved choice is untouched.
+  const og = useSyncExternalStore(subscribeExperience, experience, experience) === "og";
+  useSyncExternalStore(subscribeUniverseOpen, universeOriginalBackdrop, universeOriginalBackdrop);
+  const mode = og || universeOriginalBackdrop() ? "workspace" : home.cosmosMode;
   const archived = useArchived();
   // Shared, so the surface resolver knows when the Universe owns a phone screen.
   const open = useUniverseOpen();
@@ -152,9 +141,17 @@ export default function ChatUniverse() {
   // Closed, it follows no draft: typing in a chat window must not redraw all of this.
   const [draft, setDraft] = useDraft(open ? activeConversationId : "");
   const [appearance, setAppearance] = useState<Record<string, ChatAppearance>>(() => loadAppearance());
-  const [hydrated, setHydrated] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const engine = VoiceEngine.getInstance();
+    return engine.onComposerTranscript((text) => {
+      const clean = text.trim();
+      if (!clean) return;
+      setDraft(clean.slice(0, 2000));
+      requestAnimationFrame(() => inputRef.current?.focus());
+    });
+  }, []);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -167,6 +164,12 @@ export default function ChatUniverse() {
       }
     };
     window.addEventListener(OPEN_UNIVERSE_EVENT, show);
+    // Deferred first open: the event fired before this module existed.
+    const pending = takeUniverseDraft();
+    if (pending) {
+      setDraft(pending);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
     return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, show);
   }, []);
 
@@ -198,68 +201,13 @@ export default function ChatUniverse() {
 
   // On a phone an open conversation window fills the screen and has its own
   // composer; the Universe's composer leaves the tree so there is exactly one.
-  // Any window on screen owns the workspace (the Workspace Steward lays them
-  // out over the Universe); each chat window brings its own composer.
-  const sheetOpen = Object.values(modules).some((m) => m.presentation === "inline" || m.presentation === "expanded");
-  const geometryKey = useMemo(
-    () =>
-      Object.entries(modules)
-        .filter(([id]) => conversationIdOf(id) !== null)
-        .map(([id, m]) => `${id}:${m.position?.x ?? ""},${m.position?.y ?? ""},${m.size?.width ?? ""},${m.size?.height ?? ""}`)
-        .join("|"),
-    [modules],
+  // A chat window only. This used to count EVERY module, so opening "Open chat"
+  // from the Projects window (an expanded module) removed the Universe's
+  // composer and no chat window existed to bring another: the Universe opened
+  // with no input at all (measured in H1.34, fixed in H1.35).
+  const sheetOpen = Object.entries(modules).some(
+    ([id, m]) => conversationIdOf(id) !== null && (m.presentation === "inline" || m.presentation === "expanded"),
   );
-
-  /* Reopen the chats the last session left here. Waits for the store to
-     hydrate — an empty conversation list would otherwise read as "the user
-     closed everything" and forget them. */
-  useEffect(() => {
-    if (hydrated) return;
-    if (conversations.length === 0) return;
-    const saved = HomeStore.get().universe;
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    for (const conversationId of saved.open) {
-      if (!conversations.some((c) => c.id === conversationId)) continue;
-      const moduleId = chatWindowId(conversationId);
-      genesis.openModule(moduleId);
-      genesis.setModulePresentation(moduleId, "inline");
-      const rect = saved.geometry[conversationId];
-      if (!rect) continue;
-      genesis.moveModule(moduleId, { x: Math.round(rect.x * width), y: Math.round(rect.y * height) });
-      genesis.resizeModule(moduleId, { width: Math.round(rect.width * width), height: Math.round(rect.height * height) });
-    }
-    setHydrated(true);
-    // Runs once, after hydration; `genesis` changes identity with every state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversations, hydrated]);
-
-  /* Persist the open set (homeStore owns it, so windows survive a reload). */
-  useEffect(() => {
-    if (!hydrated) return;
-    HomeStore.rememberUniverseOpen(openKey ? openKey.split("|") : []);
-  }, [hydrated, openKey]);
-
-  /* Persist geometry NORMALISED to the viewport, so the arrangement survives
-     a reload on a different screen. */
-  useEffect(() => {
-    if (!hydrated) return;
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    for (const [id, mod] of Object.entries(modules)) {
-      const conversationId = conversationIdOf(id);
-      if (!conversationId || !mod.position || !mod.size) continue;
-      HomeStore.rememberUniverseGeometry(conversationId, {
-        x: mod.position.x / width,
-        y: mod.position.y / height,
-        width: mod.size.width / width,
-        height: mod.size.height / height,
-      });
-    }
-    // `modules` is read here; `geometryKey` is what actually changed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, geometryKey]);
-
   /* Workspace mode covers the scene with an opaque room: tell the existing
      render budget, so the canvas stops drawing (frameloop "never") instead
      of painting a cosmos nobody can see. Floating mode leaves it live. */
@@ -322,47 +270,9 @@ export default function ChatUniverse() {
   };
   const onAttach = async (files: FileList | null) => {
     if (!files?.length) return;
-    const nextMedia: ProcessedMedia[] = [];
-    const nextFiles: UniverseFile[] = [];
-    for (const file of [...files].slice(0, 4)) {
-      try {
-        if (file.type.startsWith("image/") || file.type.startsWith("video/")) {
-          nextMedia.push(file.type.startsWith("video/") ? await processVideoFile(file) : await processImageFile(file));
-          continue;
-        }
-        let preview = "";
-        const textLike =
-          file.size < 512 * 1024 &&
-          (/^text\/|json|javascript|typescript|xml|yaml|markdown|html|css|svg/.test(file.type) ||
-            /\.(txt|md|json|js|ts|tsx|jsx|py|css|html|xml|yml|yaml|csv|log|env|gitignore)$/i.test(file.name));
-        if (textLike) preview = (await file.text()).slice(0, 800);
-        // GLB/GLTF/STL/OBJ: carry the uploaded bytes themselves, so the reply
-        // can open the user's file in three.js without any re-encoding.
-        let dataUrl: string | undefined;
-        if (/\.(glb|gltf|stl|obj)$/i.test(file.name)) {
-          if (file.size > MODEL_UPLOAD_LIMIT) {
-            setAttachNotice(`${file.name} is larger than ${Math.round(MODEL_UPLOAD_LIMIT / 1024 / 1024)} MB — it was attached by name only, so it cannot be previewed.`);
-          } else {
-            dataUrl = await new Promise<string>((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(String(reader.result));
-              reader.onerror = () => reject(reader.error ?? new Error("the file could not be read"));
-              reader.readAsDataURL(file);
-            });
-          }
-        }
-        nextFiles.push({
-          id: crypto.randomUUID(),
-          name: file.name,
-          type: file.type,
-          size: file.size,
-          preview,
-          ...(dataUrl ? { dataUrl } : {}),
-        });
-      } catch (error) {
-        setAttachNotice(`Could not attach ${file.name}: ${error instanceof Error ? error.message : String(error)}`);
-      }
-    }
+    // One shared path for every composer (attachments.ts): the core chat box attaches the same way.
+    const { media: nextMedia, files: nextFiles, notices } = await prepareAttachments(files);
+    if (notices.length) setAttachNotice(notices.join(" "));
     if (nextMedia.length) setAttached((current) => [...current, ...nextMedia].slice(0, 4));
     if (nextFiles.length) setAttachedFiles((current) => [...current, ...nextFiles].slice(0, 4));
   };
@@ -371,11 +281,8 @@ export default function ChatUniverse() {
     const target = focused ?? byId.get(activeConversationId) ?? null;
     if ((!text && attached.length === 0) || !target) return;
     if (target.id !== MultiChatStore.getInstance().getActiveId()) genesis.switchConversation(target.id);
-    window.dispatchEvent(
-      new CustomEvent(UNIVERSE_SEND_EVENT, {
-        detail: { text, conversationId: target.id, media: attached, files: attachedFiles },
-      }),
-    );
+    // Nothing is cleared unless the engine took the words (H1.23).
+    if (!dispatchUniverseSend({ text, conversationId: target.id, media: attached, files: attachedFiles })) return;
     setAttached([]);
     setAttachedFiles([]);
     setDraft("");
@@ -393,13 +300,6 @@ export default function ChatUniverse() {
     reader.onload = () => typeof reader.result === "string" && setImage(focused.id, reader.result);
     reader.readAsDataURL(file);
   };
-  const railGo = (id: string) => {
-    setRailOpen(false);
-    if (id === "chat") return;
-    setOpen(false);
-    if (id === "home") goHome(genesis);
-    else genesis.openPanel(id as never);
-  };
   const spin = (dir: 1 | -1) => {
     if (recent.length === 0) return;
     const i = Math.max(0, recent.findIndex((p) => p.id === (focusedId ?? activeConversationId)));
@@ -408,8 +308,25 @@ export default function ChatUniverse() {
     carouselRef.current?.querySelector(`[data-id="${next.id}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   };
   const toggleMode = () => HomeStore.setCosmosMode(mode === "floating" ? "workspace" : "floating");
-
   const target = focused ?? byId.get(activeConversationId) ?? null;
+
+  /*
+   * THE ONE DIAL, in the Universe too.
+   *
+   * The rail used to keep its own eleven destinations and three rings of its
+   * own (`RAIL`, `railMenu`) — a second hierarchy that could name places the
+   * dial did not have. It now opens the dial built by home/dialMenu from the
+   * one registry, so the Universe, the bar and a phone conversation all offer
+   * exactly the same places, opened exactly the same way.
+   */
+  const railMenu = buildDialMenu({
+    genesis,
+    home,
+    voice,
+    onHoldVoice: () => voice.toggle(),
+    clearSheet: () => setRailOpen(false),
+  });
+
   const card = (p: ChatPreview) => {
     const c = byId.get(p.id);
     if (!c) return null;
@@ -446,7 +363,7 @@ export default function ChatUniverse() {
           active: sharing,
         }]
       : []),
-    { id: "voice", label: "Talk to LÉLU", icon: <Icons.Mic size={20} />, onSelect: () => void VoiceEngine.getInstance().toggle() },
+    { id: "voice", label: "Talk to LÉLU", icon: <Icons.Mic size={20} />, onSelect: () => void voice.engine.toggle() },
     { id: "new", label: "New chat", icon: <Icons.MessageSquarePlus size={20} />, onSelect: newChat },
   ];
 
@@ -460,13 +377,16 @@ export default function ChatUniverse() {
           <span className="lcu-orb" data-state={presence.state} />
           <span><strong>LÉLU</strong><small>Cosmos Workspace</small></span>
         </div>
-        <nav>
-          {RAIL.map((r) => (
-            <button key={r.id} type="button" data-on={r.id === "chat"} onClick={() => railGo(r.id)}>
-              <Ico name={r.icon} size={18} /> <span>{r.label}</span>
-            </button>
-          ))}
-        </nav>
+        <div className="lcu-rail-nav">
+          <CircularControl
+            label="Environments — touch for every place in LÉLU"
+            icon={<Ico name="Compass" size={21} />}
+            menu={railMenu}
+            size={46}
+            testId="chat-universe-navigation"
+          />
+          <span className="lcu-rail-label">Environments</span>
+        </div>
         <div className="lcu-rail-ws">
           <small>Open windows</small>
           {openIds.length === 0 ? <span className="lcu-rail-none">None open</span> : null}
@@ -682,7 +602,7 @@ export default function ChatUniverse() {
                 {sharing ? <Icons.ScreenShareOff size={17} /> : <Icons.ScreenShare size={17} />}
               </button>
             ) : null}
-            <VoiceToggle conversationId={(focused ?? byId.get(activeConversationId) ?? null)?.id ?? null} />
+            <VoiceMicButton context="chat-universe" />
             <button type="button" className="lcu-send" onClick={send} disabled={!target || (!draft.trim() && attached.length === 0 && attachedFiles.length === 0)} aria-label={`Send to ${target?.title ?? "chat"}`}><Icons.ArrowRight size={19} /></button>
           </div>
         </div>

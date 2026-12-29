@@ -1,0 +1,10 @@
+Task B (one test, no source change).
+
+The continuation rule is: one continuation per real turn. A repeat restore of the same turn must add nothing, but a NEW user turn must be allowed to be continued again, with a new message id.
+
+In tests/continuation-idempotence-h1-21g.test.ts, add one test in the same style and with the same imports as the tests already there. It must:
+1. create a fresh conversation and add one continuation with the stubbed provider,
+2. add a second user message to that conversation,
+3. call continueAfterRestore again and assert that it is ok, that alreadyPresent is false, that a second continuation message now exists, and that the two continuation ids are different.
+
+Use only the imports and helpers that already exist in that file. Do not invent a module path, a package, or a helper.

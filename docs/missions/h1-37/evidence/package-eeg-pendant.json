@@ -1,0 +1,1750 @@
+{
+  "project": "eeg-pendant",
+  "spec": {
+    "hash": "9844569c",
+    "version": 1,
+    "params": {
+      "teardropHeightMm": 34,
+      "teardropWidthMm": 22,
+      "shellDepthMm": 9.2,
+      "wallMm": 1.1,
+      "displayDiaMm": 17,
+      "sensorCount": 4,
+      "sensorPadDiaMm": 3,
+      "sensorSpacingMm": 7.5,
+      "bailBoreMm": 2.6,
+      "chainLengthMm": 550,
+      "chainWireMm": 1.2,
+      "batteryMah": 90,
+      "ledCount": 6
+    },
+    "checks": [
+      {
+        "id": "ch-wall-land",
+        "claim": "The recess leaves a wall that can hold a thread and a gasket land",
+        "status": "pass",
+        "detail": "Wall 1.1 mm; a recessed back plate needs at least 0.9 mm of copper for the gasket land.",
+        "blocks": true
+      },
+      {
+        "id": "ch-bail-bore",
+        "claim": "The bail bore passes the chain without trapping it",
+        "status": "pass",
+        "detail": "Bore 2.6 mm against a 1.2 mm chain wire: 2.2 × the wire, and 2 × is the minimum for free movement.",
+        "blocks": true
+      },
+      {
+        "id": "ch-sensor-field",
+        "claim": "The sensor field fits the inner face",
+        "status": "fail",
+        "detail": "Field 25.5 mm across 4 pads at 7.5 mm pitch; the inner face is 17.8 mm wide.",
+        "blocks": true
+      },
+      {
+        "id": "ch-display-fit",
+        "claim": "The display fits with a bezel on each side",
+        "status": "fail",
+        "detail": "Display 17 mm + 2 × wall 1.1 + 3 mm bezel = 22.2 mm against 22 mm width.",
+        "blocks": true
+      },
+      {
+        "id": "ch-cavity",
+        "claim": "The cavity holds the board, the cell and the display stack",
+        "status": "fail",
+        "detail": "Cavity 2.42 cm³ against a packed stack of 3.52 cm³.",
+        "blocks": true
+      },
+      {
+        "id": "ch-runtime",
+        "claim": "The cell runs the display, the radio and the sensor for a working day",
+        "status": "pass",
+        "detail": "Runtime 10 h at 33.4 mW average load from 333 mWh.",
+        "blocks": false
+      },
+      {
+        "id": "ch-mass",
+        "claim": "The pendant stays wearable on a fine chain",
+        "status": "pass",
+        "detail": "Total mass 22 g; above 25 g a 1.2 mm chain digs into the neck over a day.",
+        "blocks": false
+      }
+    ],
+    "quantities": [
+      {
+        "id": "q-teardrop",
+        "label": "Teardrop envelope",
+        "value": 34,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "height 34 × width 22 × depth 9.2",
+        "note": "read from the reference silhouette"
+      },
+      {
+        "id": "q-shell-area",
+        "label": "Copper shell area",
+        "value": 1124.9,
+        "unit": "mm²",
+        "basis": "derived",
+        "formula": "Knud Thomsen spheroid area × 0.78 teardrop factor"
+      },
+      {
+        "id": "q-shell-mass",
+        "label": "Copper shell mass",
+        "value": 11.1,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "1124.9 mm² × 1.1 mm × 8.96 g/cm³"
+      },
+      {
+        "id": "q-display",
+        "label": "Display diameter",
+        "value": 17,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "round OLED behind a dark cover glass"
+      },
+      {
+        "id": "q-bezel",
+        "label": "Bezel around the display",
+        "value": 2.5,
+        "unit": "mm",
+        "basis": "derived",
+        "formula": "(width 22 − display 17) / 2"
+      },
+      {
+        "id": "q-sensor-span",
+        "label": "Sensor field across",
+        "value": 25.5,
+        "unit": "mm",
+        "basis": "derived",
+        "formula": "(4 − 1) × 7.5 + 3"
+      },
+      {
+        "id": "q-contact-area",
+        "label": "Skin contact area",
+        "value": 0.28,
+        "unit": "cm²",
+        "basis": "derived",
+        "formula": "4 × π(3/2)²"
+      },
+      {
+        "id": "q-chain",
+        "label": "Chain length",
+        "value": 550,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "chosen so the piece sits at the sternum"
+      },
+      {
+        "id": "q-chain-mass",
+        "label": "Chain mass",
+        "value": 5.6,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "π(1.2/2)² × 550 mm × 8.96 g/cm³"
+      },
+      {
+        "id": "q-bail-bore",
+        "label": "Bail bore",
+        "value": 2.6,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "coil inner diameter"
+      },
+      {
+        "id": "q-battery",
+        "label": "Cell capacity",
+        "value": 90,
+        "unit": "mAh",
+        "basis": "assumed",
+        "formula": "3.7 V pouch behind the display"
+      },
+      {
+        "id": "q-load",
+        "label": "Average load",
+        "value": 33.4,
+        "unit": "mW",
+        "basis": "derived",
+        "formula": "MCU 8 + front end 6 + display 12 + LEDs + housekeeping 2"
+      },
+      {
+        "id": "q-runtime",
+        "label": "Runtime",
+        "value": 10,
+        "unit": "h",
+        "basis": "derived",
+        "formula": "333 mWh / 33.4 mW"
+      },
+      {
+        "id": "q-cavity",
+        "label": "Cavity volume",
+        "value": 2.42,
+        "unit": "cm³",
+        "basis": "derived",
+        "formula": "(width − 2 wall) × (height − 2 wall) × (depth − 2 wall) × 0.55"
+      },
+      {
+        "id": "q-packed",
+        "label": "Packed electronics volume",
+        "value": 3.52,
+        "unit": "cm³",
+        "basis": "derived",
+        "formula": "display stack + board + cell, each with its own clearance"
+      },
+      {
+        "id": "q-mass",
+        "label": "Total mass",
+        "value": 22,
+        "unit": "g",
+        "basis": "derived",
+        "formula": "shell + display + chain + cell + board + pads"
+      },
+      {
+        "id": "q-wall",
+        "label": "Enclosure wall",
+        "value": 1.1,
+        "unit": "mm",
+        "basis": "assumed",
+        "formula": "drawn copper wall either side of the cavity"
+      }
+    ]
+  },
+  "reference": {
+    "id": "eeg-pendant",
+    "title": "LÉLU EEG Sensor Pendant",
+    "inputs": [
+      {
+        "id": "in-pendant-label",
+        "name": "lelu_design_references.pdf",
+        "kind": "written-description",
+        "path": null,
+        "received": "Two lines of text naming the product; no image content.",
+        "usableForFidelity": false,
+        "note": "A label, not a reference: it names the pendant but shows nothing of it."
+      },
+      {
+        "id": "in-pendant-brief",
+        "name": "Mission brief, written traits (H1.36 / H1.37)",
+        "kind": "written-description",
+        "path": "docs/missions/h1-36/evidence/eeg-pendant/spec.json",
+        "received": "Copper teardrop, dark glossy display, blue illuminated mark, dry EEG contacts, side-mounted sensor elements, bail and copper chain.",
+        "usableForFidelity": false,
+        "note": "Words about a photograph that has not been seen. Proportions, texture and pad count are not in the words."
+      },
+      {
+        "id": "in-pendant-original",
+        "name": "Original pendant photograph",
+        "kind": "absent",
+        "path": null,
+        "received": "Not received.",
+        "usableForFidelity": false,
+        "note": "Without it, no pixel comparison and no count verification can be made."
+      }
+    ],
+    "observations": [
+      {
+        "id": "o-p-geo-1",
+        "facet": "geometry",
+        "view": "front",
+        "statement": "A teardrop silhouette, wider at the shoulder than at the point, with a rounded top and a drawn-out lower tip.",
+        "basis": "specified",
+        "source": "in-pendant-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-p-geo-2",
+        "facet": "geometry",
+        "view": "profile",
+        "statement": "The shell is a shallow dome over a flat back, not a solid drop: the display face is convex, the skin face is flat.",
+        "basis": "unverified",
+        "source": "in-pendant-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-p-prop-1",
+        "facet": "proportion",
+        "view": "front",
+        "statement": "The display takes most of the upper two thirds of the face; the tip carries no feature.",
+        "value": 0.62,
+        "unit": "display/height",
+        "basis": "unverified",
+        "source": "in-pendant-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-p-mat-1",
+        "facet": "material",
+        "view": "front",
+        "statement": "Copper, polished on the bezel and hand-planished on the body, with the planishing marks reading as fine directional grain.",
+        "basis": "specified",
+        "source": "in-pendant-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-p-col-1",
+        "facet": "colour",
+        "view": "front",
+        "statement": "Warm copper against a near-black display; the only other colour is the blue of the mark.",
+        "basis": "specified",
+        "source": "in-pendant-brief",
+        "confidence": "high"
+      },
+      {
+        "id": "o-p-tex-1",
+        "facet": "texture",
+        "view": "detail",
+        "statement": "Planished copper, a glossy black cover glass, and matte gold pads on the skin face.",
+        "basis": "specified",
+        "source": "in-pendant-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-p-con-1",
+        "facet": "construction",
+        "view": "rear",
+        "statement": "The back plate is separate from the shell and carries the contacts; a gasket land separates them.",
+        "basis": "unverified",
+        "source": "in-pendant-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-p-con-2",
+        "facet": "construction",
+        "view": "front",
+        "statement": "The bail is a single coil of wire, not a cast loop, and it is brazed to the top of the shell.",
+        "basis": "unverified",
+        "source": "in-pendant-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-p-plc-1",
+        "facet": "placement",
+        "view": "rear",
+        "statement": "The contacts sit on the skin face, below the display's centre line, so the piece can rest on the sternum.",
+        "basis": "unverified",
+        "source": "in-pendant-brief",
+        "confidence": "low"
+      },
+      {
+        "id": "o-p-plc-2",
+        "facet": "placement",
+        "view": "left",
+        "statement": "There are sensor elements on the side of the shell as well as the back.",
+        "basis": "specified",
+        "source": "in-pendant-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-p-fun-1",
+        "facet": "function",
+        "view": "front",
+        "statement": "The mark is lit from behind: the display shows an illuminated sign, which means a light guide and LEDs inside.",
+        "basis": "estimated",
+        "source": "in-pendant-brief",
+        "confidence": "medium"
+      },
+      {
+        "id": "o-p-fun-2",
+        "facet": "function",
+        "view": "detail",
+        "statement": "Dry contacts mean no gel and no adhesive: the piece must press on the skin under its own weight and the chain's drop.",
+        "basis": "estimated",
+        "source": "in-pendant-brief",
+        "confidence": "low"
+      }
+    ],
+    "counts": [
+      {
+        "id": "n-pads",
+        "name": "Dry EEG contact pads",
+        "count": 4,
+        "basis": "assumed",
+        "source": "in-pendant-brief",
+        "confirms": "A rear or side photograph with the pads countable at one pad pitch.",
+        "placement": "Inner face, one row across the lower third"
+      },
+      {
+        "id": "n-bail",
+        "name": "Bail",
+        "count": 1,
+        "basis": "specified",
+        "source": "in-pendant-brief",
+        "confirms": "Any view of the top of the shell.",
+        "placement": "Top centre, above the teardrop"
+      },
+      {
+        "id": "n-bars",
+        "name": "Bars in the LÉLU mark",
+        "count": 3,
+        "basis": "specified",
+        "source": "in-pendant-brief",
+        "confirms": "A front photograph sharp enough to count the bars.",
+        "placement": "Centred in the display"
+      },
+      {
+        "id": "n-led",
+        "name": "Light-guide LEDs behind the mark",
+        "count": 6,
+        "basis": "assumed",
+        "source": "in-pendant-brief",
+        "confirms": "None: the LEDs sit behind the cover glass and are not visible in a product photograph.",
+        "placement": "Two per bar, inside the display stack"
+      },
+      {
+        "id": "n-chain-links",
+        "name": "Chain links",
+        "count": 220,
+        "basis": "estimated",
+        "source": "in-pendant-brief",
+        "confirms": "A macro of the chain with a known length beside it.",
+        "placement": "550 mm of 1.2 mm cable chain"
+      },
+      {
+        "id": "n-shell-parts",
+        "name": "Shell parts",
+        "count": 2,
+        "basis": "assumed",
+        "source": "in-pendant-brief",
+        "confirms": "A rear photograph showing a seam.",
+        "placement": "Front shell and gasketed back plate"
+      }
+    ],
+    "facets": [
+      {
+        "facet": "geometry",
+        "label": "Geometry",
+        "written": 2,
+        "verified": 1,
+        "status": "partial",
+        "note": "Some observations rest on the written description; the rest are the workshop's estimate."
+      },
+      {
+        "facet": "proportion",
+        "label": "Proportions",
+        "written": 1,
+        "verified": 0,
+        "status": "unverified",
+        "note": "Nothing here is stated by an input: these observations were inferred from the product type."
+      },
+      {
+        "facet": "material",
+        "label": "Materials",
+        "written": 1,
+        "verified": 1,
+        "status": "covered",
+        "note": "Every observation here is stated by an input."
+      },
+      {
+        "facet": "colour",
+        "label": "Colours",
+        "written": 1,
+        "verified": 1,
+        "status": "covered",
+        "note": "Every observation here is stated by an input."
+      },
+      {
+        "facet": "texture",
+        "label": "Textures",
+        "written": 1,
+        "verified": 1,
+        "status": "covered",
+        "note": "Every observation here is stated by an input."
+      },
+      {
+        "facet": "construction",
+        "label": "Construction",
+        "written": 2,
+        "verified": 0,
+        "status": "unverified",
+        "note": "Nothing here is stated by an input: these observations were inferred from the product type."
+      },
+      {
+        "facet": "placement",
+        "label": "Component placement",
+        "written": 2,
+        "verified": 1,
+        "status": "partial",
+        "note": "Some observations rest on the written description; the rest are the workshop's estimate."
+      },
+      {
+        "facet": "function",
+        "label": "Functional relationships",
+        "written": 2,
+        "verified": 0,
+        "status": "unverified",
+        "note": "Nothing here is stated by an input: these observations were inferred from the product type."
+      }
+    ],
+    "coveredFacets": 5,
+    "verifiedObservations": 5,
+    "unresolved": [
+      "The original photograph is missing, so the silhouette, the planishing pattern and the display proportion are described, not matched.",
+      "The number of contact pads is not stated anywhere; the design assumes four and draws them as four.",
+      "The side sensor elements are mentioned but not positioned; the design puts one pad on each side wall.",
+      "Wall thickness, cavity depth and cell size are invisible from outside; every one of them is the workshop's estimate.",
+      "The chain gauge and overall drop are not stated; 1.2 mm and 550 mm are choices."
+    ],
+    "fidelityPossible": false,
+    "note": "No original photograph is present. The reconstruction is compared against the written description and against itself, and no claim of matching the original is made."
+  },
+  "comparison": {
+    "id": "eeg-pendant",
+    "against": "against-written-reading",
+    "deviations": [
+      {
+        "id": "d-p-counts",
+        "product": "eeg-pendant",
+        "view": "rear",
+        "trait": "Contact pad count",
+        "reference": "Not stated; the brief mentions 'side-mounted sensor elements'.",
+        "reconstruction": "Four pads in one row on the back plate, drawn to the specification's 4 × Ø3 mm at 7.5 mm pitch.",
+        "severity": "major",
+        "basis": "assumed",
+        "resolved": false,
+        "check": "A rear photograph with the pads countable."
+      },
+      {
+        "id": "d-p-side",
+        "product": "eeg-pendant",
+        "view": "left",
+        "trait": "Side sensor elements",
+        "reference": "Sensor elements on the side of the shell.",
+        "reconstruction": "The base specification draws the field only on the back plate; side pads appear only in the side-band direction.",
+        "severity": "blocking",
+        "basis": "specified",
+        "resolved": false,
+        "check": "Side-band contact-field drawing and a check that the field fits the band."
+      },
+      {
+        "id": "d-p-proportion",
+        "product": "eeg-pendant",
+        "view": "front",
+        "trait": "Display proportion",
+        "reference": "The display takes most of the upper face.",
+        "reconstruction": "Ø17 mm on a 22 mm face leaves a 2.5 mm bezel, and at 34 mm high the display covers 45 % of the height, not 62 %.",
+        "severity": "minor",
+        "basis": "unverified",
+        "resolved": false,
+        "check": "Measure the display against the shell height on the original."
+      },
+      {
+        "id": "d-p-bail",
+        "product": "eeg-pendant",
+        "view": "detail",
+        "trait": "Bail construction",
+        "reference": "A single coil bail, brazed.",
+        "reconstruction": "Drawn as a coil around a 2.6 mm bore, with the brazed joint shown as a hidden line.",
+        "severity": "minor",
+        "basis": "estimated",
+        "resolved": true,
+        "check": "Macro photograph of the bail."
+      },
+      {
+        "id": "d-p-gasket",
+        "product": "eeg-pendant",
+        "view": "rear",
+        "trait": "Back-plate seam",
+        "reference": "Not shown.",
+        "reconstruction": "A 0.6 mm gasket land between shell and back plate: a design decision, not an observation.",
+        "severity": "minor",
+        "basis": "assumed",
+        "resolved": false,
+        "check": "Rear photograph showing whether the back is one part."
+      }
+    ],
+    "open": 4,
+    "blocking": 1,
+    "resolved": 1,
+    "verdict": "No original is present, so this is a comparison against the written reading: 1 of 5 settled, 4 open, 1 of them blocking a claim of faithful reconstruction."
+  },
+  "engineering": {
+    "id": "eeg-pendant",
+    "specHash": "9844569c",
+    "bom": [
+      {
+        "ref": "PN-01",
+        "name": "Copper shell, planished",
+        "qty": 1,
+        "material": "C110 copper, 1.1 mm",
+        "process": "Deep draw, anneal, hand planish, lacquer",
+        "unitMassG": 7.99,
+        "massBasis": "derived",
+        "unitCostAud": 34,
+        "costBasis": "estimated",
+        "note": "Share of the shell mass that belongs to the front part."
+      },
+      {
+        "ref": "PN-02",
+        "name": "Back plate with pad bores",
+        "qty": 1,
+        "material": "C110 copper, 1.1 mm",
+        "process": "CNC, deburr, passivate",
+        "unitMassG": 3.11,
+        "massBasis": "derived",
+        "unitCostAud": 12,
+        "costBasis": "estimated",
+        "note": "Carries the pads and the gasket land."
+      },
+      {
+        "ref": "PN-03",
+        "name": "Cover glass, round, AR coated",
+        "qty": 1,
+        "material": "Soda-lime, 1.4 mm",
+        "process": "Laser cut, edge polish, AR coat",
+        "unitMassG": 0.79,
+        "massBasis": "derived",
+        "unitCostAud": 9.5,
+        "costBasis": "estimated",
+        "note": "Sealed into the bezel with a UV cure."
+      },
+      {
+        "ref": "PN-04",
+        "name": "Round OLED, 17 mm active",
+        "qty": 1,
+        "material": "OLED on glass",
+        "process": "Purchased module",
+        "unitMassG": 1.1,
+        "massBasis": "estimated",
+        "unitCostAud": 26,
+        "costBasis": "estimated",
+        "note": "Small round panels cost more per area than rectangular ones."
+      },
+      {
+        "ref": "PN-05",
+        "name": "Light guide and mask",
+        "qty": 1,
+        "material": "PMMA",
+        "process": "Injection mould, laser etch",
+        "unitMassG": 0.4,
+        "massBasis": "estimated",
+        "unitCostAud": 3.8,
+        "costBasis": "estimated",
+        "note": "Carries the three-bar mark."
+      },
+      {
+        "ref": "PN-06",
+        "name": "Main board, rigid-flex",
+        "qty": 1,
+        "material": "FR4 + polyimide",
+        "process": "4-layer, assembled",
+        "unitMassG": 1.9,
+        "massBasis": "estimated",
+        "unitCostAud": 41,
+        "costBasis": "estimated",
+        "note": "MCU, radio, AFE, power management."
+      },
+      {
+        "ref": "PN-07",
+        "name": "EEG front end, ADS1299-class",
+        "qty": 1,
+        "material": "Bare die on board",
+        "process": "SMT",
+        "unitMassG": 0.1,
+        "massBasis": "estimated",
+        "unitCostAud": 18,
+        "costBasis": "estimated",
+        "note": "Included in PN-06's assembly time."
+      },
+      {
+        "ref": "PN-08",
+        "name": "Gold-plated contact pad",
+        "qty": 4,
+        "material": "Copper alloy, 3 µm Au",
+        "process": "CNC, plate, spring fit",
+        "unitMassG": 0.22,
+        "massBasis": "estimated",
+        "unitCostAud": 2.4,
+        "costBasis": "estimated",
+        "note": "Replaceable, not soldered."
+      },
+      {
+        "ref": "PN-09",
+        "name": "Pouch cell, 3.7 V",
+        "qty": 1,
+        "material": "LiPo",
+        "process": "Purchased",
+        "unitMassG": 1.8,
+        "massBasis": "derived",
+        "unitCostAud": 7.2,
+        "costBasis": "estimated",
+        "note": "90 mAh at about 250 Wh/L."
+      },
+      {
+        "ref": "PN-10",
+        "name": "Coil bail",
+        "qty": 1,
+        "material": "Copper, 1.1 mm wire",
+        "process": "Coil, braze, plate",
+        "unitMassG": 0.6,
+        "massBasis": "estimated",
+        "unitCostAud": 2.1,
+        "costBasis": "estimated",
+        "note": "Brazed to the shell; the joint is a service point."
+      },
+      {
+        "ref": "PN-11",
+        "name": "Cable chain",
+        "qty": 1,
+        "material": "Copper cable links",
+        "process": "Purchased, cut, end caps",
+        "unitMassG": 5.6,
+        "massBasis": "derived",
+        "unitCostAud": 11,
+        "costBasis": "estimated",
+        "note": "550 mm at 1.2 mm."
+      },
+      {
+        "ref": "PN-12",
+        "name": "Silicone gasket",
+        "qty": 1,
+        "material": "Silicone, 0.6 mm",
+        "process": "Die cut",
+        "unitMassG": 0.3,
+        "massBasis": "estimated",
+        "unitCostAud": 0.9,
+        "costBasis": "estimated",
+        "note": "Compressed by the back plate."
+      },
+      {
+        "ref": "PN-13",
+        "name": "Magnetic latch pair",
+        "qty": 1,
+        "material": "NdFeB + steel",
+        "process": "Purchased",
+        "unitMassG": 0.5,
+        "massBasis": "estimated",
+        "unitCostAud": 1.6,
+        "costBasis": "estimated",
+        "note": "Tool-free opening."
+      },
+      {
+        "ref": "PN-14",
+        "name": "Qi receive coil",
+        "qty": 1,
+        "material": "Litz copper",
+        "process": "Wound, laminated",
+        "unitMassG": 0.5,
+        "massBasis": "estimated",
+        "unitCostAud": 3.1,
+        "costBasis": "estimated",
+        "note": "Behind the display."
+      },
+      {
+        "ref": "PN-15",
+        "name": "Haptic micro-motor",
+        "qty": 1,
+        "material": "LRA",
+        "process": "Purchased",
+        "unitMassG": 0.4,
+        "massBasis": "estimated",
+        "unitCostAud": 2.3,
+        "costBasis": "estimated",
+        "note": "Gives a tap on a state change."
+      }
+    ],
+    "bomCostAud": 182.1,
+    "mass": {
+      "lines": [
+        {
+          "ref": "PN-01",
+          "name": "Copper shell, planished",
+          "qty": 1,
+          "unitMassG": 7.99,
+          "totalG": 7.99,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-02",
+          "name": "Back plate with pad bores",
+          "qty": 1,
+          "unitMassG": 3.11,
+          "totalG": 3.11,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-03",
+          "name": "Cover glass, round, AR coated",
+          "qty": 1,
+          "unitMassG": 0.79,
+          "totalG": 0.79,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-04",
+          "name": "Round OLED, 17 mm active",
+          "qty": 1,
+          "unitMassG": 1.1,
+          "totalG": 1.1,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-05",
+          "name": "Light guide and mask",
+          "qty": 1,
+          "unitMassG": 0.4,
+          "totalG": 0.4,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-06",
+          "name": "Main board, rigid-flex",
+          "qty": 1,
+          "unitMassG": 1.9,
+          "totalG": 1.9,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-07",
+          "name": "EEG front end, ADS1299-class",
+          "qty": 1,
+          "unitMassG": 0.1,
+          "totalG": 0.1,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-08",
+          "name": "Gold-plated contact pad",
+          "qty": 4,
+          "unitMassG": 0.22,
+          "totalG": 0.88,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-09",
+          "name": "Pouch cell, 3.7 V",
+          "qty": 1,
+          "unitMassG": 1.8,
+          "totalG": 1.8,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-10",
+          "name": "Coil bail",
+          "qty": 1,
+          "unitMassG": 0.6,
+          "totalG": 0.6,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-11",
+          "name": "Cable chain",
+          "qty": 1,
+          "unitMassG": 5.6,
+          "totalG": 5.6,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-12",
+          "name": "Silicone gasket",
+          "qty": 1,
+          "unitMassG": 0.3,
+          "totalG": 0.3,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-13",
+          "name": "Magnetic latch pair",
+          "qty": 1,
+          "unitMassG": 0.5,
+          "totalG": 0.5,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-14",
+          "name": "Qi receive coil",
+          "qty": 1,
+          "unitMassG": 0.5,
+          "totalG": 0.5,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-15",
+          "name": "Haptic micro-motor",
+          "qty": 1,
+          "unitMassG": 0.4,
+          "totalG": 0.4,
+          "basis": "estimated"
+        }
+      ],
+      "sumG": 25.97,
+      "specTotalG": 22,
+      "deltaG": 3.97,
+      "reconciled": false,
+      "note": "The bill of materials adds to 25.97 g against the specification's 22 g: a gap of 3.97 g that the parts table does not explain."
+    },
+    "exploded": [
+      {
+        "id": "e1",
+        "order": 1,
+        "name": "Front shell and bezel",
+        "parts": [
+          "PN-01"
+        ],
+        "operation": "Inspect the planished face; press the cover glass into the bezel with UV cure.",
+        "tooling": "Bezel press, UV lamp",
+        "timeMin": 4,
+        "risk": "Glass seating must be flush or the seal leaks."
+      },
+      {
+        "id": "e2",
+        "order": 2,
+        "name": "Display stack",
+        "parts": [
+          "PN-03",
+          "PN-04",
+          "PN-05"
+        ],
+        "operation": "Bond the light guide to the OLED, then the stack to the bezel land.",
+        "tooling": "Alignment jig",
+        "timeMin": 5,
+        "risk": "A 0.1 mm offset shows as a bright edge at the mark."
+      },
+      {
+        "id": "e3",
+        "order": 3,
+        "name": "Board and cell",
+        "parts": [
+          "PN-06",
+          "PN-07",
+          "PN-09",
+          "PN-14"
+        ],
+        "operation": "Screw the board on two bosses, connect the cell, route the coil behind the display.",
+        "tooling": "Torque driver 0.15 Nm",
+        "timeMin": 6,
+        "risk": "The cell lead is the weakest joint in the product."
+      },
+      {
+        "id": "e4",
+        "order": 4,
+        "name": "Back plate and contacts",
+        "parts": [
+          "PN-02",
+          "PN-08",
+          "PN-12",
+          "PN-13"
+        ],
+        "operation": "Fit the pads and the gasket, close the magnets, check the seam line.",
+        "tooling": "Seam gauge",
+        "timeMin": 5,
+        "risk": "Pad height sets the contact pressure; it is not adjustable after closing."
+      },
+      {
+        "id": "e5",
+        "order": 5,
+        "name": "Bail, chain and test",
+        "parts": [
+          "PN-10",
+          "PN-11"
+        ],
+        "operation": "Braze the bail, hang the chain, run a charge and a radio test.",
+        "tooling": "Braze jig, test rig",
+        "timeMin": 7,
+        "risk": "The braze is the only hot joint on a finished piece."
+      }
+    ],
+    "section": {
+      "id": "s-pendant-centre",
+      "cut": "Centre plane, front to back, through the display and the sensor row",
+      "layers": [
+        {
+          "name": "Cover glass",
+          "part": "PN-03",
+          "material": "Soda-lime",
+          "thicknessMm": 1.4,
+          "toleranceMm": 0.05,
+          "basis": "estimated"
+        },
+        {
+          "name": "OLED",
+          "part": "PN-04",
+          "material": "OLED on glass",
+          "thicknessMm": 1.1,
+          "toleranceMm": 0.1,
+          "basis": "estimated"
+        },
+        {
+          "name": "Light guide",
+          "part": "PN-05",
+          "material": "PMMA",
+          "thicknessMm": 0.8,
+          "toleranceMm": 0.05,
+          "basis": "estimated"
+        },
+        {
+          "name": "Board and cell",
+          "part": "PN-06 / PN-09",
+          "material": "FR4 + LiPo",
+          "thicknessMm": 5.800000000000001,
+          "toleranceMm": 0.2,
+          "basis": "estimated"
+        },
+        {
+          "name": "Air gap and gasket",
+          "part": "PN-12",
+          "material": "Air + silicone",
+          "thicknessMm": 1.4,
+          "toleranceMm": 0.3,
+          "basis": "estimated"
+        },
+        {
+          "name": "Back plate",
+          "part": "PN-02",
+          "material": "C110 copper",
+          "thicknessMm": 1.1,
+          "toleranceMm": 0.05,
+          "basis": "estimated"
+        }
+      ],
+      "stackMm": 11.6,
+      "availableMm": 9.2,
+      "fits": false,
+      "slackMm": -2.4,
+      "check": {
+        "id": "ch-section",
+        "claim": "The display stack, board, cell and back plate fit the shell depth",
+        "status": "fail",
+        "detail": "Stack 11.6 mm against a shell depth of 9.2 mm: 2.4 mm too deep.",
+        "blocks": true
+      },
+      "note": "Thicknesses are estimates from comparable parts, not drawings from a supplier."
+    },
+    "placement": {
+      "id": "pl-pendant-back",
+      "plane": "Inner face, origin at the pad row's centre",
+      "items": [
+        {
+          "id": "pd-1",
+          "name": "Contact pad 1",
+          "xMm": -11.2,
+          "yMm": 0,
+          "diaMm": 3
+        },
+        {
+          "id": "pd-2",
+          "name": "Contact pad 2",
+          "xMm": -3.7,
+          "yMm": 0,
+          "diaMm": 3
+        },
+        {
+          "id": "pd-3",
+          "name": "Contact pad 3",
+          "xMm": 3.8,
+          "yMm": 0,
+          "diaMm": 3
+        },
+        {
+          "id": "pd-4",
+          "name": "Contact pad 4",
+          "xMm": 11.3,
+          "yMm": 0,
+          "diaMm": 3
+        }
+      ],
+      "requiredClearanceMm": 7.5,
+      "measuredClearanceMm": 7.499999999999999,
+      "fits": false,
+      "note": "Field 25.5 mm on an inner face of 17.8 mm at 7.5 mm pitch. Both the fit and the pitch are measured on this map."
+    },
+    "materials": [
+      {
+        "part": "PN-01 / PN-02",
+        "grade": "C110 copper, half hard",
+        "finish": "Hand planish, clear lacquer",
+        "process": "Deep draw + CNC",
+        "tolerance": "±0.05 mm on the gasket land, ±0.15 mm on the silhouette",
+        "basis": "estimated"
+      },
+      {
+        "part": "PN-03",
+        "grade": "Soda-lime glass, 1.4 mm",
+        "finish": "AR coat, polished edge",
+        "process": "Laser cut",
+        "tolerance": "±0.05 mm",
+        "basis": "estimated"
+      },
+      {
+        "part": "PN-08",
+        "grade": "CuBe, 3 µm hard gold",
+        "finish": "Polished contact dome",
+        "process": "CNC + plate",
+        "tolerance": "±0.02 mm on the dome",
+        "basis": "estimated"
+      },
+      {
+        "part": "PN-11",
+        "grade": "Copper cable chain",
+        "finish": "Lacquered",
+        "process": "Purchased",
+        "tolerance": "±2 mm on length",
+        "basis": "estimated"
+      },
+      {
+        "part": "PN-12",
+        "grade": "Silicone 50 Shore A, 0.6 mm",
+        "finish": "None",
+        "process": "Die cut",
+        "tolerance": "±0.05 mm",
+        "basis": "estimated"
+      }
+    ],
+    "electrical": {
+      "rails": [
+        {
+          "rail": "3V3 logic",
+          "voltage": "3.3 V",
+          "consumers": [
+            "MCU",
+            "BLE radio"
+          ],
+          "loadMw": 8,
+          "currentMa": 2.4,
+          "note": "Duty-cycled sampling."
+        },
+        {
+          "rail": "3V3 analog",
+          "voltage": "3.3 V",
+          "consumers": [
+            "EEG front end"
+          ],
+          "loadMw": 6,
+          "currentMa": 1.8,
+          "note": "Continuous while a session runs."
+        },
+        {
+          "rail": "Display",
+          "voltage": "3.0 V boost",
+          "consumers": [
+            "OLED",
+            "light guide LEDs"
+          ],
+          "loadMw": 17.4,
+          "currentMa": 5.8,
+          "note": "Display at 40 % average; LEDs behind the mark."
+        },
+        {
+          "rail": "Housekeeping",
+          "voltage": "3.3 V",
+          "consumers": [
+            "charger",
+            "fuel gauge",
+            "haptic driver"
+          ],
+          "loadMw": 2,
+          "currentMa": 0.6,
+          "note": "Standing loss."
+        }
+      ],
+      "bus": "BLE 5.3 to a phone; no bus leaves the shell",
+      "channels": [
+        "AFE channel 1 · pad 1",
+        "AFE channel 2 · pad 2",
+        "AFE channel 3 · pad 3",
+        "AFE channel 4 · pad 4"
+      ],
+      "totalLoadMw": 33.4,
+      "specLoadMw": 33.4,
+      "batteryMwh": 333,
+      "runtimeH": 8.6,
+      "protection": [
+        "Cell protection IC and thermistor",
+        "TVS on the charging coil",
+        "Contact pads limited to 10 µA DC each"
+      ],
+      "reconciled": true,
+      "note": "The rails add to 33.4 mW and the specification says 33.4 mW. With 86 % conversion the runtime is 8.6 h, against the specification's 10 h at 100 %."
+    },
+    "risks": [
+      {
+        "id": "r-docs",
+        "hazard": "The design is called a reconstruction of an original it has never seen",
+        "cause": "No original photograph or specification was supplied",
+        "severity": 4,
+        "likelihood": 5,
+        "score": 20,
+        "mitigation": "Every document states the missing input; deviations are logged and none is marked settled against an original.",
+        "status": "open"
+      },
+      {
+        "id": "r-signal",
+        "hazard": "The dry contacts do not yield a usable EEG signal",
+        "cause": "Contact area, pressure and hair are unmodelled",
+        "severity": 4,
+        "likelihood": 4,
+        "score": 16,
+        "mitigation": "Record with a reference amplifier on a prototype; the design makes no signal claim.",
+        "status": "test-required"
+      },
+      {
+        "id": "r-fill",
+        "hazard": "The electronics do not fit the shell",
+        "cause": "Stack depth exceeds the cavity",
+        "severity": 4,
+        "likelihood": 4,
+        "score": 16,
+        "mitigation": "The section check reports the overrun; the serviceable two-part direction deepens the shell.",
+        "status": "open"
+      },
+      {
+        "id": "r-ingress",
+        "hazard": "Moisture reaches the electronics",
+        "cause": "Skin contact and sweat; only a gasket land is specified",
+        "severity": 4,
+        "likelihood": 3,
+        "score": 12,
+        "mitigation": "An IP rating and a soak test are required before a wearable claim.",
+        "status": "test-required"
+      },
+      {
+        "id": "r-thermal",
+        "hazard": "Heat builds up against the body",
+        "cause": "Continuous electronics under an insulating layer",
+        "severity": 3,
+        "likelihood": 3,
+        "score": 9,
+        "mitigation": "No thermal model exists; a thermocouple test on a prototype is required.",
+        "status": "test-required"
+      },
+      {
+        "id": "r-neck",
+        "hazard": "The piece is uncomfortable on a fine chain",
+        "cause": "Mass above what a 1.2 mm chain carries for a day",
+        "severity": 2,
+        "likelihood": 3,
+        "score": 6,
+        "mitigation": "The mass check reports it; a shorter chain and a lighter cell reduce it.",
+        "status": "open"
+      }
+    ],
+    "feasibility": {
+      "verdict": "marginal",
+      "blockers": [
+        "The section is 2.4 mm too deep for the shell.",
+        "3 specification check(s) fail at v1."
+      ],
+      "enablers": [
+        "Parts are catalogue or common-process parts: deep draw, CNC, cast silicone, SMT.",
+        "The parts table is 3.97 g heavier than the specification's total, so the total is corrected by that amount rather than trusted.",
+        "The section, the placement map and the mass roll-up are computed, so a prototype can be built from the drawings.",
+        "The shell can be made in two parts, which makes the cell replaceable."
+      ],
+      "note": "A prototype could be built after the blockers above are corrected; the remaining risks need tests."
+    },
+    "checks": [
+      {
+        "id": "ch-section",
+        "claim": "The display stack, board, cell and back plate fit the shell depth",
+        "status": "fail",
+        "detail": "Stack 11.6 mm against a shell depth of 9.2 mm: 2.4 mm too deep.",
+        "blocks": true
+      },
+      {
+        "id": "ch-mass-rollup",
+        "claim": "The bill of materials reaches the specification's total mass",
+        "status": "fail",
+        "detail": "The bill of materials adds to 25.97 g against the specification's 22 g: a gap of 3.97 g that the parts table does not explain.",
+        "blocks": false
+      },
+      {
+        "id": "ch-placement",
+        "claim": "The pads fit the inner face at their pitch",
+        "status": "fail",
+        "detail": "Field 25.5 mm on an inner face of 17.8 mm at 7.5 mm pitch. Both the fit and the pitch are measured on this map.",
+        "blocks": true
+      },
+      {
+        "id": "ch-power",
+        "claim": "The electrical rails add up to the load the specification assumes",
+        "status": "pass",
+        "detail": "Rails 33.4 mW against the specification's 33.4 mW.",
+        "blocks": false
+      },
+      {
+        "id": "ch-risk",
+        "claim": "Nothing is shipped with an open hazard of the highest severity",
+        "status": "pass",
+        "detail": "Highest open score 20 of 25.",
+        "blocks": false
+      }
+    ],
+    "gaps": [
+      "No CAD file exists: the drawings are vector, computed from numbers, and not a solid model.",
+      "No supplier has quoted any part, so every cost is an estimate.",
+      "The section thicknesses are catalogue figures, not supplier drawings.",
+      "EEG signal quality, ingress and thermal behaviour are untested."
+    ]
+  },
+  "directions": [
+    {
+      "id": "dir-p-crown",
+      "product": "eeg-pendant",
+      "name": "Contact crown on the side band",
+      "thesis": "Move the contacts from the flat back to the side band, so the piece touches the chest wall where it actually rests.",
+      "kind": "construction",
+      "changes": [
+        "Contacts leave the back plate and sit in a crown around the shell's side band.",
+        "Pad count rises from 4 to 8 and the pitch closes to 3.6 mm.",
+        "Shell depth grows to 10.5 mm so the band has a contact face.",
+        "A flexible interposer carries the pads to the board."
+      ],
+      "accomplishes": [
+        "The field stops competing with the display for the back plate's width.",
+        "More sites across the same silhouette, which is what a dry reading needs.",
+        "The piece contacts skin on the sides, where a pendant's weight presses hardest."
+      ],
+      "tradeoffs": [
+        "Side contacts collect skin oil and are harder to clean.",
+        "Contact pressure is uneven around a curved band.",
+        "The pad count is still an assumption: no original photograph shows it."
+      ],
+      "evidence": {
+        "massG": 25.1,
+        "runtimeH": 10,
+        "openAreaPct": null,
+        "parts": 16,
+        "costAud": 198.1,
+        "checksPass": 6,
+        "checksTotal": 7,
+        "blockingFailures": []
+      },
+      "delta": {
+        "massG": 3.1,
+        "runtimeH": 0,
+        "parts": 1,
+        "costAud": 6.4,
+        "openAreaPct": null
+      },
+      "checks": [
+        {
+          "id": "ch-band-field",
+          "claim": "The contact field fits the side band",
+          "status": "pass",
+          "detail": "Field 27.8 mm along a usable band of 46.4 mm, on a band 9.6 mm wide for a 2.6 mm pad."
+        }
+      ],
+      "resolves": [
+        "d-p-side",
+        "d-p-counts"
+      ],
+      "verdict": "viable",
+      "reason": "It passes every check, but it is 25.1 g, which is outside the product's own budget.",
+      "numbersFrom": "engine",
+      "specHash": "cc139cf9"
+    },
+    {
+      "id": "dir-p-service",
+      "product": "eeg-pendant",
+      "name": "Two-part service shell",
+      "thesis": "Make the shell open with a magnetic latch and a gasket land, so the cell and the board can be replaced without a jeweller.",
+      "kind": "serviceability",
+      "changes": [
+        "Shell depth rises to 14 mm to hold the display stack, the board and a 140 mAh cell.",
+        "The back plate closes on a magnetic latch and a silicone gasket.",
+        "The chain shortens to 400 mm and the cell capacity rises to 140 mAh."
+      ],
+      "accomplishes": [
+        "The section finally fits the shell, which is the binding constraint on the pendant.",
+        "The cell becomes a service part instead of a sealed one.",
+        "Longer runtime without a heavier chain."
+      ],
+      "tradeoffs": [
+        "Deeper shell: the piece reads as a locket, not a thin drop.",
+        "A gasket land is a leak path that has to be tested.",
+        "The magnetic latch adds two parts and a service procedure."
+      ],
+      "evidence": {
+        "massG": 22.1,
+        "runtimeH": 15.5,
+        "openAreaPct": null,
+        "parts": 17,
+        "costAud": 186.3,
+        "checksPass": 6,
+        "checksTotal": 8,
+        "blockingFailures": [
+          "The sensor field fits the inner face",
+          "The cavity holds the board, the cell and the display stack"
+        ]
+      },
+      "delta": {
+        "massG": 0.1,
+        "runtimeH": 5.5,
+        "parts": 2,
+        "costAud": 4.2,
+        "openAreaPct": null
+      },
+      "checks": [
+        {
+          "id": "ch-service-mass",
+          "claim": "The serviceable version stays wearable",
+          "status": "pass",
+          "detail": "Total mass 22.1 g on a 400 mm chain; the inner face is 18 mm wide."
+        }
+      ],
+      "resolves": [
+        "d-p-gasket"
+      ],
+      "verdict": "viable",
+      "reason": "It fails 2 check(s): The sensor field fits the inner face; The cavity holds the board, the cell and the display stack. It can be made, but not as declared.",
+      "numbersFrom": "engine",
+      "specHash": "e6a6f41f"
+    },
+    {
+      "id": "dir-p-clad",
+      "product": "eeg-pendant",
+      "name": "Titanium body, copper face",
+      "thesis": "Keep copper where it is seen and touched, and make the load-bearing back and the bail from titanium.",
+      "kind": "material",
+      "changes": [
+        "Back plate and bail move from copper to grade 5 titanium.",
+        "The front shell keeps its planished copper face.",
+        "Wall thickness drops to 0.9 mm because titanium is stronger."
+      ],
+      "accomplishes": [
+        "About half the mass of the back plate and the bail, for the same stiffness.",
+        "A thinner wall buys cavity depth without a deeper silhouette.",
+        "The visible material story does not change."
+      ],
+      "tradeoffs": [
+        "Two metals in contact need a barrier against galvanic corrosion.",
+        "A titanium back reads cooler and greyer against the neck than copper.",
+        "The finish has to be matched across two processes."
+      ],
+      "evidence": {
+        "massG": 18.4,
+        "runtimeH": 10,
+        "openAreaPct": null,
+        "parts": 15,
+        "costAud": 193.1,
+        "checksPass": 6,
+        "checksTotal": 8,
+        "blockingFailures": [
+          "The sensor field fits the inner face",
+          "The cavity holds the board, the cell and the display stack"
+        ]
+      },
+      "delta": {
+        "massG": -3.6,
+        "runtimeH": 0,
+        "parts": 0,
+        "costAud": 11,
+        "openAreaPct": null
+      },
+      "checks": [
+        {
+          "id": "ch-clad-wall",
+          "claim": "A 0.9 mm titanium back still holds the gasket land",
+          "status": "pass",
+          "detail": "Wall 0.9 mm; titanium at this gauge is stiffer than the copper it replaces, so the land survives. Mass with the clad back is about 20 g."
+        }
+      ],
+      "resolves": [],
+      "verdict": "viable",
+      "reason": "It fails 2 check(s): The sensor field fits the inner face; The cavity holds the board, the cell and the display stack. It can be made, but not as declared.",
+      "numbersFrom": "engine",
+      "specHash": "2c05b903"
+    },
+    {
+      "id": "dir-p-monoface",
+      "product": "eeg-pendant",
+      "name": "Mark-only face",
+      "thesis": "Give up the round display and keep only the illuminated mark behind the cover glass.",
+      "kind": "electronics",
+      "changes": [
+        "The OLED leaves; the mark is edge-lit by nine LEDs.",
+        "Display diameter drops to 12 mm of light guide, shell depth to 8 mm.",
+        "The cell drops to 70 mAh and the chain stays long."
+      ],
+      "accomplishes": [
+        "A thinner, lighter piece with no display stack in the cavity.",
+        "One less part family to fail or to source.",
+        "The mark becomes the whole interface, which suits a pendant."
+      ],
+      "tradeoffs": [
+        "No glanceable information: the phone becomes the only readout.",
+        "Runtime falls below a working day at 70 mAh.",
+        "It removes the reference's most distinctive feature."
+      ],
+      "evidence": {
+        "massG": 20.9,
+        "runtimeH": 7.2,
+        "openAreaPct": null,
+        "parts": 14,
+        "costAud": 161.1,
+        "checksPass": 5,
+        "checksTotal": 7,
+        "blockingFailures": [
+          "The sensor field fits the inner face",
+          "The cavity holds the board, the cell and the display stack"
+        ]
+      },
+      "delta": {
+        "massG": -1.1,
+        "runtimeH": -2.8,
+        "parts": -1,
+        "costAud": -21,
+        "openAreaPct": null
+      },
+      "checks": [],
+      "resolves": [],
+      "verdict": "rejected",
+      "reason": "The reference's face is the display; removing it is not an improvement to this product, it is another product.",
+      "numbersFrom": "engine",
+      "specHash": "df1c27f5"
+    },
+    {
+      "id": "dir-p-coreless",
+      "product": "eeg-pendant",
+      "name": "Coreless shell, cast in one piece",
+      "thesis": "Cast the shell in one piece around the electronics and delete the back plate, the gasket and the latch.",
+      "kind": "manufacturing",
+      "changes": [
+        "One cast shell replaces the front shell and the back plate.",
+        "The gasket, the latch and the seam inspection leave the bill of materials.",
+        "Pads are press-fitted from the inside before the cast closes."
+      ],
+      "accomplishes": [
+        "Three fewer parts and one less assembly stage.",
+        "No seam for sweat to cross.",
+        "Lower part cost and a shorter build."
+      ],
+      "tradeoffs": [
+        "The cell is no longer replaceable: the product becomes disposable.",
+        "A casting flaw scraps the whole enclosure, not one part.",
+        "Pad replacement needs the shell opened destructively."
+      ],
+      "evidence": {
+        "massG": 22,
+        "runtimeH": 10,
+        "openAreaPct": null,
+        "parts": 12,
+        "costAud": 173.1,
+        "checksPass": 4,
+        "checksTotal": 7,
+        "blockingFailures": [
+          "The sensor field fits the inner face",
+          "The display fits with a bezel on each side",
+          "The cavity holds the board, the cell and the display stack"
+        ]
+      },
+      "delta": {
+        "massG": 0,
+        "runtimeH": 0,
+        "parts": -3,
+        "costAud": -9,
+        "openAreaPct": null
+      },
+      "checks": [],
+      "resolves": [],
+      "verdict": "rejected",
+      "reason": "It trades repairability for cost, and repairability is one of the mission's own criteria.",
+      "numbersFrom": "engine",
+      "specHash": "9844569c"
+    }
+  ],
+  "drawings": [
+    {
+      "view": "front",
+      "label": "Front",
+      "hash": "b58ce87b",
+      "note": "The face: copper teardrop, round display, illuminated mark, coil bail. What it does not show is the contact face.",
+      "reconstruction": true
+    },
+    {
+      "view": "rear",
+      "label": "Rear",
+      "hash": "302eaae1",
+      "note": "The contact face carries 4 pads at a 7.5 mm pitch. The count is an assumption, not an observation: no original photograph shows it.",
+      "reconstruction": true
+    },
+    {
+      "view": "left",
+      "label": "Left",
+      "hash": "4a61eac5",
+      "note": "The side view is where the pendant's real problem shows: the band is the only place a contact can sit without widening the back.",
+      "reconstruction": true
+    },
+    {
+      "view": "right",
+      "label": "Right",
+      "hash": "7cbb5ad7",
+      "note": "The side view is where the pendant's real problem shows: the band is the only place a contact can sit without widening the back.",
+      "reconstruction": true
+    },
+    {
+      "view": "profile",
+      "label": "Side profile",
+      "hash": "7642a85d",
+      "note": "The side view is where the pendant's real problem shows: the band is the only place a contact can sit without widening the back.",
+      "reconstruction": true
+    },
+    {
+      "view": "top",
+      "label": "Top",
+      "hash": "f31bbe4f",
+      "note": "The plan shows how thin the piece is: the depth is a little over a quarter of the width.",
+      "reconstruction": true
+    },
+    {
+      "view": "bottom",
+      "label": "Bottom",
+      "hash": "b50c1a1b",
+      "note": "From below, the back plate and its pad row are visible as hidden edges.",
+      "reconstruction": true
+    },
+    {
+      "view": "detail",
+      "label": "Contact detail",
+      "hash": "b21ad526",
+      "note": "A dry contact is a spring, a dome and a land. Every dimension here is a choice, not a measurement of the original.",
+      "reconstruction": true
+    },
+    {
+      "view": "exploded",
+      "label": "Exploded assembly",
+      "hash": "f1272dad",
+      "note": "Build order from the bill of materials.",
+      "reconstruction": false
+    },
+    {
+      "view": "section",
+      "label": "Cross-section",
+      "hash": "a12c67e2",
+      "note": "Thicknesses are estimates from comparable parts, not drawings from a supplier.",
+      "reconstruction": false
+    },
+    {
+      "view": "placement",
+      "label": "Placement map",
+      "hash": "e61cc308",
+      "note": "Field 25.5 mm on an inner face of 17.8 mm at 7.5 mm pitch. Both the fit and the pitch are measured on this map.",
+      "reconstruction": false
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "reference-ingestion",
+      "label": "Original-reference ingestion verified",
+      "status": "FAIL",
+      "evidence": [
+        "3 input(s) declared, 0 of them an original photograph.",
+        "lelu_design_references.pdf — written-description: Two lines of text naming the product; no image content.",
+        "Mission brief, written traits (H1.36 / H1.37) — written-description: Copper teardrop, dark glossy display, blue illuminated mark, dry EEG contacts, side-mounted sensor elements, bail and copper chain.",
+        "Original pendant photograph — absent: Not received.",
+        "5 of 12 observations rest on a stated input."
+      ],
+      "reason": "No original photograph or drawing reached the workspace. The two-line document that did arrive names the products and shows nothing. Ingestion of an original is therefore not verified, and no document claims it."
+    },
+    {
+      "id": "reconstruction-comparison",
+      "label": "Reconstruction compared against the reference",
+      "status": "FAIL",
+      "evidence": [
+        "8 of 8 reconstruction views drawn.",
+        "No original is present, so this is a comparison against the written reading: 1 of 5 settled, 4 open, 1 of them blocking a claim of faithful reconstruction.",
+        "Contact pad count: Four pads in one row on the back plate, drawn to the specification's 4 × Ø3 mm at 7.5 mm pitch.",
+        "Side sensor elements: The base specification draws the field only on the back plate; side pads appear only in the side-band direction.",
+        "Display proportion: Ø17 mm on a 22 mm face leaves a 2.5 mm bezel, and at 34 mm high the display covers 45 % of the height, not 62 %.",
+        "Back-plate seam: A 0.6 mm gasket land between shell and back plate: a design decision, not an observation."
+      ],
+      "reason": "The comparison is against her own written reading, not against an original. One deviation is blocking: the reference puts sensor elements on the side of the shell and the base reconstruction draws the field on the back only."
+    },
+    {
+      "id": "component-counts",
+      "label": "Component counts verified",
+      "status": "PARTIAL PASS",
+      "evidence": [
+        "Dry EEG contact pads: 4 — assumed (in-pendant-brief)",
+        "Bail: 1 — specified (in-pendant-brief)",
+        "Bars in the LÉLU mark: 3 — specified (in-pendant-brief)",
+        "Light-guide LEDs behind the mark: 6 — assumed (in-pendant-brief)",
+        "Chain links: 220 — estimated (in-pendant-brief)",
+        "Shell parts: 2 — assumed (in-pendant-brief)"
+      ],
+      "reason": "2 of 6 counts are stated by an input; the other 4 are the workshop's assumption and are labelled so on every sheet that carries them."
+    },
+    {
+      "id": "cross-view-consistency",
+      "label": "Cross-view geometry consistency verified",
+      "status": "PARTIAL PASS",
+      "evidence": [
+        "8 views drawn from 11 distinct parameter-driven sheets.",
+        "11 sheets in total, each built by the same function from one specification (9844569c).",
+        "0 photograph(s) accepted, 0 rejected and kept."
+      ],
+      "reason": "The drawings are consistent by construction: eight views are computed from one parameter set, so the rear cannot disagree with the front. The photographs are not: a text-to-image model places components by appearance, not by coordinate, and the rejected images are kept as evidence of that limit."
+    },
+    {
+      "id": "specs-drawings",
+      "label": "Technical specifications and drawings produced",
+      "status": "PASS",
+      "evidence": [
+        "11 sheets: Front, Rear, Left, Right, Side profile, Top, Bottom, Contact detail, Exploded assembly, Cross-section, Placement map.",
+        "15 bill-of-materials lines, 5 assembly stages, 5 material specifications.",
+        "2 of 5 engineering checks pass; feasibility: marginal."
+      ],
+      "reason": "Dimensioned views, a parts table with masses and costs, an exploded order, a section, a placement map and an electrical budget exist for this product."
+    },
+    {
+      "id": "improvements",
+      "label": "Independent improvement proposals documented",
+      "status": "PARTIAL PASS",
+      "evidence": [
+        "Contact crown on the side band — viable, +3.1 g, 198.1 AUD of parts",
+        "Two-part service shell — viable, +0.1 g, 186.3 AUD of parts",
+        "Titanium body, copper face — viable, -3.6 g, 193.1 AUD of parts",
+        "Mark-only face — rejected, -1.1 g, 161.1 AUD of parts",
+        "Coreless shell, cast in one piece — rejected, 0 g, 173.1 AUD of parts"
+      ],
+      "reason": "5 directions, each changing architecture rather than colour, each costed in grams, watt-hours, parts and estimated cost. 0 pass every check and stay inside the mass budget."
+    },
+    {
+      "id": "feasibility-uncertainty",
+      "label": "Engineering feasibility and uncertainty documented",
+      "status": "PASS",
+      "evidence": [
+        "Feasibility: marginal. The section is 2.4 mm too deep for the shell. 3 specification check(s) fail at v1.",
+        "6 risks, 3 open, 3 requiring a test.",
+        "No CAD file exists: the drawings are vector, computed from numbers, and not a solid model.",
+        "No supplier has quoted any part, so every cost is an estimate.",
+        "The section thicknesses are catalogue figures, not supplier drawings.",
+        "EEG signal quality, ingress and thermal behaviour are untested."
+      ],
+      "reason": "Each risk carries severity, likelihood, a mitigation and a status; each gap is a thing nobody has tested, not a thing that was forgotten."
+    },
+    {
+      "id": "rejected-generations",
+      "label": "Rejected generations retained with explanations",
+      "status": "FAIL",
+      "evidence": [
+        "No image record is compiled into the studio yet."
+      ],
+      "reason": "The render trail has not been recorded."
+    },
+    {
+      "id": "responsive-ui",
+      "label": "Responsive interface verified at three sizes",
+      "status": "FAIL",
+      "evidence": [
+        "No viewport measurement is recorded."
+      ],
+      "reason": "The studio has not been measured in a browser at desktop, tablet and phone sizes."
+    },
+    {
+      "id": "regression",
+      "label": "Existing functionality and regression tests preserved",
+      "status": "FAIL",
+      "evidence": [
+        "Typecheck: not run yet.",
+        "Suite: 0 tests, 0 pass, 0 fail, 0 skipped.",
+        "Recorded after the full suite runs at the end of the mission."
+      ],
+      "reason": "The suite has not been run since the change."
+    }
+  ],
+  "tally": {
+    "pass": 2,
+    "partial": 3,
+    "fail": 5
+  }
+}

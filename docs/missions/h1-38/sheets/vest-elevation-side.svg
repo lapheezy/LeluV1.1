@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1000" width="1240" height="1000" role="img" aria-label="Side elevation, with the drape left open">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+    <marker id="dot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="1000" fill="#0a0b0d"/>
+  <rect width="1240" height="1000" fill="url(#grid)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.1">SIDE ELEVATION, WITH THE DRAPE LEFT OPEN</text>
+  <text x="34" y="70" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.9">Panel thickness, core depth and electrode protrusion. The drape and sag are not known and are drawn open.</text>
+  <line x1="34" y1="86" x2="1206" y2="86" stroke="rgba(232,228,220,0.16)"/>
+  <rect x="300" y="170" width="38.5" height="726" fill="rgba(240,185,138,0.14)" stroke="#f0b98a" stroke-width="1.6"/>
+  <rect x="338.5" y="170" width="38.5" height="726" fill="rgba(125,211,252,0.10)" stroke="rgba(125,211,252,0.6)" stroke-width="1.2"/>
+  <path d="M 270 533 Q 338.5 579 407 533" fill="none" stroke="#7dd3fc" stroke-width="1.1" stroke-dasharray="6 5"/>
+  <text x="338.5" y="599" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">SAG — OPEN</text>
+  <text x="338.5" y="629" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="middle">? mm — open (d-v-202)</text>
+  <rect x="377" y="257.12" width="30.8" height="99" rx="4" fill="rgba(240,185,138,0.16)" stroke="#f0b98a" stroke-width="1.3"/>
+  <rect x="291.2" y="620.12" width="8.8" height="19.8" fill="#7dd3fc" fill-opacity="0.5" stroke="#7dd3fc" stroke-width="1"/>
+  <text x="338.5" y="148" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="middle">SIDE — DRAPE LEFT OPEN</text>
+  <text x="338.5" y="162" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="middle">THICKNESS EXAGGERATED 5× SO THE LAYERS CAN BE SEEN</text>
+  <line x1="300" y1="926" x2="338.5" y2="926" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="348.5" y="930" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">GEL 3.5 mm ±0.3</text>
+  <line x1="300" y1="950" x2="377" y2="950" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="387" y="954" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">DOUBLED 7 mm ±0.5</text>
+  <line x1="377" y1="257.12" x2="407.8" y2="257.12" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="417.8" y="261.12" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9" text-anchor="start">CORE DEPTH 14 mm ±0.4</text>
+  <line x1="291.2" y1="620.12" x2="300" y2="620.12" stroke="#f0b98a" stroke-width="1" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="281.2" y="576.56" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9" text-anchor="end">PROUD 0.8 mm ±0.2</text>
+  <path d="M 319.25 387.8 L 220 344.24" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="216" y="348.24" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">V-01 front gel</text>
+  <path d="M 375 387.8 L 477.8 387.8" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="481.8" y="391.8" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-02 back gel</text>
+  <path d="M 403.8 286.16 L 477.8 300.68" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="481.8" y="304.68" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-09 core module</text>
+  <path d="M 319.25 750.8 L 220 779.84" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="216" y="783.84" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">V-23 knit carrier</text>
+  <path d="M 376 750.8 L 477.8 794.36" fill="none" stroke="#f0b98a" stroke-width="0.9" marker-start="url(#dot)"/>
+  <text x="481.8" y="798.36" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">V-24 overmould</text>
+  <text x="760" y="150" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" text-anchor="start">DIMENSIONS ON THIS SHEET (SECTION 2)</text>
+  <text x="760" y="170" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-102</text>
+  <text x="880" y="170" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">330 mm ±5</text>
+  <text x="1160" y="170" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="187" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-103</text>
+  <text x="880" y="187" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">250 mm ±5</text>
+  <text x="1160" y="187" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="204" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-109</text>
+  <text x="880" y="204" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">3.5 mm ±0.3</text>
+  <text x="1160" y="204" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="221" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-110</text>
+  <text x="880" y="221" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">7 mm ±0.5</text>
+  <text x="1160" y="221" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="238" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-116</text>
+  <text x="880" y="238" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">14 mm ±0.4</text>
+  <text x="1160" y="238" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="255" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-124</text>
+  <text x="880" y="255" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">0.8 mm ±0.2</text>
+  <text x="1160" y="255" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">PROPOSED</text>
+  <text x="760" y="272" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">d-v-202</text>
+  <text x="880" y="272" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="start">? mm — open (d-v-202)</text>
+  <text x="1160" y="272" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="start">REQUIRES-MEASUREMENT</text>
+  <text x="760" y="340" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 5 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="760" y="360" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-01</text>
+  <text x="806" y="360" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Front gel web panel</text>
+  <text x="760" y="382" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-02</text>
+  <text x="806" y="382" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Back gel web panel</text>
+  <text x="760" y="404" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-09</text>
+  <text x="806" y="404" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Core module housing</text>
+  <text x="760" y="426" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-23</text>
+  <text x="806" y="426" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Knit carrier panel</text>
+  <text x="760" y="448" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">V-24</text>
+  <text x="806" y="448" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Silicone overmould</text>
+  <text x="34" y="982" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

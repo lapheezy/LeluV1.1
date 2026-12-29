@@ -1,0 +1,43 @@
+{
+  "timings": [
+    {
+      "step": "before: D67 top view + mirror overlay + blocky region",
+      "status": "ok",
+      "minutes": 0.222,
+      "seconds": 13.35,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.222
+    },
+    {
+      "step": "two candidates in parallel: cut D67 region + insert saved shoulder part",
+      "status": "ok",
+      "minutes": 0.052,
+      "seconds": 3.1,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.274
+    },
+    {
+      "step": "candidates A/B: top views + mirror overlays + reference overlays",
+      "status": "ok",
+      "minutes": 0.272,
+      "seconds": 16.3,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.546
+    },
+    {
+      "step": "timing table + slowest step",
+      "status": "ok",
+      "minutes": 0.0,
+      "seconds": 0.0,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.546
+    }
+  ],
+  "total_minutes": 0.546,
+  "max_step_minutes": 0.272,
+  "slowest_step": "candidates A/B: top views + mirror overlays + reference overlays"
+}

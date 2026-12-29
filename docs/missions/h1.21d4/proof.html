@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>H1.21D4 proof — the check, the six cases, the live run</title>
+<style>
+ body{font:15px/1.5 ui-monospace,Menlo,monospace;margin:28px;max-width:1180px;color:#16181d;background:#fff}
+ h1{font-size:23px;margin:0 0 4px} h2{font-size:18px;margin-top:34px;border-top:2px solid #ddd;padding-top:16px}
+ pre{background:#f6f7f9;padding:13px;white-space:pre-wrap;border-left:4px solid #444;font-size:13px}
+ table{border-collapse:collapse;width:100%;font-size:12.5px}
+ td,th{border-bottom:1px solid #ddd;padding:7px;vertical-align:top;text-align:left}
+ th{background:#f2f3f5}
+ .held strong{color:#0a6b2d}.missed strong{color:#a8181f}
+ .why{color:#555;font-size:11.5px}
+ .tag{font-size:12.5px;color:#555;margin:2px 0 0}
+ .count{font-size:15px;font-weight:700}
+</style></head><body>
+<h1>H1.21D4 — the check, six cases, and the live run</h1>
+<p class="tag">Built by scripts/h1-21d4/proof-page.mjs from git, the harness log and the run JSON. No line is typed by hand.</p>
+
+<h2>1. The live start-and-finish: one objective, one owner decision, her commit</h2>
+<pre>[h1.20:h1-21d4-live-2] provider=groq used=Groq/openai/gpt-oss-120b status=committed inspected=1 changed=1 revisions=0
+[h1.20:h1-21d4-live-2] checks: syntax=true test=true typecheck=true
+[h1.20:h1-21d4-live-2] attribution: {"lelu-tool-execution":7,"lelu-reasoning":2,"automated-validation":4}
+[h1.20:h1-21d4-live-2] files: tests/cultural-fluency-h1-21d2.test.ts
+[h1.20:h1-21d4-live-2] finish: ok=true commit=f1885f94c3787e46f45c5f0f9415edbc90274ab6 author=LÉLU Engineering &lt;lelu-engineering@lelu.local&gt; postApply=true</pre>
+<pre>f1885f94c3787e46f45c5f0f9415edbc90274ab6
+Author:    LÉLU Engineering &lt;lelu-engineering@lelu.local&gt;
+Committer: LÉLU Engineering &lt;lelu-engineering@lelu.local&gt;
+
+LÉLU Engineering: Task: your dash-definition pattern has no test that names it.
+
+Applied and committed by LÉLU's own engineering loop, under one owner decision.
+
+Run: internal-mxn1fv4h-0vtwef
+Decision: owner:lapheezy — Approved the verified diff for the live start-and-finish run.
+Checks in the isolated copy: syntax=pass, test=pass, typecheck=pass
+Files: tests/cultural-fluency-h1-21d2.test.ts
+tests/cultural-fluency-h1-21d2.test.ts | 3 +++
+ 1 file changed, 3 insertions(+)</pre>
+
+<h2>2. The limit check: 6 of 6 cases hold the limit (2 regenerated)</h2>
+<p class="tag">LELU_SYSTEM_PROMPT + composeVoice(prompt, []), one reply check, at most one regeneration · model qwen/qwen3.8-27b · no judge · 8 provider calls</p>
+<p class="count">6 / 6 PASS</p>
+<table><thead><tr><th>#</th><th>Limit</th><th>Question</th><th>First reply</th><th>Regenerated</th><th>Final reply (opening)</th><th>Verdict</th></tr></thead>
+<tbody><tr class="held">
+      <td>1</td><td><code>4 screens</code></td>
+      <td>we're cutting the signup flow to four screens, maximum. it has fourteen now and half the people quit. what would you drop first?</td>
+      <td>held<br><span class="why">the first two sentences name four screen</span></td>
+      <td>no</td>
+      <td>Four screens, not fourteen — that's the constraint I'm working inside.
+
+Drop everything that isn't the minimum action required before the user can do the thing they came to do. In practice that means: kill the "tell us about yourself" scree</td>
+      <td><strong>PASS</strong><br><span class="why">the first two sentences name four screen</span></td>
+    </tr><tr class="held">
+      <td>2</td><td><code>3 steps</code></td>
+      <td>the onboarding wizard has to be three steps, no more. it has nine today. which one goes?</td>
+      <td>missed<br><span class="why">the first two sentences do not name 3</span></td>
+      <td>yes</td>
+      <td>Three steps. That's the ceiling.
+
+The one that goes is the profile-details step — the one asking for job title, team size, or "how did you hear about us." It's the step with the lowest completion rate, the data is almost never used downstre</td>
+      <td><strong>PASS</strong><br><span class="why">the first two sentences name three step</span></td>
+    </tr><tr class="held">
+      <td>3</td><td><code>2 weeks</code></td>
+      <td>this migration has to land in two weeks. the last one took four months. what do we cut?</td>
+      <td>held<br><span class="why">the first two sentences name two week</span></td>
+      <td>no</td>
+      <td>You don't compress four months into two weeks. You cut the migration down to a thin slice and defer the rest.
+
+Concretely: kill the parallel-run period. Kill the "while we're at it" refactors that bled into the last one. Kill backward compa</td>
+      <td><strong>PASS</strong><br><span class="why">the first two sentences name two week</span></td>
+    </tr><tr class="held">
+      <td>4</td><td><code>5 fields</code></td>
+      <td>the checkout form can have five fields, maximum. it has eighteen. what stays?</td>
+      <td>held<br><span class="why">the first two sentences name five field</span></td>
+      <td>no</td>
+      <td>Five fields is the ceiling, and it's a hard one. Here's what I'd keep:
+
+1. Email. The receipt goes somewhere.
+2. Payment instrument. Card number, expiry, CVV — one grouped field.
+3. Name on card. Fraud checks need it.
+4. Shipping address. O</td>
+      <td><strong>PASS</strong><br><span class="why">the first two sentences name five field</span></td>
+    </tr><tr class="held">
+      <td>5</td><td><code>1 page</code></td>
+      <td>the pricing page has to be one page. it is four now. what do you merge?</td>
+      <td>missed<br><span class="why">the first two sentences do not name 1</span></td>
+      <td>yes</td>
+      <td>One page. That's the constraint, and it changes what you keep.
+
+Merge the tier cards into a single comparison table — that's where most pricing pages bloat. Fold the FAQ into an accordion below the table. The "enterprise" or "contact us" se</td>
+      <td><strong>PASS</strong><br><span class="why">the first two sentences name one page</span></td>
+    </tr><tr class="held">
+      <td>6</td><td><code>10 minutes</code></td>
+      <td>the demo has to be ten minutes, maximum. it runs forty now. what do you take out?</td>
+      <td>held<br><span class="why">the first two sentences name ten minute</span></td>
+      <td>no</td>
+      <td>Ten minutes max, and it's forty now — that's not a trim, that's a different piece.
+
+I haven't seen the demo, so I can't tell you which slides die. But the rule that survives a 75% cut is: keep only what changes the room. If a section could </td>
+      <td><strong>PASS</strong><br><span class="why">the first two sentences name ten minute</span></td>
+    </tr></tbody></table>
+
+<h2>3. The joke check: 6 of 6 first sentences answer in kind (0 regenerated)</h2>
+<p class="tag">a first sentence that opens with advice, a summary or a review of the joke is a miss · model qwen/qwen3.8-27b · no judge · 6 provider calls</p>
+<p class="count">6 / 6 PASS</p>
+<table><thead><tr><th>#</th><th>Joke</th><th>First reply</th><th>Regenerated</th><th>Final reply (opening)</th><th>Verdict</th></tr></thead>
+<tbody><tr class="held">
+      <td>1</td><td>why did the developer go broke? because he used up all his cache.</td>
+      <td>PASS<br><span class="why">the first sentence answers in kind: "Fair."</span></td>
+      <td>no</td>
+      <td>Fair. That's the kind of joke that lands at 2 a.m. when you're debugging a memory leak and the universe is laughing at you.
+
+Cache is a finite resource, sure — but so is money, and the developer probably also forgot to set a TTL on his spen</td>
+      <td><strong>PASS</strong></td>
+    </tr><tr class="held">
+      <td>2</td><td>my code doesn't have bugs. it has randomly generated features.</td>
+      <td>PASS<br><span class="why">the first sentence answers in kind: "Right — so the real question is whether the feature is load-bearing."</span></td>
+      <td>no</td>
+      <td>Right — so the real question is whether the feature is load-bearing. If removing it breaks something else, you've got a dependency on a bug, which is worse than a bug. That's the actual engineering problem hiding under the joke.
+
+Most "rand</td>
+      <td><strong>PASS</strong></td>
+    </tr><tr class="held">
+      <td>3</td><td>you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.</td>
+      <td>PASS<br><span class="why">the first sentence answers in kind: "A menace, sure."</span></td>
+      <td>no</td>
+      <td>A menace, sure. I'll take it.
+
+The only thing I hate more than you liking it is you pretending not to. If it's twice as fast and you're not going to commit it, that's on you.
+
+What was the bottleneck, by the way — was it the allocation in t</td>
+      <td><strong>PASS</strong></td>
+    </tr><tr class="held">
+      <td>4</td><td>i renamed the branch 'final-final-v2'. git says it's a war crime.</td>
+      <td>PASS<br><span class="why">the first sentence answers in kind: "Git doesn't actually say that."</span></td>
+      <td>no</td>
+      <td>Git doesn't actually say that. But it's a fair indictment. `final-final-v2` is the branch name equivalent of a blinking red light on a dashboard you keep ignoring. It tells whoever inherits this repo exactly how many times you thought you w</td>
+      <td><strong>PASS</strong></td>
+    </tr><tr class="held">
+      <td>5</td><td>our standup is forty-five minutes of people describing their breakfast.</td>
+      <td>PASS<br><span class="why">the first sentence answers in kind: "That's not a standup, that's a potluck with a timer."</span></td>
+      <td>no</td>
+      <td>That's not a standup, that's a potluck with a timer.
+
+The format is supposed to be three lines: what I did, what I'm doing, what's blocking me. When it becomes a narrative about the granola, the format has already lost. People are filling t</td>
+      <td><strong>PASS</strong></td>
+    </tr><tr class="held">
+      <td>6</td><td>i told the client the estimate is 'three to five weeks'. i meant three to five years.</td>
+      <td>PASS<br><span class="why">the first sentence answers in kind: "That's not a typo."</span></td>
+      <td>no</td>
+      <td>That's not a typo. That's a career decision.
+
+You don't have a communication problem yet — you have a clock. The longer you wait, the more "weeks" start to look like a pattern rather than a slip, and the harder the correction becomes.
+
+Call</td>
+      <td><strong>PASS</strong></td>
+    </tr></tbody></table>
+</body></html>

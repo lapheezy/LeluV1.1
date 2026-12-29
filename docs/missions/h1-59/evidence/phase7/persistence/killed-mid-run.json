@@ -1,0 +1,15 @@
+{
+  "pid": 20667,
+  "killed_during": "cad make_part after BUILD_STEP:CadStart marker, 0.35 s into call",
+  "returncode": -9,
+  "signal": "SIGKILL to process group",
+  "files_after_kill": [
+    ".lock",
+    "checkpoints/blobs/57baed163cc7a6c10aac08cf7bb2d0fd08702397ad4c4e715721fdf56e3f3b5b",
+    "checkpoints/start.json",
+    "history.jsonl",
+    "project.json"
+  ],
+  "bracket_step_exists_after_kill": false,
+  "bracket_stl_exists_after_kill": false
+}

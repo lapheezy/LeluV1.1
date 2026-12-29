@@ -1,0 +1,346 @@
+[AgentDepthGuard] chain project-alpha refused at depth 4 (max 3) — not spawning further work.
+[MemoryOrchestrator] broken failed to persist: Error: store unavailable
+    at Object.persist (/workspace/chats/03d84718c8a2f416c3834644/tests/agent-bounds.test.ts:100:13)
+    at <anonymous> (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/MemoryProvider.ts:190:26)
+    at Array.map (<anonymous>)
+    at MemoryOrchestrator.persist (/workspace/chats/03d84718c8a2f416c3834644/src/core/memory/MemoryProvider.ts:188:16)
+    at TestContext.<anonymous> (/workspace/chats/03d84718c8a2f416c3834644/tests/agent-bounds.test.ts:104:37)
+    at Test.runInAsyncScope (node:async_hooks:227:14)
+    at Test.run (node:internal/test_runner/test:1402:25)
+    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    at Test.postRun (node:internal/test_runner/test:1542:19)
+    at Test.run (node:internal/test_runner/test:1467:12)
+✔ an agent chain is refused once it is too deep (1.401726ms)
+✔ agents fanning out sideways are not restricted (0.188117ms)
+✔ depth is released when a run unwinds (0.182066ms)
+✔ what an agent contributes to memory is an insight, not its transcript (0.399936ms)
+✔ a memory provider failing does not fail the agent (2.55801ms)
+[perf] APP_START @ 865ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ an agent with no active objective runs no cycle and calls no model (10.705424ms)
+✔ an active objective produces a cognition cycle without a new user message (6.076957ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a completed action becomes context for the next cycle (1603.446461ms)
+✔ a failed action is recorded as a failure, not as progress (2.946954ms)
+✔ an agent that judges the objective complete stops and runs no further cycles (2.941919ms)
+✔ repeated failure makes the agent yield instead of looping forever (0.638698ms)
+✔ an exhausted cycle budget yields, and is never reported as completion (0.606644ms)
+✔ an exhausted action budget and a passed deadline each yield with their own reason (0.723426ms)
+✔ an agent that cannot proceed reports the gap rather than inventing execution (5.798699ms)
+✔ an agent that needs information yields for information, not for a capability gap (1.929336ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a repeated action is corrected once, and stopped if it comes back (1605.697916ms)
+✔ each agent owns its own objectives (1.870528ms)
+✔ objectives and cycle records survive a fresh runtime (0.949816ms)
+✔ every cycle produces an inspectable record and a real event (0.943315ms)
+✔ a wake runs cycles only for actionable objectives (3.286976ms)
+[perf] APP_START @ 856ms
+[Lélu ProjectScheduler] Started — checking every 60s
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a tool registered at runtime is discoverable, dispatchable and tracked (14.254204ms)
+✔ the catalog reports blocked tools with the reason, and lists the agency tools (2.604941ms)
+✔ a multi-step plan runs real tools in order, passes outputs forward, and verifies (45.446662ms)
+✔ a failed verification fails the task instead of reporting success (17.877385ms)
+✔ a refused step is not retried, and its dependants are skipped, not run (2.522747ms)
+✔ a transient failure is retried and then succeeds (4.987579ms)
+✔ agent steps delegate with earlier outputs, and independent branches both run (12.005903ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ a sensitive step waits for approval, then runs once with exactly the approved arguments (13.533896ms)
+✔ an approval does not transfer to different arguments (0.722185ms)
+✔ a rejected step fails the task with the reason and never runs (9.055416ms)
+✔ approval never lifts a destructive (L4) tool above the autonomy level (0.866178ms)
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ cancel stops a running task between steps; later steps never run (20.779834ms)
+✔ a task interrupted mid-run is recovered as paused and resumes from the last finished step (5.473673ms)
+✔ the planner validates a model's plan and repairs it once with the exact errors (3.32908ms)
+✔ the planner refuses rather than running a plan that is still invalid (2.89075ms)
+✔ plan validation rejects forward references and dangling dependencies (2.312768ms)
+✔ task.start through the dispatcher is how a model runs a plan end to end (8.214355ms)
+✔ there is no tool that approves: the model can only list pending approvals (2.294126ms)
+✔ interpolation reports missing references; verification checks real output (0.149983ms)
+✔ reflection turns repeated failures into proposals for review — never approvals (10.896172ms)
+[perf] APP_START @ 917ms
+OK   [4:52:13 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:52:13 PM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":5}
+OK   [4:52:13 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":5,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":6,"toolSchemaBytes":2810,"totalBytes":6962,"estimatedTokens":1741,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","memory_recall","research_web","artifact_create"]}
+OK   [4:52:13 PM] [ProviderResolver] Tool livekit_tb72hoe -> ok
+  metadata: {"tool":"livekit_tb72hoe","ok":true,"round":1}
+OK   [4:52:13 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:52:13 PM] [ProviderResolver] Trying Primary
+  metadata: {"provider":"Primary","priority":1,"promptLength":5}
+OK   [4:52:13 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"Primary","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":5,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":6,"toolSchemaBytes":2810,"totalBytes":6962,"estimatedTokens":1741,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","memory_recall","research_web","artifact_create"]}
+OK   [4:52:13 PM] [ProviderResolver] Tool livekit_twiflsz -> ok
+  metadata: {"tool":"livekit_twiflsz","ok":true,"round":1}
+OK   [4:52:13 PM] [ProviderResolver] Primary generated response
+  metadata: {"provider":"scripted","model":"m","latencyMs":1,"responseLength":12,"activeProvider":"scripted"}
+[AnthropicProvider] Initialized { hasKey: true, model: 'claude-opus-5-5' }
+✔ stopping a turn mid tool loop runs no further tool and does not fall back (32.477405ms)
+✔ a provider's raw blocks are carried onto the replayed assistant tool turn (13.575632ms)
+[Lélu ProjectScheduler] Started — checking every 60s
+[Orchestrator] Processing request: First create a project called Orchestrated 3yandr and then confirm it exists
+[ObjectiveLearning] long-term write refused; lesson kept in the local index only
+✔ the Anthropic request is aborted in flight and not retried (11.958257ms)
+✔ AIService.cancelActiveTurn is a no-op when nothing is running (10.467743ms)
+✔ the Orchestrator plans a multi-step request and executes it for real (41.998032ms)
+[perf] APP_START @ 926ms
+✔ the Atelier tools are offered to the model (1.632657ms)
+✔ brief → directions → assess → change a part → export files and documents, all verified (649.95652ms)
+✔ a cosmetic variation is refused through the tool, with the reason (1.22578ms)
+[perf] APP_START @ 838ms
+✔ a garment is an assembly of components with stable ids (135.886493ms)
+✔ a textile change alters no geometry (92.445757ms)
+✔ placing, floating, moving and rotating do not change identity (90.232392ms)
+✔ detaching a sleeve extracts real geometry and does not corrupt the parent (106.371224ms)
+✔ a component cannot be attached to an incompatible object (102.089986ms)
+✔ taking an object out of the cosmos keeps it and can be undone (95.300796ms)
+✔ state survives a reload with identity, geometry and relationships (87.97228ms)
+✔ an ambiguous reference is refused, never guessed (83.83299ms)
+✔ a duplicate has its own identity and does not share components (103.154412ms)
+✔ only an explicit delete destroys a record (75.158939ms)
+✔ patterns and product templates produce checkable parametric geometry (27.106688ms)
+✔ exports are written and re-parsed successfully (85.177722ms)
+✔ object operations never touch the network (116.651508ms)
+✔ tool calls are validated before they execute (0.505726ms)
+✔ creative millimetres, z-up become scene metres, y-up (0.957486ms)
+✔ scene positions convert back to the same creative millimetres (0.174406ms)
+✔ an unmoved object keeps its upright axis: the creative up axis is scene up (0.276025ms)
+✔ a laid-down pendant (rotation +90 about creative X) faces the camera (0.183066ms)
+✔ a yaw of ninety degrees turns the creative X axis towards the viewer (0.264043ms)
+✔ yaw about the creative up axis survives the round trip (0.209959ms)
+✔ a combined rotation is converted as a rotation, not by swapping angles (0.177496ms)
+✔ scale is the largest axis, guarded to a usable number (0.171385ms)
+✔ Fashion is a fashion atelier and Jewelry is a jewelry atelier (8.020522ms)
+✔ a project that is neither is left alone (0.484704ms)
+✔ the project's own name outranks a note that mentions another craft (0.674251ms)
+✔ a project whose prose states its craft is detected from the prose (0.375333ms)
+✔ a creative project states its own purpose (0.660349ms)
+✔ the jewellery workspace starts from copper wirework (0.362933ms)
+✔ a brand-new project still gets a concrete first move, never a question (0.627156ms)
+✔ the same project state always yields the same brief (1.048605ms)
+✔ recording a decision is real project state, not a display (1.463102ms)
+✔ the workspace advances to what follows the decision (1.016381ms)
+✔ concepts become committed from what was actually decided (0.99608ms)
+✔ an unknown suggestion is refused without writing anything (0.476523ms)
+✔ opening an empty creative project gives it a direction once (1.139113ms)
+✔ a direction already chosen is never overwritten (0.856947ms)
+✔ a project with no creative domain is never given one (1.268784ms)
+✔ one project's decisions never reach another project (1.300497ms)
+✔ two projects of the same craft keep separate histories (1.32967ms)
+✔ the next action is what another system reads, not a label (0.823845ms)
+[perf] APP_START @ 906ms
+OK   [4:52:19 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:52:19 PM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [4:52:19 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":13,"toolSchemaBytes":11042,"totalBytes":15213,"estimatedTokens":3804,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","creative_inspect","references_search","creative_modify"]}
+OK   [4:52:19 PM] [ProviderResolver] Tool couture_design -> ok
+  metadata: {"tool":"couture_design","ok":true,"round":1}
+OK   [4:52:19 PM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":19,"activeProvider":"scripted"}
+OK   [4:52:19 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:52:19 PM] [ProviderResolver] Trying ScriptedP1
+  metadata: {"provider":"ScriptedP1","priority":1,"promptLength":24}
+OK   [4:52:19 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedP1","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":24,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":13,"toolSchemaBytes":11042,"totalBytes":15213,"estimatedTokens":3804,"estimation":"bytes/4","toolNames":["system_config","tools_catalog","capabilities_list","couture_design","couture_objects","creative_scene3d","creative_build","creative_domains","references_for","creative_export","creative_inspect","references_search","creative_modify"]}
+OK   [4:52:19 PM] [ProviderResolver] Tool sandbox_read -> failed
+  metadata: {"tool":"sandbox_read","ok":false,"round":1}
+OK   [4:52:19 PM] [ProviderResolver] ScriptedP1 generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":20,"activeProvider":"scripted"}
+✔ every registered tool carries non-empty capability-family metadata (2.649219ms)
+✔ template scopes fit each job; no template gets everything (2.77266ms)
+✔ creative.build describes and profiles all nine builders (0.496415ms)
+✔ tools.catalog returns structured, scoped metadata through the real dispatcher (19.404671ms)
+✔ scope filters offered schemas and request hints without leaking engineering tools (21.182237ms)
+✔ real dispatch executes in-scope tools with structured results (15.157389ms)
+✔ out-of-scope dispatch is refused for a narrow agent, in-scope goes through, and approval cannot lift scope (1.073777ms)
+✔ request capabilityScope travels through ProviderResolver into offered schemas and dispatch (27.992501ms)
+✔ forge.approve stays gated and cannot be lifted by an agent scope (0.54854ms)
+✔ availability is computed once for concurrent turns, reused while fresh, recomputed when stale (47.831841ms)
+✔ the router waits (bounded) for known availability before choosing a resolver (0.803523ms)
+[perf] APP_START @ 869ms
+[Lélu ProjectScheduler] Started — checking every 60s
+OK   [4:52:21 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:52:21 PM] [ProviderResolver] Trying SpyNative
+  metadata: {"provider":"SpyNative","priority":1,"promptLength":5}
+OK   [4:52:21 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"SpyNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":5,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4152,"estimatedTokens":1038,"estimation":"bytes/4","toolNames":[]}
+OK   [4:52:21 PM] [ProviderResolver] SpyNative generated response
+  metadata: {"provider":"spy","model":"spy-1","latencyMs":1,"responseLength":6,"activeProvider":"spy"}
+OK   [4:52:21 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:52:21 PM] [ProviderResolver] Trying SpyNative
+  metadata: {"provider":"SpyNative","priority":1,"promptLength":5}
+OK   [4:52:21 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"SpyNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":5,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":6,"toolSchemaBytes":2810,"totalBytes":6962,"estimatedTokens":1741,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","memory_recall","research_web","artifact_create"]}
+OK   [4:52:21 PM] [ProviderResolver] SpyNative generated response
+  metadata: {"provider":"spy","model":"spy-1","latencyMs":1,"responseLength":6,"activeProvider":"spy"}
+OK   [4:52:21 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"low","offlineEnabled":false,"preferredProviders":["Fireworks","Groq","Cerebras"],"recommendedModel":null}
+OK   [4:52:21 PM] [ProviderResolver] Trying SpyLegacy
+  metadata: {"provider":"SpyLegacy","priority":1,"promptLength":5}
+OK   [4:52:21 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"SpyLegacy","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":5,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":0,"toolSchemaBytes":0,"totalBytes":4152,"estimatedTokens":1038,"estimation":"bytes/4","toolNames":[]}
+OK   [4:52:21 PM] [ProviderResolver] SpyLegacy generated response
+  metadata: {"provider":"spy","model":"spy-1","latencyMs":1,"responseLength":6,"activeProvider":"spy"}
+OK   [4:52:21 PM] [ToolCallInterceptor] Detected raw tool-call markup — executing real tool instead
+OK   [4:52:21 PM] [ToolCallInterceptor] Executing query: "tardigrade cryptobiosis"
+FAIL [4:52:21 PM] [ToolCallInterceptor] Tool execution failed
+  metadata: {"error":"Cannot read properties of undefined (reading 'all')"}
+✔ every offered tool has a real executor behind it (3.33148ms)
+✔ a tool above the current autonomy level is not offered (3.32726ms)
+✔ model-facing tool names carry no dots, and map back to registry ids (1.950436ms)
+✔ a dispatched tool runs for real and reports what it did (9.170966ms)
+✔ an unknown tool is refused rather than reported as done (0.502615ms)
+✔ research without the router context refuses instead of reporting an empty search (0.595124ms)
+✔ a context missing knowledgeProviders or brain is caught by name (0.739336ms)
+✔ execution emits the events the timeline and memory provenance read (9.605495ms)
+✔ providers that support tools declare it, and the flag is what the router reads (1.871988ms)
+✔ OpenAI-shaped translation preserves tool_calls and tool results (12.718816ms)
+✔ the live prompt is not re-appended after a tool result (0.173266ms)
+✔ malformed tool arguments yield an empty object rather than throwing (0.258394ms)
+✔ no tools means no tools key — a non-tool request is unchanged (0.209239ms)
+✔ an internal structured-output call is never offered tools (15.513488ms)
+✔ a conversational turn IS offered tools (10.603615ms)
+✔ a provider without native support is never offered tools, on any turn (0.932444ms)
+✔ the interceptor stands down for a provider that already had real tools (0.307978ms)
+✔ the interceptor still engages for a provider that cannot call tools (3.166046ms)
+✔ a bare search term still selects knowledge providers (2.322479ms)
+[perf] APP_START @ 815ms
+OK   [4:52:22 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [4:52:22 PM] [ProviderResolver] Trying ScriptedNative
+  metadata: {"provider":"ScriptedNative","priority":1,"promptLength":34}
+OK   [4:52:22 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":34,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":4812,"totalBytes":8993,"estimatedTokens":2249,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_audit","resources_gaps","resources_discover","resources_evaluate","resources_register","resources_sandbox"]}
+OK   [4:52:22 PM] [ProviderResolver] Tool system_config -> ok
+  metadata: {"tool":"system_config","ok":true,"round":1}
+OK   [4:52:22 PM] [ProviderResolver] ScriptedNative generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":23,"activeProvider":"scripted"}
+OK   [4:52:22 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [4:52:22 PM] [ProviderResolver] Trying ScriptedNative
+  metadata: {"provider":"ScriptedNative","priority":1,"promptLength":34}
+OK   [4:52:22 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":34,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":4812,"totalBytes":8993,"estimatedTokens":2249,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_audit","resources_gaps","resources_discover","resources_evaluate","resources_register","resources_sandbox"]}
+OK   [4:52:22 PM] [ProviderResolver] Tool workflow_list -> ok
+  metadata: {"tool":"workflow_list","ok":true,"round":1}
+OK   [4:52:22 PM] [ProviderResolver] ScriptedNative generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":25,"activeProvider":"scripted"}
+OK   [4:52:22 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [4:52:22 PM] [ProviderResolver] Trying ScriptedNative
+  metadata: {"provider":"ScriptedNative","priority":1,"promptLength":34}
+OK   [4:52:22 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":34,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":4812,"totalBytes":8993,"estimatedTokens":2249,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_audit","resources_gaps","resources_discover","resources_evaluate","resources_register","resources_sandbox"]}
+OK   [4:52:22 PM] [ProviderResolver] Tool system_config -> ok
+  metadata: {"tool":"system_config","ok":true,"round":1}
+OK   [4:52:22 PM] [ProviderResolver] Tool workflow_list -> ok
+  metadata: {"tool":"workflow_list","ok":true,"round":1}
+OK   [4:52:22 PM] [ProviderResolver] ScriptedNative generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":14,"activeProvider":"scripted"}
+OK   [4:52:22 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [4:52:22 PM] [ProviderResolver] Trying ScriptedNative
+  metadata: {"provider":"ScriptedNative","priority":1,"promptLength":34}
+OK   [4:52:22 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":34,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":4812,"totalBytes":8993,"estimatedTokens":2249,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_audit","resources_gaps","resources_discover","resources_evaluate","resources_register","resources_sandbox"]}
+OK   [4:52:22 PM] [ProviderResolver] Tool definitely_not_a_tool -> failed
+  metadata: {"tool":"definitely_not_a_tool","ok":false,"round":1}
+OK   [4:52:22 PM] [ProviderResolver] ScriptedNative generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":25,"activeProvider":"scripted"}
+OK   [4:52:22 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [4:52:22 PM] [ProviderResolver] Trying ScriptedNative
+  metadata: {"provider":"ScriptedNative","priority":1,"promptLength":34}
+OK   [4:52:22 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":34,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":4812,"totalBytes":8993,"estimatedTokens":2249,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_audit","resources_gaps","resources_discover","resources_evaluate","resources_register","resources_sandbox"]}
+OK   [4:52:22 PM] [ProviderResolver] ScriptedNative generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":2,"activeProvider":"scripted"}
+OK   [4:52:22 PM] [ProviderResolver] Model routing decision
+  metadata: {"modality":"text","workload":"general","hardwareTier":"unknown","offlineEnabled":false,"preferredProviders":["Fireworks"],"recommendedModel":null}
+OK   [4:52:22 PM] [ProviderResolver] Trying ScriptedNative
+  metadata: {"provider":"ScriptedNative","priority":1,"promptLength":34}
+OK   [4:52:22 PM] [ProviderResolver] Request budget
+  metadata: {"provider":"ScriptedNative","tier":"FULL","messageCount":0,"systemBytes":0,"historyBytes":0,"promptBytes":34,"providerOverheadBytes":4147,"promptIncluded":false,"toolCount":9,"toolSchemaBytes":4812,"totalBytes":8993,"estimatedTokens":2249,"estimation":"bytes/4","toolNames":["system_config","capabilities_list","capabilities_activate","resources_audit","resources_gaps","resources_discover","resources_evaluate","resources_register","resources_sandbox"]}
+OK   [4:52:22 PM] [ProviderResolver] ScriptedNative generated response
+  metadata: {"provider":"scripted","model":"scripted-1","latencyMs":1,"responseLength":2,"activeProvider":"scripted"}
+✔ a tool the turn was offered executes through the real dispatcher and returns its real output (35.925758ms)
+✔ a tool the turn was NOT offered still resolves and executes (4.854837ms)
+✔ several calls in one round all execute and stay correlated to one task (3.190367ms)
+✔ a tool that cannot run is reported honestly, never fabricated (2.655789ms)
+✔ a caller's output budget survives the request path untouched (2.012162ms)
+✔ a deactivated capability is refused honestly, and comes back when activated (2.615546ms)
+✔ the payload stays small even on a tool turn (2.184169ms)
+[perf] APP_START @ 827ms
+✔ a conversational turn no longer transmits the whole tool ecosystem (16.625557ms)
+✔ the payload is a fraction of the full surface, in bytes (3.383045ms)
+✔ the discovery tools survive every selection, so nothing becomes unreachable (3.799942ms)
+✔ every offered schema comes from the derived list — nothing is invented (3.834005ms)
+✔ relevance still selects the right family (3.206229ms)
+✔ a turn with no signal keeps the conversational core, not the cheapest schemas (0.841556ms)
+✔ an environment turn keeps its narrower environment family (0.767269ms)
+✔ a size-refused retry is a strict subset of what the turn already had (7.134192ms)
+✔ a caller-supplied list is honoured rather than replaced by the registry (0.32958ms)
+✔ selection is deterministic: the same turn sends the same bytes (1.526547ms)
+[perf] APP_START @ 837ms
+✔ an environment turn is offered the environment family only (5.702944ms)
+✔ a workspace word also scopes the turn (2.027413ms)
+✔ an ordinary turn keeps the full set (0.155884ms)
+✔ narrowing fails OPEN when the family has no tools (0.175596ms)
+✔ the resolver's derived list is what gets narrowed, not a second list (0.790321ms)
+✔ a size-refused environment turn retries with a smaller environment set, never none (0.715514ms)
+✔ a size-refused ordinary turn keeps the cheapest schemas instead of losing every tool (7.860388ms)
+✔ the reduced set stays a subset of the full derived set (1.520737ms)
+[perf] APP_START @ 887ms
+[CosmosTools] cosmos.workspace was not registered: a tool named "cosmos.workspace" already exists
+[CosmosTools] cosmos.map was not registered: a tool named "cosmos.map" already exists
+[CosmosTools] cosmos.inspect was not registered: a tool named "cosmos.inspect" already exists
+[InterfaceCompositionTools] interface.list was not registered: a tool named "interface.list" already exists
+[InterfaceCompositionTools] interface.open was not registered: a tool named "interface.open" already exists
+[InterfaceCompositionTools] interface.compose was not registered: a tool named "interface.compose" already exists
+[NeuralMapTools] neural.inspect was not registered: a tool named "neural.inspect" already exists
+[NeuralMapTools] neural.search was not registered: a tool named "neural.search" already exists
+[UsageTools] usage.report was not registered: a tool named "usage.report" already exists
+[UsageTools] resources.control was not registered: a tool named "resources.control" already exists
+[UsageTools] agents.converse was not registered: a tool named "agents.converse" already exists
+[NeuralMapSteward] neural.view was not registered: a tool named "neural.view" already exists
+[NeuralMapSteward] development.diagnose was not registered: a tool named "development.diagnose" already exists
+[NeuralMapSteward] development.cycle was not registered: a tool named "development.cycle" already exists
+[NeuralMapSteward] development.research was not registered: a tool named "development.research" already exists
+[NeuralMapSteward] development.decide was not registered: a tool named "development.decide" already exists
+[CoutureTools] couture.design was not registered: a tool named "couture.design" already exists
+[CoutureTools] couture.objects was not registered: a tool named "couture.objects" already exists
+[integrity] 279 definitions, 248 executors, 31 definitions without executor
+✔ re-registrations never lower a tool's risk level or swap one registrar's tool for another's (3.807523ms)
+✔ every registered tool id is unique and the dispatch table has no blank ids (0.349092ms)
+✔ registry ↔ executor coverage is reported, and executors never lack a definition (1.181327ms)
+✔ this probe covers exactly the registrars Bootstrap calls (0.814233ms)
+ℹ tests 147
+ℹ suites 0
+ℹ pass 147
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18642.442969

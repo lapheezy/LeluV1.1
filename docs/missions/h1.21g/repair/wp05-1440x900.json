@@ -1,0 +1,857 @@
+{
+  "url": "http://127.0.0.1:3000/",
+  "at": "2026-12-12T19:40:12.993Z",
+  "steps": [
+    {
+      "name": "wp05-00-app-before-click",
+      "at": "2026-12-12T19:40:23.856Z"
+    },
+    {
+      "name": "wp05-01-before-click",
+      "at": "2026-12-12T19:40:36.966Z"
+    },
+    {
+      "name": "wp05-02-after-click",
+      "at": "2026-12-12T19:41:02.369Z"
+    },
+    {
+      "name": "wp05-03-after-reload",
+      "at": "2026-12-12T19:41:16.559Z"
+    },
+    {
+      "name": "wp05-04-second-offer-1440x900",
+      "at": "2026-12-12T19:41:28.237Z"
+    },
+    {
+      "name": "wp05-05-after-second-restore",
+      "at": "2026-12-12T19:41:43.434Z"
+    }
+  ],
+  "errors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "session": {
+    "signinCardOnScreen": true,
+    "supabaseTokenKeys": [],
+    "storageKeyCount": 33
+  },
+  "seeded": {
+    "workId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+    "otherId": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+    "active": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+    "open": [
+      "recalibrate the greenhouse humidity sensor; it reads twelve percent too high"
+    ]
+  },
+  "panelAppeared": true,
+  "beforeClick": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "panel": {
+      "left": 1092,
+      "top": 696,
+      "right": 1432,
+      "bottom": 892,
+      "width": 340,
+      "height": 196
+    },
+    "panelText": "Previous work availableGreenhouse calibrationComposing her opening…Try againNo, Not nowYes, Restore",
+    "panelFits": true,
+    "signinCard": {
+      "left": 489,
+      "top": 599,
+      "right": 951,
+      "bottom": 804,
+      "width": 462,
+      "height": 205
+    },
+    "buttons": [
+      {
+        "label": "Try again",
+        "rect": {
+          "left": 1107,
+          "top": 791,
+          "right": 1196,
+          "bottom": 831,
+          "width": 89,
+          "height": 40
+        },
+        "disabled": true,
+        "clipped": false
+      },
+      {
+        "label": "No, Not now",
+        "rect": {
+          "left": 1307,
+          "top": 791,
+          "right": 1417,
+          "bottom": 831,
+          "width": 110,
+          "height": 40
+        },
+        "disabled": false,
+        "clipped": false
+      },
+      {
+        "label": "Yes, Restore",
+        "rect": {
+          "left": 1309,
+          "top": 839,
+          "right": 1417,
+          "bottom": 879,
+          "width": 108,
+          "height": 40
+        },
+        "disabled": false,
+        "clipped": false
+      }
+    ],
+    "horizontalOverflow": 0
+  },
+  "stateBefore": {
+    "live": {
+      "activeId": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            }
+          ],
+          "continuationIds": []
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [],
+          "continuationIds": []
+        }
+      ]
+    },
+    "raw": {
+      "key": "lelu.persistence.multichat.workspace.v1",
+      "present": true,
+      "envelopeKeys": [
+        "checksum",
+        "payload",
+        "revision",
+        "schema",
+        "version",
+        "writtenAt"
+      ],
+      "revision": 4,
+      "activeId": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            }
+          ],
+          "continuationIds": []
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [],
+          "continuationIds": []
+        }
+      ]
+    },
+    "journal": {
+      "present": true,
+      "entries": 0
+    },
+    "ledger": {
+      "keys": [
+        "version",
+        "items",
+        "active",
+        "dismissed"
+      ]
+    },
+    "evidence": [
+      {
+        "purpose": "opening",
+        "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "provider": "OpenRouter",
+        "ok": true,
+        "at": 1797104433911
+      }
+    ]
+  },
+  "pressTarget": {
+    "x": 1363,
+    "y": 859,
+    "label": "Yes, Restore",
+    "topElement": "button[data-testid=previous-work-restore-yes]",
+    "topIsButton": true
+  },
+  "clickedThrough": true,
+  "afterClickWait": {
+    "reached": true,
+    "waitedMs": 14152,
+    "count": 2
+  },
+  "firstContinuationEvents": [
+    {
+      "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "ok": true,
+      "alreadyPresent": false,
+      "messageId": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+      "provider": "project",
+      "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?",
+      "problems": []
+    }
+  ],
+  "afterClick": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "panel": null,
+    "panelText": null,
+    "panelFits": null,
+    "signinCard": {
+      "left": 489,
+      "top": 599,
+      "right": 951,
+      "bottom": 804,
+      "width": 462,
+      "height": 205
+    },
+    "buttons": [],
+    "horizontalOverflow": 0
+  },
+  "stateAfterClick": {
+    "live": {
+      "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            },
+            {
+              "id": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+              "role": "assistant",
+              "provider": "project",
+              "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?"
+            }
+          ],
+          "continuationIds": [
+            "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493"
+          ]
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [
+            {
+              "id": "dd2bff94-243a-4a31-8c83-044c1c4883e4",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "81f76384-d323-4a35-8cab-6b29871ec0cd",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "d59db311-d8eb-4779-bc9b-44a4b71fca1c",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper."
+            }
+          ],
+          "continuationIds": []
+        }
+      ]
+    },
+    "raw": {
+      "key": "lelu.persistence.multichat.workspace.v1",
+      "present": true,
+      "envelopeKeys": [
+        "checksum",
+        "payload",
+        "revision",
+        "schema",
+        "version",
+        "writtenAt"
+      ],
+      "revision": 5,
+      "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            }
+          ],
+          "continuationIds": []
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [],
+          "continuationIds": []
+        }
+      ]
+    },
+    "journal": {
+      "present": true,
+      "entries": 4
+    },
+    "ledger": {
+      "keys": [
+        "version",
+        "items",
+        "active",
+        "dismissed"
+      ]
+    },
+    "evidence": [
+      {
+        "purpose": "opening",
+        "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "provider": "OpenRouter",
+        "ok": true,
+        "at": 1797104433911
+      },
+      {
+        "purpose": "continuation",
+        "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "provider": "project",
+        "ok": true,
+        "at": 1797104450694
+      }
+    ]
+  },
+  "afterReload": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "panel": null,
+    "panelText": null,
+    "panelFits": null,
+    "signinCard": {
+      "left": 489,
+      "top": 599,
+      "right": 951,
+      "bottom": 804,
+      "width": 462,
+      "height": 205
+    },
+    "buttons": [],
+    "horizontalOverflow": 0
+  },
+  "stateAfterReload": {
+    "live": {
+      "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            },
+            {
+              "id": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+              "role": "assistant",
+              "provider": "project",
+              "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?"
+            }
+          ],
+          "continuationIds": [
+            "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493"
+          ]
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [
+            {
+              "id": "dd2bff94-243a-4a31-8c83-044c1c4883e4",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "81f76384-d323-4a35-8cab-6b29871ec0cd",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "d59db311-d8eb-4779-bc9b-44a4b71fca1c",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper."
+            }
+          ],
+          "continuationIds": []
+        }
+      ]
+    },
+    "raw": {
+      "key": "lelu.persistence.multichat.workspace.v1",
+      "present": true,
+      "envelopeKeys": [
+        "checksum",
+        "payload",
+        "revision",
+        "schema",
+        "version",
+        "writtenAt"
+      ],
+      "revision": 6,
+      "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            },
+            {
+              "id": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+              "role": "assistant",
+              "provider": "project",
+              "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?"
+            }
+          ],
+          "continuationIds": [
+            "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493"
+          ]
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [
+            {
+              "id": "dd2bff94-243a-4a31-8c83-044c1c4883e4",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "81f76384-d323-4a35-8cab-6b29871ec0cd",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "d59db311-d8eb-4779-bc9b-44a4b71fca1c",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper."
+            }
+          ],
+          "continuationIds": []
+        }
+      ]
+    },
+    "journal": {
+      "present": true,
+      "entries": 0
+    },
+    "ledger": {
+      "keys": [
+        "version",
+        "items",
+        "active",
+        "dismissed"
+      ]
+    },
+    "evidence": []
+  },
+  "secondPrep": {
+    "active": "5eacc37c-7601-483f-94c7-43af8cf3ed13"
+  },
+  "panelOfferedAgain": true,
+  "secondOffer": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "panel": {
+      "left": 1092,
+      "top": 696,
+      "right": 1432,
+      "bottom": 892,
+      "width": 340,
+      "height": 196
+    },
+    "panelText": "Previous work availableGreenhouse calibrationComposing her opening…Try againNo, Not nowYes, Restore",
+    "panelFits": true,
+    "signinCard": {
+      "left": 489,
+      "top": 599,
+      "right": 951,
+      "bottom": 804,
+      "width": 462,
+      "height": 205
+    },
+    "buttons": [
+      {
+        "label": "Try again",
+        "rect": {
+          "left": 1107,
+          "top": 791,
+          "right": 1196,
+          "bottom": 831,
+          "width": 89,
+          "height": 40
+        },
+        "disabled": true,
+        "clipped": false
+      },
+      {
+        "label": "No, Not now",
+        "rect": {
+          "left": 1307,
+          "top": 791,
+          "right": 1417,
+          "bottom": 831,
+          "width": 110,
+          "height": 40
+        },
+        "disabled": false,
+        "clipped": false
+      },
+      {
+        "label": "Yes, Restore",
+        "rect": {
+          "left": 1309,
+          "top": 839,
+          "right": 1417,
+          "bottom": 879,
+          "width": 108,
+          "height": 40
+        },
+        "disabled": false,
+        "clipped": false
+      }
+    ],
+    "horizontalOverflow": 0
+  },
+  "secondPressTarget": {
+    "x": 1363,
+    "y": 859,
+    "topIsButton": true
+  },
+  "secondRestorePath": "panel-click",
+  "secondContinuationEvents": [
+    {
+      "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "ok": true,
+      "alreadyPresent": true,
+      "messageId": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+      "provider": "project",
+      "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?",
+      "problems": []
+    }
+  ],
+  "afterSecondRestore": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "panel": null,
+    "panelText": null,
+    "panelFits": null,
+    "signinCard": {
+      "left": 489,
+      "top": 599,
+      "right": 951,
+      "bottom": 804,
+      "width": 462,
+      "height": 205
+    },
+    "buttons": [],
+    "horizontalOverflow": 0
+  },
+  "stateAfterSecondRestore": {
+    "live": {
+      "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            },
+            {
+              "id": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+              "role": "assistant",
+              "provider": "project",
+              "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?"
+            }
+          ],
+          "continuationIds": [
+            "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493"
+          ]
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [
+            {
+              "id": "dd2bff94-243a-4a31-8c83-044c1c4883e4",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "81f76384-d323-4a35-8cab-6b29871ec0cd",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "d59db311-d8eb-4779-bc9b-44a4b71fca1c",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper."
+            }
+          ],
+          "continuationIds": []
+        }
+      ]
+    },
+    "raw": {
+      "key": "lelu.persistence.multichat.workspace.v1",
+      "present": true,
+      "envelopeKeys": [
+        "checksum",
+        "payload",
+        "revision",
+        "schema",
+        "version",
+        "writtenAt"
+      ],
+      "revision": 8,
+      "activeId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+      "conversations": [
+        {
+          "id": "5eacc37c-7601-483f-94c7-43af8cf3ed13",
+          "title": "Bakery logo proof",
+          "messages": [],
+          "continuationIds": []
+        },
+        {
+          "id": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+          "title": "Greenhouse calibration",
+          "messages": [
+            {
+              "id": "u-1797104426493",
+              "role": "user",
+              "provider": null,
+              "text": "We still need to recalibrate the greenhouse humidity sensor; it reads twelve percent too high."
+            },
+            {
+              "id": "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493",
+              "role": "assistant",
+              "provider": "project",
+              "text": "I don't have a greenhouse humidity sensor project in my current work — only Jewelry and Fashion. Are you referring to one of those, or should this be a new project?"
+            }
+          ],
+          "continuationIds": [
+            "h121f-cont-f120b78c-39ad-4867-b0ec-f5ecd42cc2af-u-1797104426493"
+          ]
+        },
+        {
+          "id": "487a331d-5e31-4c05-9b73-e706e34a6307",
+          "title": "Engineering",
+          "messages": [
+            {
+              "id": "dd2bff94-243a-4a31-8c83-044c1c4883e4",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Render” is partial: cloud rendering requires provider keys; no photorealistic local generation.\n\nLogged as a limitation: “Complete capability: Render”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "81f76384-d323-4a35-8cab-6b29871ec0cd",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Video projects” is partial: no editing layer for existing footage yet (cut, trim, splice).\n\nLogged as a limitation: “Complete capability: Video projects”. Ask me to investigate if you'd like me to look deeper."
+            },
+            {
+              "id": "d59db311-d8eb-4779-bc9b-44a4b71fca1c",
+              "role": "assistant",
+              "provider": null,
+              "text": "I found something: Capability “Visual self-inspection” is partial: DOM geometry inspection, not pixel screenshots of a dev build.\n\nLogged as a limitation: “Complete capability: Visual self-inspection”. Ask me to investigate if you'd like me to look deeper."
+            }
+          ],
+          "continuationIds": []
+        }
+      ]
+    },
+    "journal": {
+      "present": true,
+      "entries": 0
+    },
+    "ledger": {
+      "keys": [
+        "version",
+        "items",
+        "active",
+        "dismissed"
+      ]
+    },
+    "evidence": [
+      {
+        "purpose": "opening",
+        "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "provider": "OpenRouter",
+        "ok": true,
+        "at": 1797104433911
+      },
+      {
+        "purpose": "continuation",
+        "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "provider": "project",
+        "ok": true,
+        "at": 1797104450694
+      },
+      {
+        "purpose": "opening",
+        "conversationId": "f120b78c-39ad-4867-b0ec-f5ecd42cc2af",
+        "provider": "OpenRouter",
+        "ok": true,
+        "at": 1797104488283
+      }
+    ]
+  },
+  "final": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "panel": null,
+    "panelText": null,
+    "panelFits": null,
+    "signinCard": {
+      "left": 489,
+      "top": 599,
+      "right": 951,
+      "bottom": 804,
+      "width": 462,
+      "height": 205
+    },
+    "buttons": [],
+    "horizontalOverflow": 0
+  },
+  "sessionEnd": {
+    "signinCardOnScreen": true,
+    "supabaseTokenKeys": [],
+    "storageKeyCount": 52
+  }
+}

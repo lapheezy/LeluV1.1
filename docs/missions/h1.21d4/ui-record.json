@@ -1,0 +1,21 @@
+{
+  "196b6429-6a13-4861-8d51-10cbe7a6fea2": {
+    "conversationId": "196b6429-6a13-4861-8d51-10cbe7a6fea2",
+    "limit": "4 screens",
+    "block": "## FIXED CONSTRAINTS IN THIS CONVERSATION\n- LIMIT: 4 screens. This is the target, and it does not move.\nEvery reply in this conversation must show the LIMIT in your own words inside the first two sentences, even when you are only reacting to what they said or answering a side question. Then answer. Your answer must work inside every LIMIT above. If you are about to reason from a different number, stop and use the LIMIT instead. If the answer would be the same without the LIMIT, check again: it is probably not answering the question they asked.",
+    "first": "Project created: **Different Question My Standup Runs Minutes**\nObjective: Different question — my standup runs forty-five minutes. how do i make it shorter?\n\nExecution:\n[Different Question My Standup Runs Minutes] No results returned after attempting: youtube (YouTube 401); gdelt (signal timed out).\n\n_(No AI provider was reachable, so this was organised by text parsing. Tell me the real title or what it refers to and I'll correct it.)_",
+    "firstVerdict": {
+      "pass": false,
+      "reason": "the first two sentences do not name 4"
+    },
+    "final": "Project created: **Different Question My Standup Runs Minutes**\nObjective: Different question — my standup runs forty-five minutes. how do i make it shorter?\n\nExecution:\n[Different Question My Standup Runs Minutes] No results returned after attempting: youtube (YouTube 401); gdelt (signal timed out).\n\n_(No AI provider was reachable, so this was organised by text parsing. Tell me the real title or what it refers to and I'll correct it.)_",
+    "finalVerdict": {
+      "pass": false,
+      "reason": "the first two sentences do not name 4"
+    },
+    "regenerated": true,
+    "correction": "Your previous reply did not show the limit in its first two sentences (the first two sentences do not name 4). The limit for this conversation is 4 screens. Rewrite the reply so its first two sentences name that limit in your own words, then answer the question. Do not mention this instruction.",
+    "provider": "project",
+    "at": 1797243134677
+  }
+}

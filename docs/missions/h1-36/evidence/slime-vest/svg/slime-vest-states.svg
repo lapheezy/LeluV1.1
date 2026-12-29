@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="State presentations">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="copperDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b06a41"/><stop offset="100%" stop-color="#6d3520"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.38" cy="0.3" r="0.85">
+      <stop offset="0%" stop-color="#22303c"/><stop offset="58%" stop-color="#0b1116"/><stop offset="100%" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#39c98a" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="strand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b9ffd8" stop-opacity="0.9"/><stop offset="100%" stop-color="#2fae7d" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">STATE PRESENTATIONS</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.4">Slime vest · dimensions in mm</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU Slime Vest · v2 · 1805ba80</text>
+  <g><g>
+        <circle cx="150" cy="250" r="78" fill="rgba(8,20,16,0.9)" stroke="#3fd6b0" stroke-width="2"/>
+        <circle cx="150" cy="250" r="60" fill="none" stroke="#3fd6b0" stroke-width="6" opacity="0.35"/>
+        <circle cx="150" cy="250" r="44" fill="#3fd6b0" opacity="0.16"/>
+        <circle cx="150" cy="250" r="16" fill="#3fd6b0" opacity="0.85"/>
+        <text x="150" y="358" text-anchor="middle" fill="rgba(232,228,220,0.85)" font-family="ui-sans-serif, system-ui" font-size="13">Calm</text>
+        <text x="150" y="376" text-anchor="middle" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">#3fd6b0</text>
+      </g><g>
+        <circle cx="360" cy="250" r="78" fill="rgba(8,20,16,0.9)" stroke="#3b5bff" stroke-width="2"/>
+        <circle cx="360" cy="250" r="60" fill="none" stroke="#3b5bff" stroke-width="6" opacity="0.35"/>
+        <circle cx="360" cy="250" r="44" fill="#3b5bff" opacity="0.16"/>
+        <circle cx="360" cy="250" r="18" fill="#3b5bff" opacity="0.85"/>
+        <text x="360" y="358" text-anchor="middle" fill="rgba(232,228,220,0.85)" font-family="ui-sans-serif, system-ui" font-size="13">Focus</text>
+        <text x="360" y="376" text-anchor="middle" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">#3b5bff</text>
+      </g><g>
+        <circle cx="570" cy="250" r="78" fill="rgba(8,20,16,0.9)" stroke="#a8f04a" stroke-width="2"/>
+        <circle cx="570" cy="250" r="60" fill="none" stroke="#a8f04a" stroke-width="6" opacity="0.35"/>
+        <circle cx="570" cy="250" r="44" fill="#a8f04a" opacity="0.16"/>
+        <circle cx="570" cy="250" r="20" fill="#a8f04a" opacity="0.85"/>
+        <text x="570" y="358" text-anchor="middle" fill="rgba(232,228,220,0.85)" font-family="ui-sans-serif, system-ui" font-size="13">Joy</text>
+        <text x="570" y="376" text-anchor="middle" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">#a8f04a</text>
+      </g><g>
+        <circle cx="150" cy="510" r="78" fill="rgba(8,20,16,0.9)" stroke="#ffb03a" stroke-width="2"/>
+        <circle cx="150" cy="510" r="60" fill="none" stroke="#ffb03a" stroke-width="6" opacity="0.35"/>
+        <circle cx="150" cy="510" r="44" fill="#ffb03a" opacity="0.16"/>
+        <circle cx="150" cy="510" r="22" fill="#ffb03a" opacity="0.85"/>
+        <text x="150" y="618" text-anchor="middle" fill="rgba(232,228,220,0.85)" font-family="ui-sans-serif, system-ui" font-size="13">Strain</text>
+        <text x="150" y="636" text-anchor="middle" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">#ffb03a</text>
+      </g><g>
+        <circle cx="360" cy="510" r="78" fill="rgba(8,20,16,0.9)" stroke="#a06bff" stroke-width="2"/>
+        <circle cx="360" cy="510" r="60" fill="none" stroke="#a06bff" stroke-width="6" opacity="0.35"/>
+        <circle cx="360" cy="510" r="44" fill="#a06bff" opacity="0.16"/>
+        <circle cx="360" cy="510" r="24" fill="#a06bff" opacity="0.85"/>
+        <text x="360" y="618" text-anchor="middle" fill="rgba(232,228,220,0.85)" font-family="ui-sans-serif, system-ui" font-size="13">Fatigue</text>
+        <text x="360" y="636" text-anchor="middle" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">#a06bff</text>
+      </g><g>
+        <circle cx="570" cy="510" r="78" fill="rgba(8,20,16,0.9)" stroke="#ff6f9c" stroke-width="2"/>
+        <circle cx="570" cy="510" r="60" fill="none" stroke="#ff6f9c" stroke-width="6" opacity="0.35"/>
+        <circle cx="570" cy="510" r="44" fill="#ff6f9c" opacity="0.16"/>
+        <circle cx="570" cy="510" r="26" fill="#ff6f9c" opacity="0.85"/>
+        <text x="570" y="618" text-anchor="middle" fill="rgba(232,228,220,0.85)" font-family="ui-sans-serif, system-ui" font-size="13">Connection</text>
+        <text x="570" y="636" text-anchor="middle" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">#ff6f9c</text>
+      </g></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">Proposed LED presentations; a colour is a design proposal, not a measured emotional state.</text>
+</svg>

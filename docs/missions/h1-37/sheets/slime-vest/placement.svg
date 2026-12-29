@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Component placement">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">COMPONENT PLACEMENT</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">10 items · clears</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU Slime Vest · v1 · 1805ba80</text>
+  <g><line x1="100" y1="400" x2="620" y2="400" stroke="rgba(232,228,220,0.22)" stroke-width="0.8"/><line x1="360" y1="180" x2="360" y2="620" stroke="rgba(232,228,220,0.22)" stroke-width="0.8"/><g><circle cx="360" cy="400" r="71.56439066551425" fill="rgba(255,176,58,0.28)" stroke="rgba(255,176,58,0.8)" stroke-width="1.2"/>
+        <text x="360" y="403" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">C</text></g><g><circle cx="203.15471045808124" cy="441.7458945548833" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="203.15471045808124" y="444.7458945548833" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">1</text></g><g><circle cx="377.2947277441659" cy="534.580812445981" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="377.2947277441659" y="537.580812445981" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">2</text></g><g><circle cx="524.0017286084701" cy="414.11408815903195" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="524.0017286084701" y="417.11408815903195" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">3</text></g><g><circle cx="410.8902333621435" cy="271.3828867761452" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="410.8902333621435" y="274.3828867761452" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">4</text></g><g><circle cx="217.07000864304234" cy="332.4114088159032" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="217.07000864304234" y="335.4114088159032" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">5</text></g><g><circle cx="249.67156439066554" cy="500.5877268798617" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="249.67156439066554" y="503.5877268798617" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">6</text></g><g><circle cx="163.7942955920484" cy="347.7182368193604" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="163.7942955920484" y="350.7182368193604" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">7</text></g><g><circle cx="513.267070008643" cy="513.1114952463267" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="513.267070008643" y="516.1114952463267" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">8</text></g><g><circle cx="276.11063094209163" cy="245.54019014693174" r="33.7942955920484" fill="rgba(125,211,252,0.22)" stroke="rgba(125,211,252,0.7)" stroke-width="1.2"/>
+        <text x="276.11063094209163" y="248.54019014693174" fill="rgba(232,228,220,0.8)" font-family="ui-monospace, monospace" font-size="8" text-anchor="middle">9</text></g><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="130" y1="636" x2="130" y2="644"/>
+    <line x1="590" y1="636" x2="590" y2="644"/>
+    <line x1="130" y1="640" x2="590" y2="640" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="360" y="633" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">map width 231.4 mm</text><text x="34" y="712" fill="rgba(232,228,220,0.72)" font-family="ui-monospace, monospace" font-size="10.5">REQUIRED CLEARANCE 53 mm · MEASURED 68.3 mm → CLEARS</text><text x="34" y="730" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10">Chest panel, origin at the sternum; back-panel nodes at 1.25 × radius</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">Ring radius 83 mm keeps the closest node 68.3 mm from the core centre, where 53 mm is the minimum.</text>
+</svg>

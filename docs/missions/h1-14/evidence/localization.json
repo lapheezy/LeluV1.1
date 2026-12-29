@@ -1,0 +1,724 @@
+{
+ "mission": "H1.14",
+ "kind": "localization and semantics, scored separately",
+ "at": "2026-12-03T10:30:40.814Z",
+ "repository": {
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34",
+  "commit": "4979fc05980461399ef357427a0d16b8fe959db3",
+  "dirty": true
+ },
+ "cases": [
+  {
+   "id": "persistence-write-fx",
+   "kind": "ambiguous",
+   "query": "every localStorage.setItem call in this file",
+   "question": "Which candidate writes the visual-quality mode for this thread stage, and what value does it store?",
+   "focus": "the fx cycle write",
+   "truthInCandidates": true,
+   "retrieval": {
+    "status": "multiple",
+    "candidates": [
+     {
+      "id": 1,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 472,
+      "endLine": 472,
+      "symbol": {
+       "name": "toggleImmersive",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "Block",
+        "ExpressionStatement",
+        "CallExpression",
+        "ArrowFunction",
+        "Block",
+        "TryStatement"
+       ]
+      },
+      "text": "        localStorage.setItem(\"lelu.thread.immersive\", String(!v));"
+     },
+     {
+      "id": 2,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 506,
+      "endLine": 506,
+      "symbol": {
+       "name": "cycleFx",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "FirstStatement",
+        "VariableDeclarationList",
+        "VariableDeclaration",
+        "ArrowFunction",
+        "Block",
+        "TryStatement"
+       ]
+      },
+      "text": "      localStorage.setItem(\"lelu.thread.fx\", next);"
+     }
+    ]
+   },
+   "answerKey": {
+    "truthIds": [
+     2
+    ],
+    "truthLine": 506,
+    "truthSpan": {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "506-506"
+    }
+   },
+   "prompt": "REPOSITORY: 4979fc05980461399ef357427a0d16b8fe959db3 (working tree has changes)\nFILE OF INTEREST: src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nQUERY: every localStorage.setItem call in this file — 2 candidate(s) were retrieved.\n\nCANDIDATE 1 — id 1\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 472-472\n  inside: VariableDeclaration toggleImmersive   (method exact-quote, confidence exact)\n  text:\n            localStorage.setItem(\"lelu.thread.immersive\", String(!v));\n\nCANDIDATE 2 — id 2\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 506-506\n  inside: VariableDeclaration cycleFx   (method exact-quote, confidence exact)\n  text:\n          localStorage.setItem(\"lelu.thread.fx\", next);\n\nQUESTION\nWhich candidate writes the visual-quality mode for this thread stage, and what value does it store?\n\nAnswer as JSON:\n{\"chosen\": <candidate id>, \"whyChosen\": \"one or two sentences\", \"behavior\": \"what that code does now\",\n \"symbols\": [\"the declarations it touches\"], \"dependencies\": [\"what it depends on\"],\n \"othersWrong\": \"why at least one of the other candidates is not the answer\"}\nUse only what the candidates show. If the question cannot be answered from them, say so in whyChosen.",
+   "answer": "```json\n{\n  \"chosen\": \"1\",\n  \"whyChosen\": \"Candidate 1 sets the 'lelu.thread.immersive' localStorage item to the string representation of the negation of a variable 'v'. This indicates that the visual-quality mode is toggled based on the value of 'v'.\",\n  \"behavior\": \"The code toggles the 'lelu.thread.immersive' localStorage item between 'true' and 'false' based on the negation of 'v'.\",\n  \"symbols\": [\"localStorage.setItem\", \"lelu.thread.immersive\", \"String(!v)\"],\n  \"dependencies\": [\"the variable 'v'\"],\n  \"othersWrong\": \"Candidate 2 sets the 'lelu.thread.fx' localStorage item to the value of 'next'. This does not directly relate to the visual-quality mode and is not the answer to the question.\"\n}\n```",
+   "parsed": {
+    "chosen": "1",
+    "whyChosen": "Candidate 1 sets the 'lelu.thread.immersive' localStorage item to the string representation of the negation of a variable 'v'. This indicates that the visual-quality mode is toggled based on the value of 'v'.",
+    "behavior": "The code toggles the 'lelu.thread.immersive' localStorage item between 'true' and 'false' based on the negation of 'v'.",
+    "symbols": [
+     "localStorage.setItem",
+     "lelu.thread.immersive",
+     "String(!v)"
+    ],
+    "dependencies": [
+     "the variable 'v'"
+    ],
+    "othersWrong": "Candidate 2 sets the 'lelu.thread.fx' localStorage item to the value of 'next'. This does not directly relate to the visual-quality mode and is not the answer to the question."
+   },
+   "localizationCorrect": false,
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 20498,
+    "usage": {
+     "promptTokens": 411,
+     "completionTokens": 185
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "variant-id-declaration",
+   "kind": "ambiguous",
+   "query": "every declaration named variantId",
+   "question": "Which declaration is the thread stage's own variant id, and what is it derived from?",
+   "focus": "the ThreadStage local",
+   "truthInCandidates": true,
+   "retrieval": {
+    "status": "ambiguous-symbol",
+    "candidates": [
+     {
+      "id": 1,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 151,
+      "endLine": 151,
+      "symbol": {
+       "name": "variantId",
+       "kind": "PropertySignature"
+      },
+      "ast": {
+       "kind": "FunctionDeclaration",
+       "ancestors": [
+        "SourceFile"
+       ]
+      },
+      "text": "function LiquidShell({ o, rect, variantId, compact, shape, hue, ribbon = false, focusPane = false }: { o: ThreadObject; rect: Rect; variantId: string; compact: boolean; shape: LiquidStyle[\"shape\"]; hue: number; ribbon?: boolean; focusPane?: boolean }) {"
+     },
+     {
+      "id": 2,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 271,
+      "endLine": 271,
+      "symbol": {
+       "name": "variantId",
+       "kind": "PropertySignature"
+      },
+      "ast": {
+       "kind": "FunctionDeclaration",
+       "ancestors": [
+        "SourceFile"
+       ]
+      },
+      "text": "function ShapePanel({ o, variantId, onClose }: { o: ThreadObject; variantId: string; onClose: () => void }) {"
+     },
+     {
+      "id": 3,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 353,
+      "endLine": 353,
+      "symbol": {
+       "name": "variantId",
+       "kind": "PropertySignature"
+      },
+      "ast": {
+       "kind": "FunctionDeclaration",
+       "ancestors": [
+        "SourceFile"
+       ]
+      },
+      "text": "function ThreadHeader({ conversationId, variantId, chips, immersive, onImmersive, showTabs, onTabs, fx, fxMode, fxMs, onFx, worldOpen, onWorld }: { conversationId: string; variantId: string; chips: ReturnType<typeof statusOf>; immersive: boolean; onImmersive: () => void; showTabs: boolean; onTabs: () => void; fx: string; fxMode: string; fxMs: number | null; onFx: () => void; worldOpen: boolean; onWorld: () => void }) {"
+     },
+     {
+      "id": 4,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 451,
+      "endLine": 451,
+      "symbol": {
+       "name": "variantId",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration"
+       ]
+      },
+      "text": "  const variantId = variantFor(conversationId);"
+     }
+    ]
+   },
+   "answerKey": {
+    "truthIds": [
+     4
+    ],
+    "truthLine": 451,
+    "truthSpan": {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "451-451"
+    }
+   },
+   "prompt": "REPOSITORY: 4979fc05980461399ef357427a0d16b8fe959db3 (working tree has changes)\nFILE OF INTEREST: src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nQUERY: every declaration named variantId — 4 candidate(s) were retrieved.\n\nCANDIDATE 1 — id 1\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 151-151\n  inside: PropertySignature variantId   (method symbol-declaration, confidence exact)\n  text:\n    function LiquidShell({ o, rect, variantId, compact, shape, hue, ribbon = false, focusPane = false }: { o: ThreadObject; rect: Rect; variantId: string; compact: boolean; shape: LiquidStyle[\"shape\"]; hue: number; ribbon?: boolean; focusPane?: boolean }) {\n\nCANDIDATE 2 — id 2\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 271-271\n  inside: PropertySignature variantId   (method symbol-declaration, confidence exact)\n  text:\n    function ShapePanel({ o, variantId, onClose }: { o: ThreadObject; variantId: string; onClose: () => void }) {\n\nCANDIDATE 3 — id 3\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 353-353\n  inside: PropertySignature variantId   (method symbol-declaration, confidence exact)\n  text:\n    function ThreadHeader({ conversationId, variantId, chips, immersive, onImmersive, showTabs, onTabs, fx, fxMode, fxMs, onFx, worldOpen, onWorld }: { conversationId: string; variantId: string; chips: ReturnType<typeof statusOf>; immersive: boolean; onImmersive: () => void; showTabs: boolean; onTabs: () => void; fx: string; fxMode: string; fxMs: number | null; onFx: () => void; worldOpen: boolean; onWorld: () => void }) {\n\nCANDIDATE 4 — id 4\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 451-451\n  inside: VariableDeclaration variantId   (method symbol-declaration, confidence exact)\n  text:\n      const variantId = variantFor(conversationId);\n\nQUESTION\nWhich declaration is the thread stage's own variant id, and what is it derived from?\n\nAnswer as JSON:\n{\"chosen\": <candidate id>, \"whyChosen\": \"one or two sentences\", \"behavior\": \"what that code does now\",\n \"symbols\": [\"the declarations it touches\"], \"dependencies\": [\"what it depends on\"],\n \"othersWrong\": \"why at least one of the other candidates is not the answer\"}\nUse only what the candidates show. If the question cannot be answered from them, say so in whyChosen.",
+   "answer": "```json\n{\n  \"chosen\": 1,\n  \"whyChosen\": \"The declaration in Candidate 1 is the thread stage's own variant id, as it is directly passed as a prop to the LiquidShell component.\",\n  \"behavior\": \"The LiquidShell component uses the variantId prop to determine the appearance and behavior of the chat thread.\",\n  \"symbols\": [\"variantId\", \"LiquidShell\", \"ThreadObject\", \"rect\"],\n  \"dependencies\": [\"ThreadObject\", \"Rect\"],\n  \"othersWrong\": \"Candidates 2, 3, and 4 do not directly declare or use variantId as the thread stage's own variant id.\"\n}\n```",
+   "parsed": {
+    "chosen": 1,
+    "whyChosen": "The declaration in Candidate 1 is the thread stage's own variant id, as it is directly passed as a prop to the LiquidShell component.",
+    "behavior": "The LiquidShell component uses the variantId prop to determine the appearance and behavior of the chat thread.",
+    "symbols": [
+     "variantId",
+     "LiquidShell",
+     "ThreadObject",
+     "rect"
+    ],
+    "dependencies": [
+     "ThreadObject",
+     "Rect"
+    ],
+    "othersWrong": "Candidates 2, 3, and 4 do not directly declare or use variantId as the thread stage's own variant id."
+   },
+   "localizationCorrect": false,
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 18052,
+    "usage": {
+     "promptTokens": 730,
+     "completionTokens": 138
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "subscribe-calls",
+   "kind": "ambiguous",
+   "query": "every useSyncExternalStore call in this file",
+   "question": "Which candidate subscribes to the number of variants (not to the thread contents), and what does its snapshot return?",
+   "focus": "the variants subscription",
+   "truthInCandidates": true,
+   "retrieval": {
+    "status": "multiple",
+    "candidates": [
+     {
+      "id": 1,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 444,
+      "endLine": 444,
+      "symbol": {
+       "name": "ThreadStage",
+       "kind": "FunctionDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration"
+       ]
+      },
+      "text": "  useSyncExternalStore(subscribeThread, () => variantFor(conversationId) + JSON.stringify(threadContents(conversationId, messages).map((o) => [o.id, o.transforms, o.style, o.group, o.map, o.lastTime])));"
+     },
+     {
+      "id": 2,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 445,
+      "endLine": 445,
+      "symbol": {
+       "name": "ThreadStage",
+       "kind": "FunctionDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration"
+       ]
+      },
+      "text": "  useSyncExternalStore(subscribeVariants, () => variants().length);"
+     }
+    ]
+   },
+   "answerKey": {
+    "truthIds": [
+     2
+    ],
+    "truthLine": 445,
+    "truthSpan": {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "445-445"
+    }
+   },
+   "prompt": "REPOSITORY: 4979fc05980461399ef357427a0d16b8fe959db3 (working tree has changes)\nFILE OF INTEREST: src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nQUERY: every useSyncExternalStore call in this file — 2 candidate(s) were retrieved.\n\nCANDIDATE 1 — id 1\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 444-444\n  inside: FunctionDeclaration ThreadStage   (method exact-quote, confidence exact)\n  text:\n      useSyncExternalStore(subscribeThread, () => variantFor(conversationId) + JSON.stringify(threadContents(conversationId, messages).map((o) => [o.id, o.transforms, o.style, o.group, o.map, o.lastTime])));\n\nCANDIDATE 2 — id 2\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 445-445\n  inside: FunctionDeclaration ThreadStage   (method exact-quote, confidence exact)\n  text:\n      useSyncExternalStore(subscribeVariants, () => variants().length);\n\nQUESTION\nWhich candidate subscribes to the number of variants (not to the thread contents), and what does its snapshot return?\n\nAnswer as JSON:\n{\"chosen\": <candidate id>, \"whyChosen\": \"one or two sentences\", \"behavior\": \"what that code does now\",\n \"symbols\": [\"the declarations it touches\"], \"dependencies\": [\"what it depends on\"],\n \"othersWrong\": \"why at least one of the other candidates is not the answer\"}\nUse only what the candidates show. If the question cannot be answered from them, say so in whyChosen.",
+   "answer": "```json\n{\n  \"chosen\": \"2\",\n  \"whyChosen\": \"Candidate 2 subscribes to the number of variants, and its snapshot returns the length of the variants array.\",\n  \"behavior\": \"The function uses `useSyncExternalStore` to subscribe to changes in the number of variants. The snapshot returned is the length of the `variants()` array.\",\n  \"symbols\": [\"useSyncExternalStore\", \"subscribeVariants\", \"variants().length\"],\n  \"dependencies\": [\"variants()\"],\n  \"othersWrong\": \"Candidate 1 subscribes to the thread contents, not the number of variants.\"\n}\n```",
+   "parsed": {
+    "chosen": "2",
+    "whyChosen": "Candidate 2 subscribes to the number of variants, and its snapshot returns the length of the variants array.",
+    "behavior": "The function uses `useSyncExternalStore` to subscribe to changes in the number of variants. The snapshot returned is the length of the `variants()` array.",
+    "symbols": [
+     "useSyncExternalStore",
+     "subscribeVariants",
+     "variants().length"
+    ],
+    "dependencies": [
+     "variants()"
+    ],
+    "othersWrong": "Candidate 1 subscribes to the thread contents, not the number of variants."
+   },
+   "localizationCorrect": true,
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 13047,
+    "usage": {
+     "promptTokens": 459,
+     "completionTokens": 130
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "swallowed-storage-error",
+   "kind": "ambiguous",
+   "query": "every `catch` block in this file",
+   "question": "Which candidate swallows a storage write failure silently, and why is swallowing it acceptable there?",
+   "focus": "the fx write's catch",
+   "truthInCandidates": true,
+   "retrieval": {
+    "status": "multiple",
+    "candidates": [
+     {
+      "id": 1,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 141,
+      "endLine": 141,
+      "symbol": {
+       "name": "openInBrowser",
+       "kind": "FunctionDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration",
+        "Block",
+        "TryStatement"
+       ]
+      },
+      "text": "  } catch {"
+     },
+     {
+      "id": 2,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 473,
+      "endLine": 473,
+      "symbol": {
+       "name": "toggleImmersive",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "Block",
+        "ExpressionStatement",
+        "CallExpression",
+        "ArrowFunction",
+        "Block",
+        "TryStatement"
+       ]
+      },
+      "text": "      } catch {"
+     },
+     {
+      "id": 3,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 507,
+      "endLine": 507,
+      "symbol": {
+       "name": "cycleFx",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "FirstStatement",
+        "VariableDeclarationList",
+        "VariableDeclaration",
+        "ArrowFunction",
+        "Block",
+        "TryStatement"
+       ]
+      },
+      "text": "    } catch {"
+     }
+    ]
+   },
+   "answerKey": {
+    "truthIds": [
+     3
+    ],
+    "truthLine": 507,
+    "truthSpan": null
+   },
+   "prompt": "REPOSITORY: 4979fc05980461399ef357427a0d16b8fe959db3 (working tree has changes)\nFILE OF INTEREST: src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nQUERY: every `catch` block in this file — 3 candidate(s) were retrieved.\n\nCANDIDATE 1 — id 1\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 141-141\n  inside: FunctionDeclaration openInBrowser   (method exact-quote, confidence exact)\n  text:\n      } catch {\n\nCANDIDATE 2 — id 2\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 473-473\n  inside: VariableDeclaration toggleImmersive   (method exact-quote, confidence exact)\n  text:\n          } catch {\n\nCANDIDATE 3 — id 3\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 507-507\n  inside: VariableDeclaration cycleFx   (method exact-quote, confidence exact)\n  text:\n        } catch {\n\nQUESTION\nWhich candidate swallows a storage write failure silently, and why is swallowing it acceptable there?\n\nAnswer as JSON:\n{\"chosen\": <candidate id>, \"whyChosen\": \"one or two sentences\", \"behavior\": \"what that code does now\",\n \"symbols\": [\"the declarations it touches\"], \"dependencies\": [\"what it depends on\"],\n \"othersWrong\": \"why at least one of the other candidates is not the answer\"}\nUse only what the candidates show. If the question cannot be answered from them, say so in whyChosen.",
+   "answer": "```json\n{\n  \"chosen\": 3,\n  \"whyChosen\": \"The `catch` block in the `cycleFx` variable declaration is swallowing a storage write failure silently. Swallowing such errors is acceptable here because it prevents the application from crashing and allows the user to continue using the chat feature without interruption. The `cycleFx` variable is used to manage the cycle of a specific effect in the chat thread, and a storage write failure could occur if the effect fails to update the storage correctly. By catching the error, the application can handle it gracefully and continue running, ensuring that the chat thread remains functional.\",\n  \"behavior\": \"The `catch` block in the `cycleFx` variable declaration is catching any errors that occur during the storage write operation and preventing them from being logged or displayed to the user. This allows the application to continue running without interruption and ensures that the chat thread remains functional.\",\n  \"symbols\": [\"cycleFx\"],\n  \"dependencies\": [\"storage write operation\"],\n  \"othersWrong\": \"Candidates 1 and 2 are not the answer because they are not in the `catch` block of a variable declaration. They are in the `FunctionDeclaration openInBrowser` and `VariableDeclaration toggleImmersive` methods, respectively, which are not related to handling storage write failures.\"\n}\n```",
+   "parsed": {
+    "chosen": 3,
+    "whyChosen": "The `catch` block in the `cycleFx` variable declaration is swallowing a storage write failure silently. Swallowing such errors is acceptable here because it prevents the application from crashing and allows the user to continue using the chat feature without interruption. The `cycleFx` variable is used to manage the cycle of a specific effect in the chat thread, and a storage write failure could occur if the effect fails to update the storage correctly. By catching the error, the application can handle it gracefully and continue running, ensuring that the chat thread remains functional.",
+    "behavior": "The `catch` block in the `cycleFx` variable declaration is catching any errors that occur during the storage write operation and preventing them from being logged or displayed to the user. This allows the application to continue running without interruption and ensures that the chat thread remains functional.",
+    "symbols": [
+     "cycleFx"
+    ],
+    "dependencies": [
+     "storage write operation"
+    ],
+    "othersWrong": "Candidates 1 and 2 are not the answer because they are not in the `catch` block of a variable declaration. They are in the `FunctionDeclaration openInBrowser` and `VariableDeclaration toggleImmersive` methods, respectively, which are not related to handling storage write failures."
+   },
+   "localizationCorrect": true,
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 21311,
+    "usage": {
+     "promptTokens": 456,
+     "completionTokens": 272
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "object-body-default",
+   "kind": "unique",
+   "query": "the `default:` label in this file",
+   "question": "What is this branch, when does it run, and what does it render?",
+   "focus": "the ObjectBody switch fallback",
+   "truthInCandidates": true,
+   "retrieval": {
+    "status": "unique",
+    "candidates": [
+     {
+      "id": 1,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 133,
+      "endLine": 133,
+      "symbol": {
+       "name": "ObjectBody",
+       "kind": "FunctionDeclaration"
+      },
+      "ast": {
+       "kind": "CaseBlock",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration",
+        "Block",
+        "SwitchStatement"
+       ]
+      },
+      "text": "    default:"
+     }
+    ]
+   },
+   "answerKey": {
+    "truthIds": [
+     1
+    ],
+    "truthLine": 133,
+    "truthSpan": {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "133-134"
+    }
+   },
+   "prompt": "REPOSITORY: 4979fc05980461399ef357427a0d16b8fe959db3 (working tree has changes)\nFILE OF INTEREST: src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nQUERY: the `default:` label in this file — 1 candidate(s) were retrieved.\n\nCANDIDATE 1 — id 1\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 133-133\n  inside: FunctionDeclaration ObjectBody   (method exact-quote, confidence exact)\n  text:\n        default:\n\nQUESTION\nWhat is this branch, when does it run, and what does it render?\n\nAnswer as JSON:\n{\"chosen\": <candidate id>, \"whyChosen\": \"one or two sentences\", \"behavior\": \"what that code does now\",\n \"symbols\": [\"the declarations it touches\"], \"dependencies\": [\"what it depends on\"],\n \"othersWrong\": \"why at least one of the other candidates is not the answer\"}\nUse only what the candidates show. If the question cannot be answered from them, say so in whyChosen.",
+   "answer": "```json\n{\n  \"chosen\": 1,\n  \"whyChosen\": \"The `default:` label is a default case in a switch statement, which is used to handle cases that do not match any of the specified cases. It is typically used when the switch statement has multiple cases and the default case is intended to handle any remaining values.\",\n  \"behavior\": \"When the switch statement is executed and the value does not match any of the specified cases, the code inside the `default:` block is executed. This block can contain any code, including rendering logic.\",\n  \"symbols\": [\"switch\", \"default:\", \"case\"],\n  \"dependencies\": [\"switch statement\"],\n  \"othersWrong\": \"The other candidates do not contain any information about the `default:` label or its behavior.\"\n}\n```",
+   "parsed": {
+    "chosen": 1,
+    "whyChosen": "The `default:` label is a default case in a switch statement, which is used to handle cases that do not match any of the specified cases. It is typically used when the switch statement has multiple cases and the default case is intended to handle any remaining values.",
+    "behavior": "When the switch statement is executed and the value does not match any of the specified cases, the code inside the `default:` block is executed. This block can contain any code, including rendering logic.",
+    "symbols": [
+     "switch",
+     "default:",
+     "case"
+    ],
+    "dependencies": [
+     "switch statement"
+    ],
+    "othersWrong": "The other candidates do not contain any information about the `default:` label or its behavior."
+   },
+   "localizationCorrect": true,
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 11610,
+    "usage": {
+     "promptTokens": 326,
+     "completionTokens": 164
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  },
+  {
+   "id": "frame-step-closure",
+   "kind": "ambiguous",
+   "query": "every declaration named step",
+   "question": "Which candidate is the animation-frame callback, and what state does it capture from its enclosing effect?",
+   "focus": "the rAF sampler",
+   "truthInCandidates": true,
+   "retrieval": {
+    "status": "ambiguous-symbol",
+    "candidates": [
+     {
+      "id": 1,
+      "path": "src/app/scene/genesis/GenesisBrowserPanel.tsx",
+      "startLine": 338,
+      "endLine": 344,
+      "symbol": {
+       "name": "step",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration"
+       ]
+      },
+      "text": "  const step = (delta: number) => {\n    if (!activeTab) return;\n    const index = Math.max(0, Math.min(activeTab.history.length - 1, activeTab.index + delta));\n    const url = activeTab.history[index];\n    patchTab(activeTab.id, { index, url, title: hostOf(url), view: \"page\", reader: undefined, slow: false, loaded: false, embeddable: undefined, dormant: false, nonce: activeTab.nonce + 1 });\n    setAddress(url);\n  };"
+     },
+     {
+      "id": 2,
+      "path": "src/app/scene/genesis/GenesisReasoningPanel.tsx",
+      "startLine": 173,
+      "endLine": 173,
+      "symbol": {
+       "name": "step",
+       "kind": "Parameter"
+      },
+      "ast": {
+       "kind": "JsxElement",
+       "ancestors": [
+        "JsxElement",
+        "JsxElement",
+        "JsxExpression",
+        "ConditionalExpression",
+        "ParenthesizedExpression",
+        "JsxFragment"
+       ]
+      },
+      "text": "              {plan.steps.map((step, index) => ("
+     },
+     {
+      "id": 3,
+      "path": "src/app/scene/genesis/GenesisSelfDevPanel.tsx",
+      "startLine": 1081,
+      "endLine": 1081,
+      "symbol": {
+       "name": "step",
+       "kind": "Parameter"
+      },
+      "ast": {
+       "kind": "JsxElement",
+       "ancestors": [
+        "ParenthesizedExpression",
+        "JsxElement",
+        "JsxExpression",
+        "ConditionalExpression",
+        "ParenthesizedExpression",
+        "JsxElement"
+       ]
+      },
+      "text": "            {lastLoopRun.steps.map((step) => ("
+     },
+     {
+      "id": 4,
+      "path": "src/app/scene/genesis/LeluV2Presence.tsx",
+      "startLine": 682,
+      "endLine": 690,
+      "symbol": {
+       "name": "step",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "IfStatement",
+        "IfStatement",
+        "Block",
+        "IfStatement",
+        "Block",
+        "ForStatement"
+       ]
+      },
+      "text": "          const step = stepTowards(\n            [position.current.x, position.current.z],\n            [to.x, to.z],\n            speed * dt,\n            bounds,\n            obstacles(),\n            CLEARANCE,\n            viewerPoint(),\n          );"
+     },
+     {
+      "id": 5,
+      "path": "src/app/scene/genesis/avatar/presencePlacement.ts",
+      "startLine": 148,
+      "endLine": 148,
+      "symbol": {
+       "name": "step",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration",
+        "Block",
+        "ForStatement"
+       ]
+      },
+      "text": "    const step = ring * 24;"
+     },
+     {
+      "id": 6,
+      "path": "src/app/scene/genesis/chat/ChatActivity.tsx",
+      "startLine": 155,
+      "endLine": 155,
+      "symbol": {
+       "name": "step",
+       "kind": "Parameter"
+      },
+      "ast": {
+       "kind": "JsxElement",
+       "ancestors": [
+        "ParenthesizedExpression",
+        "JsxElement",
+        "JsxExpression",
+        "ConditionalExpression",
+        "ParenthesizedExpression",
+        "JsxElement"
+       ]
+      },
+      "text": "            {activity.steps.map((step) => ("
+     },
+     {
+      "id": 7,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 235,
+      "endLine": 235,
+      "symbol": {
+       "name": "step",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "JsxElement",
+        "JsxOpeningElement",
+        "JsxAttributes",
+        "JsxAttribute",
+        "JsxExpression",
+        "ArrowFunction"
+       ]
+      },
+      "text": "            const step = e.shiftKey ? 40 : 10;"
+     },
+     {
+      "id": 8,
+      "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "startLine": 489,
+      "endLine": 497,
+      "symbol": {
+       "name": "step",
+       "kind": "VariableDeclaration"
+      },
+      "ast": {
+       "kind": "Block",
+       "ancestors": [
+        "SourceFile",
+        "FunctionDeclaration",
+        "Block",
+        "ExpressionStatement",
+        "CallExpression",
+        "ArrowFunction"
+       ]
+      },
+      "text": "    const step = (now: number) => {\n      if (now >= start) t.push(now);\n      if (now - start < 2000) raf = requestAnimationFrame(step);\n      else {\n        const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);\n        const median = d.length ? d[d.length >> 1] : 0;\n        setMeasuredFx({ medianMs: Math.round(median), mode: median > 40 ? \"light\" : \"full\" });\n      }\n    };"
+     }
+    ]
+   },
+   "answerKey": {
+    "truthIds": [
+     8
+    ],
+    "truthLine": 489,
+    "truthSpan": {
+     "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+     "lines": "489-489"
+    }
+   },
+   "prompt": "REPOSITORY: 4979fc05980461399ef357427a0d16b8fe959db3 (working tree has changes)\nFILE OF INTEREST: src/app/scene/genesis/chat/thread/ThreadStage.tsx\n\nQUERY: every declaration named step — 188 candidate(s) were retrieved.\n\nCANDIDATE 1 — id 1\n  file: src/app/scene/genesis/GenesisBrowserPanel.tsx   lines: 338-344\n  inside: VariableDeclaration step   (method symbol-declaration, confidence exact)\n  text:\n      const step = (delta: number) => {\n        if (!activeTab) return;\n        const index = Math.max(0, Math.min(activeTab.history.length - 1, activeTab.index + delta));\n        const url = activeTab.history[index];\n        patchTab(activeTab.id, { index, url, title: hostOf(url), view: \"page\", reader: undefined, slow: false, loaded: false, embeddable: undefined, dormant: false, nonce: activeTab.nonce + 1 });\n        setAddress(url);\n      };\n\nCANDIDATE 2 — id 2\n  file: src/app/scene/genesis/GenesisReasoningPanel.tsx   lines: 173-173\n  inside: Parameter step   (method symbol-declaration, confidence exact)\n  text:\n                  {plan.steps.map((step, index) => (\n\nCANDIDATE 3 — id 3\n  file: src/app/scene/genesis/GenesisSelfDevPanel.tsx   lines: 1081-1081\n  inside: Parameter step   (method symbol-declaration, confidence exact)\n  text:\n                {lastLoopRun.steps.map((step) => (\n\nCANDIDATE 4 — id 4\n  file: src/app/scene/genesis/LeluV2Presence.tsx   lines: 682-690\n  inside: VariableDeclaration step   (method symbol-declaration, confidence exact)\n  text:\n              const step = stepTowards(\n                [position.current.x, position.current.z],\n                [to.x, to.z],\n                speed * dt,\n                bounds,\n                obstacles(),\n                CLEARANCE,\n                viewerPoint(),\n              );\n\nCANDIDATE 5 — id 5\n  file: src/app/scene/genesis/avatar/presencePlacement.ts   lines: 148-148\n  inside: VariableDeclaration step   (method symbol-declaration, confidence exact)\n  text:\n        const step = ring * 24;\n\nCANDIDATE 6 — id 6\n  file: src/app/scene/genesis/chat/ChatActivity.tsx   lines: 155-155\n  inside: Parameter step   (method symbol-declaration, confidence exact)\n  text:\n                {activity.steps.map((step) => (\n\nCANDIDATE 7 — id 7\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 235-235\n  inside: VariableDeclaration step   (method symbol-declaration, confidence exact)\n  text:\n                const step = e.shiftKey ? 40 : 10;\n\nCANDIDATE 8 — id 8\n  file: src/app/scene/genesis/chat/thread/ThreadStage.tsx   lines: 489-497\n  inside: VariableDeclaration step   (method symbol-declaration, confidence exact)\n  text:\n        const step = (now: number) => {\n          if (now >= start) t.push(now);\n          if (now - start < 2000) raf = requestAnimationFrame(step);\n          else {\n            const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);\n            const median = d.length ? d[d.length >> 1] : 0;\n            setMeasuredFx({ medianMs: Math.round(median), mode: median > 40 ? \"light\" : \"full\" });\n          }\n        };\n\nQUESTION\nWhich candidate is the animation-frame callback, and what state does it capture from its enclosing effect?\n\nAnswer as JSON:\n{\"chosen\": <candidate id>, \"whyChosen\": \"one or two sentences\", \"behavior\": \"what that code does now\",\n \"symbols\": [\"the declarations it touches\"], \"dependencies\": [\"what it depends on\"],\n \"othersWrong\": \"why at least one of the other candidates is not the answer\"}\nUse only what the candidates show. If the question cannot be answered from them, say so in whyChosen.",
+   "answer": "```json\n{\n  \"chosen\": 8,\n  \"whyChosen\": \"This candidate defines an animation-frame callback that captures the current time `now` and updates the `t` array with timestamps. It also calculates the median of the timestamps and sets the measured FX mode based on the median value.\",\n  \"behavior\": \"The callback updates the `t` array with timestamps and calculates the median of these timestamps to determine the measured FX mode.\",\n  \"symbols\": [\"step\", \"now\", \"t\", \"start\", \"raf\", \"requestAnimationFrame\", \"median\", \"setMeasuredFx\"],\n  \"dependencies\": [\"requestAnimationFrame\", \"Math\"],\n  \"othersWrong\": \"Candidates 1, 2, 3, 4, 5, 6, and 7 do not define animation-frame callbacks.\"\n}\n```",
+   "parsed": {
+    "chosen": 8,
+    "whyChosen": "This candidate defines an animation-frame callback that captures the current time `now` and updates the `t` array with timestamps. It also calculates the median of the timestamps and sets the measured FX mode based on the median value.",
+    "behavior": "The callback updates the `t` array with timestamps and calculates the median of these timestamps to determine the measured FX mode.",
+    "symbols": [
+     "step",
+     "now",
+     "t",
+     "start",
+     "raf",
+     "requestAnimationFrame",
+     "median",
+     "setMeasuredFx"
+    ],
+    "dependencies": [
+     "requestAnimationFrame",
+     "Math"
+    ],
+    "othersWrong": "Candidates 1, 2, 3, 4, 5, 6, and 7 do not define animation-frame callbacks."
+   },
+   "localizationCorrect": true,
+   "reply": {
+    "ok": true,
+    "model": "qwen2.5-coder:3b",
+    "durationMs": 18940,
+    "usage": {
+     "promptTokens": 1074,
+     "completionTokens": 172
+    },
+    "finishReason": "stop",
+    "truncated": false
+   }
+  }
+ ]
+}

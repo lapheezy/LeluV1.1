@@ -1,0 +1,68 @@
+{
+  "kind": "p7-vest-bom",
+  "runId": "wf_32c78b33",
+  "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+  "count": 10,
+  "lines": [
+    {
+      "item": "Gel body: platinum-cured silicone gel sheet, translucent green (thickness from the P4 vest-spec choice)",
+      "quantity": "0.64 m at 1200 mm wide",
+      "for": "slime-vest",
+      "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+    },
+    {
+      "item": "Lining: stretch liner fabric for the gel body, slate",
+      "quantity": "0.64 m at 1400 mm wide",
+      "for": "slime-vest",
+      "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+    },
+    {
+      "item": "Trim: gel edge binding / strap stock, translucent green",
+      "quantity": "0.20 m at 800 mm wide",
+      "for": "slime-vest",
+      "note": "includes 10 % for cutting and shrinkage; gel sheet and lining laid on the standard roll width"
+    },
+    {
+      "item": "Core dock (polycarbonate shell + pogo dock), Ø 72 mm",
+      "quantity": "1",
+      "for": "slime-vest",
+      "note": "vest-back at (170.1, 422.39) mm drill hole; Hardware item; diameter and position are construction choices from vest-spec values."
+    },
+    {
+      "item": "Biofeedback node modules, Ø 34 mm",
+      "quantity": "9",
+      "for": "slime-vest",
+      "note": "vest-front-left (5) and vest-front-right (4) drill holes; Hardware items; placements marked as drill holes on the front panels."
+    },
+    {
+      "item": "Side buckle / side closure, anodised aluminium with magnetic guide",
+      "quantity": "4",
+      "for": "slime-vest",
+      "note": "vest-side-closure pieces, two buckle holes per strap; Hardware items; one buckle at each end of each side-closure strap."
+    },
+    {
+      "item": "Haptic actuator, Ø 10 mm linear resonant",
+      "quantity": "4",
+      "for": "slime-vest",
+      "note": "under node modules on front panels"
+    },
+    {
+      "item": "LED state zone, diffused light guide",
+      "quantity": "6",
+      "for": "slime-vest",
+      "note": "traced gel strands, six zones"
+    },
+    {
+      "item": "Lumbar battery cell, 3.7 V LiPo 1200 mAh",
+      "quantity": "1",
+      "for": "slime-vest",
+      "note": "back panel lower channel"
+    },
+    {
+      "item": "Silicone adhesive and translucent gel-welding thread",
+      "quantity": "1 kit",
+      "for": "slime-vest",
+      "note": "gel seams, trim binding and hardware seating"
+    }
+  ]
+}

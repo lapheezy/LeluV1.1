@@ -1,0 +1,23 @@
+{
+ "at": "2026-12-06T00:10:50.182Z",
+ "applied": [
+  "src/core/cognition/StudyAgentRouter.ts"
+ ],
+ "hashes": {
+  "src/core/cognition/StudyAgentRouter.ts": "15cee2af3c1ba3e8e952e16c26b0269f987fb488793d59e95dd612856feddef0"
+ },
+ "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxb33dzk-0hapc8",
+ "declaredTarget": "src/core/cognition/StudyAgentRouter.ts",
+ "targetLanded": true,
+ "typecheck": {
+  "app": true,
+  "node": true,
+  "output": ""
+ },
+ "tests": {
+  "files": [],
+  "ok": false,
+  "output": "No test file was named in her verification or acceptance criterion."
+ },
+ "verified": true
+}

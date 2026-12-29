@@ -1,0 +1,79 @@
+{
+  "files": [
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/body-d53.json",
+      "bytes": 553346,
+      "sha256": "319cb38698c77313cab4e84566608f0c037d496d5bb2b80362a169ecdc70e066"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/openings-d53.csv",
+      "bytes": 1280,
+      "sha256": "7cf12816e3a0e7751ed1eacb84068d80c50948ec861d8347e38a61530bb6c17e"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/torso-d53.stl",
+      "bytes": 2275284,
+      "sha256": "6dc3075960119fa9a134a3edb5fa5e3b00dcf028f94ea9c7de5b92daee2191d4"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/pics/step8d53-body-back.png",
+      "bytes": 1000012,
+      "sha256": "d116d6fee2abccea6a03cc808a047b22816450c558a04b7dff38e4c065def0f2"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/pics/step8d53-body-front.png",
+      "bytes": 1025798,
+      "sha256": "e56c469654d4631fc0ba107d7d09d786f4288e958d3b6725624a084c9c5716e9"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/pics/step8d53-body-three-quarter.png",
+      "bytes": 1057012,
+      "sha256": "6027396bcd79aa1ffd02447516ec4836c2582257391cc8baebfcf74b8a994029"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/pics/step8d53-compare-back.png",
+      "bytes": 2263967,
+      "sha256": "40bbd3f65968dbcd14847c746e320df0406ba817c990f446c53842dfde77cc26"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/pics/step8d53-compare-front.png",
+      "bytes": 2267082,
+      "sha256": "bd2b590100ad3d7f9fcf65610b35ab63ef421ebbc0d77036670098dd6c7e2e77"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/pics/step8d53-shoulders-back.png",
+      "bytes": 268753,
+      "sha256": "b5c32222d50ad1f848f01f1ff4ffccd4cfc05ef4d066dc54d8c66ed5d1bc3e43"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/pics/step8d53-shoulders-front.png",
+      "bytes": 262894,
+      "sha256": "ce9e967f9555382cb062928d5c4d4e70f72ae187a800b31015bc3e1b47b26c71"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/ref/back-crop.png",
+      "bytes": 171896,
+      "sha256": "3c937792332d0d07f4cd64c136779148336db88c15e787b20295c5a1e4432873"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/ref/front-crop.png",
+      "bytes": 255549,
+      "sha256": "721f729e19f98b774c5432e49e3383470c19cea5e3fe2e4725e9488fd9b9ffcf"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/render-d53.json",
+      "bytes": 1459,
+      "sha256": "1a62fe4b83486a6321711c281e05c02bbe61491f0f24c42b4d9089f93605388a"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/shape-judge-d53.txt",
+      "bytes": 608,
+      "sha256": "c48999d7c5402aa107a9a1773b8bd308e62965a27436be50f0f1ad03416bae83"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d53/vest-body-d53.stl",
+      "bytes": 6867584,
+      "sha256": "3a2cfb703daae5527bf210bf0da433db0649656c994cbbb5674fc734be2b1f78"
+    }
+  ]
+}

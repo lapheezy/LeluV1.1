@@ -1,0 +1,52 @@
+{
+ "at": "2026-12-08T11:10:35.722Z",
+ "candidateId": "A1",
+ "candidateDigest": "bc4cb2ca1c0b40ded7c7883d1c33518875e866a678d40c7e937feb8a52f3e5a0",
+ "runs": [
+  {
+   "runId": "h28a-A1-c1",
+   "workspace": {
+    "id": "h28a-A1-c1",
+    "root": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-28/workspaces/h28a-A1-c1"
+   },
+   "checks": [
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit → exit 0"
+    },
+    {
+     "name": "tests",
+     "ok": false,
+     "detail": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/h28-probe.ts tests/line-diff.test.ts → exit 1"
+    }
+   ],
+   "ok": false,
+   "startedAt": 1796728173524,
+   "finishedAt": 1796728205103
+  },
+  {
+   "runId": "h28a-A1-c2",
+   "workspace": {
+    "id": "h28a-A1-c2",
+    "root": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-28/workspaces/h28a-A1-c2"
+   },
+   "checks": [
+    {
+     "name": "typecheck",
+     "ok": true,
+     "detail": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit → exit 0"
+    },
+    {
+     "name": "tests",
+     "ok": false,
+     "detail": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/h28-probe.ts tests/line-diff.test.ts → exit 1"
+    }
+   ],
+   "ok": false,
+   "startedAt": 1796728205103,
+   "finishedAt": 1796728235722
+  }
+ ],
+ "note": "Two fresh disposable copies of the real tree, two different run ids, the same bytes. Neither is the run that wrote the change."
+}

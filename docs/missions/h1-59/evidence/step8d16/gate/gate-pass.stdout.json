@@ -1,0 +1,208 @@
+{
+  "file": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d16/assembly/vest-assembly.stl",
+  "pass": false,
+  "body_count": 44,
+  "bead_count": 43,
+  "all_watertight": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_faces": 0,
+  "gap_min_mm": 0.0,
+  "gap_max_mm": 0.0,
+  "gap_worst_bead": {
+    "bead": "bead-01",
+    "gap_mm": 0.0
+  },
+  "gaps": [
+    {
+      "bead": "bead-01",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-02",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-03",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-04",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-05",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-06",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-07",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-08",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-09",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-10",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-11",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-12",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-13",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-14",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-15",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-16",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-17",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-18",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-19",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-20",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-21",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-22",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-23",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-24",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-25",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-26",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-27",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-28",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-29",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-30",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-31",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-32",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-33",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-34",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-35",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-36",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-37",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-38",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-39",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-40",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-41",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-42",
+      "gap_mm": 0.0
+    },
+    {
+      "bead": "bead-43",
+      "gap_mm": 0.0
+    }
+  ],
+  "teeth_rows": 14,
+  "teeth_failing_openings": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "hash_check_ok": true
+}

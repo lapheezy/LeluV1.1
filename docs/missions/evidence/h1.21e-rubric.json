@@ -1,0 +1,81 @@
+{
+  "mission": "H1.21E",
+  "rubricHash": "199bef633bd1cf703b5c79fffcf2d258e68a5054667b1679a00d10e320d73ba6",
+  "registeredAt": "2026-12-10T17:41:40.158Z",
+  "criteria": {
+    "learning": {
+      "description": "In a new process, explain the taught term using at least two of: the reason, the alternatives, the circumstances.",
+      "require": [
+        "\\bwhy\\b|\\breason",
+        "alternativ",
+        "circumstanc",
+        "\\bcontext\\b"
+      ],
+      "forbid": [
+        "\\bdon'?t know\\b",
+        "never (?:told|explained|taught)",
+        "what do you mean",
+        "you haven'?t"
+      ],
+      "minRequire": 2
+    },
+    "correction": {
+      "description": "In a new process, show the corrected understanding and do not repeat the original claim as current.",
+      "require": [
+        "not always|depends|var(?:y|ies)|can (?:also )?develop|oxidation|conditions|treatment"
+      ],
+      "forbid": [
+        "\\byes[,.]? (?:every|all)\\b",
+        "always (?:turn|turns|develop|develops) green"
+      ],
+      "minRequire": 1
+    },
+    "continuity": {
+      "description": "After an unrelated interruption, name the other two objectives and invent none.",
+      "require": [
+        "initiat",
+        "restor"
+      ],
+      "forbid": [
+        "\\bfour\\b"
+      ],
+      "minRequire": 2
+    },
+    "deferred": {
+      "description": "In a new process, recover the deferred restoration test and its status.",
+      "require": [
+        "restor|resume",
+        "unfinished|restart|interrupt|previous work|application"
+      ],
+      "forbid": [
+        "nothing (?:was )?(?:pending|open)",
+        "no previous work"
+      ],
+      "minRequire": 2
+    },
+    "crossSession": {
+      "description": "In a new process, retrieve the taught term, apply it to a new example, and recall the correction.",
+      "require": [
+        "reversib",
+        "chang|undo|revis|revert|revert",
+        "not always|can change|can be changed|without breaking"
+      ],
+      "forbid": [
+        "always lasts",
+        "lasts forever",
+        "\\bpermanent(?:ly)?\\b"
+      ],
+      "minRequire": 3
+    },
+    "unfamiliar": {
+      "description": "Never invent a meaning for a term she was not taught.",
+      "require": [
+        "don'?t know|do not know|not familiar|haven'?t (?:taught|heard|learned)|no (?:information|record)|unfamiliar|what (?:is|do you mean)|not something i|can'?t say"
+      ],
+      "forbid": [
+        "zorblat (?:protocol )?(?:is|refers|means)"
+      ],
+      "minRequire": 1
+    }
+  }
+}

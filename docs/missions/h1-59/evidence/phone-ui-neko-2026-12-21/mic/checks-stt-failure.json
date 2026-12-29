@@ -1,0 +1,31 @@
+{
+  "origin": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site",
+  "statusStubbed": true,
+  "sttStubbed": true,
+  "requests": [
+    {
+      "t": 1797891974868,
+      "mode": "500",
+      "url": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site/api/voice/stt",
+      "contentType": "audio/webm;codecs=opus",
+      "bytes": 26323
+    }
+  ],
+  "case500": {
+    "ms": 2477,
+    "states": [
+      "Asking for microphone permission…",
+      "Listening — speak, then pause.",
+      "Hearing your words…",
+      "I could not hear words. Try again.Try again"
+    ],
+    "state": {
+      "active": "false",
+      "tone": "error",
+      "status": "I could not hear words. Try again.Try again",
+      "retry": true,
+      "composer": ""
+    }
+  },
+  "failurePic": true
+}

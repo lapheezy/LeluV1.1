@@ -1,0 +1,32 @@
+Baseline failing tests at d92ec0c6 (from test.txt)
+
+1. no workflow hands a provider credential to a build
+   test at tests/credential-exposure.test.ts:1:668
+2. the coat and catsuit handbags are their own nodes
+   test at tests/foundry-m25c.test.ts:1:3056
+3. the three sources are ordered per component, not per source
+   test at tests/foundry.test.ts:1:14654
+4. GenesisInterface does not render the placeholder overlay UI
+   test at tests/genesis-interface.test.tsx:1:625
+5. GenesisInterface renders interactive controls for the living scene
+   test at tests/genesis-interface.test.tsx:1:803
+6. a model that chooses a path outside src/ or tests/ fails without writing anything
+   test at tests/h1-4-internal-engineering.test.ts:1:7516
+7. the Universe composer passes documents to GenesisChat's real send path
+   test at tests/mission11-integration.test.ts:1:1213
+8. each chat window owns one expandable control tab
+   test at tests/mission11-integration.test.ts:1:1858
+9. V2's committed evidence matches the source as it is now
+   test at tests/neural-multiverse.test.ts:1:3832
+10. journal entries are well-formed and name playbooks that exist
+   test at tests/self-change-awareness.test.ts:1:1080
+11. every playbook step is runnable or an explicit instruction, and its script exists
+   test at tests/self-change-awareness.test.ts:1:1487
+12. the deltas do land, on their own, without anyone flushing
+   test at tests/streaming-persistence.test.ts:1:2125
+13. a finished turn is durable immediately, not in 250ms
+   test at tests/streaming-persistence.test.ts:1:2540
+14. skipping is a remembered, first-class answer
+   test at tests/supabase-config.test.ts:1:3063
+
+Node summary: fail 15 (includes the parent streaming-persistence test plus its two subtests); entries above list the 14 named failing test blocks.

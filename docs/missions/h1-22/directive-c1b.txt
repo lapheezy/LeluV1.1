@@ -1,0 +1,30 @@
+Objective: in `plugins/labEngine.ts`, use the shared technical-debt helper. This is ONE change made of three exact edits and nothing else.
+
+Edit 1 — directly after the line `import path from "node:path";` (line 40), add exactly this line:
+import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt.js";
+
+Edit 2 — after the closing brace of the existing `function countPattern(files, root, pattern)` (it ends near line 401), add exactly this function:
+function markerHits(files: string[], root: string): Array<{ file: string; count: number }> {
+  const hits: Array<{ file: string; count: number }> = [];
+  for (const file of files) {
+    if (!/\\.(ts|tsx|mjs|js)$/.test(file)) continue;
+    let text: string;
+    try {
+      text = readFileSync(path.join(root, file), "utf8");
+    } catch {
+      continue;
+    }
+    const count = countTechnicalDebtMarkers(text.split("\\n"));
+    if (count > 0) hits.push({ file, count });
+  }
+  return hits.sort((a, b) => b.count - a.count);
+}
+
+Edit 3 — replace ONLY this one line (line 876):
+    const markers = countPattern(scanned, root, /\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi);
+with exactly:
+    const markers = markerHits(scanned, root);
+
+Do NOT touch the `const scanned = ...` line above it. Do NOT touch the `if (markers.length > 0)` block below it. Do NOT touch `countPattern`. Do NOT add a second `const markers`, a second import, or any other line.
+
+Acceptance: `npx tsc -p tsconfig.node.json --noEmit` exits 0 and `plugins/labEngine.ts` contains exactly one `const markers =` line.

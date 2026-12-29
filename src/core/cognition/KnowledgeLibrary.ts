@@ -47,6 +47,7 @@ export const KNOWLEDGE_DOMAINS = [
   { id: "engineering", label: "Engineering", description: "Electronics, mechanics, materials, robotics, sensors, control systems" },
   { id: "ai", label: "AI", description: "Models, agents, memory, retrieval, tool use, planning, evaluation, multimodal" },
   { id: "selfdev", label: "LÉLU Engineering", description: "Self-development: architecture, design decisions, limitations, experiments, conventions, security" },
+  { id: "astrology", label: "Astrology", description: "Signs, planets, houses, aspects, the Moon and retrogrades, tested against the computed sky and used on anyone's chart" },
 ] as const;
 
 export type KnowledgeDomain = (typeof KNOWLEDGE_DOMAINS)[number]["id"];
@@ -65,8 +66,8 @@ export interface KnowledgeEntry {
    * updates this entry instead of adding a parallel one.
    */
   subject?: string;
-  /** architecture | technical | cognitive | personality | operational */
-  category?: "architecture" | "technical" | "cognitive" | "personality" | "operational";
+  /** architecture | technical | cognitive | personality | operational | applied */
+  category?: "architecture" | "technical" | "cognitive" | "personality" | "operational" | "applied";
 }
 
 const KEY = "lelu.knowledge.v1";

@@ -1,0 +1,3 @@
+[perf] APP_START @ 860ms
+[p8-workflow-proof] pendant workflow starting (project 86585a56-f924-40fd-b295-211e937c3754)
+[p8-workflow-proof] run wf_24b99b09 ok=true status=succeeded stages=11/11 delivered=39 files 698657 bytes in 2070 ms

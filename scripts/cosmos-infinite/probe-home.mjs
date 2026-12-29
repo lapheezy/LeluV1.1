@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox','--use-gl=swiftshader','--enable-webgl'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', e => errors.push('PAGEERROR '+e.message));
+page.on('console', m => { if (m.type()==='error') errors.push('CONSOLE '+m.text()); });
+await page.goto('http://127.0.0.1:3002/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await page.waitForTimeout(10000);
+console.log('TITLE', await page.title());
+console.log('HOME', await page.locator('[data-lelu-home]').count());
+console.log('BODY', (await page.locator('body').innerText()).slice(0,3000));
+console.log('ERRORS', JSON.stringify(errors.slice(0,15)));
+await page.screenshot({ path: 'docs/missions/cosmos-infinite/evidence/wp01/01-home-desktop.png' });
+await browser.close();

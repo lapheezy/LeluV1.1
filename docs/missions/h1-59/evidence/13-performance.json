@@ -1,0 +1,90 @@
+{
+  "budget_ms_for_every_edit": 2000,
+  "note": "wall and CPU are measured per worker process; peak RSS is sampled every 4 ms",
+  "image_pair": [
+    "docs/missions/h1-58/views/round31-front.png",
+    "docs/missions/h1-58/views/round32-front.png"
+  ],
+  "results": [
+    {
+      "worker": "cad",
+      "operation": "health",
+      "ok": true,
+      "wall_ms": 2469.6,
+      "cpu_ms": 2906.4,
+      "peak_rss_mb": 399.4,
+      "fast_enough_for_every_edit": false,
+      "error": null
+    },
+    {
+      "worker": "mesh",
+      "operation": "health",
+      "ok": true,
+      "wall_ms": 838.1,
+      "cpu_ms": 1201.8,
+      "peak_rss_mb": 106.0,
+      "fast_enough_for_every_edit": true,
+      "error": null
+    },
+    {
+      "worker": "vision",
+      "operation": "health",
+      "ok": true,
+      "wall_ms": 255.7,
+      "cpu_ms": 493.2,
+      "peak_rss_mb": 79.6,
+      "fast_enough_for_every_edit": true,
+      "error": null
+    },
+    {
+      "worker": "draw",
+      "operation": "health",
+      "ok": true,
+      "wall_ms": 682.8,
+      "cpu_ms": 893.7,
+      "peak_rss_mb": 67.7,
+      "fast_enough_for_every_edit": true,
+      "error": null
+    },
+    {
+      "worker": "cad",
+      "operation": "make_part",
+      "ok": true,
+      "wall_ms": 2309.6,
+      "cpu_ms": 2723.5,
+      "peak_rss_mb": 446.8,
+      "fast_enough_for_every_edit": false,
+      "error": null
+    },
+    {
+      "worker": "mesh",
+      "operation": "boolean",
+      "ok": true,
+      "wall_ms": 825.7,
+      "cpu_ms": 1280.2,
+      "peak_rss_mb": 109.2,
+      "fast_enough_for_every_edit": true,
+      "error": null
+    },
+    {
+      "worker": "vision",
+      "operation": "difference",
+      "ok": true,
+      "wall_ms": 320.6,
+      "cpu_ms": 837.2,
+      "peak_rss_mb": 107.1,
+      "fast_enough_for_every_edit": true,
+      "error": null
+    },
+    {
+      "worker": "draw",
+      "operation": "drawing",
+      "ok": true,
+      "wall_ms": 660.2,
+      "cpu_ms": 927.1,
+      "peak_rss_mb": 68.4,
+      "fast_enough_for_every_edit": true,
+      "error": null
+    }
+  ]
+}

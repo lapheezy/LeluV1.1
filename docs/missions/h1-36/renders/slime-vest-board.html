@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><title>LÉLU Slime Vest · board</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #08090b; color: #ece9e2; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.board { width: 1400px; padding: 56px 56px 44px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid rgba(236,233,226,0.18); padding-bottom: 22px; }
+.kicker { font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: #8fd9c6; }
+h1 { font-size: 46px; margin: 10px 0 4px; letter-spacing: -0.02em; font-weight: 650; }
+.sub { font-size: 14px; color: rgba(236,233,226,0.6); max-width: 780px; line-height: 1.5; }
+.meta { text-align: right; font-family: ui-monospace, monospace; font-size: 11px; color: rgba(236,233,226,0.5); line-height: 1.7; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 22px; }
+figure { margin: 0; position: relative; border-radius: 10px; overflow: hidden; background: #111317; border: 1px solid rgba(236,233,226,0.1); }
+figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+figure.wide { grid-column: span 12; }
+figure.half { grid-column: span 6; }
+figure.third { grid-column: span 4; }
+figure .cap { position: absolute; left: 10px; bottom: 8px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.45); padding: 3px 7px; border-radius: 999px; }
+.two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; margin-top: 26px; }
+h2 { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(236,233,226,0.55); margin: 0 0 10px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+td { padding: 7px 0; border-bottom: 1px solid rgba(236,233,226,0.09); vertical-align: top; }
+td.num { font-family: ui-monospace, monospace; text-align: right; white-space: nowrap; color: #cfeee4; }
+td.formula { color: rgba(236,233,226,0.5); font-size: 11px; font-family: ui-monospace, monospace; }
+ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.6; color: rgba(236,233,226,0.82); }
+li { margin-bottom: 7px; }
+.checks { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.check { display: flex; gap: 8px; align-items: baseline; padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(236,233,226,0.09); }
+.check.fail { border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.07); }
+.mark { width: 14px; text-align: center; }
+.sig { margin-top: 28px; border-top: 1px solid rgba(236,233,226,0.16); padding-top: 14px; font-family: ui-monospace, monospace; font-size: 10.5px; color: rgba(236,233,226,0.45); line-height: 1.7; }
+</style></head><body>
+<div class="board">
+  <div class="head">
+    <div>
+      <div class="kicker">Flagship 02 · bio-responsive wear</div>
+      <h1>LÉLU Slime Vest – Adaptive Bio‑Responsive Wear</h1>
+      <div class="sub">Living gel, real‑time emotion, tactile interface A translucent green slime‑gel vest that feels like a living membrane, its web‑like lattice of flexible strands forming flowing openings, punctuated by glowing biofeedback nodes and a detachable core hub, all wrapped in a soft, breathable substrate.</div>
+    </div>
+    <div class="meta">
+      LÉLU Slime Vest<br>
+      specification v2 · 1805ba80<br>
+      intent accepted from Groq / openai/gpt-oss-120b<br>
+      3699 ms · 3581 characters
+    </div>
+  </div>
+  <div class="grid"><figure class="wide"><img src="vest/v-hero.jpg" alt="Hero on body"><span class="cap">Hero on body</span></figure><figure class="wide"><img src="vest/v-turnaround-v2.jpg" alt="Turnaround"><span class="cap">Turnaround</span></figure><figure class="third"><img src="vest/v-material.jpg" alt="Gel material"><span class="cap">Gel material</span></figure><figure class="third"><img src="vest/v-core.jpg" alt="Core dock"><span class="cap">Core dock</span></figure><figure class="third"><img src="vest/v-node.jpg" alt="Sensor node"><span class="cap">Sensor node</span></figure><figure class="third"><img src="vest/v-closure.jpg" alt="Side closure"><span class="cap">Side closure</span></figure><figure class="third"><img src="vest/v-exploded.jpg" alt="Layer breakdown"><span class="cap">Layer breakdown</span></figure><figure class="third"><img src="vest/v-flow.jpg" alt="Slime-flow geometry"><span class="cap">Slime-flow geometry</span></figure><figure class="wide"><img src="vest/v-states.jpg" alt="Six states"><span class="cap">Six states</span></figure></div>
+  <div class="two">
+    <div>
+      <h2>Calculations · from the specification's own parameters</h2>
+      <table><tr><td>Vest surface area</td><td class="num">4382.6 cm²</td><td class="formula">52 cm × 98 cm × 0.86 (armholes and neck removed)</td></tr><tr><td>Open area</td><td class="num">52.7 %</td><td class="formula">1 − (strand 17 / pitch 58 + 0.18)</td></tr><tr><td>Total mass</td><td class="num">1480.8 g</td><td class="formula">gel + harness + nodes + core + cell</td></tr><tr><td>Gel mass</td><td class="num">1088.5 g</td><td class="formula">4382.6 cm² × 0.5 cm × 1.05 g/cm³ × 0.47</td></tr><tr><td>Runtime</td><td class="num">21.2 h</td><td class="formula">4440 mWh / 209.4 mW</td></tr><tr><td>Core node diameter</td><td class="num">72 mm</td><td class="formula">removable dock at the sternum</td></tr></table>
+      <h2 style="margin-top:22px">Checks</h2>
+      <div class="checks"><div class="check pass"><span class="mark">✓</span><span><strong>The web leaves enough open area to vent a moving body</strong><br><span style="color:rgba(236,233,226,0.6)">Open area 52.7 % from 58 mm pitch and 17 mm strands; below 30 % the gel holds heat against the skin.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>The vest stays light enough to wear for an evening</strong><br><span style="color:rgba(236,233,226,0.6)">Total mass 1480.8 g; the load path is two shoulders, and above 1 500 g it needs a harness, not a vest.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>Two independent closures per side hold the vest under load</strong><br><span style="color:rgba(236,233,226,0.6)">4 closure(s): a single buckle on each side releases the whole front when one fails.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>Nodes do not overlap the core dock</strong><br><span style="color:rgba(236,233,226,0.6)">Core radius 36 mm + node diameter 34 mm against half the front panel.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>The cell runs the LEDs and haptics for an evening</strong><br><span style="color:rgba(236,233,226,0.6)">Runtime 21.2 h from 4440 mWh at 209.4 mW.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>The gel can stretch over the shoulders without tearing</strong><br><span style="color:rgba(236,233,226,0.6)">Shoulder entry needs 68 % strain; the gel's working strain is 180 %.</span></span></div><div class="check pass"><span class="mark">✓</span><span><strong>Every haptic actuator sits on a node that can carry it</strong><br><span style="color:rgba(236,233,226,0.6)">4 actuators across 9 nodes.</span></span></div></div>
+    </div>
+    <div>
+      <h2>Expansion · decided by her, set by the accepted intent</h2>
+      <ul><li>Silicone‑based polymer gel reinforced with nanocellulose for durability and self‑healing.</li><li>Thermoplastic polyurethane strands infused with silver nanowire conductors for strength and signal integrity.</li><li>Modular node housings printed in biocompatible resin, secured with magnetic latches for easy replacement.</li><li>Core node acts as a detachable docking hub containing the MCU, battery, and wireless charging coil.</li><li>Distributed microcontroller network using I2C over conductive strands to synchronize sensors and LEDs.</li><li>Piezo‑electric haptic actuators integrated into each node for tactile feedback tied to emotional states.</li><li>RGB LED strips segmented per web cell, driven by PWM for precise colour mapping.</li><li>1200 mAh lithium‑polymer battery with Qi‑compatible wireless charging and low‑dropout regulator.</li><li>Hook‑and‑loop side closures with embedded strain sensors for adaptive fit.</li><li>Ventilation channels lined with antimicrobial coating to manage moisture and odor.</li></ul>
+      <h2 style="margin-top:22px">What this does not establish</h2>
+      <ul><li>Gel may leak under high shear stress if strand seals fail.</li><li>Conductive strands could corrode when exposed to prolonged sweat without proper coating.</li><li>Battery heating could become a safety concern during continuous high‑intensity haptic feedback.</li><li>Magnetic node attachments might detach during vigorous motion.</li><li>Complex multi‑material assembly raises manufacturing cost and yield variability.</li><li>Sensing a physiological state is proposed, not validated: no sensor is shown to read emotion.</li><li>Gel durability, tackiness and cleaning cycles are not measured.</li><li>Heat build-up under the gel at an open area of this size is not modelled.</li></ul>
+      <h2 style="margin-top:22px">What the design conversation changed afterwards</h2>
+       <div style="font-size:12.5px;line-height:1.65;color:rgba(236,233,226,0.82)">The renders on this board are from the model's design pass (v2, 1805ba80). In LÉLU's own project chat, four provider turns moved 3 parameter(s) and reached v5 (39f8d032): accepted, all checks pass.<br><span style="font-family:ui-monospace,monospace;font-size:11px;color:rgba(236,233,226,0.55)">vestLengthMm 520 → 560 · nodeCount 9 → 13 · gelThicknessMm 5 → 4</span></div>
+    </div>
+  </div>
+  <div class="sig">
+    Sensing and emotional-state interpretation are proposed capabilities, not validated medical functions.<br>The six state images show a lighting proposal, not a measured emotional state.<br>The turnaround keeps one garment across four views; earlier separate views did not.<br>
+    Photographs: hosted image model through renderer support, from the brief in renders/briefs.json. Technical drawings: vector geometry computed from the same specification.<br>
+    H1.36 · evidence under docs/missions/h1-36. Not a validated medical device.
+  </div>
+</div></body></html>

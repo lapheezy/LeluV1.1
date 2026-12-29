@@ -50,7 +50,7 @@ import ObjectiveLearning from "../src/core/cognition/ObjectiveLearning";
 import AgentStore from "../src/core/agents/AgentStore";
 import AgentEventBus from "../src/core/agent/AgentEvents";
 import AIService from "../src/core/AIService";
-import KvStore from "../src/core/storage/KvStore";
+import MediatedStore from "../src/core/persistence/MediatedStore";
 import WorkflowStore from "../src/core/workflows/WorkflowStore";
 import WorkQueue from "../src/core/cognition/WorkQueue";
 import SelfStudyEngine from "../src/core/cognition/SelfStudyEngine";
@@ -64,7 +64,6 @@ import {
 
 const objectives = AgentObjectives.getInstance();
 const runtime = AgentCognitionRuntime.getInstance();
-const kv = KvStore.getInstance();
 
 ToolRegistry.getInstance().updateAvailability("project.manage", true);
 
@@ -343,7 +342,11 @@ test("a multi-cycle objective runs to completion with nothing driving it but the
 
   /* 10. everything is persisted through the existing store, so a reader
    *     (or a restart) can reconstruct the run */
-  const persisted = kv.get<Array<{ objectiveId: string }>>("lelu.agent.cognition.cycles.v1") ?? [];
+  // H1.3: the objectives domain reads and writes through the provider, so the
+  // durable record lives in the provider's key space. Same assertion, same
+  // authority the store actually uses; reading the backend directly would
+  // report zero for a run that was persisted correctly.
+  const persisted = MediatedStore.getInstance().get<Array<{ objectiveId: string }>>("lelu.agent.cognition.cycles.v1") ?? [];
   assert.equal(
     persisted.filter((record) => record.objectiveId === objective.id).length,
     cycles.length,
@@ -455,7 +458,7 @@ test("a deferred objective resumes on its own when the time comes", { timeout: 6
   assert.ok(deferred.resumeAt && deferred.resumeAt > Date.now(), "no real resume time was stored");
   // Persisted, so the deferral survives a reload rather than being a
   // sentence in a chat log.
-  const stored = (kv.get<Array<{ id: string; resumeAt?: number }>>("lelu.agent.objectives.v1") ?? [])
+  const stored = (MediatedStore.getInstance().get<Array<{ id: string; resumeAt?: number }>>("lelu.agent.objectives.v1") ?? [])
     .find((entry) => entry.id === objective.id);
   assert.equal(stored?.resumeAt, deferred.resumeAt);
 

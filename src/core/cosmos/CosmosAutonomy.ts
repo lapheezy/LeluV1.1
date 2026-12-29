@@ -46,6 +46,7 @@ export type CosmosAction =
   | "arrange-windows"
   | "restore-workspace"
   | "place-object"
+  | "develop-region"
   | "read-file"
   | "open-browser"
   | "switch-project"
@@ -79,6 +80,9 @@ const REASONS: Record<CosmosAction, { boundary: Boundary; reason: string }> = {
   "arrange-windows": { boundary: "green", reason: "arranging windows she already has open" },
   "restore-workspace": { boundary: "green", reason: "returning to a saved workspace" },
   "place-object": { boundary: "green", reason: "placing a link to an existing record" },
+  // The society's own simulated regions: internal, budgeted, every change kept
+  // in the region's history with a snapshot from before it.
+  "develop-region": { boundary: "green", reason: "developing a region of her own simulated Cosmos" },
   "read-file": { boundary: "green", reason: "reading a file into a view" },
   "open-browser": { boundary: "green", reason: "opening a page to read it" },
   "switch-project": { boundary: "green", reason: "changing which project the workspace shows" },

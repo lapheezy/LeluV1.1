@@ -1,0 +1,44 @@
+{
+  "shell": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/shell/vest-whole-grid-d22.stl",
+    "sha256": "bd89adf14cb32e631de490045f8c75e40fc0bd98678fdfd1f5ab07af30f43ac0"
+  },
+  "loops": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/loops/loops-d22.json",
+    "sha256": "c03ec399c8c73b128a3af220fceb91d0c8ee9e8140492509bb790854febfe184"
+  },
+  "beads": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/beads/bead-set-d22.stl",
+    "sha256": "017ac22c089f58fd478f1eb33f40022f9ae73a4dd799f8e94f414a9e0935b79c"
+  },
+  "assembly": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/assembly/vest-assembly-d22.stl",
+    "sha256": "957afbcfe67c7ab592bda845ef125e5b9b27498069e09344dded351a8718e5e2"
+  },
+  "pictures": {
+    "beads": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/pics/step8d22-beads-4px.png",
+      "sha256": "b14cd5cff360fdec8907b0c5d842740e72a9ed9a29ada35c4dc72bba71ba7110"
+    },
+    "front": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/pics/step8d22-assembly-front.png",
+      "sha256": "306f337242cd902c6930b51900f0180cc2ea9268282c951fc886da0785e5b6f9"
+    },
+    "back": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/pics/step8d22-assembly-back.png",
+      "sha256": "7db584d56961021baf66c4f2742d559ef5b7bfd88c9f7feaecc69e494dade89e"
+    },
+    "3q": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/pics/step8d22-assembly-3q.png",
+      "sha256": "46910252ce5119618857e2c64224a5668f2d1f720d1d018da28f5e2a95e749cf"
+    },
+    "opening2": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/pics/step8d22-opening-2-closeup.png",
+      "sha256": "696157dc6e65dde06d286549572472fa74df82711e2b2eefc566f9b883daa3f0"
+    }
+  },
+  "gate": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d22/gate/gate-d22.json",
+    "sha256": "4dbb6c50edf55b73b39c2e6dcc955e0929bf336be1f729215a6ecbbed7e25db7"
+  }
+}

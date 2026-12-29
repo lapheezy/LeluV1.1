@@ -1,0 +1,928 @@
+{
+  "kind": "vest-reference-pack-manifest",
+  "family": "slime-vest",
+  "date": "2026-12-16",
+  "sourcePdf": {
+    "path": "docs/LELU_Slime_Vest_Visual_Reference_Pack_under25MB.pdf",
+    "bytes": 2083429,
+    "sha256": "bedce96eb92852480764ca14071c092480dad63c2782f98d9179373cc0726742",
+    "pageCount": 15,
+    "note": "Owner-uploaded reference PDF; read-only reference data, never edited."
+  },
+  "extraction": {
+    "method": "raw DCTDecode JPEG streams taken with exact /Length; no rescale and no re-encode",
+    "pageTree": [
+      4,
+      15,
+      22,
+      29,
+      36,
+      43,
+      50,
+      57,
+      64,
+      71,
+      78,
+      85,
+      92,
+      99,
+      106
+    ],
+    "imageObjects": [
+      9,
+      18,
+      25,
+      32,
+      39,
+      46,
+      53,
+      60,
+      67,
+      74,
+      81,
+      88,
+      95,
+      102,
+      109
+    ],
+    "canonicalDirectory": "docs/missions/h1-58/reference/vest-reference-pack",
+    "evidenceImagesDirectory": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images",
+    "verification": "JPEG SOI/EOI and SOF width/height match PDF width/height; sha256 recorded"
+  },
+  "imageCount": 15,
+  "totalBytes": 2041914,
+  "vestViewCount": 10,
+  "vestViewPages": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    8,
+    9,
+    13,
+    14,
+    15
+  ],
+  "viewBytes": 1729758,
+  "excludedCount": 5,
+  "excludedPages": [
+    4,
+    5,
+    10,
+    11,
+    12
+  ],
+  "exclusionPolicy": "Pages 4, 5, 10, 11 and 12 show the black base garment only and no vest. Their extracted JPEGs and overlays stay on disk and in this manifest as extracted evidence, but they are excluded from the registered vest reference views with reason 'base garment only, no vest'.",
+  "measurementPolicy": "Only pages 14 and 15 state numeric dimensions; their arrow spans are measured in pixels in measurements. The other 8 registered vest views are shape reference only with no readable scale; sizes stay unknown. Pages 4, 5, 10, 11 and 12 are extracted evidence only, excluded from the vest reference set (base garment only, no vest). No H1-59 value is used.",
+  "notes": [
+    "All 15 PDF page images were extracted at full resolution with no rescale and no lossy re-encode.",
+    "Owner decision (Heru): leave the black base pages out of the vest reference set. Pages 4, 5, 10, 11 and 12 are marked excluded with reason 'base garment only, no vest'; their extracted images and overlays stay as evidence. The registered vest reference views are the 10 pages 1, 2, 3, 6, 7, 8, 9, 13, 14 and 15.",
+    "Pages 4, 5, 10, 11 and 12 show a black base bodysuit/top without a slime vest; 0 green gel pixels.",
+    "Page 8 carries the PDF label 'bottom underside interior' but shows a front exterior view, not an underside or interior.",
+    "Page 7 shows two buckles per side, while pages 2, 3 and 9 show one buckle per side; the pack is not fully consistent across renders.",
+    "Pages 14 and 15 state reference dimensions for a base/reference size Medium/M; the arrows do not share one exact pixel scale.",
+    "One overlay PNG per image is written under evidence/ref-pack/overlays; overlay-metrics.json records green pixel counts, shape bboxes and page 14/15 arrow measurements.",
+    "Pages 14 and 15 arrow spans give different implied mm/px values; each is recorded separately and no single uniform scale is asserted.",
+    "Excluded base-only pages 4, 5, 10, 11, 12: kept as extracted evidence with overlay PNGs and sha256; not registered as vest reference views (reason: base garment only, no vest)."
+  ],
+  "images": [
+    {
+      "page": 1,
+      "pageIndex": 0,
+      "pdfPageObject": 4,
+      "pdfImageObject": 9,
+      "filename": "refpack-01-original-concept-reference.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-01-original-concept-reference.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-01-original-concept-reference.jpg",
+      "widthPx": 710,
+      "heightPx": 1536,
+      "bytes": 92961,
+      "sha256": "74200cf021a67552cf81b30d6a48a030d2d302323562a3015d9d8ecc9930052f",
+      "title": "Original concept reference board",
+      "view": "concept-board",
+      "whatItShows": "A concept board shows a male model wearing the lime slime vest beside copy text, core, buckle, back and material callouts, six state colour swatches and eight capability icons.",
+      "settles": [
+        "concept overview of the vest worn on a model with callouts for the core node, side buckle, back and details",
+        "shows six state colour swatches and eight capability icons; cue colours are not a swatch material spec",
+        "shape and concept reference only: no readable scale or numeric dimension, so sizes stay unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 98494,
+        "largestGreenComponent": {
+          "x": 211,
+          "y": 481,
+          "widthPx": 258,
+          "heightPx": 316,
+          "areaPx": 29050,
+          "heightToWidthRatio": 1.2248,
+          "fillFraction": 0.3563
+        },
+        "vestVisible": true
+      },
+      "shapeObservation": {
+        "subject": "largest connected green region in the concept board (vest on model)",
+        "bboxPx": {
+          "x": 211,
+          "y": 481,
+          "widthPx": 258,
+          "heightPx": 316
+        },
+        "areaPx": 29050,
+        "heightToWidthRatio": 1.2248,
+        "sizes": "unknown",
+        "note": "Not a standalone flat-lay; shape/concept reference only, no millimetres derived."
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-01-original-concept-reference.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-01-original-concept-reference.png"
+    },
+    {
+      "page": 2,
+      "pageIndex": 1,
+      "pdfPageObject": 15,
+      "pdfImageObject": 18,
+      "filename": "refpack-02-front-elevation-standalone.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-02-front-elevation-standalone.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-02-front-elevation-standalone.jpg",
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "bytes": 139047,
+      "sha256": "6bcbab6e07da81e9f9cf16089f186bc673d6f436ca5a059dc101b92137288a04",
+      "title": "Front elevation, standalone lime gel vest",
+      "view": "front-elevation",
+      "whatItShows": "A standalone lime gel vest on black shows a deep rounded neckline, two pairs of shoulder and chest discs (a large black leaf-marked disc and a smaller ringed green-light node each side), a black vertical sternum core module, one buckle each side, organic oval openings and a drip hem.",
+      "settles": [
+        "front silhouette shape: deep rounded neckline, shoulder straps, organic oval openings and drip hem",
+        "wearable hardware layout on the front: two pairs of shoulder/chest discs, one vertical sternum core module and one buckle each side",
+        "shape reference only: no readable scale or numeric dimension, so sizes stay unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 477711,
+        "largestGreenComponent": {
+          "x": 244,
+          "y": 15,
+          "widthPx": 835,
+          "heightPx": 1077,
+          "areaPx": 434441,
+          "heightToWidthRatio": 1.2898,
+          "fillFraction": 0.4831
+        },
+        "vestVisible": true
+      },
+      "shapeObservation": {
+        "subject": "largest connected green gel component",
+        "bboxPx": {
+          "x": 244,
+          "y": 15,
+          "widthPx": 835,
+          "heightPx": 1077
+        },
+        "areaPx": 434441,
+        "heightToWidthRatio": 1.2898,
+        "fillFractionOfBBox": 0.4831,
+        "sizes": "unknown",
+        "note": "Dimensionless shape ratios only; no readable scale on this image, so no millimetres are derived."
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-02-front-elevation-standalone.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-02-front-elevation-standalone.png"
+    },
+    {
+      "page": 3,
+      "pageIndex": 2,
+      "pdfPageObject": 22,
+      "pdfImageObject": 25,
+      "filename": "refpack-03-front-elevation-alternate.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-03-front-elevation-alternate.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-03-front-elevation-alternate.jpg",
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "bytes": 114197,
+      "sha256": "ff81de51a5de7349a23f813caca28a04a726fbe87492124b95d33fffc727a240",
+      "title": "Front elevation, alternate glowing render",
+      "view": "front-elevation-alternate",
+      "whatItShows": "An alternate standalone front view on black shows glowing green gel, two glowing circular chest nodes, a longer vertical core module with leaf mark and green stripe, side buckles and a drip hem.",
+      "settles": [
+        "alternate front render with glowing gel and chest nodes",
+        "longer sternum core module with leaf mark and green stripe, plus side buckles and drip hem",
+        "shape reference only: no readable scale or numeric dimension, so sizes stay unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 292613,
+        "largestGreenComponent": {
+          "x": 410,
+          "y": 16,
+          "widthPx": 717,
+          "heightPx": 917,
+          "areaPx": 280028,
+          "heightToWidthRatio": 1.2789,
+          "fillFraction": 0.4259
+        },
+        "vestVisible": true
+      },
+      "shapeObservation": {
+        "subject": "largest connected green gel component",
+        "bboxPx": {
+          "x": 410,
+          "y": 16,
+          "widthPx": 717,
+          "heightPx": 917
+        },
+        "areaPx": 280028,
+        "heightToWidthRatio": 1.2789,
+        "fillFractionOfBBox": 0.4259,
+        "sizes": "unknown",
+        "note": "Dimensionless shape ratios only; no readable scale on this image, so no millimetres are derived."
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-03-front-elevation-alternate.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-03-front-elevation-alternate.png"
+    },
+    {
+      "page": 4,
+      "pageIndex": 3,
+      "pdfPageObject": 29,
+      "pdfImageObject": 32,
+      "filename": "refpack-04-left-side-profile.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-04-left-side-profile.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-04-left-side-profile.jpg",
+      "widthPx": 1024,
+      "heightPx": 1536,
+      "bytes": 41123,
+      "sha256": "7a5c8c89b9461a2a573b9e59b003779b6e724bac0a7c053a9037be2059d2fb32",
+      "title": "Left side profile (base bodysuit only)",
+      "view": "base-bodysuit-side-profile",
+      "whatItShows": "A side-profile view shows a black long-sleeve base bodysuit on a light grey background, with no slime vest visible.",
+      "settles": [
+        "PDF page 4 is a base-bodysuit side profile, not a slime vest view",
+        "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest side shape, hardware or size"
+      ],
+      "scaleStatus": "no-vest-visible",
+      "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 0,
+        "largestGreenComponent": null,
+        "vestVisible": false
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-04-left-side-profile.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-04-left-side-profile.png"
+    },
+    {
+      "page": 5,
+      "pageIndex": 4,
+      "pdfPageObject": 36,
+      "pdfImageObject": 39,
+      "filename": "refpack-05-right-side-profile.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-05-right-side-profile.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-05-right-side-profile.jpg",
+      "widthPx": 1086,
+      "heightPx": 1448,
+      "bytes": 39142,
+      "sha256": "a9160f9e6e30a593140cd25eb6dc3535df26f584a7033ed851d6369541651567",
+      "title": "Right side profile (base bodysuit only)",
+      "view": "base-bodysuit-side-profile",
+      "whatItShows": "The opposite side-profile view shows the same black long-sleeve base bodysuit on a light grey background, with no slime vest visible.",
+      "settles": [
+        "PDF page 5 is the opposite base-bodysuit side profile, not a slime vest view",
+        "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest side shape, hardware or size"
+      ],
+      "scaleStatus": "no-vest-visible",
+      "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 0,
+        "largestGreenComponent": null,
+        "vestVisible": false
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-05-right-side-profile.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-05-right-side-profile.png"
+    },
+    {
+      "page": 6,
+      "pageIndex": 5,
+      "pdfPageObject": 43,
+      "pdfImageObject": 46,
+      "filename": "refpack-06-back-elevation.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-06-back-elevation.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-06-back-elevation.jpg",
+      "widthPx": 1199,
+      "heightPx": 1312,
+      "bytes": 122097,
+      "sha256": "1aa709e42f7cb4f320469d8d153902eed0e9937e7013efcf6248faef4090c48d",
+      "title": "Back elevation on base top",
+      "view": "back-elevation",
+      "whatItShows": "A back view shows a green gel back panel on a black long-sleeve top with a high neckline, large oval openings and a drip hem, with no core module or nodes visible.",
+      "settles": [
+        "back panel shape on a wearer: high neckline, large oval openings and drip hem",
+        "no core module or nodes are visible on the back in this view",
+        "shape reference only: no readable scale or numeric dimension, so sizes and back opening count stay unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 301113,
+        "largestGreenComponent": {
+          "x": 256,
+          "y": 58,
+          "widthPx": 687,
+          "heightPx": 1037,
+          "areaPx": 300286,
+          "heightToWidthRatio": 1.5095,
+          "fillFraction": 0.4215
+        },
+        "vestVisible": true
+      },
+      "shapeObservation": {
+        "subject": "largest connected green gel component",
+        "bboxPx": {
+          "x": 256,
+          "y": 58,
+          "widthPx": 687,
+          "heightPx": 1037
+        },
+        "areaPx": 300286,
+        "heightToWidthRatio": 1.5095,
+        "fillFractionOfBBox": 0.4215,
+        "sizes": "unknown",
+        "note": "Dimensionless shape ratios only; no readable scale on this image, so no millimetres are derived."
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-06-back-elevation.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-06-back-elevation.png"
+    },
+    {
+      "page": 7,
+      "pageIndex": 6,
+      "pdfPageObject": 50,
+      "pdfImageObject": 53,
+      "filename": "refpack-07-top-down-shoulders-neckline.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-07-top-down-shoulders-neckline.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-07-top-down-shoulders-neckline.jpg",
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "bytes": 171229,
+      "sha256": "9793b3a585fdc952a127a5e0f61f09868ef6a4d262737f404385b653f1c7a6f8",
+      "title": "Standalone shoulder and neckline view",
+      "view": "shoulders-neckline-standalone",
+      "whatItShows": "A standalone vest view on a dark background shows four shoulder and chest nodes (two large black leaf-marked discs and two smaller ringed nodes), two buckles per side, a black sternum core module and a drip hem.",
+      "settles": [
+        "standalone front/shoulder view showing four visible shoulder and chest nodes and two buckles per side",
+        "black sternum core module and drip hem are visible",
+        "note: two buckles per side here differ from the one buckle per side on pages 2, 3 and 9; shape reference only, no scale, sizes unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 613954,
+        "largestGreenComponent": {
+          "x": 96,
+          "y": 41,
+          "widthPx": 1121,
+          "heightPx": 1109,
+          "areaPx": 594674,
+          "heightToWidthRatio": 0.9893,
+          "fillFraction": 0.4783
+        },
+        "vestVisible": true
+      },
+      "shapeObservation": {
+        "subject": "largest connected green gel component",
+        "bboxPx": {
+          "x": 96,
+          "y": 41,
+          "widthPx": 1121,
+          "heightPx": 1109
+        },
+        "areaPx": 594674,
+        "heightToWidthRatio": 0.9893,
+        "fillFractionOfBBox": 0.4783,
+        "sizes": "unknown",
+        "note": "Dimensionless shape ratios only; no readable scale on this image, so no millimetres are derived."
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-07-top-down-shoulders-neckline.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-07-top-down-shoulders-neckline.png"
+    },
+    {
+      "page": 8,
+      "pageIndex": 7,
+      "pdfPageObject": 57,
+      "pdfImageObject": 60,
+      "filename": "refpack-08-bottom-underside-interior.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-08-bottom-underside-interior.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-08-bottom-underside-interior.jpg",
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "bytes": 142513,
+      "sha256": "1e0be54566c243d47580d35194819af203f0af9e19471d12d6c5d6ab19d44e67",
+      "title": "Front exterior on light background (PDF label says bottom/underside interior)",
+      "view": "front-exterior-mislabeled",
+      "whatItShows": "Despite the PDF label 'bottom underside interior', this image shows a front exterior view of the lime gel vest on a light grey background with the black sternum core module and side buckles, and no underside or interior is visible.",
+      "settles": [
+        "visual check contradicts the PDF label: this is a front exterior view, not a bottom/underside or interior view",
+        "settles an alternate front exterior shape on a light background with sternum core and side buckles",
+        "does not settle underside or interior geometry; no readable scale, sizes unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 374572,
+        "largestGreenComponent": {
+          "x": 132,
+          "y": 11,
+          "widthPx": 1027,
+          "heightPx": 902,
+          "areaPx": 306740,
+          "heightToWidthRatio": 0.8783,
+          "fillFraction": 0.3311
+        },
+        "vestVisible": true
+      },
+      "shapeObservation": {
+        "subject": "largest connected green gel component",
+        "bboxPx": {
+          "x": 132,
+          "y": 11,
+          "widthPx": 1027,
+          "heightPx": 902
+        },
+        "areaPx": 306740,
+        "heightToWidthRatio": 0.8783,
+        "fillFractionOfBBox": 0.3311,
+        "sizes": "unknown",
+        "note": "Dimensionless shape ratios only; no readable scale on this image, so no millimetres are derived."
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-08-bottom-underside-interior.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-08-bottom-underside-interior.png"
+    },
+    {
+      "page": 9,
+      "pageIndex": 8,
+      "pdfPageObject": 64,
+      "pdfImageObject": 67,
+      "filename": "refpack-09-top-down-alternate-frame.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-09-top-down-alternate-frame.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-09-top-down-alternate-frame.jpg",
+      "widthPx": 1312,
+      "heightPx": 1199,
+      "bytes": 159593,
+      "sha256": "6080ac5d483b5221700f0a737a9bc924791aa1253821fd8f578ffbc7a7847a0a",
+      "title": "Alternate standalone front frame with glowing nodes",
+      "view": "front-elevation-alternate",
+      "whatItShows": "An alternate standalone front frame on dark grey shows four glowing green node lights (two each side), one buckle per side, a vertical black core module with leaf mark and green light bar, and a drip hem.",
+      "settles": [
+        "alternate front frame with four glowing node lights (two each side) and one buckle per side",
+        "vertical black core module with leaf mark and green light bar, and drip hem",
+        "shape reference only: no readable scale or numeric dimension, so sizes stay unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 559463,
+        "largestGreenComponent": {
+          "x": 118,
+          "y": 12,
+          "widthPx": 1068,
+          "heightPx": 1157,
+          "areaPx": 549989,
+          "heightToWidthRatio": 1.0833,
+          "fillFraction": 0.4451
+        },
+        "vestVisible": true
+      },
+      "shapeObservation": {
+        "subject": "largest connected green gel component",
+        "bboxPx": {
+          "x": 118,
+          "y": 12,
+          "widthPx": 1068,
+          "heightPx": 1157
+        },
+        "areaPx": 549989,
+        "heightToWidthRatio": 1.0833,
+        "fillFractionOfBBox": 0.4451,
+        "sizes": "unknown",
+        "note": "Dimensionless shape ratios only; no readable scale on this image, so no millimetres are derived."
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-09-top-down-alternate-frame.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-09-top-down-alternate-frame.png"
+    },
+    {
+      "page": 10,
+      "pageIndex": 9,
+      "pdfPageObject": 71,
+      "pdfImageObject": 74,
+      "filename": "refpack-10-shoulder-neckline-detail.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-10-shoulder-neckline-detail.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-10-shoulder-neckline-detail.jpg",
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "bytes": 93304,
+      "sha256": "d707e75cf4b1a503385da887b0245ebf306c09774022c0e8a65e582a38f93813",
+      "title": "Shoulder and neckline detail (base top only)",
+      "view": "base-top-shoulder-detail",
+      "whatItShows": "A close-up shows the shoulder and neckline of a black long-sleeve base top, with no slime vest visible.",
+      "settles": [
+        "PDF page 10 is a base-top shoulder and neckline detail, not a slime vest detail",
+        "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest neckline or shoulder geometry"
+      ],
+      "scaleStatus": "no-vest-visible",
+      "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 0,
+        "largestGreenComponent": null,
+        "vestVisible": false
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-10-shoulder-neckline-detail.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-10-shoulder-neckline-detail.png"
+    },
+    {
+      "page": 11,
+      "pageIndex": 10,
+      "pdfPageObject": 78,
+      "pdfImageObject": 81,
+      "filename": "refpack-11-lower-torso-hem-detail.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-11-lower-torso-hem-detail.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-11-lower-torso-hem-detail.jpg",
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "bytes": 89474,
+      "sha256": "736a432197e4de8d618024e4220ea30dca50e122a6beeff2c2a368fa72f0b963",
+      "title": "Lower torso and hem detail (base top only)",
+      "view": "base-top-hem-detail",
+      "whatItShows": "A close-up shows the lower torso and hem of a black long-sleeve base top against a light grey background, with no slime vest visible.",
+      "settles": [
+        "PDF page 11 is a base-top lower torso and hem detail, not a slime vest detail",
+        "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest hem geometry"
+      ],
+      "scaleStatus": "no-vest-visible",
+      "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 0,
+        "largestGreenComponent": null,
+        "vestVisible": false
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-11-lower-torso-hem-detail.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-11-lower-torso-hem-detail.png"
+    },
+    {
+      "page": 12,
+      "pageIndex": 11,
+      "pdfPageObject": 85,
+      "pdfImageObject": 88,
+      "filename": "refpack-12-shoulder-armhole-transition.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-12-shoulder-armhole-transition.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-12-shoulder-armhole-transition.jpg",
+      "widthPx": 1199,
+      "heightPx": 1312,
+      "bytes": 49113,
+      "sha256": "c9769be7aca56f62454242b9faeb11b7ec2f3f0e7258833caf2b4db0bae9a66f",
+      "title": "Base top front torso view (PDF label shoulder/armhole transition)",
+      "view": "base-top-front-torso",
+      "whatItShows": "A front torso view shows a black long-sleeve base top with shoulder seams, ruched waist and hem against a light grey background, with no slime vest visible.",
+      "settles": [
+        "PDF page 12 is a base-top front torso view (its PDF label says shoulder/armhole transition), not a slime vest detail",
+        "no slime vest is visible: 0 green gel pixels detected, so this page cannot settle vest armhole geometry"
+      ],
+      "scaleStatus": "no-vest-visible",
+      "vestVisible": false,
+      "excluded": true,
+      "exclusionReason": "base garment only, no vest",
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 0,
+        "largestGreenComponent": null,
+        "vestVisible": false
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-12-shoulder-armhole-transition.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-12-shoulder-armhole-transition.png"
+    },
+    {
+      "page": 13,
+      "pageIndex": 12,
+      "pdfPageObject": 92,
+      "pdfImageObject": 95,
+      "filename": "refpack-13-technical-turnaround-geometry-board.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-13-technical-turnaround-geometry-board.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-13-technical-turnaround-geometry-board.jpg",
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "bytes": 252576,
+      "sha256": "57becb44178887f38cb4edbb7d1d5958b051d194a12645726e2e14b3349f8fd8",
+      "title": "Technical turnaround and geometry board",
+      "view": "technical-turnaround-board",
+      "whatItShows": "A 20-panel technical turnaround board shows front, back, left, right, top, interior, underside, shoulder, armhole, side buckle, core front and rear, hem, material, modular component, shell and layer-breakdown panels, with no numeric dimensions or scale.",
+      "settles": [
+        "multi-angle shape reference: turnaround, interior/underside panels, shoulder and armhole close-ups, buckle, core, hem, material and component breakdown",
+        "confirms side buckle and core module are separate components; no numeric dimensions or scale are printed, so sizes stay unknown"
+      ],
+      "scaleStatus": "no-scale-shape-only",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [],
+      "measurements": [],
+      "observedPixels": {
+        "greenPixelCount": 411199,
+        "largestGreenComponent": null,
+        "vestVisible": true
+      },
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-13-technical-turnaround-geometry-board.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-13-technical-turnaround-geometry-board.png"
+    },
+    {
+      "page": 14,
+      "pageIndex": 13,
+      "pdfPageObject": 99,
+      "pdfImageObject": 102,
+      "filename": "refpack-14-design-modular-component-board.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-14-design-modular-component-board.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-14-design-modular-component-board.jpg",
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "bytes": 276670,
+      "sha256": "73b0b7a01c2fd9b77b9490e274de2f1f975bb1d90a34dc7430397ccc46e66267",
+      "title": "Design and modular component board with measured specifications panel",
+      "view": "design-component-board",
+      "whatItShows": "A 35-panel design board shows model views, interior, side, buckle, core, node, hem and material details, four mood states and a nine-part component map; panel 34 'MEASURED SPECIFICATIONS (BASE SIZE - MEDIUM)' states shoulder width 42 cm (16.5 in), adjustable chest 88-112 cm (34.6-44.1 in) and length 50 cm (19.7 in).",
+      "settles": [
+        "35-panel design reference: model, 3/4, back, side, interior, details, buckle, core, node, hem, material cross-section, four mood states and nine named components",
+        "panel 34 states base size Medium reference dimensions: shoulder width 420 mm, adjustable chest 880-1120 mm and length 500 mm",
+        "shape and component reference; dimensions are stated design-reference values, not measurements of a physical vest"
+      ],
+      "scaleStatus": "stated-dimensions",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [
+        {
+          "id": "shoulderWidthMm",
+          "label": "Shoulder Width",
+          "value": 420,
+          "unit": "mm",
+          "display": "42 cm (16.5 in)",
+          "source": "page 14 panel 34 (BASE SIZE - MEDIUM) text"
+        },
+        {
+          "id": "chestAdjustableRangeMm",
+          "label": "Chest (Adj.)",
+          "minValue": 880,
+          "maxValue": 1120,
+          "unit": "mm",
+          "display": "88 - 112 cm (34.6 - 44.1 in)",
+          "source": "page 14 panel 34 (BASE SIZE - MEDIUM) text"
+        },
+        {
+          "id": "lengthMm",
+          "label": "Length",
+          "value": 500,
+          "unit": "mm",
+          "display": "50 cm (19.7 in)",
+          "source": "page 14 panel 34 (BASE SIZE - MEDIUM) text"
+        }
+      ],
+      "measurements": [
+        {
+          "id": "shoulderArrowSpanPx",
+          "value": 69,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 horizontal shoulder arrow",
+          "confidence": "medium",
+          "method": "neutral bright pixels (mean > 75, channel spread < 45) at rows y=868..877, x=893..961 inclusive",
+          "statedDimension": "shoulderWidthMm 420 mm (42 cm / 16.5 in)",
+          "impliedScaleMmPerPx": 6.087,
+          "note": "420 mm / 69 px = 6.0869565 mm/px; the arrow ends are at x=893 and x=961."
+        },
+        {
+          "id": "lengthArrowSpanPx",
+          "value": 91,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 vertical length arrow",
+          "confidence": "medium",
+          "method": "neutral bright pixels at x=862..869, y=886..976 inclusive",
+          "statedDimension": "lengthMm 500 mm (50 cm / 19.7 in)",
+          "impliedScaleMmPerPx": 5.4945,
+          "note": "500 mm / 91 px = 5.4945055 mm/px; the arrow ends are at y=886 and y=976. The two arrows differ by 10.8%, so this panel does not give one uniform scale."
+        },
+        {
+          "id": "bottomArrowSpanPx",
+          "value": 69,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 bottom horizontal arrow",
+          "confidence": "medium",
+          "method": "neutral bright pixels at rows y=985..994, x=893..961 inclusive",
+          "note": "The bottom arrow is unlabelled and has the same span as the shoulder arrow; it is recorded in pixels only and is not given an independent millimetre scale."
+        },
+        {
+          "id": "panel34VestBoundingBoxWidthPx",
+          "value": 85,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 green gel pixels",
+          "confidence": "medium",
+          "method": "green threshold g>55, g>r*1.18, g>b*1.08, g-b>18 inside x=860..985, y=870..980; bbox x=885..969",
+          "note": "Includes side buckles/glow; shape reference only, not anchored to the shoulder arrow."
+        },
+        {
+          "id": "panel34VestBoundingBoxHeightPx",
+          "value": 98,
+          "unit": "px",
+          "source": "page 14 refpack-14 panel 34 green gel pixels",
+          "confidence": "medium",
+          "method": "green threshold inside x=860..985, y=870..980; bbox y=881..978",
+          "note": "Includes hem drips; shape reference only, not anchored to the length arrow."
+        }
+      ],
+      "observedPixels": {
+        "greenPixelCount": 344472,
+        "largestGreenComponent": null,
+        "vestVisible": true,
+        "panel34VestGreenBBoxPx": {
+          "x": 885,
+          "y": 881,
+          "widthPx": 85,
+          "heightPx": 98
+        }
+      },
+      "unmeasuredStatedDimensions": [
+        {
+          "id": "chestAdjustableRangeMm",
+          "reason": "Stated as 88-112 cm adjustable range in panel 34 text; no arrow or pixel span is drawn for it, so no scale is derived from it."
+        }
+      ],
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-14-design-modular-component-board.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-14-design-modular-component-board.png"
+    },
+    {
+      "page": 15,
+      "pageIndex": 14,
+      "pdfPageObject": 106,
+      "pdfImageObject": 109,
+      "filename": "refpack-15-material-surface-layer-reference.jpg",
+      "path": "docs/missions/h1-58/reference/vest-reference-pack/refpack-15-material-surface-layer-reference.jpg",
+      "evidencePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/images/refpack-15-material-surface-layer-reference.jpg",
+      "widthPx": 1536,
+      "heightPx": 1024,
+      "bytes": 258875,
+      "sha256": "353b97f5f1fb732e5b180a7a310dac1814160af19c6272595bba020651119c6e",
+      "title": "Full design set with dimension drawings and colour variants",
+      "view": "material-dimensions-board",
+      "whatItShows": "A full design reference sheet shows on-model and product views, flat layout, interior and bottom views, detail closeups, component breakdown, line drawings labelled 42 cm (16.5 in) wide and 50 cm (19.7 in) long for reference size M, and six colour variants: slime green, electric blue, violet, amber, clear pearl and obsidian.",
+      "settles": [
+        "full multi-view design reference: on-model views, product views, flat layout, interior/bottom views, details, component breakdown and six colour variants",
+        "dimension drawings labelled REFERENCE - SIZE M: front and back width 420 mm (42 cm) and length 500 mm (50 cm)",
+        "dimensions are stated reference values on the board; the two width arrows and length arrow do not share one exact pixel scale"
+      ],
+      "scaleStatus": "stated-dimensions",
+      "vestVisible": true,
+      "excluded": false,
+      "statedDimensions": [
+        {
+          "id": "widthFrontMm",
+          "label": "Front width",
+          "value": 420,
+          "unit": "mm",
+          "display": "42 cm (16.5 in)",
+          "source": "page 15 DIMENSIONS (REFERENCE - SIZE M) arrow under front line drawing"
+        },
+        {
+          "id": "widthBackMm",
+          "label": "Back width",
+          "value": 420,
+          "unit": "mm",
+          "display": "42 cm (16.5 in)",
+          "source": "page 15 DIMENSIONS (REFERENCE - SIZE M) arrow under back line drawing"
+        },
+        {
+          "id": "lengthMm",
+          "label": "Length",
+          "value": 500,
+          "unit": "mm",
+          "display": "50 cm (19.7 in)",
+          "source": "page 15 DIMENSIONS (REFERENCE - SIZE M) vertical arrow at right"
+        }
+      ],
+      "measurements": [
+        {
+          "id": "frontWidthArrowSpanPx",
+          "value": 95,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel horizontal arrow under front drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels at rows y=964..968, x=925..1019 inclusive",
+          "statedDimension": "widthFrontMm 420 mm (42 cm / 16.5 in)",
+          "impliedScaleMmPerPx": 4.4211,
+          "note": "420 mm / 95 px = 4.4210526 mm/px; arrow ends x=925 and x=1019."
+        },
+        {
+          "id": "backWidthArrowSpanPx",
+          "value": 91,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel horizontal arrow under back drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels at rows y=964..968, x=1052..1142 inclusive",
+          "statedDimension": "widthBackMm 420 mm (42 cm / 16.5 in)",
+          "impliedScaleMmPerPx": 4.6154,
+          "note": "420 mm / 91 px = 4.6153846 mm/px; arrow ends x=1052 and x=1142."
+        },
+        {
+          "id": "lengthArrowSpanPx",
+          "value": 116,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel vertical length arrow at right",
+          "confidence": "medium",
+          "method": "neutral bright pixels at x=1153..1165, y=836..951 inclusive",
+          "statedDimension": "lengthMm 500 mm (50 cm / 19.7 in)",
+          "impliedScaleMmPerPx": 4.3103,
+          "note": "500 mm / 116 px = 4.3103448 mm/px; arrow ends y=836 and y=951. The three arrows differ by 7.1%, so this board does not give one uniform scale."
+        },
+        {
+          "id": "frontLineDrawingWidthPx",
+          "value": 107,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel front line drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels inside x=905..1035, y=832..958; bbox x=918..1024, y=833..956",
+          "note": "Front line drawing bounding box is 107x124 px; the 420 mm arrow is 95 px, so the outline is wider than the arrow. Shape reference only."
+        },
+        {
+          "id": "frontLineDrawingHeightPx",
+          "value": 124,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel front line drawing",
+          "confidence": "medium",
+          "method": "same bbox y=833..956",
+          "note": "Line drawing height includes hem drips; shape reference only."
+        },
+        {
+          "id": "backLineDrawingWidthPx",
+          "value": 99,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel back line drawing",
+          "confidence": "medium",
+          "method": "neutral bright pixels inside x=1038..1148, y=832..958; bbox x=1047..1145, y=833..956",
+          "note": "Back line drawing bounding box is 99x124 px; the front drawing is 107 px wide though both arrows state 420 mm. Shape reference only."
+        },
+        {
+          "id": "backLineDrawingHeightPx",
+          "value": 124,
+          "unit": "px",
+          "source": "page 15 refpack-15 DIMENSIONS panel back line drawing",
+          "confidence": "medium",
+          "method": "same bbox y=833..956",
+          "note": "Line drawing height includes hem drips; shape reference only."
+        }
+      ],
+      "observedPixels": {
+        "greenPixelCount": 244985,
+        "largestGreenComponent": null,
+        "vestVisible": true
+      },
+      "unmeasuredStatedDimensions": [],
+      "overlayPath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-15-material-surface-layer-reference.png",
+      "overlayRelativePath": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays/overlay-15-material-surface-layer-reference.png"
+    }
+  ],
+  "overlays": {
+    "directory": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlays",
+    "count": 15,
+    "metricsFile": "docs/missions/universal-creative-engineering-autonomy/evidence/ref-pack/overlay-metrics.json",
+    "note": "One overlay PNG per extracted image; source pixel dimensions preserved. Overlays are evidence drawings, not measurements of a physical vest. Extracted images for excluded base-only pages also keep their overlay PNGs on disk."
+  }
+}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Rear elevation">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">REAR ELEVATION</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">Reconstruction · eight views, one parameter set</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU EEG Sensor Pendant · v1 · 9844569c</text>
+  <g><path d="M 360 190 C 431.61 197.14 475.5 318.52 475.5 375.64 C 475.5 468.46000000000004 413.13 532.72 360 547 C 306.87 532.72 244.5 468.46000000000004 244.5 375.64 C 244.5 318.52 288.39 197.14 360 190 Z" fill="url(#copper)" stroke="#f6d3b6" stroke-width="1.1"/><path d="M 360 202 C 420 297.1 420 475.6 360 537" fill="none" stroke="rgba(20,10,6,0.55)" stroke-width="1.4" stroke-dasharray="6 3"/><g><circle cx="242.4" cy="432.76" r="18.75" fill="#1a0f0a"/>
+        <circle cx="242.4" cy="432.76" r="15.75" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+        <circle cx="242.4" cy="432.76" r="7.875" fill="#f0c9a4"/>
+        <circle cx="242.4" cy="432.76" r="3.465" fill="#2a150c"/></g><g><circle cx="321.15" cy="432.76" r="18.75" fill="#1a0f0a"/>
+        <circle cx="321.15" cy="432.76" r="15.75" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+        <circle cx="321.15" cy="432.76" r="7.875" fill="#f0c9a4"/>
+        <circle cx="321.15" cy="432.76" r="3.465" fill="#2a150c"/></g><g><circle cx="399.9" cy="432.76" r="18.75" fill="#1a0f0a"/>
+        <circle cx="399.9" cy="432.76" r="15.75" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+        <circle cx="399.9" cy="432.76" r="7.875" fill="#f0c9a4"/>
+        <circle cx="399.9" cy="432.76" r="3.465" fill="#2a150c"/></g><g><circle cx="478.65" cy="432.76" r="18.75" fill="#1a0f0a"/>
+        <circle cx="478.65" cy="432.76" r="15.75" fill="url(#copper)" stroke="#f3d0b3" stroke-width="0.8"/>
+        <circle cx="478.65" cy="432.76" r="7.875" fill="#f0c9a4"/>
+        <circle cx="478.65" cy="432.76" r="3.465" fill="#2a150c"/></g><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="242.4" y1="470.51" x2="242.4" y2="478.51"/>
+    <line x1="321.15" y1="470.51" x2="321.15" y2="478.51"/>
+    <line x1="242.4" y1="474.51" x2="321.15" y2="474.51" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="281.775" y="467.51" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">7.5 mm pitch</text><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="226.125" y1="498.51" x2="226.125" y2="506.51"/>
+    <line x1="493.875" y1="498.51" x2="493.875" y2="506.51"/>
+    <line x1="226.125" y1="502.51" x2="493.875" y2="502.51" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="360" y="495.51" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">field 25.5 mm</text><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="194.5" y1="190" x2="202.5" y2="190"/>
+    <line x1="194.5" y1="547" x2="202.5" y2="547"/>
+    <line x1="198.5" y1="190" x2="198.5" y2="547" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="191.5" y="368.5" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end" transform="rotate(-90 191.5 368.5)">34 mm</text><g><line x1="478.125" y1="432.76" x2="535.5" y2="372.76" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="478.125" cy="432.76" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="541.5" y="368.76" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">4 dry pads, Ø 3 mm</text></g><g><line x1="360" y1="511.3" x2="535.5" y2="497.02" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="360" cy="511.3" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  <text x="541.5" y="493.02" fill="rgba(232,228,220,0.76)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="start">gasket land 0.6 mm, magnetic latch</text></g><text x="34" y="750" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10">ORTHOGRAPHIC · REAR · pad row from the placement map, not redrawn by eye</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">The contact face carries 4 pads at a 7.5 mm pitch. The count is an assumption, not an observation: no original photograph shows it.</text>
+</svg>

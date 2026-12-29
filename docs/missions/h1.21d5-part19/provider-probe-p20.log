@@ -1,0 +1,26 @@
+# Part 20 provider probe — 2026-12-17T15:42Z–15:45Z (keys not logged)
+
+15:42:45Z groq / openai/gpt-oss-120b key 1 (max_tokens=4): HTTP 200
+  x-ratelimit-limit-tokens: 8000  remaining-tokens: 7923 (per-minute)
+15:42:45Z openrouter / nvidia/nemotron-3-ultra-550b-a55b:free key 1: HTTP 429
+  error: Rate limit exceeded: free-models-per-day
+  x-ratelimit-remaining: 0  x-ratelimit-reset: 1797552000000 (2026-12-18T00:00:00Z)
+15:43Z openrouter key 2: HTTP 429 free-models-per-day
+15:43Z openrouter key 7: HTTP 000 (timed out after 30s)
+15:45:16Z groq key 3 (max_tokens=600): HTTP 200 (small prompt fits the remaining ~550 daily tokens)
+
+# Real app turn at 15:44Z (default Vite, clean build LÉLU 7418b9d, no budget overrides)
+# logs/vite-h1-21d5-part19-p20.log and live-proof-blocked-p20.log
+[model broker] openrouter slot 1 429 free-models-per-day; slot 2 429; REFUSED
+[model broker] groq slot 1 429 TPD: Limit 200000, Used 197956, Requested 7276 (try again in 37m40s)
+[model broker] groq slot 2 429 TPD: Limit 200000, Used 197952, Requested 7276 (try again in 37m38s)
+[model broker] groq slot 3 429 TPD: Limit 200000, Used 199446, Requested 7276
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=429 bytes=30440
+  messages=4 prompt≈7522tok system=2110tok max_tokens=2048
+The app showed the honest offline notice on the project-question turn.
+Proof stopped after the first offline reply; no retry loop.
+
+# Real waits
+- Groq TPD reset: about 16:22Z (11:22 ET), roughly 37 minutes after 15:44Z.
+  Each key has at most ~550 of 200000 daily tokens left; a real chat turn asks for ~7.3k.
+- OpenRouter free-models-per-day reset: 2026-12-18T00:00:00Z (about 8 h 15 min after 15:45Z).

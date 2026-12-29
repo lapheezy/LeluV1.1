@@ -1,0 +1,244 @@
+{
+  "mission": "H1.6",
+  "workPackage": "WP03 — autonomous source-code modification",
+  "generatedAt": "2026-12-01T00:16:33.900Z",
+  "process": {
+    "pid": 2053,
+    "node": "v24.22.1",
+    "platform": "linux x64"
+  },
+  "proposal": {
+    "id": "68a7fd49-498c-4cca-86d9-da3f72f626ed",
+    "status": "Integrated",
+    "reconstructedFrom": "docs/missions/h1-6/evidence/engineering-cognition-wp02.json",
+    "whyReconstructed": "WP02 ran without a browser, so the queue's KvStore write was a no-op and only its journal reached the store. The proposal id and all of its fields are in WP02's evidence and were checked against it before merging.",
+    "origin": {
+      "kind": "engineering-cognition",
+      "findingId": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+      "runId": "cognition-mx3x9lo7-dhfo8",
+      "treeDigest": "44211dc25a1b7040",
+      "confidence": "verified"
+    }
+  },
+  "finding": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+  "before": {
+    "findings": 57,
+    "persistenceFindings": 15,
+    "persistenceSites": 41,
+    "targetSites": 6,
+    "silentCatchSites": 387
+  },
+  "after": {
+    "findings": 56,
+    "persistenceFindings": 14,
+    "persistenceSites": 35,
+    "targetSites": 0,
+    "silentCatchSites": 382,
+    "targetFindingPresent": false
+  },
+  "criteria": [
+    {
+      "metric": "direct storage calls in GenesisCore.tsx",
+      "before": 6,
+      "after": 0,
+      "target": 0,
+      "met": true
+    },
+    {
+      "metric": "call sites exercised by a migration test",
+      "before": 0,
+      "after": 6,
+      "target": 6,
+      "met": true
+    },
+    {
+      "metric": "workspace typecheck exit code",
+      "before": 0,
+      "after": 0,
+      "target": 0,
+      "met": true
+    },
+    {
+      "metric": "detector sites for this finding",
+      "before": 6,
+      "after": 0,
+      "target": 0,
+      "met": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "typecheck",
+      "command": "npx tsc -b --force",
+      "exitCode": 0,
+      "expectation": "Exit 0 with no new diagnostics.",
+      "met": true
+    },
+    {
+      "name": "migration suite",
+      "command": "tsx --test tests/h1-6-workspace-preference.test.ts",
+      "exitCode": 0,
+      "expectation": "Every migration, precedence, failure and legacy case passes.",
+      "met": true
+    },
+    {
+      "name": "production build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "expectation": "tsc -b and vite build produce dist/ with the new module chunk.",
+      "met": true
+    },
+    {
+      "name": "runtime adoption",
+      "command": "vite preview + HTTP fetch of the built chunk, then restart",
+      "exitCode": 0,
+      "expectation": "The server returns the new module as JavaScript before and after a restart.",
+      "met": true
+    },
+    {
+      "name": "detector re-run",
+      "command": "analyzeRepository over the live tree",
+      "exitCode": 0,
+      "expectation": "The WP02 finding no longer exists; the remaining direct calls are the 35 unrelated ones.",
+      "met": true
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/h1-6-workspace-preference.test.ts",
+      "total": 19,
+      "passed": 19,
+      "failed": 0,
+      "names": []
+    },
+    {
+      "file": "tests/streaming-persistence.test.ts",
+      "total": 15,
+      "passed": 12,
+      "failed": 3,
+      "names": []
+    },
+    {
+      "file": "tests/mission11-integration.test.ts",
+      "total": 6,
+      "passed": 4,
+      "failed": 2,
+      "names": []
+    }
+  ],
+  "behavior": {
+    "genesisCoreDirectStorageLiterals": 0,
+    "genesisCoreThreeBackendBlock": false,
+    "adapterWindowNameAssignments": 1,
+    "adapterPersistsToWindowName": false,
+    "storedValueShapeUnchanged": true,
+    "keyIdentityUnchanged": "lelu.workspace"
+  },
+  "hashes": [
+    {
+      "path": "src/app/scene/genesis/GenesisCore.tsx",
+      "beforeSha256": "885d8584958961e3de5e4b061d2a95ade1e5668c26cbca14b99f4f4d72aee87c",
+      "afterSha256": "f661ac3e0c24de34499b0758f33bcc1ca3b3366e5ee788bff1e1d52e565a4755"
+    },
+    {
+      "path": "src/core/storage/workspacePreference.ts",
+      "beforeSha256": null,
+      "afterSha256": "4210583568c40e57d04dbd8537173105627a013c971d68380f8191e8605de282"
+    },
+    {
+      "path": "src/core/storage/KvStore.ts",
+      "beforeSha256": "d77ec6342a3d605e154663ec93b023b28a6ddc359b702bc738ac8d6e5637390f",
+      "afterSha256": "da2e8d5efaf2a43142d45a775232aed986637700e87abd491c7ade861d42ead9"
+    },
+    {
+      "path": "src/core/selfdev/ImprovementQueue.ts",
+      "beforeSha256": "b4e6c57290072f0eee834b8e78547411728e6d7b1615e7149e05db71c706c68f",
+      "afterSha256": "93514b698752b72456788b2d4f91edbda2f0e630fa22b1fd4230a81c6ac18cd0"
+    },
+    {
+      "path": "tests/h1-6-workspace-preference.test.ts",
+      "beforeSha256": null,
+      "afterSha256": "bfab92f6607545953c01f95b2c07eb51a98ffc72f9080308ad962c585e80f098"
+    }
+  ],
+  "regression": {
+    "streaming": {
+      "total": 15,
+      "passed": 12,
+      "failed": 3,
+      "failing": [
+        "streaming writes are coalesced, and a finished turn is durable",
+        "the deltas do land, on their own, without anyone flushing",
+        "a finished turn is durable immediately, not in 250ms"
+      ]
+    },
+    "mission11": {
+      "total": 6,
+      "passed": 4,
+      "failed": 2,
+      "failing": [
+        "the Universe composer passes documents to GenesisChat's real send path",
+        "each chat window owns one expandable control tab"
+      ]
+    },
+    "knownBaselineFailures": {
+      "tests/streaming-persistence.test.ts": [
+        "the deltas do land, on their own, without anyone flushing",
+        "a finished turn is durable immediately, not in 250ms",
+        "streaming writes are coalesced, and a finished turn is durable"
+      ],
+      "tests/mission11-integration.test.ts": [
+        "the Universe composer passes documents to GenesisChat's real send path",
+        "each chat window owns one expandable control tab"
+      ]
+    },
+    "baselineComparison": "Both suites produce the same counts and the same failing test names on the untouched WP02 tree (extracted from git); the failing source files are not modified by WP03."
+  },
+  "store": {
+    "file": "docs/missions/h1-6/evidence/wp03-runtime-store.json",
+    "key": "lelu.lelu.improvements.v1",
+    "proposalId": "68a7fd49-498c-4cca-86d9-da3f72f626ed",
+    "status": "Integrated",
+    "hasImplementation": true,
+    "journalEntryId": "4cdabf2f-3b5b-4eca-9963-c9ceca3b22c4",
+    "journalEntries": 1,
+    "journalEntriesAfter": 1
+  },
+  "runtimeAdoption": {
+    "server": "vite preview (dist/, production build)",
+    "port": 4177,
+    "entryChunk": "workspacePreference-DjrZuyI7.js",
+    "mainChunk": "index-B15eirKN.js",
+    "firstStart": {
+      "indexStatus": 200,
+      "chunkStatus": 200,
+      "contentType": "text/javascript",
+      "legacyMarkerCount": 1,
+      "ownerAccessorPresent": true
+    },
+    "afterRestart": {
+      "indexStatus": 200,
+      "chunkStatus": 200,
+      "legacyMarkerCount": 1
+    },
+    "mainChunkContainsLegacyMarker": true,
+    "servedChunkSha256": "804cbbff6bb3dcb22773c8fb51b318c52e2a4f6cde42608a70a6ad47c3152202",
+    "builtChunkSha256": "804cbbff6bb3dcb22773c8fb51b318c52e2a4f6cde42608a70a6ad47c3152202",
+    "identicalAfterRestart": true,
+    "note": "The production server returns the new module as JavaScript (not the SPA fallback), with the legacy window.name marker inside it, before and after a restart; the served bytes hash equal the built file, so the running application loads the WP03 code."
+  },
+  "allCriteriaMet": true,
+  "verified": true,
+  "limitations": [
+    "The headless run has no browser: the queue's storage is the runtime-file provider, standing in for localStorage, and sessionStorage in this process is intentionally empty.",
+    "The production build is served by vite preview, not exercised against a real browser session; the unit suite covers the storage semantics.",
+    "The two pre-existing failing suites are recorded, not fixed; fixing them is outside WP03."
+  ],
+  "decisions": [
+    "Used KvStore rather than MediatedStore: the mediated local provider writes to the first storage it finds and does not mirror to sessionStorage, which would remove the fallback this preference exists for; it would also move the key to lelu.persistence.workspace.",
+    "Kept the key and the raw string value: KvStore's lelu. prefix yields lelu.workspace, the address the component already wrote, and setRaw/getRaw preserve the exact bytes old builds read.",
+    "Added KvStore.rawValues so a stale or foreign localStorage value cannot hide a real preference in sessionStorage — the precedence the direct code had.",
+    "Stopped writing window.name: KvStore measured it slow, cross-origin readable and single-key. The old value is read once and copied into the real backends; the copy is cleared only after a backend accepted it.",
+    "Extracted the adapter to src/core/storage/workspacePreference.ts so the behaviour is testable without mounting the React component; it delegates every call and owns no storage of its own."
+  ]
+}

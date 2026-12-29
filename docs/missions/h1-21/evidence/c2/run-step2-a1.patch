@@ -1,0 +1,19 @@
+--- a/plugins/labEngine.ts
++++ b/plugins/labEngine.ts
+@@ -38,6 +38,7 @@
+   writeFileSync,
+ } from "node:fs";
+ import path from "node:path";
++import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt";
+ 
+ export const LAB_DIR = ".lelu-lab";
+ export const LAB_STATE_DIR = path.join(LAB_DIR, "state");
+@@ -873,7 +874,7 @@
+     }
+ 
+     const scanned = filesInspected.size > 0 ? [...filesInspected] : allFiles.filter((file) => file.startsWith("src/"));
+-    const markers = countPattern(scanned, root, /\b(TODO|FIXME|XXX|not implemented|placeholder)\b/gi);
++    const markers = countTechnicalDebtMarkers(scanned, root);
+     if (markers.length > 0) {
+       findings.push({
+         id: "unfinished-markers",

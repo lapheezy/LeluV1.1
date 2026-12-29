@@ -24,6 +24,7 @@ import {
   type ContinuityPushResult,
   type ContinuityRecord,
   type ContinuityRecordMeta,
+  type ContinuityOverallState,
   type ContinuityStatus,
   type ContinuitySyncState,
   type ContinuityTransport,
@@ -57,6 +58,47 @@ export interface ContinuityEngineOptions {
   autoProcess?: boolean;
 }
 
+/** Everything the one status word is derived from, and nothing else. */
+export interface OverallStateInput {
+  conflicts: number;
+  uploading: number;
+  pending: number;
+  records: number;
+  synced: number;
+  authFailure: boolean;
+  providerUnavailable: boolean;
+  transport: "supabase" | "simulated" | null;
+  online: boolean;
+  recoveryRequired: boolean;
+  persistenceFailure: boolean;
+  /** The last remote refusal, so a lone refused call still reports why. */
+  lastUnavailable?: ContinuitySyncState | null;
+}
+
+/**
+ * The single derivation of the distinguished state, in priority order.
+ *
+ * Exported so the ten transitions can be tested as data rather than only
+ * through a live engine. A later state never masks an earlier one: a
+ * conflict is never "synchronized" because the outbox happens to be empty.
+ */
+export function deriveOverallState(input: OverallStateInput): ContinuityOverallState {
+  const refused = input.lastUnavailable ?? null;
+  if (input.conflicts > 0) return "conflict";
+  if (input.persistenceFailure) return "persistence-failure";
+  if (input.recoveryRequired) return "recovery-required";
+  if (input.uploading > 0) return "sync-in-progress";
+  // Nothing is configured: not a failure, and pending work is still pending.
+  if (input.transport === null) return input.pending > 0 ? "sync-pending" : "local-only";
+  // The network is gone. The provider may be perfectly healthy.
+  if (!input.online) return "offline";
+  if (input.authFailure || refused === "authentication_required") return "remote-auth-failure";
+  if (input.providerUnavailable || refused === "cloud_unavailable") return "remote-unavailable";
+  if (input.pending > 0) return "sync-pending";
+  if (input.records > 0 && input.synced === input.records) return "synchronized";
+  return "local-only";
+}
+
 export interface ContinuityResolutionResult {
   ok: boolean;
   detail: string;
@@ -72,6 +114,14 @@ export default class ContinuityEngine {
   private processing = false;
   private unsubscribeSignals: (() => void) | null = null;
   private listeners = new Set<EngineListener>();
+  /**
+   * Network truth, injectable so transitions can be tested deterministically.
+   * Without it "the provider refused" and "there is no network" are the same
+   * observation, which is exactly the collapse H1.3 removes.
+   */
+  private networkProbe: (() => boolean) | null = null;
+  /** The last state a refusal put us in, cleared by a successful push. */
+  private lastUnavailable: ContinuitySyncState | null = null;
 
   private constructor() {
     this.state = ContinuityStore.getInstance().getState();
@@ -90,6 +140,24 @@ export default class ContinuityEngine {
 
   public setTransport(transport: ContinuityTransport | null): void {
     this.transport = transport;
+  }
+
+  /** Test seam: decide whether a network exists. `null` restores the default. */
+  public setNetworkProbe(probe: (() => boolean) | null): void {
+    this.networkProbe = probe;
+  }
+
+  /** Is a network present, as far as this runtime can tell? */
+  public isOnline(): boolean {
+    if (this.networkProbe) {
+      try {
+        return this.networkProbe();
+      } catch {
+        return true;
+      }
+    }
+    const nav = (globalThis as { navigator?: { onLine?: boolean } }).navigator;
+    return nav?.onLine !== false;
   }
 
   public start(options: ContinuityEngineOptions = {}): void {
@@ -338,17 +406,64 @@ export default class ContinuityEngine {
     const failed = this.state.records.filter((record) =>
       record.state === "retry_required" ||
       record.state === "authentication_required" ||
-      record.state === "cloud_unavailable").length;
+      record.state === "cloud_unavailable" ||
+      record.state === "offline").length;
+    const uploading = this.state.outbox.filter((operation) => operation.state === "uploading").length;
+    const records = this.state.records;
+    const synced = records.filter((record) => record.state === "synced").length;
+    const authFailure = records.some((record) => record.state === "authentication_required");
+    const providerUnavailable = records.some((record) =>
+      record.state === "cloud_unavailable" || record.state === "retry_required");
+    const online = this.isOnline();
+    const transportKind = this.transport?.kind ?? null;
+
+    const overall = deriveOverallState({
+      conflicts,
+      uploading,
+      pending,
+      records: records.length,
+      synced,
+      authFailure,
+      providerUnavailable,
+      transport: transportKind,
+      online,
+      recoveryRequired: this.storeRecovery(),
+      persistenceFailure: this.storeFailure(),
+      lastUnavailable: this.lastUnavailable,
+    });
     return {
+      overall,
+      networkOnline: online,
+      transport: transportKind,
+      recoveryRequired: this.storeRecovery(),
+      persistenceFailure: this.storeFailure(),
       localOnly: pending > 0 || conflicts > 0,
       pending,
       conflicts,
       failed,
-      uploading: this.state.outbox.filter((operation) => operation.state === "uploading").length,
+      uploading,
       lastError: this.state.lastError,
       lastProcessedAt: this.state.lastProcessedAt,
       authorities,
     };
+  }
+
+  /** Did the durable sidecar fail to save? Read from the store, not a guess. */
+  private storeFailure(): boolean {
+    try {
+      return ContinuityStore.getInstance().persistenceFailure();
+    } catch {
+      return false;
+    }
+  }
+
+  /** Was the persisted sidecar rebuilt because it was unusable? */
+  private storeRecovery(): boolean {
+    try {
+      return ContinuityStore.getInstance().recoveryRequired();
+    } catch {
+      return false;
+    }
   }
 
   public async processOutbox(): Promise<ContinuityStatus> {
@@ -420,6 +535,9 @@ export default class ContinuityEngine {
             this.removeOperation(operation.id);
           }
           this.state.lastError = null;
+          // The remote accepted work, so the previous refusal no longer
+          // describes this runtime's state.
+          this.lastUnavailable = null;
         } else if (result.status === "conflict") {
           this.recordConflict(operation, meta, result);
         } else if (result.status === "authentication_required") {
@@ -479,18 +597,29 @@ export default class ContinuityEngine {
   }
 
   private markUnavailable(availability: "authentication_required" | "cloud_unavailable"): void {
+    // A provider that cannot be reached is not the same failure as a network
+    // that is not there. The stored state keeps the distinction, so the status
+    // surface can show it without re-deriving anything.
+    const next: ContinuitySyncState = availability === "authentication_required"
+      ? "authentication_required"
+      : this.isOnline()
+        ? "cloud_unavailable"
+        : "offline";
+    this.lastUnavailable = next;
     const detail = availability === "authentication_required"
       ? "An authenticated cloud session is required; pending local changes are preserved."
-      : "Cloud access is unavailable; local operation and pending changes continue.";
+      : next === "offline"
+        ? "No network. Local operation continues and pending changes are preserved until it returns."
+        : "The remote provider is unavailable; local operation and pending changes continue.";
     for (const operation of this.state.outbox) {
       if (operation.state === "uploading" || operation.state === "pending_upload" || operation.state === "retry_required") {
-        operation.state = availability;
+        operation.state = next;
         operation.lastError = detail;
       }
     }
     for (const record of this.state.records) {
       if (record.state === "uploading" || record.state === "pending_upload" || record.state === "retry_required") {
-        record.state = availability;
+        record.state = next;
         record.lastError = detail;
       }
     }

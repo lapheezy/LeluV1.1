@@ -1,0 +1,25 @@
+{
+  "worker": "OMP_NUM_THREADS=4, taskset 0-3, warm server, VOXCPM_TIMESTEPS=6, compiled=health reports failed, reference cached once",
+  "runs": [
+    {
+      "text": "Paris is the capital of France.",
+      "firstAudioChunkS": 8.22,
+      "totalS": 29.99,
+      "audioSeconds": 2.08,
+      "rtf": 14.42,
+  {"wallMs": 35459, "cached": "0", "synthesisMs": "35456", "bytes": 199724}
+e most famous tower in Paris.",
+      "firstAudioChunkS": 10.1,
+      "totalS": 41.54,
+      "audioSeconds": 3.36,
+      "rtf": 12.36,
+      "engine": "voxcpm2"
+    }
+  ],
+  "cacheHit": {
+    "wallMs": 35459,
+    "cached": "0",
+    "synthesisMs": "35456",
+    "bytes": 199724
+  }
+}

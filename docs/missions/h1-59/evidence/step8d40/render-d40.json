@@ -1,0 +1,148 @@
+{
+  "shell": "step8d40/shell-d40.stl",
+  "assembly": "step8d40/vest-assembly-d40.stl",
+  "half_width": [
+    {
+      "z": 0,
+      "mask_half_mm": 180.51,
+      "shell_half_mm": 180.51,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 10,
+      "mask_half_mm": 180.51,
+      "shell_half_mm": 180.51,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 20,
+      "mask_half_mm": 180.51,
+      "shell_half_mm": 180.51,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 30,
+      "mask_half_mm": 180.51,
+      "shell_half_mm": 180.51,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 40,
+      "mask_half_mm": 179.47,
+      "shell_half_mm": 179.47,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 50,
+      "mask_half_mm": 177.97,
+      "shell_half_mm": 177.97,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 60,
+      "mask_half_mm": 189.87,
+      "shell_half_mm": 189.87,
+      "diff_mm": 0.0
+    },
+    {
+      "z": 70,
+      "mask_half_mm": 193.24,
+      "shell_half_mm": 193.24,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 80,
+      "mask_half_mm": 192.8,
+      "shell_half_mm": 192.8,
+      "diff_mm": 0.0
+    },
+    {
+      "z": 90,
+      "mask_half_mm": 192.27,
+      "shell_half_mm": 192.27,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 100,
+      "mask_half_mm": 191.63,
+      "shell_half_mm": 191.63,
+      "diff_mm": 0.0
+    },
+    {
+      "z": 110,
+      "mask_half_mm": 191.5,
+      "shell_half_mm": 191.5,
+      "diff_mm": -0.0
+    },
+    {
+      "z": 120,
+      "mask_half_mm": 187.54,
+      "shell_half_mm": 187.54,
+      "diff_mm": 0.0
+    },
+    {
+      "z": 130,
+      "mask_half_mm": 168.02,
+      "shell_half_mm": 168.02,
+      "diff_mm": 0.0
+    }
+  ],
+  "hem_camera": {
+    "centre_mm": [
+      0.0,
+      0.0,
+      60.0
+    ],
+    "forward": [
+      -0.0,
+      0.9063,
+      0.4226
+    ],
+    "right": [
+      1.0,
+      0.0,
+      -0.0
+    ],
+    "up": [
+      0.0,
+      -0.4226,
+      0.9063
+    ],
+    "camera_position_mm": [
+      0.0,
+      -200.0,
+      60.0
+    ],
+    "look_direction": [
+      -0.0,
+      0.9063,
+      0.4226
+    ]
+  },
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d40/pics/step8d40-assembly-front.png",
+    "docs/missions/h1-59/evidence/step8d40/pics/step8d40-assembly-back.png",
+    "docs/missions/h1-59/evidence/step8d40/pics/step8d40-assembly-3q.png",
+    "docs/missions/h1-59/evidence/step8d40/pics/step8d40-bead-set.png",
+    "docs/missions/h1-59/evidence/step8d40/pics/step8d40-hem.png",
+    "docs/missions/h1-59/evidence/step8d40/pics/step8d40-left-shoulder.png"
+  ],
+  "hem_crop": {
+    "box_mm": [
+      -220,
+      220,
+      0,
+      120
+    ],
+    "triangles": 79710
+  },
+  "left_shoulder_crop": {
+    "box_mm": [
+      -220,
+      -100,
+      480,
+      569
+    ],
+    "triangles": 28733
+  }
+}

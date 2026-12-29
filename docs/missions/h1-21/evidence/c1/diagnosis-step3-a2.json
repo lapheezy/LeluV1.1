@@ -1,0 +1,61 @@
+{
+ "at": "2026-12-05T22:26:44.883Z",
+ "failure": "syntax: src/core/cognition/StudyAgentRouter.ts:2:2: Expression expected. | src/core/cognition/StudyAgentRouter.ts:2:4: Expression expected. | src/core/cognition/StudyAgentRouter.ts:2:7: Expression expected. | src/core/cognition/StudyAgentRouter.ts:2:10: Expression expected. | src/core/cognition/StudyAgentRouter.ts:2:13: Expression expected. | src/core/cognition/StudyAgentRouter.ts:2:16: Expression expected.\ntest: No relevant test file was identified or created — zero tests ran.\ntypecheck: \u001b[96msrc/core/cognition/StudyAgentRouter.ts\u001b[0m:\u001b[93m2\u001b[0m:\u001b[93m2\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS1109: \u001b[0mExpression expected. | \u001b[7m2\u001b[0m  * ========================================================== | \u001b[7m \u001b[0m \u001b[91m ~\u001b[0m | \u001b[96msrc/core/cognition/StudyAgentRouter.ts\u001b[0m:\u001b[93m2\u001b[0m:\u001b[93m4\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS1109: \u001b[0mExpression expected. | \u001b[7m2\u001b[0m  * ========================================================== | \u001b[7m \u001b[0m \u001b[91m   ~~~\u001b[0m",
+ "ok": false,
+ "error": "Her reasoning could not run: every reasoning rung failed — Groq skipped=in failure cooldown: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 3872, Requested 4756. Please try again in 13.954285714s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+ "refusals": [],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-05T22:26:39.334Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 793,
+   "chars": 768,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-05T22:26:40.503Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 1162,
+   "chars": 442,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-05T22:26:44.694Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": false,
+   "durationMs": 436,
+   "chars": 0,
+   "error": "Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 3872, Requested 4756. Please try again in 13.954285714s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried.",
+   "failureKind": "server"
+  },
+  {
+   "at": "2026-12-05T22:26:44.697Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "skipped": "in failure cooldown: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 3872, Requested 4756. Please try again in 13.954285714s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+  },
+  {
+   "at": "2026-12-05T22:26:44.883Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "",
+   "ok": false,
+   "durationMs": 0,
+   "chars": 0,
+   "skipped": "in failure cooldown: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m7jpm328egrv98s376dpvaj9` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 3872, Requested 4756. Please try again in 13.954285714s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing. 3 configured credential(s) were tried."
+  }
+ ]
+}

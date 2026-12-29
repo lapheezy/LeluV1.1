@@ -1,0 +1,325 @@
+{
+ "mission": "H1.20",
+ "label": "live-1",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Add a public accessor to the durable runtime store so the runtime can list what it holds.\n\nIn plugins/runtimePersistence.ts, add one method to the class RuntimeFileStore:\n\n  public keys(): string[]\n\nIt takes no arguments, calls this.load() first, and returns the store's current keys as a sorted\nstring array (Array.from(this.values.keys()).sort()), where `values` is the existing private Map.\nIt must not mutate the store or write the file.\n\nAlso add a node:test file at tests/runtime-file-store-keys.test.ts that imports RuntimeFileStore from\n\"../plugins/runtimePersistence\" and asserts that keys() returns the sorted key set after two writes,\nand that it returns an empty array for a fresh store.",
+ "objectiveSource": "docs/missions/h1-20/evidence/objective.txt",
+ "provider": "groq",
+ "allowCloud": true,
+ "passes": 2,
+ "startedAt": "2026-12-05T20:52:27.007Z",
+ "finishedAt": "2026-12-05T20:53:37.624Z",
+ "wallMs": 70617,
+ "status": "awaiting-approval",
+ "failure": null,
+ "providerUsed": "Groq",
+ "modelUsed": "qwen/qwen3.8-27b",
+ "issue": "The objective requires adding a public `keys()` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` to allow the runtime to list the store's contents. This file contains the class definition and the private `values` Map that needs to be exposed via the new accessor.",
+ "plan": "Add a public `keys()` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` that calls `this.load()` and returns a sorted array of the store's keys. This allows the runtime to inspect what the durable store currently holds without mutating it or writing to disk.",
+ "filesInspected": [
+  "plugins/runtimePersistence.ts"
+ ],
+ "filesChanged": [
+  "plugins/runtimePersistence.ts",
+  "tests/runtime-file-store-keys.test.ts"
+ ],
+ "checks": [
+  {
+   "name": "syntax",
+   "ok": false,
+   "detail": "plugins/runtimePersistence.ts:206:3: Declaration or statement expected. | 1 syntax error(s) in 1 file(s)",
+   "command": "npx tsx scripts/syntax-check.mjs plugins/runtimePersistence.ts",
+   "exitCode": 1,
+   "durationMs": 871
+  },
+  {
+   "name": "test",
+   "ok": false,
+   "detail": "No relevant test file was identified or created — zero tests ran.",
+   "command": "(none)",
+   "exitCode": null,
+   "durationMs": 0
+  },
+  {
+   "name": "typecheck",
+   "ok": false,
+   "detail": "\u001b[96mplugins/runtimePersistence.ts\u001b[0m:\u001b[93m206\u001b[0m:\u001b[93m3\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS1128: \u001b[0mDeclaration or statement expected. | \u001b[7m206\u001b[0m   public health(): PersistenceHealth { | \u001b[7m   \u001b[0m \u001b[91m  ~~~~~~\u001b[0m | Found 1 error in plugins/runtimePersistence.ts\u001b[90m:206\u001b[0m",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 2,
+   "durationMs": 30552
+  },
+  {
+   "name": "syntax",
+   "ok": true,
+   "detail": "exit 0 in 816ms",
+   "command": "npx tsx scripts/syntax-check.mjs plugins/runtimePersistence.ts tests/runtime-file-store-keys.test.ts",
+   "exitCode": 0,
+   "durationMs": 816
+  },
+  {
+   "name": "test",
+   "ok": true,
+   "detail": "passed in 455ms",
+   "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/runtime-file-store-keys.test.ts",
+   "exitCode": 0,
+   "durationMs": 455
+  },
+  {
+   "name": "typecheck",
+   "ok": true,
+   "detail": "exit 0 in 33268ms",
+   "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+   "exitCode": 0,
+   "durationMs": 33268
+  }
+ ],
+ "revisions": 1,
+ "diff": [
+  {
+   "path": "plugins/runtimePersistence.ts",
+   "status": "modified",
+   "addedLines": 5,
+   "removedLines": 0,
+   "patch": "--- a/plugins/runtimePersistence.ts\n+++ b/plugins/runtimePersistence.ts\n@@ -197,6 +197,11 @@\n     this.persist();\n   }\n \n+  public keys(): string[] {\n+    this.load();\n+    return Array.from(this.values.keys()).sort();\n+  }\n+\n   public health(): PersistenceHealth {\n     this.load();\n     return {"
+  },
+  {
+   "path": "tests/runtime-file-store-keys.test.ts",
+   "status": "added",
+   "addedLines": 30,
+   "removedLines": 0,
+   "patch": "--- a/tests/runtime-file-store-keys.test.ts\n+++ b/tests/runtime-file-store-keys.test.ts\n@@ -0,0 +1,30 @@\n+import { test } from \"node:test\";\n+import assert from \"node:assert\";\n+import { RuntimeFileStore } from \"../plugins/runtimePersistence\";\n+import { mkdtempSync, rmSync } from \"node:fs\";\n+import { tmpdir } from \"node:os\";\n+import { join } from \"node:path\";\n+\n+test(\"keys() returns empty array for fresh store\", () => {\n+  const dir = mkdtempSync(join(tmpdir(), \"lelu-test-\"));\n+  const file = join(dir, \"store.json\");\n+  const store = new RuntimeFileStore(file);\n+  \n+  assert.deepStrictEqual(store.keys(), []);\n+  \n+  rmSync(dir, { recursive: true, force: true });\n+});\n+\n+test(\"keys() returns sorted keys after writes\", () => {\n+  const dir = mkdtempSync(join(tmpdir(), \"lelu-test-\"));\n+  const file = join(dir, \"store.json\");\n+  const store = new RuntimeFileStore(file);\n+  \n+  store.write(\"zebra\", { value: 1 });\n+  store.write(\"apple\", { value: 2 });\n+  \n+  assert.deepStrictEqual(store.keys(), [\"apple\", \"zebra\"]);\n+  \n+  rmSync(dir, { recursive: true, force: true });\n+});\n+"
+  }
+ ],
+ "attribution": [
+  {
+   "at": 1796503947008,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Add a public accessor to the durable runtime store so the runtime can list what it holds.\n\nIn plugins/runtimePersistence.ts, add one method to the class RuntimeFileStore:\n\n  public keys(): string[]\n\nIt takes no arguments, calls this.load() first, and returns the store's current keys as a sorted\nstring array (Array.from(this.values.keys()).sort()), where `values` is the existing private Map.\nIt must not mutate the store or write the file.\n\nAlso add a node:test file at tests/runtime-file-store-key"
+  },
+  {
+   "at": 1796503947009,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1796503947248,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1596 code files (src, plugins, scripts and root) and 405 test files listed in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/workspaces/internal-mxaw2d4w-3x2op5, across 212 real directories."
+  },
+  {
+   "at": 1796503948489,
+   "actor": "lelu-reasoning",
+   "action": "objective.analysed",
+   "detail": "Chose the files and explained the issue.",
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 1230
+  },
+  {
+   "at": 1796503948489,
+   "actor": "lelu-tool-execution",
+   "action": "source.read",
+   "detail": "Read plugins/runtimePersistence.ts from the isolated copy."
+  },
+  {
+   "at": 1796503949227,
+   "actor": "lelu-reasoning",
+   "action": "change.proposed",
+   "detail": "Produced a structured plan and edit set.",
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 737
+  },
+  {
+   "at": 1796503949228,
+   "actor": "lelu-tool-execution",
+   "action": "change.staged",
+   "detail": "Wrote plugins/runtimePersistence.ts into /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/workspaces/internal-mxaw2d4w-3x2op5."
+  },
+  {
+   "at": 1796503950100,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "plugins/runtimePersistence.ts:206:3: Declaration or statement expected. | 1 syntax error(s) in 1 file(s)",
+   "durationMs": 871
+  },
+  {
+   "at": 1796503950100,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "No relevant test file was identified or created — zero tests ran.",
+   "durationMs": 0
+  },
+  {
+   "at": 1796503980652,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "\u001b[96mplugins/runtimePersistence.ts\u001b[0m:\u001b[93m206\u001b[0m:\u001b[93m3\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS1128: \u001b[0mDeclaration or statement expected. | \u001b[7m206\u001b[0m   public health(): PersistenceHealth { | \u001b[7m   \u001b[0m \u001b[91m  ~~~~~~\u001b[0m | Found 1 error in plugins/runtimePersistence.ts\u001b[90m:206\u001b[0m",
+   "durationMs": 30552
+  },
+  {
+   "at": 1796503980652,
+   "actor": "lelu-reasoning",
+   "action": "failure.read",
+   "detail": "Reading the real failures before revision 1."
+  },
+  {
+   "at": 1796503983083,
+   "actor": "lelu-reasoning",
+   "action": "change.revised",
+   "detail": "Revision 1 produced.",
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 2430
+  },
+  {
+   "at": 1796503983084,
+   "actor": "lelu-tool-execution",
+   "action": "change.restaged",
+   "detail": "Rewrote plugins/runtimePersistence.ts, tests/runtime-file-store-keys.test.ts in the isolated copy."
+  },
+  {
+   "at": 1796503983900,
+   "actor": "automated-validation",
+   "action": "check.syntax",
+   "detail": "passed",
+   "durationMs": 816
+  },
+  {
+   "at": 1796503984355,
+   "actor": "automated-validation",
+   "action": "check.test",
+   "detail": "passed: tests/runtime-file-store-keys.test.ts",
+   "durationMs": 455
+  },
+  {
+   "at": 1796504017623,
+   "actor": "automated-validation",
+   "action": "check.typecheck",
+   "detail": "passed",
+   "durationMs": 33268
+  },
+  {
+   "at": 1796504017624,
+   "actor": "lelu-tool-execution",
+   "action": "diff.produced",
+   "detail": "2 file(s), 35 added / 0 removed line(s)."
+  },
+  {
+   "at": 1796504017624,
+   "actor": "human-approval",
+   "action": "approval.requested",
+   "detail": "Stopped at the approval boundary; nothing was applied to the real project."
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 7,
+  "lelu-reasoning": 4,
+  "automated-validation": 6,
+  "human-approval": 1
+ },
+ "approval": {
+  "required": true,
+  "requestedAt": 1796504017624,
+  "subject": "2 file(s) verified in internal-mxaw2d4w-3x2op5",
+  "selfApproved": false,
+  "applyVia": "An owner-authenticated decision (POST /api/self/engineering/approve) followed by the existing L5 apply path. This workflow has no apply capability and cannot approve itself."
+ },
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxaw2d4w-3x2op5",
+  "root": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-20/workspaces/internal-mxaw2d4w-3x2op5"
+ },
+ "replies": [
+  {
+   "at": 1796503948489,
+   "purpose": "selection",
+   "ok": true,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nAdd a public accessor to the durable runtime store so the runtime can list what it holds.\n\nIn plugins/runtimePersistence.ts, add one method to the class RuntimeFileStore:\n\n  public keys(): string[]\n\nIt takes no arguments, calls this.load() first, and returns the store's current keys as a sorted\nstring array (Array.from(this.values.keys()).sort()), where `values` is the existing private Map.\nIt must not mutate the store or write the file.\n\nAlso add a node:test file at tests/runtime-file-store-keys.test.ts that imports RuntimeFileStore from\n\"../plugins/runtimePersistence\" and asserts that keys() returns the sorted key set after two writes,\nand that it returns an empty array for a fresh store.\n\nCANDIDATE SOURCE FILES (40 of 1596; only these are real):\nplugins/forgeStore.ts\nplugins/runtimePersistence.ts\nplugins/compressedAsset.ts\nscripts/verify-transform-command.ts\nsrc/core/cognition/UIStateStore.ts\nsrc/core/engineering/SandboxRuntime.ts\nsrc/core/user/UserProfileStore.ts\nplugins/loadEnvFiles.ts\nplugins/runtimeKeyBridge.ts\nscripts/asre/runtime.ts\nscripts/earth-pipeline-test.ts\nscripts/measure-chat-payload.ts\nscripts/measure-tool-payload.ts\nscripts/run-pipeline-test.ts\nsrc/app/scene/genesis/avatar/presentationProfile.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/thread/ThreadMap.tsx\nsrc/app/scene/genesis/cosmos/CosmosStore.ts\nsrc/app/scene/genesis/cosmosLanguage/CosmosLanguageRuntime.tsx\nsrc/app/scene/genesis/engines/EngineRuntime.ts\nsrc/app/scene/genesis/GenesisEarthMap.tsx\nsrc/app/scene/genesis/home/homeStore.ts\nsrc/app/scene/genesis/interface/InterfaceRuntime.tsx\nsrc/app/scene/genesis/layout/ModuleLayoutStore.ts\nsrc/app/scene/spatial/SpatialRuntime.ts\nsrc/brain/CognitionRuntime.ts\nsrc/core/acquisition/AcquisitionRuntime.ts\nsrc/core/acquisition/AcquisitionStore.ts\nsrc/core/agents/AgentStore.ts\nsrc/core/AIRuntime.ts\nsrc/core/asre/temporal/SnapshotStore.ts\nsrc/core/atelier/AtelierStore.ts\nsrc/core/autonomy/AutonomousExecutionRuntime.ts\nsrc/core/avatar/AvatarImageStore.ts\nsrc/core/avatar/AvatarProfile.ts\nsrc/core/avatar/CompanionStore.ts\nsrc/core/avatar/LeluCharacterStore.ts\nsrc/core/avatar/outfitCommand.ts\nsrc/core/cognition/AgentCognitionRuntime.ts\nsrc/core/cognition/research/store.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\ntests/chat-universe-model.test.ts\ntests/claim-grounding.test.ts\ntests/claims.test.ts\ntests/cognition-chat-integration.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1252,
+    "completionTokens": 179
+   },
+   "text": "{\n  \"files\": [\n    \"plugins/runtimePersistence.ts\"\n  ],\n  \"issue\": \"The objective requires adding a public `keys()` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` to allow the runtime to list the store's contents. This file contains the class definition and the private `values` Map that needs to be exposed via the new accessor.\",\n  \"plan\": \"Add a `public keys(): string[]` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` that calls `this.load()` and returns `Array.from(this.values.keys()).sort()`. Create a new test file at `tests/runtime-file-store-keys.test.ts` to verify the behavior of this new method.\",\n  \"tests\": [\n    \"tests/runtime-file-store-keys.test.ts\"\n  ]\n}",
+   "durationMs": 1230
+  },
+  {
+   "at": 1796503949227,
+   "purpose": "implementation",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nAdd a public accessor to the durable runtime store so the runtime can list what it holds.\n\nIn plugins/runtimePersistence.ts, add one method to the class RuntimeFileStore:\n\n  public keys(): string[]\n\nIt takes no arguments, calls this.load() first, and returns the store's current keys as a sorted\nstring array (Array.from(this.values.keys()).sort()), where `values` is the existing private Map.\nIt must not mutate the store or write the file.\n\nAlso add a node:test file at tests/runtime-file-store-keys.test.ts that imports RuntimeFileStore from\n\"../plugins/runtimePersistence\" and asserts that keys() returns the sorted key set after two writes,\nand that it returns an empty array for a fresh store.\n\nYOUR ANALYSIS\nThe objective requires adding a public `keys()` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` to allow the runtime to list the store's contents. This file contains the class definition and the private `values` Map that needs to be exposed via the new accessor.\n\nYOUR PLAN\nAdd a `public keys(): string[]` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` that calls `this.load()` and returns `Array.from(this.values.keys()).sort()`. Create a new test file at `tests/runtime-file-store-keys.test.ts` to verify the behavior of this new method.\n\nFILES. Each one is a numbered window of its REAL lines, written `N| text`. The numbers are the file's own\n(1-based); they are what a line edit must refer to, not the position inside the window.\n\n=== plugins/runtimePersistence.ts (385 lines; showing 98-247) ===\n98|     return this.file;\n99|   }\n100| \n101|   /** Where an unreadable store was preserved, for diagnostics. Never a value. */\n102|   public quarantinedPath(): string | null {\n103|     return this.quarantinedFile;\n104|   }\n105| \n106|   /** Load once, lazily. A corrupt store is preserved, not overwritten. */\n107|   private load(): void {\n108|     if (this.loaded) return;\n109|     this.loaded = true;\n110|     if (!existsSync(this.file)) return;\n111|     let raw: string;\n112|     try {\n113|       raw = readFileSync(this.file, \"utf8\");\n114|     } catch (error) {\n115|       this.failure = `The runtime store could not be read: ${error instanceof Error ? error.message : String(error)}`;\n116|       return;\n117|     }\n118|     if (raw.trim() === \"\") return;\n119|     try {\n120|       const parsed = JSON.parse(raw) as Partial<StoreFile>;\n121|       if (parsed.schema !== SCHEMA || typeof parsed.values !== \"object\" || parsed.values === null) {\n122|         throw new Error(`unexpected schema ${String(parsed.schema)}`);\n123|       }\n124|       for (const [key, value] of Object.entries(parsed.values)) {\n125|         if (typeof value === \"string\") this.values.set(key, value);\n126|       }\n127|     } catch (error) {\n128|       // Preserve the bytes for a human to inspect. Never delete them to make\n129|       // the store load.\n130|       const doomed = `${this.file}.corrupt-${Date.now()}`;\n131|       try {\n132|         renameSync(this.file, doomed);\n133|         this.quarantinedFile = doomed;\n134|         this.failure =\n135|           `The runtime store was unreadable (${error instanceof Error ? error.message : String(error)}); ` +\n136|           `it was preserved as ${path.basename(doomed)} and this process started empty.`;\n137|       } catch (renameError) {\n138|         this.failure =\n139|           `The runtime store was unreadable and could not be quarantined: ` +\n140|           `${renameError instanceof Error ? renameError.message : String(renameError)}`;\n141|       }\n142|     }\n143|   }\n144| \n145|   private persist(): boolean {\n146|     const payload: StoreFile = { schema: SCHEMA, values: Object.fromEntries(this.values) };\n147|     const directory = path.dirname(this.file);\n148|     const temporary = `${this.file}.tmp-${process.pid}-${randomBytes(4).toString(\"hex\")}`;\n149|     try {\n150|       mkdirSync(directory, { recursive: true });\n151|       writeFileSync(temporary, JSON.stringify(payload), { mode: 0o600 });\n152|       renameSync(temporary, this.file);\n153|       this.failure = null;\n154|       return true;\n155|     } catch (error) {\n156|       this.failure = error instanceof Error ? error.message : String(error);\n157|       return false;\n158|     }\n159|   }\n160| \n161|   public read<T>(key: string): T | null {\n162|     const raw = this.readRaw(key);\n163|     if (raw === null) return null;\n164|     try {\n165|       return JSON.parse(raw) as T;\n166|     } catch {\n167|       this.failure = `A stored value at \"${key}\" could not be parsed.`;\n168|       return null;\n169|     }\n170|   }\n171| \n172|   public write<T>(key: string, value: T): boolean {\n173|     let raw: string;\n174|     try {\n175|       raw = JSON.stringify(value);\n176|     } catch (error) {\n177|       this.failure = `The value could not be serialized: ${error instanceof Error ? error.message : String(error)}`;\n178|       return false;\n179|     }\n180|     return this.writeRaw(key, raw);\n181|   }\n182| \n183|   public readRaw(key: string): string | null {\n184|     this.load();\n185|     return this.values.get(key) ?? null;\n186|   }\n187| \n188|   public writeRaw(key: string, raw: string): boolean {\n189|     this.load();\n190|     this.values.set(key, raw);\n191|     return this.persist();\n192|   }\n193| \n194|   public remove(key: string): void {\n195|     this.load();\n196|     if (!this.values.delete(key)) return;\n197|     this.persist();\n198|   }\n199| \n200|   public health(): PersistenceHealth {\n201|     this.load();\n202|     return {\n203|       state: this.failure ? \"degraded\" : \"available\",\n204|       local: true,\n205|       remote: false,\n206|       authenticated: false,\n207|       // The whole point of this provider: the bytes are in a file, so a value\n208|       // survives the process. A failed write makes that false, not \"degraded\n209|       // but still durable\".\n210|       durable: this.failure === null,\n211|       detail: this.failure ?? `Durable local file store at ${this.file}.`,\n212|     };\n213|   }\n214| }\n215| \n216| /**\n217|  * How this process got its local authority.\n218|  *\n219|  *   explicit-file  a caller passed a path (tests, mission harnesses)\n220|  *   environment    LELU_RUNTIME_STORE named a path\n221|  *   default        no one named one; the default location was proved usable\n222|  *   declined       LELU_RUNTIME_STORE asked for memory-only storage\n223|  *   unavailable    nothing was named and no durable location could be proved\n224|  */\n225| export type RuntimePersistenceSource = \"explicit-file\" | \"environment\" | \"default\" | \"declined\" | \"unavailable\";\n226| \n227| export interface RuntimePersistenceInstallation {\n228|   installed: boolean;\n229|   providerId: string | null;\n230|   file: string | null;\n231|   source: RuntimePersistenceSource;\n232|   /** True when this runtime chose the location instead of an operator. */\n233|   implicit: boolean;\n234|   reason: string;\n235| }\n236| \n237| let installed: RuntimePersistenceInstallation | null = null;\n238| let active: RuntimeFileStore | null = null;\n239| \n240| /** Values of LELU_RUNTIME_STORE that mean \"do not persist to disk here\". */\n241| const DECLINED = /^(memory|none|off|0|false|disabled|no)$/i;\n242| \n243| /** Where a runtime that was told nothing puts its state. */\n244| export function defaultRuntimeStoreFile(): string {\n245|   return path.join(process.cwd(), \".lelu-runtime\", \"runtime-store.json\");\n246| }\n247| \n\nRelevant existing tests: tests/runtime-file-store-keys.test.ts\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in plugins/runtimePersistence.ts: import MediatedStore from \"../src/core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\nen attempted in this process.\",\n  };\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nTEST CONTRACT (this repository, measured): global describe/it/expect DO NOT EXIST.\nEvery test imports them:\n  import { describe, it } from \"node:test\";\n  import assert from \"node:assert/strict\";\nA test that uses a global fails the run with ReferenceError: describe is not defined.\nA real example from this repository:\n/**\n * ==========================================================\n * LÉLU — THE WORKSPACE DIFF SHOWS WHAT ACTUALLY CHANGED\n *\n * CATEGORY: unit. The real plugins/lineDiff.ts used by both engineer\n * adapters. Measured before (self-improvement run 11): edits at lines 60\n * and 590 of an 837-line file were reported \"+531/-523\", one block cut\n * off at 8,000 characters — her change could not be seen in it.\n * ==========================================================\n */\n\nimport assert from \"node:assert/strict\";\nimport test from \"node:test\";\nimport { lineChangeCounts, unifiedPatch } from \"../plugins/lineDiff\";\n\nconst file = Array.from({ length: 837 }, (_, i) => `line ${i + 1}`);\n\ntest(\"two small edits far apart are two small hunks, not one 500-line block\", () => {\n  const after = [...file];\n  after[59] = \"line 60 — edited\";\n  after.splice(590, 0, \"inserted after 590\", \"and another\");\n  cons\n\nRules:\n- Edit an existing file by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  lineFrom/lineTo are the numbers printed beside the lines. Copy the WHOLE lines of the range into replaceLines and change only what must change;\n  replaceLines must contain everything the range should become (use \"\" to delete the range). One range per edit; use several edits for several regions.\n  Do NOT re-add an import that the file already has elsewhere; the edit is refused if you do.\n- search/replace also works as a fallback: `search` must be an exact, unique snippet covering whole lines.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n- You MUST add or extend a node:test test under tests/ that exercises the change.\n- A test path you name under tests/ that does not exist yet must ALSO appear as a {\"create\": ...} edit in the same reply.\n- Keep the change small; it must pass a strict TypeScript build.\n- Reply with AT MOST ONE edit, and keep replaceLines under 20 lines. A larger change is made in several steps, not one reply.\n\nReply as JSON: {\"plan\": \"what you change and why, 2-5 sentences\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 12, \"lineTo\": 14, \"replaceLines\": \"...\"} or {\"path\": \"...\", \"create\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 2400,
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3546,
+    "completionTokens": 154
+   },
+   "text": "{\"plan\": \"Add a public `keys()` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` that calls `this.load()` and returns a sorted array of the store's keys. This allows the runtime to inspect what the durable store currently holds without mutating it or writing to disk.\", \"edits\": [{\"path\": \"plugins/runtimePersistence.ts\", \"lineFrom\": 198, \"lineTo\": 199, \"replaceLines\": \"  }\\n\\n  public keys(): string[] {\\n    this.load();\\n    return Array.from(this.values.keys()).sort();\\n  }\\n\\n  public health(): PersistenceHealth {\"}], \"tests\": [\"tests/runtime-file-store-keys.test.ts\"]}",
+   "durationMs": 737,
+   "outcome": "proposed"
+  },
+  {
+   "at": 1796503983083,
+   "purpose": "revision",
+   "ok": true,
+   "system": "You are LÉLU's engineering agent, working on LÉLU's own TypeScript codebase. You implement ONE objective as a small, concrete, reviewable change. Never invent imports or APIs that are not in the files shown, except new files you create. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nAdd a public accessor to the durable runtime store so the runtime can list what it holds.\n\nIn plugins/runtimePersistence.ts, add one method to the class RuntimeFileStore:\n\n  public keys(): string[]\n\nIt takes no arguments, calls this.load() first, and returns the store's current keys as a sorted\nstring array (Array.from(this.values.keys()).sort()), where `values` is the existing private Map.\nIt must not mutate the store or write the file.\n\nAlso add a node:test file at tests/runtime-file-store-keys.test.ts that imports RuntimeFileStore from\n\"../plugins/runtimePersistence\" and asserts that keys() returns the sorted key set after two writes,\nand that it returns an empty array for a fresh store.\n\nYOUR PLAN\nAdd a public `keys()` method to the `RuntimeFileStore` class in `plugins/runtimePersistence.ts` that calls `this.load()` and returns a sorted array of the store's keys. This allows the runtime to inspect what the durable store currently holds without mutating it or writing to disk.\n\nTHE CHANGE FAILED ITS CHECKS. Real output:\nSYNTAX (exit 1): plugins/runtimePersistence.ts:206:3: Declaration or statement expected. | 1 syntax error(s) in 1 file(s)\nTEST (exit n/a): No relevant test file was identified or created — zero tests ran.\nTYPECHECK (exit 2): \u001b[96mplugins/runtimePersistence.ts\u001b[0m:\u001b[93m206\u001b[0m:\u001b[93m3\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS1128: \u001b[0mDeclaration or statement expected. | \u001b[7m206\u001b[0m   public health(): PersistenceHealth { | \u001b[7m   \u001b[0m \u001b[91m  ~~~~~~\u001b[0m | Found 1 error in plugins/runtimePersistence.ts\u001b[90m:206\u001b[0m\nYOUR LAST EDIT SET WAS REFUSED: You named tests/runtime-file-store-keys.test.ts as the test for this change, but that file does not exist and no create edit produced it. Create it in the same reply with {\"path\": \"...\", \"create\": \"...\"}.\nNO TEST RAN. A change is only accepted with a node:test file at tests/<name>.test.ts (no subdirectories) that exercises it. You named tests/runtime-file-store-keys.test.ts but no such file exists in the working copy: add a create edit for it in this reply.\n\nCURRENT CONTENT OF THE FILES YOU WROTE (real line numbers, `N| text`):\n\n=== plugins/runtimePersistence.ts (391 lines; showing 102-251) ===\n102|   public quarantinedPath(): string | null {\n103|     return this.quarantinedFile;\n104|   }\n105| \n106|   /** Load once, lazily. A corrupt store is preserved, not overwritten. */\n107|   private load(): void {\n108|     if (this.loaded) return;\n109|     this.loaded = true;\n110|     if (!existsSync(this.file)) return;\n111|     let raw: string;\n112|     try {\n113|       raw = readFileSync(this.file, \"utf8\");\n114|     } catch (error) {\n115|       this.failure = `The runtime store could not be read: ${error instanceof Error ? error.message : String(error)}`;\n116|       return;\n117|     }\n118|     if (raw.trim() === \"\") return;\n119|     try {\n120|       const parsed = JSON.parse(raw) as Partial<StoreFile>;\n121|       if (parsed.schema !== SCHEMA || typeof parsed.values !== \"object\" || parsed.values === null) {\n122|         throw new Error(`unexpected schema ${String(parsed.schema)}`);\n123|       }\n124|       for (const [key, value] of Object.entries(parsed.values)) {\n125|         if (typeof value === \"string\") this.values.set(key, value);\n126|       }\n127|     } catch (error) {\n128|       // Preserve the bytes for a human to inspect. Never delete them to make\n129|       // the store load.\n130|       const doomed = `${this.file}.corrupt-${Date.now()}`;\n131|       try {\n132|         renameSync(this.file, doomed);\n133|         this.quarantinedFile = doomed;\n134|         this.failure =\n135|           `The runtime store was unreadable (${error instanceof Error ? error.message : String(error)}); ` +\n136|           `it was preserved as ${path.basename(doomed)} and this process started empty.`;\n137|       } catch (renameError) {\n138|         this.failure =\n139|           `The runtime store was unreadable and could not be quarantined: ` +\n140|           `${renameError instanceof Error ? renameError.message : String(renameError)}`;\n141|       }\n142|     }\n143|   }\n144| \n145|   private persist(): boolean {\n146|     const payload: StoreFile = { schema: SCHEMA, values: Object.fromEntries(this.values) };\n147|     const directory = path.dirname(this.file);\n148|     const temporary = `${this.file}.tmp-${process.pid}-${randomBytes(4).toString(\"hex\")}`;\n149|     try {\n150|       mkdirSync(directory, { recursive: true });\n151|       writeFileSync(temporary, JSON.stringify(payload), { mode: 0o600 });\n152|       renameSync(temporary, this.file);\n153|       this.failure = null;\n154|       return true;\n155|     } catch (error) {\n156|       this.failure = error instanceof Error ? error.message : String(error);\n157|       return false;\n158|     }\n159|   }\n160| \n161|   public read<T>(key: string): T | null {\n162|     const raw = this.readRaw(key);\n163|     if (raw === null) return null;\n164|     try {\n165|       return JSON.parse(raw) as T;\n166|     } catch {\n167|       this.failure = `A stored value at \"${key}\" could not be parsed.`;\n168|       return null;\n169|     }\n170|   }\n171| \n172|   public write<T>(key: string, value: T): boolean {\n173|     let raw: string;\n174|     try {\n175|       raw = JSON.stringify(value);\n176|     } catch (error) {\n177|       this.failure = `The value could not be serialized: ${error instanceof Error ? error.message : String(error)}`;\n178|       return false;\n179|     }\n180|     return this.writeRaw(key, raw);\n181|   }\n182| \n183|   public readRaw(key: string): string | null {\n184|     this.load();\n185|     return this.values.get(key) ?? null;\n186|   }\n187| \n188|   public writeRaw(key: string, raw: string): boolean {\n189|     this.load();\n190|     this.values.set(key, raw);\n191|     return this.persist();\n192|   }\n193| \n194|   public remove(key: string): void {\n195|     this.load();\n196|     if (!this.values.delete(key)) return;\n197|     this.persist();\n198|   }\n199| \n200|   public keys(): string[] {\n201|     this.load();\n202|     return Array.from(this.values.keys()).sort();\n203|   }\n204| \n205|   public health(): PersistenceHealth {\n206|   public health(): PersistenceHealth {\n207|     this.load();\n208|     return {\n209|       state: this.failure ? \"degraded\" : \"available\",\n210|       local: true,\n211|       remote: false,\n212|       authenticated: false,\n213|       // The whole point of this provider: the bytes are in a file, so a value\n214|       // survives the process. A failed write makes that false, not \"degraded\n215|       // but still durable\".\n216|       durable: this.failure === null,\n217|       detail: this.failure ?? `Durable local file store at ${this.file}.`,\n218|     };\n219|   }\n220| }\n221| \n222| /**\n223|  * How this process got its local authority.\n224|  *\n225|  *   explicit-file  a caller passed a path (tests, mission harnesses)\n226|  *   environment    LELU_RUNTIME_STORE named a path\n227|  *   default        no one named one; the default location was proved usable\n228|  *   declined       LELU_RUNTIME_STORE asked for memory-only storage\n229|  *   unavailable    nothing was named and no durable location could be proved\n230|  */\n231| export type RuntimePersistenceSource = \"explicit-file\" | \"environment\" | \"default\" | \"declined\" | \"unavailable\";\n232| \n233| export interface RuntimePersistenceInstallation {\n234|   installed: boolean;\n235|   providerId: string | null;\n236|   file: string | null;\n237|   source: RuntimePersistenceSource;\n238|   /** True when this runtime chose the location instead of an operator. */\n239|   implicit: boolean;\n240|   reason: string;\n241| }\n242| \n243| let installed: RuntimePersistenceInstallation | null = null;\n244| let active: RuntimeFileStore | null = null;\n245| \n246| /** Values of LELU_RUNTIME_STORE that mean \"do not persist to disk here\". */\n247| const DECLINED = /^(memory|none|off|0|false|disabled|no)$/i;\n248| \n249| /** Where a runtime that was told nothing puts its state. */\n250| export function defaultRuntimeStoreFile(): string {\n251|   return path.join(process.cwd(), \".lelu-runtime\", \"runtime-store.json\");\n\n=== plugins/runtimePersistence.ts AROUND THE LINE THE CHECK NAMED (line 206) ===\n181|   }\n182| \n183|   public readRaw(key: string): string | null {\n184|     this.load();\n185|     return this.values.get(key) ?? null;\n186|   }\n187| \n188|   public writeRaw(key: string, raw: string): boolean {\n189|     this.load();\n190|     this.values.set(key, raw);\n191|     return this.persist();\n192|   }\n193| \n194|   public remove(key: string): void {\n195|     this.load();\n196|     if (!this.values.delete(key)) return;\n197|     this.persist();\n198|   }\n199| \n200|   public keys(): string[] {\n201|     this.load();\n202|     return Array.from(this.values.keys()).sort();\n203|   }\n204| \n205|   public health(): PersistenceHealth {\n206|   public health(): PersistenceHealth {\n207|     this.load();\n208|     return {\n209|       state: this.failure ? \"degraded\" : \"available\",\n210|       local: true,\n211|       remote: false,\n212|       authenticated: false,\n213|       // The whole point of this provider: the bytes are in a file, so a value\n214|       // survives the process. A failed write makes that false, not \"degraded\n215|       // but still durable\".\n216|       durable: this.failure === null,\n217|       detail: this.failure ?? `Durable local file store at ${this.file}.`,\n218|     };\n219|   }\n220| }\n221| \n222| /**\n223|  * How this process got its local authority.\n224|  *\n225|  *   explicit-file  a caller passed a path (tests, mission harnesses)\n226|  *   environment    LELU_RUNTIME_STORE named a path\n227|  *   default        no one named one; the default location was proved usable\n228|  *   declined       LELU_RUNTIME_STORE asked for memory-only storage\n229|  *   unavailable    nothing was named and no durable location could be proved\n230|  */\n\nPERSISTENCE CONTRACT (this repository, measured — do not invent another store)\nMediatedStore is the runtime's persisted domain store and works under Node and in the browser.\nexport interface MediatedStoreSurface {\n  get<T>(key: string): T | null;\n  set<T>(key: string, value: T): boolean;\n  getRaw(key: string): string | null;\n  setRaw(key: string, raw: string): boolean;\n  remove(key: string): void;\n}\n\nexport default class MediatedStore implements MediatedStoreSurface {\n  private static instance: MediatedStore | null = null;\n\n  /** Legacy reads that already found nothing, so a hot path is not re-probed. */\n  private readonly legacyMisses = new Set<string>();\n  /** Keys this instance has imported or written through the provider. */\n  private readonly mediatedKeys = new Set<string>();\n\n  private constructor() {\n    // Registering is not a dependency: with no provider registered at all the\n    // store reports `kvstore-direct` and still works.\n    installDefaultPersistenceProviders();\n  }\n\n  public static getInstance(): MediatedStore {\n    if (!MediatedStore.instance) MediatedStore.instance = new MediatedStore();\n    return MediatedStore.instance;\n  }\n\n  /** Te\nIts import path is NOT guessable from content; these are the exact specifiers:\n  in plugins/runtimePersistence.ts: import MediatedStore from \"../src/core/persistence/MediatedStore\";\nA real module using it (DevelopmentJournal) — the pattern to follow:\nen attempted in this process.\",\n  };\n\n  private constructor() {\n    this.explicit = MediatedStore.getInstance().get<JournalEntry[]>(KEY) ?? [];\n  }\n\n  public static getInstance(): DevelopmentJournal {\n    if (!DevelopmentJournal.instance) DevelopmentJournal.instance = new DevelopmentJournal();\n    return DevelopmentJournal.instance;\n  }\n\n  /** Test seam: drop the singleton and its in-memory cache. */\n  public static reset(): void {\n    DevelopmentJournal.i\n\nCorrect it with the SAME edit contract as before:\n- Edit by LINE RANGE: {\"path\": \"...\", \"lineFrom\": <first>, \"lineTo\": <last>, \"replaceLines\": \"<what those lines become>\"}.\n  The numbers above are the file's current lines. Copy the whole range into replaceLines.\n- Or search/replace: `search` is an exact, unique snippet of the current content shown; `replace` is its new text.\n- New files: {\"path\": \"src/...ts\" or \"tests/...test.ts\", \"create\": \"full content\"}.\n\nReply as JSON: {\"plan\": \"what you corrected and why (2-5 sentences)\", \"edits\": [{\"path\": \"...\", \"lineFrom\": 30, \"lineTo\": 32, \"replaceLines\": \"...\"}], \"tests\": [\"tests/...\"]}",
+   "maxTokens": 1500,
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 3850,
+    "completionTokens": 489
+   },
+   "text": "{\n  \"plan\": \"The previous edit accidentally duplicated the `public health(): PersistenceHealth {` line, causing a syntax error. I will remove the duplicate line to restore valid syntax. I will also create the required test file `tests/runtime-file-store-keys.test.ts` which was missing in the previous attempt.\",\n  \"edits\": [\n    {\n      \"path\": \"plugins/runtimePersistence.ts\",\n      \"lineFrom\": 205,\n      \"lineTo\": 206,\n      \"replaceLines\": \"  public health(): PersistenceHealth {\"\n    },\n    {\n      \"path\": \"tests/runtime-file-store-keys.test.ts\",\n      \"create\": \"import { test } from \\\"node:test\\\";\\nimport assert from \\\"node:assert\\\";\\nimport { RuntimeFileStore } from \\\"../plugins/runtimePersistence\\\";\\nimport { mkdtempSync, rmSync } from \\\"node:fs\\\";\\nimport { tmpdir } from \\\"node:os\\\";\\nimport { join } from \\\"node:path\\\";\\n\\ntest(\\\"keys() returns empty array for fresh store\\\", () => {\\n  const dir = mkdtempSync(join(tmpdir(), \\\"lelu-test-\\\"));\\n  const file = join(dir, \\\"store.json\\\");\\n  const store = new RuntimeFileStore(file);\\n  \\n  assert.deepStrictEqual(store.keys(), []);\\n  \\n  rmSync(dir, { recursive: true, force: true });\\n});\\n\\ntest(\\\"keys() returns sorted keys after writes\\\", () => {\\n  const dir = mkdtempSync(join(tmpdir(), \\\"lelu-test-\\\"));\\n  const file = join(dir, \\\"store.json\\\");\\n  const store = new RuntimeFileStore(file);\\n  \\n  store.write(\\\"zebra\\\", { value: 1 });\\n  store.write(\\\"apple\\\", { value: 2 });\\n  \\n  assert.deepStrictEqual(store.keys(), [\\\"apple\\\", \\\"zebra\\\"]);\\n  \\n  rmSync(dir, { recursive: true, force: true });\\n});\\n\"\n    }\n  ],\n  \"tests\": [\n    \"tests/runtime-file-store-keys.test.ts\"\n  ]\n}",
+   "durationMs": 2430,
+   "outcome": "proposed"
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-05T20:52:28.489Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 1230,
+   "chars": 727,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-05T20:52:29.227Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 737,
+   "chars": 602,
+   "finishReason": "stop"
+  },
+  {
+   "at": "2026-12-05T20:53:03.083Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 2430,
+   "chars": 1656,
+   "finishReason": "stop"
+  }
+ ]
+}

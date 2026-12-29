@@ -1,0 +1,143 @@
+✔ select compiles to the canonical select call (1.928564ms)
+✔ a part can be named in the selection (0.359972ms)
+✔ scaling understands twice, half and a factor (1.382335ms)
+✔ rotation is expressed in the engine's own degrees (1.047925ms)
+✔ a relative placement names the anchor instead of guessing coordinates (0.239522ms)
+✔ it resolves to the selected object (0.77528ms)
+✔ a compound instruction keeps its order and its referent (0.383355ms)
+✔ an unrelated sentence is not hijacked (0.131352ms)
+✔ relative placement leaves a real gap between the two bodies (0.410577ms)
+✔ selection is a pointer, and it notifies without touching any object (0.392846ms)
+✔ equivalent parameters produce the identical program, twice (6.230271ms)
+✔ every part id is unique and stable across rebuilds (1.800622ms)
+✔ parameters outside a builder's surface are refused, not clipped (0.745897ms)
+✔ step parameters snap to their declared step (0.475433ms)
+✔ gear geometry follows from teeth and module (dependants computed) (0.583933ms)
+✔ changing the output gear moves the shaft and lengthens the housing (1.648189ms)
+✔ an idler changes direction, not ratio (0.752818ms)
+✔ a modification that changes nothing is refused (1.105479ms)
+✔ a sentence maps to parameter changes, and says what it cannot do (3.458882ms)
+✔ alignY points a +Y cylinder along any direction (0.675601ms)
+✔ water's two bonds are 104.5° apart (0.694233ms)
+✔ three domains build, each with layers and steps of its own (1.566131ms)
+✔ a build can carry the page it was informed by (2.197098ms)
+✔ the build payload survives artifact normalisation (0.650789ms)
+✔ a request resolves to the builder that can make it (0.350911ms)
+✔ words compile to real tool calls, with parameters (12.845047ms)
+✔ storeys, bays and size are read from the sentence (1.018522ms)
+✔ tooth counts are read from the sentence, not assumed (4.359858ms)
+✔ the newest valid mention in the conversation is the referent (1.327269ms)
+✔ a stale id in the conversation is skipped, not acted on (0.156444ms)
+✔ an archived object is not a referent (0.136142ms)
+✔ two conversations do not share a referent (0.214549ms)
+✔ an empty conversation invents nothing (0.145683ms)
+✔ implicit references are recognised as implicit (0.484184ms)
+✔ the instruction compiles against the conversation's referent (1.692213ms)
+✔ with no referent the tool is asked to refuse, not to guess (0.66218ms)
+✔ a rotation that landed is VERIFIED, and untouched fields are checked (0.505545ms)
+✔ a rotation that did not change the object is FAILED, not 'done' (0.299437ms)
+✔ a rotation that also moved the object is PARTIAL (0.280966ms)
+✔ an unpersisted change is never VERIFIED (0.212139ms)
+✔ selection must not mutate anything (0.141313ms)
+✔ the wrong object being touched is FAILED (0.148934ms)
+[perf] APP_START @ 939ms
+[CoutureTools] couture.design was not registered: a tool named "couture.design" already exists
+[CoutureTools] couture.objects was not registered: a tool named "couture.objects" already exists
+[CoutureTools] couture.design was not registered: a tool named "couture.design" already exists
+[CoutureTools] couture.objects was not registered: a tool named "couture.objects" already exists
+[CoutureTools] couture.design was not registered: a tool named "couture.design" already exists
+[CoutureTools] couture.objects was not registered: a tool named "couture.objects" already exists
+✔ a transform that fails once is retried exactly once and then VERIFIED (807.43871ms)
+✔ a transform that never lands is reported as a failure, not as done (2.143466ms)
+✔ selection is never retried, because there is nothing to retry (1.406147ms)
+✔ a step whose object failed on an earlier step is skipped, and said to be skipped (3.509036ms)
+✔ a chair-sized object is framed whole, not clipped (1.006911ms)
+✔ a 26 mm pendant is not left as a dot (0.197886ms)
+✔ a large object pushes the camera back instead of clipping (0.144493ms)
+✔ a degenerate direction still yields a usable camera (0.175136ms)
+[perf] APP_START @ 805ms
+✔ every creative-kit tool is registered, executable, profiled and offered to a model (2.001494ms)
+✔ a turn about a 3D environment, a film, a diagram or earthquakes is offered the matching tool (17.146622ms)
+✔ generative art: every style is deterministic, valid SVG, and touches no network (194.934848ms)
+GLTFExporter: Use MeshStandardMaterial or MeshBasicMaterial for best results.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+✔ creative.art through the dispatcher: a Studio visual, a card, a verified SVG and JSON — offline (21.591992ms)
+✔ diagrams: Mermaid source and structure are checked; malformed source is refused with a reason (1.353452ms)
+✔ 3D: every preset builds and exports a valid GLB with meshes; animation survives; offline (559.523941ms)
+✔ creative.scene3d with custom objects → GLB through the dispatcher (101.82353ms)
+✔ interactive chart: one focusable mark per value, sources cited, table and toggles present (1.675933ms)
+✔ film: timeline normalised, scene timing and crossfades are exact; WebM read-back recognises a real header (0.935114ms)
+✔ creative.film outside a browser stores the program and says the WebM needs a device encoder (1.971797ms)
+✔ public data connectors: no key, documented limits/terms, paced, cached, cited — with a recorded network (4.018972ms)
+✔ connectors fail precisely: a daily 429 is not hammered, bad parameters never reach the network (0.574482ms)
+✔ GDELT, SEC EDGAR and RSS/Atom parse the shapes those services really send (3.036823ms)
+✔ no connector host is a paid or model-inference endpoint (0.352392ms)
+✔ the direct compiler turns ordinary requests into tool plans — no model (16.048822ms)
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.
+✔ with EVERY model provider unavailable, a creative request still executes through real tools (22.706548ms)
+✔ an editable drawing exports as a .excalidraw file that re-opens with every element (1.808595ms)
+✔ merged direct planners: a thing to MAKE beats a stage word; a stage change about the conversation stays a stage change (4.269264ms)
+✔ without a live camera there is no placement to make (0.912802ms)
+✔ a creation lands the requested distance ahead of the eye, in creative millimetres (0.249823ms)
+✔ the eye's height becomes the creation's creative height (1.415894ms)
+✔ the sideways step is horizontal, perpendicular to the view (0.158034ms)
+✔ a direction that is not unit length does not change the distance (0.151544ms)
+✔ the camera is never asked for anything it does not provide (0.732645ms)
+✔ bone names match across rig naming conventions (1.026432ms)
+✔ an attached accessory follows its bone through the animation, offset in the bone's frame, unscaled (18.166094ms)
+✔ a measured binding is recorded as a clothing job, and re-running costs nothing new (16.435594ms)
+✔ a rigid, unweighted, unnormalised or immobile binding never reaches the ledger (13.647971ms)
+✔ the audit checks bones against her real rig, not against a list of ideals (64.801487ms)
+✔ catalog: undocumented parameters and impossible combinations are refused before any call (2.014571ms)
+✔ inspector: measures geometry, texture, skin weights, humanoid bones and clips from real GLB bytes (4.459312ms)
+✔ references: exact and near duplicates are detected; metrics come from decoded pixels (9.090669ms)
+✔ no credit is spent until approval, and the same request is never paid for twice (51.30773ms)
+✔ progress, versioned downloads, inspection, and slot promotion gated by what the inspection proved (55.706244ms)
+✔ a refused create is retried; an ambiguous one is never resubmitted without a person (23.158013ms)
+✔ insufficient credits block submission; a tampered identity blocks generation (8.473571ms)
+✔ HTTP surface: no key leaks, writes refuse cross-origin, assets cannot escape the root (3017.499257ms)
+✔ without a key the Forge says exactly what is missing (4.390635ms)
+✔ finished assets are placed in the Cosmos, persist, and can be removed without deleting the asset (25.283485ms)
+✔ multi-image-to-3d requests are checked against the documented limits (0.410487ms)
+✔ image-to-image views are generated, reviewed, adopted as marked references, and never become identity (20.212998ms)
+✔ looks switch what the Cosmos shows; attachments follow a bone and can be moved or detached (40.023823ms)
+✔ a hood is a wearable component: up/down changes only that component, never the character model (20.428936ms)
+✔ an approved look whose bytes are not on this machine never hides her behind a 404 (34.751864ms)
+✔ a skinned wardrobe item is recognised and bound to her bones by name (18.997468ms)
+✔ re-binding after her model is swapped uses the new bones (8.3303ms)
+✔ an unskinned accessory is not treated as skinned (0.803408ms)
+[perf] APP_START @ 969ms
+✔ LÉLU plans with forge.plan; forge.approve spends only at autonomy level 3 AND with the user's authorization (61.893977ms)
+✔ a crop keeps the sheet's pixels and its rectangle is a fraction of the sheet (19.925294ms)
+✔ a crop refuses what could not drive geometry (0.55795ms)
+✔ the inventory refuses a record the wardrobe could not hold (0.591303ms)
+✔ planning prices what can be built now and names what blocks the rest (36.713581ms)
+✔ a multi-image asset needs at least two references that exist (9.066058ms)
+✔ a finished asset becomes a look or a worn piece; an unfinished one is refused (16.200041ms)
+✔ dressing switches the look and puts pieces on their bones, spending nothing (10.357918ms)
+✔ pieces in one slot replace each other; different slots stack; taking a slot off keeps the piece (20.381013ms)
+✔ a bad id refuses the whole outfit: she is never left half-dressed (7.92032ms)
+✔ an unapproved look is refused by name, and the wardrobe reports what is on (9.657118ms)
+✔ a look's own hairstyle and bag come with it; another look's own pieces go (39.143253ms)
+✔ dressing writes live state and leaves the tracked manifest byte-identical (6.530058ms)
+✔ references: originals copied and hashed; the same bytes are stored once (9.595155ms)
+✔ plans cost what Meshy publishes; the same request is one job; only a person approves (1.32607ms)
+✔ run: an approved job is submitted once, tracked, its outputs kept in a new version and inspected; the rig follows it (61.820653ms)
+✔ a refused create fails the job; an unanswered create is never re-sent (217.796199ms)
+✔ a file that is not a GLB is reported as such (0.586352ms)
+✔ a finished task whose model could not be downloaded is not 'succeeded'; running it again downloads without re-submitting (34.234019ms)
+ℹ tests 116
+ℹ suites 0
+ℹ pass 116
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11859.595731

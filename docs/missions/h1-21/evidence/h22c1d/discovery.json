@@ -1,0 +1,10 @@
+{
+ "mode": "directed",
+ "directiveSource": "H1.22 section 1 (corrections after her helper deviated)",
+ "targets": [
+  "plugins/labEngine.ts",
+  "src/app/scene/genesis/AdaptiveQuality.tsx",
+  "src/app/scene/genesis/CoreHoldGesture.tsx"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

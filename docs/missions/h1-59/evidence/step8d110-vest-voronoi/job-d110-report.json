@@ -1,0 +1,223 @@
+{
+ "job": "D110 front gel panel as Voronoi cells from real hole centres",
+ "clock_start": "2026-12-20T13:45:57Z",
+ "mask": {
+  "file": "docs/missions/h1-58/reference/lelu-vest-mask-clean.png",
+  "mirror_axis_px": 339.0,
+  "right_half_centres": 16
+ },
+ "voronoi": {
+  "centres_total": 32,
+  "centres_mm": [
+   [
+    160.8,
+    28.9
+   ],
+   [
+    -160.8,
+    28.9
+   ],
+   [
+    157.3,
+    198.2
+   ],
+   [
+    -157.3,
+    198.2
+   ],
+   [
+    89.2,
+    190.5
+   ],
+   [
+    -89.2,
+    190.5
+   ],
+   [
+    141.6,
+    209.3
+   ],
+   [
+    -141.6,
+    209.3
+   ],
+   [
+    160.1,
+    291.5
+   ],
+   [
+    -160.1,
+    291.5
+   ],
+   [
+    66.1,
+    303.0
+   ],
+   [
+    -66.1,
+    303.0
+   ],
+   [
+    175.4,
+    320.2
+   ],
+   [
+    -175.4,
+    320.2
+   ],
+   [
+    4.1,
+    354.8
+   ],
+   [
+    -4.1,
+    354.8
+   ],
+   [
+    130.9,
+    312.1
+   ],
+   [
+    -130.9,
+    312.1
+   ],
+   [
+    6.8,
+    406.2
+   ],
+   [
+    -6.8,
+    406.2
+   ],
+   [
+    161.2,
+    416.1
+   ],
+   [
+    -161.2,
+    416.1
+   ],
+   [
+    61.5,
+    399.2
+   ],
+   [
+    -61.5,
+    399.2
+   ],
+   [
+    172.0,
+    453.9
+   ],
+   [
+    -172.0,
+    453.9
+   ],
+   [
+    112.9,
+    429.4
+   ],
+   [
+    -112.9,
+    429.4
+   ],
+   [
+    113.6,
+    482.9
+   ],
+   [
+    -113.6,
+    482.9
+   ],
+   [
+    146.8,
+    479.0
+   ],
+   [
+    -146.8,
+    479.0
+   ]
+  ],
+  "shrink_mm": 11.0,
+  "band_mm_expected": 22.0,
+  "cells": 32,
+  "holes_kept": 30,
+  "holes_dropped": [
+   {
+    "index": 2,
+    "centre": [
+     157.3,
+     198.2
+    ],
+    "reason": "cell vanished after 11 mm shrink",
+    "cell_area": 740.3
+   },
+   {
+    "index": 3,
+    "centre": [
+     -157.3,
+     198.2
+    ],
+    "reason": "cell vanished after 11 mm shrink",
+    "cell_area": 740.3
+   }
+  ]
+ },
+ "smoothing": {
+  "sdf_blur_mm": 3.0,
+  "level_set_mm": 0.5,
+  "opening": "none",
+  "raster_mm": 0.5
+ },
+ "symmetry": {
+  "max_mirror_deviation_mm": 0.0,
+  "limit_mm": 0.2,
+  "pass": true
+ },
+ "geometry": {
+  "width_mm": 405.0,
+  "height_mm": 550.0,
+  "depth_mm": 12.0,
+  "centre_x_mm": 0.0,
+  "thickness_mm": 12.0,
+  "lip_radius_mm": 6.0,
+  "holes_in_final_mask": 30,
+  "dropped_debris_faces": 0,
+  "surface_grid_mm": 1.5
+ },
+ "mesh": {
+  "watertight": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 170364,
+  "volume_mm3": 740205.1,
+  "bounds_min": [
+   -202.5,
+   -1.79,
+   -6.0
+  ],
+  "bounds_max": [
+   202.5,
+   548.21,
+   6.0
+  ]
+ },
+ "saved_component_count": 1,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  550.0,
+  12.0
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d110-vest-voronoi/vest-front-d110.stl",
+ "stl_sha256": "3a751955ebeb7f7925d5030bac00a6a972c3f9a0704c9151ca9d165766cebc95",
+ "stl_bytes": 8518284,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d110-vest-voronoi/D110-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d110-vest-voronoi/D110-vest-front-vs-reference.png",
+  "zoom": "docs/missions/h1-59/evidence/step8d110-vest-voronoi/D110-zoom-band-junction.png"
+ },
+ "seconds": 31.25
+}

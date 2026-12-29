@@ -1,0 +1,140 @@
+{
+  "kind": "p6-vest-views",
+  "date": "2026-12-16",
+  "source": "models/vest-body-d58.stl (in .lelu-engineering/projects/p6-vest) copied from docs/missions/h1-59/evidence/step8d58/vest-body-d58.stl",
+  "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+  "renderer": "engineering/bin/lelu-eng render mesh_png --project p6-vest --in - (headless trimesh+ezdxf+numpy rasteriser)",
+  "views": [
+    {
+      "view": "front",
+      "evidenceFile": "evidence/p6/views/vest-front.png",
+      "evidenceSha256": "5da519015de546d39e9cb0c423d7c10627c6810348ed3fd08d9b2fd13a05072a",
+      "bytes": 332766,
+      "width": 1050,
+      "height": 1278,
+      "camera": {
+        "axis": "front",
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/front.png",
+      "observationSha256": "5da519015de546d39e9cb0c423d7c10627c6810348ed3fd08d9b2fd13a05072a",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "view": "back",
+      "evidenceFile": "evidence/p6/views/vest-back.png",
+      "evidenceSha256": "79e7d311bc2647da6ac43bfc96005edb7df5289ad025554ce982d5fd1e0ae27b",
+      "bytes": 313684,
+      "width": 1050,
+      "height": 1278,
+      "camera": {
+        "axis": "back",
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/back.png",
+      "observationSha256": "79e7d311bc2647da6ac43bfc96005edb7df5289ad025554ce982d5fd1e0ae27b",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "view": "left",
+      "evidenceFile": "evidence/p6/views/vest-left.png",
+      "evidenceSha256": "bea53156fc4cd456d03d5f312089df0227147a12e6ceea80aee44424b8ff8540",
+      "bytes": 276996,
+      "width": 591,
+      "height": 1278,
+      "camera": {
+        "axis": "left",
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/left.png",
+      "observationSha256": "bea53156fc4cd456d03d5f312089df0227147a12e6ceea80aee44424b8ff8540",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "view": "right",
+      "evidenceFile": "evidence/p6/views/vest-right.png",
+      "evidenceSha256": "ad9202c899af0d8882a898f3239be6b25f0184795136e8ed1617dac8775ab97e",
+      "bytes": 274013,
+      "width": 591,
+      "height": 1278,
+      "camera": {
+        "axis": "right",
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/right.png",
+      "observationSha256": "ad9202c899af0d8882a898f3239be6b25f0184795136e8ed1617dac8775ab97e",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "view": "top",
+      "evidenceFile": "evidence/p6/views/vest-top.png",
+      "evidenceSha256": "ea742276a596bcfa4946feac7a8bc963582cef2ee1bdb60c5129ca22eeaf4c9f",
+      "bytes": 117911,
+      "width": 1050,
+      "height": 591,
+      "camera": {
+        "axis": "top",
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/top.png",
+      "observationSha256": "ea742276a596bcfa4946feac7a8bc963582cef2ee1bdb60c5129ca22eeaf4c9f",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "view": "bottom",
+      "evidenceFile": "evidence/p6/views/vest-bottom.png",
+      "evidenceSha256": "7da2650e0ea8a761f38a002b0df3fd30dd4aa3d84e2c16b80a51cf504854b7a7",
+      "bytes": 127041,
+      "width": 1050,
+      "height": 591,
+      "camera": {
+        "axis": "bottom",
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/bottom.png",
+      "observationSha256": "7da2650e0ea8a761f38a002b0df3fd30dd4aa3d84e2c16b80a51cf504854b7a7",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "view": "three-quarter-front",
+      "evidenceFile": "evidence/p6/views/vest-three-quarter-front.png",
+      "evidenceSha256": "6d2e072e506c2b1c1e25af21165cb7d3383ccc1ee4955bc7eaf097182d633bf4",
+      "bytes": 435839,
+      "width": 933,
+      "height": 1293,
+      "camera": {
+        "azimuth": 35,
+        "elevation": 15,
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/three-quarter-front.png",
+      "observationSha256": "6d2e072e506c2b1c1e25af21165cb7d3383ccc1ee4955bc7eaf097182d633bf4",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "view": "three-quarter-back",
+      "evidenceFile": "evidence/p6/views/vest-three-quarter-back.png",
+      "evidenceSha256": "919678d33720c887a744800b6897bf2b9cf9bf826c4773cf9681c7280d872f81",
+      "bytes": 411447,
+      "width": 959,
+      "height": 1363,
+      "camera": {
+        "azimuth": 145,
+        "elevation": 15,
+        "mm_per_px": 0.45
+      },
+      "observationFile": ".lelu-engineering/projects/p6-vest/observations/three-quarter-back.png",
+      "observationSha256": "919678d33720c887a744800b6897bf2b9cf9bf826c4773cf9681c7280d872f81",
+      "byteIdenticalToObservation": true,
+      "sourceSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    }
+  ],
+  "allMatch": true
+}

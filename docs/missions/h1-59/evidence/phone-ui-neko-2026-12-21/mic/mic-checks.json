@@ -1,0 +1,171 @@
+{
+  "origin": "https://pv-da78e39ad7f1-agent37-a59285ba-3186-4631-8940-dfa889987e37.freebuff.site",
+  "tsc": "TSC_EXIT=0 errors 0",
+  "prompt": {
+    "active": "false",
+    "tone": "idle",
+    "status": "Asking for microphone permission…",
+    "err": "",
+    "retry": false,
+    "level": null,
+    "spinner": true
+  },
+  "beforeAudio": {
+    "active": "false",
+    "tone": "idle",
+    "status": "Asking for microphone permission…",
+    "err": "",
+    "retry": false,
+    "level": null,
+    "spinner": true
+  },
+  "audio": {
+    "active": "false",
+    "tone": "idle",
+    "status": "Asking for microphone permission…",
+    "err": "",
+    "retry": false,
+    "level": null,
+    "spinner": true,
+    "levels": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "gumCalls": 0,
+    "fakeActive": false
+  },
+  "beforeAudio2": {
+    "active": "false",
+    "tone": "idle",
+    "status": "",
+    "err": "",
+    "retry": false,
+    "level": null,
+    "spinner": false
+  },
+  "audio2": {
+    "active": "true",
+    "tone": "listening",
+    "status": "Listening — speak, then pause.",
+    "err": "",
+    "retry": false,
+    "level": 0,
+    "spinner": false,
+    "levels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gumCalls": 1,
+    "fakeActive": true,
+    "tracks": [
+      {
+        "kind": "audio",
+        "ready": "live"
+      }
+    ]
+  },
+  "home360": {
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "past": [
+      {
+        "tag": "DIV",
+        "cls": "",
+        "id": "",
+        "text": "LÉLU 699158d+dirty · mission/h",
+        "box": [
+          -2,
+          765,
+          356,
+          13
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "id": "",
+        "text": "",
+        "box": [
+          -216,
+          -468,
+          792,
+          1716
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "id": "",
+        "text": "",
+        "box": [
+          -757,
+          -241,
+          1873,
+          1262
+        ]
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "id": "",
+        "text": "◈ Governor galaxy",
+        "box": [
+          -7,
+          364,
+          375,
+          94
+        ]
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "id": "",
+        "text": "◈ Governor galaxy",
+        "box": [
+          -7,
+          364,
+          375,
+          94
+        ]
+      }
+    ]
+  },
+  "audio3": {
+    "active": "true",
+    "tone": "listening",
+    "status": "Listening — speak, then pause.",
+    "err": "",
+    "retry": false,
+    "level": 77,
+    "spinner": false,
+    "levels": [
+      100,
+      27,
+      100,
+      100,
+      47,
+      12,
+      85,
+      93,
+      16,
+      47
+    ],
+    "gumCalls": 1
+  }
+}

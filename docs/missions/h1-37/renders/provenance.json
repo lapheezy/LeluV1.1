@@ -1,0 +1,146 @@
+{
+  "note": "SHA-256 of every raster this mission made, with the plate it was made from. The plates are themselves generated from the specification by scripts/h1-37/plates.ts, so the chain from parameter to photograph is complete.",
+  "plates": [
+    {
+      "product": "eeg-pendant",
+      "file": "plates/eeg-pendant/detail.png",
+      "sha256": "1882c37b301d7fcc13fe6629674d52bdf9bf64b2928f233777c7428fa5c3a414"
+    },
+    {
+      "product": "eeg-pendant",
+      "file": "plates/eeg-pendant/exploded.png",
+      "sha256": "d7802428f6df84b360a38cdc2367a07208b89b4e463d7a822f6f502bc1c71eb2"
+    },
+    {
+      "product": "eeg-pendant",
+      "file": "plates/eeg-pendant/front.png",
+      "sha256": "78f9e9b862a8335056735cd91187fb83d3505f0f6dca505dfa25b9a60de245dd"
+    },
+    {
+      "product": "eeg-pendant",
+      "file": "plates/eeg-pendant/profile.png",
+      "sha256": "aa1803be0b4edc5d821784510d9d84e65396be3d05e3cb94979749d71ccff0b2"
+    },
+    {
+      "product": "eeg-pendant",
+      "file": "plates/eeg-pendant/rear.png",
+      "sha256": "283bbe39fb1a90fa88d6ed34cc692206e58e04a66a24c2cf1cdea8a95e647641"
+    },
+    {
+      "product": "eeg-pendant",
+      "file": "plates/eeg-pendant/turnaround.png",
+      "sha256": "145436ca0d8a36bb7ef68ab79b1f7dd4ecee6b3f8951ab0c7ec357b364fe163e"
+    },
+    {
+      "product": "slime-vest",
+      "file": "plates/slime-vest/detail.png",
+      "sha256": "2dc0f890ac18de9a144a3691906cf7680ca5f60168ca7376b2381c33cedfaf61"
+    },
+    {
+      "product": "slime-vest",
+      "file": "plates/slime-vest/exploded.png",
+      "sha256": "941473419dbebaed9d34919d5f78d51c5a38c688ed0364aca3eba99f9cd95229"
+    },
+    {
+      "product": "slime-vest",
+      "file": "plates/slime-vest/front.png",
+      "sha256": "97ed534df6a5209efcc3a64f948ba9dd3dede05fcc70b316a81b768a0bb1588a"
+    },
+    {
+      "product": "slime-vest",
+      "file": "plates/slime-vest/profile.png",
+      "sha256": "6ba080bb999cb1427c05b838f5b8ebb77a5a3e13251b7d41bc41e23c484f2b6a"
+    },
+    {
+      "product": "slime-vest",
+      "file": "plates/slime-vest/rear.png",
+      "sha256": "943c0611c37a8abe6d2cebf2d14670865214267e1c3eef2beeea0b9351cffaf7"
+    },
+    {
+      "product": "slime-vest",
+      "file": "plates/slime-vest/turnaround.png",
+      "sha256": "b35150a7f2f92d263ce6a26898111f93b4f084bbcb6ece66cf315830bcf77b81"
+    }
+  ],
+  "renders": [
+    {
+      "file": "pendant/p-hero.jpg",
+      "plate": "plates/eeg-pendant/front.png",
+      "verdict": "accepted",
+      "bytes": 47883,
+      "sha256": "181f4725bb01d551c68df5233853fa20f0c3e23bc871d3467e4a3a078b96eb9a"
+    },
+    {
+      "file": "pendant/p-turnaround.jpg",
+      "plate": "plates/eeg-pendant/turnaround.png",
+      "verdict": "rejected",
+      "bytes": 37271,
+      "sha256": "a58b5715d635b14a992d65831595c377fdc338218a21db49c26d772936f7f887"
+    },
+    {
+      "file": "pendant/p-rear.jpg",
+      "plate": "plates/eeg-pendant/rear.png",
+      "verdict": "rejected",
+      "bytes": 50561,
+      "sha256": "f4d9bfebebe920268d3d397cc88ea36f74d95a2e78e98e2ea144e9d8b93d2b1f"
+    },
+    {
+      "file": "pendant/p-exploded.jpg",
+      "plate": "plates/eeg-pendant/exploded.png",
+      "verdict": "rejected",
+      "bytes": 37712,
+      "sha256": "a9cf70edb02d792383a1ffd796b1afc0d004bbd4c577d86db3dd7c370e57e6d2"
+    },
+    {
+      "file": "pendant/p-profile.jpg",
+      "plate": "plates/eeg-pendant/profile.png",
+      "verdict": "superseded",
+      "bytes": 30053,
+      "sha256": "bc595a5f6bb31c8698034736f25198debe6f18018f37d06fb13837cb03d40f69"
+    },
+    {
+      "file": "vest/v-hero-v2.jpg",
+      "plate": "plates/slime-vest/turnaround.png",
+      "verdict": "accepted",
+      "bytes": 65387,
+      "sha256": "dacbfe36d6510c35c77067769e7c429f099c3f7d4f6ebf2b187ecd2bc76db345"
+    },
+    {
+      "file": "vest/v-turnaround.jpg",
+      "plate": "plates/slime-vest/turnaround.png",
+      "verdict": "accepted",
+      "bytes": 109067,
+      "sha256": "73d9ef3efa647f635fd6fa5f9e819df488adbb523f25c63e9d3658baa87a109a"
+    },
+    {
+      "file": "vest/v-hero.jpg",
+      "plate": "plates/slime-vest/front.png",
+      "verdict": "rejected",
+      "bytes": 66999,
+      "sha256": "9cb5aca831bcd58c6e7b455575ed9579325e191141dcfc5ed4561a0e59e9f330"
+    },
+    {
+      "file": "vest/v-rear.jpg",
+      "plate": "plates/slime-vest/rear.png",
+      "verdict": "rejected",
+      "bytes": 93921,
+      "sha256": "f561a2c5de77327b28856e601ef3f28760b17d7402a7c64bdb993e4954295d92"
+    },
+    {
+      "file": "vest/v-exploded.jpg",
+      "plate": "plates/slime-vest/exploded.png",
+      "verdict": "rejected",
+      "bytes": 84222,
+      "sha256": "93dc7551ae37db5432095840e87644e3b6d07772f5e61dc8814ba6c2f4bd8cb8"
+    },
+    {
+      "file": "vest/v-profile.jpg",
+      "plate": "plates/slime-vest/profile.png",
+      "verdict": "superseded",
+      "bytes": 55061,
+      "sha256": "4ec0ec74cb636d5b4a8dc294f9e99149a46185efa3a4d29e50c91c1f01d23e9a"
+    }
+  ],
+  "missing": [],
+  "unmatched": []
+}

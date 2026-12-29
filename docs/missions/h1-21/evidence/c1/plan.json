@@ -1,0 +1,86 @@
+{
+ "at": "2026-12-05T22:20:21.021Z",
+ "targets": [
+  "plugins/labEngine.ts",
+  "src/core/cognition/SelfStudy.ts",
+  "src/core/cognition/StudyAgentRouter.ts"
+ ],
+ "fileSizes": [
+  {
+   "path": "plugins/labEngine.ts",
+   "chars": 63085
+  },
+  {
+   "path": "src/core/cognition/SelfStudy.ts",
+   "chars": 29875
+  },
+  {
+   "path": "src/core/cognition/StudyAgentRouter.ts",
+   "chars": 23824
+  }
+ ],
+ "ok": true,
+ "error": null,
+ "refusals": [
+  "step 1: target \"src/core/utils/technicalDebt.ts\" does not exist and its directory \"src/core/utils\" holds no tracked file",
+  "step 5: target \"project-wide\" is outside the code roots"
+ ],
+ "result": {
+  "approach": "Extract a shared utility function `countTechnicalDebtMarkers` into a new file `src/core/utils/technicalDebt.ts`. This function will encapsulate the unified regex pattern `/\b(TODO|FIXME|XXX|HACK|not implemented|placeholder)\b/gi` and the counting logic. Then, update the three inconsistent locations (`plugins/labEngine.ts`, `src/core/cognition/SelfStudy.ts`, `src/core/cognition/StudyAgentRouter.ts`) to import and use this shared utility, removing their local regex definitions.",
+  "hypothesis": "The root cause is the lack of a single source of truth for technical debt marker detection, leading to divergent regex patterns in three separate modules. The fix will prove this by consolidating the logic into one utility and verifying that all three modules now produce identical counts for the same input, while the project typechecks successfully.",
+  "steps": [
+   {
+    "order": 1,
+    "goal": "Update plugins/labEngine.ts to use shared utility",
+    "objective": "In `plugins/labEngine.ts`, import `countTechnicalDebtMarkers` from `src/core/utils/technicalDebt.ts`. Replace the local regex usage at line 876 (`const markers = countPattern(scanned, root, /\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi);`) with a call to `countTechnicalDebtMarkers`. Ensure the `scanned` variable is an array of lines or adapt the call to pass the relevant lines. If `countPattern` is a local helper that takes a regex, refactor it to use the shared regex or replace the call entirely with the new utility if it fits the context.",
+    "target": "plugins/labEngine.ts",
+    "verification": "The file no longer contains the local regex `\\b(TODO|FIXME|XXX|not implemented|placeholder)\\b/gi`. It imports and uses `countTechnicalDebtMarkers`. The project typechecks.",
+    "done": "plugins/labEngine.ts uses the shared utility and typechecks."
+   },
+   {
+    "order": 2,
+    "goal": "Update src/core/cognition/SelfStudy.ts to use shared utility",
+    "objective": "In `src/core/cognition/SelfStudy.ts`, import `countTechnicalDebtMarkers` from `src/core/utils/technicalDebt.ts`. Replace the local logic at line 637 (`const todos = lines.filter((line) => /TODO|FIXME|HACK/.test(line)).length;`) with `const todos = countTechnicalDebtMarkers(lines);`. This changes the behavior to be case-insensitive, include word boundaries, and include XXX/not implemented/placeholder, aligning with the shared standard.",
+    "target": "src/core/cognition/SelfStudy.ts",
+    "verification": "The file no longer contains the local regex `/TODO|FIXME|HACK/`. It imports and uses `countTechnicalDebtMarkers`. The project typechecks.",
+    "done": "SelfStudy.ts uses the shared utility and typechecks."
+   },
+   {
+    "order": 3,
+    "goal": "Update src/core/cognition/StudyAgentRouter.ts to use shared utility",
+    "objective": "In `src/core/cognition/StudyAgentRouter.ts`, import `countTechnicalDebtMarkers` from `src/core/utils/technicalDebt.ts`. Replace the local logic at line 273 (`const todos = lines.filter((line) => /\\b(TODO|FIXME|HACK|not implemented)\\b/i.test(line));`) with `const todos = countTechnicalDebtMarkers(lines);`. This aligns the behavior with the shared standard, adding XXX and placeholder to the detected markers.",
+    "target": "src/core/cognition/StudyAgentRouter.ts",
+    "verification": "The file no longer contains the local regex `/\\b(TODO|FIXME|HACK|not implemented)\\b/i`. It imports and uses `countTechnicalDebtMarkers`. The project typechecks.",
+    "done": "StudyAgentRouter.ts uses the shared utility and typechecks."
+   }
+  ],
+  "risks": [
+   "Changing the regex in SelfStudy.ts and StudyAgentRouter.ts to include XXX, not implemented, and placeholder may increase the count of detected markers, which could affect downstream logic that relies on these counts (e.g., thresholds for triggering actions).",
+   "The `countPattern` function in `plugins/labEngine.ts` might have specific behavior (e.g., returning matches per file) that `countTechnicalDebtMarkers` (which returns a total count) does not replicate. Careful adaptation is needed."
+  ],
+  "lessonsApplied": [
+   "c4c644fe-d118-4b5c-ad86-20d8ed3d30c8"
+  ],
+  "reply": {
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 3329,
+   "text": "{\n  \"approach\": \"Extract a shared utility function `countTechnicalDebtMarkers` into a new file `src/core/utils/technicalDebt.ts`. This function will encapsulate the unified regex pattern `/\\b(TODO|FIXME|XXX|HACK|not implemented|placeholder)\\b/gi` and the counting logic. Then, update the three inconsistent locations (`plugins/labEngine.ts`, `src/core/cognition/SelfStudy.ts`, `src/core/cognition/StudyAgentRouter.ts`) to import and use this shared utility, removing their local regex definitions.\",\n  \"hypothesis\": \"The root cause is the lack of a single source of truth for technical debt marker detection, leading to divergent regex patterns in three separate modules. The fix will prove this by consolidating the logic into one utility and verifying that all three modules now produce identical counts for the same input, while the project typechecks successfully.\",\n  \"steps\": [\n    {\n      \"goal\": \"Create shared utility for technical debt marker counting\",\n      \"objective\": \"Create a new file `src/core/utils/technicalDebt.ts` that exports a function `countTechnicalDebtMarkers(lines: string[]): number`. This function should use the regex `/\\b(TODO|FIXME|XXX|HACK|not implemented|placeholder)\\b/gi` to count matches across all lines. It should also export the regex constant `TECHNICAL_DEBT_REGEX` for potential reuse.\",\n      \"target\": \"src/core/utils/technicalDebt.ts\",\n      \"verification\": \"The file exists and exports `countTechnicalDebtMarkers` and `TECHNICAL_DEBT_REGEX`. A simple unit test or manual check confirms it counts 'TODO', 'FIXME', 'XXX', 'HACK', 'not implemented', and 'placeholder' case-insensitively with word boundaries.\",\n      \"done\": \"The utility file is created and typechecks.\"\n    },\n    {\n      \"goal\": \"Update plugins/labEngine.ts to use shared utility\",\n      \"objective\": \"In `plugins/labEngine.ts`, import `countTechnicalDebtMarkers` from `src/core/utils/technicalDebt.ts`. Replace the local regex usage at line 876 (`const markers = countPattern(scanned, root, /\\\\b(TODO|FIXME|XXX|not implemented|placeholder)\\\\b/gi);`) with a call to `countTechnicalDebtMarkers`. Ensure the `scanned` variable is an array of lines or adapt the call to pass the relevant lines. If `countPattern` is a local helper that takes a regex, refactor it to use the shared regex or replace the call entirely with the new utility if it fits the context.\",\n      \"target\": \"plugins/labEngine.ts\",\n      \"verification\": \"The file no longer contains the local regex `\\\\b(TODO|FIXME|XXX|not implemented|placeholder)\\\\b/gi`. It imports and uses `countTechnicalDebtMarkers`. The project typechecks.\",\n      \"done\": \"plugins/labEngine.ts uses the shared utility and typechecks.\"\n    },\n    {\n      \"goal\": \"Update src/core/cognition/SelfStudy.ts to use shared utility\",\n      \"objective\": \"In `src/core/cognition/SelfStudy.ts`, import `countTechnicalDebtMarkers` from `src/core/utils/technicalDebt.ts`. Replace the local logic at line 637 (`const todos = lines.filter((line) => /TODO|FIXME|HACK/.test(line)).length;`) with `const todos = countTechnicalDebtMarkers(lines);`. This changes the behavior to be case-insensitive, include word boundaries, and include XXX/not implemented/placeholder, aligning with the shared standard.\",\n      \"target\": \"src/core/cognition/SelfStudy.ts\",\n      \"verification\": \"The file no longer contains the local regex `/TODO|FIXME|HACK/`. It imports and uses `countTechnicalDebtMarkers`. The project typechecks.\",\n      \"done\": \"SelfStudy.ts uses the shared utility and typechecks.\"\n    },\n    {\n      \"goal\": \"Update src/core/cognition/StudyAgentRouter.ts to use shared utility\",\n      \"objective\": \"In `src/core/cognition/StudyAgentRouter.ts`, import `countTechnicalDebtMarkers` from `src/core/utils/technicalDebt.ts`. Replace the local logic at line 273 (`const todos = lines.filter((line) => /\\\\b(TODO|FIXME|HACK|not implemented)\\\\b/i.test(line));`) with `const todos = countTechnicalDebtMarkers(lines);`. This aligns the behavior with the shared standard, adding XXX and placeholder to the detected markers.\",\n      \"target\": \"src/core/cognition/StudyAgentRouter.ts\",\n      \"verification\": \"The file no longer contains the local regex `/\\\\b(TODO|FIXME|HACK|not implemented)\\\\b/i`. It imports and uses `countTechnicalDebtMarkers`. The project typechecks.\",\n      \"done\": \"StudyAgentRouter.ts uses the shared utility and typechecks.\"\n    },\n    {\n      \"goal\": \"Verify consistency and typecheck\",\n      \"objective\": \"Run the project typecheck (`npx tsc -b --force`) to ensure no type errors were introduced. Manually verify that the three files no longer contain their original inconsistent regex patterns. Confirm that the shared utility is the only place defining the technical debt marker regex.\",\n      \"target\": \"project-wide\",\n      \"verification\": \"`npx tsc -b --force` passes. A grep for the old regex patterns in the three files returns no results. The shared utility `src/core/utils/technicalDebt.ts` is the single source of truth for the regex.\",\n      \"done\": \"The project typechecks and the inconsistency is resolved.\"\n    }\n  ],\n  \"risks\": [\n    \"Changing the regex in SelfStudy.ts and StudyAgentRouter.ts to include XXX, not implemented, and placeholder may increase the count of detected markers, which could affect downstream logic that relies on these counts (e.g., thresholds for triggering actions).\",\n    \"The `countPattern` function in `plugins/labEngine.ts` might have specific behavior (e.g., returning matches per file) that `countTechnicalDebtMarkers` (which returns a total count) does not replicate. Careful adaptation is needed.\"\n  ],\n  \"lessonsApplied\": [\n    \"c4c644fe-d118-4b5c-ad86-20d8ed3d30c8\"\n  ]\n}"
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-05T22:20:21.018Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 3329,
+   "chars": 5678,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

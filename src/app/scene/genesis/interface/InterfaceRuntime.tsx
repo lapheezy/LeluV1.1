@@ -24,7 +24,7 @@
  */
 
 import { useEffect, useRef } from "react";
-import { useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "../GenesisCore";
+import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "../GenesisCore";
 import InterfaceOrchestrator, { isDefaultLook } from "../../../../core/interface/InterfaceOrchestrator";
 import { tokensToCssVariables } from "../../../../core/interface/DesignTokens";
 import { fontFaceCss, googleFontsUrl, isKnownFont } from "../../../../core/interface/FontLibrary";
@@ -187,7 +187,9 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
     }
     const timer = window.setTimeout(() => {
       restoreDoneRef.current = true;
-      if (Object.keys(stateRef.current.modules).length) return; // something else already opened windows
+      // Something else already opened app windows. Chats do not count: they are
+      // restored on their own (useChatWindowMemory), beside these.
+      if (Object.keys(stateRef.current.modules).some((id) => conversationIdOf(id) === null)) return;
       // Re-fit to THIS viewport (a phone after a desktop session gets the
       // one-sheet phone layout, never off-screen windows).
       const descriptors: WindowDescriptor[] = entries.map(([id, l]) => ({

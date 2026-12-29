@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 602" width="800" height="602" role="img" aria-label="Detail: the module button and its seal read card">
+  <rect width="800" height="602" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="28" letter-spacing="2">DETAIL: THE MODULE BUTTON AND ITS SEAL</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Section through the right module at 8:1: the cap, the</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">pocket, the boot that seals it and the travel it</text>
+  <text x="44" y="220" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">needs.</text>
+  <line x1="44" y1="272" x2="756" y2="272" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="316" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-button-dia</text>
+  <text x="294" y="316" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">6 mm ±0.1</text>
+  <text x="44" y="350" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-button-travel</text>
+  <text x="294" y="350" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">1.5 mm ±0.2</text>
+  <text x="44" y="384" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-button-pocket</text>
+  <text x="294" y="384" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">1.2 mm ±0.1</text>
+  <text x="44" y="418" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-button-seal</text>
+  <text x="294" y="418" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">0.6 mm ±0.05</text>
+  <text x="44" y="452" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">dim-module-width</text>
+  <text x="294" y="452" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="21">12.5 mm ±0.2</text>
+  <text x="44" y="502" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">3 part callout(s) on the full sheet</text>
+  <text x="44" y="542" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: pendant-detail-button.svg</text></g>
+  <text x="44" y="578" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

@@ -1,0 +1,35 @@
+{
+ "at": "2026-12-07T21:28:54.212Z",
+ "lessonsOffered": [
+  "5222e720-e1ef-4ced-bbe9-f807b9dcbdc3",
+  "7d61259b-2f8e-419f-a680-dcb76c0d1a56",
+  "d1bb53bc-e8a8-407e-9fb3-ee90854e7016",
+  "c4c644fe-d118-4b5c-ad86-20d8ed3d30c8"
+ ],
+ "ok": false,
+ "error": "Only 0 candidate(s) survived evidence validation; at least two are required to make a choice meaningful.",
+ "refusals": [
+  "candidate \"Incorrect Durability Flag Logic\" cites 1 line(s) that are not in the evidence bundle: [5222e720-e1ef-4ced-bbe9-f807b9dcbdc3]",
+  "candidate \"Inconsistent TODO/FIXME Detection Logic\" cites 4 line(s) that are not in the evidence bundle: [5222e720-e1ef-4ced-bbe9-f807b9dcbdc3]",
+  "Only 0 candidate(s) survived evidence validation; at least two are required to make a choice meaningful."
+ ],
+ "result": null,
+ "router": [
+  {
+   "at": "2026-12-07T21:28:54.206Z",
+   "backend": "local",
+   "label": "Local (on-device)",
+   "model": "qwen2.5-coder:3b",
+   "ok": true,
+   "durationMs": 171310,
+   "chars": 1894,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   },
+   "installedModels": [
+    "qwen2.5-coder:3b"
+   ]
+  }
+ ]
+}

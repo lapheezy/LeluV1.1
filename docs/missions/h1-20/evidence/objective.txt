@@ -1,0 +1,13 @@
+Add a public accessor to the durable runtime store so the runtime can list what it holds.
+
+In plugins/runtimePersistence.ts, add one method to the class RuntimeFileStore:
+
+  public keys(): string[]
+
+It takes no arguments, calls this.load() first, and returns the store's current keys as a sorted
+string array (Array.from(this.values.keys()).sort()), where `values` is the existing private Map.
+It must not mutate the store or write the file.
+
+Also add a node:test file at tests/runtime-file-store-keys.test.ts that imports RuntimeFileStore from
+"../plugins/runtimePersistence" and asserts that keys() returns the sorted key set after two writes,
+and that it returns an empty array for a fresh store.

@@ -1,0 +1,90 @@
+{
+ "base": "http://127.0.0.1:4173/",
+ "mic": "q.wav",
+ "results": [
+  {
+   "profile": "android-chrome",
+   "note": "Chromium (Chrome engine) with this user agent and viewport; not a real phone, not WebKit",
+   "supported": {
+    "audio/webm;codecs=opus": true,
+    "audio/webm": true,
+    "audio/ogg;codecs=opus": false,
+    "audio/ogg": false,
+    "audio/mp4;codecs=mp4a.40.2": false,
+    "audio/mp4": true
+   },
+   "chosen": "audio/webm;codecs=opus",
+   "trackLabel": "Fake Default Audio Input",
+   "trackSettings": {
+    "autoGainControl": true,
+    "channelCount": 1,
+    "deviceId": "default",
+    "echoCancellation": true,
+    "groupId": "ab2c7b49352080b336e4ba52bea02e1c69e366b7ae5d36b9caa8d7bc59ef0b7d",
+    "latency": 0.01,
+    "noiseSuppression": true,
+    "sampleRate": 48000,
+    "sampleSize": 16,
+    "voiceIsolation": false
+   },
+   "blobType": "audio/webm;codecs=opus",
+   "blobBytes": 64125,
+   "decoded": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "seconds": 3.96
+   },
+   "sttStatus": 200,
+   "sttAnswer": {
+    "ok": true,
+    "text": "The birch canoe slid on the smooth planks.",
+    "language": "en",
+    "ms": 11561,
+    "model": "distil-small.en",
+    "durationSeconds": 3.96
+   }
+  },
+  {
+   "profile": "iphone-safari-ua",
+   "note": "Chromium (Chrome engine) with this user agent and viewport; not a real phone, not WebKit",
+   "supported": {
+    "audio/webm;codecs=opus": true,
+    "audio/webm": true,
+    "audio/ogg;codecs=opus": false,
+    "audio/ogg": false,
+    "audio/mp4;codecs=mp4a.40.2": false,
+    "audio/mp4": true
+   },
+   "chosen": "audio/webm;codecs=opus",
+   "trackLabel": "Fake Default Audio Input",
+   "trackSettings": {
+    "autoGainControl": true,
+    "channelCount": 1,
+    "deviceId": "default",
+    "echoCancellation": true,
+    "groupId": "ab66d7f64d38e9e398d51eb09c56cee0bc1e87e321233aac17e5adacf60a5ffb",
+    "latency": 0.01,
+    "noiseSuppression": true,
+    "sampleRate": 48000,
+    "sampleSize": 16,
+    "voiceIsolation": false
+   },
+   "blobType": "audio/webm;codecs=opus",
+   "blobBytes": 64125,
+   "decoded": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "seconds": 3.96
+   },
+   "sttStatus": 200,
+   "sttAnswer": {
+    "ok": true,
+    "text": "The birch canoe slid on the smooth planks.",
+    "language": "en",
+    "ms": 12769,
+    "model": "distil-small.en",
+    "durationSeconds": 3.96
+   }
+  }
+ ]
+}

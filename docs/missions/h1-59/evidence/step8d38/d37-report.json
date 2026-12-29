@@ -1,0 +1,829 @@
+{
+  "rows": [
+    {
+      "name": "front-bay-01",
+      "loop_perimeter_mm": 595.384,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 3227.49,
+      "expected_mm3": 3572.301,
+      "ratio": 0.9035,
+      "bbox_mm": [
+        -92.478,
+        -101.765,
+        262.402,
+        3.413,
+        -81.076,
+        471.532
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-02",
+      "loop_perimeter_mm": 426.696,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 2381.143,
+      "expected_mm3": 2560.173,
+      "ratio": 0.9301,
+      "bbox_mm": [
+        105.759,
+        -84.485,
+        240.385,
+        186.316,
+        -48.335,
+        383.868
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-05",
+      "loop_perimeter_mm": 399.767,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 2069.97,
+      "expected_mm3": 2398.6,
+      "ratio": 0.863,
+      "bbox_mm": [
+        -170.821,
+        -90.818,
+        154.29,
+        -59.29,
+        -51.281,
+        246.237
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-03",
+      "loop_perimeter_mm": 387.612,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 2108.91,
+      "expected_mm3": 2325.675,
+      "ratio": 0.9068,
+      "bbox_mm": [
+        36.63,
+        -98.168,
+        240.429,
+        119.788,
+        -79.242,
+        363.722
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-06",
+      "loop_perimeter_mm": 349.512,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1739.203,
+      "expected_mm3": 2097.07,
+      "ratio": 0.8293,
+      "bbox_mm": [
+        64.79,
+        -86.689,
+        142.286,
+        145.317,
+        -46.178,
+        230.253
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-04",
+      "loop_perimeter_mm": 322.359,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1788.07,
+      "expected_mm3": 1934.156,
+      "ratio": 0.9245,
+      "bbox_mm": [
+        -21.245,
+        -99.701,
+        212.462,
+        41.926,
+        -91.236,
+        321.617
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-2",
+      "loop_perimeter_mm": 261.801,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1458.431,
+      "expected_mm3": 1570.803,
+      "ratio": 0.9285,
+      "bbox_mm": [
+        -70.424,
+        88.883,
+        226.478,
+        8.11,
+        98.825,
+        288.567
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-07",
+      "loop_perimeter_mm": 261.29,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1463.518,
+      "expected_mm3": 1567.737,
+      "ratio": 0.9335,
+      "bbox_mm": [
+        48.717,
+        -100.102,
+        361.248,
+        104.372,
+        -84.329,
+        442.58
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-08",
+      "loop_perimeter_mm": 276.544,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1544.259,
+      "expected_mm3": 1659.261,
+      "ratio": 0.9307,
+      "bbox_mm": [
+        167.106,
+        -53.121,
+        267.324,
+        210.523,
+        -22.827,
+        371.095
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-1",
+      "loop_perimeter_mm": 222.723,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1222.66,
+      "expected_mm3": 1336.339,
+      "ratio": 0.9149,
+      "bbox_mm": [
+        -198.116,
+        22.441,
+        229.281,
+        -146.369,
+        67.649,
+        282.57
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-5",
+      "loop_perimeter_mm": 223.242,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1160.934,
+      "expected_mm3": 1339.45,
+      "ratio": 0.8667,
+      "bbox_mm": [
+        -185.912,
+        3.89,
+        309.364,
+        -144.065,
+        55.721,
+        362.544
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-6",
+      "loop_perimeter_mm": 227.071,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1192.5,
+      "expected_mm3": 1362.425,
+      "ratio": 0.8753,
+      "bbox_mm": [
+        -80.024,
+        84.642,
+        302.457,
+        -9.417,
+        99.4,
+        355.514
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-3",
+      "loop_perimeter_mm": 217.33,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1211.564,
+      "expected_mm3": 1303.981,
+      "ratio": 0.9291,
+      "bbox_mm": [
+        57.383,
+        69.207,
+        228.409,
+        124.261,
+        92.174,
+        275.788
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-10",
+      "loop_perimeter_mm": 209.779,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1158.835,
+      "expected_mm3": 1258.673,
+      "ratio": 0.9207,
+      "bbox_mm": [
+        -39.58,
+        89.924,
+        391.131,
+        20.643,
+        101.098,
+        441.615
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-11",
+      "loop_perimeter_mm": 193.087,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1088.328,
+      "expected_mm3": 1158.521,
+      "ratio": 0.9394,
+      "bbox_mm": [
+        135.751,
+        -57.386,
+        175.413,
+        168.533,
+        -29.932,
+        240.773
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-09",
+      "loop_perimeter_mm": 185.538,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1039.414,
+      "expected_mm3": 1113.225,
+      "ratio": 0.9337,
+      "bbox_mm": [
+        105.548,
+        -85.694,
+        402.121,
+        143.995,
+        -67.953,
+        462.618
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-13",
+      "loop_perimeter_mm": 182.438,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1013.067,
+      "expected_mm3": 1094.626,
+      "ratio": 0.9255,
+      "bbox_mm": [
+        151.672,
+        -69.951,
+        391.966,
+        197.045,
+        -37.842,
+        439.661
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-11",
+      "loop_perimeter_mm": 178.804,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1000.867,
+      "expected_mm3": 1072.826,
+      "ratio": 0.9329,
+      "bbox_mm": [
+        37.276,
+        87.386,
+        387.132,
+        92.66,
+        100.654,
+        427.615
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-7",
+      "loop_perimeter_mm": 177.827,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 1001.774,
+      "expected_mm3": 1066.964,
+      "ratio": 0.9389,
+      "bbox_mm": [
+        66.756,
+        80.639,
+        311.449,
+        124.551,
+        96.68,
+        349.657
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-10",
+      "loop_perimeter_mm": 168.426,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 947.981,
+      "expected_mm3": 1010.554,
+      "ratio": 0.9381,
+      "bbox_mm": [
+        -148.957,
+        -74.646,
+        417.102,
+        -105.03,
+        -46.799,
+        458.623
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-14",
+      "loop_perimeter_mm": 172.17,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 919.502,
+      "expected_mm3": 1033.022,
+      "ratio": 0.8901,
+      "bbox_mm": [
+        114.567,
+        56.884,
+        433.294,
+        159.736,
+        80.726,
+        476.566
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-9",
+      "loop_perimeter_mm": 172.584,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 954.823,
+      "expected_mm3": 1035.505,
+      "ratio": 0.9221,
+      "bbox_mm": [
+        -147.496,
+        52.415,
+        398.045,
+        -97.988,
+        79.363,
+        438.639
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-12",
+      "loop_perimeter_mm": 159.678,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 898.076,
+      "expected_mm3": 958.066,
+      "ratio": 0.9374,
+      "bbox_mm": [
+        140.179,
+        -68.904,
+        457.482,
+        178.491,
+        -42.811,
+        500.506
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-14",
+      "loop_perimeter_mm": 165.904,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 868.742,
+      "expected_mm3": 995.426,
+      "ratio": 0.8727,
+      "bbox_mm": [
+        -162.738,
+        -73.6,
+        523.361,
+        -111.747,
+        -50.289,
+        553.953
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-15",
+      "loop_perimeter_mm": 156.438,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 844.43,
+      "expected_mm3": 938.626,
+      "ratio": 0.8996,
+      "bbox_mm": [
+        -178.495,
+        -59.927,
+        505.204,
+        -127.563,
+        -33.345,
+        538.752
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-04-back",
+      "loop_perimeter_mm": 103.027,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 595.401,
+      "expected_mm3": 618.159,
+      "ratio": 0.9632,
+      "bbox_mm": [
+        76.173,
+        77.157,
+        483.415,
+        110.739,
+        88.939,
+        506.528
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-04-front",
+      "loop_perimeter_mm": 103.025,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 595.396,
+      "expected_mm3": 618.148,
+      "ratio": 0.9632,
+      "bbox_mm": [
+        75.272,
+        -89.097,
+        483.416,
+        109.851,
+        -77.415,
+        506.528
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-02-back",
+      "loop_perimeter_mm": 102.837,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 593.012,
+      "expected_mm3": 617.024,
+      "ratio": 0.9611,
+      "bbox_mm": [
+        -124.342,
+        59.327,
+        472.461,
+        -100.282,
+        73.069,
+        506.62
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-02-front",
+      "loop_perimeter_mm": 102.838,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 593.007,
+      "expected_mm3": 617.027,
+      "ratio": 0.9611,
+      "bbox_mm": [
+        -125.154,
+        -72.72,
+        472.461,
+        -101.121,
+        -58.888,
+        506.621
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-01-back",
+      "loop_perimeter_mm": 101.182,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 584.265,
+      "expected_mm3": 607.091,
+      "ratio": 0.9624,
+      "bbox_mm": [
+        -142.447,
+        47.57,
+        471.453,
+        -121.377,
+        62.792,
+        506.645
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-01-front",
+      "loop_perimeter_mm": 101.182,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 584.258,
+      "expected_mm3": 607.095,
+      "ratio": 0.9624,
+      "bbox_mm": [
+        -143.185,
+        -62.338,
+        471.452,
+        -122.162,
+        -47.015,
+        506.646
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-18",
+      "loop_perimeter_mm": 108.061,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 580.895,
+      "expected_mm3": 648.366,
+      "ratio": 0.8959,
+      "bbox_mm": [
+        -15.055,
+        -86.531,
+        149.235,
+        22.708,
+        -73.458,
+        176.515
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-16",
+      "loop_perimeter_mm": 83.006,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 479.129,
+      "expected_mm3": 498.034,
+      "ratio": 0.962,
+      "bbox_mm": [
+        -101.636,
+        -80.522,
+        457.341,
+        -78.623,
+        -69.406,
+        482.551
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-03-back",
+      "loop_perimeter_mm": 68.437,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 402.445,
+      "expected_mm3": 410.624,
+      "ratio": 0.9801,
+      "bbox_mm": [
+        -101.983,
+        69.8,
+        480.459,
+        -85.85,
+        78.675,
+        506.624
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-03-front",
+      "loop_perimeter_mm": 68.438,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 402.445,
+      "expected_mm3": 410.626,
+      "ratio": 0.9801,
+      "bbox_mm": [
+        -102.844,
+        -78.384,
+        480.459,
+        -86.712,
+        -69.464,
+        506.626
+      ],
+      "watertight": true
+    },
+    {
+      "name": "front-bay-17",
+      "loop_perimeter_mm": 79.369,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 456.852,
+      "expected_mm3": 476.215,
+      "ratio": 0.9593,
+      "bbox_mm": [
+        10.276,
+        -102.015,
+        347.425,
+        25.707,
+        -95.614,
+        379.736
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-8",
+      "loop_perimeter_mm": 69.171,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 404.556,
+      "expected_mm3": 415.024,
+      "ratio": 0.9748,
+      "bbox_mm": [
+        187.999,
+        24.868,
+        313.276,
+        207.336,
+        45.048,
+        331.3
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-12",
+      "loop_perimeter_mm": 65.844,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 391.18,
+      "expected_mm3": 395.063,
+      "ratio": 0.9902,
+      "bbox_mm": [
+        199.229,
+        16.518,
+        387.279,
+        214.195,
+        38.341,
+        403.571
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-05-back",
+      "loop_perimeter_mm": 66.061,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 404.074,
+      "expected_mm3": 396.368,
+      "ratio": 1.0194,
+      "bbox_mm": [
+        110.423,
+        66.286,
+        496.048,
+        139.214,
+        80.208,
+        506.638
+      ],
+      "watertight": true
+    },
+    {
+      "name": "shoulder-05-front",
+      "loop_perimeter_mm": 66.059,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 404.06,
+      "expected_mm3": 396.352,
+      "ratio": 1.0194,
+      "bbox_mm": [
+        109.553,
+        -80.476,
+        496.051,
+        138.366,
+        -66.654,
+        506.638
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-4",
+      "loop_perimeter_mm": 47.523,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 286.183,
+      "expected_mm3": 285.136,
+      "ratio": 1.0037,
+      "bbox_mm": [
+        172.265,
+        16.037,
+        243.315,
+        184.908,
+        32.404,
+        257.132
+      ],
+      "watertight": true
+    },
+    {
+      "name": "opening-13",
+      "loop_perimeter_mm": 38.354,
+      "wall_mm": 1.5,
+      "length_mm": 4.0,
+      "volume_mm3": 228.458,
+      "expected_mm3": 230.124,
+      "ratio": 0.9928,
+      "bbox_mm": [
+        -171.426,
+        11.979,
+        454.279,
+        -161.971,
+        26.485,
+        465.571
+      ],
+      "watertight": true
+    }
+  ],
+  "outline": "left out: outline is the perimeter trim, not a 4 mm through-hole bead; expected about 18,900 mm3 if built",
+  "clearance_pairs_under_1mm": [
+    {
+      "a": "front-bay-02",
+      "b": "front-bay-03",
+      "distance_mm": 0.1146
+    },
+    {
+      "a": "front-bay-02",
+      "b": "front-bay-08",
+      "distance_mm": 0.2174
+    },
+    {
+      "a": "front-bay-03",
+      "b": "front-bay-04",
+      "distance_mm": 0.1161
+    },
+    {
+      "a": "front-bay-03",
+      "b": "front-bay-07",
+      "distance_mm": 0.0666
+    },
+    {
+      "a": "front-bay-06",
+      "b": "front-bay-11",
+      "distance_mm": 0.138
+    },
+    {
+      "a": "front-bay-14",
+      "b": "front-bay-15",
+      "distance_mm": 0.1269
+    },
+    {
+      "a": "front-bay-15",
+      "b": "shoulder-01-front",
+      "distance_mm": 0.3563
+    },
+    {
+      "a": "shoulder-02-back",
+      "b": "shoulder-01-back",
+      "distance_mm": 0.2348
+    },
+    {
+      "a": "shoulder-02-front",
+      "b": "shoulder-01-front",
+      "distance_mm": 0.2298
+    },
+    {
+      "a": "front-bay-16",
+      "b": "shoulder-03-front",
+      "distance_mm": 0.0774
+    }
+  ],
+  "checks": {
+    "bead_count": 42,
+    "beads_watertight": true,
+    "bead_set_watertight": true,
+    "assembly_watertight": true,
+    "body_count": 43,
+    "min_clearance_mm": 0.0666,
+    "clearance_ok": true,
+    "all_volumes_ge_100": true,
+    "all_ratios_080_120": true,
+    "pass": true
+  },
+  "bead_set_volume_mm3": 42290.107,
+  "bead_set_triangles": 121704,
+  "assembly_volume_mm3": 766895.481,
+  "assembly_triangles": 497876
+}

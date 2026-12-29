@@ -1,14 +1,57 @@
 services:
+  # One-time volume ownership fix: Neko's Chromium runs as uid 1000 and keeps
+  # its profile in /home/neko/.config/chromium, so a Freebuff sign-in survives
+  # a Neko restart or redeploy.
+  neko-profile-init:
+    image: alpine:3.20
+    restart: "no"
+    command: ["sh", "-c", "mkdir -p /profile && chown -R 1000:1000 /profile"]
+    volumes:
+      - neko-chromium-profile:/profile
+
   neko:
-    image: ghcr.io/m1k1o/neko/firefox:latest
+    image: ghcr.io/m1k1o/neko/chromium:latest
     restart: unless-stopped
     shm_size: 2gb
+    depends_on:
+      neko-profile-init:
+        condition: service_completed_successfully
     ports:
-      - "${NEKO_HTTP_PORT:-8080}:8080"
+      # HTTP is bound to localhost only: Caddy publishes HTTPS for the browser.
+      - "127.0.0.1:${NEKO_HTTP_PORT:-8080}:8080"
+      # WebRTC media. Both the Neko web client and viewers need this UDP range open.
       - "${NEKO_WEBRTC_PORT_RANGE:-52000-52100}:52000-52100/udp"
+      # DevTools for LÉLU's /api/neko/navigate and /api/neko/inspect (server-side only).
+      - "127.0.0.1:${NEKO_CDP_PORT:-9222}:9222"
+    volumes:
+      # Named volume: Chromium's profile (cookies, sign-in) persists across restarts/redeploys.
+      - neko-chromium-profile:/home/neko/.config/chromium
     environment:
+      NEKO_DESKTOP_SCREEN: "${NEKO_DESKTOP_SCREEN:-1920x1080@30}"
       NEKO_WEBRTC_EPR: "${NEKO_WEBRTC_EPR:-52000-52100}"
       NEKO_WEBRTC_NAT1TO1: "${NEKO_WEBRTC_NAT1TO1:?Set the public IP or hostname reachable by browser clients}"
-      NEKO_DESKTOP_SCREEN: "${NEKO_DESKTOP_SCREEN:-1920x1080@30}"
+      NEKO_SERVER_PROXY: "true"
       NEKO_MEMBER_MULTIUSER_USER_PASSWORD: "${NEKO_USER_PASSWORD:?Set a Neko user password}"
       NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD: "${NEKO_ADMIN_PASSWORD:?Set a Neko admin password}"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - neko
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      NEKO_DOMAIN: "${NEKO_DOMAIN:?Set your Neko HTTPS domain}"
+      ACME_EMAIL: "${NEKO_ACME_EMAIL:?Set the email for Let's Encrypt}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  neko-chromium-profile:
+  caddy-data:
+  caddy-config:

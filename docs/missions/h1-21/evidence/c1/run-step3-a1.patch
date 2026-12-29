@@ -1,0 +1,41 @@
+--- a/src/core/cognition/StudyAgentRouter.ts
++++ b/src/core/cognition/StudyAgentRouter.ts
+@@ -25,8 +25,7 @@
+  * expected one is missing or disabled.
+  * ==========================================================
+  */
+-
+-import AIService from "../AIService";
++import { countTechnicalDebtMarkers } from "../utils/technicalDebt";
+ import AgentStore from "../agents/AgentStore";
+ import ArchitectureMap from "../selfdev/ArchitectureMap";
+ import CapabilityRegistry from "../selfdev/CapabilityRegistry";
+--- a/tests/technicalDebt.test.ts
++++ b/tests/technicalDebt.test.ts
+@@ -0,0 +1,26 @@
++import { test } from "node:test";
++import assert from "node:assert";
++import { countTechnicalDebtMarkers } from "../src/core/utils/technicalDebt";
++
++test("countTechnicalDebtMarkers counts markers correctly", () => {
++  const lines = [
++    "// TODO: fix this",
++    "// FIXME: broken",
++    "// XXX: weird",
++    "// HACK: temporary",
++    "// not implemented",
++    "// placeholder",
++    "// clean line",
++  ];
++  assert.strictEqual(countTechnicalDebtMarkers(lines), 6);
++});
++
++test("countTechnicalDebtMarkers handles empty input", () => {
++  assert.strictEqual(countTechnicalDebtMarkers([]), 0);
++});
++
++test("countTechnicalDebtMarkers is case-insensitive", () => {
++  const lines = ["// todo: lowercase", "// FIXME: uppercase"];
++  assert.strictEqual(countTechnicalDebtMarkers(lines), 2);
++});
++

@@ -85,7 +85,11 @@ function savesOf(storedKey: string): number {
  * avatar assertion into a count of writes to a key nothing uses, which
  * passed while proving nothing.
  */
-const AGENT_OBJECTIVES = "lelu.lelu.agent.objectives.v1";
+// H1.3: AgentObjectives is provider-mediated, so the physical key is the
+// provider's `persistence.` namespace inside KvStore's `lelu.` prefix. The
+// coalescing assertion below is unchanged: six rescored objectives must still
+// cost exactly ONE save.
+const AGENT_OBJECTIVES = "lelu.persistence.lelu.agent.objectives.v1";
 const STUDY_OBJECTIVES = "lelu.lelu.selfstudy.objectives.v1";
 const AVATAR = "lelu.avatar.v1";
 

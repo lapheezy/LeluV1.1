@@ -1,0 +1,34 @@
+{
+  "timings": [
+    {
+      "step": "two candidates in parallel: narrow wings to chest 405 + deepen neckline",
+      "status": "ok",
+      "minutes": 0.201,
+      "seconds": 12.06,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.201
+    },
+    {
+      "step": "candidate pictures: front/back/three-quarter/top + mirror overlay",
+      "status": "ok",
+      "minutes": 0.404,
+      "seconds": 24.23,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 0.605
+    },
+    {
+      "step": "finalize chosen candidate: clean STL, loops/beads, pictures, metrics",
+      "status": "ok",
+      "minutes": 0.495,
+      "seconds": 29.73,
+      "limit_minutes": 5.0,
+      "error": null,
+      "clock_total_minutes_at_end": 1.1
+    }
+  ],
+  "total_minutes": 1.1,
+  "max_step_minutes": 0.495,
+  "slowest_step": "finalize chosen candidate: clean STL, loops/beads, pictures, metrics"
+}

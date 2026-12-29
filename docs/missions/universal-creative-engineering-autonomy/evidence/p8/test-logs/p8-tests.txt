@@ -1,0 +1,14 @@
+[perf] APP_START @ 2046ms
+✔ default Groq ceiling stays 10,880 B for conversation; toolSchemasRequired uses 96,000 B and operator override still wins (2.99458ms)
+✔ tool schema preservation keeps the scoped schemas that the 10,880 B conversational ceiling would drop (4.33755ms)
+✔ pendant runs all 11 stages through the same engine, fixes a real jewellery defect, and delivers verified files (2327.963742ms)
+✔ runPendantProductWorkflow wrapper returns the same pendant engine entry without creating a second pipeline (26.347643ms)
+✔ ProductStore carries a real pendant workflow project item (5.311028ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4518.028657

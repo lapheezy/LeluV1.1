@@ -1,0 +1,68 @@
+{
+ "at": "2026-12-05T21:53:49.637Z",
+ "advisorNote": "Freebuff, as advisor, on H1.21. Recorded intervention #2 — a disagreement with her replanned step 1, not a correction of the mission.\n\nWHAT I DISAGREE WITH\nYour replanned step 1 says: \"modify `durability()` so that the `durable` field is determined solely by the serving provider's durability status (and health), not by `this.lastPersist.ok`\". If you do that, a journal whose last write was REFUSED by a durable provider would report `durable: true` while its newest entry exists only in memory. That is the H1.18 failure in a new shape: a store that claims to hold what it lost.\n\nWHY IT MATTERS, IN THE MISSION'S TERMS\nThe directive you were given says: \"After a write, the answer still depends on what that write actually did: a refused or throwing write must still report durability as false, and `lastWrite` must keep saying so.\" Removing the gate satisfies your test and violates the requirement.\n\nWHAT IS ALREADY TRUE IN THE TREE\nThe change you produced and which was verified in a fresh process is `durable = serving?.durable === true && (this.writeAttempted ? this.lastPersist.ok : true)`. That keeps three different states distinct: no write attempted (provider decides), write attempted and accepted (provider decides), write attempted and refused (false). It satisfies the directive's bullet points at once, and it is what the verified copy and the real tree both contain.\n\nWHAT I AM NOT SAYING\nI am not telling you the step is unnecessary — that is your decision, and if you think the flag is the wrong shape, say so and plan the shape you prefer. But any change that makes `durable` true after a refused write is a regression, and the plan should either keep that state false or explain why not.",
+ "replacedFrom": 2,
+ "files": [
+  "src/core/selfdev/DevelopmentJournal.ts",
+  "src/core/autonomy/ExecutionAuditLog.ts"
+ ],
+ "ok": true,
+ "error": null,
+ "refusals": [],
+ "result": {
+  "approach": "The defect is that `durability()` conflates 'no write attempted' with 'write failed'. The fix requires distinguishing these states. The flag `writeAttempted` has already been added and verified. The remaining work is to update the `durability()` logic to use this flag to determine the `durable` status correctly: if no write has been attempted, durability depends solely on the provider; if a write has been attempted, durability depends on both the provider and the success of that write. Finally, a regression test must be added to verify this behavior in a fresh process.",
+  "hypothesis": "The root cause is that `durability()` currently returns `durable: false` when `lastPersist.ok` is false, regardless of whether a write was actually attempted. This is incorrect because a fresh process with a durable provider should report `durable: true` before any writes. The fix is to gate the `lastPersist.ok` check behind the `writeAttempted` flag. This hypothesis is proven by the regression test, which will fail against the current code (reporting `durable: false` in a fresh process) and pass after the fix (reporting `durable: true` if the provider is durable).",
+  "steps": [
+   {
+    "order": 1,
+    "goal": "Update `durability()` logic to distinguish unattempted writes from failed writes",
+    "objective": "In `src/core/selfdev/DevelopmentJournal.ts`, modify the `durability()` method. Currently, it likely computes `durable` as `providerDurable && this.lastPersist.ok`. Change this to `providerDurable && (this.writeAttempted ? this.lastPersist.ok : true)`. This ensures that if no write has been attempted, the durability is determined solely by the provider's capability. If a write has been attempted, the durability also depends on whether that write succeeded.",
+    "target": "src/core/selfdev/DevelopmentJournal.ts",
+    "verification": "Run `tsc -p tsconfig.app.json --noEmit` to ensure type safety. Manually inspect the code to confirm the logic change.",
+    "done": "The `durability()` method now uses `this.writeAttempted` to decide whether to include `this.lastPersist.ok` in the durability calculation."
+   },
+   {
+    "order": 2,
+    "goal": "Add a regression test for fresh process durability",
+    "objective": "In `tests/development-journal.test.ts`, add a new test case. 1. Call `DevelopmentJournal.reset()` to ensure a fresh state. 2. Create a new instance. 3. Call `durability()`. 4. Assert that `durable` is `true` if the provider is durable (e.g., by mocking or checking the provider ID if it's the durable file store). 5. Assert that `lastWrite.ok` is `false` and `lastWrite.detail` indicates no write was attempted. This test will fail against the current code because `durable` will be `false` due to `lastPersist.ok` being `false`.",
+    "target": "tests/development-journal.test.ts",
+    "verification": "Run `npm test -- tests/development-journal.test.ts` to confirm the new test fails against the current implementation (before the fix in step 1 is applied, or if step 1 was not applied). Since step 1 is applied, this test should pass. To verify it catches the bug, one could temporarily revert step 1 and see it fail.",
+    "done": "A new test exists in `tests/development-journal.test.ts` that verifies `durability().durable` is `true` in a fresh process with a durable provider, and `lastWrite.ok` is `false`."
+   },
+   {
+    "order": 3,
+    "goal": "Verify the fix and regression test",
+    "objective": "Run the full test suite to ensure no regressions. Specifically, run `npm test` to confirm all tests pass, including the new regression test. Also, run `tsc -p tsconfig.app.json --noEmit` and `tsc -p tsconfig.node.json --noEmit` to ensure type safety across the project.",
+    "target": "tests/development-journal.test.ts",
+    "verification": "Exit code 0 from `npm test` and `tsc` commands.",
+    "done": "All tests pass, and the type checker reports no errors."
+   }
+  ],
+  "risks": [
+   "The provider might not be durable in the test environment, causing the test to fail incorrectly. Mitigation: Ensure the test mocks or configures a durable provider.",
+   "The `writeAttempted` flag might not be reset correctly in `reset()`. Mitigation: Verify that `reset()` clears the singleton, which re-initializes `writeAttempted` to `false`."
+  ],
+  "lessonsApplied": [],
+  "reply": {
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "durationMs": 2640,
+   "text": "{\n  \"approach\": \"The defect is that `durability()` conflates 'no write attempted' with 'write failed'. The fix requires distinguishing these states. The flag `writeAttempted` has already been added and verified. The remaining work is to update the `durability()` logic to use this flag to determine the `durable` status correctly: if no write has been attempted, durability depends solely on the provider; if a write has been attempted, durability depends on both the provider and the success of that write. Finally, a regression test must be added to verify this behavior in a fresh process.\",\n  \"hypothesis\": \"The root cause is that `durability()` currently returns `durable: false` when `lastPersist.ok` is false, regardless of whether a write was actually attempted. This is incorrect because a fresh process with a durable provider should report `durable: true` before any writes. The fix is to gate the `lastPersist.ok` check behind the `writeAttempted` flag. This hypothesis is proven by the regression test, which will fail against the current code (reporting `durable: false` in a fresh process) and pass after the fix (reporting `durable: true` if the provider is durable).\",\n  \"steps\": [\n    {\n      \"goal\": \"Update `durability()` logic to distinguish unattempted writes from failed writes\",\n      \"objective\": \"In `src/core/selfdev/DevelopmentJournal.ts`, modify the `durability()` method. Currently, it likely computes `durable` as `providerDurable && this.lastPersist.ok`. Change this to `providerDurable && (this.writeAttempted ? this.lastPersist.ok : true)`. This ensures that if no write has been attempted, the durability is determined solely by the provider's capability. If a write has been attempted, the durability also depends on whether that write succeeded.\",\n      \"target\": \"src/core/selfdev/DevelopmentJournal.ts\",\n      \"verification\": \"Run `tsc -p tsconfig.app.json --noEmit` to ensure type safety. Manually inspect the code to confirm the logic change.\",\n      \"done\": \"The `durability()` method now uses `this.writeAttempted` to decide whether to include `this.lastPersist.ok` in the durability calculation.\"\n    },\n    {\n      \"goal\": \"Add a regression test for fresh process durability\",\n      \"objective\": \"In `tests/development-journal.test.ts`, add a new test case. 1. Call `DevelopmentJournal.reset()` to ensure a fresh state. 2. Create a new instance. 3. Call `durability()`. 4. Assert that `durable` is `true` if the provider is durable (e.g., by mocking or checking the provider ID if it's the durable file store). 5. Assert that `lastWrite.ok` is `false` and `lastWrite.detail` indicates no write was attempted. This test will fail against the current code because `durable` will be `false` due to `lastPersist.ok` being `false`.\",\n      \"target\": \"tests/development-journal.test.ts\",\n      \"verification\": \"Run `npm test -- tests/development-journal.test.ts` to confirm the new test fails against the current implementation (before the fix in step 1 is applied, or if step 1 was not applied). Since step 1 is applied, this test should pass. To verify it catches the bug, one could temporarily revert step 1 and see it fail.\",\n      \"done\": \"A new test exists in `tests/development-journal.test.ts` that verifies `durability().durable` is `true` in a fresh process with a durable provider, and `lastWrite.ok` is `false`.\"\n    },\n    {\n      \"goal\": \"Verify the fix and regression test\",\n      \"objective\": \"Run the full test suite to ensure no regressions. Specifically, run `npm test` to confirm all tests pass, including the new regression test. Also, run `tsc -p tsconfig.app.json --noEmit` and `tsc -p tsconfig.node.json --noEmit` to ensure type safety across the project.\",\n      \"target\": \"tests/development-journal.test.ts\",\n      \"verification\": \"Exit code 0 from `npm test` and `tsc` commands.\",\n      \"done\": \"All tests pass, and the type checker reports no errors.\"\n    }\n  ],\n  \"risks\": [\n    \"The provider might not be durable in the test environment, causing the test to fail incorrectly. Mitigation: Ensure the test mocks or configures a durable provider.\",\n    \"The `writeAttempted` flag might not be reset correctly in `reset()`. Mitigation: Verify that `reset()` clears the singleton, which re-initializes `writeAttempted` to `false`.\"\n  ],\n  \"lessonsApplied\": []\n}"
+  }
+ },
+ "router": [
+  {
+   "at": "2026-12-05T21:53:49.635Z",
+   "backend": "groq",
+   "label": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "ok": true,
+   "durationMs": 2640,
+   "chars": 4325,
+   "finishReason": "stop",
+   "structured": {
+    "valid": true
+   }
+  }
+ ]
+}

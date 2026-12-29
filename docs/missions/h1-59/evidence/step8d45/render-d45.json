@@ -1,0 +1,17 @@
+{
+  "px_per_mm_compare": 2.0,
+  "px_per_mm_body": 4.0,
+  "body_panel_px": [
+    2400,
+    3000
+  ],
+  "outline_mark": "orange, reference and model",
+  "hole_mark": "cyan, traced reference holes with opening numbers",
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d45/pics/step8d45-compare-front.png",
+    "docs/missions/h1-59/evidence/step8d45/pics/step8d45-compare-back.png",
+    "docs/missions/h1-59/evidence/step8d45/pics/step8d45-body-front.png",
+    "docs/missions/h1-59/evidence/step8d45/pics/step8d45-body-back.png",
+    "docs/missions/h1-59/evidence/step8d45/pics/step8d45-body-three-quarter.png"
+  ]
+}

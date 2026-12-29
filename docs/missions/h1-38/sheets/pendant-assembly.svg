@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 1216" width="1780" height="1216" role="img" aria-label="LÉLU EEG Sensor Pendant — assembly sequence">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(232,228,220,0.05)" stroke-width="1"/>
+    </pattern>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#f0b98a"/>
+    </marker>
+  </defs>
+  <rect width="1780" height="1216" fill="#0a0b0d"/>
+  <rect width="1780" height="1216" fill="url(#grid)"/>
+  <text x="34" y="48" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="20" letter-spacing="2.2">LÉLU EEG SENSOR PENDANT — ASSEMBLY SEQUENCE</text>
+  <text x="34" y="72" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.1">22 operations in order, with the sub-assembly each step closes.</text>
+  <line x1="34" y1="88" x2="1746" y2="88" stroke="rgba(232,228,220,0.16)"/>
+  <circle cx="76" cy="154" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="159" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">1</text>
+  <text x="94" y="152" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Inspect the milled frame:</text>
+  <text x="94" y="166" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">bezel width, recess depth,</text>
+  <text x="94" y="184" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-01 · 12 min</text>
+  <text x="94" y="200" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Bezel 1.6 ±0.1 mm at all four poin</text>
+  <text x="94" y="216" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-envelope</text>
+  <circle cx="76" cy="238" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="243" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">2</text>
+  <text x="94" y="236" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Press the four brass thread</text>
+  <text x="94" y="250" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">inserts into the back face</text>
+  <text x="94" y="268" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-01 PN-28 · 8 min</text>
+  <text x="94" y="284" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Insert flush to ±0.05 mm and canno</text>
+  <circle cx="76" cy="322" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="327" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">3</text>
+  <text x="94" y="320" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Braze the eyelet to the</text>
+  <text x="94" y="334" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">frame shoulder and pickle</text>
+  <text x="94" y="352" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-01 PN-22 · 25 min</text>
+  <text x="94" y="368" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Joint is full and bright; a 200 N </text>
+  <circle cx="76" cy="406" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="411" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">4</text>
+  <text x="94" y="404" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Press the gold contact into</text>
+  <text x="94" y="418" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">the sensor pad and bond the</text>
+  <text x="94" y="436" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-24 PN-15 PN-25 … · 20 min</text>
+  <text x="94" y="452" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Pad square to the wall within 0.2 </text>
+  <text x="94" y="468" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-fit-pad</text>
+  <circle cx="76" cy="490" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="495" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">5</text>
+  <text x="94" y="488" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Laser-engrave 'EEG SENSOR'</text>
+  <text x="94" y="502" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">and fill with black epoxy</text>
+  <text x="94" y="520" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-24 · 15 min</text>
+  <text x="94" y="536" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Legend legible at 300 mm under nor</text>
+  <text x="94" y="552" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-mask</text>
+  <circle cx="76" cy="574" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="579" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">6</text>
+  <text x="94" y="572" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Fit the O-ring and the USB-C</text>
+  <text x="94" y="586" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">receptacle into the module,</text>
+  <text x="94" y="604" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-18 PN-32 PN-14 · 25 min</text>
+  <text x="94" y="620" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Receptacle flush and square; O-rin</text>
+  <circle cx="76" cy="658" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="663" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">7</text>
+  <text x="94" y="656" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Fix the module to the frame</text>
+  <text x="94" y="670" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">with the two M1.4 fasteners</text>
+  <text x="94" y="688" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-18 PN-19 PN-01 … · 10 min</text>
+  <text x="94" y="704" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Module cannot be moved by hand; FP</text>
+  <circle cx="76" cy="742" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="76" y="747" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">8</text>
+  <text x="94" y="740" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Populate the PCB: reflow the</text>
+  <text x="94" y="754" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">front end, crystal, charger,</text>
+  <text x="94" y="772" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-05 PN-07 PN-08 … · 10 min</text>
+  <text x="94" y="788" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">No bridge on the AFE pins; guard r</text>
+  <circle cx="636" cy="154" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="159" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">9</text>
+  <text x="654" y="152" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Weld tabs to the pouch, fit</text>
+  <text x="654" y="166" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">the protection board, the</text>
+  <text x="654" y="184" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-11 PN-31 · 18 min</text>
+  <text x="654" y="200" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Pull test 20 N on each tab; no exp</text>
+  <text x="654" y="216" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-battery t-cellretain</text>
+  <circle cx="636" cy="238" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="243" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">10</text>
+  <text x="654" y="236" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Fit the thermal pad and the</text>
+  <text x="654" y="250" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">cell into the cavity, route</text>
+  <text x="654" y="268" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-29 PN-11 PN-01 · 12 min</text>
+  <text x="654" y="284" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Cell sits below the board plane wi</text>
+  <text x="654" y="300" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-fit-cavity</text>
+  <circle cx="636" cy="322" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="327" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">11</text>
+  <text x="654" y="320" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Seat the PCB on its two</text>
+  <text x="654" y="334" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">mounts and connect the LED</text>
+  <text x="654" y="352" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-05 PN-11 PN-04 … · 15 min</text>
+  <text x="654" y="368" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Every connector latched; all five </text>
+  <text x="654" y="384" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-flex</text>
+  <circle cx="636" cy="406" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="411" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">12</text>
+  <text x="654" y="404" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Fit the light guide over the</text>
+  <text x="654" y="418" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">LEDs and check the emblem is</text>
+  <text x="654" y="436" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-03 PN-04 · 12 min</text>
+  <text x="654" y="452" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">No dark segment in the triangle, c</text>
+  <circle cx="636" cy="490" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="495" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">13</text>
+  <text x="654" y="488" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Bond the glass inset into</text>
+  <text x="654" y="502" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">the frame recess</text>
+  <text x="654" y="520" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-02 PN-25 PN-01 · 20 min</text>
+  <text x="654" y="536" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Bond line even, no bubble over the</text>
+  <text x="654" y="552" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-fit-window</text>
+  <circle cx="636" cy="574" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="579" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">14</text>
+  <text x="654" y="572" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Lay the gasket into the land</text>
+  <text x="654" y="586" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">and confirm it does not</text>
+  <text x="654" y="604" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-16 PN-01 · 6 min</text>
+  <text x="654" y="620" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Gasket inside the land everywhere,</text>
+  <circle cx="636" cy="658" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="663" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">15</text>
+  <text x="654" y="656" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Place the back plate and</text>
+  <text x="654" y="670" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">start the four screws by</text>
+  <text x="654" y="688" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-17 PN-27 PN-01 · 8 min</text>
+  <text x="654" y="704" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Back plate seats with no rock; all</text>
+  <text x="654" y="720" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-gasketage</text>
+  <circle cx="636" cy="742" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="636" y="747" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">16</text>
+  <text x="654" y="740" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Torque the four screws in a</text>
+  <text x="654" y="754" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">cross pattern in two passes</text>
+  <text x="654" y="772" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-27 PN-17 PN-16 · 10 min</text>
+  <text x="654" y="788" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">All four at 0.45 N·m; gasket compr</text>
+  <text x="654" y="804" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-torque</text>
+  <circle cx="1196" cy="154" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="1196" y="159" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">17</text>
+  <text x="1214" y="152" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Fit the jumper ring through</text>
+  <text x="1214" y="166" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">the bail and the eyelet, the</text>
+  <text x="1214" y="184" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-20 PN-21 PN-22 · 10 min</text>
+  <text x="1214" y="200" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Ring closes flush, moves freely th</text>
+  <circle cx="1196" cy="238" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="1196" y="243" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">18</text>
+  <text x="1214" y="236" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Cut the chain to 500 mm, fit</text>
+  <text x="1214" y="250" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">the clasp and thread it the</text>
+  <text x="1214" y="268" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-23 PN-20 · 12 min</text>
+  <text x="1214" y="284" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">500 ±10 mm end to end including th</text>
+  <text x="1214" y="300" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-chainpull t-ringseam t-torsion</text>
+  <circle cx="1196" cy="322" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="1196" y="327" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">19</text>
+  <text x="1214" y="320" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Flash firmware, run the</text>
+  <text x="1214" y="334" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">self-test with the shell the</text>
+  <text x="1214" y="352" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-05 PN-06 PN-26 · 15 min</text>
+  <text x="1214" y="368" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Self-test passes: both channels li</text>
+  <text x="1214" y="384" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-emblem t-ble t-charge t-gauge …</text>
+  <circle cx="1196" cy="406" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="1196" y="411" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">20</text>
+  <text x="1214" y="404" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Leak test the sealed unit</text>
+  <text x="1214" y="436" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-01 PN-17 PN-16 · 40 min</text>
+  <text x="1214" y="452" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">No dye inside at the gasket land o</text>
+  <text x="1214" y="468" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-leak t-insulation</text>
+  <circle cx="1196" cy="490" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="1196" y="495" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">21</text>
+  <text x="1214" y="488" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Measure electrode impedance</text>
+  <text x="1214" y="502" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">on a saline phantom and it</text>
+  <text x="1214" y="520" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-15 PN-24 · 25 min</text>
+  <text x="1214" y="536" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Contact impedance below 50 kΩ at 1</text>
+  <text x="1214" y="552" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-sample t-impedance t-skincontact</text>
+  <circle cx="1196" cy="574" r="13" fill="none" stroke="#f0b98a" stroke-width="1.3"/>
+  <text x="1196" y="579" text-anchor="middle" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">22</text>
+  <text x="1214" y="572" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">Final inspection, serial</text>
+  <text x="1214" y="586" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11.5">laser mark and pack</text>
+  <text x="1214" y="604" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-01 PN-17 PN-33 · 12 min</text>
+  <text x="1214" y="620" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="9.5">Worn mass 46.59 ±1.5 g, no burr, s</text>
+  <text x="1214" y="636" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="9.5">TEST t-drop t-wear t-nickel t-mass …</text>
+  <text x="60" y="1162" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="12">22 STEPS — 340 min — 14 carry a test id from section 9 — every step carries its operator check</text>
+  <text x="60" y="832" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.1">CALLOUTS — 34 ROWS, EACH DRAWN ON THIS SHEET</text>
+  <text x="60" y="852" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-01</text>
+  <text x="106" y="852" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Frame, teardrop</text>
+  <text x="60" y="874" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-02</text>
+  <text x="106" y="874" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Inset glass</text>
+  <text x="60" y="896" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-03</text>
+  <text x="106" y="896" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Light guide</text>
+  <text x="60" y="918" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-04</text>
+  <text x="106" y="918" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">LED array</text>
+  <text x="60" y="940" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-05</text>
+  <text x="106" y="940" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Main PCB</text>
+  <text x="60" y="962" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-06</text>
+  <text x="106" y="962" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Radio module</text>
+  <text x="60" y="984" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-07</text>
+  <text x="106" y="984" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Biopotential front end</text>
+  <text x="60" y="1006" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-08</text>
+  <text x="106" y="1006" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Reference crystal</text>
+  <text x="60" y="1028" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-09</text>
+  <text x="106" y="1028" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Passive set</text>
+  <text x="60" y="1050" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-10</text>
+  <text x="106" y="1050" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Low-noise regulator</text>
+  <text x="60" y="1072" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-11</text>
+  <text x="106" y="1072" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Pouch cell</text>
+  <text x="60" y="1094" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-12</text>
+  <text x="106" y="1094" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Fuel gauge</text>
+  <text x="613.3333333333334" y="852" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-13</text>
+  <text x="659.3333333333334" y="852" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Charger</text>
+  <text x="613.3333333333334" y="874" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-14</text>
+  <text x="659.3333333333334" y="874" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">USB-C receptacle</text>
+  <text x="613.3333333333334" y="896" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-15</text>
+  <text x="659.3333333333334" y="896" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Skin contact pads</text>
+  <text x="613.3333333333334" y="918" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-16</text>
+  <text x="659.3333333333334" y="918" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Gasket</text>
+  <text x="613.3333333333334" y="940" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-17</text>
+  <text x="659.3333333333334" y="940" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Back plate</text>
+  <text x="613.3333333333334" y="962" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-18</text>
+  <text x="659.3333333333334" y="962" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Micro-controller module</text>
+  <text x="613.3333333333334" y="984" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-19</text>
+  <text x="659.3333333333334" y="984" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Module fasteners</text>
+  <text x="613.3333333333334" y="1006" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-20</text>
+  <text x="659.3333333333334" y="1006" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Bail</text>
+  <text x="613.3333333333334" y="1028" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-21</text>
+  <text x="659.3333333333334" y="1028" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Jumper ring</text>
+  <text x="613.3333333333334" y="1050" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-22</text>
+  <text x="659.3333333333334" y="1050" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Eyelet</text>
+  <text x="613.3333333333334" y="1072" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-23</text>
+  <text x="659.3333333333334" y="1072" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Chain</text>
+  <text x="613.3333333333334" y="1094" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-24</text>
+  <text x="659.3333333333334" y="1094" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Sensor tab</text>
+  <text x="1166.6666666666667" y="852" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-25</text>
+  <text x="1212.6666666666667" y="852" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Structural adhesive</text>
+  <text x="1166.6666666666667" y="874" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-26</text>
+  <text x="1212.6666666666667" y="874" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Conformal coating</text>
+  <text x="1166.6666666666667" y="896" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-27</text>
+  <text x="1212.6666666666667" y="896" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Frame screws</text>
+  <text x="1166.6666666666667" y="918" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-28</text>
+  <text x="1212.6666666666667" y="918" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Thread inserts</text>
+  <text x="1166.6666666666667" y="940" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-29</text>
+  <text x="1212.6666666666667" y="940" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Thermal and cushion pad</text>
+  <text x="1166.6666666666667" y="962" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-30</text>
+  <text x="1212.6666666666667" y="962" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Chip antenna</text>
+  <text x="1166.6666666666667" y="984" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-31</text>
+  <text x="1212.6666666666667" y="984" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Battery protection board</text>
+  <text x="1166.6666666666667" y="1006" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-32</text>
+  <text x="1212.6666666666667" y="1006" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Port O-ring</text>
+  <text x="1166.6666666666667" y="1028" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-34</text>
+  <text x="1212.6666666666667" y="1028" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Module button</text>
+  <text x="1166.6666666666667" y="1050" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">PN-33</text>
+  <text x="1212.6666666666667" y="1050" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="10.5">Packaging set</text>
+  <text x="34" y="1194" fill="rgba(232,228,220,0.45)" font-family="ui-monospace, monospace" font-size="10">GENERATED FROM THE PACKAGE DATA — dimensions are proposals, not measurements of the reference.</text>
+</svg>

@@ -1,0 +1,902 @@
+{
+  "step": "D67",
+  "title": "One-piece moulded vest from accepted D65 assembly",
+  "source": {
+    "shell": "docs/missions/h1-59/evidence/step8d65/vest-body-d65.stl",
+    "shell_sha256": "356013d882fbe33a964c2441694d078a3374a1a36dcbd131795594941c8e9c55",
+    "beads": "docs/missions/h1-59/evidence/step8d65/beads-d65.stl",
+    "beads_sha256": "dd61e1bce20c9f23dc4928a2885c9f8b157d6b1a5538e1c8f963d489e7aed5ff",
+    "assembly": "docs/missions/h1-59/evidence/step8d65/vest-assembly-d65.stl",
+    "assembly_sha256": "11b683d0000a79f09f61d1a97aa21196f8e9f98e3495fb6bbd6fd4d7304e85e2",
+    "loops": "docs/missions/h1-59/evidence/step8d65/loops-d65.json",
+    "body_d64_sha256": "c02c4db154592d2017bdff26fe19f8ef76007f635f7c36f272797ce2538e694c"
+  },
+  "method": {
+    "direct_saved_stl_union": {
+      "method": "manifold3d sm + bm from saved D65 STLs (one union)",
+      "components": 1,
+      "genus": 32,
+      "triangles": 909034,
+      "volume_mm3": 434950.676,
+      "zero_area_lt_1e-9": 10010,
+      "diagnosis": "genus 32 not 30 and 10010 near-zero faces (area < 1e-9 mm2) in the saved-STL union: D65 bead STL rounding makes bead inner walls non-transversal with shell hole walls; B07 bead overlap ring splits into 2 blobs (96.19 + 126.65 mm3) because its oblique axis leaves the buried base partly outside the gel."
+    },
+    "chosen": "exact float64 bead rebuild from accepted D65 loop polygons (D61 make_bead) + one manifold3d boolean union of shell + all 30 tubes together; B07 buried base 1.70 mm (was 1.0) to close split overlap; simplify 0.015 mm; manifold-preserving short-edge collapse < 0.0005 mm for STL precision",
+    "simplify_tol_mm": 0.015,
+    "short_edge_mm": 0.0005,
+    "b07_base_bury_mm": 1.7,
+    "nominal_base_bury_mm": 1.0,
+    "external_shape_unchanged": "D65 shell and bead loop/top/outer geometry used; final single solid simplified 0.015 mm and short-edge collapsed for STL precision with measured shape drift <= 0.003 mm; bead top rings at +3.0 mm and outer offset 1.5 mm unchanged; only B07 hidden base is deeper inside gel/hole thickness (1.70 mm)"
+  },
+  "union_before_cleanup": {
+    "components": 1,
+    "genus": 30,
+    "triangles": 881124,
+    "volume_mm3": 435025.705,
+    "intersection_components": 30,
+    "intersection_genus": 1,
+    "intersection_volume_mm3": 8438.399
+  },
+  "simplify_genus": 30,
+  "simplify_components": 1,
+  "collapse_iterations": [
+    {
+      "iteration": 0,
+      "candidates": 168,
+      "collapsed": 168,
+      "failed": 0,
+      "faces_after": 223388
+    },
+    {
+      "iteration": 1,
+      "candidates": 4,
+      "collapsed": 4,
+      "failed": 0,
+      "faces_after": 223398
+    }
+  ],
+  "stl": {
+    "path": "docs/missions/h1-59/evidence/step8d67/vest-moulded-d67.stl",
+    "bytes": 11169984,
+    "sha256": "bd237500e11c54b454116d7787670c9040ff996c06604bacd0d4e8facdc72c49",
+    "triangles": 223398,
+    "vertices": 111641,
+    "raw": {
+      "path": "docs/missions/h1-59/evidence/step8d67/vest-moulded-d67.stl",
+      "raw_load_process": false,
+      "weld_precision_decimals": 4,
+      "raw_faces": 223398,
+      "welded_vertices": 111641,
+      "raw_zero_area_triangles": 0,
+      "raw_edges_more_than_2_faces": 0,
+      "raw_boundary_edges": 0,
+      "raw_repeated_vertex_triangles": 0
+    },
+    "health": {
+      "name": "D67 moulded vest",
+      "vertices": 111641,
+      "faces": 223398,
+      "watertight": true,
+      "winding_consistent": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0,
+      "area_mm2": 666100.6095,
+      "volume_mm3": 435017.3606
+    },
+    "component_count": 1,
+    "components_with_faces": [
+      223398
+    ],
+    "euler_characteristic": -58,
+    "genus_euler": 30.0,
+    "genus_manifold3d": 30,
+    "manifold_status": "No error",
+    "bounds_min": [
+      -233.9994,
+      -115.6274,
+      0.4993
+    ],
+    "bounds_max": [
+      234.001,
+      115.1258,
+      571.0495
+    ],
+    "width_mm": 468.0004,
+    "depth_mm": 230.7532,
+    "height_mm": 570.5502
+  },
+  "volume": {
+    "shell_mm3": 406271.322,
+    "beads_mm3": 36985.951,
+    "shell_plus_beads_mm3": 443257.272,
+    "d67_union_mm3": 435017.361,
+    "overlap_removed_mm3": 8239.912,
+    "union_over_sum": 0.981411,
+    "note": "union volume is shell + 30 beads minus their buried-base overlap"
+  },
+  "shape_numbers": {
+    "overall_width_mm": {
+      "d65": 468.002,
+      "d67": 468.0003967285156,
+      "tol": 0.05,
+      "drift_mm": 0.001603,
+      "pass": true
+    },
+    "overall_depth_mm": {
+      "d65": 230.753,
+      "d67": 230.753173828125,
+      "tol": 0.05,
+      "drift_mm": 0.000174,
+      "pass": true
+    },
+    "overall_height_mm": {
+      "d65": 570.548,
+      "d67": 570.550199508667,
+      "tol": 0.05,
+      "drift_mm": 0.0022,
+      "pass": true
+    },
+    "collar_half_width_front_mm": {
+      "d65": 105.1,
+      "d67": 105.1,
+      "tol": 0.05,
+      "drift_mm": 0.0,
+      "pass": true
+    },
+    "collar_half_width_back_mm": {
+      "d65": 97.29,
+      "d67": 97.29,
+      "tol": 0.05,
+      "drift_mm": 0.0,
+      "pass": true
+    },
+    "shoulder_top_front_left_mm": {
+      "d65": 571.045,
+      "d67": 571.048,
+      "tol": 0.05,
+      "drift_mm": 0.003,
+      "pass": true
+    },
+    "shoulder_top_front_right_mm": {
+      "d65": 571.046,
+      "d67": 571.048,
+      "tol": 0.05,
+      "drift_mm": 0.002,
+      "pass": true
+    },
+    "shoulder_top_back_left_mm": {
+      "d65": 571.029,
+      "d67": 571.029,
+      "tol": 0.05,
+      "drift_mm": 0.0,
+      "pass": true
+    },
+    "shoulder_top_back_right_mm": {
+      "d65": 571.029,
+      "d67": 571.028,
+      "tol": 0.05,
+      "drift_mm": 0.001,
+      "pass": true
+    }
+  },
+  "measured_d67": {
+    "collar_bottom_front_mm": 457.109,
+    "collar_bottom_back_mm": 537.004,
+    "hole_count_total": 30,
+    "hole_count_front": 15,
+    "hole_count_back": 15,
+    "bead_count": 30,
+    "body_count": 1,
+    "loops_max_surface_gap_mm": 0.003539
+  },
+  "chest": {
+    "nominal_chest_width_mm": 405.0,
+    "note": "nominal reference torso chest width (constant from the D65 reference frame); not changed by the union; D67 outer bbox width is 468.000 mm (D65 468.002 mm)"
+  },
+  "mirror": {
+    "bounds_min_x": -233.999,
+    "bounds_max_x": 234.001,
+    "bounds_mirror_diff_mm": 0.0016,
+    "front_slices_max_asym_mm": 0.385,
+    "back_slices_max_asym_mm": 0.013,
+    "front_slices_mean_asym_mm": 0.007,
+    "back_slices_mean_asym_mm": 0.001,
+    "pass": true
+  },
+  "loops": [
+    {
+      "id": "F01",
+      "panel": "front",
+      "vertices": 374,
+      "area_2d_mm2": 11059.652,
+      "max_dist_to_d67_surface_mm": 0.001899,
+      "mean_dist_to_d67_surface_mm": 0.000107
+    },
+    {
+      "id": "F02",
+      "panel": "front",
+      "vertices": 202,
+      "area_2d_mm2": 4999.284,
+      "max_dist_to_d67_surface_mm": 0.002278,
+      "mean_dist_to_d67_surface_mm": 0.000118
+    },
+    {
+      "id": "F03",
+      "panel": "front",
+      "vertices": 198,
+      "area_2d_mm2": 4562.026,
+      "max_dist_to_d67_surface_mm": 0.002588,
+      "mean_dist_to_d67_surface_mm": 0.0001
+    },
+    {
+      "id": "F04",
+      "panel": "front",
+      "vertices": 130,
+      "area_2d_mm2": 2843.247,
+      "max_dist_to_d67_surface_mm": 0.003539,
+      "mean_dist_to_d67_surface_mm": 0.000106
+    },
+    {
+      "id": "F05",
+      "panel": "front",
+      "vertices": 141,
+      "area_2d_mm2": 2331.426,
+      "max_dist_to_d67_surface_mm": 0.001656,
+      "mean_dist_to_d67_surface_mm": 6.4e-05
+    },
+    {
+      "id": "F06",
+      "panel": "front",
+      "vertices": 134,
+      "area_2d_mm2": 2247.257,
+      "max_dist_to_d67_surface_mm": 0.002444,
+      "mean_dist_to_d67_surface_mm": 5.3e-05
+    },
+    {
+      "id": "F07",
+      "panel": "front",
+      "vertices": 171,
+      "area_2d_mm2": 1911.526,
+      "max_dist_to_d67_surface_mm": 0.002597,
+      "mean_dist_to_d67_surface_mm": 8.9e-05
+    },
+    {
+      "id": "F08",
+      "panel": "front",
+      "vertices": 113,
+      "area_2d_mm2": 1134.135,
+      "max_dist_to_d67_surface_mm": 0.002593,
+      "mean_dist_to_d67_surface_mm": 0.000219
+    },
+    {
+      "id": "F09",
+      "panel": "front",
+      "vertices": 74,
+      "area_2d_mm2": 1003.723,
+      "max_dist_to_d67_surface_mm": 0.001604,
+      "mean_dist_to_d67_surface_mm": 4.6e-05
+    },
+    {
+      "id": "F10",
+      "panel": "front",
+      "vertices": 79,
+      "area_2d_mm2": 769.36,
+      "max_dist_to_d67_surface_mm": 0.001039,
+      "mean_dist_to_d67_surface_mm": 9.4e-05
+    },
+    {
+      "id": "F11",
+      "panel": "front",
+      "vertices": 48,
+      "area_2d_mm2": 610.439,
+      "max_dist_to_d67_surface_mm": 0.00156,
+      "mean_dist_to_d67_surface_mm": 0.000166
+    },
+    {
+      "id": "F12",
+      "panel": "front",
+      "vertices": 66,
+      "area_2d_mm2": 559.446,
+      "max_dist_to_d67_surface_mm": 0.002609,
+      "mean_dist_to_d67_surface_mm": 9.3e-05
+    },
+    {
+      "id": "F13",
+      "panel": "front",
+      "vertices": 75,
+      "area_2d_mm2": 492.255,
+      "max_dist_to_d67_surface_mm": 0.002491,
+      "mean_dist_to_d67_surface_mm": 0.000121
+    },
+    {
+      "id": "F14",
+      "panel": "front",
+      "vertices": 61,
+      "area_2d_mm2": 440.028,
+      "max_dist_to_d67_surface_mm": 0.001098,
+      "mean_dist_to_d67_surface_mm": 0.000155
+    },
+    {
+      "id": "F15",
+      "panel": "front",
+      "vertices": 43,
+      "area_2d_mm2": 189.935,
+      "max_dist_to_d67_surface_mm": 0.000494,
+      "mean_dist_to_d67_surface_mm": 5.9e-05
+    },
+    {
+      "id": "B01",
+      "panel": "back",
+      "vertices": 255,
+      "area_2d_mm2": 5333.572,
+      "max_dist_to_d67_surface_mm": 0.001984,
+      "mean_dist_to_d67_surface_mm": 8.8e-05
+    },
+    {
+      "id": "B02",
+      "panel": "back",
+      "vertices": 220,
+      "area_2d_mm2": 4978.286,
+      "max_dist_to_d67_surface_mm": 0.001253,
+      "mean_dist_to_d67_surface_mm": 5e-05
+    },
+    {
+      "id": "B03",
+      "panel": "back",
+      "vertices": 191,
+      "area_2d_mm2": 4243.355,
+      "max_dist_to_d67_surface_mm": 0.002433,
+      "mean_dist_to_d67_surface_mm": 9.3e-05
+    },
+    {
+      "id": "B04",
+      "panel": "back",
+      "vertices": 156,
+      "area_2d_mm2": 2974.242,
+      "max_dist_to_d67_surface_mm": 0.002094,
+      "mean_dist_to_d67_surface_mm": 0.000112
+    },
+    {
+      "id": "B05",
+      "panel": "back",
+      "vertices": 145,
+      "area_2d_mm2": 2877.023,
+      "max_dist_to_d67_surface_mm": 0.003475,
+      "mean_dist_to_d67_surface_mm": 0.00026
+    },
+    {
+      "id": "B06",
+      "panel": "back",
+      "vertices": 126,
+      "area_2d_mm2": 2762.608,
+      "max_dist_to_d67_surface_mm": 0.002349,
+      "mean_dist_to_d67_surface_mm": 7.2e-05
+    },
+    {
+      "id": "B07",
+      "panel": "back",
+      "vertices": 80,
+      "area_2d_mm2": 2090.89,
+      "max_dist_to_d67_surface_mm": 0.000625,
+      "mean_dist_to_d67_surface_mm": 5e-05
+    },
+    {
+      "id": "B08",
+      "panel": "back",
+      "vertices": 141,
+      "area_2d_mm2": 1978.481,
+      "max_dist_to_d67_surface_mm": 0.00179,
+      "mean_dist_to_d67_surface_mm": 8.4e-05
+    },
+    {
+      "id": "B09",
+      "panel": "back",
+      "vertices": 120,
+      "area_2d_mm2": 1956.093,
+      "max_dist_to_d67_surface_mm": 0.001621,
+      "mean_dist_to_d67_surface_mm": 7.5e-05
+    },
+    {
+      "id": "B10",
+      "panel": "back",
+      "vertices": 93,
+      "area_2d_mm2": 1400.909,
+      "max_dist_to_d67_surface_mm": 0.000955,
+      "mean_dist_to_d67_surface_mm": 7.2e-05
+    },
+    {
+      "id": "B11",
+      "panel": "back",
+      "vertices": 86,
+      "area_2d_mm2": 802.398,
+      "max_dist_to_d67_surface_mm": 0.000941,
+      "mean_dist_to_d67_surface_mm": 8.9e-05
+    },
+    {
+      "id": "B12",
+      "panel": "back",
+      "vertices": 78,
+      "area_2d_mm2": 774.095,
+      "max_dist_to_d67_surface_mm": 0.000578,
+      "mean_dist_to_d67_surface_mm": 5.9e-05
+    },
+    {
+      "id": "B13",
+      "panel": "back",
+      "vertices": 72,
+      "area_2d_mm2": 645.424,
+      "max_dist_to_d67_surface_mm": 0.002788,
+      "mean_dist_to_d67_surface_mm": 0.000123
+    },
+    {
+      "id": "B14",
+      "panel": "back",
+      "vertices": 51,
+      "area_2d_mm2": 397.653,
+      "max_dist_to_d67_surface_mm": 0.000861,
+      "mean_dist_to_d67_surface_mm": 8.5e-05
+    },
+    {
+      "id": "B15",
+      "panel": "back",
+      "vertices": 44,
+      "area_2d_mm2": 248.431,
+      "max_dist_to_d67_surface_mm": 0.001565,
+      "mean_dist_to_d67_surface_mm": 0.000236
+    }
+  ],
+  "loops_json": "docs/missions/h1-59/evidence/step8d67/loops-d67.json",
+  "beads": [
+    {
+      "id": "F01",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 374,
+      "vertices": 1496,
+      "faces": 2992,
+      "watertight": true,
+      "volume_mm3": 3560.734,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F02",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 202,
+      "vertices": 808,
+      "faces": 1616,
+      "watertight": true,
+      "volume_mm3": 2044.432,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F03",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 198,
+      "vertices": 792,
+      "faces": 1584,
+      "watertight": true,
+      "volume_mm3": 1790.601,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F04",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 130,
+      "vertices": 520,
+      "faces": 1040,
+      "watertight": true,
+      "volume_mm3": 1334.82,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F05",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 141,
+      "vertices": 564,
+      "faces": 1128,
+      "watertight": true,
+      "volume_mm3": 1231.092,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F06",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 134,
+      "vertices": 536,
+      "faces": 1072,
+      "watertight": true,
+      "volume_mm3": 1260.812,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F07",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 171,
+      "vertices": 684,
+      "faces": 1368,
+      "watertight": true,
+      "volume_mm3": 1719.721,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F08",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 113,
+      "vertices": 452,
+      "faces": 904,
+      "watertight": true,
+      "volume_mm3": 1303.188,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F09",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 74,
+      "vertices": 296,
+      "faces": 592,
+      "watertight": true,
+      "volume_mm3": 825.38,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F10",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 79,
+      "vertices": 316,
+      "faces": 632,
+      "watertight": true,
+      "volume_mm3": 780.525,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F11",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 48,
+      "vertices": 192,
+      "faces": 384,
+      "watertight": true,
+      "volume_mm3": 860.296,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F12",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 66,
+      "vertices": 264,
+      "faces": 528,
+      "watertight": true,
+      "volume_mm3": 603.274,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F13",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 75,
+      "vertices": 300,
+      "faces": 600,
+      "watertight": true,
+      "volume_mm3": 791.028,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F14",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 61,
+      "vertices": 244,
+      "faces": 488,
+      "watertight": true,
+      "volume_mm3": 543.186,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "F15",
+      "panel": "front",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 43,
+      "vertices": 172,
+      "faces": 344,
+      "watertight": true,
+      "volume_mm3": 339.094,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B01",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 255,
+      "vertices": 1020,
+      "faces": 2040,
+      "watertight": true,
+      "volume_mm3": 2028.623,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B02",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 220,
+      "vertices": 880,
+      "faces": 1760,
+      "watertight": true,
+      "volume_mm3": 1837.735,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B03",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 191,
+      "vertices": 764,
+      "faces": 1528,
+      "watertight": true,
+      "volume_mm3": 1799.611,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B04",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 156,
+      "vertices": 624,
+      "faces": 1248,
+      "watertight": true,
+      "volume_mm3": 1473.265,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B05",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 145,
+      "vertices": 580,
+      "faces": 1160,
+      "watertight": true,
+      "volume_mm3": 1401.915,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B06",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 126,
+      "vertices": 504,
+      "faces": 1008,
+      "watertight": true,
+      "volume_mm3": 1533.199,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B07",
+      "panel": "back",
+      "bury_mm": 1.7,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.7,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 80,
+      "vertices": 320,
+      "faces": 640,
+      "watertight": true,
+      "volume_mm3": 1388.734,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B08",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 141,
+      "vertices": 564,
+      "faces": 1128,
+      "watertight": true,
+      "volume_mm3": 1418.483,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B09",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 120,
+      "vertices": 480,
+      "faces": 960,
+      "watertight": true,
+      "volume_mm3": 1146.622,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B10",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 93,
+      "vertices": 372,
+      "faces": 744,
+      "watertight": true,
+      "volume_mm3": 1093.871,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B11",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 86,
+      "vertices": 344,
+      "faces": 688,
+      "watertight": true,
+      "volume_mm3": 755.876,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B12",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 78,
+      "vertices": 312,
+      "faces": 624,
+      "watertight": true,
+      "volume_mm3": 696.369,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B13",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 72,
+      "vertices": 288,
+      "faces": 576,
+      "watertight": true,
+      "volume_mm3": 706.051,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B14",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 51,
+      "vertices": 204,
+      "faces": 408,
+      "watertight": true,
+      "volume_mm3": 522.32,
+      "external_top_unchanged": true
+    },
+    {
+      "id": "B15",
+      "panel": "back",
+      "bury_mm": 1.0,
+      "top_above_surface_mm": 3.0,
+      "tube_length_mm": 4.0,
+      "wall_mm": 1.5,
+      "inner_loop_vertices": 44,
+      "vertices": 176,
+      "faces": 352,
+      "watertight": true,
+      "volume_mm3": 401.924,
+      "external_top_unchanged": true
+    }
+  ],
+  "bead_summary": {
+    "count": 30,
+    "wall_mm_all": 1.5,
+    "top_above_surface_mm_all": 3.0,
+    "base_bury_nominal_mm": 1.0,
+    "base_bury_b07_mm": 1.7,
+    "nominal_tube_length_mm": 4.0,
+    "b07_repair": "B07 bead axis is oblique to local gel; buried base extended from 1.0 to 1.70 mm along bead axis so its overlap with the gel is one closed ring (union genus 30). Exposed height stays 3.0 mm; top and outer wall unchanged."
+  },
+  "checks": {
+    "raw_zero_area_triangles_0": true,
+    "raw_edges_more_than_2_faces_0": true,
+    "raw_boundary_edges_0": true,
+    "boundary_edges_0": true,
+    "nonmanifold_edges_0": true,
+    "zero_area_triangles_0": true,
+    "component_count_1": true,
+    "watertight_true": true,
+    "winding_consistent_true": true,
+    "genus_30": true,
+    "hole_loops_30_15_front_15_back": true,
+    "hole_loops_on_d67_surface_le_0p05mm": true,
+    "volume_close_to_shell_plus_beads": true,
+    "shape_numbers_within_0p05mm": true,
+    "mirror_symmetry": true,
+    "bead_wall_1p5_all": true,
+    "bead_exposed_height_3mm_all": true,
+    "single_boolean_union_shell_plus_30_tubes": true
+  },
+  "pass": true
+}

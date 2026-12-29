@@ -1,0 +1,63 @@
+$ /workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng projects list
+{
+  "ok": true,
+  "projects": [
+    {
+      "id": "eeg-sensor-pendant",
+      "name": "EEG Sensor Pendant"
+    },
+    {
+      "id": "h1-58-vest",
+      "name": "H1.58 Slime Vest"
+    },
+    {
+      "id": "smoke",
+      "name": "smoke"
+    }
+  ]
+}
+
+$ /workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng project show --project eeg-sensor-pendant
+{
+  "ok": true,
+  "project": {
+    "id": "eeg-sensor-pendant",
+    "name": "EEG Sensor Pendant",
+    "mission": "H1.58",
+    "discipline": "product",
+    "units": "mm",
+    "created_utc": "2026-12-15T18:52:53+00:00",
+    "references": [
+      {
+        "path": "references/lelu-pendant-front.png",
+        "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+        "sha256": "32834cc78881dde2848c8aeed13e76285f1f9a155907e5e9388a9760abe7f702"
+      }
+    ],
+    "constraint_files": [
+      "constraints/reference-reading.json",
+      "constraints/spec.json"
+    ],
+    "constraints": [
+      {
+        "path": "constraints/reference-reading.json",
+        "source": "docs/missions/h1-37/evidence/reference-reading-eeg-pendant.json",
+        "sha256": "514f735f019d2ab8ce581eba58d25584432da802b393d5a1339568eeb3011965"
+      },
+      {
+        "path": "constraints/spec.json",
+        "source": "docs/missions/h1-36/evidence/eeg-pendant/spec.json",
+        "sha256": "a15310932bb48c510f2e73881ec8ba0bef0ab98305d2eb639d57cd3f619e5ae2"
+      }
+    ],
+    "model": {
+      "path": "models/pendant.glb",
+      "source": "docs/missions/h1-58/models/pendant.glb",
+      "sha256": "c6dc8a7de49ce4e2f0ed26e5948de231ec2b971f02fe77257ea282f2bb5c31ca",
+      "note": "pendant.glb from the H1.58 model set"
+    },
+    "drawings": [],
+    "measurements": []
+  },
+  "root": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/projects/eeg-sensor-pendant"
+}

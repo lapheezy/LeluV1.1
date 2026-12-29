@@ -1,0 +1,805 @@
+{
+  "job": "D74 small local box cuts on D71",
+  "base": "docs/missions/h1-59/evidence/step8d71/vest-moulded-d71.stl",
+  "before": {
+    "front": {
+      "outline_error_max_mm": 58.5,
+      "outline_error_mean_mm": 18.62,
+      "d69_aspect": 0.71,
+      "ref_aspect": 0.709,
+      "width_mm": 405.0,
+      "height_mm": 570.5,
+      "neck_depth_mm": 54.0
+    },
+    "back": {
+      "outline_error_max_mm": 220.5,
+      "outline_error_mean_mm": 26.41,
+      "d69_aspect": 0.71,
+      "ref_aspect": 0.664,
+      "width_mm": 405.0,
+      "height_mm": 570.5,
+      "neck_depth_mm": 54.0
+    }
+  },
+  "cuts": [
+    {
+      "cut": 1,
+      "side": "front",
+      "area_px": 3461,
+      "boxes": [
+        [
+          138.9998016357422,
+          178.9998016357422,
+          180.54949951171875,
+          232.04949951171875
+        ],
+        [
+          -178.9998016357422,
+          -138.9998016357422,
+          180.54949951171875,
+          232.04949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 29,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 318.75,
+        "loop_gap_mm": 12.5091,
+        "reasons": [
+          "genus 29",
+          "top view changed 318.8 mm2",
+          "loop gap 12.509 mm"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 17.38,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.2,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 43.58,
+      "kept": false,
+      "reason": "genus 29; top view changed 318.8 mm2; loop gap 12.509 mm"
+    },
+    {
+      "cut": 2,
+      "side": "front",
+      "area_px": 2631,
+      "boxes": [
+        [
+          -179.0001983642578,
+          -144.0001983642578,
+          181.54949951171875,
+          236.04949951171875
+        ],
+        [
+          144.0001983642578,
+          179.0001983642578,
+          181.54949951171875,
+          236.04949951171875
+        ]
+      ],
+      "check": {
+        "components": 3,
+        "genus": 27,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 317.38,
+        "loop_gap_mm": 9.7498,
+        "reasons": [
+          "components 3",
+          "genus 27",
+          "top view changed 317.4 mm2",
+          "loop gap 9.750 mm"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 17.23,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 25.71,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 42.94,
+      "kept": false,
+      "reason": "components 3; genus 27; top view changed 317.4 mm2; loop gap 9.750 mm"
+    },
+    {
+      "cut": 3,
+      "side": "front",
+      "area_px": 825,
+      "boxes": [
+        [
+          -203.5001983642578,
+          -174.0001983642578,
+          356.04949951171875,
+          423.54949951171875
+        ],
+        [
+          174.0001983642578,
+          203.5001983642578,
+          356.04949951171875,
+          423.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 28,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 530.62,
+        "loop_gap_mm": 14.5995,
+        "reasons": [
+          "genus 28",
+          "top view changed 530.6 mm2",
+          "loop gap 14.599 mm"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 19.04,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 25.14,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 44.18,
+      "kept": false,
+      "reason": "genus 28; top view changed 530.6 mm2; loop gap 14.599 mm"
+    },
+    {
+      "cut": 4,
+      "side": "front",
+      "area_px": 761,
+      "boxes": [
+        [
+          176.4998016357422,
+          203.9998016357422,
+          358.04949951171875,
+          420.54949951171875
+        ],
+        [
+          -203.9998016357422,
+          -176.4998016357422,
+          358.04949951171875,
+          420.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 28,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 489.19,
+        "loop_gap_mm": 12.032,
+        "reasons": [
+          "genus 28",
+          "top view changed 489.2 mm2",
+          "loop gap 12.032 mm"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.66,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 25.08,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 43.74,
+      "kept": false,
+      "reason": "genus 28; top view changed 489.2 mm2; loop gap 12.032 mm"
+    },
+    {
+      "cut": 5,
+      "side": "front",
+      "area_px": 510,
+      "boxes": [
+        [
+          56.49980163574219,
+          70.99980163574219,
+          143.54949951171875,
+          168.04949951171875
+        ],
+        [
+          -70.99980163574219,
+          -56.49980163574219,
+          143.54949951171875,
+          168.04949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 32,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 204.69,
+        "loop_gap_mm": 1.642,
+        "reasons": [
+          "genus 32",
+          "top view changed 204.7 mm2",
+          "loop gap 1.642 mm"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.62,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.41,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.03,
+      "kept": false,
+      "reason": "genus 32; top view changed 204.7 mm2; loop gap 1.642 mm"
+    },
+    {
+      "cut": 6,
+      "side": "front",
+      "area_px": 304,
+      "boxes": [
+        [
+          194.4998016357422,
+          203.9998016357422,
+          11.04949951171875,
+          43.54949951171875
+        ],
+        [
+          -203.9998016357422,
+          -194.4998016357422,
+          11.04949951171875,
+          43.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 30,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 79.75,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "top view changed 79.8 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.3,
+        "d69_aspect": 0.709,
+        "ref_aspect": 0.709,
+        "width_mm": 404.5,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 215.0,
+        "outline_error_mean_mm": 26.25,
+        "d69_aspect": 0.709,
+        "ref_aspect": 0.664,
+        "width_mm": 404.5,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 44.55,
+      "kept": false,
+      "reason": "top view changed 79.8 mm2"
+    },
+    {
+      "cut": 7,
+      "side": "front",
+      "area_px": 141,
+      "boxes": [
+        [
+          57.49980163574219,
+          71.49980163574219,
+          134.54949951171875,
+          147.54949951171875
+        ],
+        [
+          -71.49980163574219,
+          -57.49980163574219,
+          134.54949951171875,
+          147.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 34,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 119.69,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "genus 34",
+          "top view changed 119.7 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.62,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.41,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.03,
+      "kept": false,
+      "reason": "genus 34; top view changed 119.7 mm2"
+    },
+    {
+      "cut": 8,
+      "side": "front",
+      "area_px": 100,
+      "boxes": [
+        [
+          31.499801635742188,
+          42.99980163574219,
+          154.54949951171875,
+          171.54949951171875
+        ],
+        [
+          -42.99980163574219,
+          -31.499801635742188,
+          154.54949951171875,
+          171.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 32,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 74.94,
+        "loop_gap_mm": 0.0738,
+        "reasons": [
+          "genus 32",
+          "top view changed 74.9 mm2",
+          "loop gap 0.074 mm"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.62,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.41,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.03,
+      "kept": false,
+      "reason": "genus 32; top view changed 74.9 mm2; loop gap 0.074 mm"
+    },
+    {
+      "cut": 9,
+      "side": "front",
+      "area_px": 43,
+      "boxes": [
+        [
+          194.9998016357422,
+          201.9998016357422,
+          323.04949951171875,
+          339.04949951171875
+        ],
+        [
+          -201.9998016357422,
+          -194.9998016357422,
+          323.04949951171875,
+          339.04949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 30,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 54.44,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "top view changed 54.4 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.69,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.32,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.01,
+      "kept": false,
+      "reason": "top view changed 54.4 mm2"
+    },
+    {
+      "cut": 10,
+      "side": "front",
+      "area_px": 25,
+      "boxes": [
+        [
+          -200.5001983642578,
+          -195.0001983642578,
+          323.04949951171875,
+          333.54949951171875
+        ],
+        [
+          195.0001983642578,
+          200.5001983642578,
+          323.04949951171875,
+          333.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 30,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 50.12,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "top view changed 50.1 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.64,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.37,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.01,
+      "kept": false,
+      "reason": "top view changed 50.1 mm2"
+    },
+    {
+      "cut": 11,
+      "side": "back",
+      "area_px": 3377,
+      "boxes": [
+        [
+          -25.000198364257812,
+          41.99980163574219,
+          29.54949951171875,
+          122.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 2,
+        "genus": 29,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 1221.44,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "components 2",
+          "genus 29",
+          "top view changed 1221.4 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.62,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.41,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.03,
+      "kept": false,
+      "reason": "components 2; genus 29; top view changed 1221.4 mm2"
+    },
+    {
+      "cut": 12,
+      "side": "back",
+      "area_px": 2383,
+      "boxes": [
+        [
+          -203.5001983642578,
+          -166.0001983642578,
+          9.04949951171875,
+          93.04949951171875
+        ],
+        [
+          166.0001983642578,
+          203.5001983642578,
+          9.04949951171875,
+          93.04949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 30,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 324.5,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "top view changed 324.5 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 17.73,
+        "d69_aspect": 0.709,
+        "ref_aspect": 0.709,
+        "width_mm": 404.5,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 204.0,
+        "outline_error_mean_mm": 27.1,
+        "d69_aspect": 0.709,
+        "ref_aspect": 0.664,
+        "width_mm": 404.5,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 44.83,
+      "kept": false,
+      "reason": "top view changed 324.5 mm2"
+    },
+    {
+      "cut": 13,
+      "side": "back",
+      "area_px": 2314,
+      "boxes": [
+        [
+          46.49980163574219,
+          90.99980163574219,
+          59.04949951171875,
+          109.54949951171875
+        ],
+        [
+          -90.99980163574219,
+          -46.49980163574219,
+          59.04949951171875,
+          109.54949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 30,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 237.69,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "top view changed 237.7 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.62,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.41,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.03,
+      "kept": false,
+      "reason": "top view changed 237.7 mm2"
+    },
+    {
+      "cut": 14,
+      "side": "back",
+      "area_px": 93,
+      "boxes": [
+        [
+          175.4998016357422,
+          183.9998016357422,
+          105.54949951171875,
+          123.04949951171875
+        ],
+        [
+          -183.9998016357422,
+          -175.4998016357422,
+          105.54949951171875,
+          123.04949951171875
+        ]
+      ],
+      "check": {
+        "components": 1,
+        "genus": 30,
+        "watertight": true,
+        "height_mm": 570.546,
+        "zmax": 571.049,
+        "top_xor_mm2": 45.06,
+        "loop_gap_mm": 0.0037,
+        "reasons": [
+          "top view changed 45.1 mm2"
+        ]
+      },
+      "front": {
+        "outline_error_max_mm": 58.5,
+        "outline_error_mean_mm": 18.79,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.709,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "back": {
+        "outline_error_max_mm": 220.5,
+        "outline_error_mean_mm": 26.57,
+        "d69_aspect": 0.71,
+        "ref_aspect": 0.664,
+        "width_mm": 405.0,
+        "height_mm": 570.5,
+        "neck_depth_mm": 54.0
+      },
+      "score_before": 45.03,
+      "score_after": 45.36,
+      "kept": false,
+      "reason": "top view changed 45.1 mm2"
+    }
+  ],
+  "kept": 0,
+  "skipped": 14,
+  "after": {
+    "front": {
+      "outline_error_max_mm": 58.5,
+      "outline_error_mean_mm": 18.62,
+      "d69_aspect": 0.71,
+      "ref_aspect": 0.709,
+      "width_mm": 405.0,
+      "height_mm": 570.5,
+      "neck_depth_mm": 54.0
+    },
+    "back": {
+      "outline_error_max_mm": 220.5,
+      "outline_error_mean_mm": 26.41,
+      "d69_aspect": 0.71,
+      "ref_aspect": 0.664,
+      "width_mm": 405.0,
+      "height_mm": 570.5,
+      "neck_depth_mm": 54.0
+    }
+  },
+  "ship": false,
+  "final": {
+    "kept": "D71",
+    "stl": "docs/missions/h1-59/evidence/step8d71/vest-moulded-d71.stl"
+  }
+}

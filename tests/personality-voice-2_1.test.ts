@@ -166,6 +166,24 @@ test("stance: humour, brevity and challenge follow the turn, not a default regis
   });
   assert.ok(["light", "playful", "dry"].includes(joke.humor));
 
+  // H1.21D3: the one humour miss. A dry exaggeration with no cue word was read
+  // as a delivery problem and answered seriously.
+  const estimate = classifyStance({
+    message: "i told the client the estimate is 'three to five weeks'. i meant three to five years.",
+    familiarity: familiarity(20, 8),
+    dials: DIALS,
+  });
+  assert.notEqual(estimate.humor, "none", "a quoted estimate corrected to years is a dry joke");
+  assert.equal(estimate.register, "playful");
+
+  // A plain correction stays a correction: the same unit is not a magnitude jump.
+  const plainCorrection = classifyStance({
+    message: "i said two weeks. i meant three weeks.",
+    familiarity: familiarity(20, 8),
+    dials: DIALS,
+  });
+  assert.equal(plainCorrection.humor, "none");
+
   const grief = classifyStance({
     message: "my dad died last month",
     familiarity: familiarity(20, 8),

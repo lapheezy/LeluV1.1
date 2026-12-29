@@ -1,0 +1,287 @@
+{
+  "dpr": 1,
+  "bodyFontSize": "18px",
+  "htmlFontSize": "18px",
+  "panel": {
+    "tag": "DIV",
+    "text": "Previous work availableGreenhouse calibrationComposing her o",
+    "rect": {
+      "x": 1092,
+      "y": 696,
+      "w": 340,
+      "h": 196
+    },
+    "fontSize": "18px",
+    "lineHeight": "26.1px",
+    "transform": "none",
+    "zoom": "1",
+    "opacity": "1",
+    "display": "block",
+    "flexShrink": "1",
+    "padding": "12px 14px",
+    "overflow": "visible",
+    "color": "rgb(234, 242, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "filter": "none"
+  },
+  "children": [
+    {
+      "tag": "DIV",
+      "text": "Previous work available",
+      "rect": {
+        "x": 1107,
+        "y": 709,
+        "w": 310,
+        "h": 26
+      },
+      "fontSize": "18px",
+      "lineHeight": "26.1px",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "flex",
+      "flexShrink": "1",
+      "padding": "0px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "filter": "none"
+    },
+    {
+      "tag": "SPAN",
+      "text": "",
+      "rect": {
+        "x": 1107,
+        "y": 719,
+        "w": 7,
+        "h": 7
+      },
+      "fontSize": "18px",
+      "lineHeight": "26.1px",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "0px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgb(142, 197, 255)",
+      "filter": "none"
+    },
+    {
+      "tag": "STRONG",
+      "text": "Previous work available",
+      "rect": {
+        "x": 1122,
+        "y": 709,
+        "w": 180,
+        "h": 26
+      },
+      "fontSize": "12.5px",
+      "lineHeight": "26.1px",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "0px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "filter": "none"
+    },
+    {
+      "tag": "DIV",
+      "text": "Greenhouse calibrationComposing her opening…",
+      "rect": {
+        "x": 1107,
+        "y": 741,
+        "w": 310,
+        "h": 40
+      },
+      "fontSize": "12.5px",
+      "lineHeight": "18.75px",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "0px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "filter": "none"
+    },
+    {
+      "tag": "P",
+      "text": "Greenhouse calibrationComposing her opening…",
+      "rect": {
+        "x": 1107,
+        "y": 741,
+        "w": 310,
+        "h": 40
+      },
+      "fontSize": "12.5px",
+      "lineHeight": "18.75px",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "0.85",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "0px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "filter": "none"
+    },
+    {
+      "tag": "SPAN",
+      "text": "Greenhouse calibration",
+      "rect": {
+        "x": 1107,
+        "y": 741,
+        "w": 310,
+        "h": 19
+      },
+      "fontSize": "12.5px",
+      "lineHeight": "18.75px",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "0px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "filter": "none"
+    },
+    {
+      "tag": "DIV",
+      "text": "Try againNo, Not nowYes, Restore",
+      "rect": {
+        "x": 1107,
+        "y": 791,
+        "w": 310,
+        "h": 88
+      },
+      "fontSize": "18px",
+      "lineHeight": "26.1px",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "flex",
+      "flexShrink": "1",
+      "padding": "0px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "filter": "none"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Try again",
+      "rect": {
+        "x": 1107,
+        "y": 791,
+        "w": 89,
+        "h": 40
+      },
+      "fontSize": "12.5px",
+      "lineHeight": "normal",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "8px 14px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(255, 255, 255, 0.07)",
+      "filter": "none"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "No, Not now",
+      "rect": {
+        "x": 1307,
+        "y": 791,
+        "w": 110,
+        "h": 40
+      },
+      "fontSize": "12.5px",
+      "lineHeight": "normal",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "8px 14px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(255, 255, 255, 0.07)",
+      "filter": "none"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Yes, Restore",
+      "rect": {
+        "x": 1309,
+        "y": 839,
+        "w": 108,
+        "h": 40
+      },
+      "fontSize": "12.5px",
+      "lineHeight": "normal",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "display": "block",
+      "flexShrink": "1",
+      "padding": "8px 14px",
+      "overflow": "visible",
+      "color": "rgb(234, 242, 255)",
+      "background": "rgba(142, 197, 255, 0.22)",
+      "filter": "none"
+    }
+  ],
+  "ancestors": [
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "filter": "none"
+    },
+    {
+      "tag": "DIV",
+      "id": "root",
+      "cls": "",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "filter": "none"
+    },
+    {
+      "tag": "BODY",
+      "id": "",
+      "cls": "",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "filter": "none"
+    },
+    {
+      "tag": "HTML",
+      "id": "",
+      "cls": "",
+      "transform": "none",
+      "zoom": "1",
+      "opacity": "1",
+      "filter": "none"
+    }
+  ]
+}

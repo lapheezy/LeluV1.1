@@ -1,0 +1,21 @@
+{
+  "id": "p5-vest-block-proof",
+  "title": "Build the Slime Vest block from the P4 reference record and prove it at true scale",
+  "why": "P4 recorded the vest reference as stated, measured and unknown fields. P5 turns that record, vest-spec.json and the clean mask into a real Couture pattern block: traced front silhouettes and 18 openings, back panel, trims, lining, hardware and hem drips, with explicit chosen defaults for the four P4 unknowns. The same run writes true-scale SVG/DXF sheets (405 mm chest measured in-file), grading at 385/405/425 mm, cutting layouts, BOM, sewing order and a tech pack, then checks the three existing garments against their pre-P5 baseline.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "prove",
+      "title": "Generate the vest block and all P5 evidence through real Couture and ToolDispatcher paths",
+      "kind": "tsx",
+      "script": "scripts/p5-vest-proof.ts",
+      "why": "Reads the P4 vest record, vest-spec.json and clean mask (read-only), regenerates src/core/couture/vestBlockPreset.ts, writes evidence/p5/* including vest-block-params.json, pieces.json, true-scale SVG/DXF, scale-check log, layouts, BOM, hardware, sewing order, seam checks, grading, tech-pack PDF/DOCX and run-summary.json. It also proves in-scope couture.design runs through ToolDispatcher and refuses out-of-scope callers in the gate tests. Exit 0 and scale pass true are required; the measurements must read 405.00 mm net chest width in both SVG and DXF."
+    },
+    {
+      "id": "gate",
+      "title": "Run typecheck and the P5, couture, creative, workshop and baseline suites",
+      "kind": "note",
+      "why": "Run npm run typecheck, then tests/p5-vest-block.test.ts, tests/fashion-sewing.test.ts, tests/couture-objects.test.ts, tests/couture-scene-transform.test.ts, tests/p1-capability-scope.test.ts, tests/p2-product-variants.test.ts, tests/p3-project-design-runs.test.ts, tests/p4-reference-spec.test.ts, tests/references.test.ts, the creative-* tests, tests/h1-32-workshop.test.ts, tests/h1-34-visual-workshop.test.ts and tests/self-awareness.test.ts with the tsx test command. Save logs under evidence/p5/logs/. Every suite must exit 0 with no new failures; the three existing garments must match evidence/p5/regression-baseline.json. Never copy H1-59 numbers into the four unknown choice fields: the chosen defaults are 160 mm depth, 6 mm wall, 6 back openings and 360 mm back arc, and each note says it is a design choice, not a measurement."
+    }
+  ]
+}

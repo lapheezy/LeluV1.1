@@ -1,0 +1,148 @@
+{
+  "note": "Every prompt here is LÉLU's specification written as a camera brief: the numbers come from docs/missions/h1-36/evidence/<project>/spec.json, the composition and light come from the model's renderDirection. The raster is produced by a hosted image model through Freebuff renderer support; her own renderer draws the technical views. The prompt text and the file hash are recorded in provenance.json.",
+  "renderer": "hosted image model (renderer support), invoked by Freebuff from LÉLU's brief",
+  "pendant": {
+    "spec": "docs/missions/h1-36/evidence/eeg-pendant/spec.json",
+    "specHash": "b853cb97",
+    "dimensions": "38 mm tall, 28 mm wide, 9.2 mm deep, 1.2 mm copper wall, 20 mm display, 6 gold sensor pads at 8 mm pitch, 3 mm bail bore, 650 mm chain, 30.9 g",
+    "entries": [
+      {
+        "id": "p-hero",
+        "view": "hero three-quarter",
+        "prompt": "Photorealistic luxury product photograph of a single sculptural pendant: a teardrop-shaped solid copper case 38 mm tall and 28 mm wide with a 1.2 mm hand-planished wall, warm brushed copper with polished high points and a faint dark patina in the recesses, hanging from a fine 650 mm copper cable chain. The front holds a 20 mm circular dark glossy glass display, almost black, on which a minimal geometric mark of three vertical bars glows soft electric blue. A small polished copper bail with a 3 mm bore sits at the top. Studio product photography, 85 mm macro lens, f/8, soft key light from upper left, narrow warm rim light along the copper edge, charcoal seamless backdrop, shallow reflection underneath, ultra sharp metal micro-texture, no text, no logos, no hands."
+      },
+      {
+        "id": "p-front",
+        "view": "front elevation",
+        "prompt": "Photorealistic front-on product photograph of a teardrop copper pendant, 38 mm tall by 28 mm wide, symmetrical, warm polished copper with fine circular planishing marks, a recessed 20 mm black glossy round display in the centre with a thin machined copper bezel, and a glowing electric-blue geometric mark of three ascending bars on the display. Fine copper cable chain rising out of frame from a polished 3 mm-bore bail. Clean light-grey seamless studio background, large softbox above, soft gradient shadow under the piece, 100 mm macro lens, f/11, perfectly level camera, product catalogue lighting, no text, no watermark."
+      },
+      {
+        "id": "p-rear",
+        "view": "rear elevation",
+        "prompt": "Photorealistic rear view of a teardrop copper pendant, 38 mm tall, showing the back plate in darker aged copper with a fine seam line, six small gold-plated sensor pads of 3 mm diameter arranged in a shallow arc across the lower back, each pad slightly proud of the surface on a tiny polished spring barrel, three gold charging contacts near the bottom edge, and a laser-etched mark faintly visible in the copper. Studio macro photography, soft raking light from the left to reveal the brushed copper texture, dark neutral background, f/9, no text, no logos, no hands."
+      },
+      {
+        "id": "p-side",
+        "view": "side profile",
+        "prompt": "Photorealistic side profile of a 9.2 mm thin teardrop copper pendant standing on a dark stone plinth, showing the curved copper shell, the slim edge with a visible 1.2 mm wall and a fine seam, the dark display glass slightly recessed at the front, and small gold sensor pads protruding 0.8 mm from the back face. Dramatic narrow side light making the copper glow orange against a deep charcoal background, dust-free, macro lens 100 mm, f/8, no text, no logos."
+      },
+      {
+        "id": "p-three-quarter",
+        "view": "three-quarter",
+        "prompt": "Photorealistic three-quarter view at 35 degrees of a copper teardrop EEG pendant, 38 by 28 mm, floating against a soft dark grey gradient, warm planished copper body, black glossy display tilted toward the camera with a glowing electric-blue three-bar mark, a fine copper chain draping away in soft focus, subtle green-blue reflection of the display on the lower copper edge. High-end jewellery campaign photography, 90 mm lens, f/4 shallow depth of field, controlled specular highlights, no text, no logos."
+      },
+      {
+        "id": "p-macro",
+        "view": "sensor macro",
+        "prompt": "Extreme macro photograph at 6:1 of one dry EEG sensor pad on the back of a copper pendant: a 3 mm gold-plated domed contact on a polished spring barrel set into a dark aged-copper plate, surrounded by fine machined concentric rings, a soft human skin surface just touching the gold dome, shallow depth of field, clinical product macro lighting with a cool blue rim and warm key, visible metal grain and micro-scratches, no text, no logos."
+      },
+      {
+        "id": "p-exploded",
+        "view": "exploded assembly",
+        "prompt": "Photorealistic exploded assembly render of a copper teardrop pendant, six layers separated vertically along one axis with equal spacing: a domed glass cover with a thin light guide, a dark round OLED display module, the polished copper front shell with a 1.2 mm wall, a small green-black flexible circuit board with a microcontroller and an EEG front end, a thin silver pouch cell, and the aged-copper back plate carrying six gold sensor pads. Clean dark graphite background, soft studio light from above left, each part casting a subtle shadow on the next, industrial design presentation, sharp focus throughout, no text, no labels, no arrows."
+      },
+      {
+        "id": "p-electronics",
+        "view": "internal electronics",
+        "prompt": "Photorealistic macro photograph of the opened back of a copper teardrop pendant, showing the internal electronics arranged inside a 28 mm wide cavity: a small dark flexible PCB with a square microcontroller, a second board with an EEG analog front end and six shielded traces, a thin silver lithium-polymer pouch cell, a fine copper antenna trace, and a silicone gasket around the rim. Warm copper interior walls, cool blue indicator LED glow, surgical top light, f/11 macro lens, extremely detailed solder joints and flex cables, no text, no logos."
+      },
+      {
+        "id": "p-worn",
+        "view": "worn on body",
+        "prompt": "Photorealistic editorial portrait crop of a copper teardrop pendant worn on a bare collarbone, 650 mm fine copper chain, pendant resting at the sternum, warm skin with natural texture, soft window light from the left, dark neutral clothing out of focus, the black display catching a soft reflection and the blue three-bar mark glowing faintly, 85 mm lens at f/2.8, film-like colour, calm and intimate mood, no text, no logos, face out of frame."
+      },
+      {
+        "id": "p-bail",
+        "view": "bail and chain detail",
+        "prompt": "Photorealistic detail photograph of the top of a copper teardrop pendant: a hand-formed copper coil bail with a 3 mm bore, its wire ends filed flush and polished, a fine 1.2 mm copper cable chain passing through it, the teardrop shoulder below with planished copper and a crisp machined edge. Macro 100 mm lens, f/8, warm directional light, dark background, extreme metal detail, no text, no logos."
+      },
+      {
+        "id": "p-turnaround",
+        "view": "turnaround, attempt 1",
+        "prompt": "One photorealistic product turnaround sheet on a single canvas: four views of the same copper teardrop pendant arranged left to right — front, true side profile, back, and three-quarter. Identical object in all four: 38 mm tall, 28 mm wide, 9.2 mm deep, warm planished copper, black glossy round display with a thin copper bezel and a faint blue three-bar mark, polished rectangular bail and fine copper chain. The back shows exactly six small gold domed pads in a shallow arc and three charging pins. Even studio lighting, charcoal background, identical scale and eye level in every view, no text, no labels, no arrows, no borders."
+      },
+      {
+        "id": "p-turnaround-v2",
+        "view": "turnaround, refinement 2 (image-to-image)",
+        "prompt": "Photorealistic product turnaround on one canvas, four equally sized views of the same copper teardrop pendant in this exact order, left to right: (1) front, (2) side profile, (3) back, (4) three-quarter front. One identical object: 38 mm tall, 28 mm wide, 9.2 mm deep, warm planished copper, polished bail and fine copper chain. View 1 and view 4 show the only display: a recessed black glossy round screen with a thin copper bezel and a blue three-bar mark. View 3, the back, is plain aged copper with EXACTLY six small gold domed pads arranged in a symmetric shallow arc, and no screen, no glass, no display on the back. View 2 shows the 9.2 mm closed edge with the display glass recessed at the front. Charcoal background, even studio light, identical scale and eye level, no text, no labels, no borders."
+      }
+    ]
+  },
+  "vest": {
+    "spec": "docs/missions/h1-36/evidence/slime-vest/spec.json",
+    "specHash": "1805ba80",
+    "dimensions": "520 mm drop, 980 mm circumference, 9 nodes of 34 mm, 72 mm core dock, 58 mm web pitch, 17 mm strands, 5 mm gel, 4 closures, 6 LED zones, 1 480.8 g",
+    "entries": [
+      {
+        "id": "v-hero",
+        "view": "front hero on model",
+        "prompt": "Photorealistic fashion-technology campaign photograph of a model wearing a translucent green slime-gel vest: a sleeveless garment 520 mm long moulded from thick wet-looking translucent emerald gel, built as a web of 17 mm rounded strands around flowing teardrop openings at a 58 mm pitch, hugging the torso. Nine circular biofeedback nodes of 34 mm diameter sit across the chest as dark glass discs ringed with glowing mint light, and a removable 72 mm core node at the sternum carries a luminous geometric mark of three bars. Four slim anodised aluminium closures run down each side. Soft backlight passes through the gel, showing its thickness and internal channels. Misty dark green studio, 85 mm lens, f/4, editorial lighting, skin texture visible, no text, no logos."
+      },
+      {
+        "id": "v-rear",
+        "view": "rear on model",
+        "prompt": "Photorealistic rear view of a model wearing a translucent green gel vest, 520 mm drop, web of rounded translucent strands with flowing openings, a vertical spine of laminated conductor ribbon visible inside the gel, a slim removable lumbar battery pocket at the lower back, nine dark sensor nodes glowing faintly, soft rim light through the gel edges, dark studio background, 85 mm lens, f/5.6, high detail skin and gel surface, no text, no logos."
+      },
+      {
+        "id": "v-side",
+        "view": "side on model",
+        "prompt": "Photorealistic side view of a model wearing a 5 mm thick translucent green slime-gel vest, showing the garment's profile away from the body, the flowing channel openings in silhouette, two anodised aluminium side closures with magnetic guides, and the gel's wet glossy surface catching a hard side light. Arms slightly away from the body, dark seamless background, 70 mm lens, f/4, fashion editorial lighting, no text, no logos."
+      },
+      {
+        "id": "v-three-quarter",
+        "view": "three-quarter on model",
+        "prompt": "Photorealistic three-quarter view of a model wearing a translucent emerald gel vest with a web of thick rounded strands and teardrop openings, a 72 mm core node glowing at the sternum, small dark nodes across the chest with mint LED rings, side closures in brushed aluminium, the gel refracting a warm key light and a cool backlight at once. Studio floor with a soft wet reflection, 85 mm lens, f/4, high-end product fashion photography, no text, no logos."
+      },
+      {
+        "id": "v-material",
+        "view": "material study",
+        "prompt": "Extreme close-up material study of a translucent green silicone gel sheet 5 mm thick: wet glossy surface with tiny air bubbles suspended inside, soft internal scattering making the edges glow emerald, one rounded strand crossing the frame with a moulded seam, fingerprint-free, studio macro lighting with a cool backlight and warm side light, dark background, 100 mm macro lens, f/8, photorealistic, no text, no logos."
+      },
+      {
+        "id": "v-core",
+        "view": "core node dock",
+        "prompt": "Photorealistic macro photograph of the removable core node of a gel vest: a 72 mm circular hub with a dark glass face, a luminous geometric three-bar mark in mint white, a machined aluminium ring, a silicone gasket, and six gold pogo contacts around the rim, seated into a matching recess in translucent green gel. The hub is lifted 15 mm out of its dock, held by a hidden magnet, showing the contacts aligned. Dark studio, precise product lighting, f/8, 100 mm macro, no text, no logos."
+      },
+      {
+        "id": "v-node",
+        "view": "sensor node macro",
+        "prompt": "Photorealistic macro photograph of one 34 mm biofeedback node embedded in translucent green gel: a dark glass dome ringed by a thin mint LED halo, a brushed aluminium bezel, two gold skin contacts on the underside touching skin, and gel flowing around the housing with visible thickness and internal light scatter. Shallow depth of field, cool rim light, warm key, medical-device-grade finish, no text, no logos."
+      },
+      {
+        "id": "v-closure",
+        "view": "side closure macro",
+        "prompt": "Photorealistic macro photograph of the side fastening of a translucent green gel vest: a slim anodised aluminium hook closure with a magnetic guide, gripping a moulded gel tab reinforced with a hidden mesh, 40 mm of adjustment visible as fine slots, two closures stacked with even spacing. Studio macro, raking light showing brushed metal and wet gel, dark background, f/8, no text, no logos."
+      },
+      {
+        "id": "v-exploded",
+        "view": "layer breakdown",
+        "prompt": "Photorealistic exploded render of a translucent green gel vest separated into four layers with equal gaps: the outer gel web of rounded strands and teardrop openings, a thin laminated copper conductor ribbon shaped like a branching spine, a layer of nine dark sensor nodes with mint LED rings and a 72 mm core hub, and a final layer of a slim lumbar battery pouch. Dark studio void, soft top light, the gel glowing from within, industrial design presentation, sharp focus, cinematic, no text, no labels."
+      },
+      {
+        "id": "v-flow",
+        "view": "slime-flow geometry",
+        "prompt": "Photorealistic abstract product render of the slime-flow geometry of a gel vest: thick translucent green gel strands flowing around teardrop-shaped voids, the strand cross-sections varying from 17 mm at the shoulders to thinner where they merge, internal channels carrying a faint mint glow, wet specular highlights, subsurface scattering, black background, single hard rim light plus soft fill, macro 85 mm, f/5.6, sculpture-like, no text, no logos."
+      },
+      {
+        "id": "v-states",
+        "view": "six state presentations",
+        "prompt": "Photorealistic presentation of six identical translucent green gel vests in a 3 by 2 grid, each lit by a different internal LED state: sea-glass teal slow wave, deep indigo steady core, lime paired pulses, amber double flash, violet long fade, rose breathing ring. Same camera, same model crop, dark studio, the gel glowing from inside, consistent framing and light, product catalogue grid, no text, no logos, no labels."
+      },
+      {
+        "id": "v-board",
+        "view": "worn detail",
+        "prompt": "Photorealistic detail photograph of the hem and side of a translucent green gel vest worn by a model: the 5 mm gel edge catching light, one anodised closure, a strand crossing the ribs with a faint mint LED pulse inside it, natural skin and fabric of dark trousers out of focus, warm studio light with a cool rim, 85 mm lens, f/2.8, editorial, no text, no logos."
+      },
+      {
+        "id": "v-turnaround",
+        "view": "turnaround, attempt 1",
+        "prompt": "One photorealistic product turnaround sheet on a single canvas: the same model wearing the same garment in four views left to right — front, side, back, three-quarter. The garment: a sleeveless vest 520 mm long moulded from thick translucent emerald gel, a web of 17 mm rounded strands around flowing teardrop openings, four large dark glass nodes on the chest ringed with mint light, a 72 mm core node with a three-bar mark at the sternum, and slim flat aluminium side closures. Identical gel colour, thickness, node design and length in every view, same model, same misty dark green studio, same camera height and scale, no text, no labels, no borders."
+      },
+      {
+        "id": "v-turnaround-v2",
+        "view": "turnaround, refinement 2 (image-to-image)",
+        "prompt": "Photorealistic product turnaround on one canvas, four equally sized views of the same vest worn by the same woman in this exact order, left to right: (1) front, (2) side, (3) back, (4) three-quarter front. One identical garment: sleeveless vest 520 mm long of translucent emerald gel, a web of rounded strands around teardrop openings, four dark glass nodes on the chest with mint rings, and the only core node at the sternum carrying a three-bar mark. The back (view 3) is the same web with two small dark nodes low on the back and a slim flat lumbar pocket, with NO large disc, NO core node and NO circular screen on the back. Same woman, same bun, same height and build in all four views, same misty dark green studio, same lighting and scale, no text, no labels, no borders."
+      }
+    ]
+  }
+}

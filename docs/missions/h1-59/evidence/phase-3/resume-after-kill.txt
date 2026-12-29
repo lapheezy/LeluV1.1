@@ -1,0 +1,75 @@
+H1.59 Phase 3 — checkpoint, kill, resume (real command output)
+
+$ lelu-eng cad make_part --project h1-59-phase3-resume (from /tmp)
+  "ok": true,
+      "volume_mm3": 43704.071053,
+      "volume_mm3": 43705.333683,
+    "measured_hole_diameter_mm": 16.0,
+
+$ lelu-eng checkpoint --project h1-59-phase3-resume --name before-kill
+{
+  "ok": true,
+  "result": {
+    "project_id": "h1-59-phase3-resume",
+    "checkpoint": "before-kill",
+    "path": ".lelu-engineering/projects/h1-59-phase3-resume/checkpoints/before-kill.json",
+    "state_hash": "0a091f0894e47cd006e304b91586aa9adb068d4c71af57488198cacb97454fc1",
+    "file_count": 4,
+    "total_bytes": 89632,
+    "created_utc": "2026-12-15T19:07:03.452+00:00"
+  }
+}
+
+# start a process that checkpoints then sleeps, then kill -9 it
+kill -9 23795
+process gone: yes
+READY
+
+$ lelu-eng resume --project h1-59-phase3-resume --name killed-mid-run   (fresh process)
+{
+  "ok": true,
+  "result": {
+    "project_id": "h1-59-phase3-resume",
+    "checkpoint": "killed-mid-run",
+    "state_hash": "0a091f0894e47cd006e304b91586aa9adb068d4c71af57488198cacb97454fc1",
+    "matches_manifest": true,
+    "manifest_state_hash": "0a091f0894e47cd006e304b91586aa9adb068d4c71af57488198cacb97454fc1",
+    "files_checked": 4,
+    "problems": [],
+    "history_events": 3,
+    "history_tail": [
+      {
+        "utc": "2026-12-15T19:07:03.283+00:00",
+        "project": "h1-59-phase3-resume",
+        "group": "cad",
+        "operation": "make_part",
+        "ok": true,
+        "elapsed_ms": 4868.2,
+        "tool": "build123d",
+        "tools_checked": [
+          "build123d",
+          "cadquery-ocp-novtk"
+        ],
+        "error": null
+      },
+      {
+        "utc": "2026-12-15T19:07:03.452+00:00",
+        "project": "h1-59-phase3-resume",
+        "group": "workspace",
+        "operation": "checkpoint",
+        "ok": true,
+        "state_hash": "0a091f0894e47cd006e304b91586aa9adb068d4c71af57488198cacb97454fc1",
+        "name": "before-kill"
+      },
+      {
+        "utc": "2026-12-15T19:07:03.636+00:00",
+        "project": "h1-59-phase3-resume",
+        "group": "workspace",
+        "operation": "checkpoint",
+        "ok": true,
+        "state_hash": "0a091f0894e47cd006e304b91586aa9adb068d4c71af57488198cacb97454fc1",
+        "name": "killed-mid-run"
+      }
+    ]
+  }
+}

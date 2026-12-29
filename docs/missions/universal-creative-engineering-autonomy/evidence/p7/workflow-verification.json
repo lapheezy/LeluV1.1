@@ -1,0 +1,764 @@
+{
+  "kind": "p7-workflow-verification",
+  "verifiedAt": "2026-12-17T02:09:08.140Z",
+  "runId": "wf_32c78b33",
+  "recordId": "wf_32c78b33",
+  "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+  "ok": true,
+  "passed": 16,
+  "total": 16,
+  "runDir": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33",
+  "recordPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/run.json",
+  "manifestPath": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/run-manifest.json",
+  "files": 39,
+  "totalBytes": 81809110,
+  "draft": {
+    "status": "delivered",
+    "retained": true,
+    "artifacts": 14
+  },
+  "delivery": {
+    "delivered": true,
+    "artifacts": 39
+  },
+  "stageStatuses": [
+    {
+      "id": "reference-input",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 8
+    },
+    {
+      "id": "interpretation",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 4
+    },
+    {
+      "id": "requirements",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 3
+    },
+    {
+      "id": "decomposition",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 4
+    },
+    {
+      "id": "design-variations",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 4
+    },
+    {
+      "id": "component-construction",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 7
+    },
+    {
+      "id": "3d-modeling",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 8
+    },
+    {
+      "id": "technical-documentation",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 5
+    },
+    {
+      "id": "validation",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 92
+    },
+    {
+      "id": "revision",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 3
+    },
+    {
+      "id": "delivery",
+      "status": "succeeded",
+      "finalStatus": "succeeded",
+      "validationOk": true,
+      "attempts": 1,
+      "retryAttempts": 0,
+      "checks": 115
+    }
+  ],
+  "validationChecks": [
+    {
+      "id": "reference-input",
+      "ok": true,
+      "checks": 8,
+      "reason": null
+    },
+    {
+      "id": "interpretation",
+      "ok": true,
+      "checks": 4,
+      "reason": null
+    },
+    {
+      "id": "requirements",
+      "ok": true,
+      "checks": 3,
+      "reason": null
+    },
+    {
+      "id": "decomposition",
+      "ok": true,
+      "checks": 4,
+      "reason": null
+    },
+    {
+      "id": "design-variations",
+      "ok": true,
+      "checks": 4,
+      "reason": null
+    },
+    {
+      "id": "component-construction",
+      "ok": true,
+      "checks": 7,
+      "reason": null
+    },
+    {
+      "id": "3d-modeling",
+      "ok": true,
+      "checks": 8,
+      "reason": null
+    },
+    {
+      "id": "technical-documentation",
+      "ok": true,
+      "checks": 5,
+      "reason": null
+    },
+    {
+      "id": "validation",
+      "ok": true,
+      "checks": 92,
+      "reason": null
+    },
+    {
+      "id": "revision",
+      "ok": true,
+      "checks": 3,
+      "reason": null
+    },
+    {
+      "id": "delivery",
+      "ok": true,
+      "checks": 115,
+      "reason": null
+    }
+  ],
+  "jsonDocs": [
+    {
+      "file": "decomposition.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "design-variations.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "requirements.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "technical-documentation.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "vest-block-params.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/pieces.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/bom.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/sewing-order.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/seam-checks.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/grading.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/cutting-layout.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/validation.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    },
+    {
+      "file": "deliverables/revision.json",
+      "runId": "wf_32c78b33",
+      "projectId": "3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6",
+      "ok": true
+    }
+  ],
+  "p6": {
+    "stlSha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+    "h1_59_d58Sha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+    "stlTriangles": 347246,
+    "stlGenus": 30,
+    "stlManifold": true,
+    "glbBytes": 6250508,
+    "glbTriangles": 347246,
+    "stepBytes": 56458129,
+    "stepHeaderOk": true,
+    "stepReadBackOk": true,
+    "patternPages": 1,
+    "patternPageMm": [
+      1500,
+      1694
+    ]
+  },
+  "checks": [
+    {
+      "name": "run record is saved and succeeded",
+      "ok": true,
+      "detail": "wf_32c78b33 succeeded"
+    },
+    {
+      "name": "workflow kind is the vest product chain",
+      "ok": true,
+      "detail": "vest-product-chain / slime-vest"
+    },
+    {
+      "name": "manifest kind and ids match the run",
+      "ok": true,
+      "detail": "wf_32c78b33 / wf_32c78b33 / 3bd478e6-b1d7-4d3b-bafe-423aa6b7e4b6"
+    },
+    {
+      "name": "all 11 ordered stages succeeded",
+      "ok": true,
+      "detail": "reference-input:succeeded, interpretation:succeeded, requirements:succeeded, decomposition:succeeded, design-variations:succeeded, component-construction:succeeded, 3d-modeling:succeeded, technical-documentation:succeeded, validation:succeeded, revision:succeeded, delivery:succeeded"
+    },
+    {
+      "name": "every stage records input, capability, tool, arguments, status, outputs, validation, errors, retry attempts, corrective action and final status",
+      "ok": true,
+      "detail": "11 stages"
+    },
+    {
+      "name": "validation stage passed every check from the saved files",
+      "ok": true,
+      "detail": "92/92"
+    },
+    {
+      "name": "3D modeling output matches H1-59 D58 (347,246 triangles, genus 30, manifold)",
+      "ok": true,
+      "detail": "347246 triangles, genus 30, manifold true"
+    },
+    {
+      "name": "reference input uses the 10 vest views and excludes the 5 base-only pages",
+      "ok": true,
+      "detail": "10 views, 5 excluded"
+    },
+    {
+      "name": "component construction produced the P5 Couture pattern, BOM and sewing order",
+      "ok": true,
+      "detail": "13 pieces, 10 BOM lines, 10 sewing steps"
+    },
+    {
+      "name": "draft stays retained and is promoted to delivered only after verified delivery",
+      "ok": true,
+      "detail": "delivered, retained true, draft files 14"
+    },
+    {
+      "name": "delivery happened and lists the same files as the run artifacts and manifest",
+      "ok": true,
+      "detail": "39 delivered / 39 artifacts / 39 manifest files"
+    },
+    {
+      "name": "every delivered file exists inside the run directory and matches its manifest size and sha256",
+      "ok": true,
+      "detail": "39 files, 81809110 bytes"
+    },
+    {
+      "name": "saved stage JSON documents carry this runId and projectId",
+      "ok": true,
+      "detail": "13 documents match"
+    },
+    {
+      "name": "P6 STL is byte-identical to the untouched H1-59 D58 source",
+      "ok": true,
+      "detail": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af"
+    },
+    {
+      "name": "P6 exports summary matches the saved GLB and STEP files",
+      "ok": true,
+      "detail": "GLB 6250508 B, STEP 56458129 B"
+    },
+    {
+      "name": "technical documentation and revision exports are real PDF/DOCX files",
+      "ok": true,
+      "detail": "tech pack PDF/DOCX, rev2 PDF/DOCX, P6 pattern PDF"
+    }
+  ],
+  "fileChecks": [
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/inputs/vest-reference-record.json",
+      "bytes": 61463,
+      "sha256": "f45d940912dfb27f88ab1ab41aff2ff03ce4ab2a1ae6d84aedf87009f11ac8bd",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "reference-input"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/inputs/vest-spec.json",
+      "bytes": 242170,
+      "sha256": "6fa37597b339ef51d1b79effc9a031b9c3ef82f1f1e8dfb0cf6542c54b3b4eae",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "reference-input"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/vest-block-params.json",
+      "bytes": 79556,
+      "sha256": "1ef0a50e99b4c9dfb2ea3e770ea8dd301bb914b9b3860cfef24de4ebd41f583d",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "interpretation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/requirements.json",
+      "bytes": 5412,
+      "sha256": "1b82baf9bae8ef02b72d3f0a3fcab82146fc606b800984a0a5aaeec5240a2bc9",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "requirements"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/decomposition.json",
+      "bytes": 2199,
+      "sha256": "d28202b1ed7f4fae934a64b6241d21a629de46792c3b5a71f1d29e2848e8b73d",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "decomposition"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/design-variations.json",
+      "bytes": 1034,
+      "sha256": "3b08b7abb1baaf78dd0b3b79c1736b9816d5c0697377d04fa0d5ff563efb1d70",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "design-variations"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/vest-pattern-true-scale.svg",
+      "bytes": 62226,
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/vest-pattern-true-scale.dxf",
+      "bytes": 323180,
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/pieces.json",
+      "bytes": 10326,
+      "sha256": "2f032cfd1b45a3cd2d3de7ed2dd747d08c40c6ef9234ba38d406c68517de37cf",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/cutting-layout.json",
+      "bytes": 537,
+      "sha256": "1337ebe0cf0c56cf86719a7a32426b95fea320c4619f85c9693d94a30ae4b8bc",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/cutting-layout-gel.svg",
+      "bytes": 1650,
+      "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/cutting-layout-lining.svg",
+      "bytes": 1047,
+      "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/cutting-layout-trim.svg",
+      "bytes": 2305,
+      "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/bom.json",
+      "bytes": 2504,
+      "sha256": "d16809adfbc07a98569621ec64591aea4b06f1273bb44dd50b149a476e432f27",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/sewing-order.json",
+      "bytes": 2707,
+      "sha256": "4f2ca67f4da70328e2e6decd86238fd77918ee5414d03a08a5957682aa2b933e",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/seam-checks.json",
+      "bytes": 15451,
+      "sha256": "c6a3a598813e657016773db26c73c92c44260f0b6a7b5740808864c3fc021b80",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/grading.json",
+      "bytes": 854,
+      "sha256": "347ae63be73b8d765e802ede81b66c930ae73c7df882be86385bad7539e10d36",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/tech-pack.md",
+      "bytes": 7836,
+      "sha256": "472534f562e990abf00b8855d739e70d738d030629f982566401dcf69be7fb6f",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "component-construction"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/run-logs/p6-export-attempt-1.txt",
+      "bytes": 1944,
+      "sha256": "e776c811ce763808e49f89c735a0dacde4b8f3ec61592d9af6e3df7e2e3830da",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/vest-d58.stl",
+      "bytes": 17362384,
+      "sha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/vest-d58.glb",
+      "bytes": 6250508,
+      "sha256": "840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/vest-d58.step",
+      "bytes": 56458129,
+      "sha256": "1ca42fbb7606e5550d8d0f226ad32cddf4a594ac671fe4ef6b966a2a86d6ece7",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/vest-pattern-true-scale.svg",
+      "bytes": 62226,
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/vest-pattern-true-scale.dxf",
+      "bytes": 323180,
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/vest-pattern-true-scale.pdf",
+      "bytes": 24472,
+      "sha256": "391314db32c8cfb5b8d735a509e51afd5fb298f7619a28a25764f6277b71f28d",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/exports-summary.json",
+      "bytes": 4326,
+      "sha256": "0abe66ee0b75154bb78e9ba4a4fd4512a7c8ec94dc7abf89907f452bef4ea6d8",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "3d-modeling"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/couture-tool/slime-vest-pattern-true-scale.svg",
+      "bytes": 62226,
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/couture-tool/slime-vest-pattern-true-scale.dxf",
+      "bytes": 323180,
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/couture-tool/cutting-gel.svg",
+      "bytes": 1650,
+      "sha256": "2c880ea1977f59aff26c14752441e602783f7df04301c423548e52bac42ce767",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/couture-tool/cutting-lining.svg",
+      "bytes": 1047,
+      "sha256": "b2d1ad45fec74fbe10dfcec462a7f2b8d2af4f6804bc2f4feecb8476382f04fe",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/couture-tool/cutting-trim.svg",
+      "bytes": 2305,
+      "sha256": "657b79b3a49bd5036e96425d212a1d0cd72b935f2fb4440f24c6f327ef5f1b7b",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/couture-tool/tech-pack.md",
+      "bytes": 7683,
+      "sha256": "ee33b20071b24a91c7f7b36caa4a64402961869b0b12edcc0576791c955554e4",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/vest-tech-pack.pdf",
+      "bytes": 20970,
+      "sha256": "0d78da6d2876ee2f0d720f87fc63276ec6572207cef5250526cedad5ba88c4e9",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/vest-tech-pack.docx",
+      "bytes": 13333,
+      "sha256": "ab35be7490687b86ca3a0a21910633667e8de124b3fcf4ce780bae179d815ef1",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/technical-documentation.json",
+      "bytes": 7191,
+      "sha256": "686f7c46402f77bd2ae1739ca00529ff4b438f0d74d3b092d4dfb113efe50ad2",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "technical-documentation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/validation.json",
+      "bytes": 21686,
+      "sha256": "e5a03ad1f3c6472a11701e8c281be5670a7984652ee292e16fb781e89da5012a",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "validation"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/vest-tech-pack-rev2.pdf",
+      "bytes": 21766,
+      "sha256": "be9396c2805e50fa0856f4251808dd74560eccaab9d350246eff65be7e158a13",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "revision"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/vest-tech-pack-rev2.docx",
+      "bytes": 13530,
+      "sha256": "2b96d8e4c3c802f47b23ec805e11474a8de25bc8aa84bf82142e021b20aa5abe",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "revision"
+    },
+    {
+      "path": "docs/missions/universal-creative-engineering-autonomy/evidence/p7/workflow/wf_32c78b33/deliverables/revision.json",
+      "bytes": 2917,
+      "sha256": "85e04169c5250adb6c9a0effe996864b89f88454d72c30a464d83955ffe4497b",
+      "exists": true,
+      "insideRun": true,
+      "bytesMatch": true,
+      "shaMatch": true,
+      "stageId": "revision"
+    }
+  ]
+}

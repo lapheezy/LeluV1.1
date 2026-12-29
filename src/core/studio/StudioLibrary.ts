@@ -80,6 +80,8 @@ function trim<T>(records: T[]): T[] {
 
 export interface CreateStudioProjectInput {
   name: string;
+  /** Workspace project that owns this studio project. */
+  projectId?: string;
   kind: StudioProjectKind;
   engine: StudioEngineId;
   stack: string;
@@ -126,8 +128,14 @@ export default class StudioLibrary {
     }
   }
 
-  public list(): StudioProject[] {
-    return [...this.projects].sort((a, b) => b.updatedAt - a.updatedAt);
+  public list(projectId?: string): StudioProject[] {
+    const all = [...this.projects].sort((a, b) => b.updatedAt - a.updatedAt);
+    return projectId === undefined ? all : all.filter((project) => project.projectId === projectId);
+  }
+
+  /** Every studio project linked to one workspace project. */
+  public listForProject(projectId: string): StudioProject[] {
+    return this.list(projectId);
   }
 
   public get(idOrSlug: string): StudioProject | null {
@@ -145,6 +153,7 @@ export default class StudioLibrary {
     const now = Date.now();
     const project: StudioProject = {
       id: id("studio"),
+      ...(input.projectId ? { projectId: input.projectId } : {}),
       slug,
       name: input.name.trim() || slug,
       kind: input.kind,

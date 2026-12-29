@@ -1,0 +1,74 @@
+Remote branches total: 146. Branches whose tip is NOT merged into main (f354012a): 71
+
+branch | commits ahead of main | last commit date | last commit subject
+all/freebuff/eagle-eye-core | 598 | 2026-12-22 | Make the OG LÉLU core Eagle Eye: activity markers, now readout and filters over the Earth core
+all/freebuff/3152c9e69b75a305609bd265 | 598 | 2026-12-22 | Complete the Chromium library list so the browser check can launch on this image
+all/mission/genesis-crash | 597 | 2026-12-22 | Make the Genesis planet read as Earth
+all/mission/vest-pendant-looks | 592 | 2026-12-21 | P222 journal: record job-owned apex union and remaining angle failure
+all/freebuff/a0245b95165046188a5a5333 | 529 | 2026-12-21 | Vest V147: teardrop drops with round tip bulbs and zero thin spikes (guard PASS)
+all/mission/h1-59-universal-visual-engineering | 513 | 2026-12-21 | Bound STT request to 10 s and surface plain failure with mic off; capture 500 state
+all/mission/neko-new-session | 509 | 2026-12-21 | Open a Neko new-session HTTPS link for Heru and serve its frame and UI log
+all/integration/m16-3-wp05-reconciliation | 508 | 2026-12-20 | Make the P178 pendant band follow the measured photo band with the photo glass and P169 emblem
+all/freebuff/da78e39ad7f178b067362118 | 484 | 2026-12-21 | Record the Neko restart after the cloud session ended and the new tunnel URL
+all/mission/universal-creative-engineering-autonomy | 395 | 2026-12-17 | P8: record the P8 code and evidence commit SHAs in the final report and journal
+all/paused/p6-local-runtime | 380 | 2026-12-16 | WIP P6 paused mid-merge
+all/h1-21g-lelu-c2 | 353 | 2026-12-19 | Record Part 27 fifth-window blocked run from provider limits
+all/freebuff/84d15a2e8d81d60215320db5 | 326 | 2026-12-16 | Record item 5 KnowledgeGraph removal as PASS
+all/freebuff/803c38fafbff07639f706b7b | 290 | 2026-12-15 | H1.58 round 33: keep round31 guards with ceiling clamp and right hole
+all/freebuff/e042030e250fc7a6b244e990 | 288 | 2026-12-15 | Separate the H1.58 root pads with a visible slot at each shoulder pair joint
+all/b2-best-round5 | 266 | 2026-12-14 | Say in the branch itself that b2-best-round5 is not round 5
+all/b2-merged-r5-drips-r6-straps | 264 | 2026-12-14 | Merge round 5's drips with round 6's straps, and anchor the frame on the shoulder
+all/freebuff/808fbc2d96daf06beef2d77b | 261 | 2026-12-14 | Wire the product pipeline behind capability detection and close the visual gaps.
+all/freebuff/2d4eb23678b614abecb0a95e | 226 | 2026-12-19 | Record the Part 27 fix window: story-source fix, real Herodotus story, quota-blocked playful moment 
+all/mission/h1-20-operational-autonomy | 210 | 2026-12-12 | Audit the finished package as a whole before stopping: twenty-five claims re-read from source (one m
+all/h1-21d4-live | 186 | 2026-12-14 | Keep the live run's record and its patch
+all/mission/h1-23-chat-reliability | 160 | 2026-12-08 | Measure whether LÉLU can move her own work, and record that she could not finish it yet
+all/mission/h1-22-safe-engineering-nonblocking-auth | 156 | 2026-12-06 | Stop LÉLU's edits from destroying their own module, and make the sign-in question optional
+all/mission/h1-21-repository-awareness | 155 | 2026-12-06 | Ask the provider with a credential, then record that her change was wrong twice
+all/mission/h1-20-operational-autonomy-acceptance | 153 | 2026-12-05 | Measure whether she can operate her own machinery, and report that she cannot yet
+all/mission/h1-19-autonomous-runtime-enablement-freebuff | 152 | 2026-12-05 | Record what H1.19 built, who built it, and what it did not prove
+all/mission/h1-19-autonomous-runtime-enablement | 150 | 2026-12-05 | H1.19: install the durable store that already existed, and measure what she still cannot do
+all/mission/h1-18-autonomous-engineering-ownership | 150 | 2026-12-05 | Record the SHA the mission branch was pushed at
+all/mission/h1-18-r-lelu-ownership | 149 | 2026-12-05 | H1.18: report that the sibling mission branch advanced while this ran
+all/mission/cosmos-creative-runtime-integration | 147 | 2026-12-05 | Record the exact post-change test evidence
+all/mission/h1-17-autonomous-engineering-adaptation | 145 | 2026-12-04 | H1.17: say exactly which commit the report describes
+all/mission/h1-16-behavioral-semantics | 141 | 2026-12-04 | A claim now costs an execution
+all/mission/h1-15-behavioral-semantics | 140 | 2026-12-03 | Ask what the code does, and score it against what it does
+all/mission/h1-14-grounded-code-retrieval | 139 | 2026-12-03 | Give the machine the line numbers, and keep the meaning hers
+all/mission/h1-13-semantic-edit-competence | 138 | 2026-12-03 | Stop accepting an edit because it parses, and ask what she actually read
+all/mission/h1-12-autonomous-engineering-completion | 137 | 2026-12-03 | Find out whether her 35 edits were right, and they were not
+all/mission/h1-11-autonomous-mutation-convergence | 135 | 2026-12-03 | Keep both sides of every reasoning call, and the edits a cut-off reply finished
+all/mission/h1-10-autonomous-engineering-execution | 134 | 2026-12-03 | Let her edits name lines and measure what that fixes
+all/mission/h1-9-provider-independent-reasoning | 133 | 2026-12-02 | Let her reason without a cloud account, and measure what each rung can do
+all/mission/h1-8-persistent-cross-system | 132 | 2026-12-02 | Record H1.8 honestly: grounded plans, a survived kill, and no landed change
+all/mission/h1-7-independent-engineering-autonomy | 130 | 2026-12-02 | Record what the browser actually showed for H1.7, including what it did not
+all/mission/h1-6-existing-system-autonomy-real-execution | 128 | 2026-12-02 | Record what H1.6 changed in her, and how she can repeat it
+all/mission/h1-5-authorized-execution | 128 | 2026-12-04 | Keep the handoff script and both regression runs with the mission record
+all/mission/h1-5-real-execution | 125 | 2026-12-02 | Give her a real apply path, then let her own loop build and land ProjectEdit
+all/mission/h1-6-autonomous-self-development | 119 | 2026-12-01 | Close the finding she chose: one persistence authority, no second copy
+all/mission/h1-5-1-real-autonomous-mutation | 117 | 2026-11-30 | Prove internal autonomy changes real resources, not just returns ok
+all/mission/h1-5-governed-autonomous-execution | 116 | 2026-11-30 | Let internal autonomy act inside scoped, phased leases
+all/mission/h1-4-internal-autonomy-access-b30da9 | 115 | 2026-12-02 | Give LÉLU a loopback-only development identity and an internal engineering loop that stops for the 
+all/mission/h1-4-internal-autonomy-access | 115 | 2026-11-30 | Give internal autonomy a scoped principal and a runtime store
+all/mission/h1-3-internal-autonomy-persistence | 114 | 2026-11-30 | Mediate eight persistence domains and distinguish sync states; H1.3 report records Gate A as failed
+all/mission/h1-2-runtime-validation | 113 | 2026-11-30 | Journal: name the H1.2 commit
+all/mission/h1-2-durable-continuity-engineering-validation | 113 | 2026-11-29 | Point the mission record at the commit it describes
+all/mission/h1-1-persistent-workspace-foundation | 111 | 2026-11-29 | Journal: name the H1.1 delivery and record the green suite
+all/mission/44-6-identity-security-persistence | 111 | 2026-11-29 | Tell her what the audit found, and how to replay the proof
+all/mission/supabase-recalibration | 109 | 2026-11-29 | Record the security-suite and integration-skip evidence in the mission report
+all/mission/44-4-post-reconciliation-validation | 108 | 2026-11-29 | Point the record at its own commits
+all/mission/44-3-operational-reliability | 106 | 2026-11-29 | State the final head without a hash its own commit would invalidate
+all/claude/wp21-multi-theme-graphics-engine | 97 | 2026-11-29 | Name the evidence count after the audit added its screenshots
+all/claude/wp20-chat-universe-visual | 21 | 2026-11-28 | Regenerate V2 evidence and add the reference comparison
+all/mission/44-8-memory-governance-continuity | 16 | 2026-11-28 | Keep the 44.7 log exactly as that mission delivered it
+all/claude/mission-44-9-chat-universe | 15 | 2026-11-27 | Mission 44.9: prove the Raindrop feed live (fall, sink, scrub, reload) and fix clipped drop text
+all/mission/voice-voxcpm2-verify | 14 | 2026-12-22 | Accept the phone browser's recording format and keep live transcription on the local Whisper worker
+all/mission/44-7-claim-integrity | 12 | 2026-11-27 | Name the Mission 44.7 delivery commits in its report
+all/claude/gallant-ritchie-wwievb | 9 | 2026-11-27 | Final acceptance for the Neural Multiverse mission: two test updates, verifier fixes, report
+all/mission/h1-8-first-principles-autonomous-execution | 8 | 2026-12-02 | Put the measured full-suite result in the H1.8 record
+all/mission/44-6-conversational-resilience | 8 | 2026-11-27 | Name the Mission 44.6 delivery commit in its report
+all/mission/44-5-conversational-reliability | 6 | 2026-11-27 | Record the Mission 44.5 checkpoint and its delivery commit in the report
+all/mission/h1-7-autonomous-execution-acceptance | 4 | 2026-12-02 | State the presence rule the tests and the code now share
+all/freebuff/08f7aa9a8a179d800e6fbf0d | 4 | 2026-11-28 | Make the one dial the navigation of every surface and let it nest
+all/mission/h1-6-existing-system-autonomy | 2 | 2026-12-02 | Keep the phone-viewport evidence for H1.6
+all/claude/open-session-rbwmdw | 1 | 2026-12-13 | Add files via upload

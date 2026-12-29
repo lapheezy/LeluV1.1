@@ -1,0 +1,21 @@
+Objective: restore the original `writeAttempted` assertion in `tests/development-journal.test.ts` without losing the durability test that is already there.
+
+The file currently holds the durability test, the throwaway provider setup in `test.beforeEach` and the cleanup in `test.afterEach`. Keep all of that exactly as it is.
+
+Add ONE more test to the same file, after the existing durability test:
+
+test("writeAttempted is false before a write and true after one", () => {
+  DevelopmentJournal.reset();
+  const journal = DevelopmentJournal.getInstance();
+  assert.strictEqual((journal as unknown as { writeAttempted: boolean }).writeAttempted, false, "writeAttempted should be false initially");
+  journal.record({
+    title: "Test Entry",
+    detail: "Testing writeAttempted flag",
+    capabilities: [],
+    evidence: [],
+  });
+  assert.strictEqual((journal as unknown as { writeAttempted: boolean }).writeAttempted, true, "writeAttempted should be true after persist");
+});
+
+Constraints: do not remove or rewrite the durability test, the imports, beforeEach or afterEach; no edits to any other file; the two tests share the provider installed in beforeEach.
+Acceptance: the file defines two tests, the durability one still passes, and the new one passes.

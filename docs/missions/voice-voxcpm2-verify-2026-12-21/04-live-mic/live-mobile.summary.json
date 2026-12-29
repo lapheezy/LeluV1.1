@@ -1,0 +1,146 @@
+{
+ "label": "live-mobile",
+ "input": "injected audio file, synthetic test speaker (not a physical microphone): conversation.wav",
+ "viewport": "iPhone 13 emulation (Chromium), not a physical phone",
+ "microphoneTaps": 1,
+ "turns": [
+  {
+   "heard": "Hi Lélu. What is the capital of France? Please answer in one short sentence.",
+   "via": "voice",
+   "reply": "Paris is the capital of France.",
+   "spokenEnd": 44.84,
+   "vadEnd": 45.54,
+   "transcript": 45.94,
+   "userMsg": 46.06,
+   "firstText": 47.81,
+   "firstAudio": 118.13,
+   "speechEndToTranscriptS": 1.1,
+   "transcriptToFirstTextS": 1.87,
+   "transcriptToFirstAudioS": 72.19,
+   "speechEndToFirstAudioS": 73.29,
+   "firstAudioToCompletedS": 2.08,
+   "textBeforeAudio": true,
+   "pcmSecondsScheduled": 2.08,
+   "pcmStops": 0,
+   "sentencesRequested": 1,
+   "sentencesPlayedThrough": 0,
+   "ttsEngines": [
+    "failed:net::ERR_ABORTED"
+   ],
+   "ttsVoice": [],
+   "ttsSynthesisMs": [],
+   "spokenText": [
+    "Paris is the capital of France."
+   ]
+  },
+  {
+   "heard": "And what is the most famous tower there?",
+   "via": "voice",
+   "reply": "The Eiffel Tower is the most famous tower in Paris.",
+   "spokenEnd": 153.02,
+   "vadEnd": 153.72,
+   "transcript": 154.12,
+   "userMsg": 154.21,
+   "firstText": 156.55,
+   "firstAudio": null,
+   "speechEndToTranscriptS": 1.1,
+   "transcriptToFirstTextS": 2.43,
+   "transcriptToFirstAudioS": null,
+   "speechEndToFirstAudioS": null,
+   "firstAudioToCompletedS": null,
+   "textBeforeAudio": null,
+   "pcmSecondsScheduled": 0,
+   "pcmStops": 0,
+   "sentencesRequested": 1,
+   "sentencesPlayedThrough": 0,
+   "ttsEngines": [
+    "failed:net::ERR_ABORTED"
+   ],
+   "ttsVoice": [],
+   "ttsSynthesisMs": [],
+   "spokenText": [
+    "The Eiffel Tower is the most famous tower in Paris."
+   ]
+  },
+  {
+   "heard": "Wait, stop. What about the planet Mars instead? One sentence.",
+   "via": "voice",
+   "reply": "Mars is the fourth planet from the Sun, known as the Red Planet.",
+   "spokenEnd": 209.8,
+   "vadEnd": 210.5,
+   "transcript": 211.09,
+   "userMsg": 211.23,
+   "firstText": 217.3,
+   "firstAudio": 321.11,
+   "speechEndToTranscriptS": 1.29,
+   "transcriptToFirstTextS": 6.21,
+   "transcriptToFirstAudioS": 110.02,
+   "speechEndToFirstAudioS": 111.31,
+   "firstAudioToCompletedS": 2.88,
+   "textBeforeAudio": true,
+   "pcmSecondsScheduled": 2.88,
+   "pcmStops": 0,
+   "sentencesRequested": 2,
+   "sentencesPlayedThrough": 0,
+   "ttsEngines": [
+    "failed:net::ERR_ABORTED"
+   ],
+   "ttsVoice": [],
+   "ttsSynthesisMs": [],
+   "spokenText": [
+    "Mars is the fourth planet from the Sun,",
+    "known as the Red Planet."
+   ]
+  }
+ ],
+ "session": {
+  "userMessages": 3,
+  "herMessages": 3,
+  "bargeIns": 1,
+  "holds": 1,
+  "holdsResumed": 0,
+  "lastHold": {
+   "reason": "interrupted",
+   "heldMs": 1855,
+   "at": 1797887689499
+  },
+  "lastInterruption": {
+   "at": 1797887689499,
+   "heldWithinMs": -1417,
+   "stoppedAfterOnsetMs": 438
+  },
+  "staleStreamsDropped": 0,
+  "speechOutcome": {
+   "started": 3,
+   "recorded": 3,
+   "unexplained": 0,
+   "spoken": 2,
+   "silent": 1,
+   "noticeSpoken": 0,
+   "byOutcome": {
+    "spoke": 2,
+    "cancelled": 1
+   },
+   "last": "spoke"
+  },
+  "captureRecoveries": 0,
+  "captureLosses": 0,
+  "tracksAfterEnd": [
+   "ended"
+  ],
+  "turnOutcomes": [
+   "spoke",
+   "cancelled",
+   "spoke"
+  ]
+ },
+ "resources": {
+  "voxcpm2CpuPctAvg": 147,
+  "voxcpm2CpuPctPeak": 201,
+  "voxcpm2RssMiBPeak": 7081,
+  "serverCpuPctAvg": 0,
+  "serverRssMiBPeak": 64,
+  "chromiumCpuPctAvg": 0,
+  "chromiumRssMiBPeak": 0
+ }
+}

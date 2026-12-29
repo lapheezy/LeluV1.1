@@ -1,0 +1,80 @@
+{
+  "provenance_max_le_2mm": true,
+  "provenance_max_mm": 1.5811,
+  "bead_count_42": true,
+  "bead_count": 42,
+  "beads_watertight": true,
+  "shell_watertight": true,
+  "assembly_watertight": true,
+  "body_count_43": true,
+  "body_count": 43,
+  "min_clearance_ge_0_05": true,
+  "min_clearance_mm": 0.1103,
+  "pairs_under_1mm": [
+    {
+      "a": "front-bay-02",
+      "b": "front-bay-03",
+      "distance_mm": 0.1252
+    },
+    {
+      "a": "front-bay-02",
+      "b": "front-bay-08",
+      "distance_mm": 0.1138
+    },
+    {
+      "a": "front-bay-03",
+      "b": "front-bay-04",
+      "distance_mm": 0.1103
+    },
+    {
+      "a": "front-bay-03",
+      "b": "front-bay-07",
+      "distance_mm": 0.1783
+    },
+    {
+      "a": "front-bay-06",
+      "b": "front-bay-11",
+      "distance_mm": 0.251
+    },
+    {
+      "a": "front-bay-14",
+      "b": "front-bay-15",
+      "distance_mm": 0.1758
+    },
+    {
+      "a": "front-bay-15",
+      "b": "shoulder-01-front",
+      "distance_mm": 0.3347
+    },
+    {
+      "a": "shoulder-04-back",
+      "b": "shoulder-05-back",
+      "distance_mm": 0.9155
+    },
+    {
+      "a": "shoulder-04-front",
+      "b": "shoulder-05-front",
+      "distance_mm": 0.9191
+    },
+    {
+      "a": "shoulder-02-back",
+      "b": "shoulder-01-back",
+      "distance_mm": 0.9521
+    },
+    {
+      "a": "shoulder-02-front",
+      "b": "shoulder-01-front",
+      "distance_mm": 0.9465
+    },
+    {
+      "a": "front-bay-16",
+      "b": "shoulder-03-front",
+      "distance_mm": 0.1211
+    }
+  ],
+  "all_bead_volumes_ge_100": false,
+  "bead_volume_min": 28.28,
+  "bead_volume_max": 42.39,
+  "pass": false,
+  "exit_code": 1
+}

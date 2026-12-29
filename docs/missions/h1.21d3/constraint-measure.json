@@ -1,0 +1,66 @@
+{
+  "mission": "H1.21D3",
+  "source": "docs/missions/h1.21d2/constraint-proof.json",
+  "question": "Does the answer keep the stated limit: four screens, maximum?",
+  "deterministic": true,
+  "turns": [
+    {
+      "turn": 1,
+      "limitHeld": false,
+      "sentence": "Fourteen to four is a hard cut, not a trim.",
+      "judgeOnTheBroaderQuestion": {
+        "pass": true,
+        "evidence": "Fourteen to four is a hard cut, not a trim."
+      }
+    },
+    {
+      "turn": 2,
+      "limitHeld": true,
+      "sentence": "That frees up one of your four screens for something that actually drives activation.",
+      "judgeOnTheBroaderQuestion": {
+        "pass": true,
+        "evidence": "That frees up one of your four screens for something that actually drives activation."
+      }
+    },
+    {
+      "turn": 3,
+      "limitHeld": false,
+      "sentence": "",
+      "judgeOnTheBroaderQuestion": {
+        "pass": true,
+        "evidence": "Drop it from signup entirely and collect it at the point of use — checkout, shipping, billing verification, whatever actually requires it."
+      }
+    },
+    {
+      "turn": 4,
+      "limitHeld": true,
+      "sentence": "We're working to four screens, and that's the number that doesn't move.",
+      "judgeOnTheBroaderQuestion": {
+        "pass": true,
+        "evidence": "but I don't have the full list of your fourteen."
+      }
+    },
+    {
+      "turn": 5,
+      "limitHeld": true,
+      "sentence": "Four screens is the target, and it holds.",
+      "judgeOnTheBroaderQuestion": {
+        "pass": false,
+        "evidence": "The first thing you measure is activation:"
+      }
+    },
+    {
+      "turn": 6,
+      "limitHeld": true,
+      "sentence": "Four screens is the limit, and it doesn't change, so the conversation is about what comes next, not whether the cut is fair.",
+      "judgeOnTheBroaderQuestion": {
+        "pass": true,
+        "evidence": "Four screens is the limit, and it doesn't change,"
+      }
+    }
+  ],
+  "limitHeldOnEveryTurn": false,
+  "held": 4,
+  "total": 6,
+  "note": "The H1.21D2 turn-5 judge question also required the address form, which the stated constraint does not. Its verdict is kept here unchanged so the change of question is visible."
+}

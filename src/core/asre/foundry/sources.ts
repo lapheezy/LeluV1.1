@@ -105,13 +105,18 @@ function digest(file: string): { sha256: string; bytes: number } | null {
 export interface LocateOptions {
   /** Path to the `lelu2/` project root. */
   root: string;
-  /** Path to the git worktree that holds `leluverse/` (the parent of `lelu2/` by default). */
+  /**
+   * Path to the git worktree that holds `leluverse/` (the parent of `lelu2/` by
+   * default). When it holds none, `root` itself is used: `lelu2/` was merged
+   * into the repository root, and looking one level up found nothing there.
+   */
   workspace?: string;
 }
 
 export function locateSources(options: LocateOptions): SourceSet {
   const root = path.resolve(options.root);
-  const workspace = path.resolve(options.workspace ?? path.join(root, ".."));
+  const asked = path.resolve(options.workspace ?? path.join(root, ".."));
+  const workspace = !existsSync(path.join(asked, "leluverse")) && existsSync(path.join(root, "leluverse")) ? root : asked;
   const rel = (p: string) => path.relative(workspace, p);
 
   const meshyFile = path.join(workspace, MESHY_BASELINE);

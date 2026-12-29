@@ -1,0 +1,38 @@
+--- a/tests/continuation-idempotence-h1-21g.test.ts
++++ b/tests/continuation-idempotence-h1-21g.test.ts
+@@ -155,4 +155,35 @@
+     assert.equal(calls(), 0, "the old line already answers this turn");
+   });
+ });
++test("H1.21G a second user turn creates a new continuation id", async () => {
++  const { chats, id } = freshConversation();
++  const runtime = ContinuationRuntime.getInstance();
+ 
++  await withStub("Shall we start with the March receipts?", async (calls) => {
++    // first continuation for the first turn
++    const first = await runtime.continueAfterRestore(id);
++    assert.equal(first.ok, true);
++    assert.equal(first.alreadyPresent, false);
++    const firstId = first.messageId;
++    assert.ok(firstId);
++
++    // add a second user message (new real turn)
++    chats.addMessage(id, {
++      id: "u-2",
++      role: "user",
++      text: "Actually, I need the April receipts.",
++      timestamp: 4_000,
++      source: "local",
++    });
++
++    // second continuation should be new
++    const second = await runtime.continueAfterRestore(id);
++    assert.equal(second.ok, true);
++    assert.equal(second.alreadyPresent, false);
++    const secondId = second.messageId;
++    assert.ok(secondId);
++    assert.notEqual(secondId, firstId, "different continuation ids for different turns");
++    assert.equal(chats.get(id)!.messages.filter((m) => m.id.startsWith("h121f-cont-")).length, 2);
++    assert.equal(calls(), 2, "provider called once per real turn");
++  });
++});

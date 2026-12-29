@@ -69,7 +69,11 @@ import GenesisV2CameraRig from "./GenesisV2CameraRig";
 import LeluV2Presence from "./LeluV2Presence";
 import WorldScene from "./WorldScene";
 import AdaptiveQuality from "./AdaptiveQuality";
-import SceneFrameGovernor, { useSceneFrameloop } from "./SceneFrameGovernor";
+import SceneResourceDisposer, { suppressForceContextLoss } from "./SceneResourceDisposer";
+import { phoneBudgetActive } from "./phoneBudget";
+import SceneFrameGovernor, { useSceneFrameloop, type Frameloop } from "./SceneFrameGovernor";
+import { paintsContinuousFrames, useRenderManager } from "./SceneRenderManager";
+import { IS_DEV } from "../../../core/env/buildEnv";
 import { DPR_START } from "./qualityLimits";
 
 export type V2NodeId = "core" | "studio" | "lab" | "vault";
@@ -257,7 +261,38 @@ export default function GenesisV2Scene3D(_props: GenesisV2Scene3DProps) {
      whole router). R3F renders this canvas in its own reconciler root, so
      the shared context must be bridged in — exactly like the v1 world does. */
   const ContextBridge = useContextBridge(GenesisContext, GenesisStateContext);
-  const frameloop = useSceneFrameloop();
+  /*
+   * The SAME device guard the v1 world has always used.
+   *
+   * This canvas is 206,700 triangles and ~146 draw calls; on the software
+   * rasteriser of this container that is ~1.1 s of CPU per frame, which is
+   * how a "light" device ended up with a saturated main thread (Mission
+   * 44.3 measured it). The budget alone only says whether a frame is worth
+   * drawing; the PROFILE says whether this device can draw the world at all,
+   * and it is the documented owner of that answer.
+   *
+   * `?perf-world` stays the development measurement affordance, exactly as
+   * in v1: without it, a container with no GPU would measure the guard
+   * instead of the scene.
+   *
+   * A device that CAN paint but was MEASURED slow is a different case, and
+   * the rule here is v1's, not a second opinion: capability says nothing is
+   * left, measurement says draw less often. `demand` keeps the cosmos present
+   * as a still frame, and only where the budget would let it paint at all (a
+   * covered or hidden v2 canvas still draws nothing).
+   */
+  const budgetedFrameloop = useSceneFrameloop();
+  const renderState = useRenderManager();
+  const profile = renderState.profile;
+  const measuredLight = profile === "light" && renderState.reason === "measurement:slow";
+  const perfWorld =
+    IS_DEV && typeof window !== "undefined" && window.location.search.includes("perf-world");
+  const frameloop: Frameloop =
+    paintsContinuousFrames(profile) || perfWorld
+      ? budgetedFrameloop
+      : measuredLight && budgetedFrameloop !== "never"
+        ? "demand"
+        : "never";
   const [dpr, setDpr] = useState(DPR_START);
 
   return (
@@ -267,7 +302,9 @@ export default function GenesisV2Scene3D(_props: GenesisV2Scene3DProps) {
       gl={{ antialias: true, alpha: true }}
       dpr={dpr}
       frameloop={frameloop}
+      onCreated={({ gl }) => suppressForceContextLoss(gl)}
     >
+      <SceneResourceDisposer />
       {/* pixel ratio follows measured frame rate (up to the display's own, e.g. 4K) */}
       <AdaptiveQuality onChange={setDpr} />
       {/* yield the GPU to the conversation (paused under full-screen chat) */}
@@ -294,18 +331,26 @@ export default function GenesisV2Scene3D(_props: GenesisV2Scene3DProps) {
             (Creation Studio, Research Lab, Vault) and their beams are NOT in
             her world any more: this is her room (owner, 2026-11-20). */}
         <SpatialLayer />
-        {/* The creative engine's actual geometry — garment, sleeve, pendant,
-            stone, chair — drawn from the same store the tools write to. */}
-        <CreativeObjects3D />
+        {/* Phone budget: the garment/avatar/room set holds the Forge GLB
+            (1,300+ meshes, ~266k triangles) and the rotating room; it is not
+            mounted on a phone-sized measured device. The spatial layer and
+            cosmos stay. */}
+        {!phoneBudgetActive() && (
+          <>
+            {/* The creative engine's actual geometry — garment, sleeve, pendant,
+                stone, chair — drawn from the same store the tools write to. */}
+            <CreativeObjects3D />
 
-        {/* LÉLU — the exact saved avatar, present in the world and driven
-            by the real agent activity (listening/thinking/speaking/
-            working/rendering/searching), with her own warm light. */}
-        <LeluV2Presence />
+            {/* LÉLU — the exact saved avatar, present in the world and driven
+                by the real agent activity (listening/thinking/speaking/
+                working/rendering/searching), with her own warm light. */}
+            <LeluV2Presence />
 
-        {/* LÉLUVERSE: the environment she is in (her circular room by default),
-            its objects with live physics, and her wearables — persisted server-side. */}
-        <WorldScene />
+            {/* LÉLUVERSE: the environment she is in (her circular room by default),
+                its objects with live physics, and her wearables — persisted server-side. */}
+            <WorldScene />
+          </>
+        )}
       </ContextBridge>
     </Canvas>
   );

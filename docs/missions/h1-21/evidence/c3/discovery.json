@@ -1,0 +1,10 @@
+{
+ "mode": "directed",
+ "directiveSource": "H1.21 completion section 2 (mission-assigned)",
+ "targets": [
+  "src/core/selfdev/DevelopmentJournal.ts",
+  "src/core/access/ExecutionAuthority.ts",
+  "src/core/autonomy/AutonomousExecutionRuntime.ts"
+ ],
+ "note": "No discovery reasoning was performed: the mission assigned this objective."
+}

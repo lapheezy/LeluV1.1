@@ -1,0 +1,47 @@
+{
+  "id": "l4-turning",
+  "level": 4,
+  "title": "Objects turn, and say when they arrive",
+  "kind": "code",
+  "objective": "Three small changes that people see.\n1) src/app/scene/genesis/cosmos/MotionBody.tsx: the group also turns: its quaternion is the turn by state.angle around state.spin.axis (group.quaternion.setFromAxisAngle). A body turns around its OWN place. Without `offset` that is so by itself. With `offset` the children are drawn at their absolute place, so the group must stand at position - (home turned by the quaternion): then what is drawn at home is always exactly at position. At angle 0 everything is as today. Allocate no new objects per frame.\n2) src/core/cosmos/motion/motionForm.ts: \n- commandFromForm: an orbit gets entry: 3, so that the body glides onto it.\n- new describeArrival(state: MotionState): string: with a destination and movement, like \"120 units left, 12 seconds at this speed\", using travelEstimate for the seconds; \"Arrived\" when state.arrived; otherwise \"\".\n3) src/app/scene/genesis/cosmos/MotionPanel.tsx:\n- under the status line a <p aria-label=\"Arrival\"> with describeArrival(state).\n- a label with an input type=\"range\" aria-label=\"Turning\", -180 to 180 degrees per second, showing the present value of state.spin.rate in degrees and calling store.setSpin(objectId, { axis: { x: 0, y: 1, z: 0 }, rate in radians }).\n- the words \"Beta\" become \"Share of light speed\", also in aria-label.\n- the look: selects and buttons with background \"rgba(255,255,255,0.08)\", color \"inherit\", border \"1px solid rgba(255,255,255,0.25)\" and borderRadius 8; each option gets color \"#111\" so that the open list can be read.",
+  "initialState": "Bodies move but never turn; the panel is plain and does not say how far it still is.",
+  "expectedOutcome": "The solar system turns while it travels, and a person reads how long the way still takes.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Change only what is named; do not rewrite the files.",
+    "The new engine method is store.setSpin(id, { axis, rate }).",
+    "Your test file uses node:test and node:assert/strict; `mount` from ./support/fiberStage draws a scene."
+  ],
+  "needs": [
+    "l3-spin",
+    "l4-controls"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "src/core/cosmos/motion/motionForm.ts",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/motion-turning.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/MotionBody.tsx",
+    "src/core/cosmos/motion/motionForm.ts",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx"
+  ],
+  "regression": [
+    "tests/motion-body.test.tsx",
+    "tests/motion-form.test.tsx",
+    "tests/motion-engine.test.ts",
+    "tests/motion-spin.test.ts"
+  ],
+  "acceptance": "l4-turning.tsx",
+  "visual": [],
+  "budget": {
+    "turns": 43,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 1
+}

@@ -1,0 +1,12 @@
+{
+ "id": "verify-source-grounding",
+ "title": "Prove a plan's dependencies against the tree before writing any code",
+ "for": "LÉLU",
+ "why": "In H1.7 my plan named src/og/lib/persistence.ts, a file that has never existed, and nothing in my loop noticed until the implementation was already wrong. Since H1.8 every dependency in a plan is classified as an existing file, an existing export, an explicit addition, or unresolved, and an alias-aware import graph (src/core/selfdev/RepositoryAnalyzers.ts) resolves @og/* so a plan cannot claim a module is isolated when 29 files import it. This playbook re-grounds the stored plan from scratch instead of trusting the record that says it was grounded.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2026-12-02-h1-8-persistent-cross-system.md",
+ "steps": [
+  {"id": "reground", "title": "Re-classify every dependency of the stored plan against the current tree", "kind": "tsx", "script": "scripts/h1-8/verify-source-grounding.ts", "args": [], "why": "Reads docs/missions/h1-8/evidence/plan.json, rebuilds the source list with git ls-files, resolves @og/* through DEFAULT_IMPORT_ALIASES and exits non-zero if anything asserted as real is absent or anything is left unresolved. Offline, no provider call."}
+ ]
+}

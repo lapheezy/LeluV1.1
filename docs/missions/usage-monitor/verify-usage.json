@@ -1,0 +1,521 @@
+{
+ "at": "2026-11-27T20:13:19.541Z",
+ "results": [
+  {
+   "id": "19.10-1",
+   "name": "user chat registered with real model usage",
+   "status": "VERIFIED",
+   "detail": "{\"type\":\"user-chat\",\"status\":\"idle\",\"calls\":1,\"in\":1,\"out\":1,\"parent\":null,\"tokensReported\":1,\"providers\":{\"OpenRouter\":1}}"
+  },
+  {
+   "id": "19.10-2",
+   "name": "voice turn registered as voice",
+   "status": "VERIFIED",
+   "detail": "{\"type\":\"voice\",\"status\":\"idle\",\"calls\":1,\"in\":1,\"out\":1,\"parent\":null,\"tokensReported\":1,\"providers\":{\"OpenRouter\":1}}"
+  },
+  {
+   "id": "19.10-2",
+   "name": "agent task registered as a child of the chat",
+   "status": "VERIFIED",
+   "detail": "{\"type\":\"agent-task\",\"status\":\"completed\",\"calls\":1,\"in\":0,\"out\":1,\"parent\":\"3f31eb80-3b3e-46d0-ace3-105ea71807fc\",\"tokensReported\":1,\"providers\":{\"OpenRouter\":1}}"
+  },
+  {
+   "id": "WP13",
+   "name": "direct conversation: real model-backed turns, registered as agent-direct",
+   "status": "VERIFIED",
+   "detail": "{\"record\":{\"type\":\"agent-direct\",\"status\":\"idle\",\"calls\":3,\"in\":2,\"out\":2,\"parent\":\"3f31eb80-3b3e-46d0-ace3-105ea71807fc\",\"tokensReported\":2,\"providers\":{\"OpenRouter\":1,\"Groq\":2}},\"turns\":[{\"who\":\"Researcher\",\"state\":\"complete\",\"provider\":\"Groq\",\"model\":\"openai/gpt-oss-120b\",\"text\":\"right — so Engineering Agent, we need a clear research budget that coexists with dev work. I propose a fixed time slice—say 20 % of sprint c\"},{\"who\":\"Engineering Agent\",\"state\":\"complete\",\"provider\":\"Groq\",\"model\":\"openai/gpt-oss-120b\",\"text\":\"Researcher, a 20 % slice is doable but only if we first resolve the current engineering bottleneck: the runtime is disabled, so any research\"}]}"
+  },
+  {
+   "id": "WP13",
+   "name": "group conversation: real model-backed turns, registered as agent-group",
+   "status": "VERIFIED",
+   "detail": "{\"record\":{\"type\":\"agent-group\",\"status\":\"failed\",\"calls\":3,\"in\":3,\"out\":3,\"parent\":null,\"tokensReported\":2,\"providers\":{\"Groq\":3}},\"turns\":[{\"who\":\"Designer\",\"state\":\"complete\",\"provider\":\"Groq\"},{\"who\":\"Artist\",\"state\":\"complete\",\"provider\":\"Groq\"},{\"who\":\"Engineering Agent\",\"state\":\"offline\",\"provider\":\"offline\"}]}"
+  },
+  {
+   "id": "WP13",
+   "name": "self conversation: real model-backed turns, registered as self-dialogue",
+   "status": "VERIFIED",
+   "detail": "{\"record\":{\"type\":\"self-dialogue\",\"status\":\"idle\",\"calls\":3,\"in\":3,\"out\":3,\"parent\":null,\"tokensReported\":3,\"providers\":{\"OpenRouter\":3}},\"turns\":[{\"role\":\"propose\",\"state\":\"complete\",\"provider\":\"OpenRouter\"},{\"role\":\"critique\",\"state\":\"complete\",\"provider\":\"OpenRouter\"},{\"role\":\"revise\",\"state\":\"complete\",\"provider\":\"OpenRouter\"}]}"
+  },
+  {
+   "id": "19.10-3",
+   "name": "the chain from the user's chat reaches its agent task and dialogue",
+   "status": "VERIFIED",
+   "detail": "[\"user-chat:3f31eb80-3b3e-46d0-ace3-105ea71807fc\",\"agent-task:agent-task:4c97dabd-1223-4056-9495-446babf1cecd\",\"agent-direct:dialogue:direct:mwzf3dd8w9mp\"]"
+  },
+  {
+   "id": "WP13",
+   "name": "dialogue turns persist as each agent's own AgentStore tasks with executions",
+   "status": "VERIFIED",
+   "detail": "[{\"agent\":\"Engineering Agent\",\"turn\":1,\"exec\":true},{\"agent\":\"Researcher\",\"turn\":0,\"exec\":true}]"
+  },
+  {
+   "id": "19.10-4",
+   "name": "usage recorded at minute, hour and day resolution",
+   "status": "VERIFIED",
+   "detail": "{\"minutes\":2,\"hours\":1,\"days\":1,\"callsLastHour\":16,\"range\":{\"metric\":\"calls\",\"availability\":\"measured\",\"lowest\":7,\"lowestAt\":\"2026-11-27T20:11\",\"highest\":9,\"highestAt\":\"2026-11-27T20:12\",\"average\":8,\"current\":9,\"peak\":9,\"capacity\":null,\"remaining\":null,\"pctUsed\":null,\"trend\":\"unknown\"},\"manual\":{\"lo\":7,\"hi\":9,\"avg\":8,\"cur\":9},\"tokensAvailability\":\"measured\",\"gauges\":[\"activeConversations\",\"inFlightCalls\",\"jsHeapMB\",\"jsHeapLimitMB\",\"eventLoopLagMs\"],\"unavailable\":[\"CPU utilisation\",\"GPU utilisation\",\"JS heap on Safari/Firefox/iOS\",\"Provider remaining quota / rate-limit headroom\",\"Tokens for some providers\",\"Cost\",\"Per-request bandwidth to providers\"],\"perAgent\":4,\"perModel\":[{\"model\":\"OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free\",\"calls\":7},{\"model\":\"Groq:openai/gpt-oss-120b\",\"calls\":4},{\"model\":\"wikipedia:?\",\"calls\":1},{\"model\":\"wikidata:?\",\"calls\":1}]}"
+  },
+  {
+   "id": "19.10-5",
+   "name": "lowest/highest/average/current computed correctly",
+   "status": "VERIFIED",
+   "detail": "{\"range\":{\"metric\":\"calls\",\"availability\":\"measured\",\"lowest\":7,\"lowestAt\":\"2026-11-27T20:11\",\"highest\":9,\"highestAt\":\"2026-11-27T20:12\",\"average\":8,\"current\":9,\"peak\":9,\"capacity\":null,\"remaining\":null,\"pctUsed\":null,\"trend\":\"unknown\"},\"manual\":{\"lo\":7,\"hi\":9,\"avg\":8,\"cur\":9}}"
+  },
+  {
+   "id": "19.10-6",
+   "name": "tokens are provider-reported, and unmeasurable figures are listed",
+   "status": "VERIFIED",
+   "detail": "{\"tokens\":\"measured\",\"unavailable\":[\"CPU utilisation\",\"GPU utilisation\",\"JS heap on Safari/Firefox/iOS\",\"Provider remaining quota / rate-limit headroom\",\"Tokens for some providers\",\"Cost\",\"Per-request bandwidth to providers\"]}"
+  },
+  {
+   "id": "19.10-7",
+   "name": "per-agent and per-model reporting have data",
+   "status": "VERIFIED",
+   "detail": "{\"perAgent\":4,\"perModel\":[{\"model\":\"OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free\",\"calls\":7},{\"model\":\"Groq:openai/gpt-oss-120b\",\"calls\":4},{\"model\":\"wikipedia:?\",\"calls\":1},{\"model\":\"wikidata:?\",\"calls\":1}]}"
+  },
+  {
+   "id": "19.10-9",
+   "name": "a natural-language instruction through LÉLU's tool changes the real setting",
+   "status": "VERIFIED",
+   "detail": "{\"tool\":\"✓ Tasks per agent at once: now 2\",\"now\":2}"
+  },
+  {
+   "id": "19.10-9",
+   "name": "a natural-language usage question is answered from the registry",
+   "status": "VERIFIED",
+   "detail": "1. Designer · private self-dialogue: A one-line definition of 'unproductive conversation' for usa [self-dialogue] — 3 calls, 19373 reported tokens, 0 tool calls, idle\n2. Researcher ↔ Engineering Agent: How should LÉLU cap background research without starving dev [agent-direct] — 3 calls, 13415 repor"
+  },
+  {
+   "id": "19.10-8",
+   "name": "a consequential change is planned for approval first",
+   "status": "VERIFIED",
+   "detail": "{\"consequential\":true,\"explanation\":[\"Pause Researcher: its tasks and model calls are refused until resumed.\"]}"
+  },
+  {
+   "id": "19.10-10",
+   "name": "a paused agent's task is refused by AgentRunner",
+   "status": "VERIFIED",
+   "detail": "{\"ok\":false,\"error\":\"Not started — This agent is paused by the owner.\"}"
+  },
+  {
+   "id": "19.10-10",
+   "name": "throttling refuses the next call within the gap at the gate, and says why",
+   "status": "VERIFIED",
+   "detail": "{\"first\":{\"state\":\"complete\",\"provider\":\"OpenRouter\"},\"second\":{\"state\":\"failed\",\"error\":\"Refused by your resource limits (throttled): Throttled: this conversation may make a model call every 120 s; the next one is allowed in 113 s.\"}}"
+  },
+  {
+   "id": "19.10-10",
+   "name": "a paused conversation runs no turn",
+   "status": "VERIFIED",
+   "detail": "This conversation is paused. Resume it first."
+  },
+  {
+   "id": "19.10-10",
+   "name": "a terminated conversation runs no turn",
+   "status": "VERIFIED",
+   "detail": "This conversation was terminated."
+  },
+  {
+   "id": "19.10-8",
+   "name": "emergency stop refuses a model call at the gate before any provider is called",
+   "status": "VERIFIED",
+   "detail": "{\"refused\":true,\"providerCalled\":false,\"error\":\"resource limit (emergency-stop): Emergency stop is on (verification). No model calls are sent until it is released.\"}"
+  },
+  {
+   "id": "19.10-8",
+   "name": "emergency stop refuses a real chat turn, recorded with the reason",
+   "status": "VERIFIED",
+   "detail": "{\"provider\":\"budget\",\"text\":\"I didn't send that to a model: Emergency stop is on (verification). No model calls are sent until it is released.\",\"record\":\"refused by resource limits (emergency-stop): Emergency stop is on (verification). No model calls are sent until it is released.\"}"
+  },
+  {
+   "id": "19.10-8",
+   "name": "every change is in the audit log with before → after",
+   "status": "VERIFIED",
+   "detail": "[\"user: workload dialogue:direct:mwzf3dd8w9mp running→paused\",\"user: workload dialogue:direct:mwzf3dd8w9mp paused→running\",\"user: workload dialogue:direct:mwzf3dd8w9mp running→terminated\",\"user: emergency stop off→on\",\"user: emergency stop on→off\",\"user: maxCallMs none→5000\",\"user: maxCallMs 5000→none\",\"user: maxTasksPerAgent 2→none\"]"
+  },
+  {
+   "id": "19.10-13",
+   "name": "monitoring overhead measured and small",
+   "status": "VERIFIED",
+   "detail": "{\"perUsageMs\":0.001,\"sampleMsMedian\":6.2,\"rangesMs\":0.2}"
+  },
+  {
+   "id": "19.10-9",
+   "name": "the monitor's command box shows a consequential plan for approval",
+   "status": "VERIFIED",
+   "detail": ""
+  },
+  {
+   "id": "19.10-9",
+   "name": "applying it reports the value read back from the runtime",
+   "status": "VERIFIED",
+   "detail": "✓ Background paused until 2026-11-28T00:00:00.000Z"
+  },
+  {
+   "id": "19.10-8",
+   "name": "the UI control changes the policy the gate enforces",
+   "status": "VERIFIED",
+   "detail": "3"
+  },
+  {
+   "id": "19.10-11",
+   "name": "usage records export as CSV and JSON",
+   "status": "VERIFIED",
+   "detail": "{\"csvRows\":10,\"jsonBytes\":28152}"
+  },
+  {
+   "id": "WP13",
+   "name": "V3 draws measured conversation edges and opens the agent's workspace with its transcripts",
+   "status": "VERIFIED",
+   "detail": "{\"conversedEdges\":8,\"dialogues\":2}"
+  },
+  {
+   "id": "19.10-12",
+   "name": "registry, rollups, policy and workload states survive a restart",
+   "status": "VERIFIED",
+   "detail": "{\"records\":[true,true,true],\"minutes\":2,\"changes\":16,\"terminated\":\"terminated\"}"
+  },
+  {
+   "id": "iPhone",
+   "name": "monitor controls are not covered on iPhone",
+   "status": "VERIFIED",
+   "detail": "{\"blocked\":0}"
+  },
+  {
+   "id": "errors",
+   "name": "no page errors from the new modules",
+   "status": "VERIFIED",
+   "detail": ""
+  }
+ ],
+ "evidence": {
+  "conversations": {
+   "chat": {
+    "id": "3f31eb80-3b3e-46d0-ace3-105ea71807fc",
+    "provider": "OpenRouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "text": "A conversation registry records every conversation so the owner can see, measure, and control them — and so agents have "
+   },
+   "voice": {
+    "id": "voice-1795810306237",
+    "provider": "OpenRouter"
+   },
+   "agentTask": {
+    "ok": true,
+    "taskId": "4c97dabd-1223-4056-9495-446babf1cecd",
+    "provider": "OpenRouter"
+   },
+   "direct": {
+    "id": "dialogue:direct:mwzf3dd8w9mp",
+    "turns": [
+     {
+      "who": "Researcher",
+      "state": "complete",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "text": "right — so Engineering Agent, we need a clear research budget that coexists with dev work. I propose a fixed time slice—say 20 % of sprint c"
+     },
+     {
+      "who": "Engineering Agent",
+      "state": "complete",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "text": "Researcher, a 20 % slice is doable but only if we first resolve the current engineering bottleneck: the runtime is disabled, so any research"
+     }
+    ]
+   },
+   "group": {
+    "id": "dialogue:group:mwzf3ro8f3je",
+    "turns": [
+     {
+      "who": "Designer",
+      "state": "complete",
+      "provider": "Groq"
+     },
+     {
+      "who": "Artist",
+      "state": "complete",
+      "provider": "Groq"
+     },
+     {
+      "who": "Engineering Agent",
+      "state": "offline",
+      "provider": "offline"
+     }
+    ]
+   },
+   "self": {
+    "id": "dialogue:self:mwzf3vj4fm1j",
+    "turns": [
+     {
+      "role": "propose",
+      "state": "complete",
+      "provider": "OpenRouter"
+     },
+     {
+      "role": "critique",
+      "state": "complete",
+      "provider": "OpenRouter"
+     },
+     {
+      "role": "revise",
+      "state": "complete",
+      "provider": "OpenRouter"
+     }
+    ]
+   },
+   "records": {
+    "3f31eb80-3b3e-46d0-ace3-105ea71807fc": {
+     "type": "user-chat",
+     "status": "idle",
+     "calls": 1,
+     "in": 1,
+     "out": 1,
+     "parent": null,
+     "tokensReported": 1,
+     "providers": {
+      "OpenRouter": 1
+     }
+    },
+    "voice-1795810306237": {
+     "type": "voice",
+     "status": "idle",
+     "calls": 1,
+     "in": 1,
+     "out": 1,
+     "parent": null,
+     "tokensReported": 1,
+     "providers": {
+      "OpenRouter": 1
+     }
+    },
+    "agent-task:4c97dabd-1223-4056-9495-446babf1cecd": {
+     "type": "agent-task",
+     "status": "completed",
+     "calls": 1,
+     "in": 0,
+     "out": 1,
+     "parent": "3f31eb80-3b3e-46d0-ace3-105ea71807fc",
+     "tokensReported": 1,
+     "providers": {
+      "OpenRouter": 1
+     }
+    },
+    "dialogue:direct:mwzf3dd8w9mp": {
+     "type": "agent-direct",
+     "status": "idle",
+     "calls": 3,
+     "in": 2,
+     "out": 2,
+     "parent": "3f31eb80-3b3e-46d0-ace3-105ea71807fc",
+     "tokensReported": 2,
+     "providers": {
+      "OpenRouter": 1,
+      "Groq": 2
+     }
+    },
+    "dialogue:group:mwzf3ro8f3je": {
+     "type": "agent-group",
+     "status": "failed",
+     "calls": 3,
+     "in": 3,
+     "out": 3,
+     "parent": null,
+     "tokensReported": 2,
+     "providers": {
+      "Groq": 3
+     }
+    },
+    "dialogue:self:mwzf3vj4fm1j": {
+     "type": "self-dialogue",
+     "status": "idle",
+     "calls": 3,
+     "in": 3,
+     "out": 3,
+     "parent": null,
+     "tokensReported": 3,
+     "providers": {
+      "OpenRouter": 3
+     }
+    }
+   },
+   "chain": [
+    "user-chat:3f31eb80-3b3e-46d0-ace3-105ea71807fc",
+    "agent-task:agent-task:4c97dabd-1223-4056-9495-446babf1cecd",
+    "agent-direct:dialogue:direct:mwzf3dd8w9mp"
+   ],
+   "types": [
+    "self-dialogue",
+    "agent-group",
+    "agent-direct",
+    "agent-task",
+    "background",
+    "voice",
+    "user-chat",
+    "unattributed"
+   ],
+   "persisted": [
+    {
+     "agent": "Engineering Agent",
+     "turn": 1,
+     "exec": true
+    },
+    {
+     "agent": "Researcher",
+     "turn": 0,
+     "exec": true
+    }
+   ]
+  },
+  "measurement": {
+   "minutes": 2,
+   "hours": 1,
+   "days": 1,
+   "callsLastHour": 16,
+   "range": {
+    "metric": "calls",
+    "availability": "measured",
+    "lowest": 7,
+    "lowestAt": "2026-11-27T20:11",
+    "highest": 9,
+    "highestAt": "2026-11-27T20:12",
+    "average": 8,
+    "current": 9,
+    "peak": 9,
+    "capacity": null,
+    "remaining": null,
+    "pctUsed": null,
+    "trend": "unknown"
+   },
+   "manual": {
+    "lo": 7,
+    "hi": 9,
+    "avg": 8,
+    "cur": 9
+   },
+   "tokensAvailability": "measured",
+   "gauges": [
+    "activeConversations",
+    "inFlightCalls",
+    "jsHeapMB",
+    "jsHeapLimitMB",
+    "eventLoopLagMs"
+   ],
+   "unavailable": [
+    "CPU utilisation",
+    "GPU utilisation",
+    "JS heap on Safari/Firefox/iOS",
+    "Provider remaining quota / rate-limit headroom",
+    "Tokens for some providers",
+    "Cost",
+    "Per-request bandwidth to providers"
+   ],
+   "perAgent": 4,
+   "perModel": [
+    {
+     "model": "OpenRouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+     "calls": 7
+    },
+    {
+     "model": "Groq:openai/gpt-oss-120b",
+     "calls": 4
+    },
+    {
+     "model": "wikipedia:?",
+     "calls": 1
+    },
+    {
+     "model": "wikidata:?",
+     "calls": 1
+    }
+   ]
+  },
+  "controls": {
+   "nlLimit": {
+    "tool": "✓ Tasks per agent at once: now 2",
+    "now": 2
+   },
+   "nlReport": "1. Designer · private self-dialogue: A one-line definition of 'unproductive conversation' for usa [self-dialogue] — 3 calls, 19373 reported tokens, 0 tool calls, idle\n2. Researcher ↔ Engineering Agent: How should LÉLU cap background research without starving dev [agent-direct] — 3 calls, 13415 repor",
+   "pausePlan": {
+    "consequential": true,
+    "explanation": [
+     "Pause Researcher: its tasks and model calls are refused until resumed."
+    ]
+   },
+   "pausedRun": {
+    "ok": false,
+    "error": "Not started — This agent is paused by the owner."
+   },
+   "throttle": {
+    "first": {
+     "state": "complete",
+     "provider": "OpenRouter"
+    },
+    "second": {
+     "state": "failed",
+     "error": "Refused by your resource limits (throttled): Throttled: this conversation may make a model call every 120 s; the next one is allowed in 113 s."
+    }
+   },
+   "pausedStep": "This conversation is paused. Resume it first.",
+   "terminatedStep": "This conversation was terminated.",
+   "gate": {
+    "refused": true,
+    "providerCalled": false,
+    "error": "resource limit (emergency-stop): Emergency stop is on (verification). No model calls are sent until it is released."
+   },
+   "stopRecord": "refused by resource limits (emergency-stop): Emergency stop is on (verification). No model calls are sent until it is released.",
+   "emergency": {
+    "provider": "budget",
+    "text": "I didn't send that to a model: Emergency stop is on (verification). No model calls are sent until it is released."
+   },
+   "maxCallMs": 5000,
+   "changes": [
+    "user: workload dialogue:direct:mwzf3dd8w9mp running→paused",
+    "user: workload dialogue:direct:mwzf3dd8w9mp paused→running",
+    "user: workload dialogue:direct:mwzf3dd8w9mp running→terminated",
+    "user: emergency stop off→on",
+    "user: emergency stop on→off",
+    "user: maxCallMs none→5000",
+    "user: maxCallMs 5000→none",
+    "user: maxTasksPerAgent 2→none"
+   ]
+  },
+  "overhead": {
+   "perUsageMs": 0.001,
+   "sampleMsMedian": 6.2,
+   "rangesMs": 0.2
+  },
+  "restart": {
+   "records": [
+    true,
+    true,
+    true
+   ],
+   "minutes": 2,
+   "changes": 16,
+   "terminated": "terminated"
+  }
+ },
+ "otherPageErrors": [
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 404 ()",
+  "console: Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+ ]
+}

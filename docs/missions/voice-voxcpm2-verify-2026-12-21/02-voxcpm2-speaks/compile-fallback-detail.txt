@@ -1,0 +1,14 @@
+{"event": "compile_fallback", "selftest": {"ok": false, "error": "InductorError: CppCompileError: C++ compile error
+
+Command:
+g++ /tmp/torchinductor_fb08b9446b23915c387202776a/3l/c3lzn6nep4rog6varqmqmmcqnanslruzdrsysyufjxapmafn2zbo.main.cpp -D TORCH_INDUCTOR_CPP_WRAPPER -D STANDALONE_TORCH_HEADER -D TORCH_INDUCTOR_PRECOMPILE_HEADERS -D C10_USING_CUSTOM_GENERATED_MACROS -D CPU_CAPABILITY_AVX512 -O3 -DNDEBUG -fno-omit-frame-pointer -g1 -fno-trapping-math -funsafe-math-optimizations -ffinite-math-only -fno-signed-zeros -fno-finite-math-only -fno-unsafe-math-optimizations -fmath-errno -ffp-contract=off -fexcess-precision=fast -fno-tree-loop-vectorize -march=native -shared -fPIC -Wall -std=c++20 -Wno-unused-variable -Wno-unknown-pragmas -pedantic -fopenmp -include /tmp/torchinductor_fb08b9446b23915c387202776a/precompiled_headers/cdk6uizdog45mvskmq4oyojckn3ibfmqdag4geca6h6oun7dlxhu.h -I/usr/include/python3.12 -I/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/include -I/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -mavx512f -mavx512dq -mavx512vl -mavx512bw -mfma -mavx512vnni -mavx512vl -o /tmp/torchinductor_fb08b9446b23915c387202776a/3l/c3lzn6nep4rog6varqmqmmcqnanslruzdrsysyufjxapmafn2zbo.main.so -ltorch -ltorch_cpu -ltorch_python -lgomp -L/usr/lib/x86_64-linux-gnu -L/workspace/chats/08b9446b23915c387202776a/.venv-voxcpm/lib/python3.12/site-packages/torch/lib
+
+Output:
+/tmp/torchinductor_fb08b9446b23915c387202776a/3l/c3lzn6nep4rog6varqmqmmcqnanslruzdrsysyufjxapmafn2zbo.main.cpp:50:10: fatal error: Python.h: No such file or directory
+   50 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+
+
+Set TORCHDYNAMO_VERBOSE=1 for the full Dynamo stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"
+"}}

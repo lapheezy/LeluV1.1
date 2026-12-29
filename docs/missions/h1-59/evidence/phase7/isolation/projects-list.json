@@ -1,0 +1,46 @@
+{
+  "cmd": [
+    "/workspace/chats/a0245b95165046188a5a5333/engineering/bin/lelu-eng",
+    "projects",
+    "list"
+  ],
+  "exit_code": 0,
+  "response": {
+    "ok": true,
+    "projects": [
+      {
+        "id": "eeg-sensor-pendant",
+        "name": "EEG Sensor Pendant"
+      },
+      {
+        "id": "h1-58-vest",
+        "name": "H1.58 Slime Vest"
+      },
+      {
+        "id": "h1-59-cut-proof",
+        "name": "h1-59-cut-proof"
+      },
+      {
+        "id": "h1-59-phase2",
+        "name": "h1-59-phase2"
+      },
+      {
+        "id": "h1-59-phase3-resume",
+        "name": "h1-59-phase3-resume"
+      },
+      {
+        "id": "h1-59-phase7-bracket",
+        "name": "Phase 7 Bolted Mounting Bracket"
+      },
+      {
+        "id": "h1-59-rollback",
+        "name": "Rollback proof"
+      },
+      {
+        "id": "smoke",
+        "name": "smoke"
+      }
+    ]
+  },
+  "stderr_tail": ""
+}

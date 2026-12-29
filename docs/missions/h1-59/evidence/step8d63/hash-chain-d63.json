@@ -1,0 +1,98 @@
+{
+  "step": "D63",
+  "stl_sha256": "a41d405a123205161aa321afe081fba98dcd1fc503444af8a4e455c59c7d593a",
+  "files": [
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/body-d63.json",
+      "sha256": "2615068763f9876820958d0e89203fdbc49a1ded48329d7c44219c8be7eec6be"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/measure-d63.json",
+      "sha256": "005c4a4a1d83495cbe7e8ff960669bc295f1445e7422640cbc2ec1d2a5a54f50"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/measure-d63.txt",
+      "sha256": "251febc06d30b57610d4ab9aebf561b0590b07acfbfe22ccd8b2f1175beec070"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/openings-d63.csv",
+      "sha256": "26484d6b95719e12c92c11e075419d1de42c6a04893e9cede71e84eb26fcdb35"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-body-back.png",
+      "sha256": "8c3e9c26be0d46c19b1346b8685776e9583ef3559ade0d9690b3a83d55622331"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-body-front.png",
+      "sha256": "721bacfb3adc34544e6a06602f8a0a7fd263df0d84d250654c127431dd8431d7"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-body-three-quarter.png",
+      "sha256": "b607783c8558e4dd9c07ea7acd5c74670612cc0a7e851e2e8d4624273eddfa98"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-compare-back.png",
+      "sha256": "112869b595670e5cae6359368c775c6a7bc8fba4ce67bca5e4d7b11c4ad9ffbe"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-compare-front.png",
+      "sha256": "99d923a53641d665a670b045c793ce79dbdcf550e45ea35ed0ebcb72362f492e"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-front-outline-mirror-half.png",
+      "sha256": "5cc6da18889793e1e43c39707ba12a38d0bf3672b05a1bd6d882d0c53bc6fe54"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-shoulders-back.png",
+      "sha256": "e1c219b076000c77752f6b29c3e776b74a28a1ff2dd9acca3a73c83167148453"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/pics/step8d63-shoulders-front.png",
+      "sha256": "78b2ad9609741e5e319f873946e9194d87bfb364bd0cdb2777ad382a88f9b8f4"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/ref/back-crop.png",
+      "sha256": "3c937792332d0d07f4cd64c136779148336db88c15e787b20295c5a1e4432873"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/ref/front-crop.png",
+      "sha256": "721f729e19f98b774c5432e49e3383470c19cea5e3fe2e4725e9488fd9b9ffcf"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/render-d63.json",
+      "sha256": "6b07aced9a2e3b531aa0c288566bd543fb87371f300093a765a0397008c322a2"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/shape-judge-d63.txt",
+      "sha256": "7ac4a72c38851028669b6c1a127d007ce8d833074e2c239b8251a317be74ca66"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/torso-d63.stl",
+      "sha256": "6dc3075960119fa9a134a3edb5fa5e3b00dcf028f94ea9c7de5b92daee2191d4"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/vest-body-d63-pre.stl",
+      "sha256": "a41d405a123205161aa321afe081fba98dcd1fc503444af8a4e455c59c7d593a"
+    },
+    {
+      "path": "docs/missions/h1-59/evidence/step8d63/vest-body-d63.stl",
+      "sha256": "a41d405a123205161aa321afe081fba98dcd1fc503444af8a4e455c59c7d593a"
+    },
+    {
+      "path": "docs/missions/h1-58/models/blockout_d63.py",
+      "sha256": "a2c166c12365382d8e49c6b376c5487dbdca106647c53f8f0fb182134ee3b183"
+    },
+    {
+      "path": "docs/missions/h1-58/models/measure_d63.py",
+      "sha256": "9bb4301a36924e22101d9acfc80ee97d9dc1b55c5d26fbff03dee091073460b0"
+    },
+    {
+      "path": "docs/missions/h1-58/models/render_d63.py",
+      "sha256": "911f70d3ad647e65198b18baacf1b8c873ac78269543aca9f66c93bd748609c2"
+    },
+    {
+      "path": "leluverse/self/journal/2026-12-17-h1-59-phase-8d63-shoulders.md",
+      "sha256": "a748b741dad336f3a4092420744761798544599ae323147ce488aa8279160d3b"
+    }
+  ]
+}

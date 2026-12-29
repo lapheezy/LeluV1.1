@@ -1,0 +1,33 @@
+{
+  "id": "h1-21d5-part25-close-last-three",
+  "title": "Run the Part 25 slang, markdown and learned-story checks",
+  "why": "Part 25 adds real casual slang (casual turns only), bans and strips markdown from replies, requires a named real source for a learned story, and keeps other-language turns free of English openers. The fix round hit an OpenRouter outage on d/f, so one clean provider rerun is still needed.",
+  "spendsCredits": 1,
+  "steps": [
+    {
+      "id": "checks",
+      "title": "Run typecheck and focused tests",
+      "kind": "note",
+      "why": "Run `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, and `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/part25-close-last-three.test.ts tests/part24-voice-hard-checks.test.ts tests/part17-voice-proof.test.ts tests/self-initiated-thread.test.ts tests/personality-voice.test.ts tests/personality-voice-2_1.test.ts tests/reply-checks.test.ts tests/conversation-h1-21d.test.ts tests/cosmos-chat-experience.test.tsx`. Focused tests were 99 pass / 0 fail at dab759c1 and 64 pass / 0 fail at final head d6f269c3. The Part 25 test fails the Part 24 lines and passes the Part 25 lines."
+    },
+    {
+      "id": "proof",
+      "title": "Run the seven-moment proof on the default provider chain",
+      "kind": "note",
+      "spend": 1,
+      "why": "Start Vite with no provider override and no budget overrides (`env -u VITE_DEFAULT_PROVIDER -u VITE_LELU_PROVIDER_RUNG_BUDGET_MS -u VITE_LELU_CHAIN_BUDGET_MS npx vite --host 0.0.0.0 --strictPort --port 5173`). Run `LELU_PROOF_PART=25 LELU_PROOF_OUT=docs/missions/h1.21d5-part25 node scripts/h1-21d5/live-proof.mjs`. Round 1 (c671d59, saved in round1/) passed markdown, casual slang and story source, but d opened 'fair — that's a vibe' in English and collided with a. The fix round (dab759c1) fixed other-language openers; a/b/c passed, then OpenRouter went unreachable: d and f returned the offline notice and e/g came from Groq (e gave advice). Before rerunning, check the provider is healthy and treat provider:\"offline\" as an invalid round."
+    },
+    {
+      "id": "judge",
+      "title": "Judge voice and screen strictly and record round accounting",
+      "kind": "note",
+      "why": "Round 1 strict judge: voice FAIL 6/7 (d), screen PASS 7/7. Fix round strict judge: voice FAIL 4 PASS / 3 FAIL (d offline, e advice/draft, f offline), screen PASS 7/7. Target checks: markdown PASS, casualSlang PASS, storySource PASS in round 1 and FAIL in the offline fix round; opener collision FAIL in both (fair in a/d round 1; offline notice in d/f fix round). Part 24 round 3 + Part 25 round 1 + fix round exceeds the two-round cap if Part 24 round 3 is counted."
+    },
+    {
+      "id": "suite",
+      "title": "Run the full suite on the final code head",
+      "kind": "note",
+      "why": "Run `npm test` on the final code head d6f269c3 and log to `docs/missions/h1.21d5-part25/full-suite-p25.log`. Keep outer whitespace when stripping markdown so streamed deltas stay exact. At d6f269c3 the suite was 4122 tests, 4086 pass, 3 fail, 33 skipped, 0 cancelled (802 s); only the 3 known Foundry/Genesis failures remain."
+    }
+  ]
+}

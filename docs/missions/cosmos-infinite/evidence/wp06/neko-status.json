@@ -1,0 +1,1 @@
+{"configured":false,"reachable":false,"service":"m1k1o/neko","httpPort":8080,"webrtcUdpRange":"52000-52100","message":"Neko is not configured. Set VITE_NEKO_URL to the reachable Neko web client."}

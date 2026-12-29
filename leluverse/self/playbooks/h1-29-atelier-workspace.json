@@ -1,0 +1,36 @@
+{
+  "id": "h1-29-atelier-workspace",
+  "title": "Work a creative project from its own direction, and test whether a failed attempt teaches anything",
+  "why": "H1.29 replaced two placeholder project names with workspaces that hold construction knowledge (modular clothing; copper wirework), advance one move per recorded decision, and write the decision back into the objective, tasks and checkpoint that cognition reads. This playbook is how to repeat the two halves of that: the workspace itself is opened in the app and needs no script, and the controlled learning experiment runs through H1.28's verified state. Measured 2026-12-08 on mission/h1-20-operational-autonomy from a1951605: Fashion reached 3 decisions (interface, bomber, zip-off leg) and next 'quilt a sample both ways'; Jewelry reached 1 (wrapped cabochon) and next 'weave 40 mm, anneal, weave again'; Ceramics stayed empty; nothing was promoted in the experiment and the harness's own control fix passed the same probe, so the failure is a model limit and not a broken instrument.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "measure-defect",
+      "title": "Measure which defects are real before offering any of them",
+      "kind": "tsx",
+      "script": "scripts/h1-29/learning.ts",
+      "args": ["measure"],
+      "why": "Runs deterministic probes against the live modules and keeps only the ones that FAIL. On this revision: cutOff() counts braces inside JSON strings so a complete reply is called truncated (src/core/selfdev/IndependentEngineeringCycle.ts:243-247), and validateStructured() slices to the last brace (src/core/engineering/ReasoningRouter.ts:209-224). Writes measurement.json with the before/after for each probe."
+    },
+    {
+      "id": "learning-run",
+      "title": "Let her select, attempt, explain and try again — and record what changed",
+      "kind": "tsx",
+      "script": "scripts/h1-29/learning.ts",
+      "args": ["run", "--label", "h129"],
+      "why": "Selection and diagnosis come from the local model (Ollama qwen2.5-coder:3b, allowCloud=false). Each of four revisions records the replacement verbatim, whether it differs from the previous attempt (a reasoning change), the failing assertions the probe actually reported, and the diagnosis with the quote it is grounded in. Promotion needs the complete checks to pass twice under two run ids through H1.28's verified state; a failing change is never promoted. A control step then applies the harness's own correct fix in a disposable copy: if the probe and typecheck pass there, the instrument works and a failed revision is a model limit, not a tooling failure. The control is labelled and never counted as her achievement."
+    },
+    {
+      "id": "workspace",
+      "title": "Open the workspace and develop the project by deciding, not by answering a form",
+      "kind": "note",
+      "why": "In the running app: Ctrl/Cmd-K → 'Open Projects'. The hub lists every project and selects none. Open Fashion or Jewelry; the atelier states the project's purpose, shows which concepts are committed, and offers the next three moves with the decision each builds on. 'Develop →' records that decision as a project note and advances the plan; the same decision becomes the project's objective/tasks/checkpoint, which is what chat-side cognition reads. A project of another craft shows no atelier and is never given an invented direction."
+    },
+    {
+      "id": "gate",
+      "title": "Check the suite identity, not just the count",
+      "kind": "note",
+      "why": "Run tests/h1-29-atelier.test.ts (18 tests) and tests/h1-29-hierarchy.test.ts (9) with tsx --tsconfig tsconfig.test.json --test, plus tests/fashion-scenario.test.ts and tests/chat-surface.test.ts for the behaviour this replaced. Then run the full suite and compare the failing test IDENTITIES with docs/missions/h1-24/evidence/full-suite.log; this mission's run is docs/missions/h1-29/evidence/full-suite.log. The atelier tests assert what matters: no suggestion is a question, a decision advances the plan and cites itself, a chosen direction is never overwritten, and one project's decisions never appear in another."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+ "mission": "H1.20",
+ "label": "h1-21d3-loop-2b",
+ "harness": "scripts/h1-20/engineering.ts",
+ "instrumentationAuthor": "Freebuff",
+ "engineeringPath": "src/core/engineering/InternalEngineeringWorkflow.ts :: runInternalEngineering",
+ "objective": "Task: close the dash-definition gate in your own slang learner.\n\nTHE DEFECT: when a person writes a term as a plain dash definition — \"gorp — a build that passes locally and fails in CI\" — your observer stores nothing. So the term needs three exposures elsewhere before you can use it. The double-quote gate and the \"when i say X, i mean Y\" gate already work. The dash definition does not.\n\nFind the file and the line yourself. Add the smallest pattern that captures the term in group 1 and the meaning in group 2 for that sentence. The dash is an em dash (U+2014).\n\nKeep the change to one source file plus one test in tests/cultural-fluency-h1-21d2.test.ts. The test must assert that the term from that sentence is \"gorp\". Do not create any file.",
+ "objectiveSource": "docs/missions/h1.21d3/objective-memory-dash.txt",
+ "provider": "openrouter",
+ "allowCloud": true,
+ "passes": 2,
+ "startedAt": "2026-12-14T07:26:59.320Z",
+ "finishedAt": "2026-12-14T07:27:00.024Z",
+ "wallMs": 704,
+ "runId": "internal-mxmy9796-mhuzl0",
+ "status": "blocked",
+ "failure": null,
+ "providerUsed": "",
+ "modelUsed": "",
+ "issue": "",
+ "plan": "",
+ "filesInspected": [],
+ "filesChanged": [],
+ "checks": [],
+ "revisions": 0,
+ "diff": [],
+ "baseHashes": {},
+ "attribution": [
+  {
+   "at": 1797233219322,
+   "actor": "lelu-tool-execution",
+   "action": "objective.received",
+   "detail": "Task: close the dash-definition gate in your own slang learner.\n\nTHE DEFECT: when a person writes a term as a plain dash definition — \"gorp — a build that passes locally and fails in CI\" — your observer stores nothing. So the term needs three exposures elsewhere before you can use it. The double-quote gate and the \"when i say X, i mean Y\" gate already work. The dash definition does not.\n\nFind the file and the line yourself. Add the smallest pattern that captures the term in group 1 and the meani"
+  },
+  {
+   "at": 1797233219322,
+   "actor": "lelu-tool-execution",
+   "action": "workspace.copy",
+   "detail": "Creating an isolated working copy of the tracked source."
+  },
+  {
+   "at": 1797233219678,
+   "actor": "lelu-tool-execution",
+   "action": "repository.inspected",
+   "detail": "1643 code files (src, plugins, scripts and root) and 419 test files listed in /workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxmy9796-mhuzl0, across 215 real directories."
+  },
+  {
+   "at": 1797233220024,
+   "actor": "lelu-reasoning",
+   "action": "reasoning.failed",
+   "detail": "every reasoning rung failed — OpenRouter quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried.",
+   "provider": "",
+   "model": "",
+   "durationMs": 0
+  }
+ ],
+ "attributionByActor": {
+  "lelu-tool-execution": 3,
+  "lelu-reasoning": 1
+ },
+ "approval": null,
+ "decision": {
+  "decidedBy": "owner:lapheezy",
+  "decidedAt": 1797233219319,
+  "reason": "Approved the verified diff before it was applied (H1.21D3 loop proof)."
+ },
+ "finish": null,
+ "appliedToRealProject": false,
+ "workspace": {
+  "id": "internal-mxmy9796-mhuzl0",
+  "root": "/workspace/chats/2d4eb23678b614abecb0a95e/.lelu-runtime/h1-20/workspaces/internal-mxmy9796-mhuzl0"
+ },
+ "replies": [
+  {
+   "at": 1797233220024,
+   "purpose": "selection",
+   "ok": false,
+   "system": "You are LÉLU, reasoning about your own TypeScript codebase. You choose the smallest set of real source files needed to address one engineering objective. You never invent a path: only the candidates listed are real. Answer with ONE JSON object and nothing else.",
+   "prompt": "OBJECTIVE\nTask: close the dash-definition gate in your own slang learner.\n\nTHE DEFECT: when a person writes a term as a plain dash definition — \"gorp — a build that passes locally and fails in CI\" — your observer stores nothing. So the term needs three exposures elsewhere before you can use it. The double-quote gate and the \"when i say X, i mean Y\" gate already work. The dash definition does not.\n\nFind the file and the line yourself. Add the smallest pattern that captures the term in group 1 and the meaning in group 2 for that sentence. The dash is an em dash (U+2014).\n\nKeep the change to one source file plus one test in tests/cultural-fluency-h1-21d2.test.ts. The test must assert that the term from that sentence is \"gorp\". Do not create any file.\n\nCANDIDATE SOURCE FILES (40 of 1643; only these are real):\nplugins/workspaceBaseline.ts\nscripts/earth-pipeline-test.ts\nscripts/run-pipeline-test.ts\nscripts/verify-transform-command.ts\nsrc/core/identity/personality/AgentPersonalityProfile.ts\nsrc/core/user/UserProfile.ts\nplugins/accessGate.ts\nscripts/asre/m58-baseline.ts\nscripts/h1-18/investigate.ts\nscripts/h1-19/investigate.ts\nsrc/app/scene/genesis/avatar/presentationProfile.ts\nsrc/app/scene/genesis/chat/chatExpand.ts\nsrc/app/scene/genesis/chat/ChatMarkdown.tsx\nsrc/app/scene/genesis/GenesisExecutionTimeline.tsx\nsrc/app/scene/genesis/LeluSignInGate.tsx\nsrc/app/scene/genesis/render/GeoPipeline.ts\nsrc/app/scene/genesis/render/planetTextureSource.ts\nsrc/app/scene/genesis/timeline/GenesisTimeline.ts\nsrc/brain/ResponsePattern.ts\nsrc/core/access/OperatorApprovalGate.ts\nsrc/core/acquisition/AcquisitionSource.ts\nsrc/core/acquisition/ApprovalGate.ts\nsrc/core/acquisition/CapabilityPipeline.ts\nsrc/core/acquisition/GitHubSource.ts\nsrc/core/acquisition/RepositorySource.ts\nsrc/core/agentic/ApprovalGate.ts\nsrc/core/agents/AgentKnowledgeExchange.ts\nsrc/core/asre/character/build.ts\nsrc/core/asre/foundry/pipeline.ts\nsrc/core/asre/reconstruct/pipeline.ts\nsrc/core/avatar/AvatarProfile.ts\nsrc/core/avatar/LeluModelSource.ts\nsrc/core/avatar/outfitCommand.ts\nsrc/core/browser/AuthGate.ts\nsrc/core/cognition/AutonomyGate.ts\nsrc/core/couture/pattern.ts\nsrc/core/creative/Procedural3DPipeline.ts\nsrc/core/identity/voice/LanguageObserver.ts\nsrc/core/identity/voice/LinguisticProfile.ts\nsrc/core/memory/IngestionPipeline.ts\n\nTest files (60 shown):\ntests/access-gate.test.ts\ntests/activity-honesty.test.ts\ntests/agent-bounds.test.ts\ntests/agent-cognition.test.ts\ntests/agent-personality-h1-21.test.ts\ntests/agent-personality-h1-21a.test.ts\ntests/agent-personality-h1-21b.test.ts\ntests/agent-personality-h1-21c.test.ts\ntests/agentic-execution.test.ts\ntests/agentic-live.test.ts\ntests/anthropic-integration.test.ts\ntests/api-ecosystem.test.ts\ntests/architecture-integrity.test.ts\ntests/arxiv-server-relay.test.ts\ntests/asr-provenance.test.ts\ntests/asre-agent-tools.test.ts\ntests/asre-character-identity.test.ts\ntests/asre-character.test.ts\ntests/asre-flipbook.test.ts\ntests/asre-forge.test.ts\ntests/asre-geometry.test.ts\ntests/asre-integration.test.ts\ntests/asre-jobs.test.ts\ntests/asre-nre.test.ts\ntests/asre-scheduler.test.ts\ntests/asre-spatial-studio.test.tsx\ntests/asre-temporal-creation.test.ts\ntests/asre-temporal.test.ts\ntests/asre-volumetric.test.ts\ntests/atelier-tools.test.ts\ntests/atelier.test.ts\ntests/auth-gate.test.ts\ntests/authz-relationships.test.ts\ntests/autonomy-bridge.test.ts\ntests/autonomy-diagnostics.test.ts\ntests/autonomy-end-to-end.test.ts\ntests/avatar-behaviour.test.ts\ntests/avatar-forms-actions.test.ts\ntests/avatar-presence.test.ts\ntests/avatar-world-walk.test.ts\ntests/background-budget.test.ts\ntests/background-lifecycles.test.ts\ntests/bare-secret-aliases.test.ts\ntests/briefings.test.ts\ntests/broker-consolidation.test.ts\ntests/broker-contract.test.ts\ntests/broker-final-refusal.test.ts\ntests/broker-unification.test.ts\ntests/browser-embeddable.test.ts\ntests/bundle-excludes-tests.test.ts\ntests/camera-authority.test.ts\ntests/camera-flight.test.ts\ntests/camera-ownership.test.ts\ntests/cancellation-concurrency.test.ts\ntests/capability-ledger.test.ts\ntests/chat-environments.test.ts\ntests/chat-panel-persistence.test.ts\ntests/chat-surface.test.ts\ntests/chat-transcript.test.ts\ntests/chat-universe-activity.test.ts\n\nOnly paths in this listing are real. If the objective names a file, find its EXACT path here and copy it character for character: do not add or remove a directory prefix.\nA path that is not listed is treated as a request to CREATE a file, and is only accepted when its parent directory already exists in this repository.\n\nReply as JSON: {\"files\": [\"src/...\"], \"issue\": \"what in these files relates to the objective (2-4 sentences)\", \"plan\": \"the smallest change that addresses it (2-4 sentences)\", \"tests\": [\"tests/....test.ts\"]}",
+   "maxTokens": 1200,
+   "provider": "",
+   "model": "",
+   "text": "",
+   "error": "every reasoning rung failed — OpenRouter quota-exhausted: OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried.",
+   "durationMs": 0
+  }
+ ],
+ "routerLedger": [
+  {
+   "at": "2026-12-14T07:27:00.023Z",
+   "backend": "openrouter",
+   "label": "OpenRouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "ok": false,
+   "durationMs": 328,
+   "chars": 0,
+   "error": "OpenRouter replied 429: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit. 2 configured credential(s) were tried.",
+   "failureKind": "quota-exhausted"
+  }
+ ]
+}

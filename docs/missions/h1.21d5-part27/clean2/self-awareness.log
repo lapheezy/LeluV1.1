@@ -1,0 +1,27 @@
+[perf] APP_START @ 1607ms
+[Lélu ProjectScheduler] Started — checking every 60s
+✔ every capability claim names implementation and verification that exist (1.401922ms)
+✔ a capability with no evidence cannot be called operational (14.871217ms)
+✔ a resolved limitation retires its recommendation and keeps its record (4.17656ms)
+✔ reconciliation is idempotent: a second pass changes nothing (2.059807ms)
+✔ duplicate recommendations collapse, the oldest keeps the work (1.631011ms)
+✔ a verified improvement is not outstanding; a regression reopens it (3.438975ms)
+✔ the self-model no longer reports limitations the system resolved (1.039501ms)
+✔ the journal is development memory: missions, commits and evidence (0.282ms)
+✔ her answers agree with the registry, the journal and the queue (2.109429ms)
+✔ a stale proposal cannot be resurrected by re-deriving its status (0.235592ms)
+✔ the improvement cycle runs identify → reassess and executes nothing when unasked (37.168833ms)
+✔ her change list is git itself: the newest commit, any author, is in it (42.985542ms)
+✔ journal entries are well-formed and name playbooks that exist (7.66051ms)
+✔ every playbook step is runnable or an explicit instruction, and its script exists (2.376542ms)
+✔ the runner refuses to spend credits without a named approval (2.065136ms)
+✔ the runner only runs scripts under scripts/, without a shell, and threads outputs between steps (9.096486ms)
+✔ what she is told in every conversation names the change, its author and how to redo it (0.83635ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2373.601438

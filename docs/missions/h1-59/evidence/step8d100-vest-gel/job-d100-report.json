@@ -1,0 +1,233 @@
+{
+ "job": "D100 gel vest swept round tubes with closed collar loop",
+ "clock_start": "2026-12-20T00:00:00Z",
+ "geometry": {
+  "type": "gel_web union of swept round tubes + declared hardware bodies",
+  "width_mm": 404.87,
+  "mask_width_target_mm": 405.0,
+  "bend_radius_mm": 202.5,
+  "depth_mm": 229.1,
+  "tube_count": 218,
+  "drip_count": 12,
+  "hardware_bodies": 9
+ },
+ "bodies": [
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 152708,
+   "volume_mm3": 1413647.6,
+   "bounds_min": [
+    -202.37,
+    52.7,
+    -108.4
+   ],
+   "bounds_max": [
+    202.5,
+    498.56,
+    108.4
+   ],
+   "name": "gel_web"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 23105.8,
+   "bounds_min": [
+    -13.26,
+    232.2,
+    109.0
+   ],
+   "bounds_max": [
+    13.26,
+    319.8,
+    119.0
+   ],
+   "name": "sternum_module"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 12,
+   "volume_mm3": 289.1,
+   "bounds_min": [
+    -1.73,
+    249.0,
+    118.5
+   ],
+   "bounds_max": [
+    1.73,
+    287.0,
+    120.7
+   ],
+   "name": "sternum_light_bar"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 276,
+   "volume_mm3": 124.4,
+   "bounds_min": [
+    -4.71,
+    295.7,
+    118.4
+   ],
+   "bounds_max": [
+    4.71,
+    314.3,
+    119.5
+   ],
+   "name": "sternum_leaf_mark"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 15282.4,
+   "bounds_min": [
+    -172.5,
+    344.5,
+    50.42
+   ],
+   "bounds_max": [
+    -137.76,
+    387.5,
+    90.36
+   ],
+   "name": "chest_disc_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 864,
+   "volume_mm3": 1002.8,
+   "bounds_min": [
+    -168.6,
+    352.3,
+    63.19
+   ],
+   "bounds_max": [
+    -150.17,
+    379.7,
+    85.08
+   ],
+   "name": "chest_ring_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 160,
+   "volume_mm3": 15282.4,
+   "bounds_min": [
+    137.76,
+    344.5,
+    50.42
+   ],
+   "bounds_max": [
+    172.5,
+    387.5,
+    90.36
+   ],
+   "name": "chest_disc_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 864,
+   "volume_mm3": 1002.8,
+   "bounds_min": [
+    150.17,
+    352.3,
+    63.19
+   ],
+   "bounds_max": [
+    168.6,
+    379.7,
+    85.08
+   ],
+   "name": "chest_ring_R"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 9024.9,
+   "bounds_min": [
+    -192.8,
+    168.8,
+    -8.0
+   ],
+   "bounds_max": [
+    -171.28,
+    195.2,
+    8.0
+   ],
+   "name": "waist_buckle_L"
+  },
+  {
+   "watertight": true,
+   "is_volume": true,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "zero_area_triangles": 0,
+   "faces": 268,
+   "volume_mm3": 9024.9,
+   "bounds_min": [
+    171.28,
+    168.8,
+    -8.0
+   ],
+   "bounds_max": [
+    192.8,
+    195.2,
+    8.0
+   ],
+   "name": "waist_buckle_R"
+  }
+ ],
+ "saved_component_count": 10,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  445.86,
+  229.1
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d100-vest-gel/vest-gel-d100.stl",
+ "stl_sha256": "ba8397c72bd05dba65afded39d780ce308fb4bb039bed6c1b7c548b4feb69b70",
+ "stl_bytes": 7792484,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d100-vest-gel/D100-vest-front.png",
+  "three-quarter": "docs/missions/h1-59/evidence/step8d100-vest-gel/D100-vest-three-quarter.png",
+  "top": "docs/missions/h1-59/evidence/step8d100-vest-gel/D100-vest-top.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d100-vest-gel/D100-vest-front-vs-reference.png"
+ },
+ "seconds": 40.81
+}

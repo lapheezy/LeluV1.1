@@ -1,0 +1,19 @@
+--- a/src/core/cognition/StudyAgentRouter.ts
++++ b/src/core/cognition/StudyAgentRouter.ts
+@@ -28,6 +28,7 @@
+ 
+ import AIService from "../AIService";
+ import AgentStore from "../agents/AgentStore";
++import { countTechnicalDebtMarkers } from "../utils/technicalDebt";
+ import ArchitectureMap from "../selfdev/ArchitectureMap";
+ import CapabilityRegistry from "../selfdev/CapabilityRegistry";
+ import CapabilityManifest from "../capabilities/CapabilityManifest";
+@@ -270,7 +271,7 @@
+     const publicMethods = [
+       ...content.matchAll(/^\s{2}public\s+(?:async\s+)?([A-Za-z0-9_]+)\s*[(<]/gm),
+     ].map((match) => match[1]);
+-    const todos = lines.filter((line) => /\b(TODO|FIXME|HACK|not implemented)\b/i.test(line));
++    const todos = lines.filter((line) => countTechnicalDebtMarkers([line]) > 0);
+ 
+     return {
+       evidence: [

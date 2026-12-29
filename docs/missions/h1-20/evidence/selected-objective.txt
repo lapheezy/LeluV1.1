@@ -1,0 +1,7 @@
+Fix: Local persistence is not durable: work recorded in this process does not survive it, so th
+
+Local persistence is in memory only for this session; no durable storage is available. Fix: Local persistence is not durable: work recorded in this process does not survive it, so th scores 75/100 (high). Strongest signal: Impact (Bug). It can run fully inside the sandbox.
+
+It is done when:
+- The observation that produced this objective is no longer reproducible.
+- The verifying check runs in a fresh process and is named in the evidence.

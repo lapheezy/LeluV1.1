@@ -1,0 +1,32 @@
+{
+  "shell": "docs/missions/h1-59/evidence/step8d27/shell/vest-whole-grid-d27.stl",
+  "band": "7 mm around seam",
+  "u490_open_runs_z_mm": [],
+  "u0_980_open_runs_z_mm": [
+    [
+      0,
+      35
+    ],
+    [
+      59,
+      128
+    ],
+    [
+      191,
+      259
+    ],
+    [
+      448,
+      457
+    ],
+    [
+      533,
+      556
+    ],
+    [
+      568,
+      568
+    ]
+  ],
+  "note": "u=490 seam is closed full height. u=0/980 seam band still has open z runs; opening 13 explains 448-457; others are hem/side/neck boundary stretches not yet named."
+}

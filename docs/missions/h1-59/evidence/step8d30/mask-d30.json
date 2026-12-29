@@ -1,0 +1,661 @@
+{
+  "openings": [
+    {
+      "name": "opening-1",
+      "centre_uz": [
+        59.0,
+        255.91
+      ],
+      "radii_uz": [
+        32.3,
+        23.98
+      ],
+      "angle_rad": 0.34,
+      "area": 2433.4,
+      "perimeter": 177.8,
+      "points": 256
+    },
+    {
+      "name": "opening-2",
+      "centre_uz": [
+        219.0,
+        257.16
+      ],
+      "radii_uz": [
+        38.1,
+        28.56
+      ],
+      "angle_rad": 0.35,
+      "area": 3417.9,
+      "perimeter": 210.5,
+      "points": 256
+    },
+    {
+      "name": "opening-3",
+      "centre_uz": [
+        349.9,
+        251.75
+      ],
+      "radii_uz": [
+        33.5,
+        21.35
+      ],
+      "angle_rad": 0.21,
+      "area": 2246.6,
+      "perimeter": 174.4,
+      "points": 256
+    },
+    {
+      "name": "opening-4",
+      "centre_uz": [
+        462.8,
+        249.39
+      ],
+      "radii_uz": [
+        7.16,
+        5.1
+      ],
+      "angle_rad": 0.25,
+      "area": 114.7,
+      "perimeter": 38.8,
+      "points": 256
+    },
+    {
+      "name": "opening-5",
+      "centre_uz": [
+        28.8,
+        335.76
+      ],
+      "radii_uz": [
+        30.9,
+        23.15
+      ],
+      "angle_rad": 0.46,
+      "area": 8154.9,
+      "perimeter": 2129.2,
+      "points": 256
+    },
+    {
+      "name": "opening-6",
+      "centre_uz": [
+        182.8,
+        328.83
+      ],
+      "radii_uz": [
+        34.2,
+        20.93
+      ],
+      "angle_rad": 0.53,
+      "area": 2248.9,
+      "perimeter": 175.7,
+      "points": 256
+    },
+    {
+      "name": "opening-7",
+      "centre_uz": [
+        326.7,
+        329.8
+      ],
+      "radii_uz": [
+        27.5,
+        17.05
+      ],
+      "angle_rad": 0.17,
+      "area": 1473.0,
+      "perimeter": 141.9,
+      "points": 256
+    },
+    {
+      "name": "opening-8",
+      "centre_uz": [
+        449.7,
+        321.34
+      ],
+      "radii_uz": [
+        10.28,
+        6.73
+      ],
+      "angle_rad": 0.19,
+      "area": 217.5,
+      "perimeter": 54.0,
+      "points": 256
+    },
+    {
+      "name": "opening-9",
+      "centre_uz": [
+        95.7,
+        418.38
+      ],
+      "radii_uz": [
+        26.0,
+        17.61
+      ],
+      "angle_rad": 0.32,
+      "area": 1437.9,
+      "perimeter": 138.3,
+      "points": 256
+    },
+    {
+      "name": "opening-10",
+      "centre_uz": [
+        219.0,
+        416.3
+      ],
+      "radii_uz": [
+        31.2,
+        21.63
+      ],
+      "angle_rad": 0.4,
+      "area": 2119.5,
+      "perimeter": 167.3,
+      "points": 256
+    },
+    {
+      "name": "opening-11",
+      "centre_uz": [
+        294.8,
+        407.16
+      ],
+      "radii_uz": [
+        26.5,
+        18.44
+      ],
+      "angle_rad": 0.19,
+      "area": 1534.8,
+      "perimeter": 142.3,
+      "points": 256
+    },
+    {
+      "name": "opening-12",
+      "centre_uz": [
+        459.6,
+        395.09
+      ],
+      "radii_uz": [
+        10.8,
+        6.36
+      ],
+      "angle_rad": 0.3,
+      "area": 215.5,
+      "perimeter": 54.8,
+      "points": 256
+    },
+    {
+      "name": "opening-13",
+      "centre_uz": [
+        21.7,
+        459.14
+      ],
+      "radii_uz": [
+        6.14,
+        3.66
+      ],
+      "angle_rad": 0.32,
+      "area": 70.6,
+      "perimeter": 31.3,
+      "points": 256
+    },
+    {
+      "name": "opening-14",
+      "centre_uz": [
+        380.2,
+        454.57
+      ],
+      "radii_uz": [
+        25.8,
+        17.74
+      ],
+      "angle_rad": 0.48,
+      "area": 1438.1,
+      "perimeter": 138.0,
+      "points": 256
+    },
+    {
+      "name": "shoulder-01-back",
+      "centre_uz": [
+        76.51,
+        488.95
+      ],
+      "radii_uz": [
+        9.6,
+        16.05
+      ],
+      "angle_rad": 0.0,
+      "area": 483.8,
+      "perimeter": 81.8,
+      "points": 256
+    },
+    {
+      "name": "shoulder-01-front",
+      "centre_uz": [
+        903.49,
+        488.95
+      ],
+      "radii_uz": [
+        9.6,
+        16.05
+      ],
+      "angle_rad": 0.0,
+      "area": 483.8,
+      "perimeter": 81.8,
+      "points": 256
+    },
+    {
+      "name": "shoulder-02-back",
+      "centre_uz": [
+        101.18,
+        489.25
+      ],
+      "radii_uz": [
+        10.88,
+        15.75
+      ],
+      "angle_rad": 0.0,
+      "area": 538.3,
+      "perimeter": 84.4,
+      "points": 256
+    },
+    {
+      "name": "shoulder-02-front",
+      "centre_uz": [
+        878.82,
+        489.25
+      ],
+      "radii_uz": [
+        10.88,
+        15.75
+      ],
+      "angle_rad": 0.0,
+      "area": 538.3,
+      "perimeter": 84.4,
+      "points": 256
+    },
+    {
+      "name": "shoulder-03-back",
+      "centre_uz": [
+        123.46,
+        493.35
+      ],
+      "radii_uz": [
+        6.47,
+        11.65
+      ],
+      "angle_rad": 0.0,
+      "area": 236.9,
+      "perimeter": 58.1,
+      "points": 256
+    },
+    {
+      "name": "shoulder-03-front",
+      "centre_uz": [
+        856.54,
+        493.35
+      ],
+      "radii_uz": [
+        6.47,
+        11.65
+      ],
+      "angle_rad": 0.0,
+      "area": 236.9,
+      "perimeter": 58.1,
+      "points": 256
+    },
+    {
+      "name": "shoulder-04-back",
+      "centre_uz": [
+        330.98,
+        494.55
+      ],
+      "radii_uz": [
+        17.02,
+        10.45
+      ],
+      "angle_rad": 0.0,
+      "area": 558.6,
+      "perimeter": 87.5,
+      "points": 256
+    },
+    {
+      "name": "shoulder-04-front",
+      "centre_uz": [
+        649.02,
+        494.55
+      ],
+      "radii_uz": [
+        17.02,
+        10.45
+      ],
+      "angle_rad": 0.0,
+      "area": 558.6,
+      "perimeter": 87.5,
+      "points": 256
+    },
+    {
+      "name": "shoulder-05-back",
+      "centre_uz": [
+        367.56,
+        501.0
+      ],
+      "radii_uz": [
+        14.99,
+        4.0
+      ],
+      "angle_rad": 0.0,
+      "area": 188.4,
+      "perimeter": 64.8,
+      "points": 256
+    },
+    {
+      "name": "shoulder-05-front",
+      "centre_uz": [
+        612.44,
+        501.0
+      ],
+      "radii_uz": [
+        14.99,
+        4.0
+      ],
+      "angle_rad": 0.0,
+      "area": 188.4,
+      "perimeter": 64.8,
+      "points": 256
+    },
+    {
+      "name": "front-bay-01",
+      "centre_uz": [
+        795.81,
+        366.55
+      ],
+      "radii_uz": [
+        44.48,
+        103.24
+      ],
+      "angle_rad": 0.0,
+      "area": 14424.6,
+      "perimeter": 482.6,
+      "points": 256
+    },
+    {
+      "name": "front-bay-02",
+      "centre_uz": [
+        586.01,
+        311.76
+      ],
+      "radii_uz": [
+        34.65,
+        69.92
+      ],
+      "angle_rad": 0.0,
+      "area": 7609.9,
+      "perimeter": 337.9,
+      "points": 256
+    },
+    {
+      "name": "front-bay-03",
+      "centre_uz": [
+        660.71,
+        303.81
+      ],
+      "radii_uz": [
+        34.61,
+        60.23
+      ],
+      "angle_rad": 0.0,
+      "area": 6548.2,
+      "perimeter": 303.4,
+      "points": 256
+    },
+    {
+      "name": "front-bay-04",
+      "centre_uz": [
+        720.51,
+        266.45
+      ],
+      "radii_uz": [
+        26.43,
+        52.7
+      ],
+      "angle_rad": 0.0,
+      "area": 4376.2,
+      "perimeter": 255.5,
+      "points": 256
+    },
+    {
+      "name": "front-bay-05",
+      "centre_uz": [
+        854.39,
+        199.32
+      ],
+      "radii_uz": [
+        49.1,
+        43.96
+      ],
+      "angle_rad": 0.0,
+      "area": 6780.1,
+      "perimeter": 292.6,
+      "points": 256
+    },
+    {
+      "name": "front-bay-06",
+      "centre_uz": [
+        601.48,
+        185.95
+      ],
+      "radii_uz": [
+        40.35,
+        41.88
+      ],
+      "angle_rad": 0.0,
+      "area": 5309.1,
+      "perimeter": 258.4,
+      "points": 256
+    },
+    {
+      "name": "front-bay-07",
+      "centre_uz": [
+        671.87,
+        399.7
+      ],
+      "radii_uz": [
+        26.86,
+        38.98
+      ],
+      "angle_rad": 0.0,
+      "area": 3289.7,
+      "perimeter": 208.6,
+      "points": 256
+    },
+    {
+      "name": "front-bay-08",
+      "centre_uz": [
+        535.81,
+        318.17
+      ],
+      "radii_uz": [
+        17.04,
+        50.19
+      ],
+      "angle_rad": 0.0,
+      "area": 2686.4,
+      "perimeter": 224.3,
+      "points": 256
+    },
+    {
+      "name": "front-bay-09",
+      "centre_uz": [
+        615.76,
+        431.9
+      ],
+      "radii_uz": [
+        18.0,
+        28.38
+      ],
+      "angle_rad": 0.0,
+      "area": 1604.6,
+      "perimeter": 147.5,
+      "points": 256
+    },
+    {
+      "name": "front-bay-10",
+      "centre_uz": [
+        891.7,
+        437.36
+      ],
+      "radii_uz": [
+        24.05,
+        19.17
+      ],
+      "angle_rad": 0.0,
+      "area": 1448.4,
+      "perimeter": 136.2,
+      "points": 256
+    },
+    {
+      "name": "front-bay-11",
+      "centre_uz": [
+        545.05,
+        207.86
+      ],
+      "radii_uz": [
+        17.65,
+        31.15
+      ],
+      "angle_rad": 0.0,
+      "area": 1727.5,
+      "perimeter": 156.3,
+      "points": 256
+    },
+    {
+      "name": "front-bay-12",
+      "centre_uz": [
+        570.18,
+        478.62
+      ],
+      "radii_uz": [
+        21.3,
+        20.08
+      ],
+      "angle_rad": 0.0,
+      "area": 1343.1,
+      "perimeter": 130.0,
+      "points": 256
+    },
+    {
+      "name": "front-bay-13",
+      "centre_uz": [
+        560.8,
+        415.41
+      ],
+      "radii_uz": [
+        23.52,
+        21.67
+      ],
+      "angle_rad": 0.0,
+      "area": 1600.6,
+      "perimeter": 142.0,
+      "points": 256
+    },
+    {
+      "name": "front-bay-14",
+      "centre_uz": [
+        872.19,
+        536.82
+      ],
+      "radii_uz": [
+        26.56,
+        13.5
+      ],
+      "angle_rad": 0.0,
+      "area": 1126.3,
+      "perimeter": 129.2,
+      "points": 256
+    },
+    {
+      "name": "front-bay-15",
+      "centre_uz": [
+        895.93,
+        495.71
+      ],
+      "radii_uz": [
+        19.7,
+        14.54
+      ],
+      "angle_rad": 0.0,
+      "area": 899.8,
+      "perimeter": 108.2,
+      "points": 256
+    },
+    {
+      "name": "front-bay-16",
+      "centre_uz": [
+        853.38,
+        475.23
+      ],
+      "radii_uz": [
+        10.48,
+        11.08
+      ],
+      "angle_rad": 0.0,
+      "area": 364.6,
+      "perimeter": 67.7,
+      "points": 256
+    },
+    {
+      "name": "front-bay-17",
+      "centre_uz": [
+        731.57,
+        363.23
+      ],
+      "radii_uz": [
+        4.86,
+        14.54
+      ],
+      "angle_rad": 0.0,
+      "area": 222.1,
+      "perimeter": 64.8,
+      "points": 256
+    },
+    {
+      "name": "front-bay-18",
+      "centre_uz": [
+        726.88,
+        162.15
+      ],
+      "radii_uz": [
+        13.08,
+        11.77
+      ],
+      "angle_rad": 0.0,
+      "area": 483.5,
+      "perimeter": 78.1,
+      "points": 256
+    }
+  ],
+  "band_u490": {
+    "open_z_runs": [],
+    "covered": 569
+  },
+  "band_u0": {
+    "open_z_runs": [
+      [
+        325,
+        335
+      ]
+    ],
+    "covered": 558
+  },
+  "band_u980": {
+    "open_z_runs": [
+      [
+        325,
+        335
+      ]
+    ],
+    "covered": 558
+  },
+  "chest": {
+    "covered": 13877,
+    "cells": 22311
+  },
+  "covered_cells": 471785
+}

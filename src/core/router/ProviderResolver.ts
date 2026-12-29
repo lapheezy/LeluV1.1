@@ -13,20 +13,24 @@ import { continuationContext, isMissionResume, missionResumeContext } from "./co
 import { finalRoundGuard, flattenToolHistory } from "./finalRound";
 import { resolveFirst } from "../resolveEnv";
 import { classifyChainFailure } from "../voice/turnFailure";
+import { classifyProviderFailure, isAuthRejection } from "../AIProviderRegistry";
 import { contradictedCaptureClaims, contradictionNote, groundingNote, ungroundedClaims } from "../tools/ClaimGrounding";
 import type AIProvider from "../../providers/AIProvider";
-import type { AIMessage, AIRequest, AIResponse } from "../../providers/AIProvider";
+import type { AIMessage, AIRequest, AIResponse, ToolLifecycleEvent } from "../../providers/AIProvider";
+import { DEFAULT_VISION_MODEL } from "../../providers/OpenRouterProvider";
 import type RouterContext from "./RouterContext";
 import type { ProviderResult } from "./RouterResults";
 import AgentEventBus from "../agent/AgentEvents";
 import ModelRouter from "../model/ModelRouter";
-import { dispatchToolCall, latestCaptureMeasurements } from "../tools/ToolDispatcher";
+import { dispatchToolCall, latestCaptureMeasurements, registryIdForToolName, toolScopePermitted } from "../tools/ToolDispatcher";
+import ApprovalGate from "../agentic/ApprovalGate";
 import { reducedToolSchemas, toolSchemasForRequest } from "../tools/ToolSchemas";
 import { fitRequestBudget, type SchemaTier } from "./RequestBudget";
 import { contextMessages } from "../../providers/contextMessages";
 import { LELU_SYSTEM_PROMPT } from "../../providers/LeluSystemPrompt";
 import { labelOtherChats } from "../multichat/ContextProvenance";
 import { BudgetExhaustedError, budgetNotice, gatedGenerate } from "../observability/UsageBudgetGate";
+import { missingKeyNotice } from "../model/BrokerTransport";
 import { stripChatbotisms } from "../identity/voice/ChatbotismFilter";
 import { checkReply } from "../identity/voice/VoiceDriftGuard";
 import LanguageProfile from "../identity/voice/LinguisticProfile";
@@ -59,6 +63,15 @@ import { partialWorkReply, summarizeToolResult, type ToolRunRecord } from "./par
  * must answer from what it actually has.
  */
 const TOOL_LOOP_BUDGET_MS = 8 * 60 * 1000;
+
+/**
+ * P8: default budgets for a supervised agent turn with tool schemas required.
+ * The 12 s rung / 20 s chain defaults are sized for a quick chat turn; a real
+ * multi-round agent task needs time for decide -> tool -> summarise. Operator
+ * env overrides still take precedence.
+ */
+const SUPERVISED_RUNG_BUDGET_MS = 120_000;
+const SUPERVISED_CHAIN_BUDGET_MS = 240_000;
 const TOOL_LOOP_MAX_ROUNDS = 40;
 const NO_PROGRESS_REPEATS = 3;
 
@@ -101,10 +114,17 @@ const RESEARCH_TOOL = /^(research|browser|memory)[._]/;
  * A deadline is NOT a user Stop: the turn's own signal is untouched, so
  * the chain falls through instead of settling the turn as cancelled.
  */
-const PROVIDER_RUNG_BUDGET_MS = 12_000;
+/**
+ * Measured on the free OpenRouter model in the real app (Part 19): normal
+ * replies took 35–84 s and one took longer than the 90 s rung, so the old
+ * 12 s rung / 20 s chain cut every answer off before it arrived. 150 s per
+ * rung and 300 s for the chain let the free model answer with no environment
+ * overrides while still bounding a dead provider.
+ */
+const PROVIDER_RUNG_BUDGET_MS = 150_000;
 
 /** The whole fallback chain. No new rung starts once this is spent. */
-const CHAIN_BUDGET_MS = 20_000;
+const CHAIN_BUDGET_MS = 300_000;
 
 /** A positive millisecond setting from the environment, or undefined. */
 function configuredMs(name: string): number | undefined {
@@ -145,6 +165,8 @@ function promptAlreadyInHistory(messages: AIMessage[], prompt: string | undefine
 export default class ProviderResolver {
   private readonly rungBudgetMs: number;
   private readonly chainBudgetMs: number;
+  private readonly rungBudgetExplicit: boolean;
+  private readonly chainBudgetExplicit: boolean;
   /** Operator ceiling for one request body, in UTF-8 bytes. */
   private readonly requestCeilingBytes?: number;
 
@@ -152,12 +174,29 @@ export default class ProviderResolver {
    * Budgets are injectable so a test can prove the cut-off in
    * milliseconds instead of waiting out the production numbers.
    */
-  constructor(budget: { rungBudgetMs?: number; chainBudgetMs?: number; requestCeilingBytes?: number } = {}) {
+  /** Short waits before retrying a rate-limited or cooled-down chain. Injectable for tests. */
+  private readonly retryDelaysMs: number[];
+
+  constructor(budget: { rungBudgetMs?: number; chainBudgetMs?: number; requestCeilingBytes?: number; retryDelaysMs?: number[] } = {}) {
+    this.retryDelaysMs = budget.retryDelaysMs ?? [700, 1_800];
     // Operator overrides (defaults unchanged). A rung covers a whole tool
     // loop, so slow providers doing research can need more than 12 s.
-    this.rungBudgetMs = budget.rungBudgetMs ?? configuredMs("LELU_PROVIDER_RUNG_BUDGET_MS") ?? PROVIDER_RUNG_BUDGET_MS;
-    this.chainBudgetMs = budget.chainBudgetMs ?? configuredMs("LELU_CHAIN_BUDGET_MS") ?? CHAIN_BUDGET_MS;
+    const configuredRung = configuredMs("LELU_PROVIDER_RUNG_BUDGET_MS");
+    const configuredChain = configuredMs("LELU_CHAIN_BUDGET_MS");
+    this.rungBudgetExplicit = budget.rungBudgetMs !== undefined || configuredRung !== undefined;
+    this.chainBudgetExplicit = budget.chainBudgetMs !== undefined || configuredChain !== undefined;
+    this.rungBudgetMs = budget.rungBudgetMs ?? configuredRung ?? PROVIDER_RUNG_BUDGET_MS;
+    this.chainBudgetMs = budget.chainBudgetMs ?? configuredChain ?? CHAIN_BUDGET_MS;
     this.requestCeilingBytes = budget.requestCeilingBytes ?? configuredMs("LELU_REQUEST_CEILING_BYTES") ?? undefined;
+  }
+
+  /** P8: supervised tool-required turns use longer default budgets; env/constructor overrides win. */
+  private budgetsFor(request: AIRequest): { rungBudgetMs: number; chainBudgetMs: number } {
+    if (request.toolSchemasRequired !== true) return { rungBudgetMs: this.rungBudgetMs, chainBudgetMs: this.chainBudgetMs };
+    return {
+      rungBudgetMs: this.rungBudgetExplicit ? this.rungBudgetMs : SUPERVISED_RUNG_BUDGET_MS,
+      chainBudgetMs: this.chainBudgetExplicit ? this.chainBudgetMs : SUPERVISED_CHAIN_BUDGET_MS,
+    };
   }
 
   /**
@@ -190,6 +229,7 @@ export default class ProviderResolver {
       providerOverheadBytes: providerOverheadBytes(contextText),
       ...(context.request.maxTokens ? { maxTokens: context.request.maxTokens } : {}),
       ...(this.requestCeilingBytes ? { limitBytes: this.requestCeilingBytes } : {}),
+      ...(context.request.toolSchemasRequired === true ? { toolSchemasRequired: true } : {}),
       protectedTail: 12,
     });
     // DID THE PERSON'S REQUEST SURVIVE? The fitter is allowed to drop tool
@@ -266,21 +306,58 @@ export default class ProviderResolver {
       }
     }
 
-    const providers = await context.aiProviders.available();
+    const budgets = this.budgetsFor(context.request);
+    const chainStarted = Date.now();
+    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+    const elapsedInChain = () => Date.now() - chainStarted;
+
+    // When every provider is only resting in a cooldown (rate limit, 503,
+    // timeout — not a refused key or a declared daily reset), wait a short
+    // time and retry the same chain inside the turn budget before giving up.
+    let providers = await context.aiProviders.available();
+    let preChainRetry = 0;
+    while (providers.length === 0 && preChainRetry < this.retryDelaysMs.length) {
+      const delay = this.retryDelaysMs[preChainRetry];
+      if (budgets.chainBudgetMs - elapsedInChain() < delay + MIN_RUNG_SLICE_MS) break;
+      const cooled = context.aiProviders.enabled().filter((provider) => {
+        const failure = context.aiProviders.failure(provider.name);
+        return failure ? providerFailureRetryable(failure.reason, failure.kind, failure.retryAfterAt) : false;
+      });
+      if (cooled.length === 0) break;
+      context.logger.info(
+        "ProviderResolver",
+        `All providers are cooling down after rate limits or errors; waiting ${delay} ms and retrying the chain.`,
+        { retry: preChainRetry + 1, providers: cooled.map((provider) => provider.name) },
+      );
+      await sleep(delay);
+      throwIfStopped(context);
+      for (const provider of cooled) context.aiProviders.clearFailure(provider.name);
+      providers = await context.aiProviders.available();
+      preChainRetry += 1;
+    }
 
     if (providers.length === 0) {
+      const diagnostic = summarizeProviderDiagnostics(
+        context.aiProviders.names(),
+        [],
+        (name) => context.aiProviders.failure(name),
+      );
       context.logger.error(
         "ProviderResolver",
         "No AI providers are available.",
         {
           reason: "missing-credentials-or-provider-cooldown",
           registeredProviders: context.aiProviders.names(),
+          providerDiagnostics: diagnostic,
         },
       );
+      context.logger.error("ProviderResolver", `Provider diagnostics: ${formatProviderDiagnostics(diagnostic)}`, {
+        providerDiagnostics: diagnostic,
+      });
 
       return {
         handled: true,
-        response: this.withRealTools(this.offline(context), toolsReallyRun),
+        response: this.withRealTools(this.offline(context, false, [], diagnostic), toolsReallyRun),
       };
     }
 
@@ -337,12 +414,40 @@ export default class ProviderResolver {
     // still falls through to every other configured provider instead of
     // breaking the agent.
     const ordered = this.orderByPreference(eligible, decision.preferredProviders);
-    const chainStarted = Date.now();
+    const taskId = String(context.request.taskIdOverride ?? context.request.timestamp ?? Date.now());
+    interface LaneAttempt {
+      provider: string;
+      model?: string;
+      status: "trying" | "succeeded" | "failed" | "skipped" | "unavailable";
+      error?: string;
+      refusal?: string;
+      detail?: string;
+      latencyMs?: number;
+      usage?: unknown;
+      at?: number;
+    }
+    const laneAttempts: LaneAttempt[] = [];
+    const availableNames = providers.map((provider) => provider.name);
+    const unavailable = context.aiProviders
+      .all()
+      .filter((provider) => !providers.includes(provider))
+      .map((provider) => ({ provider: provider.name, status: "unavailable", detail: "not available in this runtime" }));
+    const lane = (answer?: AIResponse): Record<string, unknown> => ({
+      ...(context.request.preferredProviders?.length ? { requested: context.request.preferredProviders } : {}),
+      ordered: ordered.map((provider) => provider.name),
+      available: availableNames,
+      attempts: laneAttempts,
+      ...(unavailable.length ? { unavailable } : {}),
+      ...(answer ? { answeredBy: answer.provider, model: answer.model } : {}),
+    });
 
-    for (const provider of ordered) {
+    let chainRetry = 0;
+    chainLoop: while (true) {
+    providerLoop: for (const provider of ordered) {
       // The user pressed Stop: do not start another provider.
       throwIfStopped(context);
       if (!provider.canHandle(context.request.prompt)) {
+        laneAttempts.push({ provider: provider.name, status: "skipped", detail: "provider cannot handle request", at: Date.now() });
         context.logger.info(
           "ProviderResolver",
           `${provider.name} cannot handle request.`,
@@ -351,206 +456,316 @@ export default class ProviderResolver {
         continue;
       }
 
-      /** Tools that ran on THIS attempt — a fallback would repeat them. */
-      const toolsBeforeRung = toolsReallyRun.length;
-      try {
-        context.logger.info(
-          "ProviderResolver",
-          `Trying ${provider.name}`,
-          {
-            provider: provider.name,
-            priority: provider.priority,
-            promptLength: context.request.prompt.length,
-            requestedModel: context.request.model,
-          },
-        );
+      /**
+       * P7 lane: groq gpt-oss-120b -> openrouter nemotron-3-ultra:free ->
+       * gemma-4-31b-it:free -> local. The configured OpenRouter default is
+       * nemotron; if it fails before any tool ran, the same provider is tried
+       * once with the free gemma vision/text fallback model. Every refusal is
+       * kept word for word in `providerLane.attempts`.
+       */
+      const modelAttempts: Array<string | undefined> =
+        provider.name === "OpenRouter" && !context.request.model?.trim()
+          ? [undefined, DEFAULT_VISION_MODEL]
+          : [undefined];
 
-        const events = AgentEventBus.getInstance();
-        const taskId = String(context.request.timestamp ?? Date.now());
-        events.emit({
-          type: "provider_selected",
-          taskId,
-          provider: provider.name,
-          priority: provider.priority,
-        });
-
-        // Start a rung only while the chain has time to hear its answer.
-        const remaining = this.chainBudgetMs - (Date.now() - chainStarted);
-        if (remaining < MIN_RUNG_SLICE_MS) {
+      for (let modelIndex = 0; modelIndex < modelAttempts.length; modelIndex += 1) {
+        const modelOverride = modelAttempts[modelIndex];
+        const attemptContext = modelOverride
+          ? { ...context, request: { ...context.request, model: modelOverride } }
+          : context;
+        const attemptModel = modelOverride ?? context.request.model;
+        /** Tools that ran on THIS attempt — a fallback would repeat them. */
+        const toolsBeforeRung = toolsReallyRun.length;
+        const attemptStartedAt = Date.now();
+        try {
           context.logger.info(
             "ProviderResolver",
-            `Not trying ${provider.name}: the fallback chain's ${Math.round(this.chainBudgetMs / 1000)}s budget is spent.`,
-            { provider: provider.name, chainElapsedMs: Date.now() - chainStarted },
-          );
-          break;
-        }
-
-        const response = await this.executeRung(
-          provider,
-          context,
-          toolsReallyRun,
-          Math.min(this.rungBudgetMs, remaining),
-        );
-        events.emit({
-          type: "provider_status",
-          taskId,
-          provider: provider.name,
-          status: "operational",
-        });
-        context.aiProviders.markSuccess(
-          provider.name,
-          response.metadata?.usage,
-        );
-
-        context.logger.info(
-          "ProviderResolver",
-          `${provider.name} generated response`,
-          {
-            provider: response.provider,
-            model: response.model,
-            latencyMs: response.processingTime,
-            responseLength: response.text.length,
-            usage: response.metadata?.usage,
-            finishReason: response.metadata?.finishReason,
-            activeProvider: response.provider,
-          },
-        );
-
-        return {
-          handled: true,
-          response,
-        };
-      } catch (error) {
-        // A user Stop is not a provider failure. Marking it one put a
-        // healthy provider into failure cooldown, and falling through ran
-        // every other provider and then answered with the offline notice
-        // — "all providers are unreachable" — to a turn the user ended.
-        //
-        // It is also not an exception the UI should have to catch: a stop
-        // is settled HERE, as a cancelled answer that says what already
-        // ran, so the caller gets one ordinary result and every other
-        // provider is left alone.
-        if (stopped(context, error)) {
-          const ran = (toolsReallyRun ?? []).map((tool) => tool.tool);
-          // Nothing ran: there is nothing to report, so the AbortError goes
-          // back to the caller exactly as a pre-flight stop always has.
-          if (ran.length === 0) throwIfStopped(context, error);
-          return {
-            handled: true,
-            response: {
-              text: ran.length ? `Stopped. Already ran: ${ran.join(", ")}.` : "Stopped before anything ran.",
-              provider: "cancelled",
-              model: "stopped",
-              processingTime: Date.now() - context.started,
-              metadata: { success: false, toolLoopStopped: "user" },
-            },
-          };
-        }
-        // A spent budget is not a provider failure, and it must not fall
-        // through to the next provider: that could be a paid one the user
-        // never chose. Stop here and say why, inside the chat.
-        if (error instanceof BudgetExhaustedError) {
-          context.logger.info("ProviderResolver", "Budget refused the call before dispatch.", {
-            provider: provider.name,
-            scope: error.scope,
-            reason: error.message,
-          });
-          AgentEventBus.getInstance().emit({
-            type: "provider_status",
-            taskId: String(context.request.timestamp ?? Date.now()),
-            provider: provider.name,
-            status: "budget reached — not sent",
-          });
-          return {
-            handled: true,
-            response: {
-              text: budgetNotice(error),
-              provider: "budget",
-              model: "none",
-              processingTime: Date.now() - context.started,
-              metadata: { success: false, budgetExhausted: { source: error.source, scope: error.scope, reason: error.message } },
-            },
-          };
-        }
-        const message = error instanceof Error ? error.message : String(error);
-        // Did this attempt already do real work before it failed?
-        //
-        // Falling through now would hand the next provider the SAME messages
-        // and the SAME tools, so every edit already made would be made
-        // again — and the user's reply would be replaced by the offline
-        // notice. That is the measured product-creation stall: tools ran,
-        // then the turn "stuck" with nothing to show. The turn ends here,
-        // naming what ran, and nothing is repeated.
-        const ranThisRung = toolsReallyRun.slice(toolsBeforeRung);
-        if (ranThisRung.length > 0) {
-          const names = [...new Set(ranThisRung.map((tool) => tool.tool))];
-          context.aiProviders.markFailure(provider.name, message);
-          AgentEventBus.getInstance().emit({
-            type: "provider_status",
-            taskId: String(context.request.timestamp ?? Date.now()),
-            provider: provider.name,
-            status: "failed after running tools — not falling back",
-          });
-          context.logger.error(
-            "ProviderResolver",
-            `${provider.name} failed after running tools; not repeating them on another provider.`,
-            { provider: provider.name, ran: names, fallbackReason: message.slice(0, 200) },
-          );
-          return {
-            handled: true,
-            response: {
-              text: partialWorkReply(ranThisRung, provider.name, message),
+            `Trying ${provider.name}`,
+            {
               provider: provider.name,
-              model: context.request.model ?? "unknown",
-              processingTime: Date.now() - context.started,
-              metadata: {
-                success: false,
-                partial: true,
-                toolsExecuted: ranThisRung,
-                // The same contract the fallback path keeps: work that
-                // happened before the answer is marked as such, so nothing
-                // reads it as the answering provider's own doing.
-                toolsRanBeforeFallback: true,
-                toolLoopStopped: "provider-failed-after-tools",
-              },
+              priority: provider.priority,
+              promptLength: context.request.prompt.length,
+              requestedModel: attemptModel,
             },
-          };
-        }
-        context.aiProviders.markFailure(provider.name, message);
-        chainErrors.push(message);
-        AgentEventBus.getInstance().emit({
-          type: "provider_status",
-          taskId: String(context.request.timestamp ?? Date.now()),
-          provider: provider.name,
-          status: "failed — falling back",
-        });
+          );
 
-        context.logger.error(
-          "ProviderResolver",
-          `${provider.name} failed; falling back to the next provider.`,
-          {
+          const events = AgentEventBus.getInstance();
+          events.emit({
+            type: "provider_selected",
+            taskId,
             provider: provider.name,
             priority: provider.priority,
-            fallbackReason: message,
-            latencyMs: Date.now() - context.started,
-          },
-        );
+          });
+
+          // Start a rung only while the chain has time to hear its answer.
+          const remaining = budgets.chainBudgetMs - (Date.now() - chainStarted);
+          if (remaining < MIN_RUNG_SLICE_MS) {
+            laneAttempts.push({
+              provider: provider.name,
+              ...(attemptModel ? { model: attemptModel } : {}),
+              status: "skipped",
+              detail: "fallback chain budget spent before this rung",
+              at: Date.now(),
+            });
+            context.logger.info(
+              "ProviderResolver",
+              `Not trying ${provider.name}: the fallback chain's ${Math.round(budgets.chainBudgetMs / 1000)}s budget is spent.`,
+              { provider: provider.name, chainElapsedMs: Date.now() - chainStarted },
+            );
+            break providerLoop;
+          }
+
+          const response = await this.executeRung(
+            provider,
+            attemptContext,
+            toolsReallyRun,
+            Math.min(budgets.rungBudgetMs, remaining),
+          );
+          events.emit({
+            type: "provider_status",
+            taskId,
+            provider: provider.name,
+            status: "operational",
+          });
+          context.aiProviders.markSuccess(
+            provider.name,
+            response.metadata?.usage,
+          );
+          laneAttempts.push({
+            provider: provider.name,
+            ...(attemptModel ? { model: attemptModel } : {}),
+            status: "succeeded",
+            model: response.model,
+            latencyMs: response.processingTime,
+            ...(response.metadata?.usage ? { usage: response.metadata.usage } : {}),
+            at: Date.now(),
+          });
+
+          context.logger.info(
+            "ProviderResolver",
+            `${provider.name} generated response`,
+            {
+              provider: response.provider,
+              model: response.model,
+              latencyMs: response.processingTime,
+              responseLength: response.text.length,
+              usage: response.metadata?.usage,
+              finishReason: response.metadata?.finishReason,
+              activeProvider: response.provider,
+            },
+          );
+
+          return {
+            handled: true,
+            response: {
+              ...response,
+              metadata: { ...(response.metadata ?? {}), providerLane: lane(response) },
+            },
+          };
+        } catch (error) {
+          // A user Stop is not a provider failure. Marking it one put a
+          // healthy provider into failure cooldown, and falling through ran
+          // every other provider and then answered with the offline notice
+          // — "all providers are unreachable" — to a turn the user ended.
+          //
+          // It is also not an exception the UI should have to catch: a stop
+          // is settled HERE, as a cancelled answer that says what already
+          // ran, so the caller gets one ordinary result and every other
+          // provider is left alone.
+          if (stopped(context, error)) {
+            const ran = (toolsReallyRun ?? []).map((tool) => tool.tool);
+            // Nothing ran: there is nothing to report, so the AbortError goes
+            // back to the caller exactly as a pre-flight stop always has.
+            if (ran.length === 0) throwIfStopped(context, error);
+            return {
+              handled: true,
+              response: {
+                text: ran.length ? `Stopped. Already ran: ${ran.join(", ")}.` : "Stopped before anything ran.",
+                provider: "cancelled",
+                model: "stopped",
+                processingTime: Date.now() - context.started,
+                metadata: { success: false, toolLoopStopped: "user", providerLane: lane() },
+              },
+            };
+          }
+          // A spent budget is not a provider failure, and it must not fall
+          // through to the next provider: that could be a paid one the user
+          // never chose. Stop here and say why, inside the chat.
+          if (error instanceof BudgetExhaustedError) {
+            context.logger.info("ProviderResolver", "Budget refused the call before dispatch.", {
+              provider: provider.name,
+              scope: error.scope,
+              reason: error.message,
+            });
+            AgentEventBus.getInstance().emit({
+              type: "provider_status",
+              taskId,
+              provider: provider.name,
+              status: "budget reached — not sent",
+            });
+            return {
+              handled: true,
+              response: {
+                text: budgetNotice(error),
+                provider: "budget",
+                model: "none",
+                processingTime: Date.now() - context.started,
+                metadata: { success: false, budgetExhausted: { source: error.source, scope: error.scope, reason: error.message }, providerLane: lane() },
+              },
+            };
+          }
+          const message = redactSecrets(error instanceof Error ? error.message : String(error));
+          laneAttempts.push({
+            provider: provider.name,
+            ...(attemptModel ? { model: attemptModel } : {}),
+            status: "failed",
+            error: message,
+            refusal: message,
+            latencyMs: Date.now() - attemptStartedAt,
+            at: Date.now(),
+          });
+          // Did this attempt already do real work before it failed?
+          //
+          // Falling through now would hand the next provider the SAME messages
+          // and the SAME tools, so every edit already made would be made
+          // again — and the user's reply would be replaced by the offline
+          // notice. That is the measured product-creation stall: tools ran,
+          // then the turn "stuck" with nothing to show. The turn ends here,
+          // naming what ran, and nothing is repeated.
+          const ranThisRung = toolsReallyRun.slice(toolsBeforeRung);
+          if (ranThisRung.length > 0) {
+            const names = [...new Set(ranThisRung.map((tool) => tool.tool))];
+            context.aiProviders.markFailure(provider.name, message);
+            AgentEventBus.getInstance().emit({
+              type: "provider_status",
+              taskId,
+              provider: provider.name,
+              status: "failed after running tools — not falling back",
+            });
+            context.logger.error(
+              "ProviderResolver",
+              `${provider.name} failed after running tools; not repeating them on another provider.`,
+              { provider: provider.name, ran: names, fallbackReason: message.slice(0, 200) },
+            );
+            return {
+              handled: true,
+              response: {
+                text: partialWorkReply(ranThisRung, provider.name, message),
+                provider: provider.name,
+                model: attemptModel ?? "unknown",
+                processingTime: Date.now() - context.started,
+                metadata: {
+                  success: false,
+                  partial: true,
+                  toolsExecuted: ranThisRung,
+                  // The same contract the fallback path keeps: work that
+                  // happened before the answer is marked as such, so nothing
+                  // reads it as the answering provider's own doing.
+                  toolsRanBeforeFallback: true,
+                  toolLoopStopped: "provider-failed-after-tools",
+                  providerLane: lane(),
+                },
+              },
+            };
+          }
+          context.aiProviders.markFailure(provider.name, message);
+          chainErrors.push(message);
+          AgentEventBus.getInstance().emit({
+            type: "provider_status",
+            taskId,
+            provider: provider.name,
+            status: "failed — falling back",
+          });
+
+          context.logger.error(
+            "ProviderResolver",
+            `${provider.name} failed; falling back to the next provider.`,
+            {
+              provider: provider.name,
+              priority: provider.priority,
+              fallbackReason: message,
+              latencyMs: Date.now() - context.started,
+            },
+          );
+          if (modelIndex < modelAttempts.length - 1) {
+            const nextModel = modelAttempts[modelIndex + 1];
+            context.logger.info(
+              "ProviderResolver",
+              `${provider.name} failed on its configured model; trying the next model in the lane.`,
+              { provider: provider.name, attemptedModel: attemptModel ?? "configured default", nextModel },
+            );
+            continue;
+          }
+        }
       }
     }
 
+    // Every provider in this round failed. If the failures were rate limits
+    // or transient cooldowns (not a refused key, spent daily quota, or a
+    // declared reset time), wait a short time and try the same chain again
+    // inside the turn budget before saying no provider answered.
+    const lastFailureFor = (name: string) => {
+      const last = [...laneAttempts].reverse().find((item) => item.provider === name && item.status === "failed");
+      const record = context.aiProviders.failure(name);
+      return { reason: last?.error ?? record?.reason, kind: record?.kind, retryAfterAt: record?.retryAfterAt };
+    };
+    const retryable = ordered.filter((provider) => {
+      const failure = lastFailureFor(provider.name);
+      return providerFailureRetryable(failure.reason, failure.kind, failure.retryAfterAt);
+    });
+    const hasAuthFailure = ordered.some((provider) => isAuthRejection(lastFailureFor(provider.name).reason ?? ""));
+    if (
+      !hasAuthFailure &&
+      ordered.length > 0 &&
+      retryable.length === ordered.length &&
+      chainRetry < this.retryDelaysMs.length
+    ) {
+      const delay = this.retryDelaysMs[chainRetry];
+      if (budgets.chainBudgetMs - elapsedInChain() >= delay + MIN_RUNG_SLICE_MS) {
+        context.logger.info(
+          "ProviderResolver",
+          `All providers were rate limited or cooling down; waiting ${delay} ms and retrying the chain.`,
+          { retry: chainRetry + 1, providers: ordered.map((provider) => provider.name) },
+        );
+        await sleep(delay);
+        throwIfStopped(context);
+        for (const provider of retryable) context.aiProviders.clearFailure(provider.name);
+        chainRetry += 1;
+        continue chainLoop;
+      }
+    }
+    break chainLoop;
+    }
+
     throwIfStopped(context);
+    const diagnostic = summarizeProviderDiagnostics(
+      ordered.map((provider) => provider.name),
+      laneAttempts.filter((item) => item.status === "failed").map((item) => ({ provider: item.provider, error: item.error })),
+      (name) => context.aiProviders.failure(name),
+    );
     context.logger.error(
       "ProviderResolver",
       "All available AI providers failed.",
       {
-        attemptedProviders: providers.map((provider) => provider.name),
+        attemptedProviders: ordered.map((provider) => provider.name),
         fallbackReason: "provider-exhaustion",
+        providerDiagnostics: diagnostic,
       },
     );
+    context.logger.error("ProviderResolver", `Provider diagnostics: ${formatProviderDiagnostics(diagnostic)}`, {
+      providerDiagnostics: diagnostic,
+    });
 
+    const offlineResponse = this.withRealTools(
+      this.offline(context, false, chainErrors, diagnostic),
+      toolsReallyRun,
+    );
     return {
       handled: true,
-      response: this.withRealTools(this.offline(context, false, chainErrors), toolsReallyRun),
+      response: {
+        ...offlineResponse,
+        metadata: { ...(offlineResponse.metadata ?? {}), providerLane: lane(), providerDiagnostics: diagnostic },
+      },
     };
   }
 
@@ -732,8 +947,8 @@ export default class ProviderResolver {
     const offeredTools =
       toolMode !== "none" && provider.supportsTools === true && context.request.allowTools === true
         ? toolMode === "reduced"
-          ? reducedToolSchemas(context.request.prompt, context.intent)
-          : toolSchemasForRequest(context.request.prompt, context.intent)
+          ? reducedToolSchemas(context.request.prompt, context.intent, context.request.capabilityScope)
+          : toolSchemasForRequest(context.request.prompt, context.intent, context.request.capabilityScope)
         : [];
     const requestedTier: SchemaTier =
       toolMode === "reduced" ? "REDUCED" : toolMode === "none" ? "NONE" : "FULL";
@@ -754,6 +969,23 @@ export default class ProviderResolver {
      */
     const fitted = this.fitFor(provider, context, context.request.messages ?? [], offeredTools, requestedTier, requestContext);
     const tools = fitted.tools;
+    const taskId = String(context.request.taskIdOverride ?? context.request.timestamp ?? Date.now());
+    /** P7: observation hook; a throwing observer must never break a turn. */
+    const notify = (event: ToolLifecycleEvent): void => {
+      try {
+        context.request.onToolEvent?.(event);
+      } catch {
+        /* observation only */
+      }
+    };
+    notify({
+      type: "tools_offered",
+      taskId,
+      toolMode,
+      offered: offeredTools.map((schema) => String(schema.name)),
+      sent: tools.map((schema) => String(schema.name)),
+      ...(context.request.capabilityScope ? { capabilityScope: [...context.request.capabilityScope] } : {}),
+    });
 
     // The request as it will actually be sent, measured at the boundary where
     // it is assembled. Lengths and counts only: never content, never a key.
@@ -774,9 +1006,10 @@ export default class ProviderResolver {
       }, context.request.operation);
     }
 
-    const taskId = String(context.request.timestamp ?? Date.now());
     const messages: AIMessage[] = [...fitted.messages];
     const executed: Array<ToolRunRecord> = [];
+    const approvalRequests: Array<Record<string, unknown>> = [];
+    const toolsAwaitingApproval: string[] = [];
     // What the tools produced, for the quality checkpoint (arguments only — no model).
     const qualityCalls: QualityCall[] = [];
     // What the model ASKED for, separately from what really ran.
@@ -871,11 +1104,18 @@ export default class ProviderResolver {
       // repeat reuses the first result and says so.
       const seenThisRound = new Map<string, { ok: boolean; content: string }>();
 
+      let callIndex = 0;
       for (const call of calls) {
         // Never start a tool after the user pressed stop.
         throwIfStopped(context);
         requested.push(call.name);
-        const callKey = `${call.name}:${JSON.stringify(call.arguments ?? {})}`;
+        callIndex += 1;
+        const callId = call.id || `${call.name}-${round}-${callIndex}`;
+        const registryId = registryIdForToolName(call.name);
+        const callArgs = (call.arguments ?? {}) as Record<string, unknown>;
+        const toolStartedAt = Date.now();
+        const callKey = `${call.name}:${JSON.stringify(callArgs)}`;
+        notify({ type: "tool_requested", taskId, callId, name: call.name, registryId, args: callArgs, round });
         const already = seenThisRound.get(callKey);
         if (already) {
           executed.push({ tool: call.name, ok: already.ok });
@@ -900,18 +1140,73 @@ export default class ProviderResolver {
             `Tool ${call.name} was requested twice in one round; the repeat reused the first result`,
             { tool: call.name, round },
           );
+          const suppressedContent = `Not run again: ${call.name} was already executed with these exact arguments in this round. Its result was:\n\n${already.content}`;
+          notify({ type: "tool_finished", taskId, callId, name: call.name, registryId, ok: already.ok, status: "suppressed", content: suppressedContent, durationMs: 0 });
           messages.push({
             role: "tool",
-            content: `Not run again: ${call.name} was already executed with these exact arguments in this round. Its result was:\n\n${already.content}`,
+            content: suppressedContent,
             toolCallId: call.id,
             toolName: call.name,
             toolError: !already.ok,
           });
           continue;
         }
+
+        /**
+         * P7: restricted tools go through the existing human ApprovalGate in
+         * the normal provider path too. A pending request returns a refusal
+         * to the model and dispatches nothing; an approved, unused request
+         * for exactly this tool + arguments + taskId is spent once here; a
+         * rejected request never runs. Capability scope is still checked
+         * first by the dispatcher, so approval can never widen an agent's
+         * scope.
+         */
+        const gate = ApprovalGate.getInstance();
+        const policy = gate.requiresApproval(registryId);
+        let approvalId: string | undefined;
+        let approvalMeta: { id?: string; status?: string; reason?: string } | undefined;
+        if (policy.required && toolScopePermitted(registryId, context.request.capabilityScope)) {
+          const latest = gate.latestFor(taskId, registryId, callArgs);
+          if (latest?.status === "rejected") {
+            const content = `Refused: the approval request ${latest.id} for "${registryId}" was declined by the user. Nothing was executed.`;
+            approvalRequests.push({ id: latest.id, tool: registryId, callId, status: "rejected", reason: policy.reason });
+            notify({ type: "tool_approval", taskId, callId, name: call.name, registryId, approvalId: latest.id, status: "rejected", reason: policy.reason, detail: content });
+            notify({ type: "tool_finished", taskId, callId, name: call.name, registryId, ok: false, status: "rejected", content, durationMs: Date.now() - toolStartedAt, approval: { id: latest.id, status: "rejected", reason: policy.reason } });
+            seenThisRound.set(callKey, { ok: false, content });
+            messages.push({ role: "tool", content, toolCallId: call.id, toolName: call.name, toolError: true });
+            onProgress?.();
+            continue;
+          }
+          if (latest?.status === "approved" && !latest.usedAt) {
+            approvalId = latest.id;
+            approvalMeta = { id: latest.id, status: "approved", reason: policy.reason };
+            approvalRequests.push({ id: latest.id, tool: registryId, callId, status: "approved", reason: policy.reason });
+            notify({ type: "tool_approval", taskId, callId, name: call.name, registryId, approvalId: latest.id, status: "approved", reason: policy.reason, detail: "Human approval is on record and unused; the call is dispatched with it and the approval is consumed once." });
+          } else {
+            const request = gate.request({
+              taskId,
+              tool: registryId,
+              args: callArgs,
+              title: `Approve "${registryId}"?`,
+              detail: `LÉLU wants to run ${registryId} (${policy.reason}). Arguments: ${JSON.stringify(callArgs).slice(0, 600)}`,
+              systemsAffected: [registryId],
+            });
+            const content = `Approval required (${request.id}): "${registryId}" needs a human decision before it runs (${policy.reason}). Nothing was executed. A person must approve this request in the approval surface; the same call can then run once.`;
+            approvalRequests.push({ id: request.id, tool: registryId, callId, status: "pending", reason: policy.reason });
+            toolsAwaitingApproval.push(call.name);
+            notify({ type: "tool_approval", taskId, callId, name: call.name, registryId, approvalId: request.id, status: "requested", reason: policy.reason, detail: content });
+            notify({ type: "tool_finished", taskId, callId, name: call.name, registryId, ok: false, status: "waiting_approval", content, durationMs: Date.now() - toolStartedAt, approval: { id: request.id, status: "pending", reason: policy.reason } });
+            seenThisRound.set(callKey, { ok: false, content });
+            messages.push({ role: "tool", content, toolCallId: call.id, toolName: call.name, toolError: true });
+            onProgress?.();
+            continue;
+          }
+        }
+
         const result = await dispatchToolCall(call, taskId, context, {
           path: "chat",
           turnSignature: context.request.prompt,
+          ...(approvalId ? { approvalId } : {}),
         });
         seenThisRound.set(callKey, { ok: result.ok, content: result.content });
         // A tool that finished running is progress, however long it took.
@@ -923,12 +1218,25 @@ export default class ProviderResolver {
         // would report "no action taken" about a workflow it really
         // created.
         toolsReallyRun?.push({ tool: call.name, ok: result.ok, summary: summarizeToolResult(result.content) });
+        notify({
+          type: "tool_finished",
+          taskId,
+          callId,
+          name: call.name,
+          registryId,
+          ok: result.ok,
+          status: result.ok ? "succeeded" : "failed",
+          content: result.content,
+          data: result.data,
+          durationMs: Date.now() - toolStartedAt,
+          ...(approvalMeta ? { approval: approvalMeta } : {}),
+        });
         context.logger.info("ProviderResolver", `Tool ${call.name} -> ${result.ok ? "ok" : "failed"}`, {
           tool: call.name,
           ok: result.ok,
           round,
         });
-        const qualityCall: QualityCall = { name: call.name, args: (call.arguments ?? {}) as Record<string, unknown>, ok: result.ok };
+        const qualityCall: QualityCall = { name: call.name, args: callArgs, ok: result.ok };
         qualityCalls.push(qualityCall);
         const deficiency = checkCall(context.request.prompt ?? "", qualityCall);
         messages.push({
@@ -1062,6 +1370,10 @@ export default class ProviderResolver {
           : {}),
         ...(requested.length ? { toolsRequested: requested } : {}),
         ...(stopReason ? { toolLoopStopped: stopReason } : {}),
+        ...(offeredTools.length ? { schemasOffered: offeredTools.map((schema) => String(schema.name)) } : {}),
+        ...(tools.length ? { toolsOffered: tools.map((schema) => String(schema.name)) } : {}),
+        ...(approvalRequests.length ? { approvals: approvalRequests } : {}),
+        ...(toolsAwaitingApproval.length ? { toolsAwaitingApproval } : {}),
       },
     };
   }
@@ -1158,7 +1470,12 @@ export default class ProviderResolver {
     };
   }
 
-  private offline(context: RouterContext, offlineMode = false, chainErrors: string[] = []): AIResponse {
+  private offline(
+    context: RouterContext,
+    offlineMode = false,
+    chainErrors: string[] = [],
+    providerDiagnostics: ProviderDiagnostic[] = [],
+  ): AIResponse {
     const started = context.started;
 
     // If knowledge tools already retrieved real data for this
@@ -1190,23 +1507,48 @@ export default class ProviderResolver {
     // Say what really happened. "Unreachable or unconfigured" was read out
     // for every failure — including a provider that was reached and simply
     // ran out of time (Mission 10.3, 18 of 20 turns).
+    // Only the explicit offline toggle may say "offline mode". A provider
+    // failure is a model failure, not an offline app: say what really
+    // happened, name the providers and their codes, and never claim the
+    // network is down unless every error really was a network error.
     const failureKind = offlineMode ? "provider-unavailable" : classifyChainFailure(chainErrors);
-    if (!offlineMode && chainErrors.length > 0 && failureKind !== "provider-unavailable") {
+    const named = providerDiagnostics
+      .slice(0, 3)
+      .map((item) => `${item.provider} (${item.code})`)
+      .join(", ");
+    const withNamed = named ? ` — ${named}` : "";
+
+    if (offlineMode) {
       return {
-        text:
-          failureKind === "provider-timeout"
-            ? "I couldn't get an answer in time — the model provider took too long to reply and the other providers are unavailable right now. Nothing was lost; ask me again."
-            : "The network failed while I was reaching the model providers. Nothing was lost; ask me again once you're back online.",
+        text: "I'm in local / offline mode right now — remote AI providers are disabled, and no local model runtime is installed yet, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Turn offline mode off in Settings → Local-first model engine, or ask \"who are you\" / \"who am I\".",
         provider: "offline",
         model: "offline",
         processingTime: Date.now() - started,
-        metadata: { success: false, reason: "all-ai-providers-failed", failureKind, offline: true },
+        metadata: {
+          success: false,
+          reason: "all-ai-providers-failed",
+          failureKind,
+          offline: true,
+          offlineMode: true,
+          identity: true,
+          memory: true,
+          providerDiagnostics,
+        },
       };
     }
+
+    let text: string;
+    if (chainErrors.length === 0) {
+      text = missingKeyNotice() ?? `No model provider is ready right now${withNamed} — none is configured, or the providers are resting after errors such as a daily quota, a rate limit, or a refused key. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
+    } else if (failureKind === "provider-timeout") {
+      text = `The model providers did not answer in time${withNamed} — they are slow or out of quota right now. The app is still online, and my memory, tools and history still work. Nothing was lost; ask me again in a moment.`;
+    } else if (failureKind === "network-failure") {
+      text = `I couldn't reach any model provider${withNamed} — the connection to them failed. The app is still online, and my memory, tools and history still work. Nothing was lost; ask me again once the providers are reachable.`;
+    } else {
+      text = `No model provider answered just now${withNamed} — they are out of quota, rate limited, or unreachable. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
+    }
     return {
-      text: offlineMode
-        ? "I'm in local / offline mode right now — remote AI providers are disabled, and no local model runtime is installed yet, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Turn offline mode off in Settings → Local-first model engine, or ask \"who are you\" / \"who am I\"."
-        : "I'm in offline mode right now — all AI providers are unreachable or unconfigured, so I can't generate new answers. My local memory, your profile and our shared history are still here and I'm still recording this conversation locally. Try asking \"who are you\", \"who am I\", or about something we've discussed.",
+      text,
       provider: "offline",
       model: "offline",
       processingTime: Date.now() - started,
@@ -1217,11 +1559,104 @@ export default class ProviderResolver {
         offline: true,
         identity: true,
         memory: true,
+        providerDiagnostics,
       },
     };
   }
 }
 
+
+/**
+ * Remove key-shaped tokens from an error text before it goes into metadata,
+ * logs, the registry or the chat notice. Provider errors can echo a header.
+ */
+export function redactSecrets(text: string): string {
+  return String(text ?? "")
+    .replace(/\b(?:sk|pk|rk|gsk|hf|xai|sh)[-_][A-Za-z0-9_-]{6,}\b/gi, "[redacted]")
+    .replace(/\bAIza[0-9A-Za-z_-]{10,}\b/g, "[redacted]")
+    .replace(/\b(Bearer|Token)\s+[A-Za-z0-9._-]{8,}/gi, "$1 [redacted]")
+    .replace(/\b(key|api[_-]?key|token|secret|password)\s*[:=]\s*\S+/gi, "$1=[redacted]")
+    .replace(/\bfor key\s+\S+/gi, "for key [redacted]");
+}
+
+/** What the diagnostics and logs show per provider. Never holds a key or raw body. */
+export interface ProviderDiagnostic {
+  provider: string;
+  code: string;
+  kind: string;
+}
+
+/** Read a short error code (HTTP status, quota, timeout, network) from a reason. */
+export function errorCodeOf(text: string | undefined, kind?: string): string {
+  const value = String(text ?? "");
+  const status = /\b(401|402|403|404|408|413|422|429|500|502|503|504|529)\b/.exec(value);
+  if (status) return status[1];
+  if (/free-models?-per-day|daily (?:free )?(?:limit|quota)|quota (?:exceeded|exhausted)|tokens per day|\btpd\b/i.test(value)) return "quota";
+  if (/out of credit|payment required|insufficient|billing|suspended/i.test(value)) return "billing";
+  if (/too many requests|rate limit/i.test(value)) return "429";
+  if (/wrong api key|invalid api key|invalid_api_key|incorrect api key|unauthorized|authentication failed|invalid credentials/i.test(value)) return "401";
+  if (/timed? ?out|timeout|deadline exceeded|aborted|abort error/i.test(value)) return "timeout";
+  if (/econnreset|econnrefused|enotfound|eai_again|network|fetch failed|socket hang up|dns/i.test(value)) return "network";
+  return kind && kind !== "unknown" ? kind : "unknown";
+}
+
+/**
+ * One row per attempted provider with its last error code. Built only from
+ * status codes and failure kinds — never from raw error text — so no key or
+ * provider body can leak into metadata, logs or the chat notice.
+ */
+export function summarizeProviderDiagnostics(
+  names: string[],
+  attempts: Array<{ provider: string; error?: string }>,
+  failure?: (name: string) => { reason?: string; kind?: string } | undefined,
+): ProviderDiagnostic[] {
+  const seen = new Set<string>();
+  const result: ProviderDiagnostic[] = [];
+  for (const name of names) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const last = [...attempts].reverse().find((item) => item.provider === name && item.error);
+    const record = failure?.(name);
+    const reason = last?.error ?? record?.reason;
+    if (!reason && !record) continue;
+    result.push({
+      provider: name,
+      code: errorCodeOf(reason, record?.kind),
+      kind: record?.kind ?? classifyProviderFailure(reason ?? ""),
+    });
+  }
+  return result;
+}
+
+export function formatProviderDiagnostics(items: ProviderDiagnostic[]): string {
+  return items.length > 0 ? items.map((item) => `${item.provider}=${item.code}`).join(", ") : "none";
+}
+
+/**
+ * May this failure be retried after a short wait inside the same turn?
+ * A refused key, spent daily quota, billing block, wrong model, bad request,
+ * or a provider-declared reset time in the future is not retried.
+ */
+export function providerFailureRetryable(
+  reason: string | undefined,
+  kind?: string,
+  retryAfterAt?: number,
+): boolean {
+  if (!reason && !kind) return false;
+  if (isAuthRejection(reason ?? "")) return false;
+  const resolved = kind ?? classifyProviderFailure(reason ?? "");
+  if (
+    resolved === "credential-refused" ||
+    resolved === "quota-exhausted" ||
+    resolved === "billing" ||
+    resolved === "model-not-found" ||
+    resolved === "bad-request"
+  ) {
+    return false;
+  }
+  if (retryAfterAt && retryAfterAt > Date.now()) return false;
+  return true;
+}
 
 /**
  * Did the provider refuse the REQUEST for its size, rather than fail?

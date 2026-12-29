@@ -1,0 +1,36 @@
+{
+  "mission": "H1.6",
+  "phase": "verify",
+  "generatedAt": "2026-12-01T00:16:36.714Z",
+  "checks": [
+    {
+      "name": "proposal is Integrated in the store",
+      "ok": true
+    },
+    {
+      "name": "proposal carries an implementation record",
+      "ok": true
+    },
+    {
+      "name": "implementation wrote a journal entry",
+      "ok": true
+    },
+    {
+      "name": "every criterion is met",
+      "ok": true
+    },
+    {
+      "name": "every check is met",
+      "ok": true
+    },
+    {
+      "name": "the record declares itself verified",
+      "ok": true
+    },
+    {
+      "name": "the finding is gone from the live detector",
+      "ok": true
+    }
+  ],
+  "verified": true
+}

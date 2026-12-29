@@ -1,0 +1,78 @@
+{
+  "mission": "H1.21F",
+  "source": "Live Chromium against the running app (Cloud Browser). Values are getBoundingClientRect() in CSS pixels.",
+  "measuredAt": "2026-12-10T20:50Z",
+  "beforeFix": {
+    "note": "Old content-box offer. It reports fits:true while its right edge is outside the viewport.",
+    "viewport": { "width": 1024, "height": 768 },
+    "offer": { "left": 676, "top": 298, "width": 370, "height": 171.9, "right": 1046, "bottom": 469.9 },
+    "overflowRight": 22,
+    "consequence": "Yes, Restore is clipped"
+  },
+  "afterFix": [
+    {
+      "viewport": { "width": 1024, "height": 768 },
+      "offer": { "left": 676, "top": 192, "width": 340, "height": 195, "right": 1016, "bottom": 387 },
+      "composer": { "left": 212, "top": 442, "width": 600, "height": 56, "right": 812, "bottom": 498 },
+      "signin": { "left": 281, "top": 470, "width": 462, "height": 202, "right": 743, "bottom": 672 },
+      "avatar": { "left": 910, "top": 530, "width": 104, "height": 142, "right": 1014, "bottom": 672 },
+      "avatarPlacement": "resting against the screen edge",
+      "fits": true,
+      "anchor": "right-upper",
+      "collisions": { "offerComposer": 0, "offerSignin": 0, "offerAvatar": 0, "avatarComposer": 0, "avatarSignin": 0 },
+      "overflowRight": 0,
+      "overflowBottom": 0,
+      "horizontalScroll": false,
+      "buttons": [ { "label": "No, Not now", "width": 99, "height": 40, "visible": true }, { "label": "Yes, Restore", "width": 101, "height": 40, "visible": true } ]
+    },
+    {
+      "viewport": { "width": 390, "height": 844 },
+      "offer": { "left": 42, "top": 324, "width": 340, "height": 195, "right": 382, "bottom": 519 },
+      "composer": { "left": 12, "top": 664, "width": 366, "height": 56, "right": 378, "bottom": 720 },
+      "signin": { "left": 12, "top": 546, "width": 366, "height": 202, "right": 378, "bottom": 748 },
+      "avatar": { "left": 312, "top": 155, "width": 76, "height": 104, "right": 388, "bottom": 259 },
+      "avatarPlacement": "edge",
+      "fits": true,
+      "anchor": "right-middle",
+      "collisions": { "offerComposer": 0, "offerSignin": 0, "offerAvatar": 0, "avatarComposer": 0, "avatarSignin": 0 },
+      "overflowRight": 0,
+      "overflowBottom": 0,
+      "horizontalScroll": false,
+      "buttons": [ { "label": "No, Not now", "width": 99, "height": 40, "visible": true }, { "label": "Yes, Restore", "width": 101, "height": 40, "visible": true } ]
+    },
+    {
+      "viewport": { "width": 375, "height": 812 },
+      "offer": { "left": 27, "top": 308, "width": 340, "height": 195, "right": 367, "bottom": 503 },
+      "composer": { "left": 12, "top": 632, "width": 351, "height": 56, "right": 363, "bottom": 688 },
+      "signin": { "left": 12, "top": 514, "width": 351, "height": 202, "right": 363, "bottom": 716 },
+      "avatar": { "left": 297, "top": 149, "width": 76, "height": 104, "right": 373, "bottom": 253 },
+      "avatarPlacement": "edge",
+      "fits": true,
+      "anchor": "right-middle",
+      "collisions": { "offerComposer": 0, "offerSignin": 0, "offerAvatar": 0, "avatarComposer": 0, "avatarSignin": 0 },
+      "overflowRight": 0,
+      "overflowBottom": 0,
+      "horizontalScroll": false,
+      "buttons": [ { "label": "No, Not now", "width": 99, "height": 40, "visible": true }, { "label": "Yes, Restore", "width": 101, "height": 40, "visible": true } ]
+    }
+  ],
+  "notMeasured": [
+    { "viewport": { "width": 1440, "height": 900 }, "reason": "The browser process stopped responding in the iframe harness; screenshot and expression both timed out." }
+  ],
+  "adaptiveMovement": {
+    "note": "Same page, same 1024x768 viewport. Only the notification changed.",
+    "withOffer": { "left": 910, "top": 530, "width": 104, "height": 142, "placement": "resting against the screen edge" },
+    "afterOfferGone": { "left": 2, "top": 299, "width": 120, "height": 170, "placement": "edge" },
+    "movedPixelsX": 908,
+    "resized": true
+  },
+  "screenshots": [
+    "h1.21f-ui-02-desktop-live-offer.png (before box-sizing fix: clipped right edge)",
+    "h1.21f-ui-04-narrow-desktop-1024-offer.png",
+    "h1.21f-ui-05-mobile-390-offer.png",
+    "h1.21f-ui-06-mobile-375-offer.png",
+    "h1.21f-ui-07-after-yes-continuation.png",
+    "h1.21f-ui-10-fabricated-continuation-before-guard.png",
+    "h1.21f-ui-11-desktop-offer-model-line.png"
+  ]
+}

@@ -1,0 +1,4 @@
+f661ac3e0c24de34499b0758f33bcc1ca3b3366e5ee788bff1e1d52e565a4755  src/app/scene/genesis/GenesisCore.tsx
+4210583568c40e57d04dbd8537173105627a013c971d68380f8191e8605de282  src/core/storage/workspacePreference.ts
+da2e8d5efaf2a43142d45a775232aed986637700e87abd491c7ade861d42ead9  src/core/storage/KvStore.ts
+2c8909956c0515574575abeedc37cdee74a404f8635a17ee67547e9b2cd10675  tests/h1-6-workspace-preference.test.ts

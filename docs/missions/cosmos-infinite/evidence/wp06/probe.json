@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-18T22:25:00Z",
+  "environment": "cloud browser 1024x659, dev server :3002, public guest (no session)",
+  "freebuff_public": {"url": "https://freebuff.com/", "readable": true, "evidence": "evidence/wp06/01-freebuff-public-reader.png"},
+  "freebuff_account": {"url": "https://freebuff.com/account", "detected": "auth-required", "evidence": "evidence/wp06/02-freebuff-signin-wall.png"},
+  "pause_state": {"visible": true, "selector": "[data-lelu-auth-pause]", "heading_readable_after_fix": true, "evidence": "evidence/wp06/04-freebuff-auth-pause-fixed.png"},
+  "bridge_drop": {"server_stopped": true, "summary": "Could not read the page directly (Failed to fetch), and my server-side reader is unavailable.", "stopped_cleanly": true, "evidence": "evidence/wp06/05-bridge-dropped-read-failed.png"},
+  "bridge_recovery": {"server_restarted": true, "retry_available": true, "note": "UI returned to idle and allows retry; screenshot of retry after restart not captured in this window"},
+  "stale_pause_defect_fixed": "setCurrent clears pendingAccess on address change",
+  "neko": {"configured": false, "reachable": false, "state": "BLOCKED"},
+  "session_expiry": {"state": "BLOCKED — no user session exists"},
+  "authenticated_session": {"state": "BLOCKED — user must sign in at https://freebuff.com/account"},
+  "interrupted_run_recovery": {"state": "NOT VERIFIED live (module test only)"}
+}

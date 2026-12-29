@@ -1,0 +1,252 @@
+{
+  "kind": "reference-record",
+  "id": "reference-pendant-h1-58",
+  "family": "eeg-pendant",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "image": {
+    "path": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+    "widthPx": 1894,
+    "heightPx": 3904,
+    "sha256": "32834cc78881dde2848c8aeed13e76285f1f9a155907e5e9388a9760abe7f702"
+  },
+  "supportFiles": [],
+  "stated": {},
+  "measured": {
+    "bodyWidthPx": {
+      "value": 1150,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "copper bounding box x=355..1504 in body region y=1375..3090",
+      "note": "Includes the left sensor pad and right micro-controller module bumps. Chain, bail and labels are outside the region."
+    },
+    "bodyHeightPx": {
+      "value": 1701,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "copper bounding box y=1375..3075 in body region x=300..1600",
+      "note": "Body only: below the bail ring and above the point at the bottom."
+    },
+    "heightToWidthRatio": {
+      "value": 1.4791,
+      "unit": "ratio",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "1701 px / 1150 px",
+      "note": "Including the side pad and module bumps; shell-only width is narrower."
+    },
+    "bodyWidthToHeightRatio": {
+      "value": 0.6761,
+      "unit": "ratio",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "1150 px / 1701 px"
+    },
+    "bezelLeftWidthPx": {
+      "value": 71,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "left copper wall run at row y=1900: x=642..712"
+    },
+    "bezelRightWidthPx": {
+      "value": 69,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "right copper wall run at row y=1900: x=1168..1236"
+    },
+    "bezelWidthAtShoulderPx": {
+      "value": 70,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "mean of left and right copper wall runs at row y=1900",
+      "note": "Copper bezel width in pixels; depends on the colour threshold and lighting."
+    },
+    "bodyWidthAtBezelScanPx": {
+      "value": 595,
+      "unit": "px",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "outer copper span at row y=1900: x=642..1236"
+    },
+    "bezelWidthToBodyWidthRatio": {
+      "value": 0.1176,
+      "unit": "ratio",
+      "source": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+      "confidence": "medium",
+      "method": "bezelWidthAtShoulderPx 70 / bodyWidthAtBezelScanPx 595"
+    }
+  },
+  "unknown": {
+    "heightMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Single front photograph has no scale, so absolute millimetres are unknown.",
+      "howToSettle": "Measure the physical body height or photograph it with a ruler."
+    },
+    "widthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Single front photograph has no scale, so absolute millimetres are unknown.",
+      "howToSettle": "Measure the physical body width or photograph it with a ruler."
+    },
+    "depthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "A single front view does not show depth.",
+      "howToSettle": "Caliper the body depth on the physical pendant."
+    },
+    "wallThicknessMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Wall thickness is not visible in a front view.",
+      "howToSettle": "Section a sample or use an ultrasonic gauge."
+    },
+    "bezelWidthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "No scale in the photograph. Copper bezel width is visible in pixels, but mm is unknown; the adapter uses the existing PendantSpecification copper bezel chosen default 1.6 mm.",
+      "howToSettle": "Measure the copper bezel width on the physical pendant or a scaled photograph."
+    },
+    "insetThicknessMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Inset thickness is not visible in a front view.",
+      "howToSettle": "Use an ultrasonic gauge from the front face."
+    },
+    "teardropHeightMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Single front photograph has no scale, so absolute millimetres are unknown.",
+      "howToSettle": "Measure the physical pendant height."
+    },
+    "teardropWidthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Single front photograph has no scale, so absolute millimetres are unknown.",
+      "howToSettle": "Measure the physical pendant width."
+    },
+    "shellDepthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "A single front view does not show shell depth.",
+      "howToSettle": "Caliper the shell depth on the physical pendant."
+    },
+    "wallMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Single front photograph has no scale, so absolute millimetres are unknown.",
+      "howToSettle": "Measure the frame wall thickness on a sample."
+    },
+    "displayDiaMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Single front photograph has no scale, so absolute millimetres are unknown.",
+      "howToSettle": "Measure the black inset or display diameter on the physical pendant."
+    },
+    "sensorCount": {
+      "value": null,
+      "unit": "sensors",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "The front view shows no back sensor pads; count is not shown.",
+      "howToSettle": "Inspect the back of the physical pendant."
+    },
+    "sensorPadDiaMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Back sensor pads are not visible in the front view.",
+      "howToSettle": "Measure the pads on the physical pendant."
+    },
+    "sensorSpacingMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Back sensor spacing is not visible in the front view.",
+      "howToSettle": "Measure pad spacing on the physical pendant."
+    },
+    "bailBoreMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "No scale in the photograph; bore size in mm is unknown.",
+      "howToSettle": "Measure the bail bore with a caliper."
+    },
+    "chainLengthMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "The chain leaves the frame and its length is not shown.",
+      "howToSettle": "Measure the chain on the physical piece."
+    },
+    "chainWireMm": {
+      "value": null,
+      "unit": "mm",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "No scale in the photograph; wire gauge in mm is unknown.",
+      "howToSettle": "Measure a link wire with a caliper."
+    },
+    "batteryMah": {
+      "value": null,
+      "unit": "mAh",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "No battery or label is visible in the front view.",
+      "howToSettle": "Read the battery label on the physical piece or accepted specification."
+    },
+    "ledCount": {
+      "value": null,
+      "unit": "LEDs",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "LED count inside the assembly is not visible in the front view.",
+      "howToSettle": "Inspect the physical electronics or accepted specification."
+    },
+    "massG": {
+      "value": null,
+      "unit": "g",
+      "source": "reference front image",
+      "confidence": "unknown",
+      "reason": "Mass cannot be read from a photograph.",
+      "howToSettle": "Weigh the physical piece on a scale."
+    }
+  },
+  "notes": [
+    "Reference image is the existing LÉLU EEG pendant front view in docs/missions/h1-58/reference/; no new image was fetched.",
+    "Use the pendant's copper bezel: the copper bezel is visible around the black inset. The photograph has no scale, so the mm width stays unknown and the adapter uses the existing PendantSpecification copper bezel chosen default 1.6 mm as an explicit choice.",
+    "The image shows a copper teardrop body, black inset under a black dome, a copper bezel around the inset, a left EEG SENSOR pad, a right micro-controller module, a bail and oval chain links.",
+    "No scale is stated for the pendant. Pixel extents and ratios are measured; absolute millimetres stay unknown.",
+    "Copper bezel width is measured in pixels at the shoulder scan row. The adapter uses the existing PendantSpecification copper bezel chosen default 1.6 mm as an explicit choice."
+  ]
+}

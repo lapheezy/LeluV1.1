@@ -1,0 +1,129 @@
+{
+  "kind": "workshop-fashion-variant",
+  "id": "fashion-586adbfe-mxqfw8bl",
+  "projectId": "586adbfe-6d06-4a4b-9b1b-2a964384a6a3",
+  "workflowId": "wf_58719276",
+  "parent": null,
+  "identity": {
+    "domain": "fashion",
+    "title": "Modular winter coat, Mk 1"
+  },
+  "axes": {
+    "generation": 1,
+    "stage": "attempt",
+    "version": 1,
+    "temperatureC": 5,
+    "interfaceMm": 30,
+    "colorway": "midnight",
+    "configuration": "shell"
+  },
+  "changedAxes": [],
+  "axisChanges": {},
+  "classification": "independent",
+  "stage": 1,
+  "version": 1,
+  "generation": 1,
+  "accepted": false,
+  "checks": {
+    "total": 14,
+    "pass": 10,
+    "fail": 4,
+    "failures": [
+      "f-hood-neckline",
+      "f-liner-clearance",
+      "f-skirt-layering",
+      "f-thread-reserve"
+    ],
+    "blockingFailures": [
+      "f-hood-neckline",
+      "f-liner-clearance",
+      "f-skirt-layering"
+    ]
+  },
+  "mass": {
+    "totalMassG": 1307.6,
+    "limitG": 1800,
+    "withinLimit": true
+  },
+  "lessons": [
+    {
+      "checkId": "f-hood-neckline",
+      "id": "edge-length-matching",
+      "title": "Two edges that are joined must be the same length",
+      "principle": "A seam joins equal lengths. If a curved edge is longer than the straight edge it meets, the excess must be absorbed by pleats, darts or gathering — or the shorter edge must grow. Difference of more than about 10 mm on a neckline reads as a pucker."
+    },
+    {
+      "checkId": "f-liner-clearance",
+      "id": "layer-clearance",
+      "title": "A layer worn inside another must be smaller, and a layer worn over must be larger",
+      "principle": "Clearance is a dimension, not a feeling. An inner layer needs 20–60 mm less circumference than the shell; an outer module needs at least 20 mm more than the edge it closes over. Cut equal and the inner layer bunches, the outer one strains."
+    },
+    {
+      "checkId": "f-thread-reserve",
+      "id": "geometry-take-up",
+      "title": "Wire used is the path it travels, not the distance it covers",
+      "principle": "A binding, weave or thread travels a longer path than the edge it covers. Multiply by the path factor before you buy: for a weave that crosses a band of width W at pitch p, each crossing costs √(p² + W²) while advancing p. Any consumable length computed from covered distance alone will run out."
+    }
+  ],
+  "drawing": {
+    "view": "front",
+    "viewLabel": "Front",
+    "variant": "midnight",
+    "configuration": "shell",
+    "hash": "f7679d08",
+    "width": 420,
+    "height": 560,
+    "geometry": [
+      {
+        "id": "q-half-bust",
+        "label": "Half bust",
+        "value": 560,
+        "unit": "mm",
+        "source": "quantity q-half-bust"
+      },
+      {
+        "id": "q-body-length",
+        "label": "Body length",
+        "value": 1050,
+        "unit": "mm",
+        "source": "quantity q-body-length"
+      },
+      {
+        "id": "drawing-q2-capelet-hem",
+        "label": "Capelet hem",
+        "value": 1100,
+        "unit": "mm",
+        "source": "drawing default 1,100 mm"
+      },
+      {
+        "id": "drawing-q2-capelet-depth",
+        "label": "Capelet fall",
+        "value": 290,
+        "unit": "mm",
+        "source": "drawing default 290 mm"
+      },
+      {
+        "id": "drawing-q2-armhole-arc",
+        "label": "Armhole arc",
+        "value": 231.8,
+        "unit": "mm",
+        "source": "drawing default 231.8 mm"
+      },
+      {
+        "id": "drawing-q2-gather-ratio",
+        "label": "Neck gather",
+        "value": 1,
+        "unit": ":1",
+        "source": "drawing default 1:1"
+      }
+    ]
+  },
+  "artifacts": {
+    "variant": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/variant.json",
+    "spec": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/spec.json",
+    "bom": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/bom.json",
+    "mass": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/mass.json",
+    "drawing": "artifacts/projects/586adbfe-6d06-4a4b-9b1b-2a964384a6a3/product-variants/fashion-586adbfe-mxqfw8bl/drawing.svg"
+  },
+  "createdAt": 1797444254670
+}

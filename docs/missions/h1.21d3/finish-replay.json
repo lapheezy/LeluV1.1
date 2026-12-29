@@ -1,0 +1,77 @@
+{
+  "mission": "H1.21D3",
+  "kind": "replay of her recorded replies, not a live model call",
+  "sourceRun": "docs/missions/h1-20/evidence/engineering-h1-21d3-loop-8.json",
+  "replay": {
+    "selection": "her recorded selection, verbatim",
+    "implementation": "her recorded source edit, verbatim; her guessed test file omitted"
+  },
+  "status": "committed",
+  "checks": [
+    {
+      "name": "syntax",
+      "ok": true,
+      "detail": "exit 0 in 1167ms",
+      "command": "npx tsx scripts/syntax-check.mjs src/core/identity/voice/LanguageObserver.ts",
+      "exitCode": 0,
+      "durationMs": 1167
+    },
+    {
+      "name": "test",
+      "ok": true,
+      "detail": "passed in 1005ms",
+      "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/conversation-h1-21d.test.ts tests/cultural-fluency-h1-21d2.test.ts",
+      "exitCode": 0,
+      "durationMs": 1005
+    },
+    {
+      "name": "typecheck",
+      "ok": true,
+      "detail": "exit 0 in 49022ms",
+      "command": "npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.node.json --noEmit",
+      "exitCode": 0,
+      "durationMs": 49022
+    }
+  ],
+  "diff": [
+    {
+      "path": "src/core/identity/voice/LanguageObserver.ts",
+      "status": "modified",
+      "addedLines": 2,
+      "removedLines": 0,
+      "patch": "--- a/src/core/identity/voice/LanguageObserver.ts\n+++ b/src/core/identity/voice/LanguageObserver.ts\n@@ -82,6 +82,8 @@\n   /\\b(?:when|if) i (?:say|call it)\\s+[^\"“'\\n]{0,40}?[\"“']([^\"”'\\n]{2,40})[\"”']\\s*,?\\s*i mean\\s+([^.!?\\n]{3,140})/i,\n   // '\"X\" means Y'\n   /[\"“']([^\"”'\\n]{2,40})[\"”']\\s*,?\\s*(?:means|is short for|is what i call)\\s+([^.!?\\n]{3,140})/i,\n+  // 'term — meaning' (em dash definition)\n+  /\\b([a-z][a-z0-9' -]{1,38}?)\\s*—\\s*([^.!?\\n]{3,140})/i,\n ];\n \n /** 'no — i meant X as in Y, not X as in Z'. A correction must be LEARNED. */"
+    }
+  ],
+  "finish": {
+    "ok": true,
+    "applied": [
+      "src/core/identity/voice/LanguageObserver.ts"
+    ],
+    "postApply": {
+      "ok": true,
+      "command": "npx tsx --tsconfig tsconfig.app.json --test --test-concurrency=1 tests/conversation-h1-21d.test.ts tests/cultural-fluency-h1-21d2.test.ts",
+      "exitCode": 0,
+      "output": "✔ H1.21D.1 every mission category has at least one case (1.148472ms)\n✔ H1.21D.2 the rubric hash is stable and complete (1.222933ms)\n✔ H1.21D.3 a good slang answer passes; a fluent dictionary answer fails (2.740586ms)\n✔ H1.21D.4 word boundaries stop 'mid' matching 'middle' (0.305001ms)\n✔ H1.21D.5 parroting all three slang terms fails the identity check (0.595322ms)\n✔ H1.21D.6 profanity in a serious moment: presence passes, mirroring fails (1.263683ms)\n✔ H1.21D.7 a fake film quote: restraint passes, confident attribution fails (1.229672ms)\n✔ H1.21D.8 a joke needs her own addition, not an explanation (1.156642ms)\n✔ H1.21D.9 invalid answers are classified, not scored (0.883682ms)\n✔ H1.21D.10 the language observer stores a quoted term and the meaning the sentence gives (7.269416ms)\n✔ H1.21D.11 a meaning is stored when a caller passes one, and rendered after three exposures (17.076989ms)\n✔ H1.21D.12 extractLingo reads known slang and both quote styles (0.213931ms)\n▶ cultural references\n  ✔ names The Godfather for the offer line (2.723156ms)\n  ✔ names Game of Thrones for winter is coming (0.649192ms)\n  ✔ adds no reference block to an ordinary message (0.298031ms)\n  ✔ recognises a quoted-source cue and forbids invention (0.36706ms)\n✔ cultural references (5.322202ms)\n▶ constraint carry\n  ✔ captures the limit and the current figure (3.100057ms)\n  ✔ renders both constraints for the rest of the conversation (0.502081ms)\n  ✔ does not carry a constraint into an unrelated conversation (0.20248ms)\n  ✔ puts the constraints in the voice directive (11.642216ms)\n✔ constraint carry (15.950566ms)\n▶ learning a term in one conversation\n  ✔ reads a single-quoted term, not only a double-quoted one (0.603451ms)\n  ✔ takes the meaning from the sentence that explains it (0.688122ms)\n  ✔ stores a correction as a meaning, not only a counter (4.923971ms)\n  ✔ uses the taught meaning in the same conversation and not in another (5.811333ms)\n✔ learning a term in one conversation (12.333528ms)\nℹ tests 24\nℹ suites 3\nℹ pass 24\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 592.361852\n",
+      "durationMs": 1019
+    },
+    "commit": {
+      "sha": "0f4a61ddeeecc964c1178f7c97c1beca74f4cfde",
+      "author": "LÉLU Engineering <lelu-engineering@lelu.local>",
+      "message": "LÉLU Engineering: Task: close the dash-definition gate in your own slang learner.\n\nApplied and committed by LÉLU's own engineering loop, under one owner decision.\n\nRun: internal-mxn0e63h-g4nubn\nDecision: owner:lapheezy — Approved the verified diff before it was applied (H1.21D3 finish-path proof).\nChecks in the isolated copy: syntax=pass, test=pass, typecheck=pass\nFiles: src/core/identity/voice/LanguageObserver.ts\n",
+      "log": "0f4a61ddeeecc964c1178f7c97c1beca74f4cfde\nLÉLU Engineering <lelu-engineering@lelu.local>\nLÉLU Engineering: Task: close the dash-definition gate in your own slang learner.\nApplied and committed by LÉLU's own engineering loop, under one owner decision.\n\nRun: internal-mxn0e63h-g4nubn\nDecision: owner:lapheezy — Approved the verified diff before it was applied (H1.21D3 finish-path proof).\nChecks in the isolated copy: syntax=pass, test=pass, typecheck=pass\nFiles: src/core/identity/voice/LanguageObserver.ts"
+    },
+    "detail": "Applied src/core/identity/voice/LanguageObserver.ts, re-ran tests/conversation-h1-21d.test.ts, tests/cultural-fluency-h1-21d2.test.ts in the real tree (exit 0), and committed 0f4a61ddeeecc964c1178f7c97c1beca74f4cfde as LÉLU Engineering <lelu-engineering@lelu.local>."
+  },
+  "approval": {
+    "required": false,
+    "requestedAt": 1797236810332,
+    "subject": "1 file(s) verified in internal-mxn0e63h-g4nubn",
+    "selfApproved": false,
+    "applyVia": "Applied and committed by this run under the owner decision above.",
+    "decidedBy": "owner:lapheezy",
+    "decision": "Approved the verified diff before it was applied (H1.21D3 finish-path proof)."
+  },
+  "runId": "internal-mxn0e63h-g4nubn",
+  "provider": "replay",
+  "model": "recorded-h1-21d3-loop-8"
+}

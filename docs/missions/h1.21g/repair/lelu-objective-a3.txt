@@ -1,0 +1,7 @@
+Task A, third attempt. Same defect. This time the edit is one expression.
+
+THE DEFECT: in src/app/scene/genesis/conversation/ContinuationRuntime.ts, continueAfterRestore has a `running` branch. A caller that arrives while a restore is already running awaits that running promise and returns `{ ...result, alreadyPresent: true }`. When the shared promise FAILS, that waiter is told a line is already present although nothing was written.
+
+THE EDIT: in that `running` branch, change one expression only: `alreadyPresent: true` becomes `alreadyPresent: result.ok`. Do not move, re-indent or re-type any other line of the file. Do not touch the composeLine block, the recordCall call, or the failure return.
+
+THE TEST: append ONE test to tests/continuation-idempotence-h1-21g.test.ts, after the last existing test, leaving every existing line in place. Use the file's own `freshConversation()` and `ContinuationRuntime.getInstance()`. Stub the model the way that file already does it: keep the original `AIService.getInstance().speakInConversation`, replace it with an async function, and restore it at the end. The stub must return the same fields the real call returns — text, provider, model, latencyMs, usage, failed — with text: "" and failed: true. Then call `runtime.continueAfterRestore(id)` twice with Promise.all, and assert that both results have ok: false and that the second has alreadyPresent: false.

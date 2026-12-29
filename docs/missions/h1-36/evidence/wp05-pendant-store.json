@@ -1,0 +1,429 @@
+{
+  "name": "EEG Pendant",
+  "items": [
+    {
+      "kind": "conversation",
+      "title": "Design chat · LÉLU · Chain length: 550 → 400 mm",
+      "at": 1796927441201,
+      "meta": {
+        "role": "lelu",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927441200,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 16534,
+        "action": "revise",
+        "quantityId": "f-pendant-chain",
+        "targetValue": 400,
+        "interpretedBy": "model",
+        "specHash": "195d8e1f",
+        "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-chain\",\"targetValue\":400,\"summary\":\"Reduce chain length from 550 mm to 400 mm\"}"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship decision · Chain length: 550 → 400 mm",
+      "at": 1796927441138,
+      "meta": {
+        "source": "flagship-decision",
+        "from": "55fb16e9",
+        "to": "195d8e1f",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Front elevation · v5",
+      "at": 1796927441067,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v5",
+        "view": "front",
+        "viewLabel": "Front elevation",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "front",
+        "kind": "flat",
+        "hash": "78251f29",
+        "revision": "f-pendant-chain",
+        "request": "Shorten the chain to 400 mm.",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship spec · LÉLU EEG Sensor Pendant v5",
+      "at": 1796927441020,
+      "meta": {
+        "source": "flagship-spec",
+        "version": 5,
+        "hash": "195d8e1f",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "conversation",
+      "title": "Design chat · you · Shorten the chain to 400 mm.",
+      "at": 1796927405522,
+      "meta": {
+        "role": "user",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927405521
+      }
+    },
+    {
+      "kind": "conversation",
+      "title": "Design chat · LÉLU · Sensor pitch: 7.5 → 5 mm",
+      "at": 1796927306683,
+      "meta": {
+        "role": "lelu",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927306683,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 16059,
+        "action": "revise",
+        "quantityId": "f-pendant-spacing",
+        "targetValue": 5,
+        "interpretedBy": "model",
+        "specHash": "55fb16e9",
+        "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-spacing\",\"targetValue\":5,\"summary\":\"Reduce sensor pitch to 5 mm to fit the inner face\"}"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship decision · Sensor pitch: 7.5 → 5 mm",
+      "at": 1796927306560,
+      "meta": {
+        "source": "flagship-decision",
+        "from": "85ece51e",
+        "to": "55fb16e9",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Rear elevation · v4",
+      "at": 1796927306422,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v4",
+        "view": "back",
+        "viewLabel": "Rear elevation",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "back",
+        "kind": "flat",
+        "hash": "65a774a6",
+        "revision": "f-pendant-spacing",
+        "request": "Reduce the sensor pitch to 5 mm so the field fits the inner face.",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship spec · LÉLU EEG Sensor Pendant v4",
+      "at": 1796927306360,
+      "meta": {
+        "source": "flagship-spec",
+        "version": 4,
+        "hash": "55fb16e9",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "conversation",
+      "title": "Design chat · you · Reduce the sensor pitch to 5 mm so the field fits the inner ",
+      "at": 1796927290148,
+      "meta": {
+        "role": "user",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927290147
+      }
+    },
+    {
+      "kind": "conversation",
+      "title": "Design chat · LÉLU · Shell depth: 9.2 → 14 mm",
+      "at": 1796927270386,
+      "meta": {
+        "role": "lelu",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927270382,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 9731,
+        "action": "revise",
+        "quantityId": "f-pendant-depth",
+        "targetValue": 14,
+        "interpretedBy": "model",
+        "specHash": "85ece51e",
+        "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-depth\",\"targetValue\":14,\"summary\":\"Increase shell depth from 9.2 mm to 14 mm\"}"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship decision · Shell depth: 9.2 → 14 mm",
+      "at": 1796927270314,
+      "meta": {
+        "source": "flagship-decision",
+        "from": "2e9b310a",
+        "to": "85ece51e",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Exploded assembly · v3",
+      "at": 1796927270260,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v3",
+        "view": "alternate",
+        "viewLabel": "Exploded assembly",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "exploded",
+        "kind": "flat",
+        "hash": "6632b819",
+        "revision": "f-pendant-depth",
+        "request": "Open the shell depth to 14 mm.",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Side section · v3",
+      "at": 1796927270160,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v3",
+        "view": "side",
+        "viewLabel": "Side section",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "side",
+        "kind": "flat",
+        "hash": "60b4cd88",
+        "revision": "f-pendant-depth",
+        "request": "Open the shell depth to 14 mm.",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship spec · LÉLU EEG Sensor Pendant v3",
+      "at": 1796927270074,
+      "meta": {
+        "source": "flagship-spec",
+        "version": 3,
+        "hash": "85ece51e",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "conversation",
+      "title": "Design chat · you · Open the shell depth to 14 mm.",
+      "at": 1796927241353,
+      "meta": {
+        "role": "user",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927241352
+      }
+    },
+    {
+      "kind": "conversation",
+      "title": "Design chat · LÉLU · Teardrop width: 22 → 28 mm",
+      "at": 1796927203713,
+      "meta": {
+        "role": "lelu",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927203712,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "latencyMs": 19843,
+        "action": "revise",
+        "quantityId": "f-pendant-width",
+        "targetValue": 28,
+        "interpretedBy": "model",
+        "specHash": "2e9b310a",
+        "inferenceText": "{\"kind\":\"revise\",\"quantityId\":\"f-pendant-width\",\"targetValue\":28,\"summary\":\"Increase teardrop width to 28 mm\"}"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship decision · Teardrop width: 22 → 28 mm",
+      "at": 1796927203645,
+      "meta": {
+        "source": "flagship-decision",
+        "from": "9844569c",
+        "to": "2e9b310a",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Rear elevation · v2",
+      "at": 1796927203585,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v2",
+        "view": "back",
+        "viewLabel": "Rear elevation",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "back",
+        "kind": "flat",
+        "hash": "cae29a21",
+        "revision": "f-pendant-width",
+        "request": "Widen the shell to 28 mm.",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Front elevation · v2",
+      "at": 1796927203534,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v2",
+        "view": "front",
+        "viewLabel": "Front elevation",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "front",
+        "kind": "flat",
+        "hash": "4f0b5428",
+        "revision": "f-pendant-width",
+        "request": "Widen the shell to 28 mm.",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship spec · LÉLU EEG Sensor Pendant v2",
+      "at": 1796927203430,
+      "meta": {
+        "source": "flagship-spec",
+        "version": 2,
+        "hash": "2e9b310a",
+        "interpretedBy": "model"
+      }
+    },
+    {
+      "kind": "conversation",
+      "title": "Design chat · you · Widen the shell to 28 mm.",
+      "at": 1796927161153,
+      "meta": {
+        "role": "user",
+        "conversation": "design:113a0c20-9d64-40b5-8aee-657f0c8e9b8e",
+        "at": 1796927161152
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · EEG contact macro · v1",
+      "at": 1796926877144,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "detail",
+        "viewLabel": "EEG contact macro",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "macro",
+        "kind": "flat",
+        "hash": "223a22bb",
+        "revision": "reference",
+        "request": "reference",
+        "interpretedBy": "reference"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Exploded assembly · v1",
+      "at": 1796926877082,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "alternate",
+        "viewLabel": "Exploded assembly",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "exploded",
+        "kind": "flat",
+        "hash": "a2955231",
+        "revision": "reference",
+        "request": "reference",
+        "interpretedBy": "reference"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Side section · v1",
+      "at": 1796926877024,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "side",
+        "viewLabel": "Side section",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "side",
+        "kind": "flat",
+        "hash": "87fbb2a1",
+        "revision": "reference",
+        "request": "reference",
+        "interpretedBy": "reference"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Rear elevation · v1",
+      "at": 1796926876966,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "back",
+        "viewLabel": "Rear elevation",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "back",
+        "kind": "flat",
+        "hash": "122f5742",
+        "revision": "reference",
+        "request": "reference",
+        "interpretedBy": "reference"
+      }
+    },
+    {
+      "kind": "render",
+      "title": "Design chat · LÉLU · LÉLU EEG Sensor Pendant · Front elevation · v1",
+      "at": 1796926876911,
+      "meta": {
+        "source": "design-render",
+        "passKey": "flagship-eeg-pendant-v1",
+        "view": "front",
+        "viewLabel": "Front elevation",
+        "variant": "copper",
+        "variantLabel": "Copper",
+        "configuration": "front",
+        "kind": "flat",
+        "hash": "4900ed2d",
+        "revision": "reference",
+        "request": "reference",
+        "interpretedBy": "reference"
+      }
+    },
+    {
+      "kind": "note",
+      "title": "Flagship spec · LÉLU EEG Sensor Pendant v1",
+      "at": 1796926876864,
+      "meta": {
+        "source": "flagship-spec",
+        "version": 1,
+        "hash": "9844569c",
+        "interpretedBy": "reference"
+      }
+    }
+  ]
+}

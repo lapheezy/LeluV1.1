@@ -1,0 +1,20 @@
+✔ chat sentences become outfit commands; talk about clothes does not (3.54297ms)
+✔ a chat request switches her look through the real wardrobe, coat ↔ catsuit (155.279901ms)
+✔ she changes on her own by occasion, and keeps a look a person chose (126.872986ms)
+✔ Part 24 echo check: the Part 23 serious line fails on a five-word run; the Part 24 line passes (6.494721ms)
+✔ Part 24 story-closer check: the Part 23 story fails on moral, stock reflection and final question; the Part 24 story passes (1.732222ms)
+✔ Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass (1.633456ms)
+✔ Part 24 technical check: the Part 23 line fails on its casual opener; the Part 24 line opens straight with the point (0.923443ms)
+✔ Part 25 casual slang: the Part 24 a line fails; the Part 25 a line passes and slang never leaks (6.562169ms)
+✔ Part 25 markdown: the Part 24 d line fails; the Part 25 d line passes; strip makes old replies plain (1.25744ms)
+✔ Part 25 learned story: the Part 24 f line fails on a missing source; the Part 25 f line passes (2.64747ms)
+✔ Part 26 playful guard: the Groq e line fails on advice and a draft offer; round-1 e passes (8.39018ms)
+✔ Part 26 playful guard: 'Need a draft…?' and advice fail; a genuine follow-up passes (1.01258ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 606.740912

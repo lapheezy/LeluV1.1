@@ -1,0 +1,34 @@
+{
+ "job": "D96 look-first slime gel vest",
+ "values": {
+  "width_mm": 405.0,
+  "top_mm": 500.0,
+  "thickness_mm": 16.0,
+  "drip_count": 10
+ },
+ "meaning": {
+  "front": "lime translucent gel vest, deep scoop neck, full shoulders, oval openings in columns, dripping hem; armholes at upper sides",
+  "three_quarter": "wrapped 180 deg torso arc, thick smooth gel edges and holes visible",
+  "top": "arc shell with inner/outer walls, shoulder and neckline curves, open back"
+ },
+ "mesh_checks": {
+  "watertight": true,
+  "is_volume": true,
+  "components": 1,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 5700,
+  "volume_mm3": 1408512.4
+ },
+ "stl": "docs/missions/h1-59/evidence/step8d96-vest-looks/vest-gel-d96.stl",
+ "stl_sha256": "f26bde0da50e6cb2220f15080d1eb946c6d3085cfec939c3222834d4b7933985",
+ "stl_bytes": 285084,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d96-vest-looks/D96-vest-front.png",
+  "three-quarter": "docs/missions/h1-59/evidence/step8d96-vest-looks/D96-vest-three-quarter.png",
+  "top": "docs/missions/h1-59/evidence/step8d96-vest-looks/D96-vest-top.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d96-vest-looks/D96-vest-front-vs-reference.png"
+ },
+ "seconds": 1.33
+}

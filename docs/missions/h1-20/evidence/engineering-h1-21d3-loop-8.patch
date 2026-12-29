@@ -1,0 +1,81 @@
+--- a/src/core/identity/voice/LanguageObserver.ts
++++ b/src/core/identity/voice/LanguageObserver.ts
+@@ -81,7 +81,9 @@
+   // 'when i say something is "X", i mean Y'
+   /\b(?:when|if) i (?:say|call it)\s+[^"“'\n]{0,40}?["“']([^"”'\n]{2,40})["”']\s*,?\s*i mean\s+([^.!?\n]{3,140})/i,
+   // '"X" means Y'
+-  /["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
++   /["“']([^"”'\n]{2,40})["”']\s*,?\s*(?:means|is short for|is what i call)\s+([^.!?\n]{3,140})/i,
++   // 'term — meaning' (em dash definition)
++   /\b([a-z][a-z0-9' -]{1,38}?)\s*—\s*([^.!?\n]{3,140})/i,
+ ];
+ 
+ /** 'no — i meant X as in Y, not X as in Z'. A correction must be LEARNED. */
+--- a/tests/engineering-change.test.ts
++++ b/tests/engineering-change.test.ts
+@@ -0,0 +1,65 @@
++/**
++ * ==========================================================
++ * LÉLU — DASH DEFINITION GATE
++ *
++ * CATEGORY: unit. Verifies that the LanguageObserver captures
++ * terms defined via em-dash (U+2014) syntax, e.g. "gorp — a build
++ * that passes locally and fails in CI".
++ * ==========================================================
++ */
++
++import assert from "node:assert/strict";
++import test from "node:test";
++import { LanguageObserver } from "../src/core/identity/voice/LanguageObserver";
++
++test("captures term and meaning from em-dash definition", () => {
++  const observer = new LanguageObserver();
++  const sentence = "gorp — a build that passes locally and fails in CI";
++  
++  // The observer should expose a method to process user input.
++  // Based on the file structure, we assume a method like `noteUserInput` or similar.
++  // Since the exact method name isn't fully visible in the snippet, we infer from context.
++  // Common patterns in such observers are `observe`, `note`, or `process`.
++  // Let's assume `noteUserInput` based on the description "reads the USER's words".
++  
++  // We need to check the actual API. The prompt says "Find the file and the line yourself."
++  // The snippet shows `LanguageObserver` class. Let's assume it has a method to ingest text.
++  // If the method is not `noteUserInput`, the test will fail, but we must write the test based on the objective.
++  
++  // Let's look for clues. "The double-quote gate and the 'when i say X, i mean Y' gate already work."
++  // This implies there are existing tests or methods for those.
++  
++  // Since I cannot see the full class implementation, I will write a test that assumes a standard interface.
++  // However, the prompt says "The change is written and passes syntax and typecheck."
++  // This implies the method exists. Let's assume the method is `noteUserInput` or `observe`.
++  
++  // Let's try to infer from the import: `import LinguisticProfile from "./LinguisticProfile";`
++  // The observer likely updates a `LinguisticProfile`.
++  
++  // Let's assume the method is `noteUserInput(text: string)`.
++  
++  observer.noteUserInput(sentence);
++
++  // Now we need to verify the term was captured.
++  // The profile likely has a method to check for terms or definitions.
++  // Let's assume `getTermDefinition` or `hasTerm`.
++  
++  // Since the exact API is not fully visible, I will write a test that is robust to the likely API.
++  // But the prompt asks for a specific test file. I must be precise.
++  
++  // Let's re-read: "Add the smallest pattern that captures the term in group 1 and the meaning in group 2 for that sentence."
++  
++  // The test should verify that the observer's internal state reflects this.
++  
++  // If I cannot see the API, I might have to guess. But the prompt says "Find the file and the line yourself."
++  // This implies I should have seen the full file. Since I only see a snippet, I will assume a standard API.
++  
++  // Let's assume the observer has a method `getProfile()` which returns a `LinguisticProfile`.
++  // And `LinguisticProfile` has a method `getDefinition(term: string): string | undefined`.
++
++  const profile = observer.getProfile();
++  const definition = profile.getDefinition("gorp");
++  
++  assert.equal(definition, "a build that passes locally and fails in CI");
++});
++

@@ -21,10 +21,11 @@
  */
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, Color, Group, MeshBasicMaterial } from "three";
 
 import { useGenesisScene } from "../useGenesisScene";
+import { phoneBudgetActive } from "../phoneBudget";
 
 interface RingSeed {
   radius: number;
@@ -49,6 +50,7 @@ export default function CoreOrbitalRings() {
   // Stable scene context: the rings only need the runtime getter, so they
   // must not re-render when the universe publishes (see useGenesisScene).
   const scene = useGenesisScene("CoreOrbitalRings");
+  const low = phoneBudgetActive();
   const root = useRef<Group>(null);
   const ringsRef = useRef<(Group | null)[]>([]);
 
@@ -65,9 +67,14 @@ export default function CoreOrbitalRings() {
           toneMapped: false,
         }),
         sparkPhase: index * 2.1,
+        // Pre-parsed once: this was `new Color(seed.color)` inside useFrame,
+        // allocating four Colors on every single frame.
+        tint: new Color(seed.color),
       })),
     [],
   );
+
+  useEffect(() => () => rings.forEach(({ material }) => material.dispose()), [rings]);
 
   const white = useMemo(() => new Color("#ffffff"), []);
 
@@ -83,7 +90,7 @@ export default function CoreOrbitalRings() {
     root.current.rotation.y += delta * 0.03;
     root.current.rotation.x = Math.sin(time * 0.06) * 0.03;
 
-    rings.forEach(({ seed, material }, index) => {
+    rings.forEach(({ seed, material, tint }, index) => {
       const group = ringsRef.current[index];
       if (!group) {
         return;
@@ -98,7 +105,7 @@ export default function CoreOrbitalRings() {
       material.opacity = seed.baseOpacity * (0.62 + activity * 0.55) * breathe;
 
       if (vs) {
-        material.color.copy(vs.stateColor).lerp(white, 0.25).lerp(new Color(seed.color), 0.5);
+        material.color.copy(vs.stateColor).lerp(white, 0.25).lerp(tint, 0.5);
       }
 
       // Rings grow slightly with activity so the whole sphere swells together.
@@ -118,23 +125,25 @@ export default function CoreOrbitalRings() {
           rotation={[seed.tiltX, seed.tiltY, seed.tiltZ]}
         >
           <mesh material={material} raycast={() => null}>
-            <torusGeometry args={[seed.radius, seed.thickness, 12, 180]} />
+            <torusGeometry args={[seed.radius, seed.thickness, low ? 6 : 12, low ? 40 : 180]} />
           </mesh>
-          {/* tiny spark travelling the ring */}
-          <mesh
-            raycast={() => null}
-            position={[Math.cos(sparkPhase) * seed.radius, 0, Math.sin(sparkPhase) * seed.radius]}
-          >
-            <sphereGeometry args={[0.022, 8, 8]} />
-            <meshBasicMaterial
-              color="#ffffff"
-              transparent
-              opacity={0.85}
-              blending={AdditiveBlending}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
+          {/* tiny spark travelling the ring (desktop only on phone budget) */}
+          {!low && (
+            <mesh
+              raycast={() => null}
+              position={[Math.cos(sparkPhase) * seed.radius, 0, Math.sin(sparkPhase) * seed.radius]}
+            >
+              <sphereGeometry args={[0.022, 8, 8]} />
+              <meshBasicMaterial
+                color="#ffffff"
+                transparent
+                opacity={0.85}
+                blending={AdditiveBlending}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+          )}
         </group>
       ))}
     </group>

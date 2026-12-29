@@ -641,6 +641,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   "cognitive-trace": { role: "list", implementation: "shared" },
   diagnostics: { role: "dashboard", implementation: "shared" },
   device: { role: "dashboard", implementation: "shared" },
+  providers: { role: "dashboard", implementation: "shared" },
   identity: { role: "document", implementation: "shared" },
   evolution: { role: "dashboard", implementation: "shared" },
   engineering: { role: "tools", implementation: "shared" },
@@ -649,6 +650,8 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   "voice-studio": { role: "tools", implementation: "shared" },
   "infra-monitor": { role: "dashboard", implementation: "shared" },
   "security-center": { role: "dashboard", implementation: "shared" },
+  motion: { role: "tools", implementation: "shared" },
+  observatory: { role: "dashboard", implementation: "shared" },
 };
 
 /** How a module window id takes part (dynamic ids — chats, artifacts, atelier — by prefix). */

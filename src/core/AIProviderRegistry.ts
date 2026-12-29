@@ -5,7 +5,9 @@
  * ==========================================================
  */
 
-import type AIProvider from "../providers/AIProvider";
+// Explicit extension: this module is reachable from the Node runtime project
+// (the engineering API), whose moduleResolution requires one.
+import type AIProvider from "../providers/AIProvider.ts";
 
 const FAILURE_COOLDOWN_MS = 30_000;
 

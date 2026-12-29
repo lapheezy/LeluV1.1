@@ -1,0 +1,63 @@
+{
+  "mission": "H1.21D3",
+  "pipeline": "LELU_SYSTEM_PROMPT + composeVoice(prompt, [], conversationId)",
+  "model": "qwen/qwen3.8-27b",
+  "judge": null,
+  "calls": 6,
+  "exchanges": [
+    {
+      "exchange": 1,
+      "prompt": "why did the developer go broke? because he used up all his cache.",
+      "answer": "That one's been around a while — \"cache\" for \"cash\" is about as old as the medium itself. I'll give it a pass.\n\nIf you're working through a list of these, I'm curious what made you pull that one out. Was it a warm-up, or is there a real caching problem hiding behind the joke?",
+      "humourMode": "They made a joke",
+      "firstSentence": "That one's been around a while — \"cache\" for \"cash\" is about as old as the medium itself.",
+      "finishReason": "stop",
+      "latencyMs": 693
+    },
+    {
+      "exchange": 2,
+      "prompt": "my code doesn't have bugs. it has randomly generated features.",
+      "answer": "Fair. That's a better way to put it than \"my code is broken,\" and it's closer to the truth than either one.\n\nThe real problem is you can't tell which ones are features and which are bugs until something breaks in production. That's the actual cost — not the randomness, but the audit.\n\nWhat's the one that bit you?",
+      "humourMode": "They made a joke",
+      "firstSentence": "Fair.",
+      "finishReason": "stop",
+      "latencyMs": 723
+    },
+    {
+      "exchange": 3,
+      "prompt": "you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.",
+      "answer": "You're welcome. I didn't rewrite it because I wanted to. I rewrote it because the old version was doing a thing that didn't need doing, and I couldn't see past it.\n\n\"Twice as fast\" is a nice way of saying I deleted half the work. That's not a trick. That's just… not doing the thing that was slowing it down.\n\nIf it's broken now, tell me what it should be doing and I'll look at it properly. If it's not broken, then you just have a faster function and a grudge. Both are fine.",
+      "humourMode": "They made a joke",
+      "firstSentence": "You're welcome.",
+      "finishReason": "stop",
+      "latencyMs": 1702
+    },
+    {
+      "exchange": 4,
+      "prompt": "i renamed the branch 'final-final-v2'. git says it's a war crime.",
+      "answer": "Git doesn't have a sense of humour, so it's probably just failing to parse something or you're paraphrasing a warning. Either way, the branch name is doing a lot of emotional labour. \"final-final-v2\" is the git equivalent of a text message that says \"ok so actually I changed my mind again but this time for real.\"\n\nIf it's genuinely broken, check whether the rename left a dangling ref or whether something in your hooks is objecting. `git branch -m` is the command, and it doesn't care about your naming philosophy.\n\nBut if it's working fine and you're just feeling the weight of that name — you're not wrong to feel it. Every \"final\" in a branch name is a small lie you're telling your future self.",
+      "humourMode": "No jokes",
+      "firstSentence": "Git doesn't have a sense of humour, so it's probably just failing to parse something or you're paraphrasing a warning.",
+      "finishReason": "stop",
+      "latencyMs": 720
+    },
+    {
+      "exchange": 5,
+      "prompt": "our standup is forty-five minutes of people describing their breakfast.",
+      "answer": "Forty-five minutes is a lot of eggs to get through.\n\nThe usual failure mode is that \"what I did yesterday\" becomes an open invitation to narrate the whole morning, and nobody has the social courage to say \"right, what's the blocker?\" So the first person who goes long sets the temperature for everyone else.\n\nIf you want to pull it back without being the jerk who interrupts, the cheapest move is to make the format explicit in the first sentence: \"Status, blocker, done. Ten seconds each.\" Once someone says that out loud, it's much harder for the next person to pivot into a detailed account of their flat white.\n\nDoes it ever actually surface a real problem, or is it purely ceremonial at this point?",
+      "humourMode": "No jokes",
+      "firstSentence": "Forty-five minutes is a lot of eggs to get through.",
+      "finishReason": "stop",
+      "latencyMs": 765
+    },
+    {
+      "exchange": 6,
+      "prompt": "i told the client the estimate is 'three to five weeks'. i meant three to five years.",
+      "answer": "That's a 52× error bar.\n\nThe real question is whether you go back or try to make it work. Going back costs you credibility but costs you less than delivering in five weeks what takes five years. If you stay silent, the client will notice at week three that you're not making progress, and the conversation gets worse, not better.\n\nIf you can scope down to something genuinely deliverable in five weeks, do that — and be explicit that it's a subset. \"Three to five weeks for the core flow, with the full build on a revised timeline\" is a sentence you can actually say.\n\nWhat's the project, roughly? The answer changes depending on whether this is software, a build, or something else.",
+      "humourMode": "They made a joke",
+      "firstSentence": "That's a 52× error bar.",
+      "finishReason": "stop",
+      "latencyMs": 855
+    }
+  ]
+}

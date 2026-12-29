@@ -1,0 +1,150 @@
+{
+  "step": "8b",
+  "source_build": "old flat build step5 union (vest-solid.stl + 43 beads, add_beads)",
+  "before_union": {
+    "solid_faces": 104536,
+    "bead_count": 43,
+    "bead_faces_sum": 494192,
+    "raw_union_faces": 508292,
+    "union_parts": 4,
+    "main_faces": 497578,
+    "dropped_chips": [
+      9168,
+      1540,
+      6
+    ]
+  },
+  "dropped_pieces": [
+    {
+      "faces": 9168,
+      "vertices": 4584,
+      "watertight": true,
+      "volume_mm3": 312.3148,
+      "area_mm2": 904.586471,
+      "bounds_mm": [
+        140.2,
+        -102.0,
+        273.48,
+        163.86,
+        -100.5,
+        355.28
+      ],
+      "centroid_mm": [
+        151.27,
+        -101.25,
+        313.82
+      ],
+      "drop_index": 1,
+      "identification": "front bay 8 bead tube (1.5 mm round tube along the front opening rim)",
+      "bead_index_in_add_beads": 8,
+      "cut_polygon_kind": "front",
+      "bay_number": 8,
+      "cut_polygon_bounds_mm": [
+        176.19,
+        271.38,
+        203.88,
+        371.77
+      ],
+      "why_detached": "add_beads scaled the front cutter path by TAPER (0.8) and put it on fixed Y=-half; the real front skin is tapered, and the scaled path fell inside neighbouring bay 2 hole, so the whole tube missed the solid.",
+      "matches_bead_mesh_exactly": true
+    },
+    {
+      "faces": 1540,
+      "vertices": 770,
+      "watertight": true,
+      "volume_mm3": 72.2053,
+      "area_mm2": 208.60533,
+      "bounds_mm": [
+        103.27,
+        100.5,
+        399.57,
+        125.37,
+        102.0,
+        407.46
+      ],
+      "centroid_mm": [
+        114.32,
+        101.25,
+        403.52
+      ],
+      "drop_index": 2,
+      "identification": "back bead of shoulder hole 5 (right small 25.8 x 8.0 mm at [142.9, 433.0])",
+      "bead_index_in_add_beads": 42,
+      "cut_polygon_kind": "shoulder",
+      "shoulder_number": 5,
+      "cut_polygon_bounds_mm": [
+        130.0,
+        429.0,
+        155.8,
+        437.0
+      ],
+      "why_detached": "add_beads applied TAPER a second time to shoulder-hole cutter coords (already in tapered-face coordinates), moving the bead path from [130..156, 429..437] to [103..125, 400..407] on the fixed Y=+half plane; the tube missed its rim and was trimmed from 1568 to 1540 faces by the union."
+    },
+    {
+      "faces": 6,
+      "vertices": 5,
+      "watertight": true,
+      "volume_mm3": 0.0,
+      "area_mm2": 0.001951,
+      "bounds_mm": [
+        -15.67,
+        -0.75,
+        109.47,
+        -15.56,
+        -0.69,
+        109.59
+      ],
+      "centroid_mm": [
+        -15.63,
+        -0.71,
+        109.55
+      ],
+      "drop_index": 3,
+      "identification": "boolean micro-debris shell from the outline bead union (not a bead)",
+      "why_detached": "6-face closed numerical shell with volume ~0 mm3 and area 0 mm2 near (-15.6, -0.7, 109.5), left by manifold union next to the outline bead."
+    }
+  ],
+  "after_fix": {
+    "fixed_union": {
+      "faces": 556486,
+      "vertices": 277719,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume_mm3": 1186195.2,
+      "area_mm2": 1590600.7,
+      "components": 1,
+      "bounds_mm": [
+        -215.64,
+        -102.0,
+        -0.91,
+        217.17,
+        102.0,
+        572.01
+      ],
+      "beads": 43,
+      "bead_faces_sum": 494192,
+      "boolean_debris_faces_cleaned": 10,
+      "dropped_chip_faces": []
+    },
+    "wrapped_step8a": {
+      "faces": 218250,
+      "components": 1,
+      "dropped_chip_faces": []
+    }
+  },
+  "fix": {
+    "file": "docs/missions/h1-58/models/build_vest_solid.py",
+    "changes": [
+      "add_beads uses raw cutter XZ coordinates and pillow_surface_depth() to place every front/back/shoulder bead on the real tapered skin; removes the double TAPER scaling and the fixed |Y|=half plane.",
+      "tube_mesh accepts per-point depth so a bead follows the sloped skin.",
+      "union result cleans sub-1e-4 mm3 micro-shell debris (10 faces in the fixed run) before split; drop_small_parts then returns no chips."
+    ]
+  },
+  "wrapped_build": {
+    "file": "docs/missions/h1-59/evidence/step8a/vest-step8a-wrapped-back.stl",
+    "components": 1,
+    "faces": 218250,
+    "dropped_chip_faces": [],
+    "note": "step 8a wrapped-back boolean drops nothing; the three dropped pieces were only from the old flat step 5 bead union."
+  }
+}

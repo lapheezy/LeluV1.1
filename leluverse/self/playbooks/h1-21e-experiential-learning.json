@@ -1,0 +1,50 @@
+{
+  "id": "h1-21e-experiential-learning",
+  "title": "Prove learning, memory and restoration with real conversations",
+  "why": "H1.21E asked whether LÉLU can learn a term from an ordinary sentence, keep it across independent processes, hold several objectives through an interruption, keep a deferred promise, and offer unfinished work for restoration. The live run passed 6 of 6 pre-registered groups. The UI run showed the offer, the dismissal and the restore. Two limits are recorded: the browser store is per-profile, so cross-process persistence is proven with the file store, not localStorage; and the opening line is built from records, not composed by the model.",
+  "spendsCredits": 2,
+  "steps": [
+    {
+      "id": "unit",
+      "title": "Run the instrument tests",
+      "kind": "note",
+      "why": "npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/experiential-learning-h1-21e.test.ts tests/continuity-h1-21e.test.ts — 12 checks: a term without quotes, a meaning from prose, retrieval, an unknown term, a correction, exposure versus confirmation, three objectives, a deferred promise, an unfinished offer, a completed conversation, isolation, and dismissal."
+    },
+    {
+      "id": "proposal",
+      "title": "Let LÉLU inspect her own memory and restoration paths",
+      "kind": "tsx",
+      "script": "scripts/h121e-proposal.ts",
+      "args": [],
+      "spend": 1,
+      "why": "One real call over a digest of the actual memory, conversation, persistence and restore modules. Her answer is stored verbatim at docs/missions/evidence/h1.21e-lelu-proposal.json. If the answer is cut by the token limit, run scripts/h121e-proposal-continue.ts; do not resend the digest, it exceeds the per-minute input limit."
+    },
+    {
+      "id": "measure",
+      "title": "Run the live experiments in separate processes",
+      "kind": "tsx",
+      "script": "scripts/h121e-conversation-proof.ts",
+      "args": [],
+      "spend": 1,
+      "why": "Set H121E_MODEL=qwen/qwen3.8-27b. It writes and hashes the criteria before the first call, then runs A, B, C, D, G and H. Every later conversation is a new OS process over tmp/h121e/store.json. Evidence: docs/missions/evidence/h1.21e-conversation-proof.json. It refuses to score if the registered criteria changed."
+    },
+    {
+      "id": "ui",
+      "title": "Check the offer, the dismissal and the restore in the browser",
+      "kind": "note",
+      "why": "Seed the workspace and the ledger in localStorage BEFORE boot, then reload. Do not seed through a dynamic import after boot: the running module holds its own state. Click No and confirm the items and messages are unchanged. Clear the dismissal, reload, click Yes, and confirm the active conversation and its messages return. Screenshots: docs/missions/evidence/h1.21e-ui-0*.png."
+    },
+    {
+      "id": "verify",
+      "title": "Check the pre-registration did not move",
+      "kind": "note",
+      "why": "The evidence file carries rubricHash 199bef633bd1cf703b5c79fffcf2d258e68a5054667b1679a00d10e320d73ba6. If it differs from docs/missions/evidence/h1.21e-rubric.json, the criteria changed after the run and the result is void."
+    },
+    {
+      "id": "limits",
+      "title": "State what was not proven",
+      "kind": "note",
+      "why": "The harness uses the real identity pipeline and the real learning and continuity classes, but not the full browser MemoryBridge stack. Cross-process persistence is proven with FileKvStore. The proactive opening is a grounded offer, not a model-composed first turn. Say all three in the report."
+    }
+  ]
+}

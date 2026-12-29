@@ -1,0 +1,19 @@
+✔ Part 24 echo check: the Part 23 serious line fails on a five-word run; the Part 24 line passes (4.941997ms)
+✔ Part 24 story-closer check: the Part 23 story fails on moral, stock reflection and final question; the Part 24 story passes (3.528433ms)
+✔ Part 24 opener check: the Part 23 seven lines fail on formula openers and collisions; the Part 24 seven lines pass (1.750717ms)
+✔ Part 24 technical check: the Part 23 line fails on its casual opener; the Part 24 line opens straight with the point (1.187699ms)
+✔ Part 25 casual slang: the Part 24 a line fails; the Part 25 a line passes and slang never leaks (6.423819ms)
+✔ Part 25 markdown: the Part 24 d line fails; the Part 25 d line passes; strip makes old replies plain (1.309919ms)
+✔ Part 25 learned story: the Part 24 f line fails on a missing source; the Part 25 f line passes (5.336948ms)
+✔ Part 27 Spanish-then-English: round-2 d fails on phonetic respelling; round-1 d and a clean translation pass (5.972281ms)
+✔ Part 27 short story: round-2 f fails on length and interpretation; round-1 f fails only on the stock closer; a clean 4-sentence telling passes (6.918848ms)
+✔ Part 27 story source: a generic label is rejected; a real named source or an honest admission passes (1.122908ms)
+✔ Part 27 retry helper: an offline notice retries with a 12 s wait up to 4 attempts and is never a proof line (1.048629ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 269.514942

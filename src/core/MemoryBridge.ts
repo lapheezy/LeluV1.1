@@ -13,6 +13,7 @@
  * ==========================================================
  */
 
+import { asksToForgetBirth, isAstrologyTopic, mentionsBirthData } from "./astro/topic";
 import MultiChatStore from "./multichat/MultiChatStore";
 import { CHAT_SCOPED } from "./multichat/ContextProvenance";
 import type Brain from "../brain/Brain";
@@ -45,6 +46,8 @@ import { LocalMemoryProvider, OgArchiveProvider, SupabaseMemoryProvider } from "
 import PersonalityMemoryProvider from "./identity/PersonalityMemoryProvider";
 import { composeVoice } from "./identity/voice/VoiceComposer";
 import LanguageObserver from "./identity/voice/LanguageObserver";
+import ConceptMemory from "./learning/ConceptMemory";
+import ContinuityLedger from "./conversation/ContinuityLedger";
 import SupabasePersistence from "./persistence/SupabasePersistence";
 import CognitiveTrace from "./cognition/CognitiveTrace";
 import {
@@ -111,6 +114,36 @@ export default class MemoryBridge {
       sessionId: currentSessionId(),
       prompt,
     };
+  }
+
+  /**
+   * Astrology for this turn: the real chart of the person it concerns and the meanings it needs, or "".
+   *
+   * The check is a few regular expressions; the ephemeris loads only when one of the last messages is about
+   * astrology or gives birth data. A failure costs the turn this section and nothing else. An agent-to-agent
+   * turn is nobody's birth data, so it is skipped.
+   */
+  private async astrologyContext(request: AIRequest, scope: { conversationId?: string | null }): Promise<string> {
+    if (request.conversationOnly) return "";
+    const recent = (request.messages ?? []).filter((m) => m.role === "user" && typeof m.content === "string").slice(-6).map((m) => m.content as string);
+    if (!asksToForgetBirth(request.prompt) && ![request.prompt, ...recent].some((text) => isAstrologyTopic(text) || mentionsBirthData(text))) return "";
+    try {
+      const { astrologyForTurn } = await import("./astro/conversation");
+      const turn = await astrologyForTurn({
+        prompt: request.prompt,
+        messages: request.messages,
+        conversationId: scope.conversationId ?? null,
+        userId: this.userId(),
+        userName: this.user?.get?.()?.name ?? null,
+      });
+      if (turn) CognitiveTrace.getInstance().record("CONTEXT_INJECTION", `astrology: ${turn.charts.length} chart(s) computed for this turn`, {
+        charts: turn.charts.length, precision: turn.charts.map((c) => c.precision), contextLength: turn.text.length,
+      });
+      return turn?.text ?? "";
+    } catch (error) {
+      console.warn("[MemoryBridge] astrology context unavailable (contained):", error);
+      return "";
+    }
   }
 
   public async enrich(request: AIRequest): Promise<{ request: AIRequest; memories: ResponsePattern[] }> {
@@ -186,7 +219,11 @@ export default class MemoryBridge {
     // Guarded: voice composition must never cost a turn.
     let voice: string | undefined;
     try {
-      const composition = composeVoice({ prompt: request.prompt, recentMessages: request.messages });
+      const composition = composeVoice({
+        prompt: request.prompt,
+        recentMessages: request.messages,
+        conversationId: request.conversationId,
+      });
       voice = composition.text;
       trace.record(
         "VOICE",
@@ -276,6 +313,7 @@ export default class MemoryBridge {
       conversation,
       cognition,
       scope,
+      request.prompt,
     );
     const context = [
       provenanceNote,
@@ -285,7 +323,9 @@ export default class MemoryBridge {
       .filter((part) => part.trim().length > 0)
       .join("\n\n");
 
-    if (context.trim().length === 0) {
+    const astrology = await this.astrologyContext(request, scope);
+
+    if (context.trim().length === 0 && !astrology) {
       trace.record("CONTEXT_INJECTION", "nothing relevant to inject — request left unchanged", {
         injected: false,
         synthesizedMemoriesUsed: synthesized.used.length,
@@ -322,7 +362,7 @@ export default class MemoryBridge {
       .filter((part): part is string => Boolean(part && part.length > 0))
       .join("\n\n");
 
-    if (merged.length === 0) {
+    if (merged.length === 0 && !astrology) {
       return { request: requestWithVoice, memories };
     }
 
@@ -389,6 +429,9 @@ export default class MemoryBridge {
     } catch (error) {
       console.warn("[MemoryBridge] identity context unavailable:", error);
     }
+
+    // The chart this turn is about, computed now. Last, because the budget below trims from the oldest end.
+    if (astrology) withHistory = [withHistory, astrology].filter((part) => part.trim().length > 0).join("\n\n");
 
     // BOUNDED CONTEXT (integration brief §9). Recall grows with LÉLU's
     // history, and nothing here used to cap it — every remembered turn made
@@ -536,6 +579,7 @@ Rules:
     conversation: any,
     cognition: any,
     scope: MemoryScopeContext,
+    prompt = "",
   ): string {
     // THE ONE CHECKPOINT. Every section below is classified before it can
     // enter the payload: whose material it is, which conversation made it,
@@ -549,6 +593,7 @@ Rules:
       kind: ContextSection["kind"],
       text: string,
       labelled = false,
+      sectionScope: "current-conversation" | "persistent-user" | "session" = "current-conversation",
     ) => {
       sections.push({
         id,
@@ -559,13 +604,30 @@ Rules:
           userId: scope.userId,
           conversationId: scope.conversationId,
           sessionId: scope.sessionId,
-          scope: "current-conversation",
+          scope: sectionScope,
         },
       });
     };
 
     if (synthesized.context) {
       add("memory", "memory", synthesized.context, /\[earlier conversation|\[inferred/.test(synthesized.context));
+    }
+
+    // LEARNED CONCEPTS AND OPEN WORK (H1.21E). These are not transcript: a
+    // term the user taught is durable user knowledge, and an open promise is
+    // session work. Both are labelled with where they came from, and both
+    // fail closed — an empty result adds nothing and claims nothing.
+    try {
+      const learned = ConceptMemory.getInstance().briefingFor(prompt);
+      if (learned) add("learned", "memory", learned, false, "persistent-user");
+    } catch {
+      // a learning lookup must never block the turn
+    }
+    try {
+      const openWork = ContinuityLedger.getInstance().briefingFor(scope.conversationId);
+      if (openWork) add("open-work", "session", openWork, false, "session");
+    } catch {
+      // continuity is best-effort
     }
 
     if (reflection?.summary && reflection.memories?.length) {
@@ -644,20 +706,34 @@ Rules:
     return output.join("\n");
   }
 
-  /** Active projects this turn may see, newest first, capped and labelled. */
+  /**
+   * Active projects this turn may see, newest first, capped and labelled.
+   *
+   * A project used to be skipped when it had no items, so a workspace with
+   * a real objective and a recorded next step was invisible to cognition —
+   * which is precisely how “Fashion has no defined next outcome” was able
+   * to keep being asked about a project whose atelier knew what to do. The
+   * line now carries the direction and the next concrete step, from the
+   * same fields ProjectIntent reads.
+   */
   private formatProjects(access: ProjectAccess): string {
     const decisions: ProjectDecisionRecord[] = [];
     const lines: string[] = [];
     for (const project of ProjectStore.getInstance().list()) {
-      if (project.status !== "active" || project.items.length === 0) continue;
+      if (project.status !== "active") continue;
+      const direction = (project.objective ?? project.description ?? "").trim();
+      if (project.items.length === 0 && direction.length === 0) continue;
       const decision = decideProject(project, access);
       decisions.push(decision);
       if (decision.decision === "REJECT" || decision.decision === "DEFER") continue;
       if (lines.length >= 4) continue;
       const kinds = [...new Set(project.items.map((item) => item.kind))].join(", ");
       const label = projectLabel(project, access.conversationId);
+      const next = (project.checkpoint?.nextAction ?? "").trim() || (project.actionableTasks ?? [])[0] || "";
       lines.push(
-        `- ${label ? `${label} ` : ""}${project.name}${project.description ? ` — ${project.description}` : ""} (${project.items.length} item(s): ${kinds})`,
+        `- ${label ? `${label} ` : ""}${project.name}${direction ? ` — ${direction.slice(0, 220)}` : ""}` +
+          `${project.items.length > 0 ? ` (${project.items.length} item(s): ${kinds})` : ""}` +
+          `${next ? ` · next: ${next.slice(0, 160)}` : ""}`,
       );
     }
 
@@ -754,9 +830,26 @@ Rules:
     // catchphrases, and external documents reach noteExternalContent()
     // instead — see LanguageObserver.
     try {
-      LanguageObserver.getInstance().observeTurn({ prompt, reply: response });
+      LanguageObserver.getInstance().observeTurn({ prompt, reply: response, conversationId });
     } catch (error) {
       console.warn("[MemoryBridge] language observation failed (contained)", error);
+    }
+
+    // EXPERIENTIAL LEARNING (H1.21E). A term is learned from the sentence, with
+    // or without quotation marks: its meaning, its corrections and its
+    // relations. Continuity obligations (objectives, promises, deferred tests)
+    // are recorded on the same exchange so a later turn — or a later session —
+    // can continue the work instead of asking for it again. Both are contained:
+    // learning must never be the reason a reply fails.
+    try {
+      ConceptMemory.getInstance().observeTurn({ prompt, conversationId });
+    } catch (error) {
+      console.warn("[MemoryBridge] concept learning failed (contained)", error);
+    }
+    try {
+      ContinuityLedger.getInstance().observeUserTurn({ prompt, conversationId });
+    } catch (error) {
+      console.warn("[MemoryBridge] continuity recording failed (contained)", error);
     }
 
     // "Remember this for this chat": the user scoped it to that chat. It

@@ -1,0 +1,2377 @@
+{
+  "at": "2026-12-22T21:11:11.770Z",
+  "sizes": {
+    "390x844": {
+      "before": {
+        "count": 0,
+        "objects": [],
+        "probe": {
+          "mounted": [],
+          "missing": [],
+          "sceneGroups": [],
+          "meshes": 34,
+          "store": [],
+          "camera": {
+            "aspect": 0.462,
+            "surfaceAspect": 0.462,
+            "viewport": [
+              390,
+              844
+            ],
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 56
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": []
+      },
+      "spawnPendant": {
+        "sent": true,
+        "replyText": "Done locally on the Cosmos scene — no model involved: put the P222 pendant into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_1 “H1-59 P222 pendant” · 8 parts · at [-0.6, 0.4, 2.1] · scale 1.55 · moving spin — loaded from the real H1-59 files (8 parts, 10198 triangles on desktop, 2442 on the phone budget). Everything above ran and was verified. Still unresolved: advance “Fashion”: Functional, modular clothing: garments built from parts that detach, swap and lay"
+      },
+      "afterPendant": {
+        "count": 1,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 52,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 29.776777580024103,
+                "y": 600.3930749018782
+              },
+              "bounds": [
+                -120.93967834794503,
+                392.9771063989609,
+                146.32020958254586,
+                833.0668104107859
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 0.462,
+            "surfaceAspect": 0.462,
+            "viewport": [
+              390,
+              844
+            ],
+            "position": [
+              0,
+              1.5,
+              5
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 56
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "spawnVest": {
+        "sent": true,
+        "replyText": "Done locally on the Cosmos scene — no model involved: put the D103 vest into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_2 “H1-59 D103 vest” · 1 parts · at [0.6, -0.1, 2.1] · scale 1.28 · moving spin — loaded from the real H1-59 files (1 part, 5700 triangles on desktop, 778 on the phone budget). Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "afterVest": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": false
+            }
+          ],
+          "meshes": 53,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 58.04657979483559,
+                "y": 322.01593261644973
+              },
+              "bounds": [
+                0.673073892707452,
+                228.6661494678598,
+                109.90472298529609,
+                412.85771414920487
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": false,
+              "inFrustum": true,
+              "center": {
+                "x": -12.533816036011043,
+                "y": 423.3322615058244
+              },
+              "bounds": [
+                -113.28358998899597,
+                322.1627947147154,
+                75.58759005460968,
+                531.2617366958821
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 0.462,
+            "surfaceAspect": 0.462,
+            "viewport": [
+              390,
+              844
+            ],
+            "position": [
+              4,
+              4,
+              -3
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 56
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "openCosmos": {
+        "sent": true,
+        "replyText": "s always give the same model: open the Cosmos. ✓ open (cosmos.view.open) Opened the Cosmos with 2 objects in it, framed to fit. Tap one to select it; drag it to move it. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "cosmosView": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 55,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 115.8751361542687,
+                "y": 399.9475946729366
+              },
+              "bounds": [
+                61.52711627711204,
+                305.6204355883848,
+                162.33531379575226,
+                499.9626514912947
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 250.0408854794155,
+                "y": 460.47690400492206
+              },
+              "bounds": [
+                180.39284945353438,
+                381.02000856060977,
+                328.04572469016296,
+                544.9689706144682
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 0.462,
+            "surfaceAspect": 0.462,
+            "viewport": [
+              390,
+              844
+            ],
+            "position": [
+              0.07,
+              1.67,
+              8.73
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 56
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "angle2": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 55,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 112.23805459493296,
+                "y": 400.3008046538092
+              },
+              "bounds": [
+                61.374703256856044,
+                305.4688766967031,
+                155.26748123710385,
+                501.8779683161474
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 250.00079983952367,
+                "y": 460.7520325057082
+              },
+              "bounds": [
+                206.9230034650963,
+                376.9379514613203,
+                303.1282883420264,
+                556.1356869194683
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 0.462,
+            "surfaceAspect": 0.462,
+            "viewport": [
+              390,
+              844
+            ],
+            "position": [
+              0.07,
+              1.67,
+              8.73
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 56
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "focusPendant": {
+        "sent": true,
+        "replyText": ": frame “P222 pendant”. ✓ frame (cosmos.view.frame) Framed “H1-59 P222 pendant”. The camera move is bounded by the Cosmos' own navigation, and your next drag takes over. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "closePendant": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": false
+            }
+          ],
+          "meshes": 53,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 198.14148843276942,
+                "y": 423.28915364333676
+              },
+              "bounds": [
+                49.12357378726746,
+                177.47614242055474,
+                348.3170231175948,
+                671.5202847510687
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": false,
+              "inFrustum": true,
+              "center": {
+                "x": 527.570693400919,
+                "y": 573.132990748319
+              },
+              "bounds": [
+                332.3174236262374,
+                375.0404573604807,
+                809.8414408804219,
+                807.124868831149
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 0.462,
+            "surfaceAspect": 0.462,
+            "viewport": [
+              390,
+              844
+            ],
+            "position": [
+              -0.62,
+              0.98,
+              4.71
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 56
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "focusVest": {
+        "sent": true,
+        "replyText": "olved): frame “D103 vest”. ✓ frame (cosmos.view.frame) Framed “H1-59 D103 vest”. The camera move is bounded by the Cosmos' own navigation, and your next drag takes over. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "closeVest": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": false
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 53,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": false,
+              "inFrustum": true,
+              "center": {
+                "x": -52.11026981014008,
+                "y": 315.79600621633716
+              },
+              "bounds": [
+                -174.34275701820437,
+                135.57248894644482,
+                38.477639024163935,
+                494.77550664207183
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 198.7765498519634,
+                "y": 421.9896583702288
+              },
+              "bounds": [
+                115.37726836618687,
+                286.9002701424385,
+                283.8440134498352,
+                591.0894659041774
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 0.462,
+            "surfaceAspect": 0.462,
+            "viewport": [
+              390,
+              844
+            ],
+            "position": [
+              0.58,
+              0.72,
+              5.92
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 56
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "errors": []
+    },
+    "1024x659": {
+      "before": {
+        "count": 0,
+        "objects": [],
+        "probe": {
+          "mounted": [],
+          "missing": [],
+          "sceneGroups": [],
+          "meshes": 34,
+          "store": [],
+          "camera": {
+            "aspect": 1.554,
+            "surfaceAspect": 1.554,
+            "viewport": [
+              1024,
+              659
+            ],
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 49
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": []
+      },
+      "spawnPendant": {
+        "sent": true,
+        "replyText": "Done locally on the Cosmos scene — no model involved: put the P222 pendant into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_1 “H1-59 P222 pendant” · 8 parts · at [-0.6, 0.4, 2.1] · scale 1.55 · moving spin — loaded from the real H1-59 files (8 parts, 10198 triangles on desktop, 2442 on the phone budget). Everything above ran and was verified. Still unresolved: advance “Jewelry”: Copper-woven and copper-wrapped pieces: forms built by hand from wire, where the "
+      },
+      "afterPendant": {
+        "count": 1,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 52,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 441.7771293770047,
+                "y": 474.0257899123066
+              },
+              "bounds": [
+                385.95855709438996,
+                381.9006662614629,
+                489.33767765921544,
+                568.706276662325
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 1.554,
+            "surfaceAspect": 1.554,
+            "viewport": [
+              1024,
+              659
+            ],
+            "position": [
+              0,
+              3.5,
+              8
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 49
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "spawnVest": {
+        "sent": true,
+        "replyText": "Done locally on the Cosmos scene — no model involved: put the D103 vest into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_2 “H1-59 D103 vest” · 1 parts · at [0.6, -0.1, 2.1] · scale 1.28 · moving spin — loaded from the real H1-59 files (1 part, 5700 triangles on desktop, 778 on the phone budget). Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "afterVest": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 53,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 327.54352529654267,
+                "y": 449.52376828465117
+              },
+              "bounds": [
+                264.33115251953575,
+                344.0830938362469,
+                383.00051784479956,
+                569.6594148561412
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 456.81093192430103,
+                "y": 531.2409115526673
+              },
+              "bounds": [
+                354.30005859584253,
+                425.25886934572645,
+                549.3300093426512,
+                663.8552512813683
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 1.554,
+            "surfaceAspect": 1.554,
+            "viewport": [
+              1024,
+              659
+            ],
+            "position": [
+              3,
+              2,
+              6.5
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 49
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "openCosmos": {
+        "sent": true,
+        "replyText": "s always give the same model: open the Cosmos. ✓ open (cosmos.view.open) Opened the Cosmos with 2 objects in it, framed to fit. Tap one to select it; drag it to move it. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "cosmosView": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 55,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 364.3585043661159,
+                "y": 289.689531692145
+              },
+              "bounds": [
+                238.4228408669864,
+                111.95481670253224,
+                462.2654672381682,
+                467.925029812492
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 596.6200001655933,
+                "y": 404.5969726415988
+              },
+              "bounds": [
+                471.07224162880436,
+                256.43690286121523,
+                759.6153431582403,
+                585.7471040612664
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 1.554,
+            "surfaceAspect": 1.554,
+            "viewport": [
+              1024,
+              659
+            ],
+            "position": [
+              0.07,
+              0.94,
+              5.42
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 49
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "angle2": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 55,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 358.0934318908297,
+                "y": 289.42701961105445
+              },
+              "bounds": [
+                260.70396646481754,
+                108.73115410129817,
+                426.79225912500203,
+                482.57581709416996
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 609.6362640771094,
+                "y": 394.8245632946379
+              },
+              "bounds": [
+                531.6294240848077,
+                250.98518858480605,
+                727.439220910728,
+                579.9935442528251
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 1.554,
+            "surfaceAspect": 1.554,
+            "viewport": [
+              1024,
+              659
+            ],
+            "position": [
+              0.07,
+              0.94,
+              5.42
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 49
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "focusPendant": {
+        "sent": true,
+        "replyText": ": frame “P222 pendant”. ✓ frame (cosmos.view.frame) Framed “H1-59 P222 pendant”. The camera move is bounded by the Cosmos' own navigation, and your next drag takes over. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "closePendant": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 204,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 514.5392203589058,
+                "y": 330.0122691802298
+              },
+              "bounds": [
+                393.7773918964883,
+                116.42788281314897,
+                636.1087632706414,
+                542.7180014900464
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 796.3867519076105,
+                "y": 468.9742664582989
+              },
+              "bounds": [
+                626.3412540256405,
+                286.70233334596,
+                1058.737300686097,
+                698.8323123789872
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 1.554,
+            "surfaceAspect": 1.554,
+            "viewport": [
+              1024,
+              659
+            ],
+            "position": [
+              -0.62,
+              0.99,
+              4.8
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 49
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "focusVest": {
+        "sent": true,
+        "replyText": "olved): frame “D103 vest”. ✓ frame (cosmos.view.frame) Framed “H1-59 D103 vest”. The camera move is bounded by the Cosmos' own navigation, and your next drag takes over. Everything above ran and was verified. Open the whole conversation + Send Your workspace ↓"
+      },
+      "closeVest": {
+        "count": 2,
+        "objects": [
+          {
+            "id": "obj_1",
+            "name": "H1-59 P222 pendant",
+            "domain": "jewelry",
+            "builder": "h1-59-pendant",
+            "parts": 8,
+            "place": "cosmos",
+            "position": [
+              -0.62,
+              0.4,
+              2.1
+            ],
+            "scale": 1.55,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset",
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/p222-pendant-frame.stl",
+              "/cosmos/h159/p222-pendant-black-inset.stl",
+              "/cosmos/h159/p222-pendant-emblem.stl",
+              "/cosmos/h159/p222-pendant-bail.stl",
+              "/cosmos/h159/p222-pendant-module.stl",
+              "/cosmos/h159/p222-pendant-back-plate.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.stl",
+              "/cosmos/h159/p222-pendant-chain-01.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/p222-pendant-frame.low.stl",
+              "/cosmos/h159/p222-pendant-black-inset.low.stl",
+              "/cosmos/h159/p222-pendant-emblem.low.stl",
+              "/cosmos/h159/p222-pendant-bail.low.stl",
+              "/cosmos/h159/p222-pendant-module.low.stl",
+              "/cosmos/h159/p222-pendant-back-plate.low.stl",
+              "/cosmos/h159/p222-pendant-jumper-ring.low.stl",
+              "/cosmos/h159/p222-pendant-chain-01.low.stl"
+            ],
+            "colors": [
+              "bezel frame:#b87333",
+              "black inset:#0b0b10",
+              "cyan emblem:#22d3ee",
+              "copper bail:#b87333",
+              "module:#1e293b",
+              "back plate:#3f3f46",
+              "jumper ring:#b87333",
+              "chain link:#b87333"
+            ],
+            "trianglesHigh": 10198,
+            "trianglesLow": 2442
+          },
+          {
+            "id": "obj_2",
+            "name": "H1-59 D103 vest",
+            "domain": "apparel",
+            "builder": "h1-59-vest",
+            "parts": 1,
+            "place": "cosmos",
+            "position": [
+              0.58,
+              -0.12,
+              2.1
+            ],
+            "scale": 1.28,
+            "motion": {
+              "kind": "spin",
+              "speed": 0.05,
+              "axis": "y",
+              "paused": false
+            },
+            "shapes": [
+              "asset"
+            ],
+            "urls": [
+              "/cosmos/h159/d103-vest-vest-gel.stl"
+            ],
+            "lowUrls": [
+              "/cosmos/h159/d103-vest-vest-gel.low.stl"
+            ],
+            "colors": [
+              "lime gel body:#6FA82A"
+            ],
+            "trianglesHigh": 5700,
+            "trianglesLow": 778
+          }
+        ],
+        "probe": {
+          "mounted": [
+            "obj_1",
+            "obj_2"
+          ],
+          "missing": [],
+          "sceneGroups": [
+            {
+              "id": "obj_1",
+              "meshes": 8,
+              "chainVisible": true,
+              "worldPosition": [
+                -0.62,
+                0.4,
+                2.1
+              ],
+              "inFrustum": true
+            },
+            {
+              "id": "obj_2",
+              "meshes": 1,
+              "chainVisible": true,
+              "worldPosition": [
+                0.58,
+                -0.12,
+                2.1
+              ],
+              "inFrustum": true
+            }
+          ],
+          "meshes": 53,
+          "store": [
+            {
+              "id": "obj_1",
+              "name": "H1-59 P222 pendant",
+              "drawable": true,
+              "sceneParts": 8,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 147.25380832265904,
+                "y": 170.97181283282347
+              },
+              "bounds": [
+                -68.61428306481014,
+                -148.61358514252427,
+                280.6361259662544,
+                440.7226950533651
+              ]
+            },
+            {
+              "id": "obj_2",
+              "name": "H1-59 D103 vest",
+              "drawable": true,
+              "sceneParts": 1,
+              "onScreen": true,
+              "inFrustum": true,
+              "center": {
+                "x": 549.0668593382152,
+                "y": 339.0192388381819
+              },
+              "bounds": [
+                342.3976710083888,
+                122.69946653532223,
+                785.0393816021981,
+                615.5116526779099
+              ]
+            }
+          ],
+          "camera": {
+            "aspect": 1.554,
+            "surfaceAspect": 1.554,
+            "viewport": [
+              1024,
+              659
+            ],
+            "position": [
+              0.58,
+              0.4,
+              4.47
+            ],
+            "layersMask": 1,
+            "near": 0.1,
+            "far": 1000,
+            "fov": 49
+          }
+        },
+        "gl": {
+          "created": 2,
+          "lost": 0,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "sites": []
+        },
+        "storageKeys": [
+          "lelu.persistence.lelu.cosmos.objects.v1"
+        ]
+      },
+      "errors": []
+    }
+  },
+  "h159Requests": [
+    "200 p222-pendant-frame.low.stl",
+    "200 p222-pendant-bail.low.stl",
+    "200 p222-pendant-emblem.low.stl",
+    "200 p222-pendant-black-inset.low.stl",
+    "200 p222-pendant-module.low.stl",
+    "200 p222-pendant-back-plate.low.stl",
+    "200 p222-pendant-jumper-ring.low.stl",
+    "200 p222-pendant-chain-01.low.stl",
+    "200 d103-vest-vest-gel.low.stl",
+    "200 p222-pendant-frame.low.stl",
+    "200 p222-pendant-black-inset.low.stl",
+    "200 p222-pendant-emblem.low.stl",
+    "200 p222-pendant-bail.low.stl",
+    "200 p222-pendant-module.low.stl",
+    "200 p222-pendant-back-plate.low.stl",
+    "200 p222-pendant-jumper-ring.low.stl",
+    "200 p222-pendant-chain-01.low.stl",
+    "200 d103-vest-vest-gel.low.stl"
+  ]
+}

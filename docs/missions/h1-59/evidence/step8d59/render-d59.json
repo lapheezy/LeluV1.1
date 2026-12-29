@@ -1,0 +1,104 @@
+{
+  "px_per_mm_compare": 2.0,
+  "px_per_mm_body": 4.0,
+  "body_panel_px": [
+    2400,
+    3000
+  ],
+  "outline_mark": "orange, reference and model",
+  "hole_mark": "cyan, traced reference holes with opening numbers",
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-compare-front.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-compare-back.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-body-front.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-body-back.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-body-three-quarter.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-shoulders-front.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-shoulders-back.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-f8-closeup-8px.png",
+    "docs/missions/h1-59/evidence/step8d59/pics/step8d59-back-dot-16px.png"
+  ],
+  "closeup_cameras": {
+    "shoulders-front": {
+      "forward": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "right": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "px_per_mm": 8.0,
+      "center_z": 525.0,
+      "panel_px": [
+        2720,
+        820
+      ]
+    },
+    "shoulders-back": {
+      "forward": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "right": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        -0.0,
+        1.0
+      ],
+      "px_per_mm": 8.0,
+      "center_z": 525.0,
+      "panel_px": [
+        2720,
+        820
+      ]
+    },
+    "f8-closeup": {
+      "forward": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "right": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "px_per_mm": 8.0,
+      "center_x": 0.0,
+      "center_z": 292.5,
+      "crop_center_xz": [
+        -150.0,
+        240.0
+      ],
+      "crop_window_xz": [
+        [
+          -230.0,
+          -70.0
+        ],
+        [
+          150.0,
+          330.0
+        ]
+      ],
+      "source": "2 px/mm compare-front enlarged x4"
+    }
+  }
+}

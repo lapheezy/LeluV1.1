@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 438" width="800" height="438" role="img" aria-label="Exploded view with bill callouts read card">
+  <rect width="800" height="438" fill="#0a0b0d"/>
+  <g><text x="44" y="120" fill="#e8e4dc" font-family="ui-monospace, monospace" font-size="33" letter-spacing="2">EXPLODED VIEW WITH BILL CALLOUTS</text>
+  <text x="44" y="164" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">Every bill line, in assembly order, with its quantity</text>
+  <text x="44" y="192" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">and its mass. The table is the bill.</text>
+  <line x1="44" y1="244" x2="756" y2="244" stroke="rgba(232,228,220,0.18)"/>
+  <text x="44" y="288" fill="#7fd6a4" font-family="ui-monospace, monospace" font-size="21">NO DIMENSIONS ON THIS SHEET</text>
+  <text x="44" y="338" fill="#8d8a83" font-family="ui-sans-serif, system-ui" font-size="20">34 part callout(s) on the full sheet</text>
+  <text x="44" y="378" fill="#e0a25a" font-family="ui-monospace, monospace" font-size="20">FULL DRAWING: pendant-exploded.svg</text></g>
+  <text x="44" y="414" fill="#5f5c57" font-family="ui-monospace, monospace" font-size="20">READ CARD · 800 px canvas · no type below 20 px</text>
+</svg>

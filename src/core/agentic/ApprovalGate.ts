@@ -199,6 +199,18 @@ export default class ApprovalGate {
     return this.requests.find((request) => request.id === approvalId);
   }
 
+  /**
+   * The most recent request for this exact task/tool/arguments, whatever its
+   * state. ProviderResolver uses it to honour an approval, stop on a rejection,
+   * or reuse a pending request instead of stacking duplicates.
+   */
+  public latestFor(taskId: string, tool: string, args: Record<string, unknown>): ApprovalRequest | undefined {
+    const argsHash = stableHash(args);
+    return this.requests.find(
+      (request) => request.taskId === taskId && request.tool === tool && request.argsHash === argsHash,
+    );
+  }
+
   public pending(): ApprovalRequest[] {
     return this.requests.filter((request) => request.status === "pending");
   }

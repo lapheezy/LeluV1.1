@@ -156,6 +156,21 @@ export const ENDPOINTS = {
     description: "Fireworks inference base",
     apiSuffix: "/inference/v1",
   },
+  /**
+   * The LOCAL inference server (Ollama's OpenAI-compatible API).
+   *
+   * Same registry, same resolution rungs as every remote provider, so the local
+   * path is configured exactly the way the cloud ones are instead of being a
+   * hardcoded localhost string in whichever module happens to need it. H1.9
+   * needs this to be movable: an operator can point it at llama.cpp, LM Studio
+   * or a container-side Ollama without touching source.
+   */
+  localInference: {
+    names: ["OLLAMA_BASE_URL", "LOCAL_INFERENCE_BASE_URL"],
+    fallback: "http://127.0.0.1:11434/v1",
+    description: "Local OpenAI-compatible inference server (Ollama default)",
+    apiSuffix: "/v1",
+  },
 
   /* ---- Geocoding / mapping / routing ---- */
   geocoding: {
@@ -444,6 +459,8 @@ export function endpoint(id: EndpointId): string {
  * changes, and only when there is a document to post it from.
  */
 const BROKERED_IN_BROWSER = new Set<EndpointId>([
+  // `localInference` is deliberately absent: the local server is reachable from
+  // the machine the app runs on, and there is no server-side broker for it.
   "anthropic",
   "groq",
   "openrouter",

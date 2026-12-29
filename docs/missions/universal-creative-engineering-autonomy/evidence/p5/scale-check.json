@@ -1,0 +1,32 @@
+{
+  "kind": "p5-scale-check",
+  "expectedChestWidthMm": 405,
+  "measuredPiece": "vest-back",
+  "method": "Parse the SVG net stitch path coordinates and the DXF NET_VEST-BACK LINE entities; read sheet width mm units and the 100 mm test square; the cut line is 20 mm wider (10 mm seam allowance each side).",
+  "svg": {
+    "pieceId": "vest-back",
+    "sheetWidthMm": 1500,
+    "pieceCount": 13,
+    "netWidthMm": 405,
+    "netHeightMm": 491.1,
+    "cutWidthMm": 425,
+    "cutHeightMm": 511.1,
+    "testSquareMm": 100,
+    "scaleText": true,
+    "ok": true
+  },
+  "dxf": {
+    "pieceId": "vest-back",
+    "netWidthMm": 405,
+    "netHeightMm": 491.15,
+    "netLayer": "NET_VEST-BACK",
+    "scaleText": true,
+    "testSquareWidthMm": 100,
+    "testSquareHeightMm": 100,
+    "unitsMm": true,
+    "ok": true
+  },
+  "cutWidthExpectedMm": 425,
+  "pass": true,
+  "note": "405.00 mm net chest width measured in both files at 1 unit = 1 mm; both files state true scale 1:1 and contain a 100 mm test square."
+}

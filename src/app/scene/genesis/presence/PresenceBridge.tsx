@@ -10,7 +10,7 @@
 import { useEffect } from "react";
 import { isCompact } from "../../../../core/interface/WorkspaceSteward";
 import PresenceCore from "../../../../core/presence/PresenceCore";
-import { connectPresenceSources } from "../../../../core/presence/sources";
+import { whenBrainLoaded } from "../chat/brainLoader";
 import { useGenesisState } from "../GenesisCore";
 
 const isField = (el: EventTarget | null) => el instanceof HTMLElement && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.isContentEditable);
@@ -20,8 +20,17 @@ export default function PresenceBridge() {
 
   useEffect(() => {
     const core = PresenceCore.getInstance();
-    const disconnect = connectPresenceSources(core);
     const stop = core.start();
+    // What she reads (ProactiveCore, tasks, approvals, objectives) belongs to
+    // the brain, which loads on idle after first paint. This bridge is on the
+    // first screen, so it connects them then instead of pulling them in now.
+    let gone = false;
+    let disconnect = () => {};
+    const stopWaiting = whenBrainLoaded(() => {
+      import("../../../../core/presence/sources")
+        .then(({ connectPresenceSources }) => { if (!gone) disconnect = connectPresenceSources(core); })
+        .catch((error) => console.warn("[PresenceBridge] presence sources failed to load (contained)", error));
+    });
 
     const pointer = () => core.noteInput("pointer");
     const key = (event: KeyboardEvent) => { if (!isField(event.target)) core.noteInput("key"); };
@@ -53,6 +62,8 @@ export default function PresenceBridge() {
       window.removeEventListener("pageshow", show);
       window.removeEventListener("lelu-universe-send", send);
       document.removeEventListener("visibilitychange", visibility);
+      gone = true;
+      stopWaiting();
       disconnect();
       stop();
     };

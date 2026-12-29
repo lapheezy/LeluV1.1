@@ -1,0 +1,27 @@
+{
+  "id": "h1-34-visual-workshop",
+  "title": "Draw a design from its own numbers, keep every drawing, and revise the one the drawings justify",
+  "why": "H1.33 could state a design but not show it: panels of components, calculations and checks, no image of the thing. H1.34 adds src/core/projects/workshop/Visual.ts, a pure SVG renderer that reads the design's quantities by id and draws seven fashion views and five jewellery views, plus the studio that shows each drawing beside the numbers it came from. Two workshop steps follow: render, which stores every view as a project render item tied to the pass key, and visualise, which inspects the drawings, names one improvement with its numbers, and draws the revision from a copy of the design with that one quantity moved. Earlier drawings are appended to, never replaced. Completion requires accepted checks AND recorded drawings, so a passing calculation is never called visually complete.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "iterate",
+      "title": "Draw both accepted designs, the revision, and every stored drawing",
+      "kind": "tsx",
+      "script": "scripts/h1-34/iteration.ts",
+      "why": "Runs the real ProjectStore against a localStorage shim and the real engines: jewellery Mk 1 attempt and correction (which teaches the take-up lesson), fashion Mk 1 attempt/correction/retention, fashion Mk 2 attempt/improvement/correction/retention, then render and visualise on both projects. Writes docs/missions/h1-34/evidence/design.json (each step, each view with its geometry and byte size, the revision proposal and its evidence) and all 18 SVGs to evidence/svg/. Expected: fashion 7 views then 4 revised; jewellery 5 then 2 revised; revised fashion front flat prints capelet hem 1140 mm against the original's 1100 mm; revised jewellery detail draws 6 binds at 6.3 mm against 4 at 9.5 mm. No network, no model, no credit."
+    },
+    {
+      "id": "workspace",
+      "title": "Advance the visual steps in the running app and compare the drawings",
+      "kind": "note",
+      "why": "Command palette → 'open projects' → open Fashion. The design is accepted from H1.33 and the studio says 'not rendered yet'. Press 'Render the design': seven drawings appear, the badge becomes 'drawn · revision open', and the step becomes 'Inspect the drawings and revise'. Press it: four revised drawings are appended (11 in the strip), the badge becomes 'visually complete' and the step disappears. Do the same on Jewelry (5 then 7). Switch colourways and configurations: the preview is redrawn, not recoloured. Toggle 'compare original / revision': the pair is the same view, not a front against a detail. Reload the page: the drawings and the revision are still there, read from the store. Below 720 px of studio width the grid stacks to one column."
+    },
+    {
+      "id": "gate",
+      "title": "Hold the claims shut: real vector geometry, append-only history, and the suite's failing identities",
+      "kind": "note",
+      "why": "tests/h1-34-visual-workshop.test.ts asserts: every render is an <svg> with viewBox, paths and text, over 1.6 KB, with the design's own half bust and its quantity id; seven fashion and five jewellery views with distinct hashes; a colourway changes the markup; Mk 1 and Mk 2 flats differ; an accepted design with no drawings reports visuallyComplete false and offers 'render'; rendering stores every view and a re-read returns the same bytes; the state then offers 'visualise' with a numeric proposal; the revision appends without changing any original item's id or ref, and its flats carry 1140 mm where the originals carry 1100 mm; the jewellery revision draws 6 binds where the original draws 4. Then run npm test and compare failing test IDENTITIES with the H1.33 record, not only the count. The drawings render in the browser as data-URL images in <img>, so a missing drawing shows as a broken image rather than as text."
+    }
+  ]
+}

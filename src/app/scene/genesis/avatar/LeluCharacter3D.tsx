@@ -21,8 +21,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { REDUCED_FRAME_MS, useSceneRenderMode } from "../SceneRenderBudget";
+import { paintsContinuousFrames, useRenderProfile } from "../SceneRenderManager";
 import RenderContextGuard from "../render/RenderContextGuard";
 import * as THREE from "three";
+import { registerWebglContext } from "../../../../core/runtime/webglCapability";
 import type { LeluForm, LeluFraming } from "../../../../core/avatar/LeluRig";
 import type { LeluModel } from "../../../../core/avatar/LeluModelSource";
 import LeluBody, { type LeluBodyInfo } from "./LeluBody";
@@ -87,14 +89,24 @@ function FrameCap({ fps, paused = false }: { fps: number; paused?: boolean }) {
    * where she stands in the scene) or the page is hidden.
    */
   const mode = useSceneRenderMode();
+  // A light profile (software rasteriser, Save-Data, measured under 30 fps)
+  // has no continuous WebGL. Measured on swiftshader: one skinned frame of
+  // her cost ~1.1 s, so 24 a second could only ever be 1 a second with the
+  // main thread never free — the renderer hang of Mission 44.2. She keeps
+  // her mounted canvas and her last frame and stops asking for new ones.
+  const profile = useRenderProfile();
   useEffect(() => {
     if (paused) return;
+    // Mission 44.3: a light profile has no continuous WebGL — her
+    // skinned frame is the most expensive thing in the app. She keeps
+    // her canvas and her last frame and stops asking for new ones.
+    if (!paintsContinuousFrames(profile)) return;
     const interval = mode === "full" ? 1000 / fps : Math.max(1000 / fps, REDUCED_FRAME_MS);
     const timer = setInterval(() => {
       if (!document.hidden) invalidate();
     }, interval);
     return () => clearInterval(timer);
-  }, [fps, invalidate, mode, paused]);
+  }, [fps, invalidate, mode, paused, profile]);
   return null;
 }
 
@@ -184,7 +196,10 @@ export default function LeluCharacter3D({
         dpr={[1, 1.4]}
         camera={{ fov: FOV, position: [0, 1, 6] }}
         style={{ width: "100%", height: "100%", pointerEvents: "none", background: "transparent" }}
-        onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+          registerWebglContext(gl.getContext(), gl.domElement);
+        }}
       >
         <hemisphereLight args={["#fff1f8", "#2a1840", 0.9]} />
         <directionalLight position={[1.5, 3, 4]} intensity={1.6} color="#fff4ea" />

@@ -1,0 +1,11 @@
+{
+  "appUrl": "https://rrjvb-51-81-166-86.run.pinggy-free.link/",
+  "viewport": "Neko desktop window 1280x720 (frames 960x540), not 390x844",
+  "done": false,
+  "rows": [
+    { "step": "pinggy-enter-site", "tapped": "click x=570 y=437", "before": "neko-taps/00-pinggy-caution-frame.jpg", "after": "neko-taps/01-after-enter-site-frame.jpg", "pass": true, "note": "loading screen shows" },
+    { "step": "home", "tapped": "none; page finished loading", "before": "neko-taps/01-after-enter-site-frame.jpg", "after": "neko-taps/02-home-or-boot-frame.jpg", "pass": true, "note": "home drawn; hit table unavailable via Neko page socket" },
+    { "step": "sheet-bottom", "tapped": "click + at x=372 y=488 (one tap)", "before": "neko-taps/02-home-or-boot-frame.jpg", "after": "neko-taps/04-plus-tap-frame-retry.jpg", "pass": true, "note": "sheet open; frame has stream noise, retry frame readable; 03 was corrupted" }
+  ],
+  "notDone": ["chat-workspace", "thread-list", "thread-opened", "chat-universe", "chat-variant-thread-list", "cosmos", "workspace", "browser-panel-neko", "back-to-chat", "chat-open-freebuff-in-neko"]
+}

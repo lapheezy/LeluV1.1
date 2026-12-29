@@ -206,6 +206,7 @@ export default class CapabilityManifest {
       ["self-exploration", "Self Exploration", "cosmos", "LELU autonomously explores her environment"],
       ["sentinel-monitoring", "Sentinel Monitoring", "system", "Real-time system health and event monitoring"],
       ["architect-planning", "Architect Planning", "system", "System architecture analysis and planning"],
+      ["engineering-gauntlet", "Engineering Challenges", "agents", "Her agents build and test parts of the Cosmos in isolated branches; someone outside the society reviews the result"],
       ["engineering-sandbox", "Engineering Sandbox", "system", "Controlled code inspection and improvement"],
       // Acquisition workforce: the local half is always present; the
       // runtime-dependent half is registered below as not_configured and

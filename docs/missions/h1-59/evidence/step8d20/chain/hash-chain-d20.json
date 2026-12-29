@@ -1,0 +1,40 @@
+{
+  "shell": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/shell/vest-whole-grid-d20.stl",
+    "sha256": "bd89adf14cb32e631de490045f8c75e40fc0bd98678fdfd1f5ab07af30f43ac0"
+  },
+  "beads": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/beads/bead-set-d20-fixed.stl",
+    "sha256": "90faefa13c6968aa9cd43696d3fe43ab351112747c7090e14a35098304b3fc60"
+  },
+  "assembly": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/assembly/vest-assembly-d20.stl",
+    "sha256": "78e5098132635540b065a46db2333008157ce1ea820cb93cb006f70c435634ba"
+  },
+  "pictures": {
+    "beads": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/pics/step8d20-beads-4px.png",
+      "sha256": "ed957cdd7d60efa9d0c97b1d9208f13b21ae0ae809c6f4119a9ecf3b4bd29089"
+    },
+    "front": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/pics/step8d20-assembly-front.png",
+      "sha256": "23be6065cabde54932f84cc6abc06bc01022741a06472897bb5ae7f29651ca2d"
+    },
+    "back": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/pics/step8d20-assembly-back.png",
+      "sha256": "1b9a064ccfe829207817184fcaa2f2f92cf0623e4c94f48c7b5ec5719453c0cb"
+    },
+    "3q": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/pics/step8d20-assembly-3q.png",
+      "sha256": "7695f3394406fa394fc69875387a7eee185db34fd5a08a9d0cd3a3b65926d5be"
+    },
+    "opening2": {
+      "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/pics/step8d20-opening-2-closeup.png",
+      "sha256": "242527ce1bd0647cdd55dc5a42ead557b4346a502a86fca16f935c5782134c8b"
+    }
+  },
+  "gate": {
+    "path": "/workspace/chats/a0245b95165046188a5a5333/docs/missions/h1-59/evidence/step8d20/gate/gate-d20.json",
+    "sha256": "5889696c7ef7eae324e58e94b11c85d9ab8e861b8b36334200303195e617982b"
+  }
+}

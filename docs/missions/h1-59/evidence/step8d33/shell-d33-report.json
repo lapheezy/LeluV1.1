@@ -1,0 +1,288 @@
+{
+  "shell": {
+    "triangles": 1901576,
+    "vertices": 950704,
+    "watertight": false,
+    "is_volume": false,
+    "winding_consistent": false,
+    "boundary_edges": 15590,
+    "nonmanifold_edges": 7806,
+    "zero_area_faces": 0,
+    "components": 2477,
+    "volume_mm3": 529062.34,
+    "bbox_mm": [
+      -215.64,
+      -100.9,
+      0.0,
+      216.45,
+      100.9,
+      569.0
+    ]
+  },
+  "snap": [
+    {
+      "name": "outline",
+      "points": 6199,
+      "max_snap_mm": 22.936,
+      "mean_snap_mm": 0.173
+    },
+    {
+      "name": "front-bay-05",
+      "points": 744,
+      "max_snap_mm": 1.519,
+      "mean_snap_mm": 0.253
+    },
+    {
+      "name": "front-bay-06",
+      "points": 656,
+      "max_snap_mm": 1.44,
+      "mean_snap_mm": 0.251
+    },
+    {
+      "name": "front-bay-15",
+      "points": 272,
+      "max_snap_mm": 1.105,
+      "mean_snap_mm": 0.265
+    },
+    {
+      "name": "front-bay-14",
+      "points": 320,
+      "max_snap_mm": 0.908,
+      "mean_snap_mm": 0.236
+    },
+    {
+      "name": "front-bay-18",
+      "points": 196,
+      "max_snap_mm": 0.865,
+      "mean_snap_mm": 0.242
+    },
+    {
+      "name": "opening-5",
+      "points": 436,
+      "max_snap_mm": 0.685,
+      "mean_snap_mm": 0.255
+    },
+    {
+      "name": "front-bay-01",
+      "points": 1180,
+      "max_snap_mm": 0.624,
+      "mean_snap_mm": 0.252
+    },
+    {
+      "name": "front-bay-11",
+      "points": 388,
+      "max_snap_mm": 0.62,
+      "mean_snap_mm": 0.248
+    },
+    {
+      "name": "front-bay-08",
+      "points": 536,
+      "max_snap_mm": 0.615,
+      "mean_snap_mm": 0.258
+    },
+    {
+      "name": "front-bay-02",
+      "points": 836,
+      "max_snap_mm": 0.609,
+      "mean_snap_mm": 0.255
+    },
+    {
+      "name": "front-bay-03",
+      "points": 760,
+      "max_snap_mm": 0.593,
+      "mean_snap_mm": 0.255
+    },
+    {
+      "name": "front-bay-04",
+      "points": 632,
+      "max_snap_mm": 0.579,
+      "mean_snap_mm": 0.255
+    },
+    {
+      "name": "opening-7",
+      "points": 355,
+      "max_snap_mm": 0.568,
+      "mean_snap_mm": 0.251
+    },
+    {
+      "name": "front-bay-17",
+      "points": 156,
+      "max_snap_mm": 0.566,
+      "mean_snap_mm": 0.254
+    },
+    {
+      "name": "front-bay-13",
+      "points": 364,
+      "max_snap_mm": 0.561,
+      "mean_snap_mm": 0.25
+    },
+    {
+      "name": "opening-6",
+      "points": 452,
+      "max_snap_mm": 0.558,
+      "mean_snap_mm": 0.251
+    },
+    {
+      "name": "opening-8",
+      "points": 136,
+      "max_snap_mm": 0.554,
+      "mean_snap_mm": 0.254
+    },
+    {
+      "name": "front-bay-09",
+      "points": 372,
+      "max_snap_mm": 0.544,
+      "mean_snap_mm": 0.249
+    },
+    {
+      "name": "opening-14",
+      "points": 356,
+      "max_snap_mm": 0.544,
+      "mean_snap_mm": 0.242
+    },
+    {
+      "name": "front-bay-10",
+      "points": 344,
+      "max_snap_mm": 0.542,
+      "mean_snap_mm": 0.245
+    },
+    {
+      "name": "opening-2",
+      "points": 530,
+      "max_snap_mm": 0.541,
+      "mean_snap_mm": 0.25
+    },
+    {
+      "name": "opening-9",
+      "points": 348,
+      "max_snap_mm": 0.541,
+      "mean_snap_mm": 0.248
+    },
+    {
+      "name": "opening-3",
+      "points": 440,
+      "max_snap_mm": 0.54,
+      "mean_snap_mm": 0.247
+    },
+    {
+      "name": "front-bay-07",
+      "points": 524,
+      "max_snap_mm": 0.531,
+      "mean_snap_mm": 0.249
+    },
+    {
+      "name": "opening-1",
+      "points": 452,
+      "max_snap_mm": 0.53,
+      "mean_snap_mm": 0.246
+    },
+    {
+      "name": "opening-11",
+      "points": 360,
+      "max_snap_mm": 0.528,
+      "mean_snap_mm": 0.248
+    },
+    {
+      "name": "shoulder-05-back",
+      "points": 140,
+      "max_snap_mm": 0.526,
+      "mean_snap_mm": 0.236
+    },
+    {
+      "name": "shoulder-05-front",
+      "points": 140,
+      "max_snap_mm": 0.526,
+      "mean_snap_mm": 0.236
+    },
+    {
+      "name": "opening-4",
+      "points": 96,
+      "max_snap_mm": 0.525,
+      "mean_snap_mm": 0.247
+    },
+    {
+      "name": "shoulder-01-back",
+      "points": 208,
+      "max_snap_mm": 0.522,
+      "mean_snap_mm": 0.243
+    },
+    {
+      "name": "shoulder-01-front",
+      "points": 208,
+      "max_snap_mm": 0.522,
+      "mean_snap_mm": 0.243
+    },
+    {
+      "name": "shoulder-04-back",
+      "points": 216,
+      "max_snap_mm": 0.521,
+      "mean_snap_mm": 0.238
+    },
+    {
+      "name": "shoulder-04-front",
+      "points": 216,
+      "max_snap_mm": 0.521,
+      "mean_snap_mm": 0.238
+    },
+    {
+      "name": "shoulder-02-back",
+      "points": 212,
+      "max_snap_mm": 0.52,
+      "mean_snap_mm": 0.242
+    },
+    {
+      "name": "shoulder-02-front",
+      "points": 212,
+      "max_snap_mm": 0.52,
+      "mean_snap_mm": 0.242
+    },
+    {
+      "name": "opening-10",
+      "points": 424,
+      "max_snap_mm": 0.519,
+      "mean_snap_mm": 0.247
+    },
+    {
+      "name": "front-bay-16",
+      "points": 172,
+      "max_snap_mm": 0.519,
+      "mean_snap_mm": 0.241
+    },
+    {
+      "name": "opening-13",
+      "points": 80,
+      "max_snap_mm": 0.519,
+      "mean_snap_mm": 0.24
+    },
+    {
+      "name": "shoulder-03-back",
+      "points": 140,
+      "max_snap_mm": 0.518,
+      "mean_snap_mm": 0.244
+    },
+    {
+      "name": "shoulder-03-front",
+      "points": 140,
+      "max_snap_mm": 0.518,
+      "mean_snap_mm": 0.244
+    },
+    {
+      "name": "front-bay-12",
+      "points": 332,
+      "max_snap_mm": 0.512,
+      "mean_snap_mm": 0.24
+    },
+    {
+      "name": "opening-12",
+      "points": 132,
+      "max_snap_mm": 0.51,
+      "mean_snap_mm": 0.249
+    }
+  ],
+  "largest_snap": {
+    "name": "outline",
+    "points": 6199,
+    "max_snap_mm": 22.936,
+    "mean_snap_mm": 0.173
+  }
+}

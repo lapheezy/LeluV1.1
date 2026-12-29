@@ -1,0 +1,67 @@
+{
+  "px_per_mm_compare": 2.0,
+  "px_per_mm_body": 4.0,
+  "body_panel_px": [
+    2400,
+    3000
+  ],
+  "outline_mark": "orange, reference and model",
+  "hole_mark": "cyan, traced reference holes with opening numbers",
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d47/pics/step8d47-compare-front.png",
+    "docs/missions/h1-59/evidence/step8d47/pics/step8d47-compare-back.png",
+    "docs/missions/h1-59/evidence/step8d47/pics/step8d47-body-front.png",
+    "docs/missions/h1-59/evidence/step8d47/pics/step8d47-body-back.png",
+    "docs/missions/h1-59/evidence/step8d47/pics/step8d47-body-three-quarter.png",
+    "docs/missions/h1-59/evidence/step8d47/pics/step8d47-shoulders-front.png",
+    "docs/missions/h1-59/evidence/step8d47/pics/step8d47-shoulders-back.png"
+  ],
+  "closeup_cameras": {
+    "shoulders-front": {
+      "forward": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "right": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "px_per_mm": 8.0,
+      "center_z": 525.0,
+      "panel_px": [
+        2720,
+        820
+      ]
+    },
+    "shoulders-back": {
+      "forward": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "right": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        -0.0,
+        1.0
+      ],
+      "px_per_mm": 8.0,
+      "center_z": 525.0,
+      "panel_px": [
+        2720,
+        820
+      ]
+    }
+  }
+}

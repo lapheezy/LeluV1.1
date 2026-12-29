@@ -1,0 +1,124 @@
+{
+  "title": "PHASE 7 - LED INDICATOR BOARD SCHEMATIC",
+  "discipline": "electronics",
+  "components": [
+    {
+      "ref": "J1",
+      "value": "5V INPUT",
+      "footprint": "CONN-2",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "R1",
+      "value": "220R",
+      "footprint": "RES-0805",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "D1",
+      "value": "LED RED",
+      "footprint": "LED-0805",
+      "pins": [
+        "A",
+        "K"
+      ]
+    },
+    {
+      "ref": "C1",
+      "value": "100nF",
+      "footprint": "CAP-0603",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "R2",
+      "value": "10k",
+      "footprint": "RES-0603",
+      "pins": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "C2",
+      "value": "10uF",
+      "footprint": "CAP-0805",
+      "pins": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "+5V",
+      "pins": [
+        "J1.1",
+        "R1.1",
+        "C1.1",
+        "R2.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "pins": [
+        "J1.2",
+        "D1.K",
+        "C1.2",
+        "C2.2"
+      ]
+    },
+    {
+      "name": "LED_A",
+      "pins": [
+        "R1.2",
+        "D1.A"
+      ]
+    },
+    {
+      "name": "N_RC",
+      "pins": [
+        "R2.2",
+        "C2.1"
+      ]
+    }
+  ],
+  "pin_net_map": {
+    "J1.1": "+5V",
+    "R1.1": "+5V",
+    "C1.1": "+5V",
+    "R2.1": "+5V",
+    "J1.2": "GND",
+    "D1.K": "GND",
+    "C1.2": "GND",
+    "C2.2": "GND",
+    "R1.2": "LED_A",
+    "D1.A": "LED_A",
+    "R2.2": "N_RC",
+    "C2.1": "N_RC"
+  },
+  "counts": {
+    "components": 6,
+    "nets": 4,
+    "pins": 12
+  },
+  "checks": {
+    "component_refs_unique": true,
+    "pins_defined_unique": true,
+    "net_names_unique_nonempty": true,
+    "every_net_pin_references_defined_pin": true,
+    "no_duplicate_pin_in_net": true,
+    "every_net_has_at_least_two_pins": true,
+    "each_pin_in_exactly_one_net": true,
+    "all_component_pins_connected": true
+  },
+  "pass": true
+}

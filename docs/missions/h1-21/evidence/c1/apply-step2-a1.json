@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-05T22:25:07.672Z",
+ "principal": {
+  "previousScope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "wasInstalled": true,
+  "revoked": true,
+  "scope": [
+   "src/",
+   "tests/",
+   "plugins/",
+   "scripts/"
+  ],
+  "issuedBy": "owner:h1-21-independent-engineering"
+ },
+ "runId": "internal-mxazbvqc-ud71gx",
+ "outcome": {
+  "ok": true,
+  "runId": "internal-mxazbvqc-ud71gx",
+  "detail": "Applied 2 file(s) from run internal-mxazbvqc-ud71gx and read each one back: src/core/cognition/SelfStudy.ts, tests/selfStudyTechnicalDebt.test.ts. Backups are in /workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxazbvqc-ud71gx.",
+  "applied": [
+   "src/core/cognition/SelfStudy.ts",
+   "tests/selfStudyTechnicalDebt.test.ts"
+  ],
+  "hashes": {
+   "src/core/cognition/SelfStudy.ts": "8683e2e505575fc46302b74114add234e1387c100c8b962edbb59d8708bbeece",
+   "tests/selfStudyTechnicalDebt.test.ts": "baead9409c992b02b27edc782fa266c32cbcac7296d580f507c0653c2742b325"
+  },
+  "backupDir": "/workspace/chats/54030455d45ef9f3b92fef34/.lelu-runtime/h1-21/backups/internal-mxazbvqc-ud71gx",
+  "rolledBack": false
+ }
+}

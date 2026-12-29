@@ -35,7 +35,9 @@ export type StudyOrigin =
   /** A previous investigation produced no usable evidence. */
   | "unresolved"
   /** Something she once verified that may have drifted since. */
-  | "revalidation";
+  | "revalidation"
+  /** A field of knowledge she studies for its own use (see core/astro/curriculum). */
+  | "field-study";
 
 /** Which kind of investigation answers this question. */
 export type StudyDomain =
@@ -45,7 +47,9 @@ export type StudyDomain =
   | "memory"
   | "testing"
   | "runtime"
-  | "capability";
+  | "capability"
+  /** Astrology: concepts learned, then tested against the computed sky. */
+  | "astrology";
 
 export type StudyStatus = "open" | "investigating" | "answered" | "unresolved";
 

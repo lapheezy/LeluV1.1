@@ -1,0 +1,39 @@
+[runtime-key-bridge] publishing provider keys from unprefixed names: SUPABASE_URL → __LELU_SUPABASE_URL__, SUPABASE_PUBLISHABLE_KEY → __LELU_SUPABASE_PUBLISHABLE_KEY__
+[build] LÉLU c84990f on freebuff/2d4eb23678b614abecb0a95e (development) at 2026-12-18T17:54:07.374Z
+
+  VITE v8.1.5  ready in 1452 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.90.92.222:5173/
+[execution] id=unknown-mxtag5d7-1-exm7xg stage=requested path=unknown tool=memory.recall task=curiosity-53bf57a1-1
+[execution] id=unknown-mxtag5d7-1-exm7xg stage=authorized path=unknown tool=memory.recall task=curiosity-53bf57a1-1
+[execution] id=unknown-mxtag5d7-1-exm7xg stage=started path=unknown tool=memory.recall task=curiosity-53bf57a1-1
+[execution] id=unknown-mxtag5d7-1-exm7xg stage=failed path=unknown tool=memory.recall task=curiosity-53bf57a1-1 outcome=failed durationMs=737 reason="No stored memory matches "capability dispatch"."
+[execution] id=unknown-mxtag5y8-2-oru2ki stage=requested path=unknown tool=memory.recall task=curiosity-53bf57a1-recal
+[execution] id=unknown-mxtag5y8-2-oru2ki stage=authorized path=unknown tool=memory.recall task=curiosity-53bf57a1-recal
+[execution] id=unknown-mxtag5y8-2-oru2ki stage=started path=unknown tool=memory.recall task=curiosity-53bf57a1-recal
+[execution] id=unknown-mxtag5y8-2-oru2ki stage=succeeded path=unknown tool=memory.recall task=curiosity-53bf57a1-recal outcome=succeeded durationMs=4
+[model broker] groq: slot 1 429; trying slot 2 — Rate limit reached for model `openai/gpt-oss-120b` in organization `…` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2727, Requested 6451. Please try again in 8.835s. 
+[execution] id=task-mxtang8k-3-9vgdlv stage=requested path=task tool=studio.project.list task=287311e3-09d5-4806-9ec0- step=s1
+[execution] id=task-mxtang8k-3-9vgdlv stage=authorized path=task tool=studio.project.list task=287311e3-09d5-4806-9ec0- step=s1
+[execution] id=task-mxtang8k-3-9vgdlv stage=started path=task tool=studio.project.list task=287311e3-09d5-4806-9ec0- step=s1
+[execution] id=task-mxtang8k-3-9vgdlv stage=succeeded path=task tool=studio.project.list task=287311e3-09d5-4806-9ec0- step=s1 outcome=succeeded durationMs=803
+[execution] id=task-mxtanp0e-4-9vgdlv stage=requested path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2
+[execution] id=task-mxtanp0e-4-9vgdlv stage=authorized path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2
+[execution] id=task-mxtanp0e-4-9vgdlv stage=started path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2
+[execution] id=task-mxtanp0e-4-9vgdlv stage=failed path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2 outcome=failed durationMs=3359 reason="Search failed: The engineering runtime is disabled on this deployment: LELU_ENGINEER_TOKEN is not set. Set it on the server (and VITE_LELU_ENGINEER_TOKEN in the client build) to enable it. It is left"
+[execution] id=task-mxtao6pl-5-9vgdlv stage=requested path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2
+[execution] id=task-mxtao6pl-5-9vgdlv stage=authorized path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2
+[execution] id=task-mxtao6pl-5-9vgdlv stage=started path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2
+[execution] id=task-mxtao6pl-5-9vgdlv stage=failed path=task tool=project.search task=287311e3-09d5-4806-9ec0- step=s2 outcome=failed durationMs=2969 reason="Search failed: The engineering runtime is disabled on this deployment: LELU_ENGINEER_TOKEN is not set. Set it on the server (and VITE_LELU_ENGINEER_TOKEN in the client build) to enable it. It is left"
+[execution] id=task-mxtaokh7-6-9vgdlv stage=requested path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4
+[execution] id=task-mxtaokh7-6-9vgdlv stage=authorized path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4
+[execution] id=task-mxtaokh7-6-9vgdlv stage=started path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4
+[execution] id=task-mxtaokh7-6-9vgdlv stage=failed path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4 outcome=failed durationMs=1145 reason="sandbox.execute (run) requires the path of the file to run."
+[execution] id=task-mxtaopb9-7-9vgdlv stage=requested path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4
+[execution] id=task-mxtaopb9-7-9vgdlv stage=authorized path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4
+[execution] id=task-mxtaopb9-7-9vgdlv stage=started path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4
+[execution] id=task-mxtaopb9-7-9vgdlv stage=failed path=task tool=sandbox.execute task=287311e3-09d5-4806-9ec0- step=s4 outcome=failed durationMs=4 reason="sandbox.execute (run) requires the path of the file to run."
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=36948 messages=5 toolResults=0 prompt≈9112tok tools≈0tok system=2607tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8665, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=36948 messages=5 toolResults=0 prompt≈9112tok tools≈0tok system=2607tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8636, please reduce your "
+[model broker] REFUSED provider=groq model=openai/gpt-oss-120b status=413 bytes=36948 messages=5 toolResults=0 prompt≈9112tok tools≈0tok system=2607tok max_tokens=2048 stream=1 error="type=tokens | code=rate_limit_exceeded | Request too large for model `openai/gpt-oss-120b` in organization `org_01m7jpf72qekyscz1emw2k0e04` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8632, please reduce your "

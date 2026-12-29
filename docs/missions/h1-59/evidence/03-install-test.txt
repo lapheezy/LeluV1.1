@@ -1,0 +1,47 @@
+$ id
+uid=168021081(fba0245b95165046188a5a5333) gid=1001(freebuff) groups=1001(freebuff)
+
+$ sudo -n true
+sudo: The "no new privileges" flag is set, which prevents sudo from running as root.
+sudo: If sudo is running in a container, you may need to adjust the container configuration to disable the flag.
+
+$ apt-get update
+Reading package lists...
+E: List directory /var/lib/apt/lists/partial is missing. - Acquire (13: Permission denied)
+
+$ apt-get install -y hello
+E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)
+E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?
+
+$ apt-get -s install -y openscad
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package openscad
+
+$ pip install --user --dry-run six  (PEP 668 check)
+    virtual environment for you. Make sure you have pipx installed.
+
+    See /usr/share/doc/python3.12/README.venv for more information.
+
+note: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.
+hint: See PEP 668 for the detailed specification.
+
+$ pip install --user --break-system-packages trimesh pillow  (small install test)
+Earlier output: Successfully installed numpy-2.5.5 trimesh-5.2.5 (trimesh 5.2.5 import OK from /workspace/homes/a0245b95165046188a5a5333/.local/lib/python3.12/site-packages/trimesh/__init__.py); Successfully installed pillow-13.0.0
+
+$ python3 -c "import trimesh, numpy, PIL; print(trimesh.__version__, numpy.__version__, PIL.__version__)"
+5.2.5 2.5.5 13.0.0
+
+== cleanup after the install test ==
+$ pip uninstall -y --break-system-packages trimesh numpy pillow
+Successfully uninstalled trimesh-5.2.5, numpy-2.5.5, pillow-13.0.0
+
+$ pip list
+Package    Version
+---------- -------
+pip        24.0
+setuptools 68.1.2
+wheel      0.42.0
+
+The user site is back to the baseline. No system package was installed.

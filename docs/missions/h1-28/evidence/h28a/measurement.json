@@ -1,0 +1,91 @@
+{
+ "at": "2026-12-08T11:09:14.436Z",
+ "head": "ad378640d115836049a716af8fa20448ea362df7",
+ "measurements": [
+  {
+   "id": "A1",
+   "pass": false,
+   "detail": "lineChangeCounts(\"a\\nb\", \"a\\nb\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}; lineChangeCounts(\"a\", \"a\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}"
+  },
+  {
+   "id": "A2",
+   "pass": false,
+   "detail": "cutOff({\"text\":\"a { b\"}) = true, expected false"
+  },
+  {
+   "id": "A3",
+   "pass": false,
+   "detail": "validateStructured({\"a\":1} use {this}).valid = false, expected true"
+  }
+ ],
+ "candidates": [
+  {
+   "id": "A1",
+   "title": "A trailing newline is counted as an added line",
+   "defect": "plugins/lineDiff.ts: split() turns a trailing newline into a final empty element, so every diff of a newline-terminated file reports a phantom added line and unifiedPatch emits a phantom blank context line.",
+   "why": "Every applied change records addedLines/removedLines from this function. A phantom +1 on every file makes the record of what a change did wrong in the same way for every change, including the evidence a reviewer checks.",
+   "instruction": "A trailing newline ends the last line; it does not create an empty line. Drop only that artefact, and keep blank lines that are inside the file.",
+   "acceptance": "lineChangeCounts(\"a\\nb\", \"a\\nb\\n\") is {0,0}, a blank line inside a file is still a line, and a one-line edit produces \"@@ -1,3 +1,3 @@\" for a 3-line file.",
+   "evidence": {
+    "id": "E1",
+    "line": "plugins/lineDiff.ts:29 — probe: lineChangeCounts(\"a\\nb\", \"a\\nb\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}; lineChangeCounts(\"a\", \"a\\n\") = {\"added\":1,\"removed\":0}, expected {\"added\":0,\"removed\":0}"
+   },
+   "anchor": {
+    "id": "A1",
+    "evidenceId": "E1",
+    "path": "plugins/lineDiff.ts",
+    "line": 29,
+    "endLine": 31,
+    "text": "function split(text: string): string[] {\n  return text.length ? text.split(\"\\n\") : [];\n}",
+    "fileDigest": "b4161b789280bc1d0844459686f0aed4912096c309b82c2fdd94d3147ca8cda1",
+    "quoted": "function split(text: string): string[] {"
+   }
+  },
+  {
+   "id": "A2",
+   "title": "cutOff() calls a complete reply truncated when a string holds a brace",
+   "defect": "src/core/selfdev/IndependentEngineeringCycle.ts: cutOff() counts every '{' and '}' in the raw reply, including braces inside JSON strings, so a complete object whose text contains a brace is reported as cut off.",
+   "why": "A cut-off verdict re-plans with a smaller step budget and a different prompt. A false one makes the model redo a plan that was complete, and the evidence trail then says the reply was truncated when it was not.",
+   "instruction": "Count braces only outside JSON string literals, honouring backslash escapes, so a brace inside a string neither opens nor closes the object.",
+   "acceptance": "cutOff('{\"text\":\"a { b\"}') is false and cutOff('{\"a\":') is true.",
+   "evidence": {
+    "id": "E2",
+    "line": "src/core/selfdev/IndependentEngineeringCycle.ts:243 — probe: cutOff({\"text\":\"a { b\"}) = true, expected false"
+   },
+   "anchor": {
+    "id": "A2",
+    "evidenceId": "E2",
+    "path": "src/core/selfdev/IndependentEngineeringCycle.ts",
+    "line": 243,
+    "endLine": 247,
+    "text": "export function cutOff(text: string): boolean {\n  const open = (text.match(/\\{/g) ?? []).length;\n  const close = (text.match(/\\}/g) ?? []).length;\n  return open > close;\n}",
+    "fileDigest": "82257f6ff07c06a3386535440e55326fc25100ca56ff9cf8a08d56890c3f03b9",
+    "quoted": "export function cutOff(text: string): boolean {"
+   }
+  },
+  {
+   "id": "A3",
+   "title": "validateStructured() rejects JSON followed by prose containing a brace",
+   "defect": "src/core/engineering/ReasoningRouter.ts: validateStructured() slices from the first '{' to the LAST '}' in the reply, so a valid object followed by prose that contains a brace is cut into invalid JSON.",
+   "why": "The router records that verdict as 'structured output invalid' and moves to another rung. A reply that was usable is thrown away, and the ledger blames the model for it.",
+   "instruction": "Find the end of the first balanced JSON object instead of the last '}' in the reply, so trailing prose cannot cut it.",
+   "acceptance": "validateStructured('{\"a\":1} use {this}') is valid, and an object that really never closes is still invalid.",
+   "evidence": {
+    "id": "E3",
+    "line": "src/core/engineering/ReasoningRouter.ts:209 — probe: validateStructured({\"a\":1} use {this}).valid = false, expected true"
+   },
+   "anchor": {
+    "id": "A3",
+    "evidenceId": "E3",
+    "path": "src/core/engineering/ReasoningRouter.ts",
+    "line": 209,
+    "endLine": 224,
+    "text": "export function validateStructured(text: string): { valid: boolean; error?: string } {\n  const body = text.replace(/```(?:json)?/gi, \"\").trim();\n  const start = body.indexOf(\"{\");\n  const end = body.lastIndexOf(\"}\");\n  if (start < 0 || end <= start) return { valid: false, error: \"no JSON object found\" };\n  let parsed: unknown;\n  try {\n    parsed = JSON.parse(body.slice(start, end + 1));\n  } catch (error) {\n    return { valid: false, error: `JSON did not parse: ${error instanceof Error ? error.message : String(error)}` };\n  }\n  if (parsed === null || typeof parsed !== \"object\" || Array.isArray(parsed)) {\n    return { valid: false, error: \"top-level JSON is not an object\" };\n  }\n  return { valid: true };\n}",
+    "fileDigest": "7183ac37bec3bc65f8901324688a87e7ad7e7011da958d5b8c271f4c3d3d7e18",
+    "quoted": "export function validateStructured(text: string): { valid: boolean; error?: string } {"
+   }
+  }
+ ],
+ "rejected": [],
+ "note": "A probe that passed is not a candidate; nothing here was chosen by a model."
+}

@@ -26,7 +26,7 @@ import {
   type EarthState,
   type SpatialEntity,
 } from "../../../core/earth/EarthTypes";
-import GenesisEarthMap from "./GenesisEarthMap";
+import { setBodyMode } from "./body/bodyState";
 
 /* ------------------------------------------------------------------
  * Floating compact controls — always above the map, never blocking it
@@ -46,7 +46,6 @@ function EagleEyeControls({
   onSearch: () => void;
 }) {
   const [layersOpen, setLayersOpen] = useState(false);
-  const [mode, setMode] = useState<"satellite" | "street">("satellite");
 
   const layerOrder = [
     "aircraft", "vessels", "satellites", "earthquakes",
@@ -127,15 +126,6 @@ function EagleEyeControls({
             }}
           >🔍</button>
         </form>
-
-        {/* Map mode toggle */}
-        <button
-          type="button"
-          onClick={() => setMode((m) => m === "satellite" ? "street" : "satellite")}
-          style={pillBtn(mode === "satellite")}
-        >
-          {mode === "satellite" ? "🛰 SATELLITE" : "🗺 MAP"}
-        </button>
 
         {/* Zoom controls */}
         <div style={{
@@ -514,26 +504,6 @@ function PlaceBadge({ state }: { state: EarthState }) {
 }
 
 /* ------------------------------------------------------------------
- * Attribution badge — bottom-right corner, minimal
- * ------------------------------------------------------------------ */
-
-function AttributionBadge() {
-  return (
-    <div style={{
-      position: "absolute",
-      bottom: 4,
-      right: 8,
-      fontSize: 8,
-      color: "rgba(255,255,255,0.55)",
-      pointerEvents: "none",
-      zIndex: 10,
-    }}>
-      Imagery © Esri · © OpenStreetMap
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------
  * Main component — the Eagle Eye Earth surface
  * ------------------------------------------------------------------ */
 
@@ -548,6 +518,12 @@ export default function GenesisEarthCore({ onClose: _onClose }: { onClose: () =>
     earth.activate();
     return () => earth.deactivate();
   }, [earth]);
+
+  // Eagle Eye is the ONE 3D Earth in the planet view: opening it turns the
+  // body into the Earth and draws every layer on it. No map, no new surface.
+  useEffect(() => {
+    setBodyMode("earth", "panel");
+  }, []);
 
   const onSearch = useCallback(() => {
     if (!search.trim()) return;
@@ -567,18 +543,12 @@ export default function GenesisEarthCore({ onClose: _onClose }: { onClose: () =>
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#020617",
+        background: "transparent",
+        // The 3D Earth underneath keeps every drag and pinch; only the
+        // controls below take pointer events.
+        pointerEvents: "none",
       }}
     >
-      {/* THE MAP — fills the entire viewport, no borders, no container */}
-      <div style={{
-        position: "absolute",
-        inset: 0,
-        width: "100%",
-        height: "100%",
-      }}>
-        <GenesisEarthMap earth={earth} state={state} />
-      </div>
 
       {/* Floating controls — above the map, never blocking gestures */}
       <EagleEyeControls
@@ -591,9 +561,6 @@ export default function GenesisEarthCore({ onClose: _onClose }: { onClose: () =>
 
       {/* Place / location badge — bottom-left */}
       <PlaceBadge state={state} />
-
-      {/* Attribution — bottom-right corner */}
-      <AttributionBadge />
 
       {/* Entity info panel — ONE panel for selected entity */}
       {selected ? (

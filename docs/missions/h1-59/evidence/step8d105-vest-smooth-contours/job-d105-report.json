@@ -1,0 +1,84 @@
+{
+ "job": "D105 D104 front panel with smooth contours",
+ "clock_start": "2026-12-20T12:47:16Z",
+ "smoothing": {
+  "mask_upscale": 4,
+  "curve": "periodic cubic B-spline (per=1), about 40 control points per closed outline",
+  "outer_control_points": 40,
+  "hole_control_points": [
+   40,
+   37,
+   32,
+   42,
+   40,
+   32,
+   37,
+   43,
+   30,
+   36,
+   44,
+   44,
+   32
+  ],
+  "samples_per_outline": 600,
+  "boundary_sample_spacing_mm": 0.5,
+  "heavy_smoothing_s": "adaptive per contour, control points <= 44"
+ },
+ "geometry": {
+  "type": "one fused gel front panel, rounded lips",
+  "width_mm": 405.0,
+  "thickness_mm": 12.0,
+  "lip_radius_mm": 6.0,
+  "bend_radius_mm": 100.0,
+  "holes": 15,
+  "sternum_pad_mm": [
+   70,
+   110
+  ],
+  "pad_centre_mm": [
+   0.0,
+   242.1
+  ],
+  "voids_beside_pad_mm": [
+   48,
+   132
+  ],
+  "bodies": 1,
+  "dropped_debris_faces": 120
+ },
+ "mesh": {
+  "watertight": true,
+  "is_volume": true,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "zero_area_triangles": 0,
+  "faces": 81300,
+  "volume_mm3": 1034071.1,
+  "bounds_min": [
+   -202.09,
+   0.0,
+   0.0
+  ],
+  "bounds_max": [
+   202.91,
+   509.8,
+   103.27
+  ]
+ },
+ "saved_component_count": 1,
+ "all_components_watertight": true,
+ "overall_bbox_mm": [
+  405.0,
+  509.8,
+  103.27
+ ],
+ "stl": "docs/missions/h1-59/evidence/step8d105-vest-smooth-contours/vest-panel-d105.stl",
+ "stl_sha256": "7667da57cc3849ca0cc3083cbe4ba18c286234c6f933524e91109df59088900a",
+ "stl_bytes": 4065084,
+ "pictures": {
+  "front": "docs/missions/h1-59/evidence/step8d105-vest-smooth-contours/D105-vest-front.png",
+  "front_vs_reference": "docs/missions/h1-59/evidence/step8d105-vest-smooth-contours/D105-vest-front-vs-reference.png",
+  "zoom_neck_lip": "docs/missions/h1-59/evidence/step8d105-vest-smooth-contours/D105-zoom-neck-lip.png"
+ },
+ "seconds": 12.62
+}

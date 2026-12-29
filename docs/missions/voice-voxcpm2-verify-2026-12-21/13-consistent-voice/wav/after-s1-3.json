@@ -1,0 +1,13 @@
+{
+ "phase": "after",
+ "label": "s1",
+ "text": "Hello. I am Lélu, and this is my own voice.",
+ "rep": 3,
+ "file": "after-s1-3.wav",
+ "bytes": 307244,
+ "wallMs": 45791,
+ "synthesisMs": 45736,
+ "audioSeconds": 3.2,
+ "rtf": 14.29,
+ "cached": "0"
+}

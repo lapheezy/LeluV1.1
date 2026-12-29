@@ -1,0 +1,1017 @@
+{
+  "kind": "p5-vest-pieces",
+  "count": 13,
+  "pieces": [
+    {
+      "id": "vest-front-left",
+      "name": "vest-front-left",
+      "label": "VEST FRONT LEFT",
+      "fabric": "gel",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 93488,
+      "netWidthMm": 215.18,
+      "netHeightMm": 560.13,
+      "cutWidthMm": 235.18,
+      "cutHeightMm": 580.94,
+      "grainline": {
+        "a": {
+          "x": -107.59,
+          "y": 111.84
+        },
+        "b": {
+          "x": -107.59,
+          "y": 470.33
+        }
+      },
+      "notches": [
+        {
+          "edge": "centre-front",
+          "t": 0.5,
+          "label": "centre front"
+        },
+        {
+          "edge": "hem",
+          "t": 0.5,
+          "label": "hem"
+        },
+        {
+          "edge": "armhole",
+          "t": 0.5,
+          "label": "armhole"
+        },
+        {
+          "edge": "side",
+          "t": 0.5,
+          "label": "side waist"
+        }
+      ],
+      "drillHoles": [
+        {
+          "x": -129.1,
+          "y": 274.6
+        },
+        {
+          "x": -71.7,
+          "y": 538.2
+        },
+        {
+          "x": -43,
+          "y": 76.9
+        },
+        {
+          "x": -172.1,
+          "y": 142.8
+        },
+        {
+          "x": -172.1,
+          "y": 406.4
+        }
+      ],
+      "openingCuts": [
+        {
+          "id": "opening-01-left",
+          "openingId": "opening-01",
+          "areaMm2": 661.2,
+          "points": 35,
+          "source": "P4 mask enclosed opening opening-01 (1540 px)"
+        },
+        {
+          "id": "opening-02-left",
+          "openingId": "opening-02",
+          "areaMm2": 570.1,
+          "points": 32,
+          "source": "P4 mask enclosed opening opening-02 (1326 px)"
+        },
+        {
+          "id": "opening-04-left",
+          "openingId": "opening-04",
+          "areaMm2": 282.3,
+          "points": 20,
+          "source": "P4 mask enclosed opening opening-04 (670 px)"
+        },
+        {
+          "id": "opening-05-left",
+          "openingId": "opening-05",
+          "areaMm2": 10976,
+          "points": 160,
+          "source": "P4 mask enclosed opening opening-05 (24475 px)"
+        },
+        {
+          "id": "opening-06-left",
+          "openingId": "opening-06",
+          "areaMm2": 1385.9,
+          "points": 42,
+          "source": "P4 mask enclosed opening opening-06 (2459 px)"
+        },
+        {
+          "id": "opening-14-left",
+          "openingId": "opening-14",
+          "areaMm2": 1778,
+          "points": 29,
+          "source": "P4 mask enclosed opening opening-14 (7032 px)"
+        },
+        {
+          "id": "opening-15-left",
+          "openingId": "opening-15",
+          "areaMm2": 2875.8,
+          "points": 57,
+          "source": "P4 mask enclosed opening opening-15 (6530 px)"
+        },
+        {
+          "id": "opening-18-left",
+          "openingId": "opening-18",
+          "areaMm2": 83.1,
+          "points": 11,
+          "source": "P4 mask enclosed opening opening-18 (251 px)"
+        }
+      ],
+      "notes": [
+        "Traced front silhouette (left) from docs/missions/h1-58/reference/lelu-vest-mask-clean.png, split at centre front 331 px from the anchor chest row.",
+        "8 traced mask opening(s) cut from this piece; openings crossing centre front are split at the seam.",
+        "Chest anchor 405 mm; vest length 571.15 mm; seam allowance 10 mm (chosen wall thickness 6 mm + 4 mm)."
+      ]
+    },
+    {
+      "id": "vest-front-right",
+      "name": "vest-front-right",
+      "label": "VEST FRONT RIGHT",
+      "fabric": "gel",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 74798,
+      "netWidthMm": 189.82,
+      "netHeightMm": 561.09,
+      "cutWidthMm": 209.82,
+      "cutHeightMm": 582.04,
+      "grainline": {
+        "a": {
+          "x": 94.91,
+          "y": 101
+        },
+        "b": {
+          "x": 94.91,
+          "y": 460.09
+        }
+      },
+      "notches": [
+        {
+          "edge": "centre-front",
+          "t": 0.5,
+          "label": "centre front"
+        },
+        {
+          "edge": "hem",
+          "t": 0.5,
+          "label": "hem"
+        },
+        {
+          "edge": "armhole",
+          "t": 0.5,
+          "label": "armhole"
+        },
+        {
+          "edge": "side",
+          "t": 0.5,
+          "label": "side waist"
+        }
+      ],
+      "drillHoles": [
+        {
+          "x": 38,
+          "y": 198
+        },
+        {
+          "x": 38,
+          "y": 528.1
+        },
+        {
+          "x": 126.5,
+          "y": 66
+        },
+        {
+          "x": 38,
+          "y": 99
+        }
+      ],
+      "openingCuts": [
+        {
+          "id": "opening-03-right",
+          "openingId": "opening-03",
+          "areaMm2": 793,
+          "points": 43,
+          "source": "P4 mask enclosed opening opening-03 (1841 px)"
+        },
+        {
+          "id": "opening-07-right",
+          "openingId": "opening-07",
+          "areaMm2": 1088.1,
+          "points": 45,
+          "source": "P4 mask enclosed opening opening-07 (2510 px)"
+        },
+        {
+          "id": "opening-08-right",
+          "openingId": "opening-08",
+          "areaMm2": 2349.8,
+          "points": 53,
+          "source": "P4 mask enclosed opening opening-08 (5319 px)"
+        },
+        {
+          "id": "opening-09-right",
+          "openingId": "opening-09",
+          "areaMm2": 789.2,
+          "points": 51,
+          "source": "P4 mask enclosed opening opening-09 (1833 px)"
+        },
+        {
+          "id": "opening-10-right",
+          "openingId": "opening-10",
+          "areaMm2": 5057.1,
+          "points": 70,
+          "source": "P4 mask enclosed opening opening-10 (11457 px)"
+        },
+        {
+          "id": "opening-11-right",
+          "openingId": "opening-11",
+          "areaMm2": 97.3,
+          "points": 14,
+          "source": "P4 mask enclosed opening opening-11 (276 px)"
+        },
+        {
+          "id": "opening-12-right",
+          "openingId": "opening-12",
+          "areaMm2": 1061.5,
+          "points": 52,
+          "source": "P4 mask enclosed opening opening-12 (2539 px)"
+        },
+        {
+          "id": "opening-13-right",
+          "openingId": "opening-13",
+          "areaMm2": 4645.8,
+          "points": 83,
+          "source": "P4 mask enclosed opening opening-13 (10522 px)"
+        },
+        {
+          "id": "opening-14-right",
+          "openingId": "opening-14",
+          "areaMm2": 1596.9,
+          "points": 28,
+          "source": "P4 mask enclosed opening opening-14 (7032 px)"
+        },
+        {
+          "id": "opening-16-right",
+          "openingId": "opening-16",
+          "areaMm2": 811.2,
+          "points": 36,
+          "source": "P4 mask enclosed opening opening-16 (1888 px)"
+        },
+        {
+          "id": "opening-17-right",
+          "openingId": "opening-17",
+          "areaMm2": 2398.9,
+          "points": 49,
+          "source": "P4 mask enclosed opening opening-17 (5464 px)"
+        }
+      ],
+      "notes": [
+        "Traced front silhouette (right) from docs/missions/h1-58/reference/lelu-vest-mask-clean.png, split at centre front 331 px from the anchor chest row.",
+        "11 traced mask opening(s) cut from this piece; openings crossing centre front are split at the seam.",
+        "Chest anchor 405 mm; vest length 571.15 mm; seam allowance 10 mm (chosen wall thickness 6 mm + 4 mm)."
+      ]
+    },
+    {
+      "id": "vest-back",
+      "name": "vest-back",
+      "label": "VEST BACK",
+      "fabric": "gel",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 184628,
+      "netWidthMm": 405,
+      "netHeightMm": 491.15,
+      "cutWidthMm": 425,
+      "cutHeightMm": 511.15,
+      "grainline": {
+        "a": {
+          "x": 222.75,
+          "y": 88.41
+        },
+        "b": {
+          "x": 222.75,
+          "y": 392.92
+        }
+      },
+      "notches": [
+        {
+          "edge": "hem",
+          "t": 0.5,
+          "label": "centre back hem"
+        },
+        {
+          "edge": "neckline",
+          "t": 0.5,
+          "label": "neck centre"
+        },
+        {
+          "edge": "side",
+          "t": 0.5,
+          "label": "side waist"
+        }
+      ],
+      "drillHoles": [
+        {
+          "x": 170.1,
+          "y": 422.39
+        }
+      ],
+      "openingCuts": [
+        {
+          "id": "back-opening-01",
+          "areaMm2": 766.5,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-02",
+          "areaMm2": 766.7,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-03",
+          "areaMm2": 766.5,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-04",
+          "areaMm2": 766.7,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-05",
+          "areaMm2": 766.5,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-06",
+          "areaMm2": 766.7,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        }
+      ],
+      "notes": [
+        "Chest width 405 mm (net, side to side); hem width 360 mm from chosen back arc 360 mm.",
+        "Back panel height 491.15 mm = vest length 571.15 mm minus shoulder strap 80 mm; straps bridge to the shoulder line.",
+        "6 back openings, 17.9 × 57.1 mm: count and size are explicit chosen P5 defaults because P4 marks the back unknown.",
+        "Core dock drill hole at (170.1, 422.39) mm; Ø 72 mm."
+      ]
+    },
+    {
+      "id": "vest-front-left-lining",
+      "name": "vest-front-left-lining",
+      "label": "VEST FRONT LEFT LINING",
+      "fabric": "lining",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 93488,
+      "netWidthMm": 215.18,
+      "netHeightMm": 560.13,
+      "cutWidthMm": 235.18,
+      "cutHeightMm": 580.94,
+      "grainline": {
+        "a": {
+          "x": -107.59,
+          "y": 111.84
+        },
+        "b": {
+          "x": -107.59,
+          "y": 470.33
+        }
+      },
+      "notches": [
+        {
+          "edge": "centre-front",
+          "t": 0.5,
+          "label": "centre front"
+        },
+        {
+          "edge": "hem",
+          "t": 0.5,
+          "label": "hem"
+        },
+        {
+          "edge": "armhole",
+          "t": 0.5,
+          "label": "armhole"
+        },
+        {
+          "edge": "side",
+          "t": 0.5,
+          "label": "side waist"
+        }
+      ],
+      "drillHoles": [
+        {
+          "x": -129.1,
+          "y": 274.6
+        },
+        {
+          "x": -71.7,
+          "y": 538.2
+        },
+        {
+          "x": -43,
+          "y": 76.9
+        },
+        {
+          "x": -172.1,
+          "y": 142.8
+        },
+        {
+          "x": -172.1,
+          "y": 406.4
+        }
+      ],
+      "openingCuts": [
+        {
+          "id": "opening-01-left",
+          "openingId": "opening-01",
+          "areaMm2": 661.2,
+          "points": 35,
+          "source": "P4 mask enclosed opening opening-01 (1540 px)"
+        },
+        {
+          "id": "opening-02-left",
+          "openingId": "opening-02",
+          "areaMm2": 570.1,
+          "points": 32,
+          "source": "P4 mask enclosed opening opening-02 (1326 px)"
+        },
+        {
+          "id": "opening-04-left",
+          "openingId": "opening-04",
+          "areaMm2": 282.3,
+          "points": 20,
+          "source": "P4 mask enclosed opening opening-04 (670 px)"
+        },
+        {
+          "id": "opening-05-left",
+          "openingId": "opening-05",
+          "areaMm2": 10976,
+          "points": 160,
+          "source": "P4 mask enclosed opening opening-05 (24475 px)"
+        },
+        {
+          "id": "opening-06-left",
+          "openingId": "opening-06",
+          "areaMm2": 1385.9,
+          "points": 42,
+          "source": "P4 mask enclosed opening opening-06 (2459 px)"
+        },
+        {
+          "id": "opening-14-left",
+          "openingId": "opening-14",
+          "areaMm2": 1778,
+          "points": 29,
+          "source": "P4 mask enclosed opening opening-14 (7032 px)"
+        },
+        {
+          "id": "opening-15-left",
+          "openingId": "opening-15",
+          "areaMm2": 2875.8,
+          "points": 57,
+          "source": "P4 mask enclosed opening opening-15 (6530 px)"
+        },
+        {
+          "id": "opening-18-left",
+          "openingId": "opening-18",
+          "areaMm2": 83.1,
+          "points": 11,
+          "source": "P4 mask enclosed opening opening-18 (251 px)"
+        }
+      ],
+      "notes": [
+        "Lining cut for VEST FRONT LEFT; cut the same openings and transfer all notches.",
+        "Traced front silhouette (left) from docs/missions/h1-58/reference/lelu-vest-mask-clean.png, split at centre front 331 px from the anchor chest row."
+      ]
+    },
+    {
+      "id": "vest-front-right-lining",
+      "name": "vest-front-right-lining",
+      "label": "VEST FRONT RIGHT LINING",
+      "fabric": "lining",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 74798,
+      "netWidthMm": 189.82,
+      "netHeightMm": 561.09,
+      "cutWidthMm": 209.82,
+      "cutHeightMm": 582.04,
+      "grainline": {
+        "a": {
+          "x": 94.91,
+          "y": 101
+        },
+        "b": {
+          "x": 94.91,
+          "y": 460.09
+        }
+      },
+      "notches": [
+        {
+          "edge": "centre-front",
+          "t": 0.5,
+          "label": "centre front"
+        },
+        {
+          "edge": "hem",
+          "t": 0.5,
+          "label": "hem"
+        },
+        {
+          "edge": "armhole",
+          "t": 0.5,
+          "label": "armhole"
+        },
+        {
+          "edge": "side",
+          "t": 0.5,
+          "label": "side waist"
+        }
+      ],
+      "drillHoles": [
+        {
+          "x": 38,
+          "y": 198
+        },
+        {
+          "x": 38,
+          "y": 528.1
+        },
+        {
+          "x": 126.5,
+          "y": 66
+        },
+        {
+          "x": 38,
+          "y": 99
+        }
+      ],
+      "openingCuts": [
+        {
+          "id": "opening-03-right",
+          "openingId": "opening-03",
+          "areaMm2": 793,
+          "points": 43,
+          "source": "P4 mask enclosed opening opening-03 (1841 px)"
+        },
+        {
+          "id": "opening-07-right",
+          "openingId": "opening-07",
+          "areaMm2": 1088.1,
+          "points": 45,
+          "source": "P4 mask enclosed opening opening-07 (2510 px)"
+        },
+        {
+          "id": "opening-08-right",
+          "openingId": "opening-08",
+          "areaMm2": 2349.8,
+          "points": 53,
+          "source": "P4 mask enclosed opening opening-08 (5319 px)"
+        },
+        {
+          "id": "opening-09-right",
+          "openingId": "opening-09",
+          "areaMm2": 789.2,
+          "points": 51,
+          "source": "P4 mask enclosed opening opening-09 (1833 px)"
+        },
+        {
+          "id": "opening-10-right",
+          "openingId": "opening-10",
+          "areaMm2": 5057.1,
+          "points": 70,
+          "source": "P4 mask enclosed opening opening-10 (11457 px)"
+        },
+        {
+          "id": "opening-11-right",
+          "openingId": "opening-11",
+          "areaMm2": 97.3,
+          "points": 14,
+          "source": "P4 mask enclosed opening opening-11 (276 px)"
+        },
+        {
+          "id": "opening-12-right",
+          "openingId": "opening-12",
+          "areaMm2": 1061.5,
+          "points": 52,
+          "source": "P4 mask enclosed opening opening-12 (2539 px)"
+        },
+        {
+          "id": "opening-13-right",
+          "openingId": "opening-13",
+          "areaMm2": 4645.8,
+          "points": 83,
+          "source": "P4 mask enclosed opening opening-13 (10522 px)"
+        },
+        {
+          "id": "opening-14-right",
+          "openingId": "opening-14",
+          "areaMm2": 1596.9,
+          "points": 28,
+          "source": "P4 mask enclosed opening opening-14 (7032 px)"
+        },
+        {
+          "id": "opening-16-right",
+          "openingId": "opening-16",
+          "areaMm2": 811.2,
+          "points": 36,
+          "source": "P4 mask enclosed opening opening-16 (1888 px)"
+        },
+        {
+          "id": "opening-17-right",
+          "openingId": "opening-17",
+          "areaMm2": 2398.9,
+          "points": 49,
+          "source": "P4 mask enclosed opening opening-17 (5464 px)"
+        }
+      ],
+      "notes": [
+        "Lining cut for VEST FRONT RIGHT; cut the same openings and transfer all notches.",
+        "Traced front silhouette (right) from docs/missions/h1-58/reference/lelu-vest-mask-clean.png, split at centre front 331 px from the anchor chest row."
+      ]
+    },
+    {
+      "id": "vest-back-lining",
+      "name": "vest-back-lining",
+      "label": "VEST BACK LINING",
+      "fabric": "lining",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 184628,
+      "netWidthMm": 405,
+      "netHeightMm": 491.15,
+      "cutWidthMm": 425,
+      "cutHeightMm": 511.15,
+      "grainline": {
+        "a": {
+          "x": 222.75,
+          "y": 88.41
+        },
+        "b": {
+          "x": 222.75,
+          "y": 392.92
+        }
+      },
+      "notches": [
+        {
+          "edge": "hem",
+          "t": 0.5,
+          "label": "centre back hem"
+        },
+        {
+          "edge": "neckline",
+          "t": 0.5,
+          "label": "neck centre"
+        },
+        {
+          "edge": "side",
+          "t": 0.5,
+          "label": "side waist"
+        }
+      ],
+      "drillHoles": [
+        {
+          "x": 170.1,
+          "y": 422.39
+        }
+      ],
+      "openingCuts": [
+        {
+          "id": "back-opening-01",
+          "areaMm2": 766.5,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-02",
+          "areaMm2": 766.7,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-03",
+          "areaMm2": 766.5,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-04",
+          "areaMm2": 766.7,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-05",
+          "areaMm2": 766.5,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        },
+        {
+          "id": "back-opening-06",
+          "areaMm2": 766.7,
+          "points": 12,
+          "source": "Chosen P5 back-panel slot layout (back opening count is unknown in P4; explicit chosen default)."
+        }
+      ],
+      "notes": [
+        "Lining cut for VEST BACK; cut the same openings and transfer all notches.",
+        "Chest width 405 mm (net, side to side); hem width 360 mm from chosen back arc 360 mm."
+      ]
+    },
+    {
+      "id": "vest-shoulder-strap",
+      "name": "vest-shoulder-strap",
+      "label": "SHOULDER STRAP",
+      "fabric": "trim",
+      "cut": 2,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 1360,
+      "netWidthMm": 17,
+      "netHeightMm": 80,
+      "cutWidthMm": 37,
+      "cutHeightMm": 100,
+      "grainline": {
+        "a": {
+          "x": 8.5,
+          "y": 9.6
+        },
+        "b": {
+          "x": 8.5,
+          "y": 70.4
+        }
+      },
+      "notches": [
+        {
+          "edge": "bottom",
+          "t": 0.5,
+          "label": "front shoulder"
+        },
+        {
+          "edge": "top",
+          "t": 0.5,
+          "label": "back shoulder"
+        }
+      ],
+      "drillHoles": [],
+      "openingCuts": [],
+      "notes": [
+        "Shoulder straps ×2; width 17 mm, length 80 mm.",
+        "Shoulder strap width = vest-spec strand width 17 mm; length 80 mm = 14% of vest length (construction choice); count 2 from top-band trace clusters."
+      ]
+    },
+    {
+      "id": "vest-neckline-trim",
+      "name": "vest-neckline-trim",
+      "label": "NECKLINE TRIM",
+      "fabric": "trim",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 8595,
+      "netWidthMm": 330.59,
+      "netHeightMm": 26,
+      "cutWidthMm": 350.59,
+      "cutHeightMm": 46,
+      "grainline": {
+        "a": {
+          "x": 39.67,
+          "y": 13
+        },
+        "b": {
+          "x": 290.92,
+          "y": 13
+        }
+      },
+      "notches": [
+        {
+          "edge": "attach",
+          "t": 0.5,
+          "label": "neck centre"
+        }
+      ],
+      "drillHoles": [],
+      "openingCuts": [],
+      "notes": [
+        "Neckline trim matches the back neckline edge length (330.59 mm); width 26 mm.",
+        "Neckline width 137.7 mm = 34% of chest width; depth 57.1 mm = 10% of vest length; trim width 26 mm. Construction choices from P4 parameters."
+      ]
+    },
+    {
+      "id": "vest-armhole-trim-left",
+      "name": "vest-armhole-trim-left",
+      "label": "ARMHOLE TRIM LEFT",
+      "fabric": "trim",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 2469,
+      "netWidthMm": 102.87,
+      "netHeightMm": 24,
+      "cutWidthMm": 122.87,
+      "cutHeightMm": 44,
+      "grainline": {
+        "a": {
+          "x": 12.34,
+          "y": 12
+        },
+        "b": {
+          "x": 90.53,
+          "y": 12
+        }
+      },
+      "notches": [
+        {
+          "edge": "attach",
+          "t": 0.5,
+          "label": "armhole pitch"
+        }
+      ],
+      "drillHoles": [],
+      "openingCuts": [],
+      "notes": [
+        "Left armhole trim matches front-left armhole (102.87 mm); width 24 mm."
+      ]
+    },
+    {
+      "id": "vest-armhole-trim-right",
+      "name": "vest-armhole-trim-right",
+      "label": "ARMHOLE TRIM RIGHT",
+      "fabric": "trim",
+      "cut": 1,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 2734,
+      "netWidthMm": 113.9,
+      "netHeightMm": 24,
+      "cutWidthMm": 133.9,
+      "cutHeightMm": 44,
+      "grainline": {
+        "a": {
+          "x": 13.67,
+          "y": 12
+        },
+        "b": {
+          "x": 100.23,
+          "y": 12
+        }
+      },
+      "notches": [
+        {
+          "edge": "attach",
+          "t": 0.5,
+          "label": "armhole pitch"
+        }
+      ],
+      "drillHoles": [],
+      "openingCuts": [],
+      "notes": [
+        "Right armhole trim matches front-right armhole (113.9 mm); width 24 mm."
+      ]
+    },
+    {
+      "id": "vest-side-closure",
+      "name": "vest-side-closure",
+      "label": "SIDE CLOSURE",
+      "fabric": "trim",
+      "cut": 4,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 4191,
+      "netWidthMm": 38.1,
+      "netHeightMm": 110,
+      "cutWidthMm": 58.1,
+      "cutHeightMm": 130,
+      "grainline": {
+        "a": {
+          "x": 19.05,
+          "y": 13.2
+        },
+        "b": {
+          "x": 19.05,
+          "y": 96.8
+        }
+      },
+      "notches": [
+        {
+          "edge": "bottom",
+          "t": 0.5,
+          "label": "front buckle"
+        },
+        {
+          "edge": "top",
+          "t": 0.5,
+          "label": "back buckle"
+        }
+      ],
+      "drillHoles": [
+        {
+          "x": 19.05,
+          "y": 22
+        },
+        {
+          "x": 19.05,
+          "y": 88
+        }
+      ],
+      "openingCuts": [],
+      "notes": [
+        "Side closures ×4; 38.1 × 110 mm (length from chosen vest depth 160 mm).",
+        "Count 4 from vest-spec closureCount; strap width 38.1 mm = 9.4% of chest width; length 110 mm derived from chosen vest depth 160 mm."
+      ]
+    },
+    {
+      "id": "vest-hem-drip",
+      "name": "vest-hem-drip",
+      "label": "HEM DRIP",
+      "fabric": "gel",
+      "cut": 3,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 1306,
+      "netWidthMm": 23,
+      "netHeightMm": 56.8,
+      "cutWidthMm": 43,
+      "cutHeightMm": 76.8,
+      "grainline": {
+        "a": {
+          "x": 11.5,
+          "y": 6.82
+        },
+        "b": {
+          "x": 11.5,
+          "y": 49.98
+        }
+      },
+      "notches": [
+        {
+          "edge": "top",
+          "t": 0.5,
+          "label": "hem attach"
+        }
+      ],
+      "drillHoles": [],
+      "openingCuts": [],
+      "notes": [
+        "Hem drips ×3; 23 × 56.8 mm from the traced mask bottom profile.",
+        "Traced from the mask bottom profile: 3 column run(s) in the bottom 10% band (threshold y=742 px), average width 35.33 px = 23 mm, depth 82 px = 56.8 mm."
+      ]
+    },
+    {
+      "id": "vest-hardware-placement",
+      "name": "vest-hardware-placement",
+      "label": "HARDWARE PLACEMENT TEMPLATE",
+      "fabric": "trim",
+      "cut": 0,
+      "onFold": false,
+      "seamAllowanceMm": 10,
+      "areaMm2": 8464,
+      "netWidthMm": 92,
+      "netHeightMm": 92,
+      "cutWidthMm": 112,
+      "cutHeightMm": 112,
+      "grainline": {
+        "a": {
+          "x": 46,
+          "y": 13.8
+        },
+        "b": {
+          "x": 46,
+          "y": 78.2
+        }
+      },
+      "notches": [],
+      "drillHoles": [
+        {
+          "x": 46,
+          "y": 46
+        }
+      ],
+      "openingCuts": [],
+      "notes": [
+        "Placement template only (cut 0): align to back core dock and front node drill holes; do not cut from cloth.",
+        "Core dock Ø 72 mm; nodes Ø 34 mm."
+      ]
+    }
+  ]
+}

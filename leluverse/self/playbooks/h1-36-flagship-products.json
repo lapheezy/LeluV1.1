@@ -1,0 +1,39 @@
+{
+  "id": "h1-36-flagship-products",
+  "title": "Take a reference, set the numbers with a model, draw them, render them, and argue with them until they pass",
+  "why": "H1.35 could move one number in a workshop design from a sentence. H1.36 adds two flagship products with their own specifications (src/core/projects/flagship/Spec.ts): every quantity is computed from parameters with a formula and a basis, every check can fail, and a version is content-addressed by its numbers. A design pass asks the configured provider for the parameter values as data (scripts/h1-36/design.ts), so a model's accepted intent drives the specification — measured with Groq and OpenRouter, not assumed. The studio (src/app/scene/genesis/FlagshipStudio.tsx) shows the drawings, the checks, every version and the chat; a turn records the intent, writes a new version, draws the changed views and keeps the earlier version whole. Rasters come from a hosted image model through renderer support, driven by LÉLU's own camera brief; the brief is stored verbatim and every file is hashed. The renderer is good at material and light and bad at component counts and separate-view consistency, and the record says so.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "design-pass",
+      "title": "Ask the configured provider for her design, and keep every attempt",
+      "kind": "tsx",
+      "script": "scripts/h1-36/design.ts",
+      "why": "Sends each reference's traits, the eleven investigation questions and the allowed parameter ranges, and requires one JSON object: design language, traits kept, expansion, unknowns, parameter values, risks, render direction and board lines. Writes docs/missions/h1-36/evidence/<project>/intent-attempts.json (provider, model, latency, characters, raw text per attempt) and spec.json (accepted parameters, any clamping, ignored keys, the built specification). Then draws every view to evidence/<project>/svg/. Expected on a healthy provider: one attempt each, Groq gpt-oss-120b, about 3 seconds, no clamping. If no provider answers, the spec falls back to the reference parameters and says interpretedBy: reading — never claim a model decided when it did not."
+    },
+    {
+      "id": "render",
+      "title": "Render from her brief, then judge the images against the specification",
+      "kind": "note",
+      "why": "renders/briefs.json holds each view's prompt, written from the specification's numbers and her renderDirection. Generate each one, save it under renders/pendant or renders/vest, and look at it. Reject a view when the component count, placement or garment disagrees with the specification, and keep the rejected file with a note — do not quietly replace it. For cross-view consistency, generate one turnaround sheet on a single canvas with the views left to right; separate views drifted into different garments in this mission. Run node scripts/h1-36/provenance.mjs afterwards: 31 files, 0 unmatched, each with its SHA-256 and the brief that asked for it."
+    },
+    {
+      "id": "boards",
+      "title": "Compose the presentation board from the specification, not from typing",
+      "kind": "note",
+      "why": "node scripts/h1-36/board.mjs reads evidence/<project>/spec.json and, when present, final-spec.json (the version the chat reached), and writes renders/<project>-board.html with the photographs, the calculation table, the checks, the expansion and the honest limits. Serve it from the dev server and capture it at 1440 px, full height. No number on a board is typed by hand, so a board cannot drift from the specification."
+    },
+    {
+      "id": "conversation",
+      "title": "Change the product by asking, in the real studio",
+      "kind": "note",
+      "why": "Command palette → 'open projects' → open 'EEG Pendant' or 'Slime Vest'. The Flagship studio shows vN, its hash, the checks that fail and the derived requests. Type one change per turn. Every turn records provider, model, latency and interpretedBy; a new version is added and the earlier one keeps its drawings. A value that contradicts the verb ('reduce' answered with a larger number) is refused and replaced by the step in the direction the words name — that guard exists because it happened. Reload afterwards and confirm the version, the turns and the drawings survive."
+    },
+    {
+      "id": "gate",
+      "title": "Hold the claims shut",
+      "kind": "note",
+      "why": "tests/h1-36-flagship.test.ts (14 tests): quantities finite with formulas, the wall check fails at 0.8 mm, the vest's open area fails at 30/38 mm, hashes are content-addressed, her reading binds one sentence to one target, an intent outside the targets is refused, every view draws from the specification, project recognition, a turn writes v2 and keeps v1 with its drawings and provenance, reading vs model is recorded, a contradicting model value is not obeyed, a no-change turn changes nothing, judgement is derived, the targets cover the mission's numbers. Then typecheck and the full suite, and compare the failing identities with the previous mission's list before saying nothing regressed."
+    }
+  ]
+}

@@ -32,6 +32,9 @@ Environment=PORT=4173
 # what makes the proxy-level block on /api/engineer/* meaningful.
 Environment=HOST=127.0.0.1
 
+# The agent society saves here. Its default place is outside the writable paths below.
+Environment=LELU_SOCIETY_DIR=/opt/lelu/data/society
+
 ExecStart=/usr/local/bin/bun server.ts
 
 Restart=always

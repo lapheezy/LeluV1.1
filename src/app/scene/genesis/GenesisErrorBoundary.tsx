@@ -4,6 +4,7 @@ import {
   type ReactNode,
 } from "react";
 import { thrownMessage } from "./thrownMessage";
+import { emitUiEvent } from "../../../core/UiEventLog";
 
 
 interface Props {
@@ -82,6 +83,14 @@ export default class GenesisErrorBoundary
       info,
 
     );
+
+    const at = (info.componentStack || "").split("\n").map((line) => line.trim()).find(Boolean) || "Genesis";
+    emitUiEvent({
+      type: "mount_error",
+      component: at.slice(0, 80),
+      error: (error instanceof Error ? error.message : thrownMessage(error)).slice(0, 200),
+      route: `${location.pathname}${location.search}${location.hash}`,
+    });
 
   }
 

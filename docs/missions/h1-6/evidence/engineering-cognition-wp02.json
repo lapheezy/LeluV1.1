@@ -1,0 +1,5094 @@
+{
+  "mission": "H1.6",
+  "workPackage": "WP02 — autonomous engineering cognition",
+  "generatedAt": "2026-11-30T23:51:46.508Z",
+  "process": {
+    "pid": 28371,
+    "node": "v24.22.1",
+    "platform": "linux x64",
+    "windowPresent": false
+  },
+  "git": {
+    "head": "9fe83ceece01793cd2622560582f38df57793cbf",
+    "branch": "mission/h1-6-autonomous-self-development",
+    "dirty": 9
+  },
+  "operatorInput": {
+    "findingsProvided": 0,
+    "note": "The operator supplied the mission and its requirements only. No finding, file, defect or ranking in this record was named by the operator; every one came from reading the tree in this process."
+  },
+  "detectors": {
+    "catalog": [
+      {
+        "kind": "silent-failure",
+        "rule": "catch block whose body has no statement (a comment is not a statement); an explicit `ignored: <reason>` is counted as a justified decision",
+        "confidence": "verified"
+      },
+      {
+        "kind": "persistence-bypass",
+        "rule": "direct localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/",
+        "confidence": "verified"
+      },
+      {
+        "kind": "untested-module",
+        "rule": "src/core module with fan-in >= 4, a failure/persistence marker, and no test import",
+        "confidence": "observed"
+      },
+      {
+        "kind": "duplicated-helper",
+        "rule": "identical normalised function body in two or more files",
+        "confidence": "verified"
+      },
+      {
+        "kind": "structural-hotspot",
+        "rule": "module >= 1200 lines with >= 60 branches",
+        "confidence": "speculative"
+      }
+    ],
+    "limits": {
+      "duplicateMinNormalisedChars": 140,
+      "duplicateMinBodyLines": 6,
+      "untestedMinFanIn": 4,
+      "untestedRiskMarkers": [
+        "JSON.parse",
+        "localStorage",
+        "sessionStorage",
+        "IndexedDB",
+        "MediatedStore",
+        "KvStore",
+        "fetch(",
+        "throw "
+      ],
+      "structuralMinLines": 1200,
+      "structuralMinBranches": 60,
+      "maxSitesPerFinding": 24
+    }
+  },
+  "run": {
+    "runId": "cognition-mx3x9lo7-dhfo8",
+    "at": 1796082701047,
+    "commit": "9fe83ceece01793cd2622560582f38df57793cbf",
+    "treeDigest": "44211dc25a1b7040",
+    "inspection": {
+      "repository": {
+        "origin": "REPOSITORY FILESYSTEM — the working tree on this machine, read directly (headless run, no browser).",
+        "files": 1296,
+        "tests": 387,
+        "bytes": 18840464,
+        "lines": 383294,
+        "coreShare": 0.569,
+        "census": {
+          "silentCatchSites": 387,
+          "documentedSilentCatchSites": 387,
+          "undocumentedSilentCatchSites": 0,
+          "persistenceBypassSites": 41
+        }
+      },
+      "architecture": {
+        "subsystems": 13,
+        "declaredFiles": 77,
+        "staleDeclaredPaths": [],
+        "knownCapabilities": 26
+      },
+      "dependencies": {
+        "readable": true,
+        "runtime": [
+          "@anthropic-ai/sdk",
+          "@capacitor/core",
+          "@excalidraw/excalidraw",
+          "@radix-ui/react-alert-dialog",
+          "@radix-ui/react-dialog",
+          "@radix-ui/react-label",
+          "@radix-ui/react-separator",
+          "@radix-ui/react-slot",
+          "@radix-ui/react-toggle",
+          "@radix-ui/react-tooltip",
+          "@react-three/drei",
+          "@react-three/fiber",
+          "@supabase/supabase-js",
+          "@tailwindcss/vite",
+          "@tanstack/react-query",
+          "@vly-ai/integrations",
+          "@xyflow/react",
+          "class-variance-authority",
+          "clsx",
+          "docx",
+          "exceljs",
+          "framer-motion",
+          "gsap",
+          "jszip",
+          "livekit-client",
+          "livekit-server-sdk",
+          "lucide-react",
+          "mediabunny",
+          "mermaid",
+          "openai",
+          "pdf-lib",
+          "pptxgenjs",
+          "react",
+          "react-dom",
+          "react-markdown",
+          "react-router-dom",
+          "remark-gfm",
+          "sonner",
+          "tailwind-merge",
+          "tailwindcss",
+          "three",
+          "tw-animate-css",
+          "zustand"
+        ],
+        "development": [
+          "@capacitor/android",
+          "@capacitor/assets",
+          "@capacitor/cli",
+          "@types/node",
+          "@types/react",
+          "@types/react-dom",
+          "@vitejs/plugin-react",
+          "glslify",
+          "oxlint",
+          "playwright",
+          "tsx",
+          "typescript",
+          "vite",
+          "vite-plugin-glsl"
+        ],
+        "note": "43 runtime and 14 development dependencies declared."
+      },
+      "tests": {
+        "files": 387,
+        "coveredModules": 612,
+        "note": "612 source module(s) are imported directly by a test."
+      },
+      "performance": {
+        "scanMs": 2329,
+        "filesPerSecond": 556,
+        "typecheck": {
+          "available": true,
+          "command": "npx tsc -b --force",
+          "exitCode": 0,
+          "durationMs": 32031,
+          "summary": "Workspace typecheck passed."
+        },
+        "note": "Typecheck probe: Workspace typecheck passed."
+      }
+    },
+    "findings": [
+      {
+        "id": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/app/scene/genesis/GenesisCore.tsx",
+        "title": "6 direct storage call(s) outside the persistence owner in src/app/scene/genesis/GenesisCore.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "6 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): WORKSPACE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 6,
+          "scope": "src/app/scene/genesis/GenesisCore.tsx"
+        },
+        "facts": {
+          "sites": 6,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 3,
+          "sessionStorageCalls": 3
+        },
+        "sites": [
+          {
+            "path": "src/app/scene/genesis/GenesisCore.tsx",
+            "line": 887,
+            "excerpt": "const v = window.localStorage.getItem(WORKSPACE_KEY);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "WORKSPACE_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/GenesisCore.tsx",
+            "line": 893,
+            "excerpt": "const v = window.sessionStorage.getItem(WORKSPACE_KEY);",
+            "api": "sessionStorage",
+            "key": null,
+            "keyExpression": "WORKSPACE_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/GenesisCore.tsx",
+            "line": 910,
+            "excerpt": "window.localStorage.removeItem(WORKSPACE_KEY);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "WORKSPACE_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/GenesisCore.tsx",
+            "line": 912,
+            "excerpt": "window.localStorage.setItem(WORKSPACE_KEY, workspace);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "WORKSPACE_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/GenesisCore.tsx",
+            "line": 919,
+            "excerpt": "window.sessionStorage.removeItem(WORKSPACE_KEY);",
+            "api": "sessionStorage",
+            "key": null,
+            "keyExpression": "WORKSPACE_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/GenesisCore.tsx",
+            "line": 921,
+            "excerpt": "window.sessionStorage.setItem(WORKSPACE_KEY, workspace);",
+            "api": "sessionStorage",
+            "key": null,
+            "keyExpression": "WORKSPACE_KEY"
+          }
+        ],
+        "siteCount": 6,
+        "modules": [
+          "src/app/scene/genesis/GenesisCore.tsx"
+        ],
+        "reach": 613,
+        "maxFanIn": 72,
+        "coreShare": 0,
+        "owner": {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 71,
+          "level": "high",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 23,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 6,
+                "maxFanIn": 72
+              },
+              "reason": "persistence bypass: up to 6 site(s) in one module, peak direct fan-in 72 (613 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "sites": 6,
+                "modules": 1,
+                "maxFanIn": 72
+              },
+              "reason": "6 measured site(s) across 1 module(s), peak fan-in 72; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 21,
+              "max": 25,
+              "inputs": {
+                "sites": 6,
+                "modules": 1,
+                "largestModuleLines": 2668,
+                "ownerModuleExists": 1
+              },
+              "reason": "6 site(s) to convert; largest affected module 2668 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 1
+      },
+      {
+        "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/og/components/universe/ChatPanel.tsx",
+        "title": "6 direct storage call(s) outside the persistence owner in src/og/components/universe/ChatPanel.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "6 call(s) across 1 module(s) address browser storage directly (3 distinct key expression(s): threadId, draftKey, input), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 6,
+          "scope": "src/og/components/universe/ChatPanel.tsx"
+        },
+        "facts": {
+          "sites": 6,
+          "modules": 1,
+          "keys": 3,
+          "localStorageCalls": 6,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/og/components/universe/ChatPanel.tsx",
+            "line": 55,
+            "excerpt": "const raw = window.localStorage.getItem(threadKey(threadId));",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "threadId"
+          },
+          {
+            "path": "src/og/components/universe/ChatPanel.tsx",
+            "line": 67,
+            "excerpt": "window.localStorage.setItem(",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": null
+          },
+          {
+            "path": "src/og/components/universe/ChatPanel.tsx",
+            "line": 79,
+            "excerpt": "window.localStorage.setItem(",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": null
+          },
+          {
+            "path": "src/og/components/universe/ChatPanel.tsx",
+            "line": 286,
+            "excerpt": "return window.localStorage.getItem(draftKey) ?? \"\";",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "draftKey"
+          },
+          {
+            "path": "src/og/components/universe/ChatPanel.tsx",
+            "line": 290,
+            "excerpt": "if (input) window.localStorage.setItem(draftKey, input);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "input"
+          },
+          {
+            "path": "src/og/components/universe/ChatPanel.tsx",
+            "line": 291,
+            "excerpt": "else window.localStorage.removeItem(draftKey);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "draftKey"
+          }
+        ],
+        "siteCount": 6,
+        "modules": [
+          "src/og/components/universe/ChatPanel.tsx"
+        ],
+        "reach": 0,
+        "maxFanIn": 0,
+        "coreShare": 0,
+        "owner": {
+          "id": "og",
+          "name": "src/og/components/universe/ChatPanel.tsx (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/og/components/universe/ChatPanel.tsx"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 65,
+          "level": "high",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 20,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 6,
+                "maxFanIn": 0
+              },
+              "reason": "persistence bypass: up to 6 site(s) in one module, peak direct fan-in 0 (0 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 5,
+              "max": 30,
+              "inputs": {
+                "sites": 6,
+                "modules": 1,
+                "maxFanIn": 0
+              },
+              "reason": "6 measured site(s) across 1 module(s), peak fan-in 0; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 6,
+                "modules": 1,
+                "largestModuleLines": 390,
+                "ownerModuleExists": 1
+              },
+              "reason": "6 site(s) to convert; largest affected module 390 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 2
+      },
+      {
+        "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+        "title": "5 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "5 call(s) across 1 module(s) address browser storage directly (3 distinct key expression(s): lelu.browser.pending-url, lelu.thread.immersive, lelu.thread.fx), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 5,
+          "scope": "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+        },
+        "facts": {
+          "sites": 5,
+          "modules": 1,
+          "keys": 3,
+          "localStorageCalls": 4,
+          "sessionStorageCalls": 1
+        },
+        "sites": [
+          {
+            "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+            "line": 140,
+            "excerpt": "window.sessionStorage.setItem(\"lelu.browser.pending-url\", url);",
+            "api": "sessionStorage",
+            "key": "lelu.browser.pending-url",
+            "keyExpression": "lelu.browser.pending-url"
+          },
+          {
+            "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+            "line": 456,
+            "excerpt": "const [immersive, setImmersive] = useState(() => (typeof localStorage === \"undefined\" ? true : localStorage.getItem(\"lelu.thread.immersive\") !== \"false\"));",
+            "api": "localStorage",
+            "key": "lelu.thread.immersive",
+            "keyExpression": "lelu.thread.immersive"
+          },
+          {
+            "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+            "line": 472,
+            "excerpt": "localStorage.setItem(\"lelu.thread.immersive\", String(!v));",
+            "api": "localStorage",
+            "key": "lelu.thread.immersive",
+            "keyExpression": "lelu.thread.immersive"
+          },
+          {
+            "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+            "line": 482,
+            "excerpt": "const [fx, setFx] = useState<\"full\" | \"light\" | \"auto\">(() => ((typeof localStorage !== \"undefined\" && (localStorage.getItem(\"lelu.thread.fx\") as \"full\" | \"lig…",
+            "api": "localStorage",
+            "key": "lelu.thread.fx",
+            "keyExpression": "lelu.thread.fx"
+          },
+          {
+            "path": "src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+            "line": 506,
+            "excerpt": "localStorage.setItem(\"lelu.thread.fx\", next);",
+            "api": "localStorage",
+            "key": "lelu.thread.fx",
+            "keyExpression": "lelu.thread.fx"
+          }
+        ],
+        "siteCount": 5,
+        "modules": [
+          "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+        ],
+        "reach": 6,
+        "maxFanIn": 1,
+        "coreShare": 0,
+        "owner": {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx",
+            "src/app/scene/genesis/GenesisInterface.tsx",
+            "src/app/scene/genesis/GenesisScene.tsx",
+            "src/app/scene/genesis/GenesisDock.tsx",
+            "src/app/scene/genesis/GenesisCommandPalette.tsx",
+            "src/app/scene/genesis/GenesisWindowFrame.tsx",
+            "src/app/scene/genesis/GenesisTheme.ts",
+            "src/app/scene/genesis/GenesisNavIcons.tsx"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 63,
+          "level": "high",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 19,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 5,
+                "maxFanIn": 1
+              },
+              "reason": "persistence bypass: up to 5 site(s) in one module, peak direct fan-in 1 (6 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 4,
+              "max": 30,
+              "inputs": {
+                "sites": 5,
+                "modules": 1,
+                "maxFanIn": 1
+              },
+              "reason": "5 measured site(s) across 1 module(s), peak fan-in 1; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 5,
+                "modules": 1,
+                "largestModuleLines": 646,
+                "ownerModuleExists": 1
+              },
+              "reason": "5 site(s) to convert; largest affected module 646 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 3
+      },
+      {
+        "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
+        "kind": "persistence-bypass",
+        "family": "src/core/voice/VoiceEngine.ts",
+        "title": "3 direct storage call(s) outside the persistence owner in src/core/voice/VoiceEngine.ts",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "3 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): uri), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 3,
+          "scope": "src/core/voice/VoiceEngine.ts"
+        },
+        "facts": {
+          "sites": 3,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 3,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/core/voice/VoiceEngine.ts",
+            "line": 3600,
+            "excerpt": "return localStorage.getItem(VoiceEngine.VOICE_PREF_KEY);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": null
+          },
+          {
+            "path": "src/core/voice/VoiceEngine.ts",
+            "line": 3628,
+            "excerpt": "if (uri) localStorage.setItem(VoiceEngine.VOICE_PREF_KEY, uri);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "uri"
+          },
+          {
+            "path": "src/core/voice/VoiceEngine.ts",
+            "line": 3629,
+            "excerpt": "else localStorage.removeItem(VoiceEngine.VOICE_PREF_KEY);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": null
+          }
+        ],
+        "siteCount": 3,
+        "modules": [
+          "src/core/voice/VoiceEngine.ts"
+        ],
+        "reach": 613,
+        "maxFanIn": 22,
+        "coreShare": 1,
+        "owner": {
+          "id": "voice",
+          "name": "Voice system",
+          "kind": "system",
+          "dependents": [],
+          "capabilities": [
+            "voice"
+          ],
+          "matchedFiles": [
+            "src/core/voice/VoiceEngine.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 62,
+          "level": "high",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 19,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 3,
+                "maxFanIn": 22
+              },
+              "reason": "persistence bypass: up to 3 site(s) in one module, peak direct fan-in 22 (613 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 6,
+              "max": 30,
+              "inputs": {
+                "sites": 3,
+                "modules": 1,
+                "maxFanIn": 22
+              },
+              "reason": "3 measured site(s) across 1 module(s), peak fan-in 22; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 22,
+              "max": 25,
+              "inputs": {
+                "sites": 3,
+                "modules": 1,
+                "largestModuleLines": 3952,
+                "ownerModuleExists": 1
+              },
+              "reason": "3 site(s) to convert; largest affected module 3952 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 4
+      },
+      {
+        "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/og/components/core/WindowManager.tsx",
+        "title": "2 direct storage call(s) outside the persistence owner in src/og/components/core/WindowManager.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): STORAGE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/og/components/core/WindowManager.tsx"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 2,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/og/components/core/WindowManager.tsx",
+            "line": 60,
+            "excerpt": "return JSON.parse(localStorage.getItem(STORAGE_KEY) || \"{}\");",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "STORAGE_KEY"
+          },
+          {
+            "path": "src/og/components/core/WindowManager.tsx",
+            "line": 75,
+            "excerpt": "try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch { /* ignore */ }",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "STORAGE_KEY"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/og/components/core/WindowManager.tsx"
+        ],
+        "reach": 6,
+        "maxFanIn": 6,
+        "coreShare": 0,
+        "owner": {
+          "id": "og",
+          "name": "src/og/components/core/WindowManager.tsx (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/og/components/core/WindowManager.tsx"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 60,
+          "level": "high",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 6
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 6 (6 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 3,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 6
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 6; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 154,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 154 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 5
+      },
+      {
+        "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/og/components/core/panels/VoicePanel.tsx",
+        "title": "3 direct storage call(s) outside the persistence owner in src/og/components/core/panels/VoicePanel.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "3 call(s) across 1 module(s) address browser storage directly (2 distinct key expression(s): lelu:voice:thread, lelu.draft.${tid}), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 3,
+          "scope": "src/og/components/core/panels/VoicePanel.tsx"
+        },
+        "facts": {
+          "sites": 3,
+          "modules": 1,
+          "keys": 2,
+          "localStorageCalls": 3,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/og/components/core/panels/VoicePanel.tsx",
+            "line": 96,
+            "excerpt": "?? (typeof window !== \"undefined\" ? window.localStorage.getItem(\"lelu:voice:thread\") : null);",
+            "api": "localStorage",
+            "key": "lelu:voice:thread",
+            "keyExpression": "lelu:voice:thread"
+          },
+          {
+            "path": "src/og/components/core/panels/VoicePanel.tsx",
+            "line": 102,
+            "excerpt": "if (typeof window !== \"undefined\") window.localStorage.setItem(\"lelu:voice:thread\", c.id);",
+            "api": "localStorage",
+            "key": "lelu:voice:thread",
+            "keyExpression": "lelu:voice:thread"
+          },
+          {
+            "path": "src/og/components/core/panels/VoicePanel.tsx",
+            "line": 259,
+            "excerpt": "if (tid) window.localStorage.setItem(`lelu.draft.${tid}`, last);",
+            "api": "localStorage",
+            "key": "lelu.draft.${tid}",
+            "keyExpression": "lelu.draft.${tid}"
+          }
+        ],
+        "siteCount": 3,
+        "modules": [
+          "src/og/components/core/panels/VoicePanel.tsx"
+        ],
+        "reach": 1,
+        "maxFanIn": 1,
+        "coreShare": 0,
+        "owner": {
+          "id": "og",
+          "name": "src/og/components/core/panels/VoicePanel.tsx (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/og/components/core/panels/VoicePanel.tsx"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 60,
+          "level": "high",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 18,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 3,
+                "maxFanIn": 1
+              },
+              "reason": "persistence bypass: up to 3 site(s) in one module, peak direct fan-in 1 (1 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 3,
+                "modules": 1,
+                "maxFanIn": 1
+              },
+              "reason": "3 measured site(s) across 1 module(s), peak fan-in 1; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 3,
+                "modules": 1,
+                "largestModuleLines": 362,
+                "ownerModuleExists": 1
+              },
+              "reason": "3 site(s) to convert; largest affected module 362 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 6
+      },
+      {
+        "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+        "kind": "persistence-bypass",
+        "family": "src/core/interface/WorkspaceSteward.ts",
+        "title": "1 direct storage call(s) outside the persistence owner in src/core/interface/WorkspaceSteward.ts",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "1 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): PHONE_RATIO_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 1,
+          "scope": "src/core/interface/WorkspaceSteward.ts"
+        },
+        "facts": {
+          "sites": 1,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 1,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/core/interface/WorkspaceSteward.ts",
+            "line": 479,
+            "excerpt": "const v = typeof localStorage !== \"undefined\" ? Number(localStorage.getItem(PHONE_RATIO_KEY)) : NaN;",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "PHONE_RATIO_KEY"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/interface/WorkspaceSteward.ts"
+        ],
+        "reach": 617,
+        "maxFanIn": 14,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/interface/WorkspaceSteward.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/interface/WorkspaceSteward.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 16,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 14
+              },
+              "reason": "persistence bypass: up to 1 site(s) in one module, peak direct fan-in 14 (617 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 3,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 14
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 14; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 495,
+                "ownerModuleExists": 1
+              },
+              "reason": "1 site(s) to convert; largest affected module 495 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 7
+      },
+      {
+        "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+        "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): lelu.browser.pending-url), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 0,
+          "sessionStorageCalls": 2
+        },
+        "sites": [
+          {
+            "path": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+            "line": 178,
+            "excerpt": "try { window.sessionStorage.setItem(\"lelu.browser.pending-url\", url); } catch { /* event path below */ }",
+            "api": "sessionStorage",
+            "key": "lelu.browser.pending-url",
+            "keyExpression": "lelu.browser.pending-url"
+          },
+          {
+            "path": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+            "line": 181,
+            "excerpt": "try { window.sessionStorage.removeItem(\"lelu.browser.pending-url\"); } catch { /* fine */ }",
+            "api": "sessionStorage",
+            "key": "lelu.browser.pending-url",
+            "keyExpression": "lelu.browser.pending-url"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx"
+        ],
+        "reach": 6,
+        "maxFanIn": 1,
+        "coreShare": 0,
+        "owner": {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx",
+            "src/app/scene/genesis/GenesisInterface.tsx",
+            "src/app/scene/genesis/GenesisScene.tsx",
+            "src/app/scene/genesis/GenesisDock.tsx",
+            "src/app/scene/genesis/GenesisCommandPalette.tsx",
+            "src/app/scene/genesis/GenesisWindowFrame.tsx",
+            "src/app/scene/genesis/GenesisTheme.ts",
+            "src/app/scene/genesis/GenesisNavIcons.tsx"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 1
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 1 (6 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 1
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 1; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 722,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 722 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 8
+      },
+      {
+        "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+        "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (2 distinct key expression(s): AUTO_OFF_KEY, off), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 2,
+          "localStorageCalls": 2,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+            "line": 60,
+            "excerpt": "try { return window.localStorage.getItem(AUTO_OFF_KEY) === \"1\"; } catch { return false; }",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "AUTO_OFF_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+            "line": 63,
+            "excerpt": "try { if (off) window.localStorage.setItem(AUTO_OFF_KEY, \"1\"); else window.localStorage.removeItem(AUTO_OFF_KEY); } catch { /* best-effort */ }",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "off"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx"
+        ],
+        "reach": 5,
+        "maxFanIn": 1,
+        "coreShare": 0,
+        "owner": {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx",
+            "src/app/scene/genesis/GenesisInterface.tsx",
+            "src/app/scene/genesis/GenesisScene.tsx",
+            "src/app/scene/genesis/GenesisDock.tsx",
+            "src/app/scene/genesis/GenesisCommandPalette.tsx",
+            "src/app/scene/genesis/GenesisWindowFrame.tsx",
+            "src/app/scene/genesis/GenesisTheme.ts",
+            "src/app/scene/genesis/GenesisNavIcons.tsx"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 1
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 1 (5 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 1
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 1; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 467,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 467 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 9
+      },
+      {
+        "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/app/scene/genesis/GenesisBrowserPanel.tsx",
+        "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/GenesisBrowserPanel.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): PENDING_URL_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/app/scene/genesis/GenesisBrowserPanel.tsx"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 0,
+          "sessionStorageCalls": 2
+        },
+        "sites": [
+          {
+            "path": "src/app/scene/genesis/GenesisBrowserPanel.tsx",
+            "line": 539,
+            "excerpt": "const pending = window.sessionStorage.getItem(PENDING_URL_KEY);",
+            "api": "sessionStorage",
+            "key": null,
+            "keyExpression": "PENDING_URL_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/GenesisBrowserPanel.tsx",
+            "line": 541,
+            "excerpt": "window.sessionStorage.removeItem(PENDING_URL_KEY);",
+            "api": "sessionStorage",
+            "key": null,
+            "keyExpression": "PENDING_URL_KEY"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/app/scene/genesis/GenesisBrowserPanel.tsx"
+        ],
+        "reach": 6,
+        "maxFanIn": 2,
+        "coreShare": 0,
+        "owner": {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx",
+            "src/app/scene/genesis/GenesisInterface.tsx",
+            "src/app/scene/genesis/GenesisScene.tsx",
+            "src/app/scene/genesis/GenesisDock.tsx",
+            "src/app/scene/genesis/GenesisCommandPalette.tsx",
+            "src/app/scene/genesis/GenesisWindowFrame.tsx",
+            "src/app/scene/genesis/GenesisTheme.ts",
+            "src/app/scene/genesis/GenesisNavIcons.tsx"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 2
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 2 (6 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 2
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 2; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 850,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 850 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 10
+      },
+      {
+        "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/app/scene/genesis/home/CosmosWorkspace.tsx",
+        "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/home/CosmosWorkspace.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): FREE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/app/scene/genesis/home/CosmosWorkspace.tsx"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 2,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/app/scene/genesis/home/CosmosWorkspace.tsx",
+            "line": 94,
+            "excerpt": "return JSON.parse(localStorage.getItem(FREE_KEY) ?? \"{}\");",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "FREE_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/home/CosmosWorkspace.tsx",
+            "line": 241,
+            "excerpt": "localStorage.setItem(FREE_KEY, JSON.stringify(next));",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "FREE_KEY"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/app/scene/genesis/home/CosmosWorkspace.tsx"
+        ],
+        "reach": 5,
+        "maxFanIn": 1,
+        "coreShare": 0,
+        "owner": {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx",
+            "src/app/scene/genesis/GenesisInterface.tsx",
+            "src/app/scene/genesis/GenesisScene.tsx",
+            "src/app/scene/genesis/GenesisDock.tsx",
+            "src/app/scene/genesis/GenesisCommandPalette.tsx",
+            "src/app/scene/genesis/GenesisWindowFrame.tsx",
+            "src/app/scene/genesis/GenesisTheme.ts",
+            "src/app/scene/genesis/GenesisNavIcons.tsx"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 1
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 1 (5 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 1
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 1; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 278,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 278 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 11
+      },
+      {
+        "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
+        "kind": "persistence-bypass",
+        "family": "src/app/scene/genesis/LeluV2Presence.tsx",
+        "title": "2 direct storage call(s) outside the persistence owner in src/app/scene/genesis/LeluV2Presence.tsx",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): PLACE_KEY), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/app/scene/genesis/LeluV2Presence.tsx"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 2,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/app/scene/genesis/LeluV2Presence.tsx",
+            "line": 106,
+            "excerpt": "const raw = window.localStorage.getItem(PLACE_KEY);",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "PLACE_KEY"
+          },
+          {
+            "path": "src/app/scene/genesis/LeluV2Presence.tsx",
+            "line": 120,
+            "excerpt": "window.localStorage.setItem(PLACE_KEY, JSON.stringify({ position: position.toArray(), facing, at: Date.now() }));",
+            "api": "localStorage",
+            "key": null,
+            "keyExpression": "PLACE_KEY"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/app/scene/genesis/LeluV2Presence.tsx"
+        ],
+        "reach": 8,
+        "maxFanIn": 1,
+        "coreShare": 0,
+        "owner": {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx",
+            "src/app/scene/genesis/GenesisInterface.tsx",
+            "src/app/scene/genesis/GenesisScene.tsx",
+            "src/app/scene/genesis/GenesisDock.tsx",
+            "src/app/scene/genesis/GenesisCommandPalette.tsx",
+            "src/app/scene/genesis/GenesisWindowFrame.tsx",
+            "src/app/scene/genesis/GenesisTheme.ts",
+            "src/app/scene/genesis/GenesisNavIcons.tsx"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 1
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 1 (8 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 1
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 1; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 911,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 911 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 12
+      },
+      {
+        "id": "persistence-bypass@src/core/diagnostics/suites.ts",
+        "kind": "persistence-bypass",
+        "family": "src/core/diagnostics/suites.ts",
+        "title": "2 direct storage call(s) outside the persistence owner in src/core/diagnostics/suites.ts",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): lelu.thread.objects.v1), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/core/diagnostics/suites.ts"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 2,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/core/diagnostics/suites.ts",
+            "line": 321,
+            "excerpt": "const raw = typeof localStorage !== \"undefined\" ? localStorage.getItem(\"lelu.thread.objects.v1\") ?? \"\" : \"\";",
+            "api": "localStorage",
+            "key": "lelu.thread.objects.v1",
+            "keyExpression": "lelu.thread.objects.v1"
+          },
+          {
+            "path": "src/core/diagnostics/suites.ts",
+            "line": 340,
+            "excerpt": "const raw = typeof localStorage !== \"undefined\" ? localStorage.getItem(\"lelu.thread.objects.v1\") ?? \"\" : \"\";",
+            "api": "localStorage",
+            "key": "lelu.thread.objects.v1",
+            "keyExpression": "lelu.thread.objects.v1"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/core/diagnostics/suites.ts"
+        ],
+        "reach": 613,
+        "maxFanIn": 3,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/diagnostics/suites.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/diagnostics/suites.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 3
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 3 (613 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 3
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 3; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 425,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 425 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 13
+      },
+      {
+        "id": "persistence-bypass@src/core/native/capabilities/push.ts",
+        "kind": "persistence-bypass",
+        "family": "src/core/native/capabilities/push.ts",
+        "title": "2 direct storage call(s) outside the persistence owner in src/core/native/capabilities/push.ts",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "2 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): lelu-push-subscription), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 2,
+          "scope": "src/core/native/capabilities/push.ts"
+        },
+        "facts": {
+          "sites": 2,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 2,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/core/native/capabilities/push.ts",
+            "line": 100,
+            "excerpt": "localStorage.removeItem(\"lelu-push-subscription\");",
+            "api": "localStorage",
+            "key": "lelu-push-subscription",
+            "keyExpression": "lelu-push-subscription"
+          },
+          {
+            "path": "src/core/native/capabilities/push.ts",
+            "line": 126,
+            "excerpt": "localStorage.setItem(\"lelu-push-subscription\", JSON.stringify(record));",
+            "api": "localStorage",
+            "key": "lelu-push-subscription",
+            "keyExpression": "lelu-push-subscription"
+          }
+        ],
+        "siteCount": 2,
+        "modules": [
+          "src/core/native/capabilities/push.ts"
+        ],
+        "reach": 614,
+        "maxFanIn": 1,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/native/capabilities/push.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/native/capabilities/push.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 59,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 17,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 2,
+                "maxFanIn": 1
+              },
+              "reason": "persistence bypass: up to 2 site(s) in one module, peak direct fan-in 1 (614 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "maxFanIn": 1
+              },
+              "reason": "2 measured site(s) across 1 module(s), peak fan-in 1; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 2,
+                "modules": 1,
+                "largestModuleLines": 154,
+                "ownerModuleExists": 1
+              },
+              "reason": "2 site(s) to convert; largest affected module 154 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 14
+      },
+      {
+        "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
+        "kind": "persistence-bypass",
+        "family": "src/core/perf/LatencyProbe.ts",
+        "title": "1 direct storage call(s) outside the persistence owner in src/core/perf/LatencyProbe.ts",
+        "confidence": "verified",
+        "confidenceReason": "Each site is a literal localStorage/sessionStorage call outside src/core/storage/KvStore.ts and src/core/persistence/, read from the file bytes.",
+        "summary": "1 call(s) across 1 module(s) address browser storage directly (1 distinct key expression(s): __leluProfiling), bypassing the key namespace, quota handling, scoping and cloud sync of the owning layer.",
+        "metric": {
+          "name": "direct storage calls outside the owner",
+          "value": 1,
+          "scope": "src/core/perf/LatencyProbe.ts"
+        },
+        "facts": {
+          "sites": 1,
+          "modules": 1,
+          "keys": 1,
+          "localStorageCalls": 1,
+          "sessionStorageCalls": 0
+        },
+        "sites": [
+          {
+            "path": "src/core/perf/LatencyProbe.ts",
+            "line": 58,
+            "excerpt": "Boolean(localStorage.getItem(\"__leluProfiling\"))",
+            "api": "localStorage",
+            "key": "__leluProfiling",
+            "keyExpression": "__leluProfiling"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/perf/LatencyProbe.ts"
+        ],
+        "reach": 614,
+        "maxFanIn": 2,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/perf/LatencyProbe.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/perf/LatencyProbe.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 56,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 15,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.9,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 2
+              },
+              "reason": "persistence bypass: up to 1 site(s) in one module, peak direct fan-in 2 (614 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 1,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 2
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 2; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 187,
+                "ownerModuleExists": 1
+              },
+              "reason": "1 site(s) to convert; largest affected module 187 lines; a shared owner module already exists."
+            },
+            {
+              "axis": "dependencies",
+              "value": 15,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 1
+              },
+              "reason": "Reuses an existing module; no new dependency and no new subsystem."
+            }
+          ]
+        },
+        "rank": 15
+      },
+      {
+        "id": "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
+        "kind": "untested-module",
+        "family": "src/core/acquisition/AcquisitionRuntime.ts",
+        "title": "src/core/acquisition/AcquisitionRuntime.ts is imported by 11 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/acquisition/AcquisitionRuntime.ts handles failure or persistence state and is imported directly by 11 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/acquisition/AcquisitionRuntime.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/acquisition/AcquisitionRuntime.ts",
+            "line": 1,
+            "excerpt": "imported by 11 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/acquisition/AcquisitionRuntime.ts"
+        ],
+        "reach": 616,
+        "maxFanIn": 11,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/acquisition/AcquisitionRuntime.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/acquisition/AcquisitionRuntime.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 52,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 13,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 11
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 11 (616 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 3,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 11
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 11; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 373,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 373 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 16
+      },
+      {
+        "id": "untested-module@src/core/asre/nre/morton.ts",
+        "kind": "untested-module",
+        "family": "src/core/asre/nre/morton.ts",
+        "title": "src/core/asre/nre/morton.ts is imported by 10 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/asre/nre/morton.ts handles failure or persistence state and is imported directly by 10 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/asre/nre/morton.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/asre/nre/morton.ts",
+            "line": 1,
+            "excerpt": "imported by 10 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/asre/nre/morton.ts"
+        ],
+        "reach": 656,
+        "maxFanIn": 10,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/asre/nre/morton.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/asre/nre/morton.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 52,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 13,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 10
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 10 (656 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 3,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 10
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 10; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 47,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 47 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 17
+      },
+      {
+        "id": "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
+        "kind": "untested-module",
+        "family": "src/core/asre/nre/SparseVoxelGrid.ts",
+        "title": "src/core/asre/nre/SparseVoxelGrid.ts is imported by 11 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/asre/nre/SparseVoxelGrid.ts handles failure or persistence state and is imported directly by 11 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/asre/nre/SparseVoxelGrid.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/asre/nre/SparseVoxelGrid.ts",
+            "line": 1,
+            "excerpt": "imported by 11 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/asre/nre/SparseVoxelGrid.ts"
+        ],
+        "reach": 655,
+        "maxFanIn": 11,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/asre/nre/SparseVoxelGrid.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/asre/nre/SparseVoxelGrid.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 52,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 13,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 11
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 11 (655 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 3,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 11
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 11; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 242,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 242 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 18
+      },
+      {
+        "id": "untested-module@src/core/selfdev/ArchitectureMap.ts",
+        "kind": "untested-module",
+        "family": "src/core/selfdev/ArchitectureMap.ts",
+        "title": "src/core/selfdev/ArchitectureMap.ts is imported by 12 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/selfdev/ArchitectureMap.ts handles failure or persistence state and is imported directly by 12 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/selfdev/ArchitectureMap.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/selfdev/ArchitectureMap.ts",
+            "line": 1,
+            "excerpt": "imported by 12 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/selfdev/ArchitectureMap.ts"
+        ],
+        "reach": 616,
+        "maxFanIn": 12,
+        "coreShare": 1,
+        "owner": {
+          "id": "selfdev",
+          "name": "Self-development engine",
+          "kind": "core",
+          "dependents": [],
+          "capabilities": [
+            "self-development",
+            "self-diagnostics",
+            "ui-evolution",
+            "visual-inspection",
+            "versioning"
+          ],
+          "matchedFiles": [
+            "src/core/selfdev/ArchitectureMap.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 52,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 13,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 12
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 12 (616 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 3,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 12
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 12; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 390,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 390 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 19
+      },
+      {
+        "id": "untested-module@src/core/acquisition/RepoExecutive.ts",
+        "kind": "untested-module",
+        "family": "src/core/acquisition/RepoExecutive.ts",
+        "title": "src/core/acquisition/RepoExecutive.ts is imported by 5 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/acquisition/RepoExecutive.ts handles failure or persistence state and is imported directly by 5 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/acquisition/RepoExecutive.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/acquisition/RepoExecutive.ts",
+            "line": 1,
+            "excerpt": "imported by 5 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/acquisition/RepoExecutive.ts"
+        ],
+        "reach": 614,
+        "maxFanIn": 5,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/acquisition/RepoExecutive.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/acquisition/RepoExecutive.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 5
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 5 (614 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 5
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 5; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 616,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 616 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 20
+      },
+      {
+        "id": "untested-module@src/core/agents/AgentDialogue.ts",
+        "kind": "untested-module",
+        "family": "src/core/agents/AgentDialogue.ts",
+        "title": "src/core/agents/AgentDialogue.ts is imported by 4 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/agents/AgentDialogue.ts handles failure or persistence state and is imported directly by 4 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/agents/AgentDialogue.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/agents/AgentDialogue.ts",
+            "line": 1,
+            "excerpt": "imported by 4 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/agents/AgentDialogue.ts"
+        ],
+        "reach": 613,
+        "maxFanIn": 4,
+        "coreShare": 1,
+        "owner": {
+          "id": "agents",
+          "name": "Agent system",
+          "kind": "core",
+          "dependents": [
+            "Projects & workspace"
+          ],
+          "capabilities": [
+            "agents",
+            "delegation",
+            "workflows"
+          ],
+          "matchedFiles": [
+            "src/core/agents/AgentTypes.ts",
+            "src/core/agents/AgentTemplates.ts",
+            "src/core/agents/AgentStore.ts",
+            "src/core/agents/AgentRunner.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 4
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 4 (613 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 4
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 4; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 241,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 241 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 21
+      },
+      {
+        "id": "untested-module@src/core/asre/AsreClient.ts",
+        "kind": "untested-module",
+        "family": "src/core/asre/AsreClient.ts",
+        "title": "src/core/asre/AsreClient.ts is imported by 6 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/asre/AsreClient.ts handles failure or persistence state and is imported directly by 6 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/asre/AsreClient.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/asre/AsreClient.ts",
+            "line": 1,
+            "excerpt": "imported by 6 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/asre/AsreClient.ts"
+        ],
+        "reach": 617,
+        "maxFanIn": 6,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/asre/AsreClient.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/asre/AsreClient.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 6
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 6 (617 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 6
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 6; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 130,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 130 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 22
+      },
+      {
+        "id": "untested-module@src/core/asre/nre/serialize.ts",
+        "kind": "untested-module",
+        "family": "src/core/asre/nre/serialize.ts",
+        "title": "src/core/asre/nre/serialize.ts is imported by 4 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/asre/nre/serialize.ts handles failure or persistence state and is imported directly by 4 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/asre/nre/serialize.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/asre/nre/serialize.ts",
+            "line": 1,
+            "excerpt": "imported by 4 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/asre/nre/serialize.ts"
+        ],
+        "reach": 634,
+        "maxFanIn": 4,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/asre/nre/serialize.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/asre/nre/serialize.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 4
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 4 (634 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 4
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 4; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 377,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 377 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 23
+      },
+      {
+        "id": "untested-module@src/core/asre/SpatialSummon.ts",
+        "kind": "untested-module",
+        "family": "src/core/asre/SpatialSummon.ts",
+        "title": "src/core/asre/SpatialSummon.ts is imported by 4 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/asre/SpatialSummon.ts handles failure or persistence state and is imported directly by 4 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/asre/SpatialSummon.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/asre/SpatialSummon.ts",
+            "line": 1,
+            "excerpt": "imported by 4 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/asre/SpatialSummon.ts"
+        ],
+        "reach": 613,
+        "maxFanIn": 4,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/asre/SpatialSummon.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/asre/SpatialSummon.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 4
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 4 (613 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 4
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 4; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 181,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 181 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 24
+      },
+      {
+        "id": "untested-module@src/core/cognition/research/store.ts",
+        "kind": "untested-module",
+        "family": "src/core/cognition/research/store.ts",
+        "title": "src/core/cognition/research/store.ts is imported by 4 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/cognition/research/store.ts handles failure or persistence state and is imported directly by 4 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/cognition/research/store.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/cognition/research/store.ts",
+            "line": 1,
+            "excerpt": "imported by 4 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/cognition/research/store.ts"
+        ],
+        "reach": 6,
+        "maxFanIn": 4,
+        "coreShare": 1,
+        "owner": {
+          "id": "cognition",
+          "name": "Cognition & self-model",
+          "kind": "core",
+          "dependents": [
+            "Frontend & interface",
+            "Visual environment",
+            "AI service & runtime",
+            "Agent system",
+            "Projects & workspace",
+            "Voice system",
+            "Engineering sandbox",
+            "Self-development engine"
+          ],
+          "capabilities": [
+            "cognition",
+            "self-model",
+            "knowledge",
+            "work-queue",
+            "autonomy",
+            "proactive"
+          ],
+          "matchedFiles": [
+            "src/core/cognition/CognitiveCore.ts",
+            "src/core/cognition/SelfModel.ts",
+            "src/core/cognition/KnowledgeLibrary.ts",
+            "src/core/cognition/WorkQueue.ts",
+            "src/core/cognition/AutonomyGate.ts",
+            "src/core/cognition/SystemEnvironment.ts",
+            "src/core/cognition/CognitiveLoop.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 4
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 4 (6 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 4
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 4; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 286,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 286 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 25
+      },
+      {
+        "id": "untested-module@src/core/couture/textiles.ts",
+        "kind": "untested-module",
+        "family": "src/core/couture/textiles.ts",
+        "title": "src/core/couture/textiles.ts is imported by 5 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/couture/textiles.ts handles failure or persistence state and is imported directly by 5 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/couture/textiles.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/couture/textiles.ts",
+            "line": 1,
+            "excerpt": "imported by 5 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/couture/textiles.ts"
+        ],
+        "reach": 25,
+        "maxFanIn": 5,
+        "coreShare": 1,
+        "owner": {
+          "id": "core",
+          "name": "src/core/couture/textiles.ts (directory family)",
+          "kind": "unmapped",
+          "dependents": [],
+          "capabilities": [],
+          "matchedFiles": [
+            "src/core/couture/textiles.ts"
+          ],
+          "curated": false
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 5
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 5 (25 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 5
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 5; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 607,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 607 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 26
+      },
+      {
+        "id": "untested-module@src/core/creative/RenderEngine.ts",
+        "kind": "untested-module",
+        "family": "src/core/creative/RenderEngine.ts",
+        "title": "src/core/creative/RenderEngine.ts is imported by 4 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/creative/RenderEngine.ts handles failure or persistence state and is imported directly by 4 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/creative/RenderEngine.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/creative/RenderEngine.ts",
+            "line": 1,
+            "excerpt": "imported by 4 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/creative/RenderEngine.ts"
+        ],
+        "reach": 615,
+        "maxFanIn": 4,
+        "coreShare": 1,
+        "owner": {
+          "id": "creative",
+          "name": "Creative systems",
+          "kind": "creative",
+          "dependents": [
+            "Projects & workspace",
+            "Self-development engine"
+          ],
+          "capabilities": [
+            "sketch",
+            "render",
+            "video",
+            "avatar",
+            "creative-tools"
+          ],
+          "matchedFiles": [
+            "src/core/creative/RenderEngine.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 4
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 4 (615 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 4
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 4; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 461,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 461 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 27
+      },
+      {
+        "id": "untested-module@src/core/creative/RenderStore.ts",
+        "kind": "untested-module",
+        "family": "src/core/creative/RenderStore.ts",
+        "title": "src/core/creative/RenderStore.ts is imported by 5 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/creative/RenderStore.ts handles failure or persistence state and is imported directly by 5 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/creative/RenderStore.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/creative/RenderStore.ts",
+            "line": 1,
+            "excerpt": "imported by 5 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/creative/RenderStore.ts"
+        ],
+        "reach": 614,
+        "maxFanIn": 5,
+        "coreShare": 1,
+        "owner": {
+          "id": "creative",
+          "name": "Creative systems",
+          "kind": "creative",
+          "dependents": [
+            "Projects & workspace",
+            "Self-development engine"
+          ],
+          "capabilities": [
+            "sketch",
+            "render",
+            "video",
+            "avatar",
+            "creative-tools"
+          ],
+          "matchedFiles": [
+            "src/core/creative/RenderStore.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 5
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 5 (614 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 5
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 5; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 87,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 87 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 28
+      },
+      {
+        "id": "untested-module@src/core/creative/SketchDocument.ts",
+        "kind": "untested-module",
+        "family": "src/core/creative/SketchDocument.ts",
+        "title": "src/core/creative/SketchDocument.ts is imported by 8 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/creative/SketchDocument.ts handles failure or persistence state and is imported directly by 8 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/creative/SketchDocument.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/creative/SketchDocument.ts",
+            "line": 1,
+            "excerpt": "imported by 8 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/creative/SketchDocument.ts"
+        ],
+        "reach": 617,
+        "maxFanIn": 8,
+        "coreShare": 1,
+        "owner": {
+          "id": "creative",
+          "name": "Creative systems",
+          "kind": "creative",
+          "dependents": [
+            "Projects & workspace",
+            "Self-development engine"
+          ],
+          "capabilities": [
+            "sketch",
+            "render",
+            "video",
+            "avatar",
+            "creative-tools"
+          ],
+          "matchedFiles": [
+            "src/core/creative/SketchDocument.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 8
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 8 (617 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 8
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 8; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 407,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 407 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 29
+      },
+      {
+        "id": "untested-module@src/core/creative/VideoProject.ts",
+        "kind": "untested-module",
+        "family": "src/core/creative/VideoProject.ts",
+        "title": "src/core/creative/VideoProject.ts is imported by 4 module(s) and tested by none",
+        "confidence": "observed",
+        "confidenceReason": "Fan-in is counted from real relative imports across the inspected tree and test coverage from imports made BY test files. A risk is measured; a failure is not.",
+        "summary": "src/core/creative/VideoProject.ts handles failure or persistence state and is imported directly by 4 module(s), but no test imports it.",
+        "metric": {
+          "name": "untested critical modules",
+          "value": 1,
+          "scope": "src/core/creative/VideoProject.ts"
+        },
+        "facts": {
+          "modules": 1
+        },
+        "sites": [
+          {
+            "path": "src/core/creative/VideoProject.ts",
+            "line": 1,
+            "excerpt": "imported by 4 module(s); no test imports this file"
+          }
+        ],
+        "siteCount": 1,
+        "modules": [
+          "src/core/creative/VideoProject.ts"
+        ],
+        "reach": 614,
+        "maxFanIn": 4,
+        "coreShare": 1,
+        "owner": {
+          "id": "creative",
+          "name": "Creative systems",
+          "kind": "creative",
+          "dependents": [
+            "Projects & workspace",
+            "Self-development engine"
+          ],
+          "capabilities": [
+            "sketch",
+            "render",
+            "video",
+            "avatar",
+            "creative-tools"
+          ],
+          "matchedFiles": [
+            "src/core/creative/VideoProject.ts"
+          ],
+          "curated": true
+        },
+        "score": {
+          "total": 50,
+          "level": "medium",
+          "axes": [
+            {
+              "axis": "severity",
+              "value": 12,
+              "max": 30,
+              "inputs": {
+                "kindWeight": 0.7,
+                "maxSitesPerModule": 1,
+                "maxFanIn": 4
+              },
+              "reason": "untested critical module: up to 1 site(s) in one module, peak direct fan-in 4 (614 module(s) reach it transitively)."
+            },
+            {
+              "axis": "impact",
+              "value": 2,
+              "max": 30,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "maxFanIn": 4
+              },
+              "reason": "1 measured site(s) across 1 module(s), peak fan-in 4; site count is weighted above fan-in because each site is one failure that will stay invisible."
+            },
+            {
+              "axis": "feasibility",
+              "value": 25,
+              "max": 25,
+              "inputs": {
+                "sites": 1,
+                "modules": 1,
+                "largestModuleLines": 284,
+                "ownerModuleExists": 0
+              },
+              "reason": "1 site(s) to convert; largest affected module 284 lines; no shared owner module exists yet."
+            },
+            {
+              "axis": "dependencies",
+              "value": 11,
+              "max": 15,
+              "inputs": {
+                "distinctFamilies": 1,
+                "ownerModuleExists": 0
+              },
+              "reason": "Needs a shared home for the concern before the sites can converge."
+            }
+          ]
+        },
+        "rank": 30
+      }
+    ],
+    "ranked": [
+      "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+      "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+      "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "persistence-bypass@src/core/voice/VoiceEngine.ts",
+      "persistence-bypass@src/og/components/core/WindowManager.tsx",
+      "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+      "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+      "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+      "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+      "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+      "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
+      "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
+      "persistence-bypass@src/core/diagnostics/suites.ts",
+      "persistence-bypass@src/core/native/capabilities/push.ts",
+      "persistence-bypass@src/core/perf/LatencyProbe.ts",
+      "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
+      "untested-module@src/core/asre/nre/morton.ts",
+      "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
+      "untested-module@src/core/selfdev/ArchitectureMap.ts",
+      "untested-module@src/core/acquisition/RepoExecutive.ts",
+      "untested-module@src/core/agents/AgentDialogue.ts",
+      "untested-module@src/core/asre/AsreClient.ts",
+      "untested-module@src/core/asre/nre/serialize.ts",
+      "untested-module@src/core/asre/SpatialSummon.ts",
+      "untested-module@src/core/cognition/research/store.ts",
+      "untested-module@src/core/couture/textiles.ts",
+      "untested-module@src/core/creative/RenderEngine.ts",
+      "untested-module@src/core/creative/RenderStore.ts",
+      "untested-module@src/core/creative/SketchDocument.ts",
+      "untested-module@src/core/creative/VideoProject.ts",
+      "untested-module@src/core/earth/EarthCore.ts",
+      "untested-module@src/core/media/mediaProcessor.ts",
+      "untested-module@src/core/selfdev/SelfCode.ts",
+      "untested-module@src/core/selfdev/SelfDiagnostics.ts",
+      "structural-hotspot@src/core/multichat/MultiChatStore.ts",
+      "structural-hotspot@src/core/AIService.ts",
+      "duplicated-helper@mulberry32:ff390d1f",
+      "duplicated-helper@mulberry32:6cc36df5",
+      "structural-hotspot@src/core/persistence/SupabasePersistence.ts",
+      "structural-hotspot@src/core/proactive/ProactiveCore.ts",
+      "duplicated-helper@createSupabaseFetch:4c6d58b0",
+      "duplicated-helper@escapeHtml:0ec42119",
+      "duplicated-helper@observationFor:3cacec8c",
+      "duplicated-helper@openDb:4a4f9b42",
+      "duplicated-helper@rng:1368ac83",
+      "structural-hotspot@src/core/tools/ToolDispatcher.ts",
+      "duplicated-helper@useSpatialState:bce8b4eb",
+      "structural-hotspot@src/app/scene/genesis/home/homeComposition.ts",
+      "structural-hotspot@src/core/curiosity/Curiosity.ts",
+      "structural-hotspot@src/core/voice/VoiceEngine.ts",
+      "structural-hotspot@src/temporal/asre/image.ts",
+      "structural-hotspot@src/core/autonomy/AutonomousExecutionRuntime.ts",
+      "structural-hotspot@src/core/cognition/SelfStudyEngine.ts",
+      "structural-hotspot@src/core/creative/Procedural3DPipeline.ts",
+      "structural-hotspot@src/core/curiosity/CuriosityEngine.ts",
+      "structural-hotspot@src/app/scene/genesis/GenesisChat.tsx",
+      "structural-hotspot@src/core/asre/reference/provider.ts"
+    ],
+    "selection": {
+      "findingId": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+      "rule": "Exclude speculative findings while a measured defect exists; exclude feasibility < 8/25; take the highest total; break ties by fewest sites, then by id.",
+      "considered": 57,
+      "excluded": [
+        {
+          "id": "structural-hotspot@src/core/multichat/MultiChatStore.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/AIService.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/persistence/SupabasePersistence.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/proactive/ProactiveCore.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/tools/ToolDispatcher.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/app/scene/genesis/home/homeComposition.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/curiosity/Curiosity.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/voice/VoiceEngine.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/temporal/asre/image.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/autonomy/AutonomousExecutionRuntime.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/cognition/SelfStudyEngine.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/creative/Procedural3DPipeline.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/curiosity/CuriosityEngine.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/app/scene/genesis/GenesisChat.tsx",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "structural-hotspot@src/core/asre/reference/provider.ts",
+          "reason": "Speculative (structural inference), not a measured defect."
+        },
+        {
+          "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+          "reason": "Lower total: 65/100 (selected 71/100)."
+        },
+        {
+          "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+          "reason": "Lower total: 63/100 (selected 71/100)."
+        },
+        {
+          "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
+          "reason": "Lower total: 62/100 (selected 71/100)."
+        },
+        {
+          "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
+          "reason": "Lower total: 60/100 (selected 71/100)."
+        },
+        {
+          "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+          "reason": "Lower total: 60/100 (selected 71/100)."
+        },
+        {
+          "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+          "reason": "Lower total: 59/100 (selected 71/100)."
+        },
+        {
+          "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+          "reason": "Lower total: 59/100 (selected 71/100)."
+        },
+        {
+          "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+          "reason": "Lower total: 59/100 (selected 71/100)."
+        },
+        {
+          "id": "33 further finding(s)",
+          "reason": "All scored at or below 59/100; full list is ranked above."
+        }
+      ],
+      "reason": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx scored 71/100 (high) with 6 site(s) in 1 module(s)."
+    },
+    "selected": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+    "hypothesis": {
+      "statement": "6 direct browser-storage call(s) in src/app/scene/genesis/GenesisCore.tsx (3 via localStorage and 3 via sessionStorage) address key WORKSPACE_KEY outside src/core/storage/KvStore.ts (with src/core/persistence/MediatedStore.ts). Those calls bypass the key namespace, quota and exception handling, origin scoping and cloud sync the owning layer implements, so the same logical setting can be durable in one place and silently lost in another.",
+      "mechanism": "The owning layer is the only code that knows every backend, the prefix, the write acknowledgement and the failure reporting. A direct call has none of that context and cannot report that a write failed.",
+      "proposedSolution": "Replace each direct call with the owning layer's read/write/remove: keep WORKSPACE_KEY exactly as written so stored values are still read, and preserve the existing backend precedence (localStorage first, sessionStorage as the in-tab fallback). Where a value is deliberately session-only, say so explicitly at the call site.",
+      "expectedOutcome": "All storage in src/app/scene/genesis/GenesisCore.tsx goes through one authority, so quota failure, private-mode blocking and partitioning are reported instead of disappearing.",
+      "successCriteria": [
+        {
+          "metric": "direct storage calls outside the persistence owner",
+          "baseline": 6,
+          "target": 0,
+          "unit": "calls",
+          "method": "Search src/app/scene/genesis/GenesisCore.tsx for localStorage/sessionStorage calls; count the ones left."
+        },
+        {
+          "metric": "call sites exercised by a migration test",
+          "baseline": 0,
+          "target": 6,
+          "unit": "sites",
+          "method": "Round-trip the recorded key through the owning layer and assert the value survives where the old call kept it."
+        },
+        {
+          "metric": "workspace typecheck exit code",
+          "baseline": 0,
+          "target": 0,
+          "unit": "exit code",
+          "method": "npx tsc -b --force"
+        },
+        {
+          "metric": "detector re-run for this finding",
+          "baseline": 6,
+          "target": 0,
+          "unit": "calls",
+          "method": "npx tsx scripts/h1-6/run-cognition.ts (recorded finding id must reproduce with the new count)"
+        }
+      ],
+      "falsification": "If a migrated key reads back a different value after reload (or loses its value where it was previously kept), the migration changed behaviour and the hypothesis is wrong for that key.",
+      "assumptions": [
+        "WORKSPACE_KEY is the key still in use; it is re-checked at the call site before it is moved.",
+        "Both backends hold the same logical value today, so collapsing them into one authority is a behaviour change that must be tested after reload."
+      ]
+    },
+    "plan": {
+      "findingId": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+      "title": "Route 6 storage call(s) in src/app/scene/genesis/GenesisCore.tsx through the persistence owner",
+      "owners": [
+        {
+          "id": "ui",
+          "name": "Frontend & interface",
+          "kind": "frontend",
+          "dependents": [
+            "Visual environment"
+          ],
+          "capabilities": [
+            "ui",
+            "navigation",
+            "chat-ui"
+          ],
+          "matchedFiles": [
+            "src/app/scene/genesis/GenesisCore.tsx"
+          ],
+          "curated": true
+        }
+      ],
+      "affectedFiles": [
+        {
+          "path": "src/app/scene/genesis/GenesisCore.tsx",
+          "sites": 6,
+          "lines": [
+            887,
+            893,
+            910,
+            912,
+            919,
+            921
+          ],
+          "role": "Route the direct storage calls in src/app/scene/genesis/GenesisCore.tsx through the persistence owner, preserving key literals."
+        }
+      ],
+      "existingSystems": [
+        "src/core/storage/KvStore.ts",
+        "src/core/persistence/MediatedStore.ts",
+        "ui",
+        "navigation",
+        "chat-ui"
+      ],
+      "risks": [
+        {
+          "risk": "Moving a key changes where the value lives unless the exact key is preserved.",
+          "severity": "high",
+          "evidence": "The owning layer prefixes keys; the migration must keep existing values readable."
+        },
+        {
+          "risk": "The same key is written through two backends today, so collapsing them into one authority changes which value wins after reload.",
+          "severity": "high",
+          "evidence": "3 localStorage call(s) and 3 sessionStorage call(s) carry the same key expression in this finding."
+        },
+        {
+          "risk": "The largest affected module concentrates many responsibilities, so a mechanical edit is harder to review than its size suggests.",
+          "severity": "medium",
+          "evidence": "src/app/scene/genesis/GenesisCore.tsx is 2668 lines."
+        },
+        {
+          "risk": "The change is verified by typecheck and targeted tests, not by a full runtime replay.",
+          "severity": "low",
+          "evidence": "The typecheck probe ran through the engineering runtime."
+        }
+      ],
+      "dependencies": [
+        "src/core/storage/KvStore.ts",
+        "src/core/persistence/MediatedStore.ts",
+        "capability:ui",
+        "capability:navigation",
+        "capability:chat-ui",
+        "no new package dependency"
+      ],
+      "verification": [
+        {
+          "command": "npx tsc -b --force",
+          "expectation": "Exit 0 with no new diagnostics."
+        },
+        {
+          "command": "./node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-6-autonomous-engineering-cognition.test.ts",
+          "expectation": "The cognition suite passes, including this finding's detector."
+        },
+        {
+          "command": "npx tsx scripts/h1-6/run-cognition.ts",
+          "expectation": "The selected finding's primary metric reaches its target (0)."
+        },
+        {
+          "command": "npx tsx scripts/h1-6/run-cognition.ts --verify",
+          "expectation": "The evidence re-run matches the recorded tree digest and selection."
+        }
+      ],
+      "outOfScope": [
+        "No dependency upgrade and no new third-party service.",
+        "No change to the owning layer's key namespace or persistence contract beyond what the migrated sites need.",
+        "No background scheduling: this work package ends at a reviewed implementation plan."
+      ],
+      "estimatedSites": 6
+    },
+    "persistence": {
+      "proposalId": "68a7fd49-498c-4cca-86d9-da3f72f626ed",
+      "proposalReused": false,
+      "journalEntryId": "bb467b6b-3241-4160-879f-4f766ebbffd8",
+      "memoryEntryId": "0972a387-6bbf-41e2-928e-faa77c015878",
+      "failures": []
+    },
+    "notes": []
+  },
+  "findingIndex": [
+    {
+      "rank": 1,
+      "id": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 71,
+      "siteCount": 6,
+      "modules": 1,
+      "family": "src/app/scene/genesis/GenesisCore.tsx"
+    },
+    {
+      "rank": 2,
+      "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 65,
+      "siteCount": 6,
+      "modules": 1,
+      "family": "src/og/components/universe/ChatPanel.tsx"
+    },
+    {
+      "rank": 3,
+      "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 63,
+      "siteCount": 5,
+      "modules": 1,
+      "family": "src/app/scene/genesis/chat/thread/ThreadStage.tsx"
+    },
+    {
+      "rank": 4,
+      "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 62,
+      "siteCount": 3,
+      "modules": 1,
+      "family": "src/core/voice/VoiceEngine.ts"
+    },
+    {
+      "rank": 5,
+      "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 60,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/og/components/core/WindowManager.tsx"
+    },
+    {
+      "rank": 6,
+      "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 60,
+      "siteCount": 3,
+      "modules": 1,
+      "family": "src/og/components/core/panels/VoicePanel.tsx"
+    },
+    {
+      "rank": 7,
+      "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/interface/WorkspaceSteward.ts"
+    },
+    {
+      "rank": 8,
+      "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/app/scene/genesis/chat/stage/EnvironmentStages.tsx"
+    },
+    {
+      "rank": 9,
+      "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx"
+    },
+    {
+      "rank": 10,
+      "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/app/scene/genesis/GenesisBrowserPanel.tsx"
+    },
+    {
+      "rank": 11,
+      "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/app/scene/genesis/home/CosmosWorkspace.tsx"
+    },
+    {
+      "rank": 12,
+      "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/app/scene/genesis/LeluV2Presence.tsx"
+    },
+    {
+      "rank": 13,
+      "id": "persistence-bypass@src/core/diagnostics/suites.ts",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/core/diagnostics/suites.ts"
+    },
+    {
+      "rank": 14,
+      "id": "persistence-bypass@src/core/native/capabilities/push.ts",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 59,
+      "siteCount": 2,
+      "modules": 1,
+      "family": "src/core/native/capabilities/push.ts"
+    },
+    {
+      "rank": 15,
+      "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
+      "kind": "persistence-bypass",
+      "confidence": "verified",
+      "total": 56,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/perf/LatencyProbe.ts"
+    },
+    {
+      "rank": 16,
+      "id": "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 52,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/acquisition/AcquisitionRuntime.ts"
+    },
+    {
+      "rank": 17,
+      "id": "untested-module@src/core/asre/nre/morton.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 52,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/asre/nre/morton.ts"
+    },
+    {
+      "rank": 18,
+      "id": "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 52,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/asre/nre/SparseVoxelGrid.ts"
+    },
+    {
+      "rank": 19,
+      "id": "untested-module@src/core/selfdev/ArchitectureMap.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 52,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/selfdev/ArchitectureMap.ts"
+    },
+    {
+      "rank": 20,
+      "id": "untested-module@src/core/acquisition/RepoExecutive.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/acquisition/RepoExecutive.ts"
+    },
+    {
+      "rank": 21,
+      "id": "untested-module@src/core/agents/AgentDialogue.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/agents/AgentDialogue.ts"
+    },
+    {
+      "rank": 22,
+      "id": "untested-module@src/core/asre/AsreClient.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/asre/AsreClient.ts"
+    },
+    {
+      "rank": 23,
+      "id": "untested-module@src/core/asre/nre/serialize.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/asre/nre/serialize.ts"
+    },
+    {
+      "rank": 24,
+      "id": "untested-module@src/core/asre/SpatialSummon.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/asre/SpatialSummon.ts"
+    },
+    {
+      "rank": 25,
+      "id": "untested-module@src/core/cognition/research/store.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/cognition/research/store.ts"
+    },
+    {
+      "rank": 26,
+      "id": "untested-module@src/core/couture/textiles.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/couture/textiles.ts"
+    },
+    {
+      "rank": 27,
+      "id": "untested-module@src/core/creative/RenderEngine.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/creative/RenderEngine.ts"
+    },
+    {
+      "rank": 28,
+      "id": "untested-module@src/core/creative/RenderStore.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/creative/RenderStore.ts"
+    },
+    {
+      "rank": 29,
+      "id": "untested-module@src/core/creative/SketchDocument.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/creative/SketchDocument.ts"
+    },
+    {
+      "rank": 30,
+      "id": "untested-module@src/core/creative/VideoProject.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/creative/VideoProject.ts"
+    },
+    {
+      "rank": 31,
+      "id": "untested-module@src/core/earth/EarthCore.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/earth/EarthCore.ts"
+    },
+    {
+      "rank": 32,
+      "id": "untested-module@src/core/media/mediaProcessor.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/media/mediaProcessor.ts"
+    },
+    {
+      "rank": 33,
+      "id": "untested-module@src/core/selfdev/SelfCode.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/selfdev/SelfCode.ts"
+    },
+    {
+      "rank": 34,
+      "id": "untested-module@src/core/selfdev/SelfDiagnostics.ts",
+      "kind": "untested-module",
+      "confidence": "observed",
+      "total": 50,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/selfdev/SelfDiagnostics.ts"
+    },
+    {
+      "rank": 35,
+      "id": "structural-hotspot@src/core/multichat/MultiChatStore.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 49,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/multichat/MultiChatStore.ts"
+    },
+    {
+      "rank": 36,
+      "id": "structural-hotspot@src/core/AIService.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 47,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/AIService.ts"
+    },
+    {
+      "rank": 37,
+      "id": "duplicated-helper@mulberry32:ff390d1f",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 47,
+      "siteCount": 2,
+      "modules": 2,
+      "family": "src/app/scene"
+    },
+    {
+      "rank": 38,
+      "id": "duplicated-helper@mulberry32:6cc36df5",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 47,
+      "siteCount": 3,
+      "modules": 3,
+      "family": "src/app/scene"
+    },
+    {
+      "rank": 39,
+      "id": "structural-hotspot@src/core/persistence/SupabasePersistence.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 46,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/persistence/SupabasePersistence.ts"
+    },
+    {
+      "rank": 40,
+      "id": "structural-hotspot@src/core/proactive/ProactiveCore.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 46,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/proactive/ProactiveCore.ts"
+    },
+    {
+      "rank": 41,
+      "id": "duplicated-helper@createSupabaseFetch:4c6d58b0",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 46,
+      "siteCount": 2,
+      "modules": 2,
+      "family": "src/og/integrations"
+    },
+    {
+      "rank": 42,
+      "id": "duplicated-helper@escapeHtml:0ec42119",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 46,
+      "siteCount": 2,
+      "modules": 2,
+      "family": "shared"
+    },
+    {
+      "rank": 43,
+      "id": "duplicated-helper@observationFor:3cacec8c",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 46,
+      "siteCount": 2,
+      "modules": 2,
+      "family": "src/temporal/nre"
+    },
+    {
+      "rank": 44,
+      "id": "duplicated-helper@openDb:4a4f9b42",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 46,
+      "siteCount": 2,
+      "modules": 2,
+      "family": "src/core/avatar"
+    },
+    {
+      "rank": 45,
+      "id": "duplicated-helper@rng:1368ac83",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 46,
+      "siteCount": 2,
+      "modules": 2,
+      "family": "shared"
+    },
+    {
+      "rank": 46,
+      "id": "structural-hotspot@src/core/tools/ToolDispatcher.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 45,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/tools/ToolDispatcher.ts"
+    },
+    {
+      "rank": 47,
+      "id": "duplicated-helper@useSpatialState:bce8b4eb",
+      "kind": "duplicated-helper",
+      "confidence": "verified",
+      "total": 45,
+      "siteCount": 2,
+      "modules": 2,
+      "family": "src/app/scene"
+    },
+    {
+      "rank": 48,
+      "id": "structural-hotspot@src/app/scene/genesis/home/homeComposition.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 42,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/app/scene/genesis/home/homeComposition.ts"
+    },
+    {
+      "rank": 49,
+      "id": "structural-hotspot@src/core/curiosity/Curiosity.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 42,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/curiosity/Curiosity.ts"
+    },
+    {
+      "rank": 50,
+      "id": "structural-hotspot@src/core/voice/VoiceEngine.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 42,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/voice/VoiceEngine.ts"
+    },
+    {
+      "rank": 51,
+      "id": "structural-hotspot@src/temporal/asre/image.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 42,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/temporal/asre/image.ts"
+    },
+    {
+      "rank": 52,
+      "id": "structural-hotspot@src/core/autonomy/AutonomousExecutionRuntime.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 41,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/autonomy/AutonomousExecutionRuntime.ts"
+    },
+    {
+      "rank": 53,
+      "id": "structural-hotspot@src/core/cognition/SelfStudyEngine.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 41,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/cognition/SelfStudyEngine.ts"
+    },
+    {
+      "rank": 54,
+      "id": "structural-hotspot@src/core/creative/Procedural3DPipeline.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 41,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/creative/Procedural3DPipeline.ts"
+    },
+    {
+      "rank": 55,
+      "id": "structural-hotspot@src/core/curiosity/CuriosityEngine.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 40,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/curiosity/CuriosityEngine.ts"
+    },
+    {
+      "rank": 56,
+      "id": "structural-hotspot@src/app/scene/genesis/GenesisChat.tsx",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 39,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/app/scene/genesis/GenesisChat.tsx"
+    },
+    {
+      "rank": 57,
+      "id": "structural-hotspot@src/core/asre/reference/provider.ts",
+      "kind": "structural-hotspot",
+      "confidence": "speculative",
+      "total": 39,
+      "siteCount": 1,
+      "modules": 1,
+      "family": "src/core/asre/reference/provider.ts"
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "id": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+      "total": 71,
+      "level": "high",
+      "axes": {
+        "severity": 23,
+        "impact": 12,
+        "feasibility": 21,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 2,
+      "id": "persistence-bypass@src/og/components/universe/ChatPanel.tsx",
+      "total": 65,
+      "level": "high",
+      "axes": {
+        "severity": 20,
+        "impact": 5,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 3,
+      "id": "persistence-bypass@src/app/scene/genesis/chat/thread/ThreadStage.tsx",
+      "total": 63,
+      "level": "high",
+      "axes": {
+        "severity": 19,
+        "impact": 4,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 4,
+      "id": "persistence-bypass@src/core/voice/VoiceEngine.ts",
+      "total": 62,
+      "level": "high",
+      "axes": {
+        "severity": 19,
+        "impact": 6,
+        "feasibility": 22,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 5,
+      "id": "persistence-bypass@src/og/components/core/WindowManager.tsx",
+      "total": 60,
+      "level": "high",
+      "axes": {
+        "severity": 17,
+        "impact": 3,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 6,
+      "id": "persistence-bypass@src/og/components/core/panels/VoicePanel.tsx",
+      "total": 60,
+      "level": "high",
+      "axes": {
+        "severity": 18,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 7,
+      "id": "persistence-bypass@src/core/interface/WorkspaceSteward.ts",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 16,
+        "impact": 3,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 8,
+      "id": "persistence-bypass@src/app/scene/genesis/chat/stage/EnvironmentStages.tsx",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 17,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 9,
+      "id": "persistence-bypass@src/app/scene/genesis/chat/universe/UniverseChatWindow.tsx",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 17,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 10,
+      "id": "persistence-bypass@src/app/scene/genesis/GenesisBrowserPanel.tsx",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 17,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 11,
+      "id": "persistence-bypass@src/app/scene/genesis/home/CosmosWorkspace.tsx",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 17,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 12,
+      "id": "persistence-bypass@src/app/scene/genesis/LeluV2Presence.tsx",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 17,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 13,
+      "id": "persistence-bypass@src/core/diagnostics/suites.ts",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 17,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 14,
+      "id": "persistence-bypass@src/core/native/capabilities/push.ts",
+      "total": 59,
+      "level": "medium",
+      "axes": {
+        "severity": 17,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 15,
+      "id": "persistence-bypass@src/core/perf/LatencyProbe.ts",
+      "total": 56,
+      "level": "medium",
+      "axes": {
+        "severity": 15,
+        "impact": 1,
+        "feasibility": 25,
+        "dependencies": 15
+      }
+    },
+    {
+      "rank": 16,
+      "id": "untested-module@src/core/acquisition/AcquisitionRuntime.ts",
+      "total": 52,
+      "level": "medium",
+      "axes": {
+        "severity": 13,
+        "impact": 3,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 17,
+      "id": "untested-module@src/core/asre/nre/morton.ts",
+      "total": 52,
+      "level": "medium",
+      "axes": {
+        "severity": 13,
+        "impact": 3,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 18,
+      "id": "untested-module@src/core/asre/nre/SparseVoxelGrid.ts",
+      "total": 52,
+      "level": "medium",
+      "axes": {
+        "severity": 13,
+        "impact": 3,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 19,
+      "id": "untested-module@src/core/selfdev/ArchitectureMap.ts",
+      "total": 52,
+      "level": "medium",
+      "axes": {
+        "severity": 13,
+        "impact": 3,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 20,
+      "id": "untested-module@src/core/acquisition/RepoExecutive.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 21,
+      "id": "untested-module@src/core/agents/AgentDialogue.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 22,
+      "id": "untested-module@src/core/asre/AsreClient.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 23,
+      "id": "untested-module@src/core/asre/nre/serialize.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 24,
+      "id": "untested-module@src/core/asre/SpatialSummon.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 25,
+      "id": "untested-module@src/core/cognition/research/store.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 26,
+      "id": "untested-module@src/core/couture/textiles.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 27,
+      "id": "untested-module@src/core/creative/RenderEngine.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 28,
+      "id": "untested-module@src/core/creative/RenderStore.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 29,
+      "id": "untested-module@src/core/creative/SketchDocument.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 30,
+      "id": "untested-module@src/core/creative/VideoProject.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 31,
+      "id": "untested-module@src/core/earth/EarthCore.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 32,
+      "id": "untested-module@src/core/media/mediaProcessor.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 33,
+      "id": "untested-module@src/core/selfdev/SelfCode.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 34,
+      "id": "untested-module@src/core/selfdev/SelfDiagnostics.ts",
+      "total": 50,
+      "level": "medium",
+      "axes": {
+        "severity": 12,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 35,
+      "id": "structural-hotspot@src/core/multichat/MultiChatStore.ts",
+      "total": 49,
+      "level": "medium",
+      "axes": {
+        "severity": 6,
+        "impact": 8,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 36,
+      "id": "structural-hotspot@src/core/AIService.ts",
+      "total": 47,
+      "level": "medium",
+      "axes": {
+        "severity": 6,
+        "impact": 8,
+        "feasibility": 22,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 37,
+      "id": "duplicated-helper@mulberry32:ff390d1f",
+      "total": 47,
+      "level": "medium",
+      "axes": {
+        "severity": 9,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 38,
+      "id": "duplicated-helper@mulberry32:6cc36df5",
+      "total": 47,
+      "level": "medium",
+      "axes": {
+        "severity": 9,
+        "impact": 3,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 39,
+      "id": "structural-hotspot@src/core/persistence/SupabasePersistence.ts",
+      "total": 46,
+      "level": "medium",
+      "axes": {
+        "severity": 6,
+        "impact": 5,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 40,
+      "id": "structural-hotspot@src/core/proactive/ProactiveCore.ts",
+      "total": 46,
+      "level": "medium",
+      "axes": {
+        "severity": 6,
+        "impact": 5,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 41,
+      "id": "duplicated-helper@createSupabaseFetch:4c6d58b0",
+      "total": 46,
+      "level": "medium",
+      "axes": {
+        "severity": 8,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 42,
+      "id": "duplicated-helper@escapeHtml:0ec42119",
+      "total": 46,
+      "level": "medium",
+      "axes": {
+        "severity": 9,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 10
+      }
+    },
+    {
+      "rank": 43,
+      "id": "duplicated-helper@observationFor:3cacec8c",
+      "total": 46,
+      "level": "medium",
+      "axes": {
+        "severity": 8,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 44,
+      "id": "duplicated-helper@openDb:4a4f9b42",
+      "total": 46,
+      "level": "medium",
+      "axes": {
+        "severity": 8,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 45,
+      "id": "duplicated-helper@rng:1368ac83",
+      "total": 46,
+      "level": "medium",
+      "axes": {
+        "severity": 9,
+        "impact": 2,
+        "feasibility": 25,
+        "dependencies": 10
+      }
+    },
+    {
+      "rank": 46,
+      "id": "structural-hotspot@src/core/tools/ToolDispatcher.ts",
+      "total": 45,
+      "level": "medium",
+      "axes": {
+        "severity": 6,
+        "impact": 8,
+        "feasibility": 20,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 47,
+      "id": "duplicated-helper@useSpatialState:bce8b4eb",
+      "total": 45,
+      "level": "medium",
+      "axes": {
+        "severity": 8,
+        "impact": 2,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 48,
+      "id": "structural-hotspot@src/app/scene/genesis/home/homeComposition.ts",
+      "total": 42,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 4,
+        "feasibility": 22,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 49,
+      "id": "structural-hotspot@src/core/curiosity/Curiosity.ts",
+      "total": 42,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 2,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 50,
+      "id": "structural-hotspot@src/core/voice/VoiceEngine.ts",
+      "total": 42,
+      "level": "low",
+      "axes": {
+        "severity": 6,
+        "impact": 5,
+        "feasibility": 20,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 51,
+      "id": "structural-hotspot@src/temporal/asre/image.ts",
+      "total": 42,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 2,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 52,
+      "id": "structural-hotspot@src/core/autonomy/AutonomousExecutionRuntime.ts",
+      "total": 41,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 1,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 53,
+      "id": "structural-hotspot@src/core/cognition/SelfStudyEngine.ts",
+      "total": 41,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 3,
+        "feasibility": 22,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 54,
+      "id": "structural-hotspot@src/core/creative/Procedural3DPipeline.ts",
+      "total": 41,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 1,
+        "feasibility": 24,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 55,
+      "id": "structural-hotspot@src/core/curiosity/CuriosityEngine.ts",
+      "total": 40,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 2,
+        "feasibility": 22,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 56,
+      "id": "structural-hotspot@src/app/scene/genesis/GenesisChat.tsx",
+      "total": 39,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 1,
+        "feasibility": 22,
+        "dependencies": 11
+      }
+    },
+    {
+      "rank": 57,
+      "id": "structural-hotspot@src/core/asre/reference/provider.ts",
+      "total": 39,
+      "level": "low",
+      "axes": {
+        "severity": 5,
+        "impact": 1,
+        "feasibility": 22,
+        "dependencies": 11
+      }
+    }
+  ],
+  "confidenceCounts": {
+    "verified": 23,
+    "observed": 19,
+    "speculative": 15
+  },
+  "census": {
+    "silentCatchSites": 387,
+    "documentedSilentCatchSites": 387,
+    "undocumentedSilentCatchSites": 0,
+    "persistenceBypassSites": 41
+  },
+  "ruledOut": [
+    {
+      "kind": "silent-failure",
+      "matched": 387,
+      "producedFindings": 0,
+      "reason": "All 387 silent catch bodies carry a comment (a documented decision); 0 record nothing and explain nothing, so the class produced 0 defect(s)."
+    }
+  ],
+  "persistenceProof": {
+    "storeFile": "docs/missions/h1-6/evidence/runtime-store.json",
+    "journalEntryId": "bb467b6b-3241-4160-879f-4f766ebbffd8",
+    "journalEntryPresent": true,
+    "journalEntriesInStore": 7
+  },
+  "sensitivity": {
+    "targetFile": "src/core/selfdev/DevelopmentJournal.ts",
+    "expectedSilentLine": 288,
+    "observedSilentLine": 288,
+    "expectedStorageLine": 289,
+    "observedStorageLine": 289,
+    "baselineFindings": {
+      "silent": 0,
+      "storage": 0
+    },
+    "probeFindings": {
+      "silent": 1,
+      "storage": 1
+    },
+    "findingsGained": [
+      "persistence-bypass@src/core/selfdev/DevelopmentJournal.ts",
+      "silent-failure@src/core/selfdev/DevelopmentJournal.ts"
+    ],
+    "passes": true,
+    "note": "Two synthetic defects appended to a real file in memory were detected at their exact lines and produced two new family findings."
+  },
+  "reproducibility": {
+    "secondTreeDigest": "44211dc25a1b7040",
+    "treeDigestMatches": true,
+    "rankedIdsMatch": true,
+    "selectionMatches": true,
+    "scoresMatch": true
+  },
+  "proof": {
+    "inlineFindings": 30,
+    "findingIndexRows": 57,
+    "inspectedRepositoryCode": 1296,
+    "inspectedTests": 387,
+    "repositoryOrigin": "REPOSITORY FILESYSTEM — the working tree on this machine, read directly (headless run, no browser).",
+    "findingsDiscovered": 57,
+    "verifiedFindings": 23,
+    "observedFindings": 19,
+    "speculativeFindings": 15,
+    "selectionMadeWithoutOperator": true,
+    "selectedFinding": "persistence-bypass@src/app/scene/genesis/GenesisCore.tsx",
+    "selectedConfidence": "verified",
+    "selectedTotal": 71,
+    "hypothesisHasStatement": true,
+    "successCriteriaCount": 4,
+    "numericBeforeAfterCriteria": 4,
+    "affectedFilesPlanned": 1,
+    "ownersResolved": 1,
+    "verificationSteps": 4,
+    "proposalRecorded": true,
+    "journalRecorded": true,
+    "memoryRecorded": true,
+    "journalEntryPersistedToFile": true,
+    "sensitivityPasses": true,
+    "deterministicSelection": true,
+    "runtimeProbeAvailable": true,
+    "typecheckExit": 0,
+    "persistenceInstallation": "runtime-file → /workspace/chats/1012095d23a888e4ac179e14/docs/missions/h1-6/evidence/runtime-store.json"
+  }
+}

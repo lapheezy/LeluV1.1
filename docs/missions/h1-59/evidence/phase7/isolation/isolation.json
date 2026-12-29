@@ -1,0 +1,56 @@
+{
+  "project_root": ".lelu-engineering/projects/h1-59-phase7-bracket",
+  "project_root_realpath": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/projects/h1-59-phase7-bracket",
+  "vest_root_realpath": "/workspace/chats/a0245b95165046188a5a5333/.lelu-engineering/projects/h1-58-vest",
+  "path_escape_exit": 2,
+  "path_escape_error": {
+    "code": "path_escape",
+    "message": "'../h1-58-vest/exports/vest-assembly-d61.stl' resolves outside project 'h1-59-phase7-bracket'",
+    "hint": "use a path relative to the project root"
+  },
+  "bad_project_id_exit": 2,
+  "bad_project_id_error": {
+    "code": "bad_project_id",
+    "message": "project_id '../h1-58-vest' is not a single safe path segment",
+    "hint": null
+  },
+  "python_files_in_new_project": [],
+  "shared_code_not_copied": true,
+  "projects_list": {
+    "ok": true,
+    "projects": [
+      {
+        "id": "eeg-sensor-pendant",
+        "name": "EEG Sensor Pendant"
+      },
+      {
+        "id": "h1-58-vest",
+        "name": "H1.58 Slime Vest"
+      },
+      {
+        "id": "h1-59-cut-proof",
+        "name": "h1-59-cut-proof"
+      },
+      {
+        "id": "h1-59-phase2",
+        "name": "h1-59-phase2"
+      },
+      {
+        "id": "h1-59-phase3-resume",
+        "name": "h1-59-phase3-resume"
+      },
+      {
+        "id": "h1-59-phase7-bracket",
+        "name": "Phase 7 Bolted Mounting Bracket"
+      },
+      {
+        "id": "h1-59-rollback",
+        "name": "Rollback proof"
+      },
+      {
+        "id": "smoke",
+        "name": "smoke"
+      }
+    ]
+  }
+}

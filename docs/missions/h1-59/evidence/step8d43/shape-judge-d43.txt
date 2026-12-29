@@ -1,0 +1,9 @@
+D43 SHAPE JUDGE — assigned executive agent (Auditor)
+
+Front: PASS — the outline, wide open neck, open armholes and separate hem drips match the reference; the only extra marks are the small side-seam connector strips at the side edges.
+Back: PASS — the outline, open neck, open armholes and separate hem drips match the reference back; the right side-seam connector strip adds a small straight step at the edge.
+Final shape verdict: PASS for the D43 blockout.
+
+Pictures judged:
+- docs/missions/h1-59/evidence/step8d43/pics/step8d43-compare-front.png
+- docs/missions/h1-59/evidence/step8d43/pics/step8d43-compare-back.png

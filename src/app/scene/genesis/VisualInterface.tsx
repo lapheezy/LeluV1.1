@@ -91,7 +91,7 @@ function HeartbeatMode({ rate, runtime }: { rate: number; runtime: VisualStateRu
 
   return (
     <div style={modeCanvas}>
-      <div style={modeEyebrow("System heartbeat")}>Heartbeat · {phase}{runtime.error ? " · error" : ""}</div>
+      <div className="lelu-vi-eyebrow" style={modeEyebrow("System heartbeat")}>Heartbeat · {phase}{runtime.error ? " · error" : ""}</div>
       <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
         {rings.map((ring) => (
           <div
@@ -156,7 +156,7 @@ function MatrixMode({ structure, signals, activeNodes }: { structure: VisualStat
 
   return (
     <div style={modeCanvas}>
-      <div style={modeEyebrow("Computational structure")}>Matrix · routing & processing chains</div>
+      <div className="lelu-vi-eyebrow" style={modeEyebrow("Computational structure")}>Matrix · routing & processing chains</div>
       <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" style={{ pointerEvents: "none" }}>
         {/* Processing chain */}
         {stages.map((stage, index) => {
@@ -214,7 +214,7 @@ function NerveMode({ signals, activeConnections }: { signals: VisualSignal[]; ac
 
   return (
     <div style={modeCanvas}>
-      <div style={modeEyebrow("Signal network")}>Nerve · information propagation</div>
+      <div className="lelu-vi-eyebrow" style={modeEyebrow("Signal network")}>Nerve · information propagation</div>
       <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" style={{ pointerEvents: "none" }}>
         {/* Branching pathways from the input hub */}
         {stages.map((stage) => {
@@ -273,7 +273,7 @@ function NeuronMode({ structure, signals, activeNodes }: { structure: VisualStat
 
   return (
     <div style={modeCanvas}>
-      <div style={modeEyebrow("Cognition network")}>Neuron · memory associations</div>
+      <div className="lelu-vi-eyebrow" style={modeEyebrow("Cognition network")}>Neuron · memory associations</div>
       <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" style={{ pointerEvents: "none" }}>
         {/* Connection chords between cognition stages */}
         {stages.map((stage, index) =>
@@ -443,6 +443,10 @@ export default function VisualInterface() {
         overflow: "hidden",
       }}
     >
+      {/* Phone layout: the ambient captions share the top and bottom chrome
+          bands with the compass, palette, composer and companion, so they are
+          hidden below 720 px. Desktop keeps every label. */}
+      <style>{"@media (max-width: 720px) { .lelu-vi-eyebrow, .lelu-vi-caption { display: none !important; } }"}</style>
       {/* Mode layers crossfade — one shared visual language, fast morphs. */}
       <div style={{ ...modeCanvas, opacity: mode === "heartbeat" ? 1 : 0, transition: "opacity 0.3s ease" }}>
         <HeartbeatMode rate={heartbeatRate} runtime={runtime} />
@@ -459,6 +463,7 @@ export default function VisualInterface() {
 
       {/* Mode caption, bottom-right — always the same voice. */}
       <div
+        className="lelu-vi-caption"
         style={{
           position: "absolute",
           right: 16,

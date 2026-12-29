@@ -4,6 +4,8 @@ import test from "node:test";
 import SpatialIntentBus from "../src/core/spatial/SpatialIntentBus";
 import SpatialSceneGraph from "../src/core/spatial/SpatialSceneGraph";
 import SpatialResolver, {
+  isCompositionRequest,
+  looksLikeObjectReference,
   parseSpatialCommand,
 } from "../src/core/router/SpatialResolver";
 import type RouterContext from "../src/core/router/RouterContext";
@@ -137,4 +139,54 @@ test("chat resolver: a scene listing reports real contents", async () => {
   assert.ok(listed.response);
   assert.match(listed.response.text, /Scene revision 2: 2 objects/);
   assert.match(listed.response.text, /"Comet"/);
+});
+
+test("chat parser: a laboratory request is not a scene command", () => {
+  // MEASURED (Mission 44.2): these two prompts were claimed by the spatial
+  // resolver and answered "Prepared: Build 4 objects — 3 zones, 1 hub, 3
+  // links" without ever reaching a provider or the laboratory tools.
+  assert.equal(
+    parseSpatialCommand(
+      "Use your laboratory to report the repository HEAD, the current branch and the scheduler state.",
+    ),
+    null,
+  );
+  assert.equal(
+    parseSpatialCommand(
+      "Inspect the experiment exp-experiment-selector with your laboratory tooling and tell me exactly what it changed.",
+    ),
+    null,
+  );
+  // The same words DO name geometry when the sentence asks to build one.
+  const compose = parseSpatialCommand("build a laboratory with three research zones");
+  assert.equal(compose?.intent.op, "scene.compose");
+});
+
+test("chat parser: a question about the laboratory's records is never geometry", () => {
+  /*
+   * MEASURED (Mission 44.3, live): "From your laboratory journal, what exactly
+   * did the last experiment build?" was answered by the spatial builder with
+   * "Prepared: Build 4 objects — 3 zones, 1 hub, 3 links" and no model call.
+   * A sentence that names a journal or an experiment is asking about records,
+   * whatever verb it uses — and that canned answer is the same text that once
+   * contaminated a real journal summary.
+   */
+  for (const prompt of [
+    "From your laboratory journal, what exactly did the last experiment build?",
+    "What did the laboratory build in its last experiment?",
+    "Summarise the laboratory journal and tell me what it built.",
+    "Make a report of what the laboratory discovered, from the records.",
+  ]) {
+    assert.equal(isCompositionRequest(prompt.toLowerCase()), false, `claimed as geometry: ${prompt}`);
+  }
+  // A request to BUILD the place is still geometry.
+  assert.equal(isCompositionRequest("build a laboratory with three research zones"), true);
+});
+
+test("chat parser: a short object reference still reads the scene", () => {
+  const inspect = parseSpatialCommand("inspect the egg");
+  assert.equal(inspect?.intent.op, "scene.inspect");
+  if (inspect?.intent.op === "scene.inspect") assert.equal(inspect.intent.target, "egg");
+  assert.equal(looksLikeObjectReference("red cube"), true);
+  assert.equal(looksLikeObjectReference("the experiment and what it changed"), false);
 });

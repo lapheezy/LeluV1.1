@@ -1,0 +1,1 @@
+{"configured":true,"stt":true,"voiceId":"worker:lelu-reference","modelId":"eleven_v3","sttModelId":"faster-whisper-distil-small.en","sttProvider":"local-whisper","localStt":true,"provider":"speech-worker","localVoice":true,"workerRtf":1.358}

@@ -1,0 +1,318 @@
+/**
+ * The engineering gauntlet, end to end, with scripted answers in place
+ * of a model: a real git repository, real branches, real test runs.
+ */
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
+import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
+import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
+import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
+import { actionFromCall, mayWrite, newReaches, parseActions, replaceOnce } from "../src/core/society/gauntlet/protocol.ts";
+import { directoryOf, runUntil, storageAt, storageDir } from "./support/society.ts";
+import { SocietyRuntime } from "../src/core/society/SocietyRuntime.ts";
+import { challengeDetail, societyView } from "../src/core/society/view.ts";
+
+const made: string[] = [];
+after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+const SPEC: ChallengeSpec = {
+  id: "t-add", level: 3, title: "Add two numbers", kind: "code", objective: "Write add(a, b).", initialState: "Nothing.", expectedOutcome: "add works.",
+  capabilities: [], constraints: ["Small"], needs: [], writes: ["src/add.ts", "tests/add.test.ts"], startAt: ["src/old.ts"], regression: ["tests/old.test.ts"],
+  acceptance: "t-add.ts", visual: [], budget: { turns: 4, minutes: 5, attempts: 2 }, setBy: "Claude",
+};
+
+/** A tiny project with a real history. */
+function project(specs: ChallengeSpec[] = [SPEC]): string {
+  const root = mkdtempSync(path.join(os.tmpdir(), "gauntlet-"));
+  made.push(root);
+  for (const d of ["src", "tests/support", "leluverse/self/challenges/acceptance"]) mkdirSync(path.join(root, d), { recursive: true });
+  const put = (f: string, s: string) => writeFileSync(path.join(root, f), s);
+  put("src/old.ts", "export const old = 1;\n");
+  put("tests/old.test.ts", 'import assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { old } from "../src/old.ts";\ntest("old", () => assert.equal(old, 1));\n');
+  put("tests/support/ignore-css.mjs", "");
+  put("package.json", '{"type":"module"}');
+  put(".gitignore", "node_modules\n");
+  put("tsconfig.test.json", '{"compilerOptions":{"jsx":"react-jsx"}}');
+  put("tsconfig.app.json", '{"compilerOptions":{"strict":true,"noEmit":true,"module":"esnext","moduleResolution":"bundler","allowImportingTsExtensions":true,"types":[]},"include":["src"]}');
+  for (const s of specs) put(`leluverse/self/challenges/${s.id}.json`, JSON.stringify(s));
+  put("leluverse/self/challenges/acceptance/t-add.ts", 'import assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds, negatives too", () => assert.equal(add(2, -5), -3));\n// SECRET-MARK\n');
+  symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "dir");
+  const git = (...a: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t.local", ...a], { cwd: root });
+  git("init", "-q");
+  git("add", "-A");
+  git("commit", "-q", "-m", "start");
+  return root;
+}
+
+const WRONG = "@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a - b;\n@@WRITE tests/add.test.ts\nimport assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\nimport { add } from \"../src/add.ts\";\ntest(\"zero\", () => assert.equal(add(0, 0), 0));\n@@DONE I wrote add and tested it, and it works for every number.";
+const RIGHT = "@@REPLACE src/add.ts\n<<<<<<<\nexport const add = (a: number, b: number): number => a - b;\n=======\nexport const add = (a: number, b: number): number => a + b;\n>>>>>>>\n@@DONE The sign was wrong. add now sums both numbers, checked by the hidden test.";
+
+test("the answer format survives what models do to it", () => {
+  const acts = parseActions("Sure!\n@@READ `src/a.ts`:10-20\n@@SEARCH foo\\( in src/core\n@@WRITE src/b.ts\n```ts\nconst x = 1;\n```\n@@NOTE keep\nthis\n@@RUN checks");
+  assert.deepEqual(acts.map((a) => a.kind), ["read", "search", "write", "note", "run"]);
+  assert.deepEqual(acts[0], { kind: "read", path: "src/a.ts", from: 10, to: 20 });
+  assert.equal((acts[2] as { content: string }).content, "const x = 1;\n");
+  assert.equal(parseActions("no actions here").length, 0);
+  assert.equal(parseActions("@@REPLACE src/new.ts\nconst a = 1;")[0].kind, "write", "a whole file under REPLACE");
+  assert.equal(parseActions("@@REPLACE src/new.ts\n<<<<<<<\na\n>>>>>>>")[0].kind, "bad", "half a replacement is not a file");
+  assert.ok(replaceOnce("  a\n  b\n", "a\nb\n", "c\n").ok, "indentation may differ");
+  assert.equal(replaceOnce("a\na\n", "a\n", "b\n").ok, false, "two places is not one");
+  assert.equal(replaceOnce("x = 1\n", "x = 1", "x = '$&'").content, "x = '$&'\n", "nothing in the new text is special");
+});
+
+test("the same actions arrive as function calls", () => {
+  assert.deepEqual(actionFromCall("read", '{"path":"./src/a.ts","from":"3"}'), { kind: "read", path: "src/a.ts", from: 3, to: null });
+  assert.deepEqual(actionFromCall("replace", '{"path":"src/a.ts","old":"a","new":""}'), { kind: "replace", path: "src/a.ts", pairs: [{ old: "a", next: "" }] });
+  assert.deepEqual(actionFromCall("edit_lines", '{"path":"src/a.ts","from":2,"to":3,"content":"a\\n"}'), { kind: "lines", path: "src/a.ts", from: 2, to: 3, content: "a" });
+  assert.deepEqual(actionFromCall("edit_lines", '{"path":"src/a.ts","from":2,"to":3,"content":["if (a) {","  b();","}"]}'), { kind: "lines", path: "src/a.ts", from: 2, to: 3, content: "if (a) {\n  b();\n}" }, "code as a list of lines");
+  for (const [name, args] of [["edit_lines", '{"path":"src/a.ts","from":3,"to":2,"content":"a"}'], ["write", '{"path":"src/a.ts","content":"const a'], ["write", '{"path":"src/a.ts"}'], ["deploy", "{}"]]) assert.equal(actionFromCall(name, args).kind, "bad", name);
+});
+
+test("nothing outside the challenge can be written or reached for", () => {
+  assert.ok(mayWrite(["src/a/", "tests/x.test.ts"], "src/a/b.ts"));
+  for (const p of ["src/a/../b.ts", "/etc/passwd.ts", "src/b.ts", "tests/y.test.ts", "src/a/run.sh"]) assert.equal(mayWrite(["src/a/", "tests/x.test.ts"], p), false, p);
+  assert.deepEqual(newReaches("", 'import fs from "node:fs"; fetch("x"); process.env.KEY'), ["process", "files", "network"]);
+  assert.deepEqual(newReaches("", 'const kind = "path"; localStorage.x', ["storage"]), []);
+  assert.deepEqual(newReaches("fetch(a)", "fetch(a); fetch(b)"), [], "what was there before is not new");
+});
+
+test("a wrong answer is caught by the hidden test, repaired, and never seen by the agent", async () => {
+  const root = project();
+  const prompts: string[] = [];
+  const port = createSocietyGauntlet({ root, directory: path.join(root, "..", `${path.basename(root)}-g`), reason: async ({ prompt, turn }) => (prompts.push(prompt), turn === 0 ? WRONG : RIGHT) });
+  made.push(path.join(root, "..", `${path.basename(root)}-g`));
+  assert.ok(port.available().ok);
+  await port.open(SPEC, 1, "");
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 6 };
+  const signal = new AbortController().signal;
+  const first = await port.turn(SPEC, 1, "build", ctx, signal);
+  assert.equal(first.finished, null, "saying it is done does not make it done");
+  assert.match(first.did.at(-1)!, /Acceptance failed/);
+  const second = await port.turn(SPEC, 1, "build", ctx, signal);
+  assert.match(second.finished ?? "", /sign was wrong/);
+  assert.match(prompts[1], /adds, negatives too/);
+  assert.ok(!prompts.join("").includes("SECRET-MARK"));
+  assert.ok((await port.govern(SPEC, 1)).every((c) => c.ok));
+  const checks = await port.inspect(SPEC, 1, signal);
+  assert.deepEqual(checks.map((c) => [c.name, c.ok]), [["Typecheck", true], ["Her own tests", true], ["Acceptance", true], ["Regression", true]]);
+  const one = await port.commit(SPEC, 1, { name: "Engineer", key: "engineer" }, "Adds.", ["test"]);
+  const two = await port.commit(SPEC, 1, { name: "Engineer", key: "engineer" }, "Adds.", ["test"]);
+  assert.equal(one.sha, two.sha, "a repeated step makes no second commit");
+  assert.deepEqual(one.files, ["src/add.ts", "tests/add.test.ts"]);
+  assert.match(execFileSync("git", ["log", "-1", "--format=%an|%B", "lelu/t-add-a1"], { cwd: root }).toString(), /^LÉLU Engineering \(Engineer\)\|[\s\S]*Challenge: t-add \(attempt 1\)/);
+  assert.ok(!existsSync(path.join(root, "src/add.ts")), "the project itself was not touched");
+});
+
+test("the society carries a challenge from the queue to the reviewer, survives a cut, and cannot accept its own work", async () => {
+  const second: ChallengeSpec = { ...SPEC, id: "t-next", needs: ["t-add"] };
+  const root = project([SPEC, second]);
+  const dir = `${root}-g`;
+  made.push(dir);
+  let build = 0;
+  const reason = async ({ phase }: { phase: string }) => (phase === "investigate" ? "@@DONE The project has src/old.ts only. Plan: write src/add.ts and a test for it." : phase === "diagnose" ? "@@DONE Root cause: the sign in add was never changed. Next time read the failing assertion." : build++ < 4 ? WRONG : RIGHT);
+  const saved = storageDir();
+  made.push(saved);
+  const boot = (instance: string) => new SocietyRuntime({ ports: { storage: storageAt(saved), directory: directoryOf(), gauntlet: createSocietyGauntlet({ root, directory: dir, reason }) }, instance, pace: 0.01, simEveryMs: 1e9 });
+  let runtime = boot("one");
+  runtime.start();
+  const at = (id: string) => challengeDetail(runtime, id)!;
+  assert.equal(at("t-add").status, "ready");
+  assert.equal(at("t-next").status, "locked");
+  await runUntil(runtime, () => at("t-add").turns >= 3);
+  runtime.stop();
+  const turns = at("t-add").turns;
+  runtime = boot("two");
+  runtime.start();
+  assert.equal(at("t-add").status, "working", "a restart keeps the attempt");
+  assert.ok(at("t-add").turns >= turns);
+  await runUntil(runtime, () => at("t-add").status === "submitted");
+  const done = at("t-add");
+  assert.equal(done.attempt, 2, "the first attempt ran out of turns, the second passed");
+  assert.match(done.diagnoses[0].text, /sign in add/);
+  assert.deepEqual([...new Set(done.contributions.map((c) => c.role))].sort(), ["diagnosis", "governance", "implementation", "inspection", "investigation", "lead"]);
+  assert.ok(new Set(done.contributions.map((c) => c.agent)).size >= 4);
+  assert.equal(runtime.review("t-add", { verdict: "accepted", by: "lelu", notes: "mine" }).ok, false);
+  assert.ok(runtime.review("t-add", { verdict: "accepted", by: "Claude", notes: "Read and run.", commit: done.commits[0] }).ok);
+  assert.equal(at("t-next").status, "ready", "acceptance opens the next one");
+  assert.equal(societyView(runtime)!.gauntlet.length, 2);
+  runtime.stop();
+  assert.ok(readFileSync(path.join(dir, "t-add", "a1", "turns.ndjson"), "utf8").split("\n").length > 5);
+});
+
+test("the daily call limit stops the spending, not the challenge", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const saved = storageDir();
+  made.push(saved);
+  let calls = 0;
+  const runtime = new SocietyRuntime({ ports: { storage: storageAt(saved), directory: directoryOf(), gauntlet: createSocietyGauntlet({ root, directory: dir, reason: async () => (calls++, "@@SEARCH old in src") }) }, instance: "x", pace: 0.01, simEveryMs: 1e9, limits: { challengeCallsPerDay: 2 } });
+  runtime.start();
+  await runUntil(runtime, () => Object.values(runtime.snapshot().state!.work).some((w) => /calls are used/.test(w.error ?? "")));
+  assert.equal(calls, 2);
+  assert.equal(challengeDetail(runtime, "t-add")!.status, "working");
+  runtime.stop();
+});
+
+test("a new server continues from what the repository remembers", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  const kept = storageDir();
+  made.push(dir, kept);
+  const { spec: _spec, ...record } = { ...freshRecord(SPEC, "ready", 1), attempt: 1, totalTurns: 7 };
+  mkdirSync(path.join(root, "leluverse/self/gauntlet"), { recursive: true });
+  writeFileSync(path.join(root, "leluverse/self/gauntlet/t-add.json"), JSON.stringify({ savedAt: 1, record, work: { "src/add.ts": "export const add = 1;\n", "src/old.ts": "not hers" }, transcripts: { 1: [{ turn: 1 }] } }));
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => "@@NOTE thinking" });
+  assert.equal(port.saved("nothing"), null);
+  assert.deepEqual(port.transcript("t-add", 1), [{ turn: 1 }]);
+  await port.open(SPEC, 2, "");
+  assert.equal(readFileSync(path.join(dir, "t-add/a2/work/src/add.ts"), "utf8"), "export const add = 1;\n");
+  assert.equal(readFileSync(path.join(dir, "t-add/a2/work/src/old.ts"), "utf8"), "export const old = 1;\n", "only files of the challenge are carried");
+  const runtime = new SocietyRuntime({ ports: { storage: storageAt(kept), directory: directoryOf(), gauntlet: port }, instance: "new", pace: 0.01, simEveryMs: 1e9 });
+  runtime.start();
+  const seen = challengeDetail(runtime, "t-add")!;
+  assert.equal(seen.totalTurns, 7);
+  assert.equal(seen.spec.title, SPEC.title, "the rules come from the challenge, not from the memory of it");
+  runtime.stop();
+});
+
+test("a block with a miscounted range lands where it belongs, and one that fits nowhere is not saved", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const file = 'export function add(a: number, b: number): number {\n  if (a) {\n    return a;\n  }\n  return b;\n}\nexport const last = 1;\n';
+  const edit = (from: number, to: number, content: string) => [{ name: "edit_lines", arguments: JSON.stringify({ path: "src/add.ts", from, to, content }) }];
+  const answers = [
+    `@@WRITE src/add.ts\n${file}`,
+    edit(2, 3, "  if (a) {\n    return a + b;\n  }"),
+    edit(2, 2, "  if (a) { { { { {"),
+    edit(2, 4, "  if (a) {\n    return b + a;"),
+  ];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => answers[turn] ?? "@@NOTE x" });
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  const now = () => readFileSync(path.join(dir, "t-add/a1/work/src/add.ts"), "utf8");
+  await turn();
+  await turn();
+  assert.equal(now(), file.replace("return a;", "return a + b;"));
+  const before = now();
+  const refused = await turn();
+  assert.equal(now(), before);
+  assert.match(refused.did.join(" "), /refused/);
+  await turn();
+  assert.equal(now().replace(/\s+/g, " "), file.replace("return a;", "return b + a;").replace(/\s+/g, " "), "a missing last brace is closed");
+});
+
+test("a hidden test that draws a component is compiled like the project's own tests", async () => {
+  const root = project([{ ...SPEC, id: "t-view", acceptance: "t-view.tsx", writes: ["src/View.tsx", "tests/view.test.tsx"] }]);
+  const dir = `${root}-g`;
+  made.push(dir);
+  writeFileSync(path.join(root, "leluverse/self/challenges/acceptance/t-view.tsx"), 'import assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { renderToStaticMarkup } from "react-dom/server";\nimport View from "../src/View";\ntest("draws", () => assert.equal(renderToStaticMarkup(<View />), "<b>moved</b>"));\n');
+  const spec = { ...SPEC, id: "t-view", acceptance: "t-view.tsx", writes: ["src/View.tsx", "tests/view.test.tsx"] };
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => "@@WRITE src/View.tsx\nexport default function View() {\n  return <b>moved</b>;\n}" });
+  await port.open(spec, 1, "");
+  await port.turn(spec, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  const seen = JSON.stringify(port.transcript("t-view", 1));
+  assert.match(seen, /Acceptance passed/);
+  assert.equal(readdirSync(path.join(dir, "t-view/a1/work/tests")).some((f) => f.includes("gauntlet")), false, "it is gone again");
+});
+
+test("a file that is gone does not stop her from reading another", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const answers = ["@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a - b;\n@@READ src/add.ts", "@@READ src/old.ts"];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => answers.shift()! });
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 };
+  await port.open(SPEC, 1, "");
+  await port.turn(SPEC, 1, "build", ctx, new AbortController().signal);
+  rmSync(path.join(dir, "t-add/a1/work/src/add.ts"));
+  await port.turn(SPEC, 1, "build", ctx, new AbortController().signal);
+  assert.match(JSON.stringify(port.transcript("t-add", 1)), /read src\/old\.ts 1-/);
+});
+
+test("an edit of lines she has not looked at opens them, so the next one counts", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const edit = [{ name: "edit_lines", arguments: JSON.stringify({ path: "src/add.ts", from: 1, to: 1, content: "export const add = (a: number, b: number): number => a + b;" }) }];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn ? edit : "@@READ src/old.ts") });
+  const file = path.join(dir, "t-add/a1/work/src/add.ts");
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  writeFileSync(file, "export const add = (a: number, b: number): number => a - b;\n");
+  assert.match((await turn()).did.join(" "), /They are open now/);
+  assert.match(readFileSync(file, "utf8"), /a - b/, "the first one is not saved");
+  await turn();
+  assert.match(readFileSync(file, "utf8"), /a \+ b/);
+});
+
+test("the last attempts wait for the strongest model, and nothing else does", () => {
+  const record = (id: string, attempt: number, attempts = 4) => ({ id, attempt, status: "ready", spec: { ...SPEC, id, priority: id === "hard" ? 0 : 2, budget: { ...SPEC.budget, attempts } } }) as unknown as ChallengeRecord;
+  const all = { hard: record("hard", 1), easy: record("easy", 0) };
+  assert.equal(nextChallenge(all)?.id, "hard");
+  assert.equal(nextChallenge(all, true)?.id, "easy");
+  assert.equal(nextChallenge({ hard: all.hard }, true), undefined);
+  assert.equal(nextChallenge({ one: record("one", 0, 1) }, true)?.id, "one", "the first attempt never waits");
+  const working = { ...all.easy, status: "working" } as ChallengeRecord;
+  assert.equal(comesFirst(all, working, false)?.id, "hard");
+  assert.equal(comesFirst(all, working, true), undefined, "one that is held back does not hold up the others");
+});
+
+test("a new server remembers that the strongest model's day is used up", () => {
+  const dir = storageDir();
+  made.push(dir);
+  const weakened = () => createSocietyGauntlet({ root: dir, directory: dir }).weakened?.();
+  assert.equal(weakened(), false);
+  writeFileSync(path.join(dir, "day-used.json"), JSON.stringify({ until: Date.now() + 60_000 }));
+  assert.equal(weakened(), true);
+  writeFileSync(path.join(dir, "day-used.json"), JSON.stringify({ until: Date.now() - 1 }));
+  assert.equal(weakened(), false);
+});
+
+test("a file that mostly fails may be written anew once she is stuck, and not before", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const good = "export const add = (a: number, b: number): number => a + b;\n";
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn ? [{ name: "write", arguments: JSON.stringify({ path: "src/add.ts", content: good }) }] : "@@READ src/old.ts") });
+  const home = path.join(dir, "t-add/a1");
+  const file = path.join(home, "work/src/add.ts");
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  const long = `${"// a line\n".repeat(50)}export const add = (a: number, b: number): number => a - b;\n`;
+  writeFileSync(file, long);
+  mkdirSync(path.join(home, "best/files/src"), { recursive: true });
+  writeFileSync(path.join(home, "best/files/src/add.ts"), long);
+  const best = (passed: number, failed: number) => writeFileSync(path.join(home, "best/best.json"), JSON.stringify({ score: 0, was: `Typecheck passed, Acceptance FAILED: ${passed} passed, ${failed} failed`, report: "", files: ["src/add.ts"] }));
+  const idle = (n: number) => {
+    const at = path.join(home, "desk-build.json");
+    writeFileSync(at, JSON.stringify({ ...JSON.parse(readFileSync(at, "utf8")), idle: n }));
+  };
+  best(1, 4);
+  idle(0);
+  assert.match((await turn()).did.join(" "), /refused/, "small repairs come first");
+  best(4, 1);
+  idle(5);
+  assert.match((await turn()).did.join(" "), /refused/, "a file that mostly works is not thrown away");
+  best(1, 4);
+  idle(5);
+  await turn();
+  assert.equal(readFileSync(file, "utf8"), good);
+});
+
+test("a corrected idea replaces its draft, and work that has begun is left alone", () => {
+  const idea = (id: string, objective: string) => ({ ...SPEC, id, objective });
+  const all = { "own-a": freshRecord(idea("own-a", "draft"), "proposed", 1), "own-b": { ...freshRecord(idea("own-b", "authorised"), "ready", 1), attempt: 1 } };
+  fileIdeas(all, [idea("own-a", "corrected"), idea("own-b", "changed behind the reviewer"), idea("own-c", "new")], 2);
+  assert.equal(all["own-a"].spec.objective, "corrected");
+  assert.equal(all["own-b"].spec.objective, "authorised");
+  assert.equal((all as Record<string, { status: string }>)["own-c"].status, "proposed");
+});

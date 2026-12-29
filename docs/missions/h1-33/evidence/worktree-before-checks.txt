@@ -1,0 +1,11 @@
+ M plugins/forgeStore.ts
+ M src/app/scene/genesis/GenesisProjectsPanel.tsx
+ M src/core/projects/workshop/Fashion.ts
+ M src/core/projects/workshop/Workshop.ts
+ M src/core/projects/workshop/WorkshopTypes.ts
+ M tests/forge-wardrobe.test.ts
+ M tests/h1-32-workshop.test.ts
+?? docs/missions/h1-33/
+?? scripts/h1-33/
+?? src/core/projects/workshop/Second.ts
+?? tests/h1-33-second-generation.test.ts

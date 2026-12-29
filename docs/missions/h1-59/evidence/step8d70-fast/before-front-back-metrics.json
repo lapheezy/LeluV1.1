@@ -1,0 +1,48 @@
+{
+  "front": {
+    "outline_error_max_mm": 67.5,
+    "outline_error_mean_mm": 21.51,
+    "rows": 1140,
+    "d69_aspect": 0.82,
+    "ref_aspect": 0.709,
+    "d69_bbox_px": [
+      10,
+      10,
+      946,
+      1151
+    ],
+    "ref_bbox_px": [
+      239,
+      14,
+      1078,
+      1198
+    ],
+    "ref_own_asym_max_mm": 52.5,
+    "ref_own_asym_mean_mm": 7.6,
+    "sbs_png": "docs/missions/h1-59/evidence/step8d70-fast/D70-BEFORE-D69-front-vs-reference.png",
+    "diff_png": "docs/missions/h1-59/evidence/step8d70-fast/D70-BEFORE-D69-front-outline-difference.png"
+  },
+  "back": {
+    "outline_error_max_mm": 255.0,
+    "outline_error_mean_mm": 30.53,
+    "rows": 1140,
+    "d69_aspect": 0.82,
+    "ref_aspect": 0.664,
+    "d69_bbox_px": [
+      10,
+      10,
+      946,
+      1151
+    ],
+    "ref_bbox_px": [
+      253,
+      56,
+      943,
+      1095
+    ],
+    "ref_own_asym_max_mm": 175.0,
+    "ref_own_asym_mean_mm": 5.6,
+    "sbs_png": "docs/missions/h1-59/evidence/step8d70-fast/D70-BEFORE-D69-back-vs-reference.png",
+    "diff_png": "docs/missions/h1-59/evidence/step8d70-fast/D70-BEFORE-D69-back-outline-difference.png"
+  }
+}

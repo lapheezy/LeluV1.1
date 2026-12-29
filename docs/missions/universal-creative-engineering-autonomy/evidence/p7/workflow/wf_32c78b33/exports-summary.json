@@ -1,0 +1,153 @@
+{
+  "kind": "p6-vest-exports",
+  "date": "2026-12-16",
+  "runtime": ".lelu-engineering/shared/venv/bin/python",
+  "stl": {
+    "file": "vest-d58.stl",
+    "bytes": 17362384,
+    "sha256": "69d1679434ae9c6792d226572a99b7f737a21257c613b32233e5af22f5ee83af",
+    "matches_h1_59_d58": true,
+    "health": {
+      "vertices": 173565,
+      "triangles": 347246,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": -58,
+      "genus": 30.0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "units": "mm",
+      "mesh_stl_sha256": "80f79b0929df8314cb8cf57db015a155e89555009a257770c8ca81e9d8d05429",
+      "volume_mm3": 364404.83,
+      "area_mm2": 538252.727,
+      "bounds_mm": [
+        -214.537,
+        -112.544,
+        26.194,
+        216.277,
+        111.932,
+        559.83
+      ],
+      "extents_mm": [
+        430.815,
+        224.476,
+        533.636
+      ]
+    }
+  },
+  "glb": {
+    "file": "vest-d58.glb",
+    "bytes": 6250508,
+    "sha256": "840319386cf5f8c4628531f387d409cc52857536fc1bb3620891c00f9aafd829",
+    "health": {
+      "vertices": 173565,
+      "triangles": 347246,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": -58,
+      "genus": 30.0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "units": "m",
+      "mesh_stl_sha256": "4b6ad1b7b6a5ff8e68e7042a49308ca4c677888f14cda17ea6e693b1da67ccee",
+      "volume_m3": 0.000364405,
+      "area_m2": 0.538252726,
+      "bounds_m": [
+        -0.214537,
+        0.026194,
+        -0.111932,
+        0.216277,
+        0.55983,
+        0.112544
+      ],
+      "extents_m": [
+        0.430815,
+        0.533636,
+        0.224476
+      ]
+    },
+    "conventions": {
+      "upAxis": "+Y",
+      "units": "m",
+      "source": "merged D58 STL (Z-up, mm)",
+      "transform": "[x, y, z]_mm -> [x, z, -y] * 0.001 m (rigid rotation + uniform scale; topology unchanged)"
+    },
+    "note": "Binary glTF 2.0 exported from the D58 STL in standard Y-up metres (same 347,246 triangles, genus 30, manifold)."
+  },
+  "step": {
+    "file": "vest-d58.step",
+    "bytes": 56458129,
+    "sha256": "1ca42fbb7606e5550d8d0f226ad32cddf4a594ac671fe4ef6b966a2a86d6ece7",
+    "schema": "AP214CD",
+    "units": "mm",
+    "header_ok": true,
+    "read_back_ok": true,
+    "faces": 29560,
+    "source_mesh_triangles": 347246,
+    "simplified_triangles": 29560,
+    "simplify_tolerance_mm": 0.23,
+    "simplified_health": {
+      "vertices": 14722,
+      "triangles": 29560,
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "euler_number": -58,
+      "genus": 30.0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "manifold": true,
+      "units": "mm",
+      "mesh_stl_sha256": "093f9a9ff926ebbf6796f41acb2c7d1b0eb206134e38679a5783cbc02de3c489",
+      "volume_mm3": 362726.861,
+      "area_mm2": 538256.041,
+      "bounds_mm": [
+        -214.537,
+        -112.535,
+        26.178,
+        216.292,
+        111.934,
+        559.836
+      ],
+      "extents_mm": [
+        430.829,
+        224.469,
+        533.658
+      ]
+    },
+    "manifold_genus": 30,
+    "note": "Faceted STEP B-rep exported by OCCT from a genus-preserving manifold simplification (0.23 mm tolerance) of the D58 mesh; the STL and GLB carry all 347,246 triangles."
+  },
+  "pattern": {
+    "svg": {
+      "file": "vest-pattern-true-scale.svg",
+      "bytes": 62226,
+      "sha256": "fbe9727208e41802876cf535b364c84eb38490362e01bc36c52376eb06c0385e"
+    },
+    "dxf": {
+      "file": "vest-pattern-true-scale.dxf",
+      "bytes": 323180,
+      "sha256": "0355528fc0630bb276950cdff8b734edfd6ba95491df4e76fc1bbdb77e8fad65"
+    },
+    "pdf": {
+      "file": "vest-pattern-true-scale.pdf",
+      "bytes": 24472,
+      "sha256": "391314db32c8cfb5b8d735a509e51afd5fb298f7619a28a25764f6277b71f28d",
+      "pages": 1,
+      "page_mm": [
+        1500.0,
+        1694.0
+      ],
+      "expected_page_mm": [
+        1500.0,
+        1694.0
+      ]
+    },
+    "note": "P5 true-scale pattern sheet (vest-back net chest width 405.00 mm) copied from the merged Couture proof; PDF converted from that SVG by runtime svglib+reportlab at the same 1500 x 1694 mm page size."
+  },
+  "elapsed_s": 26.64
+}

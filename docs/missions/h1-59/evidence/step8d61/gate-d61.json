@@ -1,0 +1,369 @@
+{
+  "step": "D61",
+  "pass": true,
+  "exit_code": 0,
+  "checks": {
+    "hash_chain_match": true,
+    "shell_hash_accepted_D60": true,
+    "bodies_31": true,
+    "beads_30": true,
+    "all_bodies_watertight": true,
+    "all_bodies_zero_boundary": true,
+    "all_bodies_zero_nonmanifold": true,
+    "all_bodies_zero_area_triangles": true,
+    "bead_bounds_ok": true,
+    "gaps_30_le_0_05": true,
+    "rim_teeth": true
+  },
+  "hash_chain": [
+    {
+      "name": "shell",
+      "sha256": "08eabaef0a3338e671e677f33dfed0d342d92a643fcb7e9c1355b6dcbb14c3ff"
+    },
+    {
+      "name": "loops",
+      "sha256": "dbe6562368e200a350e0748fb496f4386b610de86664718e5de0b0e917800cde"
+    },
+    {
+      "name": "beads",
+      "sha256": "84a3feacb47198160b608eb1f31778548eb6af4f22c4ad9e99aa1e862c8f64e0"
+    },
+    {
+      "name": "assembly",
+      "sha256": "2e3c084783bab96ae44d6f9eee0b309649d5e87aaf1a08313fba9df4b203597a"
+    },
+    {
+      "name": "pictures",
+      "sha256": "841ace5a7ed440ae8b91ad30f73c57a258f084d563e67bea78c202b316e8c74c"
+    }
+  ],
+  "chain_tail_sha256": "841ace5a7ed440ae8b91ad30f73c57a258f084d563e67bea78c202b316e8c74c",
+  "bodies": 31,
+  "beads": 30,
+  "gap_summary_mm": {
+    "count": 30,
+    "min": 0.0,
+    "max": 0.0,
+    "target_max": 0.05
+  },
+  "bounds": {
+    "shell": [
+      [
+        -234.001,
+        -112.544,
+        0.5
+      ],
+      [
+        234.0,
+        111.932,
+        571.001
+      ]
+    ],
+    "beads": [
+      [
+        -177.705,
+        -115.628,
+        141.093
+      ],
+      [
+        219.246,
+        115.124,
+        554.403
+      ]
+    ]
+  },
+  "body_checks": [
+    {
+      "index": 0,
+      "kind": "shell",
+      "faces": 426974,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 1,
+      "kind": "bead",
+      "faces": 2984,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 2,
+      "kind": "bead",
+      "faces": 2032,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 3,
+      "kind": "bead",
+      "faces": 1760,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 4,
+      "kind": "bead",
+      "faces": 1616,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 5,
+      "kind": "bead",
+      "faces": 1552,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 6,
+      "kind": "bead",
+      "faces": 1544,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 7,
+      "kind": "bead",
+      "faces": 1368,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 8,
+      "kind": "bead",
+      "faces": 1272,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 9,
+      "kind": "bead",
+      "faces": 1128,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 10,
+      "kind": "bead",
+      "faces": 1120,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 11,
+      "kind": "bead",
+      "faces": 1104,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 12,
+      "kind": "bead",
+      "faces": 1072,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 13,
+      "kind": "bead",
+      "faces": 1040,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 14,
+      "kind": "bead",
+      "faces": 1024,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 15,
+      "kind": "bead",
+      "faces": 968,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 16,
+      "kind": "bead",
+      "faces": 880,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 17,
+      "kind": "bead",
+      "faces": 776,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 18,
+      "kind": "bead",
+      "faces": 640,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 19,
+      "kind": "bead",
+      "faces": 632,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 20,
+      "kind": "bead",
+      "faces": 632,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 21,
+      "kind": "bead",
+      "faces": 608,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 22,
+      "kind": "bead",
+      "faces": 600,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 23,
+      "kind": "bead",
+      "faces": 600,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 24,
+      "kind": "bead",
+      "faces": 552,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 25,
+      "kind": "bead",
+      "faces": 512,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 26,
+      "kind": "bead",
+      "faces": 480,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 27,
+      "kind": "bead",
+      "faces": 432,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 28,
+      "kind": "bead",
+      "faces": 384,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 29,
+      "kind": "bead",
+      "faces": 368,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    },
+    {
+      "index": 30,
+      "kind": "bead",
+      "faces": 360,
+      "watertight": true,
+      "boundary_edges": 0,
+      "edges_more_than_2_faces": 0,
+      "zero_area_triangles": 0
+    }
+  ],
+  "rim_teeth": {
+    "loops": 30,
+    "inner_rings_match_stored_loops": true,
+    "wall_mm": 1.5,
+    "tube_height_mm": 4.0,
+    "buried_base_depth_mm": 1.0,
+    "D60_rim_reference": {
+      "smallest_radius_mm": 4.75,
+      "corners_under_8mm": 19,
+      "largest_rim_turn_angle_deg": 101.7,
+      "resample_mm": 2.0
+    }
+  }
+}

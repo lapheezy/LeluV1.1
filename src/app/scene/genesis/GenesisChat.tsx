@@ -21,7 +21,6 @@
  * ==========================================================
  */
 
-import { captureSpendConsent } from "../../../core/spend/SpendConsent";
 import {
   useCallback,
   useEffect,
@@ -49,7 +48,6 @@ import {
   Maximize2,
   Menu,
   MessageCircle,
-  Mic,
   ScreenShare as ScreenShareIcon,
   ScreenShareOff,
   Minimize2,
@@ -63,11 +61,10 @@ import {
 import ScreenShare from "../../../core/perception/ScreenShare";
 import { explainScreenShareFailure, screenShareSupport } from "../../../core/perception/screenCapability";
 
-import AIService from "../../../core/AIService";
-import Orchestrator from "../../../core/orchestrator/Orchestrator";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import GenesisExecutionTimeline from "./GenesisExecutionTimeline";
 import { useVoice } from "../../../core/voice/useVoice";
+import VoiceMicButton from "../../../core/voice/VoiceMicButton";
 import {
   defaultMediaPrompt,
   mediaDisplayLabel,
@@ -77,7 +74,11 @@ import {
 } from "../../../core/media/mediaProcessor";
 import { useGenesisActions, useGenesisState, type GenesisMessage } from "./GenesisCore";
 import ExplorationController from "./ExplorationController";
-import ProactiveCore, { type ProactiveQuestion } from "../../../core/proactive/ProactiveCore";
+import type { ProactiveQuestion } from "../../../core/proactive/ProactiveCore";
+import type AIServiceType from "../../../core/AIService";
+import type OrchestratorType from "../../../core/orchestrator/Orchestrator";
+import { getLoadedBrain, loadBrain, whenBrainLoaded } from "./chat/brainLoader";
+import { takePendingUniverseSends, type PendingUniverseSend } from "./chat/universe/universeEvents";
 import { openWorkstream } from "../../../core/proactive/Workstream";
 import { markPerf } from "../../../core/perf/StartupTelemetry";
 import { startTrace as latencyStart, mark as latencyMark, annotate as latencyAnnotate, traceError as latencyTraceError } from "../../../core/perf/LatencyProbe";
@@ -89,18 +90,26 @@ import MultiChatStore from "../../../core/multichat/MultiChatStore";
 import { bindMessage, bindTask, claimTurn, ownerForTask, releaseTurn } from "../../../core/multichat/TurnOwnership";
 import { finishActivity, hasVisibleActivity, type ChatActivity } from "../../../core/multichat/TurnActivity";
 import { recordTurnActivity } from "./chat/activityRecorder";
-import { notifyTurnOutcome } from "../../../core/notifications/NotificationRouting";
 import ChatTranscript from "./chat/ChatTranscript";
-import SpatialSurfaces from "./chat/SpatialSurface";
-import { setSpatialConversationResolver } from "../../../core/asre/SpatialSummon";
 import { modelFormatOf, type ModelAttachment } from "./chat/Model3DView";
 import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscript";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { chatExpand, useChatExpanded } from "./chat/chatExpand";
 import "./chat/cloudChat.css";
 
-const ai = AIService.getInstance();
-const proactive = ProactiveCore.getInstance();
+const getAI = () => loadBrain().then(({ AIService }) => AIService.getInstance());
+const getProactive = () => loadBrain().then(({ ProactiveCore }) => ProactiveCore.getInstance());
+const notifyOutcome = (outcome: {
+  conversationId: string;
+  turnId: string;
+  ok: boolean;
+  text: string;
+  taskId?: string;
+}) => {
+  void import("../../../core/notifications/NotificationRouting")
+    .then((module) => module.notifyTurnOutcome(outcome))
+    .catch(() => {});
+};
 
 /** One visible exchange: the user's line plus LÉLU's (possibly still being typed). */
 interface Exchange {
@@ -236,7 +245,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   const { state } = useGenesisState();
   // Actions come from the STABLE actions context, so a simulation tick does
   // not re-render the conversation; only the state it draws does.
-  const { openPanel, addMessage, upsertMessage, setDialogue, notify, crossChatReference, createConversation, minimize } = useGenesisActions();
+  const { openPanel, addMessage, upsertMessage, setDialogue, notify, crossChatReference, createConversation, minimize, switchConversation } = useGenesisActions();
   const voiceView = useVoice();
   const navigate = useNavigate();
 
@@ -376,13 +385,27 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // Now the store is the single source of truth in both directions: a
   // question shows the card, no question hides it.
   useEffect(() => {
-    return proactive.subscribeQuestions((question) => {
-      setActiveQuestion(question);
-      // A draft belongs to the question it was typed for. Carrying it
-      // over would submit an answer to the wrong question.
-      setAnswerDraft((current) => (question?.id === activeQuestionIdRef.current ? current : ""));
-      activeQuestionIdRef.current = question?.id ?? null;
+    let active = true;
+    let unsubscribe = () => {};
+    // Wait for the idle brain warm-up instead of starting the brain here:
+    // this effect runs at first paint, and loading the brain there is what
+    // this round moved off the first paint.
+    const off = whenBrainLoaded(({ ProactiveCore }) => {
+      if (!active) return;
+      const proactive = ProactiveCore.getInstance();
+      unsubscribe = proactive.subscribeQuestions((question) => {
+        setActiveQuestion(question);
+        // A draft belongs to the question it was typed for. Carrying it
+        // over would submit an answer to the wrong question.
+        setAnswerDraft((current) => (question?.id === activeQuestionIdRef.current ? current : ""));
+        activeQuestionIdRef.current = question?.id ?? null;
+      });
     });
+    return () => {
+      active = false;
+      off();
+      unsubscribe();
+    };
   }, []);
 
   /**
@@ -410,7 +433,8 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // is a real signal the lifecycle can act on, not something inferred.
   const surfacedQuestionId = !hidden && shownQuestion?.status === "pending" ? shownQuestion.id : null;
   useEffect(() => {
-    if (surfacedQuestionId) proactive.markQuestionSurfaced(surfacedQuestionId);
+    if (!surfacedQuestionId) return;
+    void getProactive().then((proactive) => proactive.markQuestionSurfaced(surfacedQuestionId)).catch(() => {});
   }, [surfacedQuestionId]);
 
   /** Open the question's project as a workstream and continue there. */
@@ -425,7 +449,9 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   const answerQuestion = useCallback((question: ProactiveQuestion) => {
     const answer = answerDraft.trim();
     if (!answer) return;
-    proactive.resolveQuestion(question.id, answer);
+    void getProactive()
+      .then((proactive) => proactive.resolveQuestion(question.id, answer))
+      .catch(() => {});
     setAnswerDraft("");
     setActiveQuestion(null);
   }, [answerDraft]);
@@ -434,20 +460,32 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     const projectId = question.relatedProjectId;
     if (!projectId) {
       // Nothing to open — treat engaging as answering it in place.
-      proactive.resolveQuestion(question.id, "Explored in the global conversation.");
+      void getProactive()
+        .then((proactive) => proactive.resolveQuestion(question.id, "Explored in the global conversation."))
+        .catch(() => {});
       return;
     }
     const context = openWorkstream(projectId, { question });
     if (!context) {
-      proactive.dismissQuestion(question.id);
+      void getProactive().then((proactive) => proactive.dismissQuestion(question.id)).catch(() => {});
       return;
     }
-    proactive.engageQuestion(question.id, context.conversation.id);
+    void getProactive()
+      .then((proactive) => proactive.engageQuestion(question.id, context.conversation.id))
+      .catch(() => {});
     notify(
       context.created ? `Opened ${context.conversation.title}` : `Back in ${context.conversation.title}`,
       "This topic continues here now.",
     );
   }, [notify]);
+
+  const deferQuestion = useCallback((id: string) => {
+    void getProactive().then((proactive) => proactive.deferQuestion(id)).catch(() => {});
+  }, []);
+
+  const dismissQuestion = useCallback((id: string) => {
+    void getProactive().then((proactive) => proactive.dismissQuestion(id)).catch(() => {});
+  }, []);
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -703,7 +741,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   const stopTurn = useCallback(() => {
     const conversationId = MultiChatStore.getInstance().getActiveId();
     cancelledRef.current = true;
-    ai.cancelTurn(conversationId);
+    void getAI().then((ai) => ai.cancelTurn(conversationId)).catch(() => {});
     try { voiceEngineRef.current.cancelSpeech(); } catch { /* best-effort */ }
   }, []);
 
@@ -805,7 +843,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       media.length === 0 &&
       files.length === 0 &&
       convTailsRef.current.has(turnConversationId) &&
-      ai.steerTurn(turnConversationId, prompt)
+      (getLoadedBrain()?.AIService.getInstance().steerTurn(turnConversationId, prompt) ?? false)
     ) {
       const steered = steeredRef.current.get(turnConversationId) ?? [];
       steered.push({ text: prompt, userMessageId });
@@ -839,6 +877,19 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
 
     // INTERRUPT: stop any current speech immediately
     try { voiceEngineRef.current.cancelSpeech(); } catch { /* best-effort */ }
+
+    // THE BRAIN WAITS HERE, NOT THE SEND BUTTON. The message is already in
+    // the conversation above; if the idle warm-up has not finished yet, this
+    // awaits the same load (and starts it if needed) and the turn still runs.
+    let brainAI: AIServiceType | null = null;
+    let ai: AIServiceType;
+    let orchestrator: OrchestratorType;
+    {
+      const brain = await loadBrain();
+      ai = brain.AIService.getInstance();
+      orchestrator = brain.Orchestrator.getInstance();
+      brainAI = ai;
+    }
 
     // Claiming the conversation is what keeps the reply here: the reply
     // comes back through a global subscription seconds later, and without
@@ -911,10 +962,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         // conversation so concurrent chats don't mix voice/UI streams.
         if (event.conversationId && event.conversationId !== turnConversationId) return;
         try {
-          // OWNERSHIP: the turn that opened the stream is the only one whose
-          // deltas may be spoken. `exchangeId` names it, so a superseded
-          // turn's late deltas cannot speak over the newer question.
-          voiceEngineRef.current.feedStreamingSpeech(event.text, exchangeId);
+          voiceEngineRef.current.feedStreamingSpeech(event.text);
         } catch {
           // contained
         }
@@ -932,7 +980,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         );
       });
       try {
-        voiceEngineRef.current.beginStreamingSpeech(exchangeId);
+        voiceEngineRef.current.beginStreamingSpeech();
       } catch {
         // contained
       }
@@ -941,6 +989,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       // (core/spend/SpendConsent → plugins/spendPolicy). Agents, tools and
       // background jobs never reach this line.
       try {
+        const { captureSpendConsent } = await import("../../../core/spend/SpendConsent");
         const consent = await captureSpendConsent(prompt || "", "typed");
         if (consent) context = [context, consent.note].filter((value) => value && value.trim()).join("\n\n");
         // "approve capability X" / "revoke capability X": the same rule — only
@@ -962,7 +1011,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
           const response = await ai.chat(prompt, turnMedia, context, { conversationId: turnConversationId });
           assistantText = typeof response.text === "string" ? response.text : "";
         } else {
-          const result = await Orchestrator.getInstance().process(prompt, undefined, context, turnConversationId);
+          const result = await orchestrator.process(prompt, undefined, context, turnConversationId);
           assistantText = typeof result?.response === "string" ? result.response : "";
         }
       } finally {
@@ -981,7 +1030,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         turnFailed = true;
         const failure = describeFailure("The assistant returned an empty response.", display);
         notify("Lélu Error", failure.detail);
-        notifyTurnOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
+        notifyOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
         if (!stillViewingTurn()) return;
         setExchange((current) =>
           current
@@ -1004,7 +1053,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       }
 
       // Finished in a chat the user has left: a pointer in NOTIFICATIONS.
-      notifyTurnOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: true, text: cleanAssistantText(assistantText) });
+      notifyOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: true, text: cleanAssistantText(assistantText) });
 
       // The reply is stored against its own conversation either way (the
       // turn's claim sees to that). Painting it into the scene is only
@@ -1027,7 +1076,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       }
 
       try {
-        voiceEngineRef.current.finishStreamingSpeech(assistantText, exchangeId);
+        voiceEngineRef.current.finishStreamingSpeech(assistantText);
       } catch {
         // contained
       }
@@ -1056,7 +1105,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       // Said in LÉLU's words, never as a raw "undefined" or stack text.
       const failure = describeFailure(error, display);
       notify("Lélu Error", failure.detail);
-      notifyTurnOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
+      notifyOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
       if (stillViewingTurn()) {
         setExchange((current) =>
           current
@@ -1105,7 +1154,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
 
       // Messages sent into this turn after its last tool round were never
       // seen by it. Each is answered now, as its own turn, in order.
-      const leftovers = ai.takeSteering(turnConversationId);
+      const leftovers = brainAI?.takeSteering(turnConversationId) ?? [];
       const steered = steeredRef.current.get(turnConversationId) ?? [];
       steeredRef.current.delete(turnConversationId);
       const unanswered = leftovers.length > 0 ? steered.slice(-leftovers.length) : [];
@@ -1467,18 +1516,30 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // the active conversation, and hands the words to this send path so the
   // turn streams, queues and persists exactly like one typed here.
   useEffect(() => {
-    const onUniverseSend = (event: Event) => {
-      const detail = (event as CustomEvent<{ text?: string; conversationId?: string; media?: ProcessedMedia[]; files?: PendingFile[] }>).detail;
-      const media = Array.isArray(detail?.media) ? detail.media : [];
-      const files = Array.isArray(detail?.files) ? detail.files : [];
+    const accept = (detail: PendingUniverseSend | undefined, event: Event) => {
+      const media = (Array.isArray(detail?.media) ? detail!.media : []) as ProcessedMedia[];
+      const files = (Array.isArray(detail?.files) ? detail!.files : []) as PendingFile[];
       const text = detail?.text?.trim() || (media.length ? defaultMediaPrompt(media) : "");
       if (!text && media.length === 0 && files.length === 0) return;
-      if (detail?.conversationId && MultiChatStore.getInstance().getActiveId() !== detail.conversationId) return;
+      // The composer names the conversation it typed into: switch to it and
+      // deliver. Returning here dropped the words whenever the store had not
+      // caught up with the composer's own switch, and the composer had already
+      // cleared its draft (measured in H1.23).
+      if (detail?.conversationId && MultiChatStore.getInstance().getActiveId() !== detail.conversationId) {
+        switchConversation(detail.conversationId);
+      }
       universeMediaRef.current = media;
       universeFilesRef.current = files;
+      // Tells the composer these words were taken, so it clears its draft only
+      // when a mounted engine actually received them.
+      event.preventDefault();
       retry(text || "Please read the attached file(s).");
     };
+    const onUniverseSend = (event: Event) => accept((event as CustomEvent<PendingUniverseSend>).detail, event);
     window.addEventListener("lelu-universe-send", onUniverseSend);
+    // Sends that arrived before this engine mounted were held by
+    // dispatchUniverseSend; take them now rather than dropping the words.
+    for (const detail of takePendingUniverseSends()) accept(detail, new Event("lelu-universe-send", { cancelable: true }));
     return () => window.removeEventListener("lelu-universe-send", onUniverseSend);
   }, [retry]);
 
@@ -1487,12 +1548,6 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
 
   // Search results and pages read now show in the turn's activity card
   // (chat/ChatActivity), attached to the reply they belong to.
-  // Mission 5.7: spatial tools summon their surface into THIS conversation.
-  useEffect(() => {
-    setSpatialConversationResolver(() => state.activeConversationId || "active");
-    return () => setSpatialConversationResolver(null);
-  }, [state.activeConversationId]);
-
   const liveExtras = useMemo(() => {
     const images = exchange?.images ?? [];
     if (images.length === 0) return null;
@@ -1515,9 +1570,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     : state.thinking || isSending
       ? "thinking"
       : voiceView.state.active
-        ? voiceView.state.captureSuspended
-          ? "microphone paused"
-          : "listening to you"
+        ? "listening to you"
         : "here with you";
   const orbState = state.speaking ? "speaking" : state.thinking || isSending ? "thinking" : "idle";
   const canSend = Boolean(input.trim()) || pendingMedia.length > 0 || pendingFiles.length > 0;
@@ -1756,6 +1809,12 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
             <span className="lelu-cc-status" aria-live="polite">{statusText}</span>
           </div>
           <div className="lelu-cc-controls" role="toolbar" aria-label="Chat controls">
+            {/*
+              The reserved navigation slot. On a phone the conversation owns
+              the bottom edge, so the one dial is mounted HERE, in space the
+              header already keeps, instead of over the composer.
+            */}
+            {isFullMobile ? <span className="lelu-cc-nav-slot" data-lelu-nav-slot /> : null}
             {isMobileViewport ? (
               <button
                 type="button"
@@ -1879,8 +1938,6 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
             speaking={voiceEcho}
             onRetry={retry}
           />
-          {/* Spatial work LÉLU did here: in the thread, expandable, kept with the chat. */}
-          <SpatialSurfaces conversationId={state.activeConversationId} />
           {awayFromLatest ? (
             <button type="button" className="lelu-cc-jump" onClick={() => scrollToLatest(true)} aria-label="Jump to the latest message">
               <ArrowDown size={15} aria-hidden />
@@ -1914,7 +1971,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
             </button>
             <button
               type="button"
-              onClick={() => proactive.deferQuestion(shownQuestion.id)}
+              onClick={() => deferQuestion(shownQuestion.id)}
               aria-label="Defer proactive question"
               title="Not now — ask again only if something changes"
               className="lelu-cc-chip"
@@ -1958,7 +2015,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
               ) : null}
               <button
                 type="button"
-                onClick={() => proactive.deferQuestion(shownQuestion.id)}
+                onClick={() => deferQuestion(shownQuestion.id)}
                 aria-label="Defer proactive question"
                 title="Not now — ask again only if something changes"
                 className="lelu-cc-chip"
@@ -1967,7 +2024,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
               </button>
               <button
                 type="button"
-                onClick={() => proactive.dismissQuestion(shownQuestion.id)}
+                onClick={() => dismissQuestion(shownQuestion.id)}
                 aria-label="Dismiss proactive question"
                 title="Dismiss"
                 className="lelu-cc-icon"
@@ -2164,23 +2221,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
               {screenSharing ? <ScreenShareOff size={19} aria-hidden /> : <ScreenShareIcon size={19} aria-hidden />}
             </button>
             ) : null}
-            <button
-              type="button"
-              onClick={() => void voiceView.engine.toggle()}
-              // Turning voice ON waits for the typed reply; turning it OFF is
-              // always allowed — a microphone the user cannot close is a bug.
-              disabled={isSending && !voiceView.state.active}
-              data-lelu-voice-toggle
-              data-lelu-voice-phase={voiceView.state.phase}
-              data-lelu-voice-capture={voiceView.state.active ? (voiceView.state.captureSuspended ? "suspended" : "live") : "off"}
-              title={voiceView.state.active ? "Stop listening" : "Voice input"}
-              aria-label={voiceView.state.active ? "Stop listening" : "Voice input"}
-              aria-pressed={voiceView.state.active}
-              data-active={voiceView.state.active ? "true" : "false"}
-              className="lelu-cc-icon"
-            >
-              <Mic size={19} aria-hidden />
-            </button>
+            <VoiceMicButton context="core-chat" showStatus={false} />
             <button
               type="button"
               onClick={() => void send()}

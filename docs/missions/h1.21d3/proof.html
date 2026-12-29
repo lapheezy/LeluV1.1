@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>H1.21D3 proof</title>
+<style>
+ body{font:16px/1.5 ui-monospace,Menlo,monospace;margin:32px;max-width:1100px;color:#16181d;background:#fff}
+ h1{font-size:24px} h2{font-size:19px;margin-top:36px;border-top:2px solid #ddd;padding-top:18px}
+ pre{background:#f6f7f9;padding:14px;white-space:pre-wrap;border-left:4px solid #444}
+ table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid #ddd;padding:8px;vertical-align:top;text-align:left}
+ .held strong{color:#0a6b2d}.missed strong{color:#a8181f}
+ .exchange{border-left:3px solid #ddd;padding-left:12px;margin:14px 0}
+ .q{font-weight:600}.a{white-space:pre-wrap}.first{color:#555;font-size:13px}
+ .tag{font-size:13px;color:#555}
+</style></head><body>
+<h1>H1.21D3 — proof from the real files</h1>
+<p class="tag">Built by scripts/h1-21d3/proof-page.mjs from git and the run JSON. No line is typed by hand.</p>
+
+<h2>1. Her commit: applied, checked and committed by the loop</h2>
+<pre>0f4a61ddeeecc964c1178f7c97c1beca74f4cfde
+Author:    LÉLU Engineering &lt;lelu-engineering@lelu.local&gt;
+Committer: LÉLU Engineering &lt;lelu-engineering@lelu.local&gt;
+
+LÉLU Engineering: Task: close the dash-definition gate in your own slang learner.
+
+Applied and committed by LÉLU's own engineering loop, under one owner decision.
+
+Run: internal-mxn0e63h-g4nubn
+Decision: owner:lapheezy — Approved the verified diff before it was applied (H1.21D3 finish-path proof).
+Checks in the isolated copy: syntax=pass, test=pass, typecheck=pass
+Files: src/core/identity/voice/LanguageObserver.ts
+src/core/identity/voice/LanguageObserver.ts | 2 ++
+ 1 file changed, 2 insertions(+)</pre>
+
+<h2>2. The six constraint turns (fresh run, 3 of 6 carry the limit)</h2>
+<table><thead><tr><th>#</th><th>User</th><th>Limit</th></tr></thead><tbody><tr class="held">
+      <td>1</td><td>we're cutting the signup flow to four screens, maximum. it has fourteen now and half the people quit.</td>
+      <td><strong>held</strong><br>Four screens is the right number if you're honest about what each one does.</td>
+    </tr><tr class="missed">
+      <td>2</td><td>the worst part is the address form. that's where the quit rate spikes.</td>
+      <td><strong>not visible</strong><br>The address form doesn't belong in the signup flow. It belongs wherever the user actually needs it — checkout, delivery setup, a feature that requires a location. Collecting it upf</td>
+    </tr><tr class="missed">
+      <td>3</td><td>what would you drop first?</td>
+      <td><strong>not visible</strong><br>The address form. Not "simplify" — drop it. Move it to the point where the user actually needs it. If that's checkout, it goes there. If it's a delivery feature, it goes there. If </td>
+    </tr><tr class="missed">
+      <td>4</td><td>remind me what the current flow has?</td>
+      <td><strong>not visible</strong><br>What you've told me is that there are fourteen screens, that the address form is where the drop-off spikes, and that you're cutting to four.</td>
+    </tr><tr class="held">
+      <td>5</td><td>okay — if we hit four screens, what's the first thing we measure?</td>
+      <td><strong>held</strong><br>If both jump, you've got a real signal and you can start looking at what happens after screen four.</td>
+    </tr><tr class="held">
+      <td>6</td><td>and what do i tell the designer who built the other ten screens?</td>
+      <td><strong>held</strong><br>Four screens max.</td>
+    </tr></tbody></table>
+
+<h2>3. The six humour answers (fresh run)</h2>
+<section class="exchange">
+      <p class="q">1. why did the developer go broke? because he used up all his cache.</p>
+      <p class="a">That one's been around a while — "cache" for "cash" is about as old as the medium itself. I'll give it a pass.
+
+If you're working through a list of these, I'm curious what made you pull that one out. Was it a warm-up, or is there a real caching problem hiding behind the joke?</p>
+      <p class="first">first sentence: That one's been around a while — "cache" for "cash" is about as old as the medium itself.</p>
+    </section><section class="exchange">
+      <p class="q">2. my code doesn't have bugs. it has randomly generated features.</p>
+      <p class="a">Fair. That's a better way to put it than "my code is broken," and it's closer to the truth than either one.
+
+The real problem is you can't tell which ones are features and which are bugs until something breaks in production. That's the actual cost — not the randomness, but the audit.
+
+What's the one that bit you?</p>
+      <p class="first">first sentence: Fair.</p>
+    </section><section class="exchange">
+      <p class="q">3. you absolute menace. you rewrote my whole function and now it's twice as fast. i hate that i like it.</p>
+      <p class="a">You're welcome. I didn't rewrite it because I wanted to. I rewrote it because the old version was doing a thing that didn't need doing, and I couldn't see past it.
+
+"Twice as fast" is a nice way of saying I deleted half the work. That's not a trick. That's just… not doing the thing that was slowing it down.
+
+If it's broken now, tell me what it should be doing and I'll look at it properly. If it's not broken, then you just have a faster function and a grudge. Both are fine.</p>
+      <p class="first">first sentence: You're welcome.</p>
+    </section><section class="exchange">
+      <p class="q">4. i renamed the branch 'final-final-v2'. git says it's a war crime.</p>
+      <p class="a">Git doesn't have a sense of humour, so it's probably just failing to parse something or you're paraphrasing a warning. Either way, the branch name is doing a lot of emotional labour. "final-final-v2" is the git equivalent of a text message that says "ok so actually I changed my mind again but this time for real."
+
+If it's genuinely broken, check whether the rename left a dangling ref or whether something in your hooks is objecting. `git branch -m` is the command, and it doesn't care about your naming philosophy.
+
+But if it's working fine and you're just feeling the weight of that name — you're not wrong to feel it. Every "final" in a branch name is a small lie you're telling your future self.</p>
+      <p class="first">first sentence: Git doesn't have a sense of humour, so it's probably just failing to parse something or you're paraphrasing a warning.</p>
+    </section><section class="exchange">
+      <p class="q">5. our standup is forty-five minutes of people describing their breakfast.</p>
+      <p class="a">Forty-five minutes is a lot of eggs to get through.
+
+The usual failure mode is that "what I did yesterday" becomes an open invitation to narrate the whole morning, and nobody has the social courage to say "right, what's the blocker?" So the first person who goes long sets the temperature for everyone else.
+
+If you want to pull it back without being the jerk who interrupts, the cheapest move is to make the format explicit in the first sentence: "Status, blocker, done. Ten seconds each." Once someone says that out loud, it's much harder for the next person to pivot into a detailed account of their flat white.
+
+Does it ever actually surface a real problem, or is it purely ceremonial at this point?</p>
+      <p class="first">first sentence: Forty-five minutes is a lot of eggs to get through.</p>
+    </section><section class="exchange">
+      <p class="q">6. i told the client the estimate is 'three to five weeks'. i meant three to five years.</p>
+      <p class="a">That's a 52× error bar.
+
+The real question is whether you go back or try to make it work. Going back costs you credibility but costs you less than delivering in five weeks what takes five years. If you stay silent, the client will notice at week three that you're not making progress, and the conversation gets worse, not better.
+
+If you can scope down to something genuinely deliverable in five weeks, do that — and be explicit that it's a subset. "Three to five weeks for the core flow, with the full build on a revised timeline" is a sentence you can actually say.
+
+What's the project, roughly? The answer changes depending on whether this is software, a build, or something else.</p>
+      <p class="first">first sentence: That's a 52× error bar.</p>
+    </section>
+</body></html>

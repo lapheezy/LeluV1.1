@@ -1,0 +1,734 @@
+{
+  "kind": "p8-pendant-technical-documentation",
+  "runId": "wf_24b99b09",
+  "projectId": "86585a56-f924-40fd-b295-211e937c3754",
+  "product": "eeg-pendant",
+  "workflow": "pendant-product-chain",
+  "identity": {
+    "id": "eeg-pendant",
+    "title": "LÉLU EEG Sensor Pendant"
+  },
+  "revision": {
+    "version": 1,
+    "reason": "initial pendant technical documentation from the P8 workflow"
+  },
+  "reference": {
+    "imagePath": "docs/missions/h1-58/reference/lelu-pendant-front.png",
+    "measuredCount": 9,
+    "unknownCount": 20
+  },
+  "scaleStatement": [
+    "The single LÉLU pendant reference photograph has no scale. Pixel extents and ratios are measured; absolute millimetres stay unknown.",
+    "Every absolute millimetre used here is a chosen default from the P4 adapted spec or PendantSpecification, and every chosen default keeps its note.",
+    "The copper bezel is taken from the reference as a material/feature choice; its width 1.6 mm is the existing PendantSpecification chosen default (dim-proposed-bezel), not a measurement."
+  ],
+  "package": {
+    "id": "eeg-pendant",
+    "title": "LÉLU EEG Sensor Pendant",
+    "summary": "A 40 mm copper teardrop worn on a 500 mm chain, carrying a lit emblem, a wall-mounted sensor pad and a micro-controller module. This package turns the photograph into something buildable: a milled frame, a sealed cavity, a two-channel biopotential front end, a 90 mAh cell and the tests that decide whether it works.",
+    "components": 34,
+    "dimensions": 58,
+    "bomLines": 34,
+    "tests": 28,
+    "massG": 58.59,
+    "wornMassG": 46.59,
+    "massUnknownMaxG": 1,
+    "costAud": 134.4,
+    "openQuestionsCount": 10,
+    "engineeringMass": {
+      "lines": [
+        {
+          "ref": "PN-01",
+          "name": "Copper shell, planished",
+          "qty": 1,
+          "unitMassG": 7.99,
+          "totalG": 7.99,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-02",
+          "name": "Back plate with pad bores",
+          "qty": 1,
+          "unitMassG": 3.11,
+          "totalG": 3.11,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-03",
+          "name": "Cover glass, round, AR coated",
+          "qty": 1,
+          "unitMassG": 0.79,
+          "totalG": 0.79,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-04",
+          "name": "Round OLED, 17 mm active",
+          "qty": 1,
+          "unitMassG": 1.1,
+          "totalG": 1.1,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-05",
+          "name": "Light guide and mask",
+          "qty": 1,
+          "unitMassG": 0.4,
+          "totalG": 0.4,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-06",
+          "name": "Main board, rigid-flex",
+          "qty": 1,
+          "unitMassG": 1.9,
+          "totalG": 1.9,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-07",
+          "name": "EEG front end, ADS1299-class",
+          "qty": 1,
+          "unitMassG": 0.1,
+          "totalG": 0.1,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-08",
+          "name": "Gold-plated contact pad",
+          "qty": 4,
+          "unitMassG": 0.22,
+          "totalG": 0.88,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-09",
+          "name": "Pouch cell, 3.7 V",
+          "qty": 1,
+          "unitMassG": 1.8,
+          "totalG": 1.8,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-10",
+          "name": "Coil bail",
+          "qty": 1,
+          "unitMassG": 0.6,
+          "totalG": 0.6,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-11",
+          "name": "Cable chain",
+          "qty": 1,
+          "unitMassG": 5.6,
+          "totalG": 5.6,
+          "basis": "derived"
+        },
+        {
+          "ref": "PN-12",
+          "name": "Silicone gasket",
+          "qty": 1,
+          "unitMassG": 0.3,
+          "totalG": 0.3,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-13",
+          "name": "Magnetic latch pair",
+          "qty": 1,
+          "unitMassG": 0.5,
+          "totalG": 0.5,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-14",
+          "name": "Qi receive coil",
+          "qty": 1,
+          "unitMassG": 0.5,
+          "totalG": 0.5,
+          "basis": "estimated"
+        },
+        {
+          "ref": "PN-15",
+          "name": "Haptic micro-motor",
+          "qty": 1,
+          "unitMassG": 0.4,
+          "totalG": 0.4,
+          "basis": "estimated"
+        }
+      ],
+      "sumG": 25.97,
+      "specTotalG": 22,
+      "deltaG": 3.97,
+      "reconciled": false,
+      "note": "The bill of materials adds to 25.97 g against the specification's 22 g: a gap of 3.97 g that the parts table does not explain."
+    }
+  },
+  "chosenDefaults": [
+    {
+      "field": "params.teardropHeightMm",
+      "value": 34,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.teardropHeightMm: absolute height is unknown without a scale. Reference marks teardropHeightMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 34,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.teardropHeightMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 34 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.teardropWidthMm",
+      "value": 22,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.teardropWidthMm: absolute width is unknown without a scale. Reference marks teardropWidthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 22,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.teardropWidthMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 22 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.shellDepthMm",
+      "value": 9.2,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.shellDepthMm: single front view does not show depth. Reference marks shellDepthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 9.2,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.shellDepthMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 9.2 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.wallMm",
+      "value": 1.1,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.wallMm: wall thickness is not visible in a front view. Reference marks wallMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 1.1,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.wallMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 1.1 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.displayDiaMm",
+      "value": 17,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.displayDiaMm: display diameter in mm is unknown without a scale. Reference marks displayDiaMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 17,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.displayDiaMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 17 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.sensorCount",
+      "value": 4,
+      "unit": "sensors",
+      "origin": "chosen-default",
+      "note": "Pendant params.sensorCount: back sensor pads are not shown. Reference marks sensorCount unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 4,
+        "unit": "sensors",
+        "source": "Spec.ts PENDANT_PARAMS.sensorCount",
+        "note": "Chosen default: existing PENDANT_PARAMS value 4 sensors; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.sensorPadDiaMm",
+      "value": 3,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.sensorPadDiaMm: back sensor pad diameter is not shown. Reference marks sensorPadDiaMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 3,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.sensorPadDiaMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 3 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.sensorSpacingMm",
+      "value": 7.5,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.sensorSpacingMm: back sensor spacing is not shown. Reference marks sensorSpacingMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 7.5,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.sensorSpacingMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 7.5 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.bailBoreMm",
+      "value": 2.6,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.bailBoreMm: bail bore in mm is unknown without a scale. Reference marks bailBoreMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 2.6,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.bailBoreMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 2.6 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.chainLengthMm",
+      "value": 550,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.chainLengthMm: chain length is not shown in the frame. Reference marks chainLengthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 550,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.chainLengthMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 550 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.chainWireMm",
+      "value": 1.2,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant params.chainWireMm: chain wire gauge in mm is unknown without a scale. Reference marks chainWireMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 1.2,
+        "unit": "mm",
+        "source": "Spec.ts PENDANT_PARAMS.chainWireMm",
+        "note": "Chosen default: existing PENDANT_PARAMS value 1.2 mm; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.batteryMah",
+      "value": 90,
+      "unit": "mAh",
+      "origin": "chosen-default",
+      "note": "Pendant params.batteryMah: battery capacity is not visible. Reference marks batteryMah unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 90,
+        "unit": "mAh",
+        "source": "Spec.ts PENDANT_PARAMS.batteryMah",
+        "note": "Chosen default: existing PENDANT_PARAMS value 90 mAh; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "params.ledCount",
+      "value": 6,
+      "unit": "LEDs",
+      "origin": "chosen-default",
+      "note": "Pendant params.ledCount: LED count is not visible. Reference marks ledCount unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 6,
+        "unit": "LEDs",
+        "source": "Spec.ts PENDANT_PARAMS.ledCount",
+        "note": "Chosen default: existing PENDANT_PARAMS value 6 LEDs; the reference does not establish this value. This is a design choice, not a reference measurement."
+      }
+    },
+    {
+      "field": "productSpecification.dimensions.dim-bezel-width.value",
+      "value": 1.6,
+      "unit": "mm",
+      "origin": "chosen-default",
+      "note": "Pendant product specification dim-bezel-width: use the pendant's copper bezel width from the existing PendantSpecification as the chosen default. Reference marks bezelWidthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement.",
+      "chosenDefault": {
+        "value": 1.6,
+        "unit": "mm",
+        "source": "PendantSpecification.ts dim-proposed-bezel",
+        "note": "Chosen default: existing PendantSpecification copper bezel width 1.6 mm (dim-proposed-bezel); the reference shows the copper bezel but has no scale. This is a design choice, not a reference measurement."
+      }
+    }
+  ],
+  "variants": {
+    "base": {
+      "id": "p8-pendant-base",
+      "parent": null,
+      "identity": {
+        "domain": "jewelry",
+        "title": "Coiled bail pendant, Mk 2"
+      },
+      "axes": {
+        "generation": 2,
+        "stage": "attempt",
+        "version": 2,
+        "finish": "copper",
+        "configuration": "oval"
+      },
+      "checks": {
+        "total": 11,
+        "pass": 8,
+        "fail": 3,
+        "failures": [
+          "j2-collar-takeup",
+          "j2-bail-bore",
+          "j2-joint-wraps"
+        ],
+        "blockingFailures": [
+          "j2-collar-takeup",
+          "j2-bail-bore",
+          "j2-joint-wraps"
+        ]
+      },
+      "mass": {
+        "totalMassG": 5.5,
+        "limitG": 35,
+        "withinLimit": true
+      },
+      "accepted": false
+    },
+    "child": {
+      "id": "p8-pendant-variant",
+      "parent": "p8-pendant-base",
+      "identity": {
+        "domain": "jewelry",
+        "title": "Coiled bail pendant, Mk 2"
+      },
+      "axes": {
+        "generation": 2,
+        "stage": "corrected",
+        "version": 2,
+        "finish": "oxidised",
+        "configuration": "round"
+      },
+      "changedAxes": [
+        "configuration",
+        "finish",
+        "stage"
+      ],
+      "checks": {
+        "total": 11,
+        "pass": 10,
+        "fail": 1,
+        "failures": [
+          "j2-collar-takeup"
+        ],
+        "blockingFailures": [
+          "j2-collar-takeup"
+        ]
+      },
+      "mass": {
+        "totalMassG": 5.8,
+        "limitG": 35,
+        "withinLimit": true
+      },
+      "accepted": false
+    },
+    "retained": {
+      "id": "p8-pendant-retained",
+      "parent": "p8-pendant-variant",
+      "identity": {
+        "domain": "jewelry",
+        "title": "Coiled bail pendant, Mk 2"
+      },
+      "axes": {
+        "generation": 2,
+        "stage": "retained",
+        "version": 2,
+        "finish": "oxidised",
+        "configuration": "round"
+      },
+      "changedAxes": [
+        "stage"
+      ],
+      "checks": {
+        "total": 11,
+        "pass": 11,
+        "fail": 0,
+        "failures": [],
+        "blockingFailures": []
+      },
+      "mass": {
+        "totalMassG": 7.1,
+        "limitG": 35,
+        "withinLimit": true
+      },
+      "accepted": true
+    },
+    "lineageOk": true,
+    "realDefect": {
+      "appearedInCorrected": [
+        "j2-collar-takeup"
+      ],
+      "fixedRetained": true,
+      "fixedBy": "existing Second.ts retained stage (braid take-up)"
+    },
+    "files": [
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/base/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/variant/drawing.svg",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/variant.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/spec.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/bom.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/mass.json",
+      "docs/missions/universal-creative-engineering-autonomy/evidence/p8/pendant/wf_24b99b09/deliverables/jewellery-variants/retained/drawing.svg"
+    ]
+  },
+  "model": {
+    "kind": "p8-pendant-exports",
+    "createdAt": "2026-12-17T02:57:06Z",
+    "durationMs": 21,
+    "runtime": {
+      "python": "3.12.3",
+      "trimesh": "5.2.5",
+      "numpy": "2.5.5",
+      "executable": "/workspace/chats/03d84718c8a2f416c3834644/.lelu-engineering/shared/venv/bin/python"
+    },
+    "inputs": {
+      "specPath": "/workspace/chats/03d84718c8a2f416c3834644/docs/missions/universal-creative-engineering-autonomy/evidence/p4/pendant-spec.json",
+      "specFamily": "eeg-pendant",
+      "flagshipId": "eeg-pendant",
+      "fieldsUsed": [
+        {
+          "field": "params.teardropHeightMm",
+          "value": 34,
+          "origin": "chosen-default",
+          "note": "Pendant params.teardropHeightMm: absolute height is unknown without a scale. Reference marks teardropHeightMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.teardropWidthMm",
+          "value": 22,
+          "origin": "chosen-default",
+          "note": "Pendant params.teardropWidthMm: absolute width is unknown without a scale. Reference marks teardropWidthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.shellDepthMm",
+          "value": 9.2,
+          "origin": "chosen-default",
+          "note": "Pendant params.shellDepthMm: single front view does not show depth. Reference marks shellDepthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.wallMm",
+          "value": 1.1,
+          "origin": "chosen-default",
+          "note": "Pendant params.wallMm: wall thickness is not visible in a front view. Reference marks wallMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.displayDiaMm",
+          "value": 17,
+          "origin": "chosen-default",
+          "note": "Pendant params.displayDiaMm: display diameter in mm is unknown without a scale. Reference marks displayDiaMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.sensorCount",
+          "value": 4,
+          "origin": "chosen-default",
+          "note": "Pendant params.sensorCount: back sensor pads are not shown. Reference marks sensorCount unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.sensorPadDiaMm",
+          "value": 3,
+          "origin": "chosen-default",
+          "note": "Pendant params.sensorPadDiaMm: back sensor pad diameter is not shown. Reference marks sensorPadDiaMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.sensorSpacingMm",
+          "value": 7.5,
+          "origin": "chosen-default",
+          "note": "Pendant params.sensorSpacingMm: back sensor spacing is not shown. Reference marks sensorSpacingMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.bailBoreMm",
+          "value": 2.6,
+          "origin": "chosen-default",
+          "note": "Pendant params.bailBoreMm: bail bore in mm is unknown without a scale. Reference marks bailBoreMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.chainLengthMm",
+          "value": 550,
+          "origin": "chosen-default",
+          "note": "Pendant params.chainLengthMm: chain length is not shown in the frame. Reference marks chainLengthMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.chainWireMm",
+          "value": 1.2,
+          "origin": "chosen-default",
+          "note": "Pendant params.chainWireMm: chain wire gauge in mm is unknown without a scale. Reference marks chainWireMm unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.batteryMah",
+          "value": 90,
+          "origin": "chosen-default",
+          "note": "Pendant params.batteryMah: battery capacity is not visible. Reference marks batteryMah unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "params.ledCount",
+          "value": 6,
+          "origin": "chosen-default",
+          "note": "Pendant params.ledCount: LED count is not visible. Reference marks ledCount unknown; this field uses a chosen default, which is a choice, not a reference measurement."
+        },
+        {
+          "field": "productSpecification.dimensions.dim-bezel-width",
+          "value": 1.6,
+          "origin": "proposed",
+          "note": "Chosen default from PendantSpecification.ts dim-proposed-bezel: 1.6 mm copper bezel width. Chosen default: existing PendantSpecification copper bezel width 1.6 mm (dim-proposed-bezel); the reference shows the copper bezel but has no scale. This is a design choice, not a reference measurement. The reference record marks bezelWidthMm unknown because the photograph has no scale."
+        }
+      ]
+    },
+    "parameters": {
+      "teardropHeightMm": 34,
+      "teardropWidthMm": 22,
+      "shellDepthMm": 9.2,
+      "wallMm": 1.1,
+      "displayDiaMm": 17,
+      "bailBoreMm": 2.6,
+      "bezelWidthMm": 1.6,
+      "sensorCount": 4,
+      "chainLengthMm": 550,
+      "batteryMah": 90,
+      "ledCount": 6
+    },
+    "build": {
+      "outerPolygonAreaMm2": 472.345,
+      "cavityPolygonAreaMm2": 382.563,
+      "backWallMm": 1.1,
+      "sideWallMm": 1.1,
+      "method": "shapely teardrop outline convex hull + trimesh extrusion + manifold3d boolean cavity"
+    },
+    "stl": {
+      "file": "pendant-shell.stl",
+      "bytes": 26284,
+      "sha256": "bd11d0de420f2b27ecdd9812d936425b7aa8045775332decb4ceef89d52d72fd",
+      "health": {
+        "vertices": 264,
+        "triangles": 524,
+        "watertight": true,
+        "winding_consistent": true,
+        "is_volume": true,
+        "euler_number": 2,
+        "genus": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "manifold": true,
+        "units": "mm",
+        "volume_mm3": 1246.818,
+        "area_mm2": 2361.451,
+        "bounds_mm": [
+          -11,
+          -17,
+          0,
+          11,
+          17,
+          9.2
+        ],
+        "extents_mm": [
+          22,
+          34,
+          9.2
+        ]
+      }
+    },
+    "glb": {
+      "file": "pendant-shell.glb",
+      "bytes": 10216,
+      "sha256": "5cac5bd4f4901c0448b717578c4b3705c89cbda8b42c2d846118471eadea03a8",
+      "health": {
+        "vertices": 264,
+        "triangles": 524,
+        "watertight": true,
+        "winding_consistent": true,
+        "is_volume": true,
+        "euler_number": 2,
+        "genus": 0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "manifold": true,
+        "units": "m",
+        "volume_m3": 0.000001247,
+        "area_m2": 0.002361452,
+        "bounds_m": [
+          -0.011,
+          -0.017,
+          0,
+          0.011,
+          0.017,
+          0.0092
+        ],
+        "extents_m": [
+          0.022,
+          0.034,
+          0.0092
+        ]
+      },
+      "note": "Binary glTF 2.0, metres, Y-up, untextured single shell mesh."
+    },
+    "massEstimateG": 11.17,
+    "specExtentsMatch": true,
+    "limitations": [
+      "This mesh is the copper frame shell only (closed teardrop solid with an open front cavity). The glass inset, dome, electronics, bail and chain are in the P4 product package but are not part of this shell mesh.",
+      "STL and GLB are exported and read back. There is no pendant STEP B-rep export in the local runtime; the vest STEP exporter is specific to the D58 vest model.",
+      "The GLB is untextured; materials are not authored for the pendant shell.",
+      "Mass is a mesh-derived copper-shell estimate at 8.96 g/cm3, not the P4 full BOM mass (58.59 g shipped / 46.59 g worn).",
+      "Absolute millimetres are P4 chosen defaults because the single reference photograph has no scale; the reference mm values remain unknown."
+    ],
+    "runId": "wf_24b99b09",
+    "projectId": "86585a56-f924-40fd-b295-211e937c3754"
+  },
+  "couture": {
+    "objectId": "obj-jewelry-5",
+    "checks": [
+      {
+        "name": "stone fits the disc",
+        "ok": true,
+        "detail": "10.2 mm bezel inside a 34 mm disc"
+      },
+      {
+        "name": "bezel wall is thick enough to roll",
+        "ok": true,
+        "detail": "1.1 mm wall"
+      },
+      {
+        "name": "bail is clear of the setting",
+        "ok": true,
+        "detail": "bail centre 20.4 mm from the disc centre, stone radius 4 mm"
+      }
+    ],
+    "limitations": [
+      "Weight is an estimate from the generated volume and a handbook density; no casting yield, sprue or shrinkage allowance.",
+      "No structural or stone-security validation: prong/bezel retention is drawn, not tested."
+    ]
+  },
+  "limitations": [
+    "This mesh is the copper frame shell only (closed teardrop solid with an open front cavity). The glass inset, dome, electronics, bail and chain are in the P4 product package but are not part of this shell mesh.",
+    "STL and GLB are exported and read back. There is no pendant STEP B-rep export in the local runtime; the vest STEP exporter is specific to the D58 vest model.",
+    "The GLB is untextured; materials are not authored for the pendant shell.",
+    "Mass is a mesh-derived copper-shell estimate at 8.96 g/cm3, not the P4 full BOM mass (58.59 g shipped / 46.59 g worn).",
+    "Absolute millimetres are P4 chosen defaults because the single reference photograph has no scale; the reference mm values remain unknown."
+  ],
+  "openQuestions": [
+    "What is the real body height? Measure the physical piece with a caliper before any metal is cut.",
+    "What does the back look like? Photograph it, because four back pads are currently an assumption.",
+    "Is the inset glass or ceramic? Test with a scratch pick and a thermal shock, or ask the maker.",
+    "How deep is the cavity? Open the back plate and measure it, or the electronics stack stays theoretical.",
+    "What is the actual mass? Weigh the piece; 46.59 g is this design's bill sum, not the original's figure.",
+    "What chain gauge and length? Measure the links and the chain on the bench.",
+    "Can a dry wall pad hold under 50 kΩ on skin? Test it on 10 subjects before committing to the electrode geometry.",
+    "Where does the radio radiate from inside a copper teardrop? Measure the antenna efficiency with the shell on.",
+    "What does the module actually contain? Photograph the open module; a port is this design's reading.",
+    "Which standard applies if it is sold as a wellness device rather than a medical one? Ask a test house and get the answer in writing."
+  ],
+  "validation": null,
+  "pdf": {
+    "file": "deliverables/pendant-datasheet.pdf",
+    "bytes": 6365,
+    "sha256": "73ef1ec75776334b09c226ce83350ef0cd59eeabb30747ac5630dbe73b5f0d80",
+    "pages": 2,
+    "magic": true
+  }
+}

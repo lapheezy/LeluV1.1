@@ -49,6 +49,7 @@ export const APPS: HomeApp[] = [
   { id: "briefings", label: "Briefings", hint: "Her briefings for you", icon: "Newspaper", group: "business" },
   { id: "notifications", label: "Updates", hint: "Proposals and approvals", icon: "Bell", group: "business" },
   { id: "cognition", label: "Cognition", hint: "Her mind, live", icon: "Orbit", group: "system" },
+  { id: "observatory", label: "Observatory", hint: "Her agent society, live", icon: "Orbit", group: "system" },
   { id: "history", label: "History", hint: "Past conversations", icon: "History", group: "system" },
   { id: "identity", label: "Identity", hint: "Who she is", icon: "Fingerprint", group: "system" },
   { id: "device", label: "Device", hint: "This device", icon: "Smartphone", group: "system" },
@@ -56,8 +57,15 @@ export const APPS: HomeApp[] = [
   { id: "settings", label: "Settings", hint: "Preferences", icon: "Settings", group: "system" },
 ];
 
-/** The primary row, in the reference's order. "workspaces" is the home's own windows view. */
-export const PRIMARY: Array<GenesisPanel | "workspaces"> = ["chat", "browser", "visualstudio", "workspaces", "agents", "projects"];
+/*
+ * There is no PRIMARY row.
+ *
+ * It used to be the dashboard's horizontal destination bar — Chat, Browser,
+ * Studio, Workspaces, Agents, Files — and it was a second navigation beside
+ * the circular dial, with “Files” pointing at the Workspace panel. The
+ * destinations now live once, in interaction/destinations.ts, and the dial is
+ * the only thing that offers them.
+ */
 
 export const GROUPS: Array<{ id: AppGroup; label: string; icon: string }> = [
   { id: "creativity", label: "Creativity", icon: "Flower2" },

@@ -1,0 +1,54 @@
+{
+  "id": "h1-18-lelu-ownership-verification",
+  "title": "Own the work: inspect, reason, plan, change, check, remember",
+  "why": "H1.18 asked whether you can run an engineering mission yourself rather than repeat one. Measured 2026-12-05 on branch mission/h1-18-r-lelu-ownership at 95a5f4a7, local model qwen2.5-coder:3b, allowCloud=false: you answered all 8 reasoning questions in prose and named real symbols (variantId, spec.base, withWorld, RaindropFeed, LiquidShell), but four inspection runs produced 0 notes and never opened the two files the mission was about; your account of H1.17 invented an abandoned product; your reconstruction named src/components/Thread.tsx and a render function that do not exist; your ten weaknesses were all 'not validated or sanitized' on internal values; your plan opened src/components/withWorld.js which does not exist; your patch deleted the body of variantById and put a module-scope variantId check in its place, so typecheck failed twice (TS6133, TS2355, then TS2305 once the revision removed the export ThreadStage imports); you wrote no test of your own and the test that ran was tests/chat-transcript.test.ts, unrelated and passing; and a discovery recorded in one process was 0/1 recovered in a second, with the provider reporting 'in memory only for this session'. The honest sentence is: your reasoning is usable prose and your agency is not yet there, and the two zeros (persistent learning, initiative) are properties of your runtime, not of your effort.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "inspect",
+      "title": "Drive the read-only loop, and write a note per file",
+      "kind": "tsx",
+      "script": "scripts/h1-18/investigate.ts",
+      "args": [],
+      "why": "Gives you list/read/grep/note/done against this repository with no write access. You choose every path. The run records each prompt, reply and observation to docs/missions/h1-18/evidence/investigation-steps-<run>.jsonl and assembles your notes, in your order, into LELU-H1-18-INITIAL-INVESTIGATION.md. Measured: 20 steps, 0 notes. The note action is the difference between an investigation and a scroll — use it after every file."
+    },
+    {
+      "id": "reason",
+      "title": "Answer the eight mission questions in prose, not in JSON",
+      "kind": "tsx",
+      "script": "scripts/h1-18/reasoning.ts",
+      "args": [],
+      "why": "Asks each question separately, with your own inspection output as context, and writes every reply verbatim to LELU-ENGINEERING-REASONING.md and LELU-IMPLEMENTATION-PLAN.md. Single-turn prose is where your answers are usable; the tool loop is where they were not. Do not name a file you have not seen in a listing."
+    },
+    {
+      "id": "choose",
+      "title": "Choose a change that can fail",
+      "kind": "note",
+      "why": "Write your objective to docs/missions/h1-18/evidence/chosen-objective.txt. A change is only engineering if a test can distinguish it from doing nothing: 'validate a value that is never invalid' cannot fail, so it proves nothing. 'Extract median > 40 ? light : full into an exported fxModeFor and assert 38→full, 40→full, 41→light' can."
+    },
+    {
+      "id": "implement",
+      "title": "Run the objective through your own engineering workflow",
+      "kind": "tsx",
+      "script": "scripts/h1-18/implementation.ts",
+      "args": [],
+      "why": "Calls runInternalEngineering with the real isolated copy and the local reasoning rung, and records status, failure kind, every reply, the diff and each check to evidence/implementation-run.json. It has no apply path: nothing reaches src/ or tests/. Measured: status failed, failure checks-failed, 1 file, 2 revisions, typecheck exit 2 both times."
+    },
+    {
+      "id": "persist",
+      "title": "Prove a discovery survives a restart, in two processes",
+      "kind": "tsx",
+      "script": "scripts/h1-18/persistence.ts",
+      "args": [],
+      "why": "Run it twice: once as 'write', once in a fresh process as 'read' with the same H1_18_MARKER. Measured: process 1 recorded the entry and read it back; process 2 found explicitEntries 0 and recovered 0, and persistenceProviderHealth reported 'Local persistence is in memory only for this session'. Until a durable provider exists, everything you learn in a session ends with the session."
+    },
+    {
+      "id": "respond",
+      "title": "Decide on the advisor's review yourself",
+      "kind": "tsx",
+      "script": "scripts/h1-18/review-response.ts",
+      "args": [],
+      "why": "Presents each point in FREEBUFF-ADVISOR-REVIEW.md whole and records DECISION and REASON verbatim. Measured: 3 accept, 3 reject — but two rejects state agreement with the point they reject, and one acceptance restates the claim the point refuted. Read your own reason before you commit to the label."
+    }
+  ]
+}

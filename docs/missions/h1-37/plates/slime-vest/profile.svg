@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Side profile">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  
+  
+  
+  <g><path d="M 282.6379652618915 170 C 259.429354840459 266.71999999999997 263.2974565773644 395.67999999999995 274.90176178808065 492.4
+      L 445.09823821191935 492.4 C 456.7025434226356 395.67999999999995 460.570645159541 266.71999999999997 437.3620347381085 170 Z"
+      fill="none" stroke="rgba(232,228,220,0.5)" stroke-width="1.2"/><path d="M 282.6379652618915 202.24 C 263.2974565773644 298.96000000000004 267.16555831426984 395.67999999999995 276.8358126565334 479.50399999999996" fill="none" stroke="url(#gel)" stroke-width="20" stroke-linecap="round" opacity="0.9"/>
+  
+  <g><line x1="267.16555831426984" y1="331.2" x2="496.7025434226356" y2="234.48000000000002" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="267.16555831426984" cy="331.2" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  </g><g><line x1="445.09823821191935" y1="427.92" x2="219.42935484045898" y2="447.26399999999995" stroke="rgba(232,228,220,0.38)" stroke-width="0.8" stroke-dasharray="3 4"/>
+  <circle cx="445.09823821191935" cy="427.92" r="2.2" fill="rgba(232,228,220,0.7)"/>
+  </g></g>
+  
+  
+</svg>

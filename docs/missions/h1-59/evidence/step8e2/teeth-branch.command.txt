@@ -1,0 +1,1 @@
+printf '%s' '{"path":"exports/vest-full-d4.stl","view":"back","boundary":"top","span":[0.0,1.0],"mm_per_px":0.25,"name":"step8e2-teeth"}' | engineering/bin/lelu-eng mesh ragged_edge --project h1-58-vest --in -

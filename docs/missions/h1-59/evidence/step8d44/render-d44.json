@@ -1,0 +1,13 @@
+{
+  "px_per_mm": 2.0,
+  "panel_px": [
+    1360,
+    1340
+  ],
+  "outline_mark": "orange, reference and model",
+  "hole_mark": "cyan, traced reference holes with opening numbers",
+  "pictures": [
+    "docs/missions/h1-59/evidence/step8d44/pics/step8d44-compare-front.png",
+    "docs/missions/h1-59/evidence/step8d44/pics/step8d44-compare-back.png"
+  ]
+}

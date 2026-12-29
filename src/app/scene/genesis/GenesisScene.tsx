@@ -27,7 +27,6 @@ import {
   Suspense,
   Suspense as ReactSuspense,
 } from "react";
-import { Canvas } from "@react-three/fiber";
 
 import GenesisCore, {
   useGenesisState,
@@ -39,6 +38,7 @@ import GenesisErrorBoundary
 
 import { useSurface } from "./surface/useSurface";
 import CoreHoldGesture from "./CoreHoldGesture";
+import { suppressForceContextLoss } from "./suppressForceContextLoss";
 
 import { useEffect, useRef, useState } from "react";
 import { useSceneMountLog }
@@ -67,17 +67,21 @@ import useVisual
 import CosmosSkyBackdrop
   from "./CosmosSkyBackdrop";
 
+
 import { useUniverseOpen }
   from "./chat/universe/universeOpen";
 
-import SceneFrameGovernor, { useSceneFrameloop, type Frameloop }
-  from "./SceneFrameGovernor";
+import CosmosObjectStore
+  from "../../../core/cosmos/objects/CosmosObjectStore";
+import { hasAssetParts }
+  from "../../../core/cosmos/objects/CosmosH159Assets";
+
+import { useSceneFrameloop, type Frameloop }
+  from "./SceneFrameloop";
 
 import { getSceneRenderBudget }
   from "./SceneRenderBudget";
 
-import AdaptiveQuality
-  from "./AdaptiveQuality";
 
 import {
   CAPABILITY_RECHECK_MS,
@@ -88,8 +92,6 @@ import {
   type CapabilityTrigger,
 } from "./SceneRenderManager";
 
-import RenderContextGuard
-  from "./render/RenderContextGuard";
 
 import { DPR_START, mobile }
   from "./qualityLimits";
@@ -100,11 +102,56 @@ import { sceneTestDisabled }
 import { useLeluRuntime }
   from "../../../core/runtime/useLeluRuntime";
 
+import {
+  getWebglCapability,
+  registerWebglContext,
+  subscribeWebglCapability,
+} from "../../../core/runtime/webglCapability";
+
 import { IS_DEV }
   from "../../../core/env/buildEnv";
 
 import { useCompositionCoversWorld, useCompositionOpen }
   from "./interfaces/useInterfaceCompositions";
+import { warmBrainWhenIdle } from "./chat/brainLoader";
+
+/**
+ * True once the browser has had an idle slice after first paint.
+ *
+ * The AI bridges and the brain are not needed to draw the first frame, and
+ * mounting them immediately had ~230 JS chunks (brain, tools, creative,
+ * projects) fetching right after the shell painted, competing with the
+ * Cosmos renderer for the phone's CPU and network. requestIdleCallback with a
+ * short ceiling starts them as soon as the main thread is quiet, and no later
+ * than the ceiling. A send before then waits for the brain (brainLoader) and
+ * still runs; the first-screen controls render immediately.
+ */
+function useIdleReady(timeoutMs = 800): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const finish = () => {
+      if (!cancelled) setReady(true);
+    };
+    const idle = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof idle.requestIdleCallback === "function") {
+      const id = idle.requestIdleCallback(finish, { timeout: timeoutMs });
+      return () => {
+        cancelled = true;
+        idle.cancelIdleCallback?.(id);
+      };
+    }
+    const id = window.setTimeout(finish, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [timeoutMs]);
+  return ready;
+}
 
 
 
@@ -114,6 +161,18 @@ import { useCompositionCoversWorld, useCompositionOpen }
  * the entire v2 lab, the living-system environment, or the cosmos map
  * until the user actually switches into them.
  */
+// Eagle Eye pulls the architecture map and self-diagnostics, which statically
+// import the whole AI brain (AIService, router, cognition, tools, studio, creative,
+// acquisition). Loaded after the shell is up, not before the first paint.
+const EagleEyeOverlay = lazy(() => import("./eagleEye/EagleEyeOverlay"));
+// The 3D renderer (react-three-fiber + three, ~40% of the boot vendor chunk) loads
+// after the shell paints. Everything that calls an r3f hook is lazy for the same
+// reason; they share one chunk and mount inside the canvas's own <Suspense>.
+const Canvas = lazy(() => import("./render/r3fCanvas").then((m) => ({ default: m.Canvas })));
+const SceneResourceDisposer = lazy(() => import("./SceneResourceDisposer"));
+const SceneFrameGovernor = lazy(() => import("./SceneFrameGovernor"));
+const AdaptiveQuality = lazy(() => import("./AdaptiveQuality"));
+const RenderContextGuard = lazy(() => import("./render/RenderContextGuard"));
 const GenesisLab = lazy(() => import("./GenesisLab"));
 const LivingSystemUI = lazy(() => import("./LivingSystemUI"));
 const CosmosOverview = lazy(() => import("./cosmos/CosmosOverview"));
@@ -245,8 +304,24 @@ function useNarrowScreen(maxWidth = 720): boolean {
 function CosmosPhaseHUD() {
   const [phase, setPhase] = useState(() => sampleCosmosAtmosphere(0));
   const shownRef = useRef(phase);
+  /*
+   * The readout is SCENE chrome, and a phone has room for one thing at the
+   * bottom of the world.
+   *
+   * Lifted above the navigation it landed on the dashboard's activity card
+   * (measured at 390×844: the card's lower text and the HUD occupied the same
+   * rows), and the card is what a person reads — it names what she is doing,
+   * while this repeats the atmosphere number. So on a phone it is drawn where
+   * the scene IS the screen, the immersive Cosmos, and it stops sampling (and
+   * repainting) while the workspace is in front.
+   */
+  const narrow = useNarrowScreen(719);
+  // Phones keep this readout hidden: it sits behind the composer/mic bar in
+  // the landing view, and the compact phone chrome has no clear row for it.
+  const shown = !narrow;
 
   useEffect(() => {
+    if (!shown) return;
     let raf = 0;
     let sampledAt = 0;
     const tick = () => {
@@ -274,7 +349,7 @@ function CosmosPhaseHUD() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [shown]);
 
   const phaseLabel = phase.phase
     .replace(/-/g, " ")
@@ -294,13 +369,14 @@ function CosmosPhaseHUD() {
   return (
     <div
       className="lelu-phase-hud"
+      data-shown={shown ? "true" : "false"}
       style={{
         position: "fixed",
         /* Bottom-left (see .lelu-phase-hud): top-left belongs to the dock
            rail and the Genesis chip, which this readout used to cover. */
         zIndex: 2,
         pointerEvents: "none",
-        display: "flex",
+        display: shown ? "flex" : "none",
         flexDirection: "column",
         gap: 4,
         fontFamily: "monospace",
@@ -409,25 +485,9 @@ function CosmosPhaseHUD() {
  */
 /**
  * The part of capability that CANNOT change while the page is open: which
- * renderer exists, and whether WebGL does at all. Read from one throwaway
- * context, which is then released — a second live context per resize would
- * cost exactly the GPU memory this file is trying to conserve.
+ * renderer exists, and whether WebGL does at all. Read from the LIVE world
+ * canvas (registered in onCreated) — this file creates no probe context.
  */
-function probeWebGL(): { renderer: string; webgl: boolean } {
-  try {
-    const probe = document.createElement("canvas");
-    const gl = (probe.getContext("webgl2") ?? probe.getContext("webgl")) as
-      | WebGLRenderingContext
-      | null;
-    if (!gl) return { renderer: "", webgl: false };
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return { renderer, webgl: true };
-  } catch {
-    return { renderer: "", webgl: false };
-  }
-}
 
 /**
  * The part of capability a resize or a rotation CAN change.
@@ -436,8 +496,12 @@ function probeWebGL(): { renderer: string; webgl: boolean } {
  * user's own request — and all three are re-read here rather than remembered
  * from mount.
  */
-function readCapabilityView(): { narrow: boolean; mobile: boolean; saveData: boolean } {
+function readCapabilityView(): { narrow: boolean; mobile: boolean; saveData: boolean; lowEndCpu: boolean } {
+  const nav = navigator as unknown as { hardwareConcurrency?: number; deviceMemory?: number };
   return {
+    // CPU and memory are evidence too (owner: fit the device, GPU or CPU): few threads or little memory
+    // caps the world at "balanced"; measured frame rate decides the rest.
+    lowEndCpu: (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2,
     narrow: window.innerWidth <= 720,
     mobile,
     saveData: Boolean(
@@ -515,6 +579,24 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
     window.location.search.includes("perf-world");
 
   const [softwareGL, setSoftwareGL] = useState(false);
+  /*
+   * A software rasteriser gets no continuous frames — but when the person
+   * places real H1-59 objects (pendant, vest) in the Cosmos, that cosmos must
+   * still be drawn. The canvas then paints ON DEMAND (one frame per change,
+   * camera move or resize), so the objects are visible without paying for a
+   * 60 fps loop on a rasteriser.
+   */
+  const [assetObjects, setAssetObjects] = useState(0);
+  useEffect(() => {
+    try {
+      const store = CosmosObjectStore.getInstance();
+      const read = () => setAssetObjects(store.list().filter((o) => o.visible && hasAssetParts(o)).length);
+      read();
+      return store.subscribe(read);
+    } catch {
+      return () => {};
+    }
+  }, []);
 
   /*
    * CAPABILITY IS EVIDENCE, AND EVIDENCE HAS A LIFETIME.
@@ -547,37 +629,61 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
    */
   useEffect(() => {
     const manager = getSceneRenderManager();
-    const evidence = probeWebGL();
-    if (!evidence.webgl || SOFTWARE_GL_RENDERER.test(evidence.renderer)) {
-      setSoftwareGL(true);
-    }
+    let mounted = true;
+    let assessed = false;
 
-    const assess = (trigger: CapabilityTrigger) =>
-      manager.reassessCapability({ ...evidence, ...readCapabilityView() }, trigger);
+    const run = (evidence: { renderer: string; webgl: boolean }) => {
+      if (!mounted) return;
+      if (!evidence.webgl || SOFTWARE_GL_RENDERER.test(evidence.renderer)) {
+        setSoftwareGL(true);
+      }
+      const assess = (trigger: CapabilityTrigger) =>
+        manager.reassessCapability({ ...evidence, ...readCapabilityView() }, trigger);
 
-    assess("mount");
+      assess("mount");
+      assessed = true;
 
-    /*
-     * An EXPLICIT request to keep GPU rendering on, from configuration —
-     * never from a browser heuristic. `?perf-world` is the harness flag;
-     * `?render=gpu` is the operator's, for a machine whose GPU is real and
-     * whose frames are slow. Either way the manager refuses when there is no
-     * GPU to paint with, and a lost context still suspends through the
-     * budget, so an override cannot hide a broken canvas.
-     */
-    const requested =
-      readRenderOverride(window.location.search) ??
-      (perfWorld
-        ? {
-            profile: "full" as const,
-            reason: "development ?perf-world measurement flag",
-            source: "url:perf-world",
-          }
-        : null);
-    if (requested && !manager.setOverride(requested)) {
-      console.warn(
-        `[lélu] render override refused (${manager.getSnapshot().overrideRefused ?? "unknown"}): this device has no GPU to paint with`,
-      );
+      /*
+       * An EXPLICIT request to keep GPU rendering on, from configuration —
+       * never from a browser heuristic. `?perf-world` is the harness flag;
+       * `?render=gpu` is the operator's, for a machine whose GPU is real and
+       * whose frames are slow. Either way the manager refuses when there is no
+       * GPU to paint with, and a lost context still suspends through the
+       * budget, so an override cannot hide a broken canvas.
+       */
+      const requested =
+        readRenderOverride(window.location.search) ??
+        (perfWorld
+          ? {
+              profile: "full" as const,
+              reason: "development ?perf-world measurement flag",
+              source: "url:perf-world",
+            }
+          : null);
+      if (requested && !manager.setOverride(requested)) {
+        console.warn(
+          `[lélu] render override refused (${manager.getSnapshot().overrideRefused ?? "unknown"}): this device has no GPU to paint with`,
+        );
+      }
+
+      return assess;
+    };
+
+    let assess: ((trigger: CapabilityTrigger) => void) | undefined;
+    let unsubscribe = () => {};
+    const initial = getWebglCapability();
+    if (initial) {
+      assess = run(initial);
+    } else {
+      // Wait for the LIVE world canvas to register its context (onCreated).
+      // No throwaway probe is created while we wait.
+      unsubscribe = subscribeWebglCapability(() => {
+        const evidence = getWebglCapability();
+        if (evidence && !assess) {
+          unsubscribe();
+          assess = run(evidence);
+        }
+      });
     }
 
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -585,7 +691,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
       if (timer !== null) clearTimeout(timer);
       timer = setTimeout(() => {
         timer = null;
-        assess(trigger);
+        assessed && assess?.(trigger);
       }, CAPABILITY_RECHECK_MS);
     };
     const onResize = () => schedule("resize");
@@ -597,6 +703,8 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
     window.screen?.orientation?.addEventListener?.("change", onOrientation);
 
     return () => {
+      mounted = false;
+      unsubscribe();
       if (timer !== null) clearTimeout(timer);
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
@@ -647,6 +755,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
    * exact container it was written for.
    */
   const forceWorld = Boolean(perfWorld);
+  const showAssets = assetObjects > 0;
   const canPaintAtAll = !softwareGL || Boolean(perfWorld);
   const paintWorld = canPaintAtAll && (forceWorld || profile !== "light");
   // `demand` only where the BUDGET would let it paint at all: a covered or
@@ -654,9 +763,12 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   // on suspending. This changes the cadence, never the right to draw.
   // (Freebuff M17 COE WP06: take the frames away from a slow machine, not the world.)
   const staticWorld = canPaintAtAll && measuredLight && budgetedFrameloop !== "never";
+  /* Real H1-59 objects in the Cosmos on a software renderer: paint one frame
+     per change (demand), never a continuous loop. */
+  const assetWorld = softwareGL && showAssets && budgetedFrameloop !== "never";
   const frameloop: Frameloop = paintWorld
     ? budgetedFrameloop
-    : staticWorld
+    : staticWorld || assetWorld
       ? "demand"
       : "never";
   // Adaptive resolution: the ratio starts device-appropriate and follows
@@ -702,12 +814,19 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
               gl={{ alpha: true, antialias: true }}
               dpr={dpr}
               frameloop={frameloop}
+              onCreated={({ gl }) => {
+                suppressForceContextLoss(gl);
+                registerWebglContext(gl.getContext(), gl.domElement);
+              }}
               style={{ width: "100%", height: "100%" }}
             >
-              <SceneFrameGovernor />
-              <AdaptiveQuality onChange={setDpr} />
-              {/* Registry + context-loss recovery for this canvas. */}
-              <RenderContextGuard id="genesis-world" kind="world" />
+              <Suspense fallback={null}>
+                <SceneResourceDisposer />
+                <SceneFrameGovernor />
+                <AdaptiveQuality onChange={setDpr} />
+                {/* Registry + context-loss recovery for this canvas. */}
+                <RenderContextGuard id="genesis-world" kind="world" />
+              </Suspense>
               {/*
                 * The boundary lives INSIDE the canvas: R3F renders through its
                 * own reconciler, so a component that suspends here has to be
@@ -721,6 +840,12 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
           </ReactSuspense>
         </CoreHoldGesture>
       </div>
+
+      {/* Eagle Eye over the OG core: activity markers, now readout and
+          filter. A DOM layer only — the camera path is untouched. */}
+      <Suspense fallback={null}>
+        <EagleEyeOverlay />
+      </Suspense>
 
       {/* Phase indicator so the user can see lifecycle transitions */}
       <CosmosPhaseHUD />
@@ -785,6 +910,11 @@ function GenesisWorkspaceRouter() {
      through it. */
   const compositionCoversWorld = useCompositionCoversWorld();
   const compositionOpen = useCompositionOpen();
+  // Brain and app-level bridges mount on idle after first paint (see
+  // useIdleReady). Sends before that wait for the brain and still run.
+  const bridgesReady = useIdleReady();
+  // Warm the brain itself on the same idle (shared promise in brainLoader).
+  useEffect(() => warmBrainWhenIdle(), []);
 
   return (
     <>
@@ -794,14 +924,17 @@ function GenesisWorkspaceRouter() {
         * the shared Genesis state. They lived inside the v1 scene, so
         * in Gen V2 or the System scene no reply was written back, and
         * no scene could be left out while chat owns a phone screen.
-        * They belong to the app, not to a scene.
+        * They belong to the app, not to a scene. Mounted on idle so they
+        * do not load the brain during the first paint.
         */}
-      <Suspense fallback={null}>
-        <GenesisBridge />
-        <ProactiveBridge />
-        <VoiceBridge />
-        <LivekitVoiceDock />
-      </Suspense>
+      {bridgesReady ? (
+        <Suspense fallback={null}>
+          <GenesisBridge />
+          <ProactiveBridge />
+          <VoiceBridge />
+          <LivekitVoiceDock />
+        </Suspense>
+      ) : null}
 
       {!sceneRendered ? (
         /* Chat owns the phone screen: no scene is rendered beneath it —
@@ -852,11 +985,16 @@ function GenesisWorkspaceRouter() {
       {/*
         * App-level services shared by every workspace: real agent-event
         * bridges, deeplink intake. They produce no workspace visuals —
-        * the workspace scene above is the only visible layer.
+        * the workspace scene above is the only visible layer. Loaded on
+        * idle after first paint (they start the AI brain).
         */}
-      <Suspense fallback={null}>
-        <WorkspaceBridge />
-      </Suspense>
+      {bridgesReady ? (
+        <Suspense fallback={null}>
+          <WorkspaceBridge />
+          <VisualBridge />
+          <DeepLinkIntake />
+        </Suspense>
+      ) : null}
       <Suspense fallback={null}>
         <GenesisSurfaceController />
       </Suspense>
@@ -872,19 +1010,15 @@ function GenesisWorkspaceRouter() {
       <Suspense fallback={null}>
         <SpatialExperience />
       </Suspense>
-      <Suspense fallback={null}>
-        <VisualBridge />
-      </Suspense>
-      <Suspense fallback={null}>
-        <DeepLinkIntake />
-      </Suspense>
 
       {/* The ONE simulation heartbeat — runs while ANY workspace owns
           the viewport, so the Core keeps morphing and evolving in
           Genesis v2 (the v1 canvas only renders, it never ticks). */}
-      <Suspense fallback={null}>
-        <EngineTick />
-      </Suspense>
+      {bridgesReady ? (
+        <Suspense fallback={null}>
+          <EngineTick />
+        </Suspense>
+      ) : null}
 
       {/* Interfaces (Mission 17): launcher, deep links, compositions. */}
       <Suspense fallback={null}>

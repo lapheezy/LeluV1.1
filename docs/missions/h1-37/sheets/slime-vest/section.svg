@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 860" width="720" height="860" role="img" aria-label="Cross-section">
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b98a"/><stop offset="34%" stop-color="#c8794a"/>
+      <stop offset="62%" stop-color="#8f4a2b"/><stop offset="100%" stop-color="#e2a173"/>
+    </linearGradient>
+    <linearGradient id="gel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ef2be" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#39c98a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#178a63" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="rgba(232,228,220,0.045)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(232,228,220,0.3)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(125,211,252,0.35)" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="rgba(232,228,220,0.62)"/>
+    </marker>
+  </defs>
+  <rect width="720" height="860" fill="#0a0b0d"/>
+  <rect width="720" height="860" fill="url(#paper)"/>
+  <text x="34" y="46" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="19" letter-spacing="2.4">CROSS-SECTION</text>
+  <text x="34" y="68" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.2">Fits: 0 mm spare</text>
+  <text x="686" y="46" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end">LÉLU Slime Vest · v1 · 1805ba80</text>
+  <g><g><rect x="200" y="220" width="300" height="46.800000000000004" fill="url(#hatch2)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="246.4" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Outer gel</text>
+        <text x="510" y="260.4" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">SV-01 · 1.8 mm ± 0.2</text>
+        <line x1="194" y1="220" x2="200" y2="220" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="274" width="300" height="10" fill="url(#hatch)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="282" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Conductor ribbon</text>
+        <text x="510" y="296" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">SV-03 · 0.3 mm ± 0.03</text>
+        <line x1="194" y1="274" x2="200" y2="274" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="328" width="300" height="65" fill="url(#hatch2)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="363.5" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Inner gel</text>
+        <text x="510" y="377.5" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">SV-01 · 2.5 mm ± 0.2</text>
+        <line x1="194" y1="328" x2="200" y2="328" stroke="rgba(232,228,220,0.3)"/></g><g><rect x="200" y="382" width="300" height="10.4" fill="url(#hatch)" stroke="rgba(232,228,220,0.4)" stroke-width="0.8"/>
+        <text x="510" y="390.2" fill="#e8e4dc" font-family="ui-sans-serif, system-ui" font-size="11">Liner</text>
+        <text x="510" y="404.2" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="9.5">SV-14 · 0.4 mm ± 0.05</text>
+        <line x1="194" y1="382" x2="200" y2="382" stroke="rgba(232,228,220,0.3)"/></g><line x1="180" y1="220" x2="180" y2="520" stroke="rgba(232,228,220,0.5)" stroke-width="1"/><g stroke="rgba(232,228,220,0.55)" stroke-width="0.9">
+    <line x1="162" y1="220" x2="170" y2="220"/>
+    <line x1="162" y1="520" x2="170" y2="520"/>
+    <line x1="166" y1="220" x2="166" y2="520" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <text x="159" y="370" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="end" transform="rotate(-90 159 370)">5 mm available</text><text x="200" y="194" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10.5">STACK 5 mm ≤ AVAILABLE 5 mm → FITS</text><text x="34" y="730" fill="rgba(232,228,220,0.7)" font-family="ui-monospace, monospace" font-size="10">Chest section through the core dock, perpendicular to the sternum</text></g>
+  <text x="34" y="808" fill="rgba(232,228,220,0.42)" font-family="ui-monospace, monospace" font-size="10.5">TECHNICAL DRAWING — vector geometry computed from the specification. Not a photograph.</text>
+  <text x="34" y="828" fill="rgba(232,228,220,0.62)" font-family="ui-sans-serif, system-ui" font-size="11.5">The ribbon and liner are estimates from catalogue stock, not supplier drawings.</text>
+</svg>

@@ -13,6 +13,7 @@
  *   /chart earthquakes           /research <topic>
  *   /data <connector> k=v …      /sketch <subject>
  *   /collection <theme>          /capabilities   /tools [filter]
+ *   /techpack [garments] [size] [U-09]   (sewing: patterns, cutting, fabric, materials, sewing order)
  *   /export <artifact> <format>
  *
  * Natural language is recognised for the same families
@@ -23,6 +24,8 @@
  * ==========================================================
  */
 
+import { themeIn, PRIMARY as PRIMARY_THEME } from "../../worlds/cosmosTheme";
+import { formatIn } from "../../workspace/briefing";
 import { compileCreativeObjectPlan } from "../../couture/intents";
 import { getCreativeSelection } from "../../couture/selection";
 import CreativeObjects from "../../couture/objects";
@@ -100,12 +103,50 @@ const LELU_ARCHITECTURE = `flowchart LR
   spend["Spend policy: zero paid use without consent"] -.-> broker`;
 
 function sketchElements(subject: string): Array<Record<string, unknown>> {
-  const fashion = /\b(dress|gown|fashion|garment|outfit|couture|look|collection|jacket|coat|skirt)\b/i.test(subject);
+  const fashion = /\b(dress|gown|fashion|garment|outfit|couture|look|collection|jacket|coat|skirt|bomber|trousers|pants|bralette)\b/i.test(subject);
   const els: Array<Record<string, unknown>> = [
     { type: "rectangle", x: 0, y: 0, width: 760, height: 520, strokeColor: "#1e1e1e", backgroundColor: "transparent", roughness: 1 },
     { type: "text", x: 24, y: 18, text: titleCase(subject), fontSize: 28, strokeColor: "#1e1e1e" },
   ];
-  if (fashion) {
+  // A croquis of the garments actually named: front view and back view of one figure.
+  const named = {
+    jacket: /\b(bomber|jacket|coat|hoodie|puffer)\b/i.test(subject),
+    top: /\b(bralette|bra|crop ?top|top|corset)\b/i.test(subject),
+    trousers: /\b(trousers|pants|cargo|jeans|joggers)\b/i.test(subject),
+    skirt: /\b(skirt)\b/i.test(subject),
+    dress: /\b(dress|gown)\b/i.test(subject),
+  };
+  if (named.jacket || named.top || named.trousers || named.skirt) {
+    const ink = "#1e1e1e", fillA = "#b98cff", fillB = "#d4a94e", fillC = "#f4acb7";
+    ["front", "back"].forEach((view, k) => {
+      const cx = 220 + k * 320;
+      els.push({ type: "ellipse", x: cx - 16, y: 60, width: 32, height: 40, strokeColor: ink }, { type: "line", x: cx, y: 100, points: [[0, 0], [0, 18]], strokeColor: ink });
+      if (named.top) els.push({ type: "line", x: cx, y: 140, points: [[-34, 0], [34, 0], [26, 34], [-26, 34], [-34, 0]], strokeColor: ink, backgroundColor: fillC, fillStyle: "hachure" });
+      if (named.jacket)
+        els.push(
+          // boxy oversized body, dropped shoulders, balloon sleeves, rib hem and cuffs
+          { type: "line", x: cx, y: 118, points: [[-70, 6], [70, 6], [78, 150], [-78, 150], [-70, 6]], strokeColor: ink, backgroundColor: fillA, fillStyle: "cross-hatch", opacity: view === "front" ? 70 : 100 },
+          { type: "line", x: cx - 70, y: 124, points: [[0, 0], [-46, 40], [-62, 140], [-30, 150], [-12, 60]], strokeColor: ink, backgroundColor: fillA, fillStyle: "hachure" },
+          { type: "line", x: cx + 70, y: 124, points: [[0, 0], [46, 40], [62, 140], [30, 150], [12, 60]], strokeColor: ink, backgroundColor: fillA, fillStyle: "hachure" },
+          { type: "rectangle", x: cx - 78, y: 268, width: 156, height: 14, strokeColor: ink, backgroundColor: "#333333", fillStyle: "solid" },
+          ...(view === "front" ? [{ type: "line", x: cx, y: 124, points: [[0, 0], [0, 144]], strokeColor: ink, strokeStyle: "dashed" }] : []),
+        );
+      if (named.trousers)
+        els.push(
+          // wide legs with a stacked hem and cargo pockets
+          { type: "line", x: cx, y: 282, points: [[-56, 0], [56, 0], [80, 200], [10, 200], [0, 40], [-10, 200], [-80, 200], [-56, 0]], strokeColor: ink, backgroundColor: fillB, fillStyle: "cross-hatch" },
+          ...[-1, 1].flatMap((side) => [
+            { type: "rectangle", x: cx + side * 58 - 14, y: 380, width: 28, height: 34, strokeColor: ink },
+            { type: "line", x: cx + side * 45, y: 470, points: [[-30, 0], [30, 0]], strokeColor: ink, strokeStyle: "dotted" },
+            { type: "line", x: cx + side * 45, y: 478, points: [[-32, 0], [32, 0]], strokeColor: ink, strokeStyle: "dotted" },
+          ]),
+        );
+      else if (named.skirt) els.push({ type: "line", x: cx, y: 282, points: [[-50, 0], [50, 0], [90, 160], [-90, 160], [-50, 0]], strokeColor: ink, backgroundColor: fillB, fillStyle: "hachure" });
+      els.push({ type: "text", x: cx - 40, y: 492, text: view === "front" ? "Front" : "Back", fontSize: 16, strokeColor: ink });
+    });
+    if (named.trousers) els.push({ type: "arrow", x: 640, y: 440, points: [[0, 0], [-70, 30]], strokeColor: "#c4302b" }, { type: "text", x: 600, y: 410, text: "stacked hem", fontSize: 14, strokeColor: "#c4302b" });
+    if (named.jacket) els.push({ type: "arrow", x: 640, y: 150, points: [[0, 0], [-60, 20]], strokeColor: "#c4302b" }, { type: "text", x: 600, y: 120, text: "dropped shoulder", fontSize: 14, strokeColor: "#c4302b" });
+  } else if (fashion) {
     for (let k = 0; k < 3; k += 1) {
       const x = 90 + k * 230, flare = [70, 110, 50][k];
       els.push(
@@ -210,7 +251,28 @@ export function compileDirect(prompt: string, options: { referentId?: string | n
   });
   if (creativeObjects && coutureOwns(creativeObjects, options.referentId ?? getCreativeSelection()?.objectId ?? null)) return creativeObjects;
   const nl = (cmd: string, rest: string): DirectPlan | null => { const plan = compileCommand(cmd, rest); return plan ? { ...plan, explicit: false } : null; };
-  const verb = /\b(make|create|build|generate|construct|render|draw|design|produce|compose|assemble|give me|show me|i want|i'd like)\b/i;
+  const verb = /\b(make|create|build|generate|construct|render|draw|sketch|design|produce|compose|assemble|give me|show me|i want|i'd like|i need)\b/i;
+  // Diagnostics (v3 §16): "run a full Cosmos diagnostic", "validate Freestyle, including chat", "test every
+  // borderless output", "check chat, Neural Map and browser integration", "find the broken interactions" run
+  // her real diagnostics directly, so a run exists before anything is said about it.
+  if (has(/\b(diagnos(?:e|tic|tics)|self-?test|validate|run (?:the )?(?:\w+ )?tests?|test (?:all|every)|find (?:the )?broken|health ?check|check\b.{0,60}\b(?:integration|interactions?|persistence|borderless))\b/i, t) && has(/\b(diagnos|freestyle|borderless|chat|neural map|browser|integration|cosmos|persistence|interactions?|tests?|outputs?)\b/i, t)) return nl("diagnostics", t);
+  // Her workspace's format (owner): "arrange my workspace as a card table", "show my workspace in the retro terminal format".
+  {
+    const fmt = formatIn(t);
+    if (fmt && /\b(workspace|updates|tasks|previous work|organi[sz]e|arrange|lay ?out|format)\b/i.test(t) && /\b(arrange|organi[sz]e|show|lay|put|use|switch|make|format|as)\b/i.test(t)) return nl("wsformat", t);
+  }
+  // Theme of the Cosmos and the chats (owner): "switch the cosmos to the volcano theme", "back to the primary
+  // cosmos". Not "create a volcano world" (the world engine's own request).
+  {
+    const theme = themeIn(t);
+    if (theme && (theme === PRIMARY_THEME ? /\b(back|return|go|switch|primary|original)\b/i.test(t) : /\b(switch|change|turn|set|go|put|use|make)\b.{0,50}\b(theme|cosmos|chats?|background|look|skin|variants?)\b|\btheme\b/i.test(t)) && !/\b(create|build|new|compose|combine)\b.{0,20}\bworld\b/i.test(t)) return nl("theme", t);
+  }
+  // Lightweight / full weight (owner): "switch to lightweight mode", "go full weight", "let LÉLU decide".
+  if (has(/\b(light ?weight|lite|low[- ]power|battery saver|full[- ]?weight|full (?:power|quality|graphics)|performance mode|auto(?:matic)? (?:mode|quality|performance))\b/i, t) && has(/\b(mode|switch|go|use|set|turn|make|run|be|put|graphics|quality|performance|weight)\b/i, t)) return nl("weight", t);
+  // Neural Map (v3 §5): "show me the neural map", "show your memory on the map" put her map beside the chat.
+  if (has(/\b(show|open|bring|put)\b.{0,40}\b(neural ?map|(?:your|her) map|the map)\b/i, t)) return nl("neuralmap", t);
+  // Sewing (before construction: "cargo trousers" is not a mechanical build): a garment or outfit "for sewing" / a tech pack runs the couture tech pack (patterns, cutting, fabric, materials, sewing order).
+  if (has(/\b(sew|sewing|tech ?pack|ready to sew|pattern pieces?|cutting layout|yardage)\b/i, t) && has(/\b(outfit|garments?|trousers|pants|cargo|jacket|bomber|bralette|bra|top)\b/i, t)) return nl("techpack", t);
   // Exporting what she built in her world (Job 3/4: world.export, world.gltf).
   const worldFile = /\b(stl|obj|glb|gltf)\b/i.exec(t);
   if (worldFile && has(/\b(export|download|save|give me|turn)\b/i, t) && has(/\b(world|room|environment|objects?)\b/i, t)) return nl("world", worldFile[1]);
@@ -666,6 +728,39 @@ function compileCommand(cmd: string, rest: string): DirectPlan | null {
       return { explicit, summary: `editable Excalidraw sketch of “${subject}”`, steps: [
         { tool: "studio.create", label: "sketch", args: { kind: "drawing", title: `Sketch — ${titleCase(subject)}`, scene: { elements: sketchElements(subject) } } },
       ] };
+    }
+    case "wsformat": {
+      return { explicit, summary: "workspace format", steps: [{ tool: "workspace.format", label: "workspace format", args: { format: formatIn(rest) ?? rest } }] };
+    }
+    case "theme": {
+      const theme = themeIn(rest) ?? PRIMARY_THEME;
+      return { explicit, summary: `theme: ${theme}`, steps: [{ tool: "theme.set", label: "theme", args: { theme } }] };
+    }
+    case "weight": {
+      const mode = /\b(full[- ]?weight|full (?:power|quality|graphics))\b/i.test(rest) ? "full" : /\b(light ?weight|lite|low[- ]power|battery saver)\b/i.test(rest) ? "light" : /\bauto/i.test(rest) ? "auto" : undefined;
+      return { explicit, summary: `rendering weight: ${mode ?? "report"}`, steps: [{ tool: "performance.mode", label: "weight", args: { ...(mode ? { mode } : {}), reason: "asked in the chat" } }] };
+    }
+    case "neuralmap": {
+      const aspect = /\bv1\b|knowledge/i.test(rest) ? "v1" : /\bv3\b|agents?|society|executives?/i.test(rest) ? "v3" : /\bv2\b/i.test(rest) ? "v2" : undefined;
+      return { explicit, summary: "Neural Map beside the chat", steps: [{ tool: "neural.show", label: "neural map", args: { about: rest, ...(aspect ? { aspect } : {}) } }] };
+    }
+    case "diagnostics": {
+      const suite = /\b(freestyle|borderless)\b/i.test(rest) ? "freestyle-chat" : /\b(full|everything|all|cosmos diagnostic|broken)\b/i.test(rest) ? "full" : /\b(integrat|neural map|browser)\b/i.test(rest) ? "integration" : /\b(unit|project tests?|test files)\b/i.test(rest) ? "unit" : "full";
+      return { explicit, summary: `diagnostics: ${suite}`, steps: [{ tool: "diagnostics.run", label: "diagnostics", args: { suite, request: rest } }] };
+    }
+    case "techpack": {
+      const garments = [
+        ...(/\b(bomber|jacket)\b/i.test(rest) ? ["oversized-bomber"] : []),
+        ...(/\b(bralette|bra|crop ?top|top)\b/i.test(rest) ? ["crossover-bralette"] : []),
+        ...(/\b(trousers|pants|cargo)\b/i.test(rest) ? ["wide-cargo-trousers"] : []),
+      ];
+      const size = (/\bsize\s*(XXS|XS|S|M|L|XL|XXL|3XL)(?![\p{L}\d])/iu.exec(rest)?.[1] ?? /(?<![\p{L}\d])(XXS|XS|XL|XXL|3XL)(?![\p{L}\d])/u.exec(rest)?.[1] ?? "M").toUpperCase();
+      const reference = /\b(U-\d{2}|I{1,3}-\d{2})\b/i.exec(rest)?.[1]?.toUpperCase();
+      return {
+        explicit,
+        summary: `sewing tech pack (${garments.length ? garments.join(", ") : "the LÉLU outfit"}, size ${size}${reference ? `, from reference ${reference}` : ""})`,
+        steps: [{ tool: "couture.design", label: "tech pack", args: { action: "tech-pack", size, ...(garments.length ? { garments } : {}), ...(reference ? { reference: `owner:${reference}` } : {}), name: "LÉLU outfit" } }],
+      };
     }
     case "collection": {
       const theme = rest || "nocturne", palette = pickPalette(rest);

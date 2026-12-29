@@ -1,0 +1,132 @@
+{
+ "source": "docs/missions/h1-59/evidence/step8c/step8c-ring-contact.json",
+ "rings": [
+  {
+   "name": "shoulder-left-front",
+   "contact_point_mm": [
+    -100.0,
+    -72.277,
+    520.0
+   ],
+   "surface_normal": [
+    -0.4694,
+    -0.8826,
+    -0.0266
+   ],
+   "ring_center_mm": [
+    -101.243,
+    -74.613,
+    519.929
+   ],
+   "major_radius_mm": 7.0,
+   "minor_radius_mm": 1.6,
+   "min_gap_to_gel_mm": 0.002
+  },
+  {
+   "name": "shoulder-left-rear",
+   "contact_point_mm": [
+    -140.0,
+    -53.727,
+    520.0
+   ],
+   "surface_normal": [
+    -0.4694,
+    -0.8826,
+    -0.0266
+   ],
+   "ring_center_mm": [
+    -141.643,
+    -56.816,
+    519.907
+   ],
+   "major_radius_mm": 6.0,
+   "minor_radius_mm": 1.5,
+   "min_gap_to_gel_mm": 0.0332
+  },
+  {
+   "name": "shoulder-right-front",
+   "contact_point_mm": [
+    140.0,
+    68.501,
+    480.0
+   ],
+   "surface_normal": [
+    0.4694,
+    0.8826,
+    0.0266
+   ],
+   "ring_center_mm": [
+    141.099,
+    70.568,
+    480.062
+   ],
+   "major_radius_mm": 7.0,
+   "minor_radius_mm": 1.6,
+   "min_gap_to_gel_mm": 0.002
+  },
+  {
+   "name": "shoulder-right-rear",
+   "contact_point_mm": [
+    140.0,
+    68.683,
+    500.0
+   ],
+   "surface_normal": [
+    0.4694,
+    0.8826,
+    0.0266
+   ],
+   "ring_center_mm": [
+    140.977,
+    70.521,
+    500.055
+   ],
+   "major_radius_mm": 6.0,
+   "minor_radius_mm": 1.5,
+   "min_gap_to_gel_mm": 0.002
+  },
+  {
+   "name": "side-loop-left",
+   "contact_point_mm": [
+    -194.839,
+    0.0,
+    282.102
+   ],
+   "surface_normal": [
+    -0.8625,
+    0.0,
+    0.506
+   ],
+   "ring_center_mm": [
+    -196.394,
+    -0.0,
+    283.014
+   ],
+   "major_radius_mm": 8.0,
+   "minor_radius_mm": 1.8,
+   "min_gap_to_gel_mm": 0.002
+  },
+  {
+   "name": "side-loop-right",
+   "contact_point_mm": [
+    201.771,
+    -0.0,
+    305.101
+   ],
+   "surface_normal": [
+    0.9909,
+    0.0,
+    -0.1344
+   ],
+   "ring_center_mm": [
+    204.771,
+    -0.0,
+    304.694
+   ],
+   "major_radius_mm": 8.0,
+   "minor_radius_mm": 1.8,
+   "min_gap_to_gel_mm": 0.002
+  }
+ ],
+ "count": 6
+}

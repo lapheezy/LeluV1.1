@@ -1,0 +1,189 @@
+{
+  "wide-cargo-trousers": {
+    "pattern": "70f225349267d6471551cf6099f95253d1d67783b5376c6371d077b959d9f4c0",
+    "patternSheet": "3283421c160de7a00ee1b05e28da9f2f53ed0b4d302788f21291a77ccc605f14",
+    "layout": "522bfdeb8f1dc4351498a8e666959c61139731a171015a2822849d6e71544695",
+    "layoutSvg": "9294c959e103ac203ffccd2a6fb4c6379686667bbebba5eed020f6a571e13cc3",
+    "bom": "a67a05e664967ef13fc9cd5ef939c86e964120ad1eaf3aedde9b60c37f0320ed",
+    "sewingOrder": "96302b8ac1202eee1a52962140eee37983f86586c590d685132e97ab39b632a4",
+    "pieces": [
+      {
+        "id": "trouser-front",
+        "label": "TROUSER FRONT",
+        "areaMm2": 354905,
+        "cut": 2,
+        "fabric": "shell"
+      },
+      {
+        "id": "trouser-back",
+        "label": "TROUSER BACK",
+        "areaMm2": 405861,
+        "cut": 2,
+        "fabric": "shell"
+      },
+      {
+        "id": "waistband-casing",
+        "label": "WAISTBAND CASING",
+        "areaMm2": 120890,
+        "cut": 1,
+        "fabric": "shell"
+      },
+      {
+        "id": "cargo-pocket",
+        "label": "CARGO POCKET",
+        "areaMm2": 67200,
+        "cut": 2,
+        "fabric": "shell"
+      },
+      {
+        "id": "pocket-flap",
+        "label": "POCKET FLAP",
+        "areaMm2": 22500,
+        "cut": 4,
+        "fabric": "shell"
+      },
+      {
+        "id": "chain-loops",
+        "label": "CHAIN LOOPS STRIP",
+        "areaMm2": 25600,
+        "cut": 1,
+        "fabric": "shell"
+      }
+    ],
+    "derived": {
+      "bodyRise": 264,
+      "insideLeg": 756,
+      "outsideLeg": 1020
+    },
+    "checks": {
+      "ok": 9,
+      "total": 9
+    }
+  },
+  "oversized-bomber": {
+    "pattern": "bfba56ed707c0e7e82bcb293938f50fe699b3ac6614a2d050748a7931163c3af",
+    "patternSheet": "44e81dd62fb532f8233d49253743c2589eb9fe942e8ff79f3312f1f579d2b33b",
+    "layout": "d6beb901edc20a66696377cfd0722d1440d9c1de42b011c21c13f265f1256942",
+    "layoutSvg": "bfed66462434aba1b4490241e21eeece0fd531c764ab20b22ad47cc027829826",
+    "bom": "881e0584b45d194f1ca27669e7e08b9639f17ba515f218a68ed00e0d4aaf57d0",
+    "sewingOrder": "4f5d867ecb9a05e9c4219d18855998f28674f7282886037390b4471f34e8cafc",
+    "pieces": [
+      {
+        "id": "bomber-front",
+        "label": "BOMBER FRONT",
+        "areaMm2": 139117,
+        "cut": 2,
+        "fabric": "shell"
+      },
+      {
+        "id": "bomber-back",
+        "label": "BOMBER BACK",
+        "areaMm2": 286848,
+        "cut": 1,
+        "fabric": "shell"
+      },
+      {
+        "id": "bomber-sleeve",
+        "label": "BOMBER SLEEVE",
+        "areaMm2": 174841,
+        "cut": 2,
+        "fabric": "shell"
+      },
+      {
+        "id": "rib-cuff",
+        "label": "RIB CUFF",
+        "areaMm2": 31500,
+        "cut": 2,
+        "fabric": "rib"
+      },
+      {
+        "id": "rib-hem",
+        "label": "RIB HEM BAND",
+        "areaMm2": 147000,
+        "cut": 1,
+        "fabric": "rib"
+      },
+      {
+        "id": "rib-collar",
+        "label": "RIB COLLAR",
+        "areaMm2": 54040,
+        "cut": 1,
+        "fabric": "rib"
+      },
+      {
+        "id": "bomber-front-lining",
+        "label": "BOMBER FRONT LINING",
+        "areaMm2": 139117,
+        "cut": 2,
+        "fabric": "lining"
+      },
+      {
+        "id": "bomber-back-lining",
+        "label": "BOMBER BACK LINING",
+        "areaMm2": 286848,
+        "cut": 1,
+        "fabric": "lining"
+      },
+      {
+        "id": "bomber-sleeve-lining",
+        "label": "BOMBER SLEEVE LINING",
+        "areaMm2": 174841,
+        "cut": 2,
+        "fabric": "lining"
+      }
+    ],
+    "derived": {
+      "bodyLength": 525,
+      "droppedShoulder": 90
+    },
+    "checks": {
+      "ok": 10,
+      "total": 10
+    }
+  },
+  "crossover-bralette": {
+    "pattern": "22506f09db8acbd63218ccb3768b98c3fdd2dd29384b9df1adcdc41fe5111f38",
+    "patternSheet": "8d44ca52dd8e300013ed26c0f9fb8ae2ec1a332fc23595342ba6286041972f49",
+    "layout": "8ffff5df581c5043b42a9d5f30eb364ae59143fd6e6019ed203afd87aa29c650",
+    "layoutSvg": "9d23b7fe4e69e36f0c1ff4312935b61f20a44dc681e9e7f9d124652808df1628",
+    "bom": "9c0817855a1244c855f8fedfdce0446eff7dd4c3279e129e544ccf07a16cf213",
+    "sewingOrder": "2317ee92f13db6435fa0c3df927ad82b81a55c79c6837a9ca00d7c00aaaee7be",
+    "pieces": [
+      {
+        "id": "bralette-cup",
+        "label": "TRIANGLE CUP",
+        "areaMm2": 18981,
+        "cut": 2,
+        "fabric": "shell"
+      },
+      {
+        "id": "bralette-cup-lining",
+        "label": "TRIANGLE CUP LINING",
+        "areaMm2": 18981,
+        "cut": 2,
+        "fabric": "mesh"
+      },
+      {
+        "id": "bralette-band",
+        "label": "UNDER-BAND",
+        "areaMm2": 50400,
+        "cut": 1,
+        "fabric": "shell"
+      },
+      {
+        "id": "bralette-strap",
+        "label": "CROSSING STRAP",
+        "areaMm2": 15600,
+        "cut": 2,
+        "fabric": "shell"
+      }
+    ],
+    "derived": {
+      "cupHeight": 190
+    },
+    "checks": {
+      "ok": 4,
+      "total": 4
+    }
+  }
+}

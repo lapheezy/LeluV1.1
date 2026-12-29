@@ -1,0 +1,384 @@
+"""V127: vest gel tubes + hardware on the gel: 2 chest discs with lime rings, centre module with leaf recess and dots, 2 waist boxes; 2.5 mm top-third shoulder smoothing."""
+import os, json, time, collections
+import numpy as np, cv2, trimesh, shapely
+from scipy.ndimage import gaussian_filter1d
+from scipy.spatial import cKDTree, Delaunay
+from shapely.geometry import Polygon, Point
+from shapely.ops import nearest_points
+
+t0 = time.time()
+ROOT = os.getcwd()
+REF = os.path.join(ROOT, 'docs/missions/h1-58/reference/lelu-vest-mask-clean.png')
+OUT = os.path.join(ROOT, 'docs/missions/h1-58/evidence/step8v127-vest-hardware')
+os.makedirs(OUT, exist_ok=True)
+W_MM = 405.0; THICK = 12.0; HALF = 6.0; ROUND_R = 5.5; SMOOTH_MM = 1.5; SMOOTH_TOP = 2.5
+EMBED = 0.05
+
+
+def resample_mm(P, spacing):
+    P = np.asarray(P, float)
+    seg = np.sqrt(((np.roll(P, -1, 0) - P) ** 2).sum(1)); s = np.concatenate([[0], np.cumsum(seg)])
+    n = max(12, int(round(s[-1] / spacing)))
+    t = np.linspace(0, s[-1], n, endpoint=False)
+    Q = np.roll(P, -1, 0) - P
+    idx = np.clip(np.searchsorted(s, t, side='right') - 1, 0, len(P) - 1)
+    u = np.where(seg[idx] > 0, (t - s[idx]) / np.maximum(seg[idx], 1e-9), 0)
+    return P[idx] + Q[idx] * u[:, None]
+
+
+def gsm(P, spacing, sigma_mm):
+    Q = resample_mm(P, spacing); sig = sigma_mm / spacing
+    Q[:, 0] = gaussian_filter1d(Q[:, 0], sig, mode='wrap'); Q[:, 1] = gaussian_filter1d(Q[:, 1], sig, mode='wrap')
+    return Q
+
+
+im = cv2.imread(REF)
+b, g, r = im[:, :, 0], im[:, :, 1], im[:, :, 2]
+white = (r > 240) & (g > 240) & (b > 240); black = (r < 15) & (g < 15) & (b < 15)
+cols = np.where((white | black).mean(0) > 0.95)[0]; x0 = int(cols.min())
+m = (white[:, x0:].astype(np.uint8)) * 255
+m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+cnts, hier = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+oc = max(cnts, key=cv2.contourArea)
+hol = sorted([c for c, h in zip(cnts, hier[0]) if h[3] != -1 and cv2.contourArea(c) >= 50.0], key=cv2.contourArea, reverse=True)
+xs = oc.reshape(-1, 2)[:, 0]; ys = oc.reshape(-1, 2)[:, 1]
+wpx = float(xs.max() - xs.min()); scale = W_MM / wpx
+cx = float((xs.max() + xs.min()) / 2.0); ytip = float(ys.max())
+
+
+def raw_mm(c):
+    P = c.reshape(-1, 2).astype(float)
+    return np.column_stack([(P[:, 0] - cx) * scale, (ytip - P[:, 1]) * scale])
+
+
+outer_raw = raw_mm(oc); holes_raw = [raw_mm(c) for c in hol]
+n_photo_raw = len(holes_raw)
+outer_s = gsm(outer_raw, 1.0, SMOOTH_MM)
+holes_s = [gsm(h, 0.8, SMOOTH_MM) for h in holes_raw]
+# 5. extra 2.5 mm gaussian on the top third only, blended in from 0.62H to 0.72H, bottom (drips) untouched
+outer_top = gsm(outer_s, 1.0, SMOOTH_TOP)
+def align_closed(P, n2):
+    Pc = np.vstack([P, P[:1]]); t = np.arange(len(Pc), dtype=float); tt = np.linspace(0.0, len(Pc) - 1.0, n2, endpoint=False)
+    return np.column_stack([np.interp(tt, t, Pc[:, 0]), np.interp(tt, t, Pc[:, 1])])
+outer_top = align_closed(outer_top, len(outer_s))
+H0 = float(outer_s[:, 1].max() - outer_s[:, 1].min())
+wgt = np.clip((outer_s[:, 1] / H0 - 0.62) / 0.10, 0.0, 1.0); wgt = wgt * wgt * (3.0 - 2.0 * wgt)
+outer_s = outer_s * (1.0 - wgt[:, None]) + outer_top * wgt[:, None]
+outer_poly = Polygon(outer_s).buffer(0)
+if outer_poly.geom_type == 'MultiPolygon': outer_poly = max(outer_poly.geoms, key=lambda q: q.area)
+hpolys = []
+for h in holes_s:
+    hp = Polygon(h).buffer(0)
+    if hp.is_empty or hp.geom_type != 'Polygon': continue
+    if hp.exterior.distance(outer_poly.exterior) >= 2.0: hpolys.append(hp)
+n_photo = len(hpolys)
+w_now = float(outer_poly.bounds[2] - outer_poly.bounds[0]); ks = W_MM / w_now
+ctr = Point(float(outer_poly.centroid.x), float(outer_poly.centroid.y))
+def sc(geom):
+    g = shapely.affinity.translate(geom, -ctr.x, -ctr.y)
+    g = shapely.affinity.scale(g, xfact=ks, yfact=ks, origin=(0, 0))
+    return shapely.affinity.translate(g, ctr.x, ctr.y)
+outer_poly = sc(outer_poly); hpolys = [sc(h) for h in hpolys]
+band_poly = outer_poly.buffer(-6.5); holes_poly = []
+for hp in hpolys:
+    q = hp.intersection(band_poly)
+    if q.geom_type == 'MultiPolygon': q = max(q.geoms, key=lambda z: z.area)
+    if (not q.is_empty) and q.area > 0.5: holes_poly.append(q)
+hole_areas = [round(float(h.area), 1) for h in holes_poly]
+poly = Polygon(outer_poly.exterior.coords, [h.exterior.coords for h in holes_poly]).buffer(0)
+if poly.geom_type == 'MultiPolygon': poly = max(poly.geoms, key=lambda q: q.area)
+H = float(outer_poly.bounds[3] - outer_poly.bounds[1])
+# edge-cleanness measure: top third outline turning/jagginess before vs after
+raw_top = resample_mm(outer_raw, 1.0); raw_top = raw_top[raw_top[:, 1] > 0.62 * H]
+
+
+def jagg(P):
+    Q = P
+    if len(Q) < 5: return 0.0
+    d1 = np.gradient(Q, axis=0); a1 = np.arctan2(d1[:, 1], d1[:, 0]); da = np.diff(a1)
+    da = (da + np.pi) % (2 * np.pi) - np.pi
+    return round(float(np.abs(da).mean() * 180.0 / np.pi), 2)
+
+
+jag_raw = jagg(raw_top); jag_new = jagg(resample_mm(np.asarray(outer_poly.exterior.coords), 1.0))
+print('PHOTO holes', n_photo_raw, 'kept', n_photo, 'built', len(holes_poly), 'H', round(H, 1), 'top jag raw/new deg', jag_raw, jag_new, 'rescale', round(ks, 5), flush=True)
+
+
+def tube_mesh(poly, half, rr, seg=1.25, grid=1.6, pads=0.05):
+    bnd = poly.boundary; sseg = shapely.segmentize(bnd, 0.05)
+    geoms = list(sseg.geoms) if sseg.geom_type == 'MultiLineString' else [sseg]
+    dense = np.vstack([np.asarray(q.coords)[:, :2] for q in geoms]); tree = cKDTree(dense)
+    s2 = shapely.segmentize(bnd, seg); geoms = list(s2.geoms) if s2.geom_type == 'MultiLineString' else [s2]
+    bp = np.vstack([np.asarray(q.coords)[:, :2] for q in geoms])
+    mnx, mny, mxx, mxy = poly.bounds
+    gx = np.arange(mnx + grid * 0.5, mxx, grid); gy = np.arange(mny + grid * 0.5, mxy, grid)
+    X, Y = np.meshgrid(gx, gy); G = np.column_stack([X.ravel(), Y.ravel()])
+    G = G[shapely.contains_xy(poly.buffer(-min(grid * 0.9, 0.5)), G[:, 0], G[:, 1])]
+    P = np.vstack([bp, G]); key = np.round(P / pads).astype(np.int64); _, idx = np.unique(key, axis=0, return_index=True)
+    P = P[np.sort(idx)]
+    tri = Delaunay(P).simplices
+    c = P[tri].mean(1); m1 = (P[tri[:, 0]] + P[tri[:, 1]]) / 2; m2 = (P[tri[:, 1]] + P[tri[:, 2]]) / 2; m3 = (P[tri[:, 2]] + P[tri[:, 0]]) / 2
+    okc = shapely.contains_xy(poly.buffer(-0.03), c[:, 0], c[:, 1])
+    chk = np.vstack([m1, m2, m3]); okm = shapely.contains_xy(poly.buffer(0.02), chk[:, 0], chk[:, 1])
+    f = tri[okc & okm.reshape(3, -1).all(0)]
+    t2 = P[f]; ar = (t2[:, 1, 0] - t2[:, 0, 0]) * (t2[:, 2, 1] - t2[:, 0, 1]) - (t2[:, 1, 1] - t2[:, 0, 1]) * (t2[:, 2, 0] - t2[:, 0, 0])
+    f = f[ar > 0.001]
+    de = set()
+    for i, j, k in f:
+        de.add((int(i), int(j))); de.add((int(j), int(k))); de.add((int(k), int(i)))
+    bdir = np.array([(a, b) for a, b in de if (b, a) not in de], int)
+    d = tree.query(P)[0]; dd = np.minimum(d, rr)
+    prof = half - (rr - np.sqrt(np.maximum(0.0, rr ** 2 - (rr - dd) ** 2)))
+    n = len(P)
+    V = np.vstack([np.column_stack([P, prof]), np.column_stack([P, -prof])]); wall = []
+    for a, b in bdir:
+        wall.append([a, b + n, b]); wall.append([a, a + n, b + n])
+    F = np.vstack([f, f[:, ::-1] + n, np.asarray(wall, int)])
+    mm = trimesh.Trimesh(vertices=V, faces=F, process=True)
+    mm.remove_unreferenced_vertices(); mm.merge_vertices()
+    if not mm.is_watertight:
+        try: trimesh.repair.fill_holes(mm)
+        except Exception as e: print('fill_holes skip', type(e).__name__, flush=True)
+        try: trimesh.repair.fix_normals(mm)
+        except Exception as e: print('fix_normals skipped:', type(e).__name__, flush=True)
+    return mm
+
+
+gel = tube_mesh(poly, HALF, ROUND_R, seg=1.25, grid=1.6)
+# boundary tree for gel surface height
+bd = shapely.segmentize(poly.boundary, 0.1)
+bg = list(bd.geoms) if bd.geom_type == 'MultiLineString' else [bd]
+bdense = np.vstack([np.asarray(q.coords)[:, :2] for q in bg]); btree = cKDTree(bdense)
+
+
+def ztop(x, y):
+    d = float(btree.query([[x, y]])[0][0]); dd = min(d, ROUND_R)
+    return HALF - (ROUND_R - np.sqrt(max(0.0, ROUND_R ** 2 - (ROUND_R - dd) ** 2))), d
+
+
+def rrect(w, h, rr):
+    return shapely.geometry.box(-w / 2.0, -h / 2.0, w / 2.0, h / 2.0).buffer(-rr, quad_segs=12).buffer(rr, quad_segs=12)
+
+
+def lift(mesh, x, y, zbase):
+    mesh.apply_translation([x, y, zbase])
+    return mesh
+
+
+def extrude_poly(poly_, h):
+    m_ = trimesh.creation.extrude_polygon(poly_, height=h)
+    m_.apply_translation([0, 0, 0])
+    if m_.volume < 0:
+        m_.invert()
+    return m_
+
+
+# ---------- hardware ----------
+valid = poly.buffer(-10.0)
+if valid.is_empty: valid = poly.buffer(-5.0)
+targets = [('chest-disc-l', (-120.0, 0.80 * H)), ('chest-disc-r', (120.0, 0.80 * H)), ('centre-module', (0.0, 0.62 * H)),
+           ('waist-box-l', (-168.0, 0.36 * H)), ('waist-box-r', (168.0, 0.36 * H))]
+placed = {}
+for nm, tg in targets:
+    pt = Point(*tg)
+    q = pt if valid.contains(pt) else nearest_points(valid, pt)[0]
+    placed[nm] = (float(q.x), float(q.y))
+
+parts = []   # (name, mesh, material)
+gap_rep = {}
+# chest discs: black disc d 52 (r 26) thick 8, lime gel ring outer r 32 inner r 26 thick 8
+for side, nm in (('L', 'chest-disc-l'), ('R', 'chest-disc-r')):
+    x, y = placed[nm]; zg, dd = ztop(x, y); zb = zg - EMBED
+    disc = trimesh.creation.cylinder(radius=26.0, height=8.0, sections=72)
+    disc.apply_translation([0, 0, 4.0]); lift(disc, x, y, zb)
+    ring = extrude_poly(Point(0, 0).buffer(32.0, quad_segs=48).difference(Point(0, 0).buffer(26.0, quad_segs=48)), 8.0)
+    lift(ring, x, y, zb)
+    parts.append((nm + '-face', disc, 'black')); parts.append((nm + '-ring', ring, 'lime'))
+    gap_rep[nm] = round(max(0.0, float(np.asarray(disc.vertices)[:, 2].min()) - zg), 3)
+# centre module: black rounded box 24 x 70 x 10, r 6, leaf mark 14 x 18 recessed 0.5, 3 lime dots lower half
+x, y = placed['centre-module']; zg, dd = ztop(x, y); zb = zg - EMBED
+O = rrect(24.0, 70.0, 6.0)
+leaf_pts = [(0, 9), (3.2, 7.0), (5.8, 3.8), (7.0, -0.5), (5.6, -4.8), (2.8, -7.4), (0, -9), (-2.8, -7.4), (-5.6, -4.8), (-7.0, -0.5), (-5.8, 3.8), (-3.2, 7.0)]
+Lf = Polygon([(px, py + 10.0) for px, py in leaf_pts]).buffer(0.01).buffer(-0.01)
+assert O.contains(Lf) and Lf.area > 50
+TopP = O.difference(Lf)
+V = []; F = []
+
+
+def add_face(poly2d, z):
+    vv, ff = trimesh.creation.triangulate_polygon(poly2d)
+    vv = np.asarray(vv, float); ff = np.asarray(ff, int)
+    base = len(V)
+    for tri in ff:
+        p = vv[tri]
+        nz = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0])
+        if nz < 0: tri = tri[::-1]
+        V.extend([[p[0][0], p[0][1], z], [p[1][0], p[1][1], z], [p[2][0], p[2][1], z]])
+        F.append([len(V) - 3, len(V) - 2, len(V) - 1])
+add_face(TopP, 10.0); add_face(Lf, 9.5); add_face(O, 0.0)
+# outer wall O: z 10 -> 0
+oc_ = np.asarray(O.exterior.coords)
+for i in range(len(oc_) - 1):
+    a = oc_[i]; b_ = oc_[i + 1]
+    pa_t = [a[0], a[1], 10.0]; pb_t = [b_[0], b_[1], 10.0]; pa_b = [a[0], a[1], 0.0]; pb_b = [b_[0], b_[1], 0.0]
+    V += [pa_t, pb_t, pb_b, pa_t, pb_b, pa_b]; k0 = len(V) - 6; F += [[k0, k0 + 1, k0 + 2], [k0 + 3, k0 + 4, k0 + 5]]
+lc_ = np.asarray(Lf.exterior.coords)
+for i in range(len(lc_) - 1):
+    a = lc_[i]; b_ = lc_[i + 1]
+    pa_t = [a[0], a[1], 10.0]; pb_t = [b_[0], b_[1], 10.0]; pa_b = [a[0], a[1], 9.5]; pb_b = [b_[0], b_[1], 9.5]
+    V += [pa_t, pb_t, pb_b, pa_t, pb_b, pa_b]; k0 = len(V) - 6; F += [[k0, k0 + 1, k0 + 2], [k0 + 3, k0 + 4, k0 + 5]]
+mod = trimesh.Trimesh(vertices=np.array(V, float), faces=np.array(F, int), process=True)
+mod.remove_unreferenced_vertices(); mod.merge_vertices()
+if mod.volume < 0: mod.invert()
+lift(mod, x, y, zb)
+parts.append(('centre-module', mod, 'black'))
+gap_rep['centre-module'] = round(max(0.0, float(np.asarray(mod.vertices)[:, 2].min()) - zg), 3)
+dots = []
+for k, yd in enumerate((-16.0, -23.0, -30.0)):
+    dot = trimesh.creation.cylinder(radius=1.8, height=0.5, sections=24)
+    dot.apply_translation([x, y + yd, zb + 10.0 - 0.08 + 0.25])
+    dots.append(('centre-dot-%d' % (k + 1), dot, 'lime'))
+# waist boxes 34 x 66 x 12 r 5 on gel
+for side, nm in (('L', 'waist-box-l'), ('R', 'waist-box-r')):
+    x, y = placed[nm]; zg, dd = ztop(x, y); zb = zg - EMBED
+    wb = extrude_poly(rrect(34.0, 66.0, 5.0), 12.0); lift(wb, x, y, zb)
+    parts.append((nm, wb, 'black'))
+    gap_rep[nm] = round(max(0.0, float(np.asarray(wb.vertices)[:, 2].min()) - zg), 3)
+
+print('PLACED', {k: (round(v[0], 1), round(v[1], 1)) for k, v in placed.items()}, 'requested', {k: (round(v[0], 1), round(v[1], 1)) for k, v in targets}, flush=True)
+print('GAPS', gap_rep, flush=True)
+all_bodies = [('part-gel', gel, 'lime')] + parts + dots
+buf = {}; bstats = []
+for nm, mm, kind in all_bodies:
+    fn = os.path.join(OUT, nm + '.stl'); mm.export(fn)
+    rl = trimesh.load(fn, force='mesh', process=True)
+    vv = np.asarray(rl.vertices, float); ff = np.asarray(rl.faces, int)
+    es = rl.edges_sorted; cnt = collections.Counter(map(tuple, es))
+    nm_e = int(sum(1 for k, c in cnt.items() if c != 2)); op_e = int(sum(1 for k, c in cnt.items() if c == 1))
+    za = int((rl.area_faces < 1e-9).sum())
+    bstats.append({'name': nm, 'kind': kind, 'watertight': bool(rl.is_watertight), 'open_edges': op_e, 'nonmanifold_edges': nm_e, 'zero_area_faces': za, 'shells': len(rl.split(only_watertight=False)),
+                   'faces': int(len(ff)), 'volume_mm3': round(float(rl.volume), 2), 'bounds_min': [round(float(q), 2) for q in rl.bounds[0]], 'bounds_max': [round(float(q), 2) for q in rl.bounds[1]]})
+    buf[nm] = (vv, ff, kind)
+gv = np.asarray(trimesh.load(os.path.join(OUT, 'part-gel.stl'), force='mesh').vertices, float)
+gmin = gv.min(0); gmax = gv.max(0)
+hardware_names = [nm for nm, _, _ in parts]
+gaps_ok = all(abs(gap_rep[k]) <= 0.01 for k in gap_rep)
+all_wt = all(b_['watertight'] and b_['open_edges'] == 0 and b_['nonmanifold_edges'] == 0 and b_['zero_area_faces'] == 0 for b_ in bstats)
+guard = {'width_mm': round(float(gmax[0] - gmin[0]), 2), 'width_ok': bool(abs((gmax[0] - gmin[0]) - 405.0) <= 2.0),
+         'thickness_mm': round(float(gmax[2] - gmin[2]), 2), 'hole_count_built': len(holes_poly), 'hole_count_ok': bool(len(holes_poly) == 20 and n_photo == 20),
+         'hardware_parts': 5, 'hardware_bodies': len(parts), 'hardware_parts_ok': bool(len(parts) == 7 and len(dots) == 3), 'part_embed_mm': EMBED, 'hardware_gaps_mm': gap_rep, 'gaps_ok': bool(gaps_ok),
+         'all_bodies_watertight': bool(all_wt), 'bodies': len(bstats), 'nonmanifold_total': int(sum(b_['nonmanifold_edges'] for b_ in bstats)),
+         'top_smoothing_mm': SMOOTH_TOP, 'top_jag_mean_deg_raw': jag_raw, 'top_jag_mean_deg_new': jag_new}
+guard['pass'] = bool(guard['width_ok'] and guard['hole_count_ok'] and guard['hardware_parts_ok'] and guard['gaps_ok'] and guard['all_bodies_watertight'] and guard['nonmanifold_total'] == 0)
+print('GUARD', guard, flush=True)
+
+# ---------- render: gel lime + black glossy + lime ring/dots + white page ----------
+LIME = np.array([168, 212, 0], float); SSS_T = np.array([200, 232, 106], float); CLEAR = np.array([245, 250, 235], float)
+BLK = np.array([16, 16, 18], float); BLKSP = np.array([235, 240, 245], float)
+LK = np.array([-0.45, 0.56, 0.69]); LK /= np.linalg.norm(LK)
+LF = np.array([0.62, 0.05, 0.55]); LF /= np.linalg.norm(LF)
+ref_img = im[:, :x0 - 6, :]
+bgc = np.array([156, 156, 150], float)
+bodies_r = []
+for nm, (vv, ff, kind) in buf.items():
+    mm = trimesh.Trimesh(vertices=vv, faces=ff, process=False)
+    bodies_r.append((nm, vv, ff, kind, np.asarray(mm.face_normals, float), None))
+# sort transparent-ish gel first, hardware on top by depth anyway
+
+
+def rotmat(view):
+    if view == 'front': return np.eye(3)
+    if view == 'side': return np.array([[0, 0, -1.0], [0, 1, 0], [1, 0, 0]])
+    if view == 'top': return np.array([[1, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])
+    a = np.radians(32.0); ca, sa = np.cos(a), np.sin(a)
+    Ry = np.array([[ca, 0, sa], [0, 1, 0], [-sa, 0, ca]])
+    b_ = np.radians(-8.0); cb, sb = np.cos(b_), np.sin(b_)
+    Rx = np.array([[1, 0, 0], [0, cb, -sb], [0, sb, cb]])
+    return Rx @ Ry
+
+
+def render(view, ppm=1.35, bounds=None, pad=14):
+    R = rotmat(view)
+    P_all = []; C_all = []; D_all = []
+    for nm, vv, ff, kind, fn_, fa_ in bodies_r:
+        Vv = vv @ R.T; nv = fn_ @ R.T
+        n = np.where(nv[:, 2:3] < 0, -nv, nv)
+        ndk = np.clip(n @ LK, 0, 1); ndf = np.clip(n @ LF, 0, 1); ndv = np.clip(n[:, 2], 0, 1)
+        hk = LK + np.array([0, 0, 1.0]); hk /= np.linalg.norm(hk)
+        ndh = np.clip(n @ hk, 0, 1)
+        if kind == 'lime':
+            wrap = np.clip((n @ LK + 0.35) / 1.35, 0, 1)
+            col = LIME[None, :] * (0.26 + 0.60 * wrap + 0.22 * ndf)[:, None]
+            sss = 0.35 * (0.22 + 0.55 * (1.0 - ndv) ** 2 + 0.25 * ndk)
+            col = col + SSS_T[None, :] * sss[:, None]
+            col = col + CLEAR[None, :] * (0.95 * ndh ** 140 + 0.22 * ndh ** 14)[:, None]
+        else:
+            col = BLK[None, :] * (0.55 + 0.55 * ndk + 0.25 * ndf)[:, None]
+            col = col + BLKSP[None, :] * (0.85 * ndh ** 160 + 0.16 * ndh ** 16)[:, None]
+        col = np.clip(col, 0, 255)
+        tris = Vv[ff]
+        P_all.append(tris[:, :, :2]); C_all.append(col); D_all.append(tris[:, :, 2].mean(1))
+    P = np.concatenate(P_all); C = np.concatenate(C_all); D = np.concatenate(D_all)
+    if bounds is None:
+        mn = P.reshape(-1, 2).min(0) - 8.0; mx = P.reshape(-1, 2).max(0) + 8.0
+    else:
+        mn, mx = np.array(bounds[0], float), np.array(bounds[1], float)
+    Wp = int(round((mx[0] - mn[0]) * ppm)) + 2 * pad; Hp = int(round((mx[1] - mn[1]) * ppm)) + 2 * pad
+    px = np.empty_like(P); px[:, :, 0] = (P[:, :, 0] - mn[0]) * ppm + pad; px[:, :, 1] = Hp - ((P[:, :, 1] - mn[1]) * ppm + pad)
+    img = np.empty((Hp, Wp, 3), np.float32); img[:] = bgc
+    # paint: opaque body faces by depth, but hardware must stay visible over gel: paint gel first, then hardware sorted
+    kinds = np.concatenate([np.full(len(C_all[k]), k) for k in range(len(C_all))])
+    order = np.argsort(D)
+    order = np.concatenate([order[kinds[order] == 0], order[kinds[order] > 0]])
+    pxi = np.round(px).astype(np.int32)
+    for fi in order:
+        t = pxi[fi]
+        if t[:, 0].max() < 0 or t[:, 0].min() > Wp or t[:, 1].max() < 0 or t[:, 1].min() > Hp: continue
+        c = C[fi]
+        cv2.fillPoly(img, [t], (float(c[2]), float(c[1]), float(c[0])))
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+pics = {}
+for nm_, vw in (('front', 'front'), ('three-quarter', '3q'), ('side', 'side')):
+    pics[nm_] = render(vw); cv2.imwrite(os.path.join(OUT, 'V127-%s.png' % nm_), pics[nm_])
+    print('RENDER', nm_, pics[nm_].shape, round(time.time() - t0, 1), flush=True)
+front = pics['front']
+hh_ = front.shape[0]; rw = int(ref_img.shape[1] * hh_ / ref_img.shape[0]); refr = cv2.resize(ref_img, (rw, hh_), interpolation=cv2.INTER_AREA)
+canvas = np.full((hh_, front.shape[1] + rw + 16, 3), 156, np.uint8); canvas[:, :front.shape[1]] = front; canvas[:, front.shape[1] + 16:] = refr
+cv2.imwrite(os.path.join(OUT, 'V127-front-vs-reference.png'), canvas)
+# zooms on each hardware part
+zooms = {}
+for nm in ('chest-disc-l', 'chest-disc-r', 'centre-module', 'waist-box-l', 'waist-box-r'):
+    x, y = placed[nm]
+    half = 46.0 if 'chest' in nm else (52.0 if 'module' in nm else 46.0)
+    zimg = render('front', ppm=5.0, bounds=((x - half, y - half), (x + half, y + half)))
+    fnz = 'V127-zoom-%s.png' % nm; cv2.imwrite(os.path.join(OUT, fnz), zimg); zooms[nm] = fnz
+# overlay of outline + hardware boxes
+ov = cv2.cvtColor(m, cv2.COLOR_GRAY2BGR)
+oq = np.asarray(outer_poly.exterior.coords); mp = np.column_stack([oq[:, 0] / scale + cx, ytip - oq[:, 1] / scale]).astype(np.int32)
+cv2.polylines(ov, [mp], True, (0, 0, 255), 2)
+for hp in holes_poly:
+    q = np.asarray(hp.exterior.coords); qp = np.column_stack([q[:, 0] / scale + cx, ytip - q[:, 1] / scale]).astype(np.int32)
+    cv2.polylines(ov, [qp], True, (0, 160, 255), 2)
+for nm, (x, y) in placed.items():
+    cpx = (int(x / scale + cx), int(ytip - y / scale))
+    cv2.circle(ov, cpx, 26, (255, 0, 0), 2)
+cv2.imwrite(os.path.join(OUT, 'V127-overlay.png'), ov)
+
+json.dump({'source': 'docs/missions/h1-58/reference/lelu-vest-mask-clean.png', 'width_mm': W_MM, 'height_mm': round(H, 2), 'thickness_mm': THICK,
+           'round_radius_top_mm': ROUND_R, 'round_radius_bottom_mm': ROUND_R, 'smoothing_mm': SMOOTH_MM, 'top_smoothing_mm': SMOOTH_TOP,
+           'rescale': round(ks, 5), 'photo_hole_count': n_photo, 'built_hole_count': len(holes_poly), 'hole_areas_mm2': hole_areas,
+           'hardware': {nm: {'requested_xy_mm': list(t), 'placed_xy_mm': [round(placed[nm][0], 2), round(placed[nm][1], 2)], 'gap_to_gel_mm': gap_rep[nm]} for nm, t in targets},
+           'hardware_spec': {'chest_discs': {'diameter_mm': 52, 'thickness_mm': 8, 'black_face_r_mm': 26, 'lime_ring_outer_r_mm': 32, 'lime_ring_inner_r_mm': 26, 'count': 2, 'target_xy': [[-120, round(0.80 * H, 1)], [120, round(0.80 * H, 1)]]},
+                             'centre_module': {'w_mm': 24, 'h_mm': 70, 'thick_mm': 10, 'corner_r_mm': 6, 'leaf_mark_mm': [14, 18], 'leaf_recess_mm': 0.5, 'lime_dots': 3, 'dot_r_mm': 1.8, 'target_xy': [0, round(0.62 * H, 1)]},
+                             'waist_boxes': {'w_mm': 34, 'h_mm': 66, 'thick_mm': 12, 'corner_r_mm': 5, 'count': 2, 'target_xy': [[-168, round(0.36 * H, 1)], [168, round(0.36 * H, 1)]]}},
+           'outer': [[round(float(a), 3), round(float(b_), 3)] for a, b_ in outer_poly.exterior.coords],
+           'holes': [[[round(float(a), 3), round(float(b_), 3)] for a, b_ in h.exterior.coords] for h in holes_poly]},
+          open(os.path.join(OUT, 'step8v127-vest-outline.json'), 'w'), indent=1)
+rep = {'job': 'V127 vest: V126 tubes + 5 hardware parts on the gel + 2.5 mm top-third shoulder smoothing',
+       'spec': json.load(open(os.path.join(OUT, 'step8v127-vest-outline.json')))['hardware_spec'],
+       'bodies': bstats, 'guard': guard, 'pictures': {'front': 'V127-front.png', 'three_quarter': 'V127-three-quarter.png', 'side': 'V127-side.png', 'front_vs_reference': 'V127-front-vs-reference.png',
+                                                       'zooms': zooms, 'overlay': 'V127-overlay.png'}, 'seconds': round(time.time() - t0, 1)}
+json.dump(rep, open(os.path.join(OUT, 'job-v127-report.json'), 'w'), indent=1)
+print('DONE', rep['seconds'], flush=True)

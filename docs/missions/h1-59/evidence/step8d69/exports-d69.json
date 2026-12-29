@@ -1,0 +1,74 @@
+{
+  "step": {
+    "file": "exports/vest-moulded-d69.step",
+    "bytes": 202725875,
+    "sha256": "c9d7b840de9ffeda55c6fe2e715e18135bc56a265ca95f97d5ba5db922b3774b",
+    "schema": "AP214CD",
+    "units": "mm",
+    "units_mm_in_file": true,
+    "header_ok": true,
+    "surfacecurve_mode_set": false,
+    "write_ok": true,
+    "read_back_ok": true,
+    "solids_read_back": 1,
+    "readback_total_faces": 81326,
+    "readback_total_volume_mm3": 493813.415,
+    "readback_per_solid": [
+      {
+        "index": 1,
+        "faces": 81326,
+        "volume_mm3": 493813.415
+      }
+    ],
+    "named_products_in_file": 1,
+    "names_read_back_in_file": [
+      "LELU_VEST_MOULDED_D69"
+    ],
+    "expected_names": [
+      "LELU_VEST_MOULDED_D69"
+    ],
+    "single_named_solid": true,
+    "simplify_tolerance_mm": 0.15,
+    "orig_triangles": 227072,
+    "step_triangles": 81326,
+    "orig_genus": 30,
+    "step_genus": 30,
+    "orig_volume_mm3": 494039.53,
+    "step_volume_mm3": 493813.4,
+    "kept_out_of_git": true,
+    "workspace_only": true,
+    "note": "Faceted AP214CD STEP B-rep of the single D69 moulded solid; simplified at 0.15 mm with genus 30 preserved. STL/GLB/3MF carry the exact D69 triangles. STEP kept workspace-only (>100 MB); sha256 and size recorded."
+  },
+  "source_stl": "docs/missions/h1-59/evidence/step8d69/vest-moulded-d69.stl",
+  "source_sha256": "ae6861698968fe715c8794afefb801faf6fb3a11af16d914b5e81479eb7ac07c",
+  "source_triangles": 227072,
+  "solid_name": "LELU_VEST_MOULDED_D69",
+  "single_body": true,
+  "glb": {
+    "file": "exports/vest-moulded-d69.glb",
+    "bytes": 4087400,
+    "sha256": "a6fc829be48f9beb41e5df080a536055a3ebf569e006aa7bc7b8da708b2349f6",
+    "convention": "Y-up metres: [x,y,z]_mm -> [x,z,-y]*0.001 m",
+    "nodes": 1,
+    "geometries": 1,
+    "node_names": [
+      "LELU_VEST_MOULDED_D69"
+    ],
+    "node_names_match": true,
+    "single_named_solid": true
+  },
+  "threemf": {
+    "file": "exports/vest-moulded-d69.3mf",
+    "bytes": 2875584,
+    "sha256": "0e144ba72c81ecc7940b16f0d77fe2842e298e847451fc0b660847d258cf9667",
+    "units": "millimeter",
+    "objects": 1,
+    "build_items": 1,
+    "object_names": [
+      "LELU_VEST_MOULDED_D69"
+    ],
+    "names_match": true,
+    "single_named_solid": true
+  },
+  "elapsed_s": 195.2
+}

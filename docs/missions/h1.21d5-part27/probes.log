@@ -1,0 +1,2 @@
+OpenRouter 429 {"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit","code":429,"metadata":{"headers":
+Groq 200 {"id":"chatcmpl-c5b39569-abd4-4a22-80a9-456a40540929","object":"chat.completion","created":1797631097,"model":"openai/gpt-oss-120b","choices":[{"index":0,"message":{"role":"assistant","content":"","reasoning":"The user"},"logprobs":null,"fi
