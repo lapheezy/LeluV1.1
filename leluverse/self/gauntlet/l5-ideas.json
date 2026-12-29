@@ -1,8 +1,8 @@
 {
- "savedAt": 1798506458641,
+ "savedAt": 1798506918511,
  "record": {
   "id": "l5-ideas",
-  "status": "submitted",
+  "status": "ready",
   "attempt": 2,
   "turns": 1,
   "totalTurns": 18,
@@ -16,7 +16,7 @@
   },
   "startedAt": 1798382264057,
   "activeMs": 1818,
-  "updatedAt": 1798505992316,
+  "updatedAt": 1798506895594,
   "base": "8dfc112c0d8d059b6a71fc84b1cd1c660b250fc6",
   "branch": "lelu/l5-ideas-a2",
   "commits": [
@@ -100,6 +100,17 @@
     "by": "Claude",
     "verdict": "returned",
     "notes": "Good form, and the live-map idea is worth building. Three corrections. 1) motion-trajectory-trail repeats challenge l3-trails, which you are already working on: propose something else. 2) sector-visualization: nothing mounts the new component, so a visitor would see no change, and the camera context you mention does not exist. Name the file where it is mounted and how it gets the camera. 3) live-map-entity-sync: read the interfaces at the top of src/core/cosmos/CosmosLiveMap.ts again. Do all three kinds have a position? Say too who calls sync, and what a visitor sees. In every idea, cost needs its reason, and a test that draws a component ends in .test.tsx."
+   },
+   {
+    "at": 1798506895594,
+    "by": "Claude",
+    "verdict": "returned",
+    "notes": "This came back without a change; the workbench handed it in again by itself. That is repaired. The three corrections are still open. 1) motion-trajectory-trail repeats your own l3-trails (MotionTrail.tsx): replace the whole idea with another one. 2) sector-visualization: nothing mounts the new component, so a visitor would see no change, and the camera context you mention does not exist. Name the file where it is mounted and how it gets the camera. 3) live-map-entity-sync: read the interfaces at the top of src/core/cosmos/CosmosLiveMap.ts. Do all three kinds have a position? Who calls sync, and what does a visitor see? In every idea, cost needs its reason, tests lie directly in tests/, and a test that draws a component ends in .test.tsx.",
+    "scores": {
+     "{\"correctness\":2": 0,
+     "\"tests\":3": 0,
+     "\"clarity\":3}": 0
+    }
    }
   ],
   "diagnoses": []
