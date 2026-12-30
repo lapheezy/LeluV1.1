@@ -385,6 +385,28 @@ test("plan validation rejects forward references and dangling dependencies", () 
   assert.ok(validation.errors.some((e) => e.includes('"zzz"')));
 });
 
+test("a tool step missing a required argument, or using a value the tool does not allow, is refused before it runs", () => {
+  const note = (args: Record<string, unknown>) => validatePlan([{ id: "a", title: "Draft", prompt: "draft" }, { title: "Note", tool: "artifact.create", args }]);
+  assert.ok(note({ title: "Greeting", text: "hi" }).errors.some((e) => /"artifact\.create" needs the argument "kind" \(one of "note", "diagram", "table"\)/.test(e)));
+  assert.ok(note({ kind: "memo", title: "Greeting" }).errors.some((e) => /"kind" must be one of .*not "memo"/.test(e)));
+  assert.equal(note({ kind: "note", title: "Greeting" }).ok, true);
+  assert.equal(note({ kind: "{{steps.a.output}}", title: "{{steps.a.output}}" }).ok, true, "a value from an earlier step is not known yet");
+});
+
+test("the planner is told exactly which argument was missing and gets to repair it", async () => {
+  const prompts: string[] = [];
+  const plan = await planTask("make a note called Lamp", {
+    generate: async (prompt) => {
+      prompts.push(prompt);
+      const args = prompts.length === 1 ? { title: "Lamp" } : { kind: "note", title: "Lamp" };
+      return { ok: true, text: JSON.stringify({ steps: [{ id: "s1", title: "Note", tool: "artifact.create", args }] }) };
+    },
+  });
+  assert.equal(plan.ok, true, plan.reason);
+  assert.equal(plan.attempts, 2);
+  assert.match(prompts[1], /needs the argument "kind"/);
+});
+
 test("task.start through the dispatcher is how a model runs a plan end to end", async () => {
   const marker = `Model ${unique()}`;
   const result = await dispatchToolCall(

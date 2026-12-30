@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { blocksSomething, choosePlace, edgeRest } from "../src/app/scene/genesis/avatar/presencePlacement";
+import { blocksSomething, choosePlace, edgeRest, visiblePart } from "../src/app/scene/genesis/avatar/presencePlacement";
 import type { SpaceLayout } from "../src/app/scene/genesis/avatar/spatialPresence";
 
 const space = (over: Partial<SpaceLayout> = {}): SpaceLayout => ({
@@ -100,4 +100,39 @@ test("dropped on a control, she settles in the nearest free spot instead", async
   assert.ok(Math.hypot(spot.left - drop.left, spot.top - drop.top) < 300, "near where she was dropped");
   const full = space({ viewport: { width: 400, height: 400 }, controls: [box(0, 0, 400, 400)] });
   assert.equal(nearestFree(drop, full), null, "nowhere free: she keeps her own place");
+});
+
+test("a field scrolled out of its window is not in her way; a half-shown one is, by the half that shows", () => {
+  const settings = box(700, 100, 600, 500);
+  assert.equal(visiblePart(box(720, 700, 200, 40), settings), null);
+  assert.deepEqual(visiblePart(box(720, 580, 200, 40), settings), box(720, 580, 200, 20));
+});
+
+test("chat and Settings side by side: she covers neither window, nor the sign-in boxes", async () => {
+  const { planPresence } = await import("../src/app/scene/genesis/avatar/spatialPresence");
+  const intent = { mode: "companion" as const, chatOpen: true, workspaceOpen: true, demonstrating: false, speaking: false, listening: false, interacting: false, toolActive: false };
+  // As the Workspace Steward tiles them at 1440x900.
+  const chat = box(96, 64, 625, 666);
+  const settings = box(731, 64, 695, 666);
+  const fields = [box(760, 250, 640, 44), box(760, 305, 640, 44), box(760, 360, 120, 44)];
+  const s = space({ chat, panels: [settings], controls: fields });
+  const plan = planPresence(s, intent);
+  assert.equal(plan.hidden, true, "beside the conversation is on Settings, so it is refused");
+  const { place, target } = choosePlace({ inWorld: false, placed: null, onHome: false, hero: null, plan, space: s, compact: false });
+  assert.equal(place, "edge");
+  assert.equal(blocksSomething(target, space({ controls: [chat, settings] }), 0), false, "she rests in the strip beside them");
+  // Alone, Settings' fields still count: where you drop her on them she does not stay.
+  assert.notEqual(choosePlace({ inWorld: false, placed: box(780, 240), onHome: false, hero: null, plan, space: s, compact: false }).place, "placed");
+});
+
+test("resting at an edge she stays put while a window scrolls beside her, and moves only when something needs the spot", () => {
+  const base = space({ panels: [box(716, 70, 700, 740)] });
+  const first = edgeRest(base, false);
+  // Something elsewhere changes: another edge may now score better, hers is still free.
+  const elsewhere = { ...base, chat: box(first.left - 300, 70, 310, 740) };
+  assert.deepEqual(edgeRest(elsewhere, false, first), first);
+  const needed = { ...base, controls: [first] };
+  assert.notDeepEqual(edgeRest(needed, false, first), first);
+  // A spot from another screen size is not a spot any more.
+  assert.deepEqual(edgeRest(base, false, box(3, 3, 120, 170)), first);
 });
