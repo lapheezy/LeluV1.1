@@ -1,0 +1,88 @@
+{
+  "mission": "44.4",
+  "commitAtMeasurement": "e2b581e9 (working tree dirty with this mission's changes)",
+  "environment": {
+    "server": "vite dev on this checkout, port 3001",
+    "browser": "Chromium via the chat's cloud browser",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version) — software-accelerated cloud VM",
+    "viewportDesktop": "1440x900",
+    "viewportMobile": "390x844 (emulated, no device)"
+  },
+  "load": {
+    "desktopDevCold": { "shellMs": 16245, "interactiveMs": 29090, "domContentLoadedMs": 5666, "loadMs": 5666, "firstPaintMs": 5700, "firstContentfulPaintMs": 5876 },
+    "mobileDevCold": { "shellMs": 25350, "interactiveMs": 37283, "viewport": "390x844" }
+  },
+  "themes": {
+    "registered": 21,
+    "pickerOpens": true,
+    "listed": 21,
+    "allApplied": true,
+    "failures": [],
+    "latencyMs": {
+      "primary-cosmos": 115, "celestial": 1425, "volcano": 44, "hurricane": 41, "underwater": 37,
+      "valley": 36, "urban-neon": 46, "doodle": 38, "liquid-prism": 38, "spring": 38, "summer": 1683,
+      "autumn": 668, "winter": 402, "aurora": 587, "street-comic": 64, "kemet": 72, "quantum": 716,
+      "holo-hud": 599, "sacred-geometry": 169, "digital-rain": 813, "retro-terminal": 210
+    },
+    "edges": {
+      "celestial": "#f5c46b", "volcano": "#ff7a2a", "hurricane": "#93c5fd", "underwater": "#5eead4",
+      "valley": "#bbf7d0", "urban-neon": "#f0abfc", "doodle": "#1f1b16", "liquid-prism": "#e879f9",
+      "spring": "#fbcfe8", "summer": "#fde68a", "autumn": "#f59e0b", "winter": "#f8fafc",
+      "aurora": "#86efac", "street-comic": "#111827", "kemet": "#e8b04a", "quantum": "#38bdf8",
+      "holo-hud": "#a855f7", "sacred-geometry": "#f5c46b", "digital-rain": "#22c55e",
+      "retro-terminal": "#22c55e"
+    },
+    "chrome": {
+      "primary-cosmos": { "headerBg": "rgba(103, 232, 249, 0.08)", "headerColor": "rgb(103, 232, 249)" },
+      "volcano": { "headerBg": "color(srgb 1 0.301961 0 / 0.09)", "headerColor": "rgb(255, 241, 230)", "accent": "#ff4d00" },
+      "winter": { "headerBg": "color(srgb 0.121569 0.227451 0.2 / 0.09)", "headerColor": "rgb(248, 250, 252)", "accent": "#1f3a33" }
+    },
+    "draftSurvived": true,
+    "chatNotRemounted": true,
+    "persistedAcrossReload": true,
+    "mobileFirstSwitchMs": 4477,
+    "pickerReachableWithWindowsOpen": false
+  },
+  "thread": {
+    "id": "cc2a7568-7916-4b39-8b5d-48d4e8430e45",
+    "title": "Mission 44.4 continuity probe mx1pzb",
+    "turns": 2,
+    "turnsPreservedAfterReload": 2,
+    "orderingPreserved": true,
+    "timestampsPreserved": true,
+    "store": "localStorage[lelu.multichat.workspace.v1]"
+  },
+  "split": {
+    "panes": 2,
+    "geometry": [{ "x": 96, "w": 660, "y": 64, "h": 666 }, { "x": 766, "w": 660, "y": 64, "h": 666 }],
+    "overlaps": [],
+    "transitionMsFirst": 3732,
+    "transitionMsSecond": 8238,
+    "resize": { "before": "660x666", "after": "527x566", "persistedManual": true, "store": "localStorage[lelu.lelu.layout.v2]" },
+    "resizeBlockedByOverlay": "the left pane's grip was covered by the floating core chat (.ccx-her at the grip centre)"
+  },
+  "reload": { "windowsRestored": 2, "geometryIdentical": true, "themePersisted": "volcano", "threadHeld": true },
+  "laboratory": {
+    "mounted": true,
+    "textLength": 1377,
+    "tabs": ["Overview", "Laboratory", "Development", "Architecture", "Capabilities", "Diagnostics"],
+    "repositoryLine": "Remote https://github.com/lapheezy/LeluV1.1.git | Branch mission/44-4-post-reconciliation-validation | github reachable · lapheezy/LeluV1.1 · mission/44-4-post-reconciliation-validation @ e2b581e1 | 105 branches · 88 remote heads · 11 uncommitted",
+    "executionRefusal": "✗ Cross-origin laboratory requests are not permitted.",
+    "survivedThemeAndLayout": true
+  },
+  "frames": {
+    "config": "3 module windows + Cosmos + lab, desktop 1440x900",
+    "frames": 4,
+    "seconds": 1.5,
+    "avgFps": 3,
+    "p95FrameMs": 1000,
+    "jsHeapMB": 519
+  },
+  "touchTargets": {
+    "chatControlsOpen": 57,
+    "mic": 44,
+    "send": { "w": 66, "h": 40 },
+    "controlsSheetButtons": "29–31px tall (Photos, Camera, Documents, 21 theme buttons, variants, experiences)"
+  },
+  "overflow": { "desktop": false, "mobile390": false }
+}

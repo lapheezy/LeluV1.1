@@ -10,7 +10,7 @@ import { chatFillsScreen } from "../chat/chatLayout";
 import { useChatExpanded } from "../chat/chatExpand";
 import { resolveSurface, type Surface } from "./Surface";
 import { useUniverseOpen } from "../chat/universe/universeOpen";
-import { useHomeStore } from "../home/useHomeLive";
+import { useHomeStore } from "../home/useHomeStore";
 
 export function useSurface(): Surface {
   const { state } = useGenesis();

@@ -1,0 +1,159 @@
+{
+ "at": "2026-12-29T19:25:08.669Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "passed": 25,
+ "failed": 0,
+ "results": [
+  {
+   "test": "J",
+   "name": "Pixel 7: she speaks and nothing overflows",
+   "ok": true,
+   "note": "412×839"
+  },
+  {
+   "test": "J",
+   "name": "Pixel 7: buttons are thumb size",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "Pixel 7: accepting fills the screen with one window",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-cosmos\",\"x\":0,\"y\":0,\"w\":412,\"h\":839}]"
+  },
+  {
+   "test": "J",
+   "name": "Pixel 7: the latest message is in view",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "H",
+   "name": "while you type she is listening",
+   "ok": true,
+   "note": "LISTENING"
+  },
+  {
+   "test": "ONE",
+   "name": "windows: the conversation you named is beside this one",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-pasta\",\"x\":525,\"y\":64,\"w\":1002,\"h\":666},{\"id\":\"chat:c-cosmos\",\"x\":96,\"y\":64,\"w\":318,\"h\":666}]"
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: she speaks and nothing overflows",
+   "ok": true,
+   "note": "320×658"
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: buttons are thumb size",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "ONE",
+   "name": "words: the reply was given that conversation's last messages",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "D",
+   "name": "the reply keeps arriving while its window is hidden",
+   "ok": true,
+   "note": "101 → 192 characters"
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: accepting fills the screen with one window",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-cosmos\",\"x\":0,\"y\":0,\"w\":320,\"h\":658}]"
+  },
+  {
+   "test": "J",
+   "name": "Galaxy S9+: the latest message is in view",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "I",
+   "name": "the draft typed in the other chat is untouched",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "I",
+   "name": "one question, one whole reply, no restart",
+   "ok": true,
+   "note": "user:19 assistant:48 user:51 assistant:462"
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: she speaks and nothing overflows",
+   "ok": true,
+   "note": "393×659"
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: buttons are thumb size",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: accepting fills the screen with one window",
+   "ok": true,
+   "note": "[{\"id\":\"chat:c-cosmos\",\"x\":0,\"y\":0,\"w\":393,\"h\":659}]"
+  },
+  {
+   "test": "J",
+   "name": "iPhone 15: the latest message is in view",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "H",
+   "name": "the chat said it was waiting on a model, not thinking",
+   "ok": true,
+   "note": "Working on it → Thinking it through → Waiting on a model"
+  },
+  {
+   "test": "H",
+   "name": "her body thought, waited, then answered, in that order",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "H",
+   "name": "after answering she is not still thinking",
+   "ok": true,
+   "note": "Listening/LISTENING → Following along/IDLE → Thinking it through/THINKING → Waiting on a model/WAITING → Answering you/SPEAKING → Waiting on a model/WAITING → Answering you/SPEAKING → Finished/COMPLETED → Following along/IDLE"
+  },
+  {
+   "test": "K",
+   "name": "after a restart both chats are open again",
+   "ok": true,
+   "note": "chat:c-cosmos chat:c-pasta"
+  },
+  {
+   "test": "K",
+   "name": "and the unsent words are still there",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

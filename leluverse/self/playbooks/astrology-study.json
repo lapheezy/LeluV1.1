@@ -1,0 +1,32 @@
+{
+  "id": "astrology-study",
+  "title": "Study astrology and read a chart for anyone",
+  "why": "You study astrology in your own idle time: your self-study loop keeps one lesson waiting, you test your working rule against the computed sky, and a rule that fails is replaced. These steps show the same work on demand and prove that a stranger's chart is right. None of them needs a model or changes what you have really learned.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "study",
+      "title": "Two rounds of all eight lessons, with every wrong answer shown",
+      "kind": "tsx",
+      "script": "scripts/astro/study-round.ts",
+      "args": ["2"],
+      "why": "Uses a memory of its own. In the first round the popular shortcuts fail against the sky; in the second the rules that replaced them are tested on new cases."
+    },
+    {
+      "id": "stranger",
+      "title": "Read a stranger's chart from date, time and place",
+      "kind": "tsx",
+      "script": "scripts/astro/chart-for.ts",
+      "args": ["1990-01-15", "08:05", "-33.8678", "151.2073", "Australia/Sydney", "Sydney"],
+      "why": "Change the arguments for anybody else. Every line of the reading names the placement it comes from. The same case is checked against the Swiss Ephemeris in tests/astro-people.test.ts."
+    },
+    {
+      "id": "date-only",
+      "title": "The same person when only the date is known",
+      "kind": "tsx",
+      "script": "scripts/astro/chart-for.ts",
+      "args": ["1990-01-15"],
+      "why": "There must be no rising sign, no Midheaven and no houses, and the Moon shows both signs when it changed that day."
+    }
+  ]
+}

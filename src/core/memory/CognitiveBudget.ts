@@ -80,6 +80,14 @@ function blocks(context: string): string[] {
   return context.split(/\n{2,}/).map((b) => b.trim()).filter((b) => b.length > 0);
 }
 
+/**
+ * What is happening right now (PresenceCore.describeFor). It is placed first,
+ * and position reads as age below, so without this it was the first thing cut:
+ * on a full turn she lost her own state and which agents were working.
+ */
+const PRESENT = "## THIS MOMENT\n";
+const presentIndex = (parts: string[]): number => parts.findIndex((block) => block.startsWith(PRESENT));
+
 /** Normalized signature for near-duplicate detection between blocks. */
 function signature(block: string): string {
   return block
@@ -126,10 +134,11 @@ export function compressContext(context: string, targetChars: number): { context
   if (parts.length <= 1) return { context, removed: 0 };
 
   const pivot = Math.floor(parts.length / 2);
+  const present = presentIndex(parts);
   let removed = 0;
 
   const compressed = parts.map((block, index) => {
-    if (index >= pivot) return block;
+    if (index >= pivot || index === present) return block;
     if (block.length <= 400) return block;
     const head = block.slice(0, 400);
     const cut = head.lastIndexOf(". ");
@@ -153,7 +162,8 @@ export function reduceContext(context: string, targetChars: number): { context: 
   const parts = blocks(context);
   let removed = 0;
   while (parts.length > 1 && parts.join("\n\n").length > targetChars) {
-    const dropped = parts.shift();
+    // The oldest goes first; the present moment goes last.
+    const [dropped] = parts.splice(presentIndex(parts) === 0 ? 1 : 0, 1);
     removed += (dropped?.length ?? 0) + 2;
   }
   let result = parts.join("\n\n");

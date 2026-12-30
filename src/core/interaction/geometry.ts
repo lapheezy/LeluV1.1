@@ -251,9 +251,10 @@ export function placeArcs(
 
   const rings: ArcPlacement["rings"] = radii.map(oval);
   const positions: ArcPlacement["positions"] = new Array(options.inner.length);
-  groups.forEach((g, ring) => {
-    const { rx, ry } = rings[ring];
-    const inset = insetFor(ring, radii[ring]);
+  const placeRing = (g: number[], ring: number, r: number) => {
+    const { rx, ry } = oval(r);
+    rings[ring] = { rx, ry };
+    const inset = insetFor(ring, r);
     // Equal spacing ALONG the arc, not equal angles: on a tall phone arch equal angles bunched the
     // options at the top (measured: Chat Universe, Browser and Work touching).
     const a0 = ((start + inset) * Math.PI) / 180, a1 = ((start + sweep - inset) * Math.PI) / 180;
@@ -269,6 +270,37 @@ export function placeArcs(
       const a = pts[i];
       positions[itemIndex] = { x: Math.cos(a) * rx, y: Math.sin(a) * ry, angleDeg: (a * 180) / Math.PI, ring };
     });
+  };
+  /*
+   * Rings must not touch. On a phone the horizontal radius is capped by the screen width while the
+   * inner arc grows to hold its options (8 utilities need ~165 px), so the outer arc starts only a
+   * few pixels above the inner one at the ends and the two overlap (measured 2026-12-26 on a
+   * 390x844 phone: LÉLU CORE over Neural Map, Back to the workspace over Scene). Grow an outer arc
+   * outward until every option on it clears the arcs inside it.
+   */
+  const clearance = size + gap;
+  groups.forEach((g, ring) => {
+    let r = radii[ring];
+    placeRing(g, ring, r);
+    if (ring === 0) return;
+    const tooClose = () =>
+      g.some((itemIndex) => {
+        const a = positions[itemIndex];
+        for (const b of positions) {
+          if (!b || b.ring === ring) continue;
+          if (Math.hypot(a.x - b.x, a.y - b.y) < clearance) return true;
+        }
+        return false;
+      });
+    while (tooClose()) {
+      if (r >= maxR) break;
+      const prev = rings[ring];
+      r = Math.min(maxR, r + 6);
+      placeRing(g, ring, r);
+      const next = rings[ring];
+      if (next.rx === prev.rx && next.ry === prev.ry) break; // the screen caps the arc: no more room
+    }
+    radii[ring] = r;
   });
   return { centerX, centerY, rings, positions, optionSize: size };
 }

@@ -17,7 +17,7 @@
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import CreativeObjects, { type CreativeObject } from "../../../../core/couture/objects";
-import { useHomeStore } from "../home/useHomeLive";
+import { useHomeStore } from "../home/useHomeStore";
 import { requestCreativeFocus } from "./creativeGesture";
 import { garmentAssembly } from "../../../../core/couture/components";
 import { buildGarment } from "../../../../core/couture/garment";

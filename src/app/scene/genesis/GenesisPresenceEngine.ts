@@ -21,6 +21,7 @@
  * ==========================================================
  */
 
+import PresenceCore from "../../../core/presence/PresenceCore";
 import WorldRegistry, { type WorldDestination } from "./WorldRegistry";
 
 export type PresenceState =
@@ -198,8 +199,9 @@ export default class GenesisPresenceEngine {
       return;
     }
 
-    // --- Gate: User active → yield ---
-    if (this.ctx.userActive) return;
+    // --- Gate: the person is here, or she is busy → yield ---
+    const moment = PresenceCore.getInstance().get();
+    if (this.ctx.userActive || moment.user.phase !== "idle" || moment.turn || moment.utterance) return;
 
     // --- Gate: Conversation active → observe only ---
     if (this.ctx.conversationActive) {

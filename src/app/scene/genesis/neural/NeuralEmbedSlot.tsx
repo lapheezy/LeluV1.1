@@ -47,7 +47,7 @@ export function NeuralToggle({ open, onToggle, host, style, label = "Neural" }: 
         ...style,
       }}
     >
-      ◈ {label}
+      <span aria-hidden>◈</span> <span className="nt-label">{label}</span>
     </button>
   );
 }

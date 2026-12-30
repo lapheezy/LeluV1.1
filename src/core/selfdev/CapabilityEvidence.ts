@@ -222,6 +222,13 @@ export const CAPABILITY_EVIDENCE: CapabilityEvidence[] = [
     note: "Workflows execute ordered steps through the real tool dispatcher and are reusable.",
   },
   {
+    id: "astrology",
+    sources: ["src/core/astro/chart.ts", "src/core/astro/conversation.ts", "src/core/astro/practice.ts"],
+    tests: ["tests/astro-people.test.ts", "tests/astro-study.test.ts", "tests/astro-conversation.test.ts"],
+    selfTests: [],
+    note: "Charts of strangers match an independent ephemeris, lessons are tested against the computed sky, and the chart reaches the reply's context.",
+  },
+  {
     id: "cosmos-navigation",
     sources: [
       "src/core/cosmos/CosmosNavigation.ts",

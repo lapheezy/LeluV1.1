@@ -6,6 +6,7 @@
  */
 
 import type { AIIntent } from "./AIIntent";
+import { isChartQuestion } from "../astro/topic";
 
 export default class IntentDetector {
   /** A request to change how LÉLU's interface looks or is arranged. */
@@ -37,6 +38,10 @@ export default class IntentDetector {
     if (IntentDetector.isInterfaceDesignRequest(text)) {
       return "chat";
     }
+
+    // -- Somebody's chart, their birth data, or what the sky means: conversation. The positions are computed on
+    // this device, and "what is my rising sign" must not become a web search that carries a birth date.
+    if (isChartQuestion(input)) return "chat";
 
     // -- Mission/workstream resumption is a continuity read, not project
     // management. "Resume the blocked Mission 14 workstream" contains

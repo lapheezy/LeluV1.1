@@ -24,12 +24,15 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
-import WorkspaceBar from "./layout/WorkspaceBar";
+import WorkspaceBar, { WindowOverviewLayer } from "./layout/WorkspaceBar";
+import { WindowOverview, overviewCards, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
+import InfinitePager, { usePagerMode } from "./layout/InfinitePager";
+import { InfinitePagerStore } from "./layout/infinitePager";
 import { workspaceBarVisibility } from "./layout/workspaceBarVisibility";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
-import { APP_WINDOW_Z, CHAT_WINDOW_Z, conversationIdOf, floatsAboveChat, useGenesisActions, useGenesisState, type ModuleState } from "./GenesisCore";
+import { APP_WINDOW_Z, CHAT_WINDOW_Z, chatWindowId, conversationIdOf, floatsAboveChat, useGenesisActions, useGenesisState, type ModuleState } from "./GenesisCore";
 import { MODULE_CATALOG } from "./GenesisDock";
 import { useUniverseOpen } from "./chat/universe/universeOpen";
 import ModuleLayoutStore from "./layout/ModuleLayoutStore";
@@ -40,6 +43,7 @@ const subscribeLayout = (cb: () => void) => ModuleLayoutStore.getInstance().subs
 const layoutSnapshot = () => layoutTick;
 import { genesisTheme } from "./GenesisTheme";
 import { kindOf, type StewardPlacement } from "../../../core/interface/WorkspaceSteward";
+import { useWindowMotion } from "./presence/windowMotion";
 import RadialMenu, { type RadialItem } from "../../ui/radial/RadialMenu";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
 import LanguageWindowChrome from "./cosmosLanguage/LanguageWindowChrome";
@@ -108,6 +112,11 @@ interface FloatingWindowProps {
   zBase?: number;
   /** Replaces the title bar on a phone sheet: the workspace bar with every open window. */
   sheetBar?: ReactNode;
+  /** The phone's open-windows preview: this window drawn live as a scaled card. */
+  overviewCard?: OverviewCard;
+  overviewZ?: number;
+  /** The infinite strip: this window fills its page (the strip's one bar is its header). */
+  pager?: boolean;
 }
 
 /**
@@ -119,7 +128,7 @@ interface FloatingWindowProps {
  */
 const EARTH_MODULE_ID = "earth";
 
-function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar }: FloatingWindowProps) {
+function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ, pager = false }: FloatingWindowProps) {
   const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
   /* The active layout's design language: every window speaks it (WP03). */
   const cosmos = useCosmosLanguage();
@@ -328,6 +337,18 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
     : chatWindow
       ? Math.max(CHAT_WINDOW_Z, mod.zIndex ?? CHAT_WINDOW_Z)
       : Math.max(APP_WINDOW_Z, mod.zIndex ?? APP_WINDOW_Z + cascadeIndex);
+
+  const windowRef = useRef<HTMLDivElement | null>(null);
+  useWindowMotion(windowRef, {
+    // A sheet and a page take the screen; only a placed window has a place to move from.
+    x: phoneSheet || pager ? 0 : position.x,
+    y: phoneSheet || pager ? 0 : position.y,
+    width: phoneSheet || pager ? 0 : size.width,
+    height: phoneSheet || pager ? 0 : size.height,
+    visible: !folded,
+    page: pager,
+    held: interacting || Boolean(overviewCard),
+  });
 
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; baseX: number; baseY: number } | null>(null);
   const resizeRef = useRef<{ pointerId: number; startX: number; startY: number; baseW: number; baseH: number } | null>(null);
@@ -871,6 +892,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
     <div
       data-lelu-module-window={id}
       data-lelu-module-host={id}
+      ref={windowRef}
       data-lelu-module-presentation="inline"
       data-presentation="inline"
       data-lelu-surface="window"
@@ -880,7 +902,6 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       data-lelu-steward={placement ? (stewardSheet ? "sheet" : "placed") : undefined}
       data-lelu-steward-rect={placement ? `${placement.rect.x},${placement.rect.y},${placement.rect.width},${placement.rect.height}` : undefined}
       data-lelu-folded={folded ? "" : undefined}
-      aria-hidden={folded || undefined}
       data-lelu-interacting={interacting ? "" : undefined}
       style={{
         position: "fixed",
@@ -948,12 +969,51 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
         // with the idle float animation instead of fighting it. Phones
         // never tilt: a rotated sheet would push controls off-screen.
         rotate: !isMobile && mod.rotation ? `${mod.rotation}deg` : undefined,
-        transition: interacting || stewardSheet ? "none" : placement
-          ? "left 420ms cubic-bezier(.22,1,.36,1), top 420ms cubic-bezier(.22,1,.36,1), width 420ms cubic-bezier(.22,1,.36,1), height 420ms cubic-bezier(.22,1,.36,1)"
-          : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
+        // A placed window's changes are drawn by useWindowMotion, without relayout.
+        transition: interacting || placement ? "none" : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
+        /*
+         * The open-windows preview: the SAME running window, scaled into its
+         * card. Nothing is re-mounted or captured, so the preview is live;
+         * the card above it (WindowOverviewLayer) takes the taps.
+         */
+        ...(overviewCard
+          ? {
+              display: "flex",
+              transform: `translate(${overviewCard.x}px, ${overviewCard.y}px) scale(${overviewCard.scale})`,
+              transformOrigin: "0 0",
+              top: 0,
+              left: 0,
+              pointerEvents: "none" as const,
+              borderRadius: Math.round(16 / overviewCard.scale),
+              boxShadow: "0 18px 40px rgba(0,0,0,0.45)",
+              zIndex: overviewZ ?? zIndex,
+              transition: "transform 260ms cubic-bezier(.22,1,.36,1), border-radius 260ms ease",
+            }
+          : {}),
+        /* The infinite strip: the page is the frame; the window fills it. */
+        ...(pager
+          ? {
+              position: "relative" as const,
+              left: "auto",
+              top: "auto",
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              zIndex: "auto" as unknown as number,
+              rotate: undefined,
+              transform: "none",
+              transition: "none",
+              paddingTop: 0,
+              borderRadius: 0,
+            }
+          : {}),
       }}
+      data-lelu-overview-card={overviewCard ? "" : undefined}
+      data-lelu-pager={pager ? "" : undefined}
+      aria-hidden={overviewCard ? true : folded || undefined}
     >
-      {header}
+      {/* In the infinite strip the strip's one bar is every page's header. */}
+      {pager ? null : header}
       {verticalTitle}
       {/* position: relative contains panels' absolutely-positioned layers
           (e.g. the browser's overlays) inside the content area, so they can
@@ -1005,8 +1065,11 @@ export default function GenesisModuleHost({
   labelFor?: (id: string) => string | undefined;
 }) {
   const { state } = useGenesisState();
+  const hostActions = useGenesisActions();
   const universeOpen = useUniverseOpen();
   const viewport = useStewardViewport();
+  const pagerMode = usePagerMode();
+  const pagerCurrent = useSyncExternalStore(InfinitePagerStore.subscribe, () => InfinitePagerStore.get().current, () => InfinitePagerStore.get().current);
   const steward = useSyncExternalStore(WorkspaceStewardStore.subscribe, WorkspaceStewardStore.get, WorkspaceStewardStore.get);
   const layoutVersion = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
   const lastPlacements = useRef<Record<string, StewardPlacement>>({});
@@ -1020,12 +1083,13 @@ export default function GenesisModuleHost({
   const floating = entries.filter(([id, m]) =>
     id !== EARTH_MODULE_ID && (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
   );
-  const { closeModule: closeEarth } = useGenesisActions();
+  const { closeModule: closeEarth } = hostActions;
   // Minimized modules are still-running windows; the bar holds their tabs.
   // Counting them here is the P3 fix: a sole minimized window must not hide
   // the WorkspaceBar until another window opens.
   const minimizedIds = entries.filter(([, m]) => m.presentation === "minimized").map(([id]) => id);
-  const labelOf = (id: string) => labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id;
+  const labelOf = (id: string) =>
+    labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const glyphOf = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.glyph ?? (conversationIdOf(id) ? "◍" : "◈");
 
   /*
@@ -1080,9 +1144,41 @@ export default function GenesisModuleHost({
   /* Content wider than its window is measured, so the next plan gives it room. */
   useContentOverflowWatch(floatKey);
 
+  /* The phone's open-windows preview (a phone sheet shows one window at a time). */
+  const overviewOpen = useWindowOverviewOpen();
+  /* The infinite strip (Infinite Scroll / Infinite Chat layouts, on a phone). */
+  const pagerOn = pagerMode !== "off" && plan.compact;
+  const chatPage = pagerMode === "chat" && state.activeConversationId ? chatWindowId(state.activeConversationId) : null;
+  const ensuredChat = useRef<string | null>(null);
+  useEffect(() => {
+    // Infinite Chat: her conversation is always a page — opened once per
+    // conversation, so closing it is respected until the conversation changes.
+    if (!pagerOn || !chatPage || ensuredChat.current === chatPage) return;
+    ensuredChat.current = chatPage;
+    if (!floating.some(([id]) => id === chatPage)) {
+      // Opening her conversation is the layout's doing, not a tap: when the
+      // strip already has pages (a reload, a layout switch) it stays put.
+      if (floating.length > 0) InfinitePagerStore.quietRaise(chatPage);
+      hostActions.openModule(chatPage);
+    }
+  }, [pagerOn, chatPage]);
+  // Main keeps the phone's bar when only minimized windows remain, so its
+  // preview opens there too and lists them.
+  const previewable = plan.compact && floating.length + minimizedIds.length > 0;
+  const overviewOn = overviewOpen && previewable && !(pagerOn && floating.length > 0);
+  useEffect(() => {
+    if (overviewOpen && !previewable) WindowOverview.set(false);
+  }, [overviewOpen, previewable]);
+
   if (state.minimized) return null;
 
   const zBase = universeOpen ? CHAT_WINDOW_Z : APP_WINDOW_Z;
+  // Above every sheet AND her companion presence beside it (z 530), so the
+  // preview is the whole screen while it is open; she stays mounted under it.
+  const overviewZ = Math.max(zBase + floating.length + 20, 600);
+  const byRecency = [...floating].sort((a, b) => (b[1].zIndex ?? 0) - (a[1].zIndex ?? 0) || b[1].updatedAt - a[1].updatedAt).map(([id]) => id);
+  const cards = overviewOn ? overviewCards(byRecency, viewport.width, viewport.height) : [];
+  const cardOf = (id: string) => cards.find((c) => c.id === id);
   const tabbed = new Set(plan.tabs);
   const shownIds = Object.keys(plan.placements);
   const barView = workspaceBarVisibility({
@@ -1101,28 +1197,64 @@ export default function GenesisModuleHost({
       mode={steward.mode}
       layout={plan.layout}
       reasons={plan.reasons}
+      activeId={pagerMode !== "off" && plan.compact ? pagerCurrent : undefined}
     />
   );
 
   const earthRender = renderers[EARTH_MODULE_ID];
+  // Eagle Eye is the one 3D Earth with a thin strip over it, not a page: it is
+  // drawn the same way whether the windows are sheets or the infinite strip.
+  const earthHud = earthOpen && earthRender && !universeOpen ? (
+    <div
+      data-lelu-earth-hud
+      style={{ position: "fixed", left: 0, right: 0, height: 150, top: "calc(100dvh - 350px - env(safe-area-inset-bottom, 0px))", zIndex: zBase, pointerEvents: "none" }}
+    >
+      <Suspense fallback={null}>{earthRender({ onClose: () => closeEarth(EARTH_MODULE_ID) })}</Suspense>
+      <button
+        type="button"
+        aria-label="Close Eagle Eye"
+        onClick={() => closeEarth(EARTH_MODULE_ID)}
+        style={{ position: "absolute", right: 12, bottom: 4, zIndex: 30, pointerEvents: "auto", minHeight: 44, padding: "0 16px", borderRadius: 999, border: "1px solid rgba(103,232,249,0.5)", background: "rgba(2,8,23,0.88)", color: "#a5f3fc", font: "600 12px system-ui, sans-serif" }}
+      >
+        ✕ Eagle Eye
+      </button>
+    </div>
+  ) : null;
+
+  if (pagerOn && floating.length > 0) {
+    const windows: Record<string, ReactNode> = {};
+    floating.forEach(([id, mod], index) => {
+      const render = renderers[id] ?? resolve?.(id);
+      if (!render) return;
+      windows[id] = (
+        <FloatingModuleWindow key={id} id={id} mod={mod} render={render} label={labelOf(id)} glyph={glyphOf(id)} cascadeIndex={index} placement={plan.placements[id]} folded={false} zBase={zBase} pager />
+      );
+    });
+    return (
+      <>
+        {earthHud}
+        <InfinitePager
+          windows={windows}
+          open={floating.map(([id]) => id)}
+          pinned={chatPage}
+          top={byRecency[0] ?? null}
+          bar={bar}
+          zIndex={CHAT_WINDOW_Z + 5}
+          onActivate={(id) => {
+            hostActions.raiseModule(id);
+            WorkspaceStewardStore.setFocus(id);
+          }}
+          reopen={(id) => hostActions.openModule(id)}
+          canOpen={(id) => Boolean(renderers[id] ?? resolve?.(id))}
+          labelOf={labelOf}
+        />
+      </>
+    );
+  }
+
   return (
     <>
-      {earthOpen && earthRender && !universeOpen ? (
-        <div
-          data-lelu-earth-hud
-          style={{ position: "fixed", left: 0, right: 0, height: 150, top: "calc(100dvh - 350px - env(safe-area-inset-bottom, 0px))", zIndex: zBase, pointerEvents: "none" }}
-        >
-          <Suspense fallback={null}>{earthRender({ onClose: () => closeEarth(EARTH_MODULE_ID) })}</Suspense>
-          <button
-            type="button"
-            aria-label="Close Eagle Eye"
-            onClick={() => closeEarth(EARTH_MODULE_ID)}
-            style={{ position: "absolute", right: 12, bottom: 4, zIndex: 30, pointerEvents: "auto", minHeight: 44, padding: "0 16px", borderRadius: 999, border: "1px solid rgba(103,232,249,0.5)", background: "rgba(2,8,23,0.88)", color: "#a5f3fc", font: "600 12px system-ui, sans-serif" }}
-          >
-            ✕ Eagle Eye
-          </button>
-        </div>
-      ) : null}
+      {earthHud}
       {floating.map(([id, mod], index) => {
         const render = renderers[id] ?? resolve?.(id);
         if (!render) return null;
@@ -1139,9 +1271,25 @@ export default function GenesisModuleHost({
             folded={tabbed.has(id) || !plan.placements[id]}
             zBase={zBase}
             sheetBar={barView.sheetCarried ? bar : undefined}
+            overviewCard={cardOf(id)}
+            overviewZ={overviewZ}
           />
         );
       })}
+
+      {overviewOn ? (
+        <WindowOverviewLayer
+          cards={cards}
+          minimized={minimizedIds}
+          labelOf={labelOf}
+          glyphOf={glyphOf}
+          statusOf={(id) => state.modules[id]?.status ?? "idle"}
+          mode={steward.mode}
+          layout={plan.layout}
+          reasons={plan.reasons}
+          zIndex={overviewZ}
+        />
+      ) : null}
 
       {/* Desktop: the workspace bar floats under the windows' work area — and stays
           visible when only minimized tabs remain (P3 fix: sole minimized window). */}

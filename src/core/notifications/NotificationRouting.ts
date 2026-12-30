@@ -20,7 +20,7 @@
 import AgentEventBus from "../agent/AgentEvents";
 import MultiChatStore from "../multichat/MultiChatStore";
 import { ownerForTask } from "../multichat/TurnOwnership";
-import ProactiveCore, { type ProactiveQuestion } from "../proactive/ProactiveCore";
+import type { ProactiveQuestion } from "../proactive/ProactiveCore";
 import NotificationProvider, { type NotificationRecord } from "./NotificationProvider";
 
 function excerpt(text: string, max = 140): string {
@@ -79,23 +79,48 @@ export function notifyTurnOutcome(outcome: {
 /** Wire the feeds. Returns a disposer. Safe to call once per runtime. */
 export function startNotificationRouting(): () => void {
   const provider = NotificationProvider.getInstance();
-  const proactive = ProactiveCore.getInstance();
   const disposers: Array<() => void> = [];
+  let disposed = false;
 
-  disposers.push(
-    proactive.subscribeQuestions((question) => {
-      try {
-        notifyQuestion(question);
-      } catch {
-        // contained — the inbox must never break cognition
-      }
-    }),
-  );
-  disposers.push(
-    proactive.subscribeQuestionChanges((question) => {
-      if (question.status !== "pending") provider.markQuestionRead(question.id);
-    }),
-  );
+  // ProactiveCore lives in the AI brain. Subscribe to its questions when the
+  // browser is idle after first paint, not from the interface chunk's static
+  // import graph (that is what pulled the brain onto the first screen).
+  const wire = () => {
+    void import("../proactive/ProactiveCore")
+      .then(({ default: ProactiveCore }) => {
+        if (disposed) return;
+        const proactive = ProactiveCore.getInstance();
+        disposers.push(
+          proactive.subscribeQuestions((question) => {
+            try {
+              notifyQuestion(question);
+            } catch {
+              // contained — the inbox must never break cognition
+            }
+          }),
+        );
+        disposers.push(
+          proactive.subscribeQuestionChanges((question) => {
+            if (question.status !== "pending") provider.markQuestionRead(question.id);
+          }),
+        );
+      })
+      .catch(() => {});
+  };
+  let cancelIdle: () => void = () => {};
+  if (typeof window !== "undefined") {
+    const idle = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof idle.requestIdleCallback === "function") {
+      const id = idle.requestIdleCallback(wire, { timeout: 800 });
+      cancelIdle = () => idle.cancelIdleCallback?.(id);
+    } else {
+      const id = window.setTimeout(wire, 0);
+      cancelIdle = () => window.clearTimeout(id);
+    }
+  }
 
   disposers.push(
     AgentEventBus.getInstance().subscribe((event) => {
@@ -129,6 +154,8 @@ export function startNotificationRouting(): () => void {
   );
 
   return () => {
+    disposed = true;
+    cancelIdle();
     for (const dispose of disposers) {
       try {
         dispose();

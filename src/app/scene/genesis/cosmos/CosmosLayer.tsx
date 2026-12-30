@@ -31,7 +31,6 @@ import {
   SpaceWaves,
   FlyingCars,
   ZodiacObservatoryVisual,
-  LeanZodiacWheel,
   CosmicStorms,
   FloatingCitiesVisual,
   CottonCandyClouds,
@@ -44,6 +43,8 @@ import MotionTrail from "./MotionTrail";
 import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
+import ZodiacSky from "./ZodiacSky";
+import { ZODIAC_CENTER } from "./zodiacView";
 import LivingRegions from "../society/LivingRegions";
 import AroundCamera from "../environment/AroundCamera";
 import Expanse from "./Expanse";
@@ -676,8 +677,7 @@ function InfiniteBlackHoles() {
  * so a body is registered once and never re-registered. */
 const SOLAR_HOME = { x: 60, y: -5, z: -50 };
 const CORE_HOME = { x: 0, y: 0, z: -25 };
-const ZODIAC_HOME = { x: 100, y: 10, z: -90 };
-const SIGNS_HOME = { x: 0, y: 0, z: -30 };
+const ZODIAC_HOME = ZODIAC_CENTER;
 
 export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   const [state, setState] = useState<CosmosState>(() => CosmosStore.getInstance().getState());
@@ -740,8 +740,12 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
             <LeluCore entity={entity} />
           </MotionBody>
         ))}
-        <MotionBody id="zodiac-signs" home={SIGNS_HOME} offset>
-          <LeanZodiacWheel />
+        {/* The zodiac is part of what LÉLU shows even on a phone: a lean build of it
+            (no star names; sign names stay, next to their symbols) so the ring,
+            constellations and true positions are never dropped by the phone budget.
+            At rest the offset is zero: the wheel stands exactly at ZODIAC_CENTER. */}
+        <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+          <ZodiacSky lean />
         </MotionBody>
         <MotionFollow />
         <CosmosObjectsLayer />
@@ -779,9 +783,6 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       {/* ─── ZODIAC OBSERVATORY ─── */}
       <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
         <ZodiacObservatoryVisual />
-      </MotionBody>
-      <MotionBody id="zodiac-signs" home={SIGNS_HOME} offset>
-        <LeanZodiacWheel />
       </MotionBody>
 
       {/* ─── SOLAR SYSTEM ─── */}

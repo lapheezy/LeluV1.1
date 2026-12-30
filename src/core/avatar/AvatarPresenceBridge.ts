@@ -22,6 +22,7 @@
  */
 
 import AIService from "../AIService";
+import PresenceCore from "../presence/PresenceCore";
 import AvatarStore, { type AvatarDialogueState } from "./AvatarProfile";
 
 type Listener = (state: AvatarDialogueState) => void;
@@ -56,6 +57,7 @@ export default class AvatarPresenceBridge {
 
     const ai = AIService.getInstance();
     this.unsubscribers = [
+      PresenceCore.getInstance().subscribe(() => this.settle()),
       ai.subscribeThinking((value) => {
         this.thinking = value;
         this.settle();
@@ -111,7 +113,11 @@ export default class AvatarPresenceBridge {
    * outermost thing happening, not the first flag that arrived.
    */
   private settle(): void {
-    const next: AvatarDialogueState = this.speaking
+    // A tracked turn knows more than three flags raised together.
+    const turn = PresenceCore.getInstance().get().turn;
+    const next: AvatarDialogueState = turn
+      ? turn.phase === "responding" ? "speaking" : "thinking"
+      : this.speaking
       ? "speaking"
       : this.thinking
         ? "thinking"

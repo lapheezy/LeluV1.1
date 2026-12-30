@@ -32,6 +32,28 @@ export interface ObserverPlace {
 export const NATAL_KEY = "lelu.natal.v1";
 export const OBSERVER_KEY = "lelu.observer.v1";
 
+/**
+ * Heru's birth data, given on 2026-12-26. 19:45 in Miami on 23 Oct 1996 is Eastern Daylight Time
+ * (UTC−4), so the birth instant is 23:45 UT. It is the default chart until another is entered.
+ */
+export const HERU_NATAL: NatalSettings = {
+  name: "Heru",
+  date: "1996-10-23",
+  time: "19:45",
+  place: "Miami, Florida, United States",
+  latitude: 25.7617,
+  longitude: -80.1918,
+  timeZone: "America/New_York",
+};
+
+/** Tampa, Florida: where Heru usually is, the default place for the live rising sign. */
+export const TAMPA_PLACE: ObserverPlace = {
+  label: "Tampa, Florida, United States",
+  latitude: 27.9506,
+  longitude: -82.4572,
+  source: "entered",
+};
+
 type KV = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const store = (): KV | null => {
   try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; }
@@ -78,10 +100,10 @@ export function validateNatal(n: Partial<NatalSettings>): string | null {
 export function loadNatal(kv: KV | null = store()): NatalSettings | null {
   try {
     const raw = kv?.getItem(NATAL_KEY);
-    if (!raw) return null;
+    if (!raw) return { ...HERU_NATAL };
     const n = JSON.parse(raw) as NatalSettings;
-    return validateNatal(n) ? null : n;
-  } catch { return null; }
+    return validateNatal(n) ? { ...HERU_NATAL } : n;
+  } catch { return { ...HERU_NATAL }; }
 }
 export function saveNatal(n: NatalSettings, kv: KV | null = store()): void {
   const err = validateNatal(n);
@@ -93,10 +115,10 @@ export function clearNatal(kv: KV | null = store()): void { kv?.removeItem(NATAL
 export function loadObserver(kv: KV | null = store()): ObserverPlace | null {
   try {
     const raw = kv?.getItem(OBSERVER_KEY);
-    if (!raw) return null;
+    if (!raw) return { ...TAMPA_PLACE };
     const o = JSON.parse(raw) as ObserverPlace;
-    return Number.isFinite(o.latitude) && Number.isFinite(o.longitude) ? o : null;
-  } catch { return null; }
+    return Number.isFinite(o.latitude) && Number.isFinite(o.longitude) ? o : { ...TAMPA_PLACE };
+  } catch { return { ...TAMPA_PLACE }; }
 }
 export function saveObserver(o: ObserverPlace, kv: KV | null = store()): void {
   kv?.setItem(OBSERVER_KEY, JSON.stringify(o));
@@ -112,8 +134,24 @@ export interface NatalChart {
   houseOfBody: Record<string, number>;
 }
 
+/**
+ * True when the date is older than standard time in that zone. The time-zone database then only knows the
+ * mean time of the zone's own city (all of Germany gets Berlin's), while the clock on the wall followed the
+ * local sun.
+ */
+export function beforeStandardTime(date: string, time: string, timeZone: string): boolean {
+  const lmt = zoneOffsetMs(Date.UTC(1800, 0, 1), timeZone);
+  return zoneOffsetMs(civilToUtc(date, time, timeZone).getTime(), timeZone) === lmt && lmt % (15 * 60_000) !== 0;
+}
+
+/** The UTC instant of a birth. Before standard time, civil time is local mean time: 4 minutes per degree. */
+export function birthInstant(n: Pick<NatalSettings, "date" | "time" | "timeZone" | "longitude">): Date {
+  if (!beforeStandardTime(n.date, n.time, n.timeZone)) return civilToUtc(n.date, n.time, n.timeZone);
+  return new Date(Date.parse(`${n.date}T${n.time}:00Z`) - Math.round(n.longitude * 240) * 1000);
+}
+
 export function natalChart(settings: NatalSettings): NatalChart {
-  const at = civilToUtc(settings.date, settings.time, settings.timeZone);
+  const at = birthInstant(settings);
   const bodies = allBodies(at);
   const angles = computeAngles(at, settings.latitude, settings.longitude);
   const houses = computeHouses(angles, settings.latitude);

@@ -31,11 +31,13 @@ import ChatMarkdown from "../ChatMarkdown";
 import StudioArtifactCards from "../../studio/StudioArtifactCards";
 import { currentActivity, subscribeActivity } from "../activityRecorder";
 import GenesisExecutionTimeline from "../../GenesisExecutionTimeline";
-import { dispatchUniverseSend } from "./ChatUniverse";
+import { dispatchUniverseSend } from "./universeEvents";
 import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";
 import { CircularControl } from "../../../../../core/interaction";
 import { SlidersHorizontal } from "lucide-react";
 import VoiceInterim from "./VoiceInterim";
+import PresenceVoice from "../../presence/PresenceVoice";
+import { useDraft, usePresence } from "../../presence/usePresence";
 import Model3DView from "../Model3DView";
 import SpatialSurfaces from "../SpatialSurface";
 
@@ -66,7 +68,21 @@ import StageSwitcher from "../stage/StageSwitcher";
 import CinematicStage from "../stage/CinematicStage";
 import GalleryStage from "../stage/GalleryStage";
 import PresentStage from "../stage/PresentStage";
+// This window opens without the Chat Universe (the infinite strip, a deep link),
+// so it brings its own styles instead of relying on the hub having loaded them.
+import "./chatUniverse.css";
 import "../stage/stage.css";
+import { interruptedTurnText } from "../../../../../core/multichat/interruptedTurn";
+
+/**
+ * When this page's JavaScript started.
+ *
+ * A stored user message older than this was written by a page that is no
+ * longer here, so no turn can be running for it: a reload (or a tab closed
+ * mid-generation) leaves exactly that shape, and before this it left the
+ * question sitting in the thread with no reply, no error and no way forward.
+ */
+const PAGE_BOOT = Date.now();
 
 const BoardStage = lazy(() => import("../stage/BoardStage"));
 // The making/finding environments and their Studio wiring: one lazy chunk.
@@ -102,13 +118,18 @@ export default function UniverseChatWindow({
 }) {
   const genesis = useGenesis();
   const { conversations } = genesis.state;
-  const conversation = useMemo(
-    () => conversations.find((c) => c.id === conversationId) ?? null,
-    [conversations, conversationId],
-  );
+  // Where this chat's own turn is; the stored flag is only what another device said.
+  const phase = usePresence((c) => c.turns[conversationId]?.phase ?? null);
+  const phaseWords = usePresence((c) => c.turns[conversationId]?.status ?? null);
+  const answering = phase !== null;
+  const conversation = useMemo(() => {
+    const found = conversations.find((c) => c.id === conversationId) ?? null;
+    return found && answering && !found.processing ? { ...found, processing: true } : found;
+  }, [conversations, conversationId, answering]);
   const liveActivity = useLiveActivity(conversationId);
   const stage = useStage(conversationId);
-  const [draft, setDraft] = useState("");
+  // The words belong to the conversation: folding, moving or reloading keeps them.
+  const [draft, setDraft] = useDraft(conversationId);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [spatialTab, setSpatialTab] = useState<"scenes" | "ideas">("scenes");
   // A deck built in this conversation is what Present plays.
@@ -133,6 +154,25 @@ export default function UniverseChatWindow({
   useEffect(() => {
     threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
   }, [messageCount, conversation?.processing, stage]);
+
+  /* Room taken from the thread (her words above the composer, a keyboard) must
+     not push the latest message out of sight. */
+  useEffect(() => {
+    const el = threadRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    // Until they scroll up themselves; a scroll still on its way to the end counts as there.
+    let following = true;
+    const byHand = () => requestAnimationFrame(() => { following = el.scrollHeight - el.scrollTop - el.clientHeight < 48; });
+    const observer = new ResizeObserver(() => { if (following) el.scrollTop = el.scrollHeight; });
+    observer.observe(el);
+    el.addEventListener("wheel", byHand, { passive: true });
+    el.addEventListener("touchmove", byHand, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("wheel", byHand);
+      el.removeEventListener("touchmove", byHand);
+    };
+  }, [stage]);
 
   /*
    * LÉLU arranges the environment for the work, when a turn finishes:
@@ -223,6 +263,16 @@ export default function UniverseChatWindow({
     WorkspaceStewardStore.record({ by: "user", what: `stage → ${next}`, reasons: [`${conversation.title} staged as ${next}`] });
   };
 
+  /**
+   * The last message has no reply and no turn behind it.
+   *
+   * Measured on a 390x844 page (Mission 44.6): a turn was mid-generation when
+   * the page was reloaded; afterwards the question was still in the thread and
+   * nothing else was — no reply, no failure, no control. It is recoverable
+   * with the same send path everything else uses, so it says so and offers it.
+   */
+  const unanswered = interruptedTurnText(conversation.messages, PAGE_BOOT, conversation.processing);
+
   const action = (label: string, run: () => void, pressed?: boolean) => (
     <button
       type="button"
@@ -248,6 +298,22 @@ export default function UniverseChatWindow({
         send();
       }}
     >
+      {unanswered ? (
+        <div className="lelu-cc-failure" data-lelu-interrupted role="status">
+          <strong>That turn stopped before it answered</strong>
+          <p>The page closed before a reply was saved. Nothing is still running.</p>
+          <button
+            type="button"
+            className="lelu-cc-chip lelu-cc-chip--primary"
+            onClick={() => {
+              if (conversation.id !== MultiChatStore.getInstance().getActiveId()) genesis.switchConversation(conversation.id);
+              dispatchUniverseSend({ text: unanswered, conversationId: conversation.id });
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
       {attached.length ? (
         <div className="lcu-attached" aria-label="Attachments">
           {attached.map((file) => (
@@ -325,9 +391,12 @@ export default function UniverseChatWindow({
       {/* Mission 5.7: spatial work lives in this thread, not in a destination. */}
       <SpatialSurfaces conversationId={conversation.id} />
       {conversation.processing ? (
-        <div className="lcu-typing" data-lelu-universe-typing role="status" aria-live="polite">
-          <span /><span /><span />
-        </div>
+        // What is really going on. Once words arrive, they are the sign.
+        phase === "responding" ? null : (
+          <div className="lpv-phase" data-lelu-universe-typing data-phase={phase ?? "working"} role="status" aria-live="polite">
+            <i aria-hidden />{phaseWords ?? "Working on it"}
+          </div>
+        )
       ) : null}
     </div>
   );
@@ -461,6 +530,7 @@ export default function UniverseChatWindow({
           {body}
         </motion.div>
       </AnimatePresence>
+      <PresenceVoice place="chat" windowId={moduleId} />
       {stage === "present" ? null : composer}
     </div>
   );

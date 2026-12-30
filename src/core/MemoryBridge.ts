@@ -13,6 +13,7 @@
  * ==========================================================
  */
 
+import { asksToForgetBirth, isAstrologyTopic, mentionsBirthData } from "./astro/topic";
 import MultiChatStore from "./multichat/MultiChatStore";
 import { CHAT_SCOPED } from "./multichat/ContextProvenance";
 import type Brain from "../brain/Brain";
@@ -56,6 +57,10 @@ import {
   summarizeDecisions,
   type MemoryScopeContext,
 } from "./memory/MemorySovereignty";
+import MemoryObservability from "./memory/MemoryObservability";
+import { memoryProvenanceNote, readMemory } from "./memory/MemoryProvenance";
+import StandingInstructions from "./governance/StandingInstructions";
+import WorkContinuity from "./continuity/WorkContinuity";
 
 export default class MemoryBridge {
   constructor(
@@ -115,6 +120,36 @@ export default class MemoryBridge {
     };
   }
 
+  /**
+   * Astrology for this turn: the real chart of the person it concerns and the meanings it needs, or "".
+   *
+   * The check is a few regular expressions; the ephemeris loads only when one of the last messages is about
+   * astrology or gives birth data. A failure costs the turn this section and nothing else. An agent-to-agent
+   * turn is nobody's birth data, so it is skipped.
+   */
+  private async astrologyContext(request: AIRequest, scope: { conversationId?: string | null }): Promise<string> {
+    if (request.conversationOnly) return "";
+    const recent = (request.messages ?? []).filter((m) => m.role === "user" && typeof m.content === "string").slice(-6).map((m) => m.content as string);
+    if (!asksToForgetBirth(request.prompt) && ![request.prompt, ...recent].some((text) => isAstrologyTopic(text) || mentionsBirthData(text))) return "";
+    try {
+      const { astrologyForTurn } = await import("./astro/conversation");
+      const turn = await astrologyForTurn({
+        prompt: request.prompt,
+        messages: request.messages,
+        conversationId: scope.conversationId ?? null,
+        userId: this.userId(),
+        userName: this.user?.get?.()?.name ?? null,
+      });
+      if (turn) CognitiveTrace.getInstance().record("CONTEXT_INJECTION", `astrology: ${turn.charts.length} chart(s) computed for this turn`, {
+        charts: turn.charts.length, precision: turn.charts.map((c) => c.precision), contextLength: turn.text.length,
+      });
+      return turn?.text ?? "";
+    } catch (error) {
+      console.warn("[MemoryBridge] astrology context unavailable (contained):", error);
+      return "";
+    }
+  }
+
   public async enrich(request: AIRequest): Promise<{ request: AIRequest; memories: ResponsePattern[] }> {
     const trace = CognitiveTrace.getInstance();
     const scope = this.scopeFor(request.conversationId, request.prompt);
@@ -132,6 +167,7 @@ export default class MemoryBridge {
     // malformed record used to throw here — before synthesis even ran — and
     // took the whole reply with it. Records with no usable text are dropped;
     // the rest are made readable once, for every consumer downstream.
+    const recallStarted = Date.now();
     const recalled = (await this.brain.recall(request.prompt, "cognition", scope))
       .map((pattern) => sanitizeMemoryRecord(pattern))
       .filter((pattern): pattern is ResponsePattern => pattern !== null);
@@ -284,15 +320,75 @@ export default class MemoryBridge {
       scope,
       request.prompt,
     );
+    /* ==================================================================
+     * MISSION 44.8 — what the turn knows, where it came from, what the user
+     * has asked for before, and what work is already in flight.
+     *
+     * Each section is read from the system that owns it. Nothing here keeps
+     * a second copy of another module's state, and every read is bounded.
+     * ================================================================== */
+    const additions: string[] = [];
+    const observability = MemoryObservability.getInstance();
+    const conversationId = scope.conversationId ?? request.conversationId;
+    const chat = conversationId ? MultiChatStore.getInstance().get(conversationId) : null;
+    const projectId = chat?.projectId ?? undefined;
+    const owned = {
+      ...(conversationId ? { conversationId } : {}),
+      ...(projectId ? { projectId } : {}),
+    };
+
+    observability.record({
+      kind: "retrieval",
+      latencyMs: Date.now() - recallStarted,
+      items: memories.length,
+      relevant: synthesized.used.length,
+      ...owned,
+    });
+
+    if (memories.length > 0) {
+      const reading = readMemory(memories);
+      if (reading.counts.conflicting > 0) {
+        observability.record({ kind: "conflict", count: reading.counts.conflicting, ...owned });
+      }
+      const notCurrent = reading.counts.stale + reading.counts.historical + reading.counts.incomplete;
+      if (notCurrent > 0) {
+        observability.record({ kind: "stale", count: notCurrent, ...owned });
+      }
+      // Only records that are NOT plainly current are worth putting in front
+      // of the model: they are the ones it must not restate as a fresh fact.
+      const provenance = memoryProvenanceNote(reading, { limit: 2 });
+      if (provenance) additions.push(`## Memory provenance\n${provenance}`);
+    }
+
+    // Standing instructions: recorded (never authorized), and phrased so the
+    // model cannot mistake a remembered preference for permission.
+    const instruction = StandingInstructions.getInstance().record(request.prompt, owned);
+    if (instruction?.note) additions.push(`## Repeated instruction\n${instruction.note}`);
+    const standing = StandingInstructions.getInstance().contextBlock(owned);
+    if (standing) additions.push(standing);
+
+    // Work already in flight for this project — the same ledger a different
+    // conversation can resume, read here without counting a resumption.
+    const plan = projectId ? WorkContinuity.getInstance().currentPlan(projectId) : null;
+    if (plan) {
+      additions.push(plan.context);
+      if (plan.record.conversationId !== conversationId) {
+        observability.record({ kind: "cross-conversation", count: 1, ...owned, projectId: projectId! });
+      }
+    }
+
     const context = [
       provenanceNote,
       baseContext,
+      ...additions,
       provenanceNote,
     ]
       .filter((part) => part.trim().length > 0)
       .join("\n\n");
 
-    if (context.trim().length === 0) {
+    const astrology = await this.astrologyContext(request, scope);
+
+    if (context.trim().length === 0 && !astrology) {
       trace.record("CONTEXT_INJECTION", "nothing relevant to inject — request left unchanged", {
         injected: false,
         synthesizedMemoriesUsed: synthesized.used.length,
@@ -329,7 +425,7 @@ export default class MemoryBridge {
       .filter((part): part is string => Boolean(part && part.length > 0))
       .join("\n\n");
 
-    if (merged.length === 0) {
+    if (merged.length === 0 && !astrology) {
       return { request: requestWithVoice, memories };
     }
 
@@ -396,6 +492,9 @@ export default class MemoryBridge {
     } catch (error) {
       console.warn("[MemoryBridge] identity context unavailable:", error);
     }
+
+    // The chart this turn is about, computed now. Last, because the budget below trims from the oldest end.
+    if (astrology) withHistory = [withHistory, astrology].filter((part) => part.trim().length > 0).join("\n\n");
 
     // BOUNDED CONTEXT (integration brief §9). Recall grows with LÉLU's
     // history, and nothing here used to cap it — every remembered turn made
@@ -895,6 +994,12 @@ Rules:
 
     if (learned) {
       void SupabasePersistence.getInstance().persistMemories([learned]);
+      // Measured, not assumed: only a write that produced a record counts.
+      MemoryObservability.getInstance().record({
+        kind: "memory-write",
+        count: 1,
+        detail: learned.category,
+      });
     }
 
     AgentEventBus.getInstance().emit({

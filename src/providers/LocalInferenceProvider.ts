@@ -114,7 +114,15 @@ export default class LocalInferenceProvider implements AIProvider {
       return true;
     }
     try {
-      return LocalLLMAdapter.getInstance().isReachable();
+      // initialize() starts discovery in the BACKGROUND, so reading the
+      // snapshot here reported "unavailable" on the first check — before the
+      // probe that decides it had finished — and ProviderResolver skipped the
+      // local-first slot without ever trying it. Joining the shared discovery
+      // is the honest gate: it is the same probe, TTL-cached, with a real
+      // timeout, so this waits at most once and never guesses.
+      const adapter = LocalLLMAdapter.getInstance();
+      await adapter.discover();
+      return adapter.isReachable();
     } catch {
       return false;
     }

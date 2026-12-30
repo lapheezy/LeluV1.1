@@ -66,6 +66,7 @@ import { resolveVoiceIdentity, voiceSettingsPayload } from "../src/core/voice/vo
 import { speechProfile, type SpeechProfileId } from "../src/core/voice/speechProfile.ts";
 import { getPersistentPiper, PiperError, type PiperPoolSnapshot } from "./persistentPiper.ts";
 import { relayWorkerSpeech } from "./voxApi.ts";
+import { resolveProviderCredentials } from "../src/core/model/ProviderCredentials.ts";
 import { VoxcpmPool, parseVoxcpmWorkers, resolveVoiceProvider } from "../src/core/voice/gpuWorkers.ts";
 
 type ReadEnv = (key: string) => string | undefined;
@@ -1011,14 +1012,18 @@ export function createVoiceApi(readEnv?: ReadEnv): {
           : local
             ? "local-piper"
             : "none";
+    const localStt = readSecret(readEnv, ["STT_BASE_URL"]);
+    const groqReady = resolveProviderCredentials("groq", readEnv).credentials.length > 0;
     sendJson(res, {
       ok: true,
       at: Date.now(),
       server: "ok",
       asr: {
-        provider: elevenLabsUsable ? "elevenlabs-scribe" : "groq-whisper-relay",
-        model: elevenLabsUsable ? sttModelId : "whisper-large-v3-turbo",
-        configured: true,
+        // This said `configured: true` always, so a server with no key claimed
+        // it could hear. The names now match what a transcription would use.
+        provider: elevenLabsUsable ? "elevenlabs-scribe" : localStt ? "local-whisper" : groqReady ? "groq-whisper-relay" : "none",
+        model: elevenLabsUsable ? sttModelId : localStt ? readSecret(readEnv, ["STT_MODEL_ID"]) || "faster-whisper-base.en" : groqReady ? "whisper-large-v3-turbo" : null,
+        configured: elevenLabsUsable || Boolean(localStt) || groqReady,
       },
       ai: {
         // The response providers are the client's to probe: this route does

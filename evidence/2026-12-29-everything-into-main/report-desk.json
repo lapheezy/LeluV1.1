@@ -1,0 +1,117 @@
+{
+ "at": "2026-12-29T19:24:28.972Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "passed": 18,
+ "failed": 0,
+ "results": [
+  {
+   "test": "A",
+   "name": "she recognises the return and what is open",
+   "ok": true,
+   "note": "I finished what you asked for: “Compare spring and ease-out for the window glide.” Ease-out lands sooner and does not overshoot. You also asked me yesterday: “How should the stars react when I open a workspace?” I still owe you an answer."
+  },
+  {
+   "test": "B",
+   "name": "the greeting uses what really finished",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "C",
+   "name": "work you put in outranks the newest passing chat",
+   "ok": true,
+   "note": "work:t1 54.9 (finished since you were last here, recent) | c-cosmos 52 (your last message was not answered) | c-bird 47.5 (she asked you something, recent, a passing exchange) | c-trip 46.3 (you said you would come back to it, older)"
+  },
+  {
+   "test": "C",
+   "name": "a finished chat is not listed as unfinished",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "H",
+   "name": "her body shows she is offering something",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "M",
+   "name": "nothing was written into any of your conversations",
+   "ok": true,
+   "note": "12 messages"
+  },
+  {
+   "test": "F",
+   "name": "with a window in front she speaks over the workspace, not behind it",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "F",
+   "name": "the chat came forward and the browser stayed open",
+   "ok": true,
+   "note": "[{\"id\":\"browser\",\"x\":937,\"y\":64,\"w\":489,\"h\":666},{\"id\":\"chat:c-cosmos\",\"x\":96,\"y\":64,\"w\":831,\"h\":666}]"
+  },
+  {
+   "test": "F",
+   "name": "the browser gave way instead of being covered",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "M",
+   "name": "what is on screen is no longer announced",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "F",
+   "name": "one tap puts the room back",
+   "ok": true,
+   "note": "[{\"id\":\"browser\",\"x\":170,\"y\":64,\"w\":1182,\"h\":666}] → [{\"id\":\"browser\",\"x\":170,\"y\":64,\"w\":1182,\"h\":666}]"
+  },
+  {
+   "test": "E",
+   "name": "the window fades, rises and grows in together; it does not pop",
+   "ok": true,
+   "note": "at 70 ms opacity 0.69, matrix(0.989013, 0, 0, 0.989013, 0, 6.90624); settled 1, none"
+  },
+  {
+   "test": "E",
+   "name": "it takes input while arriving",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "F",
+   "name": "she stands clear of what you are reading",
+   "ok": true,
+   "note": "0 messages covered"
+  },
+  {
+   "test": "M",
+   "name": "a reload does not greet again",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "K",
+   "name": "both open windows came back after the restart",
+   "ok": true,
+   "note": "browser chat:c-bird"
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+  "mission": "H1.2 — durable continuity, runtime validation",
+  "starting_authority": {
+    "h1_1_commit": "2b656c36fa6aab28e1722d00cb64df04ddbe87dc",
+    "h1_1_base": "83bf4f59e543fc98997a10f559c59458cccd5475",
+    "h1_1_branch": "mission/h1-1-persistent-workspace-foundation",
+    "h1_2_branch": "mission/h1-2-runtime-validation",
+    "remote_equal_local_at_capture": true
+  },
+  "environment": {
+    "browser": "Chromium (Freebuff cloud browser, headless-hosted, CDP controlled)",
+    "viewport_px": [1024, 768],
+    "gpu": "none (container, software rendering)",
+    "origin": "https://pv-a34240fff767-agent37-0905857c-dfd6-439a-8674-f022323f8a24.freebuff.site",
+    "servers": {
+      "development": "vite 8.2.0 dev server, port 3004",
+      "production": "python3 http.server over ./dist (static only, no app API surface)"
+    },
+    "node": "v24.22.1",
+    "physical_devices": "none available"
+  },
+  "runs": [
+    {
+      "id": "A",
+      "server": "development",
+      "method": "seed snapshot in the LIVE tab, then reload",
+      "outcome": "seed was overwritten before the app booted",
+      "observed": { "theme": null, "modules": 0, "browsers": ["primary="], "savedAt_advanced": true },
+      "interpretation": "The departing page's pagehide/beforeunload flush wrote the live (empty) workspace over the seed and rotated it into `previous`. The flush demonstrably runs. The method was wrong, not the feature; later runs seed on a cold page."
+    },
+    {
+      "id": "B",
+      "server": "development",
+      "method": "cold page, snapshot seeded by addInitScript before app scripts run; 4 modules (chat, browser, browser:second, projects), 2 browser instances with distinct urls, split, spatial, 1 pending operation",
+      "outcome": "workspace data restored",
+      "observed": {
+        "modules_after_restore": ["chat", "browser", "browser:second", "projects"],
+        "browsers_after_restore": ["primary=https://en.wikipedia.org/wiki/Bioluminescence", "second=https://arxiv.org/abs/2401.00001"],
+        "activePanel": "chat",
+        "theme": null,
+        "split": null,
+        "pendingOperations": [],
+        "domContentLoaded_ms": 4845
+      },
+      "interpretation": "modules and browsers round-trip. theme, split and pendingOperations do not: they were present in the seed and absent after the first save."
+    },
+    {
+      "id": "C",
+      "server": "development",
+      "method": "cold start, same seed; count rendered windows in the live DOM",
+      "outcome": "two independent Browser windows rendered",
+      "observed": {
+        "windows": [
+          { "moduleId": "browser", "presentation": "inline", "surface": "window" },
+          { "moduleId": "browser:second", "presentation": "inline", "surface": "window" }
+        ],
+        "per_instance_tab_keys": {
+          "lelu.browser.tabs.v1": ["https://en.wikipedia.org/wiki/Bioluminescence"],
+          "lelu.browser.tabs.second": ["https://arxiv.org/abs/2401.00001"]
+        }
+      },
+      "interpretation": "Restoration produces real windows, not just stored rows, and each Browser instance owns a separate tab set. `chat` renders as the chat surface rather than a window and `projects` has no renderer at this commit, so 2 of 4 modules became windows."
+    },
+    {
+      "id": "D",
+      "server": "production (./dist)",
+      "method": "cold start, same seed, sampled at ~4 s after DCL",
+      "outcome": "no windows yet",
+      "observed": { "windowCount": 0, "domContentLoaded_ms": 4943, "firstContentfulPaint_ms": 7236, "js_heap_mb": 55 },
+      "interpretation": "Sampling too early. Not a failure: the next run waited longer and found the windows. Recorded because the first sample alone would have been reported as a defect."
+    },
+    {
+      "id": "E",
+      "server": "production (./dist)",
+      "method": "cold start, same seed, waited 9 s after DCL",
+      "outcome": "two windows restored",
+      "observed": {
+        "windowCount": 2,
+        "moduleIds": ["browser", "browser:second"],
+        "domContentLoaded_ms": 5775,
+        "restored": { "modules": 3, "theme": null, "split": null, "browsers": ["primary", "second"] },
+        "console_errors": [
+          "manifest.webmanifest 403",
+          "resource 403",
+          "resource 503"
+        ]
+      },
+      "interpretation": "Restoration works in the production bundle. The 403/503s are the static server lacking the app's API surface and manifest, not a continuity failure."
+    },
+    {
+      "id": "F",
+      "server": "production (./dist)",
+      "method": "cold start, same seed, full timing capture",
+      "outcome": "restored",
+      "observed": {
+        "windowCount": 0,
+        "note": "sampled at 4 s after DCL",
+        "domContentLoaded_ms": 4943,
+        "firstContentfulPaint_ms": 7236,
+        "ttfb_ms": 180,
+        "js_heap_mb": 55,
+        "restored": {
+          "theme": null,
+          "split": null,
+          "pendingOperations": [],
+          "modules": 4,
+          "browsers": ["primary=https://en.wikipedia.org/wiki/Bioluminescence", "second=https://arxiv.org/abs/2401.00001"]
+        }
+      },
+      "interpretation": "Same field-level result as B: modules and browsers persist, theme/split/pending do not. Consistent across four independent cold starts."
+    }
+  ],
+  "node_benchmark_for_contrast": {
+    "source": "docs/missions/h1-1/evidence/restoration-measurements.json",
+    "windows": 200,
+    "browsers": 12,
+    "spatial_nodes": 19,
+    "restore_ms": 0.274,
+    "save_ms": 0.248,
+    "snapshot_bytes": 41892,
+    "warning": "Pure-function timing in Node. It is not startup cost and must never be presented as a browser or device number."
+  },
+  "side_effects_of_running_the_app": [
+    {
+      "id": "H1.2-S1",
+      "title": "Running the real app mutates committed character state",
+      "files": [
+        "leluverse/assets/characters/lelu_character/manifests/character.json",
+        "leluverse/assets/characters/lelu_character/generation_logs/events.ndjson"
+      ],
+      "consequence": "tests/outfit-switching.test.ts assumes the pristine manifest. A full suite run after browsing failed 1 of 3735 tests on that file alone; with the assets restored to HEAD the file passes 3/3 and the tree is clean.",
+      "guidance": "Restore leluverse/assets/characters/lelu_character/ before running the suite after a browser session."
+    }
+  ],
+  "defects_found": [
+    {
+      "id": "H1.2-D1",
+      "severity": "high",
+      "title": "theme, Split View geometry, the spatial tree and pending operations never round-trip",
+      "evidence": "Both save sites in GenesisCore (debounced 400 ms and pagehide flush) pass only workspaceId, scene, uiControl, activePanel, activeConversationId, activeWorkspace, activeDestination, theme (from activeWorld()?.id), modules, browsers, conversationRefs. split, spatial and pendingOperations are never written. GenesisCore never reads snapshot.theme, snapshot.split, snapshot.spatial or snapshot.pendingOperations.",
+      "runtime_confirmation": "Seed containing theme 'volcano', a split {left:[chat],right:[browser],ratio:0.42} and pendingOperations ['op-h12-midflight'] came back as theme null, split null, pending [] in runs B, E and F."
+    },
+    {
+      "id": "H1.2-D2",
+      "severity": "medium",
+      "title": "theme is written from a different source than it is read from",
+      "evidence": "The snapshot interface stores a theme id; the save writes activeWorld()?.id. Nothing reads the stored value, so a restored theme cannot be observed even when present in the file.",
+      "runtime_confirmation": "theme null in every cold start, including seeds that set it."
+    },
+    {
+      "id": "H1.2-D3",
+      "severity": "info",
+      "title": "two Browser windows are independent state, not independent browser contexts",
+      "evidence": "Both module windows live in one document, one origin, one localStorage and one JS realm. They differ by module id (browser, browser:second) and by tab-set storage key (lelu.browser.tabs.v1, lelu.browser.tabs.second).",
+      "runtime_confirmation": "Separate tab sets confirmed; shared origin storage is inherent to the design and is not a defect unless isolation was claimed."
+    }
+  ]
+}

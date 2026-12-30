@@ -28,9 +28,10 @@
  * ==========================================================
  */
 
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import type { Socket } from "node:net";
 import path from "node:path";
 
 import { inspectGlb, type GlbReport } from "../../src/core/forge/GlbInspector.ts";
@@ -119,10 +120,24 @@ function sha256(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+/**
+ * Generators and renderers still at work. A run is background work: it must
+ * not keep a server alive after it closed (a vest renders for two minutes), and
+ * it must not go on alone after the process is gone.
+ */
+const running = new Set<ChildProcess>();
+process.once("exit", () => {
+  for (const child of running) child.kill("SIGKILL");
+});
+
 /** Run a command and keep its tail. Never prints environment values. */
 function spawnCapture(command: string, args: string[], timeoutMs: number): Promise<{ code: number | null; log: string }> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+    running.add(child);
+    child.unref();
+    (child.stdout as Socket).unref();
+    (child.stderr as Socket).unref();
     let log = "";
     const keep = (chunk: Buffer) => {
       log = (log + chunk.toString()).slice(-8000);
@@ -130,11 +145,14 @@ function spawnCapture(command: string, args: string[], timeoutMs: number): Promi
     child.stdout?.on("data", keep);
     child.stderr?.on("data", keep);
     const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+    timer.unref();
     child.on("error", (error) => {
+      running.delete(child);
       clearTimeout(timer);
       reject(error);
     });
     child.on("close", (code) => {
+      running.delete(child);
       clearTimeout(timer);
       resolve({ code, log });
     });
@@ -157,6 +175,24 @@ export interface PipelineOptions {
 
 const DEFAULT_GENERATOR = "docs/missions/3d-benchmark-part1/gel";
 
+/** The Python the engineering bootstrap installs: pinned numpy, pillow and trimesh. */
+const ENGINEERING_PYTHON = path.join(".lelu-engineering", "shared", "venv", "bin", "python");
+
+/**
+ * The Python that runs the generators: LELU_PYTHON when set, then the project's
+ * own `.venv`, then the engineering runtime. Only `.venv` used to be looked at,
+ * and nothing in the repo creates it, so the lane was reported missing on a
+ * machine that had a complete runtime. A bare system `python3` is not tried:
+ * it lacks numpy, and "available" must mean the generator can really run.
+ */
+export function pipelinePython(readEnv: EnvReader, projectRoot: string): string {
+  const named = (readEnv("LELU_PYTHON") ?? "").trim();
+  if (named) return named;
+  const own = path.join(projectRoot, ".venv", "bin", "python");
+  if (existsSync(own)) return own;
+  return path.join(projectRoot, ENGINEERING_PYTHON);
+}
+
 /**
  * What can generate geometry on this machine, and why.
  * Probing only: the three.ws lane is "available" when the key exists. Whether
@@ -164,7 +200,7 @@ const DEFAULT_GENERATOR = "docs/missions/3d-benchmark-part1/gel";
  */
 export function capabilities(readEnv: EnvReader, projectRoot: string, generatorDir = DEFAULT_GENERATOR): BackendCapability[] {
   const key = (readEnv("THREE_API_KEY") ?? "").trim();
-  const python = readEnv("LELU_PYTHON") || path.join(projectRoot, ".venv", "bin", "python");
+  const python = pipelinePython(readEnv, projectRoot);
   const builder = path.join(projectRoot, generatorDir, "pipeline_build.py");
   const pythonReady = existsSync(python);
   const builderReady = existsSync(builder);
@@ -184,7 +220,7 @@ export function capabilities(readEnv: EnvReader, projectRoot: string, generatorD
         pythonReady && builderReady
           ? `Local measured generators (${generatorDir}/pipeline_build.py). ${blender ? `Export in Blender (${blender.kind}).` : "Blender is not installed, so export runs in-process; the job says so."}`
           : !pythonReady
-            ? `No Python at ${python}` + " (set LELU_PYTHON)."
+            ? `No Python at ${python} (run python3 engineering/runtime/bootstrap.py, or set LELU_PYTHON).`
             : `No generator at ${builder}.`,
     },
   ];
@@ -254,7 +290,13 @@ export class ProductPipeline {
   }
 
   capabilities(): BackendCapability[] {
-    return this.options.deps?.capabilities ?? capabilities(this.options.readEnv, this.projectRoot, this.generatorDir);
+    if (this.options.deps?.capabilities) return this.options.deps.capabilities;
+    const found = capabilities(this.options.readEnv, this.projectRoot, this.generatorDir);
+    // A generator wired into this pipeline IS the procedural lane, whatever is
+    // installed on the machine. The remote-failure path already counted it;
+    // the first choice did not, so the same pipeline refused to start without a key.
+    if (!this.options.deps?.generate) return found;
+    return found.map((c) => (c.id === "procedural" ? { ...c, available: true, detail: "A local generator is wired in." } : c));
   }
 
   private jobFile(name: string, id: string): string {
@@ -505,7 +547,7 @@ export class ProductPipeline {
       const generated = await this.options.deps.generate(job);
       return { value: generated.glb, detail: generated.detail };
     }
-    const python = this.options.readEnv("LELU_PYTHON") || path.join(this.projectRoot, ".venv", "bin", "python");
+    const python = pipelinePython(this.options.readEnv, this.projectRoot);
     const script = path.join(this.projectRoot, this.generatorDir, "pipeline_build.py");
     if (!existsSync(python) || !existsSync(script)) {
       throw new Error(`The procedural lane is not installed here: python ${existsSync(python) ? "ok" : "missing"}, generator ${existsSync(script) ? "ok" : "missing"}.`);
@@ -521,7 +563,7 @@ export class ProductPipeline {
 
   private async render(job: PipelineJob, model: string, target: string, size: "preview" | "final"): Promise<string> {
     if (this.options.deps?.render) return this.options.deps.render(job, size, target);
-    const python = this.options.readEnv("LELU_PYTHON") || path.join(this.projectRoot, ".venv", "bin", "python");
+    const python = pipelinePython(this.options.readEnv, this.projectRoot);
     const script = path.join(this.projectRoot, this.generatorDir, "pipeline_render.py");
     if (!existsSync(python) || !existsSync(script)) {
       job.logs.push(`no renderer for the ${size} pass; the file is still exported`);

@@ -14,7 +14,20 @@ import { finalRoundGuard, flattenToolHistory } from "./finalRound";
 import { resolveFirst } from "../resolveEnv";
 import { classifyChainFailure } from "../voice/turnFailure";
 import { classifyProviderFailure, isAuthRejection } from "../AIProviderRegistry";
-import { contradictedCaptureClaims, contradictionNote, groundingNote, ungroundedClaims } from "../tools/ClaimGrounding";
+import { contradictedCaptureClaims, contradictionNote, claimEvidenceCounts, freshnessCorrection, groundingNote, ungroundedClaims, type EarlierToolRun } from "../tools/ClaimGrounding";
+import { memoryProvenanceNote, readMemory } from "../memory/MemoryProvenance";
+import StandingInstructions from "../governance/StandingInstructions";
+import {
+  formatTurnMetrics,
+  newTurnMeasurement,
+  noteFallback,
+  noteFirstText,
+  noteProviderAttempt,
+  noteProviderFailure,
+  summarizeTurn,
+} from "./TurnMetrics";
+import { EmptyCompletionError } from "../../providers/openaiTools";
+import { DEFAULT_OUTPUT_TOKENS } from "../../providers/AIProvider";
 import type AIProvider from "../../providers/AIProvider";
 import type { AIMessage, AIRequest, AIResponse, ToolLifecycleEvent } from "../../providers/AIProvider";
 import { DEFAULT_VISION_MODEL } from "../../providers/OpenRouterProvider";
@@ -30,6 +43,7 @@ import { contextMessages } from "../../providers/contextMessages";
 import { LELU_SYSTEM_PROMPT } from "../../providers/LeluSystemPrompt";
 import { labelOtherChats } from "../multichat/ContextProvenance";
 import { BudgetExhaustedError, budgetNotice, gatedGenerate } from "../observability/UsageBudgetGate";
+import { missingKeyNotice } from "../model/BrokerTransport";
 import { stripChatbotisms } from "../identity/voice/ChatbotismFilter";
 import { checkReply } from "../identity/voice/VoiceDriftGuard";
 import LanguageProfile from "../identity/voice/LinguisticProfile";
@@ -38,7 +52,7 @@ import VoicePerformance from "../identity/voice/VoicePerformance";
 
 import { inspectRequest } from "../observability/RequestIntegrity";
 import { assessTurn, checkCall, inLoopNote, qualityNotice, type QualityCall } from "./qualityCheckpoint";
-import { partialWorkReply, summarizeToolResult, type ToolRunRecord } from "./partialWork";
+import { partialWorkReply, publicToolRun, summarizeToolResult, toolEvidence, type ToolRunRecord } from "./partialWork";
 /**
  * TERMINATION, not a round quota.
  *
@@ -134,6 +148,17 @@ function configuredMs(name: string): number | undefined {
 /** Too little left to be worth starting another provider. */
 const MIN_RUNG_SLICE_MS = 1_500;
 
+/**
+ * A round whose OUTPUT budget ran out is re-asked once, in this much room.
+ * A reasoning model can spend a whole 2048-token reply budget thinking and
+ * return nothing. One retry per turn, never a ladder.
+ */
+const MIN_REPLY_TOKENS = 1_024;
+const MAX_REPLY_TOKENS = 4_096;
+
+/** How much of the fallback chain a recovered narration may use. */
+const MAX_NARRATION_PROVIDERS = 2;
+
 const utf8Bytes = (value: string): number => new TextEncoder().encode(value).length;
 
 /**
@@ -215,7 +240,10 @@ export default class ProviderResolver {
     tools: Array<{ name: string; description?: string; parameters?: unknown }>,
     tier: SchemaTier,
     contextText?: string,
+    /** The reply budget of this attempt, when it differs from the turn's. */
+    maxTokensOverride?: number,
   ) {
+    const replyBudget = maxTokensOverride ?? context.request.maxTokens;
     const fitted = fitRequestBudget({
       messages,
       prompt: context.request.prompt,
@@ -226,7 +254,7 @@ export default class ProviderResolver {
       model: context.request.model,
       ...(contextText ? { context: contextText } : {}),
       providerOverheadBytes: providerOverheadBytes(contextText),
-      ...(context.request.maxTokens ? { maxTokens: context.request.maxTokens } : {}),
+      ...(replyBudget ? { maxTokens: replyBudget } : {}),
       ...(this.requestCeilingBytes ? { limitBytes: this.requestCeilingBytes } : {}),
       ...(context.request.toolSchemasRequired === true ? { toolSchemasRequired: true } : {}),
       protectedTail: 12,
@@ -292,6 +320,16 @@ export default class ProviderResolver {
     const toolsReallyRun: Array<ToolRunRecord> = [];
     /** Why each provider in the chain failed — so the final notice can say timeout vs network vs unavailable. */
     const chainErrors: string[] = [];
+    /** Counts and timings of this turn, noted by the code that saw each event. */
+    const measurement = newTurnMeasurement(context.started || Date.now());
+    const userOnDelta = context.request.onDelta;
+    if (userOnDelta) {
+      context.request.onDelta = (text: string) => {
+        noteFirstText(measurement);
+        userOnDelta(text);
+      };
+    }
+    let brokenOff = { text: "", provider: "" };
 
     // The last point before any provider sees the context: whatever her
     // cognition put in it that quotes ANOTHER chat is labelled with that
@@ -476,6 +514,7 @@ export default class ProviderResolver {
         /** Tools that ran on THIS attempt — a fallback would repeat them. */
         const toolsBeforeRung = toolsReallyRun.length;
         const attemptStartedAt = Date.now();
+        noteProviderAttempt(measurement);
         try {
           context.logger.info(
             "ProviderResolver",
@@ -554,11 +593,13 @@ export default class ProviderResolver {
             },
           );
 
+          const summary = summarizeTurn(measurement, toolsReallyRun.length);
+          context.logger.info("ProviderResolver", formatTurnMetrics(summary), { turnMetrics: summary });
           return {
             handled: true,
             response: {
               ...response,
-              metadata: { ...(response.metadata ?? {}), providerLane: lane(response) },
+              metadata: { ...(response.metadata ?? {}), turnMetrics: summary, providerLane: lane(response) },
             },
           };
         } catch (error) {
@@ -646,6 +687,27 @@ export default class ProviderResolver {
               `${provider.name} failed after running tools; not repeating them on another provider.`,
               { provider: provider.name, ran: names, fallbackReason: message.slice(0, 200) },
             );
+            noteProviderFailure(measurement);
+            // The results survive the provider: one bounded, TOOL-FREE attempt
+            // on the next provider writes the answer from what really ran.
+            // A supervised engineering turn resumes from its own checkpoint
+            // instead, so it gets the exact stop it knows how to continue.
+            const narrated = context.request.toolSchemasRequired === true
+              ? null
+              : await this.narrateFromResults(
+                  context,
+                  ranThisRung,
+                  provider.name,
+                  message,
+                  ordered.slice(ordered.indexOf(provider) + 1),
+                  budgets.chainBudgetMs - (Date.now() - chainStarted),
+                );
+            if (narrated) {
+              return {
+                handled: true,
+                response: { ...narrated, metadata: { ...narrated.metadata, providerLane: lane(narrated) } },
+              };
+            }
             return {
               handled: true,
               response: {
@@ -656,7 +718,7 @@ export default class ProviderResolver {
                 metadata: {
                   success: false,
                   partial: true,
-                  toolsExecuted: ranThisRung,
+                  toolsExecuted: ranThisRung.map(publicToolRun),
                   // The same contract the fallback path keeps: work that
                   // happened before the answer is marked as such, so nothing
                   // reads it as the answering provider's own doing.
@@ -667,6 +729,14 @@ export default class ProviderResolver {
               },
             };
           }
+          // Words already streamed were read by the person. Keep the longest,
+          // so a chain that fails completely does not take them away.
+          const streamed = (error as { partialText?: unknown } | null)?.partialText;
+          if (typeof streamed === "string" && streamed.trim().length > brokenOff.text.length) {
+            brokenOff = { text: streamed.trim(), provider: provider.name };
+          }
+          noteProviderFailure(measurement);
+          noteFallback(measurement);
           context.aiProviders.markFailure(provider.name, message);
           chainErrors.push(message);
           AgentEventBus.getInstance().emit({
@@ -755,8 +825,19 @@ export default class ProviderResolver {
       providerDiagnostics: diagnostic,
     });
 
+    const offline = this.offline(context, false, chainErrors, diagnostic);
     const offlineResponse = this.withRealTools(
-      this.offline(context, false, chainErrors, diagnostic),
+      brokenOff.text
+        ? {
+            ...offline,
+            text:
+              `${brokenOff.text}\n\n⚠️ The connection to ${brokenOff.provider} broke while this answer was arriving, so it stops here. ` +
+              "The other providers could not continue it. Nothing that already ran was repeated.",
+            provider: brokenOff.provider,
+            model: "stream-cut",
+            metadata: { ...offline.metadata, offline: false, partial: true, streamInterrupted: true },
+          }
+        : offline,
       toolsReallyRun,
     );
     return {
@@ -924,10 +1005,141 @@ export default class ProviderResolver {
   }
 
   /** The request as this attempt sends it: the user's signal, plus the rung's. */
-  private withRungSignal(request: AIRequest, rung?: AbortSignal): AIRequest {
+  /**
+   * Write the answer from results that already exist.
+   *
+   * A provider can stop between "the tools ran" and "say what they mean".
+   * The evidence is still real, so the reply should be an answer about it —
+   * not a list of steps, and never the offline notice. This asks the NEXT
+   * provider for prose only:
+   *
+   *   • no tool schemas are offered, so no step can be executed twice, and
+   *     no second side effect is possible;
+   *   • the tool results travel as text, in the same request, so the answer
+   *     is grounded in what was measured rather than in what the model
+   *     believes;
+   *   • the model is told to name what the results do NOT cover, so a partial
+   *     answer is labelled partial instead of being padded;
+   *   • the attempt is bounded by the rung budget and capped at two providers.
+   *
+   * Null means no provider could write it — the caller then reports the step
+   * list it already has.
+   */
+  private async narrateFromResults(
+    context: RouterContext,
+    ran: ToolRunRecord[],
+    failedProvider: string,
+    reason: string,
+    candidates: AIProvider[],
+    remainingMs: number,
+  ): Promise<AIResponse | null> {
+    if (candidates.length === 0 || remainingMs < MIN_RUNG_SLICE_MS * 2) return null;
+
+    const evidence = ran
+      .slice(0, 8)
+      .map((record, index) => {
+        const body = record.content ?? record.summary ?? "(the tool returned no text)";
+        return `${index + 1}. ${record.tool} — ${record.ok ? "succeeded" : "failed"}\n${body}`;
+      })
+      .join("\n\n");
+
+    const instruction = [
+      `[system] ${failedProvider} stopped before writing the answer (${reason.slice(0, 160)}).`,
+      "The steps below have ALREADY RUN and their results are real. Nothing will be repeated.",
+      "You have no tools on this turn — do not ask for one. Answer the person's question using ONLY",
+      "these results, and say plainly which part of the question they do not cover. Do not invent a",
+      "result, a number or a source that is not below.",
+      "",
+      `The question was: ${context.request.prompt}`,
+      "",
+      "Results already obtained:",
+      evidence,
+    ].join("\n");
+
+    const narratedContext: RouterContext = {
+      ...context,
+      request: {
+        ...context.request,
+        // No history and no tool results as messages: a bare question keeps the
+        // narration request small, and an orphaned `tool` message would be
+        // rejected outright by the OpenAI-shaped providers.
+        messages: [{ role: "user", content: instruction }],
+        maxTokens: Math.max(context.request.maxTokens ?? 0, MIN_REPLY_TOKENS),
+      },
+    };
+
+    let budgetLeft = remainingMs;
+    for (const provider of candidates.slice(0, MAX_NARRATION_PROVIDERS)) {
+      if (budgetLeft < MIN_RUNG_SLICE_MS * 2) break;
+      if (!provider.canHandle(context.request.prompt)) continue;
+      const started = Date.now();
+      const slice = Math.min(this.rungBudgetMs, budgetLeft);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), slice);
+      try {
+        const response = await this.executeProvider(
+          provider,
+          narratedContext,
+          // Deliberately not recorded again: these are the same steps, and the
+          // caller attaches them once.
+          undefined,
+          controller.signal,
+          "none",
+        );
+        context.logger.info(
+          "ProviderResolver",
+          `${provider.name} wrote the answer from ${ran.length} completed step(s) after ${failedProvider} stopped`,
+          {
+            provider: provider.name,
+            failedProvider,
+            steps: ran.map((record) => record.tool),
+            latencyMs: Date.now() - started,
+          },
+        );
+        return {
+          ...response,
+          text:
+            `${response.text}\n\nProvenance: this answer was written from the ${ran.length} step(s) that ran ` +
+            `before ${failedProvider} stopped (${reason.slice(0, 120)}). No step was run again.`,
+          metadata: {
+            ...response.metadata,
+            success: true,
+            narratedAfterFailure: {
+              failedProvider,
+              narratedBy: response.provider,
+              steps: ran.map((record) => record.tool),
+            },
+            toolsExecuted: ran.map(publicToolRun),
+            toolsRanBeforeFallback: true,
+            toolLoopStopped: "narration-recovered",
+          },
+        };
+      } catch (error) {
+        // A Stop outranks the recovery: the person ended the turn.
+        if (stopped(context, error)) throwIfStopped(context, error);
+        const message = error instanceof Error ? error.message : String(error);
+        context.aiProviders.markFailure(provider.name, message);
+        context.logger.info(
+          "ProviderResolver",
+          `${provider.name} could not write the answer from completed step(s); the step list will be reported instead.`,
+          { provider: provider.name, fallbackReason: message.slice(0, 200) },
+        );
+      } finally {
+        clearTimeout(timer);
+      }
+      budgetLeft -= Date.now() - started;
+    }
+    return null;
+  }
+
+  private withRungSignal(request: AIRequest, rung?: AbortSignal, onProgress?: () => void): AIRequest {
     if (!rung) return request;
+    const onDelta = request.onDelta;
     return {
       ...request,
+      // Text arriving is the strongest sign of life there is, so it re-arms the
+      // stall deadline. A long answer used to be cut off mid-sentence by it.
+      ...(onProgress && onDelta ? { onDelta: (text: string) => { onProgress(); onDelta(text); } } : {}),
       signal: request.signal ? AbortSignal.any([request.signal, rung]) : rung,
     };
   }
@@ -994,15 +1206,72 @@ export default class ProviderResolver {
       fitted.budget as unknown as Record<string, unknown>,
     );
 
+    /**
+     * Send one round, with the only retry that cannot repeat work.
+     *
+     * A round cut off by its output budget is asked again ONCE per turn, with
+     * more room and no tool schemas to pay for. Nothing ran in that round, so
+     * nothing is replayed. A caller's own explicit reply limit is respected,
+     * and a supervised turn keeps its tools, so neither is re-asked. If the
+     * second try is no better, the real partial answer is kept.
+     */
+    let mayRaise = context.request.maxTokens === undefined && context.request.toolSchemasRequired !== true;
+    const sendRound = async (
+      request: Omit<AIRequest, "tools"> & { tools?: Array<{ name: string; description?: string; parameters?: unknown }> },
+      withoutTools: AIMessage[],
+      contextText: string | undefined = requestContext,
+      continuation = false,
+    ): Promise<AIResponse> => {
+      const dispatch = (round: typeof request) => {
+        const next = round as AIRequest;
+        return continuation
+          ? gatedGenerate(provider, next, context.request.operation, { continuation: true })
+          : gatedGenerate(provider, next, context.request.operation);
+      };
+      const again = (silent: boolean): Promise<AIResponse> => {
+        mayRaise = false;
+        const maxTokens = Math.min(MAX_REPLY_TOKENS, Math.max(DEFAULT_OUTPUT_TOKENS, MIN_REPLY_TOKENS) * 2);
+        const fittedAgain = this.fitFor(provider, context, withoutTools, [], "NONE", contextText, maxTokens);
+        context.logger.info("ProviderResolver", `${provider.name}'s output budget ran out; asking once more with more room and no tools`, {
+          provider: provider.name,
+          toTokens: maxTokens,
+        });
+        onProgress?.();
+        return dispatch({
+          ...request,
+          messages: fittedAgain.messages,
+          tools: undefined,
+          maxTokens,
+          // The half answer is already on screen; streaming the whole one after
+          // it would show the opening twice. The final text replaces it.
+          ...(silent && request.onDelta ? { onDelta: () => onProgress?.() } : {}),
+        });
+      };
+      try {
+        const first = await dispatch(request);
+        const cutOff = first.metadata?.truncated === true && (first.toolCalls?.length ?? 0) === 0;
+        if (!cutOff || !mayRaise) return first;
+        try {
+          return await again(true);
+        } catch (error) {
+          if (stopped(context, error)) throw error;
+          return first;
+        }
+      } catch (error) {
+        if (!mayRaise || !(error instanceof EmptyCompletionError) || !error.truncated) throw error;
+        return again(false);
+      }
+    };
+
     // No native tool support, or nothing currently executable to offer:
     // the original single call, untouched. This is the fallback path —
     // ToolCallInterceptor still salvages tool markup from these.
     if (tools.length === 0) {
-      return gatedGenerate(provider, {
-        ...this.withRungSignal(context.request, rungSignal),
+      return sendRound({
+        ...this.withRungSignal(context.request, rungSignal, onProgress),
         messages: fitted.messages,
         ...(resumeTurn ? { context: requestContext ?? "" } : {}),
-      }, context.request.operation);
+      }, fitted.messages);
     }
 
     const messages: AIMessage[] = [...fitted.messages];
@@ -1023,12 +1292,12 @@ export default class ProviderResolver {
     // to catch.
     const requested: string[] = [];
 
-    let response = await gatedGenerate(provider, {
-      ...this.withRungSignal(context.request, rungSignal),
+    let response = await sendRound({
+      ...this.withRungSignal(context.request, rungSignal, onProgress),
       messages,
       tools,
       ...(resumeTurn ? { context: requestContext ?? "" } : {}),
-    }, context.request.operation);
+    }, messages);
     // A round that came back is proof the rung is alive.
     onProgress?.();
     let promptMaterialized = false;
@@ -1216,7 +1485,7 @@ export default class ProviderResolver {
         // round the chain falls through, and without this the cycle
         // would report "no action taken" about a workflow it really
         // created.
-        toolsReallyRun?.push({ tool: call.name, ok: result.ok, summary: summarizeToolResult(result.content) });
+        toolsReallyRun?.push({ tool: call.name, ok: result.ok, summary: summarizeToolResult(result.content), content: toolEvidence(result.content) });
         notify({
           type: "tool_finished",
           taskId,
@@ -1303,8 +1572,8 @@ export default class ProviderResolver {
       const finalFit = noTools
         ? this.fitFor(provider, context, guarded, [], "NONE", finalContext)
         : refitted;
-      response = await gatedGenerate(provider, {
-        ...this.withRungSignal(context.request, rungSignal),
+      response = await sendRound({
+        ...this.withRungSignal(context.request, rungSignal, onProgress),
         // A continuation round re-reads tool results; LÉLU's full self-state
         // was given on round 0 and is not re-sent (see continuationContext).
         context: finalContext,
@@ -1315,7 +1584,7 @@ export default class ProviderResolver {
           ? { promptAlreadyInHistory: true }
           : {}),
         ...(finalFit.tools.length ? { tools: finalFit.tools } : {}),
-      }, context.request.operation, { continuation: true });
+      }, noTools ? guarded : [...flattenToolHistory(refitted.messages), finalRoundGuard()], finalContext, true);
       onProgress?.();
 
       if (stopReason) break;
@@ -1335,10 +1604,15 @@ export default class ProviderResolver {
     // A result she reports must have a tool behind it (ClaimGrounding):
     // claims about tools that did not run successfully this turn are
     // marked "not verified" in the reply itself.
-    const ungrounded = ungroundedClaims(response.text ?? "", executed);
+    // An earlier turn's result is history, not a fresh check and not an invention.
+    const earlierRuns: EarlierToolRun[] = (context.request.messages ?? [])
+      .filter((message) => message.role === "tool" && Boolean(message.toolName))
+      .map((message) => ({ tool: String(message.toolName) }));
+    const ungrounded = ungroundedClaims(response.text ?? "", executed, earlierRuns);
     if (ungrounded.length > 0) {
       context.logger.info("ProviderResolver", "Reply claims tool results with no tool behind them", {
         claims: ungrounded.map((claim) => claim.label),
+        evidence: claimEvidenceCounts(ungrounded),
       });
     }
     // ...and the numbers she reports must be the ones measured.
@@ -1348,6 +1622,25 @@ export default class ProviderResolver {
         claims: contradicted.map((claim) => `${claim.target}: ${claim.claimed}`),
       });
     }
+    // A claim that comes from MEMORY has evidence too — but it is memory, not
+    // a measurement (Mission 44.8, WP02). When the reply itself attributes
+    // something to memory, the records recalled for this turn are read for
+    // provenance: when each was recorded, where it came from, and whether it
+    // is contradicted. That note is what stops "I remember…" from sounding
+    // like "I have just checked…".
+    const memoryClaims = ungrounded.filter((claim) => claim.family === "memory");
+    const memoryReading =
+      memoryClaims.length > 0 && (context.recalledMemories?.length ?? 0) > 0
+        ? readMemory(context.recalledMemories!)
+        : null;
+    const memoryNote = memoryReading ? memoryProvenanceNote(memoryReading, { limit: 2 }) : "";
+    // A repeated correction must not be answered with another acknowledgement.
+    // Measured in the browser: the context block said an investigation was
+    // open, and the reply still opened "Acknowledged. The instruction stands".
+    // So the investigation leads the reply, and the model's text follows it.
+    const recurrence = context.request.prompt
+      ? StandingInstructions.getInstance().recurrenceFor(context.request.prompt)
+      : "";
     // Quality checkpoint: what is still below the bar is said, not hidden.
     const deficiencies = assessTurn(context.request.prompt ?? "", qualityCalls);
     // Anti-generic transformation, BEFORE the grounding notes are appended:
@@ -1356,12 +1649,15 @@ export default class ProviderResolver {
     const revoiced = stripChatbotisms(response.text ?? "");
     return {
       ...response,
-      text: `${revoiced.text}${groundingNote(ungrounded)}${contradictionNote(contradicted)}${qualityNotice(deficiencies)}`,
+      text: `${freshnessCorrection(ungrounded, { earlierRuns })}${recurrence ? `${recurrence}\n\n` : ""}${revoiced.text}${groundingNote(ungrounded)}${memoryNote ? `\n\n${memoryNote}` : ""}${contradictionNote(contradicted)}${qualityNotice(deficiencies)}`,
       metadata: {
         ...response.metadata,
         ...(revoiced.removed.length ? { chatbotismsRemoved: revoiced.removed } : {}),
         ...(deficiencies.length ? { qualityDeficiencies: deficiencies } : {}),
         ...(ungrounded.length ? { ungroundedClaims: ungrounded.map((claim) => claim.label) } : {}),
+        ...(ungrounded.length ? { claimEvidence: claimEvidenceCounts(ungrounded) } : {}),
+        ...(memoryReading ? { memoryProvenance: memoryReading.counts } : {}),
+        ...(recurrence ? { recurringInstruction: true } : {}),
         ...(contradicted.length ? { contradictedClaims: contradicted.map((claim) => `${claim.target}: ${claim.claimed}`) } : {}),
         nativeTools: true,
         ...(executed.length
@@ -1463,7 +1759,7 @@ export default class ProviderResolver {
       ...response,
       metadata: {
         ...response.metadata,
-        toolsExecuted: toolsReallyRun,
+        toolsExecuted: toolsReallyRun.map(publicToolRun),
         toolsRanBeforeFallback: true,
       },
     };
@@ -1538,7 +1834,7 @@ export default class ProviderResolver {
 
     let text: string;
     if (chainErrors.length === 0) {
-      text = `No model provider is ready right now${withNamed} — none is configured, or the providers are resting after errors such as a daily quota, a rate limit, or a refused key. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
+      text = missingKeyNotice() ?? `No model provider is ready right now${withNamed} — none is configured, or the providers are resting after errors such as a daily quota, a rate limit, or a refused key. The app is still online, and my memory, tools and history still work. Ask me again in a moment.`;
     } else if (failureKind === "provider-timeout") {
       text = `The model providers did not answer in time${withNamed} — they are slow or out of quota right now. The app is still online, and my memory, tools and history still work. Nothing was lost; ask me again in a moment.`;
     } else if (failureKind === "network-failure") {
@@ -1641,6 +1937,8 @@ export function providerFailureRetryable(
   kind?: string,
   retryAfterAt?: number,
 ): boolean {
+  // An output budget already raised once is not a rate limit: waiting will not make it bigger.
+  if (/finish_reason=length|hit the token limit before producing/i.test(reason ?? "")) return false;
   if (!reason && !kind) return false;
   if (isAuthRejection(reason ?? "")) return false;
   const resolved = kind ?? classifyProviderFailure(reason ?? "");

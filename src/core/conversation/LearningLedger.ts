@@ -53,7 +53,10 @@ export type DevelopmentEventType =
   | "anticipatory-action"
   | "anticipatory-action-failed"
   | "interruption"
-  | "interruption-engaged";
+  | "interruption-engaged"
+  /** She tested something she studied on her own, and it held / did not. Not a collaboration outcome. */
+  | "study-check-held"
+  | "study-check-missed";
 
 export interface DevelopmentEvent {
   id: string;
@@ -114,6 +117,7 @@ export interface CapabilityGap {
 
 const KEY = "lelu.wp18.development.v1";
 const MAX_EVENTS = 400;
+const MAX_STUDY_EVENTS = 60;
 const MAX_SNAPSHOTS = 30;
 
 const EVENT_TYPES: DevelopmentEventType[] = [
@@ -136,6 +140,8 @@ const EVENT_TYPES: DevelopmentEventType[] = [
   "anticipatory-action-failed",
   "interruption",
   "interruption-engaged",
+  "study-check-held",
+  "study-check-missed",
 ];
 
 interface Snapshot {
@@ -215,7 +221,8 @@ export function summarizeDevelopment(
   return {
     windowStart,
     windowEnd,
-    events: events.length,
+    // Her own practice says nothing about how a conversation went.
+    events: events.length - counts["study-check-held"] - counts["study-check-missed"],
     counts,
     metrics,
     collaborationScore: samples >= 2 && totalWeight > 0 ? weighted / totalWeight : null,
@@ -296,6 +303,12 @@ export default class LearningLedger {
   }
 
   private persist(): void {
+    // Practice repeats for as long as she runs; it must never push out what happened with people.
+    const practice = this.state.events.filter((event) => event.type.startsWith("study-check"));
+    if (practice.length > MAX_STUDY_EVENTS) {
+      const dropped = new Set(practice.slice(0, -MAX_STUDY_EVENTS));
+      this.state.events = this.state.events.filter((event) => !dropped.has(event));
+    }
     this.state.events = this.state.events.slice(-MAX_EVENTS);
     this.state.snapshots = this.state.snapshots.slice(-MAX_SNAPSHOTS);
     try {

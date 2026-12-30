@@ -51,6 +51,11 @@ jobs:
       - name: Production bundle contains no test files
         run: node scripts/verify-no-tests-in-bundle.mjs dist
 
+      # The product pipeline and both product workflows run real CAD and mesh
+      # tools. Without this runtime their tests can only fail.
+      - name: Engineering runtime (pinned, hashed Python wheels)
+        run: python3 engineering/runtime/bootstrap.py
+
       # Not bare `bun test`: that runs every file in one process (shared
       # singletons interleave → spurious failures) and includes the live
       # autonomy-end-to-end file, which needs a real model.

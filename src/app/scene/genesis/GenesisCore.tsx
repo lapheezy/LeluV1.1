@@ -82,6 +82,7 @@ import MultiChatStore, {
 
 import CrossChatResolver, { type CrossChatReference } from "../../../core/multichat/CrossChatResolver";
 
+import PresenceCore from "../../../core/presence/PresenceCore";
 import NotificationProvider from "../../../core/notifications/NotificationProvider";
 import { startNotificationRouting } from "../../../core/notifications/NotificationRouting";
 
@@ -220,7 +221,10 @@ export type GenesisPanel =
   | "motion"
   // Engineering workforce command center — acquisitions, executive,
   // executor workbench, capability marketplace and creator studio.
-  | "command";
+  | "command"
+  // Software Studio — websites, apps and games LÉLU builds, and the one
+  // place a person decides the protected actions she asks for.
+  | "software-studio";
 
 
 /**
@@ -1217,6 +1221,8 @@ export default function GenesisCore({
     const stopRouting = startNotificationRouting();
 
     const removeNotifications = provider.subscribe((record) => {
+      // Recorded already; whether it may appear over their work is hers to judge.
+      if (!PresenceCore.getInstance().mayInterrupt(record)) return;
       setState((current) => ({
         ...current,
         notifications: [

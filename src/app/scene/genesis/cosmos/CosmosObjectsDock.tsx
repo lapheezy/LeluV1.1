@@ -23,14 +23,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useGenesis } from "../GenesisCore";
 import HomeStore from "../home/homeStore";
-import { useHomeStore } from "../home/useHomeLive";
+import { useHomeStore } from "../home/useHomeStore";
 import { goHome } from "../home/homeActions";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import type { CosmosObjectState } from "../../../../core/cosmos/objects/CosmosObjectTypes";
 import { cosmosCameraBus, cosmosViewBus, type CosmosCameraMode } from "../../../../core/cosmos/objects/CosmosObjectCamera";
 import { isUniverseOpen, setUniverseOpen } from "../chat/universe/universeOpen";
 import { CircularControl, type RadialMenuDefinition, type RadialMenuItemSpec } from "../../../../core/interaction";
-import { HomeIcon } from "../home/CosmosHome";
+import { HomeIcon } from "../home/HomeIcon";
 
 export default function CosmosObjectsDock() {
   const genesis = useGenesis();

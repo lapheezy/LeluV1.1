@@ -67,7 +67,11 @@ const OBJECTS: { id: string; label: string }[] = [
 ];
 
 // What the phone's scene does not draw, so the phone's list leaves it out.
-const PHONE_HIDDEN = new Set<string>(["zodiac", ...NEIGHBOURS.map((n) => n.id)]);
+const PHONE_HIDDEN = new Set<string>(NEIGHBOURS.map((n) => n.id));
+
+/* The wheel of the signs and the observatory are one object now (ZodiacSky):
+ * whichever name a person picks, the one real wheel is what moves. */
+const DRAWN_AS: Record<string, string> = { "zodiac-signs": "zodiac" };
 
 const MODES: { id: MotionMode; label: string }[] = [
   { id: "still", label: "Still" },
@@ -161,7 +165,7 @@ export interface MotionPanelProps {
 }
 
 export default function MotionPanel({ store = motionStore(), onClose }: MotionPanelProps) {
-  const [objectId, setObjectId] = useState<string>("great-core");
+  const [picked, setPicked] = useState<string>("great-core");
   const [form, setForm] = useState<MotionForm>(DEFAULT_FORM);
   const [alert, setAlert] = useState<string | null>(null);
   const [, setTick] = useState(0);
@@ -169,7 +173,8 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
   const phone = usePhoneBudget();
   const objects = phone ? OBJECTS.filter((o) => !PHONE_HIDDEN.has(o.id)) : OBJECTS;
   // A body the phone does not offer falls back to the Great Core.
-  const chosen = objects.some((o) => o.id === objectId) ? objectId : "great-core";
+  const shown = objects.some((o) => o.id === picked) ? picked : "great-core";
+  const chosen = DRAWN_AS[shown] ?? shown;
 
   // Every body is registered before it is used, so the store knows all three
   // as soon as the panel is drawn once (engine.add is idempotent).
@@ -250,9 +255,9 @@ export default function MotionPanel({ store = motionStore(), onClose }: MotionPa
           Object
           <select
             aria-label="Object"
-            value={chosen}
+            value={shown}
             onChange={(e) => {
-              setObjectId(e.target.value);
+              setPicked(e.target.value);
               setAlert(null);
             }}
             style={CONTROL}

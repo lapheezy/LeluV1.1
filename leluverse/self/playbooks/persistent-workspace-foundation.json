@@ -1,0 +1,65 @@
+{
+  "id": "persistent-workspace-foundation",
+  "title": "Prove my workspace survives a restart, and that two Browsers are two sessions",
+  "for": "LÉLU",
+  "why": "Open windows used to die with the tab: GenesisCore persisted one string and rebuilt modules: {} on every boot. This is how the continuity foundation was built and checked on 2026-11-29 — identity contract, durable snapshot with a previous-copy fallback, restoration with an eight-step receipt, and per-instance Browser sessions. The check is not a screenshot; it rebuilds workspaces of increasing size and asserts that identity, geometry, stacking, Split View, nested spatial parents and browser histories all come back unchanged, then corrupts the current snapshot and requires the previous one to be used instead.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-11-29-persistent-workspace-foundation.md",
+  "steps": [
+    {
+      "id": "deps",
+      "title": "~/.bun/bin/bun install --frozen-lockfile",
+      "kind": "note",
+      "why": "bun.lock is the single install source. npm ci does not work here: package-lock.json is out of sync with package.json and regenerating it would upgrade dependencies that this mission must not move."
+    },
+    {
+      "id": "typecheck",
+      "title": "node_modules/.bin/tsc -b --force",
+      "kind": "note",
+      "why": "The new modules are imported by GenesisCore, GenesisInterface and the Browser panel, so a type error there is a real integration failure, not a lint opinion."
+    },
+    {
+      "id": "identity",
+      "title": "node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-1-workspace-restoration.test.ts",
+      "kind": "note",
+      "why": "Pins the identity contract: a malformed id is rejected, a presentation-derived basis throws, the same creation basis survives a theme change, a duplicate module id cannot become two windows, and a closed window keeps its identity instead of being erased."
+    },
+    {
+      "id": "browsers",
+      "title": "node_modules/.bin/tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test tests/h1-1-browser-instances.test.ts",
+      "kind": "note",
+      "why": "Pins independence: separate urls, separate histories, separate scroll, separate storage keys, clone-on-read so no two sessions share an array, and closing one leaves the others intact. The default instance must keep the historical key so existing saved tabs are not lost."
+    },
+    {
+      "id": "measure",
+      "title": "node_modules/.bin/tsx scripts/verify-workspace-restoration.ts",
+      "kind": "note",
+      "why": "Rebuilds 4, 20, 60 and 200 window workspaces, saves, loads and restores them, and asserts the result rather than only timing it. Also corrupts the current snapshot and requires the previous known-valid copy with status 'recovered'. Writes docs/missions/h1-1/evidence/restoration-measurements.json. It is Node on this VM: never quote its milliseconds as a device result."
+    },
+    {
+      "id": "build",
+      "title": "node_modules/.bin/vite build",
+      "kind": "note",
+      "why": "Proves the production bundle accepts the new modules. A unit-passing change that does not build is not delivered."
+    },
+    {
+      "id": "lint",
+      "title": "node_modules/.bin/oxlint",
+      "kind": "note",
+      "why": "Compare against docs/missions/h1-1/evidence/lint-baseline.log. This work must not raise the count above the 272 warnings / 3 errors that were already there."
+    },
+    {
+      "id": "suite",
+      "title": "npm test",
+      "kind": "note",
+      "why": "The full suite, including tests/self-awareness.test.ts. Failures that were already red on the base commit are checked out and reproduced in a separate worktree before anything is done about them, so a pre-existing failure is never mistaken for a regression and never deleted to make the run green."
+    },
+    {
+      "id": "device",
+      "title": "A person closes the app on a physical iPhone and a physical Android device, reopens it, and reports whether the same windows, geometry, Split View and Browser sessions came back",
+      "kind": "note",
+      "why": "No physical device exists in this environment. Every device row stays BLOCKED until a physical run produces the evidence file; an emulated Chromium profile is not a phone and must never be reported as one."
+    }
+  ]
+}

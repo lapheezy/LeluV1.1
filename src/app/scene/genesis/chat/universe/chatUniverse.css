@@ -25,6 +25,12 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 
 .lcu {
   position: fixed; inset: 0; height: 100dvh; z-index: 480;
+  /* MEASURED (Mission 44.4, 844×390): the grid rendered 583px tall inside a
+     390px viewport, so the footer — universal composer, send, dock, "minimize
+     the open windows" — sat below the screen and could not be reached at all.
+     The dialog must never be taller than the screen it owns: main is the
+     scroll container (minmax(0,1fr)) and the footer keeps its own row. */
+  max-height: 100dvh; overflow: hidden;
   /* The interface root is pointer-events:none so the scene stays clickable;
      the Universe owns the screen while it is open, so it takes them back. */
   pointer-events: auto;
@@ -158,6 +164,10 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu-main > * { flex-shrink: 0; }
 .lcu-main > .lcu-carousel-wrap { flex-shrink: 1; }
 .lcu-head { position: relative; display: flex; align-items: center; gap: 10px; min-height: 70px; }
+/* The header holds the only way out (Close), New chat and the layout tools.
+   On a short screen `.lcu-main` scrolls, so the header must stay put rather
+   than scroll away with the cards. */
+.lcu-head { position: sticky; top: 0; z-index: 3; }
 .lcu-menu { position: relative; z-index: 2; }
 .lcu-hero {
   /* LÉLU's portrait behind the title, fading into the Cosmos. */
@@ -254,6 +264,11 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu-typing span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes lcu-typing { 50% { opacity: 1; transform: translateY(-2px); } }
 .lcu-win-composer { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 8px; padding-top: 8px; }
+/* The notice takes its own row; beside the box it squeezed the box to nothing. */
+.lcu-win-composer:has(> [data-lelu-interrupted]) { flex-wrap: wrap; }
+.lcu-win-composer > [data-lelu-interrupted] { box-sizing: border-box; flex: 1 0 100%; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border-radius: 16px; background: rgba(70, 20, 52, 0.62); border: 1px solid rgba(255, 170, 200, 0.28); }
+.lcu-win-composer > [data-lelu-interrupted] p { margin: 2px 0 0; grid-column: 1; }
+.lcu-win-composer > [data-lelu-interrupted] button { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; }
 .lcu-win-composer textarea { flex: 1; min-width: 0; resize: none; border-radius: 20px; border: 1px solid var(--lcu-edge); background: rgba(8, 16, 38, 0.55); color: var(--lcu-ink); font: inherit; font-size: 16px; line-height: 1.35; padding: 9px 12px; max-height: 110px; outline: none; }
 .lcu-win-composer textarea::placeholder { color: var(--lcu-faint); }
 .lcu-win-composer .lcu-send { width: auto; height: 38px; padding: 0 16px; font-size: 12.5px; font-weight: 600; border-radius: 999px; }

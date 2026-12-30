@@ -244,6 +244,28 @@ export function defaultSubsystems(): ArchitectureSubsystem[] {
       status: "working",
     },
     {
+      id: "astrology",
+      name: "Astrology",
+      description:
+        "The ephemeris, the vocabulary, a chart for anyone from their own birth data, the reasoning that reads it, and the lessons she studies and tests herself on.",
+      kind: "core",
+      files: [
+        "src/core/astro/ephemeris.ts",
+        "src/core/astro/natal.ts",
+        "src/core/astro/knowledge.ts",
+        "src/core/astro/chart.ts",
+        "src/core/astro/reading.ts",
+        "src/core/astro/birthData.ts",
+        "src/core/astro/people.ts",
+        "src/core/astro/conversation.ts",
+        "src/core/astro/curriculum.ts",
+        "src/core/astro/practice.ts",
+      ],
+      dependsOn: ["storage", "cognition"],
+      provides: ["astrology"],
+      status: "working",
+    },
+    {
       id: "storage",
       name: "Persistence layer",
       description:

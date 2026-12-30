@@ -1,0 +1,57 @@
+{
+ "at": "2026-12-29T04:46:44.408Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "passed": 8,
+ "failed": 0,
+ "results": [
+  {
+   "test": "WP",
+   "name": "iPhone 15: relief after failure, and nothing overflows",
+   "ok": true,
+   "note": "393×659 Following Researcher"
+  },
+  {
+   "test": "WP",
+   "name": "iPhone 15: every line on her card is whole",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "WP",
+   "name": "Galaxy S9+: relief after failure, and nothing overflows",
+   "ok": true,
+   "note": "320×658 Following Researcher"
+  },
+  {
+   "test": "WP",
+   "name": "Galaxy S9+: every line on her card is whole",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "WP",
+   "name": "Pixel 7: relief after failure, and nothing overflows",
+   "ok": true,
+   "note": "412×839 Following Researcher"
+  },
+  {
+   "test": "WP",
+   "name": "Pixel 7: every line on her card is whole",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

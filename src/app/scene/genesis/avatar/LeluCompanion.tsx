@@ -208,7 +208,8 @@ function Presence({ companion }: { companion: CompanionState }) {
   if (!avatarModule && !previewRect) sawAvatarModule.current = false;
   const previewSpot = avatarModuleClosed ? null : previewRect;
   // A modal sheet (App Library, Windows, Worlds) is open over the interface.
-  const sheetOpen = usePresent(".lsh-backdrop");
+  // A modal sheet, or the phone's open-windows preview: she steps behind it.
+  const sheetOpen = usePresent(".lsh-backdrop, [data-lelu-window-overview]");
   const universeOpen = useUniverseOpen();
   // A surface that owns the whole screen (the standalone Neural Map): she steps out.
   const covered = usePresent("[data-lelu-covers-screen]");

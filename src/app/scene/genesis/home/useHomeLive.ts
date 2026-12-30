@@ -16,7 +16,6 @@ import ProjectStore, { type LeluProject } from "../../../../core/projects/Projec
 import ExecutiveRuntime, { type ExecutiveSelfState } from "../../../../core/executive/ExecutiveRuntime";
 import SupabasePersistence, { type SupabaseAuthState } from "../../../../core/persistence/SupabasePersistence";
 import ProactiveCore from "../../../../core/proactive/ProactiveCore";
-import HomeStore, { type HomeState } from "./homeStore";
 import { devicePlace, fetchWeather, geocode, savePlace, savedPlace, type HomeWeather } from "./homeWeather";
 
 type Executive = ExecutiveSelfState;
@@ -50,11 +49,7 @@ export function useCloud(): SupabaseAuthState {
   return state;
 }
 
-export function useHomeStore(): HomeState {
-  const [state, setState] = useState(() => HomeStore.get());
-  useEffect(() => HomeStore.subscribe(setState), []);
-  return state;
-}
+export { useHomeStore } from "./useHomeStore";
 
 export function useWeather(): {
   weather: HomeWeather | null;

@@ -1,0 +1,81 @@
+{
+ "at": "2026-12-29T19:23:59.642Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "passed": 12,
+ "failed": 0,
+ "results": [
+  {
+   "test": "B",
+   "name": "a second Browser opens beside the first",
+   "ok": true,
+   "note": "browser browser:2"
+  },
+  {
+   "test": "T",
+   "name": "desktop: she says the turn stopped, and offers it again",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "T",
+   "name": "desktop: the typing box keeps its room",
+   "ok": true,
+   "note": "{\"w\":509,\"of\":700,\"out\":-9}"
+  },
+  {
+   "test": "T",
+   "name": "desktop: the answer comes, and the question is there once",
+   "ok": true,
+   "note": "user:Quick pasta re | assistant:Garlic, olive  | user:Which chilli s | assistant:The stars near"
+  },
+  {
+   "test": "T",
+   "name": "desktop: the notice is gone",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "B",
+   "name": "both come back after a reload",
+   "ok": true,
+   "note": "browser browser:2 → browser browser:2 (lelu.lelu.browser.tabs.v1, lelu.lelu.browser.tabs.v1.2)"
+  },
+  {
+   "test": "T",
+   "name": "android-narrow: she says the turn stopped, and offers it again",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "T",
+   "name": "android-narrow: the typing box keeps its room",
+   "ok": true,
+   "note": "{\"w\":107,\"of\":298,\"out\":-9}"
+  },
+  {
+   "test": "T",
+   "name": "android-narrow: the answer comes, and the question is there once",
+   "ok": true,
+   "note": "user:Quick pasta re | assistant:Garlic, olive  | user:Which chilli s | assistant:The stars "
+  },
+  {
+   "test": "T",
+   "name": "android-narrow: the notice is gone",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}
