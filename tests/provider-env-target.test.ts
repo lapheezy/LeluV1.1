@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -16,7 +16,7 @@ const SCRIPT = "scripts/push-provider-env.sh";
 const WORKFLOW = readFileSync(".github/workflows/contabo-provider-env.yml", "utf8");
 const TARGET = "leluadmin@vps.example";
 
-function sandbox(options: { login?: boolean; sudo?: boolean; unit?: string; env?: string } = {}) {
+function sandbox(options: { login?: boolean; sudo?: boolean; checkout?: boolean; env?: string } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "lelu-provider-env-"));
   const tool = (name: string, body: string) => {
     writeFileSync(join(dir, name), `#!/bin/bash\n${body}\n`);
@@ -27,12 +27,14 @@ function sandbox(options: { login?: boolean; sudo?: boolean; unit?: string; env?
 ${options.login === false ? "echo 'Permission denied (publickey).' >&2; exit 255" : ""}
 while [ "$1" = -o ]; do shift 2; done; shift; exec bash -c "$*"`);
   tool("sudo", options.sudo === false ? "echo 'sudo: a password is required' >&2; exit 1" : 'shift; exec "$@"');
-  tool("systemctl", `case "$*" in *LoadState*) echo ${options.unit ?? "loaded"};; *) echo inactive;; esac`);
+  tool("systemctl", "echo inactive");
+  mkdirSync(join(dir, "main"));
+  writeFileSync(join(dir, "main", "server.ts"), "");
   if (options.env !== undefined) writeFileSync(join(dir, "lelu.env"), options.env, { mode: 0o644 });
   const run = (args: string[], env: Record<string, string> = {}) => {
     const result = spawnSync("bash", [SCRIPT, ...args], {
       encoding: "utf8",
-      env: { PATH: `${dir}:${process.env.PATH}`, HOME: dir, LELU_ENV_DIR: dir, ...env },
+      env: { PATH: `${dir}:${process.env.PATH}`, HOME: dir, LELU_ENV_DIR: dir, LELU_MAIN_DIR: options.checkout === false ? join(dir, "absent") : join(dir, "main"), ...env },
     });
     return { code: result.status, out: result.stdout + result.stderr };
   };
@@ -54,11 +56,11 @@ test("no target, a malformed target or the retired VPS sends nothing", () => {
   box.done();
 });
 
-test("--check stops at a refused login, missing sudo, a missing unit or enabled Anthropic", () => {
+test("--check stops at a refused login, missing sudo, a missing checkout or enabled Anthropic", () => {
   const cases: [Parameters<typeof sandbox>[0], RegExp][] = [
     [{ login: false }, /FAIL {2}ssh login/],
     [{ sudo: false }, /FAIL {2}leluadmin cannot run bash as root/],
-    [{ unit: "not-found" }, /FAIL {2}lelu\.service is not installed/],
+    [{ checkout: false }, /FAIL {2}.*server\.ts is missing/],
     [{ env: 'LELU_ENABLE_ANTHROPIC=false\nLELU_ENABLE_ANTHROPIC="True"\n' }, /FAIL {2}Anthropic is ENABLED/],
   ];
   for (const [options, expected] of cases) {
@@ -105,10 +107,22 @@ test("a push as a sudo user backs up, merges, writes 0600 and prints names only"
   box.done();
 });
 
-test("the workflow takes its target from the environment and checks before it sends", () => {
-  assert.doesNotMatch(WORKFLOW, /\d+\.\d+\.\d+\.\d+/, "no server address is written into the workflow");
-  assert.doesNotMatch(WORKFLOW, /vars\.LELU_VPS\s*\|\|/, "LELU_VPS has no fallback");
+test("the workflows never reach the retired VPS, and the provider run checks before it sends", () => {
+  for (const file of ["contabo-provider-env.yml", "contabo-voice-https.yml"]) {
+    assert.doesNotMatch(readFileSync(`.github/workflows/${file}`, "utf8"), /157\.173\.116\.95/, file);
+  }
   const check = WORKFLOW.indexOf("push-provider-env.sh --check 2>&1");
-  const push = WORKFLOW.indexOf("if: steps.opt.outputs.check_only == 'false'");
-  assert.ok(check > 0 && push > check, "the read-only check runs first and the push is opt-in");
+  const push = WORKFLOW.indexOf("push-provider-env.sh $FLAGS");
+  const runtime = WORKFLOW.indexOf("push-provider-env.sh --runtime");
+  assert.ok(check > 0 && push > check && runtime > push, "check, then push, then start the runtime");
+  assert.equal(WORKFLOW.split("if: steps.opt.outputs.check_only == 'false'").length, 3, "push and runtime are opt-in");
+});
+
+test("the runtime unit is not public, not root, and defaults to Groq with Anthropic off", () => {
+  const script = readFileSync("deploy/contabo/runtime-main.sh", "utf8");
+  assert.match(script, /ExecStart=\/usr\/bin\/env HOST=127\.0\.0\.1 /);
+  assert.match(script, /User=\$OWNER/);
+  assert.match(script, /\[ "\$OWNER" != root \] \|\| die/);
+  assert.match(script, /Environment=DEFAULT_PROVIDER=groq\nEnvironment=LELU_ENABLE_ANTHROPIC=false\nEnvironmentFile=/);
+  assert.match(script, /NoNewPrivileges=true/);
 });

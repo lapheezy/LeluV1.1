@@ -99,6 +99,8 @@ export LELU_VPS=leluadmin@169.58.148.86
 bash scripts/push-provider-env.sh --check       # read-only: pinned host key, login, sudo, server state
 bash scripts/push-provider-env.sh --dry-run     # names that would travel, nothing sent
 bash scripts/push-provider-env.sh               # merge (existing values win), restart twice, verify
+bash scripts/push-provider-env.sh --no-restart  # merge only, then:
+bash scripts/push-provider-env.sh --runtime     # run /opt/lelu-main as lelu-main.service (127.0.0.1:4174) and prove a real answer
 bash scripts/push-provider-env.sh --replace     # same, but incoming values replace existing ones
 ```
 

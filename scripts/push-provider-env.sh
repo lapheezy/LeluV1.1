@@ -6,6 +6,7 @@
 #   bash scripts/push-provider-env.sh --dry-run          # names only, no connection
 #   LELU_VPS=user@host bash scripts/push-provider-env.sh --check       # read-only: login, sudo, server state
 #   LELU_VPS=user@host bash scripts/push-provider-env.sh [--replace]
+#   LELU_VPS=user@host bash scripts/push-provider-env.sh --runtime     # sends no key: starts /opt/lelu-main with the file
 #
 # LELU_VPS has no default: a missing target stops the run instead of sending
 # keys to whichever server this file last remembered.
@@ -27,11 +28,12 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VPS=${LELU_VPS:-}
 RETIRED="157.173.116.95"   # the previous VPS: never send keys there again
-DRY=0; CHECK=0; FLAGS=()
+DRY=0; CHECK=0; RUNTIME=0; FLAGS=()
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
     --check) CHECK=1 ;;
+    --runtime) RUNTIME=1 ;;
     --replace|--no-restart|--no-journal) FLAGS+=("$a") ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
@@ -64,13 +66,25 @@ else echo "INFO  lelu.env does not exist yet (injection creates it)"; fi
 # The last definition wins, as it does for systemd.
 v=$(grep -E '^[[:space:]]*(export[[:space:]]+)?LELU_ENABLE_ANTHROPIC=' "$ENV" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"' \t\r" | tr A-Z a-z)
 case "$v" in 1|true|yes|on) echo "FAIL  Anthropic is ENABLED on this server"; F=1 ;; *) echo "PASS  Anthropic is not enabled" ;; esac
-if [ "$(systemctl show lelu -p LoadState --value 2>/dev/null)" = loaded ]; then echo "PASS  lelu.service is installed"
-else echo "FAIL  lelu.service is not installed (run deploy/contabo/install.sh first)"; F=1; fi
-for u in lelu nginx caddy; do echo "INFO  $u: $(systemctl is-active $u 2>/dev/null)"; done
+A=${LELU_MAIN_DIR:-/opt/lelu-main}
+if [ -f "$A/server.ts" ]; then
+  g() { git -c safe.directory="$A" -C "$A" "$@" 2>/dev/null; }
+  echo "PASS  $A at $(g rev-parse --short HEAD), owner $(stat -c %U "$A"), $(g status --porcelain | wc -l) local changes"
+else echo "FAIL  $A/server.ts is missing"; F=1; fi
+for p in 80 443 4173 4174 5173; do echo "INFO  port $p: $(ss -tlnpH "sport = :$p" 2>/dev/null | awk '{print $4, $6}' | sed -E 's/users:\(\("([^"]+)".*/\1/' | head -1)"; done
+for u in lelu lelu-main nginx caddy; do echo "INFO  $u: $(systemctl is-active $u 2>/dev/null)"; done
 echo "INFO  backend /healthz $(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/healthz)"
 echo "INFO  port 80 /healthz $(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1/healthz)"
 exit $F
 STATE
+  exit
+fi
+
+if [ "$RUNTIME" = 1 ]; then
+  require_target
+  echo "== runtime on $VPS"
+  "${SSH[@]}" -o ServerAliveInterval=20 "$VPS" \
+    "f=\$(mktemp) && echo $(base64 -w0 "$ROOT/deploy/contabo/runtime-main.sh") | base64 -d > \$f && $SUDO bash \$f; rc=\$?; rm -f \$f; exit \$rc" </dev/null
   exit
 fi
 
