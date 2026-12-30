@@ -29,10 +29,13 @@
 #   provider keys         under their own names (GROQ_API_KEY, GROQ_API_KEY_2,
 #                         OPENROUTER_API_KEY…, FIREWORKS_API_KEY, ELEVENLABS_API_KEY;
 #                         GitHub upper-cases secret names, so use canonical names).
-#                         Adding a new one needs no edit here: every secret is
-#                         offered to push-provider-env.sh, whose name filter
-#                         drops VITE_*, *ANTHROPIC*, CLAUDE_*, GITHUB_TOKEN,
-#                         AWS_*, CLOUDSDK_* and anything not key-shaped.
+#                         Each one is named in the step that sends it, and no
+#                         step ever holds the whole secrets context: that put
+#                         the SSH private key in the environment of steps that
+#                         have no use for it, in a form the log mask misses.
+#                         A new provider needs one line in each of the two
+#                         lists below. The name filter in push-provider-env.sh
+#                         still applies.
 # Variable (optional), same environment: LELU_VPS as user@host; default
 # leluadmin@169.58.148.86. The retired VPS is refused.
 name: Contabo provider env
@@ -68,6 +71,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: integration/lelu-four-workforce-consolidation
+          persist-credentials: false   # the write token is given to the evidence step alone
 
       - name: Options
         id: opt
@@ -85,19 +89,50 @@ jobs:
 
       - name: Which secrets exist (names only)
         env:
-          ALL_SECRETS: ${{ toJSON(secrets) }}
+          HAS_SSH_KEY: ${{ secrets.LELU_VPS_SSH_KEY != '' }}
+          HAS_KNOWN_HOSTS: ${{ secrets.LELU_VPS_KNOWN_HOSTS != '' }}
+          # A placeholder for each stored key, so no value enters this shell.
+          AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY != '' && 'x' || '' }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY != '' && 'x' || '' }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY != '' && 'x' || '' }}
+          ELEVENLABS_API_KEY_1: ${{ secrets.ELEVENLABS_API_KEY_1 != '' && 'x' || '' }}
+          ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 != '' && 'x' || '' }}
+          ELEVENLABS_API_KEY_3: ${{ secrets.ELEVENLABS_API_KEY_3 != '' && 'x' || '' }}
+          ELEVENLABS_API_KEY_4: ${{ secrets.ELEVENLABS_API_KEY_4 != '' && 'x' || '' }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY != '' && 'x' || '' }}
+          FIREWORKS_API_KEY: ${{ secrets.FIREWORKS_API_KEY != '' && 'x' || '' }}
+          FIRMS_API_KEY: ${{ secrets.FIRMS_API_KEY != '' && 'x' || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY != '' && 'x' || '' }}
+          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY != '' && 'x' || '' }}
+          GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY != '' && 'x' || '' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY != '' && 'x' || '' }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 != '' && 'x' || '' }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 != '' && 'x' || '' }}
+          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 != '' && 'x' || '' }}
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 != '' && 'x' || '' }}
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY != '' && 'x' || '' }}
+          LITELLM_API_KEY: ${{ secrets.LITELLM_API_KEY != '' && 'x' || '' }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY != '' && 'x' || '' }}
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY != '' && 'x' || '' }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY != '' && 'x' || '' }}
+          NASA_API_KEY: ${{ secrets.NASA_API_KEY != '' && 'x' || '' }}
+          NEWS_API_KEY: ${{ secrets.NEWS_API_KEY != '' && 'x' || '' }}
+          NEWSDATA_API_KEY: ${{ secrets.NEWSDATA_API_KEY != '' && 'x' || '' }}
+          OPENHANDS_API_KEY: ${{ secrets.OPENHANDS_API_KEY != '' && 'x' || '' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY != '' && 'x' || '' }}
+          OPENROUTER_API_KEY_1: ${{ secrets.OPENROUTER_API_KEY_1 != '' && 'x' || '' }}
+          OPENROUTER_API_KEY_2: ${{ secrets.OPENROUTER_API_KEY_2 != '' && 'x' || '' }}
+          OPENROUTER_API_KEY_3: ${{ secrets.OPENROUTER_API_KEY_3 != '' && 'x' || '' }}
+          OPENROUTER_API_KEY_4: ${{ secrets.OPENROUTER_API_KEY_4 != '' && 'x' || '' }}
+          TEMPORAL_API_KEY: ${{ secrets.TEMPORAL_API_KEY != '' && 'x' || '' }}
+          THREE_API_KEY: ${{ secrets.THREE_API_KEY != '' && 'x' || '' }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY != '' && 'x' || '' }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN != '' && 'x' || '' }}
         run: |
           {
             echo "== secrets visible to this run (names only)"
-            echo "INFO  $(jq -r 'keys | map(select(. != "github_token")) | length' <<<"$ALL_SECRETS") secrets visible"
-            for k in LELU_VPS_SSH_KEY LELU_VPS_KNOWN_HOSTS; do
-              jq -e --arg k "$k" '.[$k] // "" | length > 0' <<<"$ALL_SECRETS" >/dev/null && echo "PASS  $k present" || echo "FAIL  $k missing"
-            done
-            # Every name gets a placeholder, so no value enters this shell.
-            for k in $(jq -r 'to_entries[] | select(.value != "" and (.key | startswith("LELU_VPS_") | not)) | .key' <<<"$ALL_SECRETS"); do
-              [[ $k =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && export "$k=x"
-            done
-            unset ALL_SECRETS
+            [ "$HAS_SSH_KEY" = true ] && echo "PASS  LELU_VPS_SSH_KEY present" || echo "FAIL  LELU_VPS_SSH_KEY missing"
+            [ "$HAS_KNOWN_HOSTS" = true ] && echo "PASS  LELU_VPS_KNOWN_HOSTS present" || echo "FAIL  LELU_VPS_KNOWN_HOSTS missing"
             bash scripts/push-provider-env.sh --dry-run 2>&1 || echo "FAIL  no provider secret is stored in contabo-production or the repository"
           } | tee "$RUNNER_TEMP/run.log"
 
@@ -133,19 +168,47 @@ jobs:
       - name: Push provider keys into /etc/lelu/lelu.env
         if: steps.opt.outputs.check_only == 'false'
         env:
-          ALL_SECRETS: ${{ toJSON(secrets) }}
           LELU_VPS: ${{ vars.LELU_VPS || 'leluadmin@169.58.148.86' }}
           FLAGS: ${{ steps.opt.outputs.flags }}
+          # One line per provider; one that is not stored is empty and is never sent.
+          AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_API_KEY_1: ${{ secrets.ELEVENLABS_API_KEY_1 }}
+          ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 }}
+          ELEVENLABS_API_KEY_3: ${{ secrets.ELEVENLABS_API_KEY_3 }}
+          ELEVENLABS_API_KEY_4: ${{ secrets.ELEVENLABS_API_KEY_4 }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          FIREWORKS_API_KEY: ${{ secrets.FIREWORKS_API_KEY }}
+          FIRMS_API_KEY: ${{ secrets.FIRMS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+          GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          LITELLM_API_KEY: ${{ secrets.LITELLM_API_KEY }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+          NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
+          NEWSDATA_API_KEY: ${{ secrets.NEWSDATA_API_KEY }}
+          OPENHANDS_API_KEY: ${{ secrets.OPENHANDS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY_1: ${{ secrets.OPENROUTER_API_KEY_1 }}
+          OPENROUTER_API_KEY_2: ${{ secrets.OPENROUTER_API_KEY_2 }}
+          OPENROUTER_API_KEY_3: ${{ secrets.OPENROUTER_API_KEY_3 }}
+          OPENROUTER_API_KEY_4: ${{ secrets.OPENROUTER_API_KEY_4 }}
+          TEMPORAL_API_KEY: ${{ secrets.TEMPORAL_API_KEY }}
+          THREE_API_KEY: ${{ secrets.THREE_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
         run: |
           set -o pipefail
-          # Export each secret under its own name, in this step's shell only
-          # (GitHub masks every value in the log). push-provider-env.sh then
-          # decides which names are eligible; the rest are never sent.
-          while IFS= read -r -d '' k && IFS= read -r -d '' v; do
-            [[ $k =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && export "$k=$v"
-          done < <(jq -j 'to_entries[] | select(.key != "LELU_VPS_SSH_KEY" and .key != "LELU_VPS_KNOWN_HOSTS")
-                          | .key, "\u0000", .value, "\u0000"' <<<"$ALL_SECRETS")
-          unset ALL_SECRETS
           bash scripts/push-provider-env.sh $FLAGS 2>&1 | tee -a "$RUNNER_TEMP/run.log"
 
       # Separate step: this one never holds a provider key.
@@ -157,8 +220,14 @@ jobs:
           set -o pipefail
           bash scripts/push-provider-env.sh --runtime 2>&1 | tee -a "$RUNNER_TEMP/run.log"
 
+      - name: Remove the SSH key from the runner
+        if: always()
+        run: rm -f ~/.ssh/id_lelu
+
       - name: Record names-only evidence
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           f="docs/deploy/evidence/contabo-provider-env-$(date -u +%Y%m%dT%H%M%SZ).txt"
           mkdir -p docs/deploy/evidence
@@ -167,7 +236,7 @@ jobs:
             # PASS/FAIL/INFO lines carry names, states and HTTP codes only; journal (LOG) lines stay out.
             grep -E '^(==|PASS|FAIL|INFO|  [A-Za-z_][A-Za-z0-9_]*$)' "$RUNNER_TEMP/run.log" 2>/dev/null | grep -vE '^INFO  (provider-health|secret )' || echo "no run log (failed before connecting)"
           } > "$f"
-          rm -f ~/.ssh/id_lelu "$RUNNER_TEMP/run.log"
+          rm -f "$RUNNER_TEMP/run.log"
           git config user.name "lelu-deploy[bot]"; git config user.email "lelu-deploy@users.noreply.github.com"
           git add "$f" && git commit -m "Record Contabo provider-env run ${{ github.run_id }} (names and states only)" && \
-            git push origin HEAD:integration/lelu-four-workforce-consolidation || echo "evidence not committed"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:integration/lelu-four-workforce-consolidation || echo "evidence not committed"
