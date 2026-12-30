@@ -53,6 +53,11 @@ jobs:
 
       # The product pipeline and both product workflows run real CAD and mesh
       # tools. Without this runtime their tests can only fail.
+      # The pinned wheels are built for 3.12; the runner's own Python moves on.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Engineering runtime (pinned, hashed Python wheels)
         run: python3 engineering/runtime/bootstrap.py
 
@@ -62,29 +67,10 @@ jobs:
       - name: Unit tests
         run: bun run test
 
-      # verify-voice.ts is no longer quarantined: its failures were
-      # deterministic test interleaving (unawaited async checks racing
-      # on the shared VoiceEngine singleton), now fixed. It runs in the
-      # blocking loop below like every other verification script.
+      # Four at a time. Scripts that need a real account or a paid model are
+      # named in the log with the reason (see LIVE in the runner), not hidden.
       - name: Run every scripts/verify-*.ts script
-        run: |
-          set -e
-          status=0
-          for f in scripts/verify-*.ts; do
-            # Writes a real branch and commit to GitHub; opt-in only
-            # (LELU_VERIFY_GITHUB_WRITE=1), and refuses with exit 2 otherwise.
-            if [ "$f" = "scripts/verify-github-bridge.ts" ]; then
-              echo "::notice file=$f::skipped — writes to GitHub, run by hand with LELU_VERIFY_GITHUB_WRITE=1"
-              continue
-            fi
-            echo "::group::$f"
-            if ! bun run "$f"; then
-              echo "::error file=$f::verify script failed"
-              status=1
-            fi
-            echo "::endgroup::"
-          done
-          exit $status
+        run: node scripts/verify-all.mjs
 
       # The live check: a REAL browser against a REAL server. It is the
       # only place three claims can actually be proven — that the app

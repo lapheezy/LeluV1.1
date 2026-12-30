@@ -76,7 +76,7 @@ async function main(): Promise<void> {
   const executable = executableToolIds();
   check(
     "continuity tools register through ToolDispatcher",
-    registration.failed.length === 0 && registration.registered.length === 5,
+    registration.failed.length === 0 && ["self.operational", "mission.list", "mission.find", "mission.record", "mission.update", "continuity.status", "continuity.resolve", "mission.brief"].every((id) => registration.registered.includes(id)),
     `registered=${registration.registered.join(",")} failed=${JSON.stringify(registration.failed)}`,
   );
   check(

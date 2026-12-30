@@ -784,7 +784,7 @@ export default class SelfDevelopmentLoop {
       kind: "upgrade",
       topic: proposal.title,
       summary:
-        `Integrated “${proposal.title}” (v${version.version}). ${testSummary}` +
+        `Recorded “${proposal.title}” (v${version.version}), not applied to the project. ${testSummary}` +
         (suite.healthy ? "" : " Capability left PARTIAL — self-tests did not pass."),
       outcome: suite.healthy ? "success" : "failure",
       improvementId: proposalId,
@@ -794,7 +794,7 @@ export default class SelfDevelopmentLoop {
     this.knowledge.add({
       domain: "selfdev",
       title: `Result: ${proposal.title}`,
-      detail: `Integrated ${proposal.title} (v${version.version}). Tests: ${version.tests}. ${proposal.expectedBenefit}`,
+      detail: `Recorded ${proposal.title} (v${version.version}), not applied to the project. Tests: ${version.tests}. ${proposal.expectedBenefit}`,
       status: "tested",
       source: "SelfDevelopmentLoop.integrate",
     });

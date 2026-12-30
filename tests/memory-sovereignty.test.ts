@@ -614,3 +614,12 @@ test("G: the policy document is the code's own policy", () => {
   assert.equal(document.version, SOVEREIGNTY_POLICY.version);
   assert.equal(document.thresholds?.sensitiveHistoricalRelevance, SOVEREIGNTY_POLICY.sensitiveHistoricalRelevance);
 });
+
+test("B: asking for a kind of fact authorizes that kind, labelled, and nothing else", () => {
+  const hiking = pattern({ id: "hik", category: "preference", prompt: "I love hiking on weekends.", response: "I love hiking on weekends." }, originFor("hik", { scope: "persistent-user", originatingConversationId: "chat-a" }));
+  assert.equal(decide(hiking, scope("chat-b", "What are my hobbies?")).decision, "RETRIEVE_WITH_CONTEXT", "search found it; the boundary must not withhold it");
+  assert.equal(decide(hiking, scope("chat-b", "What are my goals?")).decision, "DEFER", "another kind of fact stays out");
+  assert.equal(decide(hiking, scope("chat-b", "Explain projection matrices")).decision, "DEFER", "a longer word containing a name is not the name");
+  const loss = pattern({ id: "loss", category: "preference", prompt: "I cry every night since my mother died", response: "I cry every night since my mother died" }, originFor("loss", { scope: "persistent-user", originatingConversationId: "chat-a" }));
+  assert.equal(decide(loss, scope("chat-b", "What are my hobbies?")).decision, "DEFER", "private history still needs its own subject");
+});

@@ -23,6 +23,10 @@ import { ManagedServer } from "./support/server-runner";
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 let managedServer: ManagedServer | null = null;
+// The engineering API refuses everyone unless a token is configured. The
+// server this script starts and the client under test share a throwaway one.
+process.env.LELU_ENGINEER_TOKEN ||= `verify-${crypto.randomUUID()}`;
+process.env.VITE_LELU_ENGINEER_TOKEN ||= process.env.LELU_ENGINEER_TOKEN;
 
 /* ------------------------------------------------------------------ */
 /* browser surfaces Node does not have                                 */

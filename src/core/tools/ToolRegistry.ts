@@ -447,8 +447,26 @@ export default class ToolRegistry {
         return outcome.value;
       },
     );
+    const probeLab = settleWithin(
+      (async () => {
+        const { default: LabClient } = await import("../selfdev/lab/LabClient");
+        return (await LabClient.getInstance().status(true)).ok;
+      })(),
+      probeBudget,
+      "laboratory probe",
+    ).then((outcome) => {
+      if (!outcome.ok) throw outcome.error;
+      return outcome.value;
+    });
     // Settled up front so no probe can reject unobserved while another is awaited.
-    const [runtimeProbe, acquisitionProbe, githubProbe] = await Promise.allSettled([probeRuntime, probeAcquisition, probeGitHub]);
+    const [runtimeProbe, acquisitionProbe, githubProbe, labProbe] = await Promise.allSettled([probeRuntime, probeAcquisition, probeGitHub, probeLab]);
+
+    // Every lab.* tool reads through /api/lab. They were listed as available
+    // on hosts with no laboratory, so she kept picking lab.diff and failing.
+    const labReachable = labProbe.status === "fulfilled" && labProbe.value;
+    for (const tool of this.all()) {
+      if (tool.id.startsWith("lab.")) this.updateAvailability(tool.id, labReachable);
+    }
 
     // Unreachable means unavailable, never "assume yes".
     const runtimeReachable = runtimeProbe.status === "fulfilled" ? runtimeProbe.value : false;

@@ -40,7 +40,7 @@
  */
 
 import type ResponsePattern from "../../brain/ResponsePattern";
-import type { MemoryType } from "../../brain/ResponsePattern";
+import { CATEGORY_RECALL_SYNONYMS, type MemoryType } from "../../brain/ResponsePattern";
 import { appraise } from "../identity/voice/EmotionAppraisal";
 
 /** Where a memory sits relative to the conversation happening now. */
@@ -531,6 +531,18 @@ export function isEligible(pattern: ResponsePattern, ctx: MemoryScopeContext): b
 }
 
 /**
+ * "What are my hobbies?" asks for a KIND of fact. "I love hiking" is that kind
+ * and shares no word with the question. Search and ranking already bridge this
+ * with the same table; without it here, the fact was found and then withheld.
+ */
+function asksForCategory(pattern: ResponsePattern, prompt: string): boolean {
+  const names = CATEGORY_RECALL_SYNONYMS[pattern.category];
+  if (!names) return false;
+  const words = new Set(prompt.toLowerCase().match(/[\p{L}]+/gu) ?? []);
+  return names.some((name) => words.has(name));
+}
+
+/**
  * The deterministic retrieval decision for one memory.
  *
  * Order is fixed and documented in POLICY_AS_JSON: ownership, session,
@@ -617,7 +629,8 @@ export function decide(
 
   /* 7. Historical transcript material must be about something asked. */
   if (origin.scope === "historical-conversation" || relation === "other-conversation") {
-    if (relevance >= SOVEREIGNTY_POLICY.historicalRelevance || (cue && relevance > 0)) {
+    const askedKind = origin.scope === "persistent-user" && asksForCategory(pattern, ctx.prompt);
+    if (relevance >= SOVEREIGNTY_POLICY.historicalRelevance || (cue && relevance > 0) || askedKind) {
       return record(
         pattern, origin, ctx, "RETRIEVE_WITH_CONTEXT",
         "relevant history from another conversation — origin must be stated",
@@ -629,7 +642,7 @@ export function decide(
 
   /* 8. Persistent user facts: authorized on modest overlap, or a broad ask. */
   if (origin.scope === "persistent-user") {
-    if (relevance >= SOVEREIGNTY_POLICY.persistentRelevance || broad) {
+    if (relevance >= SOVEREIGNTY_POLICY.persistentRelevance || broad || asksForCategory(pattern, ctx.prompt)) {
       const decision: MemoryDecision =
         otherConversation || relation === "unknown-conversation"
           ? "RETRIEVE_WITH_CONTEXT"

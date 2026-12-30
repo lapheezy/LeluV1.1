@@ -477,7 +477,17 @@ function cosmosPlan(t: string): DirectPlan | null {
   // An imperative is a request whether or not anything is in the scene: the
   // tool itself refuses an object that does not exist, and the test suite has
   // always required "Zoom to the engine" to route locally.
-  if (focus && !/\b(all|everything|them|cosmos|objects?)\b/i.test(focus[1])) {
+  // "Show me" is not a camera word: it frames only something that is really in
+  // the Cosmos. "Show me the memory architecture" means her memory panel.
+  const showsAnObject = () => {
+    try {
+      return CosmosObjectStore.getInstance().resolve(focus?.[1]) !== undefined;
+    } catch {
+      return false;
+    }
+  };
+  const isCamera = !/\bshow\s+me\b/i.test(t) || showsAnObject();
+  if (focus && isCamera && !/\b(all|everything|them|cosmos|objects?)\b/i.test(focus[1])) {
     return one("cosmos.view.frame", "focus", { mode: /\bzoom\b/i.test(t) ? "zoom" : "focus", object: focus[1].trim() }, `frame “${focus[1].trim()}”`);
   }
   if (/\b(show|list|what('s| is)|every object|my objects)\b/i.test(t) && /\b(cosmos|objects?|scene)\b/i.test(t)) {

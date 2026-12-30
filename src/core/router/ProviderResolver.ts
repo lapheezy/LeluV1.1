@@ -33,6 +33,7 @@ import type { AIMessage, AIRequest, AIResponse, ToolLifecycleEvent } from "../..
 import { DEFAULT_VISION_MODEL } from "../../providers/OpenRouterProvider";
 import type RouterContext from "./RouterContext";
 import type { ProviderResult } from "./RouterResults";
+import CognitiveTrace from "../cognition/CognitiveTrace";
 import AgentEventBus from "../agent/AgentEvents";
 import ModelRouter from "../model/ModelRouter";
 import { dispatchToolCall, latestCaptureMeasurements, registryIdForToolName, toolScopePermitted } from "../tools/ToolDispatcher";
@@ -478,6 +479,15 @@ export default class ProviderResolver {
       ...(answer ? { answeredBy: answer.provider, model: answer.model } : {}),
     });
 
+    // The three provider stages of the turn's evidence chain. The context
+    // length is recorded on each, to show a failover did not lose it.
+    const trace = CognitiveTrace.getInstance();
+    const requestContextLength = context.request.context?.length ?? 0;
+    trace.record("PROVIDER_ATTEMPT", `chain: ${ordered.map((provider) => provider.name).join(" → ")}`, {
+      chain: ordered.map((provider) => ({ name: provider.name, priority: provider.priority })),
+      requestContextLength,
+    });
+
     let chainRetry = 0;
     chainLoop: while (true) {
     providerLoop: for (const provider of ordered) {
@@ -593,6 +603,12 @@ export default class ProviderResolver {
             },
           );
 
+          trace.record("RESULT", `${response.provider} answered (${response.model})`, {
+            provider: response.provider,
+            model: response.model,
+            responseLength: response.text.length,
+            requestContextLength,
+          });
           const summary = summarizeTurn(measurement, toolsReallyRun.length);
           context.logger.info("ProviderResolver", formatTurnMetrics(summary), { turnMetrics: summary });
           return {
@@ -746,6 +762,13 @@ export default class ProviderResolver {
             status: "failed — falling back",
           });
 
+          trace.record("PROVIDER_FALLBACK", `${provider.name} failed (${message}); trying what comes next`, {
+            failedProvider: provider.name,
+            ...(attemptModel ? { model: attemptModel } : {}),
+            priority: provider.priority,
+            reason: message,
+            requestContextLength,
+          });
           context.logger.error(
             "ProviderResolver",
             `${provider.name} failed; falling back to the next provider.`,

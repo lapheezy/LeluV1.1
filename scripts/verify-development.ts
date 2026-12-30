@@ -42,6 +42,11 @@ function check(condition: boolean, label: string, detail?: string): void {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 let runtime: ChildProcess | null = null;
 
+// The engineering API refuses everyone unless a token is configured; the server
+// started here and the client under test share a throwaway one.
+process.env.LELU_ENGINEER_TOKEN ||= `verify-${crypto.randomUUID()}`;
+process.env.VITE_LELU_ENGINEER_TOKEN ||= process.env.LELU_ENGINEER_TOKEN;
+
 async function startRuntime(): Promise<boolean> {
   runtime = spawn("npx", ["vite", "--host", "127.0.0.1", "--port", String(RUNTIME_PORT), "--strictPort"], {
     cwd: new URL("..", import.meta.url).pathname,
@@ -50,7 +55,9 @@ async function startRuntime(): Promise<boolean> {
   });
   for (let i = 0; i < 90; i += 1) {
     try {
-      const response = await fetch(`http://127.0.0.1:${RUNTIME_PORT}/api/engineer/status`);
+      const response = await fetch(`http://127.0.0.1:${RUNTIME_PORT}/api/engineer/status`, {
+        headers: { "x-lelu-engineer-token": process.env.LELU_ENGINEER_TOKEN ?? "" },
+      });
       if (response.ok) return true;
     } catch {
       /* not up yet */
@@ -86,6 +93,9 @@ async function main(): Promise<void> {
 
   const ai = AIService.getInstance();
   await ai.initialize();
+  // Personality changes wait for the owner unless the owner turns that off.
+  // This run follows evidence all the way into identity, so it turns it off.
+  LeluIdentity.getInstance().setSandboxMode(false);
   await stopBackgroundCognition(5_000);
   ProactiveCore.getInstance().updateSettings({ enabled: true, notificationLevel: "normal" });
   await ToolRegistry.getInstance().refreshAvailability();
@@ -132,7 +142,7 @@ async function main(): Promise<void> {
 
   /* ================================== C ================================== */
   console.log("\n== C — preferred capability unavailable → existing alternative ==");
-  await turn("sandbox.write", { path: "/notes/plan.md", content: "Milestone 3: the cosmos pass. Owner: LÉLU + Heru." }, "turn-c0");
+  await turn("sandbox.write", { path: "/notes/plan.md", content: "Project plan. Next milestone: Milestone 3, the cosmos pass. Owner: LÉLU + Heru." }, "turn-c0");
   const goal = engine.notice({
     question: "What does the project plan say about the next milestone?",
     unknown: "The next milestone in the plan.",

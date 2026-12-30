@@ -192,7 +192,10 @@ export default class UIActionBus {
             detail: `"${action.target}" is not a panel the current interface supports (supported: ${this.handlers.supportedPanels.join(", ")}).`,
           };
         }
-        this.previousPanel = this.handlers.getActivePanel();
+        // Re-opening the panel already shown is not a move: recording it made
+        // "go back" return to the very panel the person wanted to leave.
+        const active = this.handlers.getActivePanel();
+        if (active !== action.target) this.previousPanel = active;
         this.handlers.openPanel(action.target);
         return { ok: true, detail: `Opened the "${action.target}" panel.` };
       }

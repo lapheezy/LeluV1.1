@@ -107,16 +107,16 @@ async function main() {
 
   check(
     "registry registers the local-first provider plus all eight remote chat providers",
-    // Anthropic is the default remote provider since d11dc20 (priority 1).
+    // Anthropic is opt-in since 5888297b and sits behind the free and keyed models.
     [...names].sort().join(",") ===
       ["Local (on-device)", "Anthropic", "Groq", "OpenRouter", "Cerebras", "Mistral", "Fireworks", "Gemini", "GitHub Models"].sort().join(",") &&
-      names[0] === "Local (on-device)" && names[1] === "Anthropic",
+      names[0] === "Local (on-device)" && names[1] === "OpenRouter",
     names.join(" → "),
   );
   check(
-    "fallback order is strict by priority (Local 0, Anthropic 1, OpenRouter 2, Groq 2.5, Cerebras 3, Mistral 4, Fireworks 5, Gemini 8, GitHub Models 10)",
-    JSON.stringify(priorities) === JSON.stringify([0, 1, 2, 2.5, 3, 4, 5, 8, 10]) &&
-      names.slice(2, 4).join(",") === "OpenRouter,Groq",
+    "fallback order is strict by priority (Local 0, OpenRouter 2, Groq 2.5, Cerebras 3, Mistral 4, Fireworks 5, Anthropic 7, Gemini 8, GitHub Models 10)",
+    JSON.stringify(priorities) === JSON.stringify([0, 2, 2.5, 3, 4, 5, 7, 8, 10]) &&
+      names.slice(1, 3).join(",") === "OpenRouter,Groq",
     priorities.join(","),
   );
   check(
@@ -128,6 +128,8 @@ async function main() {
   const originalFetch = globalThis.fetch;
   const originalKeys: Array<[string, unknown]> = [];
 
+  const originalOptIn = process.env.LELU_ENABLE_ANTHROPIC;
+  delete process.env.LELU_ENABLE_ANTHROPIC;
   try {
     // TEST keys only — injected into the runtime globals the providers
     // read, cleared in finally. Never a real credential.
@@ -157,11 +159,12 @@ async function main() {
     );
     check(
       // Local (on-device) takes no API key and is correctly unavailable
-      // here (no local runtime in this sandbox) — only the six keyed
+      // here (no local runtime in this sandbox); Anthropic stays off until
+      // the owner opts in, key or no key — only the other keyed
       // remote providers should report available.
-      "health reports every injected key as available (Local correctly excluded, no fake success)",
-      withKey === health.length - 1,
-      `${withKey}/${health.length - 1} keyed providers available`,
+      "health reports every injected key as available (Local, and Anthropic which policy keeps off, correctly excluded)",
+      withKey === health.length - 2,
+      `${withKey}/${health.length - 2} keyed providers available`,
     );
 
     // ---- 3. generate() end-to-end with stubbed fetch --------------------
@@ -204,6 +207,23 @@ async function main() {
     );
 
     const providers = registry.all().filter((p) => p.name !== "Local (on-device)");
+    // POLICY FIRST: with a key present and no opt-in, Anthropic refuses
+    // before anything is sent.
+    const anthropicBefore = requested.length;
+    const refusal = await providers
+      .find((provider) => provider.name === "Anthropic")!
+      .generate({ prompt: "hi", messages: [{ role: "user", content: "hi" }] })
+      .then(() => "answered", (error: unknown) => String(error));
+    check(
+      "Anthropic: refuses by policy without the owner's opt-in, and sends nothing",
+      /disabled by policy/.test(refusal) && requested.length === anthropicBefore,
+      refusal,
+    );
+    // Its message format is still checked, against the FAKE fetch installed
+    // above and a fake key. No request leaves this process; the opt-in is
+    // taken back in `finally`.
+    process.env.LELU_ENABLE_ANTHROPIC = "true";
+
     for (const provider of providers) {
       const response = await provider.generate({
         prompt: "Say hello",
@@ -371,6 +391,8 @@ async function main() {
       `${threw}/${providers.length} threw`,
     );
   } finally {
+    if (originalOptIn === undefined) delete process.env.LELU_ENABLE_ANTHROPIC;
+    else process.env.LELU_ENABLE_ANTHROPIC = originalOptIn;
     globalThis.fetch = originalFetch;
     const g = globalThis as Record<string, unknown>;
     for (const [name, value] of originalKeys) {

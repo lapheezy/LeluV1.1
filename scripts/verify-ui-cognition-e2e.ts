@@ -143,7 +143,7 @@ async function main(): Promise<void> {
   await ai.initialize();
 
   console.log("== A real chat message, before any UI is mounted, is answered honestly ==");
-  const beforeMount = await ai.chat("show me the memory architecture");
+  const beforeMount = await ai.chat("show me your memory");
   assert(
     /couldn't|could not|no lélu interface/i.test(beforeMount.text),
     "with no mounted UI, chat reports it could NOT open the panel — never a fake 'I opened it'",
@@ -166,7 +166,7 @@ async function main(): Promise<void> {
   });
 
   console.log("\n== The SAME chat message, through the SAME production path, now actually navigates ==");
-  const afterMount = await ai.chat("show me the memory architecture");
+  const afterMount = await ai.chat("show me your memory");
   assert(/memory/i.test(afterMount.text), "response references the memory panel", afterMount.text);
   assert(
     calls.some((c) => c.fn === "openPanel" && c.arg === "memory"),

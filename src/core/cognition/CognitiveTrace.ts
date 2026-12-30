@@ -262,10 +262,21 @@ export default class CognitiveTrace {
     }
   }
 
-  /** Record one real stage of the current turn. */
-  public record(stage: CognitiveStage, detail: string, data?: Record<string, unknown>): void {
-    if (!this._enabled || !this.active) return;
-    this.active.entries.push({ stage, detail, data, timestamp: Date.now() });
+  /**
+   * Record one real stage of the current turn.
+   *
+   * Work that finishes after the reply (memory consolidation) passes the
+   * `taskId` it belongs to: by then its turn has ended and another may be
+   * active, so without it the evidence was dropped or filed under the wrong turn.
+   */
+  public record(stage: CognitiveStage, detail: string, data?: Record<string, unknown>, taskId?: string): void {
+    if (!this._enabled) return;
+    const turn =
+      taskId === undefined || this.active?.taskId === taskId
+        ? this.active
+        : this.turns.find((item) => item.taskId === taskId);
+    if (!turn) return;
+    turn.entries.push({ stage, detail, data, timestamp: Date.now() });
     this.notify();
   }
 

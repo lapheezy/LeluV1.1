@@ -263,7 +263,9 @@ async function runUnitTests(): Promise<void> {
   const coffeeMemory = coffeeRecall.find((m) => m.category === "preference");
   assert(Boolean(coffeeMemory), "preference memory still findable after correction");
   assert(/tea/i.test(coffeeMemory?.response ?? ""), "newer statement wins (coffee → tea)");
-  assert(!/love coffee/i.test(coffeeMemory?.response ?? ""), "obsolete version is not the active answer");
+  // The old wording may stay for details the correction did not mention, but only behind its label.
+  const [active] = (coffeeMemory?.response ?? "").split("(Superseded earlier statement");
+  assert(active.trim() !== "" && !/love coffee/i.test(active), "obsolete version is not the active answer");
   const history = (coffeeMemory?.context?.history as string[] | undefined) ?? [];
   assert(history.some((h) => /coffee/i.test(h)), "previous value preserved in memory history");
 

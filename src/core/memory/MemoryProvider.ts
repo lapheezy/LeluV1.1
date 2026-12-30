@@ -82,6 +82,8 @@ export interface MemoryProvider {
 }
 
 export interface GatherOptions {
+  /** Providers not to ask at all, by id: asking and discarding costs a full search. */
+  exclude?: readonly string[];
   /** Per-provider cap on items. */
   limit?: number;
   /** Bands to include; omit for all. */
@@ -138,10 +140,10 @@ export class MemoryOrchestrator {
    * first.
    */
   async gather(query: string, options: GatherOptions = {}): Promise<ContextItem[]> {
-    const { limit = 8, bands, timeoutMs = 4_000, scope } = options;
+    const { limit = 8, bands, timeoutMs = 4_000, scope, exclude = [] } = options;
 
     const readable = [...this.providers.values()].filter(
-      (provider) => typeof provider.context === "function" && provider.isAvailable(),
+      (provider) => typeof provider.context === "function" && !exclude.includes(provider.id) && provider.isAvailable(),
     );
 
     const results = await Promise.all(

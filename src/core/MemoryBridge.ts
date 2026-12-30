@@ -447,6 +447,8 @@ export default class MemoryBridge {
         limit: 4,
         timeoutMs: 3_000,
         scope,
+        // Band 4: already recalled above. Asking again searched all of long-term memory for nothing.
+        exclude: ["local"],
       });
       if (external.length > 0) {
         withHistory = [
@@ -470,18 +472,18 @@ export default class MemoryBridge {
     // band §6 defined for her own persistent memory; it is not a second
     // store, just the registered provider finally being asked.
     try {
-      const identityItems = (await MemoryOrchestrator.getInstance().gather(request.prompt, {
+      const identityItems = await MemoryOrchestrator.getInstance().gather(request.prompt, {
         bands: [4],
         limit: 2,
         timeoutMs: 1_500,
         scope,
-      }))
         // LocalMemoryProvider also declares band 4, but it is long-term user
         // memory: it already reached the model through the AUTHORIZED recall
         // above, with its provenance label. Letting it back in here would be a
         // second injection path around the sovereignty boundary, and would
         // print another conversation's fact under "LÉLU's own identity".
-        .filter((item) => item.source !== "local");
+        exclude: ["local"],
+      });
       if (identityItems.length > 0) {
         withHistory = [
           withHistory,
@@ -919,7 +921,7 @@ Rules:
     // stays in that conversation's own history and is not made a
     // long-term fact every other chat would be handed.
     if (CHAT_SCOPED.test(prompt)) {
-      CognitiveTrace.getInstance().record("MEMORY_WRITE", "kept to its chat at the user's request (not long-term memory)", { persisted: false, scoped: true });
+      CognitiveTrace.getInstance().record("MEMORY_WRITE", "kept to its chat at the user's request (not long-term memory)", { persisted: false, scoped: true }, taskId);
       return;
     }
     // PROVENANCE. The model can write "I searched the Elpheru RSS feed"
@@ -990,6 +992,7 @@ Rules:
         id: learned?.id ?? null,
         conversationId: conversationId ?? null,
       },
+      taskId,
     );
 
     if (learned) {

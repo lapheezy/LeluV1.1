@@ -32,6 +32,7 @@ if (typeof localStorage === "undefined") {
   };
 }
 
+import { parseRecall } from "../src/core/curiosity/Curiosity";
 import {
   describeReading,
   memoryProvenanceNote,
@@ -237,6 +238,24 @@ test("the tool view dates every record and reports conflicts", () => {
   assert.ok(lines[0].includes("2026-11-26"), "the date is on the line, not only in the note");
   assert.ok(lines.some((line) => line.startsWith("! Conflict:")));
   assert.ok(lines.some((line) => /no recorded time or source/.test(line)) === false);
+});
+
+test("what the memory tool writes, curiosity can read back", () => {
+  const hits = parseRecall(
+    memoryToolLines(
+      readMemory(
+        [
+          memory({ id: "a", response: "project.read is unavailable here.", confidence: 0.9 }),
+          memory({ id: "b", response: "Rings are cast in platinum.", confidence: 0.62, context: { conversationId: "c", conversationTitle: "Rings [draft]" } }),
+        ],
+        { now: NOW },
+      ),
+    ).join("\n"),
+  );
+  assert.deepEqual(hits, [
+    { confidence: 0.9, text: "project.read is unavailable here." },
+    { confidence: 0.62, text: "Rings are cast in platinum." },
+  ]);
 });
 
 test("every reading explains itself in words a person can check", () => {

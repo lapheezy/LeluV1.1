@@ -210,13 +210,17 @@ async function main(): Promise<void> {
   queue.setStatus(proposal.id, "Approved");
 
   const runtime = LeluRuntime.getInstance();
-  const failRun = await loop.develop(proposal.id, { runWorkspaceTypecheck: false });
+  const failRun = await loop.develop(proposal.id, {
+    // An explicit (still wrong) edit runs the sandbox pipeline; without one, develop() writes the change itself.
+    edits: [{ path: "math.js", content: "function add(a,b){return a-b;}\nmodule.exports = { add };" }],
+    runWorkspaceTypecheck: false,
+  });
   const goalAfterFailure = runtime.getGoals().find((goal) =>
     goal.description.includes(proposal.title),
   );
   assert(failRun.success === false, "develop() reports failure while the real bug is still present");
-  assert(failRun.finalStatus === "Testing", 'proposal stays in "Testing" — never marked Ready on a failing test');
-  assert(queue.get(proposal.id)?.status === "Testing", "queue status matches the real outcome");
+  assert(failRun.finalStatus === "Failed", 'proposal ends "Failed" — never marked Ready on a failing test');
+  assert(queue.get(proposal.id)?.status === "Failed", "queue status matches the real outcome");
 
   const fixRun = await loop.develop(proposal.id, {
     edits: [{ path: "math.js", content: "function add(a,b){return a+b;}\nmodule.exports = { add };" }],
@@ -322,10 +326,10 @@ async function main(): Promise<void> {
 
   const integrateRun = await loop.integrate(proposal.id);
   assert(integrateRun.success === true, "integrate() accepts a Ready candidate");
-  assert(queue.get(proposal.id)?.status === "Integrated", "queue reflects the real Integrated status");
+  assert(queue.get(proposal.id)?.status === "Recorded", "queue says Recorded — Integrated is reserved for a change applied to the project");
   const eventsAfterIntegrate = bus.recent(60).filter((e) => e.taskId === proposal.id);
   assert(
-    eventsAfterIntegrate.some((e) => e.type === "task_completed" && e.label.includes("Integrated")),
+    eventsAfterIntegrate.some((e) => e.type === "task_completed" && /^Recorded v.*not applied to the project/.test(e.label)),
     "integrate() also emitted a live task_completed event",
   );
 

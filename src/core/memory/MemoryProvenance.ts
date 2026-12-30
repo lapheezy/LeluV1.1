@@ -37,7 +37,7 @@ import type { ClaimEvidence } from "../tools/ClaimGrounding";
 
 /** The minimum shape this module reads: what recall actually returns. */
 export interface MemoryLike {
-  /** Absent for projections (AIService.recall returns no ids); one is made. */
+  /** Absent for projections; one is made. */
   id?: string;
   prompt?: string;
   response?: string;
@@ -75,6 +75,8 @@ export interface MemoryReading {
   id: string;
   content: string;
   category: string;
+  /** How sure the record is, 0–1, as stored. */
+  confidence: number;
   status: MemoryStatus;
   /**
    * The five classifications Mission 44.7 established, reused rather than
@@ -268,6 +270,7 @@ export function readMemory(
       id: record.id ?? `memory-${index + 1}`,
       content,
       category: record.category ?? "general",
+      confidence,
       status,
       evidence,
       source,
@@ -415,6 +418,12 @@ export function memoryProvenanceNote(
  * the record is actually worth — the same discipline Mission 44.7 applied to
  * tool results, applied to memory.
  */
+/**
+ * One numbered line per record. Curiosity reads these lines back
+ * (`parseRecall`) to prove a learning is recallable, so the
+ * `[confidence 0.90; …]` opening is a contract, pinned by a test that joins
+ * the two.
+ */
 export function memoryToolLines(
   result: MemoryReadingResult,
   options: { limit?: number } = {},
@@ -423,7 +432,7 @@ export function memoryToolLines(
   const lines = result.records.slice(0, limit).map((reading, index) => {
     const when = reading.recordedAt !== null ? `${dayOf(reading.recordedAt)}, ${describeAge(reading.retrievedAt - reading.recordedAt)}` : "undated";
     const source = sourceClause(reading);
-    return `${index + 1}. [${reading.status}; ${when}${source ? `; ${source}` : ""}] ${reading.content}`;
+    return `${index + 1}. [confidence ${reading.confidence.toFixed(2)}; ${reading.status}; ${when}${source ? `; ${source}` : ""}] ${reading.content}`;
   });
   for (const conflict of result.conflicts.slice(0, 2)) {
     lines.push(`! Conflict: ${conflict.note}`);

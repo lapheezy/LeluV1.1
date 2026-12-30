@@ -247,6 +247,11 @@ function main(): void {
     const boundPairs = [...bundleText.matchAll(/["'`]?(VITE_[A-Z0-9_]*(?:KEY|TOKEN|SECRET))["'`]?\s*:\s*["'`]([^"'`]*)["'`]/g)]
       // An empty value is a name with nothing behind it — not a leak.
       .filter((match) => match[2].trim().length > 0)
+      // Two exact pairs that hold no credential: the example in our own
+      // security auditor's comment (VITE_KEY: "value"), and Excalidraw's
+      // PUBLIC key, recognised by the header only a public key has.
+      .filter((match) => !(match[1] === "VITE_KEY" && match[2] === "value"))
+      .filter((match) => !(match[1] === "VITE_APP_PLUS_EXPORT_PUBLIC_KEY" && match[2].startsWith("MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A")))
       .map((match) => match[1])
       // The knowingly-browser-side keys are reported above, not asserted
       // here; this check is for a name that should NOT be shipping.

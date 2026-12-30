@@ -1,0 +1,16 @@
+{
+  "id": "verify-all",
+  "title": "Run every one of your runtime checks, the way GitHub does",
+  "why": "GitHub refuses a change when one of your scripts/verify-*.ts checks fails. This runs the same set here first, four at a time, in about a minute. Checks that need a real account or a paid model are named with the reason and are not run, so nobody mistakes them for passed.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "all",
+      "title": "Run them all",
+      "kind": "tsx",
+      "script": "scripts/verify-all.mjs",
+      "args": [],
+      "why": "When one fails, first ask whether you are at fault or the check is old. Fix the fault in you; only then bring an old check up to date, and never remove what it proves."
+    }
+  ]
+}

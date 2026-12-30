@@ -158,6 +158,9 @@ function stageData(turn: CognitiveTurn | null, stage: Parameters<typeof Cognitiv
   return CognitiveTrace.entriesFor(turn, stage)[0]?.data ?? {};
 }
 
+/** Every chat surface names its conversation; memory is only injected into a named one. */
+const inChat = { conversationId: "verify-trace" };
+
 async function main(): Promise<void> {
   const trace = CognitiveTrace.getInstance();
   // Enable explicitly: a plain bun run has no import.meta.env.DEV, and
@@ -168,7 +171,7 @@ async function main(): Promise<void> {
   await ai.initialize();
 
   console.log("== The trace is wired into the REAL chat path (not a test-only shim) ==");
-  await ai.chat("Hello.");
+  await ai.chat("Hello.", undefined, undefined, inChat);
   const firstTurn = trace.lastTurn();
   assert(firstTurn !== null, "an ordinary chat() call produced a traced turn");
   assert(
@@ -183,13 +186,15 @@ async function main(): Promise<void> {
 
   console.log("\n== GAP 1 — exactly ONE canonical recall per turn (measured inside Brain.recall itself) ==");
   {
-    const retrievals = CognitiveTrace.entriesFor(firstTurn, "MEMORY_RETRIEVAL");
+    // Brain.recall records a `purpose`; the bridge's authorization report of the same recall does not.
+    const isRecall = (e: { data?: Record<string, unknown> }) => typeof e.data?.purpose === "string";
+    const retrievals = CognitiveTrace.entriesFor(firstTurn, "MEMORY_RETRIEVAL").filter(isRecall);
     const responseAt = (firstTurn?.entries ?? []).findIndex((e) => e.stage === "RESPONSE");
     // Recalls that happened BEFORE the response — i.e. the cognition
     // path that produces the answer. Previously this was 2-3 (
     // MemoryBridge.enrich + BrainResolver + composeFromMemory).
     const cognitionRecalls = (firstTurn?.entries ?? []).filter(
-      (e, i) => e.stage === "MEMORY_RETRIEVAL" && (responseAt < 0 || i < responseAt),
+      (e, i) => e.stage === "MEMORY_RETRIEVAL" && isRecall(e) && (responseAt < 0 || i < responseAt),
     );
     assert(
       cognitionRecalls.length === 1,
@@ -210,7 +215,9 @@ async function main(): Promise<void> {
   }
 
   console.log("\n== PART A/1 — the unique fact is WRITTEN through the real chat path ==");
-  await ai.chat(UNIQUE_FACT);
+  await ai.chat(UNIQUE_FACT, undefined, undefined, inChat);
+  // The write happens after the reply and is filed under the turn it belongs to.
+  await ai.waitForPendingConsolidations();
   const writeTurn = trace.lastTurn();
   const writeData = stageData(writeTurn, "MEMORY_WRITE");
   assert(
@@ -253,6 +260,7 @@ async function main(): Promise<void> {
   const { request: enriched } = await restartedBridge.enrich({
     messages: [{ role: "user", content: "what is my test identifier" }],
     prompt: "what is my test identifier",
+    ...inChat,
     timestamp: Date.now(),
   });
   const injectedText = [
@@ -266,10 +274,11 @@ async function main(): Promise<void> {
   );
 
   console.log("\n== PART A/5 — a later real chat() turn USES it, and the trace proves why ==");
-  const recallResponse = await ai.chat("What is my test identifier?");
+  const recallResponse = await ai.chat("What is my test identifier?", undefined, undefined, inChat);
   const recallTurn = trace.lastTurn();
   const retrievalData = stageData(recallTurn, "MEMORY_RETRIEVAL");
-  const injectionData = stageData(recallTurn, "CONTEXT_INJECTION");
+  // The stage also records its section decisions; the injection itself is the entry that says so.
+  const injectionData = CognitiveTrace.entriesFor(recallTurn, "CONTEXT_INJECTION").find((e) => e.data?.injected !== undefined)?.data ?? {};
   const routeData = stageData(recallTurn, "MODEL_ROUTE");
 
   assert(
@@ -323,7 +332,7 @@ async function main(): Promise<void> {
     }) as typeof fetch;
 
     try {
-      const browseResponse = await ai.chat("Open https://example.org and read it.");
+      const browseResponse = await ai.chat("Open https://example.org and read it.", undefined, undefined, inChat);
       const toolTurn = trace.lastTurn();
       toolTurnForReport = toolTurn;
       const toolCalls = CognitiveTrace.entriesFor(toolTurn, "TOOL_CALL");
@@ -366,50 +375,40 @@ async function main(): Promise<void> {
   const restartedAi = new (AIService as unknown as { new (): AIService })();
   await restartedAi.initialize();
 
-  let groqCalls = 0;
   let openRouterCalls = 0;
-  globalThis.fetch = (async (input: RequestInfo | URL) => {
+  let groqCalls = 0;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.includes("groq.com")) {
       groqCalls += 1;
       // A real upstream failure — exactly what makes ProviderResolver
       // record a failure and advance to the next provider.
-      return {
-        ok: false,
-        status: 500,
-        statusText: "Internal Server Error",
-        text: async () => JSON.stringify({ error: { message: "simulated Groq outage" } }),
-        json: async () => ({ error: { message: "simulated Groq outage" } }),
-      } as unknown as Response;
+      return new Response(JSON.stringify({ error: { message: "simulated Groq outage" } }), { status: 500 });
     }
     if (url.includes("openrouter.ai")) {
       openRouterCalls += 1;
-      return {
-        ok: true,
-        status: 200,
-        statusText: "OK",
-        text: async () =>
-          JSON.stringify({
-            id: "chatcmpl-fallback",
-            object: "chat.completion",
-            choices: [
-              {
-                index: 0,
-                message: { role: "assistant", content: "Answered by the fallback provider." },
-                finish_reason: "stop",
-              },
-            ],
-            usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
-          }),
-        json: async () => ({}),
-      } as unknown as Response;
+      const content = "Answered by the fallback provider.";
+      if (String(init?.body ?? "").includes('"stream":true')) {
+        const chunk = { id: "chatcmpl-fallback", model: "test", choices: [{ index: 0, delta: { role: "assistant", content }, finish_reason: "stop" }] };
+        return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`, { headers: { "content-type": "text/event-stream" } });
+      }
+      return Response.json({
+        id: "chatcmpl-fallback",
+        object: "chat.completion",
+        model: "test",
+        choices: [
+          { index: 0, message: { role: "assistant", content }, finish_reason: "stop" },
+        ],
+        usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
+      });
     }
     // Everything else (local model probes, research, …) fails closed.
     return { ok: false, status: 503, statusText: "unavailable", text: async () => "", json: async () => ({}) } as unknown as Response;
   }) as typeof fetch;
 
   try {
-    const fallbackResponse = await restartedAi.chat("Summarize what you know about my identifier.");
+    const fallbackResponse = await restartedAi.chat("Summarize what you know about my identifier.", undefined, undefined, inChat);
+    await restartedAi.waitForPendingConsolidations();
     const fallbackTurn = trace.lastTurn();
     fallbackTurnForReport = fallbackTurn;
 

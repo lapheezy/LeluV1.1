@@ -2242,16 +2242,25 @@ export default class AIService {
    * Used by cognition to retrieve relevant memory before reasoning.
    * Never throws — an empty recall is a valid answer.
    */
-  public async recall(query: string): Promise<{ prompt: string; response: string; confidence: number }[]> {
+  public async recall(query: string): Promise<(
+    Pick<import("../brain/ResponsePattern").default, "id" | "category" | "prompt" | "response" | "confidence" | "context" | "createdAt" | "updatedAt">
+  )[]> {
     if (!this.initialized) {
       return [];
     }
     try {
       const patterns = await this.runtime.brain.recall(query);
+      // The date and origin travel too: without them every recalled fact read
+      // as "undated, no source", however well it had been recorded.
       return patterns.map((pattern) => ({
+        id: pattern.id,
+        category: pattern.category,
         prompt: pattern.prompt ?? "",
         response: pattern.response ?? "",
         confidence: pattern.confidence ?? 0,
+        context: pattern.context,
+        createdAt: pattern.createdAt,
+        updatedAt: pattern.updatedAt,
       }));
     } catch {
       return [];
