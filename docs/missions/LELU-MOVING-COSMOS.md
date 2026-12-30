@@ -1,14 +1,15 @@
 # LÉLU: the moving Cosmos
 
-**DRAFT of 2026-12-29, 10:00 UTC. The mission is not complete.** One acceptance test fails: on a desktop, the camera can end
-up far too close to what it follows (G). The repair is LÉLU's (`l4-yield`, 1 of 4 attempts used, nothing changed yet).
+State of 2026-12-30, 00:50 UTC. **LÉLU's independent motion system works in the actual Cosmos, and every line of it is hers.**
+Eleven of the twelve acceptance tests pass. The twelfth, a real phone (J), could not be done here and is unverified; until
+someone tries it on a phone, the mission is not fully accepted.
 
 | | |
 |---|---|
 | Branch, start and end | `claude/modest-lovelace-l44v8b` |
 | Starting commit, verified on the remote | `66603be5b075dde066bc6a620a8e84b60686aef4` |
-| Code tested in the final check | `cfa52b0d` (later commits change only the workbench, tasks, records and documents) |
-| Final commit | open until the mission ends |
+| Code tested | Camera and regression: `8c300c37`. The other checks: `cfa52b0d`; since then only `MotionFollow.tsx` changed in the app |
+| Final commit | the commit that adds this text; the last change to the app is `8c300c37` (LÉLU) |
 | Merged or deployed | no |
 
 ## Acceptance
@@ -23,16 +24,16 @@ up far too close to what it follows (G). The repair is LÉLU's (`l4-yield`, 1 of
 | D | Zodiac moves by itself | **PASS** | Constellations and the wheel of the twelve signs are two separate travellers |
 | E | All at once, different speeds | **PASS** | Seven objects at 4, 0.6, 7, 0.4, 2, 3 and 5 units/s; each distance gives the same 34.7 s. [Picture](evidence/moving-cosmos/2026-12-29T0725Z-final-check.jpg) |
 | F | Light speed with distance and time | **PASS** | 5 % of the simulation's c (300 units/s) is 15 units/s; arrived exactly at (60, 245, −483) |
-| G | Camera keeps with its object | **FAIL on desktop**, PASS on phone | If an older camera flight is under way when Follow is pressed, the distance falls from 45 to 6.8. [Picture](evidence/moving-cosmos/2026-12-29T0742Z-follow-too-close.jpg) |
+| G | Camera keeps with its object | **PASS** | On desktop, with an older camera flight provoked while Follow is pressed: 7, 38, then steady at 45 units. Before her repair it fell to 6.8. Phones 390×844 and 360×640 pass. [Before and after](evidence/moving-cosmos/2026-12-30T0037Z-follow-repaired.jpg) |
 | H | The Cosmos expands | **PASS** | Six regions found on one flight with two saves, all still known after a reload. On the phone only "Find a new region" was tried in the final check |
 | I | Movement survives a restart | **PASS** | Page reloaded in light-speed flight; a save cut in half is brought back from the last good copy |
 | J | Real mobile device | **UNVERIFIED** | Emulated 360×640, 390×844 and 412×915 pass at about 20 to 36 frames/s. [Picture](evidence/moving-cosmos/2026-12-29T0733Z-phones-moving.jpg) |
-| K | LÉLU wrote it and repaired a real defect | **PASS** | Among others: arriving at light speed made the whole save unreadable (`46c9644a`). The reviewer found and described the fault; the repair is hers |
-| L | Nothing older broke | **PASS** | 510 test files against the starting version: no new failures, except `autonomy-end-to-end`, which needs a live model and could not pass here |
+| K | LÉLU wrote it and repaired a real defect | **PASS** | Among others: arriving at light speed made the whole save unreadable (`46c9644a`). The reviewer found and described the fault; the repair is hers. The same holds for the desktop camera (`8c300c37`): her agents named the cause themselves |
+| L | Nothing older broke | **PASS** | All 511 test files at `8c300c37` against the starting version: 4,746 of 4,791 tests pass, 14 fail, the rest are skipped or to do. No new failures, except `autonomy-end-to-end`, which needs a live model and could not pass here. Two more failing names are parts of a suite that already failed at the start |
 
 ## Who made what
 
-**LÉLU's agents: 34 commits, 35 accepted challenges.** Every line changed under `src/app` and `src/core/cosmos` since the starting
+**LÉLU's agents: 35 commits, 36 accepted challenges.** Every line changed under `src/app` and `src/core/cosmos` since the starting
 commit is in a commit of hers. `git log --author="LÉLU Engineering" 66603be5..` lists them.
 
 | Part | Files |
@@ -41,7 +42,7 @@ commit is in a commit of hers. `git log --author="LÉLU Engineering" 66603be5..`
 | Regions: map, names, discovery | `src/core/cosmos/space/` |
 | Moving bodies, solar systems, trails, pathways, panel, region list, following | `src/app/scene/genesis/cosmos/` |
 | Comparing two pictures | `src/core/cosmos/visual/compareFrames.ts` |
-| 28 test files | `tests/motion-*`, `tests/cosmos-*` and others |
+| 29 test files | `tests/motion-*`, `tests/cosmos-*` and others |
 
 **Claude:** the workbench (`plugins/societyGauntlet.ts`, `src/core/society/`, `InternalEngineeringReasoner.ts`), the tasks with their
 hidden tests, reviews, notes on returned work, records, pictures and journal. `tests/motion-recovery-speed.test.ts` is Claude's too,
@@ -52,22 +53,22 @@ name the cause of a fault. That help is in the task files and records.
 
 | Challenge | State |
 |---|---|
-| `l4-yield` camera follow on desktop | attempt 1 of 4 changed nothing. **Needed for G** |
-| `l6-sync` two windows in step | 2 of 6 attempts used; a command can be lost between two windows |
-| `own-sector-route-preview` her own idea | authorised, attempt 1 of 2, plan written |
+| `l6-sync` two windows in step | attempt 3 of 6 running; a command can be lost between two windows |
+| `own-sector-route-preview` her own idea | returned after 1 of 2 attempts: the route was never visible in the app |
 | `l1-map` written architecture report | last attempt, 4 of 4 |
 | Four more ideas of hers | proposals, not authorised |
 
 ## Resources
 
-- 2,100 model turns and 17.4 million tokens over all recorded challenges, including the 1.7 million before this mission. No money spent.
+- 2,117 model turns and 17.5 million tokens over all recorded challenges, including the 1.7 million before this mission. No money spent.
 - The limit is the free allowance: about 200 calls a day to her strongest model, renewed at 00:00 UTC. On 29 December it was used up at 06:23 UTC.
 - Weaker models then went in circles twice: about 30 of 45 turns in `l6-sync`, all 25 in `l4-yield`. The workbench now
   pauses such work and keeps the turns. The queue goes on by itself after a restart, as long as its server runs.
 
 ## Remaining defects
 
-- Desktop camera follow, and two windows in step, as above.
+- Two windows can lose each other's commands, as above.
+- No real phone has been tried.
 - The Observatory's zodiac rings show dashed black lines (older than this mission).
 - A notification can cover the command palette on desktop; Ctrl+K opens it.
 - Eagle Eye markers partly stay behind when the great Core leaves.

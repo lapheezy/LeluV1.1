@@ -1,33 +1,63 @@
 {
- "savedAt": 1798535048871,
+ "savedAt": 1798591556451,
  "record": {
   "id": "l4-yield",
-  "status": "ready",
-  "attempt": 1,
-  "turns": 25,
-  "totalTurns": 36,
-  "calls": 36,
-  "tokens": 123096,
+  "status": "accepted",
+  "attempt": 2,
+  "turns": 11,
+  "totalTurns": 47,
+  "calls": 47,
+  "tokens": 230967,
   "models": {
    "Groq: qwen/qwen3.8-27b": 7,
    "Groq: openai/gpt-oss-20b": 15,
-   "Groq: openai/gpt-oss-120b": 14
+   "Groq: openai/gpt-oss-120b": 14,
+   "OpenRouter: particle-ai/particle-1:free": 11
   },
   "startedAt": 1798531155995,
-  "activeMs": 41833,
-  "updatedAt": 1798534855988,
-  "base": "dac73561f5d59de396cfe049788f22a8cd94a346",
-  "branch": "lelu/l4-yield-a1",
-  "commits": [],
-  "files": [],
+  "activeMs": 336009,
+  "updatedAt": 1798591041460,
+  "base": "792c5168d0d2069d1693490a12dd1058b7fc27b6",
+  "branch": "lelu/l4-yield-a2",
+  "commits": [
+   "2489ec657b7e74d68c6f9ffbd9cf75c3666aef93"
+  ],
+  "files": [
+   "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+   "tests/motion-yield.test.tsx"
+  ],
   "brief": "The investigation ended without a brief.",
-  "summary": null,
+  "summary": "Repaired the two-hands-on-one-camera defect in src/app/scene/genesis/cosmos/MotionFollow.tsx and proved it with tests/motion-yield.test.tsx.\n\nWhat was wrong: a camera flight started by the idle tour (flyCameraTo) keeps its own frame loop and lerps the camera every frame. When \"Follow\" was pressed while such a flight was still running, MotionFollow claimed the camera and closed the distance, but the older flight kept writing camera.position from its own start/target vectors, pulling the camera back to ~4 units in front of the star.\n\nThe repair (a few lines, cameraFlight.ts untouched):\n- import { cancelCameraFlight } from \"../cameraFlight\".\n- In the subscribeFollow listener: when a body is newly followed (id !== null && id !== heardId.current) call cancelCameraFlight(). heardId is seeded with followedBody() so a mere change of distance on the body already followed is not treated as a new hand on the camera.\n- In useFrame: on a change of followed body (id !== lastId.current, id !== null) call cancelCameraFlight() once — never every frame, so a flight that starts later, while following goes on, is somebody's wish and still arrives.\n\nWhy it is safe: cancelCameraFlight only bumps the flight id, so the old loop's next tick returns immediately and asks for no further frame; a flight begun after following ended (\"Camera home\", flying to a region) or while nobody is followed is untouched and arrives exactly as before.\n\nTests (node:test + node:assert/strict, driving flyCameraTo by hand with its own frame function and clock, mounted through tests/support/fiberStage):\n1. a flight alread",
   "checks": [
    {
-    "name": "Something was made",
-    "ok": false,
-    "detail": "No file was changed.",
-    "ms": 0
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 6113
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "5 passed",
+    "ms": 1497
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "6 passed",
+    "ms": 1646
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "17 passed",
+    "ms": 3529
+   },
+   {
+    "name": "Her test notices the change",
+    "ok": true,
+    "detail": "it fails on the code as it was before",
+    "ms": 975
    }
   ],
   "contributions": [
@@ -51,9 +81,50 @@
     "role": "diagnosis",
     "text": "Ran out of turns. Something was made: No file was changed.",
     "workId": "w14964"
+   },
+   {
+    "at": 1798590116032,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Two hands on one camera\" and gave each part to the agent whose craft it is",
+    "workId": "w15257"
+   },
+   {
+    "at": 1798590599208,
+    "agent": "engineering",
+    "role": "implementation",
+    "text": "Built it in 11 turns: src/app/scene/genesis/cosmos/MotionFollow.tsx, tests/motion-yield.test.tsx",
+    "workId": "w15265"
+   },
+   {
+    "at": 1798590663149,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w15266"
+   },
+   {
+    "at": 1798590669661,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed, Her test notices the change: passed",
+    "workId": "w15267"
    }
   ],
-  "reviews": [],
+  "reviews": [
+   {
+    "at": 1798591041460,
+    "by": "Claude",
+    "verdict": "accepted",
+    "notes": "Measured in the real desktop app with an older 12 s flight running when Follow is pressed: distance 7, 38, 45 and it stays at 45 (before: 45 down to 6.8). Emulated phones 390x844 and 360x640 pass. The older flight ends the moment Follow is pressed, and a flight begun later still arrives. You found the cause yourself in the diagnosis of attempt 1, and your test covers the change of body too.",
+    "scores": {
+     "{\"correctness\":5": 0,
+     "\"tests\":5": 0,
+     "\"clarity\":4}": 0
+    },
+    "commit": "8c300c370ccb27d9673327198f92e2a81eb71a2a"
+   }
+  ],
   "diagnoses": [
    {
     "at": 1798534855988,
@@ -63,9 +134,7 @@
    }
   ]
  },
- "work": {
-  "src/app/scene/genesis/cosmos/MotionFollow.tsx": "/**\n * ==========================================================\n * MOTION FOLLOW — the camera travels with a body\n *\n * Draws nothing. Every frame it ticks the motion store and, while a\n * body is followed, carries the camera along with it:\n *\n *   1. the step the body made since the last frame is added to the\n *      camera and to the controls' target, so the body stands still\n *      in the picture at any speed;\n *   2. the rest of the way is closed smoothly (miss * (1 - e^-4dt)),\n *      so a body that was not centred drifts to the centre.\n *\n * Both the camera and the target move by the same vector, so the\n * distance and angle the person chose between them never change.\n * Without controls the camera only makes the first step.\n *\n * When following starts or changes to another body there is no first\n * step (the jump would be a teleport), only the smooth part, and the\n * cinematic camera is claimed once so the ambient camera rests.\n * ==========================================================\n */\n\nimport { useEffect, useRef } from \"react\";\nimport { useFrame } from \"@react-three/fiber\";\nimport { Vector3 } from \"three\";\nimport { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\nimport {\n  followBody,\n  followedBody,\n  followedDistance,\n  keepFollow,\n  subscribeFollow,\n  type KeyValue,\n} from \"../../../../core/cosmos/motion/follow\";\nimport { claimCinematicCamera } from \"../cameraOwnership\";\n\ninterface FollowControls {\n  target: Vector3;\n  update?(): void;\n}\n\nexport interface MotionFollowProps {\n  store?: MotionStore;\n}\n\nexport default function MotionFollow({ store = motionStore() }: MotionFollowProps = {}) {\n  // Reused every frame: no Vector3 is allocated in the loop.\n  const lastPos = useRef(new Vector3());\n  const hasLast = useRef(false);\n  const lastId = useRef<string | null>(null);\n  const needClaim = useRef(false);\n  const delta = useRef(new Vector3());\n  const miss = useRef(new Vector3());\n  const dir = useRef(new Vector3());\n  const closing = useRef(false);\n\n  // A change of followed body (or stopping) resets the step memory at\n  // once, so the next frame never applies a stale jump.\n  useEffect(() => {\n    return subscribeFollow(() => {\n      hasLast.current = false;\n      needClaim.current = followedBody() !== null;\n      closing.current = followedBody() !== null && followedDistance() !== null;\n    });\n  }, []);\n\n  // Once, after subscribing: remember the followed body in the browser's\n  // own store, and pick up what was saved before the reload. Nothing here\n  // runs in useFrame, so no frame ever reads or writes it.\n  useEffect(() => {\n    let kv: KeyValue | null = null;\n    try {\n      if (typeof window !== \"undefined\") {\n        const local = (window as unknown as { localStorage?: KeyValue }).localStorage;\n        kv = local ?? null;\n      }\n    } catch {\n      kv = null;\n    }\n    keepFollow(kv);\n  }, []);\n\n  // Somebody flying somewhere else ends the following.\n  useEffect(() => {\n    if (typeof window === \"undefined\") return;\n    const onNavigate = () => followBody(null);\n    window.addEventListener(\"cosmos-navigate\", onNavigate);\n    return () => window.removeEventListener(\"cosmos-navigate\", onNavigate);\n  }, []);\n\n  useFrame((state, dt) => {\n    store.tick(Date.now());\n\n    const id = followedBody();\n    if (id !== lastId.current) {\n      lastId.current = id;\n      hasLast.current = false;\n      needClaim.current = id !== null;\n      closing.current = id !== null && followedDistance() !== null;\n    }\n    if (id === null) return;\n\n    const body = store.engine.get(id);\n    if (!body) return;\n\n    const controls = (state as unknown as { controls?: FollowControls | null }).controls ?? null;\n    const camera = state.camera;\n\n    if (needClaim.current) {\n      needClaim.current = false;\n      claimCinematicCamera();\n    }\n\n    const p = body.position;\n\n    // 1. the step the body made since the last frame\n    if (hasLast.current) {\n      delta.current.set(p.x - lastPos.current.x, p.y - lastPos.current.y, p.z - lastPos.current.z);\n      camera.position.add(delta.current);\n      if (controls) controls.target.add(delta.current);\n    }\n    lastPos.current.set(p.x, p.y, p.z);\n    hasLast.current = true;\n\n    // 2. the rest of the way, smoothly — needs a target to close on\n    if (!controls) return;\n    if (!(dt > 0)) return;\n    const k = 1 - Math.exp(-4 * dt);\n    miss.current.set(p.x - controls.target.x, p.y - controls.target.y, p.z - controls.target.z);\n    miss.current.multiplyScalar(k);\n    camera.position.add(miss.current);\n    controls.target.add(miss.current);\n\n    // 3. the distance the camera would like, closed the same way and\n    //    along the same direction from the target; it ends once the\n    //    camera is within one percent, so the person may zoom freely.\n    if (closing.current) {\n      const want = followedDistance();\n      if (want === null || !(want > 0)) {\n        closing.current = false;\n      } else {\n        dir.current.copy(camera.position).sub(controls.target);\n        const dist = dir.current.length();\n        if (dist > 1e-9) {\n          const next = dist + (want - dist) * k;\n          const done = Math.abs(next - want) <= want * 0.01;\n          dir.current.multiplyScalar((done ? want : next) / dist);\n          camera.position.copy(controls.target).add(dir.current);\n          if (done) closing.current = false;\n        }\n      }\n    }\n\n    controls.update?.();\n  });\n\n  return null;\n}\n"
- },
+ "work": {},
  "transcripts": {
   "1": [
    {
@@ -835,6 +904,279 @@
     ],
     "did": [
      "made a note"
+    ],
+    "result": ""
+   }
+  ],
+  "2": [
+   {
+    "at": 1798590229116,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798590315045,
+    "phase": "build",
+    "turn": 1,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 6962,
+    "prompt": 4778,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\": \"Plan: read tests/support/fiberStage.ts + pageWindow.ts, then add cancelCameraFlight() in MotionFollow on follow start/change (subscribeFollow listener + id-change branch), write tests/motion-yield.test.tsx driving flyCameraTo by hand.\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/support/fiberStage.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/support/pageWindow.ts\"}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "READ tests/support/fiberStage.ts: refused (there is no such file in the project), nothing saved",
+     "read tests/support/pageWindow.ts 1-22"
+    ],
+    "result": "READ tests/support/fiberStage.ts: there is no such file in the project\nREAD tests/support/pageWindow.ts: lines 1-22 of 22 are open"
+   },
+   {
+    "at": 1798590317754,
+    "phase": "build",
+    "turn": 2,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 7211,
+    "prompt": 6278,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"export (async )?function mount\", \"path\": \"tests\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"fiberStage\", \"path\": \"tests\"}"
+     }
+    ],
+    "did": [
+     "searched \"export (async )?function mount\" in tests",
+     "searched \"fiberStage\" in tests"
+    ],
+    "result": "SEARCH export (async )?function mount in tests: 1 lines in 1 files\ntests/support/fiberStage.tsx\n  28: export async function mount(node: ReactNode): Promise<Stage> {\nSEARCH fiberStage in tests: 13 lines in 13 files\ntests/around-camera.test.tsx\n  4: import { mount } from \"./support/fiberStage\";\ntests/aurora-pathway.test.tsx\n  3: import { mount } from './support/fiberStage';\ntests/cosmos-discovery.test.tsx\n  9: import { mount } from \"./support/fiberStage\";\ntests/cosmos-expanse.test.tsx\n  3: import { mount } from \"./support/fiberStage\";\ntests/motion-body.test.tsx\n  5: import { mount } from \"./support/fiberStage\";\ntests/motion-follow.test.tsx\n  6: import { mount } from \"./support/fiberStage\";\ntests/motion-lead.test.tsx\n  6: import { mount } from \"./support/fiberStage\";\ntests/motion-live.test.tsx\n  8: import { mount } from \"./support/fiberStage\";\ntests/motion-remember.test.tsx\n  5: import { mount } from \"./support/fiberStage\";\ntests/motion-trail.test.tsx\n  4: import { mount } from \"./support/fiberStage\";\ntests/motion-turning.test.tsx\n  6: import { mount } from \"./support/fiberStage\";\ntests/neighbour-systems.test.tsx\n  5: import { mount } from \"./support/fiberStage\";\nNothing has changed for 2 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798590393599,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 8960,
+    "prompt": 7616,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionFollow.tsx\", \"old\": \"import { claimCinematicCamera } from \\\"../cameraOwnership\\\";\", \"new\": \"import { claimCinematicCamera } from \\\"../cameraOwnership\\\";\\nimport { cancelCameraFlight } from \\\"../cameraFlight\\\";\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionFollow.tsx\", \"old\": \"      closing.current = followedBody() !== null && followedDistance() !== null;\\n    });\", \"new\": \"      closing.current = followedBody() !== null && followedDistance() !== null;\\n      // Following takes the camera: no older flight may go on pulling it.\\n      if (followedBody() !== null) cancelCameraFlight();\\n    });\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionFollow.tsx\", \"old\": \"      closing.current = id !== null && followedDistance() !== null;\\n    }\", \"new\": \"      closing.current = id !== null && followedDistance() !== null;\\n      // Only on a change of body, never every frame.\\n      if (id !== null) cancelCameraFlight();\\n    }\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/MotionFollow.tsx (161 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionFollow.tsx (163 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionFollow.tsx (165 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/MotionFollow.tsx: saved, 161 lines\nREPLACE src/app/scene/genesis/cosmos/MotionFollow.tsx: saved, 163 lines\nREPLACE src/app/scene/genesis/cosmos/MotionFollow.tsx: saved, 165 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/motion-yield.test.tsx\nAcceptance: passed"
+   },
+   {
+    "at": 1798590403391,
+    "phase": "build",
+    "turn": 4,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 7574,
+    "prompt": 13188,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"fiberStage\", \"path\": \"tests\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"export (async )?function mount|frames\\\\(|unmount\", \"path\": \"tests/support\"}"
+     }
+    ],
+    "did": [
+     "searched \"fiberStage\" in tests",
+     "searched \"export (async )?function mount|frames\\(|unmount\" in tests/support"
+    ],
+    "result": "SEARCH fiberStage in tests: 13 lines in 13 files\ntests/around-camera.test.tsx\n  4: import { mount } from \"./support/fiberStage\";\ntests/aurora-pathway.test.tsx\n  3: import { mount } from './support/fiberStage';\ntests/cosmos-discovery.test.tsx\n  9: import { mount } from \"./support/fiberStage\";\ntests/cosmos-expanse.test.tsx\n  3: import { mount } from \"./support/fiberStage\";\ntests/motion-body.test.tsx\n  5: import { mount } from \"./support/fiberStage\";\ntests/motion-follow.test.tsx\n  6: import { mount } from \"./support/fiberStage\";\ntests/motion-lead.test.tsx\n  6: import { mount } from \"./support/fiberStage\";\ntests/motion-live.test.tsx\n  8: import { mount } from \"./support/fiberStage\";\ntests/motion-remember.test.tsx\n  5: import { mount } from \"./support/fiberStage\";\ntests/motion-trail.test.tsx\n  4: import { mount } from \"./support/fiberStage\";\ntests/motion-turning.test.tsx\n  6: import { mount } from \"./support/fiberStage\";\ntests/neighbour-systems.test.tsx\n  5: import { mount } from \"./support/fiberStage\";\nSEARCH export (async )?function mount|frames\\(|unmount in tests/support: 7 lines in 1 files\ntests/support/fiberStage.tsx\n  23: frames(count: number, seconds?: number): Promise<void>;\n  25: unmount(): Promise<void>;\n  28: export async function mount(node: ReactNode): Promise<Stage> {\n  41: async frames(count, seconds = 1 / 60) {"
+   },
+   {
+    "at": 1798590404698,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 7762,
+    "prompt": 13265,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/support/fiberStage.tsx\"}"
+     }
+    ],
+    "did": [
+     "read tests/support/fiberStage.tsx 1-49"
+    ],
+    "result": "READ tests/support/fiberStage.tsx: lines 1-49 of 49 are open\nNothing has changed for 2 turns. Correct the first fault in the report now."
+   },
+   {
+    "at": 1798590481661,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 12159,
+    "prompt": 13231,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/motion-yield.test.tsx\", \"content\": \"import test from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport React, { useEffect } from \\\"react\\\";\\nimport { Vector3, type PerspectiveCamera } from \\\"three\\\";\\nimport { useThree } from \\\"@react-three/fiber\\\";\\nimport { mount } from \\\"./support/fiberStage\\\";\\nimport { MotionStore } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\nimport { followBody } from \\\"../src/core/cosmos/motion/follow\\\";\\nimport MotionFollow from \\\"../src/app/scene/genesis/cosmos/MotionFollow\\\";\\nimport { resetCameraOwnershipForTests } from \\\"../src/app/scene/genesis/cameraOwnership\\\";\\nimport {\\n  cameraFlightActive,\\n  cancelCameraFlight,\\n  flyCameraTo,\\n} from \\\"../src/app/scene/genesis/cameraFlight\\\";\\n\\nfunction freshStore(): MotionStore {\\n  return new MotionStore({ storage: null, now: () => 0 });\\n}\\n\\nfunction ControlsProbe({ target }: { target: Vector3 }) {\\n  const state = useThree();\\n  useEffect(() => {\\n    (state as unknown as { controls: unknown }).controls = { target, update() {} };\\n    return () => {\\n      (state as unknown as { controls: unknown }).controls = null;\\n    };\\n  }, [state, target]);\\n  return null;\\n}\\n\\n/** A frame function a test drives by hand, and a clock it sets itself. */\\nfunction handDriven() {\\n  const queue: Array<() => void> = [];\\n  const clock = { t: 0 };\\n  return {\\n    clock,\\n    frame: (cb: () => void) => {\\n      queue.push(cb);\\n    },\\n    now: () => clock.t,\\n    /** Run whatever the flight asked for next, once. */\\n    step() {\\n      const due = queue.splice(0);\\n      for (const cb of due) cb();\\n    },\\n    pending: () => queue.length,\\n  };\\n}\\n\\nasync function stageWithBody(id: string) {\\n  resetCameraOwnershipForTests();\\n  cancelCameraFlight();\\n  followBody(null);\\n  const store = freshStore();\\n  store.body(id, { x: 0, y: 0, z: 0 });\\n  const target = new Vector3(0, 0, 0);\\n  const stage = await mount(\\n    <>\\n      <MotionFollow store={store} />\\n      <ControlsProbe target={target} />\\n    </>,\\n  );\\n  stage.camera.position.set(0, 0, 10);\\n  return { stage, target, store };\\n}\\n\\ntest(\\\"a flight already running stops when following begins\\\", async () => {\\n  const { stage, target } = await stageWithBody(\\\"a\\\");\\n  const hand = handDriven();\\n\\n  flyCameraTo(\\n    stage.camera as PerspectiveCamera,\\n    { target, update() {} },\\n    new Vector3(0, 0, 45),\\n    new Vector3(0, 0, 0),\\n    1.5,\\n    hand.frame,\\n    hand.now,\\n  );\\n  assert.equal(cameraFlightActive(), true);\\n\\n  // The flight is under way: it has moved the camera once.\\n  hand.step();\\n  hand.clock.t = 500;\\n  hand.step();\\n  const moved = stage.camera.position.z;\\n  assert.ok(moved > 10, `the flight should have moved the camera, got ${moved}`);\\n\\n  // Somebody presses \\\"Follow\\\": the old flight must not pull it back.\\n  followBody(\\\"a\\\");\\n  assert.equal(cameraFlightActive(), false);\\n\\n  hand.clock.t = 1000;\\n  hand.step();\\n  assert.equal(stage.camera.position.z, moved);\\n  assert.equal(hand.pending(), 0, \\\"the old flight must not ask for another frame\\\");\\n\\n  await stage.unmount();\\n  followBody(null);\\n});\\n\\ntest(\\\"a flight already running stops when following changes to another body\\\", async () => {\\n  const { stage, target, store } = await stageWithBody(\\\"a\\\");\\n  store.body(\\\"b\\\", { x: 0, y: 0, z: 0 });\\n  followBody(\\\"a\\\");\\n  await stage.frames(1, 0.1);\\n\\n  const hand = handDriven();\\n  flyCameraTo(\\n    stage.camera as PerspectiveCamera,\\n    { target, update() {} },\\n    new Vector3(0, 0, 45),\\n    new Vector3(0, 0, 0),\\n    1.5,\\n    hand.frame,\\n    hand.now,\\n  );\\n  hand.step();\\n  hand.clock.t = 500;\\n  hand.step();\\n  const moved = stage.camera.position.z;\\n  assert.ok(moved > 10, `the flight should have moved the camera, got ${moved}`);\\n\\n  followBody(\\\"b\\\");\\n  assert.equal(cameraFlightActive(), false);\\n\\n  hand.clock.t = 1000;\\n  hand.step();\\n  assert.equal(stage.camera.position.z, moved);\\n  assert.equal(hand.pending(), 0);\\n\\n  await stage.unmount();\\n  followBody(null);\\n});\\n\\ntest(\\\"a flight begun after following ended arrives as before\\\", async () => {\\n  const { stage, target } = await stageWithBody(\\\"a\\\");\\n  followBody(\\\"a\\\");\\n  await stage.frames(1, 0.1);\\n  followBody(null);\\n  await stage.frames(1, 0.1);\\n\\n  const hand = handDriven();\\n  flyCameraTo(\\n    stage.camera as PerspectiveCamera,\\n    { target, update() {} },\\n    new Vector3(0, 0, 45),\\n    new Vector3(0, 0, 0),\\n    1.5,\\n    hand.frame,\\n    hand.now,\\n  );\\n  hand.step();\\n  hand.clock.t = 1500;\\n  hand.step();\\n\\n  assert.ok(Math.abs(stage.camera.position.z - 45) < 1e-6, `arrived at ${stage.camera.position.z}`);\\n  assert.equal(cameraFlightActive(), false);\\n\\n  await stage.unmount();\\n  followBody(null);\\n});\\n\\ntest(\\\"a flight begun while nobody is followed arrives as before\\\", async () => {\\n  const { stage, target } = await stageWithBody(\\\"a\\\");\\n  const hand = handDriven();\\n  flyCameraTo(\\n    stage.camera as PerspectiveCamera,\\n    { target, update() {} },\\n    new Vector3(0, 0, 45),\\n    new Vector3(0, 0, 0),\\n    1.5,\\n    hand.frame,\\n    hand.now,\\n  );\\n  hand.step();\\n  hand.clock.t = 1500;\\n  hand.step();\\n  assert.ok(Math.abs(stage.camera.position.z - 45) < 1e-6, `arrived at ${stage.camera.position.z}`);\\n\\n  await stage.unmount();\\n  followBody(null);\\n});\\n\\ntest(\\\"a flight begun later, while following goes on, is somebody's wish and arrives\\\", async () => {\\n  const { stage, target } = await stageWithBody(\\\"a\\\");\\n  followBody(\\\"a\\\");\\n  await stage.frames(1, 0.1);\\n\\n  const hand = handDriven();\\n  flyCameraTo(\\n    stage.camera as PerspectiveCamera,\\n    { target, update() {} },\\n    new Vector3(0, 0, 45),\\n    new Vector3(0, 0, 0),\\n    1.5,\\n    hand.frame,\\n    hand.now,\\n  );\\n  // Frames of following go by: they must not cancel this newer flight.\\n  await stage.frames(3, 0.1);\\n  assert.equal(cameraFlightActive(), true);\\n\\n  hand.step();\\n  hand.clock.t = 1500;\\n  hand.step();\\n  assert.ok(Math.abs(stage.camera.position.z - 45) < 1e-6, `arrived at ${stage.camera.position.z}`);\\n\\n  await stage.unmount();\\n  followBody(null);\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote tests/motion-yield.test.tsx (213 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed"
+    ],
+    "result": "WRITE tests/motion-yield.test.tsx: saved, 213 lines\nEvery check passes with these files. Is every point of the reviewer dealt with? If so call done."
+   },
+   {
+    "at": 1798590550087,
+    "phase": "build",
+    "turn": 7,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 12815,
+    "prompt": 13076,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionFollow.tsx\", \"old\": \"  const dir = useRef(new Vector3());\\n  const closing = useRef(false);\", \"new\": \"  const dir = useRef(new Vector3());\\n  const closing = useRef(false);\\n  // The body the follow listener last heard about, so a change of body\\n  // is answered once and a later flight is never mistaken for an old one.\\n  const heardId = useRef<string | null>(null);\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionFollow.tsx\", \"old\": \"    return subscribeFollow(() => {\\n      hasLast.current = false;\\n      needClaim.current = followedBody() !== null;\\n      closing.current = followedBody() !== null && followedDistance() !== null;\\n      // Following takes the camera: no older flight may go on pulling it.\\n      if (followedBody() !== null) cancelCameraFlight();\\n    });\", \"new\": \"    return subscribeFollow(() => {\\n      const id = followedBody();\\n      hasLast.current = false;\\n      needClaim.current = id !== null;\\n      closing.current = id !== null && followedDistance() !== null;\\n      // Following takes the camera: no older flight may go on pulling it.\\n      // Only when a body is newly followed — a change of distance is not\\n      // a new hand on the camera.\\n      if (id !== null && id !== heardId.current) cancelCameraFlight();\\n      heardId.current = id;\\n    });\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/MotionFollow.tsx (168 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionFollow.tsx (172 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/MotionFollow.tsx: saved, 168 lines\nREPLACE src/app/scene/genesis/cosmos/MotionFollow.tsx: saved, 172 lines\nEvery check passes with these files. Is every point of the reviewer dealt with? If so call done."
+   },
+   {
+    "at": 1798590587594,
+    "phase": "build",
+    "turn": 8,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 11630,
+    "prompt": 13209,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionFollow.tsx\", \"old\": \"  // The body the follow listener last heard about, so a change of body\\n  // is answered once and a later flight is never mistaken for an old one.\\n  const heardId = useRef<string | null>(null);\", \"new\": \"  // The body the follow listener last heard about, so a change of body\\n  // is answered once and a later flight is never mistaken for an old one.\\n  // Seeded with what is followed now, so a mere change of distance on the\\n  // body already followed is not mistaken for a new hand on the camera.\\n  const heardId = useRef<string | null>(followedBody());\"}"
+     },
+     {
+      "name": "run",
+      "arguments": "{\"target\": \"tests/motion-yield.test.tsx\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/MotionFollow.tsx (174 lines)",
+     "ran tests/motion-yield.test.tsx: 5 passed",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/MotionFollow.tsx: saved, 174 lines\nRUN tests/motion-yield.test.tsx: 5 passed\nEvery check passes with these files. Is every point of the reviewer dealt with? If so call done."
+   },
+   {
+    "at": 1798590595041,
+    "phase": "build",
+    "turn": 9,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 10395,
+    "prompt": 13311,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "run",
+      "arguments": "{\"target\": \"checks\"}"
+     }
+    ],
+    "did": [
+     "RUN checks: refused (nothing has changed since the last report:\nTypecheck: passed\nHer own tests: passed\nAccepta), nothing saved"
+    ],
+    "result": "RUN checks: nothing has changed since the last report:\nTypecheck: passed\nHer own tests: passed\nAcceptance: passed"
+   },
+   {
+    "at": 1798590634449,
+    "phase": "build",
+    "turn": 10,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 11735,
+    "prompt": 13349,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "run",
+      "arguments": "{\"target\": \"tests/motion-yield.test.tsx\"}"
+     }
+    ],
+    "did": [
+     "ran tests/motion-yield.test.tsx: 5 passed"
+    ],
+    "result": "RUN tests/motion-yield.test.tsx: 5 passed"
+   },
+   {
+    "at": 1798590656951,
+    "phase": "build",
+    "turn": 11,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 10668,
+    "prompt": 13263,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "done",
+      "arguments": "{\"summary\": \"Repaired the two-hands-on-one-camera defect in src/app/scene/genesis/cosmos/MotionFollow.tsx and proved it with tests/motion-yield.test.tsx.\\n\\nWhat was wrong: a camera flight started by the idle tour (flyCameraTo) keeps its own frame loop and lerps the camera every frame. When \\\"Follow\\\" was pressed while such a flight was still running, MotionFollow claimed the camera and closed the distance, but the older flight kept writing camera.position from its own start/target vectors, pulling the camera back to ~4 units in front of the star.\\n\\nThe repair (a few lines, cameraFlight.ts untouched):\\n- import { cancelCameraFlight } from \\\"../cameraFlight\\\".\\n- In the subscribeFollow listener: when a body is newly followed (id !== null && id !== heardId.current) call cancelCameraFlight(). heardId is seeded with followedBody() so a mere change of distance on the body already followed is not treated as a new hand on the camera.\\n- In useFrame: on a change of followed body (id !== lastId.current, id !== null) call cancelCameraFlight() once — never every frame, so a flight that starts later, while following goes on, is somebody's wish and still arrives.\\n\\nWhy it is safe: cancelCameraFlight only bumps the flight id, so the old loop's next tick returns immediately and asks for no further frame; a flight begun after following ended (\\\"Camera home\\\", flying to a region) or while nobody is followed is untouched and arrives exactly as before.\\n\\nTests (node:test + node:assert/strict, driving flyCameraTo by hand with its own frame function and clock, mounted through tests/support/fiberStage):\\n1. a flight already running stops when following begins (camera stays where the flight left it, no further frame requested);\\n2. a flight already running stops when following changes to another body;\\n3. a flight begun after following ended still arrives at 45;\\n4. a flight begun while nobody is followed still arrives at 45;\\n5. a flight begun later, while following goes on, is not cancelled by following frames and arrives.\\n\\nAll 5 pass; typecheck, her own tests and acceptance checks pass.\"}"
+     }
+    ],
+    "did": [
+     "finished; every check passed"
     ],
     "result": ""
    }
