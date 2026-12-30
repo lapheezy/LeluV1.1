@@ -17,7 +17,7 @@ const pick = async (m) => {
   return ok;
 };
 // Each window at pyramid size: does its content scroll, and do taps reach it?
-const use = () => p.evaluate(async () => {
+const usability = () => p.evaluate(async () => {
   const res = [];
   for (const w of [...document.querySelectorAll("[data-lelu-module-window]")].filter((e) => e.getBoundingClientRect().height > 0)) {
     const scrollers = [...w.querySelectorAll("*")].filter((e) => { const cs = getComputedStyle(e); return /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 4; });
@@ -33,17 +33,17 @@ const use = () => p.evaluate(async () => {
   return res;
 });
 const out = { bar: await p.locator('[data-lelu-workspace-bar="compact"]').count() };
-out.split = { ok: await pick("split"), rects: await rects(), use: await use() };
+out.split = { ok: await pick("split"), rects: await rects(), use: await usability() };
 console.log("PROBE", JSON.stringify(await p.evaluate(() => ({ bars: [...document.querySelectorAll("[data-lelu-workspace-bar]")].map((e) => { const r = e.getBoundingClientRect(); return e.getAttribute("data-lelu-workspace-bar") + " " + Math.round(r.y) + " " + Math.round(r.width) + "x" + Math.round(r.height) + " vis=" + getComputedStyle(e).visibility + " disp=" + getComputedStyle(e).display; }), divider: document.querySelectorAll("[data-phone-divider]").length, layoutBtns: [...document.querySelectorAll("[data-lelu-layout]")].map((e) => e.getAttribute("data-lelu-layout")), wins: [...document.querySelectorAll("[data-lelu-module-window]")].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top) + "-" + Math.round(r.bottom); }) }))));
 await p.screenshot({ path: `${OUT}/phone-1-split.png` });
 const d = await p.evaluate(() => { const e = document.querySelector("[data-phone-divider]"); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
 if (d) { await p.mouse.move(d[0], d[1]); await p.mouse.down(); await p.mouse.move(d[0], d[1] - 180, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(1200); }
 out.dragged = { divider: !!d, rects: await rects() };
 await p.screenshot({ path: `${OUT}/phone-2-resized.png` });
-out.tile = { ok: await pick("tile"), rects: await rects(), use: await use() };
+out.tile = { ok: await pick("tile"), rects: await rects(), use: await usability() };
 await p.screenshot({ path: `${OUT}/phone-3-pyramid.png` });
 
-out.stack = { ok: await pick("stack"), rects: await rects(), use: await use() };
+out.stack = { ok: await pick("stack"), rects: await rects(), use: await usability() };
 await p.screenshot({ path: `${OUT}/phone-4-side-by-side.png` });
 console.log(JSON.stringify({ ...out, errors }, null, 1));
 await b.close();

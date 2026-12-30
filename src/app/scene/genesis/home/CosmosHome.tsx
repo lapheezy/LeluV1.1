@@ -32,7 +32,7 @@ import { cosmosViewBus } from "../../../../core/cosmos/objects/CosmosObjectCamer
 import { announceHome } from "./homePresence";
 import { HomeIcon } from "./HomeIcon";
 import { useHomeSignals } from "./HomeModules";
-import HomeComposition from "./HomeComposition";
+import HomeComposition from "./HomeCompositionView";
 import { TEMPLATES, deviceClassFor, layoutOf, type DeviceClass, type TemplateId } from "./homeComposition";
 import { resolveStyle } from "./homeStyle";
 import "./cosmosHome.css";

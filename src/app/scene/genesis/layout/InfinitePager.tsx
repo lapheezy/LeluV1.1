@@ -37,7 +37,7 @@ import {
   pairWithNeighbour,
   stripOrder,
   unpair,
-} from "./infinitePager";
+} from "./infinitePagerStore";
 import { WindowOverview, useWindowOverviewOpen } from "./windowOverview";
 import { APPS } from "../home/homeCatalog";
 import { HomeIcon } from "../home/HomeIcon";

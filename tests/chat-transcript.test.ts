@@ -22,7 +22,7 @@ import {
   isNearBottom,
   TRANSCRIPT_PAGE,
   type TranscriptMessage,
-} from "../src/app/scene/genesis/chat/chatTranscript";
+} from "../src/app/scene/genesis/chat/chatTranscriptModel";
 import { chatFillsScreen } from "../src/app/scene/genesis/chat/chatLayout";
 
 const msg = (id: string, role: "user" | "assistant", text: string, at = 0): TranscriptMessage => ({ id, role, text, timestamp: at });

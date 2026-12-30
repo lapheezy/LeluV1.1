@@ -20,7 +20,7 @@ import {
   stripOrder,
   unpair,
   type PagerState,
-} from "../src/app/scene/genesis/layout/infinitePager";
+} from "../src/app/scene/genesis/layout/infinitePagerStore";
 import { TEMPLATES, readLayout, cloneLayout } from "../src/app/scene/genesis/home/homeComposition";
 
 test("the strip keeps her saved order, adds new windows at the end, and drops closed ones", () => {

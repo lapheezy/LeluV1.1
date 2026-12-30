@@ -25,7 +25,7 @@ import {
 const AT = Date.parse("2026-12-14T10:00:00.000Z");
 const DAY = "2026-12-14";
 
-function use(overrides: Partial<LaneUse>): LaneUse {
+function laneUse(overrides: Partial<LaneUse>): LaneUse {
   return {
     provider: "Groq",
     model: "openai/gpt-oss-120b",
@@ -43,14 +43,14 @@ function spentGptOssAndOpenQwen(): LaneDay {
   let day = emptyLaneDay(DAY);
   day = applyLaneUse(
     day,
-    use({
+    laneUse({
       ok: false,
       tokens: null,
       detail:
         "Rate limit reached for model `openai/gpt-oss-120b` on tokens per day (TPD): Limit 200000, Used 196537. Please try again in 2h45m0s.",
     }),
   );
-  day = applyLaneUse(day, use({ model: "qwen/qwen3.8-27b", tokens: 3_119 }));
+  day = applyLaneUse(day, laneUse({ model: "qwen/qwen3.8-27b", tokens: 3_119 }));
   return day;
 }
 
@@ -90,7 +90,7 @@ describe("chooseLane", () => {
   it("refuses to start and states the seconds when nothing has room", () => {
     const day = applyLaneUse(
       emptyLaneDay(DAY),
-      use({
+      laneUse({
         at: new Date(AT - 60_000).toISOString(),
         ok: false,
         detail: "Rate limit reached on tokens per day (TPD): Limit 200000, Used 199999. Please try again in 20m0s.",
@@ -109,7 +109,7 @@ describe("chooseLane", () => {
     let day = emptyLaneDay(DAY);
     day = applyLaneUse(
       day,
-      use({
+      laneUse({
         at: new Date(AT - 60_000).toISOString(),
         ok: false,
         detail: "Rate limit reached: Limit 200000, Used 200000. Please try again in 30m0s.",

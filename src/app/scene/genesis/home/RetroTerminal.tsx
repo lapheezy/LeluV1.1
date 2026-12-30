@@ -28,7 +28,7 @@ import HomeStore from "./homeStore";
 import { useCloud, useHomeStore, useNotifications } from "./useHomeLive";
 import { launch } from "./homeActions";
 import { HomeIcon } from "./HomeModules";
-import HomeComposition from "./HomeComposition";
+import HomeComposition from "./HomeCompositionView";
 import { APPS } from "./homeCatalog";
 import type { DeviceClass, HomePresentation, HomeSignals } from "./homeComposition";
 import { homeSkinVars, presetThemeId, terminalVars, TERMINAL_PRESETS, contrastSummary } from "./homeTerminal";

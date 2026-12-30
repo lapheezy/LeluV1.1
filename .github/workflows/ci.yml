@@ -134,6 +134,8 @@ jobs:
   # ==========================================================================
   mobile-model-cache:
     runs-on: ubuntu-latest
+    # A stuck browser once held this job for six hours. It normally takes five minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 

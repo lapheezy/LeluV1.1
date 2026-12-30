@@ -27,7 +27,7 @@ import { isCompact, planWorkspace, type StewardWindow } from "../../../core/inte
 import WorkspaceBar, { WindowOverviewLayer } from "./layout/WorkspaceBar";
 import { WindowOverview, overviewCards, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
 import InfinitePager, { usePagerMode } from "./layout/InfinitePager";
-import { InfinitePagerStore } from "./layout/infinitePager";
+import { InfinitePagerStore } from "./layout/infinitePagerStore";
 import { workspaceBarVisibility } from "./layout/workspaceBarVisibility";
 import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";

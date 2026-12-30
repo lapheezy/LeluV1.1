@@ -93,7 +93,7 @@ import { finishActivity, hasVisibleActivity, type ChatActivity } from "../../../
 import { recordTurnActivity } from "./chat/activityRecorder";
 import ChatTranscript from "./chat/ChatTranscript";
 import { modelFormatOf, type ModelAttachment } from "./chat/Model3DView";
-import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscript";
+import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscriptModel";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { chatExpand, useChatExpanded } from "./chat/chatExpand";
 import "./chat/cloudChat.css";
