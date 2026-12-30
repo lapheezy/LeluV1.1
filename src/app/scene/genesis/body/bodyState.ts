@@ -117,6 +117,19 @@ export function setBodyMode(mode: BodyMode, source = "panel"): BodyViewState {
   return view;
 }
 
+/**
+ * The Cosmos opens on the Earth. Only the first mount decides this, and only
+ * while nobody (person, chat or tool) has chosen a look; there is no morph,
+ * because nothing was on screen before it.
+ */
+export function openOnEarth(): void {
+  if (state.source !== "init" || state.mode !== "core" || opened) return;
+  opened = true;
+  state = { mode: "earth", earthMix: bodyModeTarget("earth"), targetMix: bodyModeTarget("earth"), source: "init" };
+  publish();
+}
+let opened = false;
+
 /** Step the morph toward the chosen mode. Called once per frame by the body mesh. */
 export function tickBodyMorph(dt: number): number {
   if (state.earthMix !== state.targetMix) {

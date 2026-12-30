@@ -67,6 +67,7 @@ import {
   scaleFromDistance,
 } from "./cosmos/CosmosScales";
 
+import { getEarthMix } from "./body/bodyState";
 import { getEarthWorld }
   from "./eagleEye/earthView";
 
@@ -360,6 +361,8 @@ export default function GenesisCameraController({
       controls.target.distanceTo(earth.center) < controls.target.distanceTo(PLANET_CENTER);
     if (
       !viewingSecondaryEarth &&
+      // As the Earth, the globe has its own navigation (EarthNavigator).
+      getEarthMix() < 0.5 &&
       !cameraHeld.current &&
       // M22.12 one flight at a time: a flight owns the target until it lands.
       !cameraFlightActive() &&

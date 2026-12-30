@@ -58,6 +58,7 @@ import {
   type ProjectedMarker,
 } from "./projection";
 import { WorldSvgLabelShield } from "../worldLabelGuard";
+import EarthCore from "../../../../core/earth/EarthCore";
 import { getEarthViewState, subscribeEarthView } from "./earthView";
 import { getBodyViewState, setBodyMode, subscribeBody } from "../body/bodyState";
 import { BODY_MODES, BODY_MODE_BUTTON, BODY_MODE_LABEL } from "../../../../core/world/bodyMode";
@@ -110,6 +111,13 @@ const chipStyle = (active: boolean): CSSProperties => ({
   fontFamily: "inherit",
 });
 
+/** "" while Eagle Eye's globe is only the picture; then what is drawn on it. */
+const earthLayers = () => {
+  const s = EarthCore.getInstance().getState();
+  return s.active ? (s.illustrative ? "routes" : "layers") : "";
+};
+const watchEarth = (listener: () => void) => EarthCore.getInstance().subscribe(listener);
+
 type PanelMode = "none" | "activity" | "core";
 
 export default function EagleEyeOverlay() {
@@ -121,6 +129,7 @@ export default function EagleEyeOverlay() {
   const archUi = useSyncExternalStore(subscribeArchUi, getArchUi, getArchUi);
   const earthView = useSyncExternalStore(subscribeEarthView, getEarthViewState, getEarthViewState);
   const bodyView = useSyncExternalStore(subscribeBody, getBodyViewState, getBodyViewState);
+  const earthShows = useSyncExternalStore(watchEarth, earthLayers, earthLayers);
   const [panelMode, setPanelMode] = useState<PanelMode>("none");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ActivityFilter>(DEFAULT_FILTER);
@@ -444,21 +453,20 @@ export default function EagleEyeOverlay() {
             boxSizing: "border-box",
             pointerEvents: "none",
             zIndex: 5,
-            padding: "5px 10px",
-            borderRadius: 12,
-            border: "1px solid rgba(94,234,212,0.35)",
-            background: "rgba(2,8,23,0.78)",
-            color: "#ccfbf1",
+            padding: earthShows === "routes" ? "5px 10px" : "2px 8px",
+            borderRadius: 10,
+            background: earthShows === "routes" ? "rgba(2,8,23,0.78)" : "rgba(2,8,23,0.42)",
+            color: "rgba(226,232,240,0.78)",
+            textShadow: "0 1px 3px #02040a",
             fontSize: 10,
             lineHeight: 1.35,
             overflowWrap: "anywhere",
           }}
         >
-          <span style={{ fontWeight: 800, letterSpacing: "0.08em", color: "#5eead4" }}>◉ Eagle Eye Earth</span>
-          {" · "}
-          <span data-testid="eagle-eye-body-mode">{BODY_MODE_LABEL[bodyView.mode]} body</span>
-          {" · "}
-          {earthView.markerCount} markers · {earthView.planeCount} planes · {earthView.shipCount} ships · curated routes · {earthView.freshness}
+          <span data-testid="eagle-eye-body-mode">{BODY_MODE_LABEL[bodyView.mode]}</span>
+          {earthShows === "routes"
+            ? ` · ${earthView.planeCount} planes · ${earthView.shipCount} ships · ILLUSTRATIVE, curated routes · ${earthView.freshness}`
+            : " · NASA satellite maps, not live"}
         </div>
       ) : null}
 
