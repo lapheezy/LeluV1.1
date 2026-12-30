@@ -313,7 +313,11 @@ function Presence({ companion }: { companion: CompanionState }) {
   const [live, setLive] = useState<Box | null>(null);
   const gesture = useRef<{ x: number; y: number; start: Box; moved: boolean } | null>(null);
 
-  const { place, target } = choosePlace({ inWorld, placed: placedBox, onHome, hero, plan: crowded ? { ...plan, hidden: true } : plan, space, compact, preview: inWorld ? null : previewSpot, covered });
+  const resting = useRef<Box | null>(null);
+  const { place, target } = choosePlace({ resting: resting.current, inWorld, placed: placedBox, onHome, hero, plan: crowded ? { ...plan, hidden: true } : plan, space, compact, preview: inWorld ? null : previewSpot, covered });
+  useEffect(() => {
+    resting.current = place === "edge" ? target : null;
+  });
   const box = live ?? target;
   /*
    * Her canvas keeps its size when her place merely shrinks (Home portrait →

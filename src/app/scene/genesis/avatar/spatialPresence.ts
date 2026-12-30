@@ -409,8 +409,10 @@ export function planPresence(space: SpaceLayout, intent: PresenceIntent): Avatar
     // deliberately touch its edge may cross it, and never the composer or a
     // control (blockedBy above already refuses those for every candidate).
     if (!candidate.crossesConversation && space.chat && overlaps(candidate.rect, space.chat)) continue;
-    // Panels behind her are fine (she stands between windows), the
-    // conversation is not: a window she covers is a window you cannot read.
+    // Nor any other open window: one she covers is one you cannot read. She
+    // used to stand full size on Settings "beside the conversation". Only the
+    // window she is showing may be crossed, and only by the edge placements.
+    if (space.panels.some((panel) => !(candidate.crossesConversation && panel === focus) && overlaps(candidate.rect, panel))) continue;
     const result = anchor(candidate.rect, candidate.edge, candidate.state ?? state, intent.mode, space, candidate.reason, candidate.opacity ?? 1);
     // A peeking body reads as peeking, whatever the turn state was.
     if (candidate.state === "peeking") return { ...result, state: "peeking" };

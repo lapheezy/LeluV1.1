@@ -75,6 +75,11 @@ type OrchestratorListener = (event: {
  * end of that question and sent an ordinary chat turn into task planning.
  * A sequence marker now needs a following action ("first, check the form") or
  * an explicit "step 1" / "first step".
+ *
+ * "check" counts only as something to do to something ("check the form").
+ * As a name for the message itself ("Phase 2 check: hello from the phone",
+ * "mic check") it sent a greeting into task planning, which became a failed
+ * "create note" task.
  */
 export function isMultiStepRequest(rawRequest: string): boolean {
   const request = rawRequest.toLowerCase();
@@ -83,7 +88,7 @@ export function isMultiStepRequest(rawRequest: string): boolean {
     /\b(?:first|second|third|finally),?\s+(?:then\s+)?(?:do|check|build|create|write|open|run|add|fix|review|inspect|analy[sz]e|test|deploy|set|make|plan|start)\b/,
     /\bstep \d+\b|\bfirst step\b/,
     /\b(prepare|set up|get ready|organize)\b.*\b(for|to)\b/,
-    /\b(analyze|review|audit|inspect|check)\b/,
+    /\b(analyze|review|audit|inspect)\b|\bcheck\s+(?!in\b|out\b)[\w"'“‘/.]/,
   ];
   return request.length > 200 || textIndicators.some((pattern) => pattern.test(request));
 }

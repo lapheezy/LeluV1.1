@@ -284,3 +284,12 @@ test("an internal instruction that mentions 'open' and 'website' is not a browse
   assert.equal(BrowserTool.looksLikeBrowseRequest("open the browser"), true);
   assert.equal(BrowserTool.looksLikeBrowseRequest("go to example.com"), true);
 });
+
+test("a greeting that calls itself a check is conversation; checking something is still work", () => {
+  for (const chat of ["Phase 2 check: hello from the phone", "mic check", "just checking in, hi", "wanted to check in with you", "sound check. hey LÉLU"]) {
+    assert.equal(isMultiStepRequest(chat), false, chat);
+  }
+  for (const work of ["check the form", "please check my repository", "Check src/main.tsx", "inspect the logs", "check \"Home\" loads"]) {
+    assert.equal(isMultiStepRequest(work), true, work);
+  }
+});
