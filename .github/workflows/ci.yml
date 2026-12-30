@@ -104,10 +104,12 @@ jobs:
             curl -sf http://127.0.0.1:4173/ > /dev/null && break
             sleep 1
           done
-          node scripts/verify-live-runtime.mjs http://127.0.0.1:4173
+          status=0
+          node scripts/verify-live-runtime.mjs http://127.0.0.1:4173 || status=1
           # Phase 2: Chat owns the phone — iPhone/Android viewports + desktop
           # regression against the same production preview. Blocking.
-          node tests/e2e/mobile-chat.e2e.mjs http://127.0.0.1:4173 mobile-chat-e2e
+          node tests/e2e/mobile-chat.e2e.mjs http://127.0.0.1:4173 mobile-chat-e2e || status=1
+          exit $status
 
       - name: Upload mobile chat evidence
         if: always()

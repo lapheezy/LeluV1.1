@@ -164,17 +164,17 @@ try {
   // What is being proven is that the TURN ran, not that a particular
   // answer came back: with no provider credential LÉLU answers from her
   // offline brain, and that still means the message travelled through
-  // the runtime. The assistant reply is a second, distinct block of text
-  // that appears after the echoed user message.
+  // the runtime. The reply is read from her own bubble, under the user's:
+  // any text after the message is not enough, because button labels are text
+  // too, and on a slow machine they were there before she had answered.
   let replied = false;
   try {
     await page.waitForFunction(
       (prompt) => {
-        const text = document.body.innerText;
-        if (!text.includes(prompt)) return false;
-        // Everything rendered AFTER the user's own message.
-        const after = text.slice(text.lastIndexOf(prompt) + prompt.length).trim();
-        return after.length > 20;
+        const last = document.querySelector("[data-core-chat] .ccx-last");
+        const said = last?.querySelector(".ccx-you")?.textContent ?? "";
+        const reply = last?.querySelector(".ccx-her")?.textContent?.trim() ?? "";
+        return said.includes(prompt) && reply.length > 0;
       },
       PROMPT,
       { timeout: 45000 },

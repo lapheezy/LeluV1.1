@@ -58,3 +58,8 @@ The guard is a second line: a host with real network isolation (`unshare -rn`) i
   it now compares your answer with the files on disk;
 - the dictionary site refuses GitHub's network. When a source fails, the check now asks it again with a plain
   request. If that is refused too, the row is marked NOT VERIFIED with a warning; if it is answered, the fault is yours.
+
+**The live browser check** said your message never reached an AI provider. It had: the check took the button label
+"Open the whole conversation" for your reply and looked before you had answered. It now waits for your own reply
+bubble. To redo that proof, slow the browser down and give each run a fresh server: one refused key rests that
+provider for the whole server, which misled me until I compared fresh ones.
