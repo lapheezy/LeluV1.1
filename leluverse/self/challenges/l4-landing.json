@@ -1,0 +1,36 @@
+{
+  "id": "l4-landing",
+  "level": 4,
+  "title": "Arrive, stay, and arrive on a phone too",
+  "priority": 1,
+  "kind": "code",
+  "capabilities": ["engineering.isolated"],
+  "visual": [],
+  "budget": { "turns": 33, "minutes": 60, "attempts": 4 },
+  "setBy": "Claude",
+  "objective": "Your region list is right, but a real browser showed three faults in the flight behind it. The idle tour (ExplorationController) flies the camera home a few seconds after arrival, because visitSector does not claim the camera. On a phone the scene is unmounted while the window is open, so nobody hears the flight. And in 2 of 100 regions the camera stops outside the region, which is then never found.\n1) New file src/app/scene/genesis/cosmos/flyThere.ts:\n- flyThere(pos: Vec3, lookAt: Vec3): void calls claimCinematicCamera() (../cameraOwnership), then rememberCameraPose({ position: [x, y, z], target: [x, y, z] }) (../cameraPoseMemory; a scene that comes back starts from it), then sends the event \"cosmos-navigate\" with detail { pos, lookAt } to window. Without a window it does not throw.\n- sceneOpen(): boolean is true when window.__cosmosCamera exists (the scene sets it while it is mounted).\n2) Expanse.tsx: visitSector uses flyThere. It stops 60 before the landmark as today; when that point is not in the region itself (sectorKeyAt), it stops 60 from the landmark towards the region's centre instead.\n3) RegionList.tsx: new optional prop onGone?: () => void, called after go(...) when sceneOpen() is false. With one region the sentence is \"1 region found\".\n4) MotionPanel.tsx: <RegionList onGone={onClose} />, and \"Camera home\" uses flyThere and then, when sceneOpen() is false, calls onClose too.",
+  "initialState": "Expanse.tsx, RegionList.tsx and MotionPanel.tsx are yours and accepted.",
+  "expectedOutcome": "A person who flies to a region arrives in it and stays there until they move the camera, also on a phone.",
+  "constraints": [
+    "Keep every test that is there.",
+    "Do not change ExplorationController, cameraOwnership or cameraPoseMemory."
+  ],
+  "needs": ["l4-regions"],
+  "writes": [
+    "src/app/scene/genesis/cosmos/flyThere.ts",
+    "src/app/scene/genesis/cosmos/Expanse.tsx",
+    "src/app/scene/genesis/cosmos/RegionList.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/cosmos-landing.test.tsx",
+    "tests/region-list.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/Expanse.tsx",
+    "src/app/scene/genesis/cosmos/RegionList.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "src/app/scene/genesis/cameraPoseMemory.ts",
+    "tests/support/pageWindow.ts"
+  ],
+  "regression": ["tests/cosmos-expanse.test.tsx", "tests/region-list.test.tsx", "tests/motion-form.test.tsx", "tests/motion-turning.test.tsx"],
+  "acceptance": "l4-landing.tsx"
+}

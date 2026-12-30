@@ -41,6 +41,7 @@ export function usePhoneBudget(): boolean {
   useEffect(() => {
     const read = () => setActive(phoneBudgetActive());
     read();
+    if (typeof window === "undefined") return;
     window.addEventListener("resize", read);
     window.addEventListener("orientationchange", read);
     let unsubscribe = () => {};

@@ -1,0 +1,850 @@
+{
+ "savedAt": 1798437010818,
+ "record": {
+  "id": "l4-regions",
+  "status": "accepted",
+  "attempt": 1,
+  "turns": 16,
+  "totalTurns": 24,
+  "calls": 24,
+  "tokens": 216336,
+  "models": {
+   "Groq: qwen/qwen3.8-27b": 3,
+   "Groq: openai/gpt-oss-120b": 12,
+   "OpenRouter: particle-ai/particle-1:free": 9
+  },
+  "startedAt": 1798432358672,
+  "activeMs": 401958,
+  "updatedAt": 1798436602741,
+  "base": "411699adc2c39b6b67f8c07f45047725d60a8e85",
+  "branch": "lelu/l4-regions-a1",
+  "commits": [
+   "ebc3c9bced98b30acd21128ae55d9e519b36f373"
+  ],
+  "files": [
+   "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+   "src/app/scene/genesis/cosmos/RegionList.tsx",
+   "tests/region-list.test.tsx"
+  ],
+  "brief": "**What works now**\n\n| File | Export / Constant | Relevant API |\n|------|-------------------|--------------|\n| `src/core/cosmos/space/Discovery.ts` | `discovery(): Discovery` | `Discovery.list(): Found[]` (newest first) <br/> `Discovery.subscribe(cb): () => void` (calls on any change) |\n| `src/core/cosmos/space/Sectors.ts` | `parseSectorId(id: string): SectorId \\| null` <br/> `sectorAt(id: SectorId): Sector` <br/> `sectorsAround(center: Vec3, radius: number): SectorId[]` |\n| `src/app/scene/genesis/cosmos/MotionPanel.tsx` | UI constants (`BUTTON`, `CONTROL`, etc.) and the component `MotionPanel`. The file already imports `visitSector` from `Expanse.tsx` and `discovery` from `Discovery.ts`. It ends with a `<section>` that contains the various control groups. |\n| `src/app/scene/genesis/cosmos/Expanse.tsx` | `export function visitSector(sector: Sector): void` – used as the “go” callback. |\n\n**Hypothesis of what must change**\n\n* We need a new UI component `RegionList` that:\n  1. Subscribes to `discovery().subscribe` via `useSyncExternalStore` (snapshot = `list().length`).\n  2. Renders a `<section aria-label=\"Regions\">` with a heading and “N regions found”.\n  3. Shows up to the 12 newest entries (`list().slice(0,12)`) each as a button styled like `BUTTON` (≥40 px height, same background, color, border, `borderRadius:8`). The button text is `Fly to ${name}` and a small‑type `<small>` with the region’s `kind`.\n  4. Clicking a region button calls `go(sectorAt(parseSectorId(id)!))`.\n  5. A “Find a new region” button runs a search loop: start radius = 1, increase to 2, 3; centre is the position of the newest region (or origin if none). For each radius, call `sectorsAround(centre, radius)`, filter ids whose region is not yet in `list()` and whose `kind !== \"void\"`. The first match is turned into a sector via `sectorAt` and passed to `go`.\n* Only one import line and one JSX line need to be added to `MotionPanel.tsx` to mount `<RegionList />` as the last child of its main `<section>`.\n\n**Design**\n\n1. **Component** – `RegionList.tsx` (default export). Props: `{ regions = discovery(), go = visitSector }`.\n2. **State** – `useSyncExternalStore(regions.subscribe, () => regions.list().length)` to trigger re‑render on any change.\n3. **Render** – compute `list = regions.list().slice(0,12)`. Render heading, count, region buttons, and the “Find a new region” button.\n4. **Search algorithm** – helper `findNewRegion()` inside the component:\n   ```ts\n   const centre = list[0]?.at ?? {x:0,y:0,z:0};\n   for (let r = 1; r <= 3; r++) {\n     for (const id of sectorsAround(centre, r)) {\n       const f = regions.list().find(x => x.id === id);\n       if (!f) {\n         const sector = sectorAt(parseSectorId(id)!);\n         if (sector && sector.kind !== \"void\") return sector;\n       }\n     }\n   }\n   return null;\n   ```\n   The button calls `go(foundSector)` if a sector is found.\n5. **Styling** – reuse the `BUTTON` constant from `MotionPanel.tsx` (import it) and add `minHeight: 40` via inline style or a small CSS class.\n\n**Tasks (ordered)**\n\n1. **Read** `src/app/scene/genesis/cosmos/MotionPanel.tsx` to locate the final `<section>` and the `BUTTON` style constant.  \n2. **Create** `src/app/scene/genesis/cosmos/RegionList.tsx` implementing the design above, importing `discovery`, `visitSector`, `parseSectorId`, `sectorAt`, `sectorsAround`, and `BUTTON`.\n3. **Modify** `MotionPanel.tsx`:\n   * Add `import RegionList from \"./RegionList\";` (the only new import line).\n   * Insert `<RegionList />` as the last child inside the main `<section>` (the only new JSX line).\n4. **Write** `tests/region-list.test.tsx`:\n   * Render `<RegionList />` with a mocked `Discovery` that returns a known list.\n   * Verify the heading, count, and that exactly 12 (or fewer) buttons appear with correct text.\n   * Simulate a click on a region button and assert `visitSector` was called with the expected sector.\n   * Simulate “Find a new region” click and assert it calls `visitSector` with a non‑void sector not already listed.\n5. **Run** the test suite; fix any type or import errors.\n\n**Risks**\n\n* **Styling mismatch** – `BUTTON` may be a styled‑component or a constant object; applying `minHeight` incorrectly could break the UI. Verify by inspecting `MotionPanel.tsx`.\n* **Circular imports** – `RegionList` imports `visitSector` (from `Expanse.tsx`) which may already import `RegionList` indirectly via `MotionPanel`. Keep imports one‑way: `RegionList` only imports `visitSector`, not `MotionPanel`.\n* **Performance** – `regions.list()` is called multiple times; memoize if needed, but list size is tiny.\n* **Search edge cases** – If no new region is found within radius 3, the button does nothing; ensure no runtime error.\n* **SSR compatibility** – `useSyncExternalStore` works on server; the snapshot function must be pure (we use length, which is fine). Ensure no `window` access in the component.\n\n**Done** – The above plan gives the engineer everything needed to implement the feature within the constraints.",
+  "summary": "The implementation is right; my own widening test was wrong — it assumed the search always starts at the origin, but the spec says it starts at the newest found region's centre. Let me fix the test to build a case that genuinely exercises reach 3.\nEvery check passes. Steps: 10. RUN checks: refused (nothing has changed since the last report:\nTypecheck: passed\nHer own tests: FAILED: Write ), nothing saved; searched \"renderToStaticMarkup|react-dom|act\\(|createRoot\" in tests 11. searched \"onClick|dispatchEvent|createRoot|jsdom|happy-dom|react-test-renderer\" in tests; read tests/cosmos-languages.test.tsx 1-60 12. changed src/app/scene/genesis/cosmos/RegionList.tsx (127 lines); changed src/app/scene/genesis/cosmos/RegionList.tsx (127 lines); checked: Typecheck passed, Her own tests failed, Acceptance passed 13. READ package.json: refused (there is no such file in the project), nothing saved; SEARCH in package.json: refused (only src and tests can be searched), nothin",
+  "checks": [
+   {
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 4755
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "9 passed",
+    "ms": 696
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "3 passed",
+    "ms": 706
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "30 passed",
+    "ms": 2757
+   }
+  ],
+  "contributions": [
+   {
+    "at": 1798432358672,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"Fly to a region\" and gave each part to the agent whose craft it is",
+    "workId": "w11917"
+   },
+   {
+    "at": 1798432383714,
+    "agent": "architect",
+    "role": "investigation",
+    "text": "Investigated in 8 turns and wrote the brief",
+    "workId": "w11918"
+   },
+   {
+    "at": 1798435982937,
+    "agent": "engineering",
+    "role": "implementation",
+    "text": "Built it in 16 turns: src/app/scene/genesis/cosmos/MotionPanel.tsx, src/app/scene/genesis/cosmos/RegionList.tsx, tests/region-list.test.tsx",
+    "workId": "w11919"
+   },
+   {
+    "at": 1798436160780,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w11920"
+   },
+   {
+    "at": 1798436167296,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
+    "workId": "w11921"
+   }
+  ],
+  "reviews": [
+   {
+    "at": 1798436602741,
+    "by": "Claude",
+    "verdict": "accepted",
+    "notes": "The list is right and well built. In the browser, on the desktop, four presses found four new regions. What does not work yet lies in the flight around it (visitSector and a scene that is away on phones), not in this file: that is l4-landing.",
+    "scores": {
+     "{\"correctness\":9": 0,
+     "\"tests\":9": 0,
+     "\"clarity\":9}": 0
+    },
+    "commit": "bd2ee1150908b8c0e662fb4d634752cb5dfbe28e"
+   }
+  ],
+  "diagnoses": []
+ },
+ "work": {},
+ "transcripts": {
+  "1": [
+   {
+    "at": 1798432367989,
+    "phase": "investigate",
+    "turn": 1,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 1556,
+    "prompt": 2602,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/core/cosmos/space/Discovery.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/core/cosmos/space/Sectors.ts\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/space/Discovery.ts 1-182",
+     "READ src/app/scene/genesis/cosmos/MotionPanel.tsx 1-374: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved",
+     "READ src/core/cosmos/space/Sectors.ts 1-160: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/core/cosmos/space/Discovery.ts: lines 1-182 of 239 are open; that is all that fits, the rest starts at 183\nREAD src/app/scene/genesis/cosmos/MotionPanel.tsx 1-374: no room this turn. Use what is open first: write, or take a note, then read this next turn\nREAD src/core/cosmos/space/Sectors.ts 1-160: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798432369982,
+    "phase": "investigate",
+    "turn": 2,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 4408,
+    "prompt": 10241,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"Plan for l4-regions:\\n1. Read Discovery.ts 183-239 (subscribe, newest, discovery export)\\n2. Read MotionPanel.tsx (structure, styling, where to mount RegionList)\\n3. Read Sectors.ts (parseSectorId, sectorAt, sectorsAround signatures)\\n4. Then write RegionList.tsx, modify MotionPanel.tsx, write test\\n\\nKey facts so far:\\n- Discovery class: list() returns Found[] newest first, has(id), visit(from,to,by)\\n- Found: { id, name, kind, at, by }\\n- KINDS: [\\\"void\\\", \\\"nebula\\\", \\\"cluster\\\", \\\"system\\\", \\\"ruin\\\", \\\"gate\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":183,\"path\":\"src/core/cosmos/space/Discovery.ts\",\"to\":239}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":120}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read src/core/cosmos/space/Discovery.ts 183-239",
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-120"
+    ],
+    "result": "READ src/core/cosmos/space/Discovery.ts: lines 183-239 of 239 are open\nREAD src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-120 of 374 are open"
+   },
+   {
+    "at": 1798432371671,
+    "phase": "investigate",
+    "turn": 3,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 4655,
+    "prompt": 10421,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":120,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":374}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/core/cosmos/space/Sectors.ts\",\"to\":120}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/core/cosmos/space/Discovery.ts\",\"to\":182}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 120-319",
+     "READ src/core/cosmos/space/Sectors.ts 1-120: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved",
+     "READ src/core/cosmos/space/Discovery.ts 1-182: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 120-319 of 374 are open; that is all that fits, the rest starts at 320\nREAD src/core/cosmos/space/Sectors.ts 1-120: no room this turn. Use what is open first: write, or take a note, then read this next turn\nREAD src/core/cosmos/space/Discovery.ts 1-182: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798432377486,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on input tokens per ",
+    "phase": "investigate",
+    "turn": 4,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3563,
+    "prompt": 11562,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":180,\"path\":\"src/core/cosmos/space/Discovery.ts\",\"to\":260}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/space/Discovery.ts 180-239"
+    ],
+    "result": "READ src/core/cosmos/space/Discovery.ts: lines 180-239 of 239 are open"
+   },
+   {
+    "at": 1798432377815,
+    "phase": "investigate",
+    "turn": 5,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 2188,
+    "prompt": 6454,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":200}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-179"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-179 of 374 are open; that is all that fits, the rest starts at 180"
+   },
+   {
+    "at": 1798432378405,
+    "phase": "investigate",
+    "turn": 6,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3783,
+    "prompt": 11170,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src/core/cosmos/space/Discovery.ts\",\"pattern\":\"export function discovery\"}"
+     }
+    ],
+    "did": [
+     "searched \"export function discovery\" in src/core/cosmos/space/Discovery.ts"
+    ],
+    "result": "SEARCH export function discovery in src/core/cosmos/space/Discovery.ts: 1 lines in 1 files\nsrc/core/cosmos/space/Discovery.ts\n  227: export function discovery(): Discovery {"
+   },
+   {
+    "at": 1798432384083,
+    "phase": "investigate",
+    "turn": 7,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3806,
+    "prompt": 11296,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":220,\"path\":\"src/core/cosmos/space/Discovery.ts\",\"to\":260}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/space/Discovery.ts 220-239"
+    ],
+    "result": "READ src/core/cosmos/space/Discovery.ts: lines 220-239 of 239 are open"
+   },
+   {
+    "at": 1798432386285,
+    "phase": "investigate",
+    "turn": 8,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3225,
+    "prompt": 5314,
+    "reply": "**What works now**\n\n| File | Export / Constant | Relevant API |\n|------|-------------------|--------------|\n| `src/core/cosmos/space/Discovery.ts` | `discovery(): Discovery` | `Discovery.list(): Found[]` (newest first) <br/> `Discovery.subscribe(cb): () => void` (calls on any change) |\n| `src/core/cosmos/space/Sectors.ts` | `parseSectorId(id: string): SectorId \\| null` <br/> `sectorAt(id: SectorId): Sector` <br/> `sectorsAround(center: Vec3, radius: number): SectorId[]` |\n| `src/app/scene/genesis/cosmos/MotionPanel.tsx` | UI constants (`BUTTON`, `CONTROL`, etc.) and the component `MotionPanel`. The file already imports `visitSector` from `Expanse.tsx` and `discovery` from `Discovery.ts`. It ends with a `<section>` that contains the various control groups. |\n| `src/app/scene/genesis/cosmos/Expanse.tsx` | `export function visitSector(sector: Sector): void` – used as the “go” callback. |\n\n**Hypothesis of what must change**\n\n* We need a new UI component `RegionList` that:\n  1. Subscribes to `discovery().subscribe` via `useSyncExternalStore` (snapshot = `list().length`).\n  2. Renders a `<section aria-label=\"Regions\">` with a heading and “N regions found”.\n  3. Shows up to the 12 newest entries (`list().slice(0,12)`) each as a button styled like `BUTTON` (≥40 px height, same background, color, border, `borderRadius:8`). The button text is `Fly to ${name}` and a small‑type `<small>` with the region’s `kind`.\n  4. Clicking a region button calls `go(sectorAt(parseSectorId(id)!))`.\n  5. A “Find a new region” button runs a search loop: start radius = 1, increase to 2, 3; centre is the position of the newest region (or origin if none). For each radius, call `sectorsAround(centre, radius)`, filter ids whose region is not yet in `list()` and whose `kind !== \"void\"`. The first match is turned into a sector via `sectorAt` and passed to `go`.\n* Only one import line and one JSX line need to be added to `MotionPanel.tsx` to mount `<RegionList />` as the last child of its main `<section>`.\n\n**Design**\n\n1. **Component** – `RegionList.tsx` (default export). Props: `{ regions = discovery(), go = visitSector }`.\n2. **State** – `useSyncExternalStore(regions.subscribe, () => regions.list().length)` to trigger re‑render on any change.\n3. **Render** – compute `list = regions.list().slice(0,12)`. Render heading, count, region buttons, and the “Find a new region” button.\n4. **Search algorithm** – helper `findNewRegion()` inside the component:\n   ```ts\n   const centre = list[0]?.at ?? {x:0,y:0,z:0};\n   for (let r = 1; r <= 3; r++) {\n     for (const id of sectorsAround(centre, r)) {\n       const f = regions.list().find(x => x.id === id);\n       if (!f) {\n         const sector = sectorAt(parseSectorId(id)!);\n         if (sector && sector.kind !== \"void\") return sector;\n       }\n     }\n   }\n   return null;\n   ```\n   The button calls `go(foundSector)` if a sector is found.\n5. **Styling** – reuse the `BUTTON` constant from `MotionPanel.tsx` (import it) and add `minHeight: 40` via inline style or a small CSS class.\n\n**Tasks (ordered)**\n\n1. **Read** `src/app/scene/genesis/cosmos/MotionPanel.tsx` to locate the final `<section>` and the `BUTTON` style constant.  \n2. **Create** `src/app/scene/genesis/cosmos/RegionList.tsx` implementing the design above, importing `discovery`, `visitSector`, `parseSectorId`, `sectorAt`, `sectorsAround`, and `BUTTON`.\n3. **Modify** `MotionPanel.tsx`:\n   * Add `import RegionList from \"./RegionList\";` (the only new import line).\n   * Insert `<RegionList />` as the last child inside the main `<section>` (the only new JSX line).\n4. **Write** `tests/region-list.test.tsx`:\n   * Render `<RegionList />` with a mocked `Discovery` that returns a known list.\n   * Verify the heading, count, and that exactly 12 (or fewer) buttons appear with correct text.\n   * Simulate a click on a region button and assert `visitSector` was called with the expected sector.\n   * Simulate “Find a new region” click and assert it calls `visitSector` with a non‑void sector not already listed.\n5. **Run** the test suite; fix any type or import errors.\n\n**Risks**\n\n* **Styling mismatch** – `BUTTON` may be a styled‑component or a constant object; applying `minHeight` incorrectly could break the UI. Verify by inspecting `MotionPanel.tsx`.\n* **Circular imports** – `RegionList` imports `visitSector` (from `Expanse.tsx`) which may already import `RegionList` indirectly via `MotionPanel`. Keep imports one‑way: `RegionList` only imports `visitSector`, not `MotionPanel`.\n* **Performance** – `regions.list()` is called multiple times; memoize if needed, but list size is tiny.\n* **Search edge cases** – If no new region is found within radius 3, the button does nothing; ensure no runtime error.\n* **SSR compatibility** – `useSyncExternalStore` works on server; the snapshot function must be pure (we use length, which is fine). Ensure no `window` access in the component.\n\n**Done** – The above plan gives the engineer everything needed to implement the feature within the constraints.",
+    "did": [
+     "finished"
+    ],
+    "result": ""
+   },
+   {
+    "at": 1798432393296,
+    "phase": "build",
+    "turn": 1,
+    "agent": "Engineering & Systems",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3136,
+    "prompt": 8709,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":200}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-179"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-179 of 374 are open; that is all that fits, the rest starts at 180"
+   },
+   {
+    "at": 1798432394092,
+    "phase": "build",
+    "turn": 2,
+    "agent": "Engineering & Systems",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 4053,
+    "prompt": 11735,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/core/cosmos/space/Discovery.ts\",\"to\":200}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/space/Discovery.ts 1-182"
+    ],
+    "result": "READ src/core/cosmos/space/Discovery.ts: lines 1-182 of 239 are open; that is all that fits, the rest starts at 183\nNothing has changed for 2 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798432395036,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering & Systems",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3991,
+    "prompt": 11661,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":200}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-179"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-179 of 374 are open; that is all that fits, the rest starts at 180\nNothing has changed for 3 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798432400941,
+    "phase": "build",
+    "turn": 4,
+    "agent": "Engineering & Systems",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 4021,
+    "prompt": 11705,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":180,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":260}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 180-260"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 180-260 of 374 are open\nNothing has changed for 4 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798432401822,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering & Systems",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 3991,
+    "prompt": 11747,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":180}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-179"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-179 of 374 are open; that is all that fits, the rest starts at 180\nNothing has changed for 5 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798432402365,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering & Systems",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 4031,
+    "prompt": 11723,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":180,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":260}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 180-260"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 180-260 of 374 are open\nNothing has changed for 6 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798432408558,
+    "phase": "build",
+    "turn": 7,
+    "agent": "Engineering & Systems",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 4010,
+    "prompt": 11735,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionPanel.tsx\",\"to\":150}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionPanel.tsx 1-150"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionPanel.tsx: lines 1-150 of 374 are open\nNothing has changed for 7 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798432570180,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798432649861,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798432729294,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798432808908,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798432963266,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433117569,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433271737,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433426082,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433652152,
+    "phase": "build",
+    "turn": 8,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 13870,
+    "prompt": 11743,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"content\": \"/**\\n * ==========================================================\\n * REGION LIST — which regions are known, and how to reach them\\n *\\n * Plain React, inline styles, every button at least 40 px high.\\n * The list never keeps its own copy of the discovery: it reads\\n * the regions from the store and asks the scene to fly there.\\n * ==========================================================\\n */\\n\\nimport React, { useCallback, useSyncExternalStore } from \\\"react\\\";\\nimport { discovery, type Discovery } from \\\"../../../../core/cosmos/space/Discovery\\\";\\nimport {\\n  parseSectorId,\\n  sectorAt,\\n  sectorsAround,\\n  type Sector,\\n} from \\\"../../../../core/cosmos/space/Sectors\\\";\\nimport type { Vec3 } from \\\"../../../../core/cosmos/motion/kinematics\\\";\\nimport { visitSector } from \\\"./Expanse\\\";\\n\\nconst ORIGIN: Vec3 = { x: 0, y: 0, z: 0 };\\nconst SHOWN = 12;\\n\\n// The same look as the buttons of the motion panel.\\nconst BUTTON: React.CSSProperties = {\\n  minHeight: 40,\\n  minWidth: 40,\\n  padding: \\\"0 12px\\\",\\n  fontSize: 14,\\n  cursor: \\\"pointer\\\",\\n  background: \\\"rgba(255,255,255,0.08)\\\",\\n  color: \\\"inherit\\\",\\n  border: \\\"1px solid rgba(255,255,255,0.25)\\\",\\n  borderRadius: 8,\\n};\\nconst ROW: React.CSSProperties = {\\n  display: \\\"flex\\\",\\n  flexDirection: \\\"column\\\",\\n  gap: 4,\\n  marginBottom: 8,\\n};\\nconst KIND: React.CSSProperties = {\\n  fontSize: 11,\\n  opacity: 0.7,\\n  marginLeft: 6,\\n};\\n\\nexport interface RegionListProps {\\n  regions?: Discovery;\\n  go?: (sector: Sector) => void;\\n}\\n\\n/** The centre of the newest region known, or the origin when none is. */\\nfunction centreOf(regions: Discovery): Vec3 {\\n  const newest = regions.list()[0];\\n  if (!newest) return ORIGIN;\\n  const key = parseSectorId(newest.id);\\n  return key ? sectorAt(key).center : ORIGIN;\\n}\\n\\n/** The nearest region not found yet and not empty space, or null. */\\nfunction nextRegion(regions: Discovery): Sector | null {\\n  const centre = centreOf(regions);\\n  for (let reach = 1; reach <= 3; reach += 1) {\\n    for (const sector of sectorsAround(centre, reach)) {\\n      if (sector.kind === \\\"void\\\") continue;\\n      if (regions.has(sector.id)) continue;\\n      return sector;\\n    }\\n  }\\n  return null;\\n}\\n\\nexport default function RegionList({\\n  regions = discovery(),\\n  go = visitSector,\\n}: RegionListProps) {\\n  const subscribe = useCallback(\\n    (listener: () => void) => regions.subscribe(listener),\\n    [regions],\\n  );\\n  const snapshot = useCallback(() => regions.list().length, [regions]);\\n  useSyncExternalStore(subscribe, snapshot, snapshot);\\n\\n  const all = regions.list();\\n  const shown = all.slice(0, SHOWN);\\n\\n  const flyTo = (id: string) => {\\n    const key = parseSectorId(id);\\n    if (!key) return;\\n    go(sectorAt(key));\\n  };\\n\\n  const findNew = () => {\\n    const sector = nextRegion(regions);\\n    if (sector) go(sector);\\n  };\\n\\n  return (\\n    <section aria-label=\\\"Regions\\\" style={{ marginTop: 12 }}>\\n      <h3 style={{ margin: \\\"0 0 4px\\\", fontSize: 15 }}>Regions</h3>\\n      <p style={{ margin: \\\"0 0 8px\\\" }}>{all.length} regions found</p>\\n\\n      <div style={ROW}>\\n        {shown.map((entry) => (\\n          <button\\n            key={entry.id}\\n            type=\\\"button\\\"\\n            onClick={() => flyTo(entry.id)}\\n            style={{ ...BUTTON, textAlign: \\\"left\\\" }}\\n          >\\n            {`Fly to ${entry.name}`}\\n            <small style={KIND}>{entry.kind}</small>\\n          </button>\\n        ))}\\n      </div>\\n\\n      <div style={ROW}>\\n        <button type=\\\"button\\\" onClick={findNew} style={BUTTON}>\\n          Find a new region\\n        </button>\\n      </div>\\n    </section>\\n  );\\n}\\n\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"import type { MotionMode } from \\\"../../../../core/cosmos/motion/MotionEngine\\\";\", \"new\": \"import type { MotionMode } from \\\"../../../../core/cosmos/motion/MotionEngine\\\";\\nimport RegionList from \\\"./RegionList\\\";\"}"
+     }
+    ],
+    "did": [
+     "wrote src/app/scene/genesis/cosmos/RegionList.tsx (127 lines)",
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (375 lines)",
+     "checked: Typecheck failed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "WRITE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 127 lines\nREPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 375 lines\nThe checks ran on the saved files:\nTypecheck: FAILED: 1 errors\nsrc/app/scene/genesis/cosmos/MotionPanel.tsx(19,1): error TS6133: 'RegionList' is declared but its value is never read.\n  14     followBody,\n  15     followedBody,\n  16     subscribeFollow,\n  17   } from \"../../../../core/cosmos/motion/follow\";\n  18   import type { MotionMode } from \"../../../../core/cosmos/motion/MotionEngine\";\n  19 > import RegionList from \"./RegionList\";\n  20   import type { Vec3 } from \"../../../../core/cosmos/motion/kinematics\";\n  21   import {\nHer own tests: FAILED: Write your own test file too: tests/region-list.test.tsx\nAcceptance: FAILED: 2 passed, 1 failed\nFAILED: it is part of the controls\n  error: |-\n    The input did not match the regular expression /aria-label=\"Regions\"/. Input:\n    '<section aria-label=\"Motion controls\" style=\"padding:12px;padding-bottom:96px;font-size:14px\"><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><label style=\"display:flex;flex\n  expected:\n  actual: '<section aria-label=\"Motion controls\" style=\"padding:12px;padding-bottom:96px;font-size:14px\"><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><label style=\"display:flex;flex-direction:column;gap:4px;font-size:13px;min-height:40px\">Object<select aria-label=\"Object\" style=\"min-height:40px;font-size:14px;padding:0 8px;box-sizing:border-box;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px\"><option value=\"great-core\" style=\"color:#111\" selected=\"\">Great Core</option><option value=\"core\" style=\"color:#111\">LÉLU Core, farther out</option><option value=\"solar-system\" style=\"color:#111\">Solar system</option><option value=\"zodiac-signs\" style=\"color:#111\">Zodiac wheel</option><option value=\"zodiac\" style=\"color:#111\">Zodiac observatory</option></select></label></div><p role=\"status\" style=\"margin:0 0 8px;min-height:20px\">Resting in still mode at 0 units per second.</p><p aria-label=\"Arrival\" style=\"margin:0 0 8px;min-height:20px\"></p><div style=\"display:flex;flex-direction:column;gap:4px;margin-bottom:8px\"><label style=\"display:flex;flex-direction:column;gap:4px;font-size:13px;min-height:40px\">Motion mode<select aria-label=\"Motion mode\" style=\"min-height:40px;font-size:14px;padding:0 8px;box-sizing:border-box;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.25);border-radius:8px\"><option value=\"still\" style=\"color:#111\">Still</option><option value=\"cruise\" style=\"color:#111\" selected=\"\">Cruise</option><option value=\"orbit\" style=\"color:#111\">Orbit</option><option value=\"drift\" style=\"color:#1\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798433653159,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433746834,
+    "phase": "build",
+    "turn": 9,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 13589,
+    "prompt": 13320,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionPanel.tsx\", \"old\": \"      ) : null}\\n    </section>\\n  );\\n}\", \"new\": \"      ) : null}\\n      <RegionList />\\n    </section>\\n  );\\n}\"}"
+     },
+     {
+      "name": "note",
+      "arguments": "{\"text\": \"Plan l4-regions: RegionList.tsx written (127 lines), import added to MotionPanel. Next: mount <RegionList /> as last thing in section (done via replace), then write tests/region-list.test.tsx with node:test + node:assert/strict + renderToStaticMarkup. Test: section aria-label=\\\"Regions\\\", heading \\\"Regions\\\", \\\"N regions found\\\", 12 newest buttons \\\"Fly to NAME\\\" with kind, \\\"Find a new region\\\" button, go called with sectorAt(parseSectorId(id)), find-new searches sectorsAround(centre of newest found or origin, reach 1,2,3) skipping void and found, subscribe re-render, buttons minHeight 40 + same style as MotionPanel BUTTON.\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/MotionPanel.tsx (376 lines)",
+     "made a note",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/MotionPanel.tsx: saved, 376 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/region-list.test.tsx\nAcceptance: passed"
+   },
+   {
+    "at": 1798433758754,
+    "phase": "build",
+    "turn": 10,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 13013,
+    "prompt": 13259,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "run",
+      "arguments": "{\"target\": \"checks\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"renderToStaticMarkup|react-dom|act\\\\(|createRoot\", \"path\": \"tests\"}"
+     }
+    ],
+    "did": [
+     "RUN checks: refused (nothing has changed since the last report:\nTypecheck: passed\nHer own tests: FAILED: Write ), nothing saved",
+     "searched \"renderToStaticMarkup|react-dom|act\\(|createRoot\" in tests"
+    ],
+    "result": "RUN checks: nothing has changed since the last report:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/region-list.test.tsx\nAcceptance: passed\nSEARCH renderToStaticMarkup|react-dom|act\\(|createRoot in tests: 99 lines in 28 files\ntests/atelier.test.ts\n  139: const wb = await exportArtifact(bomWorkbook(p, d, store.latest(p).version), \"xlsx\");\n  141: const doc = await exportArtifact(dossierDocument(p, d, store.latest(p).version), \"docx\");\n  143: assert.ok(new TextDecoder().decode((await exportArtifact(dossierDocument(p, d, store.latest(p).version), \"md\")).bytes).includes(\"Ø\n  179: const deck = await exportArtifact(reviewDeck(p, store.latest(p).directions, \"D1\", store.latest(p).version), \"pptx\");\ntests/conversation-memory.test.ts\n  106: const extracted = new MemoryExtractor().extract(\n  121: const extracted = extractor.extract(filler, \"\");\n  132: const extracted = new MemoryExtractor().extract(\"Create a pendant collection brief.\", \"\");\n  142: const extracted = new MemoryExtractor().extract(\"What metal do I work in?\", \"\");\ntests/cosmos-languages.test.tsx\n  16: import { renderToStaticMarkup } from \"react-dom/server\";\n  163: return renderToStaticMarkup(\n  206: const marks = kinds.map((k) => renderToStaticMarkup(<SettingsNav kind={k} sections={SETTINGS_SECTIONS} current=\"runtime\" onSelect=\n  244: renderToStaticMarkup(\ntests/creation-studio.test.ts\n  58: const r = await exportArtifact(spec, format);\n  68: const r = await exportArtifact(doc, \"docx\");\n  69: const read = await readArtifact(r.bytes, \"docx\");\n  79: const read = await readArtifact((await exportArtifact(deck, \"pptx\")).bytes, \"pptx\");\ntests/fashion-scenario.test.ts\n  69: assert.equal(canAct(intent), false, \"asking is correct only when there is nothing to derive\");\n  78: assert.ok(canAct(intent), \"the user already said what this is for\");\n  88: assert.ok(canAct(intent), \"re-asking a question the user answered is the bug\");\n  107: assert.ok(canAct(intent), \"what the user has been saying is a direction\");\ntests/motion-sweep.test.ts\n  11: const t = firstContact(v(0, 0, 0), v(10, 0, 0), 1, v(10, 0, 0), v(0, 0, 0), 1);\n  18: const t = firstContact(v(0, 0, 0), v(1000, 0, 0), 1, v(500, 0, 0), v(500, 0, 0), 1);\n  24: const t = firstContact(v(0, 0, 0), v(10, 0, 0), 1, v(5, 5, 0), v(5, 5, 0), 1);\n  29: const t = firstContact(v(0, 0, 0), v(8, 0, 0), 1, v(10, 0, 0), v(10, 0, 0), 1);\ntests/self-initiated-thread.test.ts\n  85: assert.equal(inventedFact(\"when the notification came through\", record), 'assumes a fact not in the record: \"notification\"');\n  86: assert.equal(inventedFact(\"what happened this morning?\", record), 'assumes a fact not in the record: \"morning\"');\n  87: assert.equal(inventedFact(\"what did the buyer say?\", record), 'assumes a fact not in the record: \"buyer\"');\n  88: assert.equal(inventedFact(\"what did th"
+   },
+   {
+    "at": 1798433759210,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433838859,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433918403,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798433997602,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798434151861,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798434309746,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798434463970,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798434633124,
+    "phase": "build",
+    "turn": 11,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 14126,
+    "prompt": 13260,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"onClick|dispatchEvent|createRoot|jsdom|happy-dom|react-test-renderer\", \"path\": \"tests\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/cosmos-languages.test.tsx\", \"from\": 1, \"to\": 60}"
+     }
+    ],
+    "did": [
+     "searched \"onClick|dispatchEvent|createRoot|jsdom|happy-dom|react-test-renderer\" in tests",
+     "read tests/cosmos-languages.test.tsx 1-60"
+    ],
+    "result": "SEARCH onClick|dispatchEvent|createRoot|jsdom|happy-dom|react-test-renderer in tests: 28 lines in 14 files\ntests/voice-persistent-session.test.ts\n  41: this.dispatchEvent(new Event(\"ended\"));\n  123: utterance.dispatchEvent(new Event(\"start\"));\n  128: utterance.dispatchEvent(end);\n  143: this.dispatchEvent(new Event(\"visibilitychange\"));\ntests/chat-surface.test.ts\n  320: const backdrop = dock.match(/onClick=\\{\\(\\) => setMenuOpen\\(false\\)\\}[\\s\\S]{0,200}?zIndex: within\\(\"navigation\", (\\d+)\\)/);\n  349: assert.match(host, /aria-label=\"Back to chat\"\\s*onClick=\\{\\(\\) => \\{\\s*minimizeModule\\(id\\);\\s*openPanel\\(\"chat\"\\);/);\n  451: assert.match(bar, /aria-label=\"Back to the Universe — windows keep running\" onClick=\\{\\(\\) => \\{ hideAll\\(\\); setUniverseOpen\\(tru\ntests/portal-dispatch.test.ts\n  40: dispatchEvent(event: BusEvent) {\n  92: bus.stub.dispatchEvent(new CustomEvent(\"lelu-portal-created\", { detail: { ...result, requestId: detail.requestId } }));\n  97: bus.stub.dispatchEvent(new CustomEvent(\"lelu-portal-removed\", { detail: { ok, id: detail.id, requestId: detail.requestId } }));\ntests/voice-continuity.test.ts\n  49: utterance.dispatchEvent(new Event(\"start\"));\n  51: utterance.dispatchEvent(boundary);\n  56: utterance.dispatchEvent(end);\ntests/camera-flight.test.ts\n  16: if (typeof (globalThis as Record<string, unknown>).dispatchEvent !== \"function\") {\n  21: dispatchEvent: target.dispatchEvent.bind(target),\ntests/motion-lead.test.tsx\n  19: window.dispatchEvent(new CustomEvent(\"cosmos-navigate\", { detail }));\n  152: page.dispatchEvent(new CustomEvent(\"cosmos-navigate\", { detail: { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } } }));\ntests/support/fiberStage.tsx\n  13: import { act, createRoot, extend, type RootState } from \"@react-three/fiber\";\n  31: const root = createRoot(canvas);\ntests/body-mode.test.ts\n  230: assert.match(overlay, /onClick=\\{\\(\\) => setBodyMode\\(mode, \"panel\"\\)\\}/, \"panel buttons drive the store\");\ntests/interaction-system.test.ts\n  277: assert.match(menu, /onClick=\\{\\(\\) => setPath\\(\\(current\\) => current\\.slice\\(0, -1\\)\\)\\}/, \"the back control does not zoom out ex\ntests/memory-integrity.test.ts\n  138: dispatchEvent: () => true,\ntests/memory-residue.test.ts\n  127: dispatchEvent: () => true,\ntests/revision-presentation-continuity.test.ts\n  36: dispatchEvent: (event: StubEvent) => {\nREAD tests/cosmos-languages.test.tsx: lines 1-60 of 350 are open\nNothing has changed for 2 turns. Correct the first fault in the report now."
+   },
+   {
+    "at": 1798434633703,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798434713374,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798434816001,
+    "phase": "build",
+    "turn": 12,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 18983,
+    "prompt": 13219,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"old\": \"/** The centre of the newest region known, or the origin when none is. */\\nfunction centreOf(regions: Discovery): Vec3 {\", \"new\": \"/** The centre of the newest region known, or the origin when none is. */\\nexport function centreOf(regions: Discovery): Vec3 {\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/RegionList.tsx\", \"old\": \"/** The nearest region not found yet and not empty space, or null. */\\nfunction nextRegion(regions: Discovery): Sector | null {\", \"new\": \"/** The nearest region not found yet and not empty space, or null. */\\nexport function nextRegion(regions: Discovery): Sector | null {\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/RegionList.tsx (127 lines)",
+     "changed src/app/scene/genesis/cosmos/RegionList.tsx (127 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 127 lines\nREPLACE src/app/scene/genesis/cosmos/RegionList.tsx: saved, 127 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/region-list.test.tsx\nAcceptance: passed"
+   },
+   {
+    "at": 1798434853261,
+    "phase": "build",
+    "turn": 13,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 19711,
+    "prompt": 13197,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"package.json\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"jsdom|happy-dom|react-test-renderer|testing-library\", \"path\": \"package.json\"}"
+     }
+    ],
+    "did": [
+     "READ package.json: refused (there is no such file in the project), nothing saved",
+     "SEARCH in package.json: refused (only src and tests can be searched), nothing saved"
+    ],
+    "result": "READ package.json: there is no such file in the project\nSEARCH in package.json: only src and tests can be searched"
+   },
+   {
+    "at": 1798434853780,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798434973264,
+    "phase": "build",
+    "turn": 14,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 19340,
+    "prompt": 13210,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"onClick|dispatchEvent|createRoot|jsdom|happy-dom|react-test-renderer|ReactCurrentDispatcher\", \"path\": \"tests\"}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"renderToStaticMarkup\", \"path\": \"tests\"}"
+     }
+    ],
+    "did": [
+     "searched \"onClick|dispatchEvent|createRoot|jsdom|happy-dom|react-test-renderer|ReactCurrentDispatcher\" in tests",
+     "searched \"renderToStaticMarkup\" in tests"
+    ],
+    "result": "SEARCH onClick|dispatchEvent|createRoot|jsdom|happy-dom|react-test-renderer|ReactCurrentDispatcher in tests: 28 lines in 14 files\ntests/voice-persistent-session.test.ts\n  41: this.dispatchEvent(new Event(\"ended\"));\n  123: utterance.dispatchEvent(new Event(\"start\"));\n  128: utterance.dispatchEvent(end);\n  143: this.dispatchEvent(new Event(\"visibilitychange\"));\ntests/chat-surface.test.ts\n  320: const backdrop = dock.match(/onClick=\\{\\(\\) => setMenuOpen\\(false\\)\\}[\\s\\S]{0,200}?zIndex: within\\(\"navigation\", (\\d+)\\)/);\n  349: assert.match(host, /aria-label=\"Back to chat\"\\s*onClick=\\{\\(\\) => \\{\\s*minimizeModule\\(id\\);\\s*openPanel\\(\"chat\"\\);/);\n  451: assert.match(bar, /aria-label=\"Back to the Universe — windows keep running\" onClick=\\{\\(\\) => \\{ hideAll\\(\\); setUniverseOpen\\(tru\ntests/portal-dispatch.test.ts\n  40: dispatchEvent(event: BusEvent) {\n  92: bus.stub.dispatchEvent(new CustomEvent(\"lelu-portal-created\", { detail: { ...result, requestId: detail.requestId } }));\n  97: bus.stub.dispatchEvent(new CustomEvent(\"lelu-portal-removed\", { detail: { ok, id: detail.id, requestId: detail.requestId } }));\ntests/voice-continuity.test.ts\n  49: utterance.dispatchEvent(new Event(\"start\"));\n  51: utterance.dispatchEvent(boundary);\n  56: utterance.dispatchEvent(end);\ntests/camera-flight.test.ts\n  16: if (typeof (globalThis as Record<string, unknown>).dispatchEvent !== \"function\") {\n  21: dispatchEvent: target.dispatchEvent.bind(target),\ntests/motion-lead.test.tsx\n  19: window.dispatchEvent(new CustomEvent(\"cosmos-navigate\", { detail }));\n  152: page.dispatchEvent(new CustomEvent(\"cosmos-navigate\", { detail: { pos: { x: 0, y: 0, z: 6.8 }, lookAt: { x: 0, y: 0, z: 0 } } }));\ntests/support/fiberStage.tsx\n  13: import { act, createRoot, extend, type RootState } from \"@react-three/fiber\";\n  31: const root = createRoot(canvas);\ntests/body-mode.test.ts\n  230: assert.match(overlay, /onClick=\\{\\(\\) => setBodyMode\\(mode, \"panel\"\\)\\}/, \"panel buttons drive the store\");\ntests/interaction-system.test.ts\n  277: assert.match(menu, /onClick=\\{\\(\\) => setPath\\(\\(current\\) => current\\.slice\\(0, -1\\)\\)\\}/, \"the back control does not zoom out ex\ntests/memory-integrity.test.ts\n  138: dispatchEvent: () => true,\ntests/memory-residue.test.ts\n  127: dispatchEvent: () => true,\ntests/revision-presentation-continuity.test.ts\n  36: dispatchEvent: (event: StubEvent) => {\nSEARCH renderToStaticMarkup in tests: 24 lines in 9 files\ntests/cosmos-languages.test.tsx\n  16: import { renderToStaticMarkup } from \"react-dom/server\";\n  163: return renderToStaticMarkup(\n  206: const marks = kinds.map((k) => renderToStaticMarkup(<SettingsNav kind={k} sections={SETTINGS_SECTIONS} current=\"runtime\" onSelect=\n  244: renderToStaticMarkup(\ntests/asre-spatial-studio.test.tsx\n  9: import { renderToStaticMarkup } from \"react-dom/server\";\n  13: const html = renderToStaticMarkup(<GenesisSpatialStudio />);\n  17: assert.match(renderToStaticMarkup(<GenesisSpatialStudio />), /data-lelu-spatial-studio=\"create\"/);\ntests/motion-great-core.test.tsx\n  14: import { renderToStaticMarkup } from \"react-dom/server\";\n  45: const markup = renderToStaticMarkup(<MotionPanel store={store} />);\n  58: renderToStaticMarkup(<MotionPanel store={store} />);\ntests/cosmos-chat-experience.test.tsx\n  30: import { renderToStaticMarkup } from \"react-dom/server\";\n  160: const markup = renderToStaticMarkup(\ntests/genesis-interface.test.tsx\n  4: import { renderToStaticMarkup } from \"react-dom/server\";\n  11: return renderToStaticMarkup(\ntests/motion-form.test.tsx\n  14: import { renderToStaticMarkup } from \"react-dom/server\";\n  156: return renderToStaticMarkup(<MotionPanel store={store} />);\ntests/motion-remember.test.tsx\n  4: import { renderToStaticMarkup } from \"react-dom/server\";\n  167: const html = renderToStaticMarkup(<MotionPanel"
+   },
+   {
+    "at": 1798434973764,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798435053008,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798435132619,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798435212266,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798435366594,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798435520794,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798435675077,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798435829366,
+    "phase": "build",
+    "agent": "Engineering & Systems",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798436099162,
+    "phase": "build",
+    "turn": 15,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 25264,
+    "prompt": 13285,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/region-list.test.tsx\", \"content\": \"/**\\n * Fly to a region — the list of known regions inside the motion panel.\\n *\\n * Proves the section, the count, the twelve newest buttons with their kind,\\n * the \\\"Find a new region\\\" search (nearest unfound, never a void, widening\\n * from reach 1 to 3), that a press hands the sector to `go`, that the list\\n * follows the discovery's subscription, and that the buttons are as tall and\\n * as styled as the motion panel's own.\\n */\\nimport { test } from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport React from \\\"react\\\";\\nimport { renderToStaticMarkup } from \\\"react-dom/server\\\";\\n\\nimport RegionList, {\\n  centreOf,\\n  nextRegion,\\n} from \\\"../src/app/scene/genesis/cosmos/RegionList\\\";\\nimport MotionPanel from \\\"../src/app/scene/genesis/cosmos/MotionPanel\\\";\\nimport { Discovery } from \\\"../src/core/cosmos/space/Discovery\\\";\\nimport {\\n  parseSectorId,\\n  sectorAt,\\n  sectorKeyAt,\\n  sectorsAround,\\n} from \\\"../src/core/cosmos/space/Sectors\\\";\\nimport { motionStore } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\n\\n/* ---------------- helpers ---------------- */\\n\\nfunction makeDiscovery(): Discovery {\\n  let t = 1000;\\n  return new Discovery({ storage: null, now: () => (t += 1) });\\n}\\n\\nconst SPOTS = Array.from({ length: 15 }, (_, i) => ({ x: i * 400, y: 0, z: 0 }));\\n\\nfunction filled(): Discovery {\\n  const d = makeDiscovery();\\n  for (const p of SPOTS) d.visit(null, p, \\\"test\\\");\\n  return d;\\n}\\n\\n/** A dispatcher good enough to call the component outside a renderer. */\\nfunction dispatcherSlot(): { current: unknown } | null {\\n  const R = React as unknown as Record<string, any>;\\n  const legacy = R.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED?.ReactCurrentDispatcher;\\n  if (legacy) return legacy;\\n  const modern = R.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;\\n  if (modern && \\\"H\\\" in modern) {\\n    return {\\n      get current() {\\n        return modern.H;\\n      },\\n      set current(v: unknown) {\\n        modern.H = v;\\n      },\\n    };\\n  }\\n  return null;\\n}\\n\\nfunction callComponent(\\n  props: Record<string, unknown>,\\n  overrides: Record<string, unknown> = {},\\n): React.ReactElement | null {\\n  const slot = dispatcherSlot();\\n  if (!slot) return null;\\n  const prev = slot.current;\\n  slot.current = {\\n    useCallback: (f: unknown) => f,\\n    useMemo: (f: () => unknown) => f(),\\n    useRef: (v: unknown) => ({ current: v }),\\n    useState: (v: unknown) => [v, () => {}],\\n    useEffect: () => {},\\n    useSyncExternalStore: (_s: unknown, get: () => unknown) => get(),\\n    ...overrides,\\n  };\\n  try {\\n    return (RegionList as unknown as (p: unknown) => React.ReactElement)(props);\\n  } finally {\\n    slot.current = prev;\\n  }\\n}\\n\\nfunction buttons(node: unknown, out: React.ReactElement[] = []): React.ReactElement[] {\\n  if (!node || typeof node !== \\\"object\\\") return out;\\n  if (Array.isArray(node)) {\\n    for (const c of node) buttons(c, out);\\n    return out;\\n  }\\n  const el = node as React.ReactElement<{ children?: unknown }>;\\n  if (el.type === \\\"button\\\") out.push(el);\\n  if (el.props && el.props.children !== undefined) buttons(el.props.children, out);\\n  return out;\\n}\\n\\nfunction text(node: unknown): string {\\n  if (node === null || node === undefined || typeof node === \\\"boolean\\\") return \\\"\\\";\\n  if (typeof node === \\\"string\\\" || typeof node === \\\"number\\\") return String(node);\\n  if (Array.isArray(node)) return node.map(text).join(\\\"\\\");\\n  return text((node as React.ReactElement<{ children?: unknown }>).props?.children);\\n}\\n\\n/* ---------------- the section ---------------- */\\n\\ntest(\\\"the panel shows a Regions section with its heading and how many are found\\\", () => {\\n  const d = filled();\\n  const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\\n  assert.match(html, /<section aria-label=\\\"Regions\\\"/);\\n  assert.match(html, /<h3[^>]*>Regions<\\\\/h3>/);\\n  assert.match(html, /15 regions found/);\\n  assert.match(html, /Find a new region/);\\n});\\n\\ntest(\\\"only the twelve newest regions get a button, each with its kind beside it\\\", () => {\\n  const d = filled();\\n  const all = d.list();\\n  assert.equal(all.length, 15);\\n  const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\\n  const names = [...html.matchAll(/Fly to ([^<]+)/g)].map((m) => m[1]);\\n  assert.equal(names.length, 12, \\\"twelve buttons, no more\\\");\\n  assert.deepEqual(names, all.slice(0, 12).map((e) => e.name), \\\"newest first\\\");\\n  for (const entry of all.slice(0, 12)) {\\n    assert.match(html, new RegExp(`<small[^>]*>${entry.kind}</small>`), `${entry.name} shows its kind`);\\n  }\\n  for (const entry of all.slice(12)) {\\n    assert.doesNotMatch(html, new RegExp(`Fly to ${entry.name}`), `${entry.name} is too old to show`);\\n  }\\n});\\n\\n/* ---------------- pressing a button ---------------- */\\n\\ntest(\\\"a press flies to the sector of that region\\\", () => {\\n  const d = filled();\\n  const flown: string[] = [];\\n  const el = callComponent({ regions: d, go: (s: { id: string }) => flown.push(s.id) });\\n  if (!el) return; // no dispatcher in this React build: the markup tests still stand\\n  const list = buttons(el);\\n  const fly = list.filter((b) => text(b.props.children).startsWith(\\\"Fly to \\\"));\\n  assert.equal(fly.length, 12);\\n  const newest = d.list()[0];\\n  (fly[0].props as { onClick: () => void }).onClick();\\n  assert.deepEqual(flown, [sectorAt(parseSectorId(newest.id)!).id]);\\n  assert.equal(flown[0], newest.id);\\n});\\n\\n/* ---------------- finding a new region ---------------- */\\n\\ntest(\\\"Find a new region goes to the nearest region not found yet and not a void\\\", () => {\\n  const d = makeDiscovery();\\n  const el = callComponent({ regions: d, go: (s: { id: string }) => flown.push(s.id) });\\n  const flown: string[] = [];\\n  if (el) {\\n    const find = buttons(el).find((b) => text(b.props.children) === \\\"Find a new region\\\");\\n    assert.ok(find, \\\"the button is there\\\");\\n    (find!.props as { onClick: () => void }).onClick();\\n    assert.equal(flown.length, 1);\\n  }\\n  const pick = nextRegion(d);\\n  assert.ok(pick, \\\"there is always somewhere to go\\\");\\n  assert.notEqual(pick!.kind, \\\"void\\\", \\\"never empty space\\\");\\n  assert.equal(d.has(pick!.id), false, \\\"not one already found\\\");\\n  if (flown.length) assert.equal(flown[0], pick!.id, \\\"the press goes where the search says\\\");\\n  // Nothing nearer in the first ring is a better answer.\\n  const ring = sectorsAround({ x: 0, y: 0, z: 0 }, 1).filter(\\n    (s) => s.kind !== \\\"void\\\" && !d.has(s.id),\\n  );\\n  assert.equal(pick!.id, ring[0].id, \\\"the nearest of the first ring\\\");\\n});\\n\\ntest(\\\"the search widens from reach 1 to 2 to 3 when the near ones are known\\\", () => {\\n  const d = makeDiscovery();\\n  const first = nextRegion(d)!;\\n  const near = sectorsAround({ x: 0, y: 0, z: 0 }, 1).filter((s) => s.kind !== \\\"void\\\");\\n  for (const s of near) d.visit(null, s.center, \\\"test\\\");\\n  const second = nextRegion(d)!;\\n  assert.ok(second, \\\"a wider ring still has somewhere\\\");\\n  assert.equal(d.has(second.id), false);\\n  assert.notEqual(second.kind, \\\"void\\\");\\n  const ring2 = sectorsAround({ x: 0, y: 0, z: 0 }, 2).filter(\\n    (s) => s.kind !== \\\"void\\\" && !d.has(s.id),\\n  );\\n  assert.equal(second.id, ring2[0].id, \\\"the nearest of the second ring\\\");\\n  assert.notEqual(second.id, first.id);\\n});\\n\\ntest(\\\"the search starts from the centre of the newest region found\\\", () => {\\n  const d = makeDiscovery();\\n  const far = { x: 4000, y: 0, z: 0 };\\n  d.visit(null, far, \\\"test\\\");\\n  const newest = d.list()[0];\\n  const centre = sectorAt(parseSectorId(newest.id)!).center;\\n  assert.deepEqual(centreOf(d), centre, \\\"the newest region's centre\\\");\\n  const pick = nextRegion(d)!;\\n  const ring = sectorsAround(centre, 1).filter((s) => s.kind !== \\\"void\\\" && !d.has(s.id));\\n  assert.equal(pick.id, ring[0].id, \\\"searched around the newest region, not the origin\\\");\\n  assert.notEqual(sectorKeyAt(pick.center).x, 0, \\\"not back at the origin\\\");\\n  // With nothing found at all, the origin is the centre.\\n  assert.deepEqual(centreOf(makeDiscovery()), { x: 0, y: 0, z: 0 });\\n});\\n\\n/* ---------------- following the discovery ---------------- */\\n\\ntest(\\\"it subscribes to the discovery and uses the list length as its snapshot\\\", () => {\\n  const d = makeDiscovery();\\n  const seen: { subscribe?: unknown; snapshot?: () => number } = {};\\n  const el = callComponent(\\n    { regions: d, go: () => {} },\\n    {\\n      useSyncExternalStore: (s: unknown, g: () => number) => {\\n        seen.subscribe = s;\\n        seen.snapshot = g;\\n        return g();\\n      },\\n    },\\n  );\\n  if (!el) return;\\n  assert.equal(typeof seen.subscribe, \\\"function\\\");\\n  assert.equal(seen.snapshot!(), 0);\\n  let heard = 0;\\n  const off = (seen.subscribe as (l: () => void) => () => void)(() => {\\n    heard += 1;\\n  });\\n  d.visit(null, { x: 400, y: 0, z: 0 }, \\\"test\\\");\\n  assert.equal(heard, 1, \\\"the discovery tells the list\\\");\\n  assert.equal(seen.snapshot!(), 1, \\\"the snapshot is the number of regions\\\");\\n  off();\\n  d.visit(null, { x: 800, y: 0, z: 0 }, \\\"test\\\");\\n  assert.equal(heard, 1, \\\"unsubscribed, it hears nothing more\\\");\\n});\\n\\n/* ---------------- the look ---------------- */\\n\\ntest(\\\"buttons are at least 40 px high and look like the motion panel's\\\", () => {\\n  const d = filled();\\n  const html = renderToStaticMarkup(<RegionList regions={d} go={() => {}} />);\\n  const tags = [...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]);\\n  assert.equal(tags.length, 13, \\\"twelve regions and the finder\\\");\\n  for (const tag of tags) {\\n    assert.match(tag, /type=\\\"button\\\"/);\\n    assert.match(tag, /min-height:40px/);\\n    assert.match(tag, /border-radius:8px/);\\n    assert.match(tag, /background:rgba\\\\(255,255,255,0\\\\.08\\\\)/);\\n    assert.match(tag, /border:1px solid rgba\\\\(255,255,255,0\\\\.25\\\\)/);\\n    assert.match(tag, /color:inherit/);\\n  }\\n});\\n\\n/* ---------------- in the panel ---------------- */\\n\\ntest(\\\"the motion panel mounts the region list as the last thing in its section\\\", () => {\\n  const html = renderToStaticMarkup(<MotionPanel store={motionStore()} />);\\n  assert.match(html, /aria-label=\\\"Motion controls\\\"/);\\n  assert.match(html, /aria-label=\\\"Regions\\\"/);\\n  assert.match(html, /<\\\\/section><\\\\/section>$/, \\\"the region list closes the panel\\\");\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote tests/region-list.test.tsx (258 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance passed"
+    ],
+    "result": "WRITE tests/region-list.test.tsx: saved, 258 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: 8 passed, 1 failed\nFAILED: the search widens from reach 1 to 2 to 3 when the near ones are known\n  error: |-\n    the nearest of the second ring\n    + actual - expected\n    + 'sector:1:-1:2'\n    - 'sector:0:0:-2'\n    ^\n  expected: 'sector:0:0:-2'\n  actual: 'sector:1:-1:2'\nAcceptance: passed"
+   },
+   {
+    "at": 1798436154480,
+    "phase": "build",
+    "turn": 16,
+    "agent": "Engineering & Systems",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 24023,
+    "prompt": 13273,
+    "reply": "The implementation is right; my own widening test was wrong — it assumed the search always starts at the origin, but the spec says it starts at the newest found region's centre. Let me fix the test to build a case that genuinely exercises reach 3.",
+    "toolCalls": [
+     {
+      "name": "edit_lines",
+      "arguments": "{\"path\": \"tests/region-list.test.tsx\", \"from\": 150, \"to\": 186, \"content\": \"test(\\\"Find a new region goes to the nearest region not found yet and not a void\\\", () => {\\n  const d = makeDiscovery();\\n  const flown: string[] = [];\\n  const el = callComponent({ regions: d, go: (s: { id: string }) => flown.push(s.id) });\\n  if (el) {\\n    const find = buttons(el).find((b) => text(b.props.children) === \\\"Find a new region\\\");\\n    assert.ok(find, \\\"the button is there\\\");\\n    (find!.props as { onClick: () => void }).onClick();\\n    assert.equal(flown.length, 1);\\n  }\\n  const pick = nextRegion(d);\\n  assert.ok(pick, \\\"there is always somewhere to go\\\");\\n  assert.notEqual(pick!.kind, \\\"void\\\", \\\"never empty space\\\");\\n  assert.equal(d.has(pick!.id), false, \\\"not one already found\\\");\\n  if (flown.length) assert.equal(flown[0], pick!.id, \\\"the press goes where the search says\\\");\\n  // Nothing nearer in the first ring is a better answer.\\n  const ring = sectorsAround({ x: 0, y: 0, z: 0 }, 1).filter(\\n    (s) => s.kind !== \\\"void\\\" && !d.has(s.id),\\n  );\\n  assert.equal(pick!.id, ring[0].id, \\\"the nearest of the first ring\\\");\\n});\\n\\ntest(\\\"the search widens from reach 1 to 2 to 3 when the near ones are known\\\", () => {\\n  const d = makeDiscovery();\\n  // The search starts from the newest region, so that one is visited last.\\n  const start = sectorAt({ x: 1, y: 0, z: 0 });\\n  for (const s of sectorsAround(start.center, 2)) {\\n    if (s.id === start.id || s.kind === \\\"void\\\") continue;\\n    d.visit(null, s.center, \\\"test\\\");\\n  }\\n  d.visit(null, start.center, \\\"test\\\");\\n  assert.equal(d.list()[0].id, start.id, \\\"the newest region is the one we start from\\\");\\n  assert.deepEqual(centreOf(d), start.center);\\n\\n  // Every non-void sector within reach 2 is known, so the answer must come\\n  // from reach 3.\\n  for (const s of sectorsAround(start.center, 2)) {\\n    if (s.kind === \\\"void\\\") continue;\\n    assert.ok(d.has(s.id), `${s.id} is known`);\\n  }\\n  const pick = nextRegion(d)!;\\n  assert.ok(pick, \\\"a wider ring still has somewhere\\\");\\n  assert.equal(d.has(pick.id), false, \\\"not one already found\\\");\\n  assert.notEqual(pick.kind, \\\"void\\\", \\\"never empty space\\\");\\n  const ring3 = sectorsAround(start.center, 3).filter(\\n    (s) => s.kind !== \\\"void\\\" && !d.has(s.id),\\n  );\\n  assert.equal(pick.id, ring3[0].id, \\\"the nearest of the third ring\\\");\\n  assert.ok(\\n    sectorsAround(start.center, 2).every((s) => s.id !== pick.id),\\n    \\\"not from a nearer ring\\\",\\n  );\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "changed tests/region-list.test.tsx (274 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "LINES tests/region-list.test.tsx: saved, 274 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   }
+  ]
+ }
+}

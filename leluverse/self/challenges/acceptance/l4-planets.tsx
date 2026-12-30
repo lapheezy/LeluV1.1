@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { Vector3 } from "three";
 import SolarSystem, { PLANET_ORBITS } from "../src/app/scene/genesis/cosmos/SolarSystem";
 import { orbitPosition } from "../src/core/cosmos/motion/kinematics";
 import { mount } from "./support/fiberStage";
@@ -33,4 +34,13 @@ test("no chance is left in it, and the Moon still circles", async () => {
   let ms = 1.7e12; const stage = await mount(<SolarSystem clock={() => ms} />); const seen = new Set<string>();
   for (let i = 0; i < 5; i += 1) { ms += 150; await stage.frames(1, 0.15); const moon = stage.scene.getObjectByName("planet:Earth")!.children.find((c) => c.type === "Group"); assert.ok(moon); near(moon.position.length(), 0.6, 1e-3, "the Moon's distance"); seen.add(moon.position.toArray().map((v) => v.toFixed(3)).join()); }
   assert.equal(seen.size, 5); await stage.unmount();
+});
+test("the Moon keeps the pace it had, and its place after a reload", async () => {
+    const at = async (ms: number) => { const stage = await mount(<SolarSystem clock={() => ms} />); await stage.frames(3); const earth = stage.scene.getObjectByName("planet:Earth")!; let far: { x: number; z: number } = { x: 0, z: 0 }; const home = earth.getWorldPosition(new Vector3()); earth.traverse((o) => { if (!(o as { geometry?: unknown }).geometry) return; const w = o.getWorldPosition(new Vector3()).sub(home); if (w.length() > Math.hypot(far.x, far.z)) far = { x: w.x, z: w.z }; }); await stage.unmount(); return far; };
+  const T = 1_700_000_000_000; const a = await at(T), again = await at(T), b = await at(T + 100); assert.ok(Math.hypot(a.x - again.x, a.z - again.z) < 1e-6, "the Moon stands somewhere else after a reload");
+  assert.ok(Math.abs(Math.hypot(a.x, a.z) - 0.6) < 0.02); const turn = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) / 0.1; assert.ok(turn > 3 && turn < 5, `the Moon turned ${turn.toFixed(2)} radians a second; before it was 13 × 0.3 = 3.9`);
+});
+test("the planets keep the surface they had", async () => {
+  const stage = await mount(<SolarSystem clock={() => 0} />);
+  for (const n of ["Mercury", "Earth", "Neptune"]) { let m: { emissiveIntensity: number; metalness: number; roughness: number } | null = null; stage.scene.getObjectByName(`planet:${n}`)!.traverse((o) => { m ??= ((o as unknown as { material?: typeof m }).material ?? null); }); assert.deepEqual([m!.emissiveIntensity, m!.metalness, m!.roughness], [0.2, 0.2, 0.7], `${n}: emissiveIntensity, metalness, roughness`); } await stage.unmount();
 });

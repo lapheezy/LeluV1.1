@@ -29,9 +29,12 @@ import {
   followBody,
   followedBody,
   followedDistance,
+  keepFollow,
   subscribeFollow,
+  type KeyValue,
 } from "../../../../core/cosmos/motion/follow";
 import { claimCinematicCamera } from "../cameraOwnership";
+import { cancelCameraFlight } from "../cameraFlight";
 
 interface FollowControls {
   target: Vector3;
@@ -52,15 +55,42 @@ export default function MotionFollow({ store = motionStore() }: MotionFollowProp
   const miss = useRef(new Vector3());
   const dir = useRef(new Vector3());
   const closing = useRef(false);
+  // The body the follow listener last heard about, so a change of body
+  // is answered once and a later flight is never mistaken for an old one.
+  // Seeded with what is followed now, so a mere change of distance on the
+  // body already followed is not mistaken for a new hand on the camera.
+  const heardId = useRef<string | null>(followedBody());
 
   // A change of followed body (or stopping) resets the step memory at
   // once, so the next frame never applies a stale jump.
   useEffect(() => {
     return subscribeFollow(() => {
+      const id = followedBody();
       hasLast.current = false;
-      needClaim.current = followedBody() !== null;
-      closing.current = followedBody() !== null && followedDistance() !== null;
+      needClaim.current = id !== null;
+      closing.current = id !== null && followedDistance() !== null;
+      // Following takes the camera: no older flight may go on pulling it.
+      // Only when a body is newly followed — a change of distance is not
+      // a new hand on the camera.
+      if (id !== null && id !== heardId.current) cancelCameraFlight();
+      heardId.current = id;
     });
+  }, []);
+
+  // Once, after subscribing: remember the followed body in the browser's
+  // own store, and pick up what was saved before the reload. Nothing here
+  // runs in useFrame, so no frame ever reads or writes it.
+  useEffect(() => {
+    let kv: KeyValue | null = null;
+    try {
+      if (typeof window !== "undefined") {
+        const local = (window as unknown as { localStorage?: KeyValue }).localStorage;
+        kv = local ?? null;
+      }
+    } catch {
+      kv = null;
+    }
+    keepFollow(kv);
   }, []);
 
   // Somebody flying somewhere else ends the following.
@@ -80,6 +110,8 @@ export default function MotionFollow({ store = motionStore() }: MotionFollowProp
       hasLast.current = false;
       needClaim.current = id !== null;
       closing.current = id !== null && followedDistance() !== null;
+      // Only on a change of body, never every frame.
+      if (id !== null) cancelCameraFlight();
     }
     if (id === null) return;
 

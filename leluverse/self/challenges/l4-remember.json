@@ -37,6 +37,7 @@
     "tests/motion-live.test.tsx"
   ],
   "acceptance": "l4-remember.tsx",
+  "mayUse": ["storage"],
   "visual": [],
   "budget": {
     "turns": 25,

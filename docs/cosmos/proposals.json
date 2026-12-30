@@ -1,0 +1,79 @@
+{
+  "proposals": [
+    {
+      "id": "sector-route-preview",
+      "title": "Sector Route Preview Between Here and a Destination",
+      "now": "src/core/cosmos/space/Sectors.ts exports sectorPath(from, to) and sectorAt(key), but nothing in the scene turns a planned path into something a visitor can see: src/app/scene/genesis/cosmos/Expanse.tsx only draws the sectors around the camera, and src/app/scene/genesis/cosmos/RegionList.tsx only offers one destination at a time. A long jump therefore reads as a teleport, with no hint of which sectors lie in between.",
+      "objective": "Add src/core/cosmos/space/RoutePlan.ts exporting `planRoute(from: Vec3, to: Vec3): RouteStop[]`, where `RouteStop = { key: SectorKey; id: string; name: string; kind: SectorKind; center: Vec3; distance: number }`. It calls sectorPath(from, to), maps each key through sectorAt, drops consecutive duplicates and void sectors, and fills distance with the straight-line distance from `from` to that stop's centre. Add src/app/scene/genesis/cosmos/RoutePreview.tsx, a component taking `from: Vec3`, `to: Vec3` and `color?: string`; it calls planRoute and renders one line through the stop centres plus a small sphere at each stop, from a single BufferGeometry rebuilt only when from or to changes. It returns null when the route has fewer than two stops or more than 64. Then put it to use in the existing scene file src/app/scene/genesis/cosmos/Expanse.tsx: `visitSector(sector)` there is the one place a destination is chosen (src/app/scene/genesis/cosmos/RegionList.tsx calls it), so have it also record the chosen sector's centre in a module-level `routeTarget` that Expanse reads into state, and render `<RoutePreview from={cameraCopy} to={routeTarget} />` beside the sector groups, where `cameraCopy` is a plain {x, y, z} copy refreshed only when the camera's sector key changes, so the geometry rebuilds at most once per sector crossed; clear routeTarget once the camera is inside the target sector. A test in tests/RoutePlan.test.ts asserts that planRoute between two known positions starts in the sector of `from`, ends in the sector of `to`, contains no void sectors and no repeated neighbours.",
+      "outcome": "A visitor sees the chain of sectors between the camera and a chosen destination drawn as a line with a marker per sector, so a long jump reads as a route instead of a teleport.",
+      "why": "It makes the sector data visible as a path, which neither Expanse.tsx nor RegionList.tsx does today, and it is pure and cheap compared with the motion tour, which changes how bodies move rather than adding a view.",
+      "files": [
+        "src/core/cosmos/space/RoutePlan.ts",
+        "src/app/scene/genesis/cosmos/RoutePreview.tsx",
+        "src/app/scene/genesis/cosmos/Expanse.tsx",
+        "tests/RoutePlan.test.ts"
+      ],
+      "constraints": [
+        "Expanse.tsx keeps drawing exactly the sectors it draws today; the preview is added beside them.",
+        "Route geometry is rebuilt only when from or to changes.",
+        "Cap the drawn route at 64 stops.",
+        "The preview is driven by the destination visitSector was given, not by the camera's facing."
+      ],
+      "visual": [
+        "A thin glowing line through the sector centres.",
+        "A small sphere at each stop, tinted by sector kind.",
+        "Nothing is drawn when from and to are in the same sector."
+      ],
+      "cost": "low — one line and at most 64 small spheres, rebuilt only when the route changes."
+    },
+    {
+      "id": "motion-tour-queue",
+      "title": "Queued Multi-Stop Tours for Motion Bodies",
+      "now": "src/core/cosmos/motion/MotionEngine.ts accepts one MotionCommand per body through command(id, cmd) and reports arrival with the `arrived` flag, but it has no way to give a body a sequence of destinations: a second command replaces the first. src/app/scene/genesis/cosmos/CosmosLayer.tsx registers each traveller once with a single fixed home (SOLAR_HOME, CORE_HOME, ZODIAC_HOME, SIGNS_HOME), so nothing in the scene can be sent from one place to the next in order.",
+      "objective": "Add src/core/cosmos/motion/MotionTour.ts exporting `class MotionTour` that wraps a MotionEngine and turns a list of stops into a sequence of commands. Constructor `new MotionTour(engine: MotionEngine)`. `start(id: string, stops: Vec3[], options?: { mode?: MotionMode; speed?: number; dwell?: number }): { ok: boolean; reason: string }` copies the stops, stores them for that body and issues the first cruise command to stops[0] (speed default 8, acceleration default 4, dwell default 1 second). `tick(dt: number): Array<{ id: string; stop: number }>` does not step the engine — the scene already steps it through MotionBody — it only advances the dwell timers by dt and, whenever a body's state reports `arrived` and its dwell has elapsed, commands the next stop with `{ mode: \"cruise\", destination, speed, acceleration }`; after the last stop it commands the body back to `state.home` the same way and, once the body reports `arrived` there, commands `{ mode: \"still\" }` and drops the queue. A `still` command only stops a body where it is, so the return home must be a cruise command. `remaining(id: string): number` returns how many stops are left and `cancel(id: string): boolean` drops the queue and pauses the body. A body with no queue is never touched. Then put it to use in the existing scene file src/app/scene/genesis/cosmos/CosmosLayer.tsx: a small `TourDriver` component mounted there builds one MotionTour over the engine the scene already steps, listens for the window event \"cosmos-tour\" whose detail is `{ id: string; stops: Vec3[] }`, calls tour.start(id, stops) and calls tour.tick(dt) from useFrame, so a visitor can send the solar system, the core or the zodiac on a tour of the homes already declared in that file. A test in tests/MotionTour.test.ts builds a MotionEngine, adds a body, starts a two-stop tour, loops engine.step(0.1) and tour.tick(0.1) until the tour ends, and asserts the body reaches each stop in order and ends at home.",
+      "outcome": "A visitor can send a body on a tour of several places and watch it travel stop by stop, resting at each, instead of one destination at a time.",
+      "why": "It extends the motion system with sequencing, which no existing file offers — MotionEngine holds one command per body and MotionTrail only draws where a body has already been — and it adds no geometry, so it is cheaper than the sector route preview.",
+      "files": [
+        "src/core/cosmos/motion/MotionTour.ts",
+        "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+        "tests/MotionTour.test.ts"
+      ],
+      "constraints": [
+        "Must not change MotionEngine's public API.",
+        "Queues are per body and dropped when the body is removed.",
+        "tick() must be safe to call with dt = 0.",
+        "Every command it issues carries speed and acceleration, because cruise is rejected without them."
+      ],
+      "visual": [
+        "A body travels from stop to stop and rests at each.",
+        "The existing MotionTrail draws the whole tour as one continuous trail.",
+        "No new geometry is added."
+      ],
+      "cost": "low — one extra array lookup per body per frame, no new meshes or materials."
+    },
+    {
+      "id": "live-map-entity-sync",
+      "title": "Synchronise Live Cosmos Snapshot with Motion Engine",
+      "now": "src/core/cosmos/CosmosLiveMap.ts reads the live galaxies, agents, projects and views into a LiveCosmosSnapshot and registers them as navigation destinations, but src/core/cosmos/motion/MotionEngine.ts never hears about them: the bodies it steps are only the ones the scene registers by hand, so a live agent has a position on the map and no motion state at all.",
+      "objective": "Add src/core/cosmos/LiveSync.ts exporting `class LiveSync` with `constructor(engine: MotionEngine)` and `sync(snapshot: LiveCosmosSnapshot): { added: number; removed: number; updated: number }`. For every galaxy and every agent in the snapshot it derives an id with the existing MAP_ID prefixes (MAP_ID.galaxy / MAP_ID.agent), converts the [x, y, z] tuple to a Vec3, adds a body with engine.add(id, home) when the engine does not have it, and otherwise commands it to the new position with engine.command(id, { mode: \"cruise\", destination, speed: 6, acceleration: 3 }) — cruise is rejected without speed and acceleration, so both are always passed. A body already cruising to the same destination is left alone, so a second sync of the same snapshot issues no command and reports updated: 0. Bodies whose id starts with \"map-\" and is no longer in the snapshot are removed with engine.remove. Projects carry no position in the snapshot, so they are skipped. A test in tests/LiveSync.test.ts builds a MotionEngine, syncs a snapshot with one galaxy and two agents, asserts three bodies exist at the right positions, syncs the same snapshot again and asserts nothing changed, then syncs a snapshot without one agent and asserts that body was removed.",
+      "outcome": "Live galaxies and agents become part of the motion simulation, so they can be commanded, animated and followed like any other body in the Cosmos.",
+      "why": "It connects the live map to the motion system, which no file does today, and unlike the route preview it changes behaviour rather than adding a view; it is the only one of the three that touches both systems.",
+      "files": [
+        "src/core/cosmos/LiveSync.ts",
+        "src/app/scene/genesis/cosmos/CosmosRooms3D.tsx",
+        "tests/LiveSync.test.ts"
+      ],
+      "constraints": [
+        "Only ids derived from MAP_ID are added or removed.",
+        "sync() is idempotent: a second call with the same snapshot changes nothing.",
+        "Never remove a body whose id does not start with map-.",
+        "Commands always carry speed and acceleration so MotionEngine accepts them."
+      ],
+      "visual": [
+        "Live galaxies and agents gain motion state and can be commanded like any other body.",
+        "No new geometry is drawn by this change."
+      ],
+      "cost": "low — sync runs on demand, not per frame, and the engine steps the same bodies it already steps."
+    }
+  ]
+}

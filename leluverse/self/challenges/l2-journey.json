@@ -1,0 +1,31 @@
+{
+  "id": "l2-journey",
+  "level": 2,
+  "title": "Nothing is missed while the page is closed",
+  "priority": 1,
+  "kind": "code",
+  "capabilities": ["engineering.isolated"],
+  "visual": [],
+  "budget": { "turns": 33, "minutes": 60, "attempts": 4 },
+  "setBy": "Claude",
+  "objective": "Your RegionTracker does what was asked, and a real reload showed what was forgotten in the asking: the solar system flew on while the page was closed, from region 8 to region 10, and region 9 was never found. After a reload the tracker knows no last position.\n1) src/core/cosmos/space/Discovery.ts, add:\n- const TRAVELLERS_KEY = \"lelu.cosmos.travellers.v1\"\n- reached(by: string, position: Vec3): void remembers a copy of where this traveller is and saves all of them as one JSON object { [by]: { x, y, z } }. It does not tell the subscribers.\n- last(by: string): Vec3 | null returns a copy of that position, also in a new Discovery on the same storage.\n- Storage that is null, throws or holds nonsense never throws out of any method; a position whose x, y and z are not all finite numbers is left out, the good ones are kept.\n2) src/app/scene/genesis/cosmos/RegionTracker.tsx: a body seen for the first time starts from regions.last(its id) instead of null. The camera (\"you\") does not: it did not fly while the page was closed. Whenever a body is in another sector than before, or seen for the first time, call regions.reached(id, position) after visit. Never in every frame.",
+  "initialState": "Discovery.ts and RegionTracker.tsx are yours and accepted.",
+  "expectedOutcome": "Every region a travelling body crossed is found, also those it crossed while nobody was looking.",
+  "constraints": [
+    "Everything Discovery and RegionTracker do today stays as it is; the saved list of regions keeps its form.",
+    "Add your tests to tests/cosmos-discovery.test.tsx and keep those that are there."
+  ],
+  "needs": ["l2-discovery"],
+  "mayUse": ["storage"],
+  "writes": [
+    "src/core/cosmos/space/Discovery.ts",
+    "src/app/scene/genesis/cosmos/RegionTracker.tsx",
+    "tests/cosmos-discovery.test.tsx"
+  ],
+  "startAt": [
+    "src/core/cosmos/space/Discovery.ts",
+    "src/app/scene/genesis/cosmos/RegionTracker.tsx"
+  ],
+  "regression": ["tests/cosmos-sectors.test.ts", "tests/motion-store.test.ts"],
+  "acceptance": "l2-journey.tsx"
+}

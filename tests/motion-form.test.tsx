@@ -185,17 +185,29 @@ test("the panel draws the controls a person needs", () => {
   assert.match(markup, /type="range"/);
 });
 
-test("the panel knows all five bodies after it is drawn once", () => {
+test("the panel knows all eight bodies after it is drawn once", () => {
   const store = new MotionStore({ storage: null, now: () => 0 });
   panel(store);
   const ids = store.engine.list().map((b) => b.id).sort();
-  assert.deepEqual(ids, ["core", "great-core", "solar-system", "zodiac", "zodiac-signs"]);
+  assert.deepEqual(ids, [
+    "core",
+    "great-core",
+    "solar-system",
+    "solar-system-2",
+    "solar-system-3",
+    "solar-system-4",
+    "zodiac",
+    "zodiac-signs",
+  ]);
   assert.deepEqual(store.engine.get("great-core")!.home, { x: 0, y: 1.15, z: 0 });
   const core = store.engine.get("core")!;
   assert.deepEqual(core.home, { x: 0, y: 0, z: -25 });
   assert.deepEqual(store.engine.get("solar-system")!.home, { x: 60, y: -5, z: -50 });
   assert.deepEqual(store.engine.get("zodiac-signs")!.home, { x: 0, y: 0, z: -30 });
   assert.deepEqual(store.engine.get("zodiac")!.home, { x: 100, y: 10, z: -90 });
+  assert.deepEqual(store.engine.get("solar-system-2")!.home, { x: -140, y: 20, z: 60 });
+  assert.deepEqual(store.engine.get("solar-system-3")!.home, { x: 40, y: -60, z: 150 });
+  assert.deepEqual(store.engine.get("solar-system-4")!.home, { x: 180, y: 40, z: 40 });
 });
 
 test("touching the wheel and touching the observatory read differently", () => {
