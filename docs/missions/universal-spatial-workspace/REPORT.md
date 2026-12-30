@@ -1,12 +1,13 @@
 # Mission 2 — Universal Spatial Workspace (LÉLU)
 
-Status: **in progress — close-out evidence being added.** All pictures below come from the committed build
-`2b2278d7` served as a production build, with the clean stamp
-`LÉLU 2b2278d · mission/universal-spatial-workspace · production · built 2026-12-30 20:17Z` (no `+dirty`).
+Status: **in progress — close-out evidence being added.** Pictures come from committed production builds with a
+clean stamp (no `+dirty`): the first ten from `2b2278d7` (`LÉLU 2b2278d · … · built 2026-12-30 20:17Z`), and
+the three marked `47d5400` from the layout fix below (`LÉLU 47d5400 · … · built 2026-12-30 20:48Z`).
 
 - Branch: `mission/universal-spatial-workspace`
 - Base commit: `3971842b16e78b55c3b9cc52fbcc62e965ff1a46` (main at mission start)
-- Code commits: `edd81360`, `6daa7d44`, `342474a6`, `2b2278d7`, plus the commit that adds this report and the pictures.
+- Code commits: `edd81360`, `6daa7d44`, `342474a6`, `2b2278d7`, `47d54000`, plus the commits that add this report,
+  the pictures and the recording.
 
 ## What changed
 
@@ -41,6 +42,14 @@ Status: **in progress — close-out evidence being added.** All pictures below c
    - Tested at 1440×900, 390×844 and 844×390; each overlap was fixed at its cause (dial on Send in
      landscape, build stamp on the lower composer, Thread view wider than the phone, home chat box over
      open windows, infinite strip keeping the dial).
+
+4. **Shell after the first recording (`47d54000`)**
+   - At 1280×800, after a chat was snapped to the left half, opening the Browser squeezed the other chat to
+     205 px and the Browser to 387 px. `capacity()` had counted the two as one column (a vertical stack),
+     but the `split` branch still laid them side by side by ratio. `planWorkspace` in
+     `src/core/interface/WorkspaceSteward.ts` now gives each a full-width row whenever the readable widths do
+     not fit in one line. Measured in the same state: `chat:voyage` 36,64,614×594; `chat:orbit` 660,64,604×291;
+     `browser` 660,367,604×291. New test in `tests/window-forms.test.ts`. Focused tests 87/87 pass, `tsc -b --force` exits 0.
 
 ## Files changed (code, by area)
 
@@ -92,7 +101,13 @@ Phone viewport 390×844 (iPhone size, DPR 2):
 - `evidence/phone/05-split.jpg` — two conversations sharing the phone in halves with the divider between them.
 - `evidence/phone/06-overview.jpg` — phone window overview: two live miniatures with close buttons and labels.
 
-Desktop viewport 1440×900:
+From build `47d54000` (`LÉLU 47d5400 · … · built 2026-12-30 20:48Z`):
+
+- `evidence/phone/00-home-47d5400.jpg` — phone home at 390×844 after the fix: Cosmos scene, unread-reply offer above the chat box, composer, dial, clean build stamp at the bottom.
+- `evidence/desktop/05-three-windows-1280.jpg` — 1280×800: "Bergen in March" split on the left half; the other chat (top) and the Browser (bottom) share the right strip as two full-width rows instead of 205 px and 387 px columns.
+- `evidence/recordings/desktop-workspace-1280x800.mp4` — desktop clip from build `47d54000` (22.4 s, 1280×800, 12 fps, H.264, 1.2 MB). Shows: two chats, dragging "Bergen in March" to the left edge (snap hint "Left half"), opening the Browser from the palette (right strip stacks in two rows), Browser window menu → Focused, overview of 3 windows → Done. The 3D scene is turned off in the clip for a smooth frame rate; the UI and window system are the production build.
+
+Desktop viewport 1440×900 (build `2b2278d7`):
 
 - `evidence/desktop/01-two-chats.jpg` — two chat windows side by side, workspace bar at the bottom.
 - `evidence/desktop/02-window-menu.jpg` — window menu for a chat: 12 shapes (arranged, floating, left/right half, dock left/right/top/bottom, expanded, focused, compact, full screen), looks, tab with, all windows, keep in place, minimize, close.
@@ -105,7 +120,6 @@ To be measured and filled in during close-out (real numbers, 390×844 emulation,
 
 ## Open items
 
-- Desktop screen recording: to be recorded (short, small).
 - Reload restore: with a 5 s wait, two chats and the Browser all come back at the same rectangles
   (`chat:orbit 36,64,336,694`, `chat:voyage 384,64,336,694`, `browser 730,64,694,694`); at 5 s the window
   bodies still showed the loading skeleton, so content restore after reload is slow and needs a look.
