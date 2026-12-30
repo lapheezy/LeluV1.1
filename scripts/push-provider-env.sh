@@ -4,7 +4,11 @@
 # Contabo VPS and merge them into /etc/lelu/lelu.env there.
 #
 #   bash scripts/push-provider-env.sh --dry-run          # names only, no connection
-#   LELU_VPS=root@157.173.116.95 bash scripts/push-provider-env.sh [--replace]
+#   LELU_VPS=user@host bash scripts/push-provider-env.sh --check       # read-only: login, sudo, server state
+#   LELU_VPS=user@host bash scripts/push-provider-env.sh [--replace]
+#
+# LELU_VPS has no default: a missing target stops the run instead of sending
+# keys to whichever server this file last remembered.
 #
 # Run it where BOTH are true: the keys are environment variables, and
 # `ssh $LELU_VPS` works (key login as root, or a user with passwordless sudo).
@@ -21,15 +25,54 @@
 # ==========================================================
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-VPS=${LELU_VPS:-root@157.173.116.95}
-DRY=0; FLAGS=()
+VPS=${LELU_VPS:-}
+RETIRED="157.173.116.95"   # the previous VPS: never send keys there again
+DRY=0; CHECK=0; FLAGS=()
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
+    --check) CHECK=1 ;;
     --replace|--no-restart|--no-journal) FLAGS+=("$a") ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
+
+SUDO=""; [[ $VPS == root@* ]] || SUDO="sudo -n"
+SSH=(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15)
+require_target() {
+  [ -n "$VPS" ] || { echo "FAIL  LELU_VPS is not set (expected user@host)" >&2; exit 1; }
+  [[ $VPS =~ ^[a-z_][a-z0-9_-]*@[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || { echo "FAIL  LELU_VPS is not user@host" >&2; exit 1; }
+  [ "${VPS#*@}" != "$RETIRED" ] || { echo "FAIL  LELU_VPS names the retired VPS" >&2; exit 1; }
+}
+
+# Read-only: proves the login and the exact sudo right the receiver needs, then
+# reports server state. Sends no key, writes nothing, prints names and states.
+if [ "$CHECK" = 1 ]; then
+  require_target
+  echo "== check $VPS (read-only)"
+  "${SSH[@]}" "$VPS" true </dev/null || { echo "FAIL  ssh login (host key, key or user refused; see the line above)"; exit 1; }
+  echo "PASS  ssh login with a pinned host key"
+  [ "$("${SSH[@]}" "$VPS" "$SUDO bash -c 'id -u'" </dev/null 2>/dev/null)" = 0 ] ||
+    { echo "FAIL  ${VPS%@*} cannot run bash as root without a password (the receiver needs it)"; exit 1; }
+  echo "PASS  ${VPS%@*} can run the receiver as root without a password"
+  "${SSH[@]}" "$VPS" "$SUDO bash -s" <<'STATE'
+F=0; ENV=${LELU_ENV_DIR:-/etc/lelu}/lelu.env
+if [ -f "$ENV" ]; then
+  st=$(stat -c '%U:%G %a' "$ENV"); n=$(grep -cE '^[A-Za-z_][A-Za-z0-9_]*=' "$ENV")
+  [ "$st" = "root:root 600" ] && echo "PASS  lelu.env $st, $n variables" || echo "INFO  lelu.env $st, $n variables (injection sets root:root 600)"
+else echo "INFO  lelu.env does not exist yet (injection creates it)"; fi
+# The last definition wins, as it does for systemd.
+v=$(grep -E '^[[:space:]]*(export[[:space:]]+)?LELU_ENABLE_ANTHROPIC=' "$ENV" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"' \t\r" | tr A-Z a-z)
+case "$v" in 1|true|yes|on) echo "FAIL  Anthropic is ENABLED on this server"; F=1 ;; *) echo "PASS  Anthropic is not enabled" ;; esac
+if [ "$(systemctl show lelu -p LoadState --value 2>/dev/null)" = loaded ]; then echo "PASS  lelu.service is installed"
+else echo "FAIL  lelu.service is not installed (run deploy/contabo/install.sh first)"; F=1; fi
+for u in lelu nginx caddy; do echo "INFO  $u: $(systemctl is-active $u 2>/dev/null)"; done
+echo "INFO  backend /healthz $(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/healthz)"
+echo "INFO  port 80 /healthz $(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1/healthz)"
+exit $F
+STATE
+  exit
+fi
 
 BARE=$(grep -oE 'bare: "[A-Za-z0-9_]+"' "$ROOT/plugins/bareSecretAliases.ts" 2>/dev/null | cut -d'"' -f2 | tr '\n' ' ' || true)
 eligible() {
@@ -53,11 +96,11 @@ EXCL=$(compgen -e | while read -r k; do [[ ${k^^} == *ANTHROPIC* || $k == VITE_*
 echo "== excluded on purpose: ${EXCL:-none}"
 [ "$DRY" = 1 ] && { echo "== dry run: nothing sent"; exit 0; }
 
+require_target
 # The receiver travels base64-encoded in the remote command (it holds no
 # secrets); the values travel on stdin only.
 RECV=$(base64 -w0 "$ROOT/deploy/contabo/inject-env.sh")
-SUDO=""; [[ $VPS == root@* ]] || SUDO="sudo -n"
 echo "== sending to $VPS"
 for k in "${NAMES[@]}"; do printf '%s=%s\n' "$k" "${!k}"; done |
-  ssh -o BatchMode=yes -o ConnectTimeout=15 "$VPS" \
+  "${SSH[@]}" "$VPS" \
     "f=\$(mktemp) && echo $RECV | base64 -d > \$f && $SUDO bash \$f ${FLAGS[*]:-}; rc=\$?; rm -f \$f; exit \$rc"

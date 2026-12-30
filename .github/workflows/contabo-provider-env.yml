@@ -12,11 +12,17 @@
 #   • workflow_dispatch — works once this file is on the default branch;
 #   • a push to integration/lelu-four-workforce-consolidation that changes
 #     deploy/contabo/provider-env-request.json, e.g.
-#       { "reason": "first injection", "replace": false }
+#       { "reason": "verify the new VPS", "check_only": true }
+#       { "reason": "first injection", "check_only": false, "replace": false }
+#
+# Every run first proves the pinned host key, the login, passwordless sudo and
+# the server state (push-provider-env.sh --check). Keys are sent only after
+# that passes AND check_only is explicitly false; anything else is check only.
 #
 # Secrets, all in the `contabo-production` environment:
 #   LELU_VPS_SSH_KEY      private key (ed25519) whose public half is in
-#                         root's (or a passwordless-sudo user's) authorized_keys
+#                         the authorized_keys of the user in LELU_VPS, which
+#                         must be root or have passwordless sudo
 #   LELU_VPS_KNOWN_HOSTS  the VPS host-key line(s), checked against the
 #                         fingerprint shown in the Contabo console; the
 #                         connection is refused if the server's key differs
@@ -27,12 +33,17 @@
 #                         offered to push-provider-env.sh, whose name filter
 #                         drops VITE_*, *ANTHROPIC*, CLAUDE_*, GITHUB_TOKEN,
 #                         AWS_*, CLOUDSDK_* and anything not key-shaped.
-# Variable (optional): LELU_VPS, default root@157.173.116.95.
+# Variable (required), same environment: LELU_VPS as user@host. No default: the
+# run stops if it is unset or names the retired VPS.
 name: Contabo provider env
 
 on:
   workflow_dispatch:
     inputs:
+      check_only:
+        description: "Only verify SSH, sudo and server state; send no key"
+        type: boolean
+        default: true
       replace:
         description: "Replace existing values on the VPS (default: existing values win)"
         type: boolean
@@ -61,11 +72,14 @@ jobs:
       - name: Options
         id: opt
         run: |
-          replace=false
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then replace="${{ inputs.replace }}"
+          replace=false check_only=true
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then replace="${{ inputs.replace }}" check_only="${{ inputs.check_only }}"
           elif [ -f deploy/contabo/provider-env-request.json ]; then
             replace=$(jq -r '.replace // false' deploy/contabo/provider-env-request.json)
+            # Not `// true`: jq treats an explicit false as missing.
+            check_only=$(jq -r 'if .check_only == false then "false" else "true" end' deploy/contabo/provider-env-request.json)
           fi
+          echo "check_only=$check_only" >> "$GITHUB_OUTPUT"
           # This repository is public, so its Actions logs are too: never print the journal here.
           [ "$replace" = true ] && echo "flags=--replace --no-journal" >> "$GITHUB_OUTPUT" || echo "flags=--no-journal" >> "$GITHUB_OUTPUT"
 
@@ -85,7 +99,9 @@ jobs:
         env:
           SSH_KEY: ${{ secrets.LELU_VPS_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.LELU_VPS_KNOWN_HOSTS }}
+          LELU_VPS: ${{ vars.LELU_VPS }}
         run: |
+          [ -n "$LELU_VPS" ] || { echo "::error::variable LELU_VPS (user@host) is missing in environment contabo-production"; exit 1; }
           [ -n "$SSH_KEY" ] || { echo "::error::secret LELU_VPS_SSH_KEY is missing in environment contabo-production"; exit 1; }
           [ -n "$KNOWN_HOSTS" ] || { echo "::error::secret LELU_VPS_KNOWN_HOSTS is missing in environment contabo-production"; exit 1; }
           install -d -m 700 ~/.ssh
@@ -99,11 +115,20 @@ jobs:
           EOF
           chmod 600 ~/.ssh/config
           ssh-keygen -lf ~/.ssh/known_hosts | awk '{print "pinned host key:", $2, $NF}'
+          ssh-keygen -F "${LELU_VPS#*@}" -f ~/.ssh/known_hosts >/dev/null || { echo "::error::LELU_VPS_KNOWN_HOSTS has no entry for the host in LELU_VPS"; exit 1; }
+
+      - name: Check login, sudo and server state (read-only, sends no key)
+        env:
+          LELU_VPS: ${{ vars.LELU_VPS }}
+        run: |
+          set -o pipefail
+          bash scripts/push-provider-env.sh --check 2>&1 | tee -a "$RUNNER_TEMP/run.log"
 
       - name: Push provider keys and recover the backend
+        if: steps.opt.outputs.check_only == 'false'
         env:
           ALL_SECRETS: ${{ toJSON(secrets) }}
-          LELU_VPS: ${{ vars.LELU_VPS || 'root@157.173.116.95' }}
+          LELU_VPS: ${{ vars.LELU_VPS }}
           FLAGS: ${{ steps.opt.outputs.flags }}
         run: |
           set -o pipefail
