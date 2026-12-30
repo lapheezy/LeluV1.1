@@ -22,7 +22,7 @@
  * ==========================================================
  */
 
-import { arrangeWorkspace, setStage, type StewardHost } from "./layout/stewardActions";
+import { arrangeWorkspace, setStage, transformWindow, type StewardHost } from "./layout/stewardActions";
 import { transformConversation } from "./chat/stage/transformActions";
 import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -498,6 +498,7 @@ export default function GenesisInterface() {
       openModule: (id) => openModule(id),
       setModulePresentation: (id, p) => setModulePresentation(id, p),
       raiseModule: (id) => raiseModule(id),
+      closeModule: (id) => closeModule(id),
       activeConversationId: () => stewardStateRef.current.activeConversationId ?? null,
     });
     const unregister = UIActionBus.getInstance().registerHandlers({
@@ -509,6 +510,7 @@ export default function GenesisInterface() {
       getActivePanel: () => activePanelRef.current,
       // Workspace Steward: LÉLU's layout and staging requests run here, locally.
       arrangeWorkspace: (mode, modules, by) => arrangeWorkspace(stewardHost(), mode, modules, by),
+      setWindow: (id, change, by) => transformWindow(stewardHost(), id, change, by),
       captureWorkspace: () => {
         const before = stewardStateRef.current.modules;
         const { mode, focusId, focusIds } = WorkspaceStewardStore.get();

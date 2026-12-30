@@ -34,6 +34,7 @@
 
 import MultiChatStore from "../multichat/MultiChatStore";
 import UIStateStore from "./UIStateStore";
+import type { WindowChange } from "../interface/WindowForms";
 
 export type UIActionType =
   | "open_panel"
@@ -44,6 +45,8 @@ export type UIActionType =
   | "return_to_previous"
   /** Workspace Steward: target = auto|tile|split|focus|stack|fullscreen; `modules` opened first. */
   | "arrange_workspace"
+  /** One window's form, place, surface, tabs or state: target = window id, `window` = the change. */
+  | "set_window"
   /** Stage a conversation: target = conversation|cinematic|board|gallery|present|spatial. */
   | "set_stage"
   /** Make a Studio artifact from a conversation: target = document|deck|diagram|chart|workbook|film. */
@@ -59,6 +62,8 @@ export interface UIAction {
   initiatedBy: "lelu" | "user";
   /** arrange_workspace: modules to open (in focus order) before arranging. */
   modules?: string[];
+  /** set_window: what to change (core/interface/WindowForms). */
+  window?: WindowChange;
   /** set_stage: the conversation to stage; defaults to the active one. */
   conversationId?: string;
 }
@@ -81,6 +86,7 @@ export interface UIActionHandlers {
   getActivePanel(): string | null;
   /** Workspace Steward hooks — present when the live interface supports them. */
   arrangeWorkspace?(mode: string, modules: string[], by: "lelu" | "user"): UIActionResult;
+  setWindow?(id: string, change: WindowChange, by: "lelu" | "user"): UIActionResult;
   setStage?(stage: string, conversationId: string | undefined, by: "lelu" | "user"): UIActionResult;
   transformConversation?(target: string, conversationId: string | undefined): UIActionResult;
   /** Remember the windows as they are; the returned function puts them back. */
@@ -130,11 +136,11 @@ export default class UIActionBus {
     return this.handlers?.captureWorkspace?.() ?? null;
   }
 
-  /** A mounted panel, or a window that exists per conversation or creation. */
+  /** A mounted panel, or a window that exists per conversation, page or creation. */
   private canShow(id: string): boolean {
     if (this.handlers?.supportedPanels.includes(id)) return true;
     if (id.startsWith("chat:")) return Boolean(MultiChatStore.getInstance().get(id.slice(5)));
-    return /^artifact:.+/.test(id);
+    return /^(artifact|atelier|browser):.+/.test(id);
   }
 
   public getHistory(): Array<UIAction & UIActionResult & { timestamp: number }> {
@@ -226,6 +232,13 @@ export default class UIActionBus {
         const unknown = (action.modules ?? []).filter((m) => !this.canShow(m));
         if (unknown.length) return { ok: false, detail: `Not modules this interface supports: ${unknown.join(", ")}.` };
         return this.handlers.arrangeWorkspace(action.target ?? "auto", action.modules ?? [], action.initiatedBy);
+      }
+      case "set_window": {
+        if (!this.handlers.setWindow) return { ok: false, detail: "This interface cannot change windows." };
+        if (!action.target) return { ok: false, detail: "set_window requires a target window id." };
+        const unknown = [action.target, action.window?.tabWith].filter((id): id is string => Boolean(id) && !this.canShow(id!));
+        if (unknown.length) return { ok: false, detail: `Not windows this interface supports: ${unknown.join(", ")}.` };
+        return this.handlers.setWindow(action.target, action.window ?? {}, action.initiatedBy);
       }
       case "set_stage": {
         if (!this.handlers.setStage) return { ok: false, detail: "This interface cannot stage conversations." };
