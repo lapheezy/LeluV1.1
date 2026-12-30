@@ -1,0 +1,203 @@
+/*
+ * LÉLU — a conversation, drawn with the workspace's own values (layout/spatial.css).
+ *
+ * Four things, four weights: a question is a quiet plate on the right, a reply
+ * is a document, what she did is a slim row above it, what she made is a card
+ * inside it. Themes change the values, never the controls.
+ */
+.lst-root {
+  --cc-ink: var(--lsw-ink);
+  --cc-ink-soft: var(--lsw-ink-2);
+  --cc-ink-faint: var(--lsw-ink-3);
+  --cc-pink: var(--lsw-accent);
+  --cc-lilac: var(--lsw-accent);
+  --cc-edge: var(--lsw-line);
+  --cc-veil-strong: var(--lsw-surface-2);
+  --lcw-column: 760px;
+  --lcw-side: clamp(14px, 4cqi, 40px);
+  font-family: var(--lsw-font);
+}
+
+/* -------------------------------------------------------------- the bar */
+.lst-bar { position: relative; z-index: 6; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; min-height: 44px; padding: 0 8px 0 10px; }
+.lcu-win-head-actions { position: relative; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.lst-root .lcu-live { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; border: 0; background: none; box-shadow: none; color: var(--lsw-ink-2); font: 500 12px/1.4 var(--lsw-font); letter-spacing: 0; text-transform: none; }
+.lst-bar .lelu-circular-control:not(.lsn-orb-control) { background: transparent; border-color: transparent; box-shadow: none; color: var(--lsw-ink-2); border-radius: 10px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lst-bar .lelu-circular-control:not(.lsn-orb-control):is(:hover, [aria-expanded="true"]) { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+
+.lst-switch { position: relative; }
+.lst-switch-now { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--lsw-ink-2); font: 550 13px/1 var(--lsw-font); cursor: pointer; }
+.lst-switch-now:is(:hover, [aria-expanded="true"]) { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lst-switch-now svg:last-child { opacity: 0.6; transition: transform 160ms var(--lsw-ease); }
+.lst-switch-now svg[data-open="true"] { transform: rotate(180deg); }
+
+/* Both menus of the bar are one surface. */
+.lst-switch-menu, .lcu-win-controls-row {
+  position: absolute; top: calc(100% + 6px); z-index: 30; box-sizing: border-box; padding: 6px;
+  border: 1px solid var(--lsw-line-2); border-radius: 14px; background: var(--lsw-surface-2); box-shadow: var(--lsw-shadow-front);
+  visibility: hidden; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 140ms ease, transform 160ms var(--lsw-ease), visibility 0s 160ms;
+}
+.lst-switch-menu[data-open="true"], .lcu-win-controls[data-open="true"] .lcu-win-controls-row { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+.lst-switch-menu { left: 0; width: min(388px, calc(100cqi - 20px)); max-height: min(440px, 62vh); overflow-y: auto; display: grid; gap: 8px; padding: 10px; }
+.lst-switch-group > span { display: block; padding: 2px 6px 4px; color: var(--lsw-ink-3); font: 500 11.5px/1.3 var(--lsw-font); text-align: left; }
+.lst-switch-group > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; }
+.lst-switch-group button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 56px; padding: 8px 4px; border: 0; border-radius: 10px; background: transparent; color: var(--lsw-ink-2); font: 500 12px/1.2 var(--lsw-font); cursor: pointer; }
+.lst-switch-group button:hover { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lst-switch-group button[data-on="true"] { background: var(--lsw-accent-soft); color: var(--lsw-ink); }
+.lst-switch-group button[data-on="true"] svg { color: var(--lsw-accent); }
+.lcu-win-controls-row { right: 0; width: 216px; display: grid; }
+.lcu-win-action { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--lsw-ink); font: 500 13.5px/1.2 var(--lsw-font); text-align: left; cursor: pointer; }
+.lcu-win-action svg { color: var(--lsw-ink-2); flex: 0 0 auto; }
+.lcu-win-action:hover { background: var(--lsw-fill-2); }
+@media (pointer: coarse) { .lcu-win-action { min-height: 46px; } .lst-switch-now { height: 44px; } }
+
+/* ----------------------------------------------------------- the thread */
+.lst-thread { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px var(--lcw-side) 20px; display: block; overscroll-behavior: contain; scrollbar-width: thin; }
+.lcu-thread-in { display: flex; flex-direction: column; gap: 22px; width: 100%; max-width: var(--lcw-column); min-height: 100%; margin: 0 auto; box-sizing: border-box; padding-top: 6px; }
+.lst-root .lcu-empty { margin: auto; padding: 24px; color: var(--lsw-ink-2); font: 550 19px/1.4 var(--lsw-font); text-align: center; }
+.lcu-day { display: flex; align-items: center; gap: 12px; color: var(--lsw-ink-3); font: 500 12px/1 var(--lsw-font); }
+.lcu-day::before, .lcu-day::after { content: ""; flex: 1; height: 1px; background: var(--lsw-line); }
+.lcu-earlier { align-self: center; min-height: 34px; padding: 0 14px; border: 1px solid var(--lsw-line-2); border-radius: 10px; background: transparent; color: var(--lsw-ink-2); font: 500 12.5px/1 var(--lsw-font); cursor: pointer; }
+.lcu-earlier:hover { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lcu-latest { position: sticky; bottom: 4px; z-index: 3; display: flex; align-items: center; gap: 6px; width: max-content; min-height: 36px; margin: 10px auto 0; padding: 0 14px 0 11px; border: 1px solid var(--lsw-line-2); border-radius: 18px; background: var(--lsw-surface-2); box-shadow: var(--lsw-shadow); color: var(--lsw-ink); font: 550 12.5px/1 var(--lsw-font); cursor: pointer; }
+
+.lst-root .lcu-msg { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 100%; }
+.lst-root .lcu-msg[data-role^="user"] { align-items: flex-end; }
+.lst-root .lcu-msg[data-role="assistant"] { align-items: stretch; }
+.lst-root .lcu-bubble { box-shadow: none; }
+.lst-root .lcu-msg[data-role^="user"] .lcu-bubble { max-width: min(86%, 580px); padding: 10px 14px; border: 0; border-radius: 16px 16px 5px 16px; background: var(--lsw-fill-2); color: var(--lsw-ink); font-size: 15.5px; line-height: 1.5; text-align: left; }
+.lst-root .lcu-msg-interim .lcu-bubble { background: transparent; border: 1px dashed var(--lsw-line-2); font-style: normal; }
+.lst-root .lcu-msg[data-role="user"] .lcu-bubble[data-folded] > p { max-height: 11.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.lst-root .lcu-msg[data-role="assistant"] .lcu-bubble { width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--lsw-ink); }
+.lcu-sent-media { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: min(86%, 580px); }
+.lcu-sent-media img { display: block; max-width: 100%; max-height: 260px; border-radius: 12px; border: 1px solid var(--lsw-line); }
+.lcu-sent-media a:not(:only-child) img { width: 132px; height: 132px; object-fit: cover; }
+
+/* What can be done with a message: always there for a finger, on approach for a mouse. */
+.lcu-msg-tools { display: flex; align-items: center; gap: 2px; min-height: 28px; margin: -2px -6px 0; color: var(--lsw-ink-3); }
+.lcu-msg-tools time { padding: 0 8px; font: 400 12px/1 var(--lsw-font); white-space: nowrap; }
+.lcu-msg-tools .lelu-cc-chip { min-height: 28px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent; color: var(--lsw-ink-3); font: 500 12px/1 var(--lsw-font); }
+.lcu-msg-tools .lelu-cc-chip:hover { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .lcu-msg[data-role="user"] .lcu-msg-tools { margin-bottom: -20px; }
+  .lcu-msg:not(:last-of-type) .lcu-msg-tools { opacity: 0; transition: opacity 140ms ease; }
+  .lcu-msg:is(:hover, :focus-within) .lcu-msg-tools { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .lcu-msg[data-role="user"] .lcu-msg-tools { margin: -8px -6px -14px 0; }
+  .lcu-msg-tools .lelu-cc-chip { min-width: 40px; min-height: 40px; justify-content: center; }
+  .lcu-msg-tools .lelu-cc-chip > svg + span { display: none; }
+}
+
+/* Words arriving: a caret where the next one lands. */
+.lcu-msg[data-streaming] .lelu-cc-md > :last-child:is(p, h2, h3, h4, h5)::after,
+.lcu-msg[data-streaming] .lelu-cc-md > :last-child:is(ul, ol) > li:last-child::after { content: ""; display: inline-block; width: 7px; height: 1.05em; margin-left: 4px; border-radius: 2px; background: var(--lsw-accent); vertical-align: -0.18em; animation: lcw-caret 1.1s steps(2, jump-none) infinite; }
+@keyframes lcw-caret { to { opacity: 0.15; } }
+.lst-root .lpv-phase { align-self: flex-start; padding: 0; color: var(--lsw-ink-2); font: 500 13.5px/1.4 var(--lsw-font); }
+.lst-root .lpv-phase i { background: var(--lsw-accent); }
+
+.lst-bar .lsn-orb-control { box-shadow: none !important; border-color: transparent !important; background: transparent !important; }
+.lst-bar .lsn-orb-control .lelu-circular-control-icon, .lst-bar .lsn-orb-control .lsn-orb-core { width: 28px; height: 28px; }
+
+/* What she says above the composer: a note on the same surface as everything else. */
+.lst-root .lpv { width: min(calc(100% - 20px), calc(var(--lcw-column) + 24px)); margin: 6px auto 8px !important; padding: 10px 10px 10px 16px; box-sizing: border-box; border: 1px solid var(--lsw-line-2); border-radius: 16px; background: var(--lsw-surface-2); box-shadow: none; color: var(--lsw-ink); }
+.lst-root .lpv-text { font: 400 14.5px/1.45 var(--lsw-font); }
+.lst-root .lpv-actions button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 11px; font: 550 13.5px/1 var(--lsw-font); }
+.lst-root .lpv-go { background: var(--lsw-accent); color: #17102b; }
+.lst-root .lpv-later { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+@media (pointer: coarse) { .lst-root .lpv-actions button { min-height: 44px; } }
+.lst-composer .lelu-voice-status { border: 0 !important; background: none !important; color: var(--lsw-ink-2) !important; font: 500 12.5px/1.4 var(--lsw-font) !important; margin: 0 !important; }
+
+/* ------------------------------------------------------------- the words */
+.lst-root .lelu-cc-md { font-size: 15.5px; line-height: 1.68; letter-spacing: 0; }
+/* Her lines are plain sentences, one per line where she lists things: a line break stays a line break. */
+.lst-root .lelu-cc-md p { margin: 0 0 0.85em; white-space: pre-line; }
+.lst-root .lelu-cc-md > :last-child { margin-bottom: 0; }
+.lst-root .lelu-cc-md :is(ul, ol) { margin: 0 0 0.85em; padding-left: 1.45em; }
+.lst-root .lelu-cc-md li { margin: 0.3em 0; padding-left: 0.15em; }
+.lst-root .lelu-cc-md li::marker { color: var(--lsw-ink-3); }
+.lst-root .lelu-cc-md a { color: #c4b5fd; text-decoration-color: rgba(196, 181, 253, 0.4); }
+.lst-root .lelu-cc-topic { display: block; margin: 1.5em 0 0.5em; color: var(--lsw-ink); font: 650 1.2em/1.35 var(--lsw-font); letter-spacing: -0.012em; text-transform: none; }
+.lst-root .lelu-cc-topic::after { content: none; }
+.lst-root .lelu-cc-md h2.lelu-cc-topic { font-size: 1.36em; }
+.lst-root .lelu-cc-subtopic { margin: 1.25em 0 0.35em; font: 650 1.02em/1.4 var(--lsw-font); }
+.lst-root .lelu-cc-md > :first-child { margin-top: 0; }
+.lst-root .lelu-cc-md blockquote { border-left: 2px solid var(--lsw-line-2); color: var(--lsw-ink-2); }
+.lst-root .lelu-cc-md hr { background: var(--lsw-line); }
+.lst-root .lelu-cc-md :not(pre) > code { background: var(--lsw-fill-2); color: var(--lsw-ink); border-radius: 5px; }
+.lst-root .lelu-cc-md .lelu-cc-inline-img { display: block; width: auto; max-width: 100%; max-height: 480px; margin: 0.4em 0 1em; border-radius: 12px; box-shadow: none; }
+
+/* Code, diagrams and tables share one frame. */
+.lst-root :is(.lelu-cc-code, .lelu-cc-visual, .lelu-cc-table-scroll) { margin: 0.3em 0 1.1em; border: 1px solid var(--lsw-line); border-radius: 12px; background: rgba(0, 0, 0, 0.28); }
+.lst-root .lelu-cc-code-head { min-height: 38px; padding: 0 6px 0 14px; background: none; border-bottom: 1px solid var(--lsw-line); color: var(--lsw-ink-3); font: 500 12px/1 var(--lsw-font); letter-spacing: 0; text-transform: none; }
+.lelu-cc-code-tools { display: inline-flex; gap: 2px; }
+.lst-root .lelu-cc-code-head .lelu-cc-chip { min-height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: var(--lsw-ink-2); }
+.lst-root .lelu-cc-code-head .lelu-cc-chip:is(:hover, [aria-pressed="true"]) { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lst-root .lelu-cc-code pre { padding: 12px 14px; font-size: 13px; line-height: 1.6; color: var(--lsw-ink); }
+.lelu-cc-code[data-wrap] pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+.lelu-cc-code[data-folded] pre { max-height: 36em; overflow-y: hidden; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.lelu-cc-code-more { display: block; width: 100%; min-height: 38px; border: 0; border-top: 1px solid var(--lsw-line); background: transparent; color: var(--lsw-ink-2); font: 500 12.5px/1 var(--lsw-font); cursor: pointer; }
+.lelu-cc-code-more:hover { background: var(--lsw-fill); color: var(--lsw-ink); }
+.lst-root .lelu-cc-visual-img { background: none; }
+.lst-root .lelu-cc-table-scroll table { font-size: 14px; font-variant-numeric: tabular-nums; }
+.lst-root .lelu-cc-table-scroll :is(th, td) { padding: 9px 14px; border-bottom-color: var(--lsw-line); }
+.lst-root .lelu-cc-table-scroll th { background: none; color: var(--lsw-ink-2); font-weight: 550; }
+@media (pointer: coarse) { .lst-root .lelu-cc-code-head { min-height: 44px; } .lst-root .lelu-cc-code-head .lelu-cc-chip { min-width: 40px; min-height: 40px; justify-content: center; } .lelu-cc-code-more, .lcu-earlier { min-height: 44px; } }
+
+/* ----------------------------------------------------------- what she did */
+.lcu-activity-bar { flex: 0 0 auto; padding: 0 12px 8px; }
+.lst-root .lelu-cc-activity-card { border: 1px solid var(--lsw-line); border-radius: 12px; background: var(--lsw-fill); }
+.lst-root .lelu-cc-activity-card[data-lelu-activity="running"] { border-color: rgba(167, 139, 250, 0.42); }
+.lst-root .lelu-cc-activity-head { min-height: 44px; padding: 6px 12px; gap: 10px; }
+.lst-root .lelu-cc-activity-icon { display: grid; color: var(--lsw-ink-2); }
+.lst-root .lelu-cc-activity-title { flex-direction: row; align-items: baseline; gap: 8px; }
+.lst-root .lelu-cc-activity-title strong { flex: 0 0 auto; font: 550 13.5px/1.4 var(--lsw-font); }
+.lst-root .lelu-cc-activity-title span { font: 400 13px/1.4 var(--lsw-font); color: var(--lsw-ink-3); }
+.lst-root .lelu-cc-activity-state { padding: 0; background: none; color: var(--lsw-ink-2); font-size: 12.5px; }
+.lst-root .lelu-cc-activity-state.is-failed, .lst-root .lelu-cc-activity-steps li.is-failed { color: #fda4af; }
+.lst-root .lelu-cc-activity-steps li { padding: 5px 6px; border-radius: 6px; font-size: 13px; }
+.lst-root .lelu-cc-activity-steps li:nth-child(odd) { background: none; }
+.lst-root .lelu-cc-activity-step-icon { display: grid; place-items: center; height: 1.45em; color: var(--lsw-ink-3); }
+.lst-root .lelu-cc-browser { border: 1px solid var(--lsw-line); border-radius: 10px; background: rgba(0, 0, 0, 0.24); }
+.lst-root .lelu-cc-browser-dots { display: none; }
+.lst-root .lelu-cc-browser-bar { background: none; border-bottom: 1px solid var(--lsw-line); }
+.lst-root .lelu-cc-browser-address { padding: 0; background: none; border-radius: 0; }
+@container (max-width: 420px) { .lst-root .lelu-cc-activity-title { flex-direction: column; gap: 0; } }
+
+/* ----------------------------------------------------------- the composer */
+.lst-composer {
+  position: relative; flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; box-sizing: border-box;
+  width: min(calc(100% - 20px), calc(var(--lcw-column) + 24px)); margin: 0 auto 10px; padding: 5px;
+  border: 1px solid var(--lsw-line-2); border-radius: 18px; background: var(--lsw-surface-2); box-shadow: none; transition: border-color 140ms ease;
+}
+.lst-composer:focus-within { border-color: rgba(167, 139, 250, 0.6); }
+.lst-root .lst-composer textarea { flex: 1 1 120px; min-width: 0; height: 40px; max-height: 180px; margin: 0; padding: 9px 6px; box-sizing: border-box; resize: none; border: 0; border-radius: 0; outline: none; background: transparent; color: var(--lsw-ink); font: 400 16px/22px var(--lsw-font); overflow-y: auto; scrollbar-width: none; }
+.lst-root .lst-composer textarea::placeholder { color: var(--lsw-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcu-tool { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--lsw-ink-2); cursor: pointer; }
+.lcu-tool:hover { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lst-composer .lelu-circular-control { width: 40px; height: 40px; min-width: 0; border-radius: 12px; border-color: transparent; background: transparent; box-shadow: none; color: var(--lsw-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lst-composer .lelu-circular-control:hover { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lst-composer .lelu-circular-control[data-active="true"] { background: var(--lsw-accent-soft); color: var(--lsw-ink); }
+.lst-root .lst-composer .lcu-send { display: grid; place-items: center; flex: 0 0 auto; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 13px; background: var(--lsw-accent); box-shadow: none; color: #17102b; cursor: pointer; transition: background 140ms ease, color 140ms ease; }
+.lst-root .lst-composer .lcu-send:disabled { opacity: 1; background: var(--lsw-fill-2); color: var(--lsw-ink-3); cursor: default; }
+.lst-root .lst-composer .lcu-stop { background: var(--lsw-ink); }
+@media (pointer: coarse) { .lcu-tool, .lst-composer .lelu-circular-control, .lst-root .lst-composer .lcu-send { width: 44px; min-width: 44px; height: 44px; min-height: 44px; } .lst-root .lst-composer textarea { height: 44px; padding: 11px 4px; } }
+.lcu-win-composer .lcu-attached { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 6px 8px; }
+.lcu-attached-media { position: relative; }
+.lcu-attached-media img { display: block; width: 60px; height: 60px; object-fit: cover; border-radius: 10px; }
+.lcu-attached-media button, .lcu-win-composer .lcu-attached-file button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 11px; background: rgba(0, 0, 0, 0.72); color: #fff; cursor: pointer; }
+.lcu-attached-media button { position: absolute; top: 3px; right: 3px; }
+.lcu-win-composer .lcu-attached-file button { background: transparent; }
+.lcu-attached-file { display: inline-flex; align-items: center; gap: 7px; max-width: 240px; min-height: 36px; padding: 0 7px 0 10px; box-sizing: border-box; border: 1px solid var(--lsw-line-2); border-radius: 10px; background: var(--lsw-fill); color: var(--lsw-ink); font: 500 12.5px/1.2 var(--lsw-font); }
+.lcu-attached-file > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lcu-attach-note { flex: 1 0 100%; margin: 0; padding: 4px 8px; color: #fcd34d; font: 400 12.5px/1.45 var(--lsw-font); text-align: left; }
+.lst-composer > [data-lelu-interrupted] { margin-bottom: 4px; border: 0 !important; border-radius: 13px !important; background: rgba(251, 113, 133, 0.12) !important; }
+.lst-root[data-dropping]::after { content: "Drop to attach"; position: absolute; inset: 8px; z-index: 40; display: grid; place-items: center; border: 1.5px dashed var(--lsw-accent); border-radius: 14px; background: rgba(14, 12, 26, 0.82); color: var(--lsw-ink); font: 600 16px/1 var(--lsw-font); pointer-events: none; }
+
+.lst-root .lst-autonote { border: 1px solid var(--lsw-line-2); border-radius: 12px; background: var(--lsw-fill); font-family: var(--lsw-font); }
+.lst-root .lst-autonote button { border: 0; border-radius: 8px; background: var(--lsw-fill-2); font-family: var(--lsw-font); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lcu-msg[data-streaming] .lelu-cc-md > :last-child::after, .lcu-msg[data-streaming] .lelu-cc-md li::after { animation: none; }
+  .lst-switch-menu, .lcu-win-controls-row { transition: none; }
+}

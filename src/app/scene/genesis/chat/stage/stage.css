@@ -5,50 +5,9 @@
   height: 100%;
   min-height: 0;
   position: relative;
-  color: #efeaff;
-  background:
-    radial-gradient(120% 80% at 10% 0%, rgba(124, 58, 237, 0.18), transparent 60%),
-    radial-gradient(90% 70% at 100% 100%, rgba(14, 165, 233, 0.12), transparent 60%),
-    #07051a;
+  color: var(--lsw-ink);
+  container-type: inline-size;
 }
-.lst-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(196, 170, 255, 0.12);
-  background: linear-gradient(180deg, rgba(20, 12, 50, 0.7), rgba(10, 8, 30, 0.4));
-  flex-shrink: 0;
-}
-.lst-switch { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
-.lst-switch::-webkit-scrollbar { display: none; }
-.lst-switch button {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(239, 234, 255, 0.66);
-  font: 600 12.5px/1 var(--lelu-font-ui, "Inter", system-ui, sans-serif);
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.lst-switch button[data-on="true"] { color: #fff; }
-.lst-pill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #8b5cf6, #ec4899 60%, #f59e0b);
-  box-shadow: 0 6px 22px rgba(168, 85, 247, 0.5);
-}
-.lst-bar .lcu-win-controls-toggle { width: 36px; height: 36px; padding: 0; border-radius: 999px; font-size: 15px; }
 .lst-stage { flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; }
 .lst-loading { margin: auto; color: rgba(239, 234, 255, 0.7); font: 500 14px system-ui; }
 .lst-chip {
@@ -66,29 +25,6 @@
 .lst-empty { color: rgba(239, 234, 255, 0.6); padding: 24px; }
 .lst-eyebrow { display: block; font: 700 11px/1.2 system-ui; letter-spacing: 0.22em; text-transform: uppercase; color: #f0abfc; margin-bottom: 10px; }
 
-/* ---------- conversation (upgraded) ---------- */
-.lst-thread { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px clamp(12px, 4cqi, 48px) 24px; display: flex; flex-direction: column; gap: 18px; }
-.lst-root[data-stage="conversation"] .lcu-msg[data-role="assistant"] .lcu-bubble {
-  background: linear-gradient(160deg, rgba(36, 22, 84, 0.55), rgba(16, 12, 44, 0.35));
-  border: 1px solid rgba(196, 170, 255, 0.14);
-  border-radius: 20px;
-  padding: 16px 20px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  font-size: 15px;
-  line-height: 1.65;
-  width: 100%;
-}
-.lst-root .lcu-msg[data-role="assistant"] { align-items: flex-start; }
-.lst-root .lcu-msg[data-role="assistant"] .lcu-bubble img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); margin: 8px 0; }
-.lst-root .lcu-msg[data-role="user"] .lcu-bubble {
-  background: linear-gradient(135deg, #7c3aed, #c026d3);
-  border-radius: 20px 20px 6px 20px;
-  padding: 10px 16px;
-  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.35);
-  max-width: min(78%, 560px);
-}
-.lst-root .lcu-msg-orb { box-shadow: 0 0 18px rgba(168, 85, 247, 0.7); }
-.lst-composer { flex-shrink: 0; margin: 0 10px 10px; padding: 8px; border-radius: 22px; background: rgba(14, 10, 40, 0.82); border: 1px solid rgba(196, 170, 255, 0.2); backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
 .lst-root[data-stage="cinematic"] .lst-composer, .lst-root[data-stage="spatial"] .lst-composer, .lst-root[data-stage="board"] .lst-composer {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); margin: 0; z-index: 5;
 }
@@ -196,11 +132,8 @@
 .lst-slide-copy h1 { color: #fff; }
 .lst-slide[data-kind="title"] .lst-slide-copy, .lst-slide[data-kind="question"] .lst-slide-copy { text-align: center; }
 .lst-slide-copy { padding-bottom: 86px; }
-.lst-composer textarea { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lst-composer textarea:focus { white-space: pre-wrap; }
 
 /* ---------- environments (EnvironmentStages.tsx) ---------- */
-.lst-switch-sep { width: 1px; align-self: stretch; margin: 6px 3px; background: rgba(196, 170, 255, 0.22); flex-shrink: 0; }
 .lst-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .lst-stack > .lst-gallery, .lst-stack > .lst-present, .lst-stack > .lsp, .lst-stack > .lev-scroll { flex: 1; min-height: 0; }
 .lst-subtabs { display: flex; gap: 4px; padding: 8px 10px 0; flex-shrink: 0; }

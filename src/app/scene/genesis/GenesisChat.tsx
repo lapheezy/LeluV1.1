@@ -78,7 +78,7 @@ import type { ProactiveQuestion } from "../../../core/proactive/ProactiveCore";
 import type AIServiceType from "../../../core/AIService";
 import type OrchestratorType from "../../../core/orchestrator/Orchestrator";
 import { getLoadedBrain, loadBrain, whenBrainLoaded } from "./chat/brainLoader";
-import { takePendingUniverseSends, type PendingUniverseSend } from "./chat/universe/universeEvents";
+import { takePendingUniverseSends, UNIVERSE_STOP_EVENT, type PendingUniverseSend } from "./chat/universe/universeEvents";
 import { openWorkstream } from "../../../core/proactive/Workstream";
 import { markPerf } from "../../../core/perf/StartupTelemetry";
 import { startTrace as latencyStart, mark as latencyMark, annotate as latencyAnnotate, traceError as latencyTraceError } from "../../../core/perf/LatencyProbe";
@@ -875,12 +875,19 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     [mediaBusy],
   );
 
-  const stopTurn = useCallback(() => {
-    const conversationId = MultiChatStore.getInstance().getActiveId();
+  const stopTurn = useCallback((id?: unknown) => {
+    // A window names its own conversation; the panel's Stop means the active one.
+    const conversationId = typeof id === "string" ? id : MultiChatStore.getInstance().getActiveId();
     cancelledRef.current = true;
     void getAI().then((ai) => ai.cancelTurn(conversationId)).catch(() => {});
     try { voiceEngineRef.current.cancelSpeech(); } catch { /* best-effort */ }
   }, []);
+
+  useEffect(() => {
+    const onStop = (event: Event) => stopTurn((event as CustomEvent<{ conversationId?: string }>).detail?.conversationId);
+    window.addEventListener(UNIVERSE_STOP_EVENT, onStop);
+    return () => window.removeEventListener(UNIVERSE_STOP_EVENT, onStop);
+  }, [stopTurn]);
 
   // Screen sharing state (the browser's own consent picker starts it).
   const [screenSharing, setScreenSharing] = useState(() => ScreenShare.getInstance().isActive());

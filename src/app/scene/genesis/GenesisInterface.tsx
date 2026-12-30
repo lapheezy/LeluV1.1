@@ -904,16 +904,17 @@ export default function GenesisInterface() {
   // they are open the dial lives in their header slot there too (measured: on a 1440 px desktop the dial
   // could not be reached inside a conversation, so there was no way back to the primary Cosmos).
   /*
-   * THE DIAL'S SLOT IS FOR ONE SURFACE, NOT FOR A CROWDED SCREEN.
+   * THE DIAL HAS A SEAT, OR THE CORNER.
    *
-   * On a phone a conversation (or a window that owns the screen) keeps 44 px in its title bar for the one
-   * dial, so navigation is never painted over the composer. With SEVERAL windows open the slots belong to
-   * different windows stacked or tiled next to each other: the dial was portalled into the top window's
-   * header, where it covered that window's own status and controls (measured on a 390×844 emulated phone:
-   * split, tile and stack all had the dial inside the uppermost window's chrome). Multi-window arrangements
-   * therefore keep the dial in its collapsed corner, below the windows the steward leaves for it.
+   * On a phone every conversation keeps 44 px free in its own bar, and the dial sits in the one belonging to
+   * the window in front (SpatialNav picks it, and goes to the corner when that window is swiped away). An
+   * application window keeps no such seat, so a dial put into its header would cover its controls: with
+   * several of those and no conversation, the dial stays in its corner. A conversation is never counted as
+   * crowding: sending the dial to the corner then put it on top of Send (measured on a 390×844 phone with
+   * two conversations open, one of them swiped out of sight).
    */
-  const openModuleWindows = Object.values(state.modules).filter((m) => m.presentation === "inline" || m.presentation === "expanded").length;
+  const shownWindows = Object.entries(state.modules).filter(([, m]) => m.presentation === "inline" || m.presentation === "expanded");
+  const openModuleWindows = shownWindows.some(([id]) => id.startsWith("chat:")) ? 0 : shownWindows.length;
   const phoneMultiWindow = typeof window !== "undefined" && window.innerWidth < 720 && openModuleWindows > 1;
   const navSlotMode = universeOpen || (typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
   // In the Cosmos the dial stays at the bottom centre, under the core chat box (owner: "the dial menu at

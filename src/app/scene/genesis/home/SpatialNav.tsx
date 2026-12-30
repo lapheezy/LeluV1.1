@@ -135,7 +135,8 @@ export default function SpatialNav({
     const tick = () => {
       if (document.querySelector('[data-lelu-radial-menu="environment-radial"]')) return;
       const element = topSlot();
-      if (!element) return;
+      // The window that kept a seat is gone or swiped away: back to the corner, not into a hidden bar.
+      if (!element) { setSlotHasRoom(false); return; }
       setSlotHasRoom(element.getBoundingClientRect().width > 0);
       setSlotElement((current) => (current === element ? current : element));
     };

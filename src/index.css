@@ -1296,6 +1296,11 @@ body:has([data-lelu-fullscreen] [data-lelu-composer]) [data-lelu-build] { displa
 body:has(.lsh-backdrop) [data-spatial-nav-tab] {
   display: none !important; /* the tab's own display is an inline style */
 }
+/* On a phone a window is the screen: the tab would lie on the words at its left
+   edge. The dial stays, and the tab is back as soon as the window is put away. */
+@media (max-width: 767px) {
+  body:has([data-lelu-module-window]:not([aria-hidden="true"])) [data-spatial-nav-tab] { display: none !important; }
+}
 [data-spatial-nav] button,
 [data-spatial-nav] a,
 [data-spatial-nav] input,

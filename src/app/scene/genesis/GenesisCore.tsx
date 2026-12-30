@@ -267,6 +267,27 @@ export const CHAT_WINDOW_Z = 520;
 export const APP_WINDOW_Z = 101;
 
 /**
+ * What opening a window means, however it was asked for (a menu, the palette,
+ * a tool, LÉLU): it is on screen and it is in front. One that is open keeps its
+ * presentation, a minimised one comes back, and a new one on a phone is a sheet.
+ * Opening by panel used to leave the front to whatever was already there, so on a
+ * phone an app opened behind the conversation and nothing seemed to happen.
+ */
+function openedModule(modules: Record<string, ModuleState>, id: string): ModuleState {
+  const existing = modules[id];
+  const phone = typeof window !== "undefined" && window.innerWidth < 768;
+  const was = existing?.presentation;
+  const floor = floatsAboveChat(id) ? CHAT_WINDOW_Z : APP_WINDOW_Z;
+  return {
+    ...existing,
+    presentation: was && was !== "closed" && was !== "minimized" ? was : phone ? "expanded" : "inline",
+    status: existing?.status ?? "idle",
+    updatedAt: Date.now(),
+    zIndex: Math.max(floor, ...Object.values(modules).map((m) => m.zIndex ?? floor)) + 1,
+  };
+}
+
+/**
  * Windows that open FROM a conversation — the chat itself, and the
  * documents and designs LÉLU makes in it — float above the chat panel
  * like chat windows do; application panels stay below it.
@@ -2063,29 +2084,13 @@ export default function GenesisCore({
           }
 
           setState(current=>{
-            const existing = current.modules[panel];
             return {
               ...current,
               activePanel:panel,
               minimized:false,
               modules:{
                 ...current.modules,
-                [panel]: {
-                  // Preserve an existing presentation (a detached Earth
-                  // stays detached when a chat command drives it — the
-                  // same single instance just updates its state). On
-                  // phones a freshly opened tool becomes the primary
-                  // expanded surface so it can never overlap the chat
-                  // or the composer (see openModule for the same rule).
-                  presentation:
-                    existing && existing.presentation !== "closed"
-                      ? existing.presentation
-                      : typeof window !== "undefined" && window.innerWidth < 768
-                        ? ("expanded" as ModulePresentation)
-                        : ("inline" as ModulePresentation),
-                  status: existing?.status ?? "idle",
-                  updatedAt: Date.now(),
-                },
+                [panel]: openedModule(current.modules, panel),
               },
             };
           });
@@ -2125,24 +2130,7 @@ export default function GenesisCore({
 
         openModule(id){
           setState(current=>{
-            const currentPresentation = current.modules[id]?.presentation;
-            const presentation: ModulePresentation =
-              // A phone window is a sheet; anywhere else it comes back as it was.
-              currentPresentation === "minimized"
-                ? typeof window !== "undefined" && window.innerWidth < 768 ? "expanded" : "inline"
-                : currentPresentation && currentPresentation !== "closed"
-                  ? currentPresentation
-                  : typeof window !== "undefined" && window.innerWidth < 768
-                    ? "expanded"
-                    : "inline";
-            // Opening brings it to the front: the Workspace Steward orders
-            // windows by this, so what was just opened is what you see.
-            const floor = floatsAboveChat(id) ? CHAT_WINDOW_Z : APP_WINDOW_Z;
-            const top = Math.max(floor, ...Object.values(current.modules).map(m => m.zIndex ?? floor)) + 1;
-            const modules = {
-              ...current.modules,
-              [id]: { ...current.modules[id], presentation, status: current.modules[id]?.status ?? "idle", updatedAt: Date.now(), zIndex: top },
-            };
+            const modules = { ...current.modules, [id]: openedModule(current.modules, id) };
             // A chat window is not an application panel: opening it must not
             // take the panel slot from the app behind it (that slot drives
             // the home and the single-chat surface).

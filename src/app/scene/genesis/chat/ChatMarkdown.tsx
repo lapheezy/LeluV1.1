@@ -19,6 +19,7 @@
 import { Children, isValidElement, memo, useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Check, Copy, WrapText } from "lucide-react";
 import ChatEvidence from "./ChatEvidence";
 
 /** Plain text of a rendered node tree (code blocks arrive as elements). */
@@ -58,21 +59,39 @@ function CopyButton({ text, label = "Copy code" }: { text: string; label?: strin
         void navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => undefined);
       }}
     >
-      {copied ? "Copied" : "Copy"}
+      {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+      <span>{copied ? "Copied" : "Copy"}</span>
     </button>
   );
 }
 
+/** Code longer than this is folded, so one long file does not bury the reply around it. */
+const CODE_FOLD_LINES = 22;
+
 function CodeBlock({ language, code }: { language: string; code: string }) {
+  const [wrap, setWrap] = useState(false);
+  const [whole, setWhole] = useState(false);
+  const lines = code.split("\n").length;
+  const folds = lines > CODE_FOLD_LINES + 6;
   return (
-    <figure className="lelu-cc-code" aria-label={language ? `${language} code` : "Code"}>
+    <figure className="lelu-cc-code" aria-label={language ? `${language} code` : "Code"} data-wrap={wrap || undefined} data-folded={(folds && !whole) || undefined}>
       <figcaption className="lelu-cc-code-head">
         <span>{language || "code"}</span>
-        <CopyButton text={code} />
+        <span className="lelu-cc-code-tools">
+          <button type="button" className="lelu-cc-chip" aria-label="Wrap long lines" title="Wrap long lines" aria-pressed={wrap} onClick={() => setWrap((v) => !v)}>
+            <WrapText size={14} aria-hidden />
+          </button>
+          <CopyButton text={code} />
+        </span>
       </figcaption>
       <pre tabIndex={0}>
         <code>{code}</code>
       </pre>
+      {folds ? (
+        <button type="button" className="lelu-cc-code-more" aria-expanded={whole} onClick={() => setWhole((v) => !v)}>
+          {whole ? "Show less" : `Show all ${lines} lines`}
+        </button>
+      ) : null}
     </figure>
   );
 }
