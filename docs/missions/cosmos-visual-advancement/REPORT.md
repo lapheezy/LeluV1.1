@@ -2,8 +2,8 @@
 
 Status: **in progress**. The code is committed on `mission/cosmos-visual-advancement`.
 The pictures named `wip` were taken before the commit, so their build stamp
-shows `3971842+dirty`. Clean-stamp pictures from the committed build are added
-after these first pictures.
+shows `3971842+dirty`. The `clean-*` pictures are from the committed build
+`5fbcb87` and have a clean stamp.
 
 ## Commits so far
 
@@ -64,6 +64,20 @@ after these first pictures.
 ![After WIP: observed pass](evidence/12-wip-after-observed-pass.jpg)
 
 - `evidence/12-wip-after-observed-pass.jpg` — Earlier observed pass check on the phone: VIIRS true colour marked OBSERVED.
+
+### After, clean stamp `5fbcb87` (committed build, phone 390 × 844, DPR 3)
+
+![Clean after: phone home](evidence/clean-home.jpg)
+
+- `evidence/clean-home.jpg` — Clean-stamp phone home: NASA Earth with clouds and atmosphere rim, star field and chat bar clear of the globe.
+
+![Clean after: Eagle Eye Earth panel](evidence/clean-earth.jpg)
+
+- `evidence/clean-earth.jpg` — Clean-stamp Earth with the Eagle Eye panel: place, span, REFERENCE product, date, confidence and scale buttons.
+
+![Clean after: continental view](evidence/clean-cont.jpg)
+
+- `evidence/clean-cont.jpg` — Clean-stamp continental view (3,387 km across): Blue Marble reference map, not live, with controls in reach.
 
 ## Still open
 
