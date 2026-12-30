@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, 
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { createSocietyGauntlet } from "../plugins/societyGauntlet.ts";
+import { createSocietyGauntlet, hasMoreInMind, lineWeight, originalLines, lookedBefore, mayStandAside, nextFile, missesNow, waitsForTheDay, worthKeeping } from "../plugins/societyGauntlet.ts";
 import { comesFirst, nextChallenge, fileIdeas, freshRecord } from "../src/core/society/gauntlet/tools";
 import type { ChallengeRecord } from "../src/core/society/gauntlet/contract";
 import type { ChallengeSpec } from "../src/core/society/gauntlet/contract.ts";
@@ -99,7 +99,7 @@ test("a wrong answer is caught by the hidden test, repaired, and never seen by t
   assert.ok(!prompts.join("").includes("SECRET-MARK"));
   assert.ok((await port.govern(SPEC, 1)).every((c) => c.ok));
   const checks = await port.inspect(SPEC, 1, signal);
-  assert.deepEqual(checks.map((c) => [c.name, c.ok]), [["Typecheck", true], ["Her own tests", true], ["Acceptance", true], ["Regression", true]]);
+  assert.deepEqual(checks.map((c) => [c.name, c.ok]), [["Typecheck", true], ["Her own tests", true], ["Acceptance", true], ["Regression", true], ["Her test notices the change", true]]);
   const one = await port.commit(SPEC, 1, { name: "Engineer", key: "engineer" }, "Adds.", ["test"]);
   const two = await port.commit(SPEC, 1, { name: "Engineer", key: "engineer" }, "Adds.", ["test"]);
   assert.equal(one.sha, two.sha, "a repeated step makes no second commit");
@@ -253,6 +253,46 @@ test("an edit of lines she has not looked at opens them, so the next one counts"
   assert.match(readFileSync(file, "utf8"), /a \+ b/);
 });
 
+test("two edits sent together are not torn apart when the first is refused", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const lines = Array.from({ length: 200 }, (_, i) => `export const n${i + 1} = ${i + 1};`);
+  const edit = (at: number, content: string) => ({ name: "edit_lines", arguments: JSON.stringify({ path: "src/add.ts", from: at, to: at, content }) });
+  const first = edit(1, "export const n1 = 100;");
+  const second = edit(190, "export const n190 = n1;");
+  const answers = ["@@READ src/old.ts", [first, second], [first], [second]];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => answers[turn] ?? "@@NOTE x" });
+  const file = path.join(dir, "t-add/a1/work/src/add.ts");
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  writeFileSync(file, lines.join("\n"));
+  assert.match((await turn()).did.join(" "), /refused.*waits, nothing saved/);
+  assert.equal(readFileSync(file, "utf8"), lines.join("\n"), "neither half is saved alone");
+  await turn();
+  await turn();
+  assert.match(readFileSync(file, "utf8"), /n1 = 100;[^]*n190 = n1;/, "sent one after the other, both count");
+});
+
+test("returned files that only gained an empty line are still the returned files", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const good = "export const add = (a: number, b: number): number => a + b;";
+  const answers = [`@@WRITE src/add.ts\n${good}`, "@@NOTE look", "@@NOTE look again", "@@DONE The function adds two numbers and every check passes, so nothing is left to do."];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => answers.shift() ?? "@@DONE The function adds two numbers and every check passes, so nothing is left to do." });
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 };
+  await port.open(SPEC, 1, "");
+  await port.turn(SPEC, 1, "build", ctx, new AbortController().signal);
+  await port.open(SPEC, 2, "Correct the name.");
+  for (let i = 0; i < 3; i += 1) {
+    if (i === 1) writeFileSync(path.join(dir, "t-add/a2/work/src/add.ts"), `${good}\n\n\n`);
+    assert.equal((await port.turn(SPEC, 2, "build", ctx, new AbortController().signal)).finished, null);
+  }
+  assert.match(JSON.stringify(port.transcript("t-add", 2)), /very files the reviewer sent back/);
+});
+
 test("the last attempts wait for the strongest model, and nothing else does", () => {
   const record = (id: string, attempt: number, attempts = 4) => ({ id, attempt, status: "ready", spec: { ...SPEC, id, priority: id === "hard" ? 0 : 2, budget: { ...SPEC.budget, attempts } } }) as unknown as ChallengeRecord;
   const all = { hard: record("hard", 1), easy: record("easy", 0) };
@@ -274,6 +314,29 @@ test("a new server remembers that the strongest model's day is used up", () => {
   assert.equal(weakened(), true);
   writeFileSync(path.join(dir, "day-used.json"), JSON.stringify({ until: Date.now() - 1 }));
   assert.equal(weakened(), false);
+});
+
+test("hard building keeps its turns while the strongest model's day is used up", async () => {
+  assert.equal(waitsForTheDay("build", 6, false, 0), 0, "nothing to wait for");
+  assert.equal(waitsForTheDay("build", 4, false, 60_000), 0, "easier work goes on with the others");
+  assert.equal(waitsForTheDay("build", 4, false, 60_000, 5), 0, "a few turns of looking are no reason to stop");
+  assert.equal(waitsForTheDay("build", 4, false, 60_000, 6), 60_000, "easier work stops too once nothing changes any more");
+  assert.equal(waitsForTheDay("build", 4, false, 0, 25), 0, "with the strongest model back, stuck work goes on");
+  assert.equal(waitsForTheDay("build", 1, true, 60_000), 60_000, "a last attempt is not left to weaker models");
+  assert.equal(waitsForTheDay("diagnose", 6, false, 60_000), 0, "explaining needs no strong model");
+  assert.equal(waitsForTheDay("build", 6, false, 9e7), 600_000, "asked again now and then");
+  const dir = project();
+  const saved = storageDir();
+  made.push(saved);
+  writeFileSync(path.join(saved, "day-used.json"), JSON.stringify({ until: Date.now() + 60_000 }));
+  const port = createSocietyGauntlet({ root: dir, directory: saved, reason: async () => assert.fail("no model is asked") });
+  const spec = { ...SPEC, level: 5 };
+  await port.open(spec, 1, "");
+  const turn = await port.turn(spec, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  assert.equal(turn.ok, false);
+  assert.equal(turn.calls, 0);
+  assert.match(turn.error ?? "", /resting/);
+  assert.ok((turn.waitMs ?? 0) > 0);
 });
 
 test("a file that mostly fails may be written anew once she is stuck, and not before", async () => {
@@ -315,4 +378,150 @@ test("a corrected idea replaces its draft, and work that has begun is left alone
   assert.equal(all["own-a"].spec.objective, "corrected");
   assert.equal(all["own-b"].spec.objective, "authorised");
   assert.equal((all as Record<string, { status: string }>)["own-c"].status, "proposed");
+});
+
+test("a project file is never written over, and one that was left broken starts whole again", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const whole = `${Array.from({ length: 30 }, (_, i) => `export const n${i} = ${i};`).join("\n")}\n`;
+  writeFileSync(path.join(root, "src/old.ts"), whole);
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t.local", "commit", "-qam", "longer"], { cwd: root });
+  const spec = { ...SPEC, writes: ["src/old.ts", "src/add.ts"] };
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => "@@WRITE src/old.ts\nexport const n0 = 0;" });
+  await port.open(spec, 1, "");
+  const t = await port.turn(spec, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  assert.match(t.did.join(" "), /refused/);
+  const at = (a: number, f: string) => path.join(dir, `t-add/a${a}`, f);
+  assert.equal(readFileSync(at(1, "work/src/old.ts"), "utf8"), whole);
+  const leave = (was: string) => {
+    writeFileSync(at(1, "work/src/old.ts"), "export const n0 = 'broken';\n");
+    writeFileSync(at(1, "work/src/add.ts"), "export const add = 1;\n");
+    for (const f of ["src/old.ts", "src/add.ts"]) { mkdirSync(at(1, "best/files/src"), { recursive: true }); writeFileSync(at(1, `best/files/${f}`), readFileSync(at(1, `work/${f}`))); }
+    writeFileSync(at(1, "best/best.json"), JSON.stringify({ score: 0, was, report: "", files: ["src/old.ts", "src/add.ts"] }));
+  };
+  leave("Typecheck 3 errors, Acceptance 0 passed, 5 failed");
+  await port.open(spec, 2, "");
+  assert.equal(readFileSync(at(2, "work/src/old.ts"), "utf8"), whole, "the damage stays behind");
+  assert.equal(readFileSync(at(2, "work/src/add.ts"), "utf8"), "export const add = 1;\n", "her own new file comes along");
+});
+
+test("the strong writer counts as busy, not as gone, once its new day has begun", () => {
+  assert.equal(missesNow(99, 60_000), 99, "the day is still used up");
+  assert.equal(missesNow(99, 0), 0, "a new day: wait for it again");
+  assert.equal(missesNow(2, -1), 2, "short misses go on counting");
+});
+
+test("half-done work is not thrown away for a version that does nothing yet", () => {
+  assert.equal(worthKeeping("Typecheck passed, Her own tests Write your own test file too, Acceptance 0 passed, 1 failed"), false);
+  assert.equal(worthKeeping("Typecheck passed, Her own tests 2 passed, 1 failed, Acceptance 3 passed, 1 failed"), true);
+  assert.equal(worthKeeping("Typecheck 1 errors, Her own tests passed, Acceptance passed"), true);
+});
+
+test("a small model that repeats itself steps aside, the strongest writer never does", () => {
+  assert.equal(mayStandAside("groq:openai/gpt-oss-20b"), true);
+  assert.equal(mayStandAside("openrouter:particle-ai/particle-1:free"), false);
+});
+
+test("when only her test file is missing, she is told to leave the code alone and write it", () => {
+  const passed = "Typecheck: passed\nHer own tests: FAILED: Write your own test file too\nAcceptance: passed";
+  assert.match(nextFile(["tests/a.test.ts"], 0, passed), /do not change it any more.*tests\/a\.test\.ts/);
+  assert.equal(nextFile(["tests/a.test.ts"], 0, "Acceptance: FAILED"), "");
+  assert.match(nextFile(["tests/a.test.ts"], 2, ""), /The next thing to do: write tests\/a\.test\.ts/);
+  assert.equal(nextFile([], 5, passed), "");
+});
+
+test("a search shows the line that sets a value before prose that mentions the word", () => {
+  const set = lineWeight("  camera={{ position: [0, 0, 8], near: 0.1, far: 1400 }}", "far");
+  assert.ok(set > lineWeight('  blurb: "a near and a far layer."', "far"));
+  assert.ok(set > lineWeight(" * far: how deep the plane sits", "far"));
+  assert.ok(lineWeight("const far = 2;", "far") > lineWeight("this.unloadFar();", "far"));
+});
+
+test("two searches taken in turn count as repeating, a look after a change does not", () => {
+  const history = ["1. changed src/a.ts", '2. searched "far"', '3. searched "far plane"'];
+  assert.equal(lookedBefore(history, 'searched "far"', 2), true);
+  assert.equal(lookedBefore([...history, "4. changed src/a.ts"], 'searched "far"', 0), false);
+  assert.equal(lookedBefore(history, 'searched "camera"', 2), false);
+});
+
+test("a test that passes without her change does not finish the work", async () => {
+  const root = project();
+  const dir = path.join(root, "..", `${path.basename(root)}-g`);
+  made.push(dir);
+  const empty = '@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a + b;\n@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\ntest("placeholder", () => assert.equal(1, 1));\n@@DONE Done.';
+  const real = '@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds", () => assert.equal(add(2, 3), 5));\n@@DONE Done.';
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn === 0 ? empty : real) });
+  await port.open(SPEC, 1, "");
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 6 };
+  const signal = new AbortController().signal;
+  assert.equal((await port.turn(SPEC, 1, "build", ctx, signal)).finished, null);
+  const check = (await port.inspect(SPEC, 1, signal)).at(-1)!;
+  assert.equal(check.ok, false);
+  assert.match(check.detail, /it proves nothing/);
+  assert.ok((await port.turn(SPEC, 1, "build", ctx, signal)).finished, "a real test does");
+  assert.ok((await port.inspect(SPEC, 1, signal)).every((c) => c.ok));
+});
+
+test("green checks do not cut her off while she has more in mind", async () => {
+  assert.equal(hasMoreInMind("3. changed src/a.ts (9 lines); made a note", false, 0), true);
+  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", false, 0), false);
+  assert.equal(hasMoreInMind("changed src/a.ts (9 lines)", true, 0), true, "a reviewer's points are open");
+  assert.equal(hasMoreInMind("4. read src/a.ts", true, 1), true, "reading up for the next step is not the end");
+  assert.equal(hasMoreInMind("6. read src/a.ts", true, 3), false, "but it does not go on for ever");
+  const root = project();
+  const dir = path.join(root, "..", `${path.basename(root)}-g`);
+  made.push(dir);
+  const first = '@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a + b;\n@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds", () => assert.equal(add(2, 3), 5));\n@@NOTE Next: test negatives too.';
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => (turn === 0 ? first : "@@DONE Negatives are covered.") });
+  await port.open(SPEC, 1, "");
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 6 };
+  const signal = new AbortController().signal;
+  assert.equal((await port.turn(SPEC, 1, "build", ctx, signal)).finished, null);
+  assert.match((await port.turn(SPEC, 1, "build", ctx, signal)).finished ?? "", /Negatives/);  // Returned with notes: the same files, all green, are not handed in again without a turn of hers.
+  await port.open(SPEC, 2, "Also test zero.");
+  assert.equal((await port.turn(SPEC, 2, "build", ctx, signal)).did.join().includes("finished; every check passed"), false);
+});
+
+test("she can see what a file looked like before her change", async () => {
+  const diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -2 +2 @@ class A\n-const MAX = 600;\n+const MAX = 60;\n@@ -9,0 +10,2 @@\n+new one\n+new two\n";
+  assert.equal(originalLines(diff), "line 2:\n-const MAX = 600;\n+const MAX = 60;");
+  assert.deepEqual(actionFromCall("compare", '{"path":"src/a.ts"}'), { kind: "compare", path: "src/a.ts" });
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const call = (name: string, args: object) => [{ name, arguments: JSON.stringify(args) }];
+  const steps = [call("read", { path: "src/old.ts" }), call("compare", { path: "src/add.ts" }), call("compare", { path: "src/old.ts" })];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => steps[turn] });
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  assert.match((await turn()).did.join(" "), /compared src\/add.ts with the original/);
+  assert.match((await turn()).did.join(" "), /COMPARE src\/old.ts: refused/, "only the files of the challenge");
+});
+
+test("the very files a reviewer sent back are not handed in a second time", async () => {
+  const root = project();
+  const dir = path.join(root, "..", `${path.basename(root)}-g`);
+  made.push(dir);
+  const files = (zero: string) => `@@WRITE src/add.ts\nexport const add = (a: number, b: number): number => a + b;\n@@WRITE tests/add.test.ts\nimport assert from "node:assert/strict";\nimport { test } from "node:test";\nimport { add } from "../src/add.ts";\ntest("adds", () => assert.equal(add(2, 3), 5));\n${zero}`;
+  const done = "@@DONE Everything the reviewer asked for is in the files now.";
+  let answers = [files(""), done];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => answers.shift() ?? "@@READ src/add.ts" });
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 6 };
+  const signal = new AbortController().signal;
+  const turn = (attempt: number) => port.turn(SPEC, attempt, "build", ctx, signal);
+  await port.open(SPEC, 1, "");
+  while (answers.length && !(await turn(1)).finished);
+  await port.open(SPEC, 2, "Also test zero.");
+  answers = [done, "@@READ src/add.ts", "@@READ src/add.ts", "@@READ src/add.ts", "@@READ src/add.ts"];
+  const first = await turn(2);
+  assert.equal(first.finished, null);
+  assert.match(first.did.join(), /sent back/);
+  for (let i = 0; i < 4; i++) assert.equal((await turn(2)).finished, null, "looking alone does not end it either");
+  answers = [files('test("zero", () => assert.equal(add(0, 0), 0));\n'), done];
+  let end: string | null = null;
+  assert.equal((await turn(2)).finished, null, "the first change is not the last after much reading");
+  end = (await turn(2)).finished;
+  assert.match(end ?? "", /asked for/, "with a change it ends as always");
 });

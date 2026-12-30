@@ -41,3 +41,9 @@ test("they are in the full scene once, beside the first", () => {
   const src = readFileSync("src/app/scene/genesis/cosmos/CosmosLayer.tsx", "utf8").replace(/\s+/g, " "); assert.equal([...src.matchAll(/<NeighbourSystems\b/g)].length, 1); assert.match(src, /<SolarSystem ?\/> ?<\/MotionBody> ?<NeighbourSystems ?\/>/);
   assert.match(readFileSync("src/app/scene/genesis/cosmos/NeighbourSystems.tsx", "utf8"), /import MotionBody/);
 });
+test("the Moon is as it was, and follows the clock like the planets", async () => {
+  let now = T; const stage = await mount(<SolarSystem clock={() => now} />); await stage.frames(2, 0.001); const earth = stage.scene.getObjectByName("planet:Earth")!;
+  const moon = (() => { let far: { mesh: import("three").Mesh; d: number } | null = null; const c = earth.matrixWorld.elements; earth.traverse((o) => { const m = o as import("three").Mesh; if (!m.geometry) return; const e = m.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[14] - c[14]); if (!far || d > far.d) far = { mesh: m, d }; }); return far!.mesh; })();
+  moon.geometry.computeBoundingSphere(); near(moon.geometry.boundingSphere!.radius, 0.1, 0.002, "the Moon's size"); assert.equal((moon.material as unknown as { emissiveIntensity: number }).emissiveIntensity, 0.1);
+  const angle = () => { const c = earth.matrixWorld.elements, e = moon.matrixWorld.elements; return Math.atan2(e[14] - c[14], e[12] - c[12]); }; const a = angle(); now += 200; await stage.frames(2, 0.001); const turned = Math.abs(Math.atan2(Math.sin(angle() - a), Math.cos(angle() - a))); near(turned, 0.2 * 3.9, 0.03, "the Moon's way in 0.2 s of the clock"); await stage.unmount();
+});

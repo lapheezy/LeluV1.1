@@ -17,5 +17,5 @@ test("also below groups that are moved, turned and scaled, from the first frame 
 test("the sky and the dark shell are in it", () => {
   const inside = (file: string) => [...readFileSync(file, "utf8").matchAll(/<AroundCamera>([\s\S]*?)<\/AroundCamera>/g)].map((m) => m[1]);
   const cosmos = inside("src/app/scene/genesis/environment/Cosmos.tsx"); assert.equal(cosmos.length, 1); assert.match(cosmos[0], /<CosmicBackdrop ?\/>/); assert.doesNotMatch(cosmos[0], /AuroraCosmos/);
-  const layer = inside("src/app/scene/genesis/cosmos/CosmosLayer.tsx"); assert.equal(layer.length, 1); assert.match(layer[0], /scale=\{\[80, 80, 80\]\}[\s\S]*BackSide/); assert.doesNotMatch(layer[0], /MotionBody/);
+  const layer = inside("src/app/scene/genesis/cosmos/CosmosLayer.tsx"); assert.equal(layer.length, 1); assert.match(layer[0], /scale=\{\[(?:80|1399), (?:80|1399), (?:80|1399)\]\}[\s\S]*BackSide/); assert.doesNotMatch(layer[0], /MotionBody/);
 });

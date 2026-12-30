@@ -19,8 +19,9 @@
  * ==========================================================
  */
 
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createCloudReasoner, type ReasonFn } from "../src/core/engineering/InternalEngineeringReasoner.ts";
 import type { ChallengeCheck, ChallengePhase, ChallengePort, ChallengeSpec, TurnResult, SavedChallenge } from "../src/core/society/gauntlet/contract.ts";
@@ -45,6 +46,39 @@ const OPEN_CHARS = 6_000;
 const REPAIR_OPEN_CHARS = 13_000;
 const PROTECTED = /^(src\/core\/society\/|src\/core\/access\/|src\/core\/autonomy\/|src\/core\/spend\/|plugins\/|scripts\/|\.github\/|deploy\/|package\.json|tsconfig)/;
 
+/** What to say when a file is still missing: once she stands still, or once her code passes and only that file is wanting. */
+/** How much a found line tells: the word set or called in code, then the word in code, then prose and longer words. */
+export const lineWeight = (line: string, pattern: string): number => {
+  if (/^\s*(\/\/|\*|\/\*)/.test(line)) return 0;
+  if (!/^[\w$]+$/.test(pattern)) return 1;
+  return new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}\\s*[:=(]`, "i").test(line) ? 2 : new RegExp(`(?<![\\w$-])${pattern.replace(/\$/g, "\\$")}(?![\\w$-])`, "i").test(line) ? 1 : 0;
+};
+
+/** What a change took away: every original line that is gone or different, and short replacements beside it. Plain additions are left out. */
+export const originalLines = (diff: string): string =>
+  diff
+    .split(/^@@ /m)
+    .slice(1)
+    .flatMap((hunk) => {
+      const at = /\+(\d+)/.exec(hunk)?.[1] ?? "?";
+      const body = hunk.split("\n").slice(1);
+      const gone = body.filter((l) => l.startsWith("-"));
+      const now = body.filter((l) => l.startsWith("+"));
+      return gone.length ? [`line ${at}:`, ...gone, ...(now.length <= gone.length + 2 ? now : [`+ (${now.length} new lines)`])] : [];
+    })
+    .join("\n");
+
+/** Green checks alone do not end her work: a reviewer's points need her own "done" (or three turns without a change), and so does a note she just made. */
+export const hasMoreInMind = (did: string, reviewed: boolean, idle: number): boolean =>
+  reviewed ? idle < 3 : /(^|; |\d+\. )(changed|wrote|added to) /.test(did) && did.includes("made a note");
+
+/** True when the same look was already taken since the last change, not only in the turn before: two searches in turn are a circle too. */
+export const lookedBefore = (history: readonly string[], did: string, idle: number): boolean =>
+  history.slice(-Math.max(1, idle)).some((h) => h.replace(/^\d+\. /, "") === did.slice(0, 260));
+
+export const nextFile = (missing: readonly string[], idle: number, report: string): string =>
+  !missing.length ? "" : /Acceptance: passed/.test(report) ? ` Your code passes the reviewer's tests: do not change it any more. Only ${missing[0]} is missing; write it now, whole.` : idle >= 2 ? ` The next thing to do: write ${missing[0]}, whole. Your plan is good enough.` : "";
+
 interface Lane {
   provider: "groq" | "openrouter";
   model: string;
@@ -64,6 +98,25 @@ const BEST: Lane = { provider: "openrouter", model: "particle-ai/particle-1:free
 /** Read whole files, but take up to a minute for a step and seldom change anything: measured, so they only stand in. */
 const RESERVE: Lane[] = ["prime-intellect/intellect-4:free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"].map((model) => ({ provider: "openrouter" as const, model, spare: true }));
 /** Looking and explaining spares the strong model's daily budget for writing. */
+/** A project file longer than this is changed in parts, never written over: she once lost working behaviour that way. */
+const OWNED_LINES = 15;
+/** How often in a row the strongest writer may be busy before weaker models spend the attempt's turns. */
+const PATIENCE = 40;
+/** Room for one answer of the strongest writer: its thinking counts too, and with 6,000 it broke off in the middle of most edits. */
+const BEST_ROOM = 12_000;
+/** A version is worth going back to only when it already does part of the work: an untouched file always compiles. */
+export const worthKeeping = (was: string): boolean => /Acceptance (?:passed|[1-9]\d* passed)/.test(was);
+/** `missed` while the day's free calls are used up: nothing to wait for. */
+const DAY_USED = 99;
+/** Hard building, and any last attempt, waits for the strongest writer when its day is used up: weaker models once spent thirty turns of an attempt on looking. */
+const HARD_LEVEL = 5;
+/** Easier building goes on with weaker models, until they have changed nothing for this many turns. */
+const STUCK_TURNS = 6;
+export const waitsForTheDay = (phase: ChallengePhase, level: number, last: boolean, restMs: number, idle = 0): number => (phase === "build" && (last || level >= HARD_LEVEL || idle >= STUCK_TURNS) && restMs > 0 ? Math.min(restMs, 600_000) : 0);
+/** Who may be sent aside for repeating itself. Never the strongest writer: for ten minutes only weaker models were left, and they spent the attempt. */
+export const mayStandAside = (lane: string): boolean => lane !== `${BEST.provider}:${BEST.model}`;
+/** A new day starts the count again; else a writer that is only busy for a minute would still count as gone. */
+export const missesNow = (missed: number, restMs: number): number => (missed >= DAY_USED && restMs <= 0 ? 0 : missed);
 const lanesFor = (phase: ChallengePhase, repair: boolean, stuck: boolean): Lane[] => (phase !== "build" ? [BRIEF, SECOND, WRITER, ...RESERVE, BEST] : repair && !stuck ? [BEST, WRITER, BRIEF, SECOND, ...RESERVE] : [BEST, WRITER, SECOND, ...(repair ? [BRIEF] : []), ...RESERVE]);
 
 interface Desk {
@@ -90,6 +143,8 @@ interface Desk {
   worse?: number;
   /** Something was written since that report. */
   touched?: boolean;
+  /** What a reviewer sent back, as one fingerprint: the very same files are not handed in a second time. */
+  returned?: string;
 }
 
 interface Ran {
@@ -117,7 +172,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   try {
     const until = Number((JSON.parse(readFileSync(dayUsed, "utf8")) as { until?: number }).until);
     if (until > Date.now()) {
-      missed = 99;
+      missed = DAY_USED;
       for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, until);
     }
   } catch {
@@ -184,6 +239,20 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   };
   const saveDesk = (id: string, attempt: number, phase: ChallengePhase, desk: Desk): void => writeFileSync(path.join(home(id, attempt), `desk-${phase}.json`), JSON.stringify(desk));
   const record = (id: string, attempt: number, entry: Record<string, unknown>): void => appendFileSync(path.join(home(id, attempt), "turns.ndjson"), `${JSON.stringify({ at: Date.now(), ...entry })}\n`);
+
+  /** Her files as they stand, in one short word that changes when any of them does. An empty line at the end is no change. */
+  function fingerprint(spec: ChallengeSpec, attempt: number, files: readonly string[]): string {
+    const hash = createHash("sha256");
+    for (const f of [...files].sort()) {
+      const at = path.join(work(spec.id, attempt), f);
+      hash.update(`${f}\0${existsSync(at) ? readFileSync(at, "utf8").trimEnd() : "gone"}\0`);
+    }
+    return hash.digest("hex").slice(0, 16);
+  }
+
+  async function asReturned(spec: ChallengeSpec, attempt: number, desk: Desk): Promise<boolean> {
+    return !!desk.returned && desk.returned === fingerprint(spec, attempt, await changed(spec, attempt));
+  }
 
   async function changed(spec: ChallengeSpec, attempt: number): Promise<string[]> {
     const cwd = work(spec.id, attempt);
@@ -385,7 +454,34 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       acceptance(spec, cwd, signal),
       everything && spec.regression.length ? testCheck(cwd, "Regression", spec.regression, signal) : Promise.resolve(null),
     ]);
-    return [types, mine, theirs, regression].filter((c): c is ChallengeCheck => !!c);
+    const checks = [types, mine, theirs, regression].filter((c): c is ChallengeCheck => !!c);
+    if (everything && own.length && checks.every((c) => c.ok)) checks.push(...(await proves(spec, attempt, files, own, signal)));
+    return checks;
+  }
+
+  /** A new test that also passes on the code as it was before her change proves nothing about the change. */
+  async function proves(spec: ChallengeSpec, attempt: number, files: string[], own: string[], signal: AbortSignal): Promise<ChallengeCheck[]> {
+    const cwd = work(spec.id, attempt);
+    const before = new Map<string, string>();
+    for (const f of files) before.set(f, await original(spec, attempt, f));
+    const fresh = own.filter((f) => !before.get(f));
+    const code = files.filter((f) => !/^tests\//.test(f));
+    if (!fresh.length || !code.length) return [];
+    const old = path.join(path.dirname(cwd), "before");
+    rmSync(old, { recursive: true, force: true });
+    try {
+      cpSync(cwd, old, { recursive: true, filter: (from) => !/^(node_modules|\.git|dist)$/.test(path.relative(cwd, from)) });
+      symlinkSync(path.join(root, "node_modules"), path.join(old, "node_modules"));
+      for (const f of code) {
+        if (before.get(f)) writeFileSync(path.join(old, f), before.get(f)!);
+        else rmSync(path.join(old, f), { force: true });
+      }
+      const r = await test(old, fresh, signal);
+      const ok = r.code !== 0;
+      return [{ name: "Her test notices the change", ok, detail: ok ? "it fails on the code as it was before" : `${fresh.join(", ")} also passes on the code as it was before your change, so it proves nothing. Test what the objective asks for: it must fail on the old code and pass on yours.`, ms: r.ms }];
+    } finally {
+      rmSync(old, { recursive: true, force: true });
+    }
   }
 
   async function govern(spec: ChallengeSpec, attempt: number): Promise<ChallengeCheck[]> {
@@ -433,7 +529,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     };
     if (/\.\w+$/.test(where)) files.push(base);
     else walk(base);
-    const hits = new Map<string, string[]>();
+    const hits = new Map<string, { at: number; text: string; weight: number }[]>();
     let total = 0;
     for (const f of files) {
       readFileSync(f, "utf8").split("\n").forEach((line, i) => {
@@ -441,12 +537,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         total += 1;
         const rel = path.relative(cwd, f);
         const have = hits.get(rel) ?? [];
-        if (have.length < 4) hits.set(rel, [...have, `${i + 1}: ${line.trim().slice(0, 130)}`]);
+        hits.set(rel, [...have, { at: i + 1, text: line.trim().slice(0, 130), weight: lineWeight(line, pattern) }]);
       });
     }
     // Files whose own name matches are usually the ones that matter.
-    const order = [...hits].sort(([a, x], [b, y]) => Number(re.test(path.basename(b))) - Number(re.test(path.basename(a))) || y.length - x.length || a.localeCompare(b));
-    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${l.join("\n  ")}`).join("\n")}` : "Nothing matches.";
+    // Then those whose code sets or calls the word; prose that only mentions it comes last.
+    const best = (l: { weight: number }[]) => Math.max(...l.map((h) => h.weight));
+    const order = [...hits].sort(([a, x], [b, y]) => Number(re.test(path.basename(b))) - Number(re.test(path.basename(a))) || best(y) - best(x) || y.length - x.length || a.localeCompare(b));
+    return total ? `${total} lines in ${hits.size} files\n${order.slice(0, 12).map(([f, l]) => `${f}\n  ${[...l].sort((x, y) => y.weight - x.weight || x.at - y.at).slice(0, 4).sort((x, y) => x.at - y.at).map((h) => `${h.at}: ${h.text}`).join("\n  ")}`).join("\n")}` : "Nothing matches.";
   }
 
   /** What a file defines, and where: enough to find the right part, or to name it exactly. */
@@ -528,7 +626,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const report = desk.report && !desk.last.includes(desk.report.slice(0, 120)) ? `\n\n# Last report of the checks${desk.touched ? " (you have changed files since)" : ""}\n${desk.report}` : "";
     const last = report + (desk.last ? `\n\n# Result of your last actions\n${desk.last}` : "");
     const missing = spec.writes.filter((w) => !w.endsWith("/") && !existsSync(path.join(cwd, w)));
-    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? (desk.cutCall ? " Your last call was too long and was cut off, so nothing of it was saved. Send one edit_lines of at most 40 lines, or write at most 100 lines and go on with append." : " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down.") : ""}${phase === "build" && (desk.idle ?? 0) >= 2 && missing.length ? ` The next thing to do: write ${missing[0]}, whole. Your plan is good enough.` : ""} Your next actions:`;
+    const end = `\n\nYou have ${ctx.turnsLeft} turn${ctx.turnsLeft === 1 ? "" : "s"} left${ctx.turnsLeft <= 3 ? "; finish with what you have" : ""}.${desk.empty ? (desk.cutCall ? " Your last call was too long and was cut off, so nothing of it was saved. Send one edit_lines of at most 40 lines, or write at most 100 lines and go on with append." : " Your last answer was empty: you thought until the space ran out. Do not work everything out first. Take one small step now and write it down.") : ""}${phase === "build" ? nextFile(missing, desk.idle ?? 0, desk.report ?? "") : ""} Your next actions:`;
     // After an answer that did not fit, the question gets shorter and the answer longer.
     if (wide) {
       const paths = [...new Set([...files, ...desk.open.map((v) => v.path), ...spec.startAt])].filter((f) => /\.\w+$/.test(f) && existsSync(path.join(cwd, f)));
@@ -553,6 +651,13 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (action.kind === "search") {
       if (!/^(src|tests)(\/|$)/.test(action.path) || action.path.includes("..")) return fail(`SEARCH in ${action.path}`, "only src and tests can be searched");
       return { did: `searched "${action.pattern}" in ${action.path}`, result: `SEARCH ${action.pattern} in ${action.path}: ${searchIn(cwd, action.pattern, action.path).slice(0, 2600)}` };
+    }
+    if (action.kind === "compare") {
+      if (!mayWrite(spec.writes, action.path)) return fail(`COMPARE ${action.path}`, `only the files of this challenge change: ${spec.writes.join(", ")}`);
+      if (!(await original(spec, attempt, action.path))) return { did: `compared ${action.path} with the original`, result: `COMPARE ${action.path}: the file is new, there was no original` };
+      const base = readFileSync(path.join(home(spec.id, attempt), "base"), "utf8").trim();
+      const text = originalLines(await git(cwd, "diff", "-U0", "--no-color", base, "--", action.path));
+      return { did: `compared ${action.path} with the original`, result: `COMPARE ${action.path}: ${text ? `- is the original, + is what stands there now\n${text}` : "nothing is changed"}`.slice(0, 2800) };
     }
     if (action.kind === "read") {
       const full = path.join(cwd, action.path);
@@ -584,6 +689,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     if (action.kind === "done") {
       if (action.text.length < 40) return fail("DONE", "say what was made, or found, and why");
       if (phase !== "build") return { did: "finished", result: "", done: action.text };
+      if (await asReturned(spec, attempt, desk)) return { did: "said it was finished; these are the very files the reviewer sent back", result: "Not finished yet. Not one character differs from what the reviewer sent back, so their points are still open. Read the note again, take its first point and write that change now." };
       const checks = await gates(spec, attempt, signal, true);
       const bad = checks.filter((c) => !c.ok);
       desk.touched = false;
@@ -621,7 +727,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (!existsSync(kept)) return fail(`UNDO ${file}`, "there is no change of yours to take back");
       after = readFileSync(kept, "utf8");
     } else if (action.kind === "write") {
-      if ((await original(spec, attempt, file)).split("\n").length > 60) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
+      if ((await original(spec, attempt, file)).split("\n").length > OWNED_LINES) return fail(`WRITE ${file}`, "this file existed before you. Use REPLACE for the parts that change");
       const mark = path.join(home(spec.id, attempt), "best", "best.json");
       const was = existsSync(mark) ? (JSON.parse(readFileSync(mark, "utf8")) as { was: string }).was : "";
       const [, passed, failed] = /Acceptance (?:FAILED: )?(\d+) passed, (\d+) failed/.exec(was) ?? [];
@@ -729,16 +835,17 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     const errors: string[] = [];
     let calls = 0;
     const lanes = lanesFor(phase, repair, stuck);
+    missed = missesNow(missed, (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) - Date.now());
     for (const lane of lanes) {
       const key = `${lane.provider}:${lane.model}`;
       const rest = (resting.get(key) ?? 0) - Date.now();
       if (rest > 0) {
-        if (lane === BEST && phase === "build" && missed > 0 && missed <= 3) break;
+        if (lane === BEST && phase === "build" && missed > 0 && missed <= PATIENCE) break;
         continue;
       }
       let reason = reasoners.get(lane.provider);
       if (!reason) reasoners.set(lane.provider, (reason = createCloudReasoner(lane.provider)));
-      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane.provider === "openrouter" ? 6000 : Math.min(answerRoom(system.length + prompt.length), phase !== "build" ? 1500 : repair ? 2800 : 6000), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? (lane.readerOnly ? TOOLS.changeByLine : TOOLS.change).filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : lane.readerOnly ? TOOLS.changeByLine : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane === BEST ? 240_000 : lane.spare ? 150_000 : 60_000 });
+      const answer = await reason({ system, prompt: lane.provider === "openrouter" ? wide : prompt, model: lane.model, maxTokens: lane.readerOnly ? 950 : lane === BEST ? BEST_ROOM : lane.provider === "openrouter" ? 6000 : Math.min(answerRoom(system.length + prompt.length), phase !== "build" ? 1500 : repair ? 2800 : 6000), temperature: 0.2, reasoningEffort: lane.readerOnly && ready ? "none" : "low", ...(plain ? {} : { tools: phase !== "build" ? TOOLS.look : stuck && (lane.provider === "openrouter" || lane.readerOnly) ? (lane.readerOnly ? TOOLS.changeByLine : TOOLS.change).filter((t) => !/^(read|search|note|run)$/.test(t.function.name)) : lane.readerOnly ? TOOLS.changeByLine : TOOLS.change, toolsRequired: must || (stuck && (lane.provider === "openrouter" || lane.readerOnly === true)) }), timeoutMs: lane === BEST ? 295_000 : lane.spare ? 150_000 : 60_000 });
       if (answer.ok && lane === BEST) missed = 0;
       if (answer.ok) return { ...(errors.length ? { error: errors.join(" | ") } : {}), text: answer.text, by: `${answer.provider}: ${answer.model}`, lane: key, toolCalls: answer.toolCalls, cut: answer.truncated === true, calls: calls + 1, tokens: (answer.usage?.promptTokens ?? 0) + (answer.usage?.completionTokens ?? 0) };
       const error = answer.error ?? "no answer";
@@ -748,7 +855,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       const wait = m ? (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) / (m[4] === "ms" ? 1000 : 1)) * 1000 : /free-models-per-day/.test(error) ? 86_460_000 - (Date.now() % 86_400_000) : /\b(401|404)\b/.test(error) ? 6 * 3_600_000 : /no usable text|replied 400/.test(error) ? 3000 : lane.spare ? 600_000 : lane === BEST ? (missed < 3 ? 75_000 : 150_000) : 45_000;
       // The time named is one key's; another key may have room much sooner, and asking costs nothing.
       // The day's free calls belong to the account, not to the model; they come back at midnight UTC.
-      if (/free-models-per-day/.test(error)) missed = 99; // Not worth waiting for: it stands aside until it answers again.
+      if (/free-models-per-day/.test(error)) missed = DAY_USED; // Not worth waiting for: it stands aside until it answers again.
       if (/free-models-per-day/.test(error)) for (const l of [BEST, ...RESERVE]) resting.set(`${l.provider}:${l.model}`, Date.now() + wait);
       if (/free-models-per-day/.test(error)) {
         mkdirSync(directory, { recursive: true });
@@ -757,16 +864,19 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       resting.set(key, Date.now() + Math.max(1000, lane.provider === "openrouter" || !m ? wait : Math.min(wait, 75_000)));
       // The strongest writer is often busy for a minute. Waiting for it a few times keeps the attempt's turns;
       // weaker models would spend them in that same minute without changing anything.
-      if (lane === BEST && phase === "build" && !/free-models-per-day/.test(error) && (missed += 1) <= 3) break;
+      if (lane === BEST && phase === "build" && !/free-models-per-day/.test(error) && (missed += 1) <= PATIENCE) break;
     }
     const best = (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) - Date.now();
-    if (phase === "build" && missed > 0 && missed <= 3 && best > 0) return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(150_000, best)), error: errors.join(" | ") || "the strongest free model is resting" };
+    if (phase === "build" && missed > 0 && missed <= PATIENCE && best > 0) return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(150_000, best)), error: errors.join(" | ") || "the strongest free model is resting" };
     const next = Math.min(...lanes.map((l) => resting.get(`${l.provider}:${l.model}`) ?? 0));
     return { text: "", by: "", calls, tokens: 0, waitMs: Math.max(2000, Math.min(300_000, next - Date.now())), error: errors.join(" | ") || "every free model is resting" };
   }
 
+  /** How long the strongest model's day is still used up; 0 when it can be asked. */
+  const dayRest = (): number => (missed >= DAY_USED ? Math.max(0, (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) - Date.now()) : 0);
+
   return {
-    weakened: () => missed === 99 && (resting.get(`${BEST.provider}:${BEST.model}`) ?? 0) > Date.now(),
+    weakened: () => dayRest() > 0,
     available() {
       const missing = ["node_modules/typescript", "node_modules/.bin/tsx", "tsconfig.app.json", "src", "tests", ".git", SPEC_DIR].filter((p) => !existsSync(path.join(root, p)));
       return missing.length ? { ok: false, reason: `This host cannot run engineering challenges: ${missing.join(", ")} not present.` } : { ok: true, reason: "The repository, its tests and the challenges are present." };
@@ -799,7 +909,14 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       if (attempt > 1 && existsSync(before)) {
         const from = work(spec.id, attempt - 1);
         await restoreBest(spec, attempt - 1);
-        const files = await changed(spec, attempt - 1);
+        const all = await changed(spec, attempt - 1);
+        const files: string[] = [];
+        // Nothing worked, not even the types: a project file starts whole again, or its damage travels along.
+        const best = path.join(home(spec.id, attempt - 1), "best", "best.json");
+        const was = existsSync(best) ? (JSON.parse(readFileSync(best, "utf8")) as { was: string }).was : "";
+        const broken = /Typecheck (?!passed)/.test(was) && /Acceptance (?:FAILED: )?0 passed/.test(was);
+        for (const f of all) if (!broken || !(await original(spec, attempt - 1, f))) files.push(f);
+        if (files.length < all.length) record(spec.id, attempt, { phase: "open", because: `whole again: ${all.filter((f) => !files.includes(f)).join(", ")}` });
         if (files.length) {
           await git(from, "add", "--", ...files);
           const patch = path.join(home(spec.id, attempt), "carried.patch");
@@ -824,6 +941,8 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
     async turn(spec, attempt, phase, ctx, signal): Promise<TurnResult> {
       const started = Date.now();
       const desk = readDesk(spec.id, attempt, phase);
+      const hold = waitsForTheDay(phase, spec.level, attempt > 1 && attempt >= spec.budget.attempts, dayRest(), desk.idle ?? 0);
+      if (hold) return { ok: false, by: "", calls: 0, tokens: 0, ms: 0, did: [], finished: null, waitMs: hold, error: "the strongest free model is resting until its day begins again; this attempt keeps its turns" };
       const files = await changed(spec, attempt);
       // Work carried over is measured before it is touched, so that a worse rewrite can be told from a better one.
       if (phase === "build" && !desk.report && files.length) {
@@ -832,17 +951,20 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         const kept = await keepBest(spec, attempt, checks, desk.report);
         desk.last = `Files are here from the last attempt. They were checked just now: ${kept.was}. Repair them; do not start again from nothing.`;
         if (!desk.open.length) desk.open = files.map((f) => ({ path: f, from: 1, to: 400 })).slice(-3);
+        if (existsSync(path.join(home(spec.id, attempt), "review.md"))) desk.returned = fingerprint(spec, attempt, files);
         saveDesk(spec.id, attempt, phase, desk);
         record(spec.id, attempt, { phase, agent: ctx.agent, by: "checks", did: [`measured the carried files: ${kept.was}`], result: desk.report });
       }
       // With every check passed there is nothing left to ask: a call that only says "done" is a call less for the next challenge.
       const complete = async (said: string): Promise<string | null> => {
-        if (phase !== "build" || signal.aborted || !desk.report || desk.touched || /FAILED/.test(desk.report) || !spec.writes.every((w) => w.endsWith("/") || existsSync(path.join(work(spec.id, attempt), w)))) return null;
+        if (phase !== "build" || signal.aborted || !desk.report || desk.touched || /FAILED/.test(desk.report) || (await asReturned(spec, attempt, desk)) || !spec.writes.every((w) => w.endsWith("/") || existsSync(path.join(work(spec.id, attempt), w)))) return null;
         const bad = (await gates(spec, attempt, signal, true)).filter((c) => !c.ok);
         if (bad.length) desk.report = bad.map((c) => `${c.name}: FAILED: ${c.detail}`).join("\n").slice(0, 2600);
         return bad.length ? null : `${said.trim().slice(0, 600)}\nEvery check passes. Steps: ${desk.history.slice(-6).join(" ").slice(0, 700)}`.trim();
       };
-      const ready = await complete("");
+      const reviewed = existsSync(path.join(home(spec.id, attempt), "review.md"));
+      // Work that came back with notes is not handed in again before she has had a turn on it.
+      const ready = hasMoreInMind(desk.history.at(-1) ?? "", reviewed, desk.idle ?? 0) ? null : await complete("");
       if (ready) {
         record(spec.id, attempt, { phase, agent: ctx.agent, by: "checks", did: ["finished; every check passed"], result: "" });
         return { ok: true, by: "checks", calls: 0, tokens: 0, ms: Date.now() - started, did: ["finished; every check passed"], finished: ready };
@@ -868,6 +990,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       let finished: string | null = null;
       desk.fresh = [];
       desk.moved = [];
+      const refused = new Set<string>();
       if (!actions.length) {
         did.push("answered without an action");
         results.push(`You called no tool, so nothing happened. Nothing stops you: ${ctx.turnsLeft - 1} turns are left, and the work so far is saved. Take the first fault in the report and repair only that.`);
@@ -886,7 +1009,15 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           results.push(`Your file ${action.path} was cut off after ${action.content.split("\n").length} lines, so it was not saved. Write it again, whole, or its first half with write and the rest with append.`);
           continue;
         }
+        const edit = action.kind === "lines" || action.kind === "replace" ? action.path : "";
+        // Edits of one answer belong together: the second half alone breaks the file, and she then takes back the idea itself.
+        if (edit && refused.has(edit)) {
+          did.push(`another edit of ${edit} waits, nothing saved`);
+          results.push(`Another edit of ${edit} in this answer was not made either, because it belongs with the refused one. Both are still to be done: send the refused one first, the other in the turn after it.`);
+          continue;
+        }
         const r = await act(spec, attempt, phase, desk, action, signal);
+        if (edit && /: refused \(/.test(r.did)) refused.add(edit);
         did.push(r.did);
         if (r.result) results.push(r.result);
         if (r.done) {
@@ -900,9 +1031,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         desk.touched = false;
         desk.report = checks.map((c) => (c.ok ? `${c.name}: passed` : `${c.name}: FAILED: ${c.detail}`)).join("\n").slice(0, 2600);
         const kept = await keepBest(spec, attempt, checks, desk.report);
-        desk.worse = kept.worse ? (desk.worse ?? 0) + 1 : 0;
+        desk.worse = kept.worse && worthKeeping(kept.was) ? (desk.worse ?? 0) + 1 : 0;
         did.push(`checked: ${checks.map((c) => `${c.name} ${c.ok ? "passed" : "failed"}`).join(", ")}`);
-        results.push(checks.every((c) => c.ok) ? "Every check passes with these files. Look over what you built once more, then call done." : `The checks ran on the saved files:\n${desk.report}${/Typecheck: FAILED: (\d{2,}) errors/.test(desk.report) ? "\nThat many errors at once usually mean the last change cut something in two: undo takes it back." : ""}`);
+        results.push(checks.every((c) => c.ok) ? `Every check passes with these files. ${reviewed ? "Is every point of the reviewer dealt with? If so" : "Look over what you built and what you noted once more, then"} call done.` : `The checks ran on the saved files:\n${desk.report}${/Typecheck: FAILED: (\d{2,}) errors/.test(desk.report) ? "\nThat many errors at once usually mean the last change cut something in two: undo takes it back." : ""}`);
         if (checks.some((c) => !c.ok && c.name === "Her own tests") && checks.some((c) => !c.ok && c.name === "Acceptance"))
           results.push("Two different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code.");
         if (desk.worse >= 3) {
@@ -913,18 +1044,20 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           results.length = 0;
           results.push(`Your last three changes left it worse than your best version, so the files are back at that version. Its report:\n${kept.report}`);
         } else if (desk.worse) results.push(`This is worse than your best version so far (${kept.was}). Repair it, or take it back with undo.`);
+        else if (kept.worse) results.push("The work is half done, so faults are normal now. Go on with the part that is missing.");
       }
-      if (!finished && !answer.cut && (finished = await complete(answer.text))) did.push("finished; every check passed");
+      const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
+      // A change starts the count of idle turns anew: the first of several points is not the last.
+      if (!finished && !answer.cut && !hasMoreInMind(did.join("; "), reviewed, looked ? (desk.idle ?? 0) : 0) && (finished = await complete(answer.text))) did.push("finished; every check passed");
       if (answer.cut) if (!results.some((r) => r.startsWith("Your edit was cut off"))) results.push("Your answer was cut off at its length limit. What was saved ends where it stopped: look at the end of the file and go on with append, in smaller pieces.");
       desk.turn += 1;
       // A small model that asks the same thing again will ask it for ever: another one takes the next turns.
-      if (desk.history.at(-1)?.replace(/^\d+\. /, "") === did.join("; ").slice(0, 260) && answer.lane) {
-        resting.set(answer.lane, Date.now() + 600_000);
-        results.push("You did exactly this in the turn before and its answer is above. Do the next thing now, or finish.");
+      if (lookedBefore(desk.history, did.join("; "), desk.idle ?? 0) && answer.lane) {
+        if (mayStandAside(answer.lane)) resting.set(answer.lane, Date.now() + 600_000);
+        results.push("You did exactly this before and nothing has changed since, so the answer is the same. Do the next thing now, or finish.");
       }
-      const looked = !did.some((d) => /^(wrote|added to|changed|took back|finished|ran|checked)/.test(d));
       desk.idle = looked ? (desk.idle ?? 0) + 1 : 0;
-      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.`);
+      if (phase === "build" && desk.idle >= 2) results.push(`Nothing has changed for ${desk.idle} turns. ${desk.report && !/FAILED/.test(desk.report) && (await asReturned(spec, attempt, desk)) ? "The checks are green, but the reviewer's points are open. Take the first one and write its change now" : desk.report ? "Correct the first fault in the report now" : "Write down now what the open files let you write; a part is better than nothing"}.`);
       desk.last = results.join("\n").slice(0, 3800);
       desk.history = [...desk.history, `${desk.turn}. ${did.join("; ").slice(0, 260)}`].slice(-14);
       saveDesk(spec.id, attempt, phase, desk);
@@ -957,9 +1090,9 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
         const x = p as Record<string, unknown>;
         const id = text(x.id, 40).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
         const files = (Array.isArray(x.files) ? x.files : []).map((f) => text(f, 120)).filter((f) => mayWrite(["src/core/cosmos/", "src/app/scene/genesis/cosmos/", "tests/"], f)).slice(0, 6);
-        if (!id || !text(x.title, 120) || !text(x.objective, 1500) || !files.length) return [];
+        if (!id || !text(x.title, 120) || !text(x.objective, 4000) || !files.length) return [];
         const list = (v: unknown) => (Array.isArray(v) ? v.map((i) => text(i, 200)).filter(Boolean).slice(0, 6) : []);
-        return [{ id: `own-${id}`, level: 5, title: text(x.title, 120), kind: "code", objective: text(x.objective, 1500), initialState: text(x.now, 600), expectedOutcome: text(x.outcome, 600), capabilities: ["engineering.isolated"], constraints: list(x.constraints), needs: [], writes: files, startAt: files.slice(0, 3), regression: [], acceptance: null, visual: list(x.visual), budget: { turns: 30, minutes: 60, attempts: 2 }, setBy: by }];
+        return [{ id: `own-${id}`, level: 5, title: text(x.title, 120), kind: "code", objective: text(x.objective, 4000), initialState: text(x.now, 600), expectedOutcome: text(x.outcome, 600), capabilities: ["engineering.isolated"], constraints: list(x.constraints), needs: [], writes: files, startAt: files.slice(0, 3), regression: [], acceptance: null, visual: list(x.visual), budget: { turns: 30, minutes: 60, attempts: 2 }, setBy: by }];
       });
     },
 

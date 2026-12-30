@@ -29,3 +29,13 @@ test("visiting a sector asks the one camera to go there", () => {
 });
 test("mounted in both scenes, without a render per frame", () => { const src = readFileSync("src/app/scene/genesis/cosmos/CosmosLayer.tsx", "utf8"); const cut = src.indexOf("<CosmosCameraBlend />"); assert.match(src.slice(src.indexOf("if (lean)"), cut), /<Expanse reach=\{0\} ?\/>/); assert.match(src.slice(cut), /<Expanse ?\/>/); const e = readFileSync("src/app/scene/genesis/cosmos/Expanse.tsx", "utf8"); assert.doesNotMatch(e, /Math\.random|<Html/); });
 test("the camera sees further than a sector", () => assert.match(readFileSync("src/app/scene/genesis/GenesisV2Scene3D.tsx", "utf8"), /far: 1400/));
+test("an empty sector shows only its beacon, at its true place", async () => {
+  let s = sectorAt({ x: 5, y: 2, z: -4 }); for (let x = 5; s.kind !== "void"; x += 1) s = sectorAt({ x, y: 2, z: -4 });
+  const stage = await mount(<Expanse reach={0} />); stage.camera.position.set(s.center.x, s.center.y, s.center.z); await stage.frames(4); assert.deepEqual(shown(stage.scene), []);
+  const mark = stage.scene.getObjectByName(`landmark:${s.id}`); if (mark) { const m = mark.getWorldPosition(mark.position.clone()); assert.ok(Math.hypot(m.x - s.landmark.x, m.y - s.landmark.y, m.z - s.landmark.z) < 1, `the beacon of an empty sector stands at ${m.x}, ${m.y}, ${m.z} and not at its landmark ${s.landmark.x}, ${s.landmark.y}, ${s.landmark.z}`); } await stage.unmount();
+});
+test("a larger sector holds larger things", async () => {
+  const find = (kind: string, ok: (r: number) => boolean): Sector => { for (let x = 1; x < 2000; x += 1) { const s = sectorAt({ x, y: 3, z: -2 }); if (s.kind === kind && ok(s.radius)) return s; } throw new Error(kind); };
+  const size = async (s: Sector) => { const stage = await mount(<Expanse reach={0} />); stage.camera.position.set(s.center.x, s.center.y, s.center.z); await stage.frames(4); let most = 0; stage.scene.getObjectByName(s.id)!.traverse((o) => { const g = (o as Mesh).geometry; if (!g || /^landmark:/.test(o.name)) return; g.computeBoundingSphere(); most = Math.max(most, g.boundingSphere!.radius * o.scale.x); }); await stage.unmount(); return most; };
+  for (const kind of ["system", "gate"]) { const small = await size(find(kind, (r) => r < 50)), large = await size(find(kind, (r) => r > 130)); assert.ok(large > small * 1.5, `${kind}: its largest thing measures ${small.toFixed(1)} in a small sector and ${large.toFixed(1)} in a large one`); }
+});

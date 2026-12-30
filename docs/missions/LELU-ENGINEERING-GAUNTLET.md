@@ -1,5 +1,7 @@
 # LÉLU: the engineering gauntlet
 
+> This is the state of 2026-12-26. What came after is in [LELU-MOVING-COSMOS.md](LELU-MOVING-COSMOS.md).
+
 Branch `claude/modest-lovelace-l44v8b`, started from `46f5d19ddfcef5f198c2ecae1290aeedbf5f7e5b`. State of 2026-12-26.
 
 **The mission is not complete.** LÉLU's own agents engineered one accepted module, the mathematics of motion.
