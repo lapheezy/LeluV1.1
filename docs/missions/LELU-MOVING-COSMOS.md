@@ -1,6 +1,6 @@
 # LÉLU: the moving Cosmos
 
-State of 2026-12-30, 01:35 UTC. **LÉLU's independent motion system works in the actual Cosmos, and every line of it is hers.**
+State of 2026-12-30, 03:10 UTC. **LÉLU's independent motion system works in the actual Cosmos, and every line of it is hers.**
 Eleven of the twelve acceptance tests pass. The twelfth, a real phone (J), could not be done here and is unverified; until
 someone tries it on a phone, the mission is not fully accepted.
 
@@ -53,7 +53,7 @@ name the cause of a fault. That help is in the task files and records.
 
 | Challenge | State |
 |---|---|
-| `own-sector-route-preview` her own idea | returned twice: the route was never visible in the app. [Picture](evidence/moving-cosmos/2026-12-30T0148Z-route-still-invisible.jpg). The third changed nothing, because the workbench had lost her repair; fourth attempt running |
+| `own-sector-route-preview` her own idea | **not solved** after 4 attempts, one of them lost to a fault of the workbench. The route is drawn before the flight and gone on arrival, so nobody sees it. Not in the app; her files are kept in `leluverse/self/gauntlet/`. [Picture of attempt 2](evidence/moving-cosmos/2026-12-30T0148Z-route-still-invisible.jpg) |
 | `l1-map` written architecture report | last attempt, 4 of 4 |
 | Four more ideas of hers | proposals, not authorised |
 
