@@ -19,6 +19,7 @@
 
 import AgentEventBus from "../agent/AgentEvents";
 import MultiChatStore from "../multichat/MultiChatStore";
+import { whenStage } from "../perf/startupStages";
 import { ownerForTask } from "../multichat/TurnOwnership";
 import type { ProactiveQuestion } from "../proactive/ProactiveCore";
 import NotificationProvider, { type NotificationRecord } from "./NotificationProvider";
@@ -83,7 +84,7 @@ export function startNotificationRouting(): () => void {
   let disposed = false;
 
   // ProactiveCore lives in the AI brain. Subscribe to its questions when the
-  // browser is idle after first paint, not from the interface chunk's static
+  // brain's startup stage opens, not from the interface chunk's static
   // import graph (that is what pulled the brain onto the first screen).
   const wire = () => {
     void import("../proactive/ProactiveCore")
@@ -107,20 +108,7 @@ export function startNotificationRouting(): () => void {
       })
       .catch(() => {});
   };
-  let cancelIdle: () => void = () => {};
-  if (typeof window !== "undefined") {
-    const idle = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof idle.requestIdleCallback === "function") {
-      const id = idle.requestIdleCallback(wire, { timeout: 800 });
-      cancelIdle = () => idle.cancelIdleCallback?.(id);
-    } else {
-      const id = window.setTimeout(wire, 0);
-      cancelIdle = () => window.clearTimeout(id);
-    }
-  }
+  const cancelIdle = typeof window === "undefined" ? () => {} : whenStage("brain", wire);
 
   disposers.push(
     AgentEventBus.getInstance().subscribe((event) => {

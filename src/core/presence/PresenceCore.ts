@@ -318,6 +318,26 @@ export default class PresenceCore {
     this.schedule(0);
   }
 
+  /**
+   * Their answer to one subject, given somewhere other than under her words (the
+   * recovery sheet). Same record as "Not now" and "Pick it up": it is not raised again
+   * until something new happens to it.
+   */
+  settle(key: string, outcome: "taken" | "dismissed"): void {
+    this.remember(key, outcome);
+    if (this.holding?.subjects.includes(key)) this.holding = null;
+    this.schedule(0);
+  }
+
+  /** They want something they waved off to count as open again. */
+  bringBack(key: string): void {
+    if (!this.said[key]) return;
+    const { [key]: _gone, ...rest } = this.said;
+    this.said = rest;
+    this.kv.set(SAID_KEY, this.said);
+    this.schedule(0);
+  }
+
   private remember(key: string, outcome: SaidOutcome): void {
     const evidence = this.context.priorities.find((s) => s.key === key)?.evidence ?? this.said[key]?.evidence;
     if (!evidence) return;

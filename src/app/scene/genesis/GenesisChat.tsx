@@ -22,6 +22,8 @@
  */
 
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -62,7 +64,6 @@ import ScreenShare from "../../../core/perception/ScreenShare";
 import { explainScreenShareFailure, screenShareSupport } from "../../../core/perception/screenCapability";
 
 import AgentEventBus from "../../../core/agent/AgentEvents";
-import GenesisExecutionTimeline from "./GenesisExecutionTimeline";
 import { useVoice } from "../../../core/voice/useVoice";
 import VoiceMicButton from "../../../core/voice/VoiceMicButton";
 import {
@@ -91,12 +92,14 @@ import { interruptedTurnText, reusableRetryId } from "../../../core/multichat/in
 import { bindMessage, bindTask, claimTurn, ownerForTask, releaseTurn } from "../../../core/multichat/TurnOwnership";
 import { finishActivity, hasVisibleActivity, type ChatActivity } from "../../../core/multichat/TurnActivity";
 import { recordTurnActivity } from "./chat/activityRecorder";
-import ChatTranscript from "./chat/ChatTranscript";
-import { modelFormatOf, type ModelAttachment } from "./chat/Model3DView";
+import { modelFormatOf, type ModelAttachment } from "./chat/modelFormat";
 import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscriptModel";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { chatExpand, useChatExpanded } from "./chat/chatExpand";
 import "./chat/cloudChat.css";
+// Markdown, artifact cards and the timeline: only a chat that is drawn needs them.
+const GenesisExecutionTimeline = lazy(() => import("./GenesisExecutionTimeline"));
+const ChatTranscript = lazy(() => import("./chat/ChatTranscript"));
 
 const getAI = () => loadBrain().then(({ AIService }) => AIService.getInstance());
 const getProactive = () => loadBrain().then(({ ProactiveCore }) => ProactiveCore.getInstance());
@@ -357,13 +360,14 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   const hiddenRef = useRef(hidden);
   hiddenRef.current = hidden;
 
-  // Real measurement: the chat surface is shown and usable.
+  // Real measurement: the send engine is listening, so a composer can send. (It waited for `hidden` to be
+  // false, which has not happened since the Chat Universe became the chat: the mark was never recorded.)
   const readyMarkedRef = useRef(false);
   useEffect(() => {
-    if (hidden || readyMarkedRef.current) return;
+    if (readyMarkedRef.current) return;
     readyMarkedRef.current = true;
     markPerf("CHAT_READY");
-  }, [hidden]);
+  }, []);
 
   /**
    * RECONCILE A TURN THAT FINISHED WITHOUT TELLING THE COMPOSER.
@@ -2098,15 +2102,17 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
           aria-live="polite"
           aria-relevant="additions"
         >
-          <ChatTranscript
-            messages={state.messages}
-            live={visibleExchange}
-            inFlight={isSending}
-            liveExtras={liveExtras}
-            activity={activity}
-            speaking={voiceEcho}
-            onRetry={retry}
-          />
+          <Suspense fallback={null}>
+            <ChatTranscript
+              messages={state.messages}
+              live={visibleExchange}
+              inFlight={isSending}
+              liveExtras={liveExtras}
+              activity={activity}
+              speaking={voiceEcho}
+              onRetry={retry}
+            />
+          </Suspense>
           {interruptedTurn ? (
             <div className="lelu-cc-failure" role="status" data-lelu-interrupted>
               <strong>That turn stopped before it answered</strong>

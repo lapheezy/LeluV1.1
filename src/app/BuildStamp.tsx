@@ -4,7 +4,8 @@
  * The live app and the repository disagreed and nobody could tell which
  * code a phone was running. This prints the commit, branch and build time
  * compiled into the bundle (see core/build/BuildInfo), on every route and
- * over every surface, without taking any touches.
+ * over every surface, without taking any touches. On a phone there is no spare
+ * edge for it: it lay across the dial, so there it is read on the Core sheet.
  */
 import { useEffect } from "react";
 import { buildInfo, buildLabel } from "../core/build/BuildInfo";
@@ -18,6 +19,7 @@ export default function BuildStamp() {
   return (
     <div
       data-lelu-build={info.sha}
+      className="lelu-build-stamp"
       aria-hidden
       style={{
         position: "fixed",

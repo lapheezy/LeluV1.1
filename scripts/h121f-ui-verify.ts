@@ -1,3 +1,4 @@
+// Kept as the record of that mission. The popup it checks was replaced by the "Your work" sheet: run scripts/verify-operational-ux.mjs instead.
 /**
  * H1.21F — the real browser, measured.
  *

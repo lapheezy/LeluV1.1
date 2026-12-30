@@ -235,6 +235,13 @@ export default class ContinuityLedger {
     this.persist();
   }
 
+  /** They want it offered again. */
+  public undoDismiss(conversationId: string): void {
+    if (this.state.dismissed[conversationId] === undefined) return;
+    delete this.state.dismissed[conversationId];
+    this.persist();
+  }
+
   public dismissedAt(conversationId: string): number | null {
     return this.state.dismissed[conversationId] ?? null;
   }

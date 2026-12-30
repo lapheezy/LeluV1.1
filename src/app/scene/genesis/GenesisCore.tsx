@@ -2498,7 +2498,8 @@ export default function GenesisCore({
             notifications:[
 
 
-              ...current.notifications,
+              // Said again while it is still up: the one on screen is renewed, not stacked.
+              ...current.notifications.filter((n) => n.title !== title || n.description !== description),
 
 
               {

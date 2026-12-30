@@ -7,7 +7,7 @@
  * painted.
  *
  *   useLeluRuntime()
- *     → after first paint + idle
+ *     → once the composer is usable (core/perf/startupStages)
  *     → import("./runtimeKernel")    (dynamic, 3.3 MB subtree)
  *        → load environment
  *        → discover + health-check providers
@@ -37,6 +37,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RuntimeSnapshot, RuntimeHealth } from "./LeluRuntime";
 import type { RuntimeHandle, RuntimeKernel } from "./runtimeKernel";
+import { whenStage } from "../perf/startupStages";
 
 export interface LeluRuntimeState {
   snapshot: RuntimeSnapshot | null;
@@ -58,34 +59,6 @@ const INITIAL_HEALTH: RuntimeHealth = {
   overall: "initializing",
   lastCheck: 0,
 };
-
-/**
- * Run `fn` once the browser has painted the current frame.
- *
- * `requestIdleCallback` is the honest primitive: start-up work is not urgent,
- * and on a busy phone it is better to wait for an idle slice than to compete
- * with the first paint for the main thread. The timeout is the ceiling — the
- * runtime starts within 1.5 s even under constant load — and browsers without
- * it fall back to a macrotask, which runs after paint.
- */
-function afterFirstPaint(fn: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const ric = (
-    window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    }
-  ).requestIdleCallback;
-
-  if (typeof ric === "function") {
-    const id = ric(fn, { timeout: 1500 });
-    return () => (window as unknown as { cancelIdleCallback?: (id: number) => void })
-      .cancelIdleCallback?.(id);
-  }
-
-  const id = window.setTimeout(fn, 0);
-  return () => window.clearTimeout(id);
-}
 
 /** The kernel module, fetched on demand and shared by every caller. */
 const loadKernelModule = () => import("./runtimeKernel");
@@ -115,7 +88,8 @@ export function useLeluRuntime() {
       });
     };
 
-    const cancel = afterFirstPaint(() => {
+    // Start-up work waits for the composer, not for "idle" (Safari has no such signal).
+    const cancel = whenStage("brain", () => {
       if (cancelled) return;
       void loadKernelModule()
         .then((kernel) => {

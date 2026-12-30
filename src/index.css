@@ -1271,6 +1271,8 @@ html[data-lelu-previewing]::after {
    sit on the composer's edge (it is diagnostics, not part of the chat). */
 /* Only where a composer is on screen: tool windows (API Status, Settings) keep the stamp readable. */
 body:has([data-lelu-fullscreen] [data-lelu-composer]) [data-lelu-build] { display: none; }
+/* On a phone in the Cosmos it is on the Core sheet instead (surfaces/CoreSheet.tsx). */
+@media (max-width: 719px), (max-height: 519px) { body:has([data-core-status]) .lelu-build-stamp { display: none; } }
 
 /*
  * ---------------- immersive input routing ----------------

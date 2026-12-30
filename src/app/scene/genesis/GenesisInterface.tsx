@@ -54,15 +54,16 @@ const GenesisCreationStudio = lazy(() => import("./studio/GenesisCreationStudio"
 const StudioArtifactWindow = lazy(() => import("./studio/StudioArtifactWindow"));
 import { artifactIdOf, artifactWindowId } from "./studio/useStudio";
 import StudioStore from "../../../core/studio/StudioStore";
-import { STUDIO_OPEN_EVENT } from "../../../core/studio/StudioTools";
+import { ATELIER_OPEN_EVENT, STUDIO_OPEN_EVENT } from "../../../core/studio/studioEvents";
 const AtelierWindow = lazy(() => import("./atelier/AtelierWindow"));
 import AtelierStore from "../../../core/atelier/AtelierStore";
-import { ATELIER_OPEN_EVENT } from "../../../core/atelier/AtelierTools";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
 import GenesisCommandPalette from "./GenesisCommandPalette";
-import PreviousWorkRestore from "./PreviousWorkRestore";
+import CoreStatus from "./surfaces/CoreStatus";
+import { useCompact } from "./surfaces/useSurfaceMode";
 import { genesisTheme } from "./GenesisTheme";
+import { stageDone, stageOpen, subscribeStages } from "../../../core/perf/startupStages";
 import GenesisChat from "./GenesisChat";
 import ChatErrorBoundary from "./chat/ChatErrorBoundary";
 import { useSurface } from "./surface/useSurface";
@@ -107,7 +108,8 @@ const GenesisCognitiveTracePanel = lazy(() => import("./GenesisCognitiveTracePan
 const GenesisEngineeringPanel = lazy(() => import("./GenesisEngineeringPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisSelfDevPanel = lazy(() => import("./GenesisSelfDevPanel"));
-import GenesisSelfEvolutionPanel from "./GenesisSelfEvolutionPanel";
+// Code-split: this panel's chunk loads the first time it is opened.
+const GenesisSelfEvolutionPanel = lazy(() => import("./GenesisSelfEvolutionPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisNotificationsPanel = lazy(() => import("./GenesisNotificationsPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
@@ -116,8 +118,9 @@ const GenesisVisualStudio = lazy(() => import("./GenesisVisualStudio"));
 const GenesisProvidersPanel = lazy(() => import("./GenesisProvidersPanel"));
 const GenesisEarthCore = lazy(() => import("./GenesisEarthCore"));
 const GenesisCosmosPanel = lazy(() => import("./GenesisCosmosPanel"));
-import ZodiacTransitDock from "./cosmos/ZodiacTransitDock";
-import CreativeObjectsDock from "./cosmos/CreativeObjectsDock";
+// Readouts over the 3D world: they load with it, never before the composer.
+const ZodiacTransitDock = lazy(() => import("./cosmos/ZodiacTransitDock"));
+const CreativeObjectsDock = lazy(() => import("./cosmos/CreativeObjectsDock"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisIdentityPanel = lazy(() => import("./GenesisIdentityPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
@@ -190,7 +193,7 @@ import useVisual from "../../../core/visual/useVisual";
 import VisualEngine from "../../../core/visual/VisualEngine";
 const CosmosHome = lazy(() => import("./home/CosmosHome"));
 import CoreChat from "./home/CoreChat";
-import CosmosWorkspace from "./home/CosmosWorkspace";
+const CosmosWorkspace = lazy(() => import("./home/CosmosWorkspace"));
 import { experience as currentExperience, subscribeExperience, setExperience as setExperienceMode } from "../../../core/experience/ExperienceMode";
 import HomeStoreForExperience from "./home/homeStore";
 import PerformanceModeBridge from "./PerformanceModeBridge";
@@ -198,13 +201,14 @@ import CosmosTheme from "../worlds/CosmosTheme";
 import ThemeVars from "../worlds/ThemeVars";
 import "./performance.css";
 import "./home/coreControls";
-import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
+import SpatialNav, { openCommandPalette, type HomeSheet } from "./home/SpatialNav";
 import CosmosObjectsDock from "./cosmos/CosmosObjectsDock";
 const ChatUniverse = lazy(() => import("./chat/universe/ChatUniverse"));
 import { useUniverseOpen, setUniverseOpen } from "./chat/universe/universeOpen";
 import { useChatWindowMemory } from "./chat/universe/useChatWindowMemory";
 import { OPEN_UNIVERSE_EVENT, stashUniverseDraft } from "./chat/universe/universeEvents";
-import SpatialRevealBridge from "./spatial/SpatialRevealBridge";
+// Reveals an object in the 3D world, so it starts with the world.
+const SpatialRevealBridge = lazy(() => import("./spatial/SpatialRevealBridge"));
 const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow"));
 import { useHomeStore } from "./home/useHomeStore";
 import AgentEventBus from "../../../core/agent/AgentEvents";
@@ -220,6 +224,15 @@ import CosmosLanguageRuntime from "./cosmosLanguage/CosmosLanguageRuntime";
 const GenesisBriefingsPanel = lazy(() => import("./GenesisBriefingsPanel"));
 
 /** Fullscreen toggle — real requestFullscreen / exitFullscreen. */
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (error) {
+    console.error("[GenesisInterface] Fullscreen request failed:", error);
+  }
+}
+
 function GenesisFullscreenButton() {
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -231,22 +244,10 @@ function GenesisFullscreenButton() {
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  async function toggle() {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await document.documentElement.requestFullscreen();
-      }
-    } catch (error) {
-      console.error("[GenesisInterface] Fullscreen request failed:", error);
-    }
-  }
-
   return (
     <button
       type="button"
-      onClick={() => void toggle()}
+      onClick={() => void toggleFullscreen()}
       title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       style={{
@@ -345,6 +346,7 @@ export default function GenesisInterface() {
     universe,
     engineRuntime,
     openPanel,
+    minimize,
     openModule,
     minimizeModule,
     closeModule,
@@ -856,6 +858,17 @@ export default function GenesisInterface() {
   // at all — it is not hidden under the conversation.
   const showHome = !state.minimized && state.activePanel === "none" && !sceneIsV2 && !systemEnvironmentActive && !homeStore.immersive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen;
   const universeOpen = useUniverseOpen();
+  const compactScreen = useCompact();
+  /*
+   * STARTUP ORDER: the composer is on screen and painted, so what answers (the brain) and then what is
+   * looked at (the world) may start downloading. Two frames: the first commits, the second has painted.
+   */
+  const worldReady = useSyncExternalStore(subscribeStages, () => stageOpen("world"), () => false);
+  useEffect(() => {
+    let second = 0;
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => stageDone("conversation")); });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
+  }, []);
   useChatWindowMemory();
   /* The Chat Universe (734 KB) is not mounted until the first open request —
      it was loading right after first paint even though nothing showed it.
@@ -910,6 +923,11 @@ export default function GenesisInterface() {
    * therefore keep the dial in its collapsed corner, below the windows the steward leaves for it.
    */
   const openModuleWindows = Object.values(state.modules).filter((m) => m.presentation === "inline" || m.presentation === "expanded").length;
+  /* The row at the top of the Cosmos (surfaces/CoreStatus): her state, and what is waiting. */
+  const coreRow = !ogExperience && homeStore.immersive && !sceneIsV2 && !systemEnvironmentActive && state.activePanel === "none" && openModuleWindows === 0 && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen;
+  /* Palette, minimize and fullscreen: on Home and in a phone conversation nothing drew them; in the Cosmos
+     on a phone they are on the Core sheet. One palette is mounted either way, so ⌘K always answers. */
+  const chromeInSheet = surface.chatOwnsScreen || showHome || (coreRow && compactScreen);
   const phoneMultiWindow = typeof window !== "undefined" && window.innerWidth < 720 && openModuleWindows > 1;
   const navSlotMode = universeOpen || (typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
   // In the Cosmos the dial stays at the bottom centre, under the core chat box (owner: "the dial menu at
@@ -1047,7 +1065,15 @@ export default function GenesisInterface() {
                   windows and covered a chat's own composer and the yes/no
                   she asks for inside it. */}
               <CoreChat hidden={state.activePanel !== "none" || openModuleWindows > 0 || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
-              {state.activePanel === "none" && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosWorkspace /> : null}
+              {/* How she is and what is waiting, in one row; the sheets they open replace the controls
+                  that floated around the Core and the popup that offered old work. */}
+              {coreRow ? (
+                <CoreStatus
+                  onRestore={state.minimized ? expand : null}
+                  controls={{ minimize, palette: openCommandPalette, fullscreen: typeof document !== "undefined" && document.fullscreenEnabled ? () => void toggleFullscreen() : null, diagnostics: () => openPanel("diagnostics") }}
+                />
+              ) : null}
+              {state.activePanel === "none" && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <Suspense fallback={null}><CosmosWorkspace /></Suspense> : null}
             </>
           ) : null}
           {showHome ? (
@@ -1073,8 +1099,8 @@ export default function GenesisInterface() {
               the phone the top chrome (and its palette) is not rendered, so the
               dock's Search and the chat menu's "Command palette" — both of
               which send ⌘K — reached no listener and did nothing (Mission 3.7). */}
-          {surface.chatOwnsScreen || showHome ? <GenesisCommandPalette trigger={false} /> : null}
-          {surface.chatOwnsScreen || showHome ? null : (
+          {chromeInSheet ? <GenesisCommandPalette trigger={false} /> : null}
+          {chromeInSheet ? null : (
           <div
             style={{
               position: "absolute",
@@ -1091,7 +1117,7 @@ export default function GenesisInterface() {
               zIndex: 24,
             }}
           >
-            {state.minimized ? (
+            {state.minimized && !coreRow ? (
               <button
                 type="button"
                 onClick={expand}
@@ -1186,7 +1212,7 @@ export default function GenesisInterface() {
       ) : null}
       {/* A chat-created object is revealed in the live Genesis world: closing
           chat lands on the world framed on it instead of the home dashboard. */}
-      <SpatialRevealBridge />
+      {worldReady ? <Suspense fallback={null}><SpatialRevealBridge /></Suspense> : null}
       {/* The door into the Cosmos, and the camera controls once inside. */}
       <CosmosObjectsDock />
       
@@ -1224,7 +1250,9 @@ export default function GenesisInterface() {
 
       {/* Full-page / special surfaces keep their dedicated mounts. */}
       {state.activePanel === "self-evolution" ? (
-        <GenesisSelfEvolutionPanel />
+        <Suspense fallback={null}>
+          <GenesisSelfEvolutionPanel />
+        </Suspense>
       ) : null}
 
       {state.activePanel === "cosmos" ? (
@@ -1237,15 +1265,12 @@ export default function GenesisInterface() {
           in the Cosmos a gown can be picked up and moved without opening a
           window first. Portalled to the body so the canvas never paints over
           it and a thumb press lands on a button. */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
+      {worldReady && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <Suspense fallback={null}><CreativeObjectsDock /></Suspense> : null}
 
       {/* The live zodiac readout (rising sign, true positions, natal transits). It shows itself
           only while the camera is near the zodiac, or when asked for with "lelu-zodiac-open". */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <ZodiacTransitDock /> : null}
+      {worldReady && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <Suspense fallback={null}><ZodiacTransitDock /></Suspense> : null}
 
-      {/* H1.21E: one grounded offer to resume interrupted work. It renders
-          nothing unless the continuity ledger holds an open item. */}
-      <PreviousWorkRestore />
 
     </div>
   );

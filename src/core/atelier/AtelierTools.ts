@@ -22,6 +22,7 @@
  */
 
 import AgentEventBus from "../agent/AgentEvents";
+import { ATELIER_OPEN_EVENT } from "../studio/studioEvents";
 import ToolRegistry, { type ToolDefinition } from "../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../tools/ToolDispatcher";
 import type RouterContext from "../router/RouterContext";
@@ -52,7 +53,7 @@ export interface AtelierExecutor {
   run: (args: Record<string, unknown>, context: RouterContext | undefined) => Promise<ToolExecutionResult>;
 }
 
-export const ATELIER_OPEN_EVENT = "lelu-atelier-open";
+export { ATELIER_OPEN_EVENT };
 
 const tool = (id: string, name: string, description: string, riskLevel: number, permissions: string[]): ToolDefinition =>
   ({ id, name, description, category: "Atelier", permissions, riskLevel, available: true, executionRoute: "front-end:AtelierStore", verificationMethod: "atelier.assess" }) as ToolDefinition;

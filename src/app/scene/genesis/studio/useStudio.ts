@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import StudioStore, { type StudioArtifact } from "../../../../core/studio/StudioStore";
-import { STUDIO_OPEN_EVENT } from "../../../../core/studio/StudioTools";
+import { STUDIO_OPEN_EVENT } from "../../../../core/studio/studioEvents";
 import { MIME, type ExportFormat } from "../../../../core/studio/StudioTypes";
 
 export const ARTIFACT_WINDOW_PREFIX = "artifact:";

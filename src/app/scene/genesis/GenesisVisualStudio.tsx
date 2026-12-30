@@ -23,27 +23,15 @@ import { useGenesis } from "./GenesisCore";
 import GenesisSketchPanel from "./GenesisSketchPanel";
 import GenesisRenderPanel from "./GenesisRenderPanel";
 import GenesisAvatarPanel from "./GenesisAvatarPanel";
+import { clearStudioMode, requestedStudioMode, type StudioMode } from "./studioMode";
 import { CircularControl, type RadialMenuDefinition } from "../../../core/interaction";
 
 // three.js and the spatial workspaces load only when the mode is opened.
 const GenesisSpatialStudio = lazy(() => import("./spatial/GenesisSpatialStudio"));
 
-export type StudioMode = "sketch" | "render" | "avatar" | "spatial";
-
 interface Props {
   onClose: () => void;
   initialMode?: StudioMode;
-}
-
-/*
- * Genesis Studios is the ONE visual environment — sketch, render and
- * avatar are modes inside it. Commands request a mode here and open the
- * studio; no separate process or parallel studio is created.
- */
-let requestedMode: StudioMode | null = null;
-
-export function openStudioMode(mode: StudioMode): void {
-  requestedMode = mode;
 }
 
 const MODES: Array<{ key: StudioMode; glyph: string; label: string; hint: string }> = [
@@ -56,8 +44,8 @@ const MODES: Array<{ key: StudioMode; glyph: string; label: string; hint: string
 export default function GenesisVisualStudio({ onClose, initialMode = "render" }: Props) {
   const genesis = useGenesis();
   const [mode, setMode] = useState<StudioMode>(() => {
-    const requested = requestedMode;
-    requestedMode = null;
+    const requested = requestedStudioMode();
+    clearStudioMode();
     return requested ?? initialMode;
   });
 

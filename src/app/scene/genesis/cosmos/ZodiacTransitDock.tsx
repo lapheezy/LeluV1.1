@@ -4,8 +4,9 @@
  *
  * The live readout for the zodiac in the cosmos: the rising sign with degrees and minutes, the
  * Midheaven, every body at its true degree and minute, and the current transits to the natal chart.
- * It appears when the camera is near the zodiac (or when asked for with the
- * "lelu-zodiac-open" event) and refreshes from the shared live sky every 10 seconds.
+ * Near the zodiac it is offered as one folded line; opening it is the person's choice (the line, or the
+ * "lelu-zodiac-open" event). It folds, closes and stays closed like every other sheet
+ * (core/interface/SurfaceState): the camera's position no longer decides that a card is open. It refreshes from the shared live sky every 10 seconds.
  *
  * Birth data and the place you are in are ENTERED here and kept on the device. Nothing is assumed:
  * with no place there is no rising sign, and with no birth data there is no natal chart.
@@ -17,6 +18,9 @@
  */
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import SurfaceState from "../../../../core/interface/SurfaceState";
+import SurfaceSheet from "../surfaces/SurfaceSheet";
+import { useSurfaceMode } from "../surfaces/useSurfaceMode";
 import { useLiveSky } from "../../../../core/astro/useLiveSky";
 import { getLiveSky, getNatalSettings, setNatalSettings, setObserverPlace } from "../../../../core/astro/liveSky";
 import { BODY_META, formatLongitude, toSignPosition, type BodyId } from "../../../../core/astro/ephemeris";
@@ -26,12 +30,6 @@ import { getZodiacFocus, subscribeZodiacFocus } from "./zodiacFocus";
 import { ZODIAC_VIEW } from "./zodiacView";
 import { claimCinematicCamera } from "../cameraOwnership";
 
-const box: CSSProperties = {
-  position: "fixed", left: 8, right: 8, top: 128, zIndex: 40, maxWidth: 460, margin: "0 auto",
-  background: "rgba(6, 10, 26, 0.88)", borderRadius: 20,
-  color: "#dbeafe", fontFamily: "system-ui, sans-serif", fontSize: 13, backdropFilter: "blur(10px)",
-  boxShadow: "0 10px 34px rgba(0, 0, 0, 0.38)", pointerEvents: "auto",
-};
 const btn = (primary = false): CSSProperties => ({
   minHeight: 36, padding: "0 10px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
   border: `1px solid ${primary ? "rgba(103,232,249,0.7)" : "rgba(148,163,184,0.3)"}`,
@@ -166,41 +164,13 @@ function PlaceForm({ onDone }: { onDone: () => void }) {
 export default function ZodiacTransitDock() {
   const sky = useLiveSky();
   const near = useSyncExternalStore(subscribeZodiacFocus, getZodiacFocus, getZodiacFocus);
-  const [forced, setForced] = useState(false);
-  const [open, setOpen] = useState(false);
+  const mode = useSurfaceMode("zodiac");
   const [more, setMore] = useState(false);
   const [detail, setDetail] = useState(false);
   const [form, setForm] = useState<null | "birth" | "place">(null);
-  // Sit just under the header strip and the Eagle Eye readout, which grows with its text.
-  const [top, setTop] = useState(128);
-  // And stop above the workspace pill and the chat composer, measured live so the card never covers them.
-  const [limit, setLimit] = useState(600);
-  useEffect(() => {
-    const measure = () => {
-      let t = 128;
-      for (const el of document.querySelectorAll<HTMLElement>('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')) {
-        const b = el.getBoundingClientRect();
-        if (b.height > 0) t = Math.max(t, Math.round(b.bottom + 8));
-      }
-      setTop((prev) => (prev === t ? prev : t));
-      let bottom = window.innerHeight - 210;
-      for (const sel of ["[data-workspace-pill]", "[data-lelu-composer]"]) {
-        const el = document.querySelector<HTMLElement>(sel);
-        if (!el) continue;
-        const b = el.getBoundingClientRect();
-        if (b.height > 0) bottom = Math.min(bottom, Math.round(b.top));
-      }
-      bottom -= 10;
-      setLimit((prev) => (prev === bottom ? prev : bottom));
-    };
-    measure();
-    const id = window.setInterval(measure, 400);
-    return () => window.clearInterval(id);
-  }, []);
-
   useEffect(() => {
     const show = () => {
-      setForced(true);
+      SurfaceState.open("zodiac");
       // Fly to the whole zodiac, claiming the camera the way every reveal does so autonomous drift does not pull it back.
       claimCinematicCamera();
       window.dispatchEvent(new CustomEvent("cosmos-navigate", { detail: { pos: ZODIAC_VIEW.pos, lookAt: ZODIAC_VIEW.lookAt } }));
@@ -233,40 +203,40 @@ export default function ZodiacTransitDock() {
     };
   }, []);
 
-  // Once the camera has arrived, the readout follows the camera: leaving the zodiac hides it again.
-  useEffect(() => { if (near && forced) setForced(false); }, [near, forced]);
+  // Being near offers the folded line; leaving takes it away. Neither opens nor closes the sheet.
+  useEffect(() => { SurfaceState.zodiacNear(near); }, [near]);
 
-  if (!near && !forced) return null;
+  if (mode === "closed") return null;
   if (typeof document === "undefined") return null;
 
   const asc = sky.angles?.ascendant;
   const mc = sky.angles?.midheaven;
   const natal = sky.natal;
 
-  const card = (
-    <div data-testid="zodiac-transit-dock" style={{ ...box, top }}>
-      <div style={{ display: "flex", alignItems: "center" }}>
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          style={{ all: "unset", display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, boxSizing: "border-box", padding: "14px 16px", cursor: "pointer", touchAction: "manipulation" }}
-        >
-          <span style={{ color: "#67e8f9", fontWeight: 700, letterSpacing: "0.12em", fontSize: 10, whiteSpace: "nowrap" }}>✦ ZODIAC · LIVE</span>
-          <span data-testid="zodiac-rising" style={{ flex: 1, textAlign: "right", fontWeight: 700, color: "#ffe9b0", fontSize: 14, whiteSpace: "nowrap" }}>
-            {asc !== undefined
-              ? `↑ ${sky.ascendant!.symbol} ${formatLongitude(asc).replace(/^(\d+°) (\S+) (\d+′)$/, "$1$3 $2")}`
-              : "↑ set your place"}
-          </span>
-          <span style={{ color: "#7aa6d6" }}>{open ? "▴" : "▾"}</span>
-        </button>
-        {open ? (
-          <button type="button" aria-label="Place, houses and natal chart" aria-expanded={more} onClick={() => setMore((m) => !m)} style={{ ...btn(more), minHeight: 32, minWidth: 40, marginRight: 12 }}>⋯</button>
-        ) : null}
-      </div>
+  const rising = asc !== undefined
+    ? `↑ ${sky.ascendant!.symbol} ${formatLongitude(asc).replace(/^(\d+°) (\S+) (\d+′)$/, "$1$3 $2")}`
+    : "↑ set your place";
 
-      {open ? (
-        <div style={{ padding: "2px 16px 18px", boxSizing: "border-box", maxHeight: `max(150px, ${limit - top - 62}px)`, overflowY: "auto" }}>
+  if (mode === "minimized") {
+    return createPortal(
+      <div className="lzc" data-testid="zodiac-transit-dock" data-zodiac-chip>
+        <button type="button" className="lzc-open" data-surface-trigger="zodiac" aria-expanded={false} aria-label={`Zodiac, live. Rising ${rising}. Open`} onClick={() => SurfaceState.open("zodiac")}>
+          <span>Zodiac</span><b data-testid="zodiac-rising">{rising}</b>
+        </button>
+        <button type="button" className="lzc-x" aria-label="Close the zodiac readout" onClick={() => SurfaceState.close("zodiac")}>×</button>
+      </div>,
+      document.body,
+    );
+  }
+
+  return (
+    <SurfaceSheet
+      id="zodiac"
+      title="Zodiac"
+      testId="zodiac-transit-dock"
+      summary={<b data-testid="zodiac-rising" style={{ color: "#ffe9b0" }}>{rising}</b>}
+      actions={<button type="button" className="lsf-btn" aria-label="Place, houses and natal chart" aria-expanded={more} onClick={() => setMore((m) => !m)}>⋯</button>}
+    >
           <div data-testid="zodiac-live-place" style={sectionLabel}>
             Live sky · {sky.observer ? sky.observer.label : "no place set"}
           </div>
@@ -402,9 +372,6 @@ export default function ZodiacTransitDock() {
               </div>
             </div>
           ) : null}
-        </div>
-      ) : null}
-    </div>
+    </SurfaceSheet>
   );
-  return createPortal(card, document.body);
 }

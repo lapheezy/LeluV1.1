@@ -137,7 +137,9 @@ test("the AI bridges belong to the app, not to the v1 scene", () => {
 test("the interface leaves out Cosmos chrome while chat owns the screen", () => {
   const ui = code("src/app/scene/genesis/GenesisInterface.tsx");
   assert.match(ui, /surface\.chatOwnsScreen \|\| showHome \? null : <VisualInterface \/>/);
-  assert.match(ui, /\{surface\.chatOwnsScreen \|\| showHome \? null : \(\s*<div/, "the top chrome is not drawn over the chat header");
+  // On a phone in the Cosmos the same controls live in the Core sheet instead of the top row.
+  assert.match(ui, /const chromeInSheet = surface\.chatOwnsScreen \|\| showHome \|\| /);
+  assert.match(ui, /\{chromeInSheet \? null : \(\s*<div/, "the top chrome is not drawn over the chat header");
   /*
    * A conversation that owns the phone screen keeps the dial — in the
    * reserved slot its header holds — instead of losing navigation or painting

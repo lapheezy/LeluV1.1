@@ -40,7 +40,7 @@ import { useSurface } from "./surface/useSurface";
 import CoreHoldGesture from "./CoreHoldGesture";
 import { suppressForceContextLoss } from "./suppressForceContextLoss";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useSceneMountLog }
   from "./useSceneMountLog";
 import { sampleCosmosAtmosphere } from "./cosmos/CosmosAtmosphere";
@@ -113,47 +113,18 @@ import { IS_DEV }
 
 import { useCompositionCoversWorld, useCompositionOpen }
   from "./interfaces/useInterfaceCompositions";
-import { warmBrainWhenIdle } from "./chat/brainLoader";
+import { warmBrain } from "./chat/brainLoader";
+import { beginStartup, stageOpen, subscribeStages, type StartupStage } from "../../../core/perf/startupStages";
 
 /**
- * True once the browser has had an idle slice after first paint.
- *
- * The AI bridges and the brain are not needed to draw the first frame, and
- * mounting them immediately had ~230 JS chunks (brain, tools, creative,
- * projects) fetching right after the shell painted, competing with the
- * Cosmos renderer for the phone's CPU and network. requestIdleCallback with a
- * short ceiling starts them as soon as the main thread is quiet, and no later
- * than the ceiling. A send before then waits for the brain (brainLoader) and
- * still runs; the first-screen controls render immediately.
+ * True once this startup stage may load (core/perf/startupStages: the composer
+ * first, then the brain, then the world). It replaces `requestIdleCallback`,
+ * which Safari does not have: there the fallback was "at once", so the phone
+ * fetched the brain and the 3D world in competition with the composer.
  */
-function useIdleReady(timeoutMs = 800): boolean {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    const finish = () => {
-      if (!cancelled) setReady(true);
-    };
-    const idle = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof idle.requestIdleCallback === "function") {
-      const id = idle.requestIdleCallback(finish, { timeout: timeoutMs });
-      return () => {
-        cancelled = true;
-        idle.cancelIdleCallback?.(id);
-      };
-    }
-    const id = window.setTimeout(finish, 0);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(id);
-    };
-  }, [timeoutMs]);
-  return ready;
+function useStage(stage: StartupStage): boolean {
+  return useSyncExternalStore(subscribeStages, () => stageOpen(stage), () => false);
 }
-
-
 
 /**
  * Heavy workspace scenes are code-split so the initial GEN V1 core
@@ -775,6 +746,8 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   // the MEASURED frame rate (Appearance follows measured fps, never the
   // display), publishing window.__leluRenderStats for the demo harness.
   const [dpr, setDpr] = useState(DPR_START);
+  // The canvas and the overlay over it are the last stage of startup.
+  const worldReady = useStage("world");
 
   return (
     <div
@@ -808,7 +781,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
         }}
       >
         <CoreHoldGesture>
-          <ReactSuspense fallback={null}>
+          {worldReady ? <ReactSuspense fallback={null}>
             <Canvas
               camera={{ position: [0, 0, 5], fov: 50 }}
               gl={{ alpha: true, antialias: true }}
@@ -837,15 +810,17 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
                 <GenesisController />
               </Suspense>
             </Canvas>
-          </ReactSuspense>
+          </ReactSuspense> : null}
         </CoreHoldGesture>
       </div>
 
       {/* Eagle Eye over the OG core: activity markers, now readout and
           filter. A DOM layer only — the camera path is untouched. */}
-      <Suspense fallback={null}>
-        <EagleEyeOverlay />
-      </Suspense>
+      {worldReady ? (
+        <Suspense fallback={null}>
+          <EagleEyeOverlay />
+        </Suspense>
+      ) : null}
 
       {/* Phase indicator so the user can see lifecycle transitions */}
       <CosmosPhaseHUD />
@@ -910,11 +885,14 @@ function GenesisWorkspaceRouter() {
      through it. */
   const compositionCoversWorld = useCompositionCoversWorld();
   const compositionOpen = useCompositionOpen();
-  // Brain and app-level bridges mount on idle after first paint (see
-  // useIdleReady). Sends before that wait for the brain and still run.
-  const bridgesReady = useIdleReady();
-  // Warm the brain itself on the same idle (shared promise in brainLoader).
-  useEffect(() => warmBrainWhenIdle(), []);
+  // Brain and app-level bridges mount once the composer is usable (see
+  // useStage). Sends before that wait for the brain and still run.
+  const bridgesReady = useStage("brain");
+  // The brain itself, on the same stage (shared promise in brainLoader).
+  useEffect(() => { beginStartup(); return warmBrain(); }, []);
+  // The 3D world, her body and the layers drawn over the world come last.
+  // Until then the DOM sky is the Cosmos; nothing here is needed to talk.
+  const worldReady = useStage("world");
 
   return (
     <>
@@ -1001,15 +979,19 @@ function GenesisWorkspaceRouter() {
 
       {/* LÉLU in companion mode: her figure over every surface, mounted
           once here so moving between surfaces never recreates her. */}
-      <Suspense fallback={null}>
-        <LeluCompanion />
-      </Suspense>
+      {worldReady ? (
+        <Suspense fallback={null}>
+          <LeluCompanion />
+        </Suspense>
+      ) : null}
 
       {/* The spatial navigation rail: the Cosmos itself is the way around
           the app — environments are destinations, chat is one of them. */}
-      <Suspense fallback={null}>
-        <SpatialExperience />
-      </Suspense>
+      {worldReady ? (
+        <Suspense fallback={null}>
+          <SpatialExperience />
+        </Suspense>
+      ) : null}
 
       {/* The ONE simulation heartbeat — runs while ANY workspace owns
           the viewport, so the Core keeps morphing and evolving in
@@ -1030,7 +1012,7 @@ function GenesisWorkspaceRouter() {
         * These are HTML/CSS layers above the canvas, only visible
         * in the v1 workspace (not v2 or system).
         */}
-      {surface.cosmosRendered && !v2Active && !systemActive && !compositionOpen && (
+      {worldReady && surface.cosmosRendered && !v2Active && !systemActive && !compositionOpen && (
         <Suspense fallback={null}>
           <CosmosOverview />
         </Suspense>

@@ -19,6 +19,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useCompact } from "../genesis/surfaces/useSurfaceMode";
 import { composerLift, liftOverflowsTop } from "./composerClearance";
 import { useUniverseOpen } from "../genesis/chat/universe/universeOpen";
 import SpatialRuntime, { type SpatialState } from "./SpatialRuntime";
@@ -171,6 +172,7 @@ export default function SpatialNavigator() {
   // covered by this floating rail; the window's own close/palette remain.
   const phoneWindowOpen =
     genesis.activePanel !== "none" && typeof window !== "undefined" && window.innerWidth < 720;
+  const compactScreen = useCompact();
   const hidden = surface.chatOwnsScreen || universeOpen || phoneWindowOpen;
   const travelling = Boolean(spatial.transition);
   const progress = spatial.transition ? Math.round(spatial.transition.progress * 100) : 100;
@@ -265,6 +267,8 @@ export default function SpatialNavigator() {
   if (hidden) return null;
 
   if (!shown) {
+    // In the Cosmos on a phone the map is opened from the Core sheet; the edge belongs to the scene.
+    if (compactScreen && universeOpen === false && document.querySelector("[data-core-status]")) return null;
     return (
       <button
         type="button"

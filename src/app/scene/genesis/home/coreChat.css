@@ -60,7 +60,46 @@
   .ccx-stem { display: none; }
   .ccx-controls { order: -1; max-height: calc(100dvh - 320px); padding-bottom: 16px; scroll-padding-bottom: 16px; }
   .ccx-last, .ccx .lpv-slot { order: -2; }
+  .ccx-lower { order: -3; }
 }
+
+/* Lower the chat: a handle over it when raised, a news line when lowered. */
+.ccx-lower { order: -3; align-self: center; display: grid; place-items: center; width: 88px; height: 28px; margin: -4px 0 -6px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
+.ccx-lower i { width: 42px; height: 5px; border-radius: 5px; background: rgba(245, 235, 255, .55); box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.ccx-lower:hover i { background: #fff; }
+.ccx[data-lowered] { top: auto; bottom: calc(124px + env(safe-area-inset-bottom)); gap: 6px; }
+.ccx[data-lowered] .ccx-stem { display: none; }
+.ccx-ticker { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 12px 0 0; border: 0; border-radius: 12px; overflow: hidden; cursor: pointer; touch-action: none; color: #fdf4ff; font: 500 14px/1 Inter, system-ui, sans-serif;
+  background: rgba(14, 6, 34, .78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 0 1px rgba(236, 200, 255, .2); position: relative; }
+.ccx-ticker b { flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; padding: 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: #fff; background: #9333ea; }
+.ccx-ticker[data-tier="important"] b { background: #b45309; }
+.ccx-ticker-lane { flex: 1; min-width: 0; overflow: hidden; white-space: pre; text-align: left; }
+.ccx-ticker-run { display: inline-block; white-space: pre; }
+.ccx-ticker[data-moving] .ccx-ticker-run { animation: ccx-run linear infinite; }
+.ccx-ticker[data-moving]:hover .ccx-ticker-run, .ccx-ticker:focus-visible .ccx-ticker-run { animation-play-state: paused; }
+@keyframes ccx-run { to { transform: translateX(-50%); } }
+.ccx-ticker > i { flex: 0 0 auto; width: 8px; height: 8px; margin-top: 4px; border: solid #f0c2ff; border-width: 2px 0 0 2px; transform: rotate(45deg); }
+/* The whole strip and the gap to the box take the thumb, not just 34 px. */
+.ccx-ticker::after { content: ""; position: absolute; inset: -6px 0; }
+.ccx-ticker:focus-visible, .ccx-lower:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ccx-ticker[data-moving] .ccx-ticker-run { animation: none; } .ccx-ticker-lane { text-overflow: ellipsis; } }
+
+/* A phone on its side: the box goes to the bottom edge and leaves the corner to the dial. */
+@media (max-height: 519px) {
+  .ccx, .ccx[data-lowered] { top: auto; left: max(12px, env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); transform: none; width: min(620px, calc(100vw - 118px)); max-height: calc(100dvh - 76px); animation: none; }
+  .ccx-stem { display: none; }
+  .ccx-last { max-height: 34vh; }
+  .ccx-controls { order: -1; max-height: calc(100dvh - 150px); }
+  .ccx-lower { order: -3; }
+  .ccx-last, .ccx .lpv-slot { order: -2; }
+  nav.lsn:not([data-dial-only="true"]) { left: auto; right: max(10px, env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom)); transform: none; width: 78px; }
+  .cw-pill { display: none; }
+}
+/* The way down to the workspace steps aside for the conversation and for sheets. */
+@media (max-width: 719px) { body:has(.ccx-last) .cw-pill, body:has(.lpv) .cw-pill { display: none; } }
+body:has([data-surface-sheet]) .cw-pill { display: none; }
+/* Lowered on a wide screen, the box stands where the pill was: the pill moves up over the strip. */
+@media (min-width: 521px) { body:has(.ccx[data-lowered]) .cw-pill { bottom: calc(232px + env(safe-area-inset-bottom)); } }
 
 /* While the core chat box is the first screen, a COLLAPSED creative-objects bar steps aside (measured on a
    390 px phone: the collapsed bar covered the chat box). Controls → "Creative objects" opens it. */

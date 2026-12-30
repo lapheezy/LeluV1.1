@@ -1,3 +1,4 @@
+import { stageGroups } from "./plugins/startupStageChunks.ts";
 import { vlyPlugin } from "@vly-ai/integrations";
 import { lazyVlyScreenshotPlugin } from "./plugins/lazyVlyScreenshot.ts";
 import { defineConfig, loadEnv } from "vite";
@@ -478,13 +479,19 @@ export default defineConfig(({ mode, command }) => {
        * hand-written list. Vendor and app code stay separate so a deploy
        * that changes only app code leaves the larger vendor chunk cached.
        * Lazy panels are untouched: they still load when they are opened.
+       *
+       * The three startup stages after the shell (plugins/startupStageChunks.ts)
+       * are grouped for the same reason: the composer alone was 334 files.
        */
       rolldownOptions: {
         output: {
           codeSplitting: {
+            // A group takes its own modules only: pulling dependencies in would drag the whole icon library along.
+            includeDependenciesRecursively: false,
             groups: [
-              { name: "boot-vendor", tags: ["$initial"], test: /node_modules[\\/]/, priority: 2 },
-              { name: "boot-app", tags: ["$initial"], priority: 1 },
+              { name: "boot-vendor", tags: ["$initial"], test: /node_modules[\\/]/, priority: 20 },
+              { name: "boot-app", tags: ["$initial"], priority: 10 },
+              ...stageGroups(),
             ],
           },
         },

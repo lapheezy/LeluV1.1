@@ -5,7 +5,9 @@
 // v2 — a model file is no longer copied into Cache Storage (see isModelAsset).
 // The name change also drops the v1 cache on activate, which is where a
 // previous version would have kept a duplicate copy of a large model.
-const VERSION = "lelu-v2";
+// v3 — /api/ answers are never cached (a stale answer was served first, then refreshed too late to be seen),
+// and a hashed build file is taken from the cache without downloading it again on every start.
+const VERSION = "lelu-v3";
 // Relative paths on purpose: the app may be served at the site root
 // (custom domain) or under a GitHub Pages project subpath — relative
 // URLs resolve against the service worker's own scope either way.
@@ -55,6 +57,11 @@ function isModelAsset(url) {
   return /\.(glb|gltf|fbx|bin)$/i.test(url.pathname) || url.pathname.includes("/models/");
 }
 
+/** `/assets/name-<hash>.ext`: the same rule server.ts uses to serve it `immutable`. */
+function isHashedAsset(url) {
+  return url.pathname.includes("/assets/") && /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/i.test(url.pathname);
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -64,6 +71,8 @@ self.addEventListener("fetch", (event) => {
 
   // Models bypass this cache entirely — see isModelAsset.
   if (isModelAsset(url)) return;
+  // The server's own answers are live state, not files.
+  if (url.pathname.startsWith("/api/")) return;
 
   // Navigations: network first, fall back to cached shell (offline).
   if (request.mode === "navigate") {
@@ -79,9 +88,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Same-origin assets: stale-while-revalidate.
+  // Same-origin assets: a build file's name carries its content hash, so a cached copy is THE copy.
+  // Everything else is stale-while-revalidate.
+  const immutable = isHashedAsset(url);
   event.respondWith(
     caches.match(request).then((cached) => {
+      if (cached && immutable) return cached;
       const fresh = fetch(request)
         .then((response) => {
           if (response.ok) {

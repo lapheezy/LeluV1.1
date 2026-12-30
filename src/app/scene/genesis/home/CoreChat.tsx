@@ -10,6 +10,10 @@
  * - or tell LÉLU what you want;
  * - or use the dial at the bottom.
  *
+ * It can be LOWERED: the conversation folds to one thin line of her replies running across the top of the
+ * message box, like the line under a news broadcast, and a tap (or a swipe up) raises it again. The box
+ * itself never leaves. On a phone an open sheet lowers it for as long as the sheet is open.
+ *
  * It sends through the same event every composer uses (UNIVERSE_SEND_EVENT, handled by the one send
  * engine), and attaches through the same shared path (chat/universe/attachments.ts). No second chat.
  */
@@ -27,6 +31,10 @@ import { setVariant, variantFor } from "../../../../core/thread/ThreadObjects";
 import { emitUiEvent } from "../../../../core/UiEventLog";
 import { variants } from "../../../../core/thread/ThreadVariants";
 import type { ProcessedMedia } from "../../../../core/media/mediaProcessor";
+import SurfaceState from "../../../../core/interface/SurfaceState";
+import { useSwipe } from "../surfaces/SurfaceSheet";
+import { useCompact, useOpenSheet, useSurfaceMode } from "../surfaces/useSurfaceMode";
+import ReplyTicker from "./ReplyTicker";
 import "./coreChat.css";
 
 /** Extra sections the Controls tab shows (theme, performance), registered by their owners. */
@@ -49,6 +57,34 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
   const cameraRef = useRef<HTMLInputElement>(null);
   const docRef = useRef<HTMLInputElement>(null);
   const modelRef = useRef<HTMLInputElement>(null);
+
+  const compact = useCompact();
+  const sheetOpen = useOpenSheet() !== null;
+  const lowered = useSurfaceMode("chat") === "minimized" || (compact && sheetOpen);
+  const lower = () => { setControls(false); SurfaceState.minimize("chat"); };
+  const raise = () => {
+    const sheet = SurfaceState.openSheet();
+    if (sheet && compact) SurfaceState.minimize(sheet);
+    SurfaceState.open("chat");
+  };
+  const swipeHead = useSwipe({ down: lower });
+  const swipeStrip = useSwipe({ up: raise });
+
+  // Sheets end above this box, wherever it is: it says how far from the bottom its top edge is.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || hidden) return;
+    const page = document.documentElement;
+    const measure = () => { const top = el.getBoundingClientRect().top; page.style.setProperty("--lelu-chat-top", `${Math.max(0, Math.round(window.innerHeight - top))}px`); };
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    // The entrance and the move between raised and lowered end after the first measurement.
+    el.addEventListener("animationend", measure);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => { observer.disconnect(); el.removeEventListener("animationend", measure); window.removeEventListener("resize", measure); page.style.removeProperty("--lelu-chat-top"); };
+  }, [hidden, lowered]);
 
   // There is always a conversation to talk in.
   useEffect(() => {
@@ -105,11 +141,18 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
   // the client mounts the portal on hydration.
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="ccx" data-core-chat data-hidden={hidden ? "" : undefined} data-controls={controls ? "open" : "closed"}>
+    <div ref={root} className="ccx" data-core-chat data-lowered={lowered ? "" : undefined} data-hidden={hidden ? "" : undefined} data-controls={controls ? "open" : "closed"}>
       <span className="ccx-stem" aria-hidden />
       {/* What she says unasked, on the first screen. Under the box it could not be read or tapped. */}
-      {hidden ? null : <PresenceVoice place="home" />}
-      {lastReply || lastUser || conversation?.processing ? (
+      {hidden ? null : lowered ? (
+        <ReplyTicker conversation={conversation} onRaise={raise} swipe={swipeStrip} />
+      ) : (
+        <>
+          <PresenceVoice place="home" />
+          <button type="button" className="ccx-lower" data-testid="chat-lower" aria-label="Lower the chat to a strip" title="Lower the chat" onClick={lower} {...swipeHead}><i aria-hidden /></button>
+        </>
+      )}
+      {!lowered && (lastReply || lastUser || conversation?.processing) ? (
         <div className="ccx-last" aria-live="polite">
           {lastUser ? <p className="ccx-you">{lastUser.text.slice(0, 220)}</p> : null}
           {conversation?.processing ? (

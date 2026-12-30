@@ -117,3 +117,26 @@ test("a draft belongs to its conversation and is written to disk", () => {
   DraftStore.set("c1", "");
   assert.equal(DraftStore.get("c1"), "");
 });
+
+test("one old conversation is offered, once: waving it off keeps the others quiet through a restart", async () => {
+  const now = Date.now();
+  const chats = [conversation(now), conversation(now, { id: "c2", title: "Vest", messages: [{ id: "m2", role: "user", text: "How wide is the hem?", timestamp: now - 6 * H }] })];
+  let core = begin(chats);
+  await settle();
+  const said = core.get().utterance;
+  assert.ok(said?.action);
+  const key = said.action.subjectKey;
+  core.noteShown(said.id);
+  core.settle(key, "dismissed");
+  await settle();
+  assert.equal(core.get().utterance, null, "the second conversation is not raised in its place");
+  stop?.();
+  core = begin(chats);
+  await settle();
+  assert.equal(core.get().utterance, null, "nor on the next visit the same day");
+  const kept = core.get().priorities.find((s) => s.key === key);
+  assert.equal(kept?.waved, true, "it is kept, marked as set aside");
+  core.bringBack(key);
+  await settle();
+  assert.equal(core.get().priorities.find((s) => s.key === key)?.waved, false);
+});

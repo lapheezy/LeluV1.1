@@ -6,11 +6,12 @@
  * ~230 JS chunks (the brain, tools, creative, projects). Importing them at the
  * top of GenesisChat put all of that on the path right after first paint.
  *
- * So the shell imports this tiny module instead: it warms the brain on
- * requestIdleCallback after first paint (with a short timeout, so it still
- * loads within a second on a busy phone), and a send that arrives before the
- * brain is up awaits the SAME promise and then runs normally.
+ * So the shell imports this tiny module instead: it warms the brain as soon as
+ * the composer is usable (core/perf/startupStages), and a send that arrives
+ * before the brain is up awaits the SAME promise and then runs normally.
  */
+
+import { stageDone, whenStage } from "../../../../core/perf/startupStages";
 
 export type Brain = {
   AIService: typeof import("../../../../core/AIService").default;
@@ -67,30 +68,18 @@ export function getLoadedBrain(): Brain | null {
   return brain;
 }
 
-/** How long the browser may wait for a real idle slice before loading anyway. */
-export const BRAIN_IDLE_TIMEOUT_MS = 800;
-
 /**
- * Load the brain when the browser goes idle right after first paint.
- * Returns a cancel function (used on unmount in tests / StrictMode).
+ * Load the brain when its startup stage opens: once the composer is usable.
+ * Loaded or failed, it reports itself done, so the 3D world waiting behind it
+ * always starts. Returns a cancel function.
  */
-export function warmBrainWhenIdle(timeoutMs = BRAIN_IDLE_TIMEOUT_MS): () => void {
+export function warmBrain(): () => void {
   if (typeof window === "undefined") return () => {};
-  const idle = (
-    window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    }
-  );
-  const start = () => {
-    void loadBrain().catch((error) => {
-      console.warn("[brainLoader] brain warm-up failed (contained)", error);
-    });
-  };
-  if (typeof idle.requestIdleCallback === "function") {
-    const id = idle.requestIdleCallback(start, { timeout: timeoutMs });
-    return () => idle.cancelIdleCallback?.(id);
-  }
-  const id = window.setTimeout(start, 0);
-  return () => window.clearTimeout(id);
+  return whenStage("brain", () => {
+    void loadBrain()
+      .catch((error) => {
+        console.warn("[brainLoader] brain warm-up failed (contained)", error);
+      })
+      .finally(() => stageDone("brain"));
+  });
 }

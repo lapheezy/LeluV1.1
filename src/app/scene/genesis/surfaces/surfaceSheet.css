@@ -1,0 +1,66 @@
+/* The one frame for secondary surfaces (SurfaceSheet.tsx) and the row that opens them (CoreStatus.tsx). */
+.lsf {
+  position: fixed; z-index: 516; /* above the chat box (515), below the dial's ring (520) */
+  left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+  bottom: calc(var(--lelu-chat-top, 190px) + 8px);
+  max-height: calc(100dvh - var(--lelu-chat-top, 190px) - 76px - env(safe-area-inset-top));
+  box-sizing: border-box; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  border-radius: 22px; color: #f5f3ff; font: 14px/1.45 Inter, system-ui, sans-serif; outline: none; pointer-events: auto;
+  background: rgba(14, 8, 36, .93); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 0 0 1px rgba(236, 200, 255, .22), 0 18px 50px rgba(0, 0, 0, .5);
+  animation: lsf-in .22s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes lsf-in { from { opacity: 0; transform: translateY(14px); } }
+@media (min-width: 720px) and (min-height: 520px) {
+  .lsf { left: auto; right: 16px; top: 66px; bottom: auto; width: 400px; max-height: calc(100dvh - 90px); }
+}
+@media (max-height: 519px) {
+  .lsf { left: auto; width: min(440px, 62vw); top: calc(56px + env(safe-area-inset-top)); max-height: none; }
+}
+.lsf-head { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 14px 8px 6px 16px; touch-action: none; }
+.lsf-grip { position: absolute; left: 50%; top: 6px; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(255, 255, 255, .28); }
+.lsf-head h2 { margin: 0; color: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.lsf-summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 12.5px; color: rgba(236, 222, 255, .78); }
+.lsf-head h2:not(:has(+ .lsf-summary)) { margin-right: auto; }
+.lsf-btn { flex: 0 0 auto; width: 44px; height: 44px; margin: -4px 0; border: 0; border-radius: 999px; background: none; color: #f5f3ff; font: 600 20px/1 system-ui; cursor: pointer; }
+.lsf-btn:hover { background: rgba(255, 255, 255, .1); }
+.lsf-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 18px; }
+.lsf section + section { margin-top: 18px; }
+.lsf h3 { margin: 0 0 6px; font-size: 12.5px; font-weight: 650; color: #d8b4fe; }
+.lsf p { margin: 0; }
+.lsf-dim { color: rgba(236, 222, 255, .72); font-size: 13px; }
+.lsf-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.lsf-list li { min-width: 0; }
+.lsf-list strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.lsf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.lsf-act { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); color: inherit; font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.lsf-act[data-main] { background: linear-gradient(160deg, #d86bf0, #9333ea); color: #fff; }
+.lsf-act:disabled { opacity: .5; cursor: default; }
+.lsf button:focus-visible, .lcs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lsf details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13.5px; color: #e9d5ff; }
+
+/* The row at the top of the Cosmos: her state, and what is waiting. */
+.lcs { position: fixed; z-index: 58; top: calc(8px + env(safe-area-inset-top)); left: calc(62px + env(safe-area-inset-left)); display: flex; gap: 8px; align-items: center; pointer-events: none; max-width: calc(100vw - 74px); }
+.lcs button { pointer-events: auto; min-height: 44px; border: 0; border-radius: 999px; cursor: pointer; color: #f5f3ff; font: 600 13.5px/1.2 Inter, system-ui, sans-serif; background: rgba(14, 8, 36, .66); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(236, 200, 255, .2); }
+.lcs-status { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0 16px 0 14px; }
+.lcs-status b { font-weight: 700; letter-spacing: .04em; }
+.lcs-status span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: rgba(240, 228, 255, .86); }
+.lcs-status i { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #a78bfa; }
+.lcs-status[data-state="working"] i { background: #4ade80; }
+.lcs-status[data-state="needs-you"] i { background: #fbbf24; }
+.lcs-status[data-state="unwell"] i { background: #f87171; }
+.lcs-open { padding: 0 14px; white-space: nowrap; }
+.lcs-open em { font-style: normal; color: #f0c2ff; margin-left: 6px; }
+.lcs button[aria-expanded="true"] { background: rgba(126, 58, 190, .85); }
+@media (max-width: 719px) { .lcs { right: calc(12px + env(safe-area-inset-right)); } .lcs-status { flex: 1; } .lcs-status:has(span) b { display: none; } }
+/* The ring is the navigation while it is open. */
+body:has(.lelu-radial-items) .lsf, body:has(.lelu-radial-items) .lcs { opacity: .12; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .lsf { animation: none; } }
+
+/* The zodiac readout folded: one line, under the row. */
+.lzc { position: fixed; z-index: 57; top: calc(60px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); display: flex; align-items: center; max-width: calc(100vw - 20px); border-radius: 999px; color: #dbeafe; background: rgba(6, 10, 26, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(143, 216, 238, .22); }
+.lzc button { min-height: 44px; border: 0; background: none; color: inherit; font: 600 13px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.lzc-open { display: flex; gap: 10px; align-items: center; padding: 0 4px 0 16px; }
+.lzc-open b { color: #ffe9b0; font-weight: 700; white-space: nowrap; }
+.lzc-x { width: 44px; font-size: 18px !important; }
+body:has([data-surface-sheet]) .lzc { display: none; }

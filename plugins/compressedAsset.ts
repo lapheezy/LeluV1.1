@@ -21,7 +21,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, statSync, unlinkSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, renameSync, statSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGzip, constants } from "node:zlib";
@@ -30,6 +30,14 @@ import { createGzip, constants } from "node:zlib";
 export const MIN_COMPRESS_BYTES = 256 * 1024;
 
 const COMPRESSIBLE = new Set([".glb", ".gltf", ".fbx", ".bin", ".obj"]);
+
+/**
+ * The app's own code. It was served uncompressed unless a proxy in front did it:
+ * the composer's script is 895 KB on disk and 270 KB on the wire. These files are
+ * small, so the threshold is one network packet rather than a quarter megabyte.
+ */
+const TEXT = new Set([".js", ".mjs", ".css", ".svg", ".json", ".webmanifest", ".wasm"]);
+export const MIN_COMPRESS_TEXT_BYTES = 1400;
 
 const inFlight = new Map<string, Promise<void>>();
 
@@ -43,7 +51,8 @@ function cachePathFor(file: string, size: number, mtimeMs: number): string {
 }
 
 export function isCompressibleAsset(file: string, size: number): boolean {
-  return size >= MIN_COMPRESS_BYTES && COMPRESSIBLE.has(path.extname(file).toLowerCase());
+  const ext = path.extname(file).toLowerCase();
+  return TEXT.has(ext) ? size >= MIN_COMPRESS_TEXT_BYTES : size >= MIN_COMPRESS_BYTES && COMPRESSIBLE.has(ext);
 }
 
 /** Write the gzip copy once (deduplicated), atomically via a temp file. */
@@ -70,6 +79,32 @@ export function ensureGzipCopy(file: string): Promise<void> {
   })().finally(() => inFlight.delete(target));
   inFlight.set(target, work);
   return work;
+}
+
+/**
+ * Make the gzip copies of a finished build before anyone asks for them, so the
+ * first phone after a deploy does not get the uncompressed files. Two at a time:
+ * a small server keeps answering while it works. Already-made copies cost a stat.
+ */
+export async function warmGzipCopies(dir: string): Promise<number> {
+  const files: string[] = [];
+  try {
+    for (const name of readdirSync(dir)) {
+      const file = path.join(dir, name);
+      const stat = statSync(file);
+      if (stat.isFile() && TEXT.has(path.extname(name).toLowerCase()) && isCompressibleAsset(file, stat.size)) files.push(file);
+    }
+  } catch {
+    return 0; // no build here yet
+  }
+  let made = 0;
+  const worker = async () => {
+    for (let file = files.pop(); file; file = files.pop()) {
+      try { await ensureGzipCopy(file); made += 1; } catch { /* served uncompressed */ }
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  return made;
 }
 
 /** The ready gzip copy for this file, or null (and start making one). */

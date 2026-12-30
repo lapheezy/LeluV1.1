@@ -19,10 +19,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 /** Header strip, composer strip and open Eagle Eye panel rectangles. */
 export function isInFixedUiBand(rect: DOMRect, vw: number, vh: number): boolean {
   if (rect.width <= 0 || rect.height <= 0) return false;
-  // Header strip: the top row, the Eagle Eye readout/filter row, and any
-  // growth of the readout when its "now" line wraps to more lines.
-  let topBand = 122;
-  for (const el of document.querySelectorAll<HTMLElement>('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')) {
+  // Header strip: her state and what is waiting, and the folded zodiac readout under them.
+  let topBand = 64;
+  for (const el of document.querySelectorAll<HTMLElement>("[data-core-status], [data-zodiac-chip]")) {
     const b = el.getBoundingClientRect();
     if (b.height > 0) topBand = Math.max(topBand, b.bottom + 8);
   }
@@ -30,10 +29,8 @@ export function isInFixedUiBand(rect: DOMRect, vw: number, vh: number): boolean 
   // Composer strip: composer, mic bar, workspace pill and the bottom area.
   const bottomLimit = vw <= 720 ? vh - 195 : vh - 285;
   if (rect.bottom > bottomLimit) return true;
-  // Open Eagle Eye panels: never let a world label cover the panel.
-  const panels = document.querySelectorAll<HTMLElement>(
-    '[data-testid="eagle-eye-core-panel"], [data-testid="eagle-eye-panel"]',
-  );
+  // Open sheets: never let a world label cover one.
+  const panels = document.querySelectorAll<HTMLElement>("[data-surface-sheet]");
   for (const panel of panels) {
     const b = panel.getBoundingClientRect();
     if (b.width <= 0 || b.height <= 0) continue;

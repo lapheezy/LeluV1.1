@@ -13,21 +13,8 @@ import { Bounds, OrbitControls } from "@react-three/drei";
 import { Download, Maximize2, Minimize2, TriangleAlert } from "lucide-react";
 import { Mesh, MeshStandardMaterial, type Object3D } from "three";
 
-export type ModelFormat = "glb" | "gltf" | "stl" | "obj";
-
-/** An uploaded 3D file, kept as its own bytes (the original is never rewritten). */
-export interface ModelAttachment {
-  name: string;
-  format: ModelFormat;
-  /** data: URL of the file exactly as uploaded. */
-  src: string;
-  size: number;
-}
-
-export function modelFormatOf(name: string): ModelFormat | null {
-  const match = /\.(glb|gltf|stl|obj)$/i.exec(name);
-  return match ? (match[1].toLowerCase() as ModelFormat) : null;
-}
+export { modelFormatOf, type ModelAttachment, type ModelFormat } from "./modelFormat";
+import type { ModelAttachment } from "./modelFormat";
 
 function formatBytes(n: number): string {
   return n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;

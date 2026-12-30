@@ -522,6 +522,8 @@ function actionFor(s: Subject): Utterance["action"] {
   return s.conversationId || s.briefingId || s.questionId || s.panel || s.kind === "decision" ? { label, subjectKey: s.key } : null;
 }
 
+/** An old conversation, offered back. Raised at most once; after that it waits to be looked for. */
+const OLD_THREAD: ReadonlySet<SubjectKind> = new Set<SubjectKind>(["set-aside", "unanswered", "asked-you", "draft"]);
 const NEWS: ReadonlySet<SubjectKind> = new Set<SubjectKind>(["completed-work", "failed-work", "reply-ready"]);
 
 /**
@@ -537,8 +539,12 @@ function compose(priorities: Subject[], phase: UserPhase, e: PresenceEvidence): 
   if (back) {
     return { id: `back:${back.id}:${e.resume!.at}`, text: `“${clip(back.title, 60)}” is where you left it.`, subjects: [`conversation:${back.id}`], tier: "relevant", action: { label: "Go there", subjectKey: `conversation:${back.id}` }, decide: null };
   }
+  // "Not now" to one unfinished conversation is an answer about unfinished conversations: she does not
+  // follow it with the next one. They wait in the recovery sheet, where the person decides.
+  const quieted = Object.entries(e.said).some(([key, r]) => r.outcome === "dismissed" && key.startsWith("conversation:") && e.now - r.at < DAY);
   const eligible = priorities.filter((s) => {
     if (s.tier !== "important" && s.tier !== "relevant") return false;
+    if (OLD_THREAD.has(s.kind) && s.tier !== "important" && (quieted || e.said[s.key]?.evidence === s.evidence)) return false;
     // What is already in front of them needs no announcement.
     if (s.conversationId && !NEWS.has(s.kind) && (s.kind !== "decision" || s.shownInChat) && onScreen.has(`chat:${s.conversationId}`)) return false;
     if (s.tier === "important") return true;

@@ -24,6 +24,7 @@
  * ==========================================================
  */
 
+import { selectAssetBody, warmGzipCopies } from "./plugins/compressedAsset.ts";
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
 import { createSocietyApi, installSociety, stopSociety } from "./plugins/societyHost.ts";
@@ -378,16 +379,21 @@ function sendFile(req: IncomingMessage, res: ServerResponse, filePath: string): 
   const htmlBody =
     ext === ".html" ? Buffer.from(injectRuntimeKeyBridge(readFileSync(filePath, "utf8"))) : null;
   const lastModified = new Date(Math.floor(stat.mtimeMs / 1000) * 1000);
+  // The build's scripts and styles go out gzipped when the client takes it (compressedAsset.ts). A copy in
+  // another encoding is another representation, so it carries its own ETag.
+  const body = htmlBody ? null : selectAssetBody(filePath, req.headers);
   const etag = htmlBody
     ? `"h${hashOf(htmlBody)}"`
-    : `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
-  const total = htmlBody ? htmlBody.length : stat.size;
+    : `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}${body?.encoding ? "-gz" : ""}"`;
+  const total = htmlBody ? htmlBody.length : (body?.size ?? stat.size);
 
   res.setHeader("Content-Type", type);
   res.setHeader("Cache-Control", cachePolicyFor(urlPath, ext));
   res.setHeader("ETag", etag);
   res.setHeader("Last-Modified", lastModified.toUTCString());
   res.setHeader("Accept-Ranges", "bytes");
+  if (body?.vary) res.setHeader("Vary", "Accept-Encoding");
+  if (body?.encoding) res.setHeader("Content-Encoding", body.encoding);
 
   if (isNotModified(req, etag, lastModified)) {
     res.statusCode = 304;
@@ -425,7 +431,7 @@ function sendFile(req: IncomingMessage, res: ServerResponse, filePath: string): 
 
   // Streamed, not read whole: a 49 MB model must not cost 49 MB of
   // resident memory for every concurrent download.
-  const stream = createReadStream(filePath, range ? { start: range.start, end: range.end } : {});
+  const stream = createReadStream(body?.path ?? filePath, range ? { start: range.start, end: range.end } : {});
   stream.on("error", () => res.destroy());
   stream.pipe(res);
 }
@@ -780,6 +786,8 @@ const agentSociety = await installSociety();
 console.log(`[LÉLU runtime] ${agentSociety.reason}`);
 
 server.listen(PORT, HOST, () => {
+  // The first phone after a deploy gets compressed code too.
+  void warmGzipCopies(path.join(DIST_DIR, "assets"));
   const aisState = aisKey ? "configured" : "not configured (AISSTREAM_API_KEY missing)";
   // Say OUT LOUD which way the engineering API is facing. It reads source,
   // runs commands and spawns servers, so on a public host the correct state

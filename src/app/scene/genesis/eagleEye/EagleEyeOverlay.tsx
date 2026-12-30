@@ -15,7 +15,7 @@
  * ==========================================================
  */
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { useGenesisActions, type GenesisPanel } from "../GenesisCore";
 import { NeuralView } from "../neural/neuralView";
 import {
@@ -58,6 +58,11 @@ import {
   type ProjectedMarker,
 } from "./projection";
 import { WorldSvgLabelShield } from "../worldLabelGuard";
+import { createPortal } from "react-dom";
+import SurfaceState from "../../../../core/interface/SurfaceState";
+import SurfaceSheet from "../surfaces/SurfaceSheet";
+import { eagleSlot, subscribeEagleSlot } from "../surfaces/eagleSlot";
+import { useOpenSheet } from "../surfaces/useSurfaceMode";
 import { getEarthViewState, subscribeEarthView } from "./earthView";
 import { getBodyViewState, setBodyMode, subscribeBody } from "../body/bodyState";
 import { BODY_MODES, BODY_MODE_BUTTON, BODY_MODE_LABEL } from "../../../../core/world/bodyMode";
@@ -121,33 +126,17 @@ export default function EagleEyeOverlay() {
   const archUi = useSyncExternalStore(subscribeArchUi, getArchUi, getArchUi);
   const earthView = useSyncExternalStore(subscribeEarthView, getEarthViewState, getEarthViewState);
   const bodyView = useSyncExternalStore(subscribeBody, getBodyViewState, getBodyViewState);
-  const [panelMode, setPanelMode] = useState<PanelMode>("none");
+  // Which panel is open is the shared surface record's answer (core/interface/SurfaceState), so a panel here
+  // can never be open under another sheet.
+  const openSheet = useOpenSheet();
+  const panelMode: PanelMode = openSheet === "eagle-core" ? "core" : openSheet === "eagle-activity" ? "activity" : "none";
+  // The readout and its filter live on the Core sheet, not over the Core.
+  const slot = useSyncExternalStore(subscribeEagleSlot, eagleSlot, () => null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ActivityFilter>(DEFAULT_FILTER);
   // A real subsystem window (or the Neural Map) opens above the scene.
   // Hide the Eagle Eye layer while one is visible so it never covers its buttons.
   const [windowOpen, setWindowOpen] = useState(false);
-  // The readout grows when the real "now" line wraps (long activity titles
-  // must read in full). Measure its live bottom so panels and markers always
-  // begin below it and stay clear of the composer.
-  const readoutRef = useRef<HTMLButtonElement>(null);
-  const [readoutBottom, setReadoutBottom] = useState(122);
-  useEffect(() => {
-    const el = readoutRef.current;
-    if (!el) return;
-    const measure = () => {
-      const bottom = Math.round(el.getBoundingClientRect().bottom);
-      if (bottom > 0) setReadoutBottom((value) => (Math.abs(value - bottom) < 1 ? value : bottom));
-    };
-    measure();
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    observer?.observe(el);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [windowOpen]);
   useEffect(() => {
     const check = () => {
       const open = [...document.querySelectorAll("[data-lelu-module-window], [data-neural-map-view]")].some((el) => {
@@ -177,9 +166,7 @@ export default function EagleEyeOverlay() {
   // composer and mic bar at the bottom, and the workspace pill between them.
   const vw = typeof window !== "undefined" ? window.innerWidth : 1024;
   const vh = typeof window !== "undefined" ? window.innerHeight : 659;
-  const panelTop = Math.max(122, readoutBottom + 10);
-  const uiTop = Math.max(126, panelTop);
-  const panelMaxHeight = `max(150px, min(46vh, calc(100dvh - ${panelTop + 280}px)))`;
+  const uiTop = 72;
   const inChrome = (x: number, y: number): boolean => {
     if (y < uiTop) return true;
     if (vw <= 720) return y > vh - 195;
@@ -208,15 +195,11 @@ export default function EagleEyeOverlay() {
     return rows.sort((a, b) => Number(b.marker.behind) - Number(a.marker.behind));
   }, [projectedArch, nodeById, vw, vh, uiTop]);
 
-  const openCore = () => {
-    setPanelMode((mode) => (mode === "core" ? "none" : "core"));
-  };
-  const openActivity = () => {
-    setPanelMode((mode) => (mode === "activity" ? "none" : "activity"));
-  };
+  const openCore = () => SurfaceState.open("eagle-core");
+  const openActivity = () => SurfaceState.open("eagle-activity");
   const pickNode = (id: string) => {
     selectArchNode(id);
-    setPanelMode("core");
+    SurfaceState.open("eagle-core");
   };
   const openPanel = (panel: string) => {
     actions.openPanel(panel as GenesisPanel);
@@ -274,28 +257,14 @@ export default function EagleEyeOverlay() {
         ".ee-marker{transition:transform 90ms linear}" +
         ".ee-marker[data-state='running'] .ee-dot{animation:ee-pulse 1.6s ease-out infinite}" +
         "@keyframes ee-node-glow{0%,100%{opacity:.75}50%{opacity:1}}" +
-        ".ee-node-live{animation:ee-node-glow 1.8s ease-in-out infinite}" +
-        "@media (max-width:720px){.ee-panel{left:36px;right:12px;max-height:max(150px,min(42vh,calc(100dvh - 400px)))}}" +
-        "@media (min-width:721px){.ee-panel{left:36px;right:auto;width:360px;max-height:max(150px,min(46vh,calc(100dvh - 400px)))}}"
+        ".ee-node-live{animation:ee-node-glow 1.8s ease-in-out infinite}"
       }</style>
 
-      {/* Readout bar — below the existing header row, clear of every button.
+      {/* Readout: what is happening now, and the activity filter. Drawn on the Core sheet.
           Tapping it opens the Eagle Eye Core layers and inspection panel. */}
-      <div
-        style={{
-          position: "fixed",
-          top: "calc(env(safe-area-inset-top, 0px) + 62px)",
-          left: 12,
-          right: 12,
-          display: "flex",
-          alignItems: "flex-start",
-          gap: 8,
-          pointerEvents: "none",
-          zIndex: 5,
-        }}
-      >
+      {slot ? createPortal(
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
         <button
-          ref={readoutRef}
           type="button"
           data-testid="eagle-eye-readout"
           aria-expanded={panelMode === "core"}
@@ -416,7 +385,7 @@ export default function EagleEyeOverlay() {
             {shown.length}/{items.length}
           </span>
         </button>
-      </div>
+      </div>, slot) : null}
 
       {/* Eagle Eye Earth source + freshness + counts while zoomed on the Earth. */}
       {showEarthCaption ? (
@@ -437,7 +406,7 @@ export default function EagleEyeOverlay() {
           title={`${earthView.source} — ${earthView.freshness} — ${earthView.timeLabel}`}
           style={{
             position: "fixed",
-            top: Math.round(readoutBottom + 8),
+            top: "calc(env(safe-area-inset-top, 0px) + 62px)",
             left: 12,
             right: "auto",
             maxWidth: "calc(100% - 24px)",
@@ -535,7 +504,7 @@ export default function EagleEyeOverlay() {
             title={`${KIND_LABEL[item.kind]} · ${STATE_LABEL[item.state]} · ${item.label}`}
             onClick={() => {
               setSelectedId(item.id);
-              setPanelMode("activity");
+              SurfaceState.open("eagle-activity");
             }}
             onPointerDown={(event) => event.stopPropagation()}
             style={{
@@ -584,30 +553,7 @@ export default function EagleEyeOverlay() {
 
       {/* ======================= EAGLE EYE CORE PANEL ======================= */}
       {panelMode === "core" ? (
-        <section
-          className="ee-panel"
-          data-testid="eagle-eye-core-panel"
-          aria-label="Eagle Eye Core architecture"
-          style={{
-            position: "fixed",
-            top: panelTop,
-            maxHeight: panelMaxHeight,
-            display: "flex",
-            flexDirection: "column",
-            boxSizing: "border-box",
-            minHeight: 0,
-            borderRadius: 16,
-            border: "1px solid rgba(103,232,249,0.3)",
-            background: "rgba(2,8,23,0.93)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
-            boxShadow: "0 18px 50px rgba(0,0,0,0.55)",
-            color: "#e0f2fe",
-            pointerEvents: "auto",
-            zIndex: 6,
-            overflow: "hidden",
-          }}
-        >
+        <SurfaceSheet id="eagle-core" title="Eagle Eye" testId="eagle-eye-core-panel">
           <div
             style={{
               display: "flex",
@@ -661,24 +607,6 @@ export default function EagleEyeOverlay() {
                 );
               })}
             </div>
-            <button
-              type="button"
-              aria-label="Close Eagle Eye Core panel"
-              onClick={() => setPanelMode("none")}
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 999,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: "rgba(255,255,255,0.04)",
-                color: "#cbd5e1",
-                fontSize: 13,
-                cursor: "pointer",
-                flexShrink: 0,
-              }}
-            >
-              ×
-            </button>
           </div>
           <div
             data-testid="eagle-eye-core-counts"
@@ -783,35 +711,12 @@ export default function EagleEyeOverlay() {
               </>
             )}
           </div>
-        </section>
+        </SurfaceSheet>
       ) : null}
 
       {/* ==================== ACTIVITY FILTER + LIST PANEL ==================== */}
       {panelMode === "activity" ? (
-        <section
-          className="ee-panel"
-          data-testid="eagle-eye-panel"
-          aria-label="Eagle Eye activity filter and list"
-          style={{
-            position: "fixed",
-            top: panelTop,
-            maxHeight: panelMaxHeight,
-            display: "flex",
-            flexDirection: "column",
-            boxSizing: "border-box",
-            minHeight: 0,
-            borderRadius: 16,
-            border: "1px solid rgba(103,232,249,0.3)",
-            background: "rgba(2,8,23,0.92)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
-            boxShadow: "0 18px 50px rgba(0,0,0,0.55)",
-            color: "#e0f2fe",
-            pointerEvents: "auto",
-            zIndex: 6,
-            overflow: "hidden",
-          }}
-        >
+        <SurfaceSheet id="eagle-activity" title="Activity" testId="eagle-eye-panel">
           <div
             style={{
               display: "flex",
@@ -831,24 +736,6 @@ export default function EagleEyeOverlay() {
             >
               {nowLine(shown)}
             </span>
-            <button
-              type="button"
-              aria-label="Close activity panel"
-              onClick={() => setPanelMode("none")}
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 999,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: "rgba(255,255,255,0.04)",
-                color: "#cbd5e1",
-                fontSize: 13,
-                cursor: "pointer",
-                flexShrink: 0,
-              }}
-            >
-              ×
-            </button>
           </div>
 
           <div style={{ padding: "8px 12px 6px", display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
@@ -1029,7 +916,7 @@ export default function EagleEyeOverlay() {
               })
             )}
           </div>
-        </section>
+        </SurfaceSheet>
       ) : null}
     </div>
   );
