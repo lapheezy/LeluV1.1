@@ -116,12 +116,49 @@ Desktop viewport 1440×900 (build `2b2278d7`):
 
 ## Performance on a phone-size viewport
 
-To be measured and filled in during close-out (real numbers, 390×844 emulation, production build).
+Measured in the cloud browser at 390×844, DPR 2, mobile touch emulation, production build `47d54000`
+(stamp `47d5400 · built 2026-12-30 20:48Z`), each run on a fresh origin so nothing is cached. All requests
+go through the test harness's Node proxy (the browser cannot reach the VM's local server directly), and the
+3D scene is drawn in software. These are not iPhone Safari numbers.
+
+| Metric (390×844, production build) | Base `3971842b` | This branch `47d5400` |
+|---|---|---|
+| First contentful paint | not measured | 0.3–1.0 s |
+| DOMContentLoaded / load | not measured | 0.9–1.1 s |
+| Build stamp drawn | not measured | 0.9–1.0 s |
+| Resources fetched before the first textarea | 250 / ~4.0 MB | 250 / ~4.4 MB |
+| Home chat box (first textarea) visible | 3.4 s | 5.3 s |
+| JS heap at home | not measured | ~275 MB (3D scene off) / ~270–315 MB (3D scene on) |
+
+With the 3D scene off (`NOGL`) so only the UI is measured:
+
+- First conversation opened from the palette (cold, includes loading the chat chunk): 2.3 s; second: 1.8 s;
+  Browser: 1.4 s.
+- Reload with two chats and the Browser open (3 windows): first window visible at 5.8 s, first chat text at
+  6.1 s, Browser content at 6.2 s. The bar showed 3 tabs (Workspace that moves with me, Bergen in March,
+  Browser) and the Browser in front at 0,0,390×844.
+- With the 3D scene on (software): first window content at 6.1 s — the same, so the wait is not the scene.
+
+Desktop 1280×800, 3D scene off, chat + Browser + Memory open, then reload:
+
+- All three came back with identical rectangles: `chat:orbit 36,64,766,594`, `browser 814,64,450,291`,
+  `memory 814,367,450,291`. Browser and Memory content at 7.1 s, chat text at 7.4 s.
+- So Browser and Memory windows do reopen after reload. The earlier sighting of a missing Browser came from a
+  screenshot taken 2.6 s after reload, before restore finished.
+
+What this shows: first paint is fast (0.3–1.1 s), but the interface is not usable until 250 JS chunks
+(~4.4 MB) have loaded through the harness proxy; on this branch that takes about 1.9 s longer than on the base
+commit. The chunk count is the same as base (250), the transferred size is ~4 MB larger; the brain chunks
+(CuriosityEngine, DailyReflection, StudyConclusion, …) are among those fetched before the home chat box works.
+This needs a profile on a real phone and a direct (un-proxied) server before judging real speed.
 
 ## Open items
 
-- Reload restore: with a 5 s wait, two chats and the Browser all come back at the same rectangles
-  (`chat:orbit 36,64,336,694`, `chat:voyage 384,64,336,694`, `browser 730,64,694,694`); at 5 s the window
-  bodies still showed the loading skeleton, so content restore after reload is slow and needs a look.
-- Proof pictures use a stand-in model reply, so they show the interface, not LÉLU's own words.
+- Startup and reload restore take about 5–7 s before windows and their content are usable in the test harness,
+  because 250 JS chunks (~4.4 MB) load first; this branch transfers ~0.4 MB more and shows the home chat box
+  ~1.9 s later than the base commit in the same harness. Not profiled on a real iPhone or an un-proxied server yet.
+- A phone only shows one full-screen window at a time; the other open windows are tabs in the bar (count "3"
+  with two chats and the Browser). That is the existing phone model, not split panes.
+- Proof pictures and the recording use a stand-in model reply, so they show the interface, not LÉLU's own words.
+- The desktop recording was made with the 3D scene off for frame rate.
 - Look and touch feel must be judged by Heru on his own iPhone.
