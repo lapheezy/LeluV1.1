@@ -113,7 +113,7 @@ function BirthForm({ onDone }: { onDone: () => void }) {
       {msg ? <div style={{ color: "#ffd27a" }}>{msg}</div> : null}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" style={btn(true)} onClick={save}>Save birth data</button>
-        <button type="button" style={btn()} onClick={() => { setNatalSettings(null); onDone(); }}>Reset to Heru's data</button>
+        {current ? <button type="button" style={btn()} onClick={() => { setNatalSettings(null); onDone(); }}>Remove birth data</button> : null}
         <button type="button" style={btn()} onClick={onDone}>Cancel</button>
       </div>
     </div>
@@ -347,7 +347,10 @@ export default function ZodiacTransitDock() {
               ) : null}
             </div>
           ) : (
-            <div style={{ marginTop: 16, color: "#7aa6d6" }}>No birth data yet, so no natal chart. Add it under ⋯.</div>
+            <div data-testid="zodiac-no-natal" style={{ marginTop: 16, color: "#9fc8ff" }}>
+              <p style={{ margin: "0 0 10px" }}>Your birth chart shows here once you add it. It stays on this device.</p>
+              {form === "birth" && !more ? <BirthForm onDone={() => setForm(null)} /> : <button type="button" style={btn(true)} onClick={() => { setMore(false); setForm("birth"); }}>Add birth chart</button>}
+            </div>
           )}
 
           {more ? (

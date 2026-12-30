@@ -106,7 +106,6 @@ export function getNatalSettings(): NatalSettings | null { ensureLoaded(); retur
 export function setNatalSettings(n: NatalSettings | null): void {
   ensureLoaded();
   if (n) saveNatal(n); else clearNatal();
-  // Clearing falls back to Heru's birth data, the built-in default chart.
   natalSettings = loadNatal();
   recompute();
 }

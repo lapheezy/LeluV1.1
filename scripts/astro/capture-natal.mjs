@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Proof shots of Heru's natal chart and the live rising sign for Tampa, from a clean build of main.
+ * Proof shots of a natal chart and the live rising sign for Tampa, from a clean build of main.
  *   ORIGIN=http://127.0.0.1:4173 OUT=docs/missions/zodiac-transits npx tsx scripts/astro/capture-natal.mjs
- * The page is NOT seeded with storage: the defaults must come from the app itself (Heru's birth data and
+ * The page is NOT seeded with storage: no birth chart ships with the app any more, so enter one first (the place defaults to
  * Tampa). Phone viewports 390x844 and 360x780, touch, software WebGL. Writes:
  *   heru-sky-rising-<w>x<h>.png        the ring and Earth with the collapsed live header (rising sign)
  *   heru-live-rising-<w>x<h>.png       the live readout opened: place, rising sign, Midheaven, bodies

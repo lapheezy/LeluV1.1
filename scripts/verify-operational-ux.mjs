@@ -100,8 +100,7 @@ async function walk(name, device) {
     check("J", `${label}: nothing covers another control or her words`, problems.length === 0, problems.join("; "));
     const b = await box.boundingBox();
     check("I", `${label}: the message box is reachable`, Boolean(b) && b.y > 0 && b.y + b.height <= device.height + 1, JSON.stringify(b));
-    // A default birth chart ships with the zodiac; it is somebody's personal data and stays out of the pictures.
-    if (out) await page.screenshot({ path: `${out}/${name}-${id}.png`, style: '[data-testid="zodiac-natal"]{visibility:hidden}' });
+    if (out) await page.screenshot({ path: `${out}/${name}-${id}.png` });
     last = label;
   };
   const press = (selector) => (device.touch ? page.locator(selector).first().tap({ timeout: 6000 }) : page.locator(selector).first().click({ timeout: 6000 }));
@@ -141,6 +140,21 @@ async function walk(name, device) {
       await page.evaluate(() => window.dispatchEvent(new CustomEvent("lelu-zodiac-open")));
       await page.waitForTimeout(350);
       if (i === 0) await step("04-zodiac", "the zodiac open", 1600);
+      if (i === 0) {
+        check("zodiac", "it shows nobody's birth chart until one is entered", (await page.locator('[data-testid="zodiac-natal"]').count()) === 0);
+        await page.locator('[data-testid="zodiac-no-natal"] button').click();
+        const fill = (label, value) => page.locator(`[data-testid="zodiac-birth-form"] [aria-label="${label}"]`).fill(value);
+        for (const [label, value] of [["Birth date", "2000-01-01"], ["Birth time", "12:00"], ["Birth place", "Greenwich"], ["Latitude", "51.4779"], ["Longitude (east +)", "0"], ["Time zone", "UTC"]]) await fill(label, value);
+        await page.locator("text=Save birth data").click();
+        await page.waitForTimeout(400);
+        check("zodiac", "an entered chart is shown", (await page.locator('[data-testid="zodiac-natal"]').textContent()).includes("Greenwich"));
+        await page.locator('[data-testid="zodiac-natal"]').scrollIntoViewIfNeeded();
+        await page.locator('[data-surface-sheet="zodiac"] [aria-label="Place, houses and natal chart"]').click();
+        await page.locator("text=Edit birth data").click();
+        await page.locator("text=Remove birth data").click();
+        await page.waitForTimeout(300);
+        check("zodiac", "and can be removed", (await page.locator('[data-testid="zodiac-natal"]').count()) === 0);
+      }
       check("A", `zodiac opens (${i + 1})`, (await sheet("zodiac")) === 1);
       await press('[data-surface-sheet="zodiac"] [aria-label="Close Zodiac"]');
       await page.waitForTimeout(250);

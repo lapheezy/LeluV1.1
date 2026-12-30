@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T18:43:24.267Z",
+ "at": "2026-12-30T19:57:20.528Z",
  "engine": "Chromium, emulated devices",
  "devices": {
   "iphone": {
@@ -36,13 +36,13 @@
    "ok": true
   },
   {
-   "device": "landscape",
+   "device": "iphone",
    "id": "M",
    "what": "a letter can be typed while the rest still loads",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "landscape",
    "id": "M",
    "what": "a letter can be typed while the rest still loads",
    "ok": true
@@ -60,37 +60,37 @@
    "ok": true
   },
   {
-   "device": "landscape",
+   "device": "iphone",
    "id": "J",
    "what": "coming back after 8 hours: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
-   "id": "J",
-   "what": "coming back after 8 hours: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "coming back after 8 hours: the message box is reachable",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "E",
    "what": "at most one thing is offered, once",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "C",
    "what": "no popup offers old work",
    "ok": true
   },
   {
    "device": "landscape",
+   "id": "J",
+   "what": "coming back after 8 hours: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "landscape",
    "id": "I",
    "what": "coming back after 8 hours: the message box is reachable",
    "ok": true
@@ -108,7 +108,7 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "E",
    "what": "Not now is an answer about all of it",
    "ok": true
@@ -120,13 +120,13 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "J",
    "what": "the chat raised: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "the chat raised: the message box is reachable",
    "ok": true
@@ -144,25 +144,25 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "J",
    "what": "the chat lowered: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "the chat lowered: the message box is reachable",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "chat",
    "what": "lowered, it is one thin strip above the message box",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "chat",
    "what": "the strip carries her latest reply",
    "ok": true
@@ -180,12 +180,6 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
-   "id": "chat",
-   "what": "a tap brings the conversation back",
-   "ok": true
-  },
-  {
    "device": "landscape",
    "id": "chat",
    "what": "lowered, it is one thin strip above the message box",
@@ -198,39 +192,39 @@
    "ok": true
   },
   {
+   "device": "iphone",
+   "id": "chat",
+   "what": "a tap brings the conversation back",
+   "ok": true
+  },
+  {
    "device": "landscape",
    "id": "chat",
    "what": "a tap brings the conversation back",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "J",
    "what": "the zodiac open: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "the zodiac open: the message box is reachable",
    "ok": true
   },
   {
-   "device": "android-narrow",
-   "id": "A",
-   "what": "zodiac opens (1)",
+   "device": "iphone",
+   "id": "zodiac",
+   "what": "it shows nobody's birth chart until one is entered",
    "ok": true
   },
   {
    "device": "landscape",
    "id": "J",
    "what": "the zodiac open: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "android-narrow",
-   "id": "A",
-   "what": "zodiac closes and stays closed (1)",
    "ok": true
   },
   {
@@ -240,9 +234,45 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "landscape",
+   "id": "zodiac",
+   "what": "it shows nobody's birth chart until one is entered",
+   "ok": true
+  },
+  {
+   "device": "iphone",
+   "id": "zodiac",
+   "what": "an entered chart is shown",
+   "ok": true
+  },
+  {
+   "device": "iphone",
+   "id": "zodiac",
+   "what": "and can be removed",
+   "ok": true
+  },
+  {
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac opens (2)",
+   "what": "zodiac opens (1)",
+   "ok": true
+  },
+  {
+   "device": "landscape",
+   "id": "zodiac",
+   "what": "an entered chart is shown",
+   "ok": true
+  },
+  {
+   "device": "iphone",
+   "id": "A",
+   "what": "zodiac closes and stays closed (1)",
+   "ok": true
+  },
+  {
+   "device": "landscape",
+   "id": "zodiac",
+   "what": "and can be removed",
    "ok": true
   },
   {
@@ -252,9 +282,9 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac closes and stays closed (2)",
+   "what": "zodiac opens (2)",
    "ok": true
   },
   {
@@ -264,9 +294,9 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac opens (3)",
+   "what": "zodiac closes and stays closed (2)",
    "ok": true
   },
   {
@@ -276,9 +306,9 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac closes and stays closed (3)",
+   "what": "zodiac opens (3)",
    "ok": true
   },
   {
@@ -288,9 +318,9 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac opens (4)",
+   "what": "zodiac closes and stays closed (3)",
    "ok": true
   },
   {
@@ -300,9 +330,9 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac closes and stays closed (4)",
+   "what": "zodiac opens (4)",
    "ok": true
   },
   {
@@ -312,9 +342,9 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac opens (5)",
+   "what": "zodiac closes and stays closed (4)",
    "ok": true
   },
   {
@@ -324,15 +354,21 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "zodiac closes and stays closed (5)",
+   "what": "zodiac opens (5)",
    "ok": true
   },
   {
    "device": "landscape",
    "id": "A",
    "what": "zodiac closes and stays closed (4)",
+   "ok": true
+  },
+  {
+   "device": "iphone",
+   "id": "A",
+   "what": "zodiac closes and stays closed (5)",
    "ok": true
   },
   {
@@ -348,27 +384,21 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "J",
    "what": "the zodiac folded to a line: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "the zodiac folded to a line: the message box is reachable",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
    "what": "folded, it is one line that opens again",
-   "ok": true
-  },
-  {
-   "device": "android-narrow",
-   "id": "A",
-   "what": "restored from the line",
    "ok": true
   },
   {
@@ -384,15 +414,21 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "A",
-   "what": "a swipe down folds it",
+   "what": "restored from the line",
    "ok": true
   },
   {
    "device": "landscape",
    "id": "A",
    "what": "folded, it is one line that opens again",
+   "ok": true
+  },
+  {
+   "device": "iphone",
+   "id": "A",
+   "what": "a swipe down folds it",
    "ok": true
   },
   {
@@ -408,109 +444,109 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "J",
    "what": "the Core sheet open: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "the Core sheet open: the message box is reachable",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "B",
    "what": "Eagle Eye's readout is on the Core sheet",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "landscape",
+   "id": "J",
+   "what": "the Core sheet open: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "landscape",
+   "id": "I",
+   "what": "the Core sheet open: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "iphone",
    "id": "J",
    "what": "the Core minimized: nothing covers another control or her words",
    "ok": true
   },
   {
    "device": "landscape",
-   "id": "J",
-   "what": "the Core sheet open: nothing covers another control or her words",
+   "id": "B",
+   "what": "Eagle Eye's readout is on the Core sheet",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "the Core minimized: the message box is reachable",
    "ok": true
   },
   {
-   "device": "landscape",
-   "id": "I",
-   "what": "the Core sheet open: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "B",
    "what": "minimized, the message box stays",
    "ok": true
   },
   {
    "device": "landscape",
-   "id": "B",
-   "what": "Eagle Eye's readout is on the Core sheet",
+   "id": "J",
+   "what": "the Core minimized: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "landscape",
+   "id": "I",
+   "what": "the Core minimized: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "iphone",
    "id": "B",
    "what": "restored",
    "ok": true
   },
   {
    "device": "landscape",
-   "id": "J",
-   "what": "the Core minimized: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "landscape",
-   "id": "I",
-   "what": "the Core minimized: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "landscape",
    "id": "B",
    "what": "minimized, the message box stays",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "J",
    "what": "your work open: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "your work open: the message box is reachable",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "C",
    "what": "five separate lists",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "D",
    "what": "unfinished conversations are there to pick up",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "C",
    "what": "what is still open can be read",
    "ok": true
@@ -522,33 +558,33 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
+   "id": "C",
+   "what": "bring back puts it in the list again",
+   "ok": true
+  },
+  {
+   "device": "landscape",
+   "id": "J",
+   "what": "your work open: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "landscape",
+   "id": "I",
+   "what": "your work open: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "iphone",
    "id": "C",
    "what": "set aside leaves the list",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "C",
    "what": "and is kept in the history",
-   "ok": true
-  },
-  {
-   "device": "android-narrow",
-   "id": "C",
-   "what": "a tap outside closes it",
-   "ok": true
-  },
-  {
-   "device": "landscape",
-   "id": "J",
-   "what": "your work open: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "landscape",
-   "id": "I",
-   "what": "your work open: the message box is reachable",
    "ok": true
   },
   {
@@ -567,6 +603,12 @@
    "device": "landscape",
    "id": "C",
    "what": "what is still open can be read",
+   "ok": true
+  },
+  {
+   "device": "iphone",
+   "id": "C",
+   "what": "a tap outside closes it",
    "ok": true
   },
   {
@@ -576,12 +618,6 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
-   "id": "F",
-   "what": "switched to c-voice",
-   "ok": true
-  },
-  {
    "device": "landscape",
    "id": "C",
    "what": "set aside leaves the list",
@@ -600,9 +636,9 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "F",
-   "what": "switched to c-pend",
+   "what": "switched to c-voice",
    "ok": true
   },
   {
@@ -612,13 +648,19 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
+   "id": "F",
+   "what": "switched to c-pend",
+   "ok": true
+  },
+  {
+   "device": "iphone",
    "id": "J",
    "what": "another conversation: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "another conversation: the message box is reachable",
    "ok": true
@@ -630,18 +672,6 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
-   "id": "H",
-   "what": "one sheet at a time",
-   "ok": true
-  },
-  {
-   "device": "android-narrow",
-   "id": "H",
-   "what": "the message box takes the screen back, words intact",
-   "ok": true
-  },
-  {
    "device": "landscape",
    "id": "J",
    "what": "another conversation: nothing covers another control or her words",
@@ -654,6 +684,18 @@
    "ok": true
   },
   {
+   "device": "iphone",
+   "id": "H",
+   "what": "one sheet at a time",
+   "ok": true
+  },
+  {
+   "device": "iphone",
+   "id": "H",
+   "what": "the message box takes the screen back, words intact",
+   "ok": true
+  },
+  {
    "device": "landscape",
    "id": "H",
    "what": "one sheet at a time",
@@ -666,63 +708,63 @@
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "J",
    "what": "after a reload: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "I",
    "what": "after a reload: the message box is reachable",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "G",
    "what": "the chat is still lowered",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "landscape",
+   "id": "J",
+   "what": "after a reload: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "landscape",
+   "id": "I",
+   "what": "after a reload: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "iphone",
    "id": "G",
    "what": "the same conversation is open",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "landscape",
+   "id": "G",
+   "what": "the chat is still lowered",
+   "ok": true
+  },
+  {
+   "device": "iphone",
    "id": "E",
    "what": "what was set aside is not raised again",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "spend",
    "what": "no model is asked to word an offer of old work",
    "ok": true
   },
   {
-   "device": "android-narrow",
+   "device": "iphone",
    "id": "errors",
    "what": "no page errors",
-   "ok": true
-  },
-  {
-   "device": "landscape",
-   "id": "J",
-   "what": "after a reload: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "landscape",
-   "id": "I",
-   "what": "after a reload: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "landscape",
-   "id": "G",
-   "what": "the chat is still lowered",
    "ok": true
   },
   {
@@ -756,21 +798,45 @@
    "ok": true
   },
   {
-   "device": "desktop",
-   "id": "M",
-   "what": "a letter can be typed while the rest still loads",
-   "ok": true
-  },
-  {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "M",
    "what": "a letter can be typed while the rest still loads",
    "ok": true
   },
   {
    "device": "desktop",
+   "id": "M",
+   "what": "a letter can be typed while the rest still loads",
+   "ok": true
+  },
+  {
+   "device": "android",
    "id": "J",
    "what": "coming back after 8 hours: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "I",
+   "what": "coming back after 8 hours: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "J",
+   "what": "coming back after 8 hours: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "J",
+   "what": "coming back after 8 hours: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "I",
+   "what": "coming back after 8 hours: the message box is reachable",
    "ok": true
   },
   {
@@ -781,42 +847,18 @@
   },
   {
    "device": "android",
-   "id": "J",
-   "what": "coming back after 8 hours: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "J",
-   "what": "coming back after 8 hours: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "I",
-   "what": "coming back after 8 hours: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "I",
-   "what": "coming back after 8 hours: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "iphone",
    "id": "E",
    "what": "at most one thing is offered, once",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android",
    "id": "C",
    "what": "no popup offers old work",
    "ok": true
   },
   {
-   "device": "android",
+   "device": "android-narrow",
    "id": "E",
    "what": "at most one thing is offered, once",
    "ok": true
@@ -828,6 +870,12 @@
    "ok": true
   },
   {
+   "device": "android-narrow",
+   "id": "C",
+   "what": "no popup offers old work",
+   "ok": true
+  },
+  {
    "device": "desktop",
    "id": "C",
    "what": "no popup offers old work",
@@ -835,8 +883,8 @@
   },
   {
    "device": "android",
-   "id": "C",
-   "what": "no popup offers old work",
+   "id": "E",
+   "what": "Not now is an answer about all of it",
    "ok": true
   },
   {
@@ -846,39 +894,9 @@
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "E",
    "what": "Not now is an answer about all of it",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "E",
-   "what": "Not now is an answer about all of it",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "J",
-   "what": "the chat raised: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "I",
-   "what": "the chat raised: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "J",
-   "what": "the chat raised: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "I",
-   "what": "the chat raised: the message box is reachable",
    "ok": true
   },
   {
@@ -894,15 +912,27 @@
    "ok": true
   },
   {
+   "device": "android-narrow",
+   "id": "J",
+   "what": "the chat raised: nothing covers another control or her words",
+   "ok": true
+  },
+  {
    "device": "desktop",
    "id": "J",
-   "what": "the chat lowered: nothing covers another control or her words",
+   "what": "the chat raised: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "I",
+   "what": "the chat raised: the message box is reachable",
    "ok": true
   },
   {
    "device": "desktop",
    "id": "I",
-   "what": "the chat lowered: the message box is reachable",
+   "what": "the chat raised: the message box is reachable",
    "ok": true
   },
   {
@@ -912,33 +942,9 @@
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "J",
-   "what": "the chat lowered: nothing covers another control or her words",
-   "ok": true
-  },
-  {
    "device": "android",
    "id": "I",
    "what": "the chat lowered: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "I",
-   "what": "the chat lowered: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "chat",
-   "what": "lowered, it is one thin strip above the message box",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "chat",
-   "what": "the strip carries her latest reply",
    "ok": true
   },
   {
@@ -954,6 +960,54 @@
    "ok": true
   },
   {
+   "device": "android-narrow",
+   "id": "J",
+   "what": "the chat lowered: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "I",
+   "what": "the chat lowered: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "J",
+   "what": "the chat lowered: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "I",
+   "what": "the chat lowered: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "chat",
+   "what": "lowered, it is one thin strip above the message box",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "chat",
+   "what": "the strip carries her latest reply",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "chat",
+   "what": "a tap brings the conversation back",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "chat",
+   "what": "a tap brings the conversation back",
+   "ok": true
+  },
+  {
    "device": "desktop",
    "id": "chat",
    "what": "lowered, it is one thin strip above the message box",
@@ -966,18 +1020,6 @@
    "ok": true
   },
   {
-   "device": "android",
-   "id": "chat",
-   "what": "a tap brings the conversation back",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "chat",
-   "what": "a tap brings the conversation back",
-   "ok": true
-  },
-  {
    "device": "desktop",
    "id": "chat",
    "what": "a tap brings the conversation back",
@@ -990,21 +1032,51 @@
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android",
+   "id": "I",
+   "what": "the zodiac open: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "zodiac",
+   "what": "it shows nobody's birth chart until one is entered",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "zodiac",
+   "what": "an entered chart is shown",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
    "id": "J",
    "what": "the zodiac open: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android",
+   "device": "android-narrow",
    "id": "I",
    "what": "the zodiac open: the message box is reachable",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "I",
-   "what": "the zodiac open: the message box is reachable",
+   "device": "android-narrow",
+   "id": "zodiac",
+   "what": "it shows nobody's birth chart until one is entered",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "zodiac",
+   "what": "and can be removed",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "A",
+   "what": "zodiac opens (1)",
    "ok": true
   },
   {
@@ -1020,51 +1092,9 @@
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "A",
-   "what": "zodiac opens (1)",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "A",
-   "what": "zodiac opens (1)",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "A",
-   "what": "zodiac opens (1)",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "A",
-   "what": "zodiac closes and stays closed (1)",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "A",
-   "what": "zodiac closes and stays closed (1)",
-   "ok": true
-  },
-  {
    "device": "android",
    "id": "A",
    "what": "zodiac closes and stays closed (1)",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "A",
-   "what": "zodiac opens (2)",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "A",
-   "what": "zodiac opens (2)",
    "ok": true
   },
   {
@@ -1074,15 +1104,15 @@
    "ok": true
   },
   {
-   "device": "desktop",
-   "id": "A",
-   "what": "zodiac closes and stays closed (2)",
+   "device": "android-narrow",
+   "id": "zodiac",
+   "what": "an entered chart is shown",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "A",
-   "what": "zodiac closes and stays closed (2)",
+   "device": "desktop",
+   "id": "zodiac",
+   "what": "it shows nobody's birth chart until one is entered",
    "ok": true
   },
   {
@@ -1092,15 +1122,21 @@
    "ok": true
   },
   {
-   "device": "desktop",
-   "id": "A",
-   "what": "zodiac opens (3)",
+   "device": "android-narrow",
+   "id": "zodiac",
+   "what": "and can be removed",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "A",
-   "what": "zodiac opens (3)",
+   "what": "zodiac opens (1)",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "zodiac",
+   "what": "an entered chart is shown",
    "ok": true
   },
   {
@@ -1110,15 +1146,9 @@
    "ok": true
   },
   {
-   "device": "desktop",
+   "device": "android-narrow",
    "id": "A",
-   "what": "zodiac closes and stays closed (3)",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "A",
-   "what": "zodiac closes and stays closed (3)",
+   "what": "zodiac closes and stays closed (1)",
    "ok": true
   },
   {
@@ -1129,14 +1159,20 @@
   },
   {
    "device": "desktop",
-   "id": "A",
-   "what": "zodiac opens (4)",
+   "id": "zodiac",
+   "what": "and can be removed",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "desktop",
    "id": "A",
-   "what": "zodiac opens (4)",
+   "what": "zodiac opens (1)",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "A",
+   "what": "zodiac opens (2)",
    "ok": true
   },
   {
@@ -1148,13 +1184,13 @@
   {
    "device": "desktop",
    "id": "A",
-   "what": "zodiac closes and stays closed (4)",
+   "what": "zodiac closes and stays closed (1)",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "A",
-   "what": "zodiac closes and stays closed (4)",
+   "what": "zodiac closes and stays closed (2)",
    "ok": true
   },
   {
@@ -1166,13 +1202,19 @@
   {
    "device": "desktop",
    "id": "A",
-   "what": "zodiac opens (5)",
+   "what": "zodiac opens (2)",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "A",
-   "what": "zodiac opens (5)",
+   "what": "zodiac opens (3)",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "A",
+   "what": "zodiac closes and stays closed (2)",
    "ok": true
   },
   {
@@ -1182,15 +1224,15 @@
    "ok": true
   },
   {
-   "device": "desktop",
+   "device": "android-narrow",
    "id": "A",
-   "what": "zodiac closes and stays closed (5)",
+   "what": "zodiac closes and stays closed (3)",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "desktop",
    "id": "A",
-   "what": "zodiac closes and stays closed (5)",
+   "what": "zodiac opens (3)",
    "ok": true
   },
   {
@@ -1200,27 +1242,45 @@
    "ok": true
   },
   {
-   "device": "desktop",
-   "id": "J",
-   "what": "the zodiac folded to a line: nothing covers another control or her words",
+   "device": "android-narrow",
+   "id": "A",
+   "what": "zodiac opens (4)",
    "ok": true
   },
   {
    "device": "desktop",
-   "id": "I",
-   "what": "the zodiac folded to a line: the message box is reachable",
+   "id": "A",
+   "what": "zodiac closes and stays closed (3)",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "J",
-   "what": "the zodiac folded to a line: nothing covers another control or her words",
+   "device": "android-narrow",
+   "id": "A",
+   "what": "zodiac closes and stays closed (4)",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "I",
-   "what": "the zodiac folded to a line: the message box is reachable",
+   "device": "desktop",
+   "id": "A",
+   "what": "zodiac opens (4)",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "A",
+   "what": "zodiac opens (5)",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "A",
+   "what": "zodiac closes and stays closed (4)",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "A",
+   "what": "zodiac closes and stays closed (5)",
    "ok": true
   },
   {
@@ -1238,31 +1298,19 @@
   {
    "device": "desktop",
    "id": "A",
-   "what": "folded, it is one line that opens again",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "A",
-   "what": "folded, it is one line that opens again",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "A",
-   "what": "folded, it is one line that opens again",
+   "what": "zodiac opens (5)",
    "ok": true
   },
   {
    "device": "desktop",
    "id": "A",
-   "what": "restored from the line",
+   "what": "zodiac closes and stays closed (5)",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android",
    "id": "A",
-   "what": "restored from the line",
+   "what": "folded, it is one line that opens again",
    "ok": true
   },
   {
@@ -1272,19 +1320,115 @@
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android-narrow",
+   "id": "J",
+   "what": "the zodiac folded to a line: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "I",
+   "what": "the zodiac folded to a line: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android",
    "id": "A",
    "what": "a swipe down folds it",
    "ok": true
   },
   {
+   "device": "android-narrow",
+   "id": "A",
+   "what": "folded, it is one line that opens again",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "J",
+   "what": "the zodiac folded to a line: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "I",
+   "what": "the zodiac folded to a line: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "A",
+   "what": "restored from the line",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "A",
+   "what": "folded, it is one line that opens again",
+   "ok": true
+  },
+  {
    "device": "android",
+   "id": "J",
+   "what": "the Core sheet open: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "I",
+   "what": "the Core sheet open: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
    "id": "A",
    "what": "a swipe down folds it",
    "ok": true
   },
   {
    "device": "desktop",
+   "id": "A",
+   "what": "restored from the line",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "B",
+   "what": "Eagle Eye's readout is on the Core sheet",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "J",
+   "what": "the Core minimized: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "I",
+   "what": "the Core minimized: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "B",
+   "what": "minimized, the message box stays",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "J",
+   "what": "the Core sheet open: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "I",
+   "what": "the Core sheet open: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "desktop",
    "id": "J",
    "what": "the Core sheet open: nothing covers another control or her words",
    "ok": true
@@ -1296,27 +1440,15 @@
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "J",
-   "what": "the Core sheet open: nothing covers another control or her words",
+   "device": "android-narrow",
+   "id": "B",
+   "what": "Eagle Eye's readout is on the Core sheet",
    "ok": true
   },
   {
    "device": "android",
-   "id": "J",
-   "what": "the Core sheet open: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "I",
-   "what": "the Core sheet open: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "I",
-   "what": "the Core sheet open: the message box is reachable",
+   "id": "B",
+   "what": "restored",
    "ok": true
   },
   {
@@ -1326,21 +1458,39 @@
    "ok": true
   },
   {
-   "device": "android",
-   "id": "B",
-   "what": "Eagle Eye's readout is on the Core sheet",
+   "device": "android-narrow",
+   "id": "J",
+   "what": "the Core minimized: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "B",
-   "what": "Eagle Eye's readout is on the Core sheet",
+   "device": "android-narrow",
+   "id": "I",
+   "what": "the Core minimized: the message box is reachable",
    "ok": true
   },
   {
    "device": "desktop",
    "id": "J",
    "what": "the Core minimized: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "J",
+   "what": "your work open: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "B",
+   "what": "minimized, the message box stays",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "I",
+   "what": "your work open: the message box is reachable",
    "ok": true
   },
   {
@@ -1350,21 +1500,15 @@
    "ok": true
   },
   {
-   "device": "android",
-   "id": "J",
-   "what": "the Core minimized: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "J",
-   "what": "the Core minimized: nothing covers another control or her words",
+   "device": "android-narrow",
+   "id": "B",
+   "what": "restored",
    "ok": true
   },
   {
    "device": "android",
-   "id": "I",
-   "what": "the Core minimized: the message box is reachable",
+   "id": "C",
+   "what": "five separate lists",
    "ok": true
   },
   {
@@ -1374,9 +1518,21 @@
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "I",
-   "what": "the Core minimized: the message box is reachable",
+   "device": "android",
+   "id": "D",
+   "what": "unfinished conversations are there to pick up",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "C",
+   "what": "what is still open can be read",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "C",
+   "what": "bring back puts it in the list again",
    "ok": true
   },
   {
@@ -1386,15 +1542,51 @@
    "ok": true
   },
   {
-   "device": "android",
-   "id": "B",
-   "what": "minimized, the message box stays",
+   "device": "android-narrow",
+   "id": "J",
+   "what": "your work open: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "B",
-   "what": "minimized, the message box stays",
+   "device": "android-narrow",
+   "id": "I",
+   "what": "your work open: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "C",
+   "what": "set aside leaves the list",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "C",
+   "what": "five separate lists",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "C",
+   "what": "and is kept in the history",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "D",
+   "what": "unfinished conversations are there to pick up",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "C",
+   "what": "what is still open can be read",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "C",
+   "what": "a tap outside closes it",
    "ok": true
   },
   {
@@ -1410,45 +1602,27 @@
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "B",
-   "what": "restored",
+   "device": "android-narrow",
+   "id": "C",
+   "what": "bring back puts it in the list again",
    "ok": true
   },
   {
-   "device": "android",
-   "id": "B",
-   "what": "restored",
+   "device": "android-narrow",
+   "id": "C",
+   "what": "set aside leaves the list",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "J",
-   "what": "your work open: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "J",
-   "what": "your work open: nothing covers another control or her words",
+   "device": "android-narrow",
+   "id": "C",
+   "what": "and is kept in the history",
    "ok": true
   },
   {
    "device": "desktop",
    "id": "C",
    "what": "five separate lists",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "I",
-   "what": "your work open: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "I",
-   "what": "your work open: the message box is reachable",
    "ok": true
   },
   {
@@ -1464,45 +1638,21 @@
    "ok": true
   },
   {
+   "device": "android-narrow",
+   "id": "C",
+   "what": "a tap outside closes it",
+   "ok": true
+  },
+  {
    "device": "desktop",
    "id": "C",
    "what": "bring back puts it in the list again",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "C",
-   "what": "five separate lists",
-   "ok": true
-  },
-  {
    "device": "android",
-   "id": "C",
-   "what": "five separate lists",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "D",
-   "what": "unfinished conversations are there to pick up",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "D",
-   "what": "unfinished conversations are there to pick up",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "C",
-   "what": "what is still open can be read",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "C",
-   "what": "what is still open can be read",
+   "id": "F",
+   "what": "switched to c-voice",
    "ok": true
   },
   {
@@ -1518,99 +1668,15 @@
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "C",
-   "what": "bring back puts it in the list again",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "C",
-   "what": "bring back puts it in the list again",
-   "ok": true
-  },
-  {
    "device": "desktop",
    "id": "C",
    "what": "a tap outside closes it",
    "ok": true
   },
   {
-   "device": "iphone",
-   "id": "C",
-   "what": "set aside leaves the list",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "C",
-   "what": "and is kept in the history",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "C",
-   "what": "set aside leaves the list",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "C",
-   "what": "and is kept in the history",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "C",
-   "what": "a tap outside closes it",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "C",
-   "what": "a tap outside closes it",
-   "ok": true
-  },
-  {
-   "device": "desktop",
+   "device": "android-narrow",
    "id": "F",
    "what": "switched to c-voice",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "F",
-   "what": "switched to c-voice",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "F",
-   "what": "switched to c-voice",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "F",
-   "what": "switched to c-pend",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "F",
-   "what": "switched to c-pend",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "J",
-   "what": "another conversation: nothing covers another control or her words",
-   "ok": true
-  },
-  {
-   "device": "desktop",
-   "id": "I",
-   "what": "another conversation: the message box is reachable",
    "ok": true
   },
   {
@@ -1626,27 +1692,39 @@
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "desktop",
+   "id": "F",
+   "what": "switched to c-voice",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "I",
+   "what": "another conversation: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "F",
+   "what": "switched to c-pend",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
    "id": "J",
    "what": "another conversation: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "android",
-   "id": "I",
-   "what": "another conversation: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "I",
    "what": "another conversation: the message box is reachable",
    "ok": true
   },
   {
    "device": "desktop",
-   "id": "H",
-   "what": "one sheet at a time",
+   "id": "F",
+   "what": "switched to c-pend",
    "ok": true
   },
   {
@@ -1656,21 +1734,9 @@
    "ok": true
   },
   {
-   "device": "desktop",
-   "id": "H",
-   "what": "the message box takes the screen back, words intact",
-   "ok": true
-  },
-  {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "H",
    "what": "one sheet at a time",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "H",
-   "what": "the message box takes the screen back, words intact",
    "ok": true
   },
   {
@@ -1682,13 +1748,31 @@
   {
    "device": "desktop",
    "id": "J",
-   "what": "after a reload: nothing covers another control or her words",
+   "what": "another conversation: nothing covers another control or her words",
    "ok": true
   },
   {
    "device": "desktop",
    "id": "I",
-   "what": "after a reload: the message box is reachable",
+   "what": "another conversation: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
+   "id": "H",
+   "what": "the message box takes the screen back, words intact",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "H",
+   "what": "one sheet at a time",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "H",
+   "what": "the message box takes the screen back, words intact",
    "ok": true
   },
   {
@@ -1698,109 +1782,121 @@
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android",
+   "id": "I",
+   "what": "after a reload: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android",
+   "id": "G",
+   "what": "the chat is still lowered",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
    "id": "J",
    "what": "after a reload: nothing covers another control or her words",
    "ok": true
   },
   {
-   "device": "desktop",
+   "device": "android-narrow",
+   "id": "I",
+   "what": "after a reload: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
    "id": "G",
    "what": "the chat is still lowered",
    "ok": true
   },
   {
    "device": "android",
-   "id": "I",
-   "what": "after a reload: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "I",
-   "what": "after a reload: the message box is reachable",
-   "ok": true
-  },
-  {
-   "device": "android",
-   "id": "G",
-   "what": "the chat is still lowered",
-   "ok": true
-  },
-  {
-   "device": "iphone",
-   "id": "G",
-   "what": "the chat is still lowered",
-   "ok": true
-  },
-  {
-   "device": "desktop",
    "id": "G",
    "what": "the same conversation is open",
    "ok": true
   },
   {
-   "device": "desktop",
+   "device": "android",
    "id": "E",
    "what": "what was set aside is not raised again",
    "ok": true
   },
   {
-   "device": "desktop",
+   "device": "android",
    "id": "spend",
    "what": "no model is asked to word an offer of old work",
    "ok": true
   },
   {
-   "device": "desktop",
+   "device": "android",
    "id": "errors",
    "what": "no page errors",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "desktop",
+   "id": "J",
+   "what": "after a reload: nothing covers another control or her words",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "I",
+   "what": "after a reload: the message box is reachable",
+   "ok": true
+  },
+  {
+   "device": "android-narrow",
    "id": "G",
    "what": "the same conversation is open",
    "ok": true
   },
   {
-   "device": "android",
-   "id": "G",
-   "what": "the same conversation is open",
-   "ok": true
-  },
-  {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "E",
    "what": "what was set aside is not raised again",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "spend",
    "what": "no model is asked to word an offer of old work",
    "ok": true
   },
   {
-   "device": "iphone",
+   "device": "android-narrow",
    "id": "errors",
    "what": "no page errors",
    "ok": true
   },
   {
-   "device": "android",
+   "device": "desktop",
+   "id": "G",
+   "what": "the chat is still lowered",
+   "ok": true
+  },
+  {
+   "device": "desktop",
+   "id": "G",
+   "what": "the same conversation is open",
+   "ok": true
+  },
+  {
+   "device": "desktop",
    "id": "E",
    "what": "what was set aside is not raised again",
    "ok": true
   },
   {
-   "device": "android",
+   "device": "desktop",
    "id": "spend",
    "what": "no model is asked to word an offer of old work",
    "ok": true
   },
   {
-   "device": "android",
+   "device": "desktop",
    "id": "errors",
    "what": "no page errors",
    "ok": true

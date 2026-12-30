@@ -65,14 +65,14 @@ If Caddy already compresses in production, the gain there is smaller on size and
 
 | Check | Result |
 |---|---|
-| Browser walk, scenarios A to M and O | 296 of 296: iPhone 390×844, Android 360×640 and 412×915, landscape 844×390, desktop 1440×900, and a start with every service hanging |
-| Full test suite | 5,070 tests, 5,036 pass, 4 fail, 30 skipped |
+| Browser walk, scenarios A to M and O | 312 of 312: iPhone 390×844, Android 360×640 and 412×915, landscape 844×390, desktop 1440×900, and a start with every service hanging |
+| Full test suite | 5,071 tests, 5,037 pass, 4 fail, 30 skipped |
 | The same suite at the checkpoint | 5,057 tests, 5,021 pass, 6 fail, 30 skipped |
 | Type check, lint, build, no tests in the bundle | Pass |
 
 The 4 failures also fail at the checkpoint: "capability: no key means the procedural lane", "HTTP: the POST answers before
 the work is done", and the vest and pendant 11-stage workflows. Two sandbox tests that failed at the checkpoint passed here;
-nothing in this change touches them. One test was added after that run and passes on its own.
+nothing in this change touches them. 
 One existing test (`chat-surface`) matched a line of code word for word and was updated to the new line; what it protects is unchanged.
 Scenario N, repeated cold starts, is section 3.
 
@@ -83,13 +83,16 @@ Scenario N, repeated cold starts, is section 3.
    and no committed key was found in the current tree. The write token was also left in the checkout.
    Now each provider key is named, one step reads the SSH key, a step removes it, and only the evidence step gets the write token.
    A test keeps the whole context out of every workflow. The workflow was not run.
-   **Not yet in force:** its push trigger uses the copy on `integration/lelu-four-workforce-consolidation`, which has moved on
-   and still has the old pattern. A run there has been waiting for approval since 2026-12-30 18:24 UTC. Its logs and the November run's could not be read from here.
+   The same fix is on `integration/lelu-four-workforce-consolidation`, whose copy the push trigger uses (`d94cb21d`).
+   The run of 2026-12-30 there failed before connecting: its record says no SSH key and no provider key is stored for it.
+   The November run's log could not be read from here.
    Actions are still pinned by tag (`checkout@v4`), not by commit.
 2. **Public build.** No value of the 29 secrets in this environment, and no key-shaped string, is in `dist`. The server's key bridge
    publishes model names, service addresses and the Supabase publishable key; no provider key.
-3. **Personal data, owner's decision.** `src/core/astro/natal.ts` carries a real name, birth date, time and place as the zodiac's
-   default chart, in a public repository and in the public build. Left as it is.
+3. **Personal data, removed at the owner's request.** The zodiac shipped a real person's name, birth date, time and place as its
+   default chart. It now ships none: a chart exists only on the device where it is entered, with an "Add birth chart" button.
+   The pictures, number files and text that showed that data are removed from this branch too.
+   **Still public:** `main`, other branches, the Git history, and any deployed build made before this change.
 4. Provider policies are unchanged; Anthropic stays off.
 
 ## 6. Limits

@@ -94,7 +94,7 @@ export function parseBirth(text: string, options: { now?: Date; loose?: boolean 
   if (timeText) rest = rest.replace(timeText, " , ");
   let placeText = parsePlace(rest);
   if (!placeText && (dateText || timeText)) {
-    // "October 23 1996, 7:45pm, Miami": a capitalised name closing the list.
+    // "March 3 1990, 7:15am, Lagos": a capitalised name closing the list.
     const last = /,\s*(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*(?:,\s*\p{Lu}[\p{L}'’. -]*)?)\s*(?:[.?!]|$)/u.exec(rest);
     if (last && !NOT_A_NAME.test(last[1].split(/\s+/)[0])) placeText = last[1].replace(/[.,\s]+$/, "");
   }
