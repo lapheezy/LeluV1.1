@@ -17,7 +17,7 @@
  * either side more room; drag it over an edge and that side takes the page.
  *
  * The strip's order, the page on screen and every pair are saved
- * (infinitePager.ts) and come back after a reload, windows included.
+ * (infinitePagerStore.ts) and come back after a reload, windows included.
  * The windows themselves are the host's (GenesisModuleHost) — this only
  * places them.
  * ==========================================================
