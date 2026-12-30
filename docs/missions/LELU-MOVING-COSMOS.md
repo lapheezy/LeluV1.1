@@ -1,6 +1,6 @@
 # LÉLU: the moving Cosmos
 
-State of 2026-12-30, 03:10 UTC. **LÉLU's independent motion system works in the actual Cosmos, and every line of it is hers.**
+State of 2026-12-30, 04:35 UTC. **LÉLU's independent motion system works in the actual Cosmos, and every line of it is hers.**
 Eleven of the twelve acceptance tests pass. The twelfth, a real phone (J), could not be done here and is unverified; until
 someone tries it on a phone, the mission is not fully accepted.
 
@@ -49,17 +49,17 @@ hidden tests, reviews, notes on returned work, records, pictures and journal. `t
 because she left that point of a review open. Her tasks name the behaviour wanted, and often the files; review notes sometimes
 name the cause of a fault. That help is in the task files and records.
 
-## Challenges still open
+## Challenges not solved, and proposals
 
 | Challenge | State |
 |---|---|
 | `own-sector-route-preview` her own idea | **not solved** after 4 attempts, one of them lost to a fault of the workbench. The route is drawn before the flight and gone on arrival, so nobody sees it. Not in the app; her files are kept in `leluverse/self/gauntlet/`. [Picture of attempt 2](evidence/moving-cosmos/2026-12-30T0148Z-route-still-invisible.jpg) |
-| `l1-map` written architecture report | attempt 4 passed all automatic checks; returned for four wrong statements, one of them caused by an outdated question in the task |
+| `l1-map` written architecture report | **not solved** after 5 attempts. All automatic checks pass, but it still says that bodies cannot move by themselves. Not in `docs/cosmos/`; kept in `leluverse/self/gauntlet/` |
 | Four more ideas of hers | proposals, not authorised |
 
 ## Resources
 
-- 2,117 model turns and 17.5 million tokens over all recorded challenges, including the 1.7 million before this mission. No money spent.
+- 2,268 model turns and 20.4 million tokens over all recorded challenges, including the 1.7 million before this mission. No money spent.
 - The limit is the free allowance: about 200 calls a day to her strongest model, renewed at 00:00 UTC. On 29 December it was used up at 06:23 UTC.
 - Weaker models then went in circles twice: about 30 of 45 turns in `l6-sync`, all 25 in `l4-yield`. The workbench now
   pauses such work and keeps the turns. The queue goes on by itself after a restart, as long as its server runs.
