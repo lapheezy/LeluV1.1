@@ -53,7 +53,7 @@ name the cause of a fault. That help is in the task files and records.
 
 | Challenge | State |
 |---|---|
-| `own-sector-route-preview` her own idea | returned once because the route was never visible; second and last attempt running |
+| `own-sector-route-preview` her own idea | returned twice: the route was never visible in the app. [Picture](evidence/moving-cosmos/2026-12-30T0148Z-route-still-invisible.jpg). Third and last attempt running |
 | `l1-map` written architecture report | last attempt, 4 of 4 |
 | Four more ideas of hers | proposals, not authorised |
 
