@@ -2,17 +2,15 @@
  * ==========================================================
  * LÉLUVERSE — ADAPTIVE QUALITY
  *
- * Resolution follows measured frame rate, not the display:
- * the canvas starts at a device-appropriate pixel ratio and
- * is raised (up to the display's own ratio, capped at 3 — a
- * 4K panel at its native ratio) while frames stay smooth, and
- * lowered (to 0.75 on phones, 1 on desktop) when they do not. Measured fps, pixel ratio,
+ * Resolution and effects follow the measured frame rate, not
+ * the width of the window (see graphicsQuality.ts for the
+ * rules). Measured fps, pixel ratio,
  * drawing-buffer size and draw calls are published as
  * window.__leluRenderStats for diagnostics and tests.
  * ==========================================================
  */
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 
 export interface RenderStats {
@@ -49,6 +47,9 @@ export interface RenderStats {
   contextLost: string | null;
   /** When capability was last assessed (ms epoch). */
   assessedAt: number;
+  /** Effects level 3 (all) … 0 (minimum), and why it is there. */
+  graphics: number;
+  graphicsReason: string;
   /** Consecutive slow samples behind the next demotion (0 when healthy). */
   slowSamples: number;
   /** When the profile last fell to "light" (ms epoch), or 0. */
@@ -61,28 +62,29 @@ declare global {
   }
 }
 
-import { DPR_MAX, DPR_MIN, DPR_START, mobile } from "./qualityLimits";
-import { phoneBudgetActive } from "./phoneBudget";
+import { mobile } from "./qualityLimits";
+import { getGraphics, sampleGraphics, subscribeGraphics } from "./graphicsQuality";
 import { getSceneRenderBudget } from "./SceneRenderBudget";
 import { getSceneRenderManager } from "./SceneRenderManager";
 
 /**
- * Inside a <Canvas dpr={dpr}> whose `dpr` is React state: measures fps
- * every second and reports the next pixel ratio through onChange, so
- * the Canvas prop itself changes (a ratio set behind the prop's back is
- * reset whenever the scene re-renders). Steps by 0.25 — down after 2 s under 40 fps, up after 4 s over
- * 57 fps — never thrashing (a step waits at least 2 s for the next).
+ * Inside a <Canvas dpr={dpr}> whose `dpr` is React state: measures fps every
+ * second, hands it to graphicsQuality, and reports the chosen pixel ratio
+ * through onChange, so the Canvas prop itself changes (a ratio set behind the
+ * prop's back is reset whenever the scene re-renders).
  */
 export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) => void }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const frames = useRef(0);
   const since = useRef(performance.now());
-  const dpr = useRef(DPR_START);
-  const slow = useRef(0);
-  const fast = useRef(0);
-  const lastChange = useRef(0);
   const painted = useRef(0);
+
+  useEffect(() => {
+    const apply = () => onChange(getGraphics().dpr);
+    apply();
+    return subscribeGraphics(apply);
+  }, [onChange]);
 
   useFrame(() => {
     frames.current += 1;
@@ -99,23 +101,8 @@ export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) 
     // steady while the SpatialRuntime reports a transition.
     const transitioning = Boolean(document.body.dataset.spatialTransition);
 
-    slow.current = !transitioning && fps < 40 ? slow.current + 1 : 0;
-    fast.current = !transitioning && fps > 57 ? fast.current + 1 : 0;
-    // A wide desktop measured slow reuses the low scene; it may also drop its
-    // drawing buffer below DPR_MIN (to 0.6) so the fill cost fits that scene.
-    // A narrow phone keeps its own floor untouched.
-    const narrow = typeof window !== "undefined" && window.innerWidth <= 720;
-    const floor = mobile || narrow ? DPR_MIN : phoneBudgetActive() ? Math.min(DPR_MIN, 0.6) : DPR_MIN;
-    let next = dpr.current;
-    if (slow.current >= 2) next = Math.max(floor, dpr.current - 0.25);
-    else if (fast.current >= 4) next = Math.min(DPR_MAX, dpr.current + 0.25);
-    if (next !== dpr.current && now - lastChange.current > 2000) {
-      dpr.current = next;
-      lastChange.current = now;
-      slow.current = 0;
-      fast.current = 0;
-      onChange(next);
-    }
+    const struggling = !transitioning && fps < 40;
+    const smooth = !transitioning && fps > 57;
 
     /*
      * One measured second is also the manager's adaptation sample.
@@ -128,6 +115,9 @@ export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) 
     const mode = getSceneRenderBudget().mode();
     const manager = getSceneRenderManager();
     manager.reportFrameRate(fps, mode === "full");
+    // The graphics level and the pixel ratio follow the same measured second
+    // (graphicsQuality.ts); a flight in progress is not evidence.
+    const graphics = sampleGraphics({ fps, struggling, smooth, painting: mode === "full" && !transitioning, now });
 
     /*
      * Everything the question "is the cosmos actually being rendered, and if
@@ -154,6 +144,8 @@ export default function AdaptiveQuality({ onChange }: { onChange: (dpr: number) 
       viewport: [window.innerWidth, window.innerHeight],
       contextLost: snapshot.lostContexts[0] ?? null,
       assessedAt: snapshot.assessedAt,
+      graphics: graphics.level,
+      graphicsReason: graphics.reason,
       slowSamples: manager.slowSamples(),
       lightSince: snapshot.lightSince,
     };

@@ -1,41 +1,51 @@
 /**
- * Phone render budget: measured from the live device, not the UA alone.
+ * How much of the Cosmos to compose, and for whom.
  *
- * A narrow viewport (<= 720 px), a low-core/low-memory device, or a software
- * rasteriser gets the reduced scene. A desktop window keeps the full look.
+ * Two separate questions, kept separate:
+ *
+ *   compactLayout()     there is little ROOM (a phone, a narrow window).
+ *                       Portals, galaxies and other secondary decor would
+ *                       only crowd the picture. Says nothing about the GPU.
+ *   leanGraphics()      the GPU was measured or known to be weak. Detail and
+ *                       effects are reduced (see graphicsQuality.ts).
+ *
+ * phoneBudgetActive() is "compose the lean scene": either reason is enough to
+ * leave decor out. It must not be used to lower the QUALITY of what is drawn —
+ * an iPhone gets fewer things, each at full detail.
  */
 import { useEffect, useState } from "react";
-import { getWebglCapability } from "../../../core/runtime/webglCapability";
+import { getGraphics, subscribeGraphics } from "./graphicsQuality";
 import { getSceneRenderManager } from "./SceneRenderManager";
 
-const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+/** The width below which the interface uses its phone arrangement. */
+export const COMPACT_WIDTH = 720;
 
 /**
- * A desktop whose paint rate was measured slow drops to the same low scene the
- * phone budget already uses (fewer segments, no deep-cosmos or portal layers).
- * It stays there for the life of the page: the first slow measurement is the
- * evidence, and restoring the heavy layers would only make it slow again.
- * A capable desktop never sets this and keeps the full scene.
+ * Decor removed after a slow measurement stays removed for the life of the
+ * page: putting it back would only make the page slow again.
  */
 let leanAfterSlow = false;
 
-export function phoneBudgetActive(): boolean {
+export function compactLayout(): boolean {
+  return typeof window !== "undefined" && window.innerWidth <= COMPACT_WIDTH;
+}
+
+export function leanGraphics(): boolean {
   if (typeof window === "undefined") return false;
-  const narrow = window.innerWidth <= 720;
-  const nav = navigator as unknown as { hardwareConcurrency?: number; deviceMemory?: number };
-  const lowEnd = (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
-  const renderer = getWebglCapability()?.renderer ?? "";
-  const software = Boolean(renderer && SOFTWARE_GL.test(renderer));
-  if (narrow || lowEnd || software) return true;
+  if (getGraphics().level <= 1) leanAfterSlow = true;
   try {
-    if (getSceneRenderManager().profile() !== "full") leanAfterSlow = true;
+    if (getSceneRenderManager().getSnapshot().reason === "measurement:slow") leanAfterSlow = true;
   } catch {
     /* the render manager is unavailable: no measurement, no lean mode */
   }
   return leanAfterSlow;
 }
 
-/** React form: updates when the measured viewport crosses the phone width. */
+export function phoneBudgetActive(): boolean {
+  return compactLayout() || leanGraphics();
+}
+
+/** React form: follows the viewport and the measured graphics level. */
 export function usePhoneBudget(): boolean {
   const [active, setActive] = useState(() => phoneBudgetActive());
   useEffect(() => {
@@ -44,6 +54,7 @@ export function usePhoneBudget(): boolean {
     if (typeof window === "undefined") return;
     window.addEventListener("resize", read);
     window.addEventListener("orientationchange", read);
+    const offGraphics = subscribeGraphics(read);
     let unsubscribe = () => {};
     try {
       unsubscribe = getSceneRenderManager().subscribe(read);
@@ -53,6 +64,7 @@ export function usePhoneBudget(): boolean {
     return () => {
       window.removeEventListener("resize", read);
       window.removeEventListener("orientationchange", read);
+      offGraphics();
       unsubscribe();
     };
   }, []);

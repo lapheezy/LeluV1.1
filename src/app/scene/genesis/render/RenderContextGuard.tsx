@@ -27,6 +27,7 @@
 
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
+import { noteContextLost } from "../graphicsQuality";
 import {
   getSceneRenderManager,
   type RenderSurfaceKind,
@@ -71,6 +72,7 @@ export default function RenderContextGuard({
     const onLost = (event: Event) => {
       event.preventDefault();
       manager.reportContextLost(id);
+      noteContextLost();
     };
     const onRestored = () => {
       manager.reportContextRestored(id);
