@@ -79,3 +79,8 @@ export function SignalMark({ signal }: { signal: WindowSignal }) {
   if (signal.unread > 0) return <i className="lsw-signal" data-signal="unread" role="img" aria-label={`${signal.unread} unread`}>{signal.unread > 9 ? "9+" : signal.unread}</i>;
   return null;
 }
+
+/** A window whose application is still arriving: open, and visibly on its way. */
+export function WindowOpening() {
+  return <div className="lsw-opening" role="status" aria-label="Opening"><i /><i /><i /></div>;
+}

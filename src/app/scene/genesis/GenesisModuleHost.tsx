@@ -31,7 +31,7 @@ import WorkspaceBar, { WindowOverviewLayer } from "./layout/WorkspaceBar";
 import VacantHalf from "./layout/VacantHalf";
 import WindowMenu, { type WindowMenuFacts } from "./layout/WindowMenu";
 import { WindowMenus } from "./layout/windowMenuStore";
-import { WindowIcon, useWindowSignals, useWorkspaceControl, type WorkspaceControl } from "./layout/windowKit";
+import { WindowIcon, WindowOpening, useWindowSignals, useWorkspaceControl, type WorkspaceControl } from "./layout/windowKit";
 import { useSheetHand, useSnapHint, useWindowHand } from "./layout/windowGestures";
 import { WindowOverview, overviewCards, overviewDesk, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
 import InfinitePager, { usePagerMode } from "./layout/InfinitePager";
@@ -109,7 +109,7 @@ const WindowBody = memo(
     return (
       <InModuleWindow.Provider value={true}>
         <ModuleWindowMeta.Provider value={meta}>
-          <Suspense fallback={null}>{render({ onClose })}</Suspense>
+          <Suspense fallback={<WindowOpening />}>{render({ onClose })}</Suspense>
         </ModuleWindowMeta.Provider>
       </InModuleWindow.Provider>
     );
@@ -128,7 +128,7 @@ const StripBody = memo(
     return createPortal(
       <InModuleWindow.Provider value={true}>
         <ModuleWindowMeta.Provider value={meta}>
-          <Suspense fallback={null}>{render({ onClose })}</Suspense>
+          <Suspense fallback={<WindowOpening />}>{render({ onClose })}</Suspense>
         </ModuleWindowMeta.Provider>
       </InModuleWindow.Provider>,
       outlet,

@@ -139,8 +139,9 @@ body:not([data-lelu-immersive="true"]) [data-spatial-nav] {
 /* 44 px — the interface's touch target — inside the 48 px title bar a phone
    conversation reserves for it (GenesisModuleHost PHONE_CHROME_HEIGHT). */
 .lsn-orb-control--slot { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
-.lsn-orb-control--slot .lelu-circular-control-icon { width: 34px; height: 34px; }
-.lsn-orb-control--slot .lsn-orb-core { width: 32px; height: 32px; }
+/* Both classes: the 64 px of the big dial is declared further down and pushed the small one off its centre. */
+.lsn-orb-control.lsn-orb-control--slot .lelu-circular-control-icon { width: 34px; height: 34px; }
+.lsn-orb-control.lsn-orb-control--slot .lsn-orb-core { width: 32px; height: 32px; }
 .lsn-orb-holder {
   position: absolute;
   left: 50%;

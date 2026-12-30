@@ -182,3 +182,12 @@ html:root:not([data-lelu-experience="og"]):not([data-cosmos-language]) .lsw .gen
 .lsw-vacant-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .lsw-vacant-apps button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 68px; padding: 6px 2px; border: 0; border-radius: 14px; background: var(--lsw-fill); color: var(--lsw-ink); font: 500 12px/1.1 var(--lsw-font); cursor: pointer; }
 .lsw-vacant :is(button):active { background: var(--lsw-fill-2); }
+
+/* ------------------------------------------------------- still arriving */
+/* Shown only when it takes long enough to notice. */
+.lsw-opening { display: grid; align-content: start; gap: 12px; padding: 28px clamp(16px, 5%, 40px); opacity: 0; animation: lsw-opening 240ms ease 220ms forwards; }
+.lsw-opening i { height: 12px; border-radius: 6px; background: var(--lsw-fill-2); }
+.lsw-opening i:nth-child(1) { width: 38%; }
+.lsw-opening i:nth-child(2) { width: 86%; }
+.lsw-opening i:nth-child(3) { width: 64%; }
+@keyframes lsw-opening { to { opacity: 1; } }

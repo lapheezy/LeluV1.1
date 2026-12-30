@@ -297,17 +297,21 @@ export default function UniverseChatWindow({
     return () => observer.disconnect();
   }, [conversation === null]);
   const repliesSeen = useRef(messageCount);
+  // A reply that began in sight and ended out of it is unread too: it counts when it is finished.
+  const wasAnswering = useRef(answering);
   useEffect(() => {
     const store = MultiChatStore.getInstance();
     const visible = onScreen && document.visibilityState === "visible";
     if (visible && unread > 0) store.markRead(conversationId);
-    if (!visible && messageCount > repliesSeen.current && lastRole === "assistant") store.markUnread(conversationId);
-    repliesSeen.current = messageCount;
+    const finished = wasAnswering.current && !answering;
+    if (!visible && lastRole === "assistant" && !answering && (finished || messageCount > repliesSeen.current)) store.markUnread(conversationId);
+    if (!answering) repliesSeen.current = messageCount;
+    wasAnswering.current = answering;
     if (visible) return;
     const back = () => { if (onScreen && document.visibilityState === "visible") store.markRead(conversationId); };
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
-  }, [onScreen, unread, messageCount, lastRole, conversationId]);
+  }, [onScreen, unread, messageCount, lastRole, answering, conversationId]);
 
   // The composer grows with the words, up to a third of the window.
   useLayoutEffect(() => {

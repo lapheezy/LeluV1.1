@@ -1271,6 +1271,8 @@ html[data-lelu-previewing]::after {
    sit on the composer's edge (it is diagnostics, not part of the chat). */
 /* Only where a composer is on screen: tool windows (API Status, Settings) keep the stamp readable. */
 body:has([data-lelu-fullscreen] [data-lelu-composer]) [data-lelu-build] { display: none; }
+/* The same rule when windows share a phone screen: the lower one has its composer in that corner. */
+@media (max-width: 767px), (max-height: 499px) { body:has([data-lelu-module-window]:not([aria-hidden="true"]) [data-lelu-composer]) [data-lelu-build] { display: none; } }
 
 /*
  * ---------------- immersive input routing ----------------
@@ -1298,7 +1300,7 @@ body:has(.lsh-backdrop) [data-spatial-nav-tab] {
 }
 /* On a phone a window is the screen: the tab would lie on the words at its left
    edge. The dial stays, and the tab is back as soon as the window is put away. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 499px) {
   body:has([data-lelu-module-window]:not([aria-hidden="true"])) [data-spatial-nav-tab] { display: none !important; }
 }
 [data-spatial-nav] button,

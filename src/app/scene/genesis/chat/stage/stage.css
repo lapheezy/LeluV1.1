@@ -25,12 +25,9 @@
 .lst-empty { color: rgba(239, 234, 255, 0.6); padding: 24px; }
 .lst-eyebrow { display: block; font: 700 11px/1.2 system-ui; letter-spacing: 0.22em; text-transform: uppercase; color: #f0abfc; margin-bottom: 10px; }
 
-.lst-root[data-stage="cinematic"] .lst-composer, .lst-root[data-stage="spatial"] .lst-composer, .lst-root[data-stage="board"] .lst-composer {
-  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); margin: 0; z-index: 5;
-}
 
 /* ---------- cinematic ---------- */
-.lst-cine { flex: 1; overflow-y: auto; scroll-behavior: smooth; padding-bottom: 120px; }
+.lst-cine { flex: 1; overflow-y: auto; scroll-behavior: smooth; padding-bottom: 32px; }
 .lst-cine-hero { position: relative; height: min(78svh, 720px); min-height: 380px; overflow: hidden; display: flex; align-items: flex-end; }
 .lst-cine-hero-img { position: absolute; inset: -4%; background-size: cover; background-position: center; }
 .lst-cine-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 3, 15, 0.1) 20%, rgba(5, 3, 15, 0.65) 65%, #07051a 100%); }
