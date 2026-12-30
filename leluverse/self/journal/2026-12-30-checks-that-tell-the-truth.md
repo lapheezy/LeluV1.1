@@ -51,3 +51,10 @@ stands between code you try out and the network, and it could be passed with `im
 "node:net"` or through the class behind `process.stdout`. Now the classes themselves refuse, and named imports
 see the refusal too. `tests/sandbox-guard.test.ts` runs 13 attacks with isolation switched off, on every machine.
 The guard is a second line: a host with real network isolation (`unshare -rn`) is still the safer place.
+
+**On GitHub's own machine** three checks failed that passed here, each because the machine is different:
+- your exports are opened with independent Word, PowerPoint and Excel readers, which GitHub did not have; they are installed now;
+- a newer Bun can read your skill files, so you truthfully listed two skills where the check expected none;
+  it now compares your answer with the files on disk;
+- the dictionary site refuses GitHub's network. When a source fails, the check now asks it again with a plain
+  request. If that is refused too, the row is marked NOT VERIFIED with a warning; if it is answered, the fault is yours.

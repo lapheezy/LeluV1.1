@@ -67,6 +67,14 @@ jobs:
       - name: Unit tests
         run: bun run test
 
+      # verify-studio-exports opens LÉLU's exports with readers that share no
+      # code with her writers.
+      - name: Independent document readers
+        run: |
+          pip install --quiet python-docx==1.2.0 python-pptx==1.0.2 openpyxl==3.1.5
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress poppler-utils
+
       # Four at a time. Scripts that need a real account or a paid model are
       # named in the log with the reason (see LIVE in the runner), not hidden.
       - name: Run every scripts/verify-*.ts script
@@ -79,7 +87,9 @@ jobs:
       # reachable from the page. GROQ_API_KEY is a canary: it is set
       # server-side ONLY, and the test fails if the browser can see it
       # anywhere (served scripts, console, globals).
+      # Runs even when an earlier check failed: one round then shows every fault.
       - name: Live runtime + client secret scan (real browser)
+        if: ${{ !cancelled() }}
         # (see the job below for the phone-side checks)
         env:
           GROQ_API_KEY: gsk_CI_CANARY_MUSTNOTREACHTHEBROWSER
