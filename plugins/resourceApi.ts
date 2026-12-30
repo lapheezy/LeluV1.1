@@ -307,6 +307,11 @@ export function networkIsolationAvailable(): boolean {
  * BEFORE any export is replaced. Replacing while importing crashed the
  * child at load ("Class extends value … is not a constructor") on every
  * host without `unshare -rn`, such as the GitHub Actions runners.
+ *
+ * Replacing the exports is not enough by itself. `import { connect } from
+ * "node:net"` binds to a separate copy until syncBuiltinESMExports() runs, and
+ * process.stdout.constructor is the real Socket class, so the methods that
+ * open a connection are denied on the classes themselves too.
  */
 const NETWORK_GUARD = `
 const deny = () => { throw new Error("network disabled in the LÉLU sandbox"); };
@@ -317,9 +322,13 @@ globalThis.fetch = deny; globalThis.WebSocket = undefined;
 // dns.promises is an object, not a function: its resolvers are denied too.
 const targets = modules.map((mod) => mod.default ?? {});
 if (targets[6]?.promises) targets.push(targets[6].promises);
+const [net, , , , , dgram] = targets;
+const methods = [[net.Socket, ["connect"]], [net.Server, ["listen"]], [dgram.Socket, ["bind", "connect", "send", "sendto"]]];
+for (const [type, names] of methods) for (const name of names) Object.defineProperty(type.prototype, name, { value: deny, writable: false, configurable: false });
 for (const target of targets) {
   for (const k of Object.keys(target)) { if (typeof target[k] === "function") { try { target[k] = deny; } catch {} } }
 }
+(await import("node:module")).syncBuiltinESMExports();
 `;
 
 function dirSize(dir: string): number {

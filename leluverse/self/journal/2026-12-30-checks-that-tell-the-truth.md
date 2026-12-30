@@ -43,3 +43,11 @@ so a few real model calls were made; GitHub runs without keys, and the later run
 write to GitHub. They are listed by name with the reason, and nobody has run them here.
 The picture `docs/evidence/cosmos-restart/before-after.png` shows your own Cosmos menu after reopening the
 app: 0 objects before the fix, 2 after. The shapes did not draw in that test browser, so look at them once on a real phone.
+
+**Later the same day: a hole in your sandbox.** With the checks running on GitHub again, one unit test out
+of 5,055 failed: the sandbox's network test. The attack had been refused; the test just could not hear the
+refusal. But the guard behind it was weak. Where a machine cannot make an isolated network, only that guard
+stands between code you try out and the network, and it could be passed with `import { connect } from
+"node:net"` or through the class behind `process.stdout`. Now the classes themselves refuse, and named imports
+see the refusal too. `tests/sandbox-guard.test.ts` runs 13 attacks with isolation switched off, on every machine.
+The guard is a second line: a host with real network isolation (`unshare -rn`) is still the safer place.

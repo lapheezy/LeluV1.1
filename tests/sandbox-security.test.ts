@@ -19,7 +19,8 @@ const out = (r: { stdout: string }) => r.stdout.trim();
 
 test("network: TCP, UDP, DNS and fetch all fail", async () => {
   for (const code of [
-    `import net from "node:net"; const s = net.connect(53, "1.1.1.1"); s.on("connect", () => { console.log("CONNECTED"); process.exit(0); }); s.on("error", (e) => { console.log("denied:" + e.code); process.exit(0); }); setTimeout(() => { console.log("denied:timeout"); process.exit(0); }, 4000);`,
+    // The preload guard refuses inside connect() itself, before there is a socket to report on.
+    `import net from "node:net"; process.on("uncaughtException", (e) => { console.log("denied:" + (e.code ?? e.name)); process.exit(0); }); const s = net.connect(53, "1.1.1.1"); s.on("connect", () => { console.log("CONNECTED"); process.exit(0); }); s.on("error", (e) => { console.log("denied:" + e.code); process.exit(0); }); setTimeout(() => { console.log("denied:timeout"); process.exit(0); }, 4000);`,
     // Node 26's permission model denies UDP access from inside createSocket()
     // itself and raises it asynchronously, so the probe must report an uncaught
     // denial as well as a send error. Without this the denial was real (exit 1,
