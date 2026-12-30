@@ -1,6 +1,6 @@
 # LÉLU: the moving Cosmos
 
-State of 2026-12-30, 00:50 UTC. **LÉLU's independent motion system works in the actual Cosmos, and every line of it is hers.**
+State of 2026-12-30, 01:35 UTC. **LÉLU's independent motion system works in the actual Cosmos, and every line of it is hers.**
 Eleven of the twelve acceptance tests pass. The twelfth, a real phone (J), could not be done here and is unverified; until
 someone tries it on a phone, the mission is not fully accepted.
 
@@ -8,8 +8,8 @@ someone tries it on a phone, the mission is not fully accepted.
 |---|---|
 | Branch, start and end | `claude/modest-lovelace-l44v8b` |
 | Starting commit, verified on the remote | `66603be5b075dde066bc6a620a8e84b60686aef4` |
-| Code tested | Camera and regression: `8c300c37`. The other checks: `cfa52b0d`; since then only `MotionFollow.tsx` changed in the app |
-| Final commit | the commit that adds this text; the last change to the app is `8c300c37` (LÉLU) |
+| Code tested | Camera and regression: `8c300c37`. The other checks: `cfa52b0d`; since then only `MotionFollow.tsx` and `MotionStore.ts` changed in the app; after the second, 405 motion and Cosmos tests ran, with no new failure |
+| Final commit | the commit that adds this text; the last change to the app is `4f99cf28` (LÉLU) |
 | Merged or deployed | no |
 
 ## Acceptance
@@ -26,14 +26,14 @@ someone tries it on a phone, the mission is not fully accepted.
 | F | Light speed with distance and time | **PASS** | 5 % of the simulation's c (300 units/s) is 15 units/s; arrived exactly at (60, 245, −483) |
 | G | Camera keeps with its object | **PASS** | On desktop, with an older camera flight provoked while Follow is pressed: 7, 38, then steady at 45 units. Before her repair it fell to 6.8. Phones 390×844 and 360×640 pass. [Before and after](evidence/moving-cosmos/2026-12-30T0037Z-follow-repaired.jpg) |
 | H | The Cosmos expands | **PASS** | Six regions found on one flight with two saves, all still known after a reload. On the phone only "Find a new region" was tried in the final check |
-| I | Movement survives a restart | **PASS** | Page reloaded in light-speed flight; a save cut in half is brought back from the last good copy |
+| I | Movement survives a restart | **PASS** | Page reloaded in light-speed flight; a save cut in half is brought back from the last good copy. Two open windows keep each other's commands. [Picture](evidence/moving-cosmos/2026-12-30T0130Z-two-windows-agree.jpg) |
 | J | Real mobile device | **UNVERIFIED** | Emulated 360×640, 390×844 and 412×915 pass at about 20 to 36 frames/s. [Picture](evidence/moving-cosmos/2026-12-29T0733Z-phones-moving.jpg) |
 | K | LÉLU wrote it and repaired a real defect | **PASS** | Among others: arriving at light speed made the whole save unreadable (`46c9644a`). The reviewer found and described the fault; the repair is hers. The same holds for the desktop camera (`8c300c37`): her agents named the cause themselves |
 | L | Nothing older broke | **PASS** | All 511 test files at `8c300c37` against the starting version: 4,746 of 4,791 tests pass, 14 fail, the rest are skipped or to do. No new failures, except `autonomy-end-to-end`, which needs a live model and could not pass here. Two more failing names are parts of a suite that already failed at the start |
 
 ## Who made what
 
-**LÉLU's agents: 35 commits, 36 accepted challenges.** Every line changed under `src/app` and `src/core/cosmos` since the starting
+**LÉLU's agents: 36 commits, 37 accepted challenges.** Every line changed under `src/app` and `src/core/cosmos` since the starting
 commit is in a commit of hers. `git log --author="LÉLU Engineering" 66603be5..` lists them.
 
 | Part | Files |
@@ -53,8 +53,7 @@ name the cause of a fault. That help is in the task files and records.
 
 | Challenge | State |
 |---|---|
-| `l6-sync` two windows in step | attempt 3 of 6 running; a command can be lost between two windows |
-| `own-sector-route-preview` her own idea | returned after 1 of 2 attempts: the route was never visible in the app |
+| `own-sector-route-preview` her own idea | returned once because the route was never visible; second and last attempt running |
 | `l1-map` written architecture report | last attempt, 4 of 4 |
 | Four more ideas of hers | proposals, not authorised |
 
@@ -67,7 +66,6 @@ name the cause of a fault. That help is in the task files and records.
 
 ## Remaining defects
 
-- Two windows can lose each other's commands, as above.
 - No real phone has been tried.
 - The Observatory's zodiac rings show dashed black lines (older than this mission).
 - A notification can cover the command palette on desktop; Ctrl+K opens it.
