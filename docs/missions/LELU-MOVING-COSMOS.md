@@ -54,7 +54,7 @@ name the cause of a fault. That help is in the task files and records.
 | Challenge | State |
 |---|---|
 | `own-sector-route-preview` her own idea | **not solved** after 4 attempts, one of them lost to a fault of the workbench. The route is drawn before the flight and gone on arrival, so nobody sees it. Not in the app; her files are kept in `leluverse/self/gauntlet/`. [Picture of attempt 2](evidence/moving-cosmos/2026-12-30T0148Z-route-still-invisible.jpg) |
-| `l1-map` written architecture report | last attempt, 4 of 4 |
+| `l1-map` written architecture report | attempt 4 passed all automatic checks; returned for four wrong statements, one of them caused by an outdated question in the task |
 | Four more ideas of hers | proposals, not authorised |
 
 ## Resources
