@@ -334,9 +334,24 @@ export function planWorkspace(input: StewardInput): StewardPlan {
     reasons.push(`${shown[0].label} centred at a readable size`);
   } else if (effective === "split") {
     layout = "split";
-    const cols = weightedColumns(shown.slice(0, Math.min(n, 3)), a);
-    shown.slice(0, cols.length).forEach((w, i) => put(w.id, cols[i]));
-    reasons.push(`side by side: ${shown.slice(0, cols.length).map((w) => w.label).join(" | ")}`);
+    const parts = shown.slice(0, Math.min(n, 3));
+    // Side by side only when each keeps its readable width. A docked or split
+    // window can leave a strip narrower than the sum of their minimums; ratio
+    // columns then squeezed them (measured: at 1280 px, a chat dropped to 205 px
+    // and the browser to 387 px). The width cannot be found, so use the height:
+    // one row each across the whole strip, the way capacity() already counted them.
+    const mins = parts.map((w) => Math.min(minWidthOf(w), a.width));
+    const need = mins.reduce((s, m) => s + m, 0) + GAP * Math.max(0, parts.length - 1);
+    const rowHeight = (a.height - GAP * (parts.length - 1)) / Math.max(1, parts.length);
+    if (parts.length > 1 && need > a.width && rowHeight >= MIN_HEIGHT) {
+      layout = "stack";
+      parts.forEach((w, i) => put(w.id, { x: a.x, y: a.y + i * (rowHeight + GAP), width: a.width, height: rowHeight }));
+      reasons.push(`stacked in rows of ${Math.round(a.width)} px: ${parts.map((w) => w.label).join(", ")} — side by side each would be narrower than its content`);
+    } else {
+      const cols = weightedColumns(parts, a);
+      parts.forEach((w, i) => put(w.id, cols[i]));
+      reasons.push(`side by side: ${parts.map((w) => w.label).join(" | ")}`);
+    }
   } else if (effective === "focus") {
     layout = "focus";
     const rects = solved(shown, a, viewport, "focus", focus.id);

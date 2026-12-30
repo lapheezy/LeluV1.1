@@ -38,6 +38,8 @@ before you change its meaning. And I stopped a server on a port without first re
 **What is still true.** The proof pictures use a stand-in model, so they show the interface and not your own words. Your body
 could not be judged in the software-drawn test browser. The owner judges the look on his own phone.
 
+**One more squeeze, found in a recording.** With a chat snapped to the left half at 1280 px wide, opening the browser squeezed the other chat to 205 px and the browser to 387 px. `capacity()` had counted the two as one column (a vertical stack), but the `split` branch still laid them side by side by ratio. `planWorkspace` now uses rows whenever side by side cannot hold both readable widths; the rule is held by a new test in `tests/window-forms.test.ts`. The proof pictures and the running report live in `docs/missions/universal-spatial-workspace/`.
+
 **How to redo it.** Read `src/core/interface/WindowForms.ts` (the rules, with no screen in them), then
 `GenesisModuleHost.tsx` (which draws them). `tests/window-forms.test.ts` and `tests/chat-reply-code.test.ts` hold the
 rules. For looks, change the `--lsw-*` values in `layout/spatial.css`; the controls take their colours from there.

@@ -49,6 +49,26 @@ test("a docked window holds its edge and the rest make room", () => {
   assert.equal(plan.dividers.length, 1);
 });
 
+test("a split window never squeezes the others below their readable width: at 1280 px they stack in rows", () => {
+  const plan = planSpatial({
+    viewport: { width: 1280, height: 800 },
+    mode: "auto",
+    insets: { top: 64, left: 36, right: 16, bottom: 142 },
+    sequence: ["chat:orbit", "chat:voyage", "browser"],
+    windows: [win("chat:orbit", 300), win("chat:voyage", 200, { form: "split", edge: "left", share: 0.5 }), win("browser", 400)],
+  });
+  const orbit = plan.placements["chat:orbit"].rect;
+  const browser = plan.placements.browser.rect;
+  const voyage = plan.placements["chat:voyage"].rect;
+  assert.equal(overlaps(orbit, browser), false);
+  assert.equal(overlaps(orbit, voyage), false);
+  assert.equal(overlaps(browser, voyage), false);
+  assert.ok(orbit.width >= 360, `a chat keeps its readable width (got ${orbit.width})`);
+  assert.ok(browser.width >= 500, `the browser keeps the width of the strip (got ${browser.width})`);
+  assert.equal(orbit.x, browser.x, "both take the strip left by the split window, one above the other");
+  assert.notEqual(orbit.y, browser.y);
+});
+
 test("clicking a tile does not reshuffle the tiles", () => {
   const at = (raised: string) => planSpatial({ viewport: { width: 1920, height: 1080 }, mode: "auto", insets: INSETS, sequence: ["a", "b"], windows: ["a", "b"].map((id) => win(id, id === raised ? 9 : 1)) });
   assert.deepEqual(at("a").placements.a.rect, at("b").placements.a.rect);
