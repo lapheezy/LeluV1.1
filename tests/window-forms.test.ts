@@ -66,7 +66,7 @@ test("phone: docked windows divide the screen under one bar; two halves never ov
   const plan = phone([win("chat:a", 2, { form: "docked", edge: "bottom", share: 0.5 }), win("browser", 1, { form: "docked", edge: "top" })]);
   const [a, b] = [plan.placements["chat:a"].rect, plan.placements.browser.rect];
   assert.equal(overlaps(a, b), false);
-  assert.equal(b.y, PHONE_TOP);
+  assert.equal(b.y, PHONE_TOP + 47, "under the bar, which is under the notch");
   assert.equal(a.y + a.height, PHONE.height);
   assert.equal(plan.dividers.length, 1);
 });
@@ -118,9 +118,9 @@ function host(ids: string[]) {
 test("one change goes to the one layout store and survives a reload", () => {
   const store = ModuleLayoutStore.getInstance();
   const { h } = host(["browser", "memory"]);
-  assert.equal(transformWindow(h, "browser", { form: "docked", edge: "left", share: 0.3, look: "paper" }, "user").ok, true);
+  assert.equal(transformWindow(h, "browser", { form: "docked", edge: "left", share: 0.3, look: "glass" }, "user").ok, true);
   const back = readLayout(JSON.parse(JSON.stringify(store.getState())), DESK).layout.entries.find((e) => e.moduleId === "browser")!;
-  assert.deepEqual([back.form, back.edge, back.share, back.look], ["docked", "left", 0.3, "paper"]);
+  assert.deepEqual([back.form, back.edge, back.share, back.look], ["docked", "left", 0.3, "glass"]);
   transformWindow(h, "memory", { tabWith: "browser" }, "lelu");
   assert.equal(store.entry("memory")!.group, store.entry("browser")!.group);
   assert.equal(store.entry("memory")!.form, "docked");

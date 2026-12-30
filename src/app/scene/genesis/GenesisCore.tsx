@@ -2127,8 +2127,9 @@ export default function GenesisCore({
           setState(current=>{
             const currentPresentation = current.modules[id]?.presentation;
             const presentation: ModulePresentation =
+              // A phone window is a sheet; anywhere else it comes back as it was.
               currentPresentation === "minimized"
-                ? "expanded"
+                ? typeof window !== "undefined" && window.innerWidth < 768 ? "expanded" : "inline"
                 : currentPresentation && currentPresentation !== "closed"
                   ? currentPresentation
                   : typeof window !== "undefined" && window.innerWidth < 768

@@ -2,52 +2,59 @@
  * ==========================================================
  * LÉLU — UNIFIED MODULE HOST
  *
- * The presentation engine of the unified UI. Every environment
- * (Earth, Browser, Render, Self Development, …) is ONE module
- * instance held in GenesisCore.state.modules; this host decides
- * HOW it is presented:
+ * The one window manager. Every environment (a conversation, the browser,
+ * memory, a document …) is ONE module instance held in
+ * GenesisCore.state.modules; this host decides how it is presented.
  *
- *   inline    → floating window alongside the persistent Chat —
- *               draggable, resizable, stackable (move/resize/raise
- *               live in GenesisCore, shared by LÉLU's tool actions)
- *   expanded  → primary visual area (fullscreen backdrop, Chat
- *               stays mounted and reachable underneath)
- *   minimized → compact persistent chip strip — the module keeps
- *               running (its singleton runtime is untouched)
- * Changing presentation never creates a second module instance —
- * it only moves how the single instance is shown. Window geometry
- * (position/size/z-order) is persisted on the module state so a
- * module remembers where the user (or LÉLU) put it.
+ *   which windows are open        GenesisCore.state.modules
+ *   what each one is, and where   ModuleLayoutStore (form, edge, share,
+ *                                 rectangle, tabs, surface, pin)
+ *   how they share the screen     planSpatial → planWorkspace (pure)
+ *
+ * A window is drawn by ONE element for its whole life: changing its form,
+ * folding it into tabs, minimising it or turning the phone moves that element
+ * and never remounts what is inside, so nothing being done in it is lost.
+ *
+ * Hands (layout/windowGestures), the window menu (layout/WindowMenu) and
+ * LÉLU's workspace tools all change a window through layout/stewardActions.
  * ==========================================================
  */
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Suspense, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Ellipsis, Maximize2, Minimize2, Minus, Pin, PinOff, X } from "lucide-react";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
-import { isCompact, planWorkspace, type StewardWindow } from "../../../core/interface/WorkspaceSteward";
+import { isCompact, kindOf, type StewardPlacement } from "../../../core/interface/WorkspaceSteward";
+import { DEFAULT_LOOK, MINI, RESIZE_EDGES, planSpatial, shareAt, dockRelease, workArea, type ResizeEdge, type SafeInsets, type SpatialDivider, type SpatialWindow, type WindowForm } from "../../../core/interface/WindowForms";
+import type { Rect } from "../../../core/interface/SpatialModel";
 import WorkspaceBar, { WindowOverviewLayer } from "./layout/WorkspaceBar";
-import { WindowOverview, overviewCards, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
+import VacantHalf from "./layout/VacantHalf";
+import WindowMenu, { type WindowMenuFacts } from "./layout/WindowMenu";
+import { WindowMenus } from "./layout/windowMenuStore";
+import { WindowIcon, useWindowSignals, useWorkspaceControl, type WorkspaceControl } from "./layout/windowKit";
+import { useSheetHand, useSnapHint, useWindowHand } from "./layout/windowGestures";
+import { WindowOverview, overviewCards, overviewDesk, useWindowOverviewOpen, type OverviewCard } from "./layout/windowOverview";
 import InfinitePager, { usePagerMode } from "./layout/InfinitePager";
 import { InfinitePagerStore } from "./layout/infinitePagerStore";
 import { workspaceBarVisibility } from "./layout/workspaceBarVisibility";
-import { useContentOverflowWatch, useStewardViewport } from "./layout/stewardHooks";
+import { useContentOverflowWatch, useSafeInsets, useStewardViewport, useTypingWindow } from "./layout/stewardHooks";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { InModuleWindow, ModuleWindowMeta } from "./moduleWindowContext";
-import { APP_WINDOW_Z, CHAT_WINDOW_Z, chatWindowId, conversationIdOf, floatsAboveChat, useGenesisActions, useGenesisState, type ModuleState } from "./GenesisCore";
+import { APP_WINDOW_Z, CHAT_WINDOW_Z, chatWindowId, floatsAboveChat, useGenesisActions, useGenesisState, type ModuleState } from "./GenesisCore";
 import { MODULE_CATALOG } from "./GenesisDock";
 import { useUniverseOpen } from "./chat/universe/universeOpen";
 import ModuleLayoutStore from "./layout/ModuleLayoutStore";
-
-/* The layout store's manual/pinned flags feed the plan. */
-let layoutTick = 0;
-const subscribeLayout = (cb: () => void) => ModuleLayoutStore.getInstance().subscribe(() => { layoutTick += 1; cb(); });
-const layoutSnapshot = () => layoutTick;
 import { genesisTheme } from "./GenesisTheme";
-import { kindOf, type StewardPlacement } from "../../../core/interface/WorkspaceSteward";
 import { useWindowMotion } from "./presence/windowMotion";
 import RadialMenu, { type RadialItem } from "../../ui/radial/RadialMenu";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
 import LanguageWindowChrome from "./cosmosLanguage/LanguageWindowChrome";
 import { participationFor } from "../../../core/interface/CosmosLanguages";
+import "./layout/spatial.css";
+
+/* The layout store's arrangement feeds the plan. */
+const subscribeLayout = (cb: () => void) => ModuleLayoutStore.getInstance().subscribe(() => cb());
+const layoutSnapshot = () => ModuleLayoutStore.getInstance().getState();
 
 const STATUS_DOT: Record<string, string> = {
   idle: "#64748b",
@@ -67,19 +74,16 @@ export type ModuleRenderer = (props: { onClose: () => void }) => ReactNode;
  */
 export type ModuleRenderers = Record<string, ModuleRenderer | undefined>;
 
+const EARTH_MODULE_ID = "earth";
 const CHROME_HEIGHT = 40;
-/**
- * A phone sheet's title bar is 8 px taller than a desktop window's.
- *
- * It carries the dial: the 44 px touch target the whole interface uses does
- * not fit in 40 px, and a control squeezed to 36 px would be a smaller target
- * on the one surface where a finger is the only input.
- */
-const PHONE_CHROME_HEIGHT = 48;
-// Large enough for a finger: the resize grip must be reachable on iPhone.
-const RESIZE_HANDLE = 28;
+/** A phone title carries 44 px targets. */
+const PHONE_CHROME_HEIGHT = 46;
 const MIN_WIDTH = 280;
 const MIN_HEIGHT = 200;
+/** Minimised windows whose content stays alive (display: none), newest first. */
+const KEEP_ALIVE = { phone: 3, desktop: 8 };
+/** Desktop: the dial and the workspace bar own the bottom, the header the top. */
+const DESK_INSETS = { top: 64, left: 36, right: 16, bottom: 142 };
 
 /**
  * How much of the top of the screen the Universe's own header owns.
@@ -97,223 +101,124 @@ const MIN_HEIGHT = 200;
  */
 const UNIVERSE_COMPACT_HEAD = 88;
 
+type WindowMeta = { id: string; index: number; role: ReturnType<typeof participationFor>["role"]; label: string };
+
+/** What is inside a window. Re-rendered by its own stores, never by its frame moving. */
+const WindowBody = memo(
+  function WindowBody({ render, meta, onClose }: { id: string; render: ModuleRenderer; fixed: boolean; meta: WindowMeta; onClose: () => void }) {
+    return (
+      <InModuleWindow.Provider value={true}>
+        <ModuleWindowMeta.Provider value={meta}>
+          <Suspense fallback={null}>{render({ onClose })}</Suspense>
+        </ModuleWindowMeta.Provider>
+      </InModuleWindow.Provider>
+    );
+  },
+  // A window resolved per id (`chat:<id>`) gets a new function each time and means the same thing.
+  (a, b) => a.id === b.id && a.meta === b.meta && (a.render === b.render || !b.fixed),
+);
+
+/**
+ * In the infinite strip a window can be lifted out of its page (a card, a
+ * miniature, half the screen) and put back. Its content lives in one node that
+ * is carried between the two, so lifting it out does not start it again.
+ */
+const StripBody = memo(
+  function StripBody({ render, meta, onClose, outlet }: { id: string; render: ModuleRenderer; fixed: boolean; meta: WindowMeta; onClose: () => void; outlet: HTMLElement }) {
+    return createPortal(
+      <InModuleWindow.Provider value={true}>
+        <ModuleWindowMeta.Provider value={meta}>
+          <Suspense fallback={null}>{render({ onClose })}</Suspense>
+        </ModuleWindowMeta.Provider>
+      </InModuleWindow.Provider>,
+      outlet,
+    );
+  },
+  (a, b) => a.id === b.id && a.meta === b.meta && a.outlet === b.outlet && (a.render === b.render || !b.fixed),
+);
+
+const CONTENT_STYLE = { flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", position: "relative", containerType: "inline-size", zoom: "var(--lelu-density, 1)" } as CSSProperties;
+
+/** Carry a window's node into the frame it is shown in, keeping what was scrolled where it was. */
+function Outlet({ node }: { node: HTMLElement }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const frame = ref.current;
+    if (!frame || node.parentElement === frame) return;
+    const scrolled = node.isConnected ? [node, ...node.querySelectorAll<HTMLElement>("*")].filter((el) => el.scrollTop > 0).map((el) => [el, el.scrollTop] as const) : [];
+    const move = (frame as HTMLElement & { moveBefore?: (n: Node, c: Node | null) => void }).moveBefore;
+    try {
+      // Where the browser can move a node without resetting it, a page in it does not reload.
+      if (move && node.isConnected) move.call(frame, node, null);
+      else frame.appendChild(node);
+    } catch {
+      frame.appendChild(node);
+    }
+    for (const [el, top] of scrolled) el.scrollTop = top;
+  });
+  return <div ref={ref} className="lsw-outlet" />;
+}
+
 interface FloatingWindowProps {
   id: string;
   mod: ModuleState;
-  render: (props: { onClose: () => void }) => ReactNode;
+  render: ModuleRenderer;
+  /** The renderer is one of the static map's (it never changes). */
+  fixed: boolean;
   label: string;
-  glyph: string;
   cascadeIndex: number;
-  /** Where the Workspace Steward put this window (absent: legacy geometry). */
+  viewport: { width: number; height: number; offsetTop: number };
+  safe: SafeInsets;
+  /** The room docked and split windows divide. */
+  area: Rect;
+  form: WindowForm;
+  /** Where the workspace plan put this window (absent: it is not on screen). */
   placement?: StewardPlacement;
-  /** Open and running, but folded into the workspace tabs. */
+  /** Open and running, but behind a tab, minimised or folded into the bar. */
   folded?: boolean;
-  /** Stacking base for this workspace (above the Universe while it is open). */
+  /** The window in front. */
+  front: boolean;
   zBase?: number;
   /** Replaces the title bar on a phone sheet: the workspace bar with every open window. */
   sheetBar?: ReactNode;
-  /** The phone's open-windows preview: this window drawn live as a scaled card. */
+  /** Windows sharing this frame as tabs. */
+  frame?: string[];
+  /** Full-screen windows, in order (a phone swipes along them). */
+  sheets: string[];
+  /** The open-windows preview: this window drawn live as a scaled card. */
   overviewCard?: OverviewCard;
   overviewZ?: number;
   /** The infinite strip: this window fills its page (the strip's one bar is its header). */
   pager?: boolean;
+  /** Its content's own node, when it can be carried between the strip and a frame. */
+  outlet?: HTMLElement;
+  labelOf: (id: string) => string;
+  control: WorkspaceControl;
+  takeOver: (id: string) => void;
+  onSwitch: (id: string) => void;
 }
 
 /**
- * ONE floating module window — the single implementation of the
- * inline/expanded presentations. It owns drag (title bar), resize
- * (bottom-right handle), and the window controls (minimize, expand
- * toggle, detach, close), all through the canonical module actions
- * in GenesisCore — the same actions LÉLU's structured tool calls use.
+ * ONE window: its frame, its title, its controls. What is inside it is the
+ * application's (WindowBody).
  */
-const EARTH_MODULE_ID = "earth";
-
-function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ, pager = false }: FloatingWindowProps) {
-  const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
+function FloatingModuleWindow({ id, mod, render, fixed, label, cascadeIndex, viewport, safe, area, form, placement, folded = false, front, zBase, sheetBar, frame, sheets, overviewCard, overviewZ, pager = false, outlet, labelOf, control, takeOver, onSwitch }: FloatingWindowProps) {
+  const { minimizeModule, closeModule, openPanel, raiseModule } = useGenesisActions();
+  const { change, restore } = control;
   /* The active layout's design language: every window speaks it (WP03). */
   const cosmos = useCosmosLanguage();
   const participation = participationFor(id);
-  const [viewport, setViewport] = useState(() => ({
-    width: typeof window !== "undefined" ? window.visualViewport?.width ?? window.innerWidth : 1280,
-    height: typeof window !== "undefined" ? window.visualViewport?.height ?? window.innerHeight : 800,
-    // iOS scrolls the visual viewport when the keyboard opens: a fixed
-    // full-screen sheet must follow it or its composer slides under the keys.
-    offsetTop: typeof window !== "undefined" ? window.visualViewport?.offsetTop ?? 0 : 0,
-  }));
-
-  useEffect(() => {
-    const updateViewport = () => {
-      const visual = window.visualViewport;
-      setViewport({
-        width: visual?.width ?? window.innerWidth,
-        height: visual?.height ?? window.innerHeight,
-        offsetTop: visual?.offsetTop ?? 0,
-      });
-    };
-    updateViewport();
-    window.addEventListener("resize", updateViewport);
-    window.addEventListener("orientationchange", updateViewport);
-    window.visualViewport?.addEventListener("resize", updateViewport);
-    window.visualViewport?.addEventListener("scroll", updateViewport);
-    return () => {
-      window.removeEventListener("resize", updateViewport);
-      window.removeEventListener("orientationchange", updateViewport);
-      window.visualViewport?.removeEventListener("resize", updateViewport);
-      window.visualViewport?.removeEventListener("scroll", updateViewport);
-    };
-  }, []);
+  const layoutStore = ModuleLayoutStore.getInstance();
+  const layout = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
+  const entry = layout.entries.find((e) => e.moduleId === id);
+  const pinned = entry?.pinned ?? false;
+  const look = entry?.look ?? DEFAULT_LOOK;
+  useEffect(() => layoutStore.ensure(id), [layoutStore, id]);
 
   const viewportWidth = viewport.width;
   const viewportHeight = viewport.height;
-
-  /* Mobile module windows behave like the chat sheet so they never overlap
-     the composer or sit off-screen: opened modules dock as a full-width
-     bottom sheet above the safe-area + the mobile LÉLU pill, still freely
-     draggable and resizable. Desktop keeps the cascade so two opened
-     modules never stack exactly. */
-  const isMobile = viewportWidth < 720;
   /** The phone rule chat and surfaces use (chat/chatLayout): narrow, or a phone on its side. */
   const compactScreen = chatFillsScreen({ width: viewportWidth, height: viewportHeight });
-  const MOBILE_TOP_RESERVE = 16;
-  const MOBILE_BOTTOM_RESERVE = 96; // composer + safe-area + the floating LÉLU menu
-  const defaultPosition = isMobile
-    ? {
-        x: 8,
-        y: Math.max(MOBILE_TOP_RESERVE, viewportHeight - MOBILE_BOTTOM_RESERVE - (Math.min(viewportHeight * 0.6, 520))),
-      }
-    : { x: 88 + (cascadeIndex % 6) * 34, y: 76 + (cascadeIndex % 5) * 34 };
-
-  /* Default geometry cascades so two opened modules never stack exactly. */
-  const mobileWidth = Math.max(1, viewportWidth - 16);
-  const mobileHeight = Math.max(1, viewportHeight - MOBILE_TOP_RESERVE - MOBILE_BOTTOM_RESERVE);
-  /*
-   * A phone window is a SHEET, not a viewport-sized panel.
-   *
-   * It used to take `mobileHeight` — the entire usable height — which made its
-   * vertical clamp `max(TOP, min(y, H - BOTTOM - height))` collapse to exactly
-   * TOP: the window could not move at all, at any phone size (measured dx 0,
-   * dy 0 at 360x640 with touch input arriving normally). A sheet that is a
-   * little over half the usable height leaves three meaningful docks — top,
-   * middle, bottom — while every control stays reachable above the safe area.
-   */
-  const mobileSheetHeight = Math.max(
-    300,
-    Math.min(Math.round(mobileHeight * 0.62), Math.round(viewportHeight * 0.66), 520),
-  );
-  const mobileMinWidth = Math.min(MIN_WIDTH, mobileWidth);
-  const mobileMinHeight = Math.min(MIN_HEIGHT, mobileHeight);
-  /**
-   * The ONE layout store supplies fallback geometry.
-   *
-   * A rect the person placed (or auto-arrange computed) in an earlier session
-   * is where the window opens; the module state stays the live value during a
-   * drag. Before this, reopening a module always cascaded it back to a default
-   * and a manual arrangement could not survive a reload.
-   */
-  /* Gesture state is declared here because the geometry below must read it. */
-  const [interacting, setInteracting] = useState(false);
-  const storedRect = ModuleLayoutStore.getInstance().rectFor(id);
-  /*
-   * A hand-placed rectangle is the committed geometry — position AND size.
-   *
-   * `mod.size` is in-session state that is rebuilt from the viewport whenever a
-   * module is (re)opened, so it may describe a window nobody placed. Preferring
-   * it for the height is what restored 273 px where 329 px had been committed
-   * (and 379 where 436 had been): the reloaded window was re-derived from the
-   * module instead of restored from the rectangle the person left behind.
-   *
-   * The viewport still has the final say through the clamps below — a stored
-   * rect that no longer fits is reduced to the visible sheet, never silently
-   * replaced by an unrelated default.
-   */
-  const committedRect = storedRect && ModuleLayoutStore.getInstance().isManual(id) ? storedRect : null;
-  const size = isMobile
-    ? {
-        width: Math.max(mobileMinWidth, Math.min(committedRect?.width ?? mod.size?.width ?? mobileWidth, mobileWidth)),
-        // The sheet's height is the DOCK height, not the whole viewport: that is
-        // what gives placement a range. A resize on a phone is clamped into it.
-        height: Math.max(
-          mobileMinHeight,
-          Math.min(committedRect?.height ?? mod.size?.height ?? mobileSheetHeight, Math.min(mobileSheetHeight, mobileHeight)),
-        ),
-      }
-    : (() => {
-        /*
-         * A conversation on a wide screen is a document, not a stamp.
-         *
-         * The live module size was measured on whatever screen opened it: a
-         * session started at phone width reopened on a desktop as a 407 px
-         * column because `mod.size` outranked the room available. Unless the
-         * person placed the window by hand, a chat fills a comfortable column
-         * of the current screen — the same rule its sheet follows on a phone.
-         */
-        const isChat = id.startsWith("chat:");
-        const comfortableWidth = isChat ? Math.min(960, viewportWidth - 48) : 620;
-        const comfortableHeight = isChat
-          ? Math.max(420, Math.min(viewportHeight - CHROME_HEIGHT - 32, 900))
-          : 480;
-        const base = id.startsWith("chat:") && !committedRect ? null : storedRect;
-        return {
-          width: Math.min(base?.width ?? mod.size?.width ?? comfortableWidth, viewportWidth - 24),
-          height: Math.min(base?.height ?? mod.size?.height ?? comfortableHeight, viewportHeight - CHROME_HEIGHT - 24),
-        };
-      })();
-  /*
-   * A placement the person made (or auto-arrange computed) is authoritative:
-   * it is where the window was actually left, and the layout store is the one
-   * owner of that fact. The module's own live position is the in-session value,
-   * so it wins only when it is what the store already agrees with; otherwise a
-   * stale transcript of the module (a legacy size, a pre-reload restack) could
-   * reopen the window a few pixels away from the rectangle that was saved.
-   */
-  /*
-   * A live gesture must read the LIVE position.
-   *
-   * The store-first rule below is right at rest, but during a drag it made
-   * every render snap the window back to the stored rectangle: moveModule()
-   * updated the module, the store had not been written yet, and the drag
-   * preview (and the rect the commit was derived from) stayed at the dock the
-   * window started in — the measured "touch arrives, dx 0" failure.
-   */
-  const rawPosition =
-    interacting && mod.position
-      ? mod.position
-      : storedRect
-        ? { x: storedRect.x, y: storedRect.y }
-        : mod.position ?? defaultPosition;
-  /*
-   * A desktop window is kept on screen too.
-   *
-   * A rectangle placed on a smaller screen (or left over from a phone-width
-   * session) used to keep its pixel position after the screen grew: the
-   * conversation reopened at y 408 with a 740 px height and its lower half —
-   * the composer included — hung off the bottom of the display.
-   */
-  const position = {
-    x: isMobile
-      ? Math.max(0, Math.min(rawPosition.x, Math.max(0, viewportWidth - size.width)))
-      : Math.max(8, Math.min(rawPosition.x, Math.max(8, viewportWidth - size.width - 8))),
-    y: isMobile
-      ? Math.max(MOBILE_TOP_RESERVE, Math.min(rawPosition.y, Math.max(MOBILE_TOP_RESERVE, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height)))
-      : Math.max(8, Math.min(rawPosition.y, Math.max(8, viewportHeight - size.height - 8))),
-  };
-  /*
-   * The Workspace Steward owns geometry at rest. During a gesture the live
-   * module geometry leads (it was seeded from the placement on pointerdown),
-   * so a drag follows the finger 1:1 and lands as a manual placement the
-   * steward keeps while it stays valid.
-   */
-  if (placement) {
-    if (!interacting) {
-      position.x = placement.rect.x;
-      position.y = placement.rect.y;
-      size.width = placement.rect.width;
-      size.height = placement.rect.height;
-    } else if (mod.size) {
-      size.width = mod.size.width;
-      size.height = mod.size.height;
-    }
-  }
   const stewardSheet = Boolean(placement?.sheet);
   const chatWindow = floatsAboveChat(id);
   /*
@@ -338,445 +243,165 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       ? Math.max(CHAT_WINDOW_Z, mod.zIndex ?? CHAT_WINDOW_Z)
       : Math.max(APP_WINDOW_Z, mod.zIndex ?? APP_WINDOW_Z + cascadeIndex);
 
+  const lastRect = useRef<Rect>({ x: 0, y: 0, width: Math.min(620, viewportWidth), height: Math.min(480, viewportHeight) });
+  if (placement) lastRect.current = placement.rect;
+  /** A phone miniature is the running window at a fraction of its size. */
+  const mini = compactScreen && form === "compact" && !phoneSheet;
+  const hand = useWindowHand({
+    id,
+    rect: lastRect.current,
+    form,
+    compact: compactScreen,
+    viewport,
+    safe,
+    area,
+    labelOf,
+    takeOver,
+    change,
+    onTap: mini ? () => change(id, { form: "auto" }) : undefined,
+  });
+  const interacting = hand.live !== null;
+  const rect = hand.live ?? lastRect.current;
+  const position = { x: rect.x, y: rect.y };
+  const size = { width: rect.width, height: rect.height };
+
   const windowRef = useRef<HTMLDivElement | null>(null);
   useWindowMotion(windowRef, {
-    // A sheet and a page take the screen; only a placed window has a place to move from.
     x: phoneSheet || pager ? 0 : position.x,
     y: phoneSheet || pager ? 0 : position.y,
-    width: phoneSheet || pager ? 0 : size.width,
-    height: phoneSheet || pager ? 0 : size.height,
+    width: phoneSheet ? viewportWidth : pager ? 0 : size.width,
+    height: phoneSheet ? viewportHeight : pager ? 0 : size.height,
     visible: !folded,
     page: pager,
-    held: interacting || Boolean(overviewCard),
+    held: interacting || Boolean(overviewCard) || mini,
+    sheet: phoneSheet,
+    away: mod.presentation === "minimized",
   });
+  const sheetHand = useSheetHand({ id, windowRef, enabled: phoneSheet && !overviewCard && !pager, sheets, width: viewportWidth, height: viewportHeight, onSwitch, change });
 
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; baseX: number; baseY: number } | null>(null);
-  const resizeRef = useRef<{ pointerId: number; startX: number; startY: number; baseW: number; baseH: number } | null>(null);
-  /*
-   * A gesture is committed to the layout store ONCE, not once per pointermove.
-   *
-   * Every `moveModule` used to reach ModuleLayoutStore.place through the sync
-   * effect below, which serialized the whole layout into KvStore and notified
-   * the spatial navigator — re-rendering the entire surface for each of the
-   * pointer events a drag produces. On software rendering that stalled the main
-   * thread for seconds at a time and the drag never landed as a manual
-   * placement, so the layout counter stayed at `0 placed`. Geometry still
-   * follows the pointer 1:1 (state is coalesced to one update per frame), and
-   * the person's final rect is written when the gesture ends.
-   */
-  const pendingMoveRef = useRef<{ x: number; y: number } | null>(null);
-  const moveFrameRef = useRef<number | null>(null);
-  const gesturing = useRef(false);
-  // While the user drags/resizes, geometry follows the pointer 1:1 — the
-  // theme's motion transition applies only to orchestrated layout changes.
+  const isExpanded = !compactScreen && (form === "expanded" || form === "fullscreen");
+  const toggleExpand = () => (isExpanded ? restore(id) : change(id, { form: "expanded" }));
+  const close = useCallback(() => closeModule(id), [closeModule, id]);
 
-  /*
-   * Geometry lives in the ONE layout store, not only in this component.
-   *
-   * - First appearance: the store gives the module its slot, and the modules
-   *   without a manual placement are auto-arranged around it.
-   * - A drag or resize the person performed arrives here as module state with
-   *   a position and size; it is recorded as MANUAL, so auto-arrange never
-   *   moves it again and a reload lands it back where they left it.
-   */
-  useEffect(() => {
-    if (gesturing.current) return;
-    const store = ModuleLayoutStore.getInstance();
-    /*
-     * A manual placement must survive the module re-rendering itself.
-     *
-     * Every open reconstructs `mod.position`/`mod.size` from the viewport, and
-     * this effect used to mirror that reconstruction straight into the layout
-     * store — overwriting the rectangle the person had committed (a viewport
-     * default replacing a valid manual rectangle). The store is the owner of
-     * hand-placed geometry; only geometry produced by a gesture, or by a module
-     * with no placement yet, is written from here.
-     */
-    if (store.isManual(id)) return;
-    if (!mod.position || !mod.size) {
-      store.ensure(id);
+  /** Arrow keys on the title move the window; with Shift they resize it. */
+  const onTitleKey = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.target !== e.currentTarget || phoneSheet) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      WindowMenus.open(id, e.currentTarget);
       return;
     }
-    const current = store.rectFor(id);
-    if (
-      current &&
-      current.x === mod.position.x &&
-      current.y === mod.position.y &&
-      current.width === mod.size.width &&
-      current.height === mod.size.height
-    ) {
-      return;
-    }
-    // Geometry the steward or a re-render produced is NOT a hand placement:
-    // only endDrag (a real gesture) writes a manual rect. Seeding the store
-    // keeps it aware of the module without claiming the person put it there.
-    if (!placement) store.place(id, { x: mod.position.x, y: mod.position.y, width: mod.size.width, height: mod.size.height });
-    else store.ensure(id);
-  }, [id, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height]);
-
-  /*
-   * Pin is a layout preference, so it lives in the ONE layout store — not in a
-   * second persistence key and not in module state. Pinned means: the next
-   * auto-arrange leaves this window where it is, and the dock lists it first.
-   */
-  const layoutStore = ModuleLayoutStore.getInstance();
-  const [pinned, setPinned] = useState(
-    () => layoutStore.getState().entries.find((entry) => entry.moduleId === id)?.pinned ?? false,
-  );
-  useEffect(
-    () =>
-      layoutStore.subscribe((layout) =>
-        setPinned(layout.entries.find((entry) => entry.moduleId === id)?.pinned ?? false),
-      ),
-    [layoutStore, id],
-  );
-
-  const handlePointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (e.button !== 0 && e.pointerType !== "touch") return;
-      // The title bar is a drag handle, but its controls are real buttons.
-      // preventDefault() on their pointerdown suppressed the click, so
-      // minimize / expand / close / pin never fired.
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("button, input, select, textarea, a")) return;
-      e.preventDefault();
-      // Synthetic / cancelled pointers can reject capture; a rejected capture must not abort the drag.
-      try {
-        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-      } catch {
-        /* capture unavailable for this pointer */
-      }
-      if (stewardSheet) return; // a phone sheet is the screen: nothing to drag
-      dragRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseX: position.x, baseY: position.y };
-      gesturing.current = true;
-      if (placement) {
-        moveModule(id, { x: position.x, y: position.y });
-        resizeModule(id, { width: size.width, height: size.height });
-      }
-      setInteracting(true);
-      raiseModule(id);
-    },
-    [id, position.x, position.y, size.width, size.height, raiseModule, moveModule, resizeModule, placement, stewardSheet],
-  );
-
-  const handlePointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      const drag = dragRef.current;
-      if (!drag || e.pointerId !== drag.pointerId) return;
-      const x = drag.baseX + (e.clientX - drag.startX);
-      const y = drag.baseY + (e.clientY - drag.startY);
-      // Keep the window's full chrome + resize handle within the visual
-      // viewport — on mobile the window must never be clipped at an edge or
-      // slide its composer out of reach.
-      pendingMoveRef.current = {
-        x: isMobile
-          ? Math.max(0, Math.min(x, viewportWidth - Math.min(size.width, viewportWidth)))
-          : Math.max(-size.width + 140, Math.min(x, viewportWidth - 96)),          y: isMobile
-          ? Math.max(MOBILE_TOP_RESERVE, Math.min(y, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height))
-          : Math.max(0, Math.min(y, viewportHeight - CHROME_HEIGHT - 16)),
-
-      };
-      if (moveFrameRef.current === null) {
-        moveFrameRef.current = requestAnimationFrame(() => {
-          moveFrameRef.current = null;
-          const next = pendingMoveRef.current;
-          if (next) moveModule(id, next);
-        });
-      }
-    },
-    [id, moveModule, size.width, viewportWidth, viewportHeight, isMobile],
-  );
-
-  const handleResizeDown = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (e.button !== 0 && e.pointerType !== "touch") return;
-      e.preventDefault();
-      e.stopPropagation();
-      try {
-        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-      } catch {
-        /* capture unavailable for this pointer */
-      }
-      resizeRef.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseW: size.width, baseH: size.height };
-      if (placement) {
-        moveModule(id, { x: position.x, y: position.y });
-        resizeModule(id, { width: size.width, height: size.height });
-      }
-      setInteracting(true);
-      raiseModule(id);
-    },
-    [id, size.width, size.height, position.x, position.y, raiseModule, moveModule, resizeModule, placement],
-  );
-
-  const handleResizeMove = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      const resize = resizeRef.current;
-      if (!resize || e.pointerId !== resize.pointerId) return;
-      resizeModule(id, {
-        width: Math.max(isMobile ? mobileMinWidth : MIN_WIDTH, Math.min(resize.baseW + (e.clientX - resize.startX), Math.max(isMobile ? mobileMinWidth : MIN_WIDTH, viewportWidth - position.x - 16))),
-        height: Math.max(isMobile ? mobileMinHeight : MIN_HEIGHT, Math.min(resize.baseH + (e.clientY - resize.startY), Math.max(isMobile ? mobileMinHeight : MIN_HEIGHT, viewportHeight - position.y - CHROME_HEIGHT - (isMobile ? MOBILE_BOTTOM_RESERVE : 16)))),
-      });
-    },
-    [id, resizeModule, position.x, position.y, viewportWidth, viewportHeight, isMobile, mobileMinWidth, mobileMinHeight],
-  );
-
-  const endDrag = useCallback(() => {
-    if (moveFrameRef.current !== null) {
-      cancelAnimationFrame(moveFrameRef.current);
-      moveFrameRef.current = null;
-    }
-    const finalRect = pendingMoveRef.current;
-    const drag = dragRef.current;
-    const resized = resizeRef.current !== null;
-    pendingMoveRef.current = null;
-    dragRef.current = null;
-    resizeRef.current = null;
-    if (finalRect) moveModule(id, finalRect);
-    gesturing.current = false;
-    /*
-     * Record the gesture HERE, not only through the sync effect above.
-     *
-     * That effect keys on the module's position and size, so when the last
-     * animation frame had already applied the final geometry its dependencies
-     * do not change and it never runs again after `gesturing` clears. The
-     * window moved but the layout store never learned it was placed by hand —
-     * the counter stayed at `0 placed` and auto-arrange could still move it.
-     * A press with no movement is a raise, not a placement.
-     */
-    const moved = Boolean(finalRect && drag && (finalRect.x !== drag.baseX || finalRect.y !== drag.baseY));
-    if (moved || resized) {
-      /*
-       * On a phone the sheet DOCKS: the free drag lands on the nearest of the
-       * three meaningful vertical stops (top / middle / bottom) inside the safe
-       * band. Free-floating at a 12px offset would be a placement the person
-       * cannot reproduce; a dock is one they can find again, and it is what gets
-       * persisted. Horizontal position is fixed because the sheet is full width.
-       */
-      const dockTop = MOBILE_TOP_RESERVE;
-      const dockBottom = Math.max(dockTop, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height);
-      const dockMiddle = Math.round((dockTop + dockBottom) / 2);
-      const snappedY = isMobile
-        ? [dockTop, dockMiddle, dockBottom].reduce(
-            (best, stop) => (Math.abs(stop - (finalRect?.y ?? position.y)) < Math.abs(best - (finalRect?.y ?? position.y)) ? stop : best),
-            dockTop,
-          )
-        : null;
-      if (snappedY !== null && finalRect) {
-        finalRect.y = snappedY;
-        moveModule(id, { x: finalRect.x, y: snappedY });
-      }
-      ModuleLayoutStore.getInstance().place(id, {
-        x: finalRect?.x ?? position.x,
-        y: snappedY ?? finalRect?.y ?? position.y,
-        width: size.width,
-        height: size.height,
-      });
-    }
-    setInteracting(false);
-  }, [id, moveModule, mod.position?.x, mod.position?.y, mod.size?.width, mod.size?.height, position.x, position.y, size.width, size.height]);
-
-  /*
-   * Phones have exactly ONE window presentation: the sheet host below.
-   *
-   * The expanded presenter is a desktop modal (backdrop, 92vw, centred). On a
-   * phone it was a second geometry path that also reopened differently after a
-   * reload — the window came back through the inline host, so "restore" could
-   * never be exact. `expandModule` still works on a phone: it means the sheet.
-   */
-  const isExpanded = mod.presentation === "expanded" && !isMobile;
-
-  const controlButton: React.CSSProperties = {
-    width: 26,
-    height: 26,
-    borderRadius: 7,
-    border: "1px solid rgba(148,163,184,0.2)",
-    background: "rgba(255,255,255,0.05)",
-    color: "rgba(203,213,225,0.85)",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    cursor: "pointer",
-    fontSize: 12,
-    lineHeight: 1,
-    fontFamily: "inherit",
-    flexShrink: 0,
+    const step = ({ ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] } as Record<string, [number, number]>)[e.key];
+    if (!step) return;
+    e.preventDefault();
+    if (form === "auto") takeOver(id);
+    const next = e.shiftKey
+      ? { ...rect, width: Math.max(MIN_WIDTH, rect.width + step[0]), height: Math.max(MIN_HEIGHT, rect.height + step[1]) }
+      : { ...rect, x: rect.x + step[0], y: rect.y + step[1] };
+    change(id, { form: form === "compact" ? "compact" : "floating", rect: next });
   };
 
   /*
-   * THE one window chrome. Every application in LÉLU is presented by this
-   * host, so the title bar below is the only title bar a user ever sees:
-   * identity (glyph + label), live status, and the window controls. Panels
-   * render inside it through GenesisWindowFrame, which switches to a
-   * body-only surface when it detects this context (moduleWindowContext).
+   * The window's quick ring (hold its icon); a tap opens the whole menu. A
+   * snap here is a placement by hand, so it is kept like one.
    */
-  // The window's actions, in the shared radial menu. Snapping goes through
-  // the same store calls a hand drag uses, and is recorded as a placement so
-  // auto-arrange leaves it where the person put it.
   const snap = (side: "left" | "right") => {
-    const top = 64;
     const width = Math.max(MIN_WIDTH, Math.floor(viewportWidth / 2) - 12);
-    const height = Math.max(MIN_HEIGHT, viewportHeight - top - CHROME_HEIGHT - 16);
-    const x = side === "left" ? 8 : Math.max(8, viewportWidth - width - 8);
-    if (isExpanded) setModulePresentation(id, "inline");
-    moveModule(id, { x, y: top });
-    resizeModule(id, { width, height });
-    raiseModule(id);
-    ModuleLayoutStore.getInstance().place(id, { x, y: top, width, height });
+    change(id, { form: "floating", rect: { x: side === "left" ? 8 : Math.max(8, viewportWidth - width - 8), y: DESK_INSETS.top, width, height: viewportHeight - DESK_INSETS.top - DESK_INSETS.bottom } });
   };
+  const half = (side: "left" | "right") => <svg width={18} height={14} viewBox="0 0 18 14" aria-hidden><rect x={0.75} y={0.75} width={16.5} height={12.5} rx={2.5} fill="none" stroke="currentColor" strokeWidth={1.5} /><rect x={side === "left" ? 2.5 : 9.5} y={2.5} width={6} height={9} rx={1} fill="currentColor" /></svg>;
   const windowItems: RadialItem[] = [
-    ...(isMobile
+    ...(compactScreen
       ? []
       : [
-          { id: "snap-left", label: "Snap to the left half", icon: <span aria-hidden style={{ fontSize: 17 }}>◧</span>, onSelect: () => snap("left") },
-          { id: "snap-right", label: "Snap to the right half", icon: <span aria-hidden style={{ fontSize: 17 }}>◨</span>, onSelect: () => snap("right") },
-          {
-            id: "expand",
-            label: isExpanded ? "Restore window" : "Expand",
-            icon: <span aria-hidden style={{ fontSize: 17 }}>{isExpanded ? "⊡" : "⤢"}</span>,
-            onSelect: () => (isExpanded ? setModulePresentation(id, "inline") : expandModule(id)),
-            active: isExpanded,
-          },
+          { id: "snap-left", label: "Snap to the left half", icon: half("left"), onSelect: () => snap("left") },
+          { id: "snap-right", label: "Snap to the right half", icon: half("right"), onSelect: () => snap("right") },
+          { id: "expand", label: isExpanded ? "Restore window" : "Expand", icon: isExpanded ? <Minimize2 size={17} aria-hidden /> : <Maximize2 size={17} aria-hidden />, onSelect: toggleExpand, active: isExpanded },
         ]),
-    { id: "minimize", label: "Minimize — keeps running", icon: <span aria-hidden style={{ fontSize: 17 }}>—</span>, onSelect: () => minimizeModule(id) },
-    { id: "pin", label: pinned ? "Unpin" : "Pin where it is", icon: <span aria-hidden style={{ fontSize: 15 }}>{pinned ? "📌" : "📍"}</span>, onSelect: () => layoutStore.pin(id, !pinned), active: pinned },
-    { id: "close", label: `Close ${label}`, icon: <span aria-hidden style={{ fontSize: 16 }}>✕</span>, onSelect: () => closeModule(id) },
+    { id: "minimize", label: "Minimize — keeps running", icon: <Minus size={17} aria-hidden />, onSelect: () => minimizeModule(id) },
+    { id: "pin", label: pinned ? "Unpin" : "Keep in place", icon: pinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />, onSelect: () => layoutStore.pin(id, !pinned), active: pinned },
+    { id: "close", label: `Close ${label}`, icon: <X size={17} aria-hidden />, onSelect: close },
   ];
-
-  /* M23: the window's glyph is its actions handle — hold (or tap) for the
-     shared radial: snap, expand, minimise, pin, close. Every composition's
-     chrome carries the same handle. */
   const actionsHandle = (
-      <RadialMenu id={`window-${id}`} label={`${label} window actions`} items={windowItems}>
-        {(trigger) => (
-          <button
-            type="button"
-            {...trigger}
-            data-lelu-window-actions={id}
-            aria-label={`${label} window actions`}
-            title="Window actions — hold or tap"
-            style={{
-              ...trigger.style,
-              width: compactScreen ? 34 : 26,
-              height: compactScreen ? 34 : 26,
-              margin: compactScreen ? "0 -4px" : "0 -3px",
-              display: "grid",
-              placeItems: "center",
-              padding: 0,
-              borderRadius: 999,
-              border: "1px solid rgba(103,232,249,0.28)",
-              background: "rgba(103,232,249,0.08)",
-              color: "var(--lelu-color-accent, #67e8f9)",
-              fontSize: 13,
-              cursor: "pointer",
-              flexShrink: 0,
-            }}
-          >
-            <span aria-hidden>{glyph}</span>
-          </button>
-        )}
-      </RadialMenu>
+    <RadialMenu id={`window-${id}`} label={`${label} window actions`} items={windowItems} onTap={() => WindowMenus.toggle(id, windowRef.current?.querySelector("[data-lelu-window-actions]"))}>
+      {(trigger) => (
+        <button type="button" {...trigger} data-lelu-window-actions={id} className="lsw-btn lsw-handle" aria-label={`${label} window actions`} title="Window shape and actions — hold for quick actions" style={trigger.style}>
+          <WindowIcon id={id} />
+        </button>
+      )}
+    </RadialMenu>
   );
+
+  const title = frame ? (
+    <div className="lsw-frame-tabs" role="tablist" aria-label="Tabs in this window">
+      {frame.map((member) => (
+        <button key={member} type="button" role="tab" className="lsw-frame-tab" aria-selected={member === id} data-frame-tab={member} onClick={() => (member === id ? undefined : raiseModule(member))}>
+          <WindowIcon id={member} size={14} />
+          <span>{labelOf(member)}</span>
+        </button>
+      ))}
+    </div>
+  ) : (
+    <strong data-lelu-text="title" className="lsw-title">{label}</strong>
+  );
+  const status = mod.status === "idle" ? null : <i className="lsw-status" title={`status: ${mod.status}`} style={{ background: STATUS_DOT[mod.status] ?? "#64748b" }} />;
 
   const glassChrome = (
     <div
       data-lelu-module-chrome={id}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      style={{
-        height: compactScreen ? PHONE_CHROME_HEIGHT : CHROME_HEIGHT,
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        padding: "0 10px",
-        // Interface themes restyle the chrome through these variables;
-        // unset, each falls back to Session 1's genesisTheme value.
-        borderBottom: `var(--lelu-border-soft, ${genesisTheme.glass.borderSoft})`,
-        background: "var(--lelu-chrome-bg, rgba(8,16,38,0.82))",
-        cursor: "grab",
-        touchAction: "none",
-        userSelect: "none",
-        WebkitUserSelect: "none",
-        flexShrink: 0,
+      className="lsw-chrome"
+      data-phone={compactScreen ? "" : undefined}
+      tabIndex={0}
+      role="group"
+      aria-label={`${label} title bar: arrow keys move, Shift and arrow keys resize, Enter opens the window menu`}
+      onKeyDown={onTitleKey}
+      onDoubleClick={(e) => {
+        if (!compactScreen && !(e.target as HTMLElement).closest("button")) toggleExpand();
       }}
+      {...hand.title}
+      style={{ height: compactScreen ? PHONE_CHROME_HEIGHT : CHROME_HEIGHT, touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}
     >
       {actionsHandle}
-      <strong data-lelu-text="title" style={{ ...genesisTheme.text.label, fontSize: 11.5, letterSpacing: "0.1em", opacity: 1, color: "var(--lelu-color-text, #dbeafe)", flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {label}
-      </strong>
-      <span
-        title={`status: ${mod.status}`}
-        style={{ width: 6, height: 6, borderRadius: 999, background: STATUS_DOT[mod.status] ?? "#64748b", boxShadow: `0 0 6px ${STATUS_DOT[mod.status] ?? "#64748b"}` }}
-      />
-      {/*
-        THE CONVERSATION'S RESERVED NAVIGATION SLOT.
-
-        On a phone a conversation is the whole screen: its composer, its
-        microphone, its send control and the keyboard own the bottom edge. So
-        the one dial is mounted HERE — 40 px the title bar keeps free — instead
-        of floating over those controls, and instead of disappearing while a
-        conversation is open (WP15 §3). SpatialNav portals into this element
-        (home/SpatialNav `slotMode`).
-      */}
+      {title}
+      {status}
       {compactScreen ? (
-        <span
-          className="lelu-module-nav-slot"
-          data-lelu-nav-slot
-          style={{ width: 44, height: PHONE_CHROME_HEIGHT, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
-        />
-      ) : null}
-      {compactScreen ? (
-        // On a phone a module is the whole screen; the chat waits underneath
-        // and this brings it back in one tap. The module keeps running
-        // (minimized) and the LÉLU menu reopens it.
-        <button
-          type="button"
-          title="Back to the chat — this keeps running"
-          aria-label="Back to chat"
-          onClick={() => {
-            minimizeModule(id);
-            openPanel("chat");
-          }}
-          style={{ ...controlButton, width: "auto", padding: "0 10px", gap: 5, color: "#e9d5ff", borderColor: "rgba(216,180,254,0.45)" }}
-        >
-          <span aria-hidden>◎</span> Chat
-        </button>
-      ) : null}
-      {/* Pin, minimize and expand are desk affordances: a phone sheet is the
-          screen, and the space they took is the navigation's now. */}
-      {compactScreen ? null : (
-      <>
-      <button
-        type="button"
-        title={pinned ? "Unpin — auto-arrange may tile it again" : "Pin — keep this window where it is"}
-        aria-label={pinned ? `Unpin ${label}` : `Pin ${label}`}
-        aria-pressed={pinned}
-        data-lelu-module-pin={id}
-        onClick={() => layoutStore.pin(id, !pinned)}
-        style={{
-          ...controlButton,
-          color: pinned ? "#67e8f9" : controlButton.color,
-          borderColor: pinned ? "rgba(103,232,249,0.55)" : controlButton.borderColor,
-          background: pinned ? "rgba(34,211,238,0.16)" : controlButton.background,
-        }}
-      >
-        {pinned ? "📌" : "📍"}
-      </button>
-      <button type="button" title="Minimize — keeps running" aria-label={`Minimize ${label}`} onClick={() => minimizeModule(id)} style={controlButton}>—</button>
-      <button type="button" title={isExpanded ? "Restore window" : "Expand"} aria-label={isExpanded ? "Restore" : "Expand"} onClick={() => (isExpanded ? setModulePresentation(id, "inline") : expandModule(id))} style={controlButton}>{isExpanded ? "⊡" : "⤢"}</button>
-      </>
+        <>
+          {chatWindow || size.width < 330 ? null : (
+            // The chat waits underneath: one tap back to it, and this keeps running.
+            <button
+              type="button"
+              className="lsw-btn"
+              title="Back to the chat — this keeps running"
+              aria-label="Back to chat"
+              onClick={() => {
+                minimizeModule(id);
+                openPanel("chat");
+              }}
+            >
+              <WindowIcon id="chat" size={17} />
+            </button>
+          )}
+          <button type="button" className="lsw-btn" aria-label={`${label} window menu`} aria-haspopup="dialog" data-lelu-window-menu-open={id} onClick={(e) => WindowMenus.toggle(id, e.currentTarget)}><Ellipsis size={18} aria-hidden /></button>
+        </>
+      ) : (
+        <>
+          {pinned ? <button type="button" className="lsw-btn" title="Unpin — it may be rearranged again" aria-label={`Unpin ${label}`} aria-pressed data-lelu-module-pin={id} onClick={() => layoutStore.pin(id, false)}><Pin size={14} aria-hidden /></button> : null}
+          <button type="button" className="lsw-btn" title="Window shape and actions" aria-label={`${label} window menu`} aria-haspopup="dialog" data-lelu-window-menu-open={id} onClick={(e) => WindowMenus.toggle(id, e.currentTarget)}><Ellipsis size={16} aria-hidden /></button>
+          <button type="button" className="lsw-btn" title="Minimize — keeps running" aria-label={`Minimize ${label}`} onClick={() => minimizeModule(id)}><Minus size={16} aria-hidden /></button>
+          <button type="button" className="lsw-btn" title={isExpanded ? "Restore window" : "Expand"} aria-label={isExpanded ? "Restore" : "Expand"} onClick={toggleExpand}>{isExpanded ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}</button>
+        </>
       )}
-      <button type="button" title="Close" aria-label={`Close ${label}`} onClick={() => closeModule(id)} style={controlButton}>✕</button>
+      <button type="button" className="lsw-btn" title="Close" aria-label={`Close ${label}`} onClick={close}><X size={compactScreen ? 18 : 16} aria-hidden /></button>
     </div>
   );
 
   /*
-   * Every composition other than the original glass draws its own bar —
-   * a different arrangement, the same actions (LanguageWindowChrome).
+   * Every composition other than the original glass draws its own bar — a
+   * different arrangement, the same actions (LanguageWindowChrome). A phone's
+   * half or card has room for one bar: the shared one.
    */
   const chrome =
-    cosmos.composition.id === "glass" ? (
+    cosmos.composition.id === "glass" || compactScreen || frame ? (
       glassChrome
     ) : (
       <LanguageWindowChrome
@@ -790,13 +415,13 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
         isExpanded={isExpanded}
         compactScreen={compactScreen}
         actionsHandle={actionsHandle}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
+        onPointerDown={hand.title.onPointerDown}
+        onPointerMove={hand.title.onPointerMove}
+        onPointerUp={hand.title.onPointerUp}
         onPin={() => layoutStore.pin(id, !pinned)}
         onMinimize={() => minimizeModule(id)}
-        onToggleExpand={() => (isExpanded ? setModulePresentation(id, "inline") : expandModule(id))}
-        onClose={() => closeModule(id)}
+        onToggleExpand={toggleExpand}
+        onClose={close}
         onBackToChat={() => {
           minimizeModule(id);
           openPanel("chat");
@@ -820,98 +445,38 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
     ) : null;
 
   const header = stewardSheet && sheetBar ? sheetBar : chrome;
-
-  if (isExpanded) {
-    return (
-      <div
-        data-lelu-module-backdrop={id}
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex,
-          background: "rgba(2,6,23,0.55)",
-          pointerEvents: "auto",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 16,
-        }}
-      >
-        <div
-          data-lelu-module-window={id}
-          data-lelu-module-host={id}
-          data-lelu-module-presentation="expanded"
-          data-presentation="expanded"
-          data-lelu-surface="window"
-          data-lelu-window={id}
-          {...cosmosAttrs}
-          style={{
-            pointerEvents: "auto",
-            /*
-             * On a phone the expanded presentation IS a sheet, driven by the
-             * same contract as the inline host: store-owned position, the dock
-             * height from 2.15.2, drag from the chrome, docking committed by
-             * endDrag. Before this the phone window was a centred modal whose
-             * geometry ignored `position`/`size`, so drags arrived and nothing
-             * could move. Desktop keeps its centred modal untouched.
-             */
-            width: "min(92vw, 900px)",
-            height: "min(84dvh, 640px)",
-            display: "flex",
-            flexDirection: "column",
-            background: `var(--lelu-surface-bg, ${genesisTheme.glass.panel})`,
-            backdropFilter: `var(--lelu-backdrop, ${genesisTheme.elevation.float.backdropFilter})`,
-            WebkitBackdropFilter: `var(--lelu-backdrop, ${genesisTheme.elevation.float.backdropFilter})`,
-            borderRadius: `var(--lelu-radius, ${genesisTheme.radius.md}px)`,
-            border: `var(--lelu-border, ${genesisTheme.glass.borderAccent})`,
-            boxShadow: `var(--lelu-shadow, ${genesisTheme.elevation.float.boxShadow})`,
-            overflow: "hidden",
-          }}
-        >
-          {chrome}
-          {verticalTitle}
-          <div data-lelu-module-content={id} style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", position: "relative" }}>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", zoom: "var(--lelu-density, 1)" } as React.CSSProperties}>
-              <InModuleWindow.Provider value={true}>
-          <ModuleWindowMeta.Provider value={windowMeta}>
-                {/* Modules are code-split (see GenesisInterface): a panel's own
-                    chunk arrives on first open, so the window shows its empty
-                    content area for a moment rather than the boot paying for
-                    thirty panels nobody opened. */}
-                <Suspense fallback={null}>{render({ onClose: () => closeModule(id) })}</Suspense>
-                </ModuleWindowMeta.Provider>
-          </InModuleWindow.Provider>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const edges: ResizeEdge[] = phoneSheet || pager || overviewCard || mini || !["auto", "floating"].includes(form) ? [] : !compactScreen ? RESIZE_EDGES : form === "floating" ? ["se", "sw"] : [];
+  const miniScale = MINI.width / viewportWidth;
 
   return (
     <div
       data-lelu-module-window={id}
       data-lelu-module-host={id}
       ref={windowRef}
-      data-lelu-module-presentation="inline"
-      data-presentation="inline"
+      className="lsw"
+      data-lelu-module-presentation={isExpanded ? "expanded" : "inline"}
+      data-presentation={isExpanded ? "expanded" : "inline"}
       data-lelu-surface="window"
       data-lelu-window={id}
+      data-form={form}
+      data-look={look}
+      data-front={front ? "" : undefined}
+      /* Shares the screen: what is behind it is still in use. */
+      data-lelu-partial={compactScreen && !phoneSheet && !pager ? "" : undefined}
       {...cosmosAttrs}
       data-lelu-fullscreen={phoneSheet ? "" : undefined}
       data-lelu-steward={placement ? (stewardSheet ? "sheet" : "placed") : undefined}
       data-lelu-steward-rect={placement ? `${placement.rect.x},${placement.rect.y},${placement.rect.width},${placement.rect.height}` : undefined}
       data-lelu-folded={folded ? "" : undefined}
       data-lelu-interacting={interacting ? "" : undefined}
+      data-lelu-overview-card={overviewCard ? "" : undefined}
+      data-lelu-pager={pager ? "" : undefined}
+      aria-hidden={overviewCard ? true : folded || undefined}
       style={{
         position: "fixed",
-        left: isMobile
-          ? Math.max(0, Math.min(position.x, viewportWidth - Math.min(size.width, viewportWidth)))
-          : Math.max(0, Math.min(position.x, viewportWidth - 96)),
-        top: isMobile
-          ? Math.max(MOBILE_TOP_RESERVE, Math.min(position.y, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height))
-          : Math.max(0, Math.min(position.y, viewportHeight - CHROME_HEIGHT - 16)),
-        width: Math.min(size.width, viewportWidth),
+        left: position.x,
+        top: position.y + (compactScreen ? viewport.offsetTop : 0),
+        width: size.width,
         height: size.height,
         ...(phoneSheet
           ? {
@@ -954,23 +519,26 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
               border: "none",
             }
           : {}),
-        zIndex,
+        zIndex: interacting ? zIndex + 1 : zIndex,
         pointerEvents: "auto",
         display: folded ? "none" : "flex",
         flexDirection: "column",
         background: `var(--lelu-surface-bg, ${genesisTheme.glass.panel})`,
-        backdropFilter: `var(--lelu-backdrop, ${genesisTheme.elevation.float.backdropFilter})`,
-        WebkitBackdropFilter: `var(--lelu-backdrop, ${genesisTheme.elevation.float.backdropFilter})`,
-        borderRadius: stewardSheet ? 0 : `var(--lelu-window-radius, ${genesisTheme.radius.md}px)`,
-        border: `var(--lelu-border, ${genesisTheme.glass.borderAccent})`,
-        boxShadow: `var(--lelu-shadow, ${genesisTheme.elevation.float.boxShadow})`,
         overflow: "hidden",
-        // Tilt is a separate CSS property from transform, so it composes
-        // with the idle float animation instead of fighting it. Phones
-        // never tilt: a rotated sheet would push controls off-screen.
-        rotate: !isMobile && mod.rotation ? `${mod.rotation}deg` : undefined,
-        // A placed window's changes are drawn by useWindowMotion, without relayout.
-        transition: interacting || placement ? "none" : "left var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), top var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), width var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), height var(--lelu-motion-duration, 0ms) var(--lelu-motion-easing, ease), rotate var(--lelu-motion-duration, 0ms) ease",
+        // A phone's lower half reaches the bottom edge; its content does not.
+        ...(compactScreen && !phoneSheet && !mini && position.y + size.height >= viewportHeight - 1 ? { paddingBottom: "env(safe-area-inset-bottom, 0px)", boxSizing: "border-box" as const } : {}),
+        ...(mini && !overviewCard
+          ? {
+              left: 0,
+              top: viewport.offsetTop,
+              width: viewportWidth,
+              height: Math.round(MINI.height / miniScale),
+              transform: `translate(${position.x}px, ${position.y}px) scale(${miniScale})`,
+              transformOrigin: "0 0",
+              borderRadius: Math.round(18 / miniScale),
+              transition: interacting ? "none" : "transform 280ms cubic-bezier(.22,1,.36,1)",
+            }
+          : {}),
         /*
          * The open-windows preview: the SAME running window, scaled into its
          * card. Nothing is re-mounted or captured, so the preview is live;
@@ -979,6 +547,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
         ...(overviewCard
           ? {
               display: "flex",
+              ...(compactScreen ? { width: viewportWidth, height: viewportHeight } : {}),
               transform: `translate(${overviewCard.x}px, ${overviewCard.y}px) scale(${overviewCard.scale})`,
               transformOrigin: "0 0",
               top: 0,
@@ -1000,7 +569,6 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
               height: "100%",
               display: "flex",
               zIndex: "auto" as unknown as number,
-              rotate: undefined,
               transform: "none",
               transition: "none",
               paddingTop: 0,
@@ -1008,47 +576,108 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
             }
           : {}),
       }}
-      data-lelu-overview-card={overviewCard ? "" : undefined}
-      data-lelu-pager={pager ? "" : undefined}
-      aria-hidden={overviewCard ? true : folded || undefined}
     >
       {/* In the infinite strip the strip's one bar is every page's header. */}
-      {pager ? null : header}
+      {pager ? null : stewardSheet ? <div className="lsw-sheetbar" {...sheetHand}>{header}</div> : header}
       {verticalTitle}
       {/* position: relative contains panels' absolutely-positioned layers
           (e.g. the browser's overlays) inside the content area, so they can
           never paint over the title bar and steal its drag gesture. */}
-      <div
-        data-lelu-module-content={id}
-        data-lelu-content-kind={kindOf(id)}
-        style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", position: "relative", containerType: "inline-size", zoom: "var(--lelu-density, 1)" } as React.CSSProperties}
-      >
-        <InModuleWindow.Provider value={true}>
-          <ModuleWindowMeta.Provider value={windowMeta}>
-          <Suspense fallback={null}>{render({ onClose: () => closeModule(id) })}</Suspense>
-          </ModuleWindowMeta.Provider>
-          </InModuleWindow.Provider>
-      </div>
-      {/* Resize handle — bottom-right corner (a phone sheet is the screen: none) */}
-      {stewardSheet ? null : <div
-        onPointerDown={handleResizeDown}
-        onPointerMove={handleResizeMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        title="Resize"
-        style={{
-          position: "absolute",
-          right: 0,
-          bottom: 0,
-          width: RESIZE_HANDLE,
-          height: RESIZE_HANDLE,
-          cursor: "nwse-resize",
-          touchAction: "none",
-          background: "linear-gradient(135deg, transparent 50%, var(--lelu-color-accent, rgba(103,232,249,0.5)) 50%)",
-          opacity: 0.8,
-          borderBottomRightRadius: 14,
-        }}
-      />}
+      {outlet ? (
+        <Outlet node={outlet} />
+      ) : (
+        <div data-lelu-module-content={id} data-lelu-content-kind={kindOf(id)} style={CONTENT_STYLE}>
+          <WindowBody id={id} render={render} fixed={fixed} meta={windowMeta} onClose={close} />
+        </div>
+      )}
+      {edges.map((edge) => (
+        <div key={edge} className="lsw-edge" data-edge={edge} data-phone={compactScreen ? "" : undefined} aria-hidden {...hand.edge(edge)} />
+      ))}
+      {/* A miniature is all handle: drag it anywhere, tap it to open it. */}
+      {mini && !overviewCard ? (
+        <div className="lsw-mini" data-lelu-mini={id} role="button" tabIndex={0} aria-label={`Open ${label}`} {...hand.title} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") change(id, { form: "auto" }); }}>
+          <button type="button" className="lsw-btn" style={{ transform: `scale(${1 / miniScale})` }} aria-label={`Close ${label}`} onClick={close}><X size={16} aria-hidden /></button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The line between two parts of the screen: drag it, or focus it and use the arrow keys. */
+function Divider({ divider, compact, offsetTop, zIndex, label, onShare, onDone }: {
+  divider: SpatialDivider;
+  compact: boolean;
+  offsetTop: number;
+  zIndex: number;
+  label: string;
+  onShare: (share: number) => void;
+  onDone: (share: number, velocity: number) => void;
+}) {
+  const held = useRef<{ share: number; t: number; at: number; v: number; area: Rect } | null>(null);
+  const { edge, rect, area } = divider;
+  const across = edge === "left" || edge === "right";
+  const reach = compact ? 14 : 4;
+  const read = (e: ReactPointerEvent) => shareAt(edge, { x: e.clientX, y: e.clientY - offsetTop }, held.current?.area ?? area);
+  const now = across ? (edge === "left" ? rect.x - area.x : area.x + area.width - rect.x - rect.width) / area.width : (edge === "top" ? rect.y - area.y : area.y + area.height - rect.y - rect.height) / area.height;
+  const nudge = (d: number) => onDone(Math.max(0.2, Math.min(0.8, now + d)), 0);
+  return (
+    <div
+      className="lsw-divider"
+      data-across={across ? "" : undefined}
+      data-lelu-divider={divider.id}
+      role="separator"
+      tabIndex={0}
+      aria-orientation={across ? "vertical" : "horizontal"}
+      aria-valuemin={20}
+      aria-valuemax={80}
+      aria-valuenow={Math.round(now * 100)}
+      aria-label={label}
+      style={{ zIndex, left: rect.x - (across ? reach : 0), top: rect.y + offsetTop - (across ? 0 : reach), width: rect.width + (across ? reach * 2 : 0), height: rect.height + (across ? 0 : reach * 2) }}
+      onPointerDown={(e) => {
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* the drag still works */ }
+        held.current = { share: now, t: e.timeStamp, at: across ? e.clientX : e.clientY, v: 0, area };
+      }}
+      onPointerMove={(e) => {
+        const h = held.current;
+        if (!h) return;
+        const at = across ? e.clientX : e.clientY;
+        if (e.timeStamp > h.t) h.v = 0.6 * ((at - h.at) / (e.timeStamp - h.t)) + 0.4 * h.v;
+        h.t = e.timeStamp;
+        h.at = at;
+        h.share = read(e);
+        onShare(h.share);
+      }}
+      onPointerUp={(e) => {
+        const h = held.current;
+        if (!h) return;
+        // The raw position, not the clamped one: past an edge means something.
+        const y = e.clientY - offsetTop;
+        const raw = across ? h.share : edge === "bottom" ? (h.area.y + h.area.height - y) / h.area.height : (y - h.area.y) / h.area.height;
+        held.current = null;
+        onDone(raw, h.v);
+      }}
+      onPointerCancel={() => { const h = held.current; held.current = null; if (h) onDone(h.share, 0); }}
+      onDoubleClick={() => onDone(0.5, 0)}
+      onKeyDown={(e) => {
+        const grow = across ? (edge === "left" ? "ArrowRight" : "ArrowLeft") : edge === "top" ? "ArrowDown" : "ArrowUp";
+        const less = across ? (edge === "left" ? "ArrowLeft" : "ArrowRight") : edge === "top" ? "ArrowUp" : "ArrowDown";
+        if (e.key === grow) nudge(0.04);
+        else if (e.key === less) nudge(-0.04);
+        else return;
+        e.preventDefault();
+      }}
+    >
+      <i aria-hidden />
+    </div>
+  );
+}
+
+function SnapOutline({ zIndex }: { zIndex: number }) {
+  const hint = useSnapHint();
+  if (!hint) return null;
+  return (
+    <div className="lsw-snap" data-lelu-snap-hint style={{ zIndex, left: hint.rect.x, top: hint.rect.y, width: hint.rect.width, height: hint.rect.height }} aria-hidden>
+      <span>{hint.label}</span>
     </div>
   );
 }
@@ -1068,21 +697,29 @@ export default function GenesisModuleHost({
   const hostActions = useGenesisActions();
   const universeOpen = useUniverseOpen();
   const viewport = useStewardViewport();
+  const safe = useSafeInsets(`${viewport.width > viewport.height}`);
   const pagerMode = usePagerMode();
   const pagerCurrent = useSyncExternalStore(InfinitePagerStore.subscribe, () => InfinitePagerStore.get().current, () => InfinitePagerStore.get().current);
   const steward = useSyncExternalStore(WorkspaceStewardStore.subscribe, WorkspaceStewardStore.get, WorkspaceStewardStore.get);
-  const layoutVersion = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
-  const lastPlacements = useRef<Record<string, StewardPlacement>>({});
+  const layout = useSyncExternalStore(subscribeLayout, layoutSnapshot, layoutSnapshot);
+  const signals = useWindowSignals();
+  const compact = isCompact(viewport);
+  /** A divider being dragged: shown at once, written when it is let go. */
+  /** "Leave empty" lasts until the screen is divided again. */
+  const [leftEmpty, setLeftEmpty] = useState(false);
+  const [sharing, setSharing] = useState<{ id: string; share: number } | null>(null);
 
+  const sequence = useMemo(() => layout.entries.map((e) => e.moduleId), [layout]);
+  const inOrder = (a: string, b: string) => {
+    const at = (id: string) => (sequence.indexOf(id) < 0 ? sequence.length : sequence.indexOf(id));
+    return at(a) - at(b);
+  };
   const entries = Object.entries(state.modules) as Array<[string, ModuleState]>;
-  // Legacy detached state is still restored as the same inline module window;
-  // it never gets a tab or an independent application surface.
+  const has = (id: string) => id !== EARTH_MODULE_ID && Boolean(renderers[id] ?? resolve?.(id));
   // Eagle Eye is NOT a window: it is the ONE 3D Earth in the planet view with a thin control strip over
   // it. A window put an opaque page between the viewer and the planet — the "separate browser".
   const earthOpen = entries.some(([id, m]) => id === EARTH_MODULE_ID && (m.presentation === "inline" || m.presentation === "expanded"));
-  const floating = entries.filter(([id, m]) =>
-    id !== EARTH_MODULE_ID && (m.presentation === "inline" || m.presentation === "expanded") && Boolean(renderers[id] ?? resolve?.(id)),
-  );
+  const floating = entries.filter(([id, m]) => (m.presentation === "inline" || m.presentation === "expanded") && has(id));
   const { closeModule: closeEarth } = hostActions;
   // Minimized modules are still-running windows; the bar holds their tabs.
   // Counting them here is the P3 fix: a sole minimized window must not hide
@@ -1090,48 +727,87 @@ export default function GenesisModuleHost({
   const minimizedIds = entries.filter(([, m]) => m.presentation === "minimized").map(([id]) => id);
   const labelOf = (id: string) =>
     labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const glyphOf = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.glyph ?? (conversationIdOf(id) ? "◍" : "◈");
+  const labels = useRef(labelOf);
+  labels.current = labelOf;
+  const stableLabel = useCallback((id: string) => labels.current(id), []);
+  const control = useWorkspaceControl(stableLabel);
 
   /*
-   * ONE plan for the whole workspace (WorkspaceSteward). Recomputed on every
-   * open/close/raise, viewport change, measured overflow or mode change —
-   * locally, in microseconds, with no model involved.
+   * A window minimised this session keeps its content: what was being done in
+   * it is there when it comes back. After a reload it starts when it is opened.
+   */
+  const alive = useRef(new Set<string>());
+  for (const [id] of floating) alive.current.add(id);
+  const kept = entries
+    .filter(([id, m]) => m.presentation === "minimized" && alive.current.has(id) && has(id))
+    .sort((a, b) => b[1].updatedAt - a[1].updatedAt)
+    .slice(0, compact ? KEEP_ALIVE.phone : KEEP_ALIVE.desktop)
+    .map(([id]) => id);
+  for (const id of alive.current) if (!kept.includes(id) && !floating.some(([f]) => f === id)) alive.current.delete(id);
+  const mounted = entries.filter(([id]) => kept.includes(id) || floating.some(([f]) => f === id));
+
+  const pagerOn = pagerMode !== "off" && compact;
+  const formOfEntry = (id: string) => layout.entries.find((e) => e.moduleId === id)?.form;
+  /** Lifted out of the infinite strip: a card, a miniature, half the screen. */
+  const lifted = (id: string) => pagerOn && ["floating", "compact", "docked", "split"].includes(formOfEntry(id) ?? "");
+  const typingIn = useTypingWindow(compact, viewport.height);
+  const barless = pagerOn || floating.length + minimizedIds.length === 1;
+
+  /*
+   * ONE plan for the whole workspace (WindowForms → WorkspaceSteward).
+   * Recomputed on every open/close/raise, viewport change, measured overflow
+   * or change of form — locally, in microseconds, with no model involved.
    */
   const floatKey = floating.map(([id, m]) => `${id}:${m.presentation}:${m.zIndex ?? 0}:${m.updatedAt}`).join("|");
+  const insets = useMemo(
+    () => (compact ? { top: 0 } : universeOpen ? { top: 84, left: 16, right: 16, bottom: 64 } : DESK_INSETS),
+    [compact, universeOpen],
+  );
+  const area = useMemo(() => {
+    const room = workArea(viewport, insets);
+    const top = compact && !barless ? 52 + safe.top : compact ? safe.top : 0;
+    return { ...room, y: room.y + top, height: room.height - top };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewport.width, viewport.height, insets, compact, barless, safe]);
   const plan = useMemo(() => {
-    const store = ModuleLayoutStore.getInstance();
-    // The most recently raised maximised window, if any, owns the workspace.
-    // …but only while it is the top window: raising another (a tab tap) must
-    // bring that one forward, or a phone could be stuck behind a maximised app.
+    // Phone: the most recently opened window, if it was opened to fill the
+    // screen, does — whatever arrangement the others are in. (Not while the
+    // screen is divided: a press in one half must not take the other away.)
     const top = [...floating].sort((a, b) => (b[1].zIndex ?? 0) - (a[1].zIndex ?? 0) || b[1].updatedAt - a[1].updatedAt)[0];
-    const expanded = top && top[1].presentation === "expanded" ? top[0] : undefined;
-    const windows: StewardWindow[] = floating.map(([id, m]) => ({
-      id,
-      label: labelOf(id),
-      order: (m.zIndex ?? 0) * 1e13 + m.updatedAt,
-      presentation: m.presentation === "expanded" ? "expanded" : "inline",
-      rect: store.isManual(id) ? store.rectFor(id) : lastPlacements.current[id]?.rect ?? null,
-      manual: store.isManual(id),
-      pinned: store.getState().entries.find((e) => e.moduleId === id)?.pinned ?? false,
-      neededWidth: steward.needs[id],
-    }));
-    const universeDesktop = universeOpen && !isCompact(viewport);
-    return planWorkspace({
+    const divided = floating.some(([id]) => ["docked", "split"].includes(formOfEntry(id) ?? ""));
+    const filling = compact && !divided && top && top[1].presentation === "expanded" && !formOfEntry(top[0]) ? top[0] : undefined;
+    const windows: SpatialWindow[] = floating.map(([id, m]) => {
+      const entry = layout.entries.find((e) => e.moduleId === id);
+      // The keyboard is up: the window being typed into has what is left of the screen.
+      const divides = entry?.form === "docked" || entry?.form === "split";
+      return {
+        id,
+        label: labelOf(id),
+        order: (m.zIndex ?? 0) * 1e13 + m.updatedAt,
+        presentation: m.presentation === "expanded" ? "expanded" : "inline",
+        rect: entry?.manual ? entry.rect : null,
+        manual: entry?.manual ?? false,
+        pinned: entry?.pinned ?? false,
+        neededWidth: steward.needs[id],
+        form: typingIn && divides ? undefined : entry?.form,
+        edge: entry?.edge,
+        share: sharing?.id === id ? sharing.share : entry?.share,
+        group: entry?.group,
+      };
+    });
+    return planSpatial({
       viewport,
       windows,
-      mode: expanded ? "fullscreen" : steward.mode,
-      focusId: expanded ?? (steward.focusId && windows.some((w) => w.id === steward.focusId) ? steward.focusId : null),
-      focusIds: expanded ? [expanded] : steward.focusIds,
-      insets: isCompact(viewport)
-        ? { top: 0 }
-        : universeDesktop
-          ? { top: 84, left: 16, right: 16, bottom: 64 }
-          // The home dock owns the bottom ~84px; the workspace bar sits above it.
-          : { top: 64, left: 96, right: 16, bottom: 172 }, // the window bar now sits above the dial (108px + its 44px)
+      mode: filling ? "fullscreen" : steward.mode,
+      focusId: filling ?? (steward.focusId && windows.some((w) => w.id === steward.focusId) ? steward.focusId : null),
+      focusIds: filling ? [filling] : steward.focusIds,
+      insets,
+      sequence,
+      safe,
+      barless,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [floatKey, viewport.width, viewport.height, steward.mode, steward.focusId, steward.focusIds, steward.needs, universeOpen, layoutVersion]);
-  lastPlacements.current = plan.placements;
+  }, [floatKey, viewport.width, viewport.height, steward.mode, steward.focusId, steward.focusIds, steward.needs, insets, layout, sharing, typingIn, safe, barless]);
 
   /* Record what the steward decided and why — visible proof, zero model calls. */
   const planSignature = `${plan.layout}|${Object.keys(plan.placements).join(",")}|${plan.tabs.join(",")}`;
@@ -1144,10 +820,49 @@ export default function GenesisModuleHost({
   /* Content wider than its window is measured, so the next plan gives it room. */
   useContentOverflowWatch(floatKey);
 
-  /* The phone's open-windows preview (a phone sheet shows one window at a time). */
+  /* "Filled the phone" does not mean "expanded" on a larger screen. */
+  const wasCompact = useRef(compact);
+  useEffect(() => {
+    if (wasCompact.current && !compact) for (const [id, m] of floating) if (m.presentation === "expanded") hostActions.setModulePresentation(id, "inline");
+    wasCompact.current = compact;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compact]);
+
+  /* Pressing anywhere in a window brings it to the front (a card in the strip included). */
+  const modulesRef = useRef(state.modules);
+  modulesRef.current = state.modules;
+  useEffect(() => {
+    const onPress = (e: PointerEvent) => {
+      const id = (e.target as Element | null)?.closest?.<HTMLElement>("[data-lelu-module-window]")?.dataset.leluModuleWindow;
+      if (!id || !modulesRef.current[id]) return;
+      const top = Math.max(...Object.values(modulesRef.current).filter((m) => m.presentation === "inline" || m.presentation === "expanded").map((m) => m.zIndex ?? 0));
+      if ((modulesRef.current[id].zIndex ?? 0) < top || modulesRef.current[id].zIndex === undefined) hostActions.raiseModule(id);
+    };
+    document.addEventListener("pointerdown", onPress, true);
+    return () => document.removeEventListener("pointerdown", onPress, true);
+  }, [hostActions]);
+
+  const vacant = Boolean(plan.vacant);
+  useEffect(() => {
+    if (!vacant) setLeftEmpty(false);
+  }, [vacant]);
+
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const takeOver = useCallback((moving: string) => {
+    const { placements, forms } = planRef.current;
+    const others = Object.fromEntries(Object.entries(placements).filter(([id]) => id !== moving && forms[id] === "auto").map(([id, p]) => [id, p.rect]));
+    ModuleLayoutStore.getInstance().hold(others);
+    if (WorkspaceStewardStore.get().mode !== "auto") WorkspaceStewardStore.setMode("auto", null, []);
+  }, []);
+  const onSwitch = useCallback((id: string) => {
+    hostActions.raiseModule(id);
+    WorkspaceStewardStore.setFocus(id);
+  }, [hostActions]);
+
+  /* Every open window as a live card (an app switcher on a phone, an overview on a desktop). */
   const overviewOpen = useWindowOverviewOpen();
   /* The infinite strip (Infinite Scroll / Infinite Chat layouts, on a phone). */
-  const pagerOn = pagerMode !== "off" && plan.compact;
   const chatPage = pagerMode === "chat" && state.activeConversationId ? chatWindowId(state.activeConversationId) : null;
   const ensuredChat = useRef<string | null>(null);
   useEffect(() => {
@@ -1162,42 +877,97 @@ export default function GenesisModuleHost({
       hostActions.openModule(chatPage);
     }
   }, [pagerOn, chatPage]);
-  // Main keeps the phone's bar when only minimized windows remain, so its
-  // preview opens there too and lists them.
-  const previewable = plan.compact && floating.length + minimizedIds.length > 0;
-  const overviewOn = overviewOpen && previewable && !(pagerOn && floating.length > 0);
+  const pages = floating.filter(([id]) => !lifted(id));
+  const previewable = floating.length + minimizedIds.length > 0;
+  const overviewOn = overviewOpen && previewable && !(pagerOn && pages.length > 0);
   useEffect(() => {
     if (overviewOpen && !previewable) WindowOverview.set(false);
   }, [overviewOpen, previewable]);
 
+  /* One node per window's content while the strip is on (see StripBody). */
+  const outlets = useRef(new Map<string, HTMLElement>());
+  const outletOf = (id: string): HTMLElement => {
+    let node = outlets.current.get(id);
+    if (!node) {
+      node = document.createElement("div");
+      node.dataset.leluModuleContent = id;
+      node.dataset.leluContentKind = kindOf(id);
+      node.style.cssText = "flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;container-type:inline-size;zoom:var(--lelu-density, 1)";
+      outlets.current.set(id, node);
+    }
+    return node;
+  };
+  for (const id of outlets.current.keys()) if (!pagerOn || !mounted.some(([m]) => m === id)) outlets.current.delete(id);
+  const metas = useRef(new Map<string, WindowMeta>());
+  const metaOf = (id: string, index: number): WindowMeta => {
+    const label = labelOf(id);
+    const was = metas.current.get(id);
+    if (was && was.label === label && was.index === index + 1) return was;
+    const next = { id, index: index + 1, role: participationFor(id).role, label };
+    metas.current.set(id, next);
+    return next;
+  };
+
   if (state.minimized) return null;
 
+  const count = floating.length;
   const zBase = universeOpen ? CHAT_WINDOW_Z : APP_WINDOW_Z;
+  /** Above every window, card and miniature of the plan (planSpatial layers them in threes). */
+  const zTop = zBase + (count + minimizedIds.length) * 3 + 4;
   // Above every sheet AND her companion presence beside it (z 530), so the
   // preview is the whole screen while it is open; she stays mounted under it.
-  const overviewZ = Math.max(zBase + floating.length + 20, 600);
+  const overviewZ = Math.max(zTop + 20, 600);
+  const menuZ = Math.max(overviewZ + 10, 900);
   const byRecency = [...floating].sort((a, b) => (b[1].zIndex ?? 0) - (a[1].zIndex ?? 0) || b[1].updatedAt - a[1].updatedAt).map(([id]) => id);
-  const cards = overviewOn ? overviewCards(byRecency, viewport.width, viewport.height) : [];
-  const cardOf = (id: string) => cards.find((c) => c.id === id);
-  const tabbed = new Set(plan.tabs);
+  const ordered = floating.map(([id]) => id).sort(inOrder);
   const shownIds = Object.keys(plan.placements);
+  const cards = !overviewOn
+    ? []
+    : compact
+      ? overviewCards(ordered, viewport.width, viewport.height)
+      : overviewDesk(ordered.map((id) => ({ id, width: plan.placements[id]?.rect.width ?? 620, height: plan.placements[id]?.rect.height ?? 480 })), viewport.width, viewport.height);
+  const tabbed = new Set(plan.tabs);
+  const sheetOnScreen = !compact || Object.values(plan.placements).some((p) => p.sheet);
   const barView = workspaceBarVisibility({
     compact: plan.compact,
     layout: plan.layout,
-    floatingCount: floating.length,
+    floatingCount: count,
     minimizedCount: minimizedIds.length,
+    sheetOnScreen: compact && !typingIn ? sheetOnScreen : undefined,
   });
   const bar = (
     <WorkspaceBar
       compact={plan.compact}
-      ids={floating.map(([id]) => id)}
+      ids={ordered}
       shown={shownIds}
       labelOf={labelOf}
-      glyphOf={glyphOf}
+      signalOf={signals}
       mode={steward.mode}
       layout={plan.layout}
       reasons={plan.reasons}
-      activeId={pagerMode !== "off" && plan.compact ? pagerCurrent : undefined}
+      activeId={pagerOn ? pagerCurrent : undefined}
+    />
+  );
+  /** Windows that would fill the phone, in order: the ones a swipe on the bar moves along. */
+  const sheets = compact ? ordered.filter((id) => !["floating", "compact", "docked", "split"].includes(plan.forms[id] ?? "auto") && !(tabbed.has(id) && Object.values(plan.frames).some((f) => f.includes(id)))) : [];
+  const fullSheet = (id: string): StewardPlacement | undefined =>
+    // Waiting beside the one on screen: laid out full size, so a swipe shows it at once.
+    sheetOnScreen && sheets.includes(id) ? { id, rect: { x: 0, y: 0, width: viewport.width, height: viewport.height }, rank: 0, sheet: true } : undefined;
+
+  const factsOf = (id: string): WindowMenuFacts => {
+    const entry = layout.entries.find((e) => e.moduleId === id);
+    return { form: entry?.form ?? (entry?.manual ? "floating" : "auto"), edge: entry?.edge, look: entry?.look, pinned: entry?.pinned ?? false, frame: Object.values(plan.frames).find((f) => f.includes(id)) ?? [] };
+  };
+  const menu = (
+    <WindowMenu
+      compact={compact}
+      viewport={viewport}
+      factsOf={factsOf}
+      labelOf={labelOf}
+      onChange={control.change}
+      onOverview={() => WindowOverview.set(true)}
+      zIndex={menuZ}
+      openIds={ordered}
     />
   );
 
@@ -1221,25 +991,104 @@ export default function GenesisModuleHost({
     </div>
   ) : null;
 
-  if (pagerOn && floating.length > 0) {
-    const windows: Record<string, ReactNode> = {};
-    floating.forEach(([id, mod], index) => {
-      const render = renderers[id] ?? resolve?.(id);
-      if (!render) return;
-      windows[id] = (
-        <FloatingModuleWindow key={id} id={id} mod={mod} render={render} label={labelOf(id)} glyph={glyphOf(id)} cascadeIndex={index} placement={plan.placements[id]} folded={false} zBase={zBase} pager />
-      );
-    });
+  const renderWindow = ([id, mod]: [string, ModuleState], index: number, asPage = false) => {
+    const render = renderers[id] ?? resolve?.(id);
+    if (!render) return null;
+    const minimized = mod.presentation === "minimized";
+    const placement = plan.placements[id];
+    return (
+      <FloatingModuleWindow
+        key={id}
+        id={id}
+        mod={mod}
+        render={render}
+        fixed={Boolean(renderers[id])}
+        label={labelOf(id)}
+        cascadeIndex={index}
+        viewport={viewport}
+        safe={safe}
+        area={area}
+        form={asPage ? "auto" : plan.forms[id] ?? "auto"}
+        placement={placement ?? (minimized || asPage ? undefined : fullSheet(id))}
+        folded={asPage ? false : minimized || !placement}
+        front={byRecency[0] === id}
+        zBase={zBase}
+        sheetBar={barView.sheetCarried ? bar : undefined}
+        frame={plan.frames[id]}
+        sheets={sheets}
+        overviewCard={asPage ? undefined : cards.find((c) => c.id === id)}
+        overviewZ={overviewZ}
+        pager={asPage}
+        outlet={pagerOn ? outletOf(id) : undefined}
+        labelOf={stableLabel}
+        control={control}
+        takeOver={takeOver}
+        onSwitch={onSwitch}
+      />
+    );
+  };
+  const dividers = plan.dividers.map((d) => (
+    <Divider
+      key={d.id}
+      divider={d}
+      compact={compact}
+      offsetTop={compact ? viewport.offsetTop : 0}
+      zIndex={zBase + count}
+      label={`Resize ${labelOf(d.id)}`}
+      onShare={(share) => setSharing({ id: d.id, share })}
+      onDone={(share, velocity) => {
+        setSharing(null);
+        const entry = layout.entries.find((e) => e.moduleId === d.id);
+        const vertical = d.edge === "top" || d.edge === "bottom";
+        const rest = compact && vertical ? dockRelease(share, velocity, d.edge as "top" | "bottom") : null;
+        if (rest === "sheet") return control.change(d.id, { form: "auto" });
+        if (rest === "minimize") {
+          // Two halves: the line pushed past the end gives the whole screen to the other one.
+          const other = Object.entries(plan.forms).find(([id, f]) => id !== d.id && (f === "docked" || f === "split") && plan.placements[id])?.[0];
+          return other ? control.change(other, { form: "auto" }) : control.change(d.id, { state: "minimized" });
+        }
+        control.change(d.id, { form: entry?.form === "split" && !compact ? "split" : "docked", edge: d.edge, share: rest ? rest.share : share });
+      }}
+    />
+  ));
+
+  const beside = plan.vacant && !leftEmpty && !typingIn ? (
+    <VacantHalf
+      rect={plan.vacant}
+      offsetTop={viewport.offsetTop}
+      zIndex={zBase}
+      open={floating.map(([id]) => id)}
+      canOpen={(id) => Boolean(renderers[id])}
+      onOpen={(id) => {
+        hostActions.openModule(id);
+        hostActions.setModulePresentation(id, "inline");
+      }}
+      onHide={() => setLeftEmpty(true)}
+    />
+  ) : null;
+
+  if (pagerOn && pages.length > 0) {
+    const windows: Record<string, ReactNode> = Object.fromEntries(pages.map((pair, index) => [pair[0], renderWindow(pair, index, true)]));
+    // Halves of the screen held by lifted windows are the strip's no longer.
+    const held = Object.values(plan.placements).filter((p) => ["docked", "split"].includes(plan.forms[p.id]));
+    const above = Math.max(0, ...held.filter((p) => p.rect.y <= safe.top + 1 && p.rect.width >= viewport.width).map((p) => p.rect.y + p.rect.height));
+    const below = Math.max(0, ...held.filter((p) => p.rect.y > safe.top + 1).map((p) => viewport.height - p.rect.y));
+    const strip = CHAT_WINDOW_Z + 5;
     return (
       <>
         {earthHud}
+        {mounted.map(([id], index) => {
+          const render = renderers[id] ?? resolve?.(id);
+          return render ? <StripBody key={id} id={id} render={render} fixed={Boolean(renderers[id])} meta={metaOf(id, index)} onClose={() => hostActions.closeModule(id)} outlet={outletOf(id)} /> : null;
+        })}
         <InfinitePager
           windows={windows}
-          open={floating.map(([id]) => id)}
-          pinned={chatPage}
-          top={byRecency[0] ?? null}
+          open={pages.map(([id]) => id)}
+          pinned={chatPage && !lifted(chatPage) ? chatPage : null}
+          top={byRecency.find((id) => !lifted(id)) ?? null}
           bar={bar}
-          zIndex={CHAT_WINDOW_Z + 5}
+          zIndex={strip}
+          room={{ top: above, bottom: below }}
           onActivate={(id) => {
             hostActions.raiseModule(id);
             WorkspaceStewardStore.setFocus(id);
@@ -1248,6 +1097,12 @@ export default function GenesisModuleHost({
           canOpen={(id) => Boolean(renderers[id] ?? resolve?.(id))}
           labelOf={labelOf}
         />
+        <div className="lsw-lifted" style={{ zIndex: strip + 1 }}>
+          {floating.filter(([id]) => lifted(id)).map((pair, index) => renderWindow(pair, index))}
+          {dividers}
+          <SnapOutline zIndex={zTop} />
+        </div>
+        {menu}
       </>
     );
   }
@@ -1255,34 +1110,27 @@ export default function GenesisModuleHost({
   return (
     <>
       {earthHud}
-      {floating.map(([id, mod], index) => {
-        const render = renderers[id] ?? resolve?.(id);
-        if (!render) return null;
-        return (
-          <FloatingModuleWindow
-            key={id}
-            id={id}
-            mod={mod}
-            render={render}
-            label={labelOf(id)}
-            glyph={glyphOf(id)}
-            cascadeIndex={index}
-            placement={plan.placements[id]}
-            folded={tabbed.has(id) || !plan.placements[id]}
-            zBase={zBase}
-            sheetBar={barView.sheetCarried ? bar : undefined}
-            overviewCard={cardOf(id)}
-            overviewZ={overviewZ}
-          />
-        );
-      })}
+      {pagerOn
+        ? mounted.map(([id], index) => {
+            const render = renderers[id] ?? resolve?.(id);
+            return render ? <StripBody key={`body-${id}`} id={id} render={render} fixed={Boolean(renderers[id])} meta={metaOf(id, index)} onClose={() => hostActions.closeModule(id)} outlet={outletOf(id)} /> : null;
+          })
+        : null}
+      {mounted.map((pair, index) => renderWindow(pair, index))}
+      {overviewOn ? null : beside}
+      {plan.scrim && !overviewOn ? (
+        <button type="button" className="lsw-focus-scrim" aria-label={`Leave focus on ${labelOf(plan.scrim)}`} style={{ zIndex: zBase + (plan.placements[plan.scrim]?.rank ?? 1) - 1 }} onClick={() => control.restore(plan.scrim!)} />
+      ) : null}
+      {overviewOn ? null : dividers}
+      <SnapOutline zIndex={zTop} />
 
       {overviewOn ? (
         <WindowOverviewLayer
+          compact={compact}
           cards={cards}
           minimized={minimizedIds}
           labelOf={labelOf}
-          glyphOf={glyphOf}
+          signalOf={signals}
           statusOf={(id) => state.modules[id]?.status ?? "idle"}
           mode={steward.mode}
           layout={plan.layout}
@@ -1293,11 +1141,12 @@ export default function GenesisModuleHost({
 
       {/* Desktop: the workspace bar floats under the windows' work area — and stays
           visible when only minimized tabs remain (P3 fix: sole minimized window). */}
-      {barView.desktopFixed ? <div data-testid="workspace-bar-fixed" style={{ position: "fixed", zIndex: zBase + (floating.length || minimizedIds.length) + 2, left: "calc(50% + 64px)", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto", maxWidth: "calc(50vw - 76px)" }}>{bar}</div> : null}
-      {/* Phone: several windows in split/tile, or only minimized tabs left (no sheet to carry the bar). */}
-      {plan.compact && barView.compactFixed ? (
-        <div data-phone-multi-bar data-testid="workspace-bar-fixed" style={{ position: "fixed", zIndex: zBase + (floating.length || minimizedIds.length) + 3, left: 0, right: 0, top: "calc(4px + env(safe-area-inset-top, 0px))", display: "flex", justifyContent: "center", pointerEvents: "auto" }}>{bar}</div>
+      {barView.desktopFixed ? <div data-testid="workspace-bar-fixed" className="lsw-deskbar" style={{ zIndex: zTop }}>{bar}</div> : null}
+      {/* Phone: several windows share the screen, or only minimized tabs are left (no sheet to carry the bar). */}
+      {plan.compact && barView.compactFixed && !overviewOn ? (
+        <div data-phone-multi-bar data-testid="workspace-bar-fixed" className="lsw-phonebar" style={{ zIndex: zTop, top: `calc(${viewport.offsetTop}px + env(safe-area-inset-top, 0px))` }}>{bar}</div>
       ) : null}
+      {menu}
 
       {/* Minimized windows are tabs in the workspace bar (still running). */}
     </>

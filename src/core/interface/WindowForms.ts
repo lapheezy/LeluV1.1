@@ -34,8 +34,10 @@ export type WindowEdge = "left" | "right" | "top" | "bottom";
 export const WINDOW_EDGES: WindowEdge[] = ["left", "right", "top", "bottom"];
 
 /** The surface a window is made of. It never changes a control, only the material. */
-export type WindowLook = "glass" | "solid" | "clear" | "paper";
-export const WINDOW_LOOKS: WindowLook[] = ["glass", "solid", "clear", "paper"];
+export type WindowLook = "solid" | "glass" | "clear" | "ink";
+export const WINDOW_LOOKS: WindowLook[] = ["solid", "glass", "clear", "ink"];
+/** What a window is made of when nobody chose: nothing behind it reads through. */
+export const DEFAULT_LOOK: WindowLook = "solid";
 
 export interface SpatialWindow extends StewardWindow {
   form?: WindowForm;
@@ -52,6 +54,8 @@ export interface SpatialInput extends Omit<StewardInput, "windows"> {
   sequence?: string[];
   /** The device's own insets (notch, home indicator), in pixels. */
   safe?: SafeInsets;
+  /** Phone: no workspace bar across the top (one window, or the strip carries its own). */
+  barless?: boolean;
 }
 
 export interface SafeInsets {
@@ -64,6 +68,8 @@ export interface SpatialDivider {
   edge: WindowEdge;
   /** The line it sits on, and how long that line is. */
   rect: Rect;
+  /** The room it divides. */
+  area: Rect;
 }
 
 export interface SpatialPlan extends StewardPlan {
@@ -73,6 +79,8 @@ export interface SpatialPlan extends StewardPlan {
   dividers: SpatialDivider[];
   /** The focused window everything else is dimmed behind. */
   scrim: string | null;
+  /** Phone: the part of a divided screen nothing is in yet. */
+  vacant?: Rect;
 }
 
 export const MIN_SHARE = 0.2;
@@ -88,7 +96,12 @@ export const PHONE_BOTTOM = 96;
 export const MINI = { width: 132, height: 188 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(Math.max(lo, hi), v));
-const round = (r: Rect): Rect => ({ x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) });
+/** Whole pixels, by edges: rounding a size on its own can push it one past the screen. */
+const round = (r: Rect): Rect => {
+  const x = Math.round(r.x);
+  const y = Math.round(r.y);
+  return { x, y, width: Math.round(r.x + r.width) - x, height: Math.round(r.y + r.height) - y };
+};
 export const clampShare = (s: number | undefined, fallback: number) => clamp(typeof s === "number" && Number.isFinite(s) ? s : fallback, MIN_SHARE, MAX_SHARE);
 
 /** The room a free window may use: every edge of it stays on screen and clear of the bars. */
@@ -163,6 +176,15 @@ export function snapAt(point: { x: number; y: number }, viewport: { width: numbe
   return null;
 }
 
+/** Phone: a card carried against the top or the bottom of the screen takes that half. */
+export function snapPhone(point: { x: number; y: number }, viewport: { width: number; height: number }, safe: SafeInsets = { top: 0, bottom: 0 }): SnapTarget | null {
+  const top = PHONE_TOP + safe.top;
+  const half = (viewport.height - top - GUTTER) / 2;
+  if (point.y < top + 12) return { form: "docked", edge: "top", rect: round({ x: 0, y: top, width: viewport.width, height: half }) };
+  if (point.y > viewport.height - 64 - safe.bottom) return { form: "docked", edge: "bottom", rect: round({ x: 0, y: viewport.height - half, width: viewport.width, height: half }) };
+  return null;
+}
+
 /** Where a phone sheet comes to rest after its bar is pulled down by `dy` at `vy` px/ms. */
 export function sheetRelease(dy: number, vy: number, height: number): "stay" | "half" | "minimize" {
   if (vy > 1.1 && dy > 60) return dy > height * 0.3 ? "minimize" : "half";
@@ -192,13 +214,13 @@ function shareOut(a: Rect, edge: WindowEdge, size: number): { held: Rect; rest: 
   }
 }
 
-function dividerOf(id: string, edge: WindowEdge, held: Rect): SpatialDivider {
+function dividerOf(id: string, edge: WindowEdge, held: Rect, area: Rect): SpatialDivider {
   const line =
     edge === "left" ? { x: held.x + held.width, y: held.y, width: GUTTER, height: held.height }
     : edge === "right" ? { x: held.x - GUTTER, y: held.y, width: GUTTER, height: held.height }
     : edge === "top" ? { x: held.x, y: held.y + held.height, width: held.width, height: GUTTER }
     : { x: held.x, y: held.y - GUTTER, width: held.width, height: GUTTER };
-  return { id, edge, rect: round(line) };
+  return { id, edge, rect: round(line), area };
 }
 
 /** The share an edge would have if its divider were dragged to `point`. */
@@ -296,7 +318,10 @@ export function planSpatial(input: SpatialInput): SpatialPlan {
 
     const both = held.size === 2;
     // A divided screen has one bar across the top; each half keeps its own title.
-    if (held.size) area = { ...area, y: area.y + PHONE_TOP, height: area.height - PHONE_TOP };
+    if (held.size) {
+      const top = (input.barless ? 0 : PHONE_TOP) + (input.safe?.top ?? 0);
+      area = { ...area, y: area.y + top, height: area.height - top };
+    }
     let rest = area;
     let first = true;
     for (const [edge, w] of held) {
@@ -309,7 +334,7 @@ export function planSpatial(input: SpatialInput): SpatialPlan {
       const cut = shareOut(area, edge, (vertical ? area.height : area.width) * clampShare(w.share, 0.5));
       put(w.id, cut.held);
       rest = cut.rest;
-      dividers.push(dividerOf(w.id, edge, cut.held));
+      dividers.push(dividerOf(w.id, edge, cut.held, area));
       first = false;
     }
     if (sheets.length && !both) {
@@ -333,7 +358,7 @@ export function planSpatial(input: SpatialInput): SpatialPlan {
     reasons.push(
       `phone: ${Object.keys(placements).length} on screen${held.size ? `, ${held.size} on an edge` : ""}${of("floating").length ? `, ${of("floating").length} floating` : ""}${of("compact").length ? `, ${of("compact").length} in miniature` : ""}`,
     );
-    return { compact: true, layout: held.size ? "split" : sheets.length ? "sheet" : "free", placements, tabs: [...base.tabs, ...squeezed, ...hidden], reasons, before: base.before, forms, frames, dividers, scrim: null };
+    return { compact: true, layout: held.size ? "split" : sheets.length ? "sheet" : "free", placements, tabs: [...base.tabs, ...squeezed, ...hidden], reasons, before: base.before, forms, frames, dividers, scrim: null, ...(held.size === 1 && !sheets.length ? { vacant: round(rest) } : {}) };
   }
 
   /* ------------------------------ desktop ---------------------------- */
@@ -349,7 +374,7 @@ export function planSpatial(input: SpatialInput): SpatialPlan {
       continue;
     }
     put(w.id, cut.held);
-    dividers.push(dividerOf(w.id, edge, cut.held));
+    dividers.push(dividerOf(w.id, edge, cut.held, area));
     area = cut.rest;
   }
 

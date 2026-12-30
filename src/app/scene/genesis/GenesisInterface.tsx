@@ -515,7 +515,9 @@ export default function GenesisInterface() {
         const before = stewardStateRef.current.modules;
         const { mode, focusId, focusIds } = WorkspaceStewardStore.get();
         const activeConversation = stewardStateRef.current.activeConversationId;
+        const arrangement = ModuleLayoutStore.getInstance().getState().entries;
         return () => {
+          ModuleLayoutStore.getInstance().replace(arrangement);
           // Folded, not closed: what she opened may still be working.
           const layout: Record<string, ModuleLayoutTarget> = {};
           for (const [id, m] of Object.entries(stewardStateRef.current.modules)) {

@@ -201,6 +201,11 @@ export default class ModuleLayoutStore {
     this.commit(patchEntry(this.layout.entries, moduleId, patch));
   }
 
+  /** Put a whole arrangement back (undoing something LÉLU did). */
+  replace(entries: ModuleLayoutEntry[]): void {
+    this.commit(entries);
+  }
+
   /** Put a window in another's frame, as tabs; it takes that frame's place and form. */
   tabWith(moduleId: string, otherId: string): void {
     if (moduleId === otherId) return;

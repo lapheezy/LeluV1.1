@@ -55,6 +55,8 @@ export interface ModuleLayoutEntry {
   look?: WindowLook;
   /** Windows with the same group are tabs of one frame. */
   group?: string;
+  /** What it was before it took the whole workspace, so Restore means that. */
+  back?: Omit<WindowPosture, "viewport" | "rect">;
   /**
    * What this window was on the OTHER class of screen. A desktop arrangement
    * and a phone one are both the person's: visiting one must not overwrite
@@ -89,6 +91,10 @@ function readPresentation(raw: Partial<ModuleLayoutEntry>): Partial<ModuleLayout
   if (raw.look && WINDOW_LOOKS.includes(raw.look)) out.look = raw.look;
   if (typeof raw.share === "number") out.share = clampShare(raw.share, 0.5);
   if (typeof raw.group === "string" && raw.group) out.group = raw.group;
+  if (raw.back && typeof raw.back === "object") {
+    const { form, edge, share } = readPresentation(raw.back as Partial<ModuleLayoutEntry>);
+    out.back = { manual: raw.back.manual === true, form, edge, share };
+  }
   const e = raw.elsewhere;
   if (e?.rect && [e.rect.x, e.rect.y, e.rect.width, e.rect.height].every(Number.isFinite)) {
     const { form, edge, share } = readPresentation(e as Partial<ModuleLayoutEntry>);

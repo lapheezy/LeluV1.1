@@ -1,0 +1,184 @@
+/*
+ * LÉLU — the workspace's one design language (GenesisModuleHost, WindowMenu,
+ * WorkspaceBar, the overview). Every window, whatever is in it, is drawn from
+ * these few values; a Cosmos theme changes them, never the controls.
+ */
+:root {
+  --lsw-surface: #0e0c1a;
+  --lsw-surface-2: #15121f;
+  --lsw-ink: #f1eff8;
+  --lsw-ink-2: rgba(241, 239, 248, 0.66);
+  --lsw-ink-3: rgba(241, 239, 248, 0.44);
+  --lsw-line: rgba(255, 255, 255, 0.08);
+  --lsw-line-2: rgba(255, 255, 255, 0.16);
+  --lsw-fill: rgba(255, 255, 255, 0.055);
+  --lsw-fill-2: rgba(255, 255, 255, 0.11);
+  --lsw-accent: #a78bfa;
+  --lsw-accent-soft: rgba(167, 139, 250, 0.18);
+  --lsw-radius: 14px;
+  --lsw-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px rgba(3, 2, 12, 0.42);
+  --lsw-shadow-front: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 24px 64px rgba(3, 2, 12, 0.62);
+  --lsw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lsw-font: var(--lelu-font-ui, "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+/* ------------------------------------------------------------- the window */
+.lsw { box-sizing: border-box; font-family: var(--lsw-font); color: var(--lsw-ink); }
+html:root:not([data-cosmos-language]) .lsw[data-lelu-module-window] {
+  background: var(--lsw-surface) !important;
+  border: 1px solid var(--lsw-line) !important;
+  border-radius: var(--lsw-radius);
+  box-shadow: var(--lsw-shadow) !important;
+}
+html:root:not([data-cosmos-language]) .lsw[data-lelu-module-window][data-front] { border-color: var(--lsw-line-2) !important; box-shadow: var(--lsw-shadow-front) !important; }
+html:root:not([data-cosmos-language]) .lsw[data-lelu-module-window][data-look="glass"] { background: rgba(14, 12, 26, 0.72) !important; -webkit-backdrop-filter: blur(28px) saturate(1.3) !important; backdrop-filter: blur(28px) saturate(1.3) !important; }
+html:root:not([data-cosmos-language]) .lsw[data-lelu-module-window][data-look="clear"] { background: rgba(10, 8, 20, 0.46) !important; -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important; }
+html:root:not([data-cosmos-language]) .lsw[data-lelu-module-window][data-look="ink"] { background: #050409 !important; }
+html:root:not([data-cosmos-language]) .lsw[data-lelu-module-window]:is([data-lelu-fullscreen], [data-lelu-pager], [data-form="fullscreen"]) { border: none !important; box-shadow: none !important; border-radius: 0; }
+html:root:not([data-cosmos-language]) .lsw[data-lelu-partial]:is([data-form="docked"], [data-form="split"]) { border-radius: 18px; border-left: none !important; border-right: none !important; }
+.lsw[data-lelu-interacting] { cursor: grabbing; will-change: left, top, width, height; }
+.lsw[data-lelu-interacting] [data-lelu-module-content] { pointer-events: none; }
+.lsw-outlet { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+/* What an application draws inside sits on the window's own surface. */
+html:root:not([data-lelu-experience="og"]):not([data-cosmos-language]) .lsw .genesis-window-frame { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lsw [data-lelu-module-content] { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+.lsw [data-lelu-module-content] *::-webkit-scrollbar, .lsw [data-lelu-module-content]::-webkit-scrollbar { width: 8px; height: 8px; }
+.lsw [data-lelu-module-content] *::-webkit-scrollbar-track, .lsw [data-lelu-module-content]::-webkit-scrollbar-track { background: transparent; }
+.lsw [data-lelu-module-content] *::-webkit-scrollbar-thumb, .lsw [data-lelu-module-content]::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* ------------------------------------------------------------- the title */
+.lsw-chrome { display: flex; align-items: center; gap: 2px; padding: 0 6px; flex: 0 0 auto; cursor: grab; border-bottom: 1px solid var(--lsw-line); background: transparent; outline: none; }
+.lsw-chrome[data-phone] { position: relative; padding: 2px 4px 0; }
+/* The grip a finger looks for (two halves share the one on the line between them). */
+.lsw[data-form="floating"] .lsw-chrome[data-phone]::before { content: ""; position: absolute; left: 50%; top: 5px; width: 34px; height: 4px; margin-left: -17px; border-radius: 4px; background: rgba(255, 255, 255, 0.24); }
+.lsw-chrome:focus-visible { box-shadow: inset 0 0 0 2px var(--lsw-accent); border-radius: var(--lsw-radius) var(--lsw-radius) 0 0; }
+.lsw-title { flex: 1 1 auto; min-width: 0; padding: 0 6px; font: 600 13px/1 var(--lsw-font); letter-spacing: 0; text-transform: none; text-align: left; color: var(--lsw-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+.lsw[data-front] .lsw-title { color: var(--lsw-ink); }
+.lsw-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--lsw-ink-2); cursor: pointer; transition: background 140ms ease, color 140ms ease; }
+.lsw-btn:hover { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lsw-btn:active { background: var(--lsw-accent-soft); }
+.lsw-btn[aria-pressed="true"] { color: var(--lsw-accent); }
+.lsw-btn:focus-visible, .lsw-frame-tab:focus-visible, .lsw-shape:focus-visible, .lsw-menu-row:focus-visible, .lsw-looks button:focus-visible { outline: 2px solid var(--lsw-accent); outline-offset: 1px; }
+.lsw-handle { color: var(--lsw-ink-2); }
+.lsw[data-front] .lsw-handle { color: var(--lsw-accent); }
+.lsw-chrome[data-phone] .lsw-btn { width: 42px; height: 42px; border-radius: 12px; }
+.lsw-chrome[data-phone] .lsw-title { font-size: 15px; }
+.lsw-status { width: 6px; height: 6px; margin: 0 6px; border-radius: 6px; flex: 0 0 auto; }
+
+/* Tabs that share the frame. */
+.lsw-frame-tabs { display: flex; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; align-self: stretch; align-items: center; padding-right: 24px; }
+.lsw-frame-tabs::-webkit-scrollbar { display: none; }
+.lsw-frame-tab { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 200px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--lsw-ink-3); font: 500 12.5px/1 var(--lsw-font); cursor: pointer; }
+.lsw-frame-tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
+.lsw-frame-tab:hover { color: var(--lsw-ink); }
+.lsw-frame-tab[aria-selected="true"] { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lsw-chrome[data-phone] .lsw-frame-tab { height: 38px; font-size: 14px; }
+
+/* A phone sheet's bar is its handle: down to put it away, sideways to the next window. */
+.lsw-sheetbar { flex: 0 0 auto; touch-action: none; }
+.lsw-sheetbar * { touch-action: none; }
+
+/* ------------------------------------------------------------- the hand */
+.lsw-edge { position: absolute; z-index: 40; touch-action: none; }
+.lsw-edge[data-edge="n"], .lsw-edge[data-edge="s"] { left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+.lsw-edge[data-edge="e"], .lsw-edge[data-edge="w"] { top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; }
+.lsw-edge[data-edge="n"] { top: 0; } .lsw-edge[data-edge="s"] { bottom: 0; }
+.lsw-edge[data-edge="e"] { right: 0; } .lsw-edge[data-edge="w"] { left: 0; }
+.lsw-edge:is([data-edge="ne"], [data-edge="nw"], [data-edge="se"], [data-edge="sw"]) { width: 14px; height: 14px; }
+.lsw-edge[data-edge="ne"] { top: 0; right: 0; cursor: nesw-resize; } .lsw-edge[data-edge="nw"] { top: 0; left: 0; cursor: nwse-resize; }
+.lsw-edge[data-edge="se"] { bottom: 0; right: 0; cursor: nwse-resize; } .lsw-edge[data-edge="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
+/* A finger's corner: a wide target with the mark in the corner itself. */
+.lsw-edge[data-phone] { width: 34px !important; height: 34px !important; }
+.lsw-edge[data-phone]::after { content: ""; position: absolute; bottom: 6px; width: 12px; height: 12px; border: solid rgba(255, 255, 255, 0.5); border-width: 0 2.5px 2.5px 0; border-radius: 0 0 9px 0; }
+.lsw-edge[data-phone][data-edge="se"]::after { right: 6px; }
+.lsw-edge[data-phone][data-edge="sw"]::after { left: 6px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 9px; }
+.lsw[data-lelu-partial][data-form="floating"] [data-lelu-module-content] { padding-bottom: 22px; }
+
+.lsw-divider { position: fixed; display: grid; place-items: center; cursor: row-resize; touch-action: none; pointer-events: auto; outline: none; }
+.lsw-divider[data-across] { cursor: col-resize; }
+.lsw-divider i { width: 40px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.3); transition: background 140ms ease, transform 140ms ease; }
+.lsw-divider[data-across] i { width: 4px; height: 40px; }
+.lsw-divider:is(:hover, :active, :focus-visible) i { background: var(--lsw-accent); transform: scale(1.15); }
+
+.lsw-snap { position: fixed; display: grid; place-items: center; border-radius: 16px; border: 1.5px solid var(--lsw-accent); background: rgba(167, 139, 250, 0.14); pointer-events: none; animation: lsw-in 140ms var(--lsw-ease); }
+.lsw-snap span { padding: 7px 14px; border-radius: 99px; background: var(--lsw-surface-2); color: var(--lsw-ink); font: 600 13px/1 var(--lsw-font); }
+@keyframes lsw-in { from { opacity: 0; transform: scale(0.98); } }
+
+.lsw-mini { position: absolute; inset: 0; z-index: 50; touch-action: none; cursor: grab; border-radius: inherit; }
+.lsw-mini > .lsw-btn { position: absolute; top: 0; right: 0; width: 34px; height: 34px; margin: 4px; border-radius: 99px; background: rgba(10, 8, 20, 0.82); color: var(--lsw-ink); transform-origin: 100% 0; }
+
+.lsw-focus-scrim { position: fixed; inset: 0; border: 0; padding: 0; background: rgba(5, 3, 14, 0.62); cursor: default; pointer-events: auto; animation: lsw-fade 200ms ease; }
+@keyframes lsw-fade { from { opacity: 0; } }
+.lsw-lifted { position: fixed; inset: 0; pointer-events: none; }
+.lsw-lifted > * { pointer-events: auto; }
+.lsw-lifted > .lsw-snap { pointer-events: none; }
+
+/* ------------------------------------------------------------- where the bars sit */
+.lsw-deskbar { position: fixed; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); max-width: calc(50vw - 76px); pointer-events: auto; }
+.lsw-phonebar { position: fixed; left: 0; right: 0; display: flex; justify-content: center; pointer-events: auto; }
+
+/* ------------------------------------------------------------- signals */
+.lsw-signal { flex: 0 0 auto; display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 16px; box-sizing: border-box; font: 700 10px/1 var(--lsw-font); font-style: normal; }
+.lsw-signal[data-signal="unread"] { background: var(--lsw-accent); color: #14101f; }
+.lsw-signal[data-signal="working"] { min-width: 12px; width: 12px; height: 12px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.22); border-top-color: var(--lsw-accent); animation: lsw-spin 800ms linear infinite; }
+@keyframes lsw-spin { to { transform: rotate(1turn); } }
+
+/* ------------------------------------------------------------- the menu */
+.lsw-menu-scrim { position: fixed; inset: 0; pointer-events: auto; }
+.lsw-menu-scrim[data-phone] { background: rgba(4, 3, 12, 0.55); animation: lsw-fade 180ms ease; }
+.lsw-menu { position: fixed; box-sizing: border-box; padding: 10px; border-radius: 18px; background: var(--lsw-surface-2); border: 1px solid var(--lsw-line-2); box-shadow: var(--lsw-shadow-front); color: var(--lsw-ink); font: 500 13.5px/1.3 var(--lsw-font); pointer-events: auto; animation: lsw-in 160ms var(--lsw-ease); transform-origin: 100% 0; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.lsw-menu header { display: flex; align-items: center; gap: 8px; padding: 2px 2px 8px 8px; }
+.lsw-menu header strong { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lsw-shapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.lsw-shape { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 2px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--lsw-ink-2); font: 500 11px/1.15 var(--lsw-font); cursor: pointer; }
+.lsw-shape:hover { background: var(--lsw-fill); color: var(--lsw-ink); }
+.lsw-shape[aria-pressed="true"] { background: var(--lsw-accent-soft); color: var(--lsw-ink); }
+.lsw-shape-glyph .screen { fill: none; stroke: currentColor; stroke-opacity: 0.45; }
+.lsw-shape-glyph .rest { fill: currentColor; fill-opacity: 0.16; }
+.lsw-shape-glyph .window { fill: currentColor; fill-opacity: 0.72; }
+.lsw-shape[aria-pressed="true"] .window { fill: var(--lsw-accent); fill-opacity: 1; }
+.lsw-looks { display: flex; gap: 4px; margin: 8px 0; padding: 4px; border-radius: 12px; background: var(--lsw-fill); }
+.lsw-looks button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--lsw-ink-2); font: 500 12px/1 var(--lsw-font); cursor: pointer; }
+.lsw-looks button[aria-pressed="true"] { background: var(--lsw-fill-2); color: var(--lsw-ink); }
+.lsw-looks i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--lsw-line-2); background: #2a2640; }
+.lsw-looks i[data-look="glass"] { background: linear-gradient(135deg, rgba(167, 139, 250, 0.7), rgba(42, 38, 64, 0.7)); }
+.lsw-looks i[data-look="clear"] { background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent); }
+.lsw-looks i[data-look="ink"] { background: #000; }
+.lsw-menu-row { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--lsw-ink-2); font: 500 13.5px/1.2 var(--lsw-font); text-align: left; cursor: pointer; }
+.lsw-menu-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lsw-menu-row:hover { background: var(--lsw-fill); color: var(--lsw-ink); }
+.lsw-menu-row[data-danger]:hover { color: #fda4af; }
+.lsw-menu-tabs, .lsw-menu-end { padding-top: 6px; border-top: 1px solid var(--lsw-line); }
+.lsw-menu-tabs { padding-bottom: 6px; }
+.lsw-menu-note { display: flex; align-items: center; gap: 6px; margin: 6px 10px 2px; color: var(--lsw-ink-3); font-size: 12px; }
+.lsw-menu[data-phone] { left: 0; right: 0; bottom: 0; width: auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; border-width: 1px 0 0; animation: lsw-up 260ms var(--lsw-ease); max-height: 86dvh; }
+.lsw-menu[data-phone] header strong { font-size: 17px; }
+.lsw-menu[data-phone] header .lsw-btn { width: 40px; height: 40px; }
+.lsw-menu[data-phone] .lsw-shapes { grid-template-columns: repeat(5, 1fr); }
+.lsw-menu[data-phone] .lsw-shape { min-height: 74px; justify-content: center; font-size: 12px; }
+.lsw-menu[data-phone] .lsw-looks button { height: 40px; font-size: 13.5px; }
+.lsw-menu[data-phone] .lsw-menu-row { min-height: 46px; font-size: 16px; }
+@keyframes lsw-up { from { transform: translateY(40%); opacity: 0.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lsw-menu, .lsw-snap, .lsw-menu-scrim, .lsw-focus-scrim { animation: none; }
+  .lsw-signal[data-signal="working"] { animation-duration: 2.4s; }
+}
+
+/* Text reads from the left; a panel that wants it centred says so itself. */
+.lsw [data-lelu-module-content] { text-align: left; }
+.lwo { text-align: left; }
+
+/* The free half of a divided phone screen. */
+.lsw-vacant { position: fixed; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; overflow-y: auto; border-radius: 18px; background: var(--lsw-surface); border: 1px solid var(--lsw-line); border-width: 1px 0; color: var(--lsw-ink); font: 500 14px/1.3 var(--lsw-font); text-align: left; pointer-events: auto; animation: lsw-fade 200ms ease; }
+.lsw-vacant header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lsw-vacant h2 { margin: 0; font: 600 17px/1.2 var(--lsw-font); letter-spacing: -0.01em; color: var(--lsw-ink); }
+.lsw-vacant header button { min-height: 44px; margin: -8px -8px -8px 0; padding: 0 8px; border: 0; background: none; color: var(--lsw-ink-2); font: 500 14px/1 var(--lsw-font); cursor: pointer; }
+.lsw-vacant-chats { display: flex; flex-direction: column; border-radius: 14px; background: var(--lsw-fill); overflow: hidden; flex: 0 0 auto; }
+.lsw-vacant-chats button { display: flex; align-items: center; gap: 11px; min-height: 46px; padding: 0 14px; border: 0; border-top: 1px solid var(--lsw-line); background: none; color: var(--lsw-ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.lsw-vacant-chats button:first-child { border-top: 0; }
+.lsw-vacant-chats svg { flex: 0 0 auto; color: var(--lsw-accent); }
+.lsw-vacant-chats span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lsw-vacant-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.lsw-vacant-apps button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 68px; padding: 6px 2px; border: 0; border-radius: 14px; background: var(--lsw-fill); color: var(--lsw-ink); font: 500 12px/1.1 var(--lsw-font); cursor: pointer; }
+.lsw-vacant :is(button):active { background: var(--lsw-fill-2); }

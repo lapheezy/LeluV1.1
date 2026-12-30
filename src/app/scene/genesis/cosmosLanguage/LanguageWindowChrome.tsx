@@ -40,7 +40,7 @@ export interface LanguageChromeProps {
   actionsHandle: ReactNode;
   onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => void;
-  onPointerUp: () => void;
+  onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) => void;
   onPin: () => void;
   onMinimize: () => void;
   onToggleExpand: () => void;

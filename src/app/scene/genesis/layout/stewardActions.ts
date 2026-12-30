@@ -12,7 +12,7 @@ import WorkspaceStewardStore from "../../../../core/interface/WorkspaceStewardSt
 import { STAGE_MODES, STEWARD_MODES, type StageMode, type StewardMode } from "../../../../core/interface/WorkspaceSteward";
 import type { UIActionResult } from "../../../../core/cognition/UIActionBus";
 import type { ModuleState } from "../GenesisCore";
-import { DEFAULT_SHARE, describeChange, type WindowChange } from "../../../../core/interface/WindowForms";
+import { DEFAULT_LOOK, DEFAULT_SHARE, describeChange, type WindowChange } from "../../../../core/interface/WindowForms";
 
 export interface StewardHost {
   modules(): Record<string, ModuleState>;
@@ -94,12 +94,13 @@ export function transformWindow(host: StewardHost, id: string, change: WindowCha
   if (change.tabWith) store.tabWith(id, change.tabWith);
   else if (change.tabWith === null) store.untab(id);
   if (change.pinned !== undefined) store.pin(id, change.pinned);
-  if (change.look) store.present(id, { look: change.look === "glass" ? undefined : change.look });
+  if (change.look) store.present(id, { look: change.look === DEFAULT_LOOK ? undefined : change.look });
 
   const form = change.form ?? (change.rect ? "floating" : change.edge ? "docked" : change.share !== undefined ? store.entry(id)?.form : undefined);
   if (form) {
     const entry = store.entry(id);
     const rect = change.rect && entry ? { ...entry.rect, ...change.rect } : undefined;
+    const whole = (f?: string) => f === "expanded" || f === "focused" || f === "fullscreen";
     const sided = form === "docked" || form === "split";
     store.present(id, {
       form: form === "auto" ? undefined : form,
@@ -107,12 +108,22 @@ export function transformWindow(host: StewardHost, id: string, change: WindowCha
       share: sided ? change.share ?? (entry?.form === form ? entry.share : undefined) ?? DEFAULT_SHARE[form] : undefined,
       manual: rect ? true : form === "floating" ? entry?.manual ?? false : false,
       ...(rect ? { rect } : {}),
+      back: !whole(form) ? undefined : whole(entry?.form) ? entry?.back : { manual: entry?.manual ?? false, form: entry?.form, edge: entry?.edge, share: entry?.share },
     });
     // One window taking the whole workspace (a presentation) hands it back.
     if (WorkspaceStewardStore.get().mode === "fullscreen") WorkspaceStewardStore.setMode("auto", null, []);
   }
   host.raiseModule(id);
   return done();
+}
+
+/** Give the screen back: the window returns to what it was before it took all of it. */
+export function restoreWindow(host: StewardHost, id: string, by: "lelu" | "user"): UIActionResult {
+  const store = ModuleLayoutStore.getInstance();
+  const back = store.entry(id)?.back;
+  const result = transformWindow(host, id, { form: "auto" }, by);
+  if (back) store.present(id, { ...back, back: undefined });
+  return result;
 }
 
 export function setStage(host: StewardHost, rawStage: string, conversationId: string | undefined, by: "lelu" | "user"): UIActionResult {

@@ -45,6 +45,50 @@ export interface OverviewCard {
   scale: number;
 }
 
+/** One window as it really is on the desktop, for the preview there. */
+export interface OverviewSource {
+  id: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Desktop: every window at one scale, in rows, so a small window still looks
+ * small. The scale is the largest at which they all fit (pure).
+ */
+export function overviewDesk(windows: OverviewSource[], width: number, height: number): OverviewCard[] {
+  const GAP = 28;
+  const side = 48;
+  const room = { width: width - side * 2, height: height - OVERVIEW_HEADER - 40 };
+  for (let scale = 0.62; scale > 0.08; scale -= 0.02) {
+    const rows: Array<{ items: OverviewSource[]; w: number; h: number }> = [];
+    for (const win of windows) {
+      const w = win.width * scale;
+      const row = rows[rows.length - 1];
+      if (!row || row.w + GAP + w > room.width) rows.push({ items: [win], w, h: win.height * scale });
+      else {
+        row.items.push(win);
+        row.w += GAP + w;
+        row.h = Math.max(row.h, win.height * scale);
+      }
+    }
+    const total = rows.reduce((sum, r) => sum + r.h + OVERVIEW_LABEL + GAP, -GAP);
+    if (total > room.height || rows.some((r) => r.w > room.width)) continue;
+    const cards: OverviewCard[] = [];
+    let y = OVERVIEW_HEADER + (room.height - total) / 2;
+    for (const row of rows) {
+      let x = (width - row.w) / 2;
+      for (const win of row.items) {
+        cards.push({ id: win.id, x: Math.round(x), y: Math.round(y + (row.h - win.height * scale)), w: Math.round(win.width * scale), h: Math.round(win.height * scale), scale });
+        x += win.width * scale + GAP;
+      }
+      y += row.h + OVERVIEW_LABEL + GAP;
+    }
+    return cards;
+  }
+  return [];
+}
+
 export const OVERVIEW_HEADER = 112;
 export const OVERVIEW_LABEL = 44;
 const PAD = 14;
