@@ -253,6 +253,46 @@ test("an edit of lines she has not looked at opens them, so the next one counts"
   assert.match(readFileSync(file, "utf8"), /a \+ b/);
 });
 
+test("two edits sent together are not torn apart when the first is refused", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const lines = Array.from({ length: 200 }, (_, i) => `export const n${i + 1} = ${i + 1};`);
+  const edit = (at: number, content: string) => ({ name: "edit_lines", arguments: JSON.stringify({ path: "src/add.ts", from: at, to: at, content }) });
+  const first = edit(1, "export const n1 = 100;");
+  const second = edit(190, "export const n190 = n1;");
+  const answers = ["@@READ src/old.ts", [first, second], [first], [second]];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async ({ turn }) => answers[turn] ?? "@@NOTE x" });
+  const file = path.join(dir, "t-add/a1/work/src/add.ts");
+  await port.open(SPEC, 1, "");
+  const turn = () => port.turn(SPEC, 1, "build", { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 }, new AbortController().signal);
+  await turn();
+  writeFileSync(file, lines.join("\n"));
+  assert.match((await turn()).did.join(" "), /refused.*waits, nothing saved/);
+  assert.equal(readFileSync(file, "utf8"), lines.join("\n"), "neither half is saved alone");
+  await turn();
+  await turn();
+  assert.match(readFileSync(file, "utf8"), /n1 = 100;[^]*n190 = n1;/, "sent one after the other, both count");
+});
+
+test("returned files that only gained an empty line are still the returned files", async () => {
+  const root = project();
+  const dir = `${root}-g`;
+  made.push(dir);
+  const good = "export const add = (a: number, b: number): number => a + b;";
+  const answers = [`@@WRITE src/add.ts\n${good}`, "@@NOTE look", "@@NOTE look again", "@@DONE The function adds two numbers and every check passes, so nothing is left to do."];
+  const port = createSocietyGauntlet({ root, directory: dir, reason: async () => answers.shift() ?? "@@DONE The function adds two numbers and every check passes, so nothing is left to do." });
+  const ctx = { agent: "Engineer", brief: "", lessons: [], turnsLeft: 9 };
+  await port.open(SPEC, 1, "");
+  await port.turn(SPEC, 1, "build", ctx, new AbortController().signal);
+  await port.open(SPEC, 2, "Correct the name.");
+  for (let i = 0; i < 3; i += 1) {
+    if (i === 1) writeFileSync(path.join(dir, "t-add/a2/work/src/add.ts"), `${good}\n\n\n`);
+    assert.equal((await port.turn(SPEC, 2, "build", ctx, new AbortController().signal)).finished, null);
+  }
+  assert.match(JSON.stringify(port.transcript("t-add", 2)), /very files the reviewer sent back/);
+});
+
 test("the last attempts wait for the strongest model, and nothing else does", () => {
   const record = (id: string, attempt: number, attempts = 4) => ({ id, attempt, status: "ready", spec: { ...SPEC, id, priority: id === "hard" ? 0 : 2, budget: { ...SPEC.budget, attempts } } }) as unknown as ChallengeRecord;
   const all = { hard: record("hard", 1), easy: record("easy", 0) };

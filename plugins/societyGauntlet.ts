@@ -240,12 +240,12 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
   const saveDesk = (id: string, attempt: number, phase: ChallengePhase, desk: Desk): void => writeFileSync(path.join(home(id, attempt), `desk-${phase}.json`), JSON.stringify(desk));
   const record = (id: string, attempt: number, entry: Record<string, unknown>): void => appendFileSync(path.join(home(id, attempt), "turns.ndjson"), `${JSON.stringify({ at: Date.now(), ...entry })}\n`);
 
-  /** Her files as they stand, in one short word that changes when any of them does. */
+  /** Her files as they stand, in one short word that changes when any of them does. An empty line at the end is no change. */
   function fingerprint(spec: ChallengeSpec, attempt: number, files: readonly string[]): string {
     const hash = createHash("sha256");
     for (const f of [...files].sort()) {
       const at = path.join(work(spec.id, attempt), f);
-      hash.update(`${f}\0${existsSync(at) ? readFileSync(at, "utf8") : "gone"}\0`);
+      hash.update(`${f}\0${existsSync(at) ? readFileSync(at, "utf8").trimEnd() : "gone"}\0`);
     }
     return hash.digest("hex").slice(0, 16);
   }
@@ -990,6 +990,7 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
       let finished: string | null = null;
       desk.fresh = [];
       desk.moved = [];
+      const refused = new Set<string>();
       if (!actions.length) {
         did.push("answered without an action");
         results.push(`You called no tool, so nothing happened. Nothing stops you: ${ctx.turnsLeft - 1} turns are left, and the work so far is saved. Take the first fault in the report and repair only that.`);
@@ -1008,7 +1009,15 @@ export function createSocietyGauntlet(options: GauntletOptions): ChallengePort {
           results.push(`Your file ${action.path} was cut off after ${action.content.split("\n").length} lines, so it was not saved. Write it again, whole, or its first half with write and the rest with append.`);
           continue;
         }
+        const edit = action.kind === "lines" || action.kind === "replace" ? action.path : "";
+        // Edits of one answer belong together: the second half alone breaks the file, and she then takes back the idea itself.
+        if (edit && refused.has(edit)) {
+          did.push(`another edit of ${edit} waits, nothing saved`);
+          results.push(`Another edit of ${edit} in this answer was not made either, because it belongs with the refused one. Both are still to be done: send the refused one first, the other in the turn after it.`);
+          continue;
+        }
         const r = await act(spec, attempt, phase, desk, action, signal);
+        if (edit && /: refused \(/.test(r.did)) refused.add(edit);
         did.push(r.did);
         if (r.result) results.push(r.result);
         if (r.done) {
