@@ -14,8 +14,12 @@ What was done:
 - New `--check` mode: read-only, sends no key. It proves the pinned host key, the login and passwordless
   root, then reports the state of `lelu.env`, `lelu.service`, the proxies and `/healthz`. It fails if
   Anthropic is enabled.
-- The `Contabo provider env` workflow takes `LELU_VPS` only from the `contabo-production` environment and
+- The `Contabo provider env` workflow targets the new server (or `LELU_VPS` in `contabo-production`) and
   always runs `--check` first. Keys are sent only when `check_only` is explicitly `false`.
+- Writing the file was not enough: Vite on 5173 never reads it. `deploy/contabo/runtime-main.sh` now runs
+  `/opt/lelu-main` as `lelu-main.service` on 127.0.0.1:4174 with your keys, asks Groq a real question,
+  restarts you, checks that your society kept its state, and puts everything back if any step fails.
+  Rehearsed in the coding session with a real Groq key and a stand-in for systemd, not on your server.
 - The receiver, `deploy/contabo/inject-env.sh`, is unchanged: same filter, backup, merge and 0600.
 
 What is not done: **no key has reached the new server.** The coding session cannot open port 22, nobody

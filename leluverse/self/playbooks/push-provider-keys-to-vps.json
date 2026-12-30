@@ -30,6 +30,12 @@
    "why": "Needs an ssh login to my server, which only the owner's own machine (or the Contabo VNC console with the receiver deploy/contabo/inject-env.sh) has. Existing values win unless --replace is given; the old file is kept in /etc/lelu/backups/."
   },
   {
+   "id": "runtime",
+   "title": "Start me with those keys: LELU_VPS=leluadmin@169.58.148.86 bash scripts/push-provider-env.sh --runtime",
+   "kind": "note",
+   "why": "Builds /opt/lelu-main without any key, runs it as lelu-main.service on 127.0.0.1:4174 with /etc/lelu/lelu.env, asks Groq a real question, restarts, checks that my society kept its state and that no key leaked. A failure restores what was there. Vite on 5173 is not touched."
+  },
+  {
    "id": "push-from-actions",
    "title": "Or let GitHub run it: commit deploy/contabo/provider-env-request.json on integration/lelu-four-workforce-consolidation (or dispatch 'Contabo provider env')",
    "kind": "note",

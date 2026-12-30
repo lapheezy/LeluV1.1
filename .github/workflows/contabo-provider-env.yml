@@ -3,9 +3,9 @@
 #
 # It only wraps the existing tools: scripts/push-provider-env.sh selects the
 # names and streams values over ssh stdin; deploy/contabo/inject-env.sh (sent
-# along) backs up, merges (existing values win unless replace=true), writes
-# /etc/lelu/lelu.env root:root 0600, diagnoses the 502, restarts twice and
-# verifies. No injection logic lives here.
+# along) backs up, merges (existing values win unless replace=true) and writes
+# /etc/lelu/lelu.env root:root 0600; deploy/contabo/runtime-main.sh then runs
+# /opt/lelu-main with that file and proves a real answer. No logic lives here.
 #
 # Triggers (both run in the protected `contabo-production` environment, so
 # its required reviewers must approve every run before any secret is read):
@@ -33,8 +33,8 @@
 #                         offered to push-provider-env.sh, whose name filter
 #                         drops VITE_*, *ANTHROPIC*, CLAUDE_*, GITHUB_TOKEN,
 #                         AWS_*, CLOUDSDK_* and anything not key-shaped.
-# Variable (required), same environment: LELU_VPS as user@host. No default: the
-# run stops if it is unset or names the retired VPS.
+# Variable (optional), same environment: LELU_VPS as user@host; default
+# leluadmin@169.58.148.86. The retired VPS is refused.
 name: Contabo provider env
 
 on:
@@ -81,7 +81,7 @@ jobs:
           fi
           echo "check_only=$check_only" >> "$GITHUB_OUTPUT"
           # This repository is public, so its Actions logs are too: never print the journal here.
-          [ "$replace" = true ] && echo "flags=--replace --no-journal" >> "$GITHUB_OUTPUT" || echo "flags=--no-journal" >> "$GITHUB_OUTPUT"
+          [ "$replace" = true ] && echo "flags=--replace --no-journal --no-restart" >> "$GITHUB_OUTPUT" || echo "flags=--no-journal --no-restart" >> "$GITHUB_OUTPUT"
 
       - name: Which secrets exist (names only)
         env:
@@ -93,15 +93,20 @@ jobs:
             for k in LELU_VPS_SSH_KEY LELU_VPS_KNOWN_HOSTS; do
               jq -e --arg k "$k" '.[$k] // "" | length > 0' <<<"$ALL_SECRETS" >/dev/null && echo "PASS  $k present" || echo "FAIL  $k missing"
             done
+            # Every name gets a placeholder, so no value enters this shell.
+            for k in $(jq -r 'to_entries[] | select(.value != "" and (.key | startswith("LELU_VPS_") | not)) | .key' <<<"$ALL_SECRETS"); do
+              [[ $k =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && export "$k=x"
+            done
+            unset ALL_SECRETS
+            bash scripts/push-provider-env.sh --dry-run 2>&1 || echo "FAIL  no provider secret is stored in contabo-production or the repository"
           } | tee "$RUNNER_TEMP/run.log"
 
       - name: SSH identity (key auth, pinned host key)
         env:
           SSH_KEY: ${{ secrets.LELU_VPS_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.LELU_VPS_KNOWN_HOSTS }}
-          LELU_VPS: ${{ vars.LELU_VPS }}
+          LELU_VPS: ${{ vars.LELU_VPS || 'leluadmin@169.58.148.86' }}
         run: |
-          [ -n "$LELU_VPS" ] || { echo "::error::variable LELU_VPS (user@host) is missing in environment contabo-production"; exit 1; }
           [ -n "$SSH_KEY" ] || { echo "::error::secret LELU_VPS_SSH_KEY is missing in environment contabo-production"; exit 1; }
           [ -n "$KNOWN_HOSTS" ] || { echo "::error::secret LELU_VPS_KNOWN_HOSTS is missing in environment contabo-production"; exit 1; }
           install -d -m 700 ~/.ssh
@@ -115,20 +120,21 @@ jobs:
           EOF
           chmod 600 ~/.ssh/config
           ssh-keygen -lf ~/.ssh/known_hosts | awk '{print "pinned host key:", $2, $NF}'
+          ssh-keygen -y -P '' -f ~/.ssh/id_lelu | ssh-keygen -lf - | awk '{print "deploy key (public fingerprint):", $2, $NF}'
           ssh-keygen -F "${LELU_VPS#*@}" -f ~/.ssh/known_hosts >/dev/null || { echo "::error::LELU_VPS_KNOWN_HOSTS has no entry for the host in LELU_VPS"; exit 1; }
 
       - name: Check login, sudo and server state (read-only, sends no key)
         env:
-          LELU_VPS: ${{ vars.LELU_VPS }}
+          LELU_VPS: ${{ vars.LELU_VPS || 'leluadmin@169.58.148.86' }}
         run: |
           set -o pipefail
           bash scripts/push-provider-env.sh --check 2>&1 | tee -a "$RUNNER_TEMP/run.log"
 
-      - name: Push provider keys and recover the backend
+      - name: Push provider keys into /etc/lelu/lelu.env
         if: steps.opt.outputs.check_only == 'false'
         env:
           ALL_SECRETS: ${{ toJSON(secrets) }}
-          LELU_VPS: ${{ vars.LELU_VPS }}
+          LELU_VPS: ${{ vars.LELU_VPS || 'leluadmin@169.58.148.86' }}
           FLAGS: ${{ steps.opt.outputs.flags }}
         run: |
           set -o pipefail
@@ -140,8 +146,16 @@ jobs:
           done < <(jq -j 'to_entries[] | select(.key != "LELU_VPS_SSH_KEY" and .key != "LELU_VPS_KNOWN_HOSTS")
                           | .key, "\u0000", .value, "\u0000"' <<<"$ALL_SECRETS")
           unset ALL_SECRETS
-          bash scripts/push-provider-env.sh --dry-run 2>&1 | tee -a "$RUNNER_TEMP/run.log"
           bash scripts/push-provider-env.sh $FLAGS 2>&1 | tee -a "$RUNNER_TEMP/run.log"
+
+      # Separate step: this one never holds a provider key.
+      - name: Start the runtime with those keys and prove a real answer
+        if: steps.opt.outputs.check_only == 'false'
+        env:
+          LELU_VPS: ${{ vars.LELU_VPS || 'leluadmin@169.58.148.86' }}
+        run: |
+          set -o pipefail
+          bash scripts/push-provider-env.sh --runtime 2>&1 | tee -a "$RUNNER_TEMP/run.log"
 
       - name: Record names-only evidence
         if: always()
