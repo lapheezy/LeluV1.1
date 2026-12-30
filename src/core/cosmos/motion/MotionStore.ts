@@ -28,6 +28,7 @@ export class MotionStore {
   private lastTick: number | null = null;
   private restoredAt: number | null = null;
   private lastSave: number;
+  private orders: Map<string, number> = new Map();
   private listeners: Set<() => void> = new Set();
 
   constructor({ storage, now }: { storage: KeyValue | null; now: () => number }) {
@@ -46,6 +47,7 @@ export class MotionStore {
       const applied = this.applySnapshot(primary.snapshot!);
       if (applied.ok) {
         this.restoredAt = primary.savedAt!;
+        this.orders = new Map(Object.entries(primary.orders ?? {}));
         const partial = !!primary.partial || applied.partial;
         this._recovery = partial ? "partial" : "saved";
         return;
@@ -56,15 +58,20 @@ export class MotionStore {
       const applied = this.applySnapshot(backup.snapshot!);
       if (applied.ok) {
         this.restoredAt = backup.savedAt!;
+        this.orders = new Map(Object.entries(backup.orders ?? {}));
         const partial = !!backup.partial || applied.partial;
         this._recovery = partial ? "partial" : "backup";
       }
     }
   }
 
-  private readSnapshot(key: string): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean } {
+  private readSnapshot(key: string): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean; orders?: Record<string, number> } {
     let raw: string | null = null;
     try { raw = this.storage!.getItem(key); } catch { return { ok: false }; }
+    return this.parseText(raw);
+  }
+
+  private parseText(raw: string | null): { ok: boolean; snapshot?: MotionSnapshot; savedAt?: number; partial?: boolean; orders?: Record<string, number> } {
     if (typeof raw !== "string" || raw.length === 0) return { ok: false };
     let parsed: any;
     try { parsed = JSON.parse(raw); } catch { return { ok: false }; }
@@ -78,7 +85,15 @@ export class MotionStore {
     const bodies = snapshot.bodies as any[];
     const valid = bodies.filter((b) => this.isValidBody(b));
     const partial = valid.length !== bodies.length;
-    return { ok: true, snapshot: { version: 1, bodies: valid }, savedAt, partial };
+    const orders: Record<string, number> = {};
+    const rawOrders = parsed.orders;
+    if (rawOrders && typeof rawOrders === "object" && !Array.isArray(rawOrders)) {
+      for (const id of Object.keys(rawOrders)) {
+        const t = rawOrders[id];
+        if (isFiniteNumber(t)) orders[id] = t;
+      }
+    }
+    return { ok: true, snapshot: { version: 1, bodies: valid }, savedAt, partial, orders };
   }
 
   private applySnapshot(snapshot: MotionSnapshot): { ok: boolean; partial: boolean } {
@@ -98,6 +113,76 @@ export class MotionStore {
       return { ok: false, partial: false };
     }
     return { ok: true, partial: dropped };
+  }
+
+  // Take over what another window saved. Per body the state with the later
+  // order wins; only with equal orders does the later savedAt decide. Bodies
+  // only this window knows stay as they are.
+  adopt(text: string | null): boolean {
+    const read = this.parseText(text);
+    if (!read.ok) return false;
+    const savedAt = read.savedAt!;
+    const incoming = read.snapshot!;
+    const incomingOrders = read.orders ?? {};
+    const newerOverall = savedAt > this.lastSave;
+    const nowMs = this.now();
+
+    const mineStates = new Map<string, MotionState>();
+    for (const b of this.engine.list()) mineStates.set(b.id, b);
+
+    const take: MotionState[] = [];
+    const keep: MotionState[] = [];
+    const incomingIds = new Set<string>();
+    for (const body of incoming.bodies) {
+      incomingIds.add(body.id);
+      const inOrder = incomingOrders[body.id] ?? 0;
+      const myOrder = this.orders.get(body.id) ?? 0;
+      const wins = inOrder > myOrder || (inOrder === myOrder && newerOverall);
+      if (wins) take.push(body);
+      else if (mineStates.has(body.id)) keep.push(mineStates.get(body.id)!);
+    }
+    for (const b of mineStates.values()) if (!incomingIds.has(b.id)) keep.push(b);
+    if (take.length === 0) return false;
+
+    // bodies only this window knows keep moving on their own clock
+    const mineGap = this.lastTick === null ? 0 : nowMs - this.lastTick;
+    let keptAdvanced: MotionState[] = keep;
+    if (keep.length > 0 && mineGap > 0) {
+      const kept = this.applySnapshot({ version: 1, bodies: keep });
+      if (kept.ok) {
+        this.advance(mineGap);
+        keptAdvanced = this.engine.list();
+      }
+    }
+
+    const applied = this.applySnapshot({ version: 1, bodies: take });
+    if (!applied.ok) return false;
+    const gap = nowMs - savedAt;
+    if (gap > 0) this.advance(gap);
+    const takenAdvanced = this.engine.list();
+
+    const merged: MotionSnapshot = { version: 1, bodies: [...takenAdvanced, ...keptAdvanced] };
+    const final = this.applySnapshot(merged);
+    if (!final.ok) return false;
+
+    for (const body of take) {
+      const inOrder = incomingOrders[body.id] ?? 0;
+      const myOrder = this.orders.get(body.id) ?? 0;
+      this.orders.set(body.id, Math.max(inOrder, myOrder));
+    }
+    this.lastSave = Math.max(this.lastSave, savedAt);
+    this.restoredAt = null;
+    this.lastTick = nowMs;
+    this.notify();
+    return true;
+  }
+
+  // Read what is stored now and take it over when it is newer than us.
+  private adoptNewerFromStorage(): boolean {
+    if (!this.storage) return false;
+    let raw: string | null = null;
+    try { raw = this.storage.getItem(MOTION_KEY); } catch { return false; }
+    return this.adopt(raw);
   }
 
   private canRestoreText(raw: string): boolean {
@@ -207,13 +292,37 @@ export class MotionStore {
     }
   }
 
+  private holdsNewerOrder(storedOrders: Record<string, number>): boolean {
+    for (const [id, t] of this.orders) {
+      if (t > (storedOrders[id] ?? 0)) return true;
+    }
+    return false;
+  }
+
   private maybeSave(nowMs: number) {
-    if (nowMs - this.lastSave >= SAVE_INTERVAL_MS) this.save();
+    if (nowMs - this.lastSave < SAVE_INTERVAL_MS) return;
+    // never overwrite newer work from another window: adopt it instead
+    if (this.storage) {
+      let raw: string | null = null;
+      try { raw = this.storage.getItem(MOTION_KEY); } catch { raw = null; }
+      const read = this.parseText(raw);
+      if (read.ok) {
+        const adopted = this.adopt(raw);
+        if (adopted && !this.holdsNewerOrder(read.orders ?? {})) return;
+      }
+    }
+    this.save();
+  }
+
+  private told(id: string) {
+    this.orders.set(id, this.now());
   }
 
   command(id: string, cmd: MotionCommand): { ok: boolean; reason: string } {
+    this.adoptNewerFromStorage();
     const res = this.engine.command(id, cmd);
     if (res.ok) {
+      this.told(id);
       this.save();
       this.notify();
     }
@@ -221,8 +330,10 @@ export class MotionStore {
   }
 
   pause(id: string): { ok: boolean; reason: string } {
+    this.adoptNewerFromStorage();
     const res = this.engine.pause(id);
     if (res.ok) {
+      this.told(id);
       this.save();
       this.notify();
     }
@@ -230,8 +341,10 @@ export class MotionStore {
   }
 
   resume(id: string): { ok: boolean; reason: string } {
+    this.adoptNewerFromStorage();
     const res = this.engine.resume(id);
     if (res.ok) {
+      this.told(id);
       this.save();
       this.notify();
     }
@@ -239,8 +352,10 @@ export class MotionStore {
   }
 
   setTimeScale(id: string, scale: number): { ok: boolean; reason: string } {
+    this.adoptNewerFromStorage();
     const res = this.engine.setTimeScale(id, scale);
     if (res.ok) {
+      this.told(id);
       this.save();
       this.notify();
     }
@@ -248,8 +363,10 @@ export class MotionStore {
   }
 
   setSpin(id: string, spin: { axis: Vec3; rate: number }): { ok: boolean; reason: string } {
+    this.adoptNewerFromStorage();
     const res = this.engine.setSpin(id, spin);
     if (res.ok) {
+      this.told(id);
       this.save();
       this.notify();
     }
@@ -286,7 +403,9 @@ export class MotionStore {
       // a failed backup must not stop the new save
     }
     try {
-      this.storage.setItem(MOTION_KEY, JSON.stringify({ savedAt, snapshot: this.engine.snapshot() }));
+      const orders: Record<string, number> = {};
+      for (const [id, t] of this.orders) orders[id] = t;
+      this.storage.setItem(MOTION_KEY, JSON.stringify({ savedAt, snapshot: this.engine.snapshot(), orders }));
     } catch {
       // storage failures are ignored; the store keeps working in memory
     }
@@ -304,6 +423,15 @@ export function motionStore(): MotionStore {
       storage = null;
     }
     shared = new MotionStore({ storage, now: () => Date.now() });
+    try {
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("storage", (event: any) => {
+          if (event && event.key === MOTION_KEY) shared!.adopt(event.newValue ?? null);
+        });
+      }
+    } catch {
+      // no storage events here; the store still works on its own
+    }
   }
   return shared;
 }
