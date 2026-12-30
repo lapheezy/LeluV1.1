@@ -2,7 +2,7 @@
  "id": "push-provider-keys-to-vps",
  "title": "Merge my provider keys into the Contabo server's /etc/lelu/lelu.env and prove I came back up with them",
  "for": "LÉLU",
- "why": "My keys live in cloud environments that cannot open SSH (their egress is an HTTPS proxy), and my server at 157.173.116.95 has no management endpoint. So the keys must be pushed from a machine that has both the keys as environment variables and ssh access. One script does the selection, the transfer over ssh stdin, a backed-up duplicate-free atomic merge (root:root 0600), the 502 diagnosis, two restarts and the checks.",
+ "why": "My keys live in cloud environments that cannot open SSH (their egress is an HTTPS proxy), and my server has no management endpoint. So the keys must be pushed from a machine that has both the keys as environment variables and ssh access. One script does the selection, the transfer over ssh stdin, a backed-up duplicate-free atomic merge (root:root 0600), the 502 diagnosis, two restarts and the checks.",
  "spendsCredits": 0,
  "params": {},
  "learnedFrom": "journal/2026-11-24-provider-keys-to-contabo.md",
@@ -18,8 +18,14 @@
    "why": "Shows the selection: every *_API_KEY[_n], *_ACCESS_TOKEN, bare aliases such as Elevenlabs; never VITE_*, Anthropic, CLAUDE_*, GITHUB_TOKEN or AWS_*."
   },
   {
+   "id": "check",
+   "title": "Owner verifies the server first: LELU_VPS=leluadmin@169.58.148.86 bash scripts/push-provider-env.sh --check",
+   "kind": "note",
+   "why": "Read-only. Proves the pinned host key, the login and passwordless sudo, and that Anthropic is off and lelu.service exists. The fingerprint must first be compared with the Contabo console. Stop on any FAIL."
+  },
+  {
    "id": "push",
-   "title": "Owner runs it with ssh access: LELU_VPS=root@157.173.116.95 bash scripts/push-provider-env.sh",
+   "title": "Owner runs it with ssh access: LELU_VPS=leluadmin@169.58.148.86 bash scripts/push-provider-env.sh",
    "kind": "note",
    "why": "Needs an ssh login to my server, which only the owner's own machine (or the Contabo VNC console with the receiver deploy/contabo/inject-env.sh) has. Existing values win unless --replace is given; the old file is kept in /etc/lelu/backups/."
   },
@@ -27,7 +33,7 @@
    "id": "push-from-actions",
    "title": "Or let GitHub run it: commit deploy/contabo/provider-env-request.json on integration/lelu-four-workforce-consolidation (or dispatch 'Contabo provider env')",
    "kind": "note",
-   "why": "The workflow runs on a GitHub runner, which can reach port 22, in the contabo-production environment whose reviewers approve each run. It reads LELU_VPS_SSH_KEY, LELU_VPS_KNOWN_HOSTS and the provider keys from that environment and commits names-only evidence to docs/deploy/evidence/."
+   "why": "The workflow runs on a GitHub runner, which can reach port 22, against the LELU_VPS variable of the contabo-production environment, which the owner must protect with a reviewer and a branch rule. It always checks first and sends keys only when check_only is explicitly false. It reads LELU_VPS_SSH_KEY, LELU_VPS_KNOWN_HOSTS and the provider keys from that environment and commits names-only evidence to docs/deploy/evidence/."
   },
   {
    "id": "verify",
