@@ -1,5 +1,8 @@
 # Zodiac transits, Heru's natal chart and the live rising sign (2026-12-26)
 
+> **2026-12-30:** the birth data, and the pictures and number files that showed it, were removed at the owner's request.
+> The app no longer ships anybody's birth chart. File names below that are missing are those.
+
 ## Big sign names on a clear band around the wheel (2026-12-26, build 4f1a691)
 
 Heru looked at the wheel again and said the sign names were still too small and sat on the star lines.
@@ -17,7 +20,7 @@ storage seeded (Heru's chart and Tampa from the app defaults). Recipe:
 |---|---|
 | `zodiac-readable-wheel-390x844.png`, `zodiac-readable-wheel-360x780.png` | the wheel with every sign glyph above its whole name on a clear outer band, the smaller star figures inside the ring, Earth and the coloured body dots at their true longitudes |
 | `zodiac-readable-live-390x844.png`, `zodiac-readable-live-360x780.png` | the live readout (same design and content as before): Tampa rising sign, Midheaven, planets now |
-| `zodiac-readable-natal-390x844.png`, `zodiac-readable-natal-360x780.png` | natal chart for Heru (1996-10-23 19:45 Miami, 23:45 UTC, Placidus) |
+| `zodiac-readable-natal-390x844.png`, `zodiac-readable-natal-360x780.png` | natal chart for Heru (birth data removed) |
 | `zodiac-readable-detail-390x844.png`, `zodiac-readable-detail-360x780.png` | all 12 house cusps and the live transits to natal |
 | `zodiac-readable-transits-390x844.png`, `zodiac-readable-transits-360x780.png` | the transits to natal scrolled into view |
 | `zodiac-readable-numbers-390x844.json`, `zodiac-readable-numbers-360x780.json` | every measurement from the shots: cap heights, label boxes, overlaps, clearances, page errors (0) |
@@ -52,7 +55,7 @@ the app defaults). Recipe: `scripts/astro/capture-zodiac-readable.mjs`.
 |---|---|
 | `zodiac-readable-wheel-390x844.png`, `zodiac-readable-wheel-360x780.png` | the wheel with every sign glyph and its whole sign name beneath it (all twelve), Earth, the constellation star figures, and coloured body dots at their true longitudes; live rising sign in the header |
 | `zodiac-readable-live-390x844.png`, `zodiac-readable-live-360x780.png` | `LIVE SKY · Tampa, Florida, United States`, rising sign, Midheaven, and `PLANETS NOW` as one airy row per body with degree and sign name (e.g. `☉ Sun 4°49′ ♑ Capricorn H8`) |
-| `zodiac-readable-natal-390x844.png`, `zodiac-readable-natal-360x780.png` | `NATAL CHART · HERU`: 1996-10-23 19:45 Miami, birth instant 23:45 UTC, Placidus houses, birth rising ♉ 20° Taurus 03′ 19″, Midheaven ♒ 6° Aquarius 20′ 23″, birth sky rows with sign names and natal houses |
+| `zodiac-readable-natal-390x844.png`, `zodiac-readable-natal-360x780.png` | natal chart (birth data removed): Placidus houses, birth sky rows with sign names and natal houses |
 | `zodiac-readable-detail-390x844.png`, `zodiac-readable-detail-360x780.png` | `SHOW HOUSE CUSPS AND TRANSITS` opened: all 12 Placidus cusps in two columns with sign names and the live transits to natal |
 | `zodiac-readable-transits-390x844.png`, `zodiac-readable-transits-360x780.png` | the live transits to natal scrolled into view (8 aspects with orb and applying/separating) |
 | `zodiac-readable-numbers-390x844.json`, `zodiac-readable-numbers-360x780.json` | every number and measurement from that run: stamp, label boxes, overlaps, clearances, page errors (0) |
@@ -76,29 +79,23 @@ These pictures carry the stamp `LÉLU 65fd198 · main · production · built 202
 `vite build` from a clean checkout of main at `65fd198b` (no tracked changes, branch `main`), served with
 `vite preview`, phone viewports 390x844 and 360x780, touch input. Software WebGL; fonts Noto/DejaVu.
 Recipe: `scripts/astro/capture-natal.mjs`. No storage is seeded: the page uses its own defaults, Heru's
-birth data (23 Oct 1996, 19:45 Miami, EDT = 23:45 UT) and Tampa for the live rising sign.
+birth data (removed) and Tampa for the live rising sign.
 
 | shot | what it shows |
 |---|---|
 | `heru-sky-rising-390x844.png`, `heru-sky-rising-360x780.png` | the whole zodiac ring: Earth inside it, the 13 real constellations at their true ecliptic places, every body at its true longitude, and the live rising sign for Tampa in the header |
 | `heru-live-rising-390x844.png`, `heru-live-rising-360x780.png` | the live readout opened: `LIVE SKY · Tampa, Florida, United States`, rising sign to the arcsecond, Midheaven, ten transiting bodies with natal house (H) and retrograde marks, then the natal chart header |
-| `heru-natal-390x844.png`, `heru-natal-360x780.png` | the natal chart: Heru, 1996-10-23 19:45 Miami, birth instant 23:45 UT, Placidus houses, birth rising 20° Taurus 03′ 19″, MC 6° Aquarius 20′, and the ten natal bodies with their houses |
+| `heru-natal-390x844.png`, `heru-natal-360x780.png` | the natal chart (birth data removed): Placidus houses and the ten natal bodies with their houses |
 | `heru-natal-houses-390x844.png`, `heru-natal-houses-360x780.png` | the twelve Placidus cusps and the live transits to his natal chart (aspect, orb, applying/separating) |
 | `heru-numbers-390x844.json`, `heru-numbers-360x780.json` | every number the page showed in that run, the stamp, and page errors (zero) |
 | `heru-chart-vs-swiss.json` | the computed chart against the Swiss Ephemeris, with errors in arcseconds |
 
 ### Accuracy of Heru's chart against the Swiss Ephemeris
 
-Reference: Swiss Ephemeris 2.10 `swetest` (Moshier mode `-emos`, Placidus `P`) at 23.10.1996 23:45 UT for
-Miami 25.7617°N 80.1918°W.
+Reference: Swiss Ephemeris 2.10 `swetest` (Moshier mode `-emos`, Placidus `P`) for the same instant and place.
 
-* **Ascendant: 20° Taurus 03′ 19″** (50.0553024°). Swiss Ephemeris: 50.0553088°. Error **0.023″**. Heru said
-  Taurus: the calculation agrees, and 20° is well inside Taurus (not at an edge).
-* Midheaven 6° Aquarius 20′ 23″; error 0.004″. All twelve Placidus cusps agree within 0.023″.
-* Sun 0° Scorpio 50′ 52″ (H6), Moon 26° Pisces 59′ 26″ (H11), Mercury 24° Libra 51′ (H6), Venus 23° Virgo 22′
-  (H5), Mars 26° Leo 27′ (H4), Jupiter 11° Capricorn 36′ (H8), Saturn 1° Aries 58′ R (H11), Uranus 0° Aquarius
-  43′ (H9), Neptune 25° Capricorn 03′ (H9), Pluto 1° Sagittarius 46′ (H7). Worst body error against Swiss
-  Moshier is Uranus at **7.8″**; every body is under 8″ (under an arcminute).
+* Ascendant error **0.023″**, Midheaven 0.004″, all twelve Placidus cusps within 0.023″.
+* Worst body error is Uranus at **7.8″**; every body is under 8″ (under an arcminute).
 * Tampa live rising sign (Swiss Ephemeris at the same instants): 26 Dec 2026 00, 06, 12, 18 UT: Ascendant
   error 0.07–0.14″, Midheaven 0.09–0.10″. Shots show Tampa rising 8° Virgo (around 03:31 UT) and the sky
   turns to the next degree as the minutes pass; the card refreshes every 10 s.
