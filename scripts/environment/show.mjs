@@ -6,7 +6,7 @@
 import { atRest, closeControls, launch, open, shot, state } from "./lib.mjs";
 const device = process.argv[2] ?? "phone", b = await launch();
 /** Heading and reading letters of each world. */
-const FACES = { ocean: ["Comfortaa", "Nunito"], forest: ["Fraunces", "Lora"], flower: ["Cormorant Garamond", "Quicksand"], crystal: ["Syne", "Inter"], circuit: ["Space Mono", "Space Grotesk"], doodle: ["Caveat", "Nunito"], volcano: ["Unbounded", "Exo 2"], matrix: ["JetBrains Mono", "IBM Plex Mono"] };
+const FACES = { ocean: ["Comfortaa", "Nunito"], forest: ["Fraunces", "Lora"], flower: ["Cormorant Garamond", "Quicksand"], crystal: ["Syne", "Inter"], circuit: ["Space Mono", "Space Grotesk"], doodle: ["Caveat", "Nunito"], volcano: ["Unbounded", "Exo 2"], matrix: ["JetBrains Mono", "IBM Plex Mono"], graffiti: ["Sedgwick Ave Display", "Rubik"], peacock: ["Playfair Display", "Manrope"], chromium: ["Orbitron", "Sora"], boondocks: ["Lilita One", "Outfit"] };
 let failed = 0;
 const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${n} ${d}`); if (!ok) failed++; };
 const controls = async (page) => { await page.evaluate(() => { const p = document.querySelector(".ccx-plus"); if (p.getAttribute("aria-expanded") !== "true") p.click(); }); await page.waitForSelector("[data-core-controls] [data-theme-controls]", { state: "attached" }); };
@@ -18,7 +18,7 @@ try {
   const { page, errors } = await open(b, { desktop: device === "desktop" });
   await controls(page);
   const seen = await page.evaluate(() => [...document.querySelectorAll("[data-core-controls] [data-environment]")].map((e) => { const r = e.getBoundingClientRect(); return `${e.dataset.environment}:${Math.round(r.height)}`; }));
-  check("every world has a button", ["ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix"].every((id) => seen.some((s) => s.startsWith(id))), seen.join(" "));
+  check("every world has a button", ["ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix", "graffiti", "peacock", "chromium", "boondocks"].every((id) => seen.some((s) => s.startsWith(id))), seen.join(" "));
   // Doodle by a real tap where a finger would land, not by a script click.
   const doodle = page.locator('[data-core-controls] [data-environment="doodle"]');
   await doodle.scrollIntoViewIfNeeded(); await (device === "phone" ? doodle.tap({ timeout: 15000 }) : doodle.click({ timeout: 15000 }));

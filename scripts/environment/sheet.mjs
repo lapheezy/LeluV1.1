@@ -79,7 +79,7 @@ try {
     await tap(page, '[data-transition="flash"]');
     const want = async (n, f, why) => { const l = await live(page); check(n, f(l), why ?? JSON.stringify(l)); };
     await want("Flash", (l) => l.time === 0.6);
-    for (const id of ["ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix"]) { await openSheet(page); await tap(page, '[data-theme-where="cosmos"]'); await tap(page, `${SHEET} [data-environment="${id}"]`); await shut(page); await still(page); await want(`Cosmos → ${id}`, (l) => l.cosmos === id); }
+    for (const id of ["ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix", "graffiti", "peacock", "chromium", "boondocks"]) { await openSheet(page); await tap(page, '[data-theme-where="cosmos"]'); await tap(page, `${SHEET} [data-environment="${id}"]`); await shut(page); await still(page); await want(`Cosmos → ${id}`, (l) => l.cosmos === id); }
     await openSheet(page); await tap(page, '[data-theme-where="browsers"]'); await tap(page, `${SHEET} [data-environment="crystal"]`); await shut(page); await still(page); await want("Browsers → crystal", (l) => l.browsers === "crystal" && l.cosmos === "matrix");
     await openSheet(page); await tap(page, '[data-theme-where="both"]'); await tap(page, `${SHEET} [data-environment="doodle"]`); await shut(page); await still(page); await want("Both → doodle", (l) => l.cosmos === "doodle" && (l.browsers === null || l.browsers === "doodle"));
     await openSheet(page); await tap(page, '[data-theme-where="both"]');
