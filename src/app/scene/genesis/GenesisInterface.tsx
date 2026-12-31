@@ -29,11 +29,10 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExtern
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "./GenesisCore";
 import { browserInstanceIdOf, browserWindowLabel } from "../../../core/workspace/BrowserInstances";
-import GenesisModuleHost, { type ModuleRenderers } from "./GenesisModuleHost";
+import type { ModuleRenderers } from "./GenesisModuleHost";
 import InterfaceRuntime from "./interface/InterfaceRuntime";
 import InterfaceConsentBar from "./interface/InterfaceConsentBar";
 import InterfaceLayoutPreview from "./interface/InterfaceLayoutPreview";
-import PresenceVoice from "./presence/PresenceVoice";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import UIStateStore from "../../../core/cognition/UIStateStore";
 import UIActionBus from "../../../core/cognition/UIActionBus";
@@ -54,13 +53,15 @@ const GenesisCreationStudio = lazy(() => import("./studio/GenesisCreationStudio"
 const StudioArtifactWindow = lazy(() => import("./studio/StudioArtifactWindow"));
 import { artifactIdOf, artifactWindowId } from "./studio/useStudio";
 import StudioStore from "../../../core/studio/StudioStore";
-import { STUDIO_OPEN_EVENT } from "../../../core/studio/StudioTools";
+import { STUDIO_OPEN_EVENT } from "../../../core/studio/studioEvents";
 const AtelierWindow = lazy(() => import("./atelier/AtelierWindow"));
 import AtelierStore from "../../../core/atelier/AtelierStore";
-import { ATELIER_OPEN_EVENT } from "../../../core/atelier/AtelierTools";
+import { ATELIER_OPEN_EVENT } from "../../../core/atelier/atelierEvents";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
 import GenesisCommandPalette from "./GenesisCommandPalette";
+const GenesisModuleHost = lazy(() => import("./GenesisModuleHost"));
+const PresenceVoice = lazy(() => import("./presence/PresenceVoice"));
 import PreviousWorkRestore from "./PreviousWorkRestore";
 import { genesisTheme } from "./GenesisTheme";
 import GenesisChat from "./GenesisChat";
@@ -107,7 +108,6 @@ const GenesisCognitiveTracePanel = lazy(() => import("./GenesisCognitiveTracePan
 const GenesisEngineeringPanel = lazy(() => import("./GenesisEngineeringPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisSelfDevPanel = lazy(() => import("./GenesisSelfDevPanel"));
-import GenesisSelfEvolutionPanel from "./GenesisSelfEvolutionPanel";
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisNotificationsPanel = lazy(() => import("./GenesisNotificationsPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
@@ -116,8 +116,9 @@ const GenesisVisualStudio = lazy(() => import("./GenesisVisualStudio"));
 const GenesisProvidersPanel = lazy(() => import("./GenesisProvidersPanel"));
 const GenesisEarthCore = lazy(() => import("./GenesisEarthCore"));
 const GenesisCosmosPanel = lazy(() => import("./GenesisCosmosPanel"));
-import ZodiacTransitDock from "./cosmos/ZodiacTransitDock";
-import CreativeObjectsDock from "./cosmos/CreativeObjectsDock";
+const GenesisSelfEvolutionPanel = lazy(() => import("./GenesisSelfEvolutionPanel"));
+const ZodiacTransitDock = lazy(() => import("./cosmos/ZodiacTransitDock"));
+const CreativeObjectsDock = lazy(() => import("./cosmos/CreativeObjectsDock"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisIdentityPanel = lazy(() => import("./GenesisIdentityPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
@@ -338,6 +339,39 @@ function GenesisMinimizeButton() {
    StrictMode's mount→unmount→mount dev cycle keeps the count at 1. */
 let genesisInterfaceMountCount = 0;
 
+function useDocksReady(timeoutMs = 800): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    let started = false;
+    let timer = 0;
+    let idleId: number | undefined;
+    const begin = () => {
+      if (started || cancelled) return;
+      started = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("lelu:provider-ready", begin);
+      const ric = (window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      }).requestIdleCallback;
+      const fire = () => { if (!cancelled) setReady(true); };
+      if (typeof ric === "function") idleId = ric(fire, { timeout: 1000 });
+      else window.setTimeout(fire, 0);
+    };
+    window.addEventListener("lelu:provider-ready", begin, { once: true });
+    timer = window.setTimeout(begin, timeoutMs + 6000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("lelu:provider-ready", begin);
+      if (idleId !== undefined) {
+        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
+      }
+    };
+  }, [timeoutMs]);
+  return ready;
+}
+
 export default function GenesisInterface() {
   const attachWorkspaceRoot = useWorkspaceRoot();
   const {
@@ -357,6 +391,7 @@ export default function GenesisInterface() {
   } = useGenesis();
   const surface = useSurface();
   const voice = useVoice();
+  const docksReady = useDocksReady();
 
   /*
    * A screen that changes size re-fits the arrangement.
@@ -1210,13 +1245,21 @@ export default function GenesisInterface() {
           scene so tools remain part of the canonical chat surface. */}
       {/* The active layout's design language reaches every window from here. */}
       <CosmosLanguageRuntime />
-      <GenesisModuleHost renderers={MODULE_RENDERERS} resolve={resolveModule} labelFor={labelForModule} />
+      {docksReady ? (
+        <Suspense fallback={null}>
+          <GenesisModuleHost renderers={MODULE_RENDERERS} resolve={resolveModule} labelFor={labelForModule} />
+        </Suspense>
+      ) : null}
 
       {/* Interface orchestration: the live bridge LÉLU's interface.* tools
           act through, the consent bar where the user approves or rejects
           her proposals, and the outlines that preview new window layouts. */}
       <InterfaceRuntime windowIds={MODULE_WINDOW_IDS} labelOf={moduleLabel} />
-      <PresenceVoice place="floating" />
+      {docksReady ? (
+        <Suspense fallback={null}>
+          <PresenceVoice place="floating" />
+        </Suspense>
+      ) : null}
       <InterfaceLayoutPreview />
       <GenesisErrorBoundary>
         <InterfaceConsentBar />
@@ -1224,7 +1267,9 @@ export default function GenesisInterface() {
 
       {/* Full-page / special surfaces keep their dedicated mounts. */}
       {state.activePanel === "self-evolution" ? (
-        <GenesisSelfEvolutionPanel />
+        <Suspense fallback={null}>
+          <GenesisSelfEvolutionPanel />
+        </Suspense>
       ) : null}
 
       {state.activePanel === "cosmos" ? (
@@ -1237,11 +1282,19 @@ export default function GenesisInterface() {
           in the Cosmos a gown can be picked up and moved without opening a
           window first. Portalled to the body so the canvas never paints over
           it and a thumb press lands on a button. */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
+      {docksReady && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+        <Suspense fallback={null}>
+          <CreativeObjectsDock />
+        </Suspense>
+      ) : null}
 
       {/* The live zodiac readout (rising sign, true positions, natal transits). It shows itself
           only while the camera is near the zodiac, or when asked for with "lelu-zodiac-open". */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <ZodiacTransitDock /> : null}
+      {docksReady && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+        <Suspense fallback={null}>
+          <ZodiacTransitDock />
+        </Suspense>
+      ) : null}
 
       {/* H1.21E: one grounded offer to resume interrupted work. It renders
           nothing unless the continuity ledger holds an open item. */}

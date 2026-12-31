@@ -31,7 +31,6 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
@@ -1799,11 +1798,8 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // Minimized bubble
   if (chatMinimized) {
     return (
-      <motion.button
+      <button
         type="button"
-        initial={{ opacity: 0, scale: 0.85 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0 }}
         className="lelu-cc"
         style={{
           position: "fixed", zIndex: layer("navigation"),
@@ -1824,7 +1820,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       >
         <span className="lelu-cc-orb" data-state={orbState} aria-hidden />
         <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: "0.18em" }}>LÉLU</span>
-      </motion.button>
+      </button>
     );
   }
 
@@ -1914,13 +1910,9 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   };
 
   return (
-    <motion.div
+    <div
       // Full screen opens in place: a scaled-down first frame showed a
       // band of whatever was behind it around the edges.
-      initial={{ opacity: 0, scale: isFullMobile ? 1 : 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
       className="lelu-cc"
       style={windowStyle}
       data-lelu-chat-window
@@ -2483,6 +2475,6 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         aria-hidden
         tabIndex={-1}
       />
-    </motion.div>
+    </div>
   );
 }

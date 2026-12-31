@@ -550,6 +550,9 @@ function readCapabilityView(): { narrow: boolean; mobile: boolean; saveData: boo
 
 const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   useSceneMountLog("GenesisV1Workspace");
+  // The Eagle Eye overlay (architecture map, aspects, activity) is not part of
+  // the first frame. Mount it one idle slice after provider-ready.
+  const overlayReady = useBridgeStage(1, 400);
   // The budget's own decision, before anything may override it. Kept in its
   // own binding so the <Canvas> prop stays derived from the budget hook
   // (see tests/cosmos-chat-experience.test.tsx) instead of a literal.
@@ -904,9 +907,11 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
 
       {/* Eagle Eye over the OG core: activity markers, now readout and
           filter. A DOM layer only — the camera path is untouched. */}
-      <Suspense fallback={null}>
-        <EagleEyeOverlay />
-      </Suspense>
+      {overlayReady ? (
+        <Suspense fallback={null}>
+          <EagleEyeOverlay />
+        </Suspense>
+      ) : null}
 
       {/* Phase indicator so the user can see lifecycle transitions */}
       <CosmosPhaseHUD />

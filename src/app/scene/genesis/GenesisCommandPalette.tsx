@@ -23,7 +23,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { layer } from "../../../core/ui/Layers";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import HomeStore from "./home/homeStore";
 import { TEMPLATES } from "./home/homeComposition";
 import { NeuralView } from "./neural/neuralView";
@@ -248,12 +247,8 @@ export default function GenesisCommandPalette({
       </button>
       ) : null}
 
-      <AnimatePresence>
         {open ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             onClick={() => setOpen(false)}
             style={{
               position: "fixed",
@@ -268,11 +263,7 @@ export default function GenesisCommandPalette({
               paddingTop: "14vh",
             }}
           >
-            <motion.div
-              initial={{ opacity: 0, y: -12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 260, damping: 26 }}
+            <div
               onClick={(event) => event.stopPropagation()}
               style={{
                 width: "min(92vw, 480px)",
@@ -336,10 +327,9 @@ export default function GenesisCommandPalette({
                   ))
                 )}
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         ) : null}
-      </AnimatePresence>
     </>
   );
 }
