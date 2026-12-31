@@ -402,7 +402,13 @@ export default class CosmosStore {
         })
         .catch(() => undefined);
     };
-    if (typeof window !== "undefined" && !window.performance.getEntriesByName("lelu:PROVIDER_READY").length) {
+    const canWaitForReady =
+      typeof window !== "undefined" &&
+      typeof window.addEventListener === "function" &&
+      typeof window.setTimeout === "function" &&
+      typeof window.clearTimeout === "function" &&
+      typeof window.performance?.getEntriesByName === "function";
+    if (canWaitForReady && !window.performance.getEntriesByName("lelu:PROVIDER_READY").length) {
       let called = false;
       const once = () => {
         if (called) return;

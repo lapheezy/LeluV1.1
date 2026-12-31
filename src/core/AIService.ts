@@ -1377,7 +1377,8 @@ export default class AIService {
         .catch(() => undefined);
       await this.user.ready();
       const memory = await this.getMemory();
-      const { request: enriched, memories: recalledForTurn } = await memory.enrich(request);
+      this.memory = memory;
+      const { request: enriched, memories: recalledForTurn } = await this.memory.enrich(request);
       // T2: provider request is about to begin.
       latencyMark("T2");
       const response = await this.runtime.process(enriched, { recalledMemories: recalledForTurn });
@@ -1561,12 +1562,9 @@ export default class AIService {
         try {
           // Memory consolidation ALWAYS runs — online or offline.
           const memory = await this.getMemory();
-          await memory.learn(
-            message,
-            replyText,
-            taskId,
-            options?.conversationId,
-            {
+          this.memory = memory;
+          if (this.memory) {
+            await this.memory.learn(message, replyText, taskId, options?.conversationId, {
               provenance: options?.transcript
                 ? {
                     transcriptSource: options.transcript.source,
@@ -1577,8 +1575,8 @@ export default class AIService {
                       : {}),
                   }
                 : undefined,
-            },
-          );
+            });
+          }
           // Refresh active memories now that this turn is recorded.
           await conversation.refresh(message);
 
