@@ -41,6 +41,36 @@ import CoreHoldGesture from "./CoreHoldGesture";
 import { suppressForceContextLoss } from "./suppressForceContextLoss";
 
 import { useEffect, useRef, useState } from "react";
+
+/*
+ * The tap-the-core gesture lives on the R3F core mesh, which only exists when
+ * the world canvas mounts. On a capability-light device (no canvas) the DOM
+ * sky still needs that same tap target: same centre, same toggle, plain DOM.
+ */
+function CoreTapTarget() {
+  const { state, openPanel } = useGenesisState();
+  return (
+    <button
+      type="button"
+      aria-label="Open chat as the Core does"
+      data-lelu-core-tap=""
+      onClick={() => openPanel(state.activePanel === "chat" ? "none" : "chat")}
+      style={{
+        position: "absolute",
+        left: "50%",
+        top: "50%",
+        transform: "translate(-50%, -50%)",
+        width: "min(84vmin, 330px)",
+        height: "min(84vmin, 330px)",
+        borderRadius: "50%",
+        border: 0,
+        padding: 0,
+        background: "transparent",
+        cursor: "pointer",
+      }}
+    />
+  );
+}
 import { useSceneMountLog }
   from "./useSceneMountLog";
 import { sampleCosmosAtmosphere } from "./cosmos/CosmosAtmosphere";
@@ -104,6 +134,7 @@ import { useLeluRuntime }
 
 import {
   getWebglCapability,
+  probeWebglCapability,
   registerWebglContext,
   subscribeWebglCapability,
 } from "../../../core/runtime/webglCapability";
@@ -578,7 +609,17 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
     typeof window !== "undefined" &&
     window.location.search.includes("perf-world");
 
-  const [softwareGL, setSoftwareGL] = useState(false);
+  const [softwareGL, setSoftwareGL] = useState(() => {
+    /*
+     * Ask once, with a 1x1 context that is released immediately, BEFORE the
+     * full-size world canvas can exist. Without this the scene only learned
+     * its renderer from the live canvas it had already sized: on SwiftShader
+     * that dead canvas cost seconds of main-thread time before the profile
+     * could refuse to paint it (measured 2026-12-31: ~5 s at 390x844).
+     */
+    const capability = getWebglCapability() ?? probeWebglCapability();
+    return !capability.webgl || Boolean(capability.renderer && SOFTWARE_GL_RENDERER.test(capability.renderer));
+  });
   /*
    * A software rasteriser gets no continuous frames — but when the person
    * places real H1-59 objects (pendant, vest) in the Cosmos, that cosmos must
@@ -757,6 +798,15 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   const forceWorld = Boolean(perfWorld);
   const showAssets = assetObjects > 0;
   const canPaintAtAll = !softwareGL || Boolean(perfWorld);
+  /*
+   * A capability-light device (software rasteriser, no WebGL, Save-Data) has
+   * nothing to draw this world with, so the DOM sky carries it and the R3F
+   * canvas is not created at all — creating and sizing it was the single
+   * largest long task on the software renderer. A measured-slow device keeps
+   * its canvas (staticWorld), real H1-59 objects get one on demand
+   * (showAssets), and ?perf-world still opens it for the harness.
+   */
+  const mountWorldCanvas = canPaintAtAll || showAssets;
   const paintWorld = canPaintAtAll && (forceWorld || profile !== "light");
   // `demand` only where the BUDGET would let it paint at all: a covered or
   // hidden world stays "never", because the budget remains the one authority
@@ -809,6 +859,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
       >
         <CoreHoldGesture>
           <ReactSuspense fallback={null}>
+            {mountWorldCanvas ? (
             <Canvas
               camera={{ position: [0, 0, 5], fov: 50 }}
               gl={{ alpha: true, antialias: true }}
@@ -837,6 +888,9 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
                 <GenesisController />
               </Suspense>
             </Canvas>
+            ) : (
+              <CoreTapTarget />
+            )}
           </ReactSuspense>
         </CoreHoldGesture>
       </div>
