@@ -141,3 +141,7 @@
 @media (max-width: 719px) { body:has([data-core-chat]:not([data-hidden])) [data-interface-bar="applied"] { bottom: calc(env(safe-area-inset-bottom, 0px) + 296px) !important; } }
 /* The dial alone needs no tray behind it (a tray is drawn only when it carries items). */
 :root[data-lelu-environment] .lsn .lsn-bar:not(:has(.lsn-item)) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+
+/* The old indigo wash over the scene greyed every sky (measured: 40% of near-black over the whole screen). */
+:root[data-lelu-environment] .lelu-visual-interface { background: none !important; }
+:root[data-lelu-environment] .lelu-vi-caption { color: var(--env-ink) !important; }

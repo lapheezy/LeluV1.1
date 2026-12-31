@@ -1,0 +1,56 @@
+/** The Environments window under real use: a broken picture, storage that fails, an imported font, refining, saving. */
+import { writeFileSync } from "node:fs";
+import { launch, open, openWindow, shot, state } from "./lib.mjs";
+const b = await launch(), say = (page) => page.evaluate(() => document.querySelector(".es-say")?.textContent ?? null);
+let failed = 0;
+const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${name} ${detail}`); if (!ok) failed++; };
+const F = "docs/missions/mission-47-1/fixtures/";
+try {
+  const { page, errors } = await open(b);
+  await openWindow(page, "environments");
+  await page.waitForSelector("[data-environment-file]", { state: "attached", timeout: 20000 });
+  writeFileSync("/tmp/not-a-picture.jpg", "this is not a picture");
+  await page.setInputFiles("[data-environment-file]", "/tmp/not-a-picture.jpg");
+  await page.waitForSelector('.es-say[data-ok="false"]', { timeout: 15000 });
+  check("a broken file is refused with a reason", /could not be opened/.test(await say(page)), await say(page));
+  check("and nothing changed", (await state(page)).shown === null);
+  await shot(page, "p1-recovery");
+  // Real storage failure: every write to the picture library throws.
+  await page.evaluate(() => { window.__put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new Error("storage is full"); }; });
+  await page.setInputFiles("[data-environment-file]", `${F}dahlia.jpg`);
+  await page.waitForSelector("[data-mini]", { timeout: 40000 });
+  const note = await page.evaluate(() => [...document.querySelectorAll(".es-list li")].map((l) => l.textContent).find((t) => /Left out/.test(t)));
+  check("a design survives assets that cannot be stored", /storage is full/.test(note ?? ""), note);
+  await page.evaluate(() => { IDBObjectStore.prototype.put = window.__put; });
+  await page.setInputFiles("[data-environment-file]", `${F}cliffs.jpg`);
+  await page.waitForFunction(() => document.querySelector(".es-name input")?.value === "Cliffs" && /ready/.test(document.querySelector(".es-say")?.textContent ?? ""), null, { timeout: 40000 });
+  await page.click('[data-form="crystalline"]');
+  check("another structure can be chosen", (await page.getAttribute("[data-mini]", "data-corner")) === "cut");
+  await page.click('[data-part="look"]');
+  await page.fill('[data-colour="accent"]', "#ffcc33");
+  check("a colour can be changed", (await page.evaluate(() => getComputedStyle(document.querySelector("[data-mini]")).getPropertyValue("--env-accent"))) === "#ffcc33");
+  await page.click('[data-part="type"]');
+  await page.setInputFiles("[data-font-file]", "node_modules/katex/dist/fonts/KaTeX_Fraktur-Bold.ttf");
+  await page.waitForSelector("[data-font-found]", { timeout: 10000 });
+  console.log("font:", (await page.textContent("[data-font-found]")).slice(0, 220));
+  await page.selectOption("[data-font-licence]", "OFL-1.1");
+  await page.click("[data-font-add]");
+  await page.waitForFunction(() => /in your library/.test(document.querySelector(".es-say")?.textContent ?? ""), null, { timeout: 10000 });
+  await page.waitForTimeout(800);
+  check("the imported font is drawn", await page.evaluate(() => /Fraktur/.test(getComputedStyle(document.querySelector(".es-mini-bar b")).fontFamily) && [...document.fonts].some((f) => /Fraktur/.test(f.family) && f.status === "loaded")));
+  await page.evaluate(() => document.querySelector(".es-draft").scrollIntoView({ block: "start" }));
+  await shot(page, "p1-refined");
+  await page.evaluate(() => document.querySelector(".es-parts").scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(200);
+  await shot(page, "p1-editor");
+  await page.click("[data-environment-save]");
+  await page.click('[data-part="shape"]');
+  await page.selectOption('[data-edit="geometry.corner"]', "square");
+  await page.click("[data-environment-save]");
+  check("saving twice gives two versions", /version 2/.test(await say(page)), await say(page));
+  await page.evaluate(() => document.querySelector('[data-saved="cliffs"]').scrollIntoView({ block: "center" }));
+  await page.click('[data-saved="cliffs"] .es-tile');
+  await shot(page, "p1-library");
+  check("no page errors", errors.length === 0, errors.join());
+} finally { await b.close(); }
+process.exit(failed ? 1 : 0);

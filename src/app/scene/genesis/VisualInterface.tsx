@@ -86,7 +86,8 @@ function HeartbeatMode({ rate, runtime }: { rate: number; runtime: VisualStateRu
   }, [rate]);
 
   const phase = runtime.thinking ? "thinking" : runtime.speaking ? "speaking" : runtime.toolsActive > 0 ? "tools" : runtime.listening ? "listening" : "idle";
-  const color = runtime.error ? "#f87171" : phase === "thinking" ? "#a78bfa" : phase === "speaking" ? "#67e8f9" : phase === "tools" ? "#38bdf8" : "#34d399";
+  const color = runtime.error ? "var(--env-danger, #f87171)" : phase === "thinking" ? "var(--env-accent-2, #a78bfa)" : phase === "speaking" ? "var(--env-accent, #67e8f9)" : phase === "tools" ? "var(--env-accent, #38bdf8)" : "var(--env-success, #34d399)";
+  const soft = (pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
   const rings = [0, 1, 2, 3];
 
   return (
@@ -101,7 +102,7 @@ function HeartbeatMode({ rate, runtime }: { rate: number; runtime: VisualStateRu
               width: 60,
               height: 60,
               borderRadius: 999,
-              border: `1px solid ${color}66`,
+              border: `1px solid ${soft(40)}`,
               animation: `visual-ring 2.4s ease-out ${ring * 0.6}s infinite`,
             }}
           />
@@ -113,7 +114,7 @@ function HeartbeatMode({ rate, runtime }: { rate: number; runtime: VisualStateRu
             height: 14,
             borderRadius: 999,
             background: color,
-            boxShadow: `0 0 24px ${color}, 0 0 60px ${color}66`,
+            boxShadow: `0 0 24px ${color}, 0 0 60px ${soft(40)}`,
           }}
         />
       </div>
@@ -122,7 +123,7 @@ function HeartbeatMode({ rate, runtime }: { rate: number; runtime: VisualStateRu
           <path
             d="M 0 35 L 60 35 L 75 8 L 95 62 L 115 20 L 135 48 L 155 35 L 800 35"
             fill="none"
-            stroke={`${color}55`}
+            stroke={soft(33)}
             strokeWidth={2}
           />
           <path

@@ -32,6 +32,7 @@ import { fontFaceCss, googleFontsUrl, isKnownFont } from "../../../../core/inter
 import { makeViewport, planWindows, type WindowDescriptor, type WindowLayout } from "../../../../core/interface/SpatialModel";
 import type { WorkspaceRef } from "../../../../core/interface/SceneModel";
 import ProjectStore from "../../../../core/projects/ProjectStore";
+import { imageUrl } from "../../worlds/workspaceImages";
 import useEnvironment from "../environment/useEnvironment";
 import useInterface from "./useInterface";
 
@@ -306,8 +307,14 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
       if (config.customFonts.length) {
         const style = document.createElement("style");
         style.id = CUSTOM_FONT_STYLE_ID;
-        style.textContent = config.customFonts.map(fontFaceCss).join("\n");
+        style.textContent = config.customFonts.map((f) => fontFaceCss(f)).join("\n");
         document.head.appendChild(style);
+        // Imported files live in the local library: their addresses exist only for this session.
+        const local = config.customFonts.flatMap((f) => [f.url, ...(f.faces ?? []).map((x) => x.url)]).filter((u) => u.startsWith("img:"));
+        if (local.length) void Promise.all(local.map(async (u) => [u, await imageUrl(u).catch(() => null)] as const)).then((all) => {
+          const at = new Map(all);
+          style.textContent = config.customFonts.map((f) => fontFaceCss(f, (u) => (u.startsWith("img:") ? at.get(u) ?? null : u))).join("\n");
+        });
       }
     };
 

@@ -50,6 +50,7 @@ import {
   type DesignTokens,
 } from "./DesignTokens";
 import { describeChange, environmentTokens, foldTokens, validateEnvironment, type EnvironmentDefinition } from "../environment/EnvironmentSchema";
+import ImportedFonts from "./ImportedFonts";
 import { describeFontLibrary, getFont, validateCustomFont, type CustomFont } from "./FontLibrary";
 import { ENVIRONMENT_PRESETS, TYPOGRAPHY_SYSTEMS, getPreset, recommendEnvironment, type EnvironmentRecommendation } from "./EnvironmentLibrary";
 import { EMPTY_SCENE, SCENE_KINDS, applySceneOps, describeScene, type SceneCamera, type SceneOp, type SceneState, type WorkspaceRef } from "./SceneModel";
@@ -450,6 +451,12 @@ export default class InterfaceOrchestrator {
         next.customFonts.push(font);
         changes.push(`add custom font "${font.family}" (${font.licence}) as ${font.id}`);
       }
+    }
+    // Fonts the person imported travel with the environment that names them.
+    for (const font of ImportedFonts.usedBy(change.definition)) {
+      if (JSON.stringify(next.customFonts.find((f) => f.id === font.id)) === JSON.stringify(font)) continue;
+      next.customFonts = [...next.customFonts.filter((f) => f.id !== font.id), font];
+      changes.push(`use your font "${font.family}" (${font.licence})`);
     }
     const fontIds = next.customFonts.map((f) => f.id);
 

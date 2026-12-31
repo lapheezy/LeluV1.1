@@ -689,6 +689,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   sketch: { role: "board", implementation: "shared", exception: "The drawing surface (Excalidraw) keeps its own canvas; toolbars and panels follow the language." },
   executive: { role: "board", implementation: "shared" },
   "software-studio": { role: "studio", implementation: "shared", exception: "A project preview is that project's own page, shown as built." },
+  environments: { role: "studio", implementation: "shared", exception: "The small preview inside it shows the environment being designed, not the one that is on." },
   agents: { role: "dashboard", implementation: "shared" },
   memory: { role: "list", implementation: "shared" },
   history: { role: "list", implementation: "shared" },

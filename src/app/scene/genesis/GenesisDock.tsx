@@ -102,6 +102,7 @@ export const ENVIRONMENT_MODULES: DockItem[] = [
   { id: "render", label: "Render", glyph: "◍", icon: "aperture", group: "core" },
   { id: "sketch", label: "Sketch", glyph: "✎", icon: "spark", group: "core" },
   { id: "avatar", label: "Avatar", glyph: "◉", icon: "user", group: "core" },
+  { id: "environments", label: "Environments", glyph: "❋", icon: "aperture", group: "core" },
   { id: "evolution", label: "Self Development", glyph: "⬖", icon: "evolve", group: "core" },
   { id: "settings", label: "Settings", glyph: "⚙", icon: "sliders", group: "core" },
 ];

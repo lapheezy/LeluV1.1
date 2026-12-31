@@ -224,7 +224,9 @@ export type GenesisPanel =
   | "command"
   // Software Studio — websites, apps and games LÉLU builds, and the one
   // place a person decides the protected actions she asks for.
-  | "software-studio";
+  | "software-studio"
+
+  | "environments";
 
 
 /**

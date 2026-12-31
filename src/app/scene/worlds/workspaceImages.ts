@@ -16,8 +16,9 @@ const open = () =>
     r.onerror = () => fail(r.error);
   });
 
-export async function putImage(blob: Blob): Promise<string> {
-  const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+/** `made` marks what was generated (tiles, ornaments, fonts) so it is not offered as one of the person's pictures. */
+export async function putImage(blob: Blob, made = false): Promise<string> {
+  const id = `${made ? "made-" : ""}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   const db = await open();
   await new Promise<void>((ok, fail) => {
     const t = db.transaction(STORE, "readwrite");
@@ -26,6 +27,13 @@ export async function putImage(blob: Blob): Promise<string> {
     t.onerror = () => fail(t.error);
   });
   return `img:${id}`;
+}
+
+/** The person's own stored pictures, newest first. */
+export async function listImages(limit = 24): Promise<string[]> {
+  const db = await open();
+  const keys = await new Promise<string[]>((ok) => { const r = db.transaction(STORE).objectStore(STORE).getAllKeys(); r.onsuccess = () => ok(r.result.map(String)); r.onerror = () => ok([]); });
+  return keys.filter((k) => !k.startsWith("made-")).sort().reverse().slice(0, limit).map((k) => `img:${k}`);
 }
 
 const urls = new Map<string, string>();
@@ -45,7 +53,7 @@ export async function imageUrl(src: string): Promise<string | null> {
   return u;
 }
 
-const loadImage = (url: string) =>
+export const loadImage = (url: string) =>
   new Promise<HTMLImageElement>((ok, fail) => {
     const im = new Image();
     im.crossOrigin = "anonymous";

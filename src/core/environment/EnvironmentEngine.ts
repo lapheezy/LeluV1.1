@@ -91,6 +91,9 @@ export default class EnvironmentEngine {
     const next = v.effective.environment;
     const previousVersion = this.liveVersion;
     this.liveVersion = v.live.version;
+    // Whatever was approved is kept as a version of its own, whoever made it, so it can always be returned to.
+    const live = v.live.environment;
+    if (v.live.version !== previousVersion && live) EnvironmentRegistry.save(live);
     if (this.view.previewing !== !!v.previewing) { this.view = { ...this.view, previewing: !!v.previewing }; this.emit(); }
     if (same(next, this.target)) return;
     const from = this.view.shown;

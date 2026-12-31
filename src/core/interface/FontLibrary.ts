@@ -12,7 +12,8 @@
  * Custom fonts can be added only with a declared licence that
  * permits use (OFL, Apache-2.0, MIT, Ubuntu, or "user-owned" /
  * "licensed" asserted by the user), from an https URL of a
- * real font file. Anything else is refused.
+ * real font file or from a file the user imported (an "img:"
+ * key of the local library). Anything else is refused.
  * ==========================================================
  */
 
@@ -106,7 +107,14 @@ export interface CustomFont {
   url: string;
   licence: PermittedFontLicence;
   weight?: string;
+  style?: "italic";
+  /** Other weights and styles of the same family. */
+  faces?: FontFace_[];
+  axes?: Array<{ tag: string; min: number; default: number; max: number }>;
 }
+export interface FontFace_ { url: string; weight?: string; style?: "italic" }
+const FONT_URL = /^(https:\/\/[^\s"'()]+\.(woff2?|ttf|otf)(\?[^\s"'()]*)?|img:[\w-]{4,80})$/i;
+const WEIGHT = /^\d{3}( \d{3})?$/;
 
 export function validateCustomFont(input: unknown): { font?: CustomFont; error?: string } {
   if (!input || typeof input !== "object") return { error: "a custom font needs { family, url, licence }" };
@@ -115,7 +123,7 @@ export function validateCustomFont(input: unknown): { font?: CustomFont; error?:
   const url = typeof raw.url === "string" ? raw.url.trim() : "";
   const licence = typeof raw.licence === "string" ? raw.licence.trim() : typeof raw.license === "string" ? (raw.license as string).trim() : "";
   if (!/^[\w -]{2,60}$/.test(family)) return { error: `"${family}" is not a usable font family name` };
-  if (!/^https:\/\/[^\s"'()]+\.(woff2?|ttf|otf)(\?[^\s"'()]*)?$/i.test(url)) {
+  if (!FONT_URL.test(url)) {
     return { error: "the font URL must be an https link to a .woff2, .woff, .ttf or .otf file" };
   }
   if (!(PERMITTED_FONT_LICENCES as readonly string[]).includes(licence)) {
@@ -124,12 +132,16 @@ export function validateCustomFont(input: unknown): { font?: CustomFont; error?:
     };
   }
   const id = `custom-${family.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-  const weight = typeof raw.weight === "string" && /^\d{3}( \d{3})?$/.test(raw.weight) ? raw.weight : undefined;
-  return { font: { id, family, url, licence: licence as PermittedFontLicence, ...(weight ? { weight } : {}) } };
+  const weight = typeof raw.weight === "string" && WEIGHT.test(raw.weight) ? raw.weight : undefined;
+  const faces = (Array.isArray(raw.faces) ? (raw.faces as FontFace_[]) : []).filter((f) => f && FONT_URL.test(String(f.url)) && (f.weight === undefined || WEIGHT.test(String(f.weight)))).slice(0, 11).map((f) => ({ url: f.url, ...(f.weight ? { weight: f.weight } : {}), ...(f.style === "italic" ? { style: "italic" as const } : {}) }));
+  const axes = (Array.isArray(raw.axes) ? (raw.axes as NonNullable<CustomFont["axes"]>) : []).filter((a) => a && /^[A-Za-z0-9]{4}$/.test(a.tag) && [a.min, a.default, a.max].every(Number.isFinite)).slice(0, 12).map((a) => ({ tag: a.tag, min: a.min, default: a.default, max: a.max }));
+  return { font: { id, family, url, licence: licence as PermittedFontLicence, ...(weight ? { weight } : {}), ...(raw.style === "italic" ? { style: "italic" as const } : {}), ...(faces.length ? { faces } : {}), ...(axes.length ? { axes } : {}) } };
 }
 
-export function fontFaceCss(font: CustomFont): string {
-  return `@font-face { font-family: "${font.family}"; src: url("${font.url}"); font-display: swap;${font.weight ? ` font-weight: ${font.weight};` : ""} }`;
+/** `resolve` turns a local library key into a URL the page can load; a file that is gone is left out, so the fallback is drawn. */
+export function fontFaceCss(font: CustomFont, resolve: (url: string) => string | null = (u) => (u.startsWith("img:") ? null : u)): string {
+  return [{ url: font.url, weight: font.weight, style: font.style }, ...(font.faces ?? [])].map((f) => [f, resolve(f.url)] as const).filter(([, u]) => u)
+    .map(([f, u]) => `@font-face { font-family: "${font.family}"; src: url("${u}"); font-display: swap;${f.weight ? ` font-weight: ${f.weight};` : ""}${f.style ? " font-style: italic;" : ""} }`).join("\n");
 }
 
 export function describeFontLibrary(): string {

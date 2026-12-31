@@ -179,6 +179,7 @@ const MODULE_RENDERERS: ModuleRenderers = {
   motion: ({ onClose }) => <MotionPanel onClose={onClose} />,
   command: ({ onClose }) => <GenesisEngineeringCommandPanel onClose={onClose} />,
   "software-studio": ({ onClose }) => <GenesisStudioPanel onClose={onClose} />,
+  environments: ({ onClose }) => <EnvironmentStudio onClose={onClose} />,
 };
 
 /** Every module that can be a window — what LÉLU's interface tools can see and arrange. */
@@ -218,6 +219,7 @@ import Sentinel from "../../../core/sentinel/Sentinel";
 import CapabilityManifest from "../../../core/capabilities/CapabilityManifest";
 import LeluSignInGate from "./LeluSignInGate";
 import CosmosLanguageRuntime from "./cosmosLanguage/CosmosLanguageRuntime";
+const EnvironmentStudio = lazy(() => import("./environment/studio/EnvironmentStudio"));
 const GenesisBriefingsPanel = lazy(() => import("./GenesisBriefingsPanel"));
 
 /** Fullscreen toggle — real requestFullscreen / exitFullscreen. */
