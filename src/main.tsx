@@ -39,6 +39,11 @@ window.addEventListener("unhandledrejection", (event) => {
 
 initUiEventLog();
 
+// Fetch and evaluate the tiny runtime kernel while React renders the first
+// screen. The network is idle in this window and the kernel only defines
+// readiness/Bootstrap; Bootstrap still starts after the first paint.
+void import("./core/runtime/runtimeKernel").catch(() => undefined);
+
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <React.StrictMode>

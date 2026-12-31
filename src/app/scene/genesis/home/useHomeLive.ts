@@ -11,7 +11,6 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { whenIdle } from "../../../../core/runtime/idleWork";
 import NotificationProvider, { type NotificationRecord } from "../../../../core/notifications/NotificationProvider";
 import ProjectStore, { type LeluProject } from "../../../../core/projects/ProjectStore";
 import ExecutiveRuntime, { type ExecutiveSelfState } from "../../../../core/executive/ExecutiveRuntime";
@@ -67,7 +66,7 @@ export function useWeather(): {
     try {
       let place = savedPlace();
       if (!place) {
-        await whenIdle(2000);
+        await new Promise<void>((resolve) => setTimeout(resolve, 4000));
         const { default: ProactiveCore } = await import("../../../../core/proactive/ProactiveCore");
         const known = ProactiveCore.getInstance().getLocation();
         if (known) {
