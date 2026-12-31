@@ -1,0 +1,12 @@
+{
+  "id": "thumbs-on-an-iphone",
+  "title": "Check your controls and windows with real taps at iPhone size",
+  "why": "Heru uses you with a thumb on a phone 390 points wide. These steps open the real app on port 3000 and tap where a finger would land. It is a cloud browser, never call it an iPhone test. No model and no paid service.",
+  "spendsCredits": 0,
+  "steps": [
+    { "id": "place", "title": "The sheet covers neither the notice nor the chat box", "kind": "tsx", "script": "scripts/environment/sheet.mjs", "args": ["place"], "why": "Every control must be at least 44 by 44 and every field at least 16 px, or Safari zooms in." },
+    { "id": "taps", "title": "Every world, mode and time by a tap", "kind": "tsx", "script": "scripts/environment/sheet.mjs", "args": ["taps"], "why": "A script click passes even when a finger could not reach the button; a tap does not." },
+    { "id": "keeps", "title": "Put a window away and bring it back", "kind": "tsx", "script": "scripts/environment/keeps.mjs", "args": ["phone"], "why": "The page must be loaded once only and keep what was typed." },
+    { "id": "code", "title": "The Matrix code crosses the page at every weight", "kind": "tsx", "script": "scripts/environment/code-across.mjs", "args": ["phone"], "why": "It must move, reach the foot of the screen and take no taps." }
+  ]
+}
