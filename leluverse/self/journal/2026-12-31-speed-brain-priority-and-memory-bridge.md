@@ -44,4 +44,20 @@ that did not need to run before the first provider-ready mark.
 `development-loop`, `memory-model`, `h1-19-persistent-memory`,
 `conversational-cognition` and `local-only-operation` tests pass (87/87).
 
-**Measurements.** Filled in the evidence commit for this clean build.
+**Measurements (cloud 390x844, SwiftShader, CPU 4x, 1.6 Mbps / 150 ms RTT,
+not a real phone; clean build a361108).**
+
+- Before (cut 3, clean 125f169): marks APP_START 9307 ms, PROVIDER_READY
+9480 ms, BOOTSTRAP_DONE 9486 ms, longest task 541 ms.
+- After this cut (`after-c4-marks-390x844.json`): marks APP_START 6735 ms,
+PROVIDER_READY 8213 ms, BOOTSTRAP_DONE 8227 ms, longest task 511 ms; cold
+first UI 2700 ms, 0 errors, 2 canvases. Trace: all JS ended by 4045 ms, 2437 KB
+decoded (down from 3048 KB); Bootstrap closure 455 KB / 117 chunks
+incremental; provider-ready gap 1478 ms because AIService construction
+(knowledge registry + chat modules) ran inside Bootstrap.
+- Still slow: Bootstrap graph is still large and chat-only modules
+(ProactiveCore, TurnBridge, UsageSync, 44 knowledge providers) construct before
+the ready mark. Next cut defers them.
+- Pictures: `docs/missions/speed/shots-r5-c4/390x844-1-home.png` and
+`390x844-2-tap-core.png` (still Earth/Core; tap opens Chat Universe; clean
+stamp `LÉLU a361108`).

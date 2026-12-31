@@ -38,4 +38,19 @@ engine tree before Bootstrap is.
 `development-loop`, `local-only-operation`, `memory-model`,
 `h1-19-persistent-memory` and `memory-failure-recovery` pass (78/78).
 
-**Measurements.** Filled in the evidence commit for this clean build.
+**Measurements (cloud 390x844, SwiftShader, CPU 4x, 1.6 Mbps / 150 ms RTT,
+not a real phone; clean build 125f169).**
+
+- Before (cut 2, clean a4fd119): marks APP_START 8669 ms, PROVIDER_READY
+11279 ms, BOOTSTRAP_DONE 11285 ms, longest task 432 ms; cold first UI 2686 ms.
+- After this cut (`after-c3-marks-390x844.json`): marks APP_START 9307 ms,
+PROVIDER_READY 9480 ms, BOOTSTRAP_DONE 9486 ms, longest task 541 ms. The
+provider-init gap fell from 2607 ms to 173 ms because the kernel no longer
+constructs the engine tree and profile hydration is off the ready path.
+- Still slow: StartupTelemetry still marks late; the trace showed the first
+idle slice was still flooded by Orchestrator/ProactiveCore warm-up, app
+bridges, readiness probes and MemoryBridge (AIService closure 543 KB / 139
+chunks). Next cut addresses those.
+- Pictures: `docs/missions/speed/shots-r5-c3/390x844-1-home.png` and
+`390x844-2-tap-core.png` (still Earth/Core; tap opens Chat Universe; clean
+stamp `LÉLU 125f169`).

@@ -42,4 +42,25 @@ incremental over index, with RegisterProviders 58 KB / 33 chunks and TurnBridge
 `development-loop`, `tool-calling`, `api-ecosystem`, `conversational-cognition`
 and `memory-model` pass (113/113).
 
-**Measurements.** Filled in the evidence commit for this clean build.
+**Measurements (cloud 390x844, SwiftShader, CPU 4x, 1.6 Mbps / 150 ms RTT,
+not a real phone; clean build ad19586).**
+
+- Before (cut 4, clean a361108): marks APP_START 6735 ms, PROVIDER_READY
+8213 ms, BOOTSTRAP_DONE 8227 ms, longest task 511 ms.
+- After this cut (`after-c5-marks-390x844.json`, `after-c5-390x844.json`):
+marks APP_START 7624 ms, PROVIDER_READY 7952 ms, BOOTSTRAP_DONE 7968 ms,
+longest task 542 ms; provider-ready gap 328 ms. Phone-measure cold first UI
+2736 ms (bootUi 2610 ms), JS decoded 2352 KB (was 3160 KB at baseline), 231 JS
+requests, transfer 406 KB, 0 errors, 2 canvases, fps 51.9. Kernel closure fell
+to 324 KB / 74 chunks incremental; biggest JS is index 264 KB (AIService chunk
+is no longer in the list).
+- **Target not met:** PROVIDER_READY is 7.95 s, not under 4 s. Remaining cost:
+index + shell/UI lazy chunks (~2.3 MB decoded) compile/evaluate under 4x CPU
+for ~2-3 s after the 2.6 s first screen, and 231 JS requests still load before
+provider ready. TBT also rose to 2633 ms (last long task 19191 ms) because the
+deferred tool registrars, bridges and engine tree now run right after
+readiness. Next round must stagger deferred tool registrars across idle slices
+and cut the home/shell UI chunk burst; this round does not claim the 4 s goal.
+- Pictures: `docs/missions/speed/shots-r5-c5/390x844-1-home.png` and
+`390x844-2-tap-core.png` (still Earth/Core; tap opens Chat Universe; clean
+stamp `LÉLU ad19586`).
