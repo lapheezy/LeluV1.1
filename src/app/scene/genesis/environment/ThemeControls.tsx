@@ -3,7 +3,7 @@
  * shown in the chat box's "+" controls and in the Environments window, on phone and desktop.
  * Every tap goes to the one config (InterfaceOrchestrator.applyDirect); nothing is kept here but which slot is open.
  */
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
 import EnvironmentRegistry from "../../../../core/environment/EnvironmentRegistry";
 import ThemeShowRunner from "../../../../core/environment/ThemeShowRunner";
@@ -55,30 +55,39 @@ export default function ThemeControls({ children }: { children?: ReactNode }) {
           </button>
         ))}
       </div>
-      <Row label="Mode">
+      <Row id="mode" label="Mode">
         {SHOW_MODES.map((m) => <button key={m} type="button" role="radio" data-keep-open data-show-mode={m} aria-checked={mode === m} data-on={mode === m} onClick={() => setMode(m)}>{MODE[m]}</button>)}
       </Row>
       {moving ? (
-        <Row label="New theme every">
+        <Row id="every" label="New theme every">
           {EVERY_STEPS.map((s) => <button key={s} type="button" role="radio" data-keep-open data-show-every={s} aria-checked={show.everySeconds === s} data-on={show.everySeconds === s} onClick={() => set(`A new theme every ${secondsLabel(s)}`, { everySeconds: s })}>{secondsLabel(s)}</button>)}
-          <Seconds key={show.everySeconds} label="Seconds between themes" value={show.everySeconds} range={EVERY_RANGE} step={5} onSet={(v) => set(`A new theme every ${secondsLabel(v)}`, { everySeconds: v })} />
+          <Seconds label="Seconds between themes" value={show.everySeconds} range={EVERY_RANGE} step={5} onSet={(v) => set(`A new theme every ${secondsLabel(v)}`, { everySeconds: v })} />
         </Row>
       ) : null}
-      <Row label="Transition time">
+      <Row id="time" label="Transition time">
         <button type="button" role="radio" data-keep-open data-transition="own" aria-checked={show.transitionSeconds === null} data-on={show.transitionSeconds === null} onClick={() => set("Each world's own transition time", { transitionSeconds: null })}>World's own</button>
         {TRANSITION_STEPS.map((s) => <button key={s.id} type="button" role="radio" data-keep-open data-transition={s.id} aria-checked={show.transitionSeconds === s.seconds} data-on={show.transitionSeconds === s.seconds} onClick={() => set(`Transition time: ${transitionLabel(s.seconds)}`, { transitionSeconds: s.seconds })}>{s.label} <small>{s.seconds} s</small></button>)}
-        <Seconds key={String(show.transitionSeconds)} label="Transition time in seconds" value={show.transitionSeconds} range={TRANSITION_RANGE} step={0.2} onSet={(v) => set(`Transition time: ${transitionLabel(v)}`, { transitionSeconds: v })} />
+        <Seconds label="Transition time in seconds" value={show.transitionSeconds} range={TRANSITION_RANGE} step={0.5} onSet={(v) => set(`Transition time: ${transitionLabel(v)}`, { transitionSeconds: v })} />
       </Row>
       {children ? <div className="tc-row">{children}</div> : null}
     </div>
   );
 }
 
-const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="tc-set" role="radiogroup" aria-label={label}><span>{label}</span><div className="tc-row">{children}</div></div>;
+const Row = ({ id, label, children }: { id: string; label: string; children: ReactNode }) => <div className="tc-set" data-set={id} role="radiogroup" aria-label={label}><span>{label}</span><div className="tc-row">{children}</div></div>;
 
-/** Any number of seconds between the named steps; written when the person leaves the field or presses Enter. */
+/** Any number of seconds between the named steps: by tapping − and +, or written (kept when the field is left; an iPhone's number keys have no Enter). */
 function Seconds({ label, value, range, step, onSet }: { label: string; value: number | null; range: readonly [number, number]; step: number; onSet: (v: number) => void }) {
   const [text, setText] = useState(value === null ? "" : String(value));
-  const done = () => { const v = Number(text); if (text && Number.isFinite(v) && v !== value) onSet(Math.max(range[0], Math.min(range[1], v))); };
-  return <label className="tc-seconds"><input type="number" inputMode="decimal" aria-label={label} placeholder="…" min={range[0]} max={range[1]} step={step} value={text} onChange={(e) => setText(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === "Enter") done(); }} /> s</label>;
+  useEffect(() => setText(value === null ? "" : String(value)), [value]);
+  const keep = (v: number) => { const x = Math.round(Math.max(range[0], Math.min(range[1], v)) * 10) / 10; setText(String(x)); if (x !== value) onSet(x); };
+  const done = () => { const v = Number(text); if (text && Number.isFinite(v)) keep(v); };
+  const by = (d: number) => keep((Number(text) || value || 2.4) + d);
+  return (
+    <span className="tc-seconds" role="group" aria-label={label}>
+      <button type="button" data-keep-open data-less aria-label={`${label}: less`} onClick={() => by(-step)}>−</button>
+      <input type="number" inputMode="decimal" aria-label={label} placeholder="…" min={range[0]} max={range[1]} step="any" value={text} onChange={(e) => setText(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === "Enter") done(); }} /> s
+      <button type="button" data-keep-open data-more aria-label={`${label}: more`} onClick={() => by(step)}>+</button>
+    </span>
+  );
 }

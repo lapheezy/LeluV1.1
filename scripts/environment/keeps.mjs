@@ -3,7 +3,7 @@
  *   node scripts/environment/keeps.mjs [phone|desktop]      LELU_ENGINE=webkit for Safari's engine
  */
 import { createServer } from "node:http";
-import { launch, open, openWindow, shot } from "./lib.mjs";
+import { choose, launch, open, openWindow, settled, shot } from "./lib.mjs";
 const device = process.argv[2] ?? "phone"; let loads = 0, failed = 0;
 const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${n} ${d}`); if (!ok) failed++; };
 const server = createServer((q, r) => { if (q.url !== "/tides") return r.writeHead(404).end(); loads++; r.writeHead(200, { "content-type": "text/html" }).end(`<!doctype html><title>Harbour tides</title><meta name=viewport content="width=device-width"><body style="margin:0;font:18px/1.6 Georgia;background:#fbf8f1;color:#222"><h1 style="margin:0;padding:22px;background:#0b4a63;color:#fff">Harbour tides</h1><p style="padding:0 22px">Seconds this page has been running: <b id=t>0</b><p style="padding:0 22px"><input id=n style="font:inherit;width:80%">${"<p style='padding:0 22px'>High water 06:42 and 19:08. Low water 12:51. Small boats should wait for the second flood.".repeat(14)}<script>setInterval(()=>t.textContent=+t.textContent+1,1000)</script>`); }).listen(0, "127.0.0.1");
@@ -11,6 +11,7 @@ await new Promise((ok) => server.once("listening", ok));
 const b = await launch();
 try {
   const { page, errors } = await open(b, { desktop: device === "desktop" }), press = (sel) => (device === "phone" ? page.tap(sel) : page.click(sel));
+  await choose(page, "ocean"); await settled(page, "ocean");
   await openWindow(page, "browser");
   await page.waitForSelector(".lbr-address input", { timeout: 20000 });
   await page.fill(".lbr-address input", `http://127.0.0.1:${server.address().port}/tides`); await page.press(".lbr-address input", "Enter");

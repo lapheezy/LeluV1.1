@@ -21,7 +21,11 @@
 :root[data-lelu-environment] .ccx-plus { background: var(--env-paper-2); color: var(--env-ink); border-radius: var(--env-radius-s); box-shadow: inset 0 0 0 var(--env-rule-w) var(--env-rule); }
 :root[data-lelu-environment] :is(.ccx-send, .ccx-plus[data-on="true"]) { background: var(--env-accent); color: var(--env-paper); border-radius: var(--env-radius-s); box-shadow: 0 4px 14px color-mix(in srgb, var(--env-accent) 40%, transparent); font-family: var(--cl-font); }
 :root[data-lelu-environment] .ccx-grid button { background: var(--env-paper-2); color: var(--env-ink); border-radius: var(--env-radius-s); box-shadow: inset 0 0 0 var(--env-rule-w) var(--env-rule); }
-:root[data-lelu-environment] .ccx-grid button:is(:hover, [data-on="true"]) { background: var(--env-accent); color: var(--env-paper); }
+:root[data-lelu-environment] .ccx-grid button[data-on="true"] { background: var(--env-accent); color: var(--env-paper); }
+@media (hover: hover) { :root[data-lelu-environment] .ccx-grid button:hover { background: var(--env-accent); color: var(--env-paper); } }
+:root[data-lelu-environment] .ccx-sheet-foot { border-top-color: var(--env-rule); }
+:root[data-lelu-environment] .ccx-sheet-foot button { background: var(--env-paper-2); color: var(--env-ink); border-radius: var(--env-radius-s); box-shadow: inset 0 0 0 1px var(--env-rule); }
+:root[data-lelu-environment] .ccx-sheet-head b { font-family: var(--cl-font-head); color: var(--env-accent); }
 :root[data-lelu-environment] .ccx-notice { color: var(--env-warning); }
 :root[data-lelu-environment] .ccx-typing span { background: var(--env-accent); }
 

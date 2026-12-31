@@ -27,6 +27,7 @@ import { setVariant, variantFor } from "../../../../core/thread/ThreadObjects";
 import { emitUiEvent } from "../../../../core/UiEventLog";
 import { variants } from "../../../../core/thread/ThreadVariants";
 import type { ProcessedMedia } from "../../../../core/media/mediaProcessor";
+import useControlsSheet from "./controlsSheet";
 import "./coreChat.css";
 
 /** Extra sections the Controls tab shows (theme, performance), registered by their owners. */
@@ -35,6 +36,9 @@ const extraSections: ControlsSection[] = [];
 export function registerControlsSection(section: ControlsSection): void {
   if (!extraSections.some((s) => s.id === section.id)) extraSections.push(section);
 }
+
+/** The foot of the phone sheet: one tap to each part. */
+const SHEET_PARTS = [["Add", '[data-section="add"]'], ["Worlds", '[data-section="environment"]'], ["Mode", '[data-set="mode"]'], ["Time", '[data-set="time"]'], ["More", '[data-section="open"]']] as const;
 
 export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) {
   const genesis = useGenesis();
@@ -45,6 +49,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
   const [files, setFiles] = useState<ChatFile[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [controls, setControls] = useState(false);
+  const sheet = useControlsSheet(controls && !hidden, () => setControls(false));
   const photoRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const docRef = useRef<HTMLInputElement>(null);
@@ -118,7 +123,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
   // the client mounts the portal on hydration.
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="ccx" data-core-chat data-hidden={hidden ? "" : undefined} data-controls={controls ? "open" : "closed"}>
+    <div className="ccx" ref={sheet.box} data-core-chat data-hidden={hidden ? "" : undefined} data-controls={controls ? "open" : "closed"}>
       <span className="ccx-stem" aria-hidden />
       {/* What she says unasked, on the first screen. Under the box it could not be read or tapped. */}
       {hidden ? null : <PresenceVoice place="home" />}
@@ -135,8 +140,14 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
       ) : null}
 
       {controls ? (
-        <div className="ccx-controls" role="dialog" aria-label="Chat controls" data-core-controls>
-          <section>
+        <div className="ccx-controls" ref={sheet.sheet} role="dialog" aria-label="Chat controls" data-core-controls>
+          {/* A phone shows these controls as a sheet: a head to pull down or close, and at its foot, next to the thumb, the way to each part. */}
+          <div className="ccx-sheet-head" data-sheet-head {...sheet.grab}>
+            <i aria-hidden />
+            <b>Controls</b>
+            <button type="button" aria-label="Close the controls" data-sheet-close onClick={() => setControls(false)}>×</button>
+          </div>
+          <section data-section="add">
             <h4>Add to the message</h4>
             <div className="ccx-grid">
               <button type="button" onClick={() => photoRef.current?.click()}>🖼 Photos &amp; video</button>
@@ -146,7 +157,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
             </div>
           </section>
           {sections(true)}
-          <section>
+          <section data-section="open">
             <h4>Open, inside the Cosmos</h4>
             <div className="ccx-grid">
               <button type="button" data-open="workspace" onClick={() => openWorkspace()}>Chat workspace</button>
@@ -169,6 +180,9 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
           </section>
           {sections(false)}
           <p className="ccx-hint">Or just tell LÉLU, or use the dial at the bottom.</p>
+          <nav className="ccx-sheet-foot" aria-label="Parts of the controls">
+            {SHEET_PARTS.map(([label, selector]) => <button key={label} type="button" data-sheet-jump={label.toLowerCase()} onClick={() => sheet.jump(selector)}>{label}</button>)}
+          </nav>
         </div>
       ) : null}
 
