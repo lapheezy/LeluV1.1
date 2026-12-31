@@ -1,0 +1,372 @@
+# Mission 47.1 — Complete generative environment: final delivery report
+
+Date: 2026-12-31. Branch: `mission/47.1-generative-environment`, started from `main` at
+`ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071`.
+
+Read with: [INVENTORY.md](INVENTORY.md) (Phase zero audit), [DEPENDENCIES.md](DEPENDENCIES.md) (dependency ledger),
+[evidence/baseline-tests.txt](evidence/baseline-tests.txt), [evidence/branch-tests.txt](evidence/branch-tests.txt),
+[evidence/performance.txt](evidence/performance.txt) and the pictures in [pictures/](pictures) (165 PNG files).
+
+**Checkpoint difference.** Heru's screen showed `main` at `d313db4`. Real `main` was newer, at
+`ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071`; that commit only removed 3,813 tracked `.stl`/`.step` exports under
+`docs/missions/h1-59`. The deletion is kept. The mission branch starts at `ce96ba8b`. Other branches were not
+touched or merged: `mission/cosmos-visual-advancement` (`1279fe14`), `mission/universal-spatial-workspace`
+(`2367c2b2`) and `mission/compact-speed` (owned by another chat).
+
+**Installed but being changed elsewhere — left alone.** The phone home's 3D-canvas gating, the render capability
+probe (`src/core/runtime/webglCapability.ts`, `SceneRenderBudget`) and the home Earth fallback are listed in
+INVENTORY.md as installed-but-being-changed. This branch made **no change** to `GenesisScene.tsx`,
+`SceneRenderBudget`, `webglCapability.ts` or the Earth fallback (`git diff --name-only ce96ba8b..c98c2431` has no
+such path). No engine change was needed there.
+
+**Constraints kept.** No Anthropic provider enabled, no LangGraph or LangChain, no paid API dependency. No package
+added or upgraded. No duplicate agents, runtime, memory or second theme state. No static fake for a real capability.
+
+---
+
+## A. Existing capabilities (before → after)
+
+| Capability | Where | What existed | Dependencies | Functional status | Integration status | Evidence |
+|---|---|---|---|---|---|---|
+| 3D engine | `src/app/scene/genesis/GenesisScene.tsx`, `src/app/scene/worlds/World3D.tsx` | three.js through React Three Fiber; one engine | `three` 0.185.1, `@react-three/fiber` 9.6.x | Connected | Kept; now renders the `world` of the shown environment through the same stage | `p2-home-*`, `p3-*`, `cd-*`; `tests/environment-engine.test.ts` |
+| World layers (sky, terrain, coral, particles…) | `src/core/worlds/WorldSchema.ts` LAYER_KINDS, drawn by `World3D.tsx` / `World2D.tsx` | Schema and 2D/3D drawing | existing three | Connected | Reused as the required `world` member of every environment definition | `tests/environment-engine.test.ts`; six built-in definitions in `src/core/environment/worlds.ts` |
+| Quality tiers | `src/app/scene/worlds/WorldStage.tsx` | Measured only the first 2.5 s, then fixed | `three`, R3F | Partial → improved | `src/core/environment/pace.ts` watches every frame window; two slow windows step down, five easy step up, a failed tier is barred for 60 s; no flicker | `tests/environment-pace.test.ts`; `evidence/performance.txt` (tier `medium`, 487×1055 canvas) |
+| Turning one world into another | `src/core/environment/TransitionCoordinator.ts`, `EnvironmentEngine.ts`, `src/app/scene/worlds/EnvironmentLayers.tsx`, `FlatForm.tsx`, `shaderInputs.ts` | Missing; `CosmosTheme.tsx` remounted the stage with `key={world.id}` (hard cut) | three, R3F, CSS | Connected | One clock (`TransitionCoordinator`) for palette, 3D presence, front, window swap; modes animated / immediate / reduced; cancel reverses; history kept (30); remount removed | `tests/environment-engine.test.ts`, `tests/environment-pace.test.ts`; pictures `c-*`, `cd-*` |
+| WebGL capability probe | `src/core/runtime/webglCapability.ts` | Connected | none | Unchanged | Installed-but-being-changed elsewhere; not touched | no diff in this branch |
+| Phone home 3D-canvas gating / home Earth fallback | `GenesisScene.tsx`, `SceneRenderBudget` | Connected | R3F | Unchanged | Installed-but-being-changed elsewhere; not touched | no diff in this branch |
+| WebGPU, KTX2/Draco/Meshopt, post-processing | — | Absent | — | Unnecessary | Not added (generated geometry; no second full-screen pass) | DEPENDENCIES.md |
+| Interface tokens / versions / approval | `src/core/interface/InterfaceOrchestrator.ts` | Propose, preview, approve, versions, undo, persistence | existing | Connected | Becomes the **one environment authority**: the live `EnvironmentDefinition` lives in its config, its versions hold history; no second theme state | `tests/environment-engine.test.ts`, `tests/visual-author.test.ts`; `p1-*`, `d-*`, `c-*` |
+| Window languages | `src/core/interface/CosmosLanguages.ts`, `src/app/scene/genesis/cosmosLanguage/*` | Chosen by the Home layout, not the theme | existing | Connected | Runtime language now derived from the shown environment (`EnvironmentStyle.ts` → `environmentLanguage`); every surface reads `--env-*` variables | `scripts/environment/coverage.mjs`; `p3-*` |
+| World themes | `src/core/worlds/WorldStore.ts` | Own storage and `themeChrome.css` | existing | Connected | `setEnvironmentSlot` bridges the shown environment's world into the existing stage; the old path remains for "return to original Cosmos" | `tests/environment-engine.test.ts`; before/after pictures |
+| Hardcoded purple styles | `home/coreChat.css`, `home/cosmosWorkspace.css`, `VisualInterface.tsx` | Hardcoded colours; old indigo wash greyed every sky | CSS | Repaired | Components take colours from `--env-*`; the wash over the scene is gone; contrast is repaired in the palette (`repairPalette`) | `coverage.mjs`, `tests/environment-engine.test.ts`; `before-*` vs `p0-*` / `p2-*` |
+| Internal browser | `GenesisBrowserPanel.tsx`; new `browser/*`, `core/browser/BrowserArrangement.ts` | Real pages in tabs; only active tab mounted (tab change reloaded pages); fixed layout | existing, React | Connected → evolved | All open tabs stay mounted; pages keep load count 1 and typed text; nine forms; seven tab shapes; move, resize, minimise, maximise, dock, undock, split, group; save/restore layout; state follows the environment | `tests/browser-arrangement.test.ts`; `b-*`, `b-desktop-*`, `cd-*` |
+| Notifications | `GenesisNotificationCenter.tsx`, `core/notifications/NoticeStack.ts`, `notices.css` | One slide-in for everything, 6 s, no expand/minimise; history in `NotificationProvider` | existing, `framer-motion` | Connected → evolved | Environment entry per world (surface, unfold, bloom, assemble, trace, draw, rise); expand; keep/dismiss; priority with waiting notices; persistent history; quiet/info not intrusive | `tests/notice-stack.test.ts`; `n-*` pictures |
+| Command palette, menus, dial | `GenesisCommandPalette.tsx`, `GenesisDock.tsx`, controls | Hardcoded colours | existing | Connected | Dressed from the same tokens and runtime language; Settings lamp in the world's colour; controls stay in reach | `coverage.mjs`; `p3-*-palette`, `p3-*-controls`, `p3-*-settings` |
+| Local image store | `src/app/scene/worlds/workspaceImages.ts` (IndexedDB `lelu-workspace-images`) | Store pictures locally | browser IndexedDB | Connected | Source pictures and generated assets are stored here; definitions reference them by key only (`img:…`) | `tests/environment-image.test.ts`; `p1-library`, `a-*` |
+| Local font files | `FontLibrary.ts` + new `ImportedFonts.ts`, `fontFile.ts` | Accepted only an https link | browser `FontFace` | Missing → implemented | WOFF2/WOFF/TTF/OTF read locally (names, weight, style, axes from the file's own tables), loaded with `FontFace`, persisted, used by environments; studio imports a local font | `tests/font-import.test.ts`; `studio.mjs` (KaTeX_Fraktur Bold 700 drawn); `p1-editor`, `p1-refined` |
+| Versioned environment definitions | `src/core/environment/EnvironmentRegistry.ts` | Interface versions existed; no environment document | existing `KvStore` | Partial → implemented | Versioned definitions (schema 1), up to 12 versions per id; schema validation refuses a newer schema or bad asset paths; contrast repair recorded | `tests/environment-engine.test.ts`; `studio.mjs` (saved twice → version 2) |
+| Image understanding by a model | `ai-vision` in `CapabilityManifest` | Needs a provider key | provider key | **Blocked here** | Not claimed; on-device pixel analysis (`imageAnalysis.ts`) reads the picture instead | `a-*`, `tests/environment-image.test.ts`; see D |
+| Tools, approval gate, learning | `ToolDispatcher.ts`, `ToolRegistry.ts`, `AutonomyGate`, `ConceptMemory.ts`, `DevelopmentJournal.ts` | Existing tool system | existing | Connected | `visual.study`, `visual.design`, `visual.revise` run through the same registry, dispatcher and gate; no tool can approve/apply/delete | `tests/visual-tools.test.ts`, `tests/visual-author.test.ts`, `tests/workforce-registration-integrity.test.ts` |
+| LÉLU's own environment design loop | `src/core/environment/VisualAuthor.ts`, `designer.ts`, `evaluate.ts`, `concept.ts`, `studio/isolatedPreview.tsx`, `ByLelu.tsx` | Missing | local tools only | Implemented | Study → concept → variants → isolated preview → measured → revisions → saved version → proposal; approval or refusal recorded; refusal bends later designs; self-development attention notice; all in the real app | `tests/visual-author.test.ts`, `tests/visual-tools.test.ts`, `scripts/environment/author.mjs`; `d-*`, `p3-flower-environments` |
+
+**A before the mission:** images could only be placed behind the interface with five colours read from them; themes
+were separate CSS per area; the browser layout was fixed; notifications had one form; the old purple surfaces did
+not follow a world. **After:** one structured, versioned environment definition drives tokens, windows, type, world,
+browser, notices, motion and transitions (see E).
+
+---
+
+## B. Dependencies already installed (agrees with DEPENDENCIES.md)
+
+`bun install --frozen-lockfile`: exit 0, 958 packages, lockfile unchanged. No package was added or upgraded;
+`package.json` and `bun.lock` are unchanged in this branch (`git diff ce96ba8b..c98c2431 -- package.json bun.lock`
+is empty).
+
+| Package | Installed | Licence | Existing use | New integration in this mission |
+|---|---|---|---|---|
+| `three` | 0.185.1 | MIT | All environment geometry and shaders | Drives built-in and image-made worlds; loaded lazily, not from the first screen's code |
+| `@react-three/fiber` | 9.6.x | MIT | The stage | One stage now holds both worlds of a morph (`SceneSlot`), no remount |
+| `@react-three/drei` | 10.7.x | MIT | Orbit control in chat worlds | Unchanged |
+| `framer-motion` | 12.42.x | MIT | Notification entry/exit and windows | Reused for notice entry/exit; no new motion library |
+| `gsap` | 3.15.x | GSAP standard (free) | Not used by the engine | Left where it was; one clock (`TransitionCoordinator`) runs the morph |
+| `d3-contour` | present | ISC | Not used for tracing | Left; a small tracer in `imageAnalysis.ts` is enough for closed shapes |
+| `playwright` | 1.62.x (dev) | Apache-2.0 | Proof scripts | Used only by `scripts/environment/*` (dev) |
+
+---
+
+## C. Newly installed
+
+**None.** No package added, no version upgraded, no lockfile change. Existing libraries covered every need; the
+refused candidates are recorded in DEPENDENCIES.md (colour-extraction package, font parser, post-processing
+package, IndexedDB wrapper, any paid/hosted service). The `@anthropic-ai/sdk` entry already in `package.json` from
+before this mission is not enabled or used by Mission 47.1.
+
+---
+
+## D. Still missing or blocked
+
+| Missing / blocked part | Reason | Needed dependency or service | Free local alternative | What was tried | What is still needed |
+|---|---|---|---|---|---|
+| Live model replies and model-driven image understanding (`ai-vision`) | No provider key exists in this cloud | A provider key configured for the app | Yes: on-device pixel analysis (`imageAnalysis.ts`) and LÉLU's deterministic `visual.*` tools | On-device palette/contrast/structure/motif analysis; LÉLU's own design tools run end to end with no key | A configured model provider key to prove a live model reply and model-based vision. Not claimed here |
+| Real iPhone test (Safari, touch, real GPU, thermals) | No real iPhone exists in this environment | A real iPhone / mobile Safari | Partly: headless Chromium at 390 × 844 with touch and a software rasteriser | Demonstration E and all phone pictures ran in a cloud browser with software graphics (SwiftShader, 4 cores) | A real iPhone run for readability, smoothness, touch, window behaviour, browser controls, chat, memory stability and restart recovery. **No headless run is called a phone test** |
+| Screen recordings (iPhone / desktop) in F | No real device and no recording was made; proof used screenshots and text evidence | Real device capture | None in this cloud | Pictures and `evidence/*.txt` produced | Recordings on real hardware if Heru requires them |
+| 4 inherited test failures | Present at `ce96ba8b` before Mission 47.1; not caused by this branch | Engineering Python venv at `.lelu-engineering/shared/venv/bin/python` for P6/P8 runtime tests; product-pipeline procedural lane returning `null` instead of `'procedural'` | None applied here; tests untouched | Recorded in `baseline-tests.txt` and `branch-tests.txt`; no test or report edited | Fix on main / separate work; outside Mission 47.1 |
+| WebGPU, KTX2/Draco/Meshopt, post-processing | Not needed: generated geometry, glow in materials, a second full-screen pass is too costly on a phone | — | — | Audited in INVENTORY.md | Nothing; intentionally not added |
+
+---
+
+## E. Implementation results
+
+### New files (source, tests, scripts, journal)
+
+- **Environment core** (`src/core/environment/`, 17 new): `EnvironmentSchema.ts` (schema 1, validation, contrast
+  repair, tokens, `foldTokens`, `describeChange`), `EnvironmentRegistry.ts` (versioned store), `EnvironmentEngine.ts`
+  (target/shown bridge to `InterfaceOrchestrator`, one authority), `TransitionCoordinator.ts` (gather → morph → grow,
+  swap at 0.45, cancel reverse, history), `EnvironmentStyle.ts` (environment → language palette/CSS map),
+  `themeBridge.ts`, `worlds.ts` (Ocean, Forest, Flower, Crystal, Circuit, Doodle definitions), `color.ts`,
+  `forms.ts`, `pace.ts` (adaptive tier), `imageAnalysis.ts` (OKLab k-means palette, contrast, structure traits,
+  traced motifs), `assetForge.ts` (texture, ornament, relief, ground assets), `designer.ts` (spec from analysis),
+  `concept.ts`, `evaluate.ts` (isolated checks, the same ruler for every world), `VisualAuthor.ts` (study → variants
+  → test → revise → save → propose → learn), `VisualTools.ts` (`visual.study`, `visual.design`, `visual.revise`).
+- **Running systems**: `src/core/browser/BrowserArrangement.ts`, `src/core/notifications/NoticeStack.ts`,
+  `src/core/interface/ImportedFonts.ts`, `src/core/interface/fontFile.ts`.
+- **UI**: `src/app/scene/genesis/environment/EnvironmentRuntime.tsx`, `environment.css`, `useEnvironment.ts`,
+  `studio/EnvironmentStudio.tsx`, `MiniPreview.tsx`, `ByLelu.tsx`, `pictureToEnvironment.ts`, `isolatedPreview.tsx`,
+  `authorBridge.ts`, `studio.css`; `browser/ArrangePanel.tsx`, `BrowserField.tsx`, `BrowserTabs.tsx`,
+  `useArrangement.ts`, `browserForms.css`; `notices.css`; `src/app/scene/worlds/EnvironmentLayers.tsx`,
+  `FlatForm.tsx`, `shaderInputs.ts`.
+- **Tests added** (8 files, 644 lines): `tests/environment-engine.test.ts`, `tests/environment-image.test.ts`,
+  `tests/environment-pace.test.ts`, `tests/visual-author.test.ts`, `tests/visual-tools.test.ts`,
+  `tests/browser-arrangement.test.ts`, `tests/notice-stack.test.ts`, `tests/font-import.test.ts`.
+- **Proof scripts** (12 files, 875 lines): `scripts/environment/{lib,from-image,studio,worlds,morph,notices,browser,author,isolated,coverage,mobile,compare}.mjs`.
+- **LÉLU's own records**: `leluverse/self/journal/2026-12-31-one-world-everywhere.md`,
+  `leluverse/self/playbooks/{design-an-environment,check-environments}.json`.
+- **Mission records**: `INVENTORY.md`, `DEPENDENCIES.md`, `fixtures/{README.md,cliffs.jpg,dahlia.jpg}`,
+  `evidence/{baseline-tests,performance,branch-tests}.txt`, 165 pictures, this `REPORT.md`.
+
+### Modified files
+
+41 existing `src/` files were modified (81 files changed in `src/` overall: +5,848 / −394 lines), covering the
+Genesis shell, browser panel, command palette, dock, interface, notification centre, `VisualInterface`,
+home/chat/workspace CSS, thread and Chat Universe, Cosmos language runtime, `CosmosTheme`, `ThemeVars`,
+`World2D`, `World3D`, `WorldStage`, `workspaceImages`, world schema/store/tools, `InterfaceOrchestrator`,
+`InterfaceTools`, `CosmosLanguages`, `FontLibrary`, `DirectCompiler`, `DirectResolver`, `AIRouter`, `AIService`,
+`Bootstrap`, `Orchestrator`, `ReferenceTools`, `SelfDevelopmentEngine`, `CapabilityFamilies`, `ToolDispatcher`,
+plus `src/core/neural/multiverse/cognitiveArchitecture.generated.json` regenerated for the new `environment`
+subsystem (86 subsystems, 579 import edges).
+
+### Repaired systems
+
+- **One authority**: the environment document in `InterfaceOrchestrator` is the only live state. The registry
+  stores versions; tokens, language palette, world slot, browser form, notices and motion are derived. No fifth
+  system and no second theme state.
+- **Old wash and hardcoded chrome**: the indigo wash over the scene is removed and surfaces read `--env-*`.
+- **Shader inputs**: `shaderInputs.ts` keeps R3F materials' copied uniforms joined to the live source, so a world
+  change and a picture's texture reach the graphics card (found by watching the galaxy stay old after a change).
+- **Fair ruler**: the isolated preview judges the six approved worlds as well as new designs (`evaluate.ts`); a
+  first version failed worlds the owner already liked and was corrected. The colour sweep now measures contrast
+  too (it once passed white on pink; the pictures showed it).
+- **Pace**: continuous frame-window tier selection replaces the one-time 2.5 s measurement.
+- **Direct requests**: a direct request is done once (the voice check no longer sends a finished answer back).
+- **iPhone chat zoom**: 16 px inputs / viewport handling stop iOS zooming into the chat box.
+- **Guard fixes from the branch suite**: visual tools are owned by `registerInterfaceTools()`
+  (`Bootstrap.ts` no longer calls `registerVisualTools()` directly) so no executor lacks a definition and the
+  Bootstrap registrar probe matches; the neural architecture evidence is regenerated. Source-only; no test edited.
+- **Picture fault (from the earlier pictures)**: `c-3-forest-grows` had shown "The export did not finish. The disk
+  was full." Nothing had failed; that was invented text in the demonstration scripts. `morph.mjs` and `notices.mjs`
+  now use notices that say they are samples, and all affected pictures were retaken (`de8ec00c`, `c0c394e8`).
+
+### Newly connected systems
+
+Image import → on-device analysis → design specification → asset forge → versioned environment registry →
+`EnvironmentEngine` → every surface (shell, Core, chat, windows, workspace, browser, palette, notices, menus,
+controls, dial, avatar surroundings) → approval bar → saved version → a new revision can be morphed, cancelled or
+restored. The same definition configures the browser form/tabs and notice entry, fonts, and the 3D world. LÉLU's
+`visual.*` tools and autonomous design loop use the existing tool registry, dispatcher, approval gate,
+`ConceptMemory`, `DevelopmentJournal` and self-development engine.
+
+### Completed / partial / unresolved
+
+- **Completed and exercised in the real app** (proof pictures + scripts + headless checks): schema, registry,
+  tokens, six worlds, picture-to-environment with editor and recovery, global apply and reload restore, browser
+  nine forms/tab evolution/arrangement, notices in every world, coordinated morph with cancel/restore/history and
+  residual-style reading, LÉLU's design tools and approval/refusal, fonts, adaptive pace, performance measurement.
+- **Partial**: mobile performance work is proven only on a software rasteriser; real-device GPU behaviour is
+  unverified. Model-based vision and model-authored design are blocked by missing keys; the deterministic tool path
+  is what runs and is shown.
+- **Unresolved**: the 4 inherited test failures (section G); no live model reply; no real iPhone test or
+  recordings.
+
+---
+
+## F. Demonstration evidence
+
+All pictures are in `docs/missions/mission-47-1/pictures/` (165 PNG files, phone size 390 × 844 unless they carry
+`-desktop-`, and desktop ones at a desktop viewport). They were taken from the real app through
+`scripts/environment/lib.mjs`, with a clean build stamp (no dirty mark). Before pictures:
+`before-01-home.png`, `before-02-home-underwater-theme.png`, `before-03-browser-underwater-theme.png`.
+
+### A — Image to environment
+
+Script: `scripts/environment/from-image.mjs` (fixtures `cliffs.jpg` public domain, `dahlia.jpg` CC0; described in
+`fixtures/README.md`) and `scripts/environment/studio.mjs`.
+
+Cliffs: `a-cliffs-1-before.png` (before), `a-cliffs-2-draft.png` (draft with reasons), `a-cliffs-3-preview.png`
+(full preview), `a-cliffs-4-after-reload.png` (still there after reload), `a-cliffs-5-browser.png` (browser in the
+new world). Dahlia: `a-dahlia-2-draft.png`, `a-dahlia-3-preview.png`, `a-dahlia-4-after-reload.png`,
+`a-dahlia-5-browser.png`.
+
+Studio checks (`studio.mjs`, log PASS lines): a broken file is refused with a reason ("this file could not be opened
+as a picture. Your environment is as it was") and nothing changes — `p1-recovery.png`; a design survives failing
+asset storage ("storage is full", assets left out, design kept); another structure chosen; a colour changed; a
+local font imported and drawn (KaTeX_Fraktur Bold 700); saving twice gives version 1 and version 2 in the library —
+`p1-refined.png`, `p1-editor.png`, `p1-library.png`. The picture becomes palette, type, geometry, materials,
+lighting, world layers, browser form, notices, motion, traced motifs and generated assets; it is not placed behind
+the interface.
+
+### B — Browser evolution
+
+Script: `scripts/environment/browser.mjs` (phone and desktop). Four real local pages (`tides`, `orchard`, `relay`,
+`letters`) keep load count 1 and typed text through every change.
+
+Phone: `b-0-arrange.png`, `b-1-conventional.png`, `b-2-floating.png`, `b-3-spatial.png`, `b-4-split.png`,
+`b-5-research.png`, `b-6-documents.png`, `b-7-canvas.png`, `b-8-galaxy.png`, `b-9-immersive.png`,
+`b-10-docked.png`. Desktop: `b-desktop-0-arrange.png` … `b-desktop-10-docked.png` (same eleven states). Nine
+browser forms, seven tab structures (strip, bubbles, branches, petals, shards, nodes, notes), move, resize,
+minimise, maximise, dock, undock, split, group, save and restore layout (`tests/browser-arrangement.test.ts`,
+`6649cf43`); the saved layout is restored where the app put it. Pages remain mounted and running (`PASS four pages
+are open and running {"tides":1,"orchard":1,"relay":1,"letters":1}`; conventional, floating and spatial views each
+showed their pages). The browser form follows the selected environment (`cd-*`).
+
+### C — Galaxy transformation
+
+Script: `scripts/environment/morph.mjs` (phone and desktop), `scripts/environment/notices.mjs`,
+`scripts/environment/coverage.mjs`, `scripts/environment/worlds.mjs`.
+
+Phone: `c-0-ocean.png`, `c-1-ocean-lets-go.png`, `c-2-between.png` (held halfway), `c-3-forest-grows.png`,
+`c-4-forest.png`, `c-5-crystal.png`, `c-6-ocean-again.png`. Cancel: `c-cancel-1-offered.png`,
+`c-cancel-2-back.png`. Desktop: `cd-0-ocean.png`, `cd-4-forest.png`, `cd-5-crystal.png`, `cd-6-ocean-again.png`;
+`e-calm-crystal.png`. Six built-in worlds on the phone: `p0-home-ocean.png`, `p0-home-forest.png`,
+`p0-home-flower.png`, `p0-home-crystal.png`, `p0-home-circuit.png`, `p0-home-doodle.png`; after a morph each world
+draws its own galaxy: `p2-home-ocean.png`, `p2-home-forest.png`, `p2-home-flower.png`, `p2-home-crystal.png`,
+`p2-home-circuit.png`, `p2-home-doodle.png`. Every kind of surface in every world:
+`p3-<world>-home.png`, `-chat.png`, `-browser.png`, `-workspace.png`, `-settings.png`, `-palette.png`,
+`-controls.png`, `-notifications.png`, `-spatial.png`, `-eagle.png`, `-filter.png`, `-thread.png`,
+`-conversation.png` for `ocean`, `forest`, `flower`, `crystal`, `circuit`, `doodle`; plus
+`p3-flower-agents.png`, `p3-flower-environments.png`, `p3-flower-memory.png`, `p3-flower-projects.png` (and
+`p3-circuit-*` / `p3-forest-thread.png` extras). Notices arriving and settled in every world:
+`n-ocean-1-arriving.png`, `n-ocean-2-here.png`, `n-ocean-3-priority.png`, and `n-{forest,flower,crystal,circuit,doodle}-1-arriving.png`
+/ `-2-here.png`.
+
+Checks in the log: after each world every visible element is read for colours and fonts that belong only to a
+world that was left; Crystal read 247 visible elements, and the open chat, notice and pill all changed. Ocean comes
+back exactly after Ocean → Forest → Crystal → Ocean. Cancel stops the morph and puts the stored choice back. The
+pictures were retaken after the sample-notice correction, so no failure notice appears.
+
+### D — LÉLU's creation
+
+Script: `scripts/environment/author.mjs`, plus `scripts/environment/isolated.mjs` and
+`scripts/environment/coverage.mjs`.
+
+Approve path: `d-1-answer.png` (her answer in chat), `d-2-proposed.png` (whole-app preview with approval bar),
+`d-3-kept.png` (kept). Refuse path: `d-no-1-answer.png`, `d-no-2-proposed.png`, `d-no-3-refused.png` (the world
+that was on stays on; the refusal is remembered). `isolated.mjs` holds the six approved worlds to the same ruler
+her designs are measured with.
+
+**No model key existed in this cloud.** This demonstration proves LÉLU's own tools and pipeline in the real app:
+`visual.study` → concept/variants → isolated preview → measured revisions → saved version → proposal → person
+approves or refuses → learning recorded. It is **not** a live language-model reply, and is not claimed as one.
+
+### E — Mobile graphics and performance
+
+Evidence: [evidence/performance.txt](evidence/performance.txt). Scripts: `scripts/environment/compare.mjs`,
+`scripts/environment/mobile.mjs`. Environment: **a cloud browser with software graphics** — headless Chromium,
+SwiftShader software rasteriser, 4 CPU cores, 390 × 844 at 2× — **not an iPhone**. Numbers are honest against each
+other (main vs branch, with/without a world) and say nothing about speed on Heru's phone. Middle of three rounds:
+
+| Measurement | main `ce96ba8b` | branch home, no world | branch, Ocean remembered | branch, Ocean → Forest → Crystal |
+|---|---|---|---|---|
+| First screen (ms) | 2082 (1136–2125) | 1843 (1063–2118) | 1681 (1031–1969) | — |
+| Chat ready (ms) | 2293 (2058–2301) | 2252 (2159–2305) | 1993 (1936–2283) | — |
+| Sent (KB) | 2991 | 3045 | 3077 | — |
+| First paint (ms) | 32 | 40 | 32 | — |
+| World drawn (ms) | — | — | 2561 (2301–2664) | — |
+| JS frame (ms) | 17 | 17 | 17 | — |
+| Heap (MB) | 26.1 | 26.8 | 29.1 | 27.7 → 29.1 |
+| Canvases | 3 | 3 | 4 | — |
+| Whole change (ms) | no Ocean/Forest/Crystal on main | — | — | 16750 (16639–21427) |
+
+The change: Forest 8838 ms (frame 317 ms, worst 1000 ms), Crystal 7912 ms (frame 433 ms, worst 1033 ms). On the
+software rasteriser at full quality, taken over 12 s: main home 0 drawn frames, branch home 0; branch Ocean 82
+frames at ~197 ms/frame and 31 draw calls; Forest 61 at ~199 ms and 14 draw calls; Crystal 78 at ~199 ms and 9 draw
+calls; canvas 487 × 1055, tier `medium`. Nine changes in a row (development build, other checks running beside it):
+the last two rounds report 97.6 MB then 97.7 MB, 10 MB of textures and 4 canvases — the script reports `PASS no
+canvas is left behind`, `PASS textures do not pile up`, `PASS memory does not pile up`.
+
+**Not proven here:** how any of this feels or performs on a real iPhone (Safari, touch, real GPU, heat, battery,
+restart recovery). That requires Heru's phone. Also no phone or desktop screen recordings exist (section D).
+
+### Full test results
+
+- Baseline at `ce96ba8b`: 4 shards, **5063 tests, 5026 pass, 4 fail, 33 skipped** (`evidence/baseline-tests.txt`).
+- Branch at `390f5a9f` (first run): **5107 tests, 5067 pass, 7 fail, 33 skipped** — 4 inherited + 3 new
+  (visual tools had no registered definition and Bootstrap called an unknown registrar; neural architecture
+  evidence missed the new `environment` subsystem).
+- Fix on the source only (`c98c2431`; no test, guard or report edited to pass; `tsc -b --force` exit 0; focused
+  re-run 34/34 pass).
+- Branch at `c98c2431` (second full run): **5107 tests, 5070 pass, 4 fail, 33 skipped** — **only the 4 inherited
+  failures remain, 0 new**. The 4 are the same tests that fail at `ce96ba8b`:
+  1. `tests/p7-product-workflow.test.ts` — one vest workflow runs all 11 stages… (P6 runtime missing
+     `.lelu-engineering/shared/venv/bin/python`)
+  2. `tests/p8-second-product.test.ts` — pendant runs all 11 stages… (P8 runtime, same missing Python venv)
+  3. `tests/product-pipeline.test.ts` — capability: no key means the procedural lane… (returns `null`, not
+     `'procedural'`)
+  4. `tests/product-pipeline.test.ts` — HTTP: the POST answers before the work is done… (same `null`)
+
+Details, locations and errors: `evidence/branch-tests.txt`. 549 test files on the branch (541 at baseline; 8
+added).
+
+---
+
+## G. Git delivery
+
+| Item | Value |
+|---|---|
+| Starting branch | `main` |
+| Full starting SHA | `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071` (newer than Heru's screen `d313db4`; the only difference is the removal of 3,813 `.stl`/`.step` exports under `docs/missions/h1-59`, kept) |
+| Final branch | `mission/47.1-generative-environment` |
+| Final full SHA (last code + evidence commit) | `2979ee87eba43e9366da20597e895369d7504cfb` |
+| Final commit | the commit that adds this `REPORT.md`, directly on top of `2979ee87`; its full SHA is the branch tip on origin and is stated in the final delivery reply (a commit cannot contain its own SHA) |
+| Working tree | clean; nothing uncommitted |
+| Push status | pushed to `origin mission/47.1-generative-environment` with ordinary pushes only; no force push; `main` not pushed; no merge, pull request or deploy; other branches untouched |
+
+### Commit list on the branch (`ce96ba8b..2979ee87`)
+
+```
+b32acc020b915da797010ea44d8afd8dfbdaac50 Record what the app and its tests looked like before Mission 47.1
+27ef030d05f9e4913f4bd23b40a591e7f559ff2d Give the app one environment authority, and six worlds that use it
+13dccf6f57bb8df8988c7480bd47a3472d2b8e9e Show the six worlds on a phone screen, and write down what was there before
+5054f651b4102c8f4cbc6b97bb9d5decd6c7ab91 Make a whole environment from one picture, with the reasons shown
+140180362a33cf68ae75f01d7eb2cacb4055d7b7 Show a photograph becoming the app, before and after a reload
+cfdf523a0d2c95c65e46a028f8b54602f714529f Show the six worlds without the old grey wash over their skies
+d5c4f0dba784e9931fe39a3d8582cb83d53d93ca Let the browser change its whole form without reloading a page
+303321c64f377f8647c66ce1b206bdd1671129e3 Show the browser in all nine forms with the same four pages running
+346727b0fe15556a2c91e29d3fdd94d725cf4234 Let every notice arrive in its world's own way, and let morphs finish
+cd0b797efa1c649e3bd7bd35603fd2e5385e8e32 Give LELU a way to design, test and revise her own environments
+54d91f2c875483672b61287b3c1a665d7b960555 Hand shader inputs to the graphics card, and give LELU her design tools
+2c8c25a5128d6db335cd7c000a143d2a8fbf26a2 Show the six worlds, each with its own galaxy after a morph
+dd7ad099b580491c314a2e0b3384e12dcddff25c Keep the pace, stop a change where you see it, and measure designs with a fair ruler
+e821fa3e84d22a119cf49bd83c45e4b5a75b0995 Do a direct request once, and make every world pass the ruler it judges others with
+71c054fa2af03f0307056974a7d5fb8e1f6c54d3 Dress the last old surfaces in the environment, and keep Approve within reach
+1969027953fd025e0e642f153db1be0f890bee1a Teach the sweep to read, and fix what it and the pictures showed
+1404e5d331456464a66eaae4b9de2341b0607a95 Dress the thread view and the Chat Universe, and one thing at a time on screen
+81dcd43e8e1d3d67998851892822431304af1cb7 Clear the last overlaps the pictures showed in chat and workspace
+64003835730c28b9a6c4fbe2fe3535708b5fb0e1 Make the open tab readable, tell LELU what was done, and measure on a phone page
+da09041739944609c73603b6b09618e46fe33dc4 Light the Settings lamp in the world's own colour
+dda94be22f41d7d9deda962d72d6c0add2be3d44 Show the halfway morph, the cancel, and LELU's own world approved and refused
+ca6bc114ad7456f2ca58048e9f753d2e0a72b6b3 Stop an iPhone zooming into the chat box, and compare worlds only at rest
+8cadab4ddfd669586bb605781a94456ba5066dc6 Dress the map labels in the world's letters; Ocean comes back exactly
+a9f7b5126bb4193cee4beef20ebe922dfc074d22 Pictures of Ocean to Forest to Crystal and back, on phone and desktop
+de8ec00c35be84c66245e0551c725be0048e5ff1 Use sample notices that say they are samples
+c0c394e8e3fe1c4c25970c90d5c8e19a91715400 Retake the change pictures without a failure notice
+9f557133956487dd576816300fc7155696c8fc9c Show the browser's nine forms on a desktop, and measure main against this branch
+6649cf431c259186fea23142150e64324c5d5d2f Check a saved browser layout against where the app put it
+390f5a9fe3f070e285a67f79b60b0362f521a379 Measure start-up, frames, memory and a full change against main
+c98c24310d5e5e9a55bf127a70d12461929dc04b Register the visual tools with the interface registrar, and refresh the neural map evidence
+2979ee87eba43e9366da20597e895369d7504cfb Record the full branch test suite, shard by shard, against the baseline
+```
+
+Plus the final commit that adds this report.
+
+---
+
+## Plain statement of what could not be proven here
+
+- **No model keys existed in this cloud.** No live model reply and no model-based image understanding were
+  proven. Demonstration D used LÉLU's own local tools, not a language model. Demonstration A used on-device pixel
+  analysis.
+- **No real iPhone exists here.** Demonstration E ran in a cloud browser with software graphics (headless
+  Chromium, SwiftShader) at the 390 × 844 phone profile. It is **not** an iPhone test. Real-phone readability,
+  smoothness, touch feel, browser controls, memory stability and recovery after restart still need Heru's phone.
+- **No screen recordings** (iPhone or desktop) exist; evidence is screenshots and text logs.
+- **Four inherited test failures** remain; they also fail at `ce96ba8b` and were not modified or hidden.
