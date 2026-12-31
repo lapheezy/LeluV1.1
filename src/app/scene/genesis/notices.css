@@ -27,7 +27,7 @@
 .nt[data-entry="surface"] { --n-ms: 900ms; animation-name: nt-surface; }
 @keyframes nt-surface { 0% { opacity: 0; transform: translate(var(--dx, 0), 58px) scale(.92, .8); clip-path: ellipse(20% 8% at 50% 100%); } 45% { opacity: 1; clip-path: ellipse(70% 46% at 50% 100%); } 70% { transform: translate(var(--dx, 0), -5px) scale(1.01, 1.02); clip-path: ellipse(140% 140% at 50% 100%); } 100% { transform: translate(var(--dx, 0), 0); clip-path: ellipse(200% 200% at 50% 100%); } }
 .nt[data-entry="surface"] .nt-fx { inset: auto 0 0; height: 100%; width: 100%; fill: color-mix(in srgb, var(--n-tone) 45%, transparent); animation: nt-drain 1100ms ease-in both; }
-@keyframes nt-drain { from { transform: translateY(-20%); opacity: .95; } to { transform: translateY(96%); opacity: .5; } }
+@keyframes nt-drain { from { transform: translateY(-20%); opacity: .95; } to { transform: translateY(96%); opacity: 0; } }
 /* wood: folded along its spine, it opens like a leaf */
 .nt[data-entry="unfold"] { --n-ms: 860ms; animation-name: nt-unfold; transform-origin: 100% 0; border-radius: 3px 24px 3px 24px; }
 @keyframes nt-unfold { 0% { opacity: 0; transform: translate(var(--dx, 0), 0) perspective(700px) rotateY(-88deg) rotate(14deg) scale(.5); } 55% { opacity: 1; transform: translate(var(--dx, 0), 0) perspective(700px) rotateY(16deg) rotate(-2deg) scale(1.01); } 100% { transform: translate(var(--dx, 0), 0) perspective(700px) rotateY(0); } }

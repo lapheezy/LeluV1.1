@@ -46,7 +46,10 @@ export interface DesignRequest {
   present?: boolean; trigger?: Study["trigger"]; /** A picture already turned into a design, by the app. */ from?: EnvironmentDefinition;
 }
 
-let tester: ((d: EnvironmentDefinition) => Promise<Trial>) | null = null;
+/** Building is quick; timing a 3D world takes seconds, so only the chosen variant and its revisions are timed. */
+let tester: ((d: EnvironmentDefinition, o: { time: boolean }) => Promise<Trial>) | null = null;
+/** Tools have 45 seconds. She stops revising before that and says so, instead of being cut off mid-thought. */
+const BUDGET_MS = 32_000;
 /** The app gives her a real isolated preview. Without one (a server, a test) designs are judged on paper, and say so. */
 export const setVisualTester = (fn: typeof tester): void => { tester = fn; };
 
@@ -70,9 +73,9 @@ function learnedLoad(studies = read()): number {
   return thinned ? Math.max(0.5, 1 - thinned * 0.15) : 1;
 }
 
-async function judge(d: EnvironmentDefinition, others: EnvironmentDefinition[]): Promise<{ e: Evaluation; note: string | null }> {
+async function judge(d: EnvironmentDefinition, others: EnvironmentDefinition[], time = true): Promise<{ e: Evaluation; note: string | null }> {
   if (!tester) return { e: evaluateEnvironment(d, others), note: "there was no isolated preview here, so it was judged on paper only" };
-  try { return { e: evaluateEnvironment(d, others, await tester(d)), note: null }; }
+  try { return { e: evaluateEnvironment(d, others, await tester(d, { time })), note: null }; }
   catch (err) { return { e: evaluateEnvironment(d, others), note: `the isolated preview could not be built (${err instanceof Error ? err.message : String(err)}), so it was judged on paper only` }; }
 }
 const failed = (e: Evaluation) => e.checks.filter((c) => !c.ok).map((c) => `${c.label}: ${c.detail}`);
@@ -122,7 +125,7 @@ const VisualAuthor = {
   },
 
   async design(q: DesignRequest): Promise<{ ok: boolean; study: Study; definition: EnvironmentDefinition | null; reason?: string }> {
-    const library = EnvironmentRegistry.list(), past = read(), memory = EngineeringMemory.getInstance(), concept = q.concept.trim().slice(0, 400), studied: string[] = [], because: string[] = [];
+    const until = Date.now() + BUDGET_MS, library = EnvironmentRegistry.list(), past = read(), memory = EngineeringMemory.getInstance(), concept = q.concept.trim().slice(0, 400), studied: string[] = [], because: string[] = [];
     // Words the person taught her mean what they said they mean.
     let words = concept;
     for (const w of new Set(concept.toLowerCase().match(/[a-zà-ÿ-]{4,}/g) ?? [])) { const c = ConceptMemory.getInstance().getConcept(w); if (c?.meaning && !c.origin) { words += ` ${c.meaning}`; studied.push(`what you taught me about "${c.display}"`); } }
@@ -160,7 +163,7 @@ const VisualAuthor = {
       const tried: Array<{ v: Variant; d: EnvironmentDefinition; e: Evaluation; note: string | null; rank: number }> = [];
       for (const [form, browser, tabs] of plans) {
         try {
-          const { definition: d } = variant(reading, colours, q, id, study.name, form, browser, tabs, thin), j = await judge(d, library);
+          const { definition: d } = variant(reading, colours, q, id, study.name, form, browser, tabs, thin), j = await judge(d, library, false);
           const meant = wanted ? 1 : reading.forms.length ? (reading.forms.find((f) => f.form === form)?.score ?? 0) / reading.forms[0].score : 0.5, b = learnedBias(form, past);
           tried.push({ v: { form, browser, tabs, score: j.e.score, passed: j.e.passed, failed: failed(j.e), trialRan: j.e.trialRan }, d, ...j, rank: j.e.score + meant * 0.25 + b.bias + (browser === KITS[form].browser ? 0.03 : 0) });
         } catch (err) { study.lessons.push(`the ${form} variant could not be assembled: ${err instanceof Error ? err.message : String(err)}`); }
@@ -174,9 +177,11 @@ const VisualAuthor = {
 
     // Revise until it passes. Every version is kept, the failed ones with their reasons.
     const against = library.filter((o) => o.id !== id && o.id !== best!.d.parent);
+    if (!q.from && tester) best = { d: best.d, ...(await judge(best.d, against)) };
     let saved = EnvironmentRegistry.save(best.d).definition;
     study.revisions.push({ version: saved?.version ?? 0, score: best.e.score, failed: failed(best.e), fixes: [] });
     for (let n = 0; n < MAX_REVISIONS && !best.e.passed; n++) {
+      if (Date.now() > until) { study.lessons.push("I ran out of time before the next revision"); break; }
       const { next, fixes } = reviseFor(best.d, best.e);
       if (!fixes.length) break;
       const checked = validateEnvironment(next).definition;

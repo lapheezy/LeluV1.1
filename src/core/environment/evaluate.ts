@@ -62,7 +62,7 @@ export function evaluateEnvironment(d: EnvironmentDefinition, others: Environmen
 
   if (trial) {
     add("trial", "fits", "Nothing is cut off", !trial.overflow.length, 1 - trial.overflow.length * 0.3, trial.overflow.length ? `cut off: ${trial.overflow.join(", ")}` : "every part of the preview fits");
-    add("trial", "touch", "Controls are large enough to touch", trial.smallTargets === 0, 1 - trial.smallTargets * 0.3, trial.smallTargets ? `${trial.smallTargets} smaller than 40px` : "all at least 40px");
+    add("trial", "touch", "Controls are large enough to touch", trial.smallTargets === 0, 1 - trial.smallTargets * 0.3, trial.smallTargets ? `${trial.smallTargets} smaller than 32px` : "all at least 32px");
     add("trial", "drawn", "Text as drawn can be read", trial.contrast >= 4.5 && trial.textPx >= 14, trial.contrast / 6, `${trial.contrast.toFixed(1)}:1 at ${trial.textPx.toFixed(1)}px, read from the built preview`);
     add("trial", "fonts", "Its fonts load", !trial.fontsMissing.length, trial.fontsMissing.length ? 0.4 : 1, trial.fontsMissing.length ? `did not load here: ${trial.fontsMissing.join(", ")}` : trial.fontsLoaded.join(", "));
     if (trial.stage) {

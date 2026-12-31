@@ -86,3 +86,8 @@
 .es-mini em { font-style: normal; color: var(--env-ink-2); }
 .es .es-mini button { min-height: 0; padding: 4px 14px; background: var(--env-accent); color: var(--env-paper); border: 0; border-radius: var(--env-radius-s); font-family: var(--cl-font); pointer-events: none; }
 @media (min-width: 720px) { .es-mini { height: 300px; } }
+.es-ask { display: flex; gap: 8px; }
+.es-ask input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; }
+.es-study { border-top: var(--env-rule-w, 1px) solid var(--env-rule, rgba(148, 163, 184, .3)); padding: 4px 0; }
+.es-study summary { min-height: 40px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.es-study summary small { margin-left: auto; text-align: right; opacity: .85; }

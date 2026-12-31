@@ -16,6 +16,7 @@
 }
 :root[data-lelu-environment] :is(.ccx-her, .ccx-link, .ccx-chip button, .ccx-hint) { color: var(--env-ink); }
 :root[data-lelu-environment] .ccx-controls h4 { color: var(--env-accent); font-family: var(--cl-font-head); letter-spacing: var(--cl-head-track); text-transform: var(--cl-head-case); font-size: 14px; }
+:root[data-lelu-environment] .ccx-bar textarea { field-sizing: content; } /* grows with its text, whatever the font */
 :root[data-lelu-environment] .ccx-bar textarea::placeholder { color: var(--env-ink-2); }
 :root[data-lelu-environment] .ccx-plus { background: var(--env-paper-2); color: var(--env-ink); border-radius: var(--env-radius-s); box-shadow: inset 0 0 0 var(--env-rule-w) var(--env-rule); }
 :root[data-lelu-environment] :is(.ccx-send, .ccx-plus[data-on="true"]) { background: var(--env-accent); color: var(--env-paper); border-radius: var(--env-radius-s); box-shadow: 0 4px 14px color-mix(in srgb, var(--env-accent) 40%, transparent); font-family: var(--cl-font); }

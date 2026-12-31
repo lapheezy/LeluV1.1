@@ -6,7 +6,7 @@ import type { ToolExecutionResult } from "../../../../../core/tools/ToolDispatch
 
 /** Mounted once for the session. The preview itself loads only when she first designs something. */
 export function connectAuthor(): () => void {
-  setVisualTester(async (d) => (await import("./isolatedPreview")).tryInIsolation(d));
+  setVisualTester(async (d, o) => (await import("./isolatedPreview")).tryInIsolation(d, o));
   const stop = VisualAuthor.watchDecisions();
   return () => { stop(); setVisualTester(null); };
 }

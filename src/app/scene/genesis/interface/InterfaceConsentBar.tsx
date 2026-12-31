@@ -22,6 +22,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import InterfaceOrchestrator, { INTERFACE_SCOPES, type InterfaceScope } from "../../../../core/interface/InterfaceOrchestrator";
 import useInterface from "./useInterface";
+import useEnvironment from "../environment/useEnvironment";
+import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
 
 const panel: CSSProperties = {
   position: "fixed",
@@ -82,6 +84,7 @@ export default function InterfaceConsentBar() {
   const [confirmed, setConfirmed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const morphing = useEnvironment().running;
   const [toastFor, setToastFor] = useState<string | null>(null);
   /** Tucked away so the whole preview can be inspected unobstructed. */
   const [collapsed, setCollapsed] = useState(false);
@@ -204,9 +207,14 @@ export default function InterfaceConsentBar() {
         }}
         role="status"
       >
-        <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>✓ Applied: {view.lastApplied.description}</span>
+        <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{morphing ? "Changing: " : "✓ Applied: "}{view.lastApplied.description}</span>
         <span style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-          <button type="button" style={button()} onClick={() => { orchestrator.undo(); setToastFor(null); }}>Undo</button>
+          {morphing ? (
+            // While the change is still crossing the screen, the same place stops it and plays it back.
+            <button type="button" style={button()} data-morph-cancel onClick={() => { EnvironmentEngine.getInstance().cancel(); setToastFor(null); }}>Cancel</button>
+          ) : (
+            <button type="button" style={button()} onClick={() => { orchestrator.undo(); setToastFor(null); }}>Undo</button>
+          )}
           <button type="button" style={button()} onClick={() => setHistoryOpen(true)}>History</button>
         </span>
       </div>

@@ -25,6 +25,8 @@ import { NoticeCard } from "../../GenesisNotificationCenter";
 import "../../browser/browserForms.css";
 
 const W = 390, H = 780;
+/** The app's own window buttons and tabs are 32 to 46px high; the accessibility minimum (WCAG 2.2) is 24px. */
+const MIN_TOUCH = 32;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const within = <T,>(p: Promise<T>, ms: number, otherwise: T): Promise<T> => Promise.race([p, wait(ms).then(() => otherwise)]);
 
@@ -78,7 +80,7 @@ async function paceOf(world: WorldConfig): Promise<number | null> {
 let ocean: Promise<number | null> | null = null;
 const webgl2 = () => { try { const c = document.createElement("canvas"), g = c.getContext("webgl2"); g?.getExtension("WEBGL_lose_context")?.loseContext(); return !!g; } catch { return false; } };
 
-export async function tryInIsolation(d: EnvironmentDefinition): Promise<Trial> {
+export async function tryInIsolation(d: EnvironmentDefinition, o: { time: boolean } = { time: true }): Promise<Trial> {
   const t0 = performance.now(), frame = document.createElement("iframe");
   frame.title = "Isolated preview";
   frame.setAttribute("aria-hidden", "true");
@@ -105,20 +107,22 @@ export async function tryInIsolation(d: EnvironmentDefinition): Promise<Trial> {
     if (!doc.querySelector("[data-read]")) throw new Error("the preview did not draw");
     // Fonts that cannot be reached here fall back; the preview says which.
     const names = [...new Set([d.typography.heading, d.typography.body])].map((id) => getFont(id)?.family ?? families[id] ?? id);
-    const loaded = await Promise.all(names.map(async (n) => (await within(doc.fonts.load(`16px "${n}"`).catch(() => []), 2500, [])).length > 0 || getFont(d.typography.body)?.licence === "system"));
+    const loaded = await Promise.all(names.map(async (n) => (await within(doc.fonts.load(`16px "${n}"`).catch(() => []), 5000, [])).length > 0 || getFont(d.typography.body)?.licence === "system"));
     await wait(80);
 
     const win = frame.contentWindow!, overflow: string[] = [];
-    const cut = (el: Element | null, name: string) => { if (el && (el.scrollWidth > el.clientWidth + 2 || el.getBoundingClientRect().right > W + 1)) overflow.push(name); };
+    // Against the surface it stands on: a phone's window rules decide how wide a window is, not the design.
+    const cut = (el: Element | null, name: string) => { const home = el?.closest("[data-trial], .nt"); if (el && ((el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2) || (home && el.getBoundingClientRect().right > home.getBoundingClientRect().right + 1))) overflow.push(name); };
     for (const el of doc.querySelectorAll("[data-fit]")) cut(el, (el as HTMLElement).dataset.fit!);
     cut(doc.querySelector(".nt-body"), "notice");
     for (const n of doc.querySelectorAll('.lbt-tab[data-on="true"] .lbt-name')) if (n.clientWidth < 24) overflow.push("the open tab's name");
     // Small icon keys inside a row are judged as rows; these are the controls a thumb goes for.
-    const small = [...doc.querySelectorAll<HTMLElement>('[data-touch], .lbt-tab[data-on="true"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).length;
+    const small = [...doc.querySelectorAll<HTMLElement>('[data-touch], .lbt-tab[data-on="true"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < MIN_TOUCH || r.width < MIN_TOUCH; }).length;
     const read = win.getComputedStyle(doc.querySelector("[data-read]")!), hex = (c: string) => { const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0]; const k = c.startsWith("color(") ? 255 : 1; return `#${m.slice(0, 3).map((n) => Math.round(Math.min(255, n * k)).toString(16).padStart(2, "0")).join("")}`; };
     const contrast = contrastRatio(hex(read.color), hex(read.backgroundColor));
     const base = { ran: true as const, overflow, smallTargets: small, textPx: parseFloat(read.fontSize), contrast, fontsLoaded: names.filter((_, i) => loaded[i]), fontsMissing: names.filter((_, i) => !loaded[i]), buildMs: Math.round(performance.now() - t0) };
 
+    if (!o.time) return { ...base, stage: null, stageNote: "only the chosen variant is timed" };
     if (getPerformance().mode === "light") return { ...base, stage: null, stageNote: "light weight is on, so the 3D world was not timed" };
     if (!webgl2()) return { ...base, stage: null, stageNote: "this device has no WebGL 2, so the 3D world was not timed" };
     const reference = await (ocean ??= paceOf(BUILTIN_ENVIRONMENTS[0].world)), ms = await paceOf(d.world);

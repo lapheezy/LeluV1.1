@@ -25,6 +25,7 @@ import useInterface from "../../interface/useInterface";
 import useEnvironment from "../useEnvironment";
 import MiniPreview from "./MiniPreview";
 import { pictureToEnvironment, STAGES, type Stage } from "./pictureToEnvironment";
+import ByLelu from "./ByLelu";
 import "./studio.css";
 
 const DRAFT_KEY = "lelu.environment-draft.v1";
@@ -178,6 +179,7 @@ export default function EnvironmentStudio({ onClose }: { onClose: () => void }) 
           </>
         ) : null}
 
+        <ByLelu onEdit={start} />
         <section>
           <h3>Your environments</h3>
           <div className="es-library">{EnvironmentRegistry.list().map((e) => <Saved key={e.id} e={e} on={shown?.id === e.id} liveVersion={shown?.id === e.id ? shown.version : null} onUse={(x) => engine.apply(x)} onEdit={start} onExport={exportOne} onRemove={(id) => EnvironmentRegistry.remove(id)} />)}</div>

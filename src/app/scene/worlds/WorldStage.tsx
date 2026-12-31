@@ -19,6 +19,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { Group, Light } from "three";
 import { OrbitControls } from "@react-three/drei";
 import { layersOf, type Quality, type WorldConfig } from "../../../core/worlds/WorldSchema";
+import Pace, { type Tier } from "../../../core/environment/pace";
 import { WorldScene } from "./World3D";
 import { World2D } from "./World2D";
 import FlatForm from "./FlatForm";
@@ -92,18 +93,12 @@ class StageBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function FrameMeter({ onMeasured }: { onMeasured: (msPerFrame: number) => void }) {
-  const acc = useRef({ t: 0, n: 0, done: false, skip: 20 });
+/** Watches every frame for as long as the stage runs, and says when to draw less or more (see pace.ts). */
+function FrameMeter({ pace, onTier, root }: { pace: Pace; onTier: (t: Tier) => void; root: { current: HTMLDivElement | null } }) {
   useFrame((_, dt) => {
-    const a = acc.current;
-    if (a.done) return;
-    if (a.skip-- > 0) return; // shader compilation and warm-up
-    a.t += dt;
-    a.n++;
-    if (a.t > 2.5) {
-      a.done = true;
-      onMeasured((a.t / a.n) * 1000);
-    }
+    const before = pace.ms, change = pace.frame(dt * 1000);
+    if (pace.ms !== before && pace.ms !== null && root.current) { root.current.dataset.worldMs = pace.ms.toFixed(1); root.current.dataset.worldWorst = pace.worst.toFixed(0); }
+    if (change) onTier(change);
   });
   return null;
 }
@@ -112,7 +107,7 @@ export default function WorldStage({ world, paused = false, still = false, inter
   const root = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [hidden, setHidden] = useState(typeof document !== "undefined" && document.hidden);
-  const [measured, setMeasured] = useState<number | null>(null);
+  const pace = useMemo(() => new Pace(), []), [level, setLevel] = useState<Tier>(pace.tier);
   const reduced = useMemo(() => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
   useEffect(() => {
@@ -127,11 +122,7 @@ export default function WorldStage({ world, paused = false, still = false, inter
       document.removeEventListener("visibilitychange", vis);
     };
   }, []);
-  // A new composition re-measures (a city costs more than a starfield).
-  const signature = world.layers.filter((l) => l.enabled && (l.slot === "foundation" || l.slot === "atmosphere" || l.slot === "objects3d")).map((l) => l.id).join("|");
-  useEffect(() => setMeasured(null), [signature, world.quality]);
-
-  const tier: Exclude<Quality, "auto"> = world.quality !== "auto" ? world.quality : measured === null ? "medium" : measured < 22 ? "high" : measured < 45 ? "medium" : "low";
+  const tier: Tier = world.quality !== "auto" ? world.quality : level;
   const stopped = paused || !visible || hidden;
   const motion = reduced ? 0 : world.motion;
   const show3d = world.mode !== "2d";
@@ -159,7 +150,6 @@ export default function WorldStage({ world, paused = false, still = false, inter
       data-world-layers={world.layers.filter((l) => l.enabled).length}
       data-world-tier={tier}
       data-world-quality={world.quality}
-      data-world-ms={measured === null ? "" : measured.toFixed(1)}
       data-world-running={stopped ? "false" : "true"}
       data-world-reduced={reduced ? "true" : "false"}
       data-ink={frame?.params.ink ? "true" : "false"}
@@ -182,7 +172,7 @@ export default function WorldStage({ world, paused = false, still = false, inter
             {interactive ? null : <CameraRig world={world} morph={morph} />}
           </Suspense>
           {interactive ? <OrbitControls makeDefault enablePan={false} enableZoom minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * 0.53} target={[0, 4, -16]} autoRotate={world.camera.auto && motion > 0} autoRotateSpeed={0.25 * (Number(motionLayer?.params.parallax ?? 0.5) + 0.2)} /> : null}
-          {world.quality === "auto" && measured === null && !stopped && !morph ? <FrameMeter onMeasured={setMeasured} /> : null}
+          {world.quality === "auto" && !stopped && !still && motion > 0 && !morph ? <FrameMeter pace={pace} onTier={setLevel} root={root} /> : null}
         </Canvas>
         </StageBoundary>
       ) : (
