@@ -65,8 +65,12 @@ try {
   await page.waitForTimeout(1500);
   // Real pointer: drag the front page by its bar, then resize it by its corner.
   const box = (s) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, s);
-  /** Where something is once it has stopped moving, however slow the machine. */
-  const rest = async (q) => { let a = await box(q), same = 0; for (let i = 0; i < 60 && same < 4; i++) { await page.waitForTimeout(150); const n = await box(q); same = JSON.stringify(n) === JSON.stringify(a) ? same + 1 : 0; a = n; } return a; };
+  /** Where a page is once it is DRAWN where the app put it: standing still is not enough, a starved browser may not have begun to move it. */
+  const rest = async (q) => {
+    const read = () => page.evaluate((q) => { const e = document.querySelector(q), field = document.querySelector(".lbf"), r = e.getBoundingClientRect(), f = field.getBoundingClientRect(), k = f.width / field.offsetWidth /* a desktop draws the interface a little larger */, t = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(e.style.transform); return { box: { x: r.x, y: r.y, w: r.width, h: r.height }, off: Math.max(Math.abs(r.width - k * parseFloat(e.style.width)), Math.abs(r.height - k * parseFloat(e.style.height)), Math.abs(r.x - f.x - k * t[1]), Math.abs(r.y - f.y - k * t[2])) }; }, q);
+    for (let i = 0; i < 60; i++) { const n = await read(); if (n.off < 4) { await page.waitForTimeout(300); const again = await read(); if (again.off < 4 && Math.abs(again.box.x - n.box.x) < 1) return again.box; } await page.waitForTimeout(150); }
+    throw new Error(`the page never arrived where the app put it: ${JSON.stringify(await read())} ${await page.evaluate((q) => document.querySelector(q).getAttribute("style") + " field " + JSON.stringify(document.querySelector(".lbf").getBoundingClientRect()) + " " + document.getAnimations().filter((a) => a.effect?.target?.closest?.(".lbf")).map((a) => `${a.transitionProperty ?? a.animationName}:${a.playState}:${Math.round(a.currentTime)}`).join(), q)}`);
+  };
   const live = '.lbf-pane[data-live="true"]', b0 = await rest(live), bar = await box(`${live} .lbf-bar b`);
   const drag = async (x, y, dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 }); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(520); };
   await drag(bar.x + 30, bar.y + 8, -20, -70);
