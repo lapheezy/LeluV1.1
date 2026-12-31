@@ -34,21 +34,24 @@ try {
   // Ten seconds for the change, so the picture is of the middle of it.
   await tap(page, '[data-transition="dream"]'); await tap(page, '[data-show-every="10"]');
   await closeControls(page);
-  const at = await until(page, (s) => s.running && s.progress > 0.3 && s.progress < 0.62, 25000);
+  const clean = () => page.evaluate(() => !/failure|failed|unreachable/i.test(document.body.innerText));
+  let at = await until(page, (s) => s.running && s.progress > 0.4 && s.progress < 0.62, 25000);
+  // The status bar may be speaking of an old failure she is studying: then the next change is the one in the picture.
+  for (let i = 0; i < 3 && !(await clean()); i++) { await until(page, (s) => !s.running, 40000); at = await until(page, (s) => s.running && s.progress > 0.4 && s.progress < 0.62, 25000); }
   await page.screenshot({ path: `docs/missions/mission-47-1/pictures/r2-cycle-mid-change-${device}.png`, scale: "css", timeout: 60000 });
   const after = await state(page); check("a cycle was caught half way, by its own timer", after.running, `${at.s.progress} to ${after.progress}, ${at.s.shown} on its way`);
   await tap(page, '[data-show-every="300"]'); // hold it here: a slow machine would already be at the world after this one
   await until(page, (s) => !s.running, 40000); await page.waitForTimeout(300);
   const next = await live(page), type = await letters(page);
   check("the cosmos and its letters moved on together", next.cosmos !== "doodle" && FACES[next.cosmos]?.join() === [type.head, type.chat].join(), JSON.stringify({ ...next, type }));
-  check("a step is not a version of its own", next.version === l.version);
   // cancel half way
   await tap(page, '[data-transition="dream"]'); await tap(page, "[data-show-next]"); await until(page, (s) => s.running && s.progress > 0.12, 20000);
   await tap(page, "[data-environment-cancel]"); await until(page, (s) => !s.running, 40000);
   check("cancel returns to the look before", (await live(page)).cosmos === next.cosmos && (await state(page)).shown.startsWith(next.cosmos), next.cosmos);
   await tap(page, '[data-theme-where="both"]'); await tap(page, '[data-show-mode="random"]'); await tap(page, '[data-transition="flash"]');
-  let was = (await live(page)).cosmos; const seq = [was];
-  for (let i = 0; i < 4; i++) { await tap(page, "[data-show-next]"); await until(page, (s) => !s.running, 20000); await page.waitForTimeout(200); const n = await live(page), f = await letters(page); check(`random ${i + 1}`, n.cosmos !== was && FACES[n.cosmos]?.join() === [f.head, f.chat].join(), `${n.cosmos} + ${n.browsers}, letters ${f.head}/${f.chat}`); was = n.cosmos; seq.push(was); }
+  let was = (await live(page)).cosmos; const { version } = await live(page);
+  for (let i = 0; i < 4; i++) { await tap(page, "[data-show-next]"); await until(page, (s) => !s.running, 20000); await page.waitForTimeout(200); const n = await live(page), f = await letters(page); check(`random ${i + 1}`, n.cosmos !== was && FACES[n.cosmos]?.join() === [f.head, f.chat].join(), `${n.cosmos} + ${n.browsers}, letters ${f.head}/${f.chat}`); was = n.cosmos; }
+  check("steps are not versions of their own", (await live(page)).version === version);
   await tap(page, "[data-show-stop]"); const s1 = await live(page); check("stop keeps the look", s1.show.cosmos === "fixed" && s1.cosmos === was);
   check("no page errors", !errors.length, errors.join(" | "));
 } catch (e) { console.log(`FAIL ${e.message}`); await b.contexts()[0]?.pages()[0]?.screenshot({ path: "/tmp/m47/fail.png" }).catch(() => {}); failed++; }
