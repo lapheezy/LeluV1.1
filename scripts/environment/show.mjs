@@ -6,7 +6,7 @@
 import { atRest, closeControls, launch, open, shot, state } from "./lib.mjs";
 const device = process.argv[2] ?? "phone", b = await launch();
 /** Heading and reading letters of each world. */
-const FACES = { ocean: ["Comfortaa", "Nunito"], forest: ["Fraunces", "Lora"], flower: ["Cormorant Garamond", "Quicksand"], crystal: ["Syne", "Inter"], circuit: ["Space Mono", "Space Grotesk"], doodle: ["Caveat", "Nunito"], volcano: ["Unbounded", "Exo 2"], matrix: ["JetBrains Mono", "IBM Plex Mono"], graffiti: ["Sedgwick Ave Display", "Rubik"], peacock: ["Playfair Display", "Manrope"], chromium: ["Orbitron", "Sora"], boondocks: ["Lilita One", "Outfit"] };
+const FACES = { ocean: ["Comfortaa", "Nunito"], forest: ["Fraunces", "Lora"], flower: ["Cormorant Garamond", "Quicksand"], crystal: ["Syne", "Inter"], circuit: ["Space Mono", "Space Grotesk"], doodle: ["Caveat", "Nunito"], volcano: ["Unbounded", "Exo 2"], matrix: ["JetBrains Mono", "IBM Plex Mono"], graffiti: ["Sedgwick Ave Display", "Rubik"], peacock: ["Playfair Display", "Manrope"], chromium: ["Orbitron", "Sora"], boondocks: ["Lilita One", "Outfit"], mirror: ["Cinzel", "Space Grotesk"] };
 let failed = 0;
 const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${n} ${d}`); if (!ok) failed++; };
 const controls = async (page) => { await page.evaluate(() => { const p = document.querySelector(".ccx-plus"); if (p.getAttribute("aria-expanded") !== "true") p.click(); }); await page.waitForSelector("[data-core-controls] [data-theme-controls]", { state: "attached" }); };

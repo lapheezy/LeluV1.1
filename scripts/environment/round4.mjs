@@ -43,7 +43,7 @@ try {
   await tapControl(page, `[data-core-controls] [data-environment="${id}"]`);
   await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }).catch(() => {});
   const s = await settled(page, id);
-  check("chosen by hand", s.shown?.split("@")[0] === id && s.galaxy?.startsWith(["ocean", "forest", "flower", "crystal", "circuit", "doodle"].includes(id) ? { ocean: "fluid", forest: "branching", flower: "petal", crystal: "crystalline", circuit: "circuit", doodle: "handdrawn" }[id] : { volcano: "molten", matrix: "code", graffiti: "sprayed", peacock: "plumed", chromium: "chromed", boondocks: "inked" }[id]), JSON.stringify({ shown: s.shown, galaxy: s.galaxy, form: s.form }));
+  check("chosen by hand", s.shown?.split("@")[0] === id && s.galaxy?.startsWith(["ocean", "forest", "flower", "crystal", "circuit", "doodle"].includes(id) ? { ocean: "fluid", forest: "branching", flower: "petal", crystal: "crystalline", circuit: "circuit", doodle: "handdrawn" }[id] : { volcano: "molten", matrix: "code", graffiti: "sprayed", peacock: "plumed", chromium: "chromed", boondocks: "inked", mirror: "mirrored" }[id]), JSON.stringify({ shown: s.shown, galaxy: s.galaxy, form: s.form }));
   await page.waitForSelector('[data-interface-bar="applied"]', { state: "detached", timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1200);
   // Frame time on the settled world: wait for the app's own quality choice to stop moving, then time six seconds.
@@ -64,7 +64,7 @@ try {
   await page.waitForSelector(SHEET, { timeout: 15000 });
   await page.evaluate((x) => { const e = document.querySelector(`[data-core-controls] [data-environment="${x}"]`), sheet = e?.closest("[data-core-controls]"); if (!e || !sheet) return; const q = sheet.getBoundingClientRect(); for (let i = 0; i < 6; i++) { const r = e.getBoundingClientRect(); if (r.top >= q.top + 54 && r.bottom <= q.bottom - 66) break; sheet.scrollTop += r.top - q.top - q.height / 2; } }, id);
   await page.waitForTimeout(600);
-  const names = { graffiti: "Graffiti Cosmos", peacock: "Peacock Cosmos", chromium: "Chromium Cosmos", boondocks: "Boondocks Cosmos" };
+  const names = { graffiti: "Graffiti Cosmos", peacock: "Peacock Cosmos", chromium: "Chromium Cosmos", boondocks: "Boondocks Cosmos", mirror: "Mirror Cosmos" };
   const seen = await page.evaluate((x) => { const h = document.querySelector("[data-core-controls]"), e = h?.querySelector(`[data-environment="${x}"]`); return { text: h?.innerText ?? "", on: e?.getAttribute("aria-pressed") ?? e?.getAttribute("data-on") ?? null, label: e?.innerText ?? null }; }, id);
   check("the sheet names the world and shows its button chosen", seen.text.includes(names[id] ?? id) && /true/.test(String(seen.on)), JSON.stringify({ label: seen.label, on: seen.on }));
   await shot(page, `${prefix}-${id}-name-${device}`);

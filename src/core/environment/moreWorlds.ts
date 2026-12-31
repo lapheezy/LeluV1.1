@@ -11,6 +11,7 @@ const L = (slot: Layers[number]["slot"], kind: string, params: Layers[number]["p
 const volcano: EnvironmentPalette = { paper: "#1c0f0d", paper2: "#2d1814", ink: "#fff1e6", ink2: "#dfb9a4", accent: "#ff8a3c", accent2: "#ffc94d", accent3: "#ff6470", rule: "#7a3a26", frame: "#a0522d", bar: "#28130f", barInk: "#fff1e6", danger: "#ff8f8f", success: "#b7e07a", warning: "#ffd166" };
 const matrix: EnvironmentPalette = { paper: "#020a04", paper2: "#081c0d", ink: "#d9ffdf", ink2: "#8ccf99", accent: "#3dff6e", accent2: "#b9ff63", accent3: "#e8ffe9", rule: "#1c5c2d", frame: "#2a8f45", bar: "#04130a", barInk: "#d9ffdf", danger: "#ff8a7a", success: "#3dff6e", warning: "#f4e06a" };
 const boondocks: EnvironmentPalette = { paper: "#241712", paper2: "#33221a", ink: "#fdf3e0", ink2: "#e2c9a8", accent: "#f08a24", accent2: "#ffd166", accent3: "#5fb85a", rule: "#6b4630", frame: "#3a2a22", bar: "#1c120d", barInk: "#fdf3e0", danger: "#ff8f7f", success: "#9bd97b", warning: "#ffd166" };
+const mirror: EnvironmentPalette = { paper: "#080a18", paper2: "#121730", ink: "#f2f5ff", ink2: "#b3bedd", accent: "#8fe9ff", accent2: "#ffd166", accent3: "#ff8fd8", rule: "#2e3a63", frame: "#a9c2e8", bar: "#0d1226", barInk: "#f2f5ff", danger: "#ff8f9a", success: "#7be3b0", warning: "#ffd166" };
 const chromium: EnvironmentPalette = { paper: "#0d1117", paper2: "#161d27", ink: "#f2f6fb", ink2: "#aab7c6", accent: "#9fb8d1", accent2: "#e8f3ff", accent3: "#ffb45e", rule: "#3a4757", frame: "#7d93ad", bar: "#121923", barInk: "#f2f6fb", danger: "#ff8f8f", success: "#8fe3c0", warning: "#ffcf6b" };
 const peacock: EnvironmentPalette = { paper: "#06202a", paper2: "#0b3140", ink: "#f7f2dd", ink2: "#b9d8d2", accent: "#1fc9b2", accent2: "#3f7bff", accent3: "#f2c14e", rule: "#1c5b66", frame: "#2aa89b", bar: "#072832", barInk: "#f7f2dd", danger: "#ff8f8f", success: "#7be3a1", warning: "#f2c14e" };
 const graffiti: EnvironmentPalette = { paper: "#14101c", paper2: "#231a30", ink: "#fff6ea", ink2: "#cbbfd8", accent: "#ff6db3", accent2: "#2ee6ff", accent3: "#ffe14a", rule: "#4c3b63", frame: "#8a63b8", bar: "#1c1428", barInk: "#fff6ea", danger: "#ff8f7a", success: "#8df07a", warning: "#ffe14a" };
@@ -109,6 +110,24 @@ const DEFS: DefinitionInput[] = [
     windows: { composition: "block" }, browser: { form: "street", tabs: "windows", toolbar: "full" }, notifications: { entry: "caption", place: "bottom" },
     motion: { profile: "lively", durationMs: 240, easing: "spring", float: 0 }, transition: { durationMs: 2100 }, interaction: "ink", icons: { weight: 2.6, join: "round" },
   },
+  {
+    id: "mirror", name: "Mirror Cosmos", concept: "A corridor of tall parallel mirrors standing in two facing rows in space, reflecting back and forth into depth while the colours of the other worlds glow in the bays between them, light veils drift across the hall, glass shards float past the camera and every mirror edge catches the light.",
+    rationale: "Everything repeats into depth: windows stand as mirror panels with mitered corners, tabs are nested frames, the browser lays pages as a corridor of reflections, notices arrive as an echo and headings are engraved Roman capitals. It is a hall of glass facing itself, not polished chrome.",
+    palette: mirror, typography: { body: "space-grotesk", heading: "cinzel", mono: "jetbrains-mono", size: 15.5, ratio: 1.24, weight: 400, headWeight: 600, headTrack: 0.08, lineHeight: 1.6, rationale: "Engraved Roman capitals for the hall's titles, and a clear grotesk so long text is easy to read." },
+    geometry: { form: "mirrored", corner: "miter", radius: 2, rule: 1.5, density: 1 }, materials: { opacity: 0.92, blur: 6, shadow: 0.5, glow: 0.5, refraction: 0, textureOpacity: 0.3 },
+    lighting: { ambient: 0.55, key: 1.3, keyColor: "#cfe6ff", from: [0.2, 0.9], fog: 0.014 },
+    world: worldOf("mirror", "Mirror Cosmos", mirror, ["#04060f", "#141a38", "#4f5f9e"], "#bfe0ff", [
+      L("foundation", "sky", { sun: 0.12 }),
+      L("foundation", "stars", { count: 620 }),
+      L("objects3d", "mirror-corridor", { panes: 9, color: "#1fc9b2", color2: "#ffd166", color3: "#ff6db3", color4: "#6fe07a", color5: "#ff9440", warm: "#ffc46a", cool: "#9fdcff", edge: "#d9f0ff", haze: "#26305e" }),
+      L("objects3d", "mirror-shards", { count: 16, color: "#1fc9b2", color2: "#ffd166", color3: "#ff6db3", color4: "#6fe07a", color5: "#ff9440", warm: "#ffc46a", cool: "#9fdcff", edge: "#d9f0ff", haze: "#4a5a9e" }),
+      L("objects3d", "form-galaxy", { form: "mirrored", color: "#8fe9ff", color2: "#ffd166", color3: "#ff8fd8", points: 4800, radius: 10.5 }, { transform: { y: 22.5, z: -30 } }),
+      L("atmosphere", "motes", { count: 240, warm: "#ffc46a", cool: "#9fdcff", color: "#1fc9b2", color2: "#ffd166", color3: "#ff6db3" }),
+      L("atmosphere", "glints", { count: 140, color: "#d9f0ff" }),
+      L("atmosphere", "fog", { color: "#0c1230", density: 0.008 }),
+    ], { wind: 0.12, height: 6 }),
+    windows: { composition: "corridor" }, browser: { form: "corridor", tabs: "frames", toolbar: "full" }, notifications: { entry: "echo", place: "top" },
+    motion: { profile: "calm", durationMs: 360, easing: "standard", float: 1 }, transition: { durationMs: 2400 }, interaction: "glide", icons: { weight: 1.4, join: "miter" } },
 ];
 
 export const MORE_WORLDS: EnvironmentDefinition[] = DEFS.map((d) => {

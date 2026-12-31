@@ -218,6 +218,11 @@ export const ENVIRONMENT_COMPOSITIONS: Record<EnvComposition, CompositionSpec> =
     chrome: { title: "bracket", controls: "lamps" }, browser: { tabs: "bottom", address: "reticle", actions: "switches", masthead: false },
     settings: { nav: "vertical", paged: true }, neural: { layout: "ring", node: "lamp", link: "straight" }, heading: "bracket",
   },
+  corridor: {
+    id: "corridor", name: "Mirror corridor", blurb: "Parallel mirrors facing each other: windows stand as lit frames receding into depth, tabs are nested frames, and each page is mirrored either side of the one being read.",
+    chrome: { title: "bracket", controls: "lamps" }, browser: { tabs: "top", address: "reticle", actions: "switches", masthead: false },
+    settings: { nav: "vertical", paged: true }, neural: { layout: "ring", node: "lamp", link: "straight" }, heading: "bracket",
+  },
   block: {
     id: "block", name: "Block", blurb: "A quiet street at dusk: flat panels with ink outlines, tabs are house windows, notices stomp in like captions.",
     chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "stamps", masthead: false },

@@ -22,6 +22,7 @@ import { Aerosol, GraffitiWall } from "./GraffitiLayers";
 import { PeacockFan, PlumeDrift, PlumeEyes } from "./PeacockLayers";
 import { ChromeDrops, LiquidChrome } from "./ChromiumLayers";
 import { BoondocksCharacters, BoondocksTitle, DuskClouds, SuburbanStreet } from "./BoondocksLayers";
+import { MirrorCorridor, MirrorMotes, MirrorShards } from "./MirrorLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
 export interface RenderBudget {
@@ -1110,6 +1111,10 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <BoondocksCharacters layer={l} scale={budget.scale} time={time} />;
             case "toon-title":
               return <BoondocksTitle layer={l} scale={budget.scale} time={time} />;
+            case "mirror-corridor":
+              return <MirrorCorridor layer={l} scale={budget.scale} time={time} />;
+            case "mirror-shards":
+              return <MirrorShards layer={l} scale={budget.scale} time={time} />;
             case "code-lines":
               return <CodeLines layer={l} scale={budget.scale} time={time} />;
             default:
@@ -1138,6 +1143,8 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
             return <Lightning key={k} layer={l} time={time} />;
           case "aerosol":
             return <Aerosol key={k} layer={l} scale={budget.scale} time={time} />;
+          case "motes":
+            return <MirrorMotes key={k} layer={l} scale={budget.scale} time={time} />;
           case "petals":
             return <Petals key={k} layer={l} scale={budget.scale} time={time} />;
           default:

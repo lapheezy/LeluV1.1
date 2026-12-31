@@ -1,5 +1,5 @@
 /**
- * Round 4: the four new worlds in Cycle and in Random on the phone profile, by real taps, with the chosen transition
+ * Round 4 + 5: the new worlds in Cycle and in Random on the phone profile, by real taps, with the chosen transition
  * time held. 390 x 844 is a cloud browser with software graphics, never an iPhone.
  *   node scripts/environment/cycle4.mjs [phone|desktop]
  */
@@ -7,7 +7,7 @@ import { launch, open, state } from "./lib.mjs";
 const device = process.argv[2] ?? "phone", desktop = device === "desktop", b = await launch(), SHEET = "[data-core-controls]";
 let failed = 0;
 const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${n} ${d}`); if (!ok) failed++; };
-const NEW = ["graffiti", "peacock", "chromium", "boondocks"];
+const NEW = ["graffiti", "peacock", "chromium", "boondocks", "mirror"];
 /** Puts the control on the glass inside the sheet and touches it where a thumb would land. */
 async function tapControl(page, sel) {
   const at = await page.evaluate(async (s) => {
@@ -77,9 +77,9 @@ try {
   const setCycle = await live(page);
   check("Cycle, every 10 s, Quick 1.2 s by taps", setCycle.mode === "cycle/fixed" && setCycle.every === 10 && setCycle.time === 1.2, JSON.stringify(setCycle));
   await closeSheet(page);
-  const cyc = await waitChanges(page, 3, 45000);
-  check("Cycle visits the four new worlds in turn", cyc.length >= 3 && cyc.slice(0, 3).map((c) => c.to).join() === "peacock,chromium,boondocks", cyc.map((c) => c.to).join(" → "));
-  check("each cycle change ran at the chosen Quick 1.2 s", cyc.length >= 3 && cyc.slice(0, 3).every((c) => c.dur === 1200 && c.ms >= 650 && c.ms <= 4000), cyc.map((c) => `${c.to} ${c.ms} ms of ${c.dur}`).join(", "));
+  const cyc = await waitChanges(page, 4, 75000);
+  check("Cycle visits the new worlds in turn", cyc.length >= 4 && cyc.slice(0, 4).map((c) => c.to).join() === "peacock,chromium,boondocks,mirror", cyc.map((c) => c.to).join(" → "));
+  check("each cycle change ran at the chosen Quick 1.2 s", cyc.length >= 4 && cyc.slice(0, 4).every((c) => c.dur === 1200 && c.ms >= 650 && c.ms <= 4000), cyc.map((c) => `${c.to} ${c.ms} ms of ${c.dur}`).join(", "));
   // Random: every 5 min so only "Next theme now" moves it; transition Natural 2.4 s. Ten jumps.
   await openSheet(page);
   await tapControl(page, `[data-show-every="300"]`);

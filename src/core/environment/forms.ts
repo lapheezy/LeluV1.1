@@ -20,7 +20,7 @@
  */
 import { rng } from "../worlds/noise";
 
-export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed", "plumed", "chromed", "inked"] as const;
+export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed", "plumed", "chromed", "inked", "mirrored"] as const;
 export type Form = (typeof FORMS)[number];
 
 type P = [number, number, number];
@@ -170,6 +170,16 @@ function inkPoint(t: number, r: () => number): P {
   return [p[0] + (r() - 0.5) * 0.05, p[1] + (r() - 0.5) * 0.05, (r() - 0.5) * 0.25];
 }
 
+/** A hall of mirrors: nested rectangular frames stepping back into depth along z; the view down a corridor of parallel mirrors. */
+function mirrorPoint(t: number, r: () => number): P {
+  const frames = 7, u = t * frames, f = Math.min(frames - 1, Math.floor(u)), k = u - f;
+  const shrink = 1 - f / frames, w = 1.32 * shrink + 0.1, h = 0.86 * shrink + 0.08, z = 0.5 - (f / (frames - 1)) * 1.3;
+  const per = k * 4, side = Math.floor(per) % 4, q = per - Math.floor(per);
+  let x = 0, y = 0;
+  if (side === 0) { x = -w + 2 * w * q; y = h; } else if (side === 1) { x = w; y = h - 2 * h * q; } else if (side === 2) { x = w - 2 * w * q; y = -h; } else { x = -w; y = -h + 2 * h * q; }
+  return [x + (r() - 0.5) * 0.03, y + (r() - 0.5) * 0.03, z + (r() - 0.5) * 0.04];
+}
+
 /** n points of a form (length 3n). The same n gives matching point order across forms, ready to morph. */
 export function formPoints(form: Form, n: number, seed = 3): Float32Array {
   const r = rng(seed * 101 + 7);
@@ -213,6 +223,8 @@ export function formPoints(form: Form, n: number, seed = 3): Float32Array {
       p = chromePoint(t, r);
     } else if (form === "inked") {
       p = inkPoint(t, r);
+    } else if (form === "mirrored") {
+      p = mirrorPoint(t, r);
     } else {
       const arm = i % 2, u = Math.sqrt(t) * 7.5 + arm * Math.PI, rad = Math.sqrt(t) + (r() - 0.5) * 0.12;
       p = [Math.cos(u) * rad, (r() - 0.5) * 0.14 * (1.2 - t), Math.sin(u) * rad];

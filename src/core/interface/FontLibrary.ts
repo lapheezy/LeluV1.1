@@ -69,6 +69,7 @@ export const FONT_LIBRARY: FontEntry[] = [
 
   { id: "sedgwick", family: "Sedgwick Ave Display", category: "handwriting", licence: "OFL-1.1", google: "Sedgwick+Ave+Display", fallback: `"Marker Felt", "Comic Sans MS", cursive`, character: "marker tag from the train yards", goodFor: "graffiti titles, short names" },
   { id: "rubik", family: "Rubik", category: "sans", licence: "OFL-1.1", google: "Rubik:wght@400;500;600;700", fallback: SANS, character: "square with rounded corners, sturdy", goodFor: "posters and street-style interfaces" },
+  { id: "cinzel", family: "Cinzel", category: "serif", licence: "OFL-1.1", google: "Cinzel:wght@400;600;700", fallback: '"Times New Roman", Georgia, serif', character: "engraved Roman capitals", goodFor: "formal titles, mirror and monument worlds" },
   { id: "caveat", family: "Caveat", category: "handwriting", licence: "OFL-1.1", google: "Caveat:wght@400;600", fallback: `"Comic Sans MS", cursive`, character: "casual handwriting", goodFor: "sketch notes, accents only" },
 ];
 

@@ -200,6 +200,7 @@ const Key = ({ d }: { d: string }) => <svg viewBox="0 0 14 14" width="16" height
 
 /** The part of the arrival a box cannot do by itself: a waterline, two leaves, petals, facets, a trace, a pen line. */
 function NoticeMotif({ entry }: { entry: NoteEntry }) {
+  if (entry === "echo") return <span className="nt-fx" aria-hidden><i /><i /><i /></span>;
   if (entry === "surface") return <svg className="nt-fx" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden><path d="M0 10Q19 0 38 10T75 10T113 10T150 10T188 10T225 10T263 10T300 10V20H0Z" /></svg>;
   if (entry === "unfold") return <span className="nt-fx" aria-hidden><i /><i /></span>;
   if (entry === "bloom") return <span className="nt-fx" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</span>;

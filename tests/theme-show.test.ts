@@ -124,16 +124,32 @@ test("a window rule gets a twin for the browsers' scope and leaves it itself", (
   assert.deepEqual(scopeSelector(":root[data-lelu-environment] .ccx-bar", false), [":root[data-lelu-environment] .ccx-bar"]);
 });
 
-test("all twelve worlds differ in structure and in type, are readable, and can be chosen", () => {
-  assert.deepEqual(MORE_WORLDS.map((d) => d.id), ["volcano", "matrix", "graffiti", "peacock", "chromium", "boondocks"]);
-  assert.deepEqual(EnvironmentRegistry.list().slice(0, 12).map((d) => d.id), EVERY_WORLD.map((d) => d.id));
+test("all thirteen worlds differ in structure and in type, are readable, and can be chosen", () => {
+  assert.deepEqual(MORE_WORLDS.map((d) => d.id), ["volcano", "matrix", "graffiti", "peacock", "chromium", "boondocks", "mirror"]);
+  assert.deepEqual(EnvironmentRegistry.list().slice(0, 13).map((d) => d.id), EVERY_WORLD.map((d) => d.id));
   const picks: Array<(d: EnvironmentDefinition) => string> = [(d) => d.geometry.form, (d) => d.geometry.corner, (d) => d.windows.composition, (d) => d.browser.form, (d) => d.browser.tabs, (d) => d.notifications.entry, (d) => d.interaction, (d) => d.typography.heading, (d) => `${d.typography.heading}/${d.typography.body}`];
-  for (const pick of picks) assert.equal(new Set(EVERY_WORLD.map(pick)).size, 12, EVERY_WORLD.map(pick).join());
+  for (const pick of picks) assert.equal(new Set(EVERY_WORLD.map(pick)).size, 13, EVERY_WORLD.map(pick).join());
   for (const { id, palette: p, world } of MORE_WORLDS) {
     for (const [a, b] of [[p.ink, p.paper], [p.ink, p.paper2], [p.ink2, p.paper], [p.ink2, p.paper2], [p.barInk, p.bar], [p.paper, p.accent]]) assert.ok(contrastRatio(a, b) >= 4.5, `${id} ${a} on ${b}`);
     assert.ok(world.layers.filter((l) => l.slot === "objects3d").length >= 3, `${id} kept its geometry`);
   }
   for (const f of FORMS) { const pts = formPoints(f, 900); assert.ok(pts.every((v) => Number.isFinite(v) && Math.abs(v) < 1.8), f); }
+});
+
+test("the mirror cosmos is a corridor of parallel facing mirrors, not chromium", () => {
+  const m = MORE_WORLDS.find((d) => d.id === "mirror"), c = MORE_WORLDS.find((d) => d.id === "chromium");
+  assert.ok(m && c);
+  assert.equal(m.geometry.form, "mirrored"); assert.notEqual(m.geometry.form, c.geometry.form);
+  assert.equal(m.geometry.corner, "miter"); assert.equal(m.windows.composition, "corridor"); assert.equal(m.browser.form, "corridor"); assert.equal(m.browser.tabs, "frames");
+  assert.equal(m.notifications.entry, "echo"); assert.equal(m.interaction, "glide");
+  assert.notEqual(m.typography.heading, c.typography.heading); assert.notEqual(m.typography.body, c.typography.body);
+  assert.notEqual(m.world.palette.sky.join(), c.world.palette.sky.join());
+  const kinds = m.world.layers.map((l) => l.kind);
+  for (const k of ["mirror-corridor", "mirror-shards", "form-galaxy", "motes", "fog"]) assert.ok((kinds as string[]).includes(k), k);
+  assert.ok(m.world.layers.some((l) => l.kind === "form-galaxy" && l.params.form === "mirrored" && l.params.form !== c.world.layers.find((x) => x.kind === "form-galaxy")?.params.form));
+  assert.ok(m.world.layers.filter((l) => l.slot === "objects3d").length >= 3);
+  const pts = formPoints("mirrored", 900); assert.ok(pts.every((v) => Number.isFinite(v) && Math.abs(v) < 1.8));
+  assert.equal(m.transition.durationMs, 2400);
 });
 
 test("LÉLU does it from a sentence, without a model: she proposes, the person approves, stopping is immediate", async () => {

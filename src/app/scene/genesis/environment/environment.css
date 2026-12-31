@@ -382,3 +382,20 @@ html[data-lelu-weight="light"] .env-code b { animation-duration: var(--d) !impor
 :root[data-env-corner="inked"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { border-radius: 5px; border: 2px solid #0b0705; box-shadow: 2px 2px 0 #0b0705; }
 :root[data-env-interaction="ink"] :is([data-lelu-module-content], .ccx) button:active { box-shadow: 3px 4px 0 2px #0b0705, 0 0 0 2px var(--env-accent-3) !important; translate: 2px 2px; }
 :root[data-env-reform][data-env-form="inked"] { --reform-from: inset(0 0 100% 0); --reform-to: inset(0 0 0 0); }
+
+/* ---------------------------------------------------------------- Mirror cosmos (round 5) */
+/* Form mirrored: polished glass panels with repeated frames caught in the glass, a silver title bar with a sliding glint, mitered metal controls. */
+:root[data-env-form="mirrored"] [data-lelu-module-window]::before { opacity: 1; mix-blend-mode: screen; background: repeating-linear-gradient(180deg, transparent 0 22px, color-mix(in srgb, var(--env-accent) 22%, transparent) 22px 23px), repeating-linear-gradient(90deg, transparent 0 26px, color-mix(in srgb, var(--env-accent-3) 16%, transparent) 26px 27px), linear-gradient(125deg, transparent 30%, color-mix(in srgb, var(--env-accent) 26%, transparent) 44%, transparent 58%); }
+:root[data-env-form="mirrored"] .cl-chrome { border-bottom: 2px solid var(--env-frame); background: linear-gradient(180deg, color-mix(in srgb, var(--env-accent) 28%, var(--env-bar)), var(--env-bar) 56%, color-mix(in srgb, var(--env-accent-2) 20%, var(--env-bar))); }
+:root[data-env-form="mirrored"] .cl-chrome::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 34%, color-mix(in srgb, var(--env-accent) 55%, transparent) 48%, color-mix(in srgb, var(--env-accent-3) 40%, transparent) 52%, transparent 64%); background-size: 260% 100%; mix-blend-mode: screen; animation: env-mirror-glide 6s linear infinite; }
+@keyframes env-mirror-glide { from { background-position: 140% 0; } to { background-position: -140% 0; } }
+:root[data-env-form="mirrored"] .clc-title b { font-family: var(--cl-font-head); letter-spacing: 0.1em; text-transform: uppercase; font-size: 14px; color: var(--env-ink) !important; }
+:root[data-env-form="mirrored"] .clc-title::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--env-accent); box-shadow: inset 0 0 0 2px var(--env-paper), 0 0 8px var(--env-accent); rotate: 45deg; }
+:root[data-env-form="mirrored"] .clc-btn { border: 1.5px solid var(--env-frame); border-radius: 0; background: linear-gradient(135deg, color-mix(in srgb, var(--env-accent) 34%, var(--env-paper)), var(--env-paper) 58%, color-mix(in srgb, var(--env-accent-3) 22%, var(--env-paper))); color: var(--env-ink); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); min-width: 30px; }
+/* Corner miter: every panel corner cut at 45 degrees. */
+:root[data-env-corner="miter"] [data-lelu-module-window]:not([data-lelu-steward="sheet"]) { border-radius: 0 !important; clip-path: var(--env-clip); }
+:root[data-env-corner="miter"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { border-radius: 0; clip-path: var(--env-clip-s); }
+/* Press glide: the button slides forward on the glass and flashes at its edge. */
+:root[data-env-interaction="glide"] :is([data-lelu-module-content], .ccx) button:active { translate: 2px -1px; box-shadow: 0 0 0 2px var(--env-accent), 0 0 22px 4px color-mix(in srgb, var(--env-accent) 55%, transparent) !important; filter: brightness(1.25); }
+:root[data-env-reform][data-env-form="mirrored"] { --reform-from: polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%); --reform-to: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); }
+@media (prefers-reduced-motion: reduce) { :root[data-env-form="mirrored"] .cl-chrome::after { animation: none; opacity: 0.4; } }

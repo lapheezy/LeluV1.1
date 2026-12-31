@@ -29,6 +29,7 @@ export function cornerRadius(corner: Corner, r: number): string {
     case "wave": return `${n(1.5)} ${n(2.4)} ${n(1.6)} ${n(2.8)} / ${n(2.2)} ${n(1.4)} ${n(2.5)} ${n(1.6)}`;
     case "leaf": return `${n(2.2)} ${n(0.3)} ${n(2.2)} ${n(0.3)}`;
     case "bevel": return `${n(0.35)} ${n(0.7)}`;
+    case "miter": return "0px";
     case "inked": return `${n(0.4)} ${n(0.4)} ${n(0.12)} ${n(0.12)}`;
     case "scallop": return `${n(1.2)} ${n(1.2)} ${n(1.2)} ${n(1.2)} / ${n(1.9)} ${n(1.9)} ${n(0.35)} ${n(0.35)}`;
     case "petal": return `${n(2.4)} ${n(2.4)} ${n(2.4)} ${n(0.4)}`;
@@ -46,6 +47,8 @@ export function cornerClip(corner: Corner, size: number): string {
   // A poster torn off a wall: the tear runs along the top and the foot.
   if (corner === "torn") return `polygon(0 ${k(0.35)}, 9% ${k(0.1)}, 21% ${k(0.5)}, 34% 0, 47% ${k(0.3)}, 63% ${k(0.05)}, 78% ${k(0.45)}, 91% ${k(0.1)}, 100% ${k(0.4)}, 100% ${far(0.3)}, 88% 100%, 72% ${far(0.45)}, 57% ${far(0.05)}, 41% ${far(0.4)}, 26% 100%, 12% ${far(0.35)}, 0 ${far(0.05)})`;
   if (corner === "notch") return `polygon(0 0, 100% 0, 100% ${far(1.2)}, ${far(1.2)} 100%, 0 100%)`;
+  // Mirror frame: every corner cut at 45 degrees like a mitered frame.
+  if (corner === "miter") return `polygon(${k(0.6)} 0, ${far(0.6)} 0, 100% ${k(0.6)}, 100% ${far(0.6)}, ${far(0.6)} 100%, ${k(0.6)} 100%, 0 ${far(0.6)}, 0 ${k(0.6)})`;
   return corner === "cut" ? `polygon(${size}px 0, 100% 0, 100% calc(100% - ${size}px), calc(100% - ${size}px) 100%, 0 100%, 0 ${size}px)` : "none";
 }
 
