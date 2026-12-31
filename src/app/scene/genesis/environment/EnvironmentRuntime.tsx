@@ -121,20 +121,24 @@ export default function EnvironmentRuntime() {
 
   return (
     <>
-      {/* A light device keeps the columns in the space itself; there CSS animations are stopped, and a frozen line is no rain. */}
-      {shown?.geometry.form === "code" && !light ? <CodeAcross /> : null}
+      {/* In every weight. A light device holds the 3D space still, so there the falling columns behind the windows are drawn here too. */}
+      {shown?.geometry.form === "code" ? <CodeAcross rain={light} /> : null}
       {running && engine.coordinator.state.mode === "animated" ? <Veil key={engine.coordinator.state.id} /> : null}
     </>
   );
 }
 
 /** A world of code is also in front of the glass: lines drift behind the windows, columns fall along both edges. Compositor only. */
-function CodeAcross() {
+function CodeAcross({ rain }: { rain: boolean }) {
   const line = (i: number) => CODE_LINES[(i * 5) % CODE_LINES.length];
+  const column = (i: number, place: React.CSSProperties) => <b key={`c${i}`} data-falls style={{ ...place, "--d": `${11 + (i * 3.4) % 9}s`, "--o": `${-i * 4.7}s` } as React.CSSProperties}>{[...(line(i + 6) + line(i + 9)).replace(/\s/g, "")].join("\n")}</b>;
   return (
     <>
-      <div className="env-code" data-place="behind" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <b key={i} style={{ top: `${23 + i * 9}%`, fontSize: 11 + (i % 3) * 2, "--d": `${26 + (i * 7) % 19}s`, "--o": `${-i * 8.3}s` } as React.CSSProperties}>{line(i)}</b>)}</div>
-      <div className="env-code" data-place="edge" aria-hidden>{[0, 1, 2, 3].map((i) => <b key={i} style={{ [i % 2 ? "right" : "left"]: 3 + (i > 1 ? 13 : 0), "--d": `${11 + i * 3.4}s`, "--o": `${-i * 4.7}s` } as React.CSSProperties}>{[...(line(i + 6) + line(i + 9)).replace(/\s/g, "")].join("\n")}</b>)}</div>
+      <div className="env-code" data-place="behind" aria-hidden>
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <b key={i} style={{ top: `${23 + i * 8.5}%`, fontSize: 11 + (i % 3) * 2, "--d": `${26 + (i * 7) % 19}s`, "--o": `${-i * 8.3}s` } as React.CSSProperties}>{line(i)}</b>)}
+        {rain ? [4, 5, 6, 7, 8].map((i) => column(i, { left: `${(i - 4) * 18 + 13}%`, fontSize: 12 + (i % 2) * 3 })) : null}
+      </div>
+      <div className="env-code" data-place="edge" aria-hidden>{[0, 1, 2, 3].map((i) => column(i, { [i % 2 ? "right" : "left"]: 3 + (i > 1 ? 13 : 0) }))}</div>
     </>
   );
 }

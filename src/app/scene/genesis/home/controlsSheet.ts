@@ -58,12 +58,12 @@ export default function useControlsSheet(open: boolean, close: () => void): { bo
       onPointerMove: (e: PointerEvent) => { if (from.current !== null) move(e.clientY - from.current); },
       onPointerUp: end, onPointerCancel: end,
     },
-    // Only the sheet scrolls: scrollIntoView would also move the page behind it.
+    // Only the sheet scrolls (scrollIntoView would also move the page behind it), and at once: a slide was cut short by a growing notice.
     jump: (selector) => {
       const s = sheet.current, to = s?.querySelector<HTMLElement>(selector);
       if (!s || !to) return;
       const head = s.querySelector<HTMLElement>(".ccx-sheet-head")?.offsetHeight ?? 0;
-      s.scrollTo({ top: s.scrollTop + to.getBoundingClientRect().top - s.getBoundingClientRect().top - head - 6, behavior: "smooth" });
+      s.scrollTo({ top: s.scrollTop + to.getBoundingClientRect().top - s.getBoundingClientRect().top - head - 6 });
     },
   };
 }

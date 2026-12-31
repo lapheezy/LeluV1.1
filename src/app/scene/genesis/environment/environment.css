@@ -323,8 +323,10 @@
 .env-code[data-place="behind"] { z-index: 1; opacity: .42; }
 .env-code[data-place="edge"] { z-index: 8800; opacity: .34; }
 .env-code b { position: absolute; left: 0; font: inherit; will-change: transform; animation: env-code-across var(--d) var(--o) linear infinite; }
-.env-code[data-place="edge"] b { left: auto; top: 0; width: 1ch; white-space: pre-line; animation-name: env-code-down; -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
+.env-code b[data-falls] { left: auto; top: 0; width: 1ch; white-space: pre-line; animation-name: env-code-down; -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
 @keyframes env-code-across { from { transform: translateX(-60vw); } to { transform: translateX(110vw); } }
 @keyframes env-code-down { from { transform: translateY(-100%); } to { transform: translateY(100vh); } }
+/* Lightweight stops decoration that repaints. These lines are drawn once and only moved by the compositor, and they ARE this world. */
+html[data-lelu-weight="light"] .env-code b { animation-duration: var(--d) !important; animation-iteration-count: infinite !important; }
 :root[data-env-motion="still"] .env-code { display: none; }
 @media (prefers-reduced-motion: reduce) { .env-code { display: none; } }
