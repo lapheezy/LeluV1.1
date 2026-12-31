@@ -5,7 +5,7 @@
  *   node scripts/environment/morph.mjs [prefix] [phone|desktop] [mid|check|cancel]
  */
 import { createServer } from "node:http";
-import { choose, closeControls, launch, open, openWindow, settled, shot } from "./lib.mjs";
+import { atRest, choose, closeControls, launch, open, openWindow, settled, shot } from "./lib.mjs";
 const [prefix = "c", device = "phone", part = "check"] = process.argv.slice(2);
 let loads = 0, failed = 0;
 const server = createServer((_, r) => { loads++; r.writeHead(200, { "content-type": "text/html" }).end("<!doctype html><title>Tide tables</title><body style='margin:0;font:18px Georgia;padding:18px;background:#fbf8f1'><h2>Tide tables</h2><input id=n>"); }).listen(0, "127.0.0.1");
@@ -41,7 +41,7 @@ try {
       seen++;
       const has = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       const look = { background: s.backgroundColor, ...(has ? { colour: s.color, font: s.fontFamily.split(",")[0].replace(/"/g, "") } : {}), ...(parseFloat(s.borderTopWidth) ? { border: s.borderTopColor } : {}) };
-      for (const [k, v] of Object.entries(look)) { if (/, 0\)$/.test(v)) continue; const hit = alien.get(k === "font" ? v : rgb(v)); if (hit) bad.set(`${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).split(" ")[0]} ${k} = ${hit}`, 1); }
+      for (const [k, v] of Object.entries(look)) { if (/, 0\)$/.test(v)) continue; const hit = alien.get(k === "font" ? v : rgb(v)); if (hit) bad.set(`${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).split(" ")[0]}${[...(el.closest("[class]:not([class='']), [data-testid], [id]")?.attributes ?? [])].slice(0, 3).map((a) => `[${a.name}=${a.value.slice(0, 30)}]`).join("")} “${el.textContent.trim().slice(0, 16)}” ${k} = ${hit}`, 1); }
     }
     return { seen, bad: [...bad.keys()].slice(0, 12) };
   }, [now, old]);
@@ -94,6 +94,7 @@ try {
     await shot(page, `${prefix}-cancel-2-back`);
     check("the history says it was cancelled", (await E("(E) => E.coordinator.history[0]")).outcome === "cancelled");
   } else {
+    await atRest(page);
     const first = await dressing();
     console.log("open:", Object.keys(first).join(", "));
     await shot(page, `${prefix}-0-ocean`);
@@ -102,6 +103,7 @@ try {
       await go(id);
       const s = await settled(page, id);
       await gone();
+      await atRest(page);
       const l = await leftovers(id, old), now = await dressing();
       check(`${id}: nothing of ${old.join(" or ")} is left`, !l.bad.length, `${l.seen} visible elements read ${l.bad.join("; ")}`);
       check(`${id}: every open component changed`, Object.keys(first).every((k) => !now[k] || now[k] !== first[k]), Object.keys(now).join(", "));
@@ -114,6 +116,7 @@ try {
     await E("(E) => { E.restorePrevious(); }");
     await settled(page, "ocean");
     await gone();
+    await atRest(page);
     const again = await dressing(), diff = same(first, again);
     check("the Ocean came back exactly as it was", !diff.length, diff.map((k) => `${k}: ${first[k]} ≠ ${again[k]}`).join("; "));
     check("nothing of the others is left", !(await leftovers("ocean", ["forest", "crystal"])).bad.length, (await leftovers("ocean", ["forest", "crystal"])).bad.join("; "));

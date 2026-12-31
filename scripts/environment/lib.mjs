@@ -61,7 +61,7 @@ export async function shot(page, name) {
 /** Chooses an environment with the control a person uses: "+" in the chat box, then the environment's button. */
 export async function choose(page, id) {
   await page.evaluate(() => { const b = document.querySelector(".ccx-plus"); if (b?.getAttribute("aria-expanded") !== "true") b?.click(); });
-  await page.waitForSelector(`[data-environment="${id}"]`, { timeout: 15000 });
+  await page.waitForSelector(`[data-environment="${id}"]`, { timeout: 15000, state: "attached" });
   await page.evaluate((x) => document.querySelector(`[data-environment="${x}"]`)?.click(), id);
 }
 export const closeControls = (page) => page.evaluate(() => { const b = document.querySelector(".ccx-plus"); if (b?.getAttribute("aria-expanded") === "true") b.click(); });
@@ -72,6 +72,8 @@ export const state = (page) =>
     const e = Engine.getInstance(), v = e.getView(), r = document.documentElement, cs = getComputedStyle(r), stage = document.querySelector(".cosmos-theme .ws");
     return { shown: v.shown ? `${v.shown.id}@${v.shown.version}` : null, running: v.running, progress: +e.coordinator.state.progress.toFixed(3), previewing: v.previewing, attr: r.getAttribute("data-lelu-environment"), form: r.getAttribute("data-env-form"), composition: r.getAttribute("data-cosmos-composition"), paper: cs.getPropertyValue("--env-paper").trim(), world: stage?.getAttribute("data-world") ?? null, tier: stage?.getAttribute("data-world-tier") ?? null, ms: stage?.getAttribute("data-world-ms") ?? null, galaxy: document.querySelector(".cosmos-theme canvas")?.dataset.galaxy ?? null, flat: !!document.querySelector("[data-world-flat]") };
   });
+/** One-shot animations and colour transitions have ended: only then can two moments be compared. */
+export const atRest = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity && !a.effect?.target?.closest?.("canvas")), null, { timeout: 15000, polling: 250 }).catch(() => console.log("NOTE something kept animating"));
 export async function settled(page, id, timeout = 60000) {
   for (const end = Date.now() + timeout; Date.now() < end; await page.waitForTimeout(150)) {
     const s = await state(page);

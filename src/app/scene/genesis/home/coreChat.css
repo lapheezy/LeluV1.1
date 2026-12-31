@@ -70,3 +70,6 @@ body:has([data-core-chat]) [data-lelu-creative-dock][data-open="false"] { displa
 body:has(.lelu-radial-items) .ccx { opacity: .12; pointer-events: none; transition: opacity .15s; }
 /* Keep the chat engine mounted while a workspace or module owns the screen. */
 .ccx[data-hidden] { display: none !important; pointer-events: none !important; }
+
+/* An iPhone zooms the whole page when a field smaller than 16px is tapped, and stays zoomed. */
+@media (max-width: 719px), (pointer: coarse) { .ccx-bar textarea { font-size: 16px; } }
