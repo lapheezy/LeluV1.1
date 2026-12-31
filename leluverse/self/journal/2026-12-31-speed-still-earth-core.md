@@ -34,6 +34,12 @@ already use.
 Core body and rings, so skipping it removed the whole picture. A plain DOM
 tap target kept the tap working but gave the person nothing to look at.
 
+A first-UI probe then caught a second fault: the still is ready before the
+Chat Universe listener loads, so a tap at the very first frame sent the open
+event to nobody and nothing opened. The button now also sets the shared
+`setUniverseOpen(true)` flag; `GenesisInterface` and `ChatUniverse` read it
+when they mount, so the same first tap opens the Universe.
+
 **How to redo it.** Keep the still behind the same `CoreHoldGesture` and make
 the picture itself the button, with `data-lelu-core-tap` and
 `data-lelu-still-earth`, so tap opens Chat Universe and hold reaches voice.

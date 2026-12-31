@@ -26,6 +26,7 @@
 
 import { memo } from "react";
 import { useGenesisState } from "../GenesisCore";
+import { setUniverseOpen, useUniverseOpen } from "../chat/universe/universeOpen";
 import earthStillGlobe from "./earthStillGlobe.webp?inline";
 
 /* CoreOrbitalRings.RING_SEEDS colours, in the order the 3D rings use. */
@@ -46,7 +47,8 @@ const SPARKS = [
 ] as const;
 
 function StillEarthCore() {
-  const { state, openPanel } = useGenesisState();
+  const { openPanel } = useGenesisState();
+  const universeOpen = useUniverseOpen();
 
   return (
     <button
@@ -54,7 +56,22 @@ function StillEarthCore() {
       aria-label="Open chat as the Core does"
       data-lelu-core-tap=""
       data-lelu-still-earth=""
-      onClick={() => openPanel(state.activePanel === "chat" ? "none" : "chat")}
+      onClick={() => {
+        if (universeOpen) {
+          setUniverseOpen(false);
+          return;
+        }
+        /*
+         * Set the shared open flag as well as sending the normal open event.
+         * The still is ready with the first screen, while the Chat Universe
+         * and its listener load a chunk later; an event alone sent on that
+         * first tap had no listener yet and was lost (measured). The flag is
+         * read by GenesisInterface and ChatUniverse, so the same tap opens
+         * the Universe from the first frame on.
+         */
+        openPanel("chat");
+        setUniverseOpen(true);
+      }}
       style={{
         position: "absolute",
         left: "50%",
