@@ -52,6 +52,8 @@ export const openWindow = (page, id) =>
   }, id);
 
 export async function shot(page, name) {
+  // The status bar rotates through what she is studying; a line about an old failure would read as a failure of this picture.
+  await page.waitForFunction(() => !/failure|failed|unreachable/i.test(document.body.innerText), null, { timeout: 20000, polling: 400 }).catch(() => console.log("NOTE the screen speaks of a failure"));
   const path = `${PICTURES}/${name}.png`;
   await page.screenshot({ path, scale: "css", timeout: 60000, animations: "allow" });
   console.log(`picture ${path}`);

@@ -36,7 +36,7 @@ export function Basalt({ layer, scale, time }: Props) {
     }), n);
     for (let i = 0; i < n; i++) {
       // In clumps at both sides, tallest at the edge of the picture; the middle stays open to the cone.
-      const side = i % 2 ? 1 : -1, z = 13 - r() ** 1.3 * 46, edge = 2.6 + (30 - z) * 0.17, out = r() ** 1.4 * 9, w = 0.62 + r() * 0.45;
+      const side = i % 2 ? 1 : -1, z = 13 - r() ** 1.3 * 46, edge = 1.7 + (30 - z) * 0.125, out = r() ** 1.4 * 9, w = 0.62 + r() * 0.45;
       M.compose(new THREE.Vector3(side * (edge + out), -4, z), q.setFromEuler(new THREE.Euler((r() - 0.5) * 0.12, r() * 3, -side * r() * 0.12)), new THREE.Vector3(w, 1.6 + out * 0.95 + r() * 3.2 + (z < -12 ? 3 : 0), w));
       m.setMatrixAt(i, M);
     }

@@ -21,6 +21,8 @@ import { EVERY_WORLD, MORE_WORLDS } from "../src/core/environment/moreWorlds";
 import { contrastRatio } from "../src/core/interface/DesignTokens";
 import { FORMS, formPoints } from "../src/core/environment/forms";
 import type { EnvironmentDefinition } from "../src/core/environment/EnvironmentSchema";
+import { THEME_SHOW_EXECUTORS } from "../src/core/environment/ThemeShowTools";
+import { compileDirect } from "../src/core/creative/kit/DirectCompiler";
 import { scopeSelector } from "../plugins/themeScope";
 
 const env = (id: string) => EnvironmentRegistry.get(id)!;
@@ -132,4 +134,29 @@ test("all eight worlds differ in structure and in type, are readable, and can be
     assert.ok(world.layers.filter((l) => l.slot === "objects3d").length >= 3, `${id} kept its geometry`);
   }
   for (const f of FORMS) { const pts = formPoints(f, 900); assert.ok(pts.every((v) => Number.isFinite(v) && Math.abs(v) < 1.8), f); }
+});
+
+test("LÉLU does it from a sentence, without a model: she proposes, the person approves, stopping is immediate", async () => {
+  const args = (s: string) => { const p = compileDirect(s); return p ? [p.steps[0].tool, p.steps[0].args] : null; };
+  assert.deepEqual(args("volcano cosmos with crystal browsers"), ["visual.themes", { cosmos: "volcano", browsers: "crystal" }]);
+  assert.deepEqual(args("Give me the forest cosmos and ocean browsers"), ["visual.themes", { cosmos: "forest", browsers: "ocean" }]);
+  assert.deepEqual(args("cycle through all the themes every 20 seconds"), ["visual.themes", { cosmosMode: "cycle", browsersMode: "cycle", everySeconds: 20 }]);
+  assert.deepEqual(args("random browser themes"), ["visual.themes", { browsersMode: "random" }]);
+  assert.deepEqual(args("fiesta style please"), ["visual.themes", { cosmosMode: "random", browsersMode: "random" }]);
+  assert.deepEqual(args("make the transitions 5 seconds"), ["visual.themes", { transitionSeconds: 5 }]);
+  assert.deepEqual(args("dream transitions"), ["visual.themes", { transitionSeconds: 10 }]);
+  assert.deepEqual(args("stop the cycle"), ["visual.stop", { slot: "both" }]);
+  for (const other of ["open a random website in the browser", "explain the life cycle of a star", "write a css transition of 3 seconds", "what is a volcano", "I rode my motorcycle around the world", "open the browser", "create a volcano world", "tell me about the ocean"]) assert.ok(!String(args(other)?.[0]).match(/visual\.(themes|stop)/), other);
+
+  const a = boot(), run = (id: string, x = {}) => THEME_SHOW_EXECUTORS.find((e) => e.id === id)!.run(x);
+  const r = await run("visual.themes", { cosmos: "volcano", browsers: "crystal", browsersMode: "cycle" });
+  assert.match(r.content, /when you choose Approve/); a.run(9000);
+  assert.deepEqual([a.o.getLive().environment, a.o.getLive().show.browsers], [null, "fixed"], "nothing is stored yet");
+  assert.deepEqual(a.on(), ["volcano", "crystal"], "but it is shown");
+  a.o.resolve((r.data as { proposalId: string }).proposalId, "approved"); a.run(9000);
+  assert.deepEqual([a.o.getLive().environment?.id, a.o.getLive().show.browsers], ["volcano", "cycle"]);
+  assert.match((await run("visual.stop")).content, /Stopped/);
+  assert.equal(a.o.getLive().show.browsers, "fixed"); assert.equal(a.o.getLive().browserEnvironment?.id, "crystal");
+  assert.equal((await run("visual.themes", { cosmos: "disco" })).ok, false);
+  assert.match((await run("visual.themes")).content, /Volcano Cosmos.*Choices: .*Matrix/s);
 });

@@ -312,10 +312,10 @@
 @media (prefers-reduced-motion: reduce) { :root[data-lelu-environment] .cl-chrome::after, :root[data-lelu-environment] .clc-title b::after { animation: none !important; } }
 /* Code that crosses the whole screen: behind the windows, and falling along both edges in front of them. */
 .env-code { position: fixed; inset: 0; pointer-events: none; overflow: hidden; color: var(--env-accent); font: 600 13px/1.25 var(--cl-font-mono, monospace); white-space: pre; contain: strict; }
-.env-code[data-place="behind"] { z-index: 5; opacity: .42; }
+.env-code[data-place="behind"] { z-index: 1; opacity: .42; }
 .env-code[data-place="edge"] { z-index: 8800; opacity: .34; }
-.env-code b { position: absolute; font: inherit; will-change: transform; animation: env-code-across var(--d) var(--o) linear infinite; }
-.env-code[data-place="edge"] b { top: 0; width: 1ch; white-space: pre-line; animation-name: env-code-down; -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
+.env-code b { position: absolute; left: 0; font: inherit; will-change: transform; animation: env-code-across var(--d) var(--o) linear infinite; }
+.env-code[data-place="edge"] b { left: auto; top: 0; width: 1ch; white-space: pre-line; animation-name: env-code-down; -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
 @keyframes env-code-across { from { transform: translateX(-60vw); } to { transform: translateX(110vw); } }
 @keyframes env-code-down { from { transform: translateY(-100%); } to { transform: translateY(100vh); } }
 :root[data-env-motion="still"] .env-code { display: none; }

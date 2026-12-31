@@ -8,7 +8,7 @@
  *
  * Every surface reads these variables, so no window, menu or notification carries environment code.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
 import { environmentStyle, paletteVariables } from "../../../../core/environment/EnvironmentStyle";
 import type { EnvironmentDefinition } from "../../../../core/environment/EnvironmentSchema";
@@ -29,6 +29,9 @@ import { connectAuthor } from "./studio/authorBridge";
 import "./environment.css";
 
 const STYLE_ID = "lelu-environment";
+const isLight = () => document.documentElement.dataset.leluWeight === "light";
+/** The weight as it is on the document (PerformanceModeBridge writes it there). */
+const watchWeight = (fn: () => void) => { const o = new MutationObserver(fn); o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lelu-weight"] }); return () => o.disconnect(); };
 /** A theme's letters stay loaded once they were used: a change back must not show another font first. */
 const askedFonts = new Set<string>();
 function loadFonts(ids: string[]): void {
@@ -50,6 +53,7 @@ export default function EnvironmentRuntime() {
   useEffect(connectAuthor, []);
   useEffect(() => ThemeShowRunner.getInstance().start(), []);
   useBrowserThemeStyle(mobile);
+  const light = useSyncExternalStore(watchWeight, isLight, () => true);
   // Asked for when a change begins, so the letters are there when the windows turn (both slots).
   useEffect(() => { for (const d of [config.environment, config.browserEnvironment]) if (d) loadFonts([d.typography.body, d.typography.heading, d.typography.mono]); }, [config.environment, config.browserEnvironment]);
 
@@ -117,7 +121,8 @@ export default function EnvironmentRuntime() {
 
   return (
     <>
-      {shown?.geometry.form === "code" ? <CodeAcross /> : null}
+      {/* A light device keeps the columns in the space itself; there CSS animations are stopped, and a frozen line is no rain. */}
+      {shown?.geometry.form === "code" && !light ? <CodeAcross /> : null}
       {running && engine.coordinator.state.mode === "animated" ? <Veil key={engine.coordinator.state.id} /> : null}
     </>
   );

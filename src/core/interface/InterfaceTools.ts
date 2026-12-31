@@ -31,6 +31,7 @@ import ToolRegistry, { type ToolDefinition } from "../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../tools/ToolDispatcher";
 import InterfaceOrchestrator, { type ChangeSet, type Proposal } from "./InterfaceOrchestrator";
 import { registerVisualTools } from "../environment/VisualTools";
+import { registerThemeShowTools } from "../environment/ThemeShowTools";
 import { ENVIRONMENT_PRESETS, TYPOGRAPHY_SYSTEMS } from "./EnvironmentLibrary";
 import { FONT_LIBRARY } from "./FontLibrary";
 import { SCENE_KINDS } from "./SceneModel";
@@ -432,4 +433,5 @@ export function registerInterfaceTools(): void {
   for (const definition of INTERFACE_TOOLS) registry.register(definition);
   // LÉLU's own visual design tools live with the other interface tools, so one registrar owns them both.
   registerVisualTools();
+  registerThemeShowTools();
 }

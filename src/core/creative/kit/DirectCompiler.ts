@@ -25,6 +25,7 @@
  */
 
 import VisualAuthor from "../../environment/VisualAuthor";
+import { themesIn } from "../../environment/ThemeShowTools";
 import { themeIn, PRIMARY as PRIMARY_THEME } from "../../worlds/cosmosTheme";
 import { formatIn } from "../../workspace/briefing";
 import { compileCreativeObjectPlan } from "../../couture/intents";
@@ -262,6 +263,9 @@ export function compileDirect(prompt: string, options: { referentId?: string | n
     const fmt = formatIn(t);
     if (fmt && /\b(workspace|updates|tasks|previous work|organi[sz]e|arrange|lay ?out|format)\b/i.test(t) && /\b(arrange|organi[sz]e|show|lay|put|use|switch|make|format|as)\b/i.test(t)) return nl("wsformat", t);
   }
+  // Which theme where, and how it changes (Mission 47.1): "volcano cosmos with crystal browsers", "cycle through all
+  // the themes", "random browsers", "make the transitions 5 seconds", "stop the cycle".
+  if (themesIn(t)) return nl("themes", t);
   // Theme of the Cosmos and the chats (owner): "switch the cosmos to the volcano theme", "back to the primary
   // cosmos". Not "create a volcano world" (the world engine's own request).
   {
@@ -751,6 +755,10 @@ function compileCommand(cmd: string, rest: string): DirectPlan | null {
       const said = rest.match(/(?:\b(?:universe|environment|world|galaxy|theme|look|app)\b)\s*(?:for (?:the|this) app)?\s*(?:[:,-]|\b(?:of|like|from|about|called|based on|inspired by|where|with)\b)\s*(.{4,})/i)?.[1] ?? rest.match(/\b(?:design|create|make|invent|imagine|build)\b\s+(?:me\s+)?(?:an?|the)?\s*(?:new\s+)?(.{4,}?)\s+(?:universe|environment|theme|galaxy|look)\b/i)?.[1];
       const concept = (said ?? "").replace(/[.?!]+$/, "").trim();
       return { explicit, summary: concept ? `a new environment: ${concept.slice(0, 80)}` : "a new environment, from what is missing", steps: [{ tool: "visual.design", label: "design", args: concept ? { concept } : {} }] };
+    }
+    case "themes": {
+      const said = themesIn(rest);
+      return said?.stop ? { explicit, summary: "stop changing themes", steps: [{ tool: "visual.stop", label: "stop", args: { slot: said.stop } }] } : { explicit, summary: "themes", steps: [{ tool: "visual.themes", label: "themes", args: { ...said?.wish } }] };
     }
     case "visualrevise":
       return { explicit, summary: "a revised design", steps: [{ tool: "visual.revise", label: "revise", args: { feedback: rest } }] };
