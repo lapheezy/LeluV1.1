@@ -38,6 +38,11 @@ const phone = (storageState) => b.newContext({ viewport: { width: 390, height: 8
 const guest = async (p) => { await p.waitForFunction(() => document.querySelector("[data-lelu-signin-gate] button, .ccx textarea"), null, { timeout: 60000 }); await p.evaluate(() => [...document.querySelectorAll("[data-lelu-signin-gate] button")].find((x) => /continue/i.test(x.innerText))?.click()); };
 const pick = async (p, id) => { await p.evaluate(() => { const c = document.querySelector(".ccx-plus"); if (c?.getAttribute("aria-expanded") !== "true") c.click(); }); await p.waitForSelector(`[data-environment="${id}"]`, { state: "attached", timeout: 20000 }); await p.evaluate((x) => { document.querySelector(`[data-environment="${x}"]`).click(); document.querySelector(".ccx-plus").click(); }, id); };
 const drawn = (p, form) => p.waitForFunction((f) => document.querySelector(".cosmos-theme canvas")?.dataset.galaxy === `${f}:1.00`, form, { timeout: 60000, polling: 50 });
+/** Share of the wanted processor time the host gave to others meanwhile: a cloud machine is not equally fast from one minute to the next. */
+const cpu = () => { try { const v = readFileSync("/proc/stat", "utf8").split("\n")[0].trim().split(/\s+/).slice(1).map(Number); return { busy: v[0] + v[1] + v[2], steal: v[7] }; } catch { return { busy: 0, steal: 0 }; } };
+const stolen = (a) => { const z = cpu(), s = z.steal - a.steal; return Math.round((100 * s) / Math.max(1, s + z.busy - a.busy)); };
+/** Waits until the renderer has worked off what a change left behind: a second of quick frames. */
+const quiet = (p, ms = 45000) => p.evaluate((ms) => new Promise((ok) => { const t0 = performance.now(); let l = t0, since = t0; const f = (t) => { if (t - l > 60) since = t; l = t; if (t - since > 1000 || t - t0 > ms) ok(Math.round(since - t0)); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms);
 /** Every frame the page really showed for a while. */
 const frames = (p, ms) => p.evaluate((ms) => new Promise((ok) => { const a = [], t0 = performance.now(); let l = t0; const f = (t) => { a.push(t - l); l = t; if (t - t0 < ms) requestAnimationFrame(f); else { a.shift(); a.sort((x, y) => x - y); ok({ n: a.length, middle: Math.round(a[a.length >> 1]), p95: Math.round(a[Math.floor(a.length * 0.95)]), worst: Math.round(a.at(-1)) }); } }; requestAnimationFrame(f); }), ms);
 const heap = async (c, p) => { const s = await c.newCDPSession(p); await s.send("HeapProfiler.collectGarbage"); const r = +((await s.send("Runtime.getHeapUsage")).usedSize / 1048576).toFixed(1); await s.detach(); return r; };
@@ -82,36 +87,40 @@ try {
     out.canvas = v?.size; out.others = r.slice(1).map((x) => `${x.size}: ${x.frames}`).join(", "); out.tier = await p.evaluate(() => document.querySelector(".cosmos-theme .ws")?.getAttribute("data-world-tier"));
     console.log(JSON.stringify(out));
   } else if (part === "cycle") {
-    // Cosmos and browsers both cycle, by the app's own timer; once round all eight worlds, so the first and the last
-    // moment wear the same ones and their memory can be compared.
-    const c = await phone(), p = await c.newPage(), chosen = { quick: 1200, natural: 2400, slow: 5000 }[world ?? "natural"];
+    // Cosmos and browsers both cycle, two themes at once, by the app's own timer. Then back to the world it began with,
+    // so memory is compared between two moments that show the same.
+    const c = await phone(), p = await c.newPage(), chosen = { quick: 1200, natural: 2400, slow: 5000 }[world ?? "natural"], many = +(process.env.CHANGES ?? 4), began = cpu();
+    const settled = () => p.waitForFunction(() => ["settled", null].includes(document.documentElement.getAttribute("data-env-phase")), null, { timeout: 60000 });
     await p.goto(url); await guest(p); await p.waitForSelector(".ccx textarea", { timeout: 60000 });
-    await pick(p, "ocean"); await drawn(p, "fluid"); await p.waitForTimeout(4000);
-    const before = await heap(c, p), canvases = () => p.evaluate(() => document.querySelectorAll("canvas").length), had = await canvases(), nodes = await p.evaluate(() => document.querySelectorAll("*").length);
+    await pick(p, "ocean"); await drawn(p, "fluid"); await settled(); await quiet(p);
+    const count = () => p.evaluate(() => ({ canvases: document.querySelectorAll("canvas").length, nodes: document.querySelectorAll("*").length })), before = await heap(c, p), had = await count();
     await p.evaluate(() => {
       const w = (window.__c = { all: [], now: null }), root = document.documentElement; let last = performance.now();
-      const f = (t) => { const on = !["settled", null].includes(root.getAttribute("data-env-phase")); if (on && !w.now) w.now = { t0: last, gaps: [], to: null }; if (w.now) { if (on || w.now.gaps.length) w.now.gaps.push(t - last); if (!on) { w.now.ms = t - w.now.t0; w.now.to = root.getAttribute("data-lelu-environment"); w.all.push(w.now); w.now = null; } } last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
+      const f = (t) => { const on = !["settled", null].includes(root.getAttribute("data-env-phase")); if (on && !w.now) w.now = { t0: last, gaps: [] }; if (w.now) { w.now.gaps.push(t - last); if (!on) { w.now.ms = t - w.now.t0; w.now.to = root.getAttribute("data-lelu-environment"); w.all.push(w.now); w.now = null; } } last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
     });
-    const tap = (s) => p.evaluate((s) => { const plus = document.querySelector(".ccx-plus"); if (plus.getAttribute("aria-expanded") !== "true") plus.click(); return new Promise((ok) => setTimeout(() => { document.querySelector(`[data-core-controls] ${s}`).click(); setTimeout(ok, 120); }, 120)); }, s);
-    for (const s of ['[data-theme-where="both"]', `[data-transition="${world ?? "natural"}"]`, '[data-show-mode="cycle"]', '[data-show-every="10"]']) await tap(s);
-    // 10 s is the shortest named step; two taps on − make it the shortest there is, 5 s.
-    if (await p.evaluate(() => !!document.querySelector('[data-set="every"] [data-less]'))) await tap('[data-set="every"] [data-less]');
+    const tap = (s) => p.evaluate(async (s) => { const plus = document.querySelector(".ccx-plus"); if (plus.getAttribute("aria-expanded") !== "true") plus.click(); await new Promise((ok) => setTimeout(ok, 150)); document.querySelector(`[data-core-controls] ${s}`).click(); await new Promise((ok) => setTimeout(ok, 150)); }, s);
+    for (const s of ['[data-theme-where="both"]', `[data-transition="${world ?? "natural"}"]`, '[data-show-every="10"]', '[data-show-mode="cycle"]', '[data-show-every="10"]']) await tap(s).catch(() => {});
     await p.evaluate(() => document.querySelector(".ccx-plus").click());
-    for (const end = Date.now() + 200000; Date.now() < end && (await p.evaluate(() => window.__c.all.length)) < 8; ) await p.waitForTimeout(200);
-    await tap("[data-show-stop]"); await p.evaluate(() => document.querySelector(".ccx-plus").click()); await p.waitForTimeout(4000);
-    const rows = await p.evaluate(() => window.__c.all.map((x) => { const g = [...x.gaps].sort((a, b) => a - b); return { to: x.to, ms: Math.round(x.ms), frames: g.length, frameMs: Math.round(g[g.length >> 1]), worstMs: Math.round(g.at(-1)) }; }));
-    rows.forEach((r, i) => console.log(JSON.stringify({ change: i + 1, ...r, chosenMs: chosen })));
-    const m = (k) => rows.map((r) => r[k]).sort((a, b) => a - b)[rows.length >> 1];
-    console.log(JSON.stringify({ label, changes: rows.length, chosenMs: chosen, changeMs: m("ms"), frameMs: m("frameMs"), worstMs: Math.max(...rows.map((r) => r.worstMs)), heapBeforeMB: before, heapAfterMB: await heap(c, p), canvasesBefore: had, canvasesAfter: await canvases(), nodesBefore: nodes, nodesAfter: await p.evaluate(() => document.querySelectorAll("*").length) }));
+    const rows = [], end = Date.now() + 150000;
+    for (let at = cpu(); rows.length < many && Date.now() < end; await p.waitForTimeout(150)) {
+      const x = await p.evaluate((i) => window.__c.all[i] ?? null, rows.length); if (!x) continue;
+      const g = [...x.gaps].sort((a, b) => a - b), row = { change: rows.length + 1, to: x.to, chosenMs: chosen, tookMs: Math.round(x.ms), frames: g.length, frameMs: Math.round(g[g.length >> 1]), worstMs: Math.round(g.at(-1)), stolenPct: stolen(at) };
+      rows.push(row); at = cpu(); console.log(JSON.stringify(row));
+    }
+    await tap("[data-show-stop]"); await p.evaluate(() => document.querySelector(".ccx-plus").click()); await settled();
+    await pick(p, "ocean"); await drawn(p, "fluid"); await settled(); await quiet(p);
+    const m = (k) => { const v = rows.map((r) => r[k]).sort((a, b) => a - b); return v[v.length >> 1]; }, has = await count();
+    console.log(JSON.stringify({ label, changes: rows.length, chosenMs: chosen, tookMs: m("tookMs"), frameMs: m("frameMs"), worstMs: Math.max(...rows.map((r) => r.worstMs)), heapBeforeMB: before, heapAfterMB: await heap(c, p), canvases: `${had.canvases} then ${has.canvases}`, nodes: `${had.nodes} then ${has.nodes}`, stolenPct: stolen(began) }));
   } else if (part === "matrix") {
     const c = await phone(), p = await c.newPage(), weight = world ?? "auto", out = { label, weight };
     await p.addInitScript((w) => { try { if (w !== "auto") localStorage.setItem("lelu.performance.v1", JSON.stringify({ mode: w, by: "owner", reason: "measurement" })); } catch { /* the gate page */ } }, weight);
     await p.goto(url); await guest(p); await p.waitForSelector(".ccx textarea", { timeout: 60000 });
-    await pick(p, "matrix"); await drawn(p, "code"); await p.waitForTimeout(9000);
+    await pick(p, "matrix"); await drawn(p, "code"); await p.waitForFunction(() => ["settled", null].includes(document.documentElement.getAttribute("data-env-phase")), null, { timeout: 60000 }); out.quietAfterMs = await quiet(p);
+    const at = cpu();
     out.pageWeight = await p.evaluate(() => document.documentElement.dataset.leluWeight); out.codeLines = await p.evaluate(() => document.querySelectorAll(".env-code b").length);
     const f = await frames(p, 8000); Object.assign(out, { frameMs: f.middle, p95Ms: f.p95, worstMs: f.worst });
     await p.addStyleTag({ content: ".env-code { display: none !important; }" }); await p.waitForTimeout(800);
-    const g = await frames(p, 8000); Object.assign(out, { withoutCodeFrameMs: g.middle, withoutCodeP95Ms: g.p95, withoutCodeWorstMs: g.worst });
+    const g = await frames(p, 8000); Object.assign(out, { withoutCodeFrameMs: g.middle, withoutCodeP95Ms: g.p95, withoutCodeWorstMs: g.worst, stolenPct: stolen(at) });
     console.log(JSON.stringify(out));
   } else {
     const c = await phone(), p = await c.newPage(); await p.goto(url); await guest(p); await p.waitForSelector(".ccx textarea", { timeout: 60000 });

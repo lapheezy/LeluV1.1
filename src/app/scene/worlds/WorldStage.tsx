@@ -14,9 +14,9 @@
  * ==========================================================
  */
 
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import type { Group, Light } from "three";
+import { Component, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
+import type { Group, Light, WebGLRenderer } from "three";
 import { OrbitControls } from "@react-three/drei";
 import { layersOf, type Quality, type WorldConfig } from "../../../core/worlds/WorldSchema";
 import Pace, { type Tier } from "../../../core/environment/pace";
@@ -29,6 +29,26 @@ import "./world.css";
 const TIER_SCALE: Record<Exclude<Quality, "auto">, number> = { low: 0.35, medium: 0.65, high: 1 };
 const TIER_DPR: Record<Exclude<Quality, "auto">, [number, number]> = { low: [0.75, 1], medium: [1, 1.25], high: [1, 2] };
 
+/**
+ * Compiled shaders stay for as long as the stage does. Three.js throws a program away with the last material that uses
+ * it, so every change compiled its world again and the page stood still meanwhile (6 s of one change, profiled). There
+ * are a handful per world, so keeping them is bounded by the number of worlds.
+ */
+const kept = new WeakSet<object>();
+function keepPrograms(gl: WebGLRenderer): void {
+  for (const p of (gl.info.programs ?? []) as unknown as Array<{ usedTimes: number }>) if (!kept.has(p)) { kept.add(p); p.usedTimes++; }
+}
+
+/**
+ * The canvas listens to everything around it, and at every change outside (a status line, a tab) sets its size again, to
+ * the same size. That empties the picture and draws it anew: on a light device, whose picture is held, half a second of
+ * work several times in five seconds for nothing (measured). A size that is no other size is let pass.
+ */
+function onlyRealSizes(get: () => RootState, set: (s: Partial<RootState>) => void): void {
+  const { setSize } = get();
+  set({ setSize: (width, height, top, left) => { const now = get().size; if (width !== now.width || height !== now.height) setSize(width, height, top, left); } });
+}
+
 /** One world turning into another inside this stage (see EnvironmentEngine). A null end is the primary Cosmos behind it. */
 export interface StageMorph { from: WorldConfig | null; to: WorldConfig | null; progress: { current: number } }
 
@@ -38,19 +58,32 @@ function SceneSlot({ world, budget, morph }: { world: WorldConfig; budget: { sca
   const presence = useMemo(makePresence, []);
   const three = useThree();
   useLayoutEffect(() => { if (group.current) addPresence(group.current, presence); });
+  // A world that is arriving has its shaders prepared beside the picture, not in it: until they are ready (or it is nearly
+  // over) it is left out of the frame, while the old world is still what there is to see.
+  const waiting = useRef(false);
+  useLayoutEffect(() => {
+    const g = group.current;
+    if (!g || morph?.role !== "in") return;
+    let live = true;
+    waiting.current = true; g.visible = false;
+    void three.gl.compileAsync(g, three.camera, three.scene).catch(() => undefined).then(() => { if (live) { waiting.current = false; g.visible = true; } });
+    return () => { live = false; waiting.current = false; g.visible = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [morph]);
   // A held stage (light mode) draws only when asked. When a journey ends, ask: otherwise the last frame of the
   // crossing stays on screen, with the old world's galaxy in the new one. Again a little later, for late layers.
   const { invalidate } = three;
   useEffect(() => {
     invalidate();
-    const later = [80, 500, 1800].map((ms) => window.setTimeout(() => invalidate(), ms));
+    const later = [80, 500, 1800, 6000].map((ms) => window.setTimeout(() => invalidate(), ms));
     return () => later.forEach((t) => window.clearTimeout(t));
   }, [morph, world, invalidate]);
   const n = useRef(0);
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    if (n.current++ % 20 === 0) addPresence(g, presence); // layers that load late (an image's ground)
+    if (n.current++ % 20 === 0) { addPresence(g, presence); keepPrograms(three.gl); } // again for layers that load late (an image's ground)
+    if (waiting.current && morph && morph.progress.current > 0.8) { waiting.current = false; g.visible = true; }
     presence.uRes.value.set(three.size.width, three.size.height).multiplyScalar(three.gl.getPixelRatio());
     const p = morph ? Math.max(0, Math.min(1, (morph.progress.current - 0.14) / 0.8)) : 1;
     presence.uPresence.value = morph ? -0.02 + p * 1.04 : 1;
@@ -103,7 +136,7 @@ function FrameMeter({ pace, onTier, root }: { pace: Pace; onTier: (t: Tier) => v
   return null;
 }
 
-export default function WorldStage({ world, paused = false, still = false, interactive = true, className, morph = null }: { world: WorldConfig; morph?: StageMorph | null; paused?: boolean; /** Lightweight: draw the world once and hold it (no animation loop). */ still?: boolean; interactive?: boolean; className?: string }) {
+function WorldStage({ world, paused = false, still = false, interactive = true, className, morph = null }: { world: WorldConfig; morph?: StageMorph | null; paused?: boolean; /** Lightweight: draw the world once and hold it (no animation loop). */ still?: boolean; interactive?: boolean; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [hidden, setHidden] = useState(typeof document !== "undefined" && document.hidden);
@@ -161,6 +194,8 @@ export default function WorldStage({ world, paused = false, still = false, inter
           dpr={TIER_DPR[tier]}
           frameloop={stopped ? "never" : morph ? "always" : still || motion === 0 ? "demand" : "always"}
           camera={{ position: [0, world.camera.height, world.camera.distance], fov: 55, near: 0.5, far: 1200 }}
+          // Asking the graphics card for a shader's error text makes it finish compiling while everything waits; useful to a developer only.
+          onCreated={({ gl, get, set }) => { gl.debug.checkShaderErrors = import.meta.env.DEV; onlyRealSizes(get, set); }}
           gl={{ antialias: tier !== "low", powerPreference: "high-performance" }}
         >
           <Suspense fallback={null}>
@@ -190,3 +225,8 @@ export default function WorldStage({ world, paused = false, still = false, inter
     </div>
   );
 }
+
+/**
+ * Only its own properties render the stage again, not the interface around it.
+ */
+export default memo(WorldStage);

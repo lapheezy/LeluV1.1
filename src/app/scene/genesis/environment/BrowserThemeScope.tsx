@@ -60,13 +60,14 @@ export function useBrowserThemeStyle(mobile: boolean): void {
     el.textContent = `${SCOPE} {\n${Object.entries({ ...s.structure, ...paletteVariables(palette) }).map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}`;
     rule.current = (el.sheet?.cssRules[0] as CSSStyleRule | undefined) ?? null;
   }, [shown, revision, mobile, urls, config]);
-  // Only the colours move during a change, in one rule, every other frame; the last frame lands on the theme itself.
+  // Only the colours move during a change, in one rule, twenty times a second; the last frame lands on the theme itself.
   useEffect(() => {
     const engine = BrowserThemeEngine.getInstance();
-    let odd = false;
+    let at = 0;
     return engine.onFrame((palette) => {
-      odd = !odd;
-      if (!palette || !rule.current || (engine.coordinator.state.running && !odd)) return;
+      const now = performance.now();
+      if (!palette || !rule.current || (engine.coordinator.state.running && now - at < 50)) return;
+      at = now;
       for (const [k, v] of Object.entries(paletteVariables(palette))) rule.current.style.setProperty(k, v);
     });
   }, []);

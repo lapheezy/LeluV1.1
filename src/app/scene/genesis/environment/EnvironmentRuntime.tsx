@@ -2,7 +2,7 @@
  * THE ENVIRONMENT ON THE DOCUMENT (Mission 47.1). Mounted once for the whole session.
  *
  *   structure   one <style> on :root, rewritten when the shown environment changes (once per transition)
- *   colours     the --env-* variables, moved every other frame while one world turns into another
+ *   colours     the --env-* variables, moved twenty times a second while one world turns into another
  *   veil        a canvas over the windows on which the old structure's points cross into the new one's;
  *               it is what a phone sees when a window covers the 3D stage. It never takes a touch.
  *
@@ -108,13 +108,15 @@ export default function EnvironmentRuntime() {
 
   // Colour moves on its own clock; the last frame always lands exactly on the environment's palette.
   useEffect(() => {
-    let odd = false;
+    // Twenty steps a second: a new colour on the document restyles everything in it.
+    let at = 0;
     return engine.onFrame((state, palette) => {
       const root = document.documentElement;
+      if (root.getAttribute("data-env-phase") !== state.phase) root.setAttribute("data-env-phase", state.phase);
+      const now = performance.now();
+      if (state.running && now - at < 50) return;
+      at = now;
       root.style.setProperty("--env-progress", state.progress.toFixed(3));
-      root.setAttribute("data-env-phase", state.phase);
-      odd = !odd;
-      if (state.running && !odd) return;
       if (palette && engine.getView().shown) for (const [k, v] of Object.entries(paletteVariables(palette))) root.style.setProperty(k, v);
     });
   }, [engine]);

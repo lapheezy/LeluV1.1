@@ -913,7 +913,7 @@ export default function GenesisInterface() {
    * therefore keep the dial in its collapsed corner, below the windows the steward leaves for it.
    */
   // A window that was put away is not on screen: its chat box, and the dial in the middle, come back.
-  const panelOnScreen = state.activePanel !== "none" && state.modules[state.activePanel]?.presentation !== "minimized";
+  const putAway = state.modules[state.activePanel]?.presentation === "minimized";
   const openModuleWindows = Object.values(state.modules).filter((m) => m.presentation === "inline" || m.presentation === "expanded").length;
   const phoneMultiWindow = typeof window !== "undefined" && window.innerWidth < 720 && openModuleWindows > 1;
   const navSlotMode = universeOpen || (typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
@@ -922,7 +922,7 @@ export default function GenesisInterface() {
   const dialOnly =
     surface.workspaceOwnsScreen ||
     (universeOpen && narrowScreen) ||
-    (panelOnScreen && typeof window !== "undefined" && window.innerWidth < 720);
+    (state.activePanel !== "none" && !putAway && typeof window !== "undefined" && window.innerWidth < 720);
 
   /*
    * Workspace activity is event-driven. Opening Chat or Avatar must not
@@ -1053,7 +1053,7 @@ export default function GenesisInterface() {
                   screen counts, however it was opened: the box floats above
                   windows and covered a chat's own composer and the yes/no
                   she asks for inside it. */}
-              <CoreChat hidden={panelOnScreen || openModuleWindows > 0 || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
+              <CoreChat hidden={(state.activePanel !== "none" && !putAway) || openModuleWindows > 0 || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
               {state.activePanel === "none" && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosWorkspace /> : null}
             </>
           ) : null}

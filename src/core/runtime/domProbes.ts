@@ -101,7 +101,11 @@ function watch(
   };
 
   check();
-  const observer = new MutationObserver(check);
+  // Measuring a box makes the browser lay the page out there and then. A theme change writes styles in every frame, and
+  // measuring after each of them cost more than drawing the change (3.8 s in one change, profiled); five times a second
+  // is soon enough for "can I type now".
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const observer = new MutationObserver(() => { timer ??= setTimeout(() => { timer = null; check(); }, 200); });
   observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
