@@ -193,6 +193,16 @@ export const ENVIRONMENT_COMPOSITIONS: Record<EnvComposition, CompositionSpec> =
     chrome: { title: "plate", controls: "keys" }, browser: { tabs: "right", address: "prompt", actions: "switches", masthead: true },
     settings: { nav: "switchboard", paged: true }, neural: { layout: "grid", node: "lamp", link: "orthogonal" }, heading: "plate",
   },
+  caldera: {
+    id: "caldera", name: "Caldera", blurb: "Slabs of basalt with a glowing seam; tabs are vents along one line of lava.",
+    chrome: { title: "left", controls: "blocks" }, browser: { tabs: "bottom", address: "plate", actions: "blocks", masthead: false },
+    settings: { nav: "vertical", paged: true }, neural: { layout: "ring", node: "block", link: "heavy" }, heading: "block",
+  },
+  stream: {
+    id: "stream", name: "Source stream", blurb: "Everything is a line of source: a prompt before each name, keys for actions.",
+    chrome: { title: "prompt", controls: "keys" }, browser: { tabs: "line", address: "prompt", actions: "fkeys", masthead: true },
+    settings: { nav: "command", paged: true }, neural: { layout: "columns", node: "text", link: "orthogonal" }, heading: "prompt",
+  },
   sketch: {
     id: "sketch", name: "Sketchbook", blurb: "Taped paper with pen outlines; tabs are sticky notes, controls are doodles.",
     chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "footnotes", masthead: false },

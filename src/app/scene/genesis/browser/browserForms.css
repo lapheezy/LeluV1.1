@@ -97,3 +97,10 @@
 @media (min-width: 900px) { .lba { left: auto; width: 420px; } }
 @media (prefers-reduced-motion: reduce) { .lbf-pane, .lbt-tab { transition: none !important; } }
 :root .lbr .lbr-address input:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; border: 0 !important; }
+
+.lbt[data-tab-form="vents"] .lbt-tab { border: 0; padding: 0 20px; clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 100%, 0 100%); background: linear-gradient(0deg, color-mix(in srgb, var(--t-accent) 62%, var(--t-paper)) 0 3px, var(--t-paper) 60%, color-mix(in srgb, var(--t-accent) 26%, var(--t-paper))); }
+.lbt[data-tab-form="vents"] .lbt-tab[data-on="true"] { background: linear-gradient(0deg, var(--t-accent) 40%, var(--env-accent-2, var(--t-accent))); }
+.lbt[data-tab-form="vents"] .lbt-path path { stroke: var(--t-accent); stroke-width: 4; stroke-linecap: round; }
+.lbt[data-tab-form="lines"] .lbt-tab { border-radius: 0; border-width: 0 0 0 2px; background: color-mix(in srgb, var(--t-accent) 9%, var(--t-paper)); font-family: var(--cl-font-mono, monospace); }
+.lbt[data-tab-form="lines"] .lbt-tab[data-on="true"] { background: var(--t-accent); }
+.lbt[data-tab-form="lines"] .lbt-mark { font-size: 0; } .lbt[data-tab-form="lines"] .lbt-mark::before { content: ">"; font: 700 14px var(--cl-font-mono, monospace); }

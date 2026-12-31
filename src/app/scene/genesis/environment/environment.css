@@ -283,3 +283,40 @@
 :root[data-lelu-environment] .cls-nav[data-cl-nav="switchboard"] button .cls-lamp { background: var(--env-rule); border-color: var(--env-frame); }
 :root[data-lelu-environment] .cls-nav[data-cl-nav="switchboard"] button[data-on="true"] .cls-lamp { background: var(--env-success); box-shadow: 0 0 8px var(--env-success); }
 :root[data-lelu-environment] .lelu-visual-interface :is(text, span, div) { font-family: var(--cl-font) !important; }
+
+/* ---------------------------------------------------------------- Volcano and Matrix (round 2) */
+/* molten: a slab of rock, chipped, with a seam of light under its bar */
+:root[data-env-form="molten"] [data-lelu-module-window]:not([data-lelu-steward="sheet"]) { clip-path: var(--env-clip); border-radius: 0 !important; }
+:root[data-env-form="molten"] [data-lelu-module-window]::before { opacity: 1; mix-blend-mode: normal; background: radial-gradient(120% 34% at 50% 100%, color-mix(in srgb, var(--env-accent) 26%, transparent), transparent 70%); }
+:root[data-env-form="molten"] .cl-chrome { border-bottom: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--env-paper-2) 80%, #000), var(--env-bar)); }
+:root[data-env-form="molten"] .cl-chrome::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: linear-gradient(90deg, transparent, var(--env-accent) 12%, var(--env-accent-2) 40%, var(--env-accent) 58%, var(--env-accent-3) 82%, transparent); background-size: 200% 100%; box-shadow: 0 0 12px 1px color-mix(in srgb, var(--env-accent) 60%, transparent); animation: env-lava 7s linear infinite; }
+@keyframes env-lava { to { background-position: -200% 0; } }
+:root[data-env-form="molten"] .clc-title b { font-size: 13px; letter-spacing: 0; }
+:root[data-env-form="molten"] .clc-title::before { content: ""; width: 16px; height: 13px; background: linear-gradient(0deg, var(--env-accent), var(--env-accent-2)); clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%); }
+:root[data-env-form="molten"] .clc-btn { border: 0; border-radius: 0; min-width: 28px; background: color-mix(in srgb, var(--env-accent) 24%, var(--env-paper)); color: var(--env-ink); clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 7px) 100%, 0 100%, 0 4px); }
+:root[data-env-form="molten"] .clc-btn[data-cl-control="close"] { background: var(--env-accent); color: var(--env-paper); }
+/* code: a page of source; the title is a prompt with a cursor */
+:root[data-env-form="code"] [data-lelu-module-window]:not([data-lelu-steward="sheet"]) { clip-path: var(--env-clip); border-radius: 0 !important; }
+:root[data-env-form="code"] [data-lelu-module-window]::before { opacity: 1; mix-blend-mode: normal; background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--env-accent) 5%, transparent) 0 1px, transparent 1px 3px); }
+:root[data-env-form="code"] .cl-chrome { background: var(--env-bar); border-bottom: 1px dashed var(--env-frame); }
+:root[data-env-form="code"] .clc-title b { font-size: 14px; color: var(--env-accent); font-family: var(--cl-font-mono); }
+:root[data-env-form="code"] .clc-title b::after { content: ""; display: inline-block; width: .55em; height: 1em; margin-left: 5px; vertical-align: -2px; background: var(--env-accent); animation: env-cursor 1.1s steps(2) infinite; }
+@keyframes env-cursor { to { opacity: 0; } }
+:root[data-env-form="code"] .clc-btn { border: 1px solid var(--env-frame); border-radius: 0; background: transparent; color: var(--env-accent); font-family: var(--cl-font-mono); min-width: 28px; }
+:root[data-env-corner="chipped"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button), :root[data-env-corner="notch"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { clip-path: var(--env-clip-s); }
+:root[data-env-interaction="flare"] :is([data-lelu-module-content], .ccx) button:active { filter: brightness(1.7) saturate(1.3); }
+:root[data-env-interaction="decode"] :is([data-lelu-module-content], .ccx) button:active { background: var(--env-accent) !important; color: var(--env-paper) !important; font-family: var(--cl-font-mono) !important; }
+:root[data-env-reform][data-env-form="molten"] { --reform-from: polygon(38% 100%, 44% 100%, 50% 100%, 56% 100%, 62% 100%, 50% 100%); --reform-to: polygon(-60% 100%, -20% -20%, 50% -60%, 120% -20%, 160% 100%, 50% 200%); }
+:root[data-env-reform][data-env-form="code"] { --reform-from: inset(0 0 100% 0); --reform-to: inset(0 0 0 0); }
+:root[data-env-motion="still"] :is(.cl-chrome::after, .clc-title b::after) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-lelu-environment] .cl-chrome::after, :root[data-lelu-environment] .clc-title b::after { animation: none !important; } }
+/* Code that crosses the whole screen: behind the windows, and falling along both edges in front of them. */
+.env-code { position: fixed; inset: 0; pointer-events: none; overflow: hidden; color: var(--env-accent); font: 600 13px/1.25 var(--cl-font-mono, monospace); white-space: pre; contain: strict; }
+.env-code[data-place="behind"] { z-index: 5; opacity: .42; }
+.env-code[data-place="edge"] { z-index: 8800; opacity: .34; }
+.env-code b { position: absolute; font: inherit; will-change: transform; animation: env-code-across var(--d) var(--o) linear infinite; }
+.env-code[data-place="edge"] b { top: 0; width: 1ch; white-space: pre-line; animation-name: env-code-down; -webkit-mask: linear-gradient(transparent, #000 70%); mask: linear-gradient(transparent, #000 70%); }
+@keyframes env-code-across { from { transform: translateX(-60vw); } to { transform: translateX(110vw); } }
+@keyframes env-code-down { from { transform: translateY(-100%); } to { transform: translateY(100vh); } }
+:root[data-env-motion="still"] .env-code { display: none; }
+@media (prefers-reduced-motion: reduce) { .env-code { display: none; } }

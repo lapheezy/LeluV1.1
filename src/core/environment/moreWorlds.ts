@@ -1,0 +1,49 @@
+/**
+ * VOLCANO AND MATRIX (Mission 47.1, round 2). Two more built-in worlds beside the first six (worlds.ts), made of the
+ * same kind of document. EVERY_WORLD is what the app offers. Pure.
+ */
+import { validateEnvironment, type DefinitionInput, type EnvironmentDefinition, type EnvironmentPalette } from "./EnvironmentSchema";
+import { BUILTIN_ENVIRONMENTS, worldOf } from "./worlds";
+
+type Layers = Parameters<typeof worldOf>[5];
+const L = (slot: Layers[number]["slot"], kind: string, params: Layers[number]["params"] = {}, more: Partial<Layers[number]> = {}): Layers[number] => ({ slot, kind, params, ...more });
+
+const volcano: EnvironmentPalette = { paper: "#1c0f0d", paper2: "#2d1814", ink: "#fff1e6", ink2: "#dfb9a4", accent: "#ff8a3c", accent2: "#ffc94d", accent3: "#ff6470", rule: "#7a3a26", frame: "#a0522d", bar: "#28130f", barInk: "#fff1e6", danger: "#ff8f8f", success: "#b7e07a", warning: "#ffd166" };
+const matrix: EnvironmentPalette = { paper: "#020a04", paper2: "#081c0d", ink: "#d9ffdf", ink2: "#8ccf99", accent: "#3dff6e", accent2: "#b9ff63", accent3: "#e8ffe9", rule: "#1c5c2d", frame: "#2a8f45", bar: "#04130a", barInk: "#d9ffdf", danger: "#ff8a7a", success: "#3dff6e", warning: "#f4e06a" };
+
+const DEFS: DefinitionInput[] = [
+  {
+    id: "volcano", name: "Volcano Cosmos", concept: "A galaxy thrown up by an eruption: embers climb out of the crater, turn into arms and rain back as stars.",
+    rationale: "Weight below, heat above: windows are slabs of basalt with a glowing seam, tabs are vents on one lava line, notices surge up from below.",
+    palette: volcano, typography: { body: "exo-2", heading: "unbounded", mono: "ibm-plex-mono", size: 15.5, ratio: 1.2, weight: 400, headWeight: 600, headTrack: 0.01, lineHeight: 1.56, rationale: "Wide, heavy headings sit like cooled rock; a clear, slightly angular face for reading." },
+    geometry: { form: "molten", corner: "chipped", radius: 6, rule: 2, density: 1 }, materials: { opacity: 0.94, blur: 4, shadow: 0.7, glow: 0.35, refraction: 0.05, textureOpacity: 0.4 },
+    lighting: { ambient: 0.5, key: 1.3, keyColor: "#ffb06a", from: [0.2, -0.6], fog: 0.02 },
+    world: worldOf("volcano", "Volcano Cosmos", volcano, ["#1b0d10", "#5b2119", "#e2622c"], "#ffb457", [
+      L("foundation", "sky", { sun: 0.15 }), L("foundation", "stars", { count: 500 }), L("foundation", "lava-field", { color: "#1f100d", lava: "#ff5a12", cracks: 0.8 }),
+      L("objects3d", "volcano", { height: 17, radius: 17, z: -40, lava: "#ff6a1a" }), L("objects3d", "form-galaxy", { form: "molten", color: "#ff7a2e", color2: "#ffd06a", points: 5200, radius: 12 }, { transform: { y: 24.5, z: -40 } }),
+      L("objects3d", "basalt", { count: 150, color: "#3b2621", lava: "#ff6a1a", haze: "#5b2119" }), L("atmosphere", "embers", { count: 520, color: "#ff9440" }), L("atmosphere", "ash", { count: 380, color: "#a08a82" }), L("atmosphere", "fog", { color: "#3c1914", density: 0.011 }),
+    ], { wind: 0.35, height: 6 }),
+    windows: { composition: "caldera" }, browser: { form: "documents", tabs: "vents", toolbar: "full" }, notifications: { entry: "rise", place: "bottom" },
+    motion: { profile: "lively", durationMs: 380, easing: "standard", float: 1 }, transition: { durationMs: 2600 }, interaction: "flare", icons: { weight: 2, join: "bevel" },
+  },
+  {
+    id: "matrix", name: "Matrix Cosmos", concept: "A cosmos made of its own source: columns of symbols fall through the dark, and variables drift between them like planets.",
+    rationale: "Everything is written: one phosphor colour, one width of letter, a prompt before every name, notices that decode themselves.",
+    palette: matrix, typography: { body: "ibm-plex-mono", heading: "jetbrains-mono", mono: "jetbrains-mono", size: 14.5, ratio: 1.16, weight: 400, headWeight: 600, headTrack: 0, lineHeight: 1.55, rationale: "Letters of one width, so text lines up in columns like the rain behind it." },
+    geometry: { form: "code", corner: "notch", radius: 2, rule: 1, density: 0.94 }, materials: { opacity: 0.9, blur: 3, shadow: 0.3, glow: 0.4, refraction: 0, textureOpacity: 0.3 },
+    lighting: { ambient: 0.5, key: 0.6, keyColor: "#c8ffd2", from: [0, 1], fog: 0.015 },
+    world: worldOf("matrix", "Matrix Cosmos", matrix, ["#010502", "#03110a", "#0a3316"], "#7dff9c", [
+      L("foundation", "sky"), L("objects3d", "form-galaxy", { form: "code", color: "#3dff6e", color2: "#d9ffdf", points: 5200, radius: 11 }, { transform: { y: 19, z: -22 } }),
+      L("objects3d", "code-columns", { count: 190, color: "#3dff6e", head: "#eafff0" }), L("objects3d", "code-lines", { count: 30, color: "#3dff6e", color2: "#b9ff63" }, { opacity: 0.85 }), L("atmosphere", "fog", { color: "#03110a", density: 0.01 }),
+    ], { wind: 0, height: 6 }),
+    windows: { composition: "stream" }, browser: { form: "galaxy", tabs: "lines", toolbar: "full" }, notifications: { entry: "decode", place: "top" },
+    motion: { profile: "lively", durationMs: 200, easing: "linear", float: 0 }, transition: { durationMs: 2200 }, interaction: "decode", icons: { weight: 1.4, join: "miter" },
+  },
+];
+
+export const MORE_WORLDS: EnvironmentDefinition[] = DEFS.map((d) => {
+  const { definition, issues } = validateEnvironment({ format: "lelu-environment", schema: 1, origin: "builtin", version: 1, ...d });
+  if (!definition) throw new Error(`built-in environment ${String(d.id)}: ${issues.join("; ")}`);
+  return definition;
+});
+export const EVERY_WORLD: EnvironmentDefinition[] = [...BUILTIN_ENVIRONMENTS, ...MORE_WORLDS];

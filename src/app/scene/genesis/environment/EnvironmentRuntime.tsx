@@ -13,6 +13,7 @@ import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
 import { environmentStyle, paletteVariables } from "../../../../core/environment/EnvironmentStyle";
 import type { EnvironmentDefinition } from "../../../../core/environment/EnvironmentSchema";
 import { FORMS, formPoints, morphPoints, type Form } from "../../../../core/environment/forms";
+import { CODE_LINES } from "../../../../core/environment/codeLines";
 import { SWAP_AT } from "../../../../core/environment/TransitionCoordinator";
 import InterfaceOrchestrator from "../../../../core/interface/InterfaceOrchestrator";
 import { getPerformance } from "../../../../core/performance/PerformanceMode";
@@ -114,7 +115,23 @@ export default function EnvironmentRuntime() {
     });
   }, [engine]);
 
-  return running && engine.coordinator.state.mode === "animated" ? <Veil key={engine.coordinator.state.id} /> : null;
+  return (
+    <>
+      {shown?.geometry.form === "code" ? <CodeAcross /> : null}
+      {running && engine.coordinator.state.mode === "animated" ? <Veil key={engine.coordinator.state.id} /> : null}
+    </>
+  );
+}
+
+/** A world of code is also in front of the glass: lines drift behind the windows, columns fall along both edges. Compositor only. */
+function CodeAcross() {
+  const line = (i: number) => CODE_LINES[(i * 5) % CODE_LINES.length];
+  return (
+    <>
+      <div className="env-code" data-place="behind" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <b key={i} style={{ top: `${9 + i * 15}%`, fontSize: 11 + (i % 3) * 2, "--d": `${26 + (i * 7) % 19}s`, "--o": `${-i * 8.3}s` } as React.CSSProperties}>{line(i)}</b>)}</div>
+      <div className="env-code" data-place="edge" aria-hidden>{[0, 1, 2, 3].map((i) => <b key={i} style={{ [i % 2 ? "right" : "left"]: 3 + (i > 1 ? 13 : 0), "--d": `${11 + i * 3.4}s`, "--o": `${-i * 4.7}s` } as React.CSSProperties}>{[...(line(i + 6) + line(i + 9)).replace(/\s/g, "")].join("\n")}</b>)}</div>
+    </>
+  );
 }
 
 const N = 760;

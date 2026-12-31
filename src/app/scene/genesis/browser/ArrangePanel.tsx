@@ -5,7 +5,7 @@ import { BROWSER_FORMS, TAB_FORMS, type BrowserForm, type TabForm } from "../../
 import type { FieldPage } from "./BrowserField";
 
 export const FORM_LABEL: Record<BrowserForm, string> = { conventional: "One page", spatial: "Spatial", floating: "Floating", immersive: "Immersive", research: "Research", split: "Split view", canvas: "Canvas", documents: "Windows", galaxy: "Galaxy" };
-export const TAB_LABEL: Record<TabForm, string> = { strip: "Strip", bubbles: "Bubbles", branches: "Branches", petals: "Petals", shards: "Shards", nodes: "Nodes", notes: "Notes" };
+export const TAB_LABEL: Record<TabForm, string> = { strip: "Strip", bubbles: "Bubbles", branches: "Branches", petals: "Petals", shards: "Shards", nodes: "Nodes", notes: "Notes", vents: "Vents", lines: "Lines" };
 interface Props { a: Arrangement; form: BrowserForm; tabForm: TabForm; toolbar: "full" | "quiet"; inWorld: boolean; pages: FieldPage[]; active: string; apply: (op: ArrangeOp) => void; onRestore: (name: string) => void; onClose: () => void }
 export default function ArrangePanel({ a, form, tabForm, toolbar, inWorld, pages, active, apply, onRestore, onClose }: Props) {
   const [name, setName] = useState(""), here = a.places[active] ?? {}, others = pages.filter((p) => p.id !== active), group = a.groups.find((g) => g.tabs.includes(active));

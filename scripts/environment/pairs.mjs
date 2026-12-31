@@ -41,6 +41,8 @@ try {
     check(`${pair}: each wears its own`, l.scope?.startsWith(browsers) && l.root?.startsWith(cosmos) && l.window.paper !== l.page.paper && l.window.head !== l.page.head, JSON.stringify(l));
     check(`${pair}: the open page was not reloaded`, loads === 1 && (await (await frame()).inputValue("#n")) === "kept", `${loads} load`);
     await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}`);
+    // On a phone the browser fills the screen: put it away for the cosmos around it, then bring it back.
+    if (device === "phone") { await page.evaluate(() => document.querySelector('[data-browser-scope] [data-cl-control="min"], [data-browser-scope] [aria-label^="Minimi"]')?.click()); await page.waitForTimeout(1500); await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}-cosmos`); await openWindow(page, "browser"); await page.waitForTimeout(800); }
   }
   check("no page errors", !errors.length, errors.join(" | "));
 } catch (e) { console.log(`FAIL ${e.message}`); failed++; }

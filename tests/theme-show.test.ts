@@ -17,6 +17,10 @@ import ThemeShowRunner from "../src/core/environment/ThemeShowRunner";
 import { DEFAULT_SHOW, nextTheme, patchShow, transitionLabel } from "../src/core/environment/themeShow";
 import InterfaceOrchestrator from "../src/core/interface/InterfaceOrchestrator";
 import { languageFor } from "../src/core/interface/CosmosLanguages";
+import { EVERY_WORLD, MORE_WORLDS } from "../src/core/environment/moreWorlds";
+import { contrastRatio } from "../src/core/interface/DesignTokens";
+import { FORMS, formPoints } from "../src/core/environment/forms";
+import type { EnvironmentDefinition } from "../src/core/environment/EnvironmentSchema";
 import { scopeSelector } from "../plugins/themeScope";
 
 const env = (id: string) => EnvironmentRegistry.get(id)!;
@@ -116,4 +120,16 @@ test("a window rule gets a twin for the browsers' scope and leaves it itself", (
   assert.deepEqual(scopeSelector(':root[data-env-form="fluid"] .cl-chrome::before'), [':root[data-env-form="fluid"] .cl-chrome:where(:not([data-theme-scope] *))::before', ':root :where([data-theme-scope])[data-env-form="fluid"] .cl-chrome::before']);
   assert.deepEqual(scopeSelector(".cl-chrome"), [".cl-chrome"]);
   assert.deepEqual(scopeSelector(":root[data-lelu-environment] .ccx-bar", false), [":root[data-lelu-environment] .ccx-bar"]);
+});
+
+test("all eight worlds differ in structure and in type, are readable, and can be chosen", () => {
+  assert.deepEqual(MORE_WORLDS.map((d) => d.id), ["volcano", "matrix"]);
+  assert.deepEqual(EnvironmentRegistry.list().slice(0, 8).map((d) => d.id), EVERY_WORLD.map((d) => d.id));
+  const picks: Array<(d: EnvironmentDefinition) => string> = [(d) => d.geometry.form, (d) => d.geometry.corner, (d) => d.windows.composition, (d) => d.browser.form, (d) => d.browser.tabs, (d) => d.notifications.entry, (d) => d.interaction, (d) => d.typography.heading, (d) => `${d.typography.heading}/${d.typography.body}`];
+  for (const pick of picks) assert.equal(new Set(EVERY_WORLD.map(pick)).size, 8, EVERY_WORLD.map(pick).join());
+  for (const { id, palette: p, world } of MORE_WORLDS) {
+    for (const [a, b] of [[p.ink, p.paper], [p.ink, p.paper2], [p.ink2, p.paper], [p.ink2, p.paper2], [p.barInk, p.bar], [p.paper, p.accent]]) assert.ok(contrastRatio(a, b) >= 4.5, `${id} ${a} on ${b}`);
+    assert.ok(world.layers.filter((l) => l.slot === "objects3d").length >= 3, `${id} kept its geometry`);
+  }
+  for (const f of FORMS) { const pts = formPoints(f, 900); assert.ok(pts.every((v) => Number.isFinite(v) && Math.abs(v) < 1.8), f); }
 });

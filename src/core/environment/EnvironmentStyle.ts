@@ -30,13 +30,17 @@ export function cornerRadius(corner: Corner, r: number): string {
     case "leaf": return `${n(2.2)} ${n(0.3)} ${n(2.2)} ${n(0.3)}`;
     case "petal": return `${n(2.4)} ${n(2.4)} ${n(2.4)} ${n(0.4)}`;
     case "cut": return "2px";
-    case "square": return `${Math.min(r, 3)}px`;
+    case "square": case "notch": case "chipped": return `${Math.min(r, 3)}px`;
     case "wobble": return `${n(9)} ${n(0.8)} ${n(8)} ${n(0.8)} / ${n(0.8)} ${n(8)} ${n(0.8)} ${n(9)}`;
     default: return `${r}px`;
   }
 }
 /** Corners taken off with a clip, for the forms that are not round. */
 export function cornerClip(corner: Corner, size: number): string {
+  const s = size, k = (n: number) => `${Math.round(s * n)}px`, far = (n: number) => `calc(100% - ${k(n)})`;
+  // Rock broken off at four uneven places; a card with its lower corner cut like a punched one.
+  if (corner === "chipped") return `polygon(${k(1)} 0, 62% 0, 64% ${k(0.25)}, ${far(0.6)} ${k(0.25)}, 100% ${k(0.9)}, 100% ${far(0.5)}, ${far(1.3)} 100%, 30% 100%, 28% ${far(0.25)}, ${k(0.5)} ${far(0.25)}, 0 ${far(1)}, 0 ${k(0.6)})`;
+  if (corner === "notch") return `polygon(0 0, 100% 0, 100% ${far(1.2)}, ${far(1.2)} 100%, 0 100%)`;
   return corner === "cut" ? `polygon(${size}px 0, 100% 0, 100% calc(100% - ${size}px), calc(100% - ${size}px) 100%, 0 100%, 0 ${size}px)` : "none";
 }
 

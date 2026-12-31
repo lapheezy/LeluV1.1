@@ -17,6 +17,7 @@ import * as THREE from "three";
 import { layersOf, type WorldConfig, type WorldLayer } from "../../../core/worlds/WorldSchema";
 import { share } from "./shaderInputs";
 import { Branches, CircuitNet, CrystalCluster, Flora, FormGalaxy, Kelp, Petals, Relief, SketchForms } from "./EnvironmentLayers";
+import { Basalt, CodeColumns, CodeLines } from "./ElementalLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
 export interface RenderBudget {
@@ -1081,6 +1082,12 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <CircuitNet layer={l} scale={budget.scale} time={time} />;
             case "sketch-forms":
               return <SketchForms layer={l} scale={budget.scale} time={time} />;
+            case "basalt":
+              return <Basalt layer={l} scale={budget.scale} time={time} />;
+            case "code-columns":
+              return <CodeColumns layer={l} scale={budget.scale} time={time} />;
+            case "code-lines":
+              return <CodeLines layer={l} scale={budget.scale} time={time} />;
             default:
               return null;
           }

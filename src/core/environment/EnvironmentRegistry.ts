@@ -1,11 +1,11 @@
 /**
- * Every environment that can be chosen: the six built-in worlds and every saved version of the ones made
+ * Every environment that can be chosen: the built-in worlds and every saved version of the ones made
  * from images, by the owner or by LÉLU. Saving never changes what is on screen; that is
  * InterfaceOrchestrator's decision (propose, preview, approve). Assets are referenced by key only.
  */
 import KvStore from "../storage/KvStore";
 import { validateEnvironment, type EnvironmentDefinition } from "./EnvironmentSchema";
-import { BUILTIN_ENVIRONMENTS } from "./worlds";
+import { EVERY_WORLD } from "./moreWorlds";
 
 export const REGISTRY_KEY = "lelu.environments.v1";
 const MAX_VERSIONS = 12;
@@ -32,10 +32,10 @@ const EnvironmentRegistry = {
   list(): EnvironmentDefinition[] {
     const newest = new Map<string, EnvironmentDefinition>();
     for (const d of load()) if (!newest.has(d.id) || newest.get(d.id)!.version < d.version) newest.set(d.id, d);
-    return [...BUILTIN_ENVIRONMENTS.map((b) => newest.get(b.id) ?? b), ...[...newest.values()].filter((d) => !BUILTIN_ENVIRONMENTS.some((b) => b.id === d.id))];
+    return [...EVERY_WORLD.map((b) => newest.get(b.id) ?? b), ...[...newest.values()].filter((d) => !EVERY_WORLD.some((b) => b.id === d.id))];
   },
   versions(id: string): EnvironmentDefinition[] {
-    return [...BUILTIN_ENVIRONMENTS, ...load()].filter((d) => d.id === id).sort((a, b) => b.version - a.version);
+    return [...EVERY_WORLD, ...load()].filter((d) => d.id === id).sort((a, b) => b.version - a.version);
   },
   get(id: string, version?: number): EnvironmentDefinition | null {
     const all = this.versions(id);

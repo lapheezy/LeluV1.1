@@ -228,6 +228,19 @@ export function tabLayout(form: TabForm, ids: string[], active: string, W: numbe
       ids.forEach((id, i) => add(id, 12 + i * (w + 6), 10 + (i % 3) * 3, w, 44, [-3, 2, -1.2, 3.2][i % 4]));
       return { nodes, width: Math.max(W, 12 + n * (w + 6) + 12), height: 70, path: "" };
     }
+    case "vents": {
+      // Vents along one line of lava: the open one stands higher.
+      const w = 116;
+      ids.forEach((id, i) => { const on = id === active; add(id, 10 + i * (w - 6) + (i > ids.indexOf(active) ? 22 : 0), on ? 4 : 14, on ? w + 22 : w, on ? 44 : 34); });
+      const width = Math.max(W, 10 + n * (w - 6) + 44);
+      return { nodes, width, height: 56, path: `M0 51 ${Array.from({ length: Math.ceil(width / 40) }, (_, i) => `Q${i * 40 + 10} ${i % 2 ? 54 : 48} ${i * 40 + 20} 51 T${(i + 1) * 40} 51`).join(" ")}` };
+    }
+    case "lines": {
+      // Lines of one listing, two to a row on a phone, read left to right and down.
+      const cols = Math.max(1, Math.floor((W - 12) / 176)), rows = Math.max(1, Math.min(3, Math.ceil(n / cols))), per = Math.ceil(n / rows), w = Math.max(168, Math.min(260, (W - 16) / Math.max(cols, 1) - 6));
+      ids.forEach((id, i) => add(id, 8 + Math.floor(i / rows) * (w + 6), 4 + (i % rows) * 34, w, 32));
+      return { nodes, width: Math.max(W, 8 + per * (w + 6) + 4), height: rows * 34 + 6, path: "" };
+    }
     default: {
       const w = 132;
       ids.forEach((id, i) => add(id, 8 + i * (w + 4), 6, w, 34));

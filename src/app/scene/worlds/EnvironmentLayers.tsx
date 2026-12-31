@@ -444,7 +444,7 @@ export function Relief({ layer, scale }: Props) {
 /**
  * Every material in a scene asks one function whether this pixel belongs to it yet. The function's shape is
  * the arriving world's form, so water rises, branches reach, petals open, facets lock in, traces step
- * outward and a pen hatches the page.
+ * outward, a pen hatches the page, lava breaks through and columns of code overwrite the screen.
  */
 const FRONT = `
 uniform float uPresence, uSide, uFront; uniform vec2 uRes;
@@ -458,7 +458,9 @@ float envFront(vec2 uv){
   if (uFront < 3.5) { vec2 q = p * 7.0, c = floor(q), best = c; float bd = 9.0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { vec2 g = c + vec2(float(x), float(y)); vec2 s = g + vec2(efh(g), efh(g + 7.0)); float d = distance(q, s); if (d < bd) { bd = d; best = g; } } return clamp(length(best / 7.0 - vec2(-0.25, 0.5)) * 0.62 + efh(best) * 0.22, 0.0, 1.0); }
   if (uFront < 4.5) { vec2 c = floor(p * 18.0); return clamp((abs(c.x) + abs(c.y)) / 22.0 + efh(c.yx * vec2(1.0, 0.0) + 3.0) * 0.18, 0.0, 1.0); }
   if (uFront < 5.5) { float s = (uv.x * asp + uv.y) * 15.0; float row = floor(s); float along = fract((uv.y - uv.x * asp) * 0.5 + 0.5); if (mod(row, 2.0) > 0.5) along = 1.0 - along; return clamp(row / 25.0 + along * 0.12 + efn(uv * 40.0) * 0.03, 0.0, 1.0); }
-  return clamp(length(p) * 1.1 + efn(p * 6.0) * 0.25, 0.0, 1.0);
+  if (uFront < 6.5) return clamp(length(p) * 1.1 + efn(p * 6.0) * 0.25, 0.0, 1.0);
+  if (uFront < 7.5) { vec2 q = vec2(p.x, uv.y); float vein = abs(efn(q * vec2(5.0, 3.0) + efn(q * 9.0)) - 0.5) * 2.0; return clamp(length(q * vec2(1.0, 0.8)) * 0.72 + vein * 0.3, 0.0, 1.0); }
+  float c = floor(uv.x * asp * 34.0), row = floor((1.0 - uv.y) * 44.0) / 44.0; return clamp(row * 0.58 + efh(vec2(c, 3.0)) * 0.36 + efh(vec2(c, row * 44.0)) * 0.05, 0.0, 1.0);
 }
 `;
 export interface PresenceUniforms { uPresence: { value: number }; uSide: { value: number }; uFront: { value: number }; uRes: { value: THREE.Vector2 } }

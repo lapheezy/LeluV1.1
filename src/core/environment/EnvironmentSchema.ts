@@ -19,17 +19,17 @@ import { FORMS, type Form } from "./forms";
 
 export const ENVIRONMENT_SCHEMA = 1;
 
-export const ENV_COMPOSITIONS = ["current", "canopy", "bloom", "facet", "trace", "sketch"] as const;
+export const ENV_COMPOSITIONS = ["current", "canopy", "bloom", "facet", "trace", "sketch", "caldera", "stream"] as const;
 export type EnvComposition = (typeof ENV_COMPOSITIONS)[number];
-export const CORNERS = ["wave", "leaf", "petal", "cut", "square", "wobble", "round"] as const;
+export const CORNERS = ["wave", "leaf", "petal", "cut", "square", "wobble", "round", "chipped", "notch"] as const;
 export type Corner = (typeof CORNERS)[number];
 export const BROWSER_FORMS = ["conventional", "spatial", "floating", "immersive", "research", "split", "canvas", "documents", "galaxy"] as const;
 export type BrowserForm = (typeof BROWSER_FORMS)[number];
-export const TAB_FORMS = ["strip", "bubbles", "branches", "petals", "shards", "nodes", "notes"] as const;
+export const TAB_FORMS = ["strip", "bubbles", "branches", "petals", "shards", "nodes", "notes", "vents", "lines"] as const;
 export type TabForm = (typeof TAB_FORMS)[number];
-export const NOTE_ENTRIES = ["surface", "unfold", "bloom", "assemble", "trace", "draw", "rise"] as const;
+export const NOTE_ENTRIES = ["surface", "unfold", "bloom", "assemble", "trace", "draw", "rise", "decode"] as const;
 export type NoteEntry = (typeof NOTE_ENTRIES)[number];
-export const INTERACTIONS = ["ripple", "grow", "bloom", "fracture", "pulse", "wiggle", "press"] as const;
+export const INTERACTIONS = ["ripple", "grow", "bloom", "fracture", "pulse", "wiggle", "press", "flare", "decode"] as const;
 export type Interaction = (typeof INTERACTIONS)[number];
 
 export interface EnvironmentPalette extends LanguagePalette {

@@ -10,14 +10,15 @@
  *   fluid        a spiral current of interleaved waves     crystalline  edges of nested, stretched octahedra
  *   branching    a trunk that splits seven times           circuit      right-angled traces and their pads
  *   petal        cupped rings of petals round a centre     handdrawn    one wandering pen line: star, loop, scribble
- *   neutral      a two-armed galaxy disc
+ *   neutral      a two-armed galaxy disc                     molten       an eruption that opens into arms
+ *   code         columns of marks round a drum
  *
  * Coordinates: roughly the unit ball, y up. Pure and deterministic (seeded).
  * ==========================================================
  */
 import { rng } from "../worlds/noise";
 
-export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral"] as const;
+export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code"] as const;
 export type Form = (typeof FORMS)[number];
 
 type P = [number, number, number];
@@ -148,6 +149,18 @@ export function formPoints(form: Form, n: number, seed = 3): Float32Array {
       // Opened toward the viewer, not seen from the side: the disc is tipped up so its rings face the camera.
       const x = Math.cos(a) * R, y = 0.3 - ring * 0.16 + (k ** 2.2) * (0.3 - ring * 0.08), z = Math.sin(a) * R, c = Math.cos(1.15), s = Math.sin(1.15);
       p = [x, y * c - z * s, y * s + z * c];
+    } else if (form === "molten") {
+      // A throat of fire, arcs that fall back, and the arms the rest of it becomes.
+      const a = r() * Math.PI * 2;
+      if (t < 0.22) { const h = r(), w = 0.05 + h * h * 0.2; p = [Math.cos(a + h * 5) * w, -1 + h * 1.25, Math.sin(a + h * 5) * w]; }
+      else if (t < 0.5) { const jet = Math.floor(r() * 15), b = (jet / 15) * Math.PI * 2, u = r(), R = 0.35 + ((jet * 7) % 5) * 0.12; p = [Math.cos(b) * u * R * 1.5, -0.85 + 4 * (0.95 + ((jet * 3) % 4) * 0.12) * u * (1 - u) + u * 0.12, Math.sin(b) * u * R * 1.5]; }
+      else { const u = Math.sqrt((t - 0.5) * 2), arm = i % 3, k = u * 5.2 + (arm * Math.PI * 2) / 3; p = [Math.cos(k) * u, 0.42 + (r() - 0.5) * 0.24 * (1.2 - u) - u * 0.12, Math.sin(k) * u]; p = [p[0] + (r() - 0.5) * 0.09, p[1] + p[2] * 0.25, p[2] + (r() - 0.5) * 0.09]; }
+    } else if (form === "code") {
+      // Forty columns round two drums; the marks in each stand on one pitch, like letters.
+      const c = i % 40, inner = c % 3 === 0, b = (c / 40) * Math.PI * 2, R = inner ? 0.42 : 0.95, tall = 0.35 + ((c * 7) % 11) / 11 * 0.6, row = Math.floor(r() * 22) / 22, bit = Math.floor(r() * 3) - 1;
+      p = [Math.cos(b) * R - Math.sin(b) * bit * 0.024, (row * 2 - 1) * tall + Math.floor(r() * 3) * 0.018, Math.sin(b) * R + Math.cos(b) * bit * 0.024];
+      out.set(p, i * 3);
+      continue;
     } else {
       const arm = i % 2, u = Math.sqrt(t) * 7.5 + arm * Math.PI, rad = Math.sqrt(t) + (r() - 0.5) * 0.12;
       p = [Math.cos(u) * rad, (r() - 0.5) * 0.14 * (1.2 - t), Math.sin(u) * rad];
