@@ -584,6 +584,9 @@ above (the older showcase, sheet, compare and worlds scripts now list all twelve
 - The eight environment test files: 50 tests, 50 pass, 0 fail at `7c81421e` (roster guard bumped from 10 to 12 worlds).
 - `scripts/environment/cycle4.mjs phone`: all checks pass (log in `evidence/round4-cycle.txt`).
 - `scripts/environment/round4.mjs` for all four worlds on phone and desktop: all checks pass, no page errors.
+- After the journal entry and playbook for LÉLU were added (`leluverse/self/journal/2026-12-31-four-new-worlds.md`,
+  `leluverse/self/playbooks/add-a-cosmos-world.json`), those eight files plus `tests/self-change-awareness.test.ts` and
+  `tests/self-awareness.test.ts` ran: **67 tests, 67 pass, 0 fail**.
 - The full suite was not repeated this round; the last full run (round 2, 5117 tests: 5080 pass, 4 inherited failures,
   33 skipped, 0 new) stands, and this round only added new world definitions, layers and scripts. The four inherited
   failures are unchanged (vest workflow, pendant workflow, two in `product-pipeline.test.ts`).
@@ -603,7 +606,7 @@ above (the older showcase, sheet, compare and worlds scripts now list all twelve
 |---|---|
 | Branch | `mission/47.1-generative-environment`, continued from round 3's `11e7753e` on `main` `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071` |
 | Final code and picture commit | `667d47097ae1be16cfc7eb142e87956c164924e3` (clean build stamp of this round's pictures), pictures in `ecc2171d197c4e0ac1752087c4dc40ec946e65d0` |
-| Final commit | the commit that adds this section on top of `ecc2171d197c4e0ac1752087c4dc40ec946e65d0`; its SHA is the branch tip on origin |
+| Final commit | the commit that adds this note, after the report (`966ce70b`) and the journal and playbook (`20a2521f`); its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; `main` still at `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071`; no merge, pull request or deploy; `mission/compact-speed` untouched |
 
 ```
