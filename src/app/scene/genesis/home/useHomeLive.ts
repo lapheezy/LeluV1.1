@@ -15,7 +15,6 @@ import NotificationProvider, { type NotificationRecord } from "../../../../core/
 import ProjectStore, { type LeluProject } from "../../../../core/projects/ProjectStore";
 import ExecutiveRuntime, { type ExecutiveSelfState } from "../../../../core/executive/ExecutiveRuntime";
 import SupabasePersistence, { type SupabaseAuthState } from "../../../../core/persistence/SupabasePersistence";
-import ProactiveCore from "../../../../core/proactive/ProactiveCore";
 import { devicePlace, fetchWeather, geocode, savePlace, savedPlace, type HomeWeather } from "./homeWeather";
 
 type Executive = ExecutiveSelfState;
@@ -67,6 +66,7 @@ export function useWeather(): {
     try {
       let place = savedPlace();
       if (!place) {
+        const { default: ProactiveCore } = await import("../../../../core/proactive/ProactiveCore");
         const known = ProactiveCore.getInstance().getLocation();
         if (known) {
           place = await geocode(known);

@@ -7,7 +7,8 @@ import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { placeWorld } from "../../../core/worlds/Places";
 import type { WorldConfig } from "../../../core/worlds/WorldSchema";
 import { layersOf } from "../../../core/worlds/WorldSchema";
-import { useActiveWorld, type Compare } from "./WorldEditor";
+import { useActiveWorld } from "./useActiveWorld";
+import type { Compare } from "./WorldEditor";
 import "./world.css";
 
 const WorldStage = lazy(() => import("./WorldStage"));

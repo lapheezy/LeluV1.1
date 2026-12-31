@@ -44,7 +44,6 @@ import type { AIIntent } from "./router/AIIntent";
 import type { ReasoningResult } from "./reasoning/ReasoningEngine";
 import type { Plan } from "./planning/PlanningEngine";
 import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
-import { composeVoice, NEW_THREAD_MOVES } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
 import { answerWithCheck, bannedOpener, isOtherLanguageRequest, limitFromConstraintBlock, limitHeld, movesToAvoid, stripReplyMarkdown, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
@@ -55,7 +54,6 @@ import DeletionGuard, { type GuardStats } from "./memory/DeletionGuard";
 import DeletionLedger from "./memory/DeletionLedger";
 import { agentSystemPrompt, capabilityScopeForTools } from "./agents/AgentTypes";
 import AgentStore from "./agents/AgentStore";
-import ProactiveCore from "./proactive/ProactiveCore";
 import PromptInjectionGuard from "./security/PromptInjectionGuard";
 import type { BoardConsultation } from "./executive/ExecutiveBoard";
 import HealthIntelligence from "./caretaker/HealthIntelligence";
@@ -442,7 +440,10 @@ export default class AIService {
     let voice: string | undefined;
     let openingMoves: string[] = [];
     try {
-      const { default: LinguisticProfile } = await import("./identity/voice/LinguisticProfile");
+      const [{ default: LinguisticProfile }, { composeVoice, NEW_THREAD_MOVES }] = await Promise.all([
+        import("./identity/voice/LinguisticProfile"),
+        import("./identity/voice/VoiceComposer"),
+      ]);
       const profile = LinguisticProfile.getInstance().getState();
       openingMoves = profile.expressions
         .filter(
@@ -1032,6 +1033,7 @@ export default class AIService {
     // Feed the proactive layer on every genuine user message: session
     // continuity, pattern learning, and interruption detection. This is
     // the ONE interaction path — no second brain or memory is involved.
+    const { default: ProactiveCore } = await import("./proactive/ProactiveCore");
     const proactive = ProactiveCore.getInstance();
     try {
       proactive.recordInteraction(message);

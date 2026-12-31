@@ -122,6 +122,7 @@ import { IS_DEV }
 import { useCompositionCoversWorld, useCompositionOpen }
   from "./interfaces/useInterfaceCompositions";
 import { warmBrainWhenIdle } from "./chat/brainLoader";
+import { scheduleIdle } from "../../../core/runtime/idleWork";
 
 /**
  * True once the browser has had an idle slice after first paint.
@@ -141,24 +142,15 @@ function useBridgeStage(total = 8, timeoutMs = 800): number {
     let started = false;
     let count = 0;
     let timer = 0;
-    let idleId: number | undefined;
 
     const scheduleNext = () => {
       if (cancelled || count >= total) return;
-      const ric = (window as unknown as {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      }).requestIdleCallback;
-      const run = () => {
+      scheduleIdle(() => {
         if (cancelled || count >= total) return;
         count += 1;
         setStage(count);
         scheduleNext();
-      };
-      if (typeof ric === "function") {
-        idleId = ric(run, { timeout: 250 });
-      } else {
-        window.setTimeout(run, 0);
-      }
+      }, 250);
     };
 
     const begin = () => {
@@ -183,9 +175,6 @@ function useBridgeStage(total = 8, timeoutMs = 800): number {
       cancelled = true;
       window.clearTimeout(timer);
       window.removeEventListener("lelu:provider-ready", begin);
-      if (idleId !== undefined) {
-        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
-      }
     };
   }, [total, timeoutMs]);
   return stage;

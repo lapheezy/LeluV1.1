@@ -26,13 +26,11 @@ import { arrangeWorkspace, setStage, type StewardHost } from "./layout/stewardAc
 import { transformConversation } from "./chat/stage/transformActions";
 import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { scheduleIdle } from "../../../core/runtime/idleWork";
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "./GenesisCore";
 import { browserInstanceIdOf, browserWindowLabel } from "../../../core/workspace/BrowserInstances";
 import type { ModuleRenderers } from "./GenesisModuleHost";
-import InterfaceRuntime from "./interface/InterfaceRuntime";
-import InterfaceConsentBar from "./interface/InterfaceConsentBar";
-import InterfaceLayoutPreview from "./interface/InterfaceLayoutPreview";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import UIStateStore from "../../../core/cognition/UIStateStore";
 import UIActionBus from "../../../core/cognition/UIActionBus";
@@ -52,15 +50,20 @@ const GenesisCreationStudio = lazy(() => import("./studio/GenesisCreationStudio"
  */
 const StudioArtifactWindow = lazy(() => import("./studio/StudioArtifactWindow"));
 import { artifactIdOf, artifactWindowId } from "./studio/useStudio";
-import StudioStore from "../../../core/studio/StudioStore";
 import { STUDIO_OPEN_EVENT } from "../../../core/studio/studioEvents";
 const AtelierWindow = lazy(() => import("./atelier/AtelierWindow"));
-import AtelierStore from "../../../core/atelier/AtelierStore";
 import { ATELIER_OPEN_EVENT } from "../../../core/atelier/atelierEvents";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
 import GenesisCommandPalette from "./GenesisCommandPalette";
 const GenesisModuleHost = lazy(() => import("./GenesisModuleHost"));
+const InterfaceRuntime = lazy(() => import("./interface/InterfaceRuntime"));
+const InterfaceConsentBar = lazy(() => import("./interface/InterfaceConsentBar"));
+const InterfaceLayoutPreview = lazy(() => import("./interface/InterfaceLayoutPreview"));
+type StudioStoreClass = typeof import("../../../core/studio/StudioStore").default;
+type AtelierStoreClass = typeof import("../../../core/atelier/AtelierStore").default;
+let cachedStudioStore: StudioStoreClass | null = null;
+let cachedAtelierStore: AtelierStoreClass | null = null;
 const PresenceVoice = lazy(() => import("./presence/PresenceVoice"));
 import PreviousWorkRestore from "./PreviousWorkRestore";
 import { genesisTheme } from "./GenesisTheme";
@@ -339,24 +342,28 @@ function GenesisMinimizeButton() {
    StrictMode's mount→unmount→mount dev cycle keeps the count at 1. */
 let genesisInterfaceMountCount = 0;
 
-function useDocksReady(timeoutMs = 800): boolean {
-  const [ready, setReady] = useState(false);
+function useDockStage(total = 9, timeoutMs = 400): number {
+  const [stage, setStage] = useState(0);
   useEffect(() => {
     let cancelled = false;
     let started = false;
+    let count = 0;
     let timer = 0;
-    let idleId: number | undefined;
+    const scheduleNext = () => {
+      if (cancelled || count >= total) return;
+      scheduleIdle(() => {
+        if (cancelled || count >= total) return;
+        count += 1;
+        setStage(count);
+        scheduleNext();
+      }, 250);
+    };
     const begin = () => {
       if (started || cancelled) return;
       started = true;
       window.clearTimeout(timer);
       window.removeEventListener("lelu:provider-ready", begin);
-      const ric = (window as unknown as {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      }).requestIdleCallback;
-      const fire = () => { if (!cancelled) setReady(true); };
-      if (typeof ric === "function") idleId = ric(fire, { timeout: 250 });
-      else window.setTimeout(fire, 0);
+      scheduleNext();
     };
     window.addEventListener("lelu:provider-ready", begin, { once: true });
     timer = window.setTimeout(begin, timeoutMs + 6000);
@@ -364,12 +371,9 @@ function useDocksReady(timeoutMs = 800): boolean {
       cancelled = true;
       window.clearTimeout(timer);
       window.removeEventListener("lelu:provider-ready", begin);
-      if (idleId !== undefined) {
-        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
-      }
     };
-  }, [timeoutMs]);
-  return ready;
+  }, [total, timeoutMs]);
+  return stage;
 }
 
 export default function GenesisInterface() {
@@ -391,7 +395,19 @@ export default function GenesisInterface() {
   } = useGenesis();
   const surface = useSurface();
   const voice = useVoice();
-  const docksReady = useDocksReady();
+  const dockStage = useDockStage();
+  useEffect(() => {
+    if (dockStage < 8 || cachedStudioStore) return;
+    void import("../../../core/studio/StudioStore").then((studio) => {
+      cachedStudioStore = studio.default;
+    }).catch(() => undefined);
+  }, [dockStage]);
+  useEffect(() => {
+    if (dockStage < 9 || cachedAtelierStore) return;
+    void import("../../../core/atelier/AtelierStore").then((atelier) => {
+      cachedAtelierStore = atelier.default;
+    }).catch(() => undefined);
+  }, [dockStage]);
 
   /*
    * A screen that changes size re-fits the arrangement.
@@ -425,9 +441,8 @@ export default function GenesisInterface() {
      one window host. Two or more are placed side by side across the
      screen (a phone shows one window at a time anyway). */
   useEffect(() => {
-    const onOpen = (event: Event) => {
-      const detail = (event as CustomEvent<{ ids?: string[]; layout?: string }>).detail;
-      const ids = (detail?.ids ?? []).filter((id) => StudioStore.getInstance().get(id));
+    const openArtifacts = (detail: { ids?: string[]; layout?: string } | undefined, Store: StudioStoreClass) => {
+      const ids = (detail?.ids ?? []).filter((id) => Store.getInstance().get(id));
       if (ids.length === 0) return;
       const windows = ids.map(artifactWindowId);
       for (const id of windows) {
@@ -450,15 +465,31 @@ export default function GenesisInterface() {
       }
       raiseModule(windows[windows.length - 1]);
     };
-    // An Atelier project is one window; LÉLU opening it again raises it.
-    const onAtelier = (event: Event) => {
-      const projectId = (event as CustomEvent<{ id?: string }>).detail?.id;
-      if (!projectId || !AtelierStore.getInstance().get(projectId)) return;
+    const onOpen = (event: Event) => {
+      const detail = (event as CustomEvent<{ ids?: string[]; layout?: string }>).detail;
+      if (cachedStudioStore) { openArtifacts(detail, cachedStudioStore); return; }
+      void import("../../../core/studio/StudioStore").then((m) => {
+        cachedStudioStore = m.default;
+        openArtifacts(detail, cachedStudioStore);
+      }).catch(() => undefined);
+    };
+    const openAtelier = (projectId: string, Store: AtelierStoreClass) => {
+      if (!Store.getInstance().get(projectId)) return;
       const id = `${ATELIER_WINDOW_PREFIX}${projectId}`;
       openModule(id);
       setModulePresentation(id, "inline");
       if (window.innerWidth > 900) applyModuleLayout({ [id]: { presentation: "inline", position: { x: window.innerWidth > 1200 ? 280 : 24, y: 64 }, size: { width: Math.min(1100, window.innerWidth - 320), height: Math.min(window.innerHeight - 110, 920) } } });
       raiseModule(id);
+    };
+    // An Atelier project is one window; LÉLU opening it again raises it.
+    const onAtelier = (event: Event) => {
+      const projectId = (event as CustomEvent<{ id?: string }>).detail?.id;
+      if (!projectId) return;
+      if (cachedAtelierStore) { openAtelier(projectId, cachedAtelierStore); return; }
+      void import("../../../core/atelier/AtelierStore").then((m) => {
+        cachedAtelierStore = m.default;
+        openAtelier(projectId, cachedAtelierStore);
+      }).catch(() => undefined);
     };
     window.addEventListener(STUDIO_OPEN_EVENT, onOpen);
     window.addEventListener(ATELIER_OPEN_EVENT, onAtelier);
@@ -1014,8 +1045,8 @@ export default function GenesisInterface() {
   const labelForModule = useCallback(
     (id: string) => {
       const artifactId = artifactIdOf(id);
-      if (artifactId) return StudioStore.getInstance().get(artifactId)?.title ?? "Artifact";
-      if (id.startsWith(ATELIER_WINDOW_PREFIX)) return AtelierStore.getInstance().get(id.slice(ATELIER_WINDOW_PREFIX.length))?.title ?? "Atelier";
+      if (artifactId) return cachedStudioStore?.getInstance().get(artifactId)?.title ?? "Artifact";
+      if (id.startsWith(ATELIER_WINDOW_PREFIX)) return cachedAtelierStore?.getInstance().get(id.slice(ATELIER_WINDOW_PREFIX.length))?.title ?? "Atelier";
       const conversationId = conversationIdOf(id);
       if (!conversationId) return browserWindowLabel(id);
       return state.conversations.find((c) => c.id === conversationId)?.title ?? "Chat";
@@ -1245,7 +1276,7 @@ export default function GenesisInterface() {
           scene so tools remain part of the canonical chat surface. */}
       {/* The active layout's design language reaches every window from here. */}
       <CosmosLanguageRuntime />
-      {docksReady ? (
+      {dockStage >= 1 ? (
         <Suspense fallback={null}>
           <GenesisModuleHost renderers={MODULE_RENDERERS} resolve={resolveModule} labelFor={labelForModule} />
         </Suspense>
@@ -1254,16 +1285,28 @@ export default function GenesisInterface() {
       {/* Interface orchestration: the live bridge LÉLU's interface.* tools
           act through, the consent bar where the user approves or rejects
           her proposals, and the outlines that preview new window layouts. */}
-      <InterfaceRuntime windowIds={MODULE_WINDOW_IDS} labelOf={moduleLabel} />
-      {docksReady ? (
+      {dockStage >= 3 ? (
+        <Suspense fallback={null}>
+          <InterfaceRuntime windowIds={MODULE_WINDOW_IDS} labelOf={moduleLabel} />
+        </Suspense>
+      ) : null}
+      {dockStage >= 2 ? (
         <Suspense fallback={null}>
           <PresenceVoice place="floating" />
         </Suspense>
       ) : null}
-      <InterfaceLayoutPreview />
-      <GenesisErrorBoundary>
-        <InterfaceConsentBar />
-      </GenesisErrorBoundary>
+      {dockStage >= 4 ? (
+        <Suspense fallback={null}>
+          <InterfaceLayoutPreview />
+        </Suspense>
+      ) : null}
+      {dockStage >= 5 ? (
+        <GenesisErrorBoundary>
+          <Suspense fallback={null}>
+            <InterfaceConsentBar />
+          </Suspense>
+        </GenesisErrorBoundary>
+      ) : null}
 
       {/* Full-page / special surfaces keep their dedicated mounts. */}
       {state.activePanel === "self-evolution" ? (
@@ -1282,7 +1325,7 @@ export default function GenesisInterface() {
           in the Cosmos a gown can be picked up and moved without opening a
           window first. Portalled to the body so the canvas never paints over
           it and a thumb press lands on a button. */}
-      {docksReady && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+      {dockStage >= 6 && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
         <Suspense fallback={null}>
           <CreativeObjectsDock />
         </Suspense>
@@ -1290,7 +1333,7 @@ export default function GenesisInterface() {
 
       {/* The live zodiac readout (rising sign, true positions, natal transits). It shows itself
           only while the camera is near the zodiac, or when asked for with "lelu-zodiac-open". */}
-      {docksReady && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+      {dockStage >= 7 && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
         <Suspense fallback={null}>
           <ZodiacTransitDock />
         </Suspense>
