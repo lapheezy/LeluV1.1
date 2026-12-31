@@ -22,8 +22,16 @@ source files") inside the Core panel, but importing it statically loaded the
 whole map on every phone before the user asked for that panel. The map stays
 available: opening the panel imports it and refreshes the store.
 
+**What the measurement showed.** The first-5s list still contains
+`ArchitectureMap` (181.6 KB): `architecture.ts` also statically imports
+`SelfDiagnostics` and `ExecutiveBoard`, and both import `ArchitectureMap` at
+module scope. So this change alone did not reduce the bytes; it only removed
+the overlay's direct edge. Moving the whole detail chain (SelfDiagnostics and
+ExecutiveBoard) off the startup path is still open.
+
 **How to redo it.** Keep `ArchitectureMap` behind a dynamic import owned by the
 architecture store, guard the two synchronous readers with the cached class,
 and call the loader from the panel/nodes open path. Verify the first-5s list
-no longer contains `ArchitectureMap`, the home screen and readout are
-unchanged, and opening the Eagle Eye panel still shows the two real counts.
+no longer contains `ArchitectureMap`; that needs SelfDiagnostics and
+ExecutiveBoard also deferred, not just this edge. The home screen and readout
+stay unchanged and opening the Eagle Eye panel still shows the two real counts.
