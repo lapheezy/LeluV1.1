@@ -5,8 +5,8 @@ const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${n} ${d
 try {
   const { page, errors } = await open(b, { desktop: device === "desktop" });
   // The app refuses full weight on a software renderer, rightly; a device with a graphics chip carries this mark by itself.
-  await page.evaluate(() => { document.documentElement.dataset.leluWeight = "full"; });
   await choose(page, "matrix"); await closeControls(page); await settled(page, "matrix", 90000);
+  await page.evaluate(() => { document.documentElement.dataset.leluWeight = "full"; });
   await page.waitForSelector(".env-code b", { state: "attached", timeout: 15000 });
   const read = () => page.evaluate(() => [...document.querySelectorAll(".env-code b")].map((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.round(m.e + m.f); }));
   const one = await read(); await page.waitForTimeout(2500); const two = await read();
