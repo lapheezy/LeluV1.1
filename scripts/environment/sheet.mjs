@@ -24,6 +24,8 @@ async function tap(page, sel) {
 }
 const live = (page) => page.evaluate(async () => { const { default: O } = await import("/src/core/interface/InterfaceOrchestrator.ts"); const l = O.getInstance().getLive(); return { cosmos: l.environment?.id ?? null, browsers: l.browserEnvironment?.id ?? null, ...{ mode: `${l.show.cosmos}/${l.show.browsers}`, every: l.show.everySeconds, time: l.show.transitionSeconds } }; });
 const still = async (page, ms = 60000) => { for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(150)) if (!(await state(page)).running) return; throw new Error("the change did not end"); };
+/** Choosing a world puts the sheet away, so the world is seen. */
+const shut = async (page) => { await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }); await page.waitForTimeout(250); };
 const openSheet = async (page) => { if (!(await box(page, SHEET))) await tap(page, ".ccx-plus"); await page.waitForSelector(SHEET); };
 try {
   const { page, errors } = await open(b);
@@ -41,7 +43,7 @@ try {
     // A thumb that drags: the sheet scrolls to its end, the page behind it does not move.
     if (process.env.LELU_ENGINE !== "webkit") {
       const cdp = await page.context().newCDPSession(page);
-      for (let i = 0; i < 9; i++) await cdp.send("Input.synthesizeScrollGesture", { x: 195, y: 480, yDistance: -300, speed: 2400, gestureSourceType: "touch" });
+      for (let i = 0; i < 24; i++) await cdp.send("Input.synthesizeScrollGesture", { x: 195, y: 500, yDistance: -300, speed: 6000, gestureSourceType: "touch" });
       const e = await page.evaluate((q) => { const s = document.querySelector(q); return { left: Math.round(s.scrollHeight - s.clientHeight - s.scrollTop), page: scrollY + document.documentElement.scrollTop }; }, SHEET);
       check("a thumb scrolls it to its end, and only it", e.left <= 1 && e.page === 0, JSON.stringify(e));
     }
@@ -59,14 +61,15 @@ try {
     await openSheet(page); await page.evaluate(() => { const e = document.querySelector('[data-testid="eagle-eye-readout"]'); e.style.minHeight = "150px"; }); await page.waitForTimeout(300); await place("with a longer notice");
     await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(700);
     const s = await box(page, SHEET), bar = await box(page, ".ccx-bar"); check("on its side: above the chat box, on the screen, the notice steps aside", s.b <= bar.y && s.y >= 0 && s.h > 150 && await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="eagle-eye-readout"]')).visibility === "hidden"), `sheet ${Math.round(s.y)} to ${Math.round(s.b)}, chat box ${Math.round(bar.y)} to ${Math.round(bar.b)}`);
+    await shot(page, `r3-sheet-on-its-side-${tag}`);
   } else {
     await openSheet(page); await tap(page, '[data-sheet-jump="worlds"]'); await page.waitForTimeout(700);
     await tap(page, '[data-transition="flash"]');
     const want = async (n, f, why) => { const l = await live(page); check(n, f(l), why ?? JSON.stringify(l)); };
     await want("Flash", (l) => l.time === 0.6);
-    for (const id of ["ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix"]) { await openSheet(page); await tap(page, '[data-theme-where="cosmos"]'); await tap(page, `${SHEET} [data-environment="${id}"]`); await still(page); await want(`Cosmos → ${id}`, (l) => l.cosmos === id); }
-    await openSheet(page); await tap(page, '[data-theme-where="browsers"]'); await tap(page, `${SHEET} [data-environment="crystal"]`); await still(page); await want("Browsers → crystal", (l) => l.browsers === "crystal" && l.cosmos === "matrix");
-    await openSheet(page); await tap(page, '[data-theme-where="both"]'); await tap(page, `${SHEET} [data-environment="doodle"]`); await still(page); await want("Both → doodle", (l) => l.cosmos === "doodle" && (l.browsers === null || l.browsers === "doodle"));
+    for (const id of ["ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix"]) { await openSheet(page); await tap(page, '[data-theme-where="cosmos"]'); await tap(page, `${SHEET} [data-environment="${id}"]`); await shut(page); await still(page); await want(`Cosmos → ${id}`, (l) => l.cosmos === id); }
+    await openSheet(page); await tap(page, '[data-theme-where="browsers"]'); await tap(page, `${SHEET} [data-environment="crystal"]`); await shut(page); await still(page); await want("Browsers → crystal", (l) => l.browsers === "crystal" && l.cosmos === "matrix");
+    await openSheet(page); await tap(page, '[data-theme-where="both"]'); await tap(page, `${SHEET} [data-environment="doodle"]`); await shut(page); await still(page); await want("Both → doodle", (l) => l.cosmos === "doodle" && (l.browsers === null || l.browsers === "doodle"));
     await openSheet(page); await tap(page, '[data-theme-where="both"]');
     await tap(page, '[data-show-mode="random"]'); await want("Random", (l) => l.mode === "random/random");
     await tap(page, '[data-show-mode="cycle"]'); await want("Cycle", (l) => l.mode === "cycle/cycle");

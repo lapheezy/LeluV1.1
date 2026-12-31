@@ -19,7 +19,7 @@ export default function useControlsSheet(open: boolean, close: () => void): { bo
   const box = useRef<HTMLDivElement>(null), sheet = useRef<HTMLDivElement>(null), from = useRef<number | null>(null);
   useLayoutEffect(() => {
     const el = box.current, root = document.documentElement;
-    if (!open || !el || typeof matchMedia === "undefined" || typeof ResizeObserver === "undefined") return;
+    if (!open || !el || typeof matchMedia === "undefined") return;
     const media = matchMedia(SHEET_MEDIA), bar = el.querySelector<HTMLElement>(".ccx-bar");
     const notices = () => [...document.querySelectorAll<HTMLElement>('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')];
     let last = 0; // the notice's own size is gone while it steps aside
@@ -31,11 +31,10 @@ export default function useControlsSheet(open: boolean, close: () => void): { bo
       root.toggleAttribute("data-controls-alone", alone);
     };
     measure();
-    const watch = new ResizeObserver(measure);
-    if (bar) watch.observe(bar);
-    notices().forEach((n) => watch.observe(n));
+    // The notice can arrive, grow or leave while the sheet is open; four small reads a second, and only then.
+    const timer = window.setInterval(measure, 250);
     window.addEventListener("resize", measure);
-    return () => { watch.disconnect(); window.removeEventListener("resize", measure); root.removeAttribute("data-controls-alone"); };
+    return () => { window.clearInterval(timer); window.removeEventListener("resize", measure); root.removeAttribute("data-controls-alone"); };
   }, [open]);
 
   const move = (y: number) => { if (sheet.current) sheet.current.style.transform = y > 0 ? `translateY(${y}px)` : ""; };
