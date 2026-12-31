@@ -1,4 +1,6 @@
 /* The theme controls, in the chat box's "+" panel and in the Environments window. Colours come from whatever is on. */
+/* The notice behind the panel must not read through the buttons. */
+.ccx-controls:has(.tc) { background: var(--env-paper, #150a2c); }
 .tc { display: grid; gap: 10px; min-width: 0; font-size: 13.5px; }
 .tc-now { margin: 0; line-height: 1.4; }
 .tc-row, .tc-worlds { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -8,7 +10,8 @@
 .tc-worlds i { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
 .tc button { font-family: inherit; min-height: 38px; padding: 7px 11px; border: 0; border-radius: var(--env-radius-s, 12px); cursor: pointer; color: var(--env-ink, #fff); background: var(--env-paper-2, rgba(255, 255, 255, .1)); box-shadow: inset 0 0 0 1px var(--env-rule, rgba(255, 255, 255, .16)); }
 .tc button small { opacity: .8; font-size: 11.5px; margin-left: 2px; }
-.tc button:is(:hover, [data-on="true"]) { background: var(--env-accent, #a855f7); color: var(--env-paper, #fff); }
+.tc button:hover { box-shadow: inset 0 0 0 2px var(--env-accent, #a855f7); }
+.tc button[data-on="true"] { background: var(--env-accent, #a855f7); color: var(--env-paper, #fff); }
 .tc button:disabled { opacity: .5; cursor: default; }
 .tc :focus-visible { outline: 2px solid var(--env-accent, #d8b4fe); outline-offset: 2px; }
 .tc-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }

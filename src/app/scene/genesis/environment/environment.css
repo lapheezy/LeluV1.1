@@ -284,6 +284,8 @@
 :root[data-lelu-environment] .cls-nav[data-cl-nav="switchboard"] button[data-on="true"] .cls-lamp { background: var(--env-success); box-shadow: 0 0 8px var(--env-success); }
 :root[data-lelu-environment] .lelu-visual-interface :is(text, span, div) { font-family: var(--cl-font) !important; }
 
+:root[data-lelu-environment] .ccx-controls:has(.tc) { background: var(--env-paper); }
+
 /* ---------------------------------------------------------------- Volcano and Matrix (round 2) */
 /* molten: a slab of rock, chipped, with a seam of light under its bar */
 :root[data-env-form="molten"] [data-lelu-module-window]:not([data-lelu-steward="sheet"]) { clip-path: var(--env-clip); border-radius: 0 !important; }
