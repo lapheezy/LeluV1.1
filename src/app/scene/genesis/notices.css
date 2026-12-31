@@ -94,3 +94,11 @@ html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt :is(b, p, .nt-
 @keyframes nt-spot { 0% { opacity: 0; transform: scale(.05); } 35% { opacity: .95; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
 :root[data-env-motion="still"] .nt[data-entry="spray"] .nt-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .nt[data-entry="spray"] .nt-fx { display: none; } }
+
+/* peacock: the barbs unfold from the stem, the eye opens last */
+.nt[data-entry="unfurl"] { --n-ms: 900ms; animation-name: nt-unfurl; border-radius: 18px 18px 18px 4px / 22px 22px 22px 4px; transform-origin: 0 100%; }
+@keyframes nt-unfurl { 0% { opacity: 0; transform: translate(var(--dx, 0), 0) rotate(-24deg) scale(.2, .06); clip-path: ellipse(8% 4% at 8% 100%); } 55% { opacity: 1; transform: translate(var(--dx, 0), 0) rotate(3deg) scale(1.01, 1.02); clip-path: ellipse(70% 70% at 30% 90%); } 100% { transform: translate(var(--dx, 0), 0) rotate(0); clip-path: ellipse(170% 170% at 50% 50%); } }
+.nt[data-entry="unfurl"] .nt-fx i { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: radial-gradient(circle, var(--env-paper) 0 16%, var(--n-tone) 17% 36%, transparent 38%), var(--env-accent-3); opacity: .95; transform-origin: 0 50%; rotate: calc((var(--i) - 3) * 16deg); animation: nt-feather 720ms calc(var(--i) * 45ms) var(--env-ease) both; }
+@keyframes nt-feather { from { transform: scale(.1) rotate(-40deg); opacity: 0; } 60% { opacity: 1; } to { opacity: 0; transform: scale(1.15) rotate(0); } }
+:root[data-env-motion="still"] .nt[data-entry="unfurl"] .nt-fx { display: none; }
+@media (prefers-reduced-motion: reduce) { .nt[data-entry="unfurl"] .nt-fx { display: none; } }

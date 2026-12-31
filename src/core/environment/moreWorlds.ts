@@ -10,6 +10,7 @@ const L = (slot: Layers[number]["slot"], kind: string, params: Layers[number]["p
 
 const volcano: EnvironmentPalette = { paper: "#1c0f0d", paper2: "#2d1814", ink: "#fff1e6", ink2: "#dfb9a4", accent: "#ff8a3c", accent2: "#ffc94d", accent3: "#ff6470", rule: "#7a3a26", frame: "#a0522d", bar: "#28130f", barInk: "#fff1e6", danger: "#ff8f8f", success: "#b7e07a", warning: "#ffd166" };
 const matrix: EnvironmentPalette = { paper: "#020a04", paper2: "#081c0d", ink: "#d9ffdf", ink2: "#8ccf99", accent: "#3dff6e", accent2: "#b9ff63", accent3: "#e8ffe9", rule: "#1c5c2d", frame: "#2a8f45", bar: "#04130a", barInk: "#d9ffdf", danger: "#ff8a7a", success: "#3dff6e", warning: "#f4e06a" };
+const peacock: EnvironmentPalette = { paper: "#06202a", paper2: "#0b3140", ink: "#f7f2dd", ink2: "#b9d8d2", accent: "#1fc9b2", accent2: "#3f7bff", accent3: "#f2c14e", rule: "#1c5b66", frame: "#2aa89b", bar: "#072832", barInk: "#f7f2dd", danger: "#ff8f8f", success: "#7be3a1", warning: "#f2c14e" };
 const graffiti: EnvironmentPalette = { paper: "#14101c", paper2: "#231a30", ink: "#fff6ea", ink2: "#cbbfd8", accent: "#ff6db3", accent2: "#2ee6ff", accent3: "#ffe14a", rule: "#4c3b63", frame: "#8a63b8", bar: "#1c1428", barInk: "#fff6ea", danger: "#ff8f7a", success: "#8df07a", warning: "#ffe14a" };
 
 const DEFS: DefinitionInput[] = [
@@ -54,6 +55,22 @@ const DEFS: DefinitionInput[] = [
     ], { wind: 0.2, height: 6 }),
     windows: { composition: "mural" }, browser: { form: "wall", tabs: "stickers", toolbar: "full" }, notifications: { entry: "spray", place: "bottom" },
     motion: { profile: "lively", durationMs: 260, easing: "spring", float: 0 }, transition: { durationMs: 2300 }, interaction: "spray", icons: { weight: 2.4, join: "round" },
+  },
+  {
+    id: "peacock", name: "Peacock Cosmos", concept: "A sky of peacock feathers: fans open one after another, their eyes blink in teal, blue, green and gold, and the sheen turns as the view turns.",
+    rationale: "Everything opens from one stem: windows spread like a fan, tabs are eyes along the arc, the title is a high serif, notices unfurl their barbs.",
+    palette: peacock, typography: { body: "manrope", heading: "playfair", mono: "space-mono", size: 15.5, ratio: 1.24, weight: 400, headWeight: 600, headTrack: 0.01, lineHeight: 1.58, rationale: "A high-contrast serif for the spread of a fan, a calm humanist sans for what has to be read." },
+    geometry: { form: "plumed", corner: "scallop", radius: 16, rule: 1.5, density: 1 }, materials: { opacity: 0.9, blur: 6, shadow: 0.55, glow: 0.45, refraction: 0.15, textureOpacity: 0.35 },
+    lighting: { ambient: 0.6, key: 1.2, keyColor: "#ffe2a0", from: [0.3, 0.9], fog: 0.018 },
+    world: worldOf("peacock", "Peacock Cosmos", peacock, ["#031c26", "#0a4a5a", "#1c8f7a"], "#ffd76a", [
+      L("foundation", "sky", { sun: 0.2 }), L("foundation", "stars", { count: 420 }),
+      L("objects3d", "peacock-fan", { count: 6, color: "#1fc9b2", color2: "#3f7bff", color3: "#f2c14e", eye: "#ffd76a" }),
+      L("objects3d", "plume-eyes", { count: 26, color: "#1fc9b2", color2: "#f2c14e", color3: "#3f7bff" }),
+      L("objects3d", "form-galaxy", { form: "plumed", color: "#1fc9b2", color2: "#f2c14e", points: 5000, radius: 10 }, { transform: { y: 17, z: -22 } }),
+      L("atmosphere", "glints", { count: 160, color: "#f2c14e" }),
+    ], { wind: 0.25, height: 6 }),
+    windows: { composition: "fan" }, browser: { form: "feathers", tabs: "eyes", toolbar: "full" }, notifications: { entry: "unfurl", place: "top" },
+    motion: { profile: "calm", durationMs: 460, easing: "gentle", float: 1 }, transition: { durationMs: 2400 }, interaction: "shimmer", icons: { weight: 1.8, join: "round" },
   },
 ];
 

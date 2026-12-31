@@ -124,11 +124,11 @@ test("a window rule gets a twin for the browsers' scope and leaves it itself", (
   assert.deepEqual(scopeSelector(":root[data-lelu-environment] .ccx-bar", false), [":root[data-lelu-environment] .ccx-bar"]);
 });
 
-test("all nine worlds differ in structure and in type, are readable, and can be chosen", () => {
-  assert.deepEqual(MORE_WORLDS.map((d) => d.id), ["volcano", "matrix", "graffiti"]);
-  assert.deepEqual(EnvironmentRegistry.list().slice(0, 9).map((d) => d.id), EVERY_WORLD.map((d) => d.id));
+test("all ten worlds differ in structure and in type, are readable, and can be chosen", () => {
+  assert.deepEqual(MORE_WORLDS.map((d) => d.id), ["volcano", "matrix", "graffiti", "peacock"]);
+  assert.deepEqual(EnvironmentRegistry.list().slice(0, 10).map((d) => d.id), EVERY_WORLD.map((d) => d.id));
   const picks: Array<(d: EnvironmentDefinition) => string> = [(d) => d.geometry.form, (d) => d.geometry.corner, (d) => d.windows.composition, (d) => d.browser.form, (d) => d.browser.tabs, (d) => d.notifications.entry, (d) => d.interaction, (d) => d.typography.heading, (d) => `${d.typography.heading}/${d.typography.body}`];
-  for (const pick of picks) assert.equal(new Set(EVERY_WORLD.map(pick)).size, 9, EVERY_WORLD.map(pick).join());
+  for (const pick of picks) assert.equal(new Set(EVERY_WORLD.map(pick)).size, 10, EVERY_WORLD.map(pick).join());
   for (const { id, palette: p, world } of MORE_WORLDS) {
     for (const [a, b] of [[p.ink, p.paper], [p.ink, p.paper2], [p.ink2, p.paper], [p.ink2, p.paper2], [p.barInk, p.bar], [p.paper, p.accent]]) assert.ok(contrastRatio(a, b) >= 4.5, `${id} ${a} on ${b}`);
     assert.ok(world.layers.filter((l) => l.slot === "objects3d").length >= 3, `${id} kept its geometry`);

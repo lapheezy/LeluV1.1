@@ -12,13 +12,14 @@
  *   petal        cupped rings of petals round a centre     handdrawn    one wandering pen line: star, loop, scribble
  *   neutral      a two-armed galaxy disc                     molten       an eruption that opens into arms
  *   code         columns of marks round a drum                sprayed      a crown tag that runs and spatters
+ *   plumed       a fan of feathers, each ending in an eye
  *
  * Coordinates: roughly the unit ball, y up. Pure and deterministic (seeded).
  * ==========================================================
  */
 import { rng } from "../worlds/noise";
 
-export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed"] as const;
+export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed", "plumed"] as const;
 export type Form = (typeof FORMS)[number];
 
 type P = [number, number, number];
@@ -138,6 +139,17 @@ function sprayPoint(t: number, r: () => number, stroke: Float32Array, i: number)
   const a = r() * Math.PI * 2, k = 0.55 + r() * 0.7; return [Math.cos(a) * k * 1.1, Math.sin(a) * k * 0.9, (r() - 0.5) * 0.5];
 }
 
+/** A fan of peacock feathers: eleven shafts from one stem, each ending in a ringed eye. */
+function plumePoint(t: number, r: () => number): P {
+  const feathers = 11, f = Math.min(feathers - 1, Math.floor(t * feathers)), u = t * feathers - f, ang = -1.18 + (f / (feathers - 1)) * 2.36;
+  const len = 0.95 + 0.5 * Math.cos(ang * 0.82), sx = Math.sin(ang), sy = Math.cos(ang), px = -sy, py = sx, bx = 0, by = -0.72;
+  const tx = bx + sx * len, ty = by + sy * len;
+  if (u < 0.78) { const a = (u / 0.78) * (len - 0.16), w = (r() - 0.5) * (0.05 + 0.1 * Math.sin((u / 0.78) * Math.PI)); return [bx + sx * a + px * w, by + sy * a + py * w, (r() - 0.5) * 0.08]; }
+  // the eye: a ring of dots round the tip and a few inside it
+  const k = (u - 0.78) / 0.22, a2 = k * Math.PI * 6 + f, rad = k < 0.62 ? 0.115 : 0.05 * Math.sqrt(r());
+  return [tx + Math.cos(a2) * rad + px * (r() - 0.5) * 0.03, ty * 0.98 + Math.sin(a2) * rad * 0.8 + py * (r() - 0.5) * 0.03, (r() - 0.5) * 0.12];
+}
+
 /** n points of a form (length 3n). The same n gives matching point order across forms, ready to morph. */
 export function formPoints(form: Form, n: number, seed = 3): Float32Array {
   const r = rng(seed * 101 + 7);
@@ -175,6 +187,8 @@ export function formPoints(form: Form, n: number, seed = 3): Float32Array {
       continue;
     } else if (form === "sprayed") {
       p = sprayPoint(t, r, stroke, i);
+    } else if (form === "plumed") {
+      p = plumePoint(t, r);
     } else {
       const arm = i % 2, u = Math.sqrt(t) * 7.5 + arm * Math.PI, rad = Math.sqrt(t) + (r() - 0.5) * 0.12;
       p = [Math.cos(u) * rad, (r() - 0.5) * 0.14 * (1.2 - t), Math.sin(u) * rad];

@@ -208,6 +208,11 @@ export const ENVIRONMENT_COMPOSITIONS: Record<EnvComposition, CompositionSpec> =
     chrome: { title: "plate", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "stamps", masthead: false },
     settings: { nav: "tabs", paged: true }, neural: { layout: "cluster", node: "blob", link: "brush" }, heading: "block",
   },
+  fan: {
+    id: "fan", name: "Fan", blurb: "Feathers open from one stem: windows are fans spread from the foot, tabs are eyes along the arc.",
+    chrome: { title: "center", controls: "dots" }, browser: { tabs: "top", address: "pebble", actions: "chips", masthead: false },
+    settings: { nav: "contents", paged: false }, neural: { layout: "spiral", node: "blob", link: "curve" }, heading: "soft",
+  },
   sketch: {
     id: "sketch", name: "Sketchbook", blurb: "Taped paper with pen outlines; tabs are sticky notes, controls are doodles.",
     chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "footnotes", masthead: false },

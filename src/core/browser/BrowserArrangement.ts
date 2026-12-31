@@ -161,6 +161,18 @@ export function pageLayout({ ids, active, recent = [], w: W, h: H, form, a, shap
       put(main, x, y + band, w, h - band, { bar: true });
       break;
     }
+    case "feathers": {
+      // A hand fan: the page being read stands at the foot, the others open along an arc above it, turned toward the sides.
+      if (!near.length) { put(main, x, y, w, h, { bar: true }); break; }
+      const mw = w * (phone ? 0.86 : 0.56), mh = h * (phone ? 0.58 : 0.66), cxm = x + w / 2, base = y + h, R = h * (phone ? 0.46 : 0.58);
+      put(main, cxm - mw / 2, base - mh, mw, mh, { bar: true, z: 40 });
+      near.forEach((id, i) => {
+        const t = near.length === 1 ? 0 : i / (near.length - 1) - 0.5, ang = t * (phone ? 1.5 : 1.25), size = (phone ? 72 : 104) * (1 - Math.abs(t) * 0.25);
+        const px = cxm + Math.sin(ang) * R * 1.35 - size / 2, py = base - mh * 0.78 - Math.cos(ang) * R - size / 2;
+        put(id, clamp(px, x + 4, x + w - size - 4), clamp(py, y + 4, base - mh - 8), size, size, { bar: true, round: true, rotateY: -t * 34, z: 20 + i });
+      });
+      break;
+    }
     case "canvas": case "documents": case "floating": {
       rest.forEach((id) => {
         const n = ids.indexOf(id), p = place(id), i = near.indexOf(id);
@@ -254,6 +266,13 @@ export function tabLayout(form: TabForm, ids: string[], active: string, W: numbe
       const w = 124;
       ids.forEach((id, i) => add(id, 10 + i * (w - 4), 10 + (i % 2) * 5, w, 46, [-2.4, 1.6, -0.8, 2.6, -1.8][i % 5]));
       return { nodes, width: Math.max(W, 10 + n * (w - 4) + 18), height: 70, path: "" };
+    }
+    case "eyes": {
+      // Eyes set along a feather's arc: the open one is the wide pupil, the others sit a little lower on either side.
+      const gap = 6, widths = ids.map((id) => (id === active ? 116 : 54)), total = widths.reduce((a, b) => a + b, 0) + gap * (n - 1), left = Math.max(6, Math.round((Math.max(W, total + 12) - total) / 2)), mid = (n - 1) / 2;
+      let x = left;
+      ids.forEach((id, i) => { const w = widths[i], t = n === 1 ? 0 : i - mid, y = 4 + Math.round(Math.abs(t) * 18), on = id === active; add(id, x, y, w, on ? 40 : 34, t * 7, on); x += w + gap; });
+      return { nodes, width: Math.max(W, total + 12), height: 4 + Math.round(mid * 18) + 44, path: "" };
     }
     default: {
       const w = 132;

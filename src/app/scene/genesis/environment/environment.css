@@ -346,3 +346,14 @@ html[data-lelu-weight="light"] .env-code b { animation-duration: var(--d) !impor
 :root[data-env-corner="torn"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { border-radius: 7px 3px 8px 4px; }
 :root[data-env-interaction="spray"] :is([data-lelu-module-content], .ccx) button:active { box-shadow: 0 0 0 3px var(--env-accent-3), 0 0 26px 8px var(--env-accent) !important; rotate: -1.5deg; }
 :root[data-env-reform][data-env-form="sprayed"] { --reform-from: circle(0% at 22% 28%); --reform-to: circle(150% at 22% 28%); }
+
+/* ---------------------------------------------------------------- Peacock */
+/* plumed: feathers open from a stem; the title is a high serif, the bar carries an eye, buttons are eye spots */
+:root[data-env-form="plumed"] [data-lelu-module-window]::before { opacity: 1; mix-blend-mode: normal; background: radial-gradient(70% 40% at 50% 0%, color-mix(in srgb, var(--env-accent) 22%, transparent), transparent 70%), radial-gradient(50% 30% at 12% 100%, color-mix(in srgb, var(--env-accent-2) 18%, transparent), transparent 70%); }
+:root[data-env-form="plumed"] .cl-chrome { border-bottom: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--env-accent) 34%, var(--env-bar)), var(--env-bar) 46%, color-mix(in srgb, var(--env-accent-3) 26%, var(--env-bar))); }
+:root[data-env-form="plumed"] .cl-chrome::after { content: ""; position: absolute; left: 50%; top: 100%; width: 46px; height: 46px; margin-left: -23px; pointer-events: none; background: radial-gradient(circle, #050a12 0 14%, var(--env-accent-2) 15% 30%, var(--env-accent) 31% 46%, var(--env-accent-3) 47% 58%, transparent 59%); clip-path: inset(0 0 50% 0); }
+:root[data-env-form="plumed"] .clc-title b { font-size: 19px; letter-spacing: 0.02em; }
+:root[data-env-form="plumed"] .clc-btn { border: 0; border-radius: 60% 60% 50% 50% / 70% 70% 30% 30%; background: radial-gradient(circle, var(--env-paper) 0 18%, var(--env-accent-2) 19% 38%, var(--env-accent) 39% 56%, transparent 58%) center / 100% 100%, color-mix(in srgb, var(--env-accent-3) 55%, var(--env-paper)); color: var(--env-ink); min-width: 30px; }
+:root[data-env-corner="scallop"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { border-radius: 14px 14px 14px 14px / 20px 20px 5px 5px; }
+:root[data-env-interaction="shimmer"] :is([data-lelu-module-content], .ccx) button:active { background-image: linear-gradient(115deg, transparent 20%, color-mix(in srgb, var(--env-accent-3) 60%, transparent) 45%, color-mix(in srgb, var(--env-accent) 50%, transparent) 55%, transparent 80%) !important; background-size: 240% 100% !important; box-shadow: 0 0 0 2px var(--env-accent-2), 0 0 20px 4px color-mix(in srgb, var(--env-accent) 60%, transparent) !important; }
+:root[data-env-reform][data-env-form="plumed"] { --reform-from: circle(0% at 50% 100%); --reform-to: circle(150% at 50% 100%); }

@@ -107,3 +107,9 @@
 .lbt[data-tab-form="stickers"] .lbt-tab { border: 0; border-radius: 7px; background: linear-gradient(var(--t-accent) 0 13px, #fffaf0 13px); color: #1a1222; box-shadow: 0 3px 0 rgba(0, 0, 0, .45); padding: 12px 10px 0; font: 400 18px/1 var(--cl-font-head, inherit); }
 .lbt[data-tab-form="stickers"] .lbt-tab[data-on="true"] { background: linear-gradient(var(--t-accent) 0 13px, var(--env-accent-3, #ffe14a) 13px); color: #1a1222; }
 .lbt[data-tab-form="stickers"] .lbt-x { height: 30px; }
+/* peacock: fans of feathers behind the pages, tabs are eyes along the arc */
+.lbf[data-form="feathers"] { background: radial-gradient(120% 90% at 50% 105%, color-mix(in srgb, var(--f-accent) 26%, var(--f-paper)), var(--f-paper) 62%), radial-gradient(60% 50% at 10% 0%, color-mix(in srgb, var(--f-frame) 24%, transparent), transparent 70%); }
+.lbf[data-form="feathers"] .lbf-pane { border-radius: 50% 50% 12px 12px / 26px 26px 12px 12px; }
+.lbt[data-tab-form="eyes"] .lbt-tab { border: 0; border-radius: 24px 24px 24px 6px; background: linear-gradient(180deg, color-mix(in srgb, var(--t-accent) 22%, var(--t-paper)), var(--t-paper)); }
+.lbt[data-tab-form="eyes"] .lbt-tab[data-on="true"] { background: linear-gradient(180deg, var(--t-accent), color-mix(in srgb, var(--t-accent) 55%, var(--env-accent-2, #3f7bff))); }
+.lbt[data-tab-form="eyes"] .lbt-mark { width: 14px; height: 14px; min-width: 14px; border-radius: 50%; background: radial-gradient(circle, #05131c 0 22%, var(--env-accent-2, #3f7bff) 23% 48%, var(--env-accent-3, #f2c14e) 49% 68%, transparent 70%); font-size: 0; color: transparent; }
