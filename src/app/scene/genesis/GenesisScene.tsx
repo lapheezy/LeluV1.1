@@ -43,34 +43,11 @@ import { suppressForceContextLoss } from "./suppressForceContextLoss";
 import { useEffect, useRef, useState } from "react";
 
 /*
- * The tap-the-core gesture lives on the R3F core mesh, which only exists when
- * the world canvas mounts. On a capability-light device (no canvas) the DOM
- * sky still needs that same tap target: same centre, same toggle, plain DOM.
+ * When the world canvas is skipped (software renderer / no WebGL), the home
+ * shows the still Earth + Core instead of an empty sky. The picture is also
+ * the tap target: same centre, same Chat Universe toggle, no WebGL.
  */
-function CoreTapTarget() {
-  const { state, openPanel } = useGenesisState();
-  return (
-    <button
-      type="button"
-      aria-label="Open chat as the Core does"
-      data-lelu-core-tap=""
-      onClick={() => openPanel(state.activePanel === "chat" ? "none" : "chat")}
-      style={{
-        position: "absolute",
-        left: "50%",
-        top: "50%",
-        transform: "translate(-50%, -50%)",
-        width: "min(84vmin, 330px)",
-        height: "min(84vmin, 330px)",
-        borderRadius: "50%",
-        border: 0,
-        padding: 0,
-        background: "transparent",
-        cursor: "pointer",
-      }}
-    />
-  );
-}
+import StillEarthCore from "./home/StillEarthCore";
 import { useSceneMountLog }
   from "./useSceneMountLog";
 import { sampleCosmosAtmosphere } from "./cosmos/CosmosAtmosphere";
@@ -893,7 +870,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
               </Suspense>
             </Canvas>
             ) : (
-              <CoreTapTarget />
+              <StillEarthCore />
             )}
           </ReactSuspense>
         </CoreHoldGesture>
