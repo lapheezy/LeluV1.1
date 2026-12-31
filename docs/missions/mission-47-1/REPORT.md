@@ -772,8 +772,8 @@ sheet to settle before a tap, and re-reads the live settings after taps so it ho
 | Branch | `mission/47.1-generative-environment`, continued from round 4's tip `ecc2171d` on top of round 3's `11e7753e`; `main` untouched |
 | Clean build stamp of pictures and Cycle/Random log | `0f7b62e9` (Mirror Cosmos commit; no "+dirty") |
 | Pictures, evidence and Cycle script commit | `80adfd75891b66aa7d22beb65ea1ef0b8cd04174` |
-| Report commit | REPORT_PLACEHOLDER |
-| Journal and playbook commit | JOURNAL_PLACEHOLDER |
+| Report commit | `7e8bdb2d232236f2ad69d91b0cc6324050cfdfc6` |
+| Journal and playbook commit | `eb9425c79e4d900acf2eeaff2ec1d42570bbfb71` |
 | Final commit | the commit that updates this table; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
 
