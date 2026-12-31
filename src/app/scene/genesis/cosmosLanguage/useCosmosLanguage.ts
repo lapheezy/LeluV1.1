@@ -2,8 +2,8 @@
  * ==========================================================
  * LÉLU — THE ACTIVE COSMOS LANGUAGE
  *
- * One read of one authority: the ACTIVE Home presentation's layout
- * (HomeStore → layoutOf) names the language. Nothing here stores a
+ * An environment in force (EnvironmentEngine) names the language. Without
+ * one: the ACTIVE Home presentation's layout (HomeStore → layoutOf) does. Nothing here stores a
  * language of its own, so selection, persistence, presentations, undo
  * and restore all keep working exactly as they did — switching layout
  * is what switches the language, for every open window at once.
@@ -13,6 +13,7 @@
 import { useSyncExternalStore } from "react";
 import HomeStore from "../home/homeStore";
 import { layoutOf } from "../home/homeComposition";
+import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
 import { resolveRoles } from "../home/homeTerminal";
 import {
   compositionFor,
@@ -20,13 +21,23 @@ import {
   languageOfLayout,
   type CompositionSpec,
   type CosmosLanguage,
-  type CosmosLanguageId,
   type TerminalColours,
 } from "../../../../core/interface/CosmosLanguages";
 
-const subscribe = (cb: () => void) => HomeStore.subscribe(() => cb());
+const engine = () => EnvironmentEngine.getInstance();
+const subscribe = (cb: () => void) => {
+  const offHome = HomeStore.subscribe(() => cb());
+  const offEnvironment = engine().subscribe(cb);
+  return () => {
+    offHome();
+    offEnvironment();
+  };
+};
 
-export function activeLanguageId(): CosmosLanguageId {
+/** The environment in force speaks first; without one, the Home layout's own language. */
+export function activeLanguageId(): CosmosLanguage["id"] {
+  const environment = engine().languageId();
+  if (environment) return environment as CosmosLanguage["id"];
   try {
     return languageOfLayout(layoutOf(HomeStore.activePresentation()));
   } catch {
@@ -55,7 +66,7 @@ function terminalSnapshot(): TerminalColours | null {
   return terminalCache;
 }
 
-export function useCosmosLanguageId(): CosmosLanguageId {
+export function useCosmosLanguageId(): CosmosLanguage["id"] {
   // The app is client-rendered (no hydration), so the server snapshot reads
   // the same authority — which also lets a static render show the language.
   return useSyncExternalStore(subscribe, activeLanguageId, activeLanguageId);
@@ -66,7 +77,7 @@ export function useTerminalColours(): TerminalColours | null {
 }
 
 export interface ActiveCosmosLanguage {
-  id: CosmosLanguageId;
+  id: CosmosLanguage["id"];
   language: CosmosLanguage;
   composition: CompositionSpec;
 }

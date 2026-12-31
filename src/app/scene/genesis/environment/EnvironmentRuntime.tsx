@@ -1,0 +1,139 @@
+/**
+ * THE ENVIRONMENT ON THE DOCUMENT (Mission 47.1). Mounted once for the whole session.
+ *
+ *   structure   one <style> on :root, rewritten when the shown environment changes (once per transition)
+ *   colours     the --env-* variables, moved every other frame while one world turns into another
+ *   veil        a canvas over the windows on which the old structure's points cross into the new one's;
+ *               it is what a phone sees when a window covers the 3D stage. It never takes a touch.
+ *
+ * Every surface reads these variables, so no window, menu or notification carries environment code.
+ */
+import { useEffect, useRef, useState } from "react";
+import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
+import { environmentStyle, paletteVariables } from "../../../../core/environment/EnvironmentStyle";
+import type { EnvironmentDefinition } from "../../../../core/environment/EnvironmentSchema";
+import { FORMS, formPoints, morphPoints, type Form } from "../../../../core/environment/forms";
+import { SWAP_AT } from "../../../../core/environment/TransitionCoordinator";
+import InterfaceOrchestrator from "../../../../core/interface/InterfaceOrchestrator";
+import { getPerformance } from "../../../../core/performance/PerformanceMode";
+import { imageUrl } from "../../worlds/workspaceImages";
+import useInterface from "../interface/useInterface";
+import useEnvironment from "./useEnvironment";
+import "./environment.css";
+
+const STYLE_ID = "lelu-environment";
+const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isPhone = () => typeof window !== "undefined" && window.innerWidth < 720;
+
+export default function EnvironmentRuntime() {
+  const engine = EnvironmentEngine.getInstance();
+  const { shown, revision, running } = useEnvironment();
+  const config = useInterface().effective;
+  const [mobile, setMobile] = useState(isPhone);
+  const [urls, setUrls] = useState<Partial<Record<keyof EnvironmentDefinition["assets"], string>>>({});
+  const attributes = useRef<string[]>([]);
+
+  useEffect(() => {
+    const light = () => { const p = getPerformance(); return p.mode === "light" || p.effective?.profile === "light"; };
+    engine.chooseMode = () => (reducedMotion() || light() ? "reduced" : "animated");
+    const onResize = () => setMobile(isPhone());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [engine]);
+
+  // Generated images live in the local library; a missing one simply leaves its layer out.
+  const assetKey = JSON.stringify(shown?.assets ?? {});
+  useEffect(() => {
+    let live = true;
+    const assets = JSON.parse(assetKey) as EnvironmentDefinition["assets"];
+    void Promise.all((["texture", "ornament"] as const).map(async (k) => [k, assets[k] ? await imageUrl(assets[k]!).catch(() => null) : null] as const)).then((all) => live && setUrls(Object.fromEntries(all.filter(([, u]) => u))));
+    return () => { live = false; };
+  }, [assetKey]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let el = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
+    for (const a of attributes.current) root.removeAttribute(a);
+    attributes.current = [];
+    if (!shown) {
+      el?.remove();
+      for (const k of Object.keys(engine.coordinator.state.from ? paletteVariables(engine.coordinator.state.from.palette) : {})) root.style.removeProperty(k);
+      return;
+    }
+    const style = environmentStyle(shown, { mobile, reducedMotion: reducedMotion(), families: InterfaceOrchestrator.customFamilies(config), urls });
+    if (!el) {
+      el = document.createElement("style");
+      el.id = STYLE_ID;
+      document.head.appendChild(el);
+    }
+    el.textContent = `:root[data-lelu-environment] {\n${Object.entries(style.structure).map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}`;
+    const palette = engine.palette() ?? shown.palette;
+    for (const [k, v] of Object.entries(paletteVariables(palette))) root.style.setProperty(k, v);
+    for (const [k, v] of Object.entries(style.attributes)) root.setAttribute(k, v);
+    attributes.current = Object.keys(style.attributes);
+    // Windows that are open re-form once, in the new world's way, at the moment their structure changes.
+    if (engine.getView().running && engine.coordinator.state.mode === "animated") {
+      root.setAttribute("data-env-reform", "");
+      const t = window.setTimeout(() => root.removeAttribute("data-env-reform"), 950);
+      return () => { window.clearTimeout(t); root.removeAttribute("data-env-reform"); };
+    }
+  }, [engine, shown, revision, mobile, urls, config]);
+
+  // Colour moves on its own clock; the last frame always lands exactly on the environment's palette.
+  useEffect(() => {
+    let odd = false;
+    return engine.onFrame((state, palette) => {
+      const root = document.documentElement;
+      root.style.setProperty("--env-progress", state.progress.toFixed(3));
+      root.setAttribute("data-env-phase", state.phase);
+      odd = !odd;
+      if (state.running && !odd) return;
+      if (palette && engine.getView().shown) for (const [k, v] of Object.entries(paletteVariables(palette))) root.style.setProperty(k, v);
+    });
+  }, [engine]);
+
+  return running && engine.coordinator.state.mode === "animated" ? <Veil key={engine.coordinator.state.id} /> : null;
+}
+
+const N = 760;
+function Veil() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const engine = EnvironmentEngine.getInstance(), c = ref.current, g = c?.getContext("2d");
+    if (!c || !g) return;
+    const { from, to } = engine.coordinator.state;
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    c.width = w * dpr;
+    c.height = h * dpr;
+    g.scale(dpr, dpr);
+    const formOf = (d: EnvironmentDefinition | null): Form => (d && (FORMS as readonly string[]).includes(d.geometry.form) ? d.geometry.form : "neutral");
+    const a = formPoints(formOf(from), N), b = formPoints(formOf(to), N), p = new Float32Array(N * 3);
+    // The crossing fills the screen: the form is drawn tall on a phone, wide on a desk.
+    const sx = w * 0.56, sy = h * 0.46;
+    return engine.onFrame((s, palette) => {
+      if (!palette) return;
+      const t = s.progress, fade = Math.sin(Math.min(1, Math.max(0, (t - 0.06) / 0.84)) * Math.PI) ** 0.8;
+      g.clearRect(0, 0, w, h);
+      if (fade <= 0.01) return;
+      morphPoints(a, b, Math.min(1, t / 0.86), p);
+      g.lineWidth = 1.3;
+      g.lineCap = "round";
+      for (const pass of [0, 1] as const) {
+        g.beginPath();
+        g.strokeStyle = g.fillStyle = pass ? palette.accent : palette.accent2;
+        g.globalAlpha = fade * 0.85;
+        for (let i = pass; i < N; i += 2) {
+          const x = w / 2 + p[i * 3] * sx, y = h / 2 - p[i * 3 + 1] * sy, j = Math.min(N - 1, i + 1), x2 = w / 2 + p[j * 3] * sx, y2 = h / 2 - p[j * 3 + 1] * sy;
+          if (Math.abs(x2 - x) + Math.abs(y2 - y) < 34) { g.moveTo(x, y); g.lineTo(x2, y2); } else g.rect(x - 0.8, y - 0.8, 1.6, 1.6);
+        }
+        g.stroke();
+      }
+      // The moment of change is covered: windows are rebuilt while the front is brightest.
+      g.globalAlpha = Math.max(0, 1 - Math.abs(t - SWAP_AT) / 0.16) * 0.34;
+      g.fillStyle = palette.paper;
+      g.fillRect(0, 0, w, h);
+      g.globalAlpha = 1;
+    });
+  }, []);
+  return <canvas ref={ref} data-environment-veil aria-hidden style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 8900 }} />;
+}

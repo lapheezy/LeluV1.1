@@ -14,16 +14,75 @@
  * ==========================================================
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import type { Group, Light } from "three";
 import { OrbitControls } from "@react-three/drei";
 import { layersOf, type Quality, type WorldConfig } from "../../../core/worlds/WorldSchema";
 import { WorldScene } from "./World3D";
 import { World2D } from "./World2D";
+import FlatForm from "./FlatForm";
+import { addPresence, frontIndex, makePresence, MorphContext, type SceneMorph } from "./EnvironmentLayers";
 import "./world.css";
 
 const TIER_SCALE: Record<Exclude<Quality, "auto">, number> = { low: 0.35, medium: 0.65, high: 1 };
 const TIER_DPR: Record<Exclude<Quality, "auto">, [number, number]> = { low: [0.75, 1], medium: [1, 1.25], high: [1, 2] };
+
+/** One world turning into another inside this stage (see EnvironmentEngine). A null end is the primary Cosmos behind it. */
+export interface StageMorph { from: WorldConfig | null; to: WorldConfig | null; progress: { current: number } }
+
+/** A world in the shared scene. Its materials know how much of the screen is theirs; its lights fade with it. */
+function SceneSlot({ world, budget, morph }: { world: WorldConfig; budget: { scale: number; motion: number }; morph: SceneMorph | null }) {
+  const group = useRef<Group>(null);
+  const presence = useMemo(makePresence, []);
+  const three = useThree();
+  useLayoutEffect(() => { if (group.current) addPresence(group.current, presence); });
+  const n = useRef(0);
+  useFrame(() => {
+    const g = group.current;
+    if (!g) return;
+    if (n.current++ % 20 === 0) addPresence(g, presence); // layers that load late (an image's ground)
+    presence.uRes.value.set(three.size.width, three.size.height).multiplyScalar(three.gl.getPixelRatio());
+    const p = morph ? Math.max(0, Math.min(1, (morph.progress.current - 0.14) / 0.8)) : 1;
+    presence.uPresence.value = morph ? -0.02 + p * 1.04 : 1;
+    presence.uSide.value = morph?.role === "out" ? -1 : 1;
+    presence.uFront.value = frontIndex(morph?.role === "out" ? morph.other ?? world : world);
+    const lit = morph ? (morph.role === "in" ? p : 1 - p) : 1;
+    for (const c of g.children) {
+      const l = c as Light;
+      if (!l.isLight) continue;
+      l.userData.full ??= l.intensity;
+      l.intensity = l.userData.full * lit;
+    }
+  }, -1);
+  return (
+    <MorphContext.Provider value={morph}>
+      <group ref={group}>
+        <WorldScene world={world} budget={budget} />
+      </group>
+    </MorphContext.Provider>
+  );
+}
+
+function CameraRig({ world, morph }: { world: WorldConfig; morph: StageMorph | null }) {
+  const camera = useThree((s) => s.camera);
+  useFrame(() => {
+    const a = morph?.from?.camera, b = (morph ? morph.to ?? morph.from : world)?.camera ?? world.camera;
+    const t = morph ? morph.progress.current : 1, e = t * t * (3 - 2 * t);
+    const pull = morph ? Math.sin(e * Math.PI) * 2.5 : 0;
+    // An environment looks a little upward: on a tall phone the ground stays under the chat box and the galaxy above it.
+    camera.rotation.set(world.id.startsWith("env-") ? 0.13 : 0, 0, 0);
+    camera.position.set(0, (a?.height ?? b.height) * (1 - e) + b.height * e, (a?.distance ?? b.distance) * (1 - e) + b.distance * e + pull);
+  });
+  return null;
+}
+
+/** No WebGL (or it was lost): the environment is still its own structure, drawn flat. */
+class StageBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
 
 function FrameMeter({ onMeasured }: { onMeasured: (msPerFrame: number) => void }) {
   const acc = useRef({ t: 0, n: 0, done: false, skip: 20 });
@@ -41,7 +100,7 @@ function FrameMeter({ onMeasured }: { onMeasured: (msPerFrame: number) => void }
   return null;
 }
 
-export default function WorldStage({ world, paused = false, still = false, interactive = true, className }: { world: WorldConfig; paused?: boolean; /** Lightweight: draw the world once and hold it (no animation loop). */ still?: boolean; interactive?: boolean; className?: string }) {
+export default function WorldStage({ world, paused = false, still = false, interactive = true, className, morph = null }: { world: WorldConfig; morph?: StageMorph | null; paused?: boolean; /** Lightweight: draw the world once and hold it (no animation loop). */ still?: boolean; interactive?: boolean; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [hidden, setHidden] = useState(typeof document !== "undefined" && document.hidden);
@@ -98,19 +157,26 @@ export default function WorldStage({ world, paused = false, still = false, inter
       data-ink={frame?.params.ink ? "true" : "false"}
     >
       {show3d ? (
+        <StageBoundary fallback={<FlatForm world={world} />}>
         <Canvas
           className="ws-canvas"
           dpr={TIER_DPR[tier]}
-          frameloop={stopped ? "never" : still || motion === 0 ? "demand" : "always"}
+          frameloop={stopped ? "never" : morph ? "always" : still || motion === 0 ? "demand" : "always"}
           camera={{ position: [0, world.camera.height, world.camera.distance], fov: 55, near: 0.5, far: 1200 }}
           gl={{ antialias: tier !== "low", powerPreference: "high-performance" }}
         >
           <Suspense fallback={null}>
-            <WorldScene world={world} budget={{ scale: TIER_SCALE[tier] * world.density, motion }} />
+            {(morph ? [morph.from, morph.to] : [world]).map((w, i, all) =>
+              w && !(i === 1 && all[0]?.id === w.id) ? (
+                <SceneSlot key={w.id} world={w} budget={{ scale: TIER_SCALE[tier] * w.density, motion: reduced ? 0 : w.motion }} morph={morph ? { role: i === 0 ? "out" : "in", other: all[1 - i] ?? null, progress: morph.progress } : null} />
+              ) : null,
+            )}
+            {interactive ? null : <CameraRig world={world} morph={morph} />}
           </Suspense>
           {interactive ? <OrbitControls makeDefault enablePan={false} enableZoom minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * 0.53} target={[0, 4, -16]} autoRotate={world.camera.auto && motion > 0} autoRotateSpeed={0.25 * (Number(motionLayer?.params.parallax ?? 0.5) + 0.2)} /> : null}
-          {world.quality === "auto" && measured === null && !stopped ? <FrameMeter onMeasured={setMeasured} /> : null}
+          {world.quality === "auto" && measured === null && !stopped && !morph ? <FrameMeter onMeasured={setMeasured} /> : null}
         </Canvas>
+        </StageBoundary>
       ) : (
         <div className="ws-flat" />
       )}

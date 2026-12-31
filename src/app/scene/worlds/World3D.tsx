@@ -15,6 +15,7 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { layersOf, type WorldConfig, type WorldLayer } from "../../../core/worlds/WorldSchema";
+import { Branches, CircuitNet, CrystalCluster, Flora, FormGalaxy, Kelp, Petals, Relief, SketchForms } from "./EnvironmentLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
 export interface RenderBudget {
@@ -53,6 +54,8 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
       uGrid: { value: num(layer, "grid", 0) },
       uRays: { value: num(layer, "rays", 0) },
       uPaper: { value: num(layer, "paper", 0) },
+      // Environments author the sky as the colours a person sees; the older theme families were tuned without this.
+      uSrgb: { value: num(layer, "srgb", 0) },
       uFlash: { value: 0 },
     }),
     [world.palette, layer, time],
@@ -67,7 +70,7 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
         uniforms={uniforms}
         vertexShader={`varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
         fragmentShader={`
-          uniform vec3 uTop, uMid, uLow, uGlow; uniform float uSun, uGrid, uRays, uPaper, uTime, uFlash;
+          uniform vec3 uTop, uMid, uLow, uGlow; uniform float uSun, uGrid, uRays, uPaper, uTime, uFlash, uSrgb;
           varying vec3 vDir;
           float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
           void main(){
@@ -84,7 +87,7 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
             // paper grain
             if (uPaper > 0.0) { c *= 0.97 + 0.03 * h(floor(vDir.xy * 900.0)); }
             c += vec3(uFlash) * 0.6 * smoothstep(-0.1, 0.6, y);
-            gl_FragColor = vec4(c, 1.0);
+            gl_FragColor = uSrgb > 0.5 ? linearToOutputTexel(vec4(c, 1.0)) : vec4(c, 1.0);
           }`}
       />
     </mesh>
@@ -313,6 +316,7 @@ const FLOWS: Record<string, Flow> = {
   embers: { fall: -4.5, sway: 1.8, size: 3.4, blink: true, rise: true, box: [90, 40, 90], y0: -3 },
   bubbles: { fall: -3, sway: 0.8, size: 5, rise: true, box: [90, 40, 90], y0: -4 },
   leaves: { fall: 2.6, sway: 3.5, size: 5, box: [110, 40, 110], y0: -3 },
+  glints: { fall: 0.5, sway: 1.2, size: 2.6, blink: true, box: [80, 34, 80], y0: -3 },
   fireflies: { fall: 0, sway: 2.4, size: 4.2, blink: true, box: [90, 10, 90], y0: -1 },
 };
 
@@ -353,7 +357,7 @@ function Particles({ layer, budget, time, wind }: { layer: WorldLayer; budget: R
   const fs = flow.streak
     ? `uniform vec3 uColor; uniform float uOpacity; varying float vA; void main(){ gl_FragColor = vec4(uColor, 0.55 * uOpacity * vA); }`
     : `uniform vec3 uColor; uniform float uOpacity; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.05, d); gl_FragColor = vec4(uColor * (1.0 + (1.0-d*2.0)*0.6), a * uOpacity * vA); }`;
-  const additive = layer.kind === "embers" || layer.kind === "fireflies" || layer.kind === "bubbles";
+  const additive = layer.kind === "embers" || layer.kind === "fireflies" || layer.kind === "glints" || layer.kind === "bubbles";
   return flow.streak ? (
     <lineSegments geometry={geo} frustumCulled={false}>
       <shaderMaterial transparent depthWrite={false} uniforms={uniforms} vertexShader={vs} fragmentShader={fs} />
@@ -1017,6 +1021,8 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
             return <LavaField key={k} layer={l} time={time} />;
           case "city":
             return <City key={k} layer={l} budget={budget} />;
+          case "relief":
+            return <Relief key={k} layer={l} scale={budget.scale} time={time} />;
           default:
             return null;
         }
@@ -1052,6 +1058,20 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <Prisms layer={l} budget={budget} time={time} />;
             case "tornado":
               return <Tornado layer={l} budget={budget} time={time} />;
+            case "form-galaxy":
+              return <FormGalaxy layer={l} scale={budget.scale} time={time} />;
+            case "kelp":
+              return <Kelp layer={l} scale={budget.scale} time={time} />;
+            case "branches":
+              return <Branches layer={l} scale={budget.scale} time={time} />;
+            case "flora":
+              return <Flora layer={l} scale={budget.scale} time={time} />;
+            case "crystal-cluster":
+              return <CrystalCluster layer={l} scale={budget.scale} time={time} sky={world.palette.sky} />;
+            case "circuit-net":
+              return <CircuitNet layer={l} scale={budget.scale} time={time} />;
+            case "sketch-forms":
+              return <SketchForms layer={l} scale={budget.scale} time={time} />;
             default:
               return null;
           }
@@ -1076,6 +1096,8 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
             return <StormSpiral key={k} layer={l} time={time} />;
           case "lightning":
             return <Lightning key={k} layer={l} time={time} />;
+          case "petals":
+            return <Petals key={k} layer={l} scale={budget.scale} time={time} />;
           default:
             return null;
         }

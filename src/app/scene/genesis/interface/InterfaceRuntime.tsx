@@ -32,6 +32,7 @@ import { fontFaceCss, googleFontsUrl, isKnownFont } from "../../../../core/inter
 import { makeViewport, planWindows, type WindowDescriptor, type WindowLayout } from "../../../../core/interface/SpatialModel";
 import type { WorkspaceRef } from "../../../../core/interface/SceneModel";
 import ProjectStore from "../../../../core/projects/ProjectStore";
+import useEnvironment from "../environment/useEnvironment";
 import useInterface from "./useInterface";
 
 const FONT_LINK_ID = "lelu-interface-fonts";
@@ -264,6 +265,8 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
 
   /* -------------------- design tokens → the live DOM ------------------ */
 
+  // While an environment is on (or still leaving), EnvironmentRuntime writes the look; here only its fonts.
+  const environmentShown = useEnvironment().shown !== null;
   const appliedKeysRef = useRef<string[]>([]);
   useEffect(() => {
     const root = document.documentElement;
@@ -272,7 +275,7 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
     const apply = () => {
       for (const key of appliedKeysRef.current) root.style.removeProperty(key);
       appliedKeysRef.current = [];
-      for (const attr of ["data-lelu-theme", "data-lelu-text-animation", "data-lelu-motion", "data-lelu-window-shape"]) root.removeAttribute(attr);
+      if (!environmentShown) for (const attr of ["data-lelu-theme", "data-lelu-text-animation", "data-lelu-motion", "data-lelu-window-shape"]) root.removeAttribute(attr);
       if (view.previewing) root.setAttribute("data-lelu-previewing", "");
       else root.removeAttribute("data-lelu-previewing");
 
@@ -286,9 +289,11 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
         mobile: currentViewport().mobile,
         reducedMotion: prefersReducedMotion(),
       });
-      for (const [key, value] of Object.entries(compiled.variables)) root.style.setProperty(key, value);
-      appliedKeysRef.current = Object.keys(compiled.variables);
-      for (const [attr, value] of Object.entries(compiled.attributes)) root.setAttribute(attr, value);
+      if (!config.environment && !environmentShown) {
+        for (const [key, value] of Object.entries(compiled.variables)) root.style.setProperty(key, value);
+        appliedKeysRef.current = Object.keys(compiled.variables);
+        for (const [attr, value] of Object.entries(compiled.attributes)) root.setAttribute(attr, value);
+      }
 
       const url = googleFontsUrl(compiled.fonts.filter(isKnownFont));
       if (url) {
@@ -318,7 +323,7 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [view.effective, view.previewing]);
+  }, [view.effective, view.previewing, environmentShown]);
 
   /* --------------- Cosmos objects open what they link to -------------- */
 

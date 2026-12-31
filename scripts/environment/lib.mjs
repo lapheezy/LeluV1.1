@@ -53,3 +53,25 @@ export async function shot(page, name) {
   console.log(`picture ${path}`);
   return path;
 }
+
+/** Chooses an environment with the control a person uses: "+" in the chat box, then the environment's button. */
+export async function choose(page, id) {
+  await page.evaluate(() => { const b = document.querySelector(".ccx-plus"); if (b?.getAttribute("aria-expanded") !== "true") b?.click(); });
+  await page.waitForSelector(`[data-environment="${id}"]`, { timeout: 15000 });
+  await page.evaluate((x) => document.querySelector(`[data-environment="${x}"]`)?.click(), id);
+}
+export const closeControls = (page) => page.evaluate(() => { const b = document.querySelector(".ccx-plus"); if (b?.getAttribute("aria-expanded") === "true") b.click(); });
+/** What is really on screen: read from the document and the running engine, not from what was asked for. */
+export const state = (page) =>
+  page.evaluate(async () => {
+    const { default: Engine } = await import("/src/core/environment/EnvironmentEngine.ts");
+    const e = Engine.getInstance(), v = e.getView(), r = document.documentElement, cs = getComputedStyle(r), stage = document.querySelector(".cosmos-theme .ws");
+    return { shown: v.shown ? `${v.shown.id}@${v.shown.version}` : null, running: v.running, progress: +e.coordinator.state.progress.toFixed(3), previewing: v.previewing, attr: r.getAttribute("data-lelu-environment"), form: r.getAttribute("data-env-form"), composition: r.getAttribute("data-cosmos-composition"), paper: cs.getPropertyValue("--env-paper").trim(), world: stage?.getAttribute("data-world") ?? null, tier: stage?.getAttribute("data-world-tier") ?? null, ms: stage?.getAttribute("data-world-ms") ?? null, flat: !!document.querySelector("[data-world-flat]") };
+  });
+export async function settled(page, id, timeout = 60000) {
+  for (const end = Date.now() + timeout; Date.now() < end; await page.waitForTimeout(150)) {
+    const s = await state(page);
+    if (!s.running && (s.shown?.split("@")[0] ?? "none") === id) return s;
+  }
+  throw new Error(`${id} did not settle in ${timeout} ms: ${JSON.stringify(await state(page))}`);
+}

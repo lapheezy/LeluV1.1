@@ -61,11 +61,42 @@ export function subscribeWorlds(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
+/**
+ * The environment in force owns the world (Mission 47.1): while one is on, the active world IS its world, so
+ * the Cosmos, every chat variant and the world editor draw and edit the same document. Editing it goes back
+ * to the environment (a new revision); choosing a saved world or a theme family lets the environment go.
+ */
+export interface EnvironmentSlot {
+  world: WorldConfig;
+  edit(edit: WorldEdit): { world: WorldConfig | null; issues: string[] };
+  release(): void;
+}
+let slot: EnvironmentSlot | null = null;
+export function setEnvironmentSlot(next: EnvironmentSlot | null): void {
+  if (!slot && !next) return;
+  slot = next;
+  listeners.forEach((l) => l());
+}
+/** The saved world or theme that is chosen underneath; drawn when the environment is let go. */
+export function chosenWorld(): WorldConfig | null {
+  const s = load();
+  return s.worlds.find((w) => w.id === s.active) ?? null;
+}
+export function environmentWorldActive(): boolean {
+  return slot !== null;
+}
+/** Saves a choice of world, then lets the environment go (its own transition reveals the choice). */
+function choose(next: Saved): void {
+  save(next);
+  slot?.release();
+}
+
 export function savedWorlds(): WorldConfig[] {
   return load().worlds;
 }
 
 export function activeWorld(): WorldConfig | null {
+  if (slot) return slot.world;
   const s = load();
   return s.worlds.find((w) => w.id === s.active) ?? null;
 }
@@ -83,17 +114,18 @@ export function createWorld(families: string[], name?: string, now = Date.now())
   const s = load();
   const w = composeWorld(families, { name, now });
   w.id = uniqueId(w.id, s.worlds);
-  save({ worlds: [...s.worlds, w], active: w.id });
+  choose({ worlds: [...s.worlds, w], active: w.id });
   return w;
 }
 
 export function activate(id: string | null): void {
   const s = load();
   if (id !== null && !s.worlds.some((w) => w.id === id)) return;
-  save({ ...s, active: id });
+  choose({ ...s, active: id });
 }
 
 export function applyEdit(id: string, edit: WorldEdit, now = Date.now()): { world: WorldConfig | null; issues: string[] } {
+  if (slot && slot.world.id === id) return slot.edit(edit);
   const s = load();
   const w = s.worlds.find((x) => x.id === id);
   if (!w) return { world: null, issues: [`no world ${id}`] };
@@ -107,7 +139,7 @@ export function duplicateWorld(id: string, now = Date.now()): WorldConfig | null
   const w = s.worlds.find((x) => x.id === id);
   if (!w) return null;
   const copy: WorldConfig = { ...structuredClone(w), id: uniqueId(`${w.id}-copy`, s.worlds), name: `${w.name} (copy)`, updatedAt: now };
-  save({ worlds: [...s.worlds, copy], active: copy.id });
+  choose({ worlds: [...s.worlds, copy], active: copy.id });
   return copy;
 }
 
@@ -158,7 +190,7 @@ export function importWorld(json: string, now = Date.now()): { world: WorldConfi
   const s = load();
   world.id = uniqueId(world.id, s.worlds);
   world.updatedAt = now;
-  save({ worlds: [...s.worlds, world], active: world.id });
+  choose({ worlds: [...s.worlds, world], active: world.id });
   return { world, issues };
 }
 
@@ -167,6 +199,6 @@ export function addWorld(w: WorldConfig): WorldConfig {
   const s = load();
   const v = validateWorld(w).world!;
   v.id = uniqueId(v.id, s.worlds);
-  save({ worlds: [...s.worlds, v], active: v.id });
+  choose({ worlds: [...s.worlds, v], active: v.id });
   return v;
 }

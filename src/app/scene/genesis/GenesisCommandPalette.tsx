@@ -231,7 +231,7 @@ export default function GenesisCommandPalette({
         }}
       >
         <span aria-hidden style={{ fontSize: 11.5, opacity: 0.85 }}>⌘K</span>
-        <span>Command Palette</span>
+        <span data-command-pill>Command Palette</span>
         <svg
           aria-hidden
           width="13"

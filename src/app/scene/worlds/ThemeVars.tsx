@@ -17,22 +17,25 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { activeWorld, subscribeWorlds } from "../../../core/worlds/WorldStore";
+import useEnvironment from "../genesis/environment/useEnvironment";
 import { worldVars } from "./ThreadWorld";
 import "../genesis/themeChrome.css";
 
 const PALETTE = ["--w-tint", "--w-edge", "--w-glow", "--w-ink"] as const;
 
 export default function ThemeVars() {
+  // An environment publishes these four itself (EnvironmentStyle): the theme rules must not be laid over it.
+  const environment = useEnvironment().shown !== null;
   const world = useSyncExternalStore(subscribeWorlds, activeWorld, activeWorld);
   useEffect(() => {
     const root = document.documentElement;
-    const vars = (world ? worldVars(world) : {}) as Record<string, string>;
+    const vars = (world && !environment ? worldVars(world) : {}) as Record<string, string>;
     for (const key of PALETTE) {
       const value = vars[key];
       if (value) root.style.setProperty(key, value);
       else root.style.removeProperty(key);
     }
-    root.dataset.leluCosmosTheme = world ? world.families[0] ?? world.id : "primary";
-  }, [world]);
+    root.dataset.leluCosmosTheme = world && !environment ? world.families[0] ?? world.id : "primary";
+  }, [world, environment]);
   return null;
 }

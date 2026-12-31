@@ -18,7 +18,7 @@
  */
 
 import { useEffect } from "react";
-import { languageFor, languageVariables, type TerminalColours } from "../../../../core/interface/CosmosLanguages";
+import { isEnvironmentLanguage, languageFor, languageVariables, type TerminalColours } from "../../../../core/interface/CosmosLanguages";
 import { useCosmosLanguageId, useTerminalColours } from "./useCosmosLanguage";
 import "./cosmosLanguage.css";
 import "./surfacesLanguage.css";
@@ -59,6 +59,15 @@ export default function CosmosLanguageRuntime() {
       root.removeAttribute("data-cosmos-composition");
       root.removeAttribute("data-cosmos-tone");
       el?.remove();
+      return;
+    }
+    if (isEnvironmentLanguage(lang.id)) {
+      // An environment writes its own variables for the whole document (EnvironmentRuntime); here only the
+      // attributes the shared surface rules key on. A Home language's stylesheet must not stay behind.
+      el?.remove();
+      root.setAttribute("data-cosmos-language", "environment");
+      root.setAttribute("data-cosmos-composition", lang.composition);
+      root.setAttribute("data-cosmos-tone", lang.tone);
       return;
     }
     if (!el) {

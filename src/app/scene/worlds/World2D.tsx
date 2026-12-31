@@ -10,6 +10,7 @@
  */
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { imageUrl } from "./workspaceImages";
 import { getReference } from "./referenceLibrary";
 import type { ReferenceEntry } from "../../../core/references/ReferenceRegistry";
 import { contours } from "d3-contour";
@@ -524,6 +525,20 @@ const PACKS: Record<string, (p: { l: WorldLayer }) => React.ReactElement> = {
   kaleidoscope: Kaleidoscope,
 };
 
+/** A shape traced from an image, repeated round a centre: the picture's own geometry as the world's ornament. */
+function Motif({ l }: { l: WorldLayer }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const src = String(l.params.src ?? "");
+  useEffect(() => {
+    let live = true;
+    if (src) void imageUrl(src).then((u) => live && setUrl(u));
+    return () => { live = false; };
+  }, [src]);
+  if (!url) return null;
+  const mask = { maskImage: `url("${url}")`, WebkitMaskImage: `url("${url}")`, background: String(l.params.color ?? "#fff") };
+  return <div className="w2-layer w2-motif" style={{ opacity: l.opacity }} data-layer={l.id} aria-hidden><i className="w2-spin-slow" style={mask} /></div>;
+}
+
 function World2DImpl({ world, paused }: { world: WorldConfig; paused: boolean }) {
   const layers = layersOf(world, "graphics2d");
   return (
@@ -535,6 +550,7 @@ function World2DImpl({ world, paused }: { world: WorldConfig; paused: boolean })
               <ReferencePlate l={l} />
             </div>
           );
+        if (l.kind === "motif") return <Motif key={l.id} l={l} />;
         if (l.kind === "glyph-rain")
           return (
             <div key={l.id} className="w2-layer" style={{ opacity: l.opacity }} data-layer={l.id}>

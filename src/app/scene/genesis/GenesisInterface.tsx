@@ -196,6 +196,7 @@ import HomeStoreForExperience from "./home/homeStore";
 import PerformanceModeBridge from "./PerformanceModeBridge";
 import CosmosTheme from "../worlds/CosmosTheme";
 import ThemeVars from "../worlds/ThemeVars";
+import EnvironmentRuntime from "./environment/EnvironmentRuntime";
 import "./performance.css";
 import "./home/coreControls";
 import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
@@ -1035,6 +1036,8 @@ export default function GenesisInterface() {
            * the screen), so switching the theme updates the windows already on screen.
            */}
           <ThemeVars />
+          {/* The generative environment in force: one document drives every surface (Mission 47.1). */}
+          <EnvironmentRuntime />
           {/* The Cosmos's theme (the world engine's active world), behind the landing; none = primary Cosmos. */}
           {!sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosTheme /> : null}
           {/* The first screen: the primary Cosmos with one chat box rising from her core. */}

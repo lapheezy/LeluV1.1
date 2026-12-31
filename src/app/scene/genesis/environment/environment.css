@@ -1,0 +1,143 @@
+/*
+ * THE ENVIRONMENT ON EVERY SURFACE (Mission 47.1). Keyed on data-lelu-environment / data-env-form, which
+ * EnvironmentRuntime sets. It reads only --env-*, --cl-* and --lelu-* variables, all derived from the one
+ * environment definition, so a world made from a photo is dressed by exactly the same rules as Ocean.
+ *
+ *   1 shell (core chat, menus, bars, consent)   2 windows and their chrome, per form
+ *   3 cards and controls, touch response        4 re-forming during a transition
+ */
+
+/* ---------------------------------------------------------------- 1. the shell */
+:root[data-lelu-environment] .ccx { color: var(--env-ink); font-family: var(--cl-font); font-variation-settings: var(--env-axes); }
+:root[data-lelu-environment] .ccx-stem { background: linear-gradient(to bottom, transparent, var(--env-accent)); box-shadow: 0 0 12px var(--env-accent); }
+:root[data-lelu-environment] :is(.ccx-bar, .ccx-last, .ccx-controls) {
+  background: color-mix(in srgb, var(--env-paper) 88%, transparent); color: var(--env-ink); border-radius: var(--env-radius);
+  box-shadow: 0 0 0 var(--env-rule-w) var(--env-frame), var(--env-shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+:root[data-lelu-environment] :is(.ccx-her, .ccx-link, .ccx-chip button, .ccx-hint) { color: var(--env-ink); }
+:root[data-lelu-environment] .ccx-controls h4 { color: var(--env-accent); font-family: var(--cl-font-head); letter-spacing: var(--cl-head-track); text-transform: var(--cl-head-case); font-size: 14px; }
+:root[data-lelu-environment] .ccx-bar textarea::placeholder { color: var(--env-ink-2); }
+:root[data-lelu-environment] .ccx-plus { background: var(--env-paper-2); color: var(--env-ink); border-radius: var(--env-radius-s); box-shadow: inset 0 0 0 var(--env-rule-w) var(--env-rule); }
+:root[data-lelu-environment] :is(.ccx-send, .ccx-plus[data-on="true"]) { background: var(--env-accent); color: var(--env-paper); border-radius: var(--env-radius-s); box-shadow: 0 4px 14px color-mix(in srgb, var(--env-accent) 40%, transparent); font-family: var(--cl-font); }
+:root[data-lelu-environment] .ccx-grid button { background: var(--env-paper-2); color: var(--env-ink); border-radius: var(--env-radius-s); box-shadow: inset 0 0 0 var(--env-rule-w) var(--env-rule); }
+:root[data-lelu-environment] .ccx-grid button:is(:hover, [data-on="true"]) { background: var(--env-accent); color: var(--env-paper); }
+:root[data-lelu-environment] .ccx-notice { color: var(--env-warning); }
+:root[data-lelu-environment] .ccx-typing span { background: var(--env-accent); }
+
+:root[data-lelu-environment] :is(.lws-desktop, .lws-compact, .lws-menu, .lws-why) { background: var(--env-bar) !important; color: var(--env-bar-ink) !important; border: var(--env-rule-w) solid var(--env-frame) !important; border-radius: var(--env-radius) !important; font-family: var(--cl-font); box-shadow: var(--env-shadow); }
+:root[data-lelu-environment] :is(.lws-tab, .lws-modes button, .lws-icon) { color: var(--env-bar-ink) !important; border-radius: var(--env-radius-s) !important; }
+:root[data-lelu-environment] :is(.lws-tab-glow, .lws-mode-glow) { background: color-mix(in srgb, var(--env-accent) 32%, transparent) !important; box-shadow: none !important; border-radius: var(--env-radius-s) !important; }
+:root[data-lelu-environment] .lsn-orb-control { border-color: var(--env-frame) !important; background: radial-gradient(circle, color-mix(in srgb, var(--env-accent) 30%, var(--env-paper)), var(--env-paper)) !important; box-shadow: 0 0 0 5px color-mix(in srgb, var(--env-accent) 16%, transparent), var(--env-shadow) !important; }
+:root[data-lelu-environment] .lsn-orb-core { background: radial-gradient(circle, var(--env-ink) 0 5%, transparent 12%), conic-gradient(var(--env-accent), var(--env-accent-2), var(--env-accent-3), var(--env-accent)) !important; }
+:root[data-lelu-environment] .lelu-circular-control { background: var(--env-paper) !important; color: var(--env-ink) !important; border-color: var(--env-frame) !important; }
+:root[data-lelu-environment] .lelu-circular-control-caption { color: var(--env-ink) !important; }
+/* A drawn or lettered world draws the dial with its own outline, not a glow. */
+:root[data-env-form="handdrawn"] .lsn-orb-control { box-shadow: 3px 4px 0 color-mix(in srgb, var(--env-frame) 34%, transparent) !important; border-width: 2px !important; }
+
+/* ---------------------------------------------------------------- 2. windows */
+:root[data-lelu-environment] [data-lelu-module-window] { background: var(--lelu-surface-bg) !important; backdrop-filter: var(--lelu-backdrop) !important; -webkit-backdrop-filter: var(--lelu-backdrop) !important; font-variation-settings: var(--env-axes); }
+:root[data-lelu-environment] [data-lelu-module-window]:not([data-lelu-steward="sheet"]) { border-radius: var(--env-radius) !important; box-shadow: var(--env-shadow) !important; }
+/* The material made from an image (or the form's own pattern) lies under the content, never over text. */
+:root[data-lelu-environment] [data-lelu-module-window]::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; background: var(--env-texture) 0 0 / 256px; opacity: var(--env-texture-opacity); mix-blend-mode: soft-light; }
+:root[data-lelu-environment] [data-lelu-module-window] > * { position: relative; }
+:root[data-lelu-environment] [data-lelu-module-window] .genesis-window-frame { background: transparent !important; border-color: transparent !important; color: var(--env-ink); }
+:root[data-lelu-environment] .cl-chrome { height: 46px !important; }
+:root[data-lelu-environment] .clc-title b { font-size: 16px; }
+
+/* fluid: a moving waterline under the title, bubbles for controls */
+:root[data-env-form="fluid"] .cl-chrome { border-bottom: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--env-accent) 24%, var(--env-bar)), var(--env-bar)); }
+:root[data-env-form="fluid"] .cl-chrome::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; pointer-events: none; z-index: 2; background: var(--env-bar); --m: radial-gradient(18px 9px at 50% 0, #000 96%, transparent) 0 0 / 46px 10px repeat-x; -webkit-mask: var(--m); mask: var(--m); animation: env-tide 7s linear infinite; }
+@keyframes env-tide { to { -webkit-mask-position: 46px 0; mask-position: 46px 0; } }
+:root[data-env-form="fluid"] .clc-btn { border-radius: 999px; min-width: 24px; width: 24px; height: 24px; padding: 0; background: radial-gradient(circle at 32% 28%, #fff9, transparent 34%), color-mix(in srgb, var(--env-accent) 42%, transparent); border-color: color-mix(in srgb, var(--env-ink) 45%, transparent); }
+:root[data-env-form="fluid"] .clc-btn[data-cl-control="close"] { background-color: color-mix(in srgb, var(--env-danger) 60%, transparent); }
+
+/* branching: the bar is a limb; the title grows a leaf, a vein runs under it */
+:root[data-env-form="branching"] .cl-chrome { border-bottom: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--env-frame) 70%, var(--env-bar)), var(--env-bar) 70%); }
+:root[data-env-form="branching"] .cl-chrome::after { content: ""; position: absolute; left: 0; right: 24%; bottom: -1px; height: 3px; border-radius: 0 99px 99px 0; background: linear-gradient(90deg, var(--env-frame), var(--env-accent)); }
+:root[data-env-form="branching"] .clc-title::before { content: ""; width: 15px; height: 15px; background: var(--env-accent); border-radius: 0 80% 0 80%; rotate: -8deg; }
+:root[data-env-form="branching"] .clc-btn { border: 0; border-radius: 10px 2px; background: color-mix(in srgb, var(--env-accent) 18%, transparent); font-family: var(--cl-font); font-style: italic; }
+
+/* petal: the title sits in the middle, controls are petals round it */
+:root[data-env-form="petal"] .cl-chrome { border-bottom: 0; background: radial-gradient(90% 160% at 50% 0, var(--env-paper), var(--env-bar)); }
+:root[data-env-form="petal"] .clc-label { text-align: center; }
+:root[data-env-form="petal"] .clc-title b { font-size: 20px; font-style: italic; }
+:root[data-env-form="petal"] .clc-title::before { content: ""; width: 18px; height: 18px; background: radial-gradient(circle, var(--env-accent-2) 0 22%, transparent 24%), conic-gradient(from 0deg, var(--env-accent) 0 12%, transparent 12% 20%, var(--env-accent) 20% 32%, transparent 32% 40%, var(--env-accent) 40% 52%, transparent 52% 60%, var(--env-accent) 60% 72%, transparent 72% 80%, var(--env-accent) 80% 92%, transparent 92%); border-radius: 50%; }
+:root[data-env-form="petal"] .clc-btn { width: 24px; min-width: 24px; height: 24px; padding: 0; border: 0; border-radius: 80% 80% 80% 10%; background: var(--env-accent); opacity: .8; }
+:root[data-env-form="petal"] .clc-btn[data-cl-control="min"] { background: var(--env-accent-2); }
+:root[data-env-form="petal"] .clc-btn[data-cl-control="pin"] { background: var(--env-accent-3); }
+
+/* crystalline: cut corners, a bevel that answers one light, split edges */
+:root[data-env-form="crystalline"] [data-lelu-module-window]:not([data-lelu-steward="sheet"]) { clip-path: var(--env-clip); border-radius: 0 !important; }
+:root[data-env-form="crystalline"] [data-lelu-module-window]::before { mix-blend-mode: screen; opacity: 1; background: linear-gradient(118deg, #ffffff30 0 9%, transparent 9.2% 30%, color-mix(in srgb, var(--env-accent) 16%, transparent) 30.2% 41%, transparent 41.2% 64%, color-mix(in srgb, var(--env-accent-2) 18%, transparent) 64.2% 72%, transparent 72.2%), var(--env-texture); }
+:root[data-env-form="crystalline"] .cl-chrome { border-bottom: 1px solid var(--env-frame); background: linear-gradient(100deg, color-mix(in srgb, var(--env-accent) 26%, var(--env-bar)), var(--env-bar) 40%, color-mix(in srgb, var(--env-accent-2) 24%, var(--env-bar))); }
+:root[data-env-form="crystalline"] .clc-title b { font-size: 14px; }
+:root[data-env-form="crystalline"] .clc-btn { border-radius: 0; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); background: color-mix(in srgb, var(--env-accent) 26%, transparent); border: 0; min-width: 30px; }
+
+/* circuit: a board: solder dots along the edge, controls are pads on one trace */
+:root[data-env-form="circuit"] [data-lelu-module-window]::before { opacity: 1; mix-blend-mode: normal; background: radial-gradient(circle, color-mix(in srgb, var(--env-frame) 70%, transparent) 0 1.6px, transparent 2px) 6px 6px / 18px 18px, var(--env-texture); -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% 14px no-repeat, linear-gradient(#000, #000) 0 100% / 100% 14px no-repeat; mask: linear-gradient(#000, #000) 0 0 / 100% 14px no-repeat, linear-gradient(#000, #000) 0 100% / 100% 14px no-repeat; }
+:root[data-env-form="circuit"] .cl-chrome { background: var(--env-bar); border-bottom: 1px solid var(--env-accent); }
+:root[data-env-form="circuit"] .cl-chrome::after { content: ""; position: absolute; bottom: -1px; left: 0; width: 34px; height: 1px; background: var(--env-accent-2); box-shadow: 0 0 8px 1px var(--env-accent-2); animation: env-pulse-run 3.2s linear infinite; }
+@keyframes env-pulse-run { from { translate: 0 0; } to { translate: calc(min(100vw, 900px)) 0; } }
+:root[data-env-form="circuit"] .clc-title b { font-size: 13px; color: var(--env-accent); }
+:root[data-env-form="circuit"] .clc-controls { gap: 9px; background: linear-gradient(var(--env-frame), var(--env-frame)) 0 50% / 100% 1px no-repeat; }
+:root[data-env-form="circuit"] .clc-btn { background: var(--env-paper); border-color: var(--env-frame); color: var(--env-accent-2); font-family: var(--cl-font-mono); min-width: 28px; }
+
+/* handdrawn: paper, tape, pen lines */
+:root[data-env-form="handdrawn"] [data-lelu-module-window] { background: linear-gradient(color-mix(in srgb, var(--env-accent-2) 13%, transparent) 1px, transparent 1px) 0 44px / 100% 26px, var(--env-paper) !important; }
+:root[data-env-form="handdrawn"] .cl-chrome { border-bottom: 2px dashed var(--env-ink); }
+:root[data-env-form="handdrawn"] .clc-title b { font-size: 25px; line-height: 1; rotate: -1.5deg; }
+:root[data-env-form="handdrawn"] .clc-btn { background: var(--env-paper); border: 2px solid var(--env-ink); border-radius: 60% 40% 55% 45% / 45% 55% 42% 58%; font-weight: 800; min-width: 28px; height: 28px; }
+:root[data-env-form="handdrawn"] .clc-btn[data-cl-control="close"] { background: color-mix(in srgb, var(--env-accent) 35%, var(--env-paper)); rotate: 5deg; }
+:root[data-env-form="handdrawn"] .clc-btn[data-cl-control="max"] { background: color-mix(in srgb, var(--env-accent-2) 35%, var(--env-paper)); rotate: -4deg; }
+:root[data-env-form="handdrawn"] .clc-btn[data-cl-control="min"] { background: color-mix(in srgb, var(--env-accent-3) 45%, var(--env-paper)); }
+
+/* ---------------------------------------------------------------- 3. cards, controls, touch */
+:root[data-lelu-environment] [data-lelu-module-content] button:not([data-cl-keep]) { transition: background-color var(--env-dur) var(--env-ease), border-radius var(--env-dur) var(--env-ease), transform 160ms var(--env-ease); }
+:root[data-env-corner="cut"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { clip-path: var(--env-clip-s); }
+:root[data-lelu-environment] [data-lelu-module-content] button:not([data-cl-keep]):active { transform: scale(.96); }
+:root[data-env-interaction="ripple"] :is([data-lelu-module-content], .ccx) button:active { box-shadow: 0 0 0 5px color-mix(in srgb, var(--env-accent) 34%, transparent), 0 0 0 11px color-mix(in srgb, var(--env-accent) 14%, transparent) !important; }
+:root[data-env-interaction="grow"] :is([data-lelu-module-content], .ccx) button:active { border-radius: 2px 18px !important; transform: scale(1.04); }
+:root[data-env-interaction="bloom"] :is([data-lelu-module-content], .ccx) button:active { border-radius: 60% 60% 60% 10% !important; transform: scale(1.05); }
+:root[data-env-interaction="fracture"] :is([data-lelu-module-content], .ccx) button:active { clip-path: polygon(0 12%, 46% 0, 52% 10%, 100% 0, 96% 84%, 58% 100%, 50% 88%, 6% 100%); }
+:root[data-env-interaction="pulse"] :is([data-lelu-module-content], .ccx) button:active { box-shadow: 0 0 0 1px var(--env-accent-2), 0 0 16px var(--env-accent-2) !important; }
+:root[data-env-interaction="wiggle"] :is([data-lelu-module-content], .ccx) button:active { rotate: -2deg; }
+
+/* ---------------------------------------------------------------- 4. re-forming (once per transition, at the swap) */
+:root[data-env-reform][data-env-motion]:not([data-env-motion="still"]) :is([data-lelu-module-window], .ccx-bar, .ccx-controls, .lws-desktop, .lws-compact, [data-note-card]) { animation: env-reform 900ms var(--env-ease) both; }
+:root[data-env-reform][data-env-form="fluid"] { --reform-from: ellipse(75% 0% at 50% 100%); --reform-to: ellipse(150% 150% at 50% 100%); }
+:root[data-env-reform][data-env-form="branching"] { --reform-from: polygon(48% 100%, 52% 100%, 52% 100%, 50% 62%, 48% 100%, 48% 100%); --reform-to: polygon(0% 100%, 100% 100%, 100% 0%, 50% 0%, 0% 0%, 0% 50%); }
+:root[data-env-reform][data-env-form="petal"] { --reform-from: circle(0% at 50% 50%); --reform-to: circle(150% at 50% 50%); }
+:root[data-env-reform][data-env-form="crystalline"] { --reform-from: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%, 0% 50%, 50% 0%); --reform-to: polygon(100% 0%, 100% 100%, 50% 100%, 0% 100%, 0% 0%, 50% 0%); }
+:root[data-env-reform][data-env-form="circuit"] { --reform-from: inset(50% 0 49% 0); --reform-to: inset(0 0 0 0); }
+:root[data-env-reform][data-env-form="handdrawn"] { --reform-from: polygon(0% 0%, 8% 0%, 0% 10%, 0% 0%); --reform-to: polygon(0% 0%, 220% 0%, 0% 220%, 0% 0%); }
+:root[data-env-reform][data-env-form="neutral"] { --reform-from: circle(20% at 50% 50%); --reform-to: circle(150% at 50% 50%); }
+@keyframes env-reform { from { clip-path: var(--reform-from); } to { clip-path: var(--reform-to); } }
+
+@media (prefers-reduced-motion: reduce) { :root[data-lelu-environment] :is(.cl-chrome, .cl-chrome::after, [data-lelu-module-window]) { animation: none !important; } }
+
+/* ---------------------------------------------------------------- 5. what floats over the galaxy */
+:root[data-lelu-environment] :is([data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"], [data-spatial-nav-tab], button[aria-label="Minimize Genesis"], button[aria-label="Enter fullscreen"], button[aria-label="Exit fullscreen"], button:has(> [data-command-pill]), .cw-pill) {
+  background: color-mix(in srgb, var(--env-paper) 88%, transparent) !important; color: var(--env-ink) !important; border: var(--env-rule-w) solid var(--env-frame) !important; border-radius: var(--env-radius-s) !important; box-shadow: none !important; font-family: var(--cl-font) !important; text-shadow: none !important; backdrop-filter: none !important;
+}
+:root[data-lelu-environment] [data-testid="eagle-eye-readout"] { border-radius: var(--env-radius) !important; }
+:root[data-lelu-environment] :is([data-testid^="eagle-eye"], [data-spatial-nav-tab], button[aria-label="Minimize Genesis"], button:has(> [data-command-pill])) * { color: inherit !important; font-family: inherit !important; }
+:root[data-lelu-environment] [data-testid="eagle-eye-filter"] span:last-child { background: color-mix(in srgb, var(--env-accent) 24%, transparent) !important; }
+:root[data-env-corner="cut"] :is([data-testid^="eagle-eye"], .cw-pill, button:has(> [data-command-pill])) { clip-path: var(--env-clip-s); }
+:root[data-lelu-environment] :is([data-zodiac-name], [data-world-label-guard]) * , :root[data-lelu-environment] [data-zodiac-name] { color: var(--env-ink) !important; font-family: var(--cl-font-head) !important; text-shadow: 0 0 6px var(--env-paper), 0 0 2px var(--env-paper) !important; }
+
+/* the decision bar and the "Applied" notice */
+:root[data-lelu-environment] [data-interface-bar] { background: var(--env-paper) !important; color: var(--env-ink) !important; border: max(1px, var(--env-rule-w)) solid var(--env-warning) !important; border-radius: var(--env-radius) !important; box-shadow: var(--env-shadow) !important; font-family: var(--cl-font) !important; backdrop-filter: none !important; }
+:root[data-lelu-environment] [data-interface-bar] button { color: var(--env-ink) !important; background: var(--env-paper-2) !important; border-color: var(--env-rule) !important; border-radius: var(--env-radius-s) !important; }
+:root[data-lelu-environment] [data-interface-bar] button[data-tone="primary"] { background: var(--env-accent) !important; color: var(--env-paper) !important; }
+:root[data-lelu-environment] [data-interface-bar] :is(span, em, li, div) { color: inherit; }
+
+/* her workspace sheet */
+:root[data-lelu-environment] .cw { color: var(--env-ink); font-family: var(--cl-font); }
+:root[data-lelu-environment] :is(.cw, .cw-item, .cw-loop button, .cw-up, .cw-formats button) { text-shadow: 0 0 10px var(--env-paper), 0 0 3px var(--env-paper); }
+:root[data-lelu-environment] :is(.cw-up, .cw-loop button, .cw-formats button) { color: var(--env-ink); background: color-mix(in srgb, var(--env-paper) 82%, transparent); border: var(--env-rule-w) solid var(--env-rule); border-radius: var(--env-radius-s); text-shadow: none; }
+:root[data-lelu-environment] .cw-formats button[data-on="true"] { background: var(--env-accent); color: var(--env-paper); }
+:root[data-lelu-environment] :is(.cw-section h3, .cw-why, .cw-item-meta em) { color: var(--env-accent); font-family: var(--cl-font-head); }
+/* The "Applied" notice must not lie under the chat box on the landing (measured: it did at 390 px). */
+@media (max-width: 719px) { body:has([data-core-chat]:not([data-hidden])) [data-interface-bar="applied"] { bottom: calc(env(safe-area-inset-bottom, 0px) + 296px) !important; } }
+/* The dial alone needs no tray behind it (a tray is drawn only when it carries items). */
+:root[data-lelu-environment] .lsn .lsn-bar:not(:has(.lsn-item)) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }

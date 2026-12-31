@@ -49,6 +49,7 @@ import {
   type DeepPartial,
   type DesignTokens,
 } from "./DesignTokens";
+import { describeChange, environmentTokens, foldTokens, validateEnvironment, type EnvironmentDefinition } from "../environment/EnvironmentSchema";
 import { describeFontLibrary, getFont, validateCustomFont, type CustomFont } from "./FontLibrary";
 import { ENVIRONMENT_PRESETS, TYPOGRAPHY_SYSTEMS, getPreset, recommendEnvironment, type EnvironmentRecommendation } from "./EnvironmentLibrary";
 import { EMPTY_SCENE, SCENE_KINDS, applySceneOps, describeScene, type SceneCamera, type SceneOp, type SceneState, type WorkspaceRef } from "./SceneModel";
@@ -78,6 +79,8 @@ export interface InterfaceConfig {
   name: string;
   description: string;
   presetId: string | null;
+  /** The generative environment in force (Mission 47.1). When set, `tokens` are derived from it. */
+  environment: EnvironmentDefinition | null;
   tokens: DesignTokens;
   customFonts: CustomFont[];
   scene: SceneState;
@@ -102,6 +105,8 @@ export interface ChangeSet {
   windows?: WindowOp[];
   scene?: SceneOp[];
   environment?: { name?: string; description?: string };
+  /** A whole environment to turn the app into; null leaves the one in force. */
+  definition?: unknown;
 }
 
 export type ProposalStatus = "pending" | "approved" | "rejected" | "superseded" | "stale";
@@ -191,6 +196,7 @@ export function defaultConfig(): InterfaceConfig {
     name: "Genesis",
     description: "The original LÉLU Cosmos.",
     presetId: "genesis",
+    environment: null,
     tokens: structuredClone(DEFAULT_TOKENS),
     customFonts: [],
     scene: structuredClone(EMPTY_SCENE),
@@ -201,7 +207,7 @@ export function defaultConfig(): InterfaceConfig {
 
 /** True when the config would render exactly the original Genesis look. */
 export function isDefaultLook(config: InterfaceConfig): boolean {
-  return tokensEqual(config.tokens, DEFAULT_TOKENS) && config.customFonts.length === 0;
+  return !config.environment && tokensEqual(config.tokens, DEFAULT_TOKENS) && config.customFonts.length === 0;
 }
 
 /* ------------------------------------------------------------------ *
@@ -270,6 +276,8 @@ export default class InterfaceOrchestrator {
     return {
       ...defaultConfig(),
       ...config,
+      // An environment this build cannot read is left out; the app still starts.
+      environment: config.environment ? validateEnvironment(config.environment).definition : null,
       // Re-validate persisted tokens: a schema change never breaks boot.
       tokens: mergeTokens(DEFAULT_TOKENS, config.tokens as DeepPartial<DesignTokens>, custom).tokens,
       scene: config.scene?.objects ? config.scene : structuredClone(EMPTY_SCENE),
@@ -355,6 +363,7 @@ export default class InterfaceOrchestrator {
       parts.push(
         `ENVIRONMENT: "${this.live.name}" (version ${this.live.version}${this.live.presetId ? `, from preset ${this.live.presetId}` : ""}${isDefaultLook(this.live) ? ", original Genesis look" : ""}). ${this.live.description}\n` +
           `Viewport ${viewport.width}×${viewport.height} (${viewport.mobile ? "phone — chat is full-screen, one tool sheet at a time" : "desktop"}). Backdrop: ${t.environment.backdrop}. ` +
+          (this.live.environment ? `Generative environment in force: ${this.live.environment.id} v${this.live.environment.version} (${this.live.environment.geometry.form} structure, ${this.live.environment.windows.composition} windows, ${this.live.environment.browser.form} browser). ` : "") +
           `Workspaces: ${workspaces.length ? workspaces.map((w) => `${w.kind} ${w.id} "${w.title}"${w.active ? " (active)" : ""}`).join("; ") : "none"}.` +
           (this.host ? "" : "\nThe Cosmos window manager is not mounted in this runtime, so window operations cannot be planned here."),
       );
@@ -422,7 +431,7 @@ export default class InterfaceOrchestrator {
    * Build the complete next interface in isolation and stage it for the
    * user's decision. Never changes the live interface.
    */
-  public propose(change: ChangeSet, options: { origin?: "lelu" | "user"; preview?: boolean } = {}): { ok: boolean; proposal?: Proposal; reason?: string; issues: string[] } {
+  public propose(change: ChangeSet, options: { origin?: "lelu" | "user"; preview?: boolean; silent?: boolean } = {}): { ok: boolean; proposal?: Proposal; reason?: string; issues: string[] } {
     const issues: string[] = [];
     const notes: string[] = [];
     const changes: string[] = [];
@@ -484,9 +493,32 @@ export default class InterfaceOrchestrator {
     if (change.rationale && (change.tokens?.typography || change.typographySystem)) {
       tokens.typography.rationale = change.rationale.slice(0, 600);
     }
+    // 2b. the environment. One visual authority: a definition decides the tokens; a token patch made while an
+    // environment is on becomes a revision of it; a preset, saved theme or reset replaces it.
+    if (change.definition !== undefined && change.definition !== null) {
+      const checked = validateEnvironment(change.definition);
+      if (!checked.definition) return { ok: false, reason: `that environment cannot be used: ${checked.issues.join("; ")}`, issues: checked.issues };
+      next.environment = checked.definition;
+      issues.push(...checked.issues);
+    } else if (change.definition === null || change.resetTokens || (change.preset && next.presetId === change.preset)) {
+      if (before.environment && change.definition === null && !change.preset && !change.tokens) tokens = structuredClone(DEFAULT_TOKENS);
+      next.environment = null;
+    } else if (before.environment && (change.tokens || change.typographySystem)) {
+      const system = change.typographySystem ? TYPOGRAPHY_SYSTEMS[change.typographySystem] : undefined;
+      next.environment = foldTokens(before.environment, { ...change.tokens, typography: { ...system, ...change.tokens?.typography } });
+    }
+    if (next.environment) tokens = environmentTokens(next.environment, fontIds);
+    if (next.environment !== before.environment && JSON.stringify(next.environment) !== JSON.stringify(before.environment)) {
+      changes.push(...describeChange(before.environment, next.environment));
+      if (next.environment) { next.name = next.environment.name; next.description = next.environment.concept; next.presetId = null; }
+      else if (!change.preset) { next.name = "Genesis"; next.description = "The original LÉLU Cosmos."; next.presetId = "genesis"; }
+    }
+    const environmentChanged = changes.length > 0 && JSON.stringify(next.environment) !== JSON.stringify(before.environment);
     next.tokens = tokens;
     const tokenDiff = diffTokens(before.tokens, tokens);
-    if (tokenDiff.length > 24) changes.push(...tokenDiff.slice(0, 24), `… and ${tokenDiff.length - 24} more design values`);
+    // An environment change is described as an environment, not as sixty token lines.
+    if (environmentChanged) { /* described above */ }
+    else if (tokenDiff.length > 24) changes.push(...tokenDiff.slice(0, 24), `… and ${tokenDiff.length - 24} more design values`);
     else changes.push(...tokenDiff);
 
     // 3. scene
@@ -564,7 +596,7 @@ export default class InterfaceOrchestrator {
       if (next.name !== before.name) changes.push(`name the environment "${next.name}"`);
     }
     if (change.environment?.description) next.description = change.environment.description.slice(0, 300);
-    if (!change.preset && (tokenDiff.length || sceneOps.length) && !change.environment?.name && next.presetId === before.presetId) {
+    if (!change.preset && !environmentChanged && (tokenDiff.length || sceneOps.length) && !change.environment?.name && next.presetId === before.presetId) {
       next.presetId = null;
     }
 
@@ -582,8 +614,9 @@ export default class InterfaceOrchestrator {
     if (next.customFonts.length !== before.customFonts.length) scopes.add("typography");
     if (sceneOps.length) scopes.add("scene");
     if (windowsChanged) scopes.add("layout");
-    if (next.name !== before.name) scopes.add("environment");
-    const blocked = [...scopes].filter((s) => this.scopes[s] === "blocked");
+    if (next.name !== before.name || environmentChanged) scopes.add("environment");
+    // The scope policy limits LÉLU. The owner's own choice is not something the owner has blocked.
+    const blocked = options.origin === "user" ? [] : [...scopes].filter((s) => this.scopes[s] === "blocked");
     if (blocked.length) {
       return { ok: false, reason: `the user has blocked LÉLU from changing: ${blocked.join(", ")}. Nothing was proposed.`, issues };
     }
@@ -606,7 +639,19 @@ export default class InterfaceOrchestrator {
       windowsChanged,
       status: "pending",
     };
-    return this.stage(proposal, options.preview ?? true, issues);
+    return this.stage(proposal, options.preview ?? true, issues, options.silent);
+  }
+
+  /**
+   * The user's own action on a control (choosing a world, saving an edit): they ARE the authority, so it is
+   * applied at once, as one version that can be undone. Never reachable from a tool.
+   */
+  public applyDirect(change: ChangeSet): { ok: boolean; proposal?: Proposal; reason?: string; issues: string[] } {
+    const staged = this.propose(change, { origin: "user", preview: false, silent: true });
+    if (!staged.ok || !staged.proposal) return staged;
+    staged.proposal.destructiveConfirmed = true;
+    const result = this.resolve(staged.proposal.id, "approved", "the user's own control");
+    return { ...result, issues: staged.issues };
   }
 
   /** Propose returning to an earlier snapshot (LÉLU must ask, too). */
@@ -636,7 +681,7 @@ export default class InterfaceOrchestrator {
     return this.stage(proposal, true, []);
   }
 
-  private stage(proposal: Proposal, preview: boolean, issues: string[]): { ok: true; proposal: Proposal; issues: string[] } {
+  private stage(proposal: Proposal, preview: boolean, issues: string[], silent = false): { ok: true; proposal: Proposal; issues: string[] } {
     // One live question at a time: a newer LÉLU proposal supersedes her
     // older undecided ones, so the user never approves a stale idea.
     if (proposal.origin === "lelu") {
@@ -650,6 +695,8 @@ export default class InterfaceOrchestrator {
     this.proposals.unshift(proposal);
     this.proposals = this.proposals.slice(0, MAX_PROPOSALS);
     if (preview) this.previewId = proposal.id;
+    // Nobody is being asked: the user has already decided.
+    if (silent) return { ok: true, proposal, issues };
     this.persistProposals();
     this.notify();
     AgentEventBus.getInstance().emit({
@@ -888,7 +935,7 @@ export default class InterfaceOrchestrator {
   private persistProposals(): void {
     // Keep the decision log light: the `next` config of decided proposals
     // is already in history (approved) or irrelevant (rejected).
-    const slim = this.proposals.map((p) => (p.status === "pending" ? p : { ...p, next: { ...p.next, scene: { objects: [] }, windows: {} } }));
+    const slim = this.proposals.map((p) => (p.status === "pending" ? p : { ...p, next: { ...p.next, environment: null, scene: { objects: [] }, windows: {} } }));
     KvStore.getInstance().set(KEYS.proposals, slim);
   }
 

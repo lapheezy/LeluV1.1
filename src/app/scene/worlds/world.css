@@ -91,5 +91,10 @@
 /* The Cosmos's theme layer (CosmosTheme.tsx): never takes a click, and while a theme is on the primary
    Cosmos canvas steps aside (its render budget is already paused) so the theme shows through. */
 .cosmos-theme, .cosmos-theme * { pointer-events: none !important; }
-body:has(.cosmos-theme) #root canvas[data-engine]:not(.tw-world canvas):not(.cosmos-theme canvas):not([data-lelu-companion] canvas),
-body:has(.cosmos-theme) [data-cosmos-sky] { visibility: hidden; } /* the DOM sky painted over the theme (measured) */
+body:has(.cosmos-theme:not([data-over-cosmos])) #root canvas[data-engine]:not(.tw-world canvas):not(.cosmos-theme canvas):not([data-lelu-companion] canvas),
+body:has(.cosmos-theme:not([data-over-cosmos])) [data-cosmos-sky] { visibility: hidden; } /* the DOM sky painted over the theme (measured) */
+
+/* A traced motif (Mission 47.1): one mask, coloured by the environment. */
+.w2-motif i { position: absolute; left: 50%; top: 34%; width: min(120vw, 90vh); aspect-ratio: 1; margin: calc(min(120vw, 90vh) / -2) 0 0 calc(min(120vw, 90vh) / -2); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
+/* While an environment arrives over the primary Cosmos (or leaves it), the Cosmos is one of the two worlds: it stays visible. */
+.cosmos-theme[data-over-cosmos] .ws { background: none; }

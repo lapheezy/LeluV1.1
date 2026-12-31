@@ -28,13 +28,16 @@
  * ==========================================================
  */
 
+import type { EnvComposition } from "../environment/EnvironmentSchema";
 import { DEFAULT_TOKENS, mergeTokens, tokensToCssVariables, type DeepPartial, type DesignTokens } from "./DesignTokens";
 
 /* ------------------------------------------------------------------ *
  * COMPOSITIONS — structure
  * ------------------------------------------------------------------ */
 
-export type WindowComposition = "glass" | "console" | "grid" | "editorial" | "slab" | "scroll" | "hud" | "bezel" | "organic";
+export type LanguageComposition = "glass" | "console" | "grid" | "editorial" | "slab" | "scroll" | "hud" | "bezel" | "organic";
+/** The nine compositions a Home language uses, plus the six a generative environment uses (Mission 47.1). */
+export type WindowComposition = LanguageComposition | EnvComposition;
 
 export interface CompositionSpec {
   id: WindowComposition;
@@ -67,7 +70,7 @@ export interface CompositionSpec {
   heading: "plain" | "prompt" | "numbered" | "headline" | "block" | "vertical" | "bracket" | "plate" | "soft";
 }
 
-export const COMPOSITIONS: Record<WindowComposition, CompositionSpec> = {
+export const COMPOSITIONS: Record<LanguageComposition, CompositionSpec> = {
   glass: {
     id: "glass",
     name: "Floating glass",
@@ -160,6 +163,43 @@ export const COMPOSITIONS: Record<WindowComposition, CompositionSpec> = {
   },
 };
 
+/**
+ * How each environment builds its windows. They are separate from the nine above so that a world's windows
+ * share no stylesheet with a Home language: nothing of an old look is left when an environment is on.
+ */
+export const ENVIRONMENT_COMPOSITIONS: Record<EnvComposition, CompositionSpec> = {
+  current: {
+    id: "current", name: "Current", blurb: "Surfaces with a moving waterline; tabs are bubbles that float beside the page.",
+    chrome: { title: "left", controls: "dots" }, browser: { tabs: "left", address: "pebble", actions: "chips", masthead: false },
+    settings: { nav: "pebbles", paged: false }, neural: { layout: "cluster", node: "blob", link: "curve" }, heading: "soft",
+  },
+  canopy: {
+    id: "canopy", name: "Canopy", blurb: "Leaf-cut cards on a trunk; tabs branch off it, sections grow from it.",
+    chrome: { title: "left", controls: "text" }, browser: { tabs: "left", address: "field", actions: "stamps", masthead: false },
+    settings: { nav: "contents", paged: false }, neural: { layout: "vertical", node: "seal", link: "brush" }, heading: "headline",
+  },
+  bloom: {
+    id: "bloom", name: "Bloom", blurb: "Petal-cut panels round a centre; tabs sit as petals under the page.",
+    chrome: { title: "center", controls: "dots" }, browser: { tabs: "bottom", address: "pebble", actions: "chips", masthead: false },
+    settings: { nav: "dial", paged: true }, neural: { layout: "spiral", node: "blob", link: "curve" }, heading: "soft",
+  },
+  facet: {
+    id: "facet", name: "Facet", blurb: "Bevelled glass with cut corners; tabs are shards along the top edge.",
+    chrome: { title: "bracket", controls: "icons" }, browser: { tabs: "top", address: "reticle", actions: "chips", masthead: false },
+    settings: { nav: "tabs", paged: true }, neural: { layout: "radar", node: "square", link: "hairline" }, heading: "bracket",
+  },
+  trace: {
+    id: "trace", name: "Trace", blurb: "Boards joined by conductive paths; tabs are nodes on a bus, controls are pads.",
+    chrome: { title: "plate", controls: "keys" }, browser: { tabs: "right", address: "prompt", actions: "switches", masthead: true },
+    settings: { nav: "switchboard", paged: true }, neural: { layout: "grid", node: "lamp", link: "orthogonal" }, heading: "plate",
+  },
+  sketch: {
+    id: "sketch", name: "Sketchbook", blurb: "Taped paper with pen outlines; tabs are sticky notes, controls are doodles.",
+    chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "footnotes", masthead: false },
+    settings: { nav: "index", paged: false }, neural: { layout: "cluster", node: "serif", link: "brush" }, heading: "numbered",
+  },
+};
+
 /* ------------------------------------------------------------------ *
  * LANGUAGES — look
  * ------------------------------------------------------------------ */
@@ -203,7 +243,8 @@ export interface LanguagePalette {
 }
 
 export interface CosmosLanguage {
-  id: CosmosLanguageId;
+  /** A Home language, or `env:<id>@<version>` for the environment in force. */
+  id: CosmosLanguageId | `env:${string}`;
   name: string;
   /** The design territory it comes from. */
   territory: string;
@@ -449,12 +490,27 @@ export function isLanguageId(id: unknown): id is CosmosLanguageId {
   return typeof id === "string" && BY_ID.has(id as CosmosLanguageId);
 }
 
+/**
+ * The environment in force, published as a language so every component that already asks "which language?"
+ * (window chrome, Browser, Settings, Neural Map, panel headings) follows it with no second switch. Set only
+ * by the environment engine; one at a time; null = the Home layout's own language.
+ */
+let runtimeLanguage: CosmosLanguage | null = null;
+export function setRuntimeLanguage(lang: CosmosLanguage | null): void {
+  runtimeLanguage = lang;
+}
+export function isEnvironmentLanguage(id: string): boolean {
+  return id.startsWith("env:");
+}
+
 export function languageFor(id: string | undefined | null): CosmosLanguage {
+  if (runtimeLanguage && id === runtimeLanguage.id) return runtimeLanguage;
   return BY_ID.get((id ?? DEFAULT_LANGUAGE) as CosmosLanguageId) ?? BY_ID.get(DEFAULT_LANGUAGE)!;
 }
 
 export function compositionFor(id: string | undefined | null): CompositionSpec {
-  return COMPOSITIONS[languageFor(id).composition];
+  const c = languageFor(id).composition;
+  return c in ENVIRONMENT_COMPOSITIONS ? ENVIRONMENT_COMPOSITIONS[c as EnvComposition] : COMPOSITIONS[c as LanguageComposition];
 }
 
 /**

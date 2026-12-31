@@ -125,7 +125,7 @@ export default function InterfaceConsentBar() {
 
   if (historyOpen) {
     return (
-      <div style={panel} role="dialog" aria-label="Interface history">
+      <div data-interface-bar style={panel} role="dialog" aria-label="Interface history">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <strong style={{ fontSize: 14 }}>Interface history</strong>
           <button type="button" style={button()} onClick={() => setHistoryOpen(false)}>Close</button>
@@ -187,6 +187,7 @@ export default function InterfaceConsentBar() {
     if (!toastFor || !view.lastApplied) return null;
     return (
       <div
+        data-interface-bar="applied"
         style={{
           ...panel,
           border: "1px solid rgba(74, 222, 128, 0.45)",
@@ -244,7 +245,7 @@ export default function InterfaceConsentBar() {
   }
 
   return (
-    <div style={panel} role="dialog" aria-label="LÉLU proposes an interface change" data-lelu-consent="">
+    <div data-interface-bar style={panel} role="dialog" aria-label="LÉLU proposes an interface change" data-lelu-consent="">
       <div style={{ fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "#fde68a", marginBottom: 4 }}>
         {proposal.origin === "lelu" ? "LÉLU proposes" : "Proposed"} · {previewing ? "previewing — not applied yet" : "not previewing"}
       </div>
@@ -284,7 +285,7 @@ export default function InterfaceConsentBar() {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button
           type="button"
-          style={button("primary", approveDisabled)}
+          data-tone="primary" style={button("primary", approveDisabled)}
           disabled={approveDisabled}
           onClick={() => {
             const result = orchestrator.decide(proposal.id, "approved", { confirmDestructive: confirmed });
@@ -293,7 +294,7 @@ export default function InterfaceConsentBar() {
         >
           Approve & apply
         </button>
-        <button type="button" style={button("danger")} onClick={() => orchestrator.decide(proposal.id, "rejected")}>
+        <button type="button" data-tone="danger" style={button("danger")} onClick={() => orchestrator.decide(proposal.id, "rejected")}>
           Reject
         </button>
         <button
