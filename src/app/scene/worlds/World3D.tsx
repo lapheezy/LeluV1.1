@@ -21,7 +21,7 @@ import { Basalt, CodeColumns, CodeLines } from "./ElementalLayers";
 import { Aerosol, GraffitiWall } from "./GraffitiLayers";
 import { PeacockFan, PlumeDrift, PlumeEyes } from "./PeacockLayers";
 import { ChromeDrops, LiquidChrome } from "./ChromiumLayers";
-import { DuskClouds, SuburbanStreet } from "./BoondocksLayers";
+import { BoondocksCharacters, BoondocksTitle, DuskClouds, SuburbanStreet } from "./BoondocksLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
 export interface RenderBudget {
@@ -1106,6 +1106,10 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <SuburbanStreet layer={l} scale={budget.scale} time={time} />;
             case "dusk-clouds":
               return <DuskClouds layer={l} scale={budget.scale} time={time} />;
+            case "toon-characters":
+              return <BoondocksCharacters layer={l} scale={budget.scale} time={time} />;
+            case "toon-title":
+              return <BoondocksTitle layer={l} scale={budget.scale} time={time} />;
             case "code-lines":
               return <CodeLines layer={l} scale={budget.scale} time={time} />;
             default:

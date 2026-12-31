@@ -373,8 +373,9 @@ html[data-lelu-weight="light"] .env-code b { animation-duration: var(--d) !impor
 /* ---------------------------------------------------------------- Boondocks */
 /* inked: flat cel panels with a thick ink outline and a hard shadow; titles are round cartoon letters */
 :root[data-env-form="inked"] [data-lelu-module-window]::before { opacity: 0.5; mix-blend-mode: normal; background: linear-gradient(180deg, color-mix(in srgb, var(--env-accent-2) 20%, transparent), transparent 40%); }
-:root[data-env-form="inked"] .cl-chrome { border-bottom: 3px solid #0b0705; background: linear-gradient(180deg, var(--env-accent), color-mix(in srgb, var(--env-accent) 74%, var(--env-paper))); }
-:root[data-env-form="inked"] .clc-title b { color: #1a0f0a !important; font-family: var(--cl-font-head); letter-spacing: 0.02em; font-size: 19px; text-shadow: 2px 2px 0 var(--env-accent-2); }
+/* Boondocks windows wear the show's title card: a dark ink bar, a cream serif-set round title with a hard warm shadow, and a white-outline rule. */
+:root[data-env-form="inked"] .cl-chrome { border-bottom: 3px solid #0b0705; box-shadow: inset 0 -3px 0 #fdf3e0; background: linear-gradient(180deg, #2c1a12 0%, #1a0f0a 100%); }
+:root[data-env-form="inked"] .clc-title b { color: #fdf3e0 !important; font-family: var(--cl-font-head); letter-spacing: 0.07em; text-transform: uppercase; font-size: 19px; text-shadow: 2px 2px 0 #7a2a10, -1px -1px 0 #0b0705, 1px -1px 0 #0b0705, -1px 1px 0 #0b0705; }
 :root[data-env-form="inked"] .clc-btn { border: 2px solid #0b0705; border-radius: 6px; background: var(--env-accent-2); color: #1a0f0a; font-weight: 700; box-shadow: 2px 2px 0 #0b0705; min-width: 30px; }
 :root[data-env-form="inked"] .clc-btn[data-cl-control="close"] { background: var(--env-danger); color: #1a0f0a; }
 :root[data-env-form="inked"] .clc-btn[data-cl-control="max"] { background: var(--env-accent-3); color: #1a0f0a; }
