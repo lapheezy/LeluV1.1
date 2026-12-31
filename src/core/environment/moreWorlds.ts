@@ -75,7 +75,7 @@ const DEFS: DefinitionInput[] = [
     motion: { profile: "calm", durationMs: 460, easing: "gentle", float: 1 }, transition: { durationMs: 2400 }, interaction: "shimmer", icons: { weight: 1.8, join: "round" },
   },
   {
-    id: "chromium", name: "Chromium Cosmos", concept: "Liquid mirror metal: polished chrome forms hang in a dark sky, and in their curves you see the colours of every other world.",
+    id: "chromium", name: "Chromium Cosmos", concept: "Polished mirror chrome in a dark studio-sky: a great ring, knots, balls and a tube hang over a black mirror floor, reflecting the room, the far city lights, one cool light and one warm light, and each other.",
     rationale: "Everything is polished: windows carry sliding seams of light, tabs are welded plates, titles are spaced capitals in Orbitron, notices arrive split like light through glass.",
     palette: chromium, typography: { body: "sora", heading: "orbitron", mono: "jetbrains-mono", size: 15.5, ratio: 1.22, weight: 400, headWeight: 700, headTrack: 0.06, lineHeight: 1.58, rationale: "Spaced geometric capitals read like engraved metal; Sora is clear and round enough to read on the curve." },
     geometry: { form: "chromed", corner: "bevel", radius: 6, rule: 1, density: 1 }, materials: { opacity: 0.94, blur: 4, shadow: 0.6, glow: 0.35, refraction: 0.6, textureOpacity: 0.3 },
@@ -83,9 +83,9 @@ const DEFS: DefinitionInput[] = [
     world: worldOf("chromium", "Chromium Cosmos", chromium, ["#06090f", "#1c2a3d", "#5d7896"], "#dbe9f7", [
       L("foundation", "sky", { sun: 0.15 }), L("foundation", "stars", { count: 360 }),
       L("objects3d", "liquid-chrome", { cool: "#5fd0ff", warm: "#ffb45e" }),
-      L("objects3d", "chrome-drops", { count: 26, cool: "#5fd0ff", warm: "#ffb45e" }),
+      L("objects3d", "chrome-drops", { count: 34, cool: "#5fd0ff", warm: "#ffb45e" }),
       L("objects3d", "form-galaxy", { form: "chromed", color: "#e8f3ff", color2: "#5fd0ff", color3: "#ffb45e", points: 4800, radius: 10 }, { transform: { y: 17, z: -24 } }),
-      L("atmosphere", "glints", { count: 120, color: "#e8f3ff" }),
+      L("atmosphere", "glints", { count: 140, color: "#e8f3ff" }), L("atmosphere", "fog", { color: "#0a1322", density: 0.007 }),
     ], { wind: 0.15, height: 6 }),
     windows: { composition: "mirror" }, browser: { form: "mirror", tabs: "seams", toolbar: "full" }, notifications: { entry: "refract", place: "top" },
     motion: { profile: "calm", durationMs: 320, easing: "standard", float: 0 }, transition: { durationMs: 2200 }, interaction: "reflect", icons: { weight: 1.2, join: "miter" },
