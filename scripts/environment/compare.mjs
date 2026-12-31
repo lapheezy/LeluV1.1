@@ -4,7 +4,7 @@
  * and say nothing about the speed of an iPhone. Run it alone, one round at a time, and take the middle of three.
  *   node scripts/environment/compare.mjs start <folder of a build> <label> [ocean]
  *   node scripts/environment/compare.mjs change <folder of a build> <label>
- *   node scripts/environment/compare.mjs draw <folder of a build> <label> [ocean|forest|crystal]   full quality asked for
+ *   node scripts/environment/compare.mjs draw <folder of a build> <label> [ocean|forest|crystal|volcano|matrix]   full quality asked for
  *   node scripts/environment/compare.mjs middle <file of the printed lines>
  */
 import { createServer } from "node:http";
@@ -72,7 +72,7 @@ try {
       for (const P of [WebGL2RenderingContext.prototype, WebGLRenderingContext.prototype]) for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) { const o = P[n]; if (o) P[n] = function (...a) { const k = seen.get(this.canvas) ?? { at: [], calls: 0, last: -1 }; k.calls++; if (k.last !== tick) { k.last = tick; k.at.push(performance.now()); } seen.set(this.canvas, k); return o.apply(this, a); }; }
     });
     await p.goto(url); await guest(p); await p.waitForSelector(".ccx textarea", { timeout: 60000 });
-    if (world) { await pick(p, world); await drawn(p, { ocean: "fluid", forest: "branching", crystal: "crystalline" }[world]); }
+    if (world) { await pick(p, world); await drawn(p, { ocean: "fluid", forest: "branching", crystal: "crystalline", volcano: "molten", matrix: "code" }[world]); }
     await p.waitForTimeout(9000); // shaders compiled, quality chosen
     const r = await p.evaluate(async () => { for (const k of window.__drawn.values()) { k.at = []; k.calls = 0; } await new Promise((ok) => setTimeout(ok, 12000)); return [...window.__drawn].filter(([v]) => v.isConnected).map(([v, k]) => ({ size: `${v.width}x${v.height}`, area: v.width * v.height, frames: k.at.length, calls: k.calls, gaps: k.at.slice(1).map((t, i) => t - k.at[i]).sort((a, b) => a - b) })).sort((a, b) => b.frames - a.frames || b.area - a.area); });
     const v = r[0]; out.drawnFramesIn12s = v?.frames ?? 0;

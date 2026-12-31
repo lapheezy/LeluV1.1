@@ -1,0 +1,12 @@
+Full suite, round 2, at e7169c431838d6313c22dedeb450c2452fea762e, same command and 4 shards as before (549 files + tests/theme-show.test.ts)
+shard 0: # tests 1293 # pass 1290 # fail 1 # skipped 2
+shard 1: # tests 1338 # pass 1323 # fail 0 # skipped 15
+shard 2: # tests 1376 # pass 1373 # fail 0 # skipped 3
+shard 3: # tests 1110 # pass 1094 # fail 3 # skipped 13
+total: # tests 5117 # pass 5080 # fail 4 # skipped 33
+
+Failures (all four also fail at main ce96ba8b, see branch-tests.txt; none is new):
+not ok 834 - one vest workflow runs all 11 stages, saves files that belong to the run, and delivers only after validation
+not ok 707 - pendant runs all 11 stages through the same engine, fixes a real jewellery defect, and delivers verified files
+not ok 750 - capability: no key means the procedural lane, and the reason says why
+not ok 754 - HTTP: the POST answers before the work is done, and the job is readable while it runs

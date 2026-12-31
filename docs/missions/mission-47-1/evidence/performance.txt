@@ -58,3 +58,30 @@ PASS no canvas is left behind 4 then 4
 PASS textures do not pile up 10 MB then 10 MB
 PASS memory does not pile up 97.6 MB then 97.7 MB
 exit 0
+
+ROUND 2 (production builds; same cloud browser with software graphics, 390 x 844; not an iPhone)
+Start-up, 8 rounds each in alternating order, e96d8665 (round 1) against e7169c43 (round 2); a = first screen, b = chat ready
+{"label":"round 1","firstScreenMs":2126,"chatReadyMs":2362,"scriptMs":600,"styleMs":43,"requests":890}
+{"label":"round 2","firstScreenMs":1785,"chatReadyMs":1974,"scriptMs":555,"styleMs":44,"requests":903}
+{"label":"round 2","firstScreenMs":2315,"chatReadyMs":2583,"scriptMs":728,"styleMs":52,"requests":918}
+{"label":"round 1","firstScreenMs":2550,"chatReadyMs":2719,"scriptMs":643,"styleMs":50,"requests":839}
+{"label":"round 1","firstScreenMs":1911,"chatReadyMs":2114,"scriptMs":653,"styleMs":42,"requests":894}
+{"label":"round 2","firstScreenMs":2016,"chatReadyMs":2156,"scriptMs":536,"styleMs":37,"requests":839}
+{"label":"round 2","firstScreenMs":1771,"chatReadyMs":1964,"scriptMs":566,"styleMs":38,"requests":918}
+{"label":"round 1","firstScreenMs":1085,"chatReadyMs":1957,"scriptMs":532,"styleMs":37,"requests":887}
+{"label":"round 1","firstScreenMs":1694,"chatReadyMs":1919,"scriptMs":531,"styleMs":36,"requests":888}
+{"label":"round 2","firstScreenMs":1991,"chatReadyMs":2304,"scriptMs":635,"styleMs":63,"requests":891}
+{"label":"round 2","firstScreenMs":1848,"chatReadyMs":2066,"scriptMs":610,"styleMs":39,"requests":923}
+{"label":"round 1","firstScreenMs":1915,"chatReadyMs":2165,"scriptMs":646,"styleMs":54,"requests":906}
+{"label":"round 1","firstScreenMs":1579,"chatReadyMs":1785,"scriptMs":479,"styleMs":33,"requests":887}
+{"label":"round 2","firstScreenMs":2502,"chatReadyMs":2648,"scriptMs":633,"styleMs":61,"requests":850}
+{"label":"round 2","firstScreenMs":1746,"chatReadyMs":1964,"scriptMs":542,"styleMs":38,"requests":903}
+{"label":"round 1","firstScreenMs":1805,"chatReadyMs":1957,"scriptMs":521,"styleMs":42,"requests":925}
+Middle: round 1 first screen 1911, chat 2114; round 2 first screen 1991, chat 2156.
+Drawing at full quality (compare.mjs draw)
+{"label":"round 2, ocean, full quality","drawnFramesIn12s":81,"frameMs":168,"frameP95Ms":312,"drawCallsPerFrame":31,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"round 2, volcano, full quality","drawnFramesIn12s":92,"frameMs":162,"frameP95Ms":217,"drawCallsPerFrame":10,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"round 2, matrix, full quality","drawnFramesIn12s":79,"frameMs":147,"frameP95Ms":311,"drawCallsPerFrame":4,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"round 2, ocean, full quality","drawnFramesIn12s":78,"frameMs":184,"frameP95Ms":317,"drawCallsPerFrame":31,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"round 2, volcano, full quality","drawnFramesIn12s":88,"frameMs":183,"frameP95Ms":222,"drawCallsPerFrame":10,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"round 2, matrix, full quality","drawnFramesIn12s":78,"frameMs":177,"frameP95Ms":306,"drawCallsPerFrame":4,"canvas":"487x1055","others":"","tier":"medium"}
