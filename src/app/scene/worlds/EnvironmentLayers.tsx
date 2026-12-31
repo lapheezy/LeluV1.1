@@ -142,7 +142,7 @@ export function Branches({ layer, scale, time }: Props) {
     const g = new THREE.Group(), r = rng(9), up = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), q = new THREE.Quaternion();
     const bark = new THREE.MeshStandardMaterial({ color: str(layer, "color", "#4a3522"), roughness: 1, flatShading: true });
     const tips: THREE.Vector3[] = [];
-    const trees = [{ x: -9.5, z: 4, s: 10, seed: 21, lean: 0.25 }, { x: 10, z: 0, s: 11, seed: 45, lean: -0.24 }, { x: -17, z: -20, s: 14, seed: 63, lean: 0.1 }, { x: 19, z: -26, s: 15, seed: 90, lean: -0.1 }];
+    const trees = [{ x: -13, z: 2, s: 10, seed: 21, lean: 0.12 }, { x: 14, z: -2, s: 11, seed: 45, lean: -0.12 }, { x: -17, z: -20, s: 14, seed: 63, lean: 0.1 }, { x: 19, z: -26, s: 15, seed: 90, lean: -0.1 }];
     for (const t of trees) {
       const segs = branchSegments(t.seed, scale < 0.5 ? 5 : 6);
       const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.72, 1, 1, 6), bark, segs.length);

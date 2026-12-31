@@ -41,6 +41,11 @@ import AgentEventBus, { type AgentEvent, type AgentResultItem } from "../../../c
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
 import type { CompositionSpec } from "../../../core/interface/CosmosLanguages";
 import "./cosmosLanguage/browserLanguage.css";
+import useArrangement from "./browser/useArrangement";
+import BrowserField, { Mark } from "./browser/BrowserField";
+import BrowserTabs from "./browser/BrowserTabs";
+import ArrangePanel from "./browser/ArrangePanel";
+import { ENV_COMPOSITIONS } from "../../../core/environment/EnvironmentSchema";
 
 const ai = AIService.getInstance();
 
@@ -97,6 +102,8 @@ interface BrowserTab {
   title: string;
   history: string[];
   index: number;
+  /** The page this one was opened from: a branching browser draws it. */
+  parent?: string;
   view: "page" | "reader";
   nonce: number;
   loaded?: boolean;
@@ -129,6 +136,16 @@ function hostOf(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** What a page is called: its title when known, otherwise the last part of its address. */
+function nameOf(t: BrowserTab): string {
+  const host = hostOf(t.url);
+  if (t.title && t.title !== host) return t.title;
+  try {
+    const tail = decodeURIComponent(new URL(t.url).pathname.split("/").filter(Boolean).at(-1) ?? "").replace(/\.\w{2,5}$/, "").replace(/[-_+]+/g, " ").trim();
+    return tail && tail.length < 60 ? tail.charAt(0).toUpperCase() + tail.slice(1) : host;
+  } catch { return host; }
 }
 
 function loadTabs(storageKey: string = TABS_KEY): BrowserTab[] {
@@ -173,6 +190,8 @@ const FOOTNOTE: Record<"reader" | "read" | "beside" | "board", string> = { reade
 const SWITCH: Record<"reader" | "read" | "beside" | "board", string> = { reader: "READER", read: "READ", beside: "DOCK", board: "BOARD" };
 
 function browserVoice(composition: CompositionSpec): BrowserVoice {
+  // An environment's browser differs in structure, not in jargon: the words stay the plain ones.
+  if ((ENV_COMPOSITIONS as readonly string[]).includes(composition.id)) return { placeholder: "Search or enter an address", go: "→", back: "‹", forward: "›", reload: "↻", action: (_k, t) => t.replace(/^[^A-Za-z]+/, "") };
   switch (composition.browser.address) {
     case "prompt":
       return { placeholder: "open <address or search>", go: "↵", back: "<-", forward: "->", reload: "r", action: (k, t) => `${FKEY[k]} ${t.replace(/^[^A-Za-z]+/, "")}` };
@@ -261,6 +280,9 @@ export default function GenesisBrowserPanel({
   const storageKey = browserStorageKey(instanceId);
   const cosmos = useCosmosLanguage();
   const voice = browserVoice(cosmos.composition);
+  const { a: arrangement, apply: rearrange, form: browserForm, tabForm, toolbar, shape, inWorld } = useArrangement(storageKey);
+  const [arranging, setArranging] = useState(false);
+  const [chromeOpen, setChromeOpen] = useState(false);
   const { addMessage, notify } = useGenesisState();
   // Neko (m1k1o/neko) self-hosted virtual browser: when VITE_NEKO_URL is
   // configured the panel can switch the embedded surface to the LIVE Neko
@@ -375,12 +397,15 @@ export default function GenesisBrowserPanel({
   }, []);
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
+  /** Pages in the order they were last read. Only the latest few stay running; the rest wait for a tap. */
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => setRecent((r) => (r[0] === activeId ? r : [activeId, ...r.filter((x) => x !== activeId)].slice(0, 24))), [activeId]);
   const selectTab = (id: string) => {
     setActiveId(id);
     setAddress(tabs.find((t) => t.id === id)?.url ?? "");
   };
   const newTab = (url?: string) => {
-    const tab = blankTab();
+    const tab: BrowserTab = { ...blankTab(), ...(url && activeTab?.url ? { parent: activeTab.id } : {}) };
     setTabs((all) => [...all, tab]);
     setActiveId(tab.id);
     activeIdRef.current = tab.id;
@@ -388,6 +413,7 @@ export default function GenesisBrowserPanel({
     if (url) setTimeout(() => go(url), 0);
   };
   const closeTab = (id: string) => {
+    rearrange({ op: "forget", id });
     setTabs((all) => {
       const rest = all.filter((t) => t.id !== id);
       const next = rest.length ? rest : [blankTab()];
@@ -397,6 +423,20 @@ export default function GenesisBrowserPanel({
       }
       return next;
     });
+  };
+  /** Brings a saved layout back, opening again any of its pages that were closed since. */
+  const restoreLayout = (name: string) => {
+    const saved = arrangement.saved.find((x) => x.name === name);
+    if (!saved) return;
+    const ids: Record<string, string> = {}, add: BrowserTab[] = [];
+    for (const p of saved.pages) {
+      if (tabs.some((t) => t.id === p.id) || !p.url) continue;
+      const tab: BrowserTab = { ...blankTab(), url: p.url, title: p.title, history: [p.url], index: 0 };
+      ids[p.id] = tab.id;
+      add.push(tab);
+    }
+    if (add.length) setTabs((all) => [...all.filter((t) => t.url || all.length === 1 || t.id === activeIdRef.current), ...add]);
+    rearrange({ op: "load", name, ids });
   };
   const step = (delta: number) => {
     if (!activeTab) return;
@@ -463,7 +503,7 @@ export default function GenesisBrowserPanel({
     const timer = setTimeout(() => patchTab(id, (t) => (t.loaded ? {} : { slow: true })), 9000);
     return () => clearTimeout(timer);
   }, [activeTab?.id, activeTab?.url, activeTab?.nonce, activeTab?.loaded, activeTab?.view, activeTab?.dormant, patchTab]);
-  const toggleReader = async () => {
+  const toggleReader = async (activeTab: BrowserTab | undefined) => {
     if (!activeTab?.url) return;
     if (activeTab.view === "reader") {
       patchTab(activeTab.id, { view: "page" });
@@ -829,39 +869,83 @@ export default function GenesisBrowserPanel({
     }
   })();
 
-  return (
-    <div
-      className="lbr"
-      data-lelu-browser
-      data-view={active?.view ?? "page"}
-      data-cl-browser={cosmos.composition.id}
-      data-cl-tabs={cosmos.composition.browser.tabs}
-      data-cl-address={cosmos.composition.browser.address}
-      data-cl-actions={cosmos.composition.browser.actions}
-    >
-      {cosmos.composition.browser.masthead ? (
-        <BrowserMasthead
-          composition={cosmos.composition}
-          host={host}
-          url={active?.url ?? ""}
-          tabIndex={Math.max(1, tabs.findIndex((t) => t.id === active?.id) + 1)}
-          tabCount={tabs.length}
-          historyLength={active?.history.length ?? 0}
-        />
-      ) : null}
-      {/* Tabs: real sessions, each with its own history; kept across reloads. */}
-      <LayoutGroup id="lbr-tabs">
-        <div className="lbr-tabs" role="tablist" aria-label="Browser tabs">
-          {tabs.map((t) => (
-            <motion.div layout key={t.id} className="lbr-tab" data-on={t.id === active?.id} role="tab" aria-selected={t.id === active?.id} onClick={() => selectTab(t.id)}>
-              {t.id === active?.id ? <motion.span layoutId="lbr-tab-glow" className="lbr-tab-glow" transition={{ type: "spring", stiffness: 420, damping: 34 }} /> : null}
-              <span className="lbr-fav" aria-hidden>{cosmos.composition.browser.tabs === "line" ? `${tabs.indexOf(t) + 1}:` : (t.title || hostOf(t.url) || "N").slice(0, 1).toUpperCase()}</span>
-              <span className="lbr-tab-title">{t.title || hostOf(t.url) || "New tab"}</span>
-              {tabs.length > 1 ? (
-                <button type="button" className="lbr-x" aria-label={`Close tab ${t.title || hostOf(t.url) || "New tab"}`} onClick={(e) => { e.stopPropagation(); closeTab(t.id); }}>×</button>
-              ) : null}
-            </motion.div>
-          ))}
+  const at = new Map(arrangement.order.map((id, i) => [id, i]));
+  const ordered = [...tabs].sort((p, q) => (at.get(p.id) ?? 1e3 + tabs.indexOf(p)) - (at.get(q.id) ?? 1e3 + tabs.indexOf(q)));
+  const pages = ordered.map((t) => ({ id: t.id, url: t.url, title: nameOf(t), parent: t.parent }));
+  const running = new Set([...new Set([active.id, ...recent])].filter((id) => tabs.some((t) => t.id === id)).slice(0, typeof window !== "undefined" && window.innerWidth < 720 ? 4 : 8));
+  const wake = (id: string) => { selectTab(id); patchTab(id, (t) => ({ dormant: false, loaded: false, slow: false, nonce: t.nonce + 1 })); };
+  const renderPage = (tab: BrowserTab) => {
+    const name = hostOf(tab.url);
+    if (!tab.url) return (
+          <div className="lbr-idle" data-lelu-browser-idle>
+            <h2>Where to?</h2>
+            <p>Type an address or a search. Nothing loads until you do.</p>
+            <div className="lbr-quick">
+              {QUICK.map((q) => <button key={q.url} type="button" className="lbr-chip" onClick={() => go(q.url)}>{q.label}</button>)}
+            </div>
+          </div>
+    );
+    if (tab.dormant || !running.has(tab.id)) return (
+          <div className="lbr-idle" data-lelu-browser-idle data-dormant>
+            <h2>{tab.title || name}</h2>
+            <p>{tab.dormant ? "Kept from your last session. Nothing is loaded until you resume it." : "Resting, so the pages you are reading stay quick."}</p>
+            <div className="lbr-quick">
+              <button type="button" className="lbr-chip" onClick={() => wake(tab.id)}>Resume {name}</button>
+            </div>
+          </div>
+    );
+    return (
+          <>
+            <iframe
+              key={`${tab.id}:${tab.url}:${tab.nonce}`}
+              src={tab.url}
+              title="Lélu in-app browser"
+              referrerPolicy="no-referrer-when-downgrade"
+              loading="lazy"
+              onLoad={() => markLoaded(tab.id)}
+              style={{ visibility: tab.view === "reader" ? "hidden" : undefined }}
+            />
+            {tab.view === "reader" ? (
+              <article className="lbr-reader" data-lelu-browser-reader data-status={tab.reader?.status ?? "loading"}>
+                {!tab.reader || tab.reader.status === "loading" ? (
+                  <p className="lbr-muted">Reading {name} with LÉLU's page reader…</p>
+                ) : tab.reader.status === "read" ? (
+                  <>
+                    <span className="lbr-eyebrow">{name} · reader view</span>
+                    <h1>{tab.reader.title}</h1>
+                    {tab.reader.text.split(/\n{2,}/).slice(0, 80).map((para, i) => <p key={i}>{para}</p>)}
+                  </>
+                ) : (
+                  <>
+                    <span className="lbr-eyebrow">{name}</span>
+                    <h1>This page couldn't be read here</h1>
+                    <p>{tab.reader.error}</p>
+                    <p className="lbr-muted">The page view above may still show it; sites that refuse embedding and reading can be opened in your own browser.</p>
+                    <a href={tab.url} target="_blank" rel="noreferrer" className="lbr-chip">Open {name} in a new browser tab ↗</a>
+                  </>
+                )}
+              </article>
+            ) : null}
+            {tab.view === "page" && !tab.slow && tab.embeddable === null && tab.loaded && !tab.hintDismissed ? (
+              <div className="lbr-hint" role="note">
+                Blank?
+                <button type="button" className="lbr-chip" onClick={() => void toggleReader(tab)}>Reader</button>
+                <a className="lbr-chip" href={tab.url} target="_blank" rel="noreferrer">Open ↗</a>
+                <button type="button" className="lbr-x" aria-label="Dismiss" onClick={() => patchTab(tab.id, { hintDismissed: true })}>×</button>
+              </div>
+            ) : null}
+            {tab.view === "page" && tab.slow ? (
+              <div className="lbr-slow" role="status">
+                {name} hasn't finished showing — some sites refuse to be embedded.
+                <button type="button" className="lbr-chip" onClick={() => void toggleReader(tab)}>Open Reader</button>
+                <a className="lbr-chip" href={tab.url} target="_blank" rel="noreferrer">Open externally ↗</a>
+              </div>
+            ) : null}
+          </>
+    );
+  };
+  const tabButtons = (
+    <>
           <button type="button" className="lbr-new" aria-label="New tab" onClick={() => newTab()}>+</button>
           {/*
             * H1.1 — a NEW WINDOW is a new SESSION, not another tab and not
@@ -882,8 +966,52 @@ export default function GenesisBrowserPanel({
           >
             ⧉
           </button>
+    </>
+  );
+
+  return (
+    <div
+      className="lbr"
+      data-lelu-browser
+      data-view={active?.view ?? "page"}
+      data-cl-browser={cosmos.composition.id}
+      data-cl-tabs={cosmos.composition.browser.tabs}
+      data-cl-address={cosmos.composition.browser.address}
+      data-cl-actions={cosmos.composition.browser.actions}
+      data-browser-form={browserForm}
+      data-toolbar={toolbar}
+      data-chrome={chromeOpen ? "open" : undefined}
+    >
+      {cosmos.composition.browser.masthead ? (
+        <BrowserMasthead
+          composition={cosmos.composition}
+          host={host}
+          url={active?.url ?? ""}
+          tabIndex={Math.max(1, tabs.findIndex((t) => t.id === active?.id) + 1)}
+          tabCount={tabs.length}
+          historyLength={active?.history.length ?? 0}
+        />
+      ) : null}
+      {/* Tabs: real sessions, each with its own history; kept across reloads. */}
+      {tabForm === "strip" ? (
+      <LayoutGroup id="lbr-tabs">
+        <div className="lbr-tabs" role="tablist" aria-label="Browser tabs">
+          {ordered.map((t) => (
+            <motion.div layout key={t.id} className="lbr-tab" data-on={t.id === active?.id} role="tab" aria-selected={t.id === active?.id} onClick={() => selectTab(t.id)}>
+              {t.id === active?.id ? <motion.span layoutId="lbr-tab-glow" className="lbr-tab-glow" transition={{ type: "spring", stiffness: 420, damping: 34 }} /> : null}
+              <span className="lbr-fav" aria-hidden>{cosmos.composition.browser.tabs === "line" ? `${tabs.indexOf(t) + 1}:` : (nameOf(t) || "N").slice(0, 1).toUpperCase()}</span>
+              <span className="lbr-tab-title">{nameOf(t) || "New tab"}</span>
+              {tabs.length > 1 ? (
+                <button type="button" className="lbr-x" aria-label={`Close tab ${t.title || hostOf(t.url) || "New tab"}`} onClick={(e) => { e.stopPropagation(); closeTab(t.id); }}>×</button>
+              ) : null}
+            </motion.div>
+          ))}
+          {tabButtons}
         </div>
       </LayoutGroup>
+      ) : (
+        <BrowserTabs pages={pages} active={active.id} form={tabForm} a={arrangement} apply={rearrange} onSelect={selectTab} onClose={closeTab} extra={tabButtons} />
+      )}
 
       <div className="lbr-bar">
         <button type="button" className="lbr-ico" aria-label="Back" disabled={!active || active.index <= 0} onClick={() => step(-1)}>{voice.back}</button>
@@ -903,9 +1031,10 @@ export default function GenesisBrowserPanel({
           />
           <button type="button" className="lbr-go" onClick={() => go()} aria-label="Go">{voice.go}</button>
         </div>
+        <button type="button" className="lbr-ico" data-browser-arrange aria-label="Arrange the browser" aria-expanded={arranging} onClick={() => setArranging((x) => !x)}><Mark d="M2 2h5v10H2zM9 2h3v4H9zM9 8h3v4H9z" /></button>
       </div>
       <div className="lbr-actions">
-        <button type="button" className="lbr-chip" aria-label="Reader" data-on={active?.view === "reader"} aria-pressed={active?.view === "reader"} disabled={!active?.url || mode === "neko"} onClick={toggleReader}>
+        <button type="button" className="lbr-chip" aria-label="Reader" data-on={active?.view === "reader"} aria-pressed={active?.view === "reader"} disabled={!active?.url || mode === "neko"} onClick={() => void toggleReader(activeTab)}>
           {voice.action("reader", "☰ Reader")}
         </button>
         <button type="button" className="lbr-chip" aria-label={reading ? "Reading…" : "Read for Lélu"} onClick={readForLelu} disabled={reading || mode === "neko"} title="Extract this page's content and have Lélu read it through her chat pipeline">
@@ -1035,70 +1164,8 @@ export default function GenesisBrowserPanel({
               </div>
             )}
           </div>
-        ) : active?.url && active.dormant ? (
-          <div className="lbr-idle" data-lelu-browser-idle data-dormant>
-            <h2>{active.title || host}</h2>
-            <p>Kept from your last session. Nothing is loaded until you resume it.</p>
-            <div className="lbr-quick">
-              <button type="button" className="lbr-chip" onClick={reload}>Resume {host}</button>
-            </div>
-          </div>
-        ) : active?.url ? (
-          <>
-            <iframe
-              key={`${active.id}:${active.url}:${active.nonce}`}
-              src={active.url}
-              title="Lélu in-app browser"
-              referrerPolicy="no-referrer-when-downgrade"
-              loading="lazy"
-              onLoad={() => markLoaded(active.id)}
-              style={{ visibility: active.view === "reader" ? "hidden" : "visible" }}
-            />
-            {active.view === "reader" ? (
-              <article className="lbr-reader" data-lelu-browser-reader data-status={active.reader?.status ?? "loading"}>
-                {!active.reader || active.reader.status === "loading" ? (
-                  <p className="lbr-muted">Reading {host} with LÉLU's page reader…</p>
-                ) : active.reader.status === "read" ? (
-                  <>
-                    <span className="lbr-eyebrow">{host} · reader view</span>
-                    <h1>{active.reader.title}</h1>
-                    {active.reader.text.split(/\n{2,}/).slice(0, 80).map((para, i) => <p key={i}>{para}</p>)}
-                  </>
-                ) : (
-                  <>
-                    <span className="lbr-eyebrow">{host}</span>
-                    <h1>This page couldn't be read here</h1>
-                    <p>{active.reader.error}</p>
-                    <p className="lbr-muted">The page view above may still show it; sites that refuse embedding and reading can be opened in your own browser.</p>
-                    <a href={active.url} target="_blank" rel="noreferrer" className="lbr-chip">Open {host} in a new browser tab ↗</a>
-                  </>
-                )}
-              </article>
-            ) : null}
-            {active.view === "page" && !active.slow && active.embeddable === null && active.loaded && !active.hintDismissed ? (
-              <div className="lbr-hint" role="note">
-                Blank?
-                <button type="button" className="lbr-chip" onClick={toggleReader}>Reader</button>
-                <a className="lbr-chip" href={active.url} target="_blank" rel="noreferrer">Open ↗</a>
-                <button type="button" className="lbr-x" aria-label="Dismiss" onClick={() => patchTab(active.id, { hintDismissed: true })}>×</button>
-              </div>
-            ) : null}
-            {active.view === "page" && active.slow ? (
-              <div className="lbr-slow" role="status">
-                {host} hasn't finished showing — some sites refuse to be embedded.
-                <button type="button" className="lbr-chip" onClick={toggleReader}>Open Reader</button>
-                <a className="lbr-chip" href={active.url} target="_blank" rel="noreferrer">Open externally ↗</a>
-              </div>
-            ) : null}
-          </>
         ) : (
-          <div className="lbr-idle" data-lelu-browser-idle>
-            <h2>Where to?</h2>
-            <p>Type an address or a search. Nothing loads until you do.</p>
-            <div className="lbr-quick">
-              {QUICK.map((q) => <button key={q.url} type="button" className="lbr-chip" onClick={() => go(q.url)}>{q.label}</button>)}
-            </div>
-          </div>
+          <BrowserField pages={pages} active={active.id} recent={recent} form={browserForm} shape={shape} a={arrangement} apply={rearrange} onSelect={selectTab} onClose={closeTab} render={(id) => renderPage(tabs.find((t) => t.id === id) ?? active)} />
         )}
       </div>
 
@@ -1108,6 +1175,9 @@ export default function GenesisBrowserPanel({
           <div>{summary}</div>
         </div>
       ) : null}
+
+      {browserForm === "immersive" ? <button type="button" className="lbr-call" data-browser-chrome aria-expanded={chromeOpen} onClick={() => setChromeOpen((x) => !x)}>{chromeOpen ? "Only the page" : active.title || host || "Address and tabs"}</button> : null}
+      {arranging ? <ArrangePanel a={arrangement} form={browserForm} tabForm={tabForm} toolbar={toolbar} inWorld={inWorld} pages={pages} active={active.id} apply={rearrange} onRestore={restoreLayout} onClose={() => setArranging(false)} /> : null}
 
       <p className="lbr-foot">
         {mode === "neko" && nekoUrl && nekoStatus === "reachable"
