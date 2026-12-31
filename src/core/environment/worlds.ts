@@ -96,7 +96,7 @@ const add = (d: DefinitionInput) => DEFS.push({ origin: "builtin", version: 1, .
   add({
     id: "circuit", name: "Circuit Galaxy", concept: "A galaxy laid out as a board: a core, a bus, and pulses that carry every event to where it belongs.",
     rationale: "Nothing floats free. Every tab is a node on a bus and every notice arrives along a trace.",
-    palette: p, typography: { body: "space-grotesk", heading: "space-mono", mono: "jetbrains-mono", size: 14.5, ratio: 1.18, weight: 400, headWeight: 700, headCase: "uppercase", headTrack: 0.06, lineHeight: 1.5, rationale: "Fixed-width headings line up like silkscreen labels." },
+    palette: p, typography: { body: "space-grotesk", heading: "space-mono", mono: "jetbrains-mono", size: 15, ratio: 1.18, weight: 400, headWeight: 700, headCase: "uppercase", headTrack: 0.06, lineHeight: 1.5, rationale: "Fixed-width headings line up like silkscreen labels." },
     geometry: { form: "circuit", corner: "square", radius: 3, rule: 1, density: 0.92 }, materials: { opacity: 0.95, blur: 2, shadow: 0.35, glow: 0.4, refraction: 0, textureOpacity: 0.4 },
     lighting: { ambient: 0.6, key: 0.9, keyColor: "#a8ffd8", from: [0, 1], fog: 0.02 },
     world: worldOf("circuit", "Circuit Galaxy", p, ["#03100b", "#06251b", "#0c4230"], "#7dffc4", [
