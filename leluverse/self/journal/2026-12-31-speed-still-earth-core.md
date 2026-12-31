@@ -51,6 +51,25 @@ the 390x844 and 360x780 phone shots (Earth and rings visible, tap opens Chat
 Universe, still 2 canvases, 0 errors) and measure the 4x-slower profile again
 to record the cost of the still.
 
-**Measurements.** To be added with the round-4 still evidence files after the
-same 390x844 cloud profile runs (CPU 4x slower, 1.6 Mbps / 150 ms RTT,
-SwiftShader software GL — not a real phone, no GPU).
+**Measurements (cloud browser only, not a real phone).** Clean build
+`307a09d`, profile 390x844 cloud Chromium, SwiftShader software GL, CPU 4x
+slower, 1.6 Mbps / 150 ms RTT, cold cache.
+
+- Cost of the still: the inline WebP grew the `index` chunk by 33.3 KB decoded
+  (751.4 → 784.7 KB). Cold first UI was 2589 ms (previous `after-c5` 2504 ms;
+  the first run after the change was 2846 ms), still under 4 s. Warm first UI
+  was 1791 ms in the final run and 528 ms in the first run; the shared host was
+  noisy.
+- Cold TBT was 258 ms in the final quiet-host run (2901 ms in the first run,
+  2644 ms before the still). Cold last long task was 3673 ms final (25789 ms
+  first run, 20539 ms before). Cold FCP was 512 ms and LCP 2616 ms. 231 JS
+  requests, 2 canvases, 53.6 fps software, 0 errors.
+- First-screen proof (`still-first-ui-390x844.json`): at boot time the button
+  was present, the 512×512 globe was complete, and the globe centre was the
+  button. A tap there on that first frame opened Chat Universe in 5.2 s
+  (its chunk loads after the tap), with 3 cards and 0 errors.
+- Slowest remaining step (`after-still-marks-390x844.json`): the brain load
+  and bootstrap. First UI at 2869 ms, then `APP_START` 9987 ms,
+  `PROVIDER_READY` 13045 ms, `BOOTSTRAP_DONE` 13334 ms; the longest single
+  task was 678 ms at 10948 ms (AIService chunk 448 KB). The first screen is
+  under 4 s; the brain on this slow 4x cloud profile is not.
