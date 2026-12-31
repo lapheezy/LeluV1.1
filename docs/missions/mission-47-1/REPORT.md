@@ -474,3 +474,33 @@ c3fedbb326befdc8e5b11ab4f6dd083a5a0ec22b Record the second full suite and the st
 9db253fa6251333c152eec8260eaef7836b96e88 Keep the drifting Matrix lines clear of the status box, and write the round 2 report
 6adf2e4dc9ae8f6be05bfd10b7e126608acac996 Set the weight mark after the world has settled, and picture Matrix clear of the status box
 ```
+
+### Round 3 — the iPhone pass
+
+A cloud browser with software graphics at 390 × 844, not Heru's iPhone. Chromium, and Safari's engine (WebKit for Linux) for the
+checks marked W.
+
+| Asked | What was wrong | What it does now | Check |
+|---|---|---|---|
+| Minimise keeps the page | the "—" of a window closed its page | the window is folded, not closed: page loaded once, typed text kept, scroll kept, its timer kept counting (16 s → 23 s) | `keeps.mjs` W |
+| Controls for a thumb | the "+" panel covered the chat box and went under the Eagle Eye notice | a sheet between the notice and the chat box, with a head to pull down or close, and jumps to Add, Worlds, Mode, Time, More | `sheet.mjs place` W |
+| Touch only | seconds needed typing; some fields made Safari zoom in | − and + for the seconds; every control at least 44 × 44; every field at least 16 px; hover styles only where there is a mouse | `sheet.mjs taps` W |
+| Buttons stay put | Cancel, Next and Stop came and went, and moved what was under the finger | they always keep their place | `sheet.mjs taps` |
+| Matrix code in every weight | at light weight the code did not cross the screen | it crosses the whole page in automatic, light and full | `code-across.mjs` W |
+| Steady stage | the 3D canvas was cleared and drawn again for no reason, and arriving worlds compiled on the main path | same-size resizes are ignored, compiled shaders are kept, an arriving world compiles before it is shown | frame times below |
+
+| Measured (production build, software graphics) | Before | After |
+|---|---|---|
+| Matrix at light weight, code crossing: middle frame / slowest 5 % | 183–483 ms | **17 ms / 67 ms** (without the code 17 / 50) |
+| Cycle on both slots, one change chosen as 2.4 s | 20.2–32.3 s, middle frame 450–1117 ms, worst 7750 ms | 9.4–20.5 s, middle frame 50–1283 ms, worst 7833 ms |
+| Memory over three changes; canvases | — | 28.9 → 32.9 MB; 4 → 4 |
+
+**The chosen transition time does not hold here.** The clock waits for late frames, and this machine draws 3D without a graphics chip while
+its host takes 18–40 % of the processor. The order of the numbers is what counts; only Heru's iPhone can show the real time.
+
+Pictures, one clean build (`11e7753`): every `r2-…-phone` picture above was taken again, and new ones are `r3-window-1-before`,
+`r3-window-2-minimised`, `r3-window-3-restored` (phone and desktop), `r3-sheet-on-its-side-phone`, `r3-matrix-auto-phone`, `r3-matrix-light-phone`, `r3-matrix-full-phone`.
+
+Limits: the Infinite Scroll and Infinite Chat layouts, and the "—" of the whole interface, still close the pages in their windows; expanding a
+window on a desktop reloads its page, as before this round. One early run of `sheet.mjs taps` lost its sheet once; the cause was not found and it did
+not come back in later runs. With "reduce motion" on, the drifting code is hidden on purpose.

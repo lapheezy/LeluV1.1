@@ -85,3 +85,14 @@ Drawing at full quality (compare.mjs draw)
 {"label":"round 2, ocean, full quality","drawnFramesIn12s":78,"frameMs":184,"frameP95Ms":317,"drawCallsPerFrame":31,"canvas":"487x1055","others":"","tier":"medium"}
 {"label":"round 2, volcano, full quality","drawnFramesIn12s":88,"frameMs":183,"frameP95Ms":222,"drawCallsPerFrame":10,"canvas":"487x1055","others":"","tier":"medium"}
 {"label":"round 2, matrix, full quality","drawnFramesIn12s":78,"frameMs":177,"frameP95Ms":306,"drawCallsPerFrame":4,"canvas":"487x1055","others":"","tier":"medium"}
+
+ROUND 3 (production builds; cloud browser with software graphics, 390 x 844; not an iPhone; stolenPct = processor time the host took)
+Cycle on both slots, chosen 2400 ms. First three lines round 2, last four round 3.
+{"change":1,"to":"forest","chosenMs":2400,"tookMs":20649,"frameMs":450,"worstMs":7750}
+{"change":2,"to":"flower","chosenMs":2400,"tookMs":32282,"frames":21,"frameMs":1117,"worstMs":7750,"stolenPct":40}
+{"change":3,"to":"crystal","chosenMs":2400,"tookMs":20216,"frames":21,"frameMs":550,"worstMs":6450,"stolenPct":33}
+{"change":1,"to":"forest","chosenMs":2400,"tookMs":15733,"frames":31,"frameMs":50,"worstMs":3600,"stolenPct":38}
+{"change":2,"to":"flower","chosenMs":2400,"tookMs":20549,"frames":12,"frameMs":1283,"worstMs":7833,"stolenPct":18}
+{"change":3,"to":"crystal","chosenMs":2400,"tookMs":9400,"frames":13,"frameMs":533,"worstMs":3283,"stolenPct":30}
+{"label":"round 3","changes":3,"chosenMs":2400,"tookMs":15733,"frameMs":533,"worstMs":7833,"heapBeforeMB":28.9,"heapAfterMB":32.9,"canvases":"4 then 4","nodes":"534 then 526","stolenPct":29}
+Matrix, light weight, page frames: before 183-483 ms with the code; after 17 ms middle, 67 ms p95 with it, 17 and 50 without.
