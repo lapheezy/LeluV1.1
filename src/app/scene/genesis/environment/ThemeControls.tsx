@@ -37,13 +37,12 @@ export default function ThemeControls({ children }: { children?: ReactNode }) {
       <p className="tc-now" role="status" data-theme-now>
         <b>{cosmosName}</b> cosmos{show.cosmos !== "fixed" ? ` (${MODE[show.cosmos].toLowerCase()})` : ""} · <b>{live.browserEnvironment?.name ?? "the same"}</b> browsers{show.browsers !== "fixed" ? ` (${MODE[show.browsers].toLowerCase()})` : ""}
       </p>
-      {running || moving ? (
-        <div className="tc-row">
-          {running ? <button type="button" data-keep-open data-environment-cancel onClick={() => engine.cancel()}>Cancel the change</button> : null}
-          {moving ? <button type="button" data-keep-open data-show-next disabled={running} onClick={() => ThemeShowRunner.getInstance().next()}>Next theme now</button> : null}
-          {moving ? <button type="button" data-keep-open data-show-stop onClick={() => set("Stop changing themes", { cosmos: "fixed", browsers: "fixed" })}>Stop, keep this look</button> : null}
-        </div>
-      ) : null}
+      {/* Always there: a row that came and went moved every control under the finger that was about to tap one (measured). */}
+      <div className="tc-now-row">
+        <button type="button" data-keep-open data-environment-cancel disabled={!running} onClick={() => engine.cancel()}>Cancel the change</button>
+        <button type="button" data-keep-open data-show-next disabled={running || !moving} onClick={() => ThemeShowRunner.getInstance().next()}>Next theme now</button>
+        <button type="button" data-keep-open data-show-stop disabled={!moving} onClick={() => set("Stop changing themes", { cosmos: "fixed", browsers: "fixed" })}>Stop, keep this look</button>
+      </div>
       <div className="tc-tabs" role="radiogroup" aria-label="What to change">
         {WHERE.map(([id, label]) => <button key={id} type="button" role="radio" data-keep-open data-theme-where={id} aria-checked={where === id} data-on={where === id} onClick={() => setWhere(id)}>{label}</button>)}
       </div>

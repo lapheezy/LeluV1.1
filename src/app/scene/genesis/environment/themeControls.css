@@ -2,7 +2,8 @@
 /* The notice behind the panel must not read through the buttons. */
 .ccx-controls:has(.tc) { background: var(--env-paper, #150a2c); }
 .tc { display: grid; gap: 10px; min-width: 0; font-size: 13.5px; }
-.tc-now { margin: 0; line-height: 1.4; }
+.tc-now { margin: 0; line-height: 1.4; min-height: 2.8em; } /* one line or two: the controls below stay where they are */
+.tc-now-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .tc-row, .tc-worlds { display: flex; flex-wrap: wrap; gap: 6px; }
 .tc-worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .tc-worlds button { display: flex; align-items: center; gap: 7px; text-align: left; font-size: 15px; line-height: 1.1; min-width: 0; }

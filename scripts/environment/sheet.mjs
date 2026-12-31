@@ -26,6 +26,8 @@ const live = (page) => page.evaluate(async () => { const { default: O } = await 
 const still = async (page, ms = 60000) => { for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(150)) if (!(await state(page)).running) return; throw new Error("the change did not end"); };
 /** Choosing a world puts the sheet away, so the world is seen. */
 const shut = async (page) => { await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }); await page.waitForTimeout(250); };
+/** The sheet has stopped sliding. */
+const calm = async (page) => { for (let was = NaN, i = 0; i < 30; i++) { await page.waitForTimeout(250); const at = await page.evaluate((q) => document.querySelector(q)?.scrollTop, SHEET); if (at === was) return; was = at; } };
 const openSheet = async (page) => { if (!(await box(page, SHEET))) await tap(page, ".ccx-plus"); await page.waitForSelector(SHEET); };
 try {
   const { page, errors } = await open(b);
@@ -36,14 +38,16 @@ try {
   if (part === "place") {
     await openSheet(page); await atRest(page); await place("opened");
     for (const [jump, sel] of [["worlds", '[data-section="environment"] h4'], ["mode", '[data-show-mode="cycle"]'], ["time", '[data-transition="dream"]'], ["more", '[data-section="open"] h4'], ["add", '[data-section="add"] h4']]) {
-      const t = await tap(page, `[data-sheet-jump="${jump}"]`); await page.waitForTimeout(900);
+      const t = await tap(page, `[data-sheet-jump="${jump}"]`); await calm(page);
       const r = await box(page, sel), s = await box(page, SHEET);
       check(`one tap at the foot shows ${jump}`, r.y >= s.y + 40 && r.b <= s.b - 50, `the button is ${t.w}x${t.h} at ${Math.round(t.y)} of 844; the part at ${Math.round(r.y)}`);
     }
     // A thumb that drags: the sheet scrolls to its end, the page behind it does not move.
     if (process.env.LELU_ENGINE !== "webkit") {
       const cdp = await page.context().newCDPSession(page);
-      for (let i = 0; i < 24; i++) await cdp.send("Input.synthesizeScrollGesture", { x: 195, y: 500, yDistance: -300, speed: 6000, gestureSourceType: "touch" });
+      const finger = async (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 195, y }] : [] });
+      for (let i = 0; i < 12; i++) { await finger("touchStart", 560); for (let y = 545; y > 200; y -= 25) { await finger("touchMove", y); await page.waitForTimeout(12); } await finger("touchEnd"); await page.waitForTimeout(60); }
+      await page.waitForTimeout(500);
       const e = await page.evaluate((q) => { const s = document.querySelector(q); return { left: Math.round(s.scrollHeight - s.clientHeight - s.scrollTop), page: scrollY + document.documentElement.scrollTop }; }, SHEET);
       check("a thumb scrolls it to its end, and only it", e.left <= 1 && e.page === 0, JSON.stringify(e));
     }
@@ -63,7 +67,7 @@ try {
     const s = await box(page, SHEET), bar = await box(page, ".ccx-bar"); check("on its side: above the chat box, on the screen, the notice steps aside", s.b <= bar.y && s.y >= 0 && s.h > 150 && await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="eagle-eye-readout"]')).visibility === "hidden"), `sheet ${Math.round(s.y)} to ${Math.round(s.b)}, chat box ${Math.round(bar.y)} to ${Math.round(bar.b)}`);
     await shot(page, `r3-sheet-on-its-side-${tag}`);
   } else {
-    await openSheet(page); await tap(page, '[data-sheet-jump="worlds"]'); await page.waitForTimeout(700);
+    await openSheet(page); await tap(page, '[data-sheet-jump="worlds"]'); await calm(page);
     await tap(page, '[data-transition="flash"]');
     const want = async (n, f, why) => { const l = await live(page); check(n, f(l), why ?? JSON.stringify(l)); };
     await want("Flash", (l) => l.time === 0.6);
