@@ -17,8 +17,8 @@ import IntentDetector
 import ExecutionLogger
   from "./ExecutionLogger";
 
-import registerProviders
-  from "./RegisterProviders";
+import ProviderRegistry
+  from "./ProviderRegistry";
 
 import registerAIProviders
   from "./RegisterAIProviders";
@@ -83,8 +83,13 @@ export default class AIRuntime {
 
 
 
+  /** Registered after provider readiness: 44 knowledge providers are not
+   *  needed to answer a chat turn or to report PROVIDER_READY. This is the
+   *  same registry object, hydrated by the real RegisterProviders module. */
   private readonly knowledge =
-    registerProviders();
+    new ProviderRegistry();
+
+  private knowledgePromise: Promise<void> | null = null;
 
 
 
@@ -240,6 +245,20 @@ export default class AIRuntime {
     }
   }
 
+  private ensureKnowledge(): Promise<void> {
+    if (!this.knowledgePromise) {
+      this.knowledgePromise = import("./RegisterProviders")
+        .then(({ default: registerProviders }) => {
+          registerProviders(this.knowledge);
+        })
+        .catch((error) => {
+          this.knowledgePromise = null;
+          throw error;
+        });
+    }
+    return this.knowledgePromise;
+  }
+
   private async doInitialize(): Promise<void> {
 
 
@@ -257,6 +276,14 @@ export default class AIRuntime {
 
 
     await this.core.initialize();
+
+    // Hydrate research/knowledge providers after the provider-ready tick; the
+    // first process/reason call awaits the same promise.
+    if (typeof setTimeout === "function") {
+      setTimeout(() => { void this.ensureKnowledge().catch(() => undefined); }, 0);
+    } else {
+      void this.ensureKnowledge().catch(() => undefined);
+    }
 
 
 
@@ -361,7 +388,12 @@ export default class AIRuntime {
 
       await this.initialize();
 
-    }    const context:
+    }
+
+    await this.ensureKnowledge().catch(() => undefined);
+
+
+    const context:
 
       RouterContext =
 
@@ -462,6 +494,8 @@ export default class AIRuntime {
       await this.initialize();
 
     }
+
+    await this.ensureKnowledge().catch(() => undefined);
 
 
     const context:

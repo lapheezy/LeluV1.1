@@ -14,7 +14,7 @@
  * ==========================================================
  */
 
-import UsageSync, { type UsageChannel } from "./observability/UsageSync";
+import type { UsageChannel } from "./observability/UsageSync";
 import AIRuntime from "./AIRuntime";
 import type MemoryBridge from "./MemoryBridge";
 import { bindMessage, bindTask } from "./multichat/TurnOwnership";
@@ -64,7 +64,7 @@ import type { BoardConsultation } from "./executive/ExecutiveBoard";
 import HealthIntelligence from "./caretaker/HealthIntelligence";
 import PresenceCore from "./presence/PresenceCore";
 import CognitiveTrace from "./cognition/CognitiveTrace";
-import TurnBridge from "./conversation/TurnBridge";
+import type TurnBridge from "./conversation/TurnBridge";
 import type { Surface } from "./conversation/types";
 import ConversationRegistry from "./observability/ConversationRegistry";
 import ResourcePolicy from "./observability/ResourcePolicy";
@@ -162,6 +162,7 @@ export default class AIService {
    *  which boot and provider readiness do not need. */
   private memory: MemoryBridge | null = null;
   private memoryBridgePromise: Promise<MemoryBridge> | null = null;
+  private turnBridgePromise: Promise<typeof TurnBridge> | null = null;
 
   private readonly actionListeners = new Set<(event: AIActionEvent) => void>();
   private readonly cognitionListeners = new Set<(state: CognitionEvent) => void>();
@@ -225,6 +226,18 @@ export default class AIService {
   private constructor() {
     this.runtime = new AIRuntime();
     this.user = new UserManager();
+  }
+
+  private getTurnBridge(): Promise<typeof TurnBridge> {
+    if (!this.turnBridgePromise) {
+      this.turnBridgePromise = import("./conversation/TurnBridge")
+        .then((module) => module.default)
+        .catch((error) => {
+          this.turnBridgePromise = null;
+          throw error;
+        });
+    }
+    return this.turnBridgePromise;
   }
 
   private getMemory(): Promise<MemoryBridge> {
@@ -854,6 +867,7 @@ export default class AIService {
         const persistence = SupabasePersistence.getInstance();
         // Usage accounting follows the signed-in user: events are tagged and
         // synced per user, and the account budget gate is wired (UsageSync).
+        const { default: UsageSync } = await import("./observability/UsageSync");
         UsageSync.getInstance().start(
           () => persistence.usageChannel() as UsageChannel | null,
           (listener) => void persistence.subscribeAuth(() => listener()),
@@ -1272,6 +1286,7 @@ export default class AIService {
       // calls no model; a failure here must never block the turn.
       let turnPreparation: ReturnType<TurnBridge["prepareTurn"]> | null = null;
       try {
+        const TurnBridge = await this.getTurnBridge();
         turnPreparation = TurnBridge.getInstance().prepareTurn({
           message,
           ...(options?.conversationId ? { conversationId: options.conversationId } : {}),
@@ -1468,6 +1483,7 @@ export default class AIService {
       }
 
       try {
+        const TurnBridge = await this.getTurnBridge();
         const bridge = TurnBridge.getInstance();
         const decision = turnPreparation?.questioning;
         if (

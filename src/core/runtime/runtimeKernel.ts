@@ -35,8 +35,7 @@ import type SelfHealing from "../cognition/SelfHealing";
 import type ToolRegistry from "../tools/ToolRegistry";
 import type UIOrchestrator from "../ui/UIOrchestrator";
 import type WorldLifecycle from "../../app/scene/genesis/engines/WorldLifecycle";
-import type BootstrapType from "../Bootstrap";
-import type { BootstrapReport } from "../Bootstrap";
+import Bootstrap, { type BootstrapReport } from "../Bootstrap";
 import { exposeReadinessOnWindow, readiness } from "./readiness";
 import { startReadinessProbes } from "./domProbes";
 
@@ -73,7 +72,7 @@ function reportSettled(report: BootstrapReport | null): boolean {
   );
 }
 
-function waitForBootstrapSettled(bootstrap: BootstrapType): Promise<void> {
+function waitForBootstrapSettled(bootstrap: Bootstrap): Promise<void> {
   if (reportSettled(bootstrap.lastReport)) return Promise.resolve();
   return new Promise((resolve) => {
     const unsubscribe = bootstrap.subscribe((report) => {
@@ -156,17 +155,16 @@ export function loadRuntimeKernel(): Promise<RuntimeKernel> {
         ? `React root mounted; kernel started at ${Math.round(performance.now())} ms.`
         : "React root mounted; kernel started.",
     );
-    // Start the Bootstrap fetch first. Layout probes wait one task so their
-    // first DOM measurement cannot delay the network request.
-    const bootstrapImport = import("../Bootstrap");
+    // Bootstrap is statically imported: the browser/Vite preload fetches its
+    // whole graph in parallel with runtimeKernel instead of a fetch waterfall.
+    // Layout probes wait one task so their first DOM measurement cannot delay
+    // Bootstrap execution.
     if (typeof window !== "undefined") {
       window.setTimeout(() => startReadinessProbes(), 0);
     } else {
       startReadinessProbes();
     }
 
-    // Fetch Bootstrap (environment + AIService only) before anything else.
-    const { default: Bootstrap } = await bootstrapImport;
     const bootstrap = Bootstrap.getInstance();
     installBootstrapReadiness(Bootstrap);
 
@@ -257,11 +255,11 @@ let readinessWired = false;
  *
  * Subscribed once; Bootstrap publishes one report per start.
  */
-function installBootstrapReadiness(Bootstrap: typeof BootstrapType): void {
+function installBootstrapReadiness(BootstrapClass: typeof Bootstrap): void {
   if (readinessWired) return;
   readinessWired = true;
 
-  Bootstrap.getInstance().subscribe((report) => {
+  BootstrapClass.getInstance().subscribe((report) => {
     const r = readiness();
 
     // The report carries both RUNNING and final entries per step; the last one
