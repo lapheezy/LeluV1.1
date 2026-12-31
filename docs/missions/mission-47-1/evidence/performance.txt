@@ -1,0 +1,60 @@
+Mission 47.1, Demonstration E. Measured in a CLOUD browser with SOFTWARE graphics (headless Chromium, SwiftShader, 4 cores), 390 x 844 at 2x.
+Not an iPhone. The figures compare main with the branch; they do not tell how fast either is on a phone.
+Production builds: main ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071, branch de8ec00c35be84c66245e0551c725be0048e5ff1 (src unchanged since).
+Script: scripts/environment/compare.mjs. Middle of the rounds, with the lowest and highest. Nothing else was running.
+
+MIDDLE VALUES
+{"label":"main, home","rounds":3,"firstScreenMs":"2082 (1136 to 2125)","chatReadyMs":"2293 (2058 to 2301)","sentKB":"2991 (2948 to 3039)","firstPaintMs":"32 (24 to 36)","allSentKB":"3121 (3121 to 3121)","frameMs":"17 (17 to 17)","frameP95":"17 (17 to 17)","heapMB":"26.1 (26.1 to 26.4)","canvases":"3 (3 to 3)"}
+{"label":"branch, home, no world chosen","rounds":3,"firstScreenMs":"1843 (1063 to 2118)","chatReadyMs":"2252 (2159 to 2305)","sentKB":"3045 (3007 to 3074)","firstPaintMs":"40 (20 to 48)","allSentKB":"3179 (3179 to 3179)","frameMs":"17 (17 to 17)","frameP95":"17 (17 to 17)","heapMB":"26.8 (26.5 to 26.8)","canvases":"3 (3 to 3)"}
+{"label":"branch, Ocean remembered","rounds":3,"firstScreenMs":"1681 (1031 to 1969)","chatReadyMs":"1993 (1936 to 2283)","sentKB":"3077 (2990 to 3190)","worldDrawnMs":"2561 (2301 to 2664)","firstPaintMs":"32 (20 to 36)","allSentKB":"3213 (3213 to 3213)","frameMs":"17 (17 to 17)","frameP95":"17 (17 to 17)","heapMB":"29.1 (28.9 to 29.8)","canvases":"4 (4 to 4)"}
+{"label":"branch, Ocean to Forest to Crystal","rounds":3,"heapBeforeMB":"27.7 (27.4 to 28.2)","forestMs":"8838 (8524 to 8978)","forestFrameMs":"317 (283 to 317)","forestWorstMs":"1000 (917 to 1100)","crystalMs":"7912 (7661 to 12903)","crystalFrameMs":"433 (183 to 983)","crystalWorstMs":"1033 (1000 to 1150)","wholeChangeMs":"16750 (16639 to 21427)","heapAfterMB":"29.1 (29 to 29.2)"}
+{"label":"main, home, full quality","rounds":3,"drawnFramesIn12s":"0 (0 to 0)"}
+{"label":"branch, home, full quality","rounds":3,"drawnFramesIn12s":"0 (0 to 0)"}
+{"label":"branch, ocean, full quality","rounds":3,"drawnFramesIn12s":"82 (78 to 85)","frameMs":"197 (189 to 198)","frameP95Ms":"220 (219 to 230)","drawCallsPerFrame":"31 (31 to 31)"}
+{"label":"branch, forest, full quality","rounds":3,"drawnFramesIn12s":"61 (58 to 62)","frameMs":"199 (183 to 201)","frameP95Ms":"545 (384 to 549)","drawCallsPerFrame":"14 (14 to 14)"}
+{"label":"branch, crystal, full quality","rounds":3,"drawnFramesIn12s":"78 (76 to 79)","frameMs":"199 (197 to 199)","frameP95Ms":"220 (215 to 316)","drawCallsPerFrame":"9 (9 to 9)"}
+
+EVERY ROUND
+{"label":"main, home","firstScreenMs":2082,"chatReadyMs":2301,"sentKB":2991,"firstPaintMs":32,"allSentKB":3121,"frameMs":17,"frameP95":17,"heapMB":26.1,"canvases":3}
+{"label":"branch, home, no world chosen","firstScreenMs":1063,"chatReadyMs":2305,"sentKB":3045,"firstPaintMs":20,"allSentKB":3179,"frameMs":17,"frameP95":17,"heapMB":26.8,"canvases":3}
+{"label":"branch, Ocean remembered","firstScreenMs":1031,"chatReadyMs":1993,"sentKB":3077,"worldDrawnMs":2561,"firstPaintMs":36,"allSentKB":3213,"frameMs":17,"frameP95":17,"heapMB":28.9,"canvases":4}
+{"label":"branch, Ocean to Forest to Crystal","heapBeforeMB":27.7,"forestMs":8978,"forestFrameMs":317,"forestWorstMs":1000,"crystalMs":7661,"crystalFrameMs":433,"crystalWorstMs":1000,"wholeChangeMs":16639,"heapAfterMB":29.2}
+{"label":"main, home","firstScreenMs":1136,"chatReadyMs":2058,"sentKB":3039,"firstPaintMs":24,"allSentKB":3121,"frameMs":17,"frameP95":17,"heapMB":26.1,"canvases":3}
+{"label":"branch, home, no world chosen","firstScreenMs":2118,"chatReadyMs":2252,"sentKB":3007,"firstPaintMs":40,"allSentKB":3179,"frameMs":17,"frameP95":17,"heapMB":26.8,"canvases":3}
+{"label":"branch, Ocean remembered","firstScreenMs":1681,"chatReadyMs":1936,"sentKB":3190,"worldDrawnMs":2301,"firstPaintMs":20,"allSentKB":3213,"frameMs":17,"frameP95":17,"heapMB":29.1,"canvases":4}
+{"label":"branch, Ocean to Forest to Crystal","heapBeforeMB":27.4,"forestMs":8524,"forestFrameMs":317,"forestWorstMs":917,"crystalMs":12903,"crystalFrameMs":983,"crystalWorstMs":1150,"wholeChangeMs":21427,"heapAfterMB":29.1}
+{"label":"main, home","firstScreenMs":2125,"chatReadyMs":2293,"sentKB":2948,"firstPaintMs":36,"allSentKB":3121,"frameMs":17,"frameP95":17,"heapMB":26.4,"canvases":3}
+{"label":"branch, home, no world chosen","firstScreenMs":1843,"chatReadyMs":2159,"sentKB":3074,"firstPaintMs":48,"allSentKB":3179,"frameMs":17,"frameP95":17,"heapMB":26.5,"canvases":3}
+{"label":"branch, Ocean remembered","firstScreenMs":1969,"chatReadyMs":2283,"sentKB":2990,"worldDrawnMs":2664,"firstPaintMs":32,"allSentKB":3213,"frameMs":17,"frameP95":17,"heapMB":29.8,"canvases":4}
+{"label":"branch, Ocean to Forest to Crystal","heapBeforeMB":28.2,"forestMs":8838,"forestFrameMs":283,"forestWorstMs":1100,"crystalMs":7912,"crystalFrameMs":183,"crystalWorstMs":1033,"wholeChangeMs":16750,"heapAfterMB":29}
+main: there is no Ocean, Forest or Crystal to change to
+{"label":"main, home, full quality","drawnFramesIn12s":0,"others":""}
+{"label":"branch, home, full quality","drawnFramesIn12s":0,"others":""}
+{"label":"branch, ocean, full quality","drawnFramesIn12s":82,"frameMs":197,"frameP95Ms":219,"drawCallsPerFrame":31,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"branch, forest, full quality","drawnFramesIn12s":58,"frameMs":183,"frameP95Ms":545,"drawCallsPerFrame":14,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"branch, crystal, full quality","drawnFramesIn12s":79,"frameMs":197,"frameP95Ms":316,"drawCallsPerFrame":9,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"main, home, full quality","drawnFramesIn12s":0,"others":""}
+{"label":"branch, home, full quality","drawnFramesIn12s":0,"others":""}
+{"label":"branch, ocean, full quality","drawnFramesIn12s":85,"frameMs":189,"frameP95Ms":230,"drawCallsPerFrame":31,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"branch, forest, full quality","drawnFramesIn12s":61,"frameMs":199,"frameP95Ms":549,"drawCallsPerFrame":14,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"branch, crystal, full quality","drawnFramesIn12s":76,"frameMs":199,"frameP95Ms":215,"drawCallsPerFrame":9,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"main, home, full quality","drawnFramesIn12s":0,"others":""}
+{"label":"branch, home, full quality","drawnFramesIn12s":0,"others":""}
+{"label":"branch, ocean, full quality","drawnFramesIn12s":78,"frameMs":198,"frameP95Ms":220,"drawCallsPerFrame":31,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"branch, forest, full quality","drawnFramesIn12s":62,"frameMs":201,"frameP95Ms":384,"drawCallsPerFrame":14,"canvas":"487x1055","others":"","tier":"medium"}
+{"label":"branch, crystal, full quality","drawnFramesIn12s":78,"frameMs":199,"frameP95Ms":220,"drawCallsPerFrame":9,"canvas":"487x1055","others":"","tier":"medium"}
+
+NINE CHANGES IN A ROW (development build, scripts/environment/mobile.mjs memory 3; other checks ran beside it, so its times are high)
+{"round":1,"id":"ocean","changeMs":6994,"heapMB":93.8,"count":6,"MB":6,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":1,"id":"forest","changeMs":14480,"heapMB":94.9,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":1,"id":"crystal","changeMs":15569,"heapMB":96,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":2,"id":"ocean","changeMs":13938,"heapMB":97.6,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":2,"id":"forest","changeMs":7732,"heapMB":96.6,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":2,"id":"crystal","changeMs":8055,"heapMB":96.5,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":3,"id":"ocean","changeMs":11314,"heapMB":97.7,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":3,"id":"forest","changeMs":9755,"heapMB":99.7,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+{"round":3,"id":"crystal","changeMs":10133,"heapMB":98.1,"count":7,"MB":10,"largest":"1022x1536","canvases":4,"tier":"medium","frameMs":null}
+PASS no canvas is left behind 4 then 4
+PASS textures do not pile up 10 MB then 10 MB
+PASS memory does not pile up 97.6 MB then 97.7 MB
+exit 0

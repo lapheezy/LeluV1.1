@@ -4,6 +4,7 @@
  * and say nothing about the speed of an iPhone. Run it alone, one round at a time, and take the middle of three.
  *   node scripts/environment/compare.mjs start <folder of a build> <label> [ocean]
  *   node scripts/environment/compare.mjs change <folder of a build> <label>
+ *   node scripts/environment/compare.mjs draw <folder of a build> <label> [ocean|forest|crystal]   full quality asked for
  *   node scripts/environment/compare.mjs middle <file of the printed lines>
  */
 import { createServer } from "node:http";
@@ -60,6 +61,23 @@ try {
     out.allSentKB = Math.round(sent / 1024);
     const f = await frames(p, 6000); out.frameMs = f.middle; out.frameP95 = f.p95;
     out.heapMB = await heap(c, p); out.canvases = await p.evaluate(() => document.querySelectorAll("canvas").length);
+    console.log(JSON.stringify(out));
+  } else if (part === "draw") {
+    // A slow device leaves the 3D standing still, so a quick frame there is only an idle page. With full quality
+    // chosen the scene moves, and this counts the moments something was really drawn on the largest 3D canvas.
+    const c = await phone(), p = await c.newPage(), out = { label };
+    await p.addInitScript(() => {
+      try { localStorage.setItem("lelu.performance.v1", JSON.stringify({ mode: "full", by: "owner", reason: "measurement" })); } catch { /* the gate page */ }
+      const seen = (window.__drawn = new Map()); let tick = 0; const step = () => { tick++; requestAnimationFrame(step); }; requestAnimationFrame(step);
+      for (const P of [WebGL2RenderingContext.prototype, WebGLRenderingContext.prototype]) for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) { const o = P[n]; if (o) P[n] = function (...a) { const k = seen.get(this.canvas) ?? { at: [], calls: 0, last: -1 }; k.calls++; if (k.last !== tick) { k.last = tick; k.at.push(performance.now()); } seen.set(this.canvas, k); return o.apply(this, a); }; }
+    });
+    await p.goto(url); await guest(p); await p.waitForSelector(".ccx textarea", { timeout: 60000 });
+    if (world) { await pick(p, world); await drawn(p, { ocean: "fluid", forest: "branching", crystal: "crystalline" }[world]); }
+    await p.waitForTimeout(9000); // shaders compiled, quality chosen
+    const r = await p.evaluate(async () => { for (const k of window.__drawn.values()) { k.at = []; k.calls = 0; } await new Promise((ok) => setTimeout(ok, 12000)); return [...window.__drawn].filter(([v]) => v.isConnected).map(([v, k]) => ({ size: `${v.width}x${v.height}`, area: v.width * v.height, frames: k.at.length, calls: k.calls, gaps: k.at.slice(1).map((t, i) => t - k.at[i]).sort((a, b) => a - b) })).sort((a, b) => b.frames - a.frames || b.area - a.area); });
+    const v = r[0]; out.drawnFramesIn12s = v?.frames ?? 0;
+    if (v?.gaps.length) { out.frameMs = Math.round(v.gaps[v.gaps.length >> 1]); out.frameP95Ms = Math.round(v.gaps[Math.floor(v.gaps.length * 0.95)]); out.drawCallsPerFrame = Math.round(v.calls / v.frames); }
+    out.canvas = v?.size; out.others = r.slice(1).map((x) => `${x.size}: ${x.frames}`).join(", "); out.tier = await p.evaluate(() => document.querySelector(".cosmos-theme .ws")?.getAttribute("data-world-tier"));
     console.log(JSON.stringify(out));
   } else {
     const c = await phone(), p = await c.newPage(); await p.goto(url); await guest(p); await p.waitForSelector(".ccx textarea", { timeout: 60000 });
