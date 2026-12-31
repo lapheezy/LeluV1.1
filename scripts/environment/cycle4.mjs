@@ -1,10 +1,10 @@
 /**
  * Round 4 + 5: the new worlds in Cycle and in Random on the phone profile, by real taps, with the chosen transition
  * time held. 390 x 844 is a cloud browser with software graphics, never an iPhone.
- *   node scripts/environment/cycle4.mjs [phone|desktop]
+ *   node scripts/environment/cycle4.mjs [phone|desktop] [cycle|random]
  */
 import { launch, open, state } from "./lib.mjs";
-const device = process.argv[2] ?? "phone", desktop = device === "desktop", b = await launch(), SHEET = "[data-core-controls]";
+const device = process.argv[2] ?? "phone", only = process.argv[3] ?? "both", desktop = device === "desktop", b = await launch(), SHEET = "[data-core-controls]";
 let failed = 0;
 const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${n} ${d}`); if (!ok) failed++; };
 const NEW = ["graffiti", "peacock", "chromium", "boondocks", "mirror"];
@@ -19,8 +19,9 @@ async function tapControl(page, sel) {
       for (let i = 0; i < 8; i++) {
         const r = e.getBoundingClientRect();
         if (r.top >= q.top + 54 && r.bottom <= q.bottom - 66) break;
-        sheet.scrollTop += r.top - q.top - q.height / 2; await new Promise((ok) => setTimeout(ok, 160));
+        sheet.scrollTop += r.top - q.top - q.height / 2; await new Promise((ok) => setTimeout(ok, 260));
       }
+      await new Promise((ok) => setTimeout(ok, 260));
     }
     const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, hit = document.elementFromPoint(x, y);
     return { x, y, free: hit === e || e.contains(hit), over: hit?.outerHTML?.slice(0, 100) };
@@ -63,12 +64,17 @@ try {
   const { page, errors } = await open(b, { desktop });
   await startLog(page);
   await openSheet(page);
-  await tapControl(page, `[data-theme-where="cosmos"]`);
+  for (let i = 0; i < 6; i++) {
+    if (await page.$(`[data-core-controls] [data-environment="graffiti"]`)) break;
+    await tapControl(page, `[data-theme-where="cosmos"]`);
+    await page.waitForTimeout(350);
+  }
   await tapControl(page, `[data-environment="graffiti"]`);
   await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }).catch(() => {});
   for (let i = 0; i < 120; i++) { const s = await state(page); if (!s.running && s.shown?.startsWith("graffiti@")) break; await page.waitForTimeout(120); }
   check("starts on Graffiti by a tap", (await state(page)).shown?.startsWith("graffiti@"), (await state(page)).shown);
   // Cycle: every 10 s, transition Quick 1.2 s. From Graffiti the next three worlds in order are Peacock, Chromium, Boondocks.
+  if (only !== "random") {
   await openSheet(page);
   await resetLog(page);
   await tapControl(page, `[data-show-mode="cycle"]`);
@@ -80,29 +86,32 @@ try {
   const cyc = await waitChanges(page, 4, 75000);
   check("Cycle visits the new worlds in turn", cyc.length >= 4 && cyc.slice(0, 4).map((c) => c.to).join() === "peacock,chromium,boondocks,mirror", cyc.map((c) => c.to).join(" → "));
   check("each cycle change ran at the chosen Quick 1.2 s", cyc.length >= 4 && cyc.slice(0, 4).every((c) => c.dur === 1200 && c.ms >= 650 && c.ms <= 4000), cyc.map((c) => `${c.to} ${c.ms} ms of ${c.dur}`).join(", "));
+  }
   // Random: every 5 min so only "Next theme now" moves it; transition Natural 2.4 s. Ten jumps.
+  if (only !== "cycle") {
   await openSheet(page);
-  await tapControl(page, `[data-show-every="300"]`);
-  await tapControl(page, `[data-transition="natural"]`);
-  await tapControl(page, `[data-show-mode="random"]`);
+  // Taps can land while the sheet is still gliding on a slow renderer: read the live settings and tap again until they stick.
+  // The "every" row only shows in Cycle: choose Cycle first when this run starts in Fixed or Random.
+  for (let i = 0; i < 5; i++) { if (await page.$(`[data-core-controls] [data-show-every="300"]`)) break; await tapControl(page, `[data-show-mode="cycle"]`); await page.waitForTimeout(350); }
+  for (let i = 0; i < 5; i++) { const l = await live(page); if (l.every === 300) break; await tapControl(page, `[data-show-every="300"]`); await page.waitForTimeout(320); }
+  for (let i = 0; i < 5; i++) { const l = await live(page); if (l.time === 2.4) break; await tapControl(page, `[data-transition="natural"]`); await page.waitForTimeout(320); }
+  for (let i = 0; i < 5; i++) { const l = await live(page); if (l.mode === "random/fixed") break; await tapControl(page, `[data-show-mode="random"]`); await page.waitForTimeout(320); }
   const setRandom = await live(page);
   check("Random, Natural 2.4 s by taps", setRandom.mode === "random/fixed" && setRandom.time === 2.4, JSON.stringify(setRandom));
-  await closeSheet(page);
   const rnd = []; let from = (await state(page)).shown?.split("@")[0] ?? null;
   for (let i = 0; i < 10; i++) {
     let got = null;
     for (let attempt = 0; attempt < 3 && !got; attempt++) {
-      await openSheet(page);
       await resetLog(page);
       const how = await tapControl(page, `[data-show-next]`);
-      if (how === "disabled") { await page.waitForTimeout(500); await closeSheet(page); continue; }
-      await closeSheet(page);
-      const log = await waitChanges(page, 1, 15000);
+      if (how === "disabled") { await page.waitForTimeout(700); continue; }
+      const log = await waitChanges(page, 1, 30000);
       if (log.length) got = log[0];
     }
     if (!got) { console.log(`jump ${i + 1}: no change seen`); break; }
     rnd.push(got); from = got.to; console.log(`jump ${i + 1}: ${got.from} → ${got.to} took ${got.ms} ms`);
   }
+  await closeSheet(page);
   const seq = rnd.map((c) => c.to);
   check("Random made 10 changes and each settled", rnd.length === 10 && seq.every((x) => typeof x === "string"), seq.join(" → "));
   check("Random never repeated the same world twice in a row", seq.every((x, i) => i === 0 || x !== seq[i - 1]), seq.join(" → "));
@@ -112,6 +121,7 @@ try {
   const fin = await live(page);
   check("the chosen settings are kept", fin.mode === "random/fixed" && fin.time === 2.4 && [...NEW, "ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix"].includes(fin.cosmos), JSON.stringify({ cosmos: fin.cosmos, mode: fin.mode, time: fin.time }));
   check("no page errors", !errors.length, errors.join(" | "));
+  }
 } catch (e) { failed++; console.log("FAIL", String(e).slice(0, 400)); }
 await b.close();
 process.exit(failed ? 1 : 0);

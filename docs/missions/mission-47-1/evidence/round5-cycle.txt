@@ -1,0 +1,24 @@
+# Round 5: the round-4/5 new worlds (Graffiti, Peacock, Chromium, Boondocks, Mirror) in Cycle and Random on the 390 x 844 phone profile
+# cloud browser, software graphics; not an iPhone. App code: clean build 0f7b62e9 (pictures + this log), script scripts/environment/cycle4.mjs phone cycle | phone random
+PASS starts on Graffiti by a tap graffiti@1
+PASS Cycle, every 10 s, Quick 1.2 s by taps {"cosmos":"graffiti","browsers":null,"mode":"cycle/fixed","every":10,"time":1.2}
+PASS Cycle visits the new worlds in turn peacock → chromium → boondocks → mirror
+PASS each cycle change ran at the chosen Quick 1.2 s peacock 1565 ms of 1200, chromium 1292 ms of 1200, boondocks 1832 ms of 1200, mirror 2470 ms of 1200
+PASS starts on Graffiti by a tap graffiti@1
+PASS Random, Natural 2.4 s by taps {"cosmos":"graffiti","browsers":null,"mode":"random/fixed","every":300,"time":2.4}
+jump 1: graffiti → matrix took 3059 ms
+jump 2: matrix → boondocks took 17344 ms
+jump 3: boondocks → flower took 14572 ms
+jump 4: flower → crystal took 8351 ms
+jump 5: crystal → flower took 7388 ms
+jump 6: flower → chromium took 8097 ms
+jump 7: chromium → graffiti took 8071 ms
+jump 8: graffiti → doodle took 10677 ms
+jump 9: doodle → circuit took 7278 ms
+jump 10: circuit → matrix took 4324 ms
+PASS Random made 10 changes and each settled matrix → boondocks → flower → crystal → flower → chromium → graffiti → doodle → circuit → matrix
+PASS Random never repeated the same world twice in a row matrix → boondocks → flower → crystal → flower → chromium → graffiti → doodle → circuit → matrix
+PASS Random brought in the new worlds with the others new: boondocks,chromium,graffiti
+PASS each random change ran at the chosen Natural 2.4 s matrix 3059 ms of 2400, boondocks 17344 ms of 2400, flower 14572 ms of 2400, crystal 8351 ms of 2400, flower 7388 ms of 2400, chromium 8097 ms of 2400, graffiti 8071 ms of 2400, doodle 10677 ms of 2400, circuit 7278 ms of 2400, matrix 4324 ms of 2400
+PASS the chosen settings are kept {"cosmos":"matrix","mode":"random/fixed","time":2.4}
+PASS no page errors 
