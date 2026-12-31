@@ -24,4 +24,4 @@ Two tiny helper modules were extracted:
 - `useHomeLive` waits for an idle slice (2 s ceiling) before its dynamic
   `ProactiveCore` import inside the saved-place lookup.
 
-**Measurements.** Filled in after the build and phone run (cut 10).
+**Measurements.** Marks: first UI 2585 ms, APP_START 4502 ms, PROVIDER_READY 4601 ms, BOOTSTRAP_DONE 4603 ms, longest >100 ms task 211 ms, 6 long tasks, 0 errors. Trace: `three.core` (367 KB) gone from pre-ready; 237 chunks / 1798 KB total; no separate phone run for this cut.

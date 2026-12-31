@@ -35,4 +35,4 @@ long task 30.8 s in the phone profile). Three fixes:
     hook; `CosmosTheme` and `ThreadWorld` import it instead of `WorldEditor`,
     so the whole world editor stays off boot.
 
-**Measurements.** Filled in after the build and phone run (cut 9).
+**Measurements.** Marks: first UI 2615 ms, APP_START 4788 ms, PROVIDER_READY 4933 ms, BOOTSTRAP_DONE 4936 ms, longest >100 ms task 457 ms at 6215 ms, 0 errors. Phone profile: cold first UI 2570 ms, TBT 1009 ms, last long task end 6620 ms, 9 long tasks, 237 JS / 2208 KB decoded, transfer 386 KB, 0 errors; warm TBT 487 ms, last long task end 10168 ms, fps 56. One serialized idle queue cut the cold lag sharply.

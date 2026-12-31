@@ -24,4 +24,4 @@ routing idle callback right after first paint).
   longer loads the brain chunk during boot. Cleanup cancels both the timer and
   the idle callback.
 
-**Measurements.** Filled in after the build and phone run (cut 13).
+**Measurements.** Marks: first UI 2601 ms, APP_START 4604 ms, PROVIDER_READY 4826 ms, BOOTSTRAP_DONE 4830 ms, longest >100 ms task 260 ms, 7 long tasks, 0 errors. No separate phone run. Trace: `GenesisChat`, `ThemeVars` and `ProactiveCore` no longer load before readiness; `ArchitectureMap` (181 KB) still loaded through `ExecutiveBoard`.

@@ -39,4 +39,4 @@ needs them lets Bootstrap evaluate earlier and cuts the 233 pre-ready requests.
 
 **Guard checks.** `tsc -b --force` passes.
 
-**Measurements.** Filled in the evidence commit for this clean build.
+**Measurements.** Marks: first UI 2628 ms, APP_START 4861 ms, PROVIDER_READY 5098 ms, BOOTSTRAP_DONE 5100 ms, longest >100 ms task 244 ms at 5577 ms, 0 errors. Phone profile: cold first UI 2596 ms, TBT 1831 ms, last long task end 30754 ms, 33 long tasks, 237 JS / 2387 KB decoded, transfer 387 KB, 0 errors; warm TBT 505 ms, last long task end 2390 ms, fps 55.8. Lag regressed (TBT 1831 ms, last long task 30.8 s).

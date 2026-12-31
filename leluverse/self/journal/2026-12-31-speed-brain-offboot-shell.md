@@ -27,4 +27,4 @@ New cuts in this step:
 - `GenesisCommandPalette` (9 KB) is lazy and renders after dock stage 2
   instead of always mounting with the shell.
 
-**Measurements.** Filled in after the build and phone run (cut 12).
+**Measurements.** Marks: first UI 2618 ms, APP_START 3999 ms, PROVIDER_READY 4174 ms, BOOTSTRAP_DONE 4174 ms, longest >100 ms task 401 ms, 6 long tasks, 0 errors. No separate phone run for this cut. Pre-ready graph still had `ArchitectureMap` (181 KB) through `CosmosStore` → `ExecutiveBoard`.

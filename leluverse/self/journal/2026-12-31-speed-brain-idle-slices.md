@@ -39,4 +39,4 @@ readiness marks are unchanged; the work moved behind readiness stays behind it.
 
 **Guard checks.** `tsc -b --force` passes.
 
-**Measurements.** Filled in the evidence commit for this clean build.
+**Measurements.** Marks: first UI 2718 ms, APP_START 7869 ms, PROVIDER_READY 9087 ms, BOOTSTRAP_DONE 9092 ms, longest >100 ms task 651 ms, 0 errors. Phone profile (390x844, CPU 4x, 1.6 Mbps/150 ms RTT): cold first UI 2729 ms, TBT 1577 ms, last long task end 11387 ms, 13 long tasks, 231 JS / 2353 KB decoded, transfer 406 KB, 0 errors; warm TBT 2365 ms, last long task end 19325 ms, fps 55. Shorter idle ceilings and bursty readiness work still left lag above the round-5 target.

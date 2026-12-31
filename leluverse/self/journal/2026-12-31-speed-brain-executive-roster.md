@@ -23,4 +23,4 @@ and `AutonomyGate` loading before provider-ready. The chain was
 - Also kept from cut 13: `GenesisChat` and `ThemeVars` lazy after dock stages
   1/2, and the notification routing waits 3 s before wiring `ProactiveCore`.
 
-**Measurements.** Filled in after the build and phone run (cut 14).
+**Measurements.** Marks: first UI 2655 ms, APP_START 4644 ms, PROVIDER_READY 4968 ms, BOOTSTRAP_DONE 4990 ms, longest >100 ms task 363 ms, 7 long tasks, 0 errors; trace: APP_START 4092 ms, PROVIDER_READY 4359 ms. No separate phone run. `ArchitectureMap` (181 KB) gone; the 114 KB shared `SelfDevelopmentLoop`/`CognitiveLoop` chunk appeared pre-ready via `CosmosStore`.

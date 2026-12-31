@@ -42,4 +42,4 @@ earlier without touching the Earth/Core visuals.
 
 **Guard checks.** `tsc -b --force` passes.
 
-**Measurements.** Filled in the evidence commit for this clean build.
+**Measurements.** Marks: first UI 2534 ms, APP_START 4890 ms, PROVIDER_READY 5090 ms, BOOTSTRAP_DONE 5094 ms, longest >100 ms task 207 ms, 0 errors. Phone profile: cold first UI 2540 ms, TBT 1448 ms, last long task end 20188 ms, 31 long tasks, 233 JS / 2645 KB decoded, transfer 393 KB, 0 errors; warm TBT 727 ms, last long task end 7696 ms, fps 56.5.

@@ -24,4 +24,4 @@ chunks and its module job waits behind them.
   saved-place lookup (the previous `whenIdle(2000)` ceiling fired at the first
   idle slice right after paint, so ProactiveCore still loaded pre-ready).
 
-**Measurements.** Filled in after the build and phone run (cut 11).
+**Measurements.** Marks: first UI 2749 ms (over the 2736 ms limit), APP_START 5199 ms, PROVIDER_READY 5424 ms, BOOTSTRAP_DONE 5425 ms, longest >100 ms task 341 ms, 0 errors. The early import competed with the first screen and the kernel module job still ran after the UI chunks. Reverted in cut 12; the weather delay stayed.
