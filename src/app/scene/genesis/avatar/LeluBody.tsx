@@ -40,6 +40,7 @@ import type { AvatarMood } from "../../../../core/forge/ForgeClient";
 import PresenceCore from "../../../../core/presence/PresenceCore";
 import type { LeluActivity } from "./leluActivity";
 import { REACT_WITHIN_MS, feltBody, gazeToward } from "./feltBody";
+import { FULL_BODY_COMMANDS } from "./bodyCommands";
 
 export function behaviourModeFor(activity: LeluActivity): BehaviourMode {
   switch (activity) {
@@ -226,7 +227,7 @@ async function fitTexturesTo(scene: THREE.Object3D, maxSize: number): Promise<nu
 }
 
 /** Requests that need all of her: a face-only view hands them to her full-body view. */
-export const FULL_BODY_COMMANDS = new Set<AvatarCommandKind>(["sit", "stand", "leave", "return", "dance", "move", "jump", "bow"]);
+export { FULL_BODY_COMMANDS } from "./bodyCommands";
 let handoff: { command: AvatarCommand; at: number } | null = null;
 
 /** She greets the person once per visit, not once per surface. */
