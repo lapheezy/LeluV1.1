@@ -1,0 +1,28 @@
+{
+ "boot": 371,
+ "perf": [
+  "[perf] APP_START @ 3495ms",
+  "[perf] PROVIDER_READY @ 3773ms",
+  "[perf] BOOTSTRAP_DONE @ 3817ms"
+ ],
+ "errors": [],
+ "marks": [
+  [
+   "lelu:APP_START",
+   3495
+  ],
+  [
+   "lelu:PROVIDER_READY",
+   3773
+  ],
+  [
+   "lelu:BOOTSTRAP_DONE",
+   3817
+  ]
+ ],
+ "canvases": [
+  "480x270",
+  "300x150"
+ ],
+ "note": "cloud Chromium 390x844, SwiftShader software GL, NO CPU/network throttle (not the phone profile, not a real phone)"
+}
