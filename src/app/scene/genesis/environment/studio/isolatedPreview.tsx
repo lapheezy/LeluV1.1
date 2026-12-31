@@ -52,11 +52,13 @@ function Sample({ d }: { d: EnvironmentDefinition }) {
 }
 
 function Count({ done }: { done: (ms: number) => void }) {
-  const s = { n: 0, t: 0, over: false };
+  const s = { n: 0, t: 0, warm: 0, over: false };
   useFrame((_, dt) => {
-    if (s.over || ++s.n <= 4) return; // the first frames compile shaders
-    s.t += dt;
-    if (s.t > 1 && s.n > 6) { s.over = true; done((s.t / (s.n - 4)) * 1000); }
+    if (s.over) return;
+    // The first frames compile shaders and build geometry; on a slow device that takes most of a second.
+    if ((s.warm += dt) < 0.9 || s.warm - dt < 0.9) return;
+    s.t += dt; s.n++;
+    if (s.t > 1 && s.n > 3) { s.over = true; done((s.t / s.n) * 1000); }
   });
   return null;
 }

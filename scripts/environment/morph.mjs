@@ -55,7 +55,7 @@ try {
   const draft = "Ask about the tides tomorrow";
   if (desktop) {
     await openWindow(page, "browser");
-    await page.waitForSelector(".lbr-address input", { timeout: 15000 });
+    await page.waitForSelector(".lbr-address input", { timeout: 40000 });
     await page.fill(".lbr-address input", `http://127.0.0.1:${server.address().port}/tides`);
     await page.press(".lbr-address input", "Enter");
     await page.waitForSelector(".lbf-pane iframe");

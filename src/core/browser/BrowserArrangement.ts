@@ -212,14 +212,16 @@ export function tabLayout(form: TabForm, ids: string[], active: string, W: numbe
     }
     case "shards": {
       const w = Math.max(96, Math.min(150, (W - 34) / Math.max(1, n) + 14));
-      ids.forEach((id, i) => add(id, 6 + i * (w - 14), i % 2 ? 12 : 4, w, 40));
-      return { nodes, width: Math.max(W, n * (w - 14) + 32), height: 56, path: "" };
+      // The open one is wider: between its mark and its close key there has to be room for its name.
+      let x = 6;
+      ids.forEach((id, i) => { const mine = id === active ? Math.max(w, 158) : w; add(id, x, i % 2 ? 12 : 4, mine, 40); x += mine - 14; });
+      return { nodes, width: Math.max(W, x + 26), height: 56, path: "" };
     }
     case "nodes": {
       const w = 104, gap = 26;
-      ids.forEach((id, i) => add(id, 14 + i * (w + gap), i % 2 ? 36 : 6, w, 28));
-      const path = nodes.map((k, i) => { const m = nodes[i + 1]; if (!m) return ""; const mx = k.x + k.w + gap / 2; return `M${f(k.x + k.w)} ${f(k.y + 14)} H${f(mx)} V${f(m.y + 14)} H${f(m.x)} `; }).join("");
-      return { nodes, width: Math.max(W, 14 + n * (w + gap) + 12), height: 72, path: `M0 ${nodes[0].y + 14} H${nodes[0].x} ${path}` };
+      ids.forEach((id, i) => add(id, 14 + i * (w + gap), i % 2 ? 44 : 6, w, 34));
+      const path = nodes.map((k, i) => { const m = nodes[i + 1]; if (!m) return ""; const mx = k.x + k.w + gap / 2; return `M${f(k.x + k.w)} ${f(k.y + 17)} H${f(mx)} V${f(m.y + 17)} H${f(m.x)} `; }).join("");
+      return { nodes, width: Math.max(W, 14 + n * (w + gap) + 12), height: 84, path: `M0 ${nodes[0].y + 17} H${nodes[0].x} ${path}` };
     }
     case "notes": {
       const w = 108;

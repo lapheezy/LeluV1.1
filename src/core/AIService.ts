@@ -1380,7 +1380,9 @@ export default class AIService {
       // one reply inside the same turn, with the failure named; the first
       // reply and both verdicts stay in the record. A passing reply costs
       // no extra call. No account, session or credential is read here.
-      if (responseIsReal) {
+      // A direct reply reports work that has been done. Regenerating it for its wording did the work again: one
+      // request for a new universe designed two (measured). Its words are the report's, so they stand.
+      if (responseIsReal && !response.metadata?.direct) {
         try {
           const check = await this.checkReplyLimit({
             response,
