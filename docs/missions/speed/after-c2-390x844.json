@@ -1,68 +1,68 @@
 {
  "label": "after-c2",
  "viewport": "390x844",
- "url": "http://localhost:3002/",
+ "url": "http://localhost:3011/",
  "cold": {
   "name": "cold",
-  "wallToFirstUiMs": 2505,
-  "lastLongTaskEndMs": 18544,
-  "networkRequests": 827,
-  "transferKB": 380,
+  "wallToFirstUiMs": 2686,
+  "lastLongTaskEndMs": 18877,
+  "networkRequests": 812,
+  "transferKB": 406,
   "paint": {
-   "first-paint": 524,
-   "first-contentful-paint": 12400
+   "first-paint": 520,
+   "first-contentful-paint": 520
   },
-  "lcp": null,
-  "bootUiMs": 2500,
-  "domContentLoaded": 2275,
-  "loadEvent": 2276,
+  "lcp": 2700,
+  "bootUiMs": 2681,
+  "domContentLoaded": 2440,
+  "loadEvent": 2442,
   "jsRequests": 231,
-  "jsDecodedKB": 3510,
-  "longTasks": 30,
-  "tbtMs": 2325,
+  "jsDecodedKB": 3028,
+  "longTasks": 37,
+  "tbtMs": 1798,
   "errors": [],
   "biggest": [
-   "AIService-BdUCupuT.js:448KB",
-   "three.core-CEiXpGJk.js:367KB",
-   "index-BRM7xW_U.js:238KB",
-   "ArchitectureMap-DiQccp6j.js:181KB",
-   "SourceAccess-CfGs5ivm.js:144KB",
-   "boot-vendor-CN0fDqaZ.js:73KB"
+   "index-D-Olhils.js:264KB",
+   "ArchitectureMap-TbiPZyMj.js:182KB",
+   "SourceAccess-C3A6zoFi.js:145KB",
+   "proxy-C2_C2c82.js:118KB",
+   "SelfDevelopmentLoop-DgQgqQvT.js:114KB",
+   "ToolDispatcher-T82DsvR3.js:77KB"
   ]
  },
  "warm": {
   "name": "warm",
-  "wallToFirstUiMs": 351,
-  "lastLongTaskEndMs": 6644,
-  "networkRequests": 824,
+  "wallToFirstUiMs": 408,
+  "lastLongTaskEndMs": 3041,
+  "networkRequests": 797,
   "transferKB": 1,
   "paint": {
-   "first-paint": 116,
-   "first-contentful-paint": 2692
+   "first-paint": 68,
+   "first-contentful-paint": 68
   },
-  "lcp": null,
-  "bootUiMs": 329,
-  "domContentLoaded": 171,
-  "loadEvent": 172,
+  "lcp": 368,
+  "bootUiMs": 356,
+  "domContentLoaded": 168,
+  "loadEvent": 169,
   "jsRequests": 231,
-  "jsDecodedKB": 3797,
-  "longTasks": 15,
-  "tbtMs": 935,
+  "jsDecodedKB": 2454,
+  "longTasks": 8,
+  "tbtMs": 749,
   "errors": [],
   "biggest": [
-   "index-BRM7xW_U.js:751KB",
-   "AIService-BdUCupuT.js:448KB",
-   "three.core-CEiXpGJk.js:367KB",
-   "three.module-CBiQd6wD.js:348KB",
+   "index-D-Olhils.js:785KB",
    "boot-vendor-CN0fDqaZ.js:228KB",
-   "ArchitectureMap-DiQccp6j.js:181KB"
+   "ArchitectureMap-TbiPZyMj.js:182KB",
+   "proxy-C2_C2c82.js:118KB",
+   "tweenDriver-BixJSgc3.js:70KB",
+   "Aspects-Bj-341AU.js:64KB"
   ]
  },
  "runtime": {
-  "heapAfterBootMB": 31,
-  "fps": 55.9,
+  "heapAfterBootMB": 22,
+  "fps": 56.1,
   "worstFrameMs": 67,
-  "heapAfterRunMB": 31,
+  "heapAfterRunMB": 30,
   "canvases": [
    "480x270",
    "300x150"

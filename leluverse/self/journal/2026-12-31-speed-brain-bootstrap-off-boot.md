@@ -47,4 +47,22 @@ before readiness. This cut removes that work from the path the first reply needs
 `memory-model`, `h1-19-persistent-memory` and `memory-failure-recovery` pass
 (23/23).
 
-**Measurements.** Filled in the evidence commit for this clean build.
+**Measurements (cloud 390x844, SwiftShader, CPU 4x, 1.6 Mbps / 150 ms RTT,
+not a real phone; clean build a4fd119).**
+
+- Before (cut 1, clean c1b49d9): phone-measure cold first UI 2689 ms, TBT
+2097 ms, last long task end 22613 ms, 3162 KB JS decoded. Marks: APP_START
+8755 ms, PROVIDER_READY 10449 ms, BOOTSTRAP_DONE 11051 ms, longest task 354 ms.
+- After this cut (`after-c2-390x844.json`, `after-c2-marks-390x844.json`):
+phone-measure cold first UI 2686 ms, TBT 1798 ms, last long task end 18877 ms,
+3028 KB JS decoded, 406 KB transfer, 0 errors, 2 canvases. Marks: APP_START
+8669 ms, PROVIDER_READY 11279 ms, BOOTSTRAP_DONE 11285 ms, longest task
+432 ms. The 448 KB AIService chunk is gone from the biggest list.
+- What this proves: splitting Bootstrap alone did not move the marks. The
+remaining delay is not Bootstrap init — `runtimeKernel.ts` still statically
+imports the whole engine tree (4.2 MB / 375 chunks) before Bootstrap can run,
+and constructing those singletons took ~2.5 s under 4x CPU. Next cut: make
+runtimeKernel load the engine tree after BOOTSTRAP_DONE.
+- Pictures: `docs/missions/speed/shots-r5-c2/390x844-1-home.png` and
+`390x844-2-tap-core.png` (still Earth/Core present; tap opens Chat Universe;
+clean stamp `LÉLU a4fd119`).
