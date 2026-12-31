@@ -30,6 +30,7 @@
 import { getEnvironment, environmentDiagnostics } from "./Environment";
 import AIService from "./AIService";
 import { markPerf } from "./perf/StartupTelemetry";
+import { whenIdle } from "./runtime/idleWork";
 
 // -- types ---------------------------------------------------------------
 
@@ -218,12 +219,20 @@ export default class Bootstrap {
       detail: string,
       time = Date.now(),
     ): BootstrapStepResult => ({ step: s, status, time, detail });
+    const load = async <T>(loader: () => Promise<T>, timeout = 1500): Promise<T> => {
+      await whenIdle(timeout);
+      return loader();
+    };
+    const call = async <T>(fn: () => T, timeout = 1500): Promise<T> => {
+      await whenIdle(timeout);
+      return fn();
+    };
 
     try {
       // ---------- LÉLU runtime health snapshot ----------
       steps.push(step("runtime", "RUNNING", "Starting LÉLU runtime…"));
       try {
-        const { default: LeluRuntime } = await import("./runtime/LeluRuntime");
+        const { default: LeluRuntime } = await load(() => import("./runtime/LeluRuntime"));
         const runtime = LeluRuntime.getInstance();
         await runtime.initialize();
         const health = await runtime.checkHealth();
@@ -236,7 +245,7 @@ export default class Bootstrap {
       // ---------- Memory integrity (scheduled, never blocking) ----------
       steps.push(step("memory-integrity", "RUNNING", "Scheduling historical memory healing…"));
       try {
-        const { default: MemoryHealing } = await import("./memory/MemoryHealing");
+        const { default: MemoryHealing } = await load(() => import("./memory/MemoryHealing"));
         const healing = MemoryHealing.getInstance().schedule();
         steps.push(step("memory-integrity", "DONE",
           `scheduled off the startup path — ${healing.tombstones} deletion fingerprint(s) available`));
@@ -245,101 +254,102 @@ export default class Bootstrap {
       }
 
       // ---------- Services: background engines + tool registrars ----------
+      // Every import, every start and every registrar call gets its own idle
+      // slice. One task per idle callback keeps taps responsive.
       steps.push(step("services", "RUNNING", "Starting services…"));
       try {
-        const deferred = await import("./StartupDeferred");
-        const [serviceCore, registrars] = await Promise.all([
-          deferred.startDeferredServiceCore(),
-          deferred.loadRegistrars(),
-        ]);
-        const {
-          registerEarthTools,
-          registerForgeTools,
-          registerReferenceTools,
-          registerDiagnosticsTools,
-          registerNeuralTools,
-          registerPerformanceTools,
-          registerThemeTools,
-          registerWorkspaceFormatTools,
-          registerSelfTools,
-          registerAsreTools,
-          registerFoundryTools,
-          registerWorldTools,
-          registerBodyTools,
-          registerAgenticTools,
-          registerInterfaceTools,
-          registerEnvironmentTools,
-          registerStudioTools,
-          registerAtelierTools,
-          registerWorkshopTools,
-          registerFlagshipTools,
-          registerCreativeKitTools,
-          registerCosmosObjectTools,
-          registerCosmosTools,
-          registerInterfaceCompositionTools,
-          registerNeuralMapTools,
-          registerUsageTools,
-          registerStewardTools,
-          registerCoutureTools,
-          registerContinuityTools,
-          connectNeuralMap,
-        } = registrars;
+        const deferred = await load(() => import("./StartupDeferred"));
+        const serviceCore = await deferred.startDeferredServiceCore();
+        const loadOne = async (key: Parameters<typeof deferred.loadRegistrar>[0]) => {
+          await whenIdle(1500);
+          return deferred.loadRegistrar(key);
+        };
 
         // Earth Core tool registry (spatial capabilities for cognition)
-        registerEarthTools();
+        const registerEarthTools = await loadOne("earth");
+        await call(() => registerEarthTools());
         // 3D Forge (character/asset generation through the server-side Meshy broker)
-        registerForgeTools();
-        registerReferenceTools();
-        registerDiagnosticsTools();
-        registerNeuralTools();
-        registerPerformanceTools();
-        registerThemeTools();
-        registerWorkspaceFormatTools();
+        const registerForgeTools = await loadOne("forge");
+        await call(() => registerForgeTools());
+        const registerReferenceTools = await loadOne("reference");
+        await call(() => registerReferenceTools());
+        const registerDiagnosticsTools = await loadOne("diagnostics");
+        await call(() => registerDiagnosticsTools());
+        const registerNeuralTools = await loadOne("neural");
+        await call(() => registerNeuralTools());
+        const registerPerformanceTools = await loadOne("performance");
+        await call(() => registerPerformanceTools());
+        const registerThemeTools = await loadOne("theme");
+        await call(() => registerThemeTools());
+        const registerWorkspaceFormatTools = await loadOne("workspaceFormat");
+        await call(() => registerWorkspaceFormatTools());
         // Her self-knowledge: changes, journal, playbooks.
-        registerSelfTools();
+        const registerSelfTools = await loadOne("self");
+        await call(() => registerSelfTools());
         // ASRE: local, zero-spend reconstruction and the persistent component character
-        registerAsreTools();
+        const registerAsreTools = await loadOne("asre");
+        await call(() => registerAsreTools());
         // Character Foundry: reference intelligence, versions, Cycles renders (local, zero spend)
-        registerFoundryTools();
-        registerWorldTools();
+        const registerFoundryTools = await loadOne("foundry");
+        await call(() => registerFoundryTools());
+        const registerWorldTools = await loadOne("world");
+        await call(() => registerWorldTools());
         // One body, three looks: the `body.mode` tool (core / earth / merged).
-        registerBodyTools();
+        const registerBodyTools = await loadOne("body");
+        await call(() => registerBodyTools());
         // Agency: capability discovery, delegation, multi-step tasks,
         // approvals, reflection.
-        registerAgenticTools();
+        const registerAgenticTools = await loadOne("agentic");
+        await call(() => registerAgenticTools());
         // Interface orchestration.
-        registerInterfaceTools();
+        const registerInterfaceTools = await loadOne("interface");
+        await call(() => registerInterfaceTools());
         // Session 02 environment orchestration.
-        registerEnvironmentTools();
+        const registerEnvironmentTools = await loadOne("environment");
+        await call(() => registerEnvironmentTools());
         // Creation Studio: documents, presentations and spreadsheets.
-        registerStudioTools();
+        const registerStudioTools = await loadOne("studio");
+        await call(() => registerStudioTools());
         // Atelier: research-to-production design.
-        registerAtelierTools();
+        const registerAtelierTools = await loadOne("atelier");
+        await call(() => registerAtelierTools());
         // Product engines as tools: fashion/jewellery variation and the flagship package.
-        registerWorkshopTools();
-        registerFlagshipTools();
+        const registerWorkshopTools = await loadOne("workshop");
+        await call(() => registerWorkshopTools());
+        const registerFlagshipTools = await loadOne("flagship");
+        await call(() => registerFlagshipTools());
         // Creative kit + public data.
-        registerCreativeKitTools();
+        const registerCreativeKitTools = await loadOne("creativeKit");
+        await call(() => registerCreativeKitTools());
         // Cosmos objects.
-        registerCosmosObjectTools();
+        const registerCosmosObjectTools = await loadOne("cosmosObject");
+        await call(() => registerCosmosObjectTools());
         // Cosmos: the navigable map and the workspace API.
-        registerCosmosTools();
+        const registerCosmosTools = await loadOne("cosmos");
+        await call(() => registerCosmosTools());
         // Interfaces (Mission 17).
-        registerInterfaceCompositionTools();
+        const registerInterfaceCompositionTools = await loadOne("interfaceComposition");
+        await call(() => registerInterfaceCompositionTools());
         // The Neural Map (M17.2).
-        registerNeuralMapTools();
+        const registerNeuralMapTools = await loadOne("neuralMap");
+        await call(() => registerNeuralMapTools());
         // WP19/WP13: usage reports, resource control, agent conversations.
-        registerUsageTools();
+        const registerUsageTools = await loadOne("usage");
+        await call(() => registerUsageTools());
         // WP14/15/17: the map's view, diagnosis, research and development cycle.
-        registerStewardTools();
-        connectNeuralMap();
+        const registerStewardTools = await loadOne("steward");
+        await call(() => registerStewardTools());
+        const connectNeuralMap = await loadOne("connectMap");
+        await call(() => connectNeuralMap());
         // Mission continuity: the evidence-labelled self-model and workstream ledger.
-        const continuity = registerContinuityTools();
+        const registerContinuityTools = await loadOne("continuity");
+        const continuity = await call(() => registerContinuityTools() as { failed: string[] });
         if (continuity.failed.length > 0) {
           console.warn("[Bootstrap] Continuity tools not registered:", continuity.failed);
         }
         // The creative engine: patterns, garments, products and the object lifecycle.
-        registerCoutureTools();
+        const registerCoutureTools = await loadOne("couture");
+        await call(() => registerCoutureTools());
 
         steps.push(step("services", "DONE",
           `OK — ${serviceCore.tasks} tasks, proactive + background engines started`));
@@ -350,14 +360,12 @@ export default class Bootstrap {
       // ---------- Cognition: observation loop + self-study ----------
       steps.push(step("cognition", "RUNNING", "Starting cognition…"));
       try {
-        const [{ default: CognitiveLoop }, { default: SelfStudyEngine }] = await Promise.all([
-          import("./cognition/CognitiveLoop"),
-          import("./cognition/SelfStudyEngine"),
-        ]);
+        const { default: CognitiveLoop } = await load(() => import("./cognition/CognitiveLoop"));
         const loop = CognitiveLoop.getInstance();
-        loop.start();
+        await call(() => loop.start());
+        const { default: SelfStudyEngine } = await load(() => import("./cognition/SelfStudyEngine"));
         const study = SelfStudyEngine.getInstance();
-        study.start();
+        await call(() => study.start());
         steps.push(step("cognition", "DONE",
           `OK — observation cycle ${loop.getLastReport()?.cycle ?? 0}, self-study ${study.isRunning() ? "running" : "idle"} at cycle ${study.getCycle()}`));
       } catch (error) {
@@ -367,9 +375,9 @@ export default class Bootstrap {
       // ---------- World lifecycle ----------
       steps.push(step("world", "RUNNING", "Starting world lifecycle…"));
       try {
-        const { default: WorldLifecycle } = await import("../app/scene/genesis/engines/WorldLifecycle");
+        const { default: WorldLifecycle } = await load(() => import("../app/scene/genesis/engines/WorldLifecycle"));
         const world = WorldLifecycle.getInstance();
-        world.start();
+        await call(() => world.start());
         steps.push(step("world", "DONE",
           `Phase: ${world.getPhase()} | Engines: ${world.getActiveEngines().length}`));
       } catch (error) {
@@ -380,8 +388,8 @@ export default class Bootstrap {
       steps.push(step("verification", "RUNNING", "Running diagnostics…"));
       try {
         const failed = steps.filter((s) => s.status === "FAILED");
-        const { default: StartupDiagnostic } = await import("./selfdev/StartupDiagnostic");
-        const startupDiagnostic = await StartupDiagnostic.run();
+        const { default: StartupDiagnostic } = await load(() => import("./selfdev/StartupDiagnostic"));
+        const startupDiagnostic = await call(() => StartupDiagnostic.run());
         const failedChecks = startupDiagnostic.checks.filter((c) => !c.ok);
         const allFailed = [...failed, ...failedChecks.map((c) => ({ detail: `${c.name}: ${c.detail}` }))];
         if (allFailed.length > 0) {

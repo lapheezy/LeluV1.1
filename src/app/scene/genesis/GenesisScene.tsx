@@ -134,32 +134,61 @@ import { warmBrainWhenIdle } from "./chat/brainLoader";
  * than the ceiling. A send before then waits for the brain (brainLoader) and
  * still runs; the first-screen controls render immediately.
  */
-function useIdleReady(timeoutMs = 800): boolean {
-  const [ready, setReady] = useState(false);
+function useBridgeStage(total = 8, timeoutMs = 800): number {
+  const [stage, setStage] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    const finish = () => {
-      if (cancelled) return;
-      window.clearTimeout(timer);
-      window.removeEventListener("lelu:provider-ready", finish);
-      setReady(true);
+    let started = false;
+    let count = 0;
+    let timer = 0;
+    let idleId: number | undefined;
+
+    const scheduleNext = () => {
+      if (cancelled || count >= total) return;
+      const ric = (window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      }).requestIdleCallback;
+      const run = () => {
+        if (cancelled || count >= total) return;
+        count += 1;
+        setStage(count);
+        scheduleNext();
+      };
+      if (typeof ric === "function") {
+        idleId = ric(run, { timeout: 900 });
+      } else {
+        window.setTimeout(run, 0);
+      }
     };
+
+    const begin = () => {
+      if (started || cancelled) return;
+      started = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("lelu:provider-ready", begin);
+      // One bridge per idle callback: no burst after readiness.
+      scheduleNext();
+    };
+
     /*
      * Bridges statically import AIService and their event wiring is not needed
-     * for the first paint or provider init. Mount them when the brain reports
-     * PROVIDER_READY (or the fallback ceiling) so they do not pull brain code
-     * into the boot-critical CPU window. A send before that still loads the
-     * brain through brainLoader and works.
+     * for the first paint or provider init. Mount them one per idle slice when
+     * the brain reports PROVIDER_READY (or the fallback ceiling) so they do not
+     * pull brain code into the boot-critical CPU window. A send before that
+     * still loads the brain through brainLoader and works.
      */
-    window.addEventListener("lelu:provider-ready", finish, { once: true });
-    const timer = window.setTimeout(finish, timeoutMs + 6000);
+    window.addEventListener("lelu:provider-ready", begin, { once: true });
+    timer = window.setTimeout(begin, timeoutMs + 6000);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
-      window.removeEventListener("lelu:provider-ready", finish);
+      window.removeEventListener("lelu:provider-ready", begin);
+      if (idleId !== undefined) {
+        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
+      }
     };
-  }, [timeoutMs]);
-  return ready;
+  }, [total, timeoutMs]);
+  return stage;
 }
 
 
@@ -942,9 +971,9 @@ function GenesisWorkspaceRouter() {
      through it. */
   const compositionCoversWorld = useCompositionCoversWorld();
   const compositionOpen = useCompositionOpen();
-  // Brain and app-level bridges mount on idle after first paint (see
-  // useIdleReady). Sends before that wait for the brain and still run.
-  const bridgesReady = useIdleReady();
+  // Brain and app-level bridges mount one per idle slice after readiness
+  // (see useBridgeStage). Sends before that wait for the brain and still run.
+  const bridgeStage = useBridgeStage();
   // Warm the brain itself on the same idle (shared promise in brainLoader).
   useEffect(() => warmBrainWhenIdle(), []);
 
@@ -959,11 +988,23 @@ function GenesisWorkspaceRouter() {
         * They belong to the app, not to a scene. Mounted on idle so they
         * do not load the brain during the first paint.
         */}
-      {bridgesReady ? (
+      {bridgeStage >= 1 ? (
         <Suspense fallback={null}>
           <GenesisBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 2 ? (
+        <Suspense fallback={null}>
           <ProactiveBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 3 ? (
+        <Suspense fallback={null}>
           <VoiceBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 4 ? (
+        <Suspense fallback={null}>
           <LivekitVoiceDock />
         </Suspense>
       ) : null}
@@ -1020,10 +1061,18 @@ function GenesisWorkspaceRouter() {
         * the workspace scene above is the only visible layer. Loaded on
         * idle after first paint (they start the AI brain).
         */}
-      {bridgesReady ? (
+      {bridgeStage >= 5 ? (
         <Suspense fallback={null}>
           <WorkspaceBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 6 ? (
+        <Suspense fallback={null}>
           <VisualBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 7 ? (
+        <Suspense fallback={null}>
           <DeepLinkIntake />
         </Suspense>
       ) : null}
@@ -1046,7 +1095,7 @@ function GenesisWorkspaceRouter() {
       {/* The ONE simulation heartbeat — runs while ANY workspace owns
           the viewport, so the Core keeps morphing and evolving in
           Genesis v2 (the v1 canvas only renders, it never ticks). */}
-      {bridgesReady ? (
+      {bridgeStage >= 8 ? (
         <Suspense fallback={null}>
           <EngineTick />
         </Suspense>

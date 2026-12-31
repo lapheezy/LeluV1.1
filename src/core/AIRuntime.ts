@@ -57,6 +57,7 @@ import ProviderHealth
 
 import LocalRuntime
   from "./runtime/local/LocalRuntime";
+import { whenIdle } from "./runtime/idleWork";
 
 
 
@@ -277,13 +278,9 @@ export default class AIRuntime {
 
     await this.core.initialize();
 
-    // Hydrate research/knowledge providers after the provider-ready tick; the
-    // first process/reason call awaits the same promise.
-    if (typeof setTimeout === "function") {
-      setTimeout(() => { void this.ensureKnowledge().catch(() => undefined); }, 0);
-    } else {
-      void this.ensureKnowledge().catch(() => undefined);
-    }
+    // Hydrate research/knowledge providers in an idle slice after readiness;
+    // the first process/reason call awaits the same promise.
+    void whenIdle(1500).then(() => this.ensureKnowledge()).catch(() => undefined);
 
 
 
@@ -294,7 +291,8 @@ export default class AIRuntime {
 
     // Start autonomous project scheduler in the background (core-level, not
     // React). It polls every 60 s and is not needed for the first reply.
-    void import("./projects/ProjectScheduler")
+    void whenIdle(1500)
+      .then(() => import("./projects/ProjectScheduler"))
       .then((module) => module.default.getInstance().start(this.knowledge))
       .catch(() => undefined);
 
@@ -348,7 +346,8 @@ export default class AIRuntime {
         return null;
       }
     };
-    void import("./executive/ExecutiveRuntime")
+    void whenIdle(1500)
+      .then(() => import("./executive/ExecutiveRuntime"))
       .then((module) => {
         this.executiveRuntimeLoaded = true;
         module.default.getInstance().start({ providerSnapshot });

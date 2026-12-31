@@ -16,6 +16,7 @@
 
 import type { UsageChannel } from "./observability/UsageSync";
 import AIRuntime from "./AIRuntime";
+import { whenIdle } from "./runtime/idleWork";
 import type MemoryBridge from "./MemoryBridge";
 import { bindMessage, bindTask } from "./multichat/TurnOwnership";
 import MultiChatStore from "./multichat/MultiChatStore";
@@ -864,6 +865,7 @@ export default class AIService {
     // contained, and cognition remains fully usable offline.
     void (async () => {
       try {
+        await whenIdle(1500);
         const persistence = SupabasePersistence.getInstance();
         // Usage accounting follows the signed-in user: events are tagged and
         // synced per user, and the account budget gate is wired (UsageSync).
@@ -892,10 +894,12 @@ export default class AIService {
     // Real measurement: chat's cognition/provider/memory stack is usable.
     markPerf("PROVIDER_READY");
 
-    // Non-critical registration warms AFTER readiness. These modules
-    // import voice/device code and engineering workspace inspection, none
-    // of which is needed to answer the first message or paint the screen.
-    void import("./native")
+    // Non-critical registration warms AFTER readiness, one small task per
+    // idle slice. These modules import voice/device code and engineering
+    // workspace inspection, none of which is needed to answer the first
+    // message or paint the screen.
+    void whenIdle(1500)
+      .then(() => import("./native"))
       .then((module) => {
         try {
           module.registerAllNativeCapabilities();
@@ -907,7 +911,8 @@ export default class AIService {
         }
       })
       .catch(() => undefined);
-    void import("./engineering/EngineeringWorkspace")
+    void whenIdle(1500)
+      .then(() => import("./engineering/EngineeringWorkspace"))
       .then((module) => module.default.getInstance().syncToolAvailability())
       .catch(() => false);
   }
