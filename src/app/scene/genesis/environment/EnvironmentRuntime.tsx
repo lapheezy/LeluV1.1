@@ -17,14 +17,27 @@ import { SWAP_AT } from "../../../../core/environment/TransitionCoordinator";
 import InterfaceOrchestrator from "../../../../core/interface/InterfaceOrchestrator";
 import { getPerformance } from "../../../../core/performance/PerformanceMode";
 import { imageUrl } from "../../worlds/workspaceImages";
+import BrowserThemeEngine from "../../../../core/environment/BrowserThemeEngine";
+import ThemeShowRunner from "../../../../core/environment/ThemeShowRunner";
+import { googleFontsUrl, isKnownFont } from "../../../../core/interface/FontLibrary";
+import { useBrowserThemeStyle } from "./BrowserThemeScope";
+import { isPhone, reducedMotion, reformMs } from "./environmentDevice";
 import useInterface from "../interface/useInterface";
 import useEnvironment from "./useEnvironment";
 import { connectAuthor } from "./studio/authorBridge";
 import "./environment.css";
 
 const STYLE_ID = "lelu-environment";
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const isPhone = () => typeof window !== "undefined" && window.innerWidth < 720;
+/** A theme's letters stay loaded once they were used: a change back must not show another font first. */
+const askedFonts = new Set<string>();
+function loadFonts(ids: string[]): void {
+  const fresh = ids.filter((id) => isKnownFont(id) && !askedFonts.has(id)), url = fresh.length ? googleFontsUrl(fresh) : null;
+  fresh.forEach((id) => askedFonts.add(id));
+  if (!url) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet"; link.href = url; link.dataset.themeFonts = fresh.join(" ");
+  document.head.appendChild(link);
+}
 
 export default function EnvironmentRuntime() {
   const engine = EnvironmentEngine.getInstance();
@@ -34,11 +47,15 @@ export default function EnvironmentRuntime() {
   const [urls, setUrls] = useState<Partial<Record<keyof EnvironmentDefinition["assets"], string>>>({});
   const attributes = useRef<string[]>([]);
   useEffect(connectAuthor, []);
+  useEffect(() => ThemeShowRunner.getInstance().start(), []);
+  useBrowserThemeStyle(mobile);
+  // Asked for when a change begins, so the letters are there when the windows turn (both slots).
+  useEffect(() => { for (const d of [config.environment, config.browserEnvironment]) if (d) loadFonts([d.typography.body, d.typography.heading, d.typography.mono]); }, [config.environment, config.browserEnvironment]);
 
   useEffect(() => {
     // Light weight that someone ASKED for means a short fade. A device that was merely measured as light still gets
     // the journey: the crossing is one small 2D canvas, and the clock stretches instead of skipping when frames are late.
-    engine.chooseMode = () => (reducedMotion() || getPerformance().mode === "light" ? "reduced" : "animated");
+    engine.chooseMode = BrowserThemeEngine.getInstance().chooseMode = () => (reducedMotion() || getPerformance().mode === "light" ? "reduced" : "animated");
     const onResize = () => setMobile(isPhone());
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -76,8 +93,10 @@ export default function EnvironmentRuntime() {
     attributes.current = Object.keys(style.attributes);
     // Windows that are open re-form once, in the new world's way, at the moment their structure changes.
     if (engine.getView().running && engine.coordinator.state.mode === "animated") {
+      const ms = reformMs(engine.coordinator.durationMs);
+      root.style.setProperty("--env-reform-ms", `${ms}ms`);
       root.setAttribute("data-env-reform", "");
-      const t = window.setTimeout(() => root.removeAttribute("data-env-reform"), 950);
+      const t = window.setTimeout(() => root.removeAttribute("data-env-reform"), ms + 50);
       return () => { window.clearTimeout(t); root.removeAttribute("data-env-reform"); };
     }
   }, [engine, shown, revision, mobile, urls, config]);

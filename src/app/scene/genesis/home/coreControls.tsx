@@ -8,9 +8,7 @@ import { currentTheme, setTheme, themes } from "../../../../core/worlds/cosmosTh
 import { subscribeWorlds, activeWorld } from "../../../../core/worlds/WorldStore";
 import { ORIGINAL_SCREENS, setExperience } from "../../../../core/experience/ExperienceMode";
 import { useGenesis } from "../GenesisCore";
-import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
-import EnvironmentRegistry from "../../../../core/environment/EnvironmentRegistry";
-import useEnvironment from "../environment/useEnvironment";
+import ThemeControls from "../environment/ThemeControls";
 import { openOriginal } from "./originals";
 import { describePerformance, getPerformance, setPerformanceMode, subscribePerformance, type PerformanceModeId } from "../../../../core/performance/PerformanceMode";
 
@@ -36,31 +34,13 @@ function PerformanceSection() {
 
 registerControlsSection({ id: "performance", title: "Weight", render: () => <PerformanceSection /> });
 
-/** The generative environments: the whole app turns into one, and "Original Cosmos" is always one tap away. */
+/** The worlds, first in the list: the cosmos and the browser windows each wear their own, and "Original Cosmos" is one tap away. */
 function EnvironmentSection() {
   const genesis = useGenesis();
-  const view = useEnvironment();
-  useSyncExternalStore(EnvironmentRegistry.subscribe, environmentCount, environmentCount);
-  const engine = EnvironmentEngine.getInstance();
-  return (
-    <>
-      <div className="ccx-grid" role="radiogroup" aria-label="Environment">
-        <button type="button" role="radio" aria-checked={!view.shown} data-environment="none" data-on={!view.shown ? "true" : "false"} onClick={() => view.shown && engine.leave()}>Original Cosmos</button>
-        {EnvironmentRegistry.list().map((d) => (
-          <button key={d.id} type="button" role="radio" aria-checked={view.shown?.id === d.id} data-environment={d.id} data-on={view.shown?.id === d.id ? "true" : "false"} onClick={() => engine.apply(d)}>
-            {d.name}
-          </button>
-        ))}
-        {view.running ? <button type="button" data-environment-cancel onClick={() => engine.cancel()}>Cancel the change</button> : null}
-        <button type="button" data-environment-studio onClick={() => genesis.openModule("environments")}>Make one from a picture…</button>
-      </div>
-      <p className="ccx-hint">An environment changes the galaxy, windows, browser, notices, type and movement together.</p>
-    </>
-  );
+  return <ThemeControls><button type="button" data-environment-studio onClick={() => genesis.openModule("environments")}>Make one from a picture…</button></ThemeControls>;
 }
-const environmentCount = () => EnvironmentRegistry.list().map((d) => `${d.id}@${d.version}`).join();
 
-registerControlsSection({ id: "environment", title: "Environment", render: () => <EnvironmentSection /> });
+registerControlsSection({ id: "environment", title: "Worlds and themes", first: true, render: () => <EnvironmentSection /> });
 
 function ThemeSection() {
   useSyncExternalStore(subscribeWorlds, activeWorld, activeWorld);
@@ -79,7 +59,7 @@ function ThemeSection() {
   );
 }
 
-registerControlsSection({ id: "theme", title: "Theme", render: () => <ThemeSection /> });
+registerControlsSection({ id: "theme", title: "Classic themes", render: () => <ThemeSection /> });
 
 function ExperienceSection() {
   const genesis = useGenesis();

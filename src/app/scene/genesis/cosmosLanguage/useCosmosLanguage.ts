@@ -10,10 +10,12 @@
  * ==========================================================
  */
 
-import { useSyncExternalStore } from "react";
+import { useContext, useSyncExternalStore } from "react";
 import HomeStore from "../home/homeStore";
 import { layoutOf } from "../home/homeComposition";
+import BrowserThemeEngine from "../../../../core/environment/BrowserThemeEngine";
 import EnvironmentEngine from "../../../../core/environment/EnvironmentEngine";
+import { ModuleWindowMeta } from "../moduleWindowContext";
 import { resolveRoles } from "../home/homeTerminal";
 import {
   compositionFor,
@@ -27,8 +29,9 @@ import {
 const engine = () => EnvironmentEngine.getInstance();
 const subscribe = (cb: () => void) => {
   const offHome = HomeStore.subscribe(() => cb());
-  const offEnvironment = engine().subscribe(cb);
+  const offEnvironment = engine().subscribe(cb), offBrowsers = BrowserThemeEngine.getInstance().subscribe(cb);
   return () => {
+    offBrowsers();
     offHome();
     offEnvironment();
   };
@@ -82,7 +85,12 @@ export interface ActiveCosmosLanguage {
   composition: CompositionSpec;
 }
 
-export function useCosmosLanguage(): ActiveCosmosLanguage {
-  const id = useCosmosLanguageId();
+/** The browser windows speak their own theme's language when they have one. */
+const browserLanguageId = (): CosmosLanguage["id"] => (BrowserThemeEngine.getInstance().languageId() as CosmosLanguage["id"] | null) ?? activeLanguageId();
+
+/** `role` is given by a window's own frame; everything inside a window reads it from its context. */
+export function useCosmosLanguage(role?: string): ActiveCosmosLanguage {
+  const inside = useContext(ModuleWindowMeta)?.role, read = (role ?? inside) === "browser" ? browserLanguageId : activeLanguageId;
+  const id = useSyncExternalStore(subscribe, read, read);
   return { id, language: languageFor(id), composition: compositionFor(id) };
 }

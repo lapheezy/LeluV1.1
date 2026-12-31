@@ -8,14 +8,14 @@ import { pageLayout, type ArrangeOp, type Arrangement, type Pane } from "../../.
 import type { BrowserForm } from "../../../../core/environment/EnvironmentSchema";
 import type { Form } from "../../../../core/environment/forms";
 import FlatForm from "../../worlds/FlatForm";
-import useEnvironment from "../environment/useEnvironment";
+import { useWindowEnvironment } from "../environment/useEnvironment";
 import "./browserForms.css";
 
 export interface FieldPage { id: string; title: string; url: string }
 interface Props { pages: FieldPage[]; active: string; recent: string[]; form: BrowserForm; shape: Form; a: Arrangement; apply: (op: ArrangeOp) => void; onSelect: (id: string) => void; onClose: (id: string) => void; render: (id: string, pane: Pane) => ReactNode }
 
 export default function BrowserField({ pages, active, recent, form, shape, a, apply, onSelect, onClose, render }: Props) {
-  const ref = useRef<HTMLDivElement>(null), world = useEnvironment().shown?.world ?? null;
+  const ref = useRef<HTMLDivElement>(null), world = useWindowEnvironment()?.world ?? null;
   const [size, setSize] = useState({ w: 390, h: 560 });
   const [drag, setDrag] = useState<{ id: string; mode: "move" | "size" | "ratio"; dx: number; dy: number } | null>(null);
   useEffect(() => {

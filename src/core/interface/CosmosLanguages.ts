@@ -493,18 +493,18 @@ export function isLanguageId(id: unknown): id is CosmosLanguageId {
 /**
  * The environment in force, published as a language so every component that already asks "which language?"
  * (window chrome, Browser, Settings, Neural Map, panel headings) follows it with no second switch. Set only
- * by the environment engine; one at a time; null = the Home layout's own language.
+ * by the environment engine; null = the Home layout's own language. The browser windows can have their own.
  */
-let runtimeLanguage: CosmosLanguage | null = null;
-export function setRuntimeLanguage(lang: CosmosLanguage | null): void {
-  runtimeLanguage = lang;
+const runtimeLanguages: Record<"cosmos" | "browsers", CosmosLanguage | null> = { cosmos: null, browsers: null };
+export function setRuntimeLanguage(lang: CosmosLanguage | null, slot: "cosmos" | "browsers" = "cosmos"): void {
+  runtimeLanguages[slot] = lang;
 }
 export function isEnvironmentLanguage(id: string): boolean {
   return id.startsWith("env:");
 }
 
 export function languageFor(id: string | undefined | null): CosmosLanguage {
-  if (runtimeLanguage && id === runtimeLanguage.id) return runtimeLanguage;
+  for (const lang of [runtimeLanguages.cosmos, runtimeLanguages.browsers]) if (lang && id === lang.id) return lang;
   return BY_ID.get((id ?? DEFAULT_LANGUAGE) as CosmosLanguageId) ?? BY_ID.get(DEFAULT_LANGUAGE)!;
 }
 

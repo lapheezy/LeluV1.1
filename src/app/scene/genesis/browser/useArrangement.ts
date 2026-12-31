@@ -3,11 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { arrange, validateArrangement, type ArrangeOp, type Arrangement } from "../../../../core/browser/BrowserArrangement";
 import type { BrowserForm, TabForm } from "../../../../core/environment/EnvironmentSchema";
 import KvStore from "../../../../core/storage/KvStore";
-import useEnvironment from "../environment/useEnvironment";
+import { useWindowEnvironment } from "../environment/useEnvironment";
 
 export const arrangementKey = (storageKey: string) => `${storageKey}.arrangement`;
 export default function useArrangement(storageKey: string) {
-  const { shown } = useEnvironment();
+  const shown = useWindowEnvironment();
   const [a, setA] = useState<Arrangement>(() => { try { return validateArrangement(KvStore.getInstance().get(arrangementKey(storageKey))); } catch { return validateArrangement(null); } });
   const first = useRef(true);
   useEffect(() => {

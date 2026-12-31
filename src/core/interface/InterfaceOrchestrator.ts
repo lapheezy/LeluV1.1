@@ -50,6 +50,7 @@ import {
   type DesignTokens,
 } from "./DesignTokens";
 import { describeChange, environmentTokens, foldTokens, validateEnvironment, type EnvironmentDefinition } from "../environment/EnvironmentSchema";
+import { DEFAULT_SHOW, describeShow, patchShow, type ThemeShow } from "../environment/themeShow";
 import ImportedFonts from "./ImportedFonts";
 import { describeFontLibrary, getFont, validateCustomFont, type CustomFont } from "./FontLibrary";
 import { ENVIRONMENT_PRESETS, TYPOGRAPHY_SYSTEMS, getPreset, recommendEnvironment, type EnvironmentRecommendation } from "./EnvironmentLibrary";
@@ -82,6 +83,10 @@ export interface InterfaceConfig {
   presetId: string | null;
   /** The generative environment in force (Mission 47.1). When set, `tokens` are derived from it. */
   environment: EnvironmentDefinition | null;
+  /** The browser windows' own theme; null = they follow the cosmos. */
+  browserEnvironment: EnvironmentDefinition | null;
+  /** Modes of the two theme slots and the time a change takes. */
+  show: ThemeShow;
   tokens: DesignTokens;
   customFonts: CustomFont[];
   scene: SceneState;
@@ -108,6 +113,10 @@ export interface ChangeSet {
   environment?: { name?: string; description?: string };
   /** A whole environment to turn the app into; null leaves the one in force. */
   definition?: unknown;
+  /** A theme for the browser windows only; null lets them follow the cosmos again. */
+  browserDefinition?: unknown;
+  /** Theme modes and times (see themeShow.ts); only what is given changes. */
+  show?: unknown;
 }
 
 export type ProposalStatus = "pending" | "approved" | "rejected" | "superseded" | "stale";
@@ -198,6 +207,8 @@ export function defaultConfig(): InterfaceConfig {
     description: "The original LÉLU Cosmos.",
     presetId: "genesis",
     environment: null,
+    browserEnvironment: null,
+    show: { ...DEFAULT_SHOW },
     tokens: structuredClone(DEFAULT_TOKENS),
     customFonts: [],
     scene: structuredClone(EMPTY_SCENE),
@@ -279,6 +290,8 @@ export default class InterfaceOrchestrator {
       ...config,
       // An environment this build cannot read is left out; the app still starts.
       environment: config.environment ? validateEnvironment(config.environment).definition : null,
+      browserEnvironment: config.browserEnvironment ? validateEnvironment(config.browserEnvironment).definition : null,
+      show: patchShow(DEFAULT_SHOW, config.show),
       // Re-validate persisted tokens: a schema change never breaks boot.
       tokens: mergeTokens(DEFAULT_TOKENS, config.tokens as DeepPartial<DesignTokens>, custom).tokens,
       scene: config.scene?.objects ? config.scene : structuredClone(EMPTY_SCENE),
@@ -453,7 +466,7 @@ export default class InterfaceOrchestrator {
       }
     }
     // Fonts the person imported travel with the environment that names them.
-    for (const font of ImportedFonts.usedBy(change.definition)) {
+    for (const font of [...ImportedFonts.usedBy(change.definition), ...ImportedFonts.usedBy(change.browserDefinition)]) {
       if (JSON.stringify(next.customFonts.find((f) => f.id === font.id)) === JSON.stringify(font)) continue;
       next.customFonts = [...next.customFonts.filter((f) => f.id !== font.id), font];
       changes.push(`use your font "${font.family}" (${font.licence})`);
@@ -521,6 +534,19 @@ export default class InterfaceOrchestrator {
       else if (!change.preset) { next.name = "Genesis"; next.description = "The original LÉLU Cosmos."; next.presetId = "genesis"; }
     }
     const environmentChanged = changes.length > 0 && JSON.stringify(next.environment) !== JSON.stringify(before.environment);
+    // 2c. the browser windows' own theme, and how both slots move
+    if (change.browserDefinition !== undefined) {
+      const checked = change.browserDefinition === null ? { definition: null, issues: [] } : validateEnvironment(change.browserDefinition);
+      if (change.browserDefinition !== null && !checked.definition) return { ok: false, reason: `that browser theme cannot be used: ${checked.issues.join("; ")}`, issues: checked.issues };
+      issues.push(...checked.issues);
+      next.browserEnvironment = checked.definition;
+    }
+    const browsersChanged = JSON.stringify(next.browserEnvironment) !== JSON.stringify(before.browserEnvironment);
+    if (browsersChanged) changes.push(next.browserEnvironment ? `browser windows: ${before.browserEnvironment ? `${before.browserEnvironment.name} → ` : ""}${next.browserEnvironment.name}` : "browser windows follow the cosmos again");
+    if (change.show !== undefined) {
+      next.show = patchShow(before.show, change.show);
+      changes.push(...describeShow(before.show, next.show));
+    }
     next.tokens = tokens;
     const tokenDiff = diffTokens(before.tokens, tokens);
     // An environment change is described as an environment, not as sixty token lines.
@@ -621,7 +647,7 @@ export default class InterfaceOrchestrator {
     if (next.customFonts.length !== before.customFonts.length) scopes.add("typography");
     if (sceneOps.length) scopes.add("scene");
     if (windowsChanged) scopes.add("layout");
-    if (next.name !== before.name || environmentChanged) scopes.add("environment");
+    if (next.name !== before.name || environmentChanged || browsersChanged || JSON.stringify(next.show) !== JSON.stringify(before.show)) scopes.add("environment");
     // The scope policy limits LÉLU. The owner's own choice is not something the owner has blocked.
     const blocked = options.origin === "user" ? [] : [...scopes].filter((s) => this.scopes[s] === "blocked");
     if (blocked.length) {
@@ -659,6 +685,29 @@ export default class InterfaceOrchestrator {
     staged.proposal.destructiveConfirmed = true;
     const result = this.resolve(staged.proposal.id, "approved", "the user's own control");
     return { ...result, issues: staged.issues };
+  }
+
+  /**
+   * The next step of a theme show the user started (or approved): the look moves on inside the version that holds the
+   * show. It is not a new version, so thirty steps do not push thirty of the user's own changes out of the history,
+   * and nothing LÉLU has proposed becomes stale because time passed.
+   */
+  public rotate(step: { environment?: EnvironmentDefinition | null; browserEnvironment?: EnvironmentDefinition | null }): void {
+    const live: InterfaceConfig = { ...this.live, updatedAt: Date.now() };
+    if (step.browserEnvironment !== undefined) live.browserEnvironment = step.browserEnvironment;
+    const fonts = [...ImportedFonts.usedBy(step.environment), ...ImportedFonts.usedBy(step.browserEnvironment)];
+    if (fonts.length) live.customFonts = [...live.customFonts.filter((f) => !fonts.some((x) => x.id === f.id)), ...fonts];
+    if (step.environment !== undefined) {
+      const e = step.environment;
+      live.environment = e;
+      live.tokens = e ? environmentTokens(e, live.customFonts.map((f) => f.id)) : structuredClone(DEFAULT_TOKENS);
+      live.name = e?.name ?? "Genesis";
+      live.description = e?.concept ?? "The original LÉLU Cosmos.";
+      live.presetId = e ? null : "genesis";
+    }
+    this.live = live;
+    KvStore.getInstance().set(KEYS.live, live);
+    this.notify();
   }
 
   /** Propose returning to an earlier snapshot (LÉLU must ask, too). */
@@ -942,7 +991,7 @@ export default class InterfaceOrchestrator {
   private persistProposals(): void {
     // Keep the decision log light: the `next` config of decided proposals
     // is already in history (approved) or irrelevant (rejected).
-    const slim = this.proposals.map((p) => (p.status === "pending" ? p : { ...p, next: { ...p.next, environment: null, scene: { objects: [] }, windows: {} } }));
+    const slim = this.proposals.map((p) => (p.status === "pending" ? p : { ...p, next: { ...p.next, environment: null, browserEnvironment: null, scene: { objects: [] }, windows: {} } }));
     KvStore.getInstance().set(KEYS.proposals, slim);
   }
 

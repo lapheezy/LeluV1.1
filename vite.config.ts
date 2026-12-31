@@ -42,6 +42,7 @@ import { livekitApiPlugin } from "./plugins/livekitApi.ts";
 import { voxApiPlugin } from "./plugins/voxApi.ts";
 import { runtimeKeyBridgePlugin, bridgeReport } from "./plugins/runtimeKeyBridge.ts";
 import { fillBareSecretAliases } from "./plugins/bareSecretAliases.ts";
+import { themeScope } from "./plugins/themeScope.ts";
 import { readBuildInfo } from "./plugins/buildInfo.ts";
 
 export default defineConfig(({ mode, command }) => {
@@ -169,6 +170,8 @@ export default defineConfig(({ mode, command }) => {
     // existing Vite convention without exposing any server-only secrets.
     envPrefix: ["VITE_", "NEXT_PUBLIC_"],
     base: "/",
+    // The browser windows' own theme, made from the rules the themes already have (plugins/themeScope.ts).
+    css: { postcss: { plugins: [themeScope()] } },
 
     plugins: [
       // FIRST: publish bridged provider keys into <head> before any

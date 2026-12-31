@@ -45,6 +45,7 @@ import { genesisTheme } from "./GenesisTheme";
 import { kindOf, type StewardPlacement } from "../../../core/interface/WorkspaceSteward";
 import { useWindowMotion } from "./presence/windowMotion";
 import RadialMenu, { type RadialItem } from "../../ui/radial/RadialMenu";
+import BrowserThemeScope from "./environment/BrowserThemeScope";
 import { useCosmosLanguage } from "./cosmosLanguage/useCosmosLanguage";
 import LanguageWindowChrome from "./cosmosLanguage/LanguageWindowChrome";
 import { participationFor } from "../../../core/interface/CosmosLanguages";
@@ -131,8 +132,8 @@ const EARTH_MODULE_ID = "earth";
 function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ, pager = false }: FloatingWindowProps) {
   const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
   /* The active layout's design language: every window speaks it (WP03). */
-  const cosmos = useCosmosLanguage();
   const participation = participationFor(id);
+  const cosmos = useCosmosLanguage(participation.role);
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.visualViewport?.width ?? window.innerWidth : 1280,
     height: typeof window !== "undefined" ? window.visualViewport?.height ?? window.innerHeight : 800,
@@ -1227,7 +1228,7 @@ export default function GenesisModuleHost({
       const render = renderers[id] ?? resolve?.(id);
       if (!render) return;
       windows[id] = (
-        <FloatingModuleWindow key={id} id={id} mod={mod} render={render} label={labelOf(id)} glyph={glyphOf(id)} cascadeIndex={index} placement={plan.placements[id]} folded={false} zBase={zBase} pager />
+        <BrowserThemeScope key={id} windowId={id}><FloatingModuleWindow id={id} mod={mod} render={render} label={labelOf(id)} glyph={glyphOf(id)} cascadeIndex={index} placement={plan.placements[id]} folded={false} zBase={zBase} pager /></BrowserThemeScope>
       );
     });
     return (
@@ -1259,8 +1260,8 @@ export default function GenesisModuleHost({
         const render = renderers[id] ?? resolve?.(id);
         if (!render) return null;
         return (
+          <BrowserThemeScope key={id} windowId={id}>
           <FloatingModuleWindow
-            key={id}
             id={id}
             mod={mod}
             render={render}
@@ -1274,6 +1275,7 @@ export default function GenesisModuleHost({
             overviewCard={cardOf(id)}
             overviewZ={overviewZ}
           />
+          </BrowserThemeScope>
         );
       })}
 

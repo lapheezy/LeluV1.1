@@ -27,7 +27,7 @@ import { browserInstanceIdOf } from "../../../../core/workspace/BrowserInstances
 import { useEffect, useRef } from "react";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "../GenesisCore";
 import InterfaceOrchestrator, { isDefaultLook } from "../../../../core/interface/InterfaceOrchestrator";
-import { tokensToCssVariables } from "../../../../core/interface/DesignTokens";
+import { DEFAULT_TOKENS, tokensEqual, tokensToCssVariables } from "../../../../core/interface/DesignTokens";
 import { fontFaceCss, googleFontsUrl, isKnownFont } from "../../../../core/interface/FontLibrary";
 import { makeViewport, planWindows, type WindowDescriptor, type WindowLayout } from "../../../../core/interface/SpatialModel";
 import type { WorkspaceRef } from "../../../../core/interface/SceneModel";
@@ -290,7 +290,8 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
         mobile: currentViewport().mobile,
         reducedMotion: prefersReducedMotion(),
       });
-      if (!config.environment && !environmentShown) {
+      // (A font of the browsers' theme alone does not make the rest of the app "themed".)
+      if (!config.environment && !environmentShown && !(config.browserEnvironment && tokensEqual(config.tokens, DEFAULT_TOKENS))) {
         for (const [key, value] of Object.entries(compiled.variables)) root.style.setProperty(key, value);
         appliedKeysRef.current = Object.keys(compiled.variables);
         for (const [attr, value] of Object.entries(compiled.attributes)) root.setAttribute(attr, value);

@@ -1,0 +1,119 @@
+/**
+ * Mission 47.1, round 2: the cosmos and the browser windows each wear their own theme; both can stay, go round or be
+ * random; a change takes as long as was chosen and can be cancelled. Against the real orchestrator and engines.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+if (typeof localStorage === "undefined") {
+  const store: Record<string, string> = {};
+  (globalThis as Record<string, unknown>).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; }, clear: () => { for (const k of Object.keys(store)) delete store[k]; } };
+}
+if (typeof globalThis.window === "undefined") (globalThis as Record<string, unknown>).window = globalThis;
+
+import BrowserThemeEngine from "../src/core/environment/BrowserThemeEngine";
+import EnvironmentEngine from "../src/core/environment/EnvironmentEngine";
+import EnvironmentRegistry from "../src/core/environment/EnvironmentRegistry";
+import ThemeShowRunner from "../src/core/environment/ThemeShowRunner";
+import { DEFAULT_SHOW, nextTheme, patchShow, transitionLabel } from "../src/core/environment/themeShow";
+import InterfaceOrchestrator from "../src/core/interface/InterfaceOrchestrator";
+import { languageFor } from "../src/core/interface/CosmosLanguages";
+import { scopeSelector } from "../plugins/themeScope";
+
+const env = (id: string) => EnvironmentRegistry.get(id)!;
+function boot(clear = true) {
+  ThemeShowRunner.resetForTests();
+  if (clear) { InterfaceOrchestrator.resetForTests(); localStorage.clear(); }
+  EnvironmentEngine.resetForTests(); InterfaceOrchestrator.resetForTests(); EnvironmentRegistry.resetForTests();
+  const engine = EnvironmentEngine.getInstance(), browsers = BrowserThemeEngine.getInstance(), runner = ThemeShowRunner.getInstance();
+  const clock = { t: 1000, queue: [] as Array<() => void>, timers: [] as Array<{ at: number; fn: () => void }> };
+  engine.now = browsers.now = () => clock.t;
+  engine.schedule = browsers.schedule = (fn) => clock.queue.push(fn);
+  runner.setTimer = (fn, ms) => { const t = { at: clock.t + ms, fn }; clock.timers.push(t); return t; };
+  runner.clearTimer = (t) => { clock.timers = clock.timers.filter((x) => x !== t); };
+  const run = (ms: number) => { for (const end = clock.t + ms; clock.t < end; ) { clock.t += 50; clock.queue.splice(0).forEach((f) => f()); for (const t of clock.timers.filter((x) => x.at <= clock.t)) { clock.timers = clock.timers.filter((x) => x !== t); t.fn(); } } };
+  const on = () => [engine.getView().shown?.id ?? null, browsers.getView().shown?.id ?? null];
+  return { engine, browsers, runner, o: InterfaceOrchestrator.getInstance(), clock, run, on };
+}
+
+test("any pair: the cosmos and the browsers change alone, together, and survive a reload", () => {
+  const a = boot();
+  a.engine.applyPair({ cosmos: env("forest"), browsers: env("ocean") }); a.run(9000);
+  assert.deepEqual(a.on(), ["forest", "ocean"]);
+  assert.equal(languageFor(a.browsers.languageId())?.name, "Ocean Galaxy");
+  assert.equal(languageFor(a.engine.languageId())?.name, env("forest").name);
+  a.engine.applyPair({ cosmos: env("doodle") }); a.run(9000);
+  assert.deepEqual(a.on(), ["doodle", "ocean"], "the browsers kept their own");
+  a.engine.applyPair({ browsers: null }); a.run(9000);
+  assert.deepEqual(a.on(), ["doodle", null], "follow the cosmos again");
+  a.engine.applyPair({ browsers: env("crystal") }); a.run(9000);
+  assert.deepEqual(boot(false).on(), ["doodle", "crystal"]);
+});
+
+test("cancel puts both slots back, and what is stored goes back with them", () => {
+  const a = boot();
+  a.engine.applyPair({ cosmos: env("forest"), browsers: env("ocean") }); a.run(9000);
+  a.engine.applyPair({ cosmos: env("circuit"), browsers: env("flower") }); a.run(300);
+  assert.equal(a.engine.cancel(), true); a.run(9000);
+  assert.deepEqual(a.on(), ["forest", "ocean"]);
+  assert.deepEqual([a.o.getLive().environment?.id, a.o.getLive().browserEnvironment?.id], ["forest", "ocean"]);
+});
+
+test("the transition time is real seconds, the same for both slots", () => {
+  const a = boot();
+  a.o.applyDirect({ description: "slow", show: { transitionSeconds: 5 } });
+  a.engine.applyPair({ cosmos: env("forest"), browsers: env("ocean") });
+  assert.deepEqual([a.engine.coordinator.durationMs, a.browsers.coordinator.durationMs], [5000, 5000]);
+  a.run(4700); assert.ok(a.engine.coordinator.state.running && a.browsers.coordinator.state.running);
+  a.run(500); assert.ok(!a.engine.coordinator.state.running && !a.browsers.coordinator.state.running);
+  a.o.applyDirect({ description: "flash", show: { transitionSeconds: 0.6 } });
+  a.engine.applyPair({ cosmos: env("doodle") }); a.run(700);
+  assert.ok(!a.engine.coordinator.state.running);
+});
+
+test("cycle visits every theme once before any comes back, without filling the history", () => {
+  const a = boot(); a.runner.start();
+  a.engine.applyPair({ cosmos: env("ocean") }); a.run(9000);
+  a.o.applyDirect({ description: "cycle", show: { cosmos: "cycle", everySeconds: 10, transitionSeconds: 1.2 } });
+  const version = a.o.getLive().version, all = EnvironmentRegistry.list().length, seen = ["ocean"], fonts = new Set<string>();
+  for (let i = 0; i < all; i++) { a.run(11600); seen.push(a.on()[0]!); fonts.add(a.o.getLive().tokens.typography.headingFont); }
+  assert.equal(new Set(seen.slice(0, all)).size, all, seen.join());
+  assert.equal(seen[all], "ocean");
+  assert.equal(a.o.getLive().version, version);
+  assert.ok(fonts.size >= all - 1, `the type moved with the world: ${[...fonts].join()}`);
+  assert.equal(a.on()[1], null, "the browsers were not asked to move");
+});
+
+test("random never repeats at once; the slots move apart; stop keeps the look", () => {
+  const a = boot(); a.runner.start();
+  let n = 0; const seq = [0.9, 0.1, 0.4, 0.99, 0.0, 0.6, 0.3]; a.runner.random = () => seq[n++ % seq.length];
+  a.o.applyDirect({ description: "random", show: { cosmos: "random", browsers: "random", everySeconds: 5, transitionSeconds: 0.6 } });
+  let was = a.on(), apart = 0;
+  for (let i = 0; i < 25; i++) { a.run(5700); const now = a.on(); assert.notEqual(now[0], was[0]); assert.notEqual(now[1] ?? "-", was[1]); if (now[0] !== now[1]) apart++; was = now; }
+  assert.ok(apart > 5);
+  a.o.applyDirect({ description: "stop", show: { cosmos: "fixed", browsers: "fixed" } });
+  a.run(60000); assert.deepEqual(a.on(), was);
+});
+
+test("the show waits while a decision is open, and a theme chosen by hand stays", () => {
+  const a = boot(); a.runner.start();
+  a.engine.applyPair({ cosmos: env("ocean") }); a.run(9000);
+  a.o.applyDirect({ description: "cycle", show: { cosmos: "cycle", everySeconds: 5, transitionSeconds: 0.6 } });
+  const p = a.o.propose({ description: "try", definition: env("crystal") }, { origin: "lelu" }); a.run(20000);
+  assert.equal(a.o.getLive().environment?.id, "ocean", "nothing moved under the question");
+  a.o.resolve(p.proposal!.id, "rejected"); a.run(6000);
+  assert.notEqual(a.on()[0], "ocean");
+  a.engine.applyPair({ cosmos: env("doodle") }); a.run(30000);
+  assert.deepEqual([a.on()[0], a.o.getLive().show.cosmos], ["doodle", "fixed"]);
+});
+
+test("settings are clamped, and unknown values keep what was", () => {
+  assert.deepEqual(patchShow(DEFAULT_SHOW, { cosmos: "disco", everySeconds: 0, transitionSeconds: 900 }), { ...DEFAULT_SHOW, everySeconds: 5, transitionSeconds: 20 });
+  assert.equal(transitionLabel(5), "Slow, 5 s");
+  assert.equal(nextTheme("random", [env("ocean")], "ocean"), null);
+});
+
+test("a window rule gets a twin for the browsers' scope and leaves it itself", () => {
+  assert.deepEqual(scopeSelector(':root[data-env-form="fluid"] .cl-chrome::before'), [':root[data-env-form="fluid"] .cl-chrome:where(:not([data-theme-scope] *))::before', ':root :where([data-theme-scope])[data-env-form="fluid"] .cl-chrome::before']);
+  assert.deepEqual(scopeSelector(".cl-chrome"), [".cl-chrome"]);
+  assert.deepEqual(scopeSelector(":root[data-lelu-environment] .ccx-bar", false), [":root[data-lelu-environment] .ccx-bar"]);
+});

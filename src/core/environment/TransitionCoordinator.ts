@@ -40,6 +40,8 @@ const phaseOf = (p: number, running: boolean): Phase => (!running ? "settled" : 
 const nameOf = (d: EnvironmentDefinition | null) => (d ? `${d.name} v${d.version}` : "Original Cosmos");
 
 export default class TransitionCoordinator {
+  /** How long the running (or last) change is meant to take. */
+  get durationMs(): number { return this.duration; }
   state: TransitionState = { id: 0, from: null, to: null, mode: "immediate", progress: 1, direction: 1, phase: "settled", swapped: true, running: false };
   history: TransitionRecord[] = [];
   private startedAt = 0;
@@ -47,11 +49,12 @@ export default class TransitionCoordinator {
   private duration = 0;
   constructor(private hooks: { onSwap: (shown: EnvironmentDefinition | null) => void; onEnd: (r: TransitionRecord) => void } = { onSwap: () => {}, onEnd: () => {} }) {}
 
-  start(from: EnvironmentDefinition | null, to: EnvironmentDefinition | null, mode: TransitionMode, now: number, speed = 1): void {
+  start(from: EnvironmentDefinition | null, to: EnvironmentDefinition | null, mode: TransitionMode, now: number, speed = 1, seconds: number | null = null): void {
     if (this.state.running) this.finish("interrupted", now);
     this.startedAt = this.last = now;
     // Leaving for the original Cosmos has no "to" document; the one being left sets the pace.
-    this.duration = mode === "immediate" ? 0 : mode === "reduced" ? REDUCED_MS : ((to ?? from)?.transition.durationMs ?? 1600) / Math.max(0.1, speed);
+    // A time the person chose holds for every world; without one, each world keeps the pace it was designed with.
+    this.duration = mode === "immediate" ? 0 : mode === "reduced" ? REDUCED_MS : seconds !== null ? seconds * 1000 : ((to ?? from)?.transition.durationMs ?? 1600) / Math.max(0.1, speed);
     this.state = { id: this.state.id + 1, from, to, mode, progress: 0, direction: 1, phase: "gather", swapped: false, running: true };
     if (this.duration === 0) this.tick(now);
   }

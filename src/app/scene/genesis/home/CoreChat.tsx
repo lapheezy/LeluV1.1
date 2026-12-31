@@ -30,7 +30,7 @@ import type { ProcessedMedia } from "../../../../core/media/mediaProcessor";
 import "./coreChat.css";
 
 /** Extra sections the Controls tab shows (theme, performance), registered by their owners. */
-export type ControlsSection = { id: string; title: string; render: () => React.ReactNode };
+export type ControlsSection = { id: string; title: string; first?: boolean; render: () => React.ReactNode };
 const extraSections: ControlsSection[] = [];
 export function registerControlsSection(section: ControlsSection): void {
   if (!extraSections.some((s) => s.id === section.id)) extraSections.push(section);
@@ -98,6 +98,19 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
     logMount(`Neural Map · ${aspect.toUpperCase()}`);
   };
   const current = id ? variantFor(id) : "workspace";
+  const sections = (first: boolean) => extraSections.filter((s) => Boolean(s.first) === first).map((s) => (
+    <section key={s.id} data-section={s.id} onClick={(e) => {
+      const el = e.target instanceof Element ? e.target.closest("button") : null;
+      if (!el || el.hasAttribute("data-keep-open")) return;
+      const label = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40);
+      if (s.id === "performance") logMount(`Weight · ${label}`);
+      if (s.id === "theme") logMount(`Theme · ${label}`);
+      setControls(false);
+    }}>
+      <h4>{s.title}</h4>
+      {s.render()}
+    </section>
+  ));
 
   // Rendered at the page root: inside the interface container its z-index only counted within that
   // container, and her companion figure covered Send on a phone (measured).
@@ -132,6 +145,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
               <button type="button" onClick={() => modelRef.current?.click()}>🧊 3D file</button>
             </div>
           </section>
+          {sections(true)}
           <section>
             <h4>Open, inside the Cosmos</h4>
             <div className="ccx-grid">
@@ -153,19 +167,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
               ))}
             </div>
           </section>
-          {extraSections.map((s) => (
-            <section key={s.id} data-section={s.id} onClick={(e) => {
-              const el = e.target instanceof Element ? e.target.closest("button") : null;
-              if (!el) return;
-              const label = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40);
-              if (s.id === "performance") logMount(`Weight · ${label}`);
-              if (s.id === "theme") logMount(`Theme · ${label}`);
-              setControls(false);
-            }}>
-              <h4>{s.title}</h4>
-              {s.render()}
-            </section>
-          ))}
+          {sections(false)}
           <p className="ccx-hint">Or just tell LÉLU, or use the dial at the bottom.</p>
         </div>
       ) : null}

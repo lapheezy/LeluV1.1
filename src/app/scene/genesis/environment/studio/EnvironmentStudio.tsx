@@ -22,6 +22,7 @@ import { imageUrl, listImages, putImage } from "../../../worlds/workspaceImages"
 import { useGenesis } from "../../GenesisCore";
 import GenesisWindowFrame from "../../GenesisWindowFrame";
 import useInterface from "../../interface/useInterface";
+import ThemeControls from "../ThemeControls";
 import useEnvironment from "../useEnvironment";
 import MiniPreview from "./MiniPreview";
 import { pictureToEnvironment, STAGES, type Stage } from "./pictureToEnvironment";
@@ -129,6 +130,10 @@ export default function EnvironmentStudio({ onClose }: { onClose: () => void }) 
   return (
     <GenesisWindowFrame title="Environments" onClose={onClose} width="min(94vw, 760px)">
       <div className="es" data-environment-studio-window>
+        <section>
+          <h3>Worlds and themes</h3>
+          <ThemeControls />
+        </section>
         <section className="es-start">
           <label className="es-pick" data-busy={busy}>
             <b>{busy ? "Working…" : "Choose a picture"}</b>

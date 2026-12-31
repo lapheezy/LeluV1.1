@@ -18,6 +18,7 @@ import InterfaceOrchestrator from "../interface/InterfaceOrchestrator";
 import { setRuntimeLanguage } from "../interface/CosmosLanguages";
 import { editWorld } from "../worlds/WorldSchema";
 import { setEnvironmentSlot } from "../worlds/WorldStore";
+import BrowserThemeEngine from "./BrowserThemeEngine";
 import EnvironmentRegistry from "./EnvironmentRegistry";
 import { validateEnvironment, type EnvironmentDefinition, type EnvironmentPalette } from "./EnvironmentSchema";
 import { environmentLanguage, mixPalette } from "./EnvironmentStyle";
@@ -30,6 +31,7 @@ export interface EngineView {
   previewing: boolean;
   running: boolean;
 }
+interface LookBefore { version: number; previewing: boolean; environment: EnvironmentDefinition | null; browsers: EnvironmentDefinition | null }
 type Frame = (state: TransitionState, palette: EnvironmentPalette | null) => void;
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -37,7 +39,7 @@ const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.s
 export default class EnvironmentEngine {
   private static instance: EnvironmentEngine | null = null;
   static getInstance(): EnvironmentEngine { return (EnvironmentEngine.instance ??= new EnvironmentEngine()); }
-  static resetForTests(): void { EnvironmentEngine.instance?.stop(); EnvironmentEngine.instance = null; }
+  static resetForTests(): void { BrowserThemeEngine.resetForTests(); EnvironmentEngine.instance?.stop(); EnvironmentEngine.instance = null; }
 
   /** Replaced by the app: reduced motion, light mode, or a control that says "at once". */
   chooseMode: () => TransitionMode = () => "animated";
@@ -52,23 +54,31 @@ export default class EnvironmentEngine {
   private unsubscribe: () => void;
   private nextMode: TransitionMode | null = null;
   private liveVersion: number;
-  private returnTo: { version: number; previewing: boolean } | null = null;
+  /** The look before the change that is running, in either slot: what Cancel goes back to. */
+  private returnTo: LookBefore | null = null;
+  private before: LookBefore;
   private startPalette: EnvironmentPalette | null = null;
   readonly coordinator = new TransitionCoordinator({
     onSwap: (shown) => this.show(shown),
-    onEnd: () => { this.returnTo = null; this.view = { ...this.view, running: false }; this.emit(); },
+    onEnd: () => { if (!BrowserThemeEngine.getInstance().coordinator.state.running) this.returnTo = null; this.view = { ...this.view, running: false }; this.emit(); },
   });
 
   private constructor() {
     const o = InterfaceOrchestrator.getInstance();
     const v = o.view();
     this.target = v.effective.environment;
+    this.before = this.lookNow();
+    // The browser windows' engine is joined first, so in one change both slots start on the same frame.
+    const browsers = BrowserThemeEngine.getInstance();
+    const offBrowsers = browsers.subscribe(() => { if (!browsers.coordinator.state.running && !this.coordinator.state.running) this.returnTo = null; });
     this.liveVersion = v.live.version;
     this.view = { shown: null, revision: 0, previewing: !!v.previewing, running: false };
     // A reload restores the environment that was approved, at once: there is nothing on screen to morph from.
     if (this.target) this.show(this.target);
-    this.unsubscribe = o.subscribe(() => this.sync());
+    const offConfig = o.subscribe(() => this.sync());
+    this.unsubscribe = () => { offBrowsers(); offConfig(); };
   }
+  private lookNow(): LookBefore { const v = InterfaceOrchestrator.getInstance().view(); return { version: v.live.version, previewing: !!v.previewing, environment: v.live.environment, browsers: v.live.browserEnvironment }; }
   private stop(): void { this.unsubscribe(); setRuntimeLanguage(null); setEnvironmentSlot(null); }
 
   getView = (): EngineView => this.view;
@@ -95,7 +105,12 @@ export default class EnvironmentEngine {
     const live = v.live.environment;
     if (v.live.version !== previousVersion && live) EnvironmentRegistry.save(live);
     if (this.view.previewing !== !!v.previewing) { this.view = { ...this.view, previewing: !!v.previewing }; this.emit(); }
-    if (same(next, this.target)) return;
+    const was = this.before;
+    this.before = { ...this.lookNow() };
+    const cosmos = !same(next, this.target), moving = this.coordinator.state.running || BrowserThemeEngine.getInstance().coordinator.state.running;
+    // A second change on top of a running one keeps the first way back.
+    if (!this.turning && (cosmos || moving) && !(this.returnTo && moving && !cosmos)) this.returnTo = { ...was, previewing: !!v.previewing };
+    if (!cosmos) return;
     const from = this.view.shown;
     this.target = next;
     const s = this.coordinator.state;
@@ -107,8 +122,7 @@ export default class EnvironmentEngine {
     this.nextMode = null;
     // An interrupted morph continues from the colours that are on screen, not from the ones it started with.
     this.startPalette = s.running ? this.palette() : null;
-    this.returnTo = { version: previousVersion, previewing: !!v.previewing };
-    this.coordinator.start(from, next, mode, this.now());
+    this.coordinator.start(from, next, mode, this.now(), 1, v.effective.show.transitionSeconds);
     this.view = { ...this.view, running: this.coordinator.state.running };
     this.emit();
     if (this.coordinator.state.running) this.schedule(this.frame);
@@ -167,14 +181,32 @@ export default class EnvironmentEngine {
     this.nextMode = null;
     return r;
   }
-  /** Stops a running morph: it plays back, and the stored version goes back with it. */
+  /** Stops a running change in either slot: it plays back, and the stored look goes back with it. */
   cancel(): boolean {
-    const back = this.returnTo;
-    if (!back || !this.coordinator.cancel()) return false;
+    const back = this.returnTo, a = this.coordinator.cancel(), b = BrowserThemeEngine.getInstance().coordinator.cancel();
+    if (!back || !(a || b)) return false;
     const o = InterfaceOrchestrator.getInstance();
-    if (back.previewing) o.stopPreview();
-    else o.restoreVersion(back.version);
+    this.turning = true;
+    try {
+      if (back.previewing) o.stopPreview();
+      else {
+        if (o.getLive().version !== back.version) o.restoreVersion(back.version);
+        // A step of a show is not a version of its own, so the look itself is put back.
+        const live = o.getLive();
+        if (!same(live.environment, back.environment) || !same(live.browserEnvironment, back.browsers)) o.rotate({ environment: back.environment, browserEnvironment: back.browsers });
+      }
+    } finally { this.turning = false; this.returnTo = null; }
     return true;
+  }
+  private turning = false;
+
+  /** Any pair is allowed. `undefined` leaves a slot as it is; for the browsers null = follow the cosmos. A theme chosen by hand stays. */
+  applyPair(pair: { cosmos?: EnvironmentDefinition | null; browsers?: EnvironmentDefinition | null }): { ok: boolean; reason?: string } {
+    const say = [pair.cosmos !== undefined ? `${pair.cosmos?.name ?? "Original"} cosmos` : "", pair.browsers !== undefined ? (pair.browsers ? `${pair.browsers.name} browsers` : "browsers as the cosmos") : ""].filter(Boolean).join(" with ");
+    return InterfaceOrchestrator.getInstance().applyDirect({
+      description: say, ...(pair.cosmos !== undefined ? { definition: pair.cosmos } : {}), ...(pair.browsers !== undefined ? { browserDefinition: pair.browsers } : {}),
+      show: { ...(pair.cosmos !== undefined ? { cosmos: "fixed" } : {}), ...(pair.browsers !== undefined ? { browsers: "fixed" } : {}) },
+    });
   }
   /** The environment before this one. */
   restorePrevious(): boolean { return InterfaceOrchestrator.getInstance().undo(); }

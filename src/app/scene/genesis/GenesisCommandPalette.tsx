@@ -24,6 +24,8 @@ import { useEffect, useMemo, useState } from "react";
 import { layer } from "../../../core/ui/Layers";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import EnvironmentEngine from "../../../core/environment/EnvironmentEngine";
+import EnvironmentRegistry from "../../../core/environment/EnvironmentRegistry";
 import HomeStore from "./home/homeStore";
 import { TEMPLATES } from "./home/homeComposition";
 import { NeuralView } from "./neural/neuralView";
@@ -88,6 +90,11 @@ export default function GenesisCommandPalette({
       { id: "open-chat", label: "Open chat", hint: "Genesis Core", run: () => openPanel("chat") },
       { id: "interface-history", label: "Interface history — versions, restore, permissions", hint: "Interface", run: () => window.dispatchEvent(new CustomEvent("lelu-interface-open-history")) },
       { id: "interface-undo", label: "Undo last interface change", hint: "Interface", run: () => window.dispatchEvent(new CustomEvent("lelu-interface-undo")) },
+      { id: "open-environments", label: "Worlds and themes — cosmos, browsers, cycle, random, transition time", hint: "Themes", run: () => openPanel("environments") },
+      ...EnvironmentRegistry.list().flatMap((d) => [
+        { id: `cosmos-${d.id}`, label: `${d.name} cosmos`, hint: "Themes", run: () => void EnvironmentEngine.getInstance().applyPair({ cosmos: d }) },
+        { id: `browsers-${d.id}`, label: `${d.name} browsers`, hint: "Themes", run: () => void EnvironmentEngine.getInstance().applyPair({ browsers: d }) },
+      ]),
       { id: "open-genesis-v2", label: "Open Genesis v2 · Transformation Lab", hint: "Genesis Core", run: () => openPanel("genesisv2") },
       { id: "open-history", label: "Open conversation history", hint: "Genesis Core", run: () => openPanel("history") },
       { id: "open-projects", label: "Open Projects", hint: "Projects", run: () => openPanel("projects") },
