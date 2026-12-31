@@ -8,7 +8,7 @@ Date: 2026-12-31. Branch: `mission/47.1-generative-environment`, started from `m
 
 Read with: [INVENTORY.md](INVENTORY.md) (Phase zero audit), [DEPENDENCIES.md](DEPENDENCIES.md) (dependency ledger),
 [evidence/baseline-tests.txt](evidence/baseline-tests.txt), [evidence/branch-tests.txt](evidence/branch-tests.txt),
-[evidence/performance.txt](evidence/performance.txt) and the pictures in [pictures/](pictures) (165 PNG files).
+[evidence/performance.txt](evidence/performance.txt) and the pictures in [pictures/](pictures) (165 PNG files after round 1, 192 after round 2).
 
 **Checkpoint difference.** Heru's screen showed `main` at `d313db4`. Real `main` was newer, at
 `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071`; that commit only removed 3,813 tracked `.stl`/`.step` exports under
@@ -318,7 +318,7 @@ added).
 | Starting branch | `main` |
 | Full starting SHA | `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071` (newer than Heru's screen `d313db4`; the only difference is the removal of 3,813 `.stl`/`.step` exports under `docs/missions/h1-59`, kept) |
 | Final branch | `mission/47.1-generative-environment` |
-| Final full SHA (last code + evidence commit) | `2979ee87eba43e9366da20597e895369d7504cfb` |
+| Final full SHA of round 1 (last code + evidence commit; round 2 is in section H) | `2979ee87eba43e9366da20597e895369d7504cfb` |
 | Final commit | the commit that adds this `REPORT.md`, directly on top of `2979ee87`; its full SHA is the branch tip on origin and is stated in the final delivery reply (a commit cannot contain its own SHA) |
 | Working tree | clean; nothing uncommitted |
 | Push status | pushed to `origin mission/47.1-generative-environment` with ordinary pushes only; no force push; `main` not pushed; no merge, pull request or deploy; other branches untouched |
@@ -450,3 +450,27 @@ The difference at start-up is smaller than the spread between runs. The new worl
 - Found, not changed: minimising the browser window closes the page in it, although the button says "keeps running". That was so before
   this round; changing a theme does not do it.
 - "Switch the cosmos to the volcano **theme**" still means the older theme, because an existing test fixes that sentence. "Volcano **cosmos**" means the new world.
+
+### Git delivery of round 2
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from `e96d8665e01d9c79fdf91ebb5503f3482996daa5` |
+| Final code and picture commit | `6adf2e4dc9ae8f6be05bfd10b7e126608acac996` |
+| Checked at that commit | `npm run typecheck` exit 0; the five environment test files 43 of 43 pass. The full suite ran at `e7169c43`, not again at this commit. |
+| Final commit | the one that adds this section; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; `main` still at `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071`; no merge, pull request or deploy |
+
+```
+e96d8665e01d9c79fdf91ebb5503f3482996daa5 Write the final Mission 47.1 delivery report
+1bb2ac7143a568195ec3a7b3f067b1c28de3eaa6 Let the cosmos and the browser windows each wear their own theme
+7bfa972053ec9b0cb4f678de9c63c285cdcb42f5 Add the Volcano and Matrix cosmos worlds
+4a56fbcb233cefd9995bba9ad75d87cb939fdd0f Give LÉLU the theme pairs, modes and transition time, and steady the Matrix columns
+5554c65685458d9af9dd5b57c20fb4617a539155 Make a chosen theme look chosen, and a hovered one only hovered
+4077d4e4ed0c4781dd9f80faf6b977cd545096c6 Tell LÉLU about the pairs and the show, and refresh the neural map evidence
+12aba7e0d05497b600656db2a5d7971ab3752827 Picture the pairs, the new worlds, Doodle, the controls and a cycle half way
+e7169c431838d6313c22dedeb450c2452fea762e Picture Volcano and Matrix on the browsers, and a clean cycle half way
+c3fedbb326befdc8e5b11ab4f6dd083a5a0ec22b Record the second full suite and the start-up and drawing times of round 2
+9db253fa6251333c152eec8260eaef7836b96e88 Keep the drifting Matrix lines clear of the status box, and write the round 2 report
+6adf2e4dc9ae8f6be05bfd10b7e126608acac996 Set the weight mark after the world has settled, and picture Matrix clear of the status box
+```
