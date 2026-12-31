@@ -168,17 +168,21 @@ function useIdleReady(timeoutMs = 800): boolean {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+    /*
+     * Same reason as brainLoader: requestIdleCallback's timeout is not a
+     * guarantee while software rendering keeps the main thread busy (measured
+     * ~10 s late at 390x844, CPU 4x). The timer mounts the bridges within
+     * `timeoutMs`; an idle slice may mount them earlier.
+     */
+    const timer = window.setTimeout(finish, timeoutMs);
+    let idleId: number | null = null;
     if (typeof idle.requestIdleCallback === "function") {
-      const id = idle.requestIdleCallback(finish, { timeout: timeoutMs });
-      return () => {
-        cancelled = true;
-        idle.cancelIdleCallback?.(id);
-      };
+      idleId = idle.requestIdleCallback(finish, { timeout: timeoutMs });
     }
-    const id = window.setTimeout(finish, 0);
     return () => {
       cancelled = true;
-      window.clearTimeout(id);
+      window.clearTimeout(timer);
+      if (idleId !== null) idle.cancelIdleCallback?.(idleId);
     };
   }, [timeoutMs]);
   return ready;

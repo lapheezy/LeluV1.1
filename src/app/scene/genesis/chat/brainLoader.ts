@@ -82,15 +82,32 @@ export function warmBrainWhenIdle(timeoutMs = BRAIN_IDLE_TIMEOUT_MS): () => void
       cancelIdleCallback?: (id: number) => void;
     }
   );
+  let started = false;
+  let idleId: number | null = null;
+  let timer = 0;
   const start = () => {
+    if (started) return;
+    started = true;
+    window.clearTimeout(timer);
+    if (idleId !== null) idle.cancelIdleCallback?.(idleId);
     void loadBrain().catch((error) => {
       console.warn("[brainLoader] brain warm-up failed (contained)", error);
     });
   };
+  /*
+   * requestIdleCallback's timeout is not a real ceiling when the main thread
+   * never goes idle: measured on the 390x844 cloud profile (software GL, CPU
+   * 4x) it did not fire until ~10 s after first paint, so the brain started
+   * at ~13 s instead of within a second. A plain timer guarantees the start
+   * by `timeoutMs`; the idle callback still starts it sooner on a quiet page.
+   */
+  timer = window.setTimeout(start, timeoutMs);
   if (typeof idle.requestIdleCallback === "function") {
-    const id = idle.requestIdleCallback(start, { timeout: timeoutMs });
-    return () => idle.cancelIdleCallback?.(id);
+    idleId = idle.requestIdleCallback(start, { timeout: timeoutMs });
   }
-  const id = window.setTimeout(start, 0);
-  return () => window.clearTimeout(id);
+  return () => {
+    started = true;
+    window.clearTimeout(timer);
+    if (idleId !== null) idle.cancelIdleCallback?.(idleId);
+  };
 }
