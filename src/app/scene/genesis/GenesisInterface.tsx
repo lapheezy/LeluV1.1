@@ -56,6 +56,8 @@ import { ATELIER_OPEN_EVENT } from "../../../core/atelier/atelierEvents";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
 const GenesisCommandPalette = lazy(() => import("./GenesisCommandPalette"));
+const GenesisChat = lazy(() => import("./GenesisChat"));
+const ThemeVars = lazy(() => import("../worlds/ThemeVars"));
 const CosmosTheme = lazy(() => import("../worlds/CosmosTheme"));
 const GenesisModuleHost = lazy(() => import("./GenesisModuleHost"));
 const InterfaceRuntime = lazy(() => import("./interface/InterfaceRuntime"));
@@ -68,7 +70,6 @@ let cachedAtelierStore: AtelierStoreClass | null = null;
 const PresenceVoice = lazy(() => import("./presence/PresenceVoice"));
 import PreviousWorkRestore from "./PreviousWorkRestore";
 import { genesisTheme } from "./GenesisTheme";
-import GenesisChat from "./GenesisChat";
 import ChatErrorBoundary from "./chat/ChatErrorBoundary";
 import { useSurface } from "./surface/useSurface";
 import ModuleLayoutStore from "./layout/ModuleLayoutStore";
@@ -199,7 +200,6 @@ import CosmosWorkspace from "./home/CosmosWorkspace";
 import { experience as currentExperience, subscribeExperience, setExperience as setExperienceMode } from "../../../core/experience/ExperienceMode";
 import HomeStoreForExperience from "./home/homeStore";
 import PerformanceModeBridge from "./PerformanceModeBridge";
-import ThemeVars from "../worlds/ThemeVars";
 import "./performance.css";
 import "./home/coreControls";
 import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
@@ -1105,7 +1105,7 @@ export default function GenesisInterface() {
            * whole session (unlike the theme's own drawn layer below, which steps aside when a surface owns
            * the screen), so switching the theme updates the windows already on screen.
            */}
-          <ThemeVars />
+          {dockStage >= 2 ? <Suspense fallback={null}><ThemeVars /></Suspense> : null}
           {/* The Cosmos's theme (the world engine's active world), behind the landing; none = primary Cosmos. */}
           {dockStage >= 2 && !sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
             <Suspense fallback={null}><CosmosTheme /></Suspense>
@@ -1242,7 +1242,11 @@ export default function GenesisInterface() {
           H1.23, and now reported to the composer instead of lost. */}
       <ChatErrorBoundary onLeave={handleExitChat}>
         {/* Send engine only — draws nothing. The Chat Universe is the chat. */}
-        <GenesisChat hidden />
+        {dockStage >= 1 ? (
+          <Suspense fallback={null}>
+            <GenesisChat hidden />
+          </Suspense>
+        ) : null}
       </ChatErrorBoundary>
 
       {/* The Universe is the workspace. Looking at the Cosmos is not the
