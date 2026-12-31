@@ -495,4 +495,4 @@ html:has(.lst-root[data-stage="thread"][data-immersive="true"]) :is(.lcu, .lsn, 
 [data-diag-flash="true"] { outline: 3px solid #fcd34d !important; outline-offset: 4px; transition: outline-color .3s; }
 @media (pointer: coarse) { .dg-bar button, .dg-drill, .dg-bar select { min-height: 44px; } }
 /* Phone: the conversation object ran 15 px past the right edge (measured by the coverage sweep). */
-@media (max-width: 719px) { .ts-chat { max-width: calc(100vw - 24px); } }
+@media (max-width: 719px) { .ts-chat { box-sizing: border-box; max-width: calc(100vw - 24px); } }

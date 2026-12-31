@@ -1,0 +1,42 @@
+{
+  "id": "design-an-environment",
+  "title": "Design a whole environment and let the owner decide",
+  "why": "One environment definition drives the galaxy, the sky, the browser, the windows, the notices, the type and the way one world turns into another. You can design one yourself: visual.study reads what exists, visual.design builds variants from an idea, tries them in a page of their own, keeps the best and proposes it; visual.revise changes it in words. Nothing goes live until the owner approves. These steps open the real app at phone size on port 3000 and need no model and no paid service.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "design",
+      "title": "Ask for a new universe in the chat and follow it to a refusal",
+      "kind": "tsx",
+      "script": "scripts/environment/author.mjs",
+      "args": [
+        "d",
+        "refuse"
+      ],
+      "why": "Every line must say PASS. The world that was on must still be on after a refusal, and the reason must be in your memory."
+    },
+    {
+      "id": "fair",
+      "title": "Hold the approved worlds to the same ruler",
+      "kind": "tsx",
+      "script": "scripts/environment/isolated.mjs",
+      "args": [
+        "ocean",
+        "forest",
+        "flower",
+        "crystal",
+        "circuit",
+        "doodle"
+      ],
+      "why": "If a world the owner already likes fails, the ruler is wrong, not the world. That happened once."
+    },
+    {
+      "id": "image",
+      "title": "Make one from a picture",
+      "kind": "tsx",
+      "script": "scripts/environment/from-image.mjs",
+      "args": [],
+      "why": "Import, analyse, preview, approve, reload: the same world must come back by itself."
+    }
+  ]
+}

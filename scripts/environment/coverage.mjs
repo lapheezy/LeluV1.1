@@ -21,6 +21,8 @@ try {
   for (const name of names) {
     try { await (SURFACES[name] ?? win(name))(page); } catch (e) { console.log(`SKIP ${name}: ${String(e).split("\n")[0].slice(0, 120)}`); continue; }
     await page.waitForTimeout(1500);
+    // A slow machine may still be drawing the surface; an almost empty page proves nothing.
+    for (let i = 0, n = -1; i < 20; i++) { const m = await page.evaluate(() => document.querySelectorAll("body *").length); if (m === n) break; n = m; await page.waitForTimeout(500); }
     const r = await page.evaluate(() => {
       const cs = getComputedStyle(document.documentElement), cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       const px = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = "#000"; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; };

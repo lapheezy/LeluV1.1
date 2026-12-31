@@ -1,0 +1,64 @@
+{
+  "id": "check-environments",
+  "title": "Prove that a world reaches every corner of the app",
+  "why": "A world that only changes the background is a wallpaper. These steps open every surface in a world and list each colour, unreadable text and control off the edge that does not belong; then they morph from world to world and look for anything left of the old one. Look at the pictures too: a check of colours once passed white text on pink.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "coverage",
+      "title": "Open every surface in one world",
+      "kind": "tsx",
+      "script": "scripts/environment/coverage.mjs",
+      "args": [
+        "flower"
+      ],
+      "why": "Run it for a light world first: old dark leftovers show best there."
+    },
+    {
+      "id": "morph",
+      "title": "Ocean to Forest to Crystal and back",
+      "kind": "tsx",
+      "script": "scripts/environment/morph.mjs",
+      "args": [
+        "c",
+        "phone",
+        "check"
+      ],
+      "why": "Nothing of a world that was left may remain, and the Ocean must come back exactly."
+    },
+    {
+      "id": "cancel",
+      "title": "Stop a change halfway",
+      "kind": "tsx",
+      "script": "scripts/environment/morph.mjs",
+      "args": [
+        "c",
+        "phone",
+        "cancel"
+      ],
+      "why": "The stored choice must go back with the picture."
+    },
+    {
+      "id": "notices",
+      "title": "Notices arrive in the world's own way",
+      "kind": "tsx",
+      "script": "scripts/environment/notices.mjs",
+      "args": [
+        "n",
+        "ocean"
+      ],
+      "why": "One world per run."
+    },
+    {
+      "id": "memory",
+      "title": "Change worlds again and again",
+      "kind": "tsx",
+      "script": "scripts/environment/mobile.mjs",
+      "args": [
+        "memory",
+        "3"
+      ],
+      "why": "Textures and memory must not pile up. Times on a software renderer say nothing about an iPhone."
+    }
+  ]
+}

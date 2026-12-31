@@ -34,7 +34,7 @@ try {
   await page.waitForTimeout(2500);
   await shot(page, `${prefix}-1-answer`);
   // Out of the conversation, to see what is proposed on the whole app.
-  await page.evaluate(() => document.querySelector('[data-chat-home], button[aria-label="Back to the Cosmos"], button[aria-label="Home"], button[aria-label*="Cosmos"]')?.click());
+  await page.evaluate(() => document.querySelector('[data-chat-home], button[aria-label="Back to the Cosmos"]')?.click());
   await settled(page, s.environment.id);
   await page.waitForTimeout(800);
   await shot(page, `${prefix}-2-proposed`);

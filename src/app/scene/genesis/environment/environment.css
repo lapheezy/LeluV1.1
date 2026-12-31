@@ -270,6 +270,10 @@
 /* The old night sky needed dark halos behind light text; on any other paper they smudge it. */
 :root[data-lelu-environment] :is(.lcu, [data-lelu-module-window]) * { text-shadow: none !important; }
 
+/* The open tab lies on the accent: its name and mark are drawn in paper (measured: white on mint, 1.3 to 1). */
+:root[data-lelu-environment][data-lelu-environment][data-lelu-environment] .lbt:not([data-tab-form="notes"]) .lbt-tab[data-on="true"] :is(.lbt-name, span, button) { color: var(--env-paper) !important; }
+@media (max-width: 719px) { :root[data-lelu-environment] body:has(.lcu) [data-interface-bar="applied"] { bottom: calc(env(safe-area-inset-bottom, 0px) + 158px) !important; } }
+
 /* small lights that say "live" or "waiting" */
 :root[data-lelu-environment] [data-lelu-module-content] span[style*="rgb(251, 191, 36)"] { background-color: var(--env-warning) !important; }
 :root[data-lelu-environment] [data-lelu-module-content] span[style*="rgba(74, 222, 128"] { background-color: var(--env-success) !important; }
