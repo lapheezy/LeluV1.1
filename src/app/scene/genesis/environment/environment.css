@@ -266,6 +266,10 @@
 :root[data-lelu-environment] body:has([data-cosmos-workspace]) :is([data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]) { visibility: hidden; }
 :root[data-lelu-environment] body:has(:is([data-palette-backdrop], [data-spatial-nav])) .cw-pill { visibility: hidden; }
 
+:root[data-lelu-environment] body:has([data-cosmos-workspace]) .ccx-bar { background: var(--env-paper); }
+/* The old night sky needed dark halos behind light text; on any other paper they smudge it. */
+:root[data-lelu-environment] :is(.lcu, [data-lelu-module-window]) * { text-shadow: none !important; }
+
 /* small lights that say "live" or "waiting" */
 :root[data-lelu-environment] [data-lelu-module-content] span[style*="rgb(251, 191, 36)"] { background-color: var(--env-warning) !important; }
 :root[data-lelu-environment] [data-lelu-module-content] span[style*="rgba(74, 222, 128"] { background-color: var(--env-success) !important; }

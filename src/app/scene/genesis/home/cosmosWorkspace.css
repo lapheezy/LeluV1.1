@@ -104,5 +104,5 @@ body:has([data-cosmos-workspace]) .cw-pill { display: none !important; }
 .cw-opening-items em[data-certainty="assumed"] { color: #fde68a; }
 .cw-opening-missing { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid rgba(255,255,255,.1); display: grid; gap: 4px; font-size: 11px; color: rgba(254, 226, 226, .86); }
 .cw-opening-missing b { color: #fca5a5; }
-/* On a phone the way back lay under the round menu button in the corner. */
-@media (max-width: 719px) { .cw-up { margin-left: 48px; } }
+/* On a phone the way back lay under the round menu button in the corner: the head starts below that row. */
+@media (max-width: 719px) { .cw-head { padding-top: 62px; } }
