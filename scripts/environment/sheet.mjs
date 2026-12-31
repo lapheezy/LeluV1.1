@@ -19,7 +19,12 @@ async function tap(page, sel) {
   }, sel);
   if (at.none) throw new Error(`no ${sel}`);
   if (!at.free) throw new Error(`${sel} lies under ${at.over}`);
-  await page.touchscreen.tap(at.x, at.y); await page.waitForTimeout(160);
+  await page.evaluate(() => { window.__hit = null; addEventListener("click", (e) => { window.__hit = e.target; }, { capture: true, once: true }); });
+  await page.touchscreen.tap(at.x, at.y);
+  for (let i = 0; i < 40 && !(await page.evaluate(() => !!window.__hit)); i++) await page.waitForTimeout(50);
+  const landed = await page.evaluate((s) => { const h = window.__hit; return !h ? "nothing" : h.closest(s) || !h.isConnected ? null : h.outerHTML.slice(0, 120); }, sel);
+  if (landed) throw new Error(`the tap for ${sel} landed on ${landed}`);
+  await page.waitForTimeout(120);
   return at;
 }
 const live = (page) => page.evaluate(async () => { const { default: O } = await import("/src/core/interface/InterfaceOrchestrator.ts"); const l = O.getInstance().getLive(); return { cosmos: l.environment?.id ?? null, browsers: l.browserEnvironment?.id ?? null, ...{ mode: `${l.show.cosmos}/${l.show.browsers}`, every: l.show.everySeconds, time: l.show.transitionSeconds } }; });
@@ -62,8 +67,8 @@ try {
     await page.evaluate(([x, y]) => { const t = document.querySelector("[data-sheet-head] b"), ev = (n, dy) => t.dispatchEvent(new PointerEvent(n, { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y + dy })); t.closest("[data-sheet-head]").setPointerCapture = () => {}; ev("pointerdown", 0); ev("pointermove", 60); ev("pointermove", 130); ev("pointerup", 130); }, [h.x + 90, h.y + 24]);
     await page.waitForTimeout(200); check("pulling its head down closes it", !(await box(page, SHEET)));
     await openSheet(page); await tap(page, '[data-sheet-jump="mode"]'); await calm(page); const was = await box(page, '[data-show-mode="cycle"]');
-    await page.evaluate(() => { const e = document.querySelector('[data-testid="eagle-eye-readout"]'); e.style.minHeight = "150px"; }); await page.waitForTimeout(300); await place("with a longer notice"); const now = await box(page, '[data-show-mode="cycle"]'); check("a notice that grows does not move the controls", Math.abs(now.y - was.y) <= 1, `${Math.round(was.y)} then ${Math.round(now.y)}`);
-    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(700);
+    await page.evaluate(() => { const e = document.querySelector('[data-testid="eagle-eye-readout"]'); e.style.minHeight = "150px"; }); await page.waitForFunction((q) => document.querySelector(q).getBoundingClientRect().y > 200, SHEET, { timeout: 5000 }).catch(() => {}); await place("with a longer notice"); const now = await box(page, '[data-show-mode="cycle"]'); check("a notice that grows does not move the controls", Math.abs(now.y - was.y) <= 1, `${Math.round(was.y)} then ${Math.round(now.y)}`);
+    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(2500);
     const s = await box(page, SHEET), bar = await box(page, ".ccx-bar"); check("on its side: above the chat box, on the screen, the notice steps aside", s.b <= bar.y && s.y >= 0 && s.h > 150 && await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="eagle-eye-readout"]')).visibility === "hidden"), `sheet ${Math.round(s.y)} to ${Math.round(s.b)}, chat box ${Math.round(bar.y)} to ${Math.round(bar.b)}`);
     await shot(page, `r3-sheet-on-its-side-${tag}`);
   } else {

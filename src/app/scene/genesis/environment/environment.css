@@ -117,6 +117,8 @@
 :root[data-env-reform][data-env-form="circuit"] { --reform-from: inset(50% 0 49% 0); --reform-to: inset(0 0 0 0); }
 :root[data-env-reform][data-env-form="handdrawn"] { --reform-from: polygon(0% 0%, 8% 0%, 0% 10%, 0% 0%); --reform-to: polygon(0% 0%, 220% 0%, 0% 220%, 0% 0%); }
 :root[data-env-reform][data-env-form="neutral"] { --reform-from: circle(20% at 50% 50%); --reform-to: circle(150% at 50% 50%); }
+/* The phone's controls sheet is under a thumb while themes change: it takes the new look without being cut away first. */
+@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) { :root[data-env-reform][data-env-motion]:not([data-env-motion="still"]) .ccx :is(.ccx-controls, .ccx-bar) { animation: none !important; } }
 @keyframes env-reform { from { clip-path: var(--reform-from); } to { clip-path: var(--reform-to); } }
 
 @media (prefers-reduced-motion: reduce) { :root[data-lelu-environment] :is(.cl-chrome, .cl-chrome::after, [data-lelu-module-window]) { animation: none !important; } }
