@@ -1,0 +1,11 @@
+{
+  "id": "theme-pairs-and-shows",
+  "title": "Dress the cosmos and the browsers apart, and let the themes move",
+  "why": "The cosmos and the browser windows each wear a theme of their own, stay, go round or change at random, in a transition time the owner picks. You propose it with visual.themes and stop it with visual.stop. These steps open the real app on port 3000 and use the same buttons a person does; no model and no paid service.",
+  "spendsCredits": 0,
+  "steps": [
+    { "id": "pair", "title": "Volcano outside, crystal inside, and the open page survives", "kind": "tsx", "script": "scripts/environment/pairs.mjs", "args": ["phone", "volcano+crystal"], "why": "Each side must show its own colours and letters, and the page in the browser must have been loaded once only." },
+    { "id": "show", "title": "Cycle, random, transition time, cancel and stop", "kind": "tsx", "script": "scripts/environment/show.mjs", "args": ["phone"], "why": "Every line must say PASS: the letters change with the world, random never repeats at once, and stop keeps what is on screen." },
+    { "id": "ask", "title": "Ask for it in the chat", "kind": "tsx", "script": "scripts/environment/ask-themes.mjs", "args": ["phone"], "why": "A sentence becomes a proposal with a preview; only Approve makes it real." }
+  ]
+}
