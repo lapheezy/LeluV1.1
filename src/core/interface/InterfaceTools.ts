@@ -30,6 +30,7 @@
 import ToolRegistry, { type ToolDefinition } from "../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../tools/ToolDispatcher";
 import InterfaceOrchestrator, { type ChangeSet, type Proposal } from "./InterfaceOrchestrator";
+import { registerVisualTools } from "../environment/VisualTools";
 import { ENVIRONMENT_PRESETS, TYPOGRAPHY_SYSTEMS } from "./EnvironmentLibrary";
 import { FONT_LIBRARY } from "./FontLibrary";
 import { SCENE_KINDS } from "./SceneModel";
@@ -429,4 +430,6 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
 export function registerInterfaceTools(): void {
   const registry = ToolRegistry.getInstance();
   for (const definition of INTERFACE_TOOLS) registry.register(definition);
+  // LÉLU's own visual design tools live with the other interface tools, so one registrar owns them both.
+  registerVisualTools();
 }
