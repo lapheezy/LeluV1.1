@@ -93,7 +93,7 @@ import { bindMessage, bindTask, claimTurn, ownerForTask, releaseTurn } from "../
 import { finishActivity, hasVisibleActivity, type ChatActivity } from "../../../core/multichat/TurnActivity";
 import { recordTurnActivity } from "./chat/activityRecorder";
 const ChatTranscript = lazy(() => import("./chat/ChatTranscript"));
-import { modelFormatOf, type ModelAttachment } from "./chat/Model3DView";
+import { modelFormatOf, type ModelAttachment } from "./chat/modelAttachment";
 import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscriptModel";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { chatExpand, useChatExpanded } from "./chat/chatExpand";

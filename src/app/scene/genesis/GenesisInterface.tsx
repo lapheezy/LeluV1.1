@@ -49,7 +49,7 @@ const GenesisCreationStudio = lazy(() => import("./studio/GenesisCreationStudio"
  * A lazy panel that appears in the boot graph is not lazy.
  */
 const StudioArtifactWindow = lazy(() => import("./studio/StudioArtifactWindow"));
-import { artifactIdOf, artifactWindowId } from "./studio/useStudio";
+import { artifactIdOf, artifactWindowId } from "./studio/studioIds";
 import { STUDIO_OPEN_EVENT } from "../../../core/studio/studioEvents";
 const AtelierWindow = lazy(() => import("./atelier/AtelierWindow"));
 import { ATELIER_OPEN_EVENT } from "../../../core/atelier/atelierEvents";

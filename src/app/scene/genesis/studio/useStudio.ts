@@ -5,9 +5,7 @@ import StudioStore, { type StudioArtifact } from "../../../../core/studio/Studio
 import { STUDIO_OPEN_EVENT } from "../../../../core/studio/studioEvents";
 import { MIME, type ExportFormat } from "../../../../core/studio/StudioTypes";
 
-export const ARTIFACT_WINDOW_PREFIX = "artifact:";
-export const artifactWindowId = (id: string) => `${ARTIFACT_WINDOW_PREFIX}${id}`;
-export const artifactIdOf = (moduleId: string) => (moduleId.startsWith(ARTIFACT_WINDOW_PREFIX) ? moduleId.slice(ARTIFACT_WINDOW_PREFIX.length) : null);
+export { ARTIFACT_WINDOW_PREFIX, artifactWindowId, artifactIdOf } from "./studioIds";
 
 /** Re-render on every store write; returns the store. */
 export function useStudioStore(): StudioStore {
