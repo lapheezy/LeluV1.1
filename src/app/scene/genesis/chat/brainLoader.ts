@@ -76,38 +76,29 @@ export const BRAIN_IDLE_TIMEOUT_MS = 800;
  */
 export function warmBrainWhenIdle(timeoutMs = BRAIN_IDLE_TIMEOUT_MS): () => void {
   if (typeof window === "undefined") return () => {};
-  const idle = (
-    window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    }
-  );
   let started = false;
-  let idleId: number | null = null;
   let timer = 0;
   const start = () => {
     if (started) return;
     started = true;
     window.clearTimeout(timer);
-    if (idleId !== null) idle.cancelIdleCallback?.(idleId);
+    window.removeEventListener("lelu:provider-ready", start);
     void loadBrain().catch((error) => {
       console.warn("[brainLoader] brain warm-up failed (contained)", error);
     });
   };
   /*
-   * requestIdleCallback's timeout is not a real ceiling when the main thread
-   * never goes idle: measured on the 390x844 cloud profile (software GL, CPU
-   * 4x) it did not fire until ~10 s after first paint, so the brain started
-   * at ~13 s instead of within a second. A plain timer guarantees the start
-   * by `timeoutMs`; the idle callback still starts it sooner on a quiet page.
+   * Wait for PROVIDER_READY before warming the extra brain modules
+   * (Orchestrator/ProactiveCore and their tool/studio graph). Warming them on
+   * the idle slice made them compete with Bootstrap on the 4x CPU profile.
+   * A send before that still calls loadBrain() directly and awaits the same
+   * promise; the fallback timer covers a boot that never reports readiness.
    */
-  timer = window.setTimeout(start, timeoutMs);
-  if (typeof idle.requestIdleCallback === "function") {
-    idleId = idle.requestIdleCallback(start, { timeout: timeoutMs });
-  }
+  window.addEventListener("lelu:provider-ready", start, { once: true });
+  timer = window.setTimeout(start, timeoutMs + 6000);
   return () => {
     started = true;
     window.clearTimeout(timer);
-    if (idleId !== null) idle.cancelIdleCallback?.(idleId);
+    window.removeEventListener("lelu:provider-ready", start);
   };
 }

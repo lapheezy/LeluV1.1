@@ -16,7 +16,7 @@
 
 import UsageSync, { type UsageChannel } from "./observability/UsageSync";
 import AIRuntime from "./AIRuntime";
-import MemoryBridge from "./MemoryBridge";
+import type MemoryBridge from "./MemoryBridge";
 import { bindMessage, bindTask } from "./multichat/TurnOwnership";
 import MultiChatStore from "./multichat/MultiChatStore";
 import UserManager from "./user/UserManager";
@@ -158,7 +158,10 @@ export default class AIService {
 
   private readonly runtime: AIRuntime;
   private readonly user: UserManager;
-  private readonly memory: MemoryBridge;
+  /** Built on first memory use: MemoryBridge pulls the memory/voice graph,
+   *  which boot and provider readiness do not need. */
+  private memory: MemoryBridge | null = null;
+  private memoryBridgePromise: Promise<MemoryBridge> | null = null;
 
   private readonly actionListeners = new Set<(event: AIActionEvent) => void>();
   private readonly cognitionListeners = new Set<(state: CognitionEvent) => void>();
@@ -222,7 +225,21 @@ export default class AIService {
   private constructor() {
     this.runtime = new AIRuntime();
     this.user = new UserManager();
-    this.memory = new MemoryBridge(this.runtime.brain, this.user);
+  }
+
+  private getMemory(): Promise<MemoryBridge> {
+    if (this.memory) return Promise.resolve(this.memory);
+    if (!this.memoryBridgePromise) {
+      this.memoryBridgePromise = import("./MemoryBridge")
+        .then(({ default: MemoryBridge }) => {
+          this.memory = new MemoryBridge(this.runtime.brain, this.user);
+          return this.memory;
+        })
+        .finally(() => {
+          this.memoryBridgePromise = null;
+        });
+    }
+    return this.memoryBridgePromise;
   }
 
   public static getInstance(): AIService {
@@ -1027,7 +1044,8 @@ export default class AIService {
       }
       if (pendingQuestion.rememberAnswer) {
         try {
-          await this.memory.learn(
+          const memory = await this.getMemory();
+          await memory.learn(
             `Proactive question: ${pendingQuestion.question}`,
             `User answer: ${message}`,
             taskId,
@@ -1063,6 +1081,7 @@ export default class AIService {
         // LÉLU CORE delegates through SHAMAN: the user named the agent, so
         // the route is that assignment, recorded with its owning executive.
         const { default: Shaman } = await import("./agents/Shaman");
+        const memory = await this.getMemory();
         const result = await Shaman.getInstance().dispatch({
           objective: delegation.task,
           agentId: delegation.agent.id,
@@ -1072,7 +1091,7 @@ export default class AIService {
           // …and to THIS conversation. Without it the agent read memory with
           // no identity and could be handed the legacy shared window.
           scope: {
-            userId: this.memory.scopeFor(options?.conversationId, delegation.task).userId,
+            userId: memory.scopeFor(options?.conversationId, delegation.task).userId,
             conversationId: options?.conversationId ?? null,
             sessionId: currentSessionId(),
           },
@@ -1087,7 +1106,7 @@ export default class AIService {
                 processingTime: 0,
                 metadata: { intent: "delegation", success: false },
               };
-        await this.memory.learn(message, response.text, taskId);
+        await memory.learn(message, response.text, taskId);
         // Delegated turns are still turns: both sides join the
         // conversation, or the next message loses the thread.
         await this.runtime.brain.getConversation().update(message);
@@ -1134,9 +1153,10 @@ export default class AIService {
         // Loaded on the first real turn: the context builder imports the
         // tool registry and engineering workspace, which boot does not need.
         const { buildCognitiveContext, formatCognitiveContext } = await import("./cognition/CognitiveContext");
+        const memory = await this.getMemory();
         // Identity, not just an id: project authorization needs the owner,
         // and the snapshot must not be assembled globally (M22.2).
-        const snapshot = buildCognitiveContext(this.memory.scopeFor(options?.conversationId, message));
+        const snapshot = buildCognitiveContext(memory.scopeFor(options?.conversationId, message));
         // The same moment her words and windows were chosen from, so the reply
         // knows what she just said on screen and what they asked to return to.
         cognitiveContextText = [PresenceCore.getInstance().describeFor(options?.conversationId ?? null), formatCognitiveContext(snapshot)]
@@ -1332,7 +1352,8 @@ export default class AIService {
         .then(({ default: ToolRegistry }) => ToolRegistry.getInstance().ensureAvailability())
         .catch(() => undefined);
       await this.user.ready();
-      const { request: enriched, memories: recalledForTurn } = await this.memory.enrich(request);
+      const memory = await this.getMemory();
+      const { request: enriched, memories: recalledForTurn } = await memory.enrich(request);
       // T2: provider request is about to begin.
       latencyMark("T2");
       const response = await this.runtime.process(enriched, { recalledMemories: recalledForTurn });
@@ -1514,7 +1535,8 @@ export default class AIService {
       void (async () => {
         try {
           // Memory consolidation ALWAYS runs — online or offline.
-          await this.memory.learn(
+          const memory = await this.getMemory();
+          await memory.learn(
             message,
             replyText,
             taskId,
@@ -1544,7 +1566,7 @@ export default class AIService {
           const memories = await this.runtime.brain.recall(
             message,
             "post-write-profile-sync",
-            this.memory.scopeFor(options?.conversationId, message),
+            memory.scopeFor(options?.conversationId, message),
           );
           for (const memory of memories) {
             await this.user.learn(memory.category, memory.response);
@@ -1939,7 +1961,8 @@ export default class AIService {
       // preserved because enrich() appends rather than replaces.
       const canReadMemory = agent.memoryAccess === "read" || agent.memoryAccess === "read-write";
       if (canReadMemory) await this.user.ready();
-      const enrichedForAgent = canReadMemory ? await this.memory.enrich(request) : null;
+      const memory = canReadMemory ? await this.getMemory() : null;
+      const enrichedForAgent = memory ? await memory.enrich(request) : null;
 
       const response = await this.runtime.process(
         enrichedForAgent?.request ?? request,
@@ -1952,7 +1975,8 @@ export default class AIService {
       if (agent.permissions.canWriteMemory && agent.memoryAccess === "read-write") {
         // An agent's report is DERIVED material about its own work, never the
         // user's words; it is stored with that provenance and the run's scope.
-        await this.memory.learn(message, response.text, taskId, request.conversationId, {
+        const writeMemory = await this.getMemory();
+        await writeMemory.learn(message, response.text, taskId, request.conversationId, {
           sourceType: "agent-reported",
         });
       }

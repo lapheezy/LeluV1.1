@@ -139,27 +139,24 @@ function useIdleReady(timeoutMs = 800): boolean {
   useEffect(() => {
     let cancelled = false;
     const finish = () => {
-      if (!cancelled) setReady(true);
-    };
-    const idle = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+      if (cancelled) return;
+      window.clearTimeout(timer);
+      window.removeEventListener("lelu:provider-ready", finish);
+      setReady(true);
     };
     /*
-     * Same reason as brainLoader: requestIdleCallback's timeout is not a
-     * guarantee while software rendering keeps the main thread busy (measured
-     * ~10 s late at 390x844, CPU 4x). The timer mounts the bridges within
-     * `timeoutMs`; an idle slice may mount them earlier.
+     * Bridges statically import AIService and their event wiring is not needed
+     * for the first paint or provider init. Mount them when the brain reports
+     * PROVIDER_READY (or the fallback ceiling) so they do not pull brain code
+     * into the boot-critical CPU window. A send before that still loads the
+     * brain through brainLoader and works.
      */
-    const timer = window.setTimeout(finish, timeoutMs);
-    let idleId: number | null = null;
-    if (typeof idle.requestIdleCallback === "function") {
-      idleId = idle.requestIdleCallback(finish, { timeout: timeoutMs });
-    }
+    window.addEventListener("lelu:provider-ready", finish, { once: true });
+    const timer = window.setTimeout(finish, timeoutMs + 6000);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
-      if (idleId !== null) idle.cancelIdleCallback?.(idleId);
+      window.removeEventListener("lelu:provider-ready", finish);
     };
   }, [timeoutMs]);
   return ready;

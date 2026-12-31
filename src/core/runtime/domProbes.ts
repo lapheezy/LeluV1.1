@@ -122,7 +122,9 @@ function watch(
     if (!document.hidden) schedule();
   };
 
-  check();
+  // Initial check waits one trailing slice: measuring layout synchronously
+  // here delayed the Bootstrap import request on the boot path.
+  schedule();
   const observer = new MutationObserver(schedule);
   observer.observe(document.documentElement, {
     childList: true,

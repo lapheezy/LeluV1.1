@@ -156,10 +156,17 @@ export function loadRuntimeKernel(): Promise<RuntimeKernel> {
         ? `React root mounted; kernel started at ${Math.round(performance.now())} ms.`
         : "React root mounted; kernel started.",
     );
-    startReadinessProbes();
+    // Start the Bootstrap fetch first. Layout probes wait one task so their
+    // first DOM measurement cannot delay the network request.
+    const bootstrapImport = import("../Bootstrap");
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => startReadinessProbes(), 0);
+    } else {
+      startReadinessProbes();
+    }
 
     // Fetch Bootstrap (environment + AIService only) before anything else.
-    const { default: Bootstrap } = await import("../Bootstrap");
+    const { default: Bootstrap } = await bootstrapImport;
     const bootstrap = Bootstrap.getInstance();
     installBootstrapReadiness(Bootstrap);
 
