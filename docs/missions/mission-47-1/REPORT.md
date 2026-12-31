@@ -504,3 +504,119 @@ Pictures, one clean build (`11e7753`): every `r2-…-phone` picture above was ta
 Limits: the Infinite Scroll and Infinite Chat layouts, and the "—" of the whole interface, still close the pages in their windows; expanding a
 window on a desktop reloads its page, as before this round. One early run of `sheet.mjs taps` lost its sheet once; the cause was not found and it did
 not come back in later runs. With "reduce motion" on, the drifting code is hidden on purpose.
+
+---
+
+## I. Round 4 — Graffiti, Peacock, Chromium and Boondocks cosmos worlds
+
+Heru's order: four more cosmos worlds in the real environment engine, each with its own font and colours, reachable from the
+world list in the + panel on the phone, working in Cycle and Random with the others, pictures at 390 x 844 and desktop
+on one clean build, and a phone frame time for each. No second engine or pipeline was made; the worlds sit beside Volcano
+and Matrix in the same registry, form, layer, CSS and font code. The twelve-world roster guard in
+`tests/theme-show.test.ts` now checks twelve worlds, and each new world is unique on form, corner, window composition,
+browser form, tabs, notice arrival, interaction, heading/body type and palette.
+
+### What each world is made of
+
+| World | Form and corner | 3D layers (drawn in the app, no loaded pictures) | Windows, tabs, notices, press | Fonts and colours |
+|---|---|---|---|---|
+| **Graffiti Cosmos** (`graffiti`) | `sprayed` crown tag; `torn` corners | `graffiti-wall`: brick wall with throw-up piece in bubble letters (halo, outline, block shadow, fill, shine, drips), crown tag, stickers, stars, floating in a night `city` with `traffic` and `aerosol` haze; galaxy is a sprayed crown | `mural` composition, browser form `wall`, tabs `stickers`, notices `spray`, press `spray` | Heading Sedgwick Ave Display, reading Rubik; night violet `#2a1236`, hot pink `#ff4fa3`, sun yellow `#ffd23f`, cyan `#25d9e8` |
+| **Peacock Cosmos** (`peacock`) | `plumed` 11-feather fan with eye rings; `scallop` corners | `peacock-fan`: instanced feather quads with barb shader and ringed eyes that open and close, view-dependent sheen; `plume-eyes`: drifting blinking eyes; `glints` | `fan` composition, browser form `feathers`, tabs `eyes` along an arc, notices `unfurl`, press `shimmer` | Heading Playfair Display, reading Manrope; deep teal paper `#06202a`, teal `#1fc9b2`, blue `#3f7bff`, gold `#f2c14e` |
+| **Chromium Cosmos** (`chromium`) | `chromed` ribbon wound round a ring; `bevel` corners | `liquid-chrome`: a ring, two torus knots and capsules with one chrome shader whose reflection is a band of the other worlds' colours from the reflected view vector, plus Fresnel, a moving key light and a liquid wobble; `chrome-drops`: 26 wobbling drops; `glints` | `mirror` composition, browser form `mirror`, tabs `seams`, notices `refract` (three coloured ghosts), press `reflect` | Heading Orbitron, reading Sora; dark steel `#0d1117`, chrome `#9fb8d1`, ice `#e8f3ff`, warm `#ffb45e`; sliding seams of light on the window bar |
+| **Boondocks Cosmos** (`boondocks`) | `inked` ink skyline galaxy; `inked` corners | `suburban-street`: flat cel-coloured houses with pitched roofs, chimneys, lit windows, tree, street lamp, picket fence, mailbox and road, every shape wearing a thick black ink outline (inverted hull); `dusk-clouds`: flat cream cartoon clouds with ink outlines drifting; `toon` city skyline; `fireflies` | `block` composition, browser form `street`, tabs `windows`, notices `caption` (stomp in like a comic caption), press `ink` | Heading Lilita One (added to the font library), reading Outfit; warm paper `#241712`, dusk orange `#f08a24`, porch yellow `#ffd166`, lawn green `#5fb85a` |
+
+Boondocks is a style only: flat cel shading, thick black ink outlines, warm dusk light and a suburban street. It uses no
+character, logo or title art from the show.
+
+### Reachable and chosen by a real tap
+
+`scripts/environment/round4.mjs <world> phone|desktop r4` opens the + sheet, taps the world's button by touch, waits for the
+shown world and its galaxy, and takes the picture of the world and of the sheet with that button chosen. It checks the
+sheet names the world ("Graffiti Cosmos", "Peacock Cosmos", "Chromium Cosmos", "Boondocks Cosmos") and shows its button as
+chosen. All four passed on the phone and desktop profiles. Pictures `r4-<world>-name-phone.png` and `-name-desktop.png`
+show the twelve-world list with the new world pressed.
+
+### Cycle, Random and the chosen transition time — [evidence/round4-cycle.txt](evidence/round4-cycle.txt)
+
+`scripts/environment/cycle4.mjs phone` drives the controls by real taps at 390 x 844 and times each change in the page from
+the first sampled frame of the transition to the first sampled frame after it:
+
+- **Cycle**, every 10 s, transition **Quick 1.2 s**, starting from Graffiti: the next three worlds were **Peacock**,
+  **Chromium**, **Boondocks**, in that order, taking 1527 ms, 1133 ms and 1343 ms wall-clock, each run by the engine at the
+  chosen 1200 ms.
+- **Random**, transition **Natural 2.4 s**, ten jumps with **Next theme now**: crystal → doodle → peacock → matrix →
+  volcano → flower → ocean → circuit → crystal → doodle. No world repeated twice in a row, the four new worlds appear
+  among the old ones (Peacock here), every change ran at the chosen 2400 ms, and every jump settled. Wall-clock time on
+  this software renderer ran 4.2–10.2 s, the same overrun round 3 recorded: the clock waits for late frames.
+- The chosen settings stayed in force after the run (mode random/fixed, transition 2.4 s).
+
+### Phone frame time for each world
+
+Measured on one clean build at final code, **`667d470`** (no "+dirty"; stamp `LÉLU 667d470 on mission/47.1-generative-environment
+(development)`). Six seconds of page `requestAnimationFrame` gaps after the world settled and the app's quality tier had
+stopped moving (tier stayed `medium`). **This is a cloud browser with software graphics (SwiftShader), not Heru's iPhone.**
+
+| World | Phone 390 x 844: middle frame / p95 / worst / frames | Desktop 1280 x 800: middle / p95 / worst / frames |
+|---|---|---|
+| Graffiti Cosmos | **17 ms** / 17 ms / 33 ms / 353 | 17 / 17 / 100 ms / 340 |
+| Peacock Cosmos | **17 ms** / 17 ms / 67 ms / 357 | 17 / 17 / 67 ms / 341 |
+| Chromium Cosmos | **17 ms** / 17 ms / 67 ms / 343 | 17 / 33 / 100 ms / 312 |
+| Boondocks Cosmos | **17 ms** / 17 ms / 50 ms / 354 | 17 / 17 / 100 ms / 340 |
+
+17 ms is the 60 Hz frame cap; on this profile all four worlds hold the cap at the middle frame with p95 at 17 ms.
+Only the smoothness, feel and touch on Heru's own iPhone can be judged by him.
+
+### Pictures — one clean build (`667d470`)
+
+Phone 390 x 844 and desktop 1280 x 800, readable text, world name in the controls sheet, clean build stamp in the status line:
+
+- Graffiti: `pictures/r4-graffiti-phone.png`, `r4-graffiti-name-phone.png`, `r4-graffiti-desktop.png`, `r4-graffiti-name-desktop.png`
+- Peacock: `pictures/r4-peacock-phone.png`, `r4-peacock-name-phone.png`, `r4-peacock-desktop.png`, `r4-peacock-name-desktop.png`
+- Chromium: `pictures/r4-chromium-phone.png`, `r4-chromium-name-phone.png`, `r4-chromium-desktop.png`, `r4-chromium-name-desktop.png`
+- Boondocks: `pictures/r4-boondocks-phone.png`, `r4-boondocks-name-phone.png`, `r4-boondocks-desktop.png`, `r4-boondocks-name-desktop.png`
+
+The earlier round 2 phone pictures were retaken on one clean build in `f7ccd35b`, and the round 3 lines are in section H
+above (the older showcase, sheet, compare and worlds scripts now list all twelve worlds too).
+
+### Checks
+
+- `npx tsc --noEmit -p .` exit 0 at the last app-code change (`7c81421e`).
+- The eight environment test files: 50 tests, 50 pass, 0 fail at `7c81421e` (roster guard bumped from 10 to 12 worlds).
+- `scripts/environment/cycle4.mjs phone`: all checks pass (log in `evidence/round4-cycle.txt`).
+- `scripts/environment/round4.mjs` for all four worlds on phone and desktop: all checks pass, no page errors.
+- The full suite was not repeated this round; the last full run (round 2, 5117 tests: 5080 pass, 4 inherited failures,
+  33 skipped, 0 new) stands, and this round only added new world definitions, layers and scripts. The four inherited
+  failures are unchanged (vest workflow, pendant workflow, two in `product-pipeline.test.ts`).
+
+### Limits
+
+- No real iPhone: the 390 x 844 profile is a cloud browser with software graphics. Frame times prove the worlds are
+  cheap enough to hold the 60 Hz cap there; they are not a measurement of Heru's iPhone.
+- No model keys existed: nothing here uses a model, and no live model reply was tested.
+- On this software renderer a change at Natural 2.4 s can take 4–10 s of wall-clock while frames stall; the engine runs
+  the chosen duration (measured 2400 ms) and Quick 1.2 s held at 1.1–1.5 s.
+- Boondocks borrows only the look (cel shading, ink outlines, dusk suburb); it has no character, logo or title art.
+
+### Git delivery of round 4
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 3's `11e7753e` on `main` `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071` |
+| Final code and picture commit | `667d47097ae1be16cfc7eb142e87956c164924e3` (clean build stamp of this round's pictures), pictures in `ecc2171d197c4e0ac1752087c4dc40ec946e65d0` |
+| Final commit | the commit that adds this section on top of `ecc2171d197c4e0ac1752087c4dc40ec946e65d0`; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; `main` still at `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071`; no merge, pull request or deploy; `mission/compact-speed` untouched |
+
+```
+2335117a6899d89eda4ce2159f5579b4fa8dff36 Add the Graffiti cosmos world
+40a57762371b49a80d675e70b0dbc4a669d50787 Show the Graffiti cosmos on phone and desktop, with its name in the sheet
+0d175e2d3c8df1ed4ad6c0ebe85e5338fda33947 Add the Peacock cosmos world
+acc645bed5b9d5c3ecbf55934ba1c59749cea93b Show the Peacock cosmos on phone and desktop, with its name in the sheet
+9b365c4a73ebe27b91e1c89c5f8dd64aa26a6bf3 Add the Chromium cosmos world
+8f3d72107cca415902b78ac294abaf303c41b9dd Show the Chromium cosmos on phone and desktop, with its name in the sheet
+7c81421e2d2a8130919a4691f92dfaaa4a8a1279 Add the Boondocks cosmos world
+1a99511f53b8d794093532b9ac33aaef13d96b41 Show the Boondocks cosmos on phone and desktop, with its name in the sheet
+f71e9a6b95ddf8ec07fb29aad803eb59ba0ca4e5 Let the older environment checks and the new Cycle and Random check know all twelve worlds
+667d47097ae1be16cfc7eb142e87956c164924e3 Record the Cycle and Random check of the four new worlds on the phone profile
+ecc2171d197c4e0ac1752087c4dc40ec946e65d0 Retake all four new worlds pictures on one clean 667d470 build
+```
+
