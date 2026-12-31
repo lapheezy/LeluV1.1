@@ -4,12 +4,14 @@
  * it proves what is drawn and what works, never how fast or how it feels on a real iPhone.
  */
 import { createRequire } from "node:module";
-const { chromium, devices } = createRequire(import.meta.url)("playwright");
+const { chromium, webkit, devices } = createRequire(import.meta.url)("playwright");
 
 export const BASE = process.env.LELU_BASE ?? "http://127.0.0.1:3000/";
 export const PICTURES = process.env.LELU_PICTURES ?? "docs/missions/mission-47-1/pictures";
 
+/** LELU_ENGINE=webkit runs a check in Safari's engine (the Linux build of it: not Safari, and not an iPhone). */
 export async function launch() {
+  if (process.env.LELU_ENGINE === "webkit") { const w = await webkit.launch({ headless: true }), end = w.close.bind(w); w.close = () => Promise.race([end(), new Promise((ok) => setTimeout(ok, 5000))]); return w; }
   const b = await chromium.launch({
     ...(process.env.LELU_CHROMIUM ? { executablePath: process.env.LELU_CHROMIUM } : {}),
     args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],

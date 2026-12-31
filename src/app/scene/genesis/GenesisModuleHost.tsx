@@ -1089,6 +1089,20 @@ export default function GenesisModuleHost({
   // Counting them here is the P3 fix: a sole minimized window must not hide
   // the WorkspaceBar until another window opens.
   const minimizedIds = entries.filter(([, m]) => m.presentation === "minimized").map(([id]) => id);
+  /*
+   * "Minimize — keeps running" has to be true: a window that was on screen
+   * stays mounted while it is minimised, folded like a window behind a tab, so
+   * a browser keeps its page, what was typed in it and where it was scrolled.
+   * Only windows shown since the app started: a reload does not start every
+   * window that was minimised before it. Conversations live in the chat
+   * engine, not in their window, and need no window to go on.
+   */
+  const wasShown = useRef(new Set<string>());
+  for (const [id] of floating) wasShown.current.add(id);
+  for (const id of wasShown.current) if (!state.modules[id] || state.modules[id].presentation === "closed") wasShown.current.delete(id);
+  const mounted = entries.filter(([id, m]) =>
+    floating.some(([shown]) => shown === id) || (m.presentation === "minimized" && wasShown.current.has(id) && !conversationIdOf(id)),
+  );
   const labelOf = (id: string) =>
     labelFor?.(id) ?? MODULE_CATALOG.find((m) => m.id === id)?.label ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const glyphOf = (id: string) => MODULE_CATALOG.find((m) => m.id === id)?.glyph ?? (conversationIdOf(id) ? "◍" : "◈");
@@ -1256,7 +1270,7 @@ export default function GenesisModuleHost({
   return (
     <>
       {earthHud}
-      {floating.map(([id, mod], index) => {
+      {mounted.map(([id, mod], index) => {
         const render = renderers[id] ?? resolve?.(id);
         if (!render) return null;
         return (
