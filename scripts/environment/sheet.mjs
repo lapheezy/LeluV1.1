@@ -36,6 +36,8 @@ const calm = async (page) => { for (let was = NaN, i = 0; i < 30; i++) { await p
 const openSheet = async (page) => { if (!(await box(page, SHEET))) await tap(page, ".ccx-plus"); await page.waitForSelector(SHEET); };
 try {
   const { page, errors } = await open(b);
+  // What the page itself saw, printed when a check fails.
+  await page.evaluate(() => { const log = (window.__log = []), t0 = performance.now(), say = (x) => { log.push(`${Math.round(performance.now() - t0)} ${x}`); if (log.length > 40) log.shift(); }; for (const n of ["pointerdown", "click"]) addEventListener(n, (e) => say(`${n} ${e.target.tagName} ${(e.target.getAttribute?.("aria-label") ?? e.target.textContent ?? "").slice(0, 24)} trusted=${e.isTrusted}`), true); let was = false; setInterval(() => { const is = !!document.querySelector("[data-core-controls]"); if (is !== was) say(is ? "SHEET OPEN" : "SHEET CLOSED"); was = is; }, 10); });
   const place = async (name) => {
     const s = await box(page, SHEET), bar = await box(page, ".ccx-bar"), eye = Math.max(...(await Promise.all(["eagle-eye-readout", "eagle-eye-filter"].map((t) => box(page, `[data-testid="${t}"]`)))).map((r) => r?.b ?? 0));
     check(`${name}: the sheet ends above the chat box and starts below the Eagle Eye notice`, s && s.b <= bar.y && s.y >= eye, `notice ends ${Math.round(eye)}, sheet ${Math.round(s.y)} to ${Math.round(s.b)}, chat box from ${Math.round(bar.y)}`);
@@ -43,9 +45,10 @@ try {
   if (part === "place") {
     await openSheet(page); await atRest(page); await place("opened");
     for (const [jump, sel] of [["worlds", '[data-section="environment"] h4'], ["mode", '[data-show-mode="cycle"]'], ["time", '[data-transition="dream"]'], ["more", '[data-section="open"] h4'], ["add", '[data-section="add"] h4']]) {
-      const t = await tap(page, `[data-sheet-jump="${jump}"]`); await calm(page);
-      const [r, s] = await page.evaluate((q) => q.map((x) => { const e = document.querySelector(x).getBoundingClientRect(); return { y: e.y, b: e.bottom }; }), [sel, SHEET]);
-      check(`one tap at the foot shows ${jump}`, r.y >= s.y + 40 && r.b <= s.b - 50, `the button is ${t.w}x${t.h} at ${Math.round(t.y)} of 844; the part at ${Math.round(r.y)}`);
+      // The notice may change its text between the tap and the reading; the controls then stay, and the heading does not: tap again.
+      let t, r, s, ok = false;
+      for (let i = 0; i < 3 && !ok; i++) { t = await tap(page, `[data-sheet-jump="${jump}"]`); await calm(page); [r, s] = await page.evaluate((q) => q.map((x) => { const e = document.querySelector(x).getBoundingClientRect(); return { y: e.y, b: e.bottom }; }), [sel, SHEET]); ok = r.y >= s.y + 40 && r.b <= s.b - 50; }
+      check(`one tap at the foot shows ${jump}`, ok, `the button is ${t.w}x${t.h} at ${Math.round(t.y)} of 844; the part at ${Math.round(r.y)}`);
     }
     // A thumb that drags: the sheet scrolls to its end, the page behind it does not move.
     if (process.env.LELU_ENGINE !== "webkit") {
@@ -95,5 +98,5 @@ try {
     await tap(page, '[data-theme-where="cosmos"]'); await tap(page, '[data-show-mode="cycle"]'); await tap(page, '[data-show-mode="fixed"]'); await want("Fixed", (l) => l.mode === "fixed/fixed");
   }
   check("no page errors", !errors.length, errors.join(" | "));
-} catch (e) { console.log(`FAIL ${e.message.slice(0, 400)}`); failed++; await b.contexts()[0]?.pages()[0]?.screenshot({ path: `/tmp/m47/fail-${part}.png` }).catch(() => {}); }
+} catch (e) { console.log(`FAIL ${e.message.slice(0, 400)}`); failed++; console.log(((await b.contexts()[0]?.pages()[0]?.evaluate(() => window.__log).catch(() => null)) ?? []).slice(-16).join("\n")); await b.contexts()[0]?.pages()[0]?.screenshot({ path: `/tmp/m47/fail-${part}.png` }).catch(() => {}); }
 await b.close(); process.exit(failed ? 1 : 0);

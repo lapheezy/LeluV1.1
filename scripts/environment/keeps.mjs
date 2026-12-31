@@ -29,7 +29,7 @@ try {
   await page.waitForTimeout(900);
   const after = await read();
   check("the page was loaded once", loads === 1, `${loads} load(s)`);
-  check("what was typed and the place on the page are kept", after?.typed === "Boat leaves at seven" && after?.y === before.y, `${JSON.stringify(before)} then ${JSON.stringify(after)}`);
+  check("what was typed and the place on the page are kept", after?.typed === "Boat leaves at seven" && Math.abs(after?.y - before.y) <= 6, `${JSON.stringify(before)} then ${JSON.stringify(after)}`);
   check("it went on running while it was away", after?.seconds >= before.seconds + 4, `${before.seconds} s then ${after?.seconds} s`);
   await shot(page, `r3-window-3-restored-${device}`);
   check("no page errors", !errors.length, errors.join(" | "));

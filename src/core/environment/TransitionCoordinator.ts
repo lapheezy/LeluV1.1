@@ -63,7 +63,8 @@ export default class TransitionCoordinator {
     const s = this.state;
     if (!s.running) return s;
     // A frame that arrives late (tab in the background, a slow phone) must not skip the whole transition.
-    const dt = Math.min(Math.max(0, now - this.last), 120);
+    // A quarter of a second: with less, a phone that draws slowly took many times the time the person chose.
+    const dt = Math.min(Math.max(0, now - this.last), 250);
     this.last = now;
     const progress = this.duration === 0 ? 1 : Math.max(0, Math.min(1, s.progress + (s.direction * dt) / this.duration));
     const swapped = progress >= SWAP_AT;
