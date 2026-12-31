@@ -260,7 +260,10 @@ export default class AIRuntime {
 
 
 
-    await this.brain.initialize();        this.initialized = true;
+    // Memory hydration runs in the background. Brain methods await the same
+    // promise on first use, so chat is usable without boot waiting on IndexedDB.
+    void this.brain.initialize();
+    this.initialized = true;
 
     // Start autonomous project scheduler in the background (core-level, not
     // React). It polls every 60 s and is not needed for the first reply.

@@ -67,11 +67,23 @@ export default class PatternMemory {
   private initialized =
     false;
 
+  private initializingPromise: Promise<void> | null = null;
 
 
 
 
-  public async initialize():
+
+  public async initialize(): Promise<void> {
+    if (this.initialized) return;
+    if (!this.initializingPromise) {
+      this.initializingPromise = this.loadInitial().finally(() => {
+        this.initializingPromise = null;
+      });
+    }
+    await this.initializingPromise;
+  }
+
+  private async loadInitial():
     Promise<void> {
 
 
