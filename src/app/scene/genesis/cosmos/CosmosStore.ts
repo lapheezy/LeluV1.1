@@ -388,17 +388,33 @@ export default class CosmosStore {
       this.handleAgentEvent(event);
     });
 
-    // Cognitive loop → overall system activity. Loaded on demand so the
-    // store does not statically drag the brain's loop (and the tool graph)
-    // into the interface chunk.
-    void import("../../../../core/cognition/CognitiveLoop")
-      .then(({ default: CognitiveLoop }) => {
-        if (this.destroyed) return;
-        this.unsubCognitiveLoop = CognitiveLoop.getInstance().subscribe((report) => {
-          this.updateCognitiveActivity(report);
-        });
-      })
-      .catch(() => {});
+    // Cognitive loop → overall system activity. Loaded after provider
+    // readiness (or on a late fallback timer), never during boot: its chunk
+    // carries the self-development/tool graph, which the first screen and
+    // PROVIDER_READY do not need.
+    const loadCognitiveLoop = () => {
+      void import("../../../../core/cognition/CognitiveLoop")
+        .then(({ default: CognitiveLoop }) => {
+          if (this.destroyed) return;
+          this.unsubCognitiveLoop = CognitiveLoop.getInstance().subscribe((report) => {
+            this.updateCognitiveActivity(report);
+          });
+        })
+        .catch(() => undefined);
+    };
+    if (typeof window !== "undefined" && !window.performance.getEntriesByName("lelu:PROVIDER_READY").length) {
+      let called = false;
+      const once = () => {
+        if (called) return;
+        called = true;
+        window.clearTimeout(fallback);
+        loadCognitiveLoop();
+      };
+      const fallback = window.setTimeout(once, 9000);
+      window.addEventListener("lelu:provider-ready", once, { once: true });
+    } else {
+      loadCognitiveLoop();
+    }
   }
 
   private handleAgentEvent(event: import("../../../../core/agent/AgentEvents").AgentEvent): void {
