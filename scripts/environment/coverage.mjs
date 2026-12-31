@@ -39,7 +39,10 @@ try {
         const words = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1);
         if (words && s.backgroundClip !== "text") {
           const layers = []; let picture = false;
-          for (let x = el; x; x = x.parentElement) { const b = getComputedStyle(x); if (/url\(|gradient/.test(b.backgroundImage)) { const g = b.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g)?.map(px); if (/url\(/.test(b.backgroundImage) || !g) picture = true; else if (g[0][3] > 200) { layers.push(g[0]); break; } } const c = px(b.backgroundColor); if (c[3] > 8) layers.push(c); if (c[3] > 250) break; }
+          for (let x = el; x; x = x.parentElement) { const b = getComputedStyle(x); if (/url\(|gradient/.test(b.backgroundImage)) { const g = b.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g)?.map(px); if (/url\(/.test(b.backgroundImage) || !g) picture = true; else if (g[0][3] > 200) { layers.push(g[0]); break; } } const c = px(b.backgroundColor); if (c[3] > 8) layers.push(c); if (c[3] > 250) break;
+            // A selected tab is often drawn by a sibling that fills the same box (a sliding glow or pill).
+            const pad = [...(x.parentElement?.children ?? [])].filter((n) => n !== x && getComputedStyle(n).position === "absolute" && !n.textContent.trim()).find((n) => { const r = n.getBoundingClientRect(); return r.left <= q.left && r.right >= q.right && r.top <= q.top + 2 && r.bottom >= q.bottom - 2; });
+            if (pad) { const c2 = px(getComputedStyle(pad).backgroundColor); if (c2[3] > 8) layers.push(c2); if (c2[3] > 250) break; } }
           if (!picture) {
             let ground = pal[0]; for (const c of layers.reverse()) ground = ground.map((v, k) => (k < 3 ? v + (c[k] - v) * (c[3] / 255) : 255));
             const t = px(s.color), o = +s.opacity * (t[3] / 255), seenAs = ground.map((v, k) => v + (t[k] - v) * o);
