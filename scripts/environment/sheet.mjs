@@ -39,7 +39,7 @@ try {
     await openSheet(page); await atRest(page); await place("opened");
     for (const [jump, sel] of [["worlds", '[data-section="environment"] h4'], ["mode", '[data-show-mode="cycle"]'], ["time", '[data-transition="dream"]'], ["more", '[data-section="open"] h4'], ["add", '[data-section="add"] h4']]) {
       const t = await tap(page, `[data-sheet-jump="${jump}"]`); await calm(page);
-      const r = await box(page, sel), s = await box(page, SHEET);
+      const [r, s] = await page.evaluate((q) => q.map((x) => { const e = document.querySelector(x).getBoundingClientRect(); return { y: e.y, b: e.bottom }; }), [sel, SHEET]);
       check(`one tap at the foot shows ${jump}`, r.y >= s.y + 40 && r.b <= s.b - 50, `the button is ${t.w}x${t.h} at ${Math.round(t.y)} of 844; the part at ${Math.round(r.y)}`);
     }
     // A thumb that drags: the sheet scrolls to its end, the page behind it does not move.
@@ -61,8 +61,8 @@ try {
     await openSheet(page); const h = await box(page, "[data-sheet-head]");
     await page.evaluate(([x, y]) => { const t = document.querySelector("[data-sheet-head] b"), ev = (n, dy) => t.dispatchEvent(new PointerEvent(n, { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y + dy })); t.closest("[data-sheet-head]").setPointerCapture = () => {}; ev("pointerdown", 0); ev("pointermove", 60); ev("pointermove", 130); ev("pointerup", 130); }, [h.x + 90, h.y + 24]);
     await page.waitForTimeout(200); check("pulling its head down closes it", !(await box(page, SHEET)));
-    // The notice can be longer, and the draft too.
-    await openSheet(page); await page.evaluate(() => { const e = document.querySelector('[data-testid="eagle-eye-readout"]'); e.style.minHeight = "150px"; }); await page.waitForTimeout(300); await place("with a longer notice");
+    await openSheet(page); await tap(page, '[data-sheet-jump="mode"]'); await calm(page); const was = await box(page, '[data-show-mode="cycle"]');
+    await page.evaluate(() => { const e = document.querySelector('[data-testid="eagle-eye-readout"]'); e.style.minHeight = "150px"; }); await page.waitForTimeout(300); await place("with a longer notice"); const now = await box(page, '[data-show-mode="cycle"]'); check("a notice that grows does not move the controls", Math.abs(now.y - was.y) <= 1, `${Math.round(was.y)} then ${Math.round(now.y)}`);
     await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(700);
     const s = await box(page, SHEET), bar = await box(page, ".ccx-bar"); check("on its side: above the chat box, on the screen, the notice steps aside", s.b <= bar.y && s.y >= 0 && s.h > 150 && await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="eagle-eye-readout"]')).visibility === "hidden"), `sheet ${Math.round(s.y)} to ${Math.round(s.b)}, chat box ${Math.round(bar.y)} to ${Math.round(bar.b)}`);
     await shot(page, `r3-sheet-on-its-side-${tag}`);

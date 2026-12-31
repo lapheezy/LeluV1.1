@@ -22,12 +22,18 @@ export default function useControlsSheet(open: boolean, close: () => void): { bo
     if (!open || !el || typeof matchMedia === "undefined") return;
     const media = matchMedia(SHEET_MEDIA), bar = el.querySelector<HTMLElement>(".ccx-bar");
     const notices = () => [...document.querySelectorAll<HTMLElement>('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')];
-    let last = 0; // the notice's own size is gone while it steps aside
+    let last = 0, had = 0, shape = "";
     const measure = () => {
       if (!media.matches || !bar) { el.style.removeProperty("--sheet-room"); root.removeAttribute("data-controls-alone"); return; }
-      last = Math.max(0, ...notices().map((n) => n.getBoundingClientRect().bottom)) || last;
+      // The notice changes its text, and with it its height, every few seconds. While the sheet is open it only gives
+      // way, never takes the room back, and its content stays where it is on the glass: a tap lands on what was aimed at.
+      const now = `${innerWidth}x${innerHeight}`;
+      if (now !== shape) { shape = now; last = had = 0; }
+      last = Math.max(last, ...notices().map((n) => n.getBoundingClientRect().bottom));
       const { room, alone } = sheetRoom(bar.getBoundingClientRect().top, last);
       el.style.setProperty("--sheet-room", `${Math.floor(room)}px`);
+      if (sheet.current && had && had !== Math.floor(room)) sheet.current.scrollTop += had - Math.floor(room);
+      had = Math.floor(room);
       root.toggleAttribute("data-controls-alone", alone);
     };
     measure();
