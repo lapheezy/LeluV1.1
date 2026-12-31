@@ -1,0 +1,77 @@
+/* Notices. Without an environment they keep the glass look they had; with one they are made of it, and each
+   world has its own arrival and departure. The clock is one keyframe set per entry, reversed to leave. */
+.nt { --n-paper: var(--env-paper, rgba(10, 16, 36, .92)); --n-ink: var(--env-ink, #fff); --n-tone: var(--env-accent, #67e8f9); --n-ms: 620ms;
+  position: relative; width: 100%; box-sizing: border-box; pointer-events: auto; padding: 11px 6px 11px 15px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; background: var(--n-paper); color: var(--n-ink); border: max(1px, var(--env-rule-w, 1px)) solid color-mix(in srgb, var(--n-tone) 60%, var(--env-frame, transparent)); border-radius: var(--env-radius-s, 16px); box-shadow: 0 12px 34px rgba(2, 6, 23, .38); font: 14px/1.42 var(--cl-font, system-ui, sans-serif); text-align: left; transform: translateX(var(--dx, 0)); animation: nt-rise var(--n-ms) var(--env-ease, cubic-bezier(.2, 0, 0, 1)) both; touch-action: pan-y; }
+.nt[data-tone="danger"] { --n-tone: var(--env-danger, #f87171); }
+.nt[data-tone="warning"] { --n-tone: var(--env-warning, #fbbf24); }
+.nt[data-tone="quiet"] { --n-tone: var(--env-rule, rgba(148, 163, 184, .5)); padding-block: 7px; }
+.nt-body { min-width: 0; cursor: pointer; align-self: center; }
+.nt b { display: block; font: 600 15px/1.3 var(--cl-font-head, inherit); overflow-wrap: anywhere; }
+.nt[data-tone="quiet"] b { font-size: 14px; }
+.nt p { margin: 2px 0 0; color: var(--env-ink-2, rgba(255, 255, 255, .78)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.nt[data-open="true"] p { display: block; max-height: 38vh; overflow-y: auto; }
+.nt-keys { display: flex; align-items: flex-start; }
+.nt-keys button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; color: inherit; opacity: .8; cursor: pointer; }
+.nt button:focus-visible, .nt-aside:focus-visible { outline: 2px solid var(--n-tone, #67e8f9); outline-offset: -2px; }
+.nt-go { grid-column: 1 / -1; justify-self: start; min-height: 40px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: var(--env-radius-s, 10px); background: var(--n-tone); color: var(--env-paper, #06101f); font: 600 14px var(--cl-font, inherit); cursor: pointer; }
+.nt-aside, .nt-tray > button { pointer-events: auto; border: max(1px, var(--env-rule-w, 1px)) solid var(--env-frame, rgba(148, 163, 184, .35)); border-radius: var(--env-radius-s, 999px); background: var(--env-paper, rgba(10, 16, 36, .9)); color: var(--env-ink, #fff); font: 600 13px var(--cl-font, system-ui); min-height: 38px; padding: 0 14px; cursor: pointer; }
+.nt-tray { pointer-events: auto; display: grid; gap: 6px; width: 100%; max-height: 46vh; overflow-y: auto; }
+.nt-tray > button { text-align: left; padding: 8px 14px; }
+.nt-tray span { display: block; font-weight: 400; opacity: .8; }
+.nt-fx { position: absolute; inset: 0; pointer-events: none; }
+.nt[data-leaving] { animation-direction: reverse; animation-duration: 400ms; pointer-events: none; }
+.nt[data-leaving] .nt-fx, .nt[data-leaving] .nt-fx * { animation-direction: reverse !important; animation-duration: 380ms !important; animation-delay: 0ms !important; }
+
+@keyframes nt-rise { from { opacity: 0; transform: translate(calc(var(--dx, 0px) + 24px), 0) scale(.96); } }
+/* water: it comes up through a surface, the waterline running off it */
+.nt[data-entry="surface"] { --n-ms: 900ms; animation-name: nt-surface; }
+@keyframes nt-surface { 0% { opacity: 0; transform: translate(var(--dx, 0), 58px) scale(.92, .8); clip-path: ellipse(20% 8% at 50% 100%); } 45% { opacity: 1; clip-path: ellipse(70% 46% at 50% 100%); } 70% { transform: translate(var(--dx, 0), -5px) scale(1.01, 1.02); clip-path: ellipse(140% 140% at 50% 100%); } 100% { transform: translate(var(--dx, 0), 0); clip-path: ellipse(200% 200% at 50% 100%); } }
+.nt[data-entry="surface"] .nt-fx { inset: auto 0 0; height: 100%; width: 100%; fill: color-mix(in srgb, var(--n-tone) 45%, transparent); animation: nt-drain 1100ms ease-in both; }
+@keyframes nt-drain { from { transform: translateY(-20%); opacity: .95; } to { transform: translateY(96%); opacity: .5; } }
+/* wood: folded along its spine, it opens like a leaf */
+.nt[data-entry="unfold"] { --n-ms: 860ms; animation-name: nt-unfold; transform-origin: 100% 0; border-radius: 3px 24px 3px 24px; }
+@keyframes nt-unfold { 0% { opacity: 0; transform: translate(var(--dx, 0), 0) perspective(700px) rotateY(-88deg) rotate(14deg) scale(.5); } 55% { opacity: 1; transform: translate(var(--dx, 0), 0) perspective(700px) rotateY(16deg) rotate(-2deg) scale(1.01); } 100% { transform: translate(var(--dx, 0), 0) perspective(700px) rotateY(0); } }
+.nt[data-entry="unfold"] .nt-fx i { position: absolute; right: 18px; top: -11px; width: 22px; height: 13px; border-radius: 0 90% 0 90%; background: var(--env-accent); transform-origin: 100% 100%; animation: nt-leaf 700ms 420ms var(--env-ease) both; }
+.nt[data-entry="unfold"] .nt-fx i + i { right: 40px; top: -9px; --leaf: -150deg; background: var(--env-accent-2); }
+@keyframes nt-leaf { from { transform: rotate(80deg) scale(0); } to { transform: rotate(0) scale(1); } }
+/* flower: from the middle outwards, petals first */
+.nt[data-entry="bloom"] { --n-ms: 880ms; animation-name: nt-bloom; border-radius: 26px 26px 26px 5px; }
+@keyframes nt-bloom { 0% { opacity: 0; transform: translate(var(--dx, 0), 0) scale(.2) rotate(-18deg); clip-path: circle(4% at 12% 50%); } 50% { opacity: 1; clip-path: circle(46% at 40% 50%); } 100% { transform: translate(var(--dx, 0), 0) scale(1) rotate(0); clip-path: circle(160% at 50% 50%); } }
+.nt[data-entry="bloom"] .nt-fx { inset: auto; left: -4px; top: -6px; width: 30px; height: 30px; }
+.nt[data-entry="bloom"] .nt-fx i { position: absolute; left: 11px; top: 1px; width: 9px; height: 14px; border-radius: 60% 60% 45% 45%; background: var(--n-tone); transform-origin: 50% 100%; rotate: calc(var(--i) * 60deg); animation: nt-petal 520ms calc(420ms + var(--i) * 70ms) var(--env-ease) both; }
+@keyframes nt-petal { from { transform: scale(0, .2); } }
+/* crystal: facets fly in and lock into one plate */
+.nt[data-entry="assemble"] { --n-ms: 820ms; animation-name: nt-assemble; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); border-radius: 0; }
+@keyframes nt-assemble { 0%, 48% { background-color: transparent; border-color: transparent; color: transparent; } }
+.nt[data-entry="assemble"] .nt-fx i { position: absolute; inset: 0; background: linear-gradient(120deg, color-mix(in srgb, var(--n-tone) 62%, var(--env-paper)), color-mix(in srgb, var(--env-accent-2) 40%, var(--env-paper))); animation: nt-facet 820ms cubic-bezier(.2, .9, .2, 1) both; }
+.nt[data-entry="assemble"] .nt-fx i:nth-child(1) { clip-path: polygon(0 0, 34% 0, 18% 100%, 0 100%); --fx: -80px; --fr: -30deg; }
+.nt[data-entry="assemble"] .nt-fx i:nth-child(2) { clip-path: polygon(34% 0, 62% 0, 44% 100%, 18% 100%); --fy: -70px; --fr: 24deg; }
+.nt[data-entry="assemble"] .nt-fx i:nth-child(3) { clip-path: polygon(62% 0, 80% 0, 66% 55%, 53% 50%); --fy: 60px; --fr: -40deg; }
+.nt[data-entry="assemble"] .nt-fx i:nth-child(4) { clip-path: polygon(53% 50%, 66% 55%, 82% 100%, 44% 100%); --fy: 80px; --fr: 34deg; }
+.nt[data-entry="assemble"] .nt-fx i:nth-child(5) { clip-path: polygon(80% 0, 100% 0, 100% 100%, 82% 100%, 66% 55%); --fx: 90px; --fr: 26deg; }
+@keyframes nt-facet { 0% { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr)) scale(.7); } 45% { opacity: 1; transform: none; } 62% { opacity: .9; } 100% { opacity: 0; } }
+/* circuit: a pulse runs in along the trace, round the frame, then the board powers on */
+.nt[data-entry="trace"] { --n-ms: 900ms; animation-name: nt-power; border-color: color-mix(in srgb, var(--n-tone) 30%, transparent); border-radius: 2px; }
+@keyframes nt-power { 0%, 52% { background-color: transparent; color: transparent; box-shadow: none; } 60% { background-color: var(--n-tone); } 66% { background-color: var(--n-paper); } 72% { color: transparent; } 78% { color: var(--n-ink); } 84% { color: transparent; } }
+.nt[data-entry="trace"] .nt-fx { width: 100%; height: 100%; overflow: visible; }
+.nt[data-entry="trace"] .nt-fx path { fill: none; stroke: var(--n-tone); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 1600; animation: nt-ink 620ms 160ms linear both; }
+.nt[data-entry="trace"] .nt-fx path + path { animation: nt-ink 200ms linear both reverse; }
+/* Lengths are screen pixels: a stroke that does not scale is dashed in them, so a path length of 1 never closes. */
+@keyframes nt-ink { from { stroke-dashoffset: 1600; } 90% { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+/* doodle: the outline is drawn, then the words are there */
+.nt[data-entry="draw"] { --n-ms: 1000ms; animation-name: nt-draw; border-color: transparent; border-radius: 6px; box-shadow: 4px 5px 0 color-mix(in srgb, var(--env-frame) 26%, transparent); }
+@keyframes nt-draw { 0%, 58% { background-color: transparent; color: transparent; box-shadow: none; transform: translate(var(--dx, 0), 0) rotate(-1.5deg); } }
+.nt[data-entry="draw"] .nt-fx { width: 100%; height: 100%; overflow: visible; }
+.nt[data-entry="draw"] .nt-fx path { fill: none; stroke: var(--n-tone); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1600; animation: nt-ink 720ms linear both; }
+.nt:is([data-entry="trace"], [data-entry="draw"], [data-entry="assemble"]) :is(b, p, .nt-keys) { animation: nt-words var(--n-ms) linear both; position: relative; }
+@keyframes nt-words { 0%, 60% { opacity: 0; } 100% { opacity: 1; } }
+/* Light mode (performance.css) cuts every animation to 1 ms to stop ambient motion. An arrival is one short event,
+   so it keeps its time; the still rules below win over it. */
+html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt { animation-duration: var(--n-ms) !important; }
+html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt[data-leaving] { animation-duration: 400ms !important; }
+html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt :is(b, p, .nt-keys, .nt-fx, .nt-fx *) { animation-duration: min(var(--n-ms), 720ms) !important; }
+:root[data-env-motion="still"] .nt, :root[data-lelu-motion="still"] .nt { animation: nt-fade 160ms linear both; }
+:root[data-env-motion="still"] .nt *, :root[data-lelu-motion="still"] .nt * { animation: none !important; }
+:root[data-env-motion="still"] .nt[data-entry="assemble"] .nt-fx { display: none; }
+@keyframes nt-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nt { animation: nt-fade 160ms linear both !important; } .nt * { animation: none !important; } .nt[data-entry="assemble"] .nt-fx { display: none; } }

@@ -102,8 +102,9 @@
 :root[data-env-interaction="pulse"] :is([data-lelu-module-content], .ccx) button:active { box-shadow: 0 0 0 1px var(--env-accent-2), 0 0 16px var(--env-accent-2) !important; }
 :root[data-env-interaction="wiggle"] :is([data-lelu-module-content], .ccx) button:active { rotate: -2deg; }
 
-/* ---------------------------------------------------------------- 4. re-forming (once per transition, at the swap) */
-:root[data-env-reform][data-env-motion]:not([data-env-motion="still"]) :is([data-lelu-module-window], .ccx-bar, .ccx-controls, .lws-desktop, .lws-compact, [data-note-card]) { animation: env-reform 900ms var(--env-ease) both; }
+/* ---------------------------------------------------------------- 4. re-forming (once per transition, at the swap).
+   One short event, so it keeps its time where performance.css cuts ambient motion; a reduced transition never sets the attribute. */
+:root[data-env-reform][data-env-motion]:not([data-env-motion="still"]) :is([data-lelu-module-window], .ccx-bar, .ccx-controls, .lws-desktop, .lws-compact) { animation: env-reform 900ms var(--env-ease) both !important; animation-duration: 900ms !important; }
 :root[data-env-reform][data-env-form="fluid"] { --reform-from: ellipse(75% 0% at 50% 100%); --reform-to: ellipse(150% 150% at 50% 100%); }
 :root[data-env-reform][data-env-form="branching"] { --reform-from: polygon(48% 100%, 52% 100%, 52% 100%, 50% 62%, 48% 100%, 48% 100%); --reform-to: polygon(0% 100%, 100% 100%, 100% 0%, 50% 0%, 0% 0%, 0% 50%); }
 :root[data-env-reform][data-env-form="petal"] { --reform-from: circle(0% at 50% 50%); --reform-to: circle(150% at 50% 50%); }

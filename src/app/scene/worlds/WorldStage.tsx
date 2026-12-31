@@ -37,6 +37,14 @@ function SceneSlot({ world, budget, morph }: { world: WorldConfig; budget: { sca
   const presence = useMemo(makePresence, []);
   const three = useThree();
   useLayoutEffect(() => { if (group.current) addPresence(group.current, presence); });
+  // A held stage (light mode) draws only when asked. When a journey ends, ask: otherwise the last frame of the
+  // crossing stays on screen, with the old world's galaxy in the new one. Again a little later, for late layers.
+  const { invalidate } = three;
+  useEffect(() => {
+    invalidate();
+    const later = [80, 500, 1800].map((ms) => window.setTimeout(() => invalidate(), ms));
+    return () => later.forEach((t) => window.clearTimeout(t));
+  }, [morph, world, invalidate]);
   const n = useRef(0);
   useFrame(() => {
     const g = group.current;

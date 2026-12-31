@@ -66,12 +66,13 @@ export const state = (page) =>
   page.evaluate(async () => {
     const { default: Engine } = await import("/src/core/environment/EnvironmentEngine.ts");
     const e = Engine.getInstance(), v = e.getView(), r = document.documentElement, cs = getComputedStyle(r), stage = document.querySelector(".cosmos-theme .ws");
-    return { shown: v.shown ? `${v.shown.id}@${v.shown.version}` : null, running: v.running, progress: +e.coordinator.state.progress.toFixed(3), previewing: v.previewing, attr: r.getAttribute("data-lelu-environment"), form: r.getAttribute("data-env-form"), composition: r.getAttribute("data-cosmos-composition"), paper: cs.getPropertyValue("--env-paper").trim(), world: stage?.getAttribute("data-world") ?? null, tier: stage?.getAttribute("data-world-tier") ?? null, ms: stage?.getAttribute("data-world-ms") ?? null, flat: !!document.querySelector("[data-world-flat]") };
+    return { shown: v.shown ? `${v.shown.id}@${v.shown.version}` : null, running: v.running, progress: +e.coordinator.state.progress.toFixed(3), previewing: v.previewing, attr: r.getAttribute("data-lelu-environment"), form: r.getAttribute("data-env-form"), composition: r.getAttribute("data-cosmos-composition"), paper: cs.getPropertyValue("--env-paper").trim(), world: stage?.getAttribute("data-world") ?? null, tier: stage?.getAttribute("data-world-tier") ?? null, ms: stage?.getAttribute("data-world-ms") ?? null, galaxy: document.querySelector(".cosmos-theme canvas")?.dataset.galaxy ?? null, flat: !!document.querySelector("[data-world-flat]") };
   });
 export async function settled(page, id, timeout = 60000) {
   for (const end = Date.now() + timeout; Date.now() < end; await page.waitForTimeout(150)) {
     const s = await state(page);
-    if (!s.running && (s.shown?.split("@")[0] ?? "none") === id) return s;
+    // Settled means drawn, not only decided: the galaxy that is on the canvas must have finished forming.
+    if (!s.running && (s.shown?.split("@")[0] ?? "none") === id && (!s.galaxy || s.galaxy.endsWith(":1.00"))) return s;
   }
   throw new Error(`${id} did not settle in ${timeout} ms: ${JSON.stringify(await state(page))}`);
 }

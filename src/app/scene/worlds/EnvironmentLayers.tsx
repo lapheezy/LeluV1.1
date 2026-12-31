@@ -8,7 +8,7 @@
  * points in the same order, so between two worlds its points travel from the old structure to the new.
  * ==========================================================
  */
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { branchSegments, circuitSegments, FORMS, formPoints, type Form } from "../../../core/environment/forms";
@@ -53,13 +53,25 @@ export function FormGalaxy({ layer, scale, time }: Props) {
   useEffect(() => () => geo.dispose(), [geo]);
   const place = (l: WorldLayer) => new THREE.Vector4(l.transform.x, l.transform.y, l.transform.z, num(l, "radius", 10));
   const solid = !!layer.params.solid || !!source?.params.solid;
-  const uniforms = useMemo(() => {
+  // One set of shader inputs for as long as the galaxy exists: three.js keeps reading the set it compiled with, so
+  // a replaced object is never seen again (measured: the old world's galaxy stayed in the new world).
+  const values = () => {
     const s = source ?? layer;
     return { uTime: time, uT: { value: source ? 0 : 1 }, uAngle: { value: new THREE.Vector2() }, uPlaceA: { value: place(s) }, uPlaceB: { value: place(layer) }, uA1: { value: col(str(s, "color", "#ffffff")) }, uA2: { value: col(str(s, "color2", "#88aaff")) }, uB1: { value: col(str(layer, "color", "#ffffff")) }, uB2: { value: col(str(layer, "color2", "#88aaff")) }, uOpacity: { value: layer.opacity }, uSolid: { value: solid ? 1 : 0 }, uPx: { value: 1 } };
-  }, [layer, source, time, solid]);
+  };
+  const first = useRef<ReturnType<typeof values> | null>(null);
+  const uniforms = (first.current ??= values());
+  useLayoutEffect(() => {
+    const next = values();
+    for (const k of Object.keys(next) as Array<keyof typeof next>) if (k !== "uTime" && k !== "uT") (uniforms[k] as { value: unknown }).value = next[k].value;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layer, source, solid]);
   useFrame(({ gl }) => {
     uniforms.uPx.value = gl.getPixelRatio();
     uniforms.uT.value = morph?.role === "in" && source ? Math.max(0, Math.min(1, (morph.progress.current - 0.12) / 0.76)) : morph ? uniforms.uT.value : 1;
+    // What is really drawn, for the checks: the structure and how far it has formed.
+    const drawn = `${formOf(uniforms.uT.value > 0.5 ? layer : source ?? layer)}:${uniforms.uT.value.toFixed(2)}`;
+    if (gl.domElement.dataset.galaxy !== drawn) gl.domElement.dataset.galaxy = drawn;
     const turn = (f: Form) => (isFlat(f) ? Math.sin(time.value * 0.16) * 0.28 : time.value * 0.07);
     uniforms.uAngle.value.set(turn(formOf(source ?? layer)), turn(formOf(layer)));
   });

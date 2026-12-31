@@ -13,23 +13,28 @@
  * missing read side, plus `dismissNotification()` (added this
  * pass) so the list doesn't grow forever.
  *
- * Auto-dismiss after 6s, manual dismiss on click, capped
- * stack so a burst of errors can't tile the whole screen —
- * "low cognitive load" per the brief, not a wall of toasts.
+ * What may be on screen, in which order and for how long is
+ * decided by NoticeStack from the event itself; how a notice
+ * arrives, looks and leaves is the environment's (Mission 47.1).
+ * A burst never tiles the screen; what does not fit waits, and
+ * every notice is kept in the history. Whether one may appear
+ * at all is still PresenceCore's decision (GenesisCore), and
+ * nothing is thrown over a conversation on a phone.
  * ==========================================================
  */
 
-import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { useGenesis } from "./GenesisCore";
-import { genesisTheme } from "./GenesisTheme";
 import { layer } from "../../../core/ui/Layers";
 import { useWorkspace } from "./useWorkspace";
 import { useSurface } from "./surface/useSurface";
 import NotificationProvider from "../../../core/notifications/NotificationProvider";
+import { noticeOf, stackNotices, stayMs, toneOf, type Notice } from "../../../core/notifications/NoticeStack";
+import type { NoteEntry } from "../../../core/environment/EnvironmentSchema";
+import useEnvironment from "./environment/useEnvironment";
+import "./notices.css";
 
-const AUTO_DISMISS_MS = 6000;
-const MAX_VISIBLE = 4;
+const LEAVE_MS = 420;
 
 /**
  * Height of the chat header band on a compact layout, plus a gap.
@@ -39,6 +44,21 @@ const MAX_VISIBLE = 4;
  */
 const COMPACT_HEADER_CLEARANCE = 64;
 
+/** On a phone the row under the header belongs to Eagle Eye, whose text grows and shrinks: a notice starts below it. */
+function useClearTop(on: boolean): number {
+  const [top, setTop] = useState(COMPACT_HEADER_CLEARANCE);
+  useLayoutEffect(() => {
+    if (!on) return;
+    const bars = [...document.querySelectorAll<HTMLElement>('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')];
+    const measure = () => setTop(Math.min(window.innerHeight * .34, Math.max(COMPACT_HEADER_CLEARANCE, ...bars.map((b) => { const r = b.getBoundingClientRect(); return r.height > 0 ? r.bottom + 10 : 0; }))));
+    measure();
+    const watch = new ResizeObserver(measure);
+    bars.forEach((b) => watch.observe(b));
+    return () => watch.disconnect();
+  }, [on]);
+  return top;
+}
+
 export default function GenesisNotificationCenter() {
   const { state, dismissNotification } = useGenesis();
   const workspace = useWorkspace();
@@ -47,6 +67,18 @@ export default function GenesisNotificationCenter() {
   // swallowed the tap on "◎ Chat".
   const surface = useSurface();
   const chatOwnsScreen = surface.chatOwnsScreen || surface.workspaceOwnsScreen;
+  const environment = useEnvironment().shown;
+  const [minimized, setMinimized] = useState<ReadonlySet<string>>(new Set());
+  const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
+  const [tray, setTray] = useState(false);
+  const leave = useCallback((id: string) => {
+    // Everything that was on screen can be found again: callers that used notify() directly are recorded here.
+    const provider = NotificationProvider.getInstance(), t = notices.current.find((x) => x.id === id);
+    if (t && !provider.history().some((r) => r.id === id)) provider.notify({ type: t.type, title: t.title, body: t.body, silent: true, tag: `toast:${id}` });
+    setLeaving((s) => new Set(s).add(id));
+    window.setTimeout(() => { dismissNotification(id); setLeaving((s) => { const n = new Set(s); n.delete(id); return n; }); setMinimized((s) => { const n = new Set(s); n.delete(id); return n; }); }, LEAVE_MS);
+  }, [dismissNotification]);
+  const notices = useRef<Notice[]>([]);
 
   /*
    * While the conversation is the whole phone screen, nothing is thrown
@@ -73,132 +105,106 @@ export default function GenesisNotificationCenter() {
     }
   }, [chatOwnsScreen, state.notifications, dismissNotification]);
 
+  const top = useClearTop(workspace.compact && !chatOwnsScreen && state.notifications.length > 0);
+
   if (chatOwnsScreen) return null;
 
-  const visible = state.notifications.slice(-MAX_VISIBLE);
+  const records = new Map(state.notifications.length ? NotificationProvider.getInstance().history().map((r) => [r.id, r]) : []);
+  notices.current = state.notifications.map((t) => noticeOf(t, records.get(t.id), t.created));
+  const { shown, waiting, minimized: small } = stackNotices(notices.current, minimized, workspace.compact ? 2 : 4);
+  const aside = [...small, ...waiting], entry: NoteEntry = environment?.notifications.entry ?? "rise", bottom = environment?.notifications.place === "bottom";
+  if (!state.notifications.length) return null;
 
   return (
     <div
       data-lelu-notifications
+      data-place={bottom ? "bottom" : "top"}
       style={{
         position: "absolute",
         // On a phone this stack is 340px wide against a 390px viewport, so
         // at top:16 it ran straight through the chat header and swallowed
         // taps meant for the LÉLU menu control — measured with
-        // elementFromPoint, which returned the "Lélu briefing" toast at the
-        // control's own centre. A notification must never cover the
+        // elementFromPoint. A notification must never cover the
         // navigation it is announcing, so on compact widths it starts below
-        // the header instead.
-        top: workspace.compact ? COMPACT_HEADER_CLEARANCE : 16,
+        // the header instead; at the bottom it stays above the chat box.
+        ...(bottom ? { bottom: workspace.compact ? 290 : 110 } : { top: workspace.compact ? top : 16 }),
         right: 16,
         display: "flex",
         flexDirection: "column",
-        gap: 8,
+        gap: 10,
         alignItems: "flex-end",
         pointerEvents: "none",
-        // Was a bare 40, outside the hierarchy that decides what may cover
-        // what. Transient cognition surfaces belong on the notification
+        // Transient cognition surfaces belong on the notification
         // layer, which sits above panels and below overlays and modals.
         zIndex: layer("notification"),
-        maxWidth: "min(90vw, 340px)",
+        width: "min(90vw, 350px)",
       }}
     >
-      <AnimatePresence>
-        {visible.map((notification) => (
-          <GenesisToast
-            key={notification.id}
-            id={notification.id}
-            title={notification.title}
-            description={notification.description}
-            onDismiss={dismissNotification}
-          />
-        ))}
-      </AnimatePresence>
-      {visible.length > 1 ? (
-        <button
-          type="button"
-          onClick={() => visible.forEach((notification) => dismissNotification(notification.id))}
-          style={{
-            pointerEvents: "auto",
-            border: "none",
-            background: "transparent",
-            color: "white",
-            opacity: 0.6,
-            fontSize: 11,
-            padding: "2px 4px",
-            cursor: "pointer",
-          }}
-        >
-          Clear all
+      {shown.map((n) => <NoticeCard key={n.id} n={n} entry={entry} leaving={leaving.has(n.id)} onLeave={leave} onMinimize={(id) => setMinimized((s) => new Set(s).add(id))} />)}
+      {aside.length ? (
+        <button type="button" className="nt-aside" data-notice-tray aria-expanded={tray} onClick={() => setTray((x) => !x)}>
+          {small.length ? `${small.length} kept` : ""}{small.length && waiting.length ? ", " : ""}{waiting.length ? `${waiting.length} waiting` : ""}
         </button>
+      ) : null}
+      {tray && aside.length ? (
+        <div className="nt-tray">
+          {aside.map((n) => <button key={n.id} type="button" onClick={() => { setMinimized((s) => { const m = new Set(s); m.delete(n.id); if (waiting.includes(n)) shown.slice(-1).forEach((x) => m.add(x.id)); return m; }); setTray(false); }}><b>{n.title}</b>{n.body ? <span>{n.body}</span> : null}</button>)}
+          <button type="button" onClick={() => { notices.current.forEach((n) => leave(n.id)); setTray(false); }}>Dismiss all</button>
+        </div>
       ) : null}
     </div>
   );
 }
 
-interface GenesisToastProps {
-  id: string;
-  title: string;
-  description?: string;
-  onDismiss: (id: string) => void;
-}
-
-function GenesisToast({ id, title, description, onDismiss }: GenesisToastProps) {
+function NoticeCard({ n, entry, leaving, onLeave, onMinimize }: { n: Notice; entry: NoteEntry; leaving: boolean; onLeave: (id: string) => void; onMinimize: (id: string) => void }) {
+  const [open, setOpen] = useState(false), [held, setHeld] = useState(false), [dx, setDx] = useState(0);
+  const stay = stayMs(n), tone = toneOf(n), long = (n.body?.length ?? 0) > 90 || !!n.conversationId;
+  // Someone reading it (open, touched, or under the pointer) is not interrupted by it leaving.
   useEffect(() => {
-    const timer = window.setTimeout(() => onDismiss(id), AUTO_DISMISS_MS);
-    return () => window.clearTimeout(timer);
-  }, [id, onDismiss]);
-
-  const isError = /error|fail/i.test(title);
-
+    if (stay === null || open || held || leaving) return;
+    const t = window.setTimeout(() => onLeave(n.id), stay);
+    return () => window.clearTimeout(t);
+  }, [stay, open, held, leaving, n.id, onLeave]);
+  const swipe = (e: ReactPointerEvent) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    const x0 = e.clientX, el = e.currentTarget as HTMLElement;
+    setHeld(true);
+    try { el.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+    const move = (ev: PointerEvent) => setDx(ev.clientX - x0), end = (ev: PointerEvent) => {
+      el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", end); el.removeEventListener("pointercancel", end);
+      setHeld(false);
+      const d = ev.clientX - x0;
+      if (Math.abs(d) > 90) return onLeave(n.id);
+      setDx(0);
+      if (Math.abs(d) < 6 && ev.type === "pointerup") setOpen((x) => !x);
+    };
+    el.addEventListener("pointermove", move); el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  };
   return (
-    <motion.button
-      type="button"
-      onClick={() => onDismiss(id)}
-      initial={{ opacity: 0, x: 24, scale: 0.96 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 24, scale: 0.96 }}
-      transition={{ type: "spring", stiffness: 260, damping: 26 }}
-      style={{
-        pointerEvents: "auto",
-        textAlign: "left",
-        width: "100%",
-        background: genesisTheme.glass.panel,
-        border: isError ? "1px solid rgba(248, 113, 113, 0.45)" : genesisTheme.glass.borderAccent,
-        borderRadius: genesisTheme.radius.md,
-        padding: "10px 12px",
-        color: "white",
-        boxShadow: genesisTheme.glass.shadow,
-        backdropFilter: genesisTheme.glass.blur,
-        cursor: "pointer",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-          fontSize: 12,
-          fontWeight: 600,
-          marginBottom: description ? 4 : 0,
-        }}
-      >
-        <span
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: 999,
-            background: isError ? genesisTheme.status.error : genesisTheme.status.accent,
-            flexShrink: 0,
-          }}
-        />
-        {title}
+    <article className="nt" data-notice-card data-entry={entry} data-tone={tone} data-open={open} data-leaving={leaving || undefined} data-priority={n.priority} role={tone === "danger" ? "alert" : "status"} style={{ "--dx": `${dx}px` } as CSSProperties} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
+      <NoticeMotif entry={entry} />
+      <div className="nt-body" onPointerDown={swipe}>
+        <b>{n.title}</b>
+        {n.body ? <p>{n.body}</p> : null}
       </div>
-      {description ? (
-        <div style={{ fontSize: 12, opacity: 0.78, lineHeight: 1.4, overflowWrap: "anywhere" }}>
-          {description}
-        </div>
-      ) : null}
-    </motion.button>
+      <div className="nt-keys">
+        {long ? <button type="button" aria-expanded={open} aria-label={open ? "Show less" : "Show all"} onClick={() => setOpen((x) => !x)}><Key d={open ? "M3 9l4-4 4 4" : "M3 5l4 4 4-4"} /></button> : null}
+        <button type="button" aria-label="Keep for later" onClick={() => onMinimize(n.id)}><Key d="M3 10h8" /></button>
+        <button type="button" aria-label={`Dismiss ${n.title}`} onClick={() => onLeave(n.id)}><Key d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></button>
+      </div>
+      {open && n.conversationId ? <button type="button" className="nt-go" onClick={() => { NotificationProvider.getInstance().open(n.id); onLeave(n.id); }}>Open the conversation</button> : null}
+    </article>
   );
+}
+const Key = ({ d }: { d: string }) => <svg viewBox="0 0 14 14" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+
+/** The part of the arrival a box cannot do by itself: a waterline, two leaves, petals, facets, a trace, a pen line. */
+function NoticeMotif({ entry }: { entry: NoteEntry }) {
+  if (entry === "surface") return <svg className="nt-fx" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden><path d="M0 10Q19 0 38 10T75 10T113 10T150 10T188 10T225 10T263 10T300 10V20H0Z" /></svg>;
+  if (entry === "unfold") return <span className="nt-fx" aria-hidden><i /><i /></span>;
+  if (entry === "bloom") return <span className="nt-fx" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</span>;
+  if (entry === "assemble") return <span className="nt-fx" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</span>;
+  if (entry === "trace") return <svg className="nt-fx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d="M100 50V99H1V1H100V50" /><path d="M100 50H130" /></svg>;
+  if (entry === "draw") return <svg className="nt-fx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d="M2 5C30 1 70 6 98 3C100 30 97 70 99 96C70 99 30 95 1 98C3 70 0 30 3 2" /></svg>;
+  return null;
 }

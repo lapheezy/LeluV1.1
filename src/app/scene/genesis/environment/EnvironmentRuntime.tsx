@@ -34,8 +34,9 @@ export default function EnvironmentRuntime() {
   const attributes = useRef<string[]>([]);
 
   useEffect(() => {
-    const light = () => { const p = getPerformance(); return p.mode === "light" || p.effective?.profile === "light"; };
-    engine.chooseMode = () => (reducedMotion() || light() ? "reduced" : "animated");
+    // Light weight that someone ASKED for means a short fade. A device that was merely measured as light still gets
+    // the journey: the crossing is one small 2D canvas, and the clock stretches instead of skipping when frames are late.
+    engine.chooseMode = () => (reducedMotion() || getPerformance().mode === "light" ? "reduced" : "animated");
     const onResize = () => setMobile(isPhone());
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
