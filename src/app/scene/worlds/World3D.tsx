@@ -19,7 +19,7 @@ import { share } from "./shaderInputs";
 import { Branches, CircuitNet, CrystalCluster, Flora, FormGalaxy, Kelp, Petals, Relief, SketchForms } from "./EnvironmentLayers";
 import { Basalt, CodeColumns, CodeLines } from "./ElementalLayers";
 import { Aerosol, GraffitiWall } from "./GraffitiLayers";
-import { PeacockFan, PlumeEyes } from "./PeacockLayers";
+import { PeacockFan, PlumeDrift, PlumeEyes } from "./PeacockLayers";
 import { ChromeDrops, LiquidChrome } from "./ChromiumLayers";
 import { DuskClouds, SuburbanStreet } from "./BoondocksLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
@@ -1096,6 +1096,8 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <PeacockFan layer={l} scale={budget.scale} time={time} />;
             case "plume-eyes":
               return <PlumeEyes layer={l} scale={budget.scale} time={time} />;
+            case "plume-drift":
+              return <PlumeDrift layer={l} scale={budget.scale} time={time} />;
             case "liquid-chrome":
               return <LiquidChrome layer={l} scale={budget.scale} time={time} />;
             case "chrome-drops":
