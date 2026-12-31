@@ -282,3 +282,4 @@
 :root:has([data-interface-bar][role="dialog"]) [data-spatial-nav-tab] { visibility: hidden; }
 :root[data-lelu-environment] .cls-nav[data-cl-nav="switchboard"] button .cls-lamp { background: var(--env-rule); border-color: var(--env-frame); }
 :root[data-lelu-environment] .cls-nav[data-cl-nav="switchboard"] button[data-on="true"] .cls-lamp { background: var(--env-success); box-shadow: 0 0 8px var(--env-success); }
+:root[data-lelu-environment] .lelu-visual-interface :is(text, span, div) { font-family: var(--cl-font) !important; }

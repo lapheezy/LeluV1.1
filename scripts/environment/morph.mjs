@@ -96,6 +96,9 @@ try {
   } else {
     await atRest(page);
     const first = await dressing();
+    // What already looked so before any other world was on (the build stamp's grey, say) is not a leftover.
+    const always = new Set((await leftovers("ocean", ["forest", "crystal"])).bad);
+    if (always.size) console.log("already so in the first Ocean:", [...always].join("; "));
     console.log("open:", Object.keys(first).join(", "));
     await shot(page, `${prefix}-0-ocean`);
     const before = loads;
@@ -119,7 +122,8 @@ try {
     await atRest(page);
     const again = await dressing(), diff = same(first, again);
     check("the Ocean came back exactly as it was", !diff.length, diff.map((k) => `${k}: ${first[k]} ≠ ${again[k]}`).join("; "));
-    check("nothing of the others is left", !(await leftovers("ocean", ["forest", "crystal"])).bad.length, (await leftovers("ocean", ["forest", "crystal"])).bad.join("; "));
+    const remains = (await leftovers("ocean", ["forest", "crystal"])).bad.filter((x) => !always.has(x));
+    check("nothing of the others is left", !remains.length, remains.join("; "));
     if (box) check("what was being typed is still there", (await typed()).includes(draft), await typed());
     if (desktop) check("the page in the browser was never reloaded", loads === before, `${loads} load(s)`);
     await shot(page, `${prefix}-6-ocean-again`);
