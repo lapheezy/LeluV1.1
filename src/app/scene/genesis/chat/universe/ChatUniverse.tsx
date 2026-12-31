@@ -105,8 +105,9 @@ const ART_ICON: Record<string, string> = {
 
 function Art({ conversation, appearance, className = "lcu-art" }: { conversation: ChatConversation; appearance?: ChatAppearance; className?: string }) {
   if (appearance?.image === null) return <div className={className} data-off="true" />;
-  const src = appearance?.image ?? previewOf(conversation as ChatConversation).attachment ?? `${ART_BASE}${artFor(conversation)}.webp`;
-  return <div className={className} style={{ backgroundImage: `url("${src}")` }} />;
+  const own = appearance?.image ?? previewOf(conversation as ChatConversation).attachment;
+  const src = own ?? `${ART_BASE}${artFor(conversation)}.webp`;
+  return <div className={className} data-stock={own ? undefined : ""} style={{ backgroundImage: `url("${src}")` }} />;
 }
 
 

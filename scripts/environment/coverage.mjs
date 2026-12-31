@@ -9,7 +9,7 @@ const click = (sel) => (page) => page.evaluate((s) => { const e = [...document.q
 const win = (id) => (page) => openWindow(page, id);
 const SURFACES = {
   home: async () => {}, controls: click(".ccx-plus"), palette: click("[data-command-pill], button:has(> [data-command-pill])"), menu: click("[data-lelu-orbit-toggle], button[aria-label*='menu' i], button[aria-label*='navigation' i]"), spatial: click("[data-spatial-nav-tab]"), workspace: click(".cw-pill"),
-  eagle: click('[data-testid="eagle-eye-readout"]'), filter: click('[data-testid="eagle-eye-filter"]'), notifications: win("notifications"), browser: win("browser"), settings: win("settings"), projects: win("projects"), agents: win("agents"), environments: win("environments"), memory: win("memory"), dial: click(".lws-compact button, [data-core-dial]"), chat: win("chat"), conversation: async (page) => { await win("chat")(page); await page.waitForTimeout(1200); await click(".lcu-card-new, [data-lcu-new], .lcu button[aria-label*='New' i]")(page); },
+  eagle: click('[data-testid="eagle-eye-readout"]'), filter: click('[data-testid="eagle-eye-filter"]'), notifications: win("notifications"), browser: win("browser"), settings: win("settings"), projects: win("projects"), agents: win("agents"), environments: win("environments"), memory: win("memory"), dial: click(".lws-compact button, [data-core-dial]"), chat: win("chat"), conversation: async (page) => { await win("chat")(page); await page.waitForTimeout(1200); await click(".lcu-card-new, [data-lcu-new], .lcu button[aria-label*='New' i]")(page); }, thread: async (page) => { await SURFACES.conversation(page); await page.waitForTimeout(1500); await page.evaluate(() => [...document.querySelectorAll(".lst-switch button")].find((b) => /Thread/.test(b.textContent)).click()); await page.waitForTimeout(1500); },
 };
 const names = only.length ? only : Object.keys(SURFACES), b = await launch();
 let failed = 0;
@@ -35,6 +35,22 @@ try {
         const cx = Math.max(1, Math.min(innerWidth - 2, q.x + q.width / 2)), cy = Math.max(1, Math.min(innerHeight - 2, q.y + q.height / 2)), top = document.elementFromPoint(cx, cy);
         if (top && !el.contains(top) && !top.contains(el)) continue; // covered
         seen++;
+        // Colour alone is not enough: white on pink is "made of the palette" and still cannot be read.
+        const words = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1);
+        if (words && s.backgroundClip !== "text") {
+          const layers = []; let picture = false;
+          for (let x = el; x; x = x.parentElement) { const b = getComputedStyle(x); if (/url\(|gradient/.test(b.backgroundImage)) { const g = b.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g)?.map(px); if (/url\(/.test(b.backgroundImage) || !g) picture = true; else if (g[0][3] > 200) { layers.push(g[0]); break; } } const c = px(b.backgroundColor); if (c[3] > 8) layers.push(c); if (c[3] > 250) break; }
+          if (!picture) {
+            let ground = pal[0]; for (const c of layers.reverse()) ground = ground.map((v, k) => (k < 3 ? v + (c[k] - v) * (c[3] / 255) : 255));
+            const t = px(s.color), o = +s.opacity * (t[3] / 255), seenAs = ground.map((v, k) => v + (t[k] - v) * o);
+            const lum = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, k) => n + v * [0.2126, 0.7152, 0.0722][k], 0), [hi, lo] = [lum(seenAs), lum(ground)].sort((a, b) => b - a), ratio = (hi + 0.05) / (lo + 0.05);
+            if (ratio < 3 && !el.closest(":disabled, [aria-disabled=true], [aria-hidden=true]")) bad.set(`unreadable ${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).split(" ")[0]} contrast ${ratio.toFixed(1)} “${el.textContent.trim().slice(0, 18)}”`, { area: 1e6, d: 0 });
+          }
+        }
+        if (q.right > innerWidth + 3 && el.matches("button, a, p, h1, h2, h3, section, input, textarea")) {
+          let slides = false; for (let x = el.parentElement; x; x = x.parentElement) if (/auto|scroll/.test(getComputedStyle(x).overflowX) && x.scrollWidth > x.clientWidth + 2 && x.getBoundingClientRect().right <= innerWidth + 1) slides = getComputedStyle(x).display === "flex" || slides;
+          if (!slides) bad.set(`off the edge by ${Math.round(q.right - innerWidth)}px: ${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`, { area: 9e5, d: 0 });
+        }
         const bg = px(s.backgroundColor), area = Math.round(q.width * q.height), id = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}.${String(el.className?.baseVal ?? el.className).split(" ").slice(0, 2).join(".")}${[...el.attributes].filter((a) => /^data-/.test(a.name)).slice(0, 2).map((a) => `[${a.name}]`).join("")}`;
         if (bg[3] > 110) { const d = near(bg); if (d > 34) (el.matches(".ee-panel i[aria-hidden], .ee-dot") ? kept : bad).set(`${id} background ${s.backgroundColor}`, { area, d }); }
         const grad = s.backgroundImage.startsWith("linear") || s.backgroundImage.startsWith("radial") ? s.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g)?.map(px).filter((c) => c[3] > 150) ?? [] : [];

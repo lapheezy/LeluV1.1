@@ -150,7 +150,14 @@
 
 /* ---------------------------------------------------------------- 6. what the coverage sweep found still wearing the old design
    (scripts/environment/coverage.mjs opens every surface and lists each colour that is not made of the environment) */
-:root[data-lelu-environment] :is(#root, [data-workspace]) { background: var(--env-paper) !important; }
+/* Only the scene's own ground: the interface layer is a [data-workspace] too, and lies over the galaxy. */
+:root[data-lelu-environment] :is(#root, body, [data-workspace="genesis-v1"]) { background: var(--env-paper) !important; }
+:root[data-lelu-environment] [data-palette-backdrop] :is(div, input, button, span) { color: var(--env-ink) !important; font-family: var(--cl-font) !important; }
+:root[data-lelu-environment] [data-palette-backdrop] input::placeholder { color: var(--env-ink-2); }
+:root[data-lelu-environment] [data-palette-backdrop] > div { background: var(--env-paper) !important; border: var(--env-rule-w) solid var(--env-frame) !important; border-radius: var(--env-radius) !important; box-shadow: var(--env-shadow) !important; backdrop-filter: none !important; }
+:root[data-lelu-environment] [data-palette-backdrop] button { border-radius: var(--env-radius-s) !important; }
+:root[data-lelu-environment] [data-palette-backdrop] button[data-on="true"] { background: var(--env-accent) !important; }
+:root[data-lelu-environment] [data-palette-backdrop] button[data-on="true"] span { color: var(--env-paper) !important; opacity: 1 !important; }
 :root[data-lelu-environment] [data-palette-backdrop] { background: color-mix(in srgb, var(--env-paper) 58%, transparent) !important; }
 
 /* the spatial bar, its groups and its portal panel */
@@ -199,8 +206,8 @@
   --lcu-live: var(--env-success); --lcu-radius: var(--env-radius);
 }
 :root[data-lelu-environment] .lcu { font-family: var(--cl-font); background: var(--env-paper); }
-:root[data-lelu-environment] .lcu-cosmos { background: var(--env-paper) !important; }
-:root[data-lelu-environment] .lcu-cosmos::after { background: radial-gradient(90% 50% at 80% 0, color-mix(in srgb, var(--env-accent) 26%, transparent), transparent 70%), radial-gradient(80% 50% at 0 70%, color-mix(in srgb, var(--env-accent-2) 20%, transparent), transparent 70%) !important; }
+:root[data-lelu-environment][data-lelu-environment][data-lelu-environment] .lcu-cosmos { background: var(--env-paper) !important; }
+:root[data-lelu-environment][data-lelu-environment][data-lelu-environment] .lcu-cosmos::after { background: radial-gradient(90% 50% at 80% 0, color-mix(in srgb, var(--env-accent) 26%, transparent), transparent 70%), radial-gradient(80% 50% at 0 70%, color-mix(in srgb, var(--env-accent-2) 20%, transparent), transparent 70%) !important; }
 :root[data-lelu-environment] .lcu[data-cosmos="floating"] { background: transparent; }
 :root[data-lelu-environment] .lcu-head { text-shadow: none !important; }
 :root[data-lelu-environment] :is(.lcu-title h1, .lcu-title h1 span) { color: var(--env-ink); font-family: var(--cl-font-head); font-style: normal; letter-spacing: var(--cl-head-track); text-transform: var(--cl-head-case); }
@@ -216,6 +223,24 @@
 :root[data-lelu-environment] .lcu-msg-orb { background: radial-gradient(circle, var(--env-ink) 0 6%, transparent 16%), conic-gradient(var(--env-accent), var(--env-accent-2), var(--env-accent-3), var(--env-accent)); }
 :root[data-lelu-environment] .lcu-msg[data-role="user"] .lcu-bubble { background: color-mix(in srgb, var(--env-accent) 30%, var(--env-paper)); color: var(--env-ink); border-color: var(--env-accent); }
 :root[data-lelu-environment] [data-neural-toggle] { background: var(--env-paper-2) !important; color: var(--env-ink) !important; border-color: var(--env-rule) !important; }
+/* her stock pictures take the world's colours; a picture someone attached is left alone */
+:root[data-lelu-environment] :is(.lcu-art, .lcu-art-mini)[data-stock] { background-color: var(--env-accent); background-blend-mode: luminosity; border-radius: var(--env-radius-s); }
+
+/* one conversation: its bar, its views and its writing line */
+:root[data-lelu-environment] .lst-root { background: transparent; color: var(--env-ink); font-family: var(--cl-font); }
+:root[data-lelu-environment] .lst-bar { background: var(--env-paper-2); border-color: var(--env-rule); }
+:root[data-lelu-environment] .lst-switch { background: transparent; }
+:root[data-lelu-environment] .lst-switch button { color: var(--env-ink); font-family: var(--cl-font); }
+:root[data-lelu-environment] .lst-switch button[data-on="true"] { background: var(--env-accent) !important; color: var(--env-paper) !important; }
+:root[data-lelu-environment] .lst-pill { background: var(--env-accent); box-shadow: none; border-radius: var(--env-radius-s); }
+:root[data-lelu-environment] .lcu-win-composer { background: var(--env-paper) !important; border: var(--env-rule-w) solid var(--env-frame) !important; border-radius: var(--env-radius) !important; box-shadow: var(--env-shadow) !important; backdrop-filter: none !important; }
+:root[data-lelu-environment] .lcu-win-composer textarea { color: var(--env-ink) !important; font-family: var(--cl-font); }
+:root[data-lelu-environment] .lcu-win-composer textarea::placeholder { color: var(--env-ink-2); }
+:root[data-lelu-environment] :is(.lst-eyebrow, .lst-cine-q span, .lst-cine-chapter h3, .lst-cine-wait, .lst-cine-credits h4, .lst-cine-credits a) { color: var(--env-accent); -webkit-text-fill-color: currentColor; }
+:root[data-lelu-environment] :is(.lst-empty, .lst-loading, .lst-cine-text, .lst-cine-media figcaption, .lst-slide-text, .lst-subtabs button) { color: var(--env-ink); }
+:root[data-lelu-environment] :is(.lst-cine-q, .lst-slide-copy h1, .lst-slide[data-kind="question"] h1) { background: none; color: var(--env-ink); -webkit-text-fill-color: currentColor; font-family: var(--cl-font-head); }
+:root[data-lelu-environment] .lst-present { background: var(--env-paper); }
+:root[data-lelu-environment] .lst-subtabs button[data-on="true"] { background: var(--env-accent); color: var(--env-paper); }
 
 /* small lights that say "live" or "waiting" */
 :root[data-lelu-environment] [data-lelu-module-content] span[style*="rgb(251, 191, 36)"] { background-color: var(--env-warning) !important; }

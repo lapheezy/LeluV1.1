@@ -215,6 +215,8 @@ export default function SpatialNavigator() {
         box(document.querySelector('nav.lsn[data-hidden="false"] .lsn-orb')),
         // The Retro Terminal's command line is a composer too (M22.12).
         box(document.querySelector("[data-rt-prompt]")),
+        // So is the chat box on the landing (Mission 47.1: the open bar lay under it on a phone).
+        box(document.querySelector("[data-core-chat]:not([data-hidden]) .ccx-bar")),
       ];
       const next = Math.max(0, ...obstacles.map((o) => composerLift(natural, o)));
       if (next > 0 && liftOverflowsTop(natural, next, 8) && open) {

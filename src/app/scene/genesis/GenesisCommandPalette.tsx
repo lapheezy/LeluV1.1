@@ -312,6 +312,7 @@ export default function GenesisCommandPalette({
                     <button
                       key={command.id}
                       type="button"
+                      data-on={index === activeIndex}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => runCommand(command)}
                       style={{
