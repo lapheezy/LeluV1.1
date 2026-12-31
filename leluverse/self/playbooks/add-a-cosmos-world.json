@@ -1,0 +1,12 @@
+{
+  "id": "add-a-cosmos-world",
+  "title": "Add a cosmos world and show it working on the phone size",
+  "why": "Heru asks for a new look (a wall of spray paint, a peacock's fan, liquid chrome, a cel-drawn street). A world is one definition in the environment registry plus its form, layers, fonts and window rules. This takes its picture on the 390 x 844 phone profile and checks it in Cycle and Random by real taps. It is a cloud browser with software graphics, never an iPhone. No model and no paid service.",
+  "spendsCredits": 0,
+  "learnedFrom": "journal/2026-12-31-four-new-worlds.md",
+  "steps": [
+    { "id": "picture", "title": "A phone and a desktop picture of the world, its frame time, and the controls sheet naming it", "kind": "tsx", "script": "scripts/environment/round4.mjs", "args": ["graffiti", "phone", "r4"], "why": "Choose the world by a real tap, wait for the galaxy to form and the quality tier to stop moving, time six seconds of frames, then photograph the world and the sheet with its button chosen. Swap the world id and use desktop for the wider picture." },
+    { "id": "cycle", "title": "The world in Cycle and in Random with the others, at the chosen transition time", "kind": "tsx", "script": "scripts/environment/cycle4.mjs", "args": ["phone"], "why": "Cycle every 10 s from Graffiti visits Peacock, Chromium and Boondocks at Quick 1.2 s; Random then makes ten jumps with Next theme now at Natural 2.4 s and never repeats a world. The engine runs each change at the chosen duration; wall-clock time runs over when this software renderer stalls." },
+    { "id": "roster", "title": "Every world differs and is readable", "kind": "note", "why": "Run tests/theme-show.test.ts: each world must have its own form, corner, window composition, browser form, tabs, notice arrival, interaction and type, and a readable palette. Bump the world count there when a world is added, and take the pictures again." }
+  ]
+}
