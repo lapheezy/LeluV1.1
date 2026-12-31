@@ -96,3 +96,4 @@
 .es-mini-tabs[data-tabs="stickers"] span { border: 0; border-radius: 4px; background: #fffaf0; color: #1a1222; font-family: var(--cl-font-head); rotate: -2deg; border-top: 5px solid var(--env-accent, #ff6db3); }
 .es-mini-tabs[data-tabs="eyes"] span { border-radius: 22px 22px 22px 6px; border-left: 12px solid var(--env-accent-3, #f2c14e); }
 .es-mini-tabs[data-tabs="seams"] span { border-radius: 5px 5px 2px 2px; border-bottom: 3px solid var(--env-accent-2, #e8f3ff); }
+.es-mini-tabs[data-tabs="windows"] span { border: 2px solid #0b0705; border-radius: 4px; background: #ffe08a; color: #1a0f0a; box-shadow: 2px 2px 0 #0b0705; }

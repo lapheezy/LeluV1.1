@@ -10,6 +10,7 @@ const L = (slot: Layers[number]["slot"], kind: string, params: Layers[number]["p
 
 const volcano: EnvironmentPalette = { paper: "#1c0f0d", paper2: "#2d1814", ink: "#fff1e6", ink2: "#dfb9a4", accent: "#ff8a3c", accent2: "#ffc94d", accent3: "#ff6470", rule: "#7a3a26", frame: "#a0522d", bar: "#28130f", barInk: "#fff1e6", danger: "#ff8f8f", success: "#b7e07a", warning: "#ffd166" };
 const matrix: EnvironmentPalette = { paper: "#020a04", paper2: "#081c0d", ink: "#d9ffdf", ink2: "#8ccf99", accent: "#3dff6e", accent2: "#b9ff63", accent3: "#e8ffe9", rule: "#1c5c2d", frame: "#2a8f45", bar: "#04130a", barInk: "#d9ffdf", danger: "#ff8a7a", success: "#3dff6e", warning: "#f4e06a" };
+const boondocks: EnvironmentPalette = { paper: "#241712", paper2: "#33221a", ink: "#fdf3e0", ink2: "#e2c9a8", accent: "#f08a24", accent2: "#ffd166", accent3: "#5fb85a", rule: "#6b4630", frame: "#3a2a22", bar: "#1c120d", barInk: "#fdf3e0", danger: "#ff8f7f", success: "#9bd97b", warning: "#ffd166" };
 const chromium: EnvironmentPalette = { paper: "#0d1117", paper2: "#161d27", ink: "#f2f6fb", ink2: "#aab7c6", accent: "#9fb8d1", accent2: "#e8f3ff", accent3: "#ffb45e", rule: "#3a4757", frame: "#7d93ad", bar: "#121923", barInk: "#f2f6fb", danger: "#ff8f8f", success: "#8fe3c0", warning: "#ffcf6b" };
 const peacock: EnvironmentPalette = { paper: "#06202a", paper2: "#0b3140", ink: "#f7f2dd", ink2: "#b9d8d2", accent: "#1fc9b2", accent2: "#3f7bff", accent3: "#f2c14e", rule: "#1c5b66", frame: "#2aa89b", bar: "#072832", barInk: "#f7f2dd", danger: "#ff8f8f", success: "#7be3a1", warning: "#f2c14e" };
 const graffiti: EnvironmentPalette = { paper: "#14101c", paper2: "#231a30", ink: "#fff6ea", ink2: "#cbbfd8", accent: "#ff6db3", accent2: "#2ee6ff", accent3: "#ffe14a", rule: "#4c3b63", frame: "#8a63b8", bar: "#1c1428", barInk: "#fff6ea", danger: "#ff8f7a", success: "#8df07a", warning: "#ffe14a" };
@@ -88,6 +89,23 @@ const DEFS: DefinitionInput[] = [
     ], { wind: 0.15, height: 6 }),
     windows: { composition: "mirror" }, browser: { form: "mirror", tabs: "seams", toolbar: "full" }, notifications: { entry: "refract", place: "top" },
     motion: { profile: "calm", durationMs: 320, easing: "standard", float: 0 }, transition: { durationMs: 2200 }, interaction: "reflect", icons: { weight: 1.2, join: "miter" },
+  },
+  {
+    id: "boondocks", name: "Boondocks Cosmos", concept: "A quiet suburban street at dusk drawn like a cel-animated show: flat colour, thick black ink outlines, warm lit windows and a low sun.",
+    rationale: "Everything is drawn flat with ink: windows are comic panels with a hard shadow, tabs are house windows, titles are round cartoon letters, and notices stomp in like captions. Only the look is borrowed, no character, logo or title art.",
+    palette: boondocks, typography: { body: "outfit", heading: "lilita-one", mono: "space-mono", size: 15.5, ratio: 1.24, weight: 400, headWeight: 400, headTrack: 0.02, lineHeight: 1.56, rationale: "Round, heavy cartoon letters for titles, and a clean friendly sans so longer text is easy to read." },
+    geometry: { form: "inked", corner: "inked", radius: 4, rule: 2, density: 1 }, materials: { opacity: 0.96, blur: 2, shadow: 0.8, glow: 0.2, refraction: 0, textureOpacity: 0.25 },
+    lighting: { ambient: 0.75, key: 1.2, keyColor: "#ffb45e", from: [-0.4, 0.9], fog: 0.012 },
+    world: worldOf("boondocks", "Boondocks Cosmos", boondocks, ["#2c1a3a", "#b4563e", "#ffb45e"], "#ffe29a", [
+      L("foundation", "sky", { sun: 0.6 }),
+      L("foundation", "city", { blocks: 8, fill: 0.55, front: -30, height: 0.3, toon: 1, window: "#ffd66b", neon: "#ff9a4d" }),
+      L("objects3d", "suburban-street", { glow: "#ffd66b" }),
+      L("objects3d", "dusk-clouds", { count: 9 }),
+      L("objects3d", "form-galaxy", { form: "inked", color: "#ffd166", color2: "#f08a24", points: 4600, radius: 9 }, { transform: { y: 17, z: -22 } }),
+      L("atmosphere", "fireflies", { count: 120, color: "#ffe29a" }),
+    ], { wind: 0.2, height: 6 }),
+    windows: { composition: "block" }, browser: { form: "street", tabs: "windows", toolbar: "full" }, notifications: { entry: "caption", place: "bottom" },
+    motion: { profile: "lively", durationMs: 240, easing: "spring", float: 0 }, transition: { durationMs: 2100 }, interaction: "ink", icons: { weight: 2.6, join: "round" },
   },
 ];
 

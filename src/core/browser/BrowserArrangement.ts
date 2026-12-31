@@ -184,6 +184,17 @@ export function pageLayout({ ids, active, recent = [], w: W, h: H, form, a, shap
         put(id, clamp(rx, x + 2, x + w - rw - 2), clamp(ry, y + 4, y + h - rh - 4), rw, rh, { bar: true, opacity: Math.max(0.55, 0.92 - k * 0.12), rotateY: side * -28, z: 30 - i }); });
       break;
     }
+    case "street": {
+      // Houses along one street: the page being read is the front room, the others stand beside it as neighbours, each a little smaller.
+      if (!near.length) { put(main, x, y, w, h, { bar: true }); break; }
+      if (phone) { const top = y + 4, rh = 92, tw = Math.min(120, (w - G * 4) / 2);
+        near.forEach((id, i) => { put(id, x + G + (i % 2) * (tw + G), top + Math.floor(i / 2) * (rh + G), tw, rh, { bar: true, z: 20 + i }); });
+        const used = Math.ceil(near.length / 2) * (rh + G); put(main, x, top + used + 4, w, Math.max(120, h - used - 8), { bar: true, z: 40 }); break; }
+      const n2 = near.length, tw = Math.min(240, (w - G * (n2 + 4)) / (n2 + 1)), th = h * 0.42, total = tw * (n2 + 1) + G * n2, left = x + Math.max(G, (w - total) / 2);
+      near.forEach((id, i) => put(id, left + i * (tw + G), y + G + (i % 2) * 14, tw, th, { bar: true, z: 20 + i }));
+      put(main, left + Math.round(n2 / 2) * (tw + G), y + th + G * 2 + 14, tw, Math.max(160, h - th - G * 3 - 14), { bar: true, z: 40 });
+      break;
+    }
     case "canvas": case "documents": case "floating": {
       rest.forEach((id) => {
         const n = ids.indexOf(id), p = place(id), i = near.indexOf(id);
@@ -284,6 +295,12 @@ export function tabLayout(form: TabForm, ids: string[], active: string, W: numbe
       let x = left;
       ids.forEach((id, i) => { const w = widths[i], t = n === 1 ? 0 : i - mid, y = 4 + Math.round(Math.abs(t) * 18), on = id === active; add(id, x, y, w, on ? 40 : 34, t * 7, on); x += w + gap; });
       return { nodes, width: Math.max(W, total + 12), height: 4 + Math.round(mid * 18) + 44, path: "" };
+    }
+    case "windows": {
+      // House windows along a wall, two floors high; the open one is a wide lit window with a sill.
+      const gap = 6, widths = ids.map((id) => (id === active ? 122 : 56)), total = widths.reduce((a, b) => a + b, 0) + gap * (n - 1), left = Math.max(6, Math.round((Math.max(W, total + 12) - total) / 2));
+      let x = left; ids.forEach((id, i) => { const w = widths[i], on = id === active; add(id, x, i % 2 ? 26 : 4, w, on ? 42 : 36, 0, on); x += w + gap; });
+      return { nodes, width: Math.max(W, total + 12), height: 72, path: "" };
     }
     case "seams": {
       // Plates welded side by side on one polished band; the open one is a seam of light, a little wider and lifted.

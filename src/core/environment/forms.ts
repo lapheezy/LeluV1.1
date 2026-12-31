@@ -13,13 +13,14 @@
  *   neutral      a two-armed galaxy disc                     molten       an eruption that opens into arms
  *   code         columns of marks round a drum                sprayed      a crown tag that runs and spatters
  *   plumed       a fan of feathers, each ending in an eye     chromed      a polished ribbon wound round a ring
+ *   inked        a cartoon skyline: roof, yard and a round sun
  *
  * Coordinates: roughly the unit ball, y up. Pure and deterministic (seeded).
  * ==========================================================
  */
 import { rng } from "../worlds/noise";
 
-export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed", "plumed", "chromed"] as const;
+export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed", "plumed", "chromed", "inked"] as const;
 export type Form = (typeof FORMS)[number];
 
 type P = [number, number, number];
@@ -156,6 +157,19 @@ function chromePoint(t: number, r: () => number): P {
   return [Math.cos(a) * rr, 0.3 * Math.sin(u) * 1.6 + (r() - 0.5) * 0.03, Math.sin(a) * rr];
 }
 
+/** One ink line round a little cartoon skyline: the side of a house, its roof, the yard and the sun. */
+function inkPoint(t: number, r: () => number): P {
+  const u = t * 5, seg = Math.floor(u), f = u - seg;
+  const line = (a: [number, number], b: [number, number]): [number, number] => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  let p: [number, number];
+  if (seg === 0) p = line([-1.45, -0.6], [-1.45, 0.0]);
+  else if (seg === 1) p = line([-1.45, 0.0], [-0.85, 0.55]);
+  else if (seg === 2) p = line([-0.85, 0.55], [-0.25, 0.0]);
+  else if (seg === 3) p = line([-0.25, 0.0], [0.15, 0.0]);
+  else { const a = f * Math.PI * 2.2; p = [0.72 + Math.cos(a) * 0.42, 0.34 + Math.sin(a) * 0.42]; }
+  return [p[0] + (r() - 0.5) * 0.05, p[1] + (r() - 0.5) * 0.05, (r() - 0.5) * 0.25];
+}
+
 /** n points of a form (length 3n). The same n gives matching point order across forms, ready to morph. */
 export function formPoints(form: Form, n: number, seed = 3): Float32Array {
   const r = rng(seed * 101 + 7);
@@ -197,6 +211,8 @@ export function formPoints(form: Form, n: number, seed = 3): Float32Array {
       p = plumePoint(t, r);
     } else if (form === "chromed") {
       p = chromePoint(t, r);
+    } else if (form === "inked") {
+      p = inkPoint(t, r);
     } else {
       const arm = i % 2, u = Math.sqrt(t) * 7.5 + arm * Math.PI, rad = Math.sqrt(t) + (r() - 0.5) * 0.12;
       p = [Math.cos(u) * rad, (r() - 0.5) * 0.14 * (1.2 - t), Math.sin(u) * rad];

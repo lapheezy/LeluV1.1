@@ -52,6 +52,7 @@ export const FONT_LIBRARY: FontEntry[] = [
   { id: "comfortaa", family: "Comfortaa", category: "rounded", licence: "OFL-1.1", google: "Comfortaa:wght@400;600;700", fallback: ROUNDED, character: "very round, playful geometric", goodFor: "organic headings, cotton-candy moods" },
 
   { id: "unbounded", family: "Unbounded", category: "display", licence: "OFL-1.1", google: "Unbounded:wght@400;600;800", fallback: SANS, character: "wide, bold, cosmic", goodFor: "futuristic headlines" },
+  { id: "lilita-one", family: "Lilita One", category: "display", licence: "OFL-1.1", google: "Lilita+One", fallback: ROUNDED, character: "round, heavy cartoon letters", goodFor: "playful, animated-show headlines" },
   { id: "syne", family: "Syne", category: "display", licence: "OFL-1.1", google: "Syne:wght@400;600;700;800", fallback: SANS, character: "art-gallery avant-garde", goodFor: "editorial and creative-studio headlines" },
   { id: "orbitron", family: "Orbitron", category: "display", licence: "OFL-1.1", google: "Orbitron:wght@400;600;800", fallback: SANS, character: "sci-fi geometric", goodFor: "short HUD labels only — tiring as body text" },
   { id: "exo-2", family: "Exo 2", category: "display", licence: "OFL-1.1", google: "Exo+2:wght@300;400;600;700", fallback: SANS, character: "futuristic but readable", goodFor: "celestial and sci-fi environments" },

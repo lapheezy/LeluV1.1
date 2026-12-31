@@ -111,3 +111,11 @@ html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt :is(b, p, .nt-
 @keyframes nt-refract-band { from { transform: translateX(-120%) skewX(-20deg); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(160%) skewX(-20deg); opacity: 0; } }
 :root[data-env-motion="still"] .nt[data-entry="refract"] .nt-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .nt[data-entry="refract"] .nt-fx { display: none; } }
+
+/* boondocks: it stomps in like a comic caption box, thick ink frame, hard shadow, and a rule drawn under it */
+.nt[data-entry="caption"] { --n-ms: 700ms; animation-name: nt-caption; border: 3px solid var(--env-accent-3, #ffd166); border-radius: 3px; box-shadow: 5px 5px 0 #0b0705; font-family: var(--env-font-head, inherit); }
+@keyframes nt-caption { 0% { opacity: 0; transform: translate(var(--dx, 0), 0) scale(1.5) rotate(-6deg); } 60% { opacity: 1; transform: translate(var(--dx, 0), 0) scale(.94) rotate(2deg); } 80% { transform: translate(var(--dx, 0), 0) scale(1.03) rotate(-1deg); } 100% { transform: translate(var(--dx, 0), 0) scale(1) rotate(0); } }
+.nt[data-entry="caption"] .nt-fx i { position: absolute; left: 8px; right: 8px; bottom: 4px; height: 3px; background: var(--env-accent-3, #ffd166); transform-origin: 0 50%; animation: nt-caption-rule 520ms 260ms var(--env-ease, ease) both; }
+@keyframes nt-caption-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+:root[data-env-motion="still"] .nt[data-entry="caption"] .nt-fx { display: none; }
+@media (prefers-reduced-motion: reduce) { .nt[data-entry="caption"] .nt-fx { display: none; } }

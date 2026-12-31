@@ -369,3 +369,15 @@ html[data-lelu-weight="light"] .env-code b { animation-duration: var(--d) !impor
 :root[data-env-corner="bevel"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { border-radius: 8px 4px 8px 4px; }
 :root[data-env-interaction="reflect"] :is([data-lelu-module-content], .ccx) button:active { filter: brightness(1.35) contrast(1.08) saturate(0.6); box-shadow: inset 0 0 0 2px var(--env-accent-2), 0 0 14px color-mix(in srgb, var(--env-accent) 55%, transparent) !important; }
 :root[data-env-reform][data-env-form="chromed"] { --reform-from: inset(0 50% 0 50%); --reform-to: inset(0 0 0 0); }
+
+/* ---------------------------------------------------------------- Boondocks */
+/* inked: flat cel panels with a thick ink outline and a hard shadow; titles are round cartoon letters */
+:root[data-env-form="inked"] [data-lelu-module-window]::before { opacity: 0.5; mix-blend-mode: normal; background: linear-gradient(180deg, color-mix(in srgb, var(--env-accent-2) 20%, transparent), transparent 40%); }
+:root[data-env-form="inked"] .cl-chrome { border-bottom: 3px solid #0b0705; background: linear-gradient(180deg, var(--env-accent), color-mix(in srgb, var(--env-accent) 74%, var(--env-paper))); }
+:root[data-env-form="inked"] .clc-title b { color: #1a0f0a !important; font-family: var(--cl-font-head); letter-spacing: 0.02em; font-size: 19px; text-shadow: 2px 2px 0 var(--env-accent-2); }
+:root[data-env-form="inked"] .clc-btn { border: 2px solid #0b0705; border-radius: 6px; background: var(--env-accent-2); color: #1a0f0a; font-weight: 700; box-shadow: 2px 2px 0 #0b0705; min-width: 30px; }
+:root[data-env-form="inked"] .clc-btn[data-cl-control="close"] { background: var(--env-danger); color: #1a0f0a; }
+:root[data-env-form="inked"] .clc-btn[data-cl-control="max"] { background: var(--env-accent-3); color: #1a0f0a; }
+:root[data-env-corner="inked"] [data-lelu-module-content] button:not([data-cl-keep]):not(.lbr-tab button) { border-radius: 5px; border: 2px solid #0b0705; box-shadow: 2px 2px 0 #0b0705; }
+:root[data-env-interaction="ink"] :is([data-lelu-module-content], .ccx) button:active { box-shadow: 3px 4px 0 2px #0b0705, 0 0 0 2px var(--env-accent-3) !important; translate: 2px 2px; }
+:root[data-env-reform][data-env-form="inked"] { --reform-from: inset(0 0 100% 0); --reform-to: inset(0 0 0 0); }

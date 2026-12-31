@@ -119,3 +119,9 @@
 .lbt[data-tab-form="seams"] .lbt-tab { border: 1px solid var(--t-line); border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--t-accent) 26%, var(--t-paper)), var(--t-paper) 72%); }
 .lbt[data-tab-form="seams"] .lbt-tab[data-on="true"] { background: linear-gradient(180deg, var(--t-accent), color-mix(in srgb, var(--env-accent-2, #e8f3ff) 60%, var(--t-accent))); }
 .lbt[data-tab-form="seams"] .lbt-tab::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--env-accent-2, #e8f3ff), transparent); }
+/* boondocks: a flat dusk sky behind the pages, tabs are house windows with thick ink frames */
+.lbf[data-form="street"] { background: linear-gradient(180deg, #ffb56b 0%, #f08a4d 42%, #7a4a66 78%, #3a2a4a 100%); }
+.lbf[data-form="street"] .lbf-pane { border: 3px solid #0b0705; border-radius: 4px; box-shadow: 4px 4px 0 #0b0705; }
+.lbt[data-tab-form="windows"] .lbt-tab { border: 2px solid #0b0705; border-radius: 4px; background: linear-gradient(180deg, #ffe08a 0 46%, #f6c25c 46% 100%); color: #1a0f0a; box-shadow: 2px 2px 0 #0b0705; }
+.lbt[data-tab-form="windows"] .lbt-tab[data-on="true"] { background: linear-gradient(180deg, #fff3c4 0 46%, #ffd166 46% 100%); color: #1a0f0a; }
+.lbt[data-tab-form="windows"] .lbt-tab::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #0b0705; opacity: 0.3; }

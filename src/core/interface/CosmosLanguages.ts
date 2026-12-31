@@ -218,6 +218,11 @@ export const ENVIRONMENT_COMPOSITIONS: Record<EnvComposition, CompositionSpec> =
     chrome: { title: "bracket", controls: "lamps" }, browser: { tabs: "bottom", address: "reticle", actions: "switches", masthead: false },
     settings: { nav: "vertical", paged: true }, neural: { layout: "ring", node: "lamp", link: "straight" }, heading: "bracket",
   },
+  block: {
+    id: "block", name: "Block", blurb: "A quiet street at dusk: flat panels with ink outlines, tabs are house windows, notices stomp in like captions.",
+    chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "stamps", masthead: false },
+    settings: { nav: "tabs", paged: true }, neural: { layout: "grid", node: "block", link: "heavy" }, heading: "headline",
+  },
   sketch: {
     id: "sketch", name: "Sketchbook", blurb: "Taped paper with pen outlines; tabs are sticky notes, controls are doodles.",
     chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "footnotes", masthead: false },
