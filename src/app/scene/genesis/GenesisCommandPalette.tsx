@@ -251,6 +251,7 @@ export default function GenesisCommandPalette({
       <AnimatePresence>
         {open ? (
           <motion.div
+            data-palette-backdrop=""
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

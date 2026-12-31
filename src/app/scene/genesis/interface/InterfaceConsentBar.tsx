@@ -124,7 +124,7 @@ export default function InterfaceConsentBar() {
     };
   }, [orchestrator]);
 
-  const changes = useMemo(() => (proposal ? (showAll ? proposal.changes : proposal.changes.slice(0, 6)) : []), [proposal, showAll]);
+  const changes = useMemo(() => (proposal ? (showAll ? proposal.changes : proposal.changes.slice(0, narrow ? 2 : 6)) : []), [proposal, showAll, narrow]);
 
   if (historyOpen) {
     return (
@@ -258,7 +258,7 @@ export default function InterfaceConsentBar() {
         {proposal.origin === "lelu" ? "LÉLU proposes" : "Proposed"} · {previewing ? "previewing — not applied yet" : "not previewing"}
       </div>
       <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, overflowWrap: "anywhere" }}>{proposal.description}</div>
-      {proposal.rationale ? <div style={{ opacity: 0.8, marginBottom: 8 }}>{proposal.rationale}</div> : null}
+      {proposal.rationale ? <div style={{ opacity: 0.8, marginBottom: 8, ...(narrow && !showAll ? { display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" } : {}) }}>{proposal.rationale}</div> : null}
       <div style={{ marginBottom: 6 }}>
         {proposal.scopes.map((scope) => (
           <span key={scope} style={chip}>{scope}</span>
@@ -269,7 +269,7 @@ export default function InterfaceConsentBar() {
           <li key={i} style={{ overflowWrap: "anywhere" }}>{line}</li>
         ))}
       </ul>
-      {proposal.changes.length > 6 ? (
+      {proposal.changes.length > (narrow ? 2 : 6) ? (
         <button type="button" style={{ ...button(), minHeight: 32, padding: "4px 10px", fontSize: 12, marginBottom: 8 }} onClick={() => setShowAll((v) => !v)}>
           {showAll ? "Show fewer" : `Show all ${proposal.changes.length} changes`}
         </button>

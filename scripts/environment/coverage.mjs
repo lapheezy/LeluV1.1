@@ -9,7 +9,7 @@ const click = (sel) => (page) => page.evaluate((s) => { const e = [...document.q
 const win = (id) => (page) => openWindow(page, id);
 const SURFACES = {
   home: async () => {}, controls: click(".ccx-plus"), palette: click("[data-command-pill], button:has(> [data-command-pill])"), menu: click("[data-lelu-orbit-toggle], button[aria-label*='menu' i], button[aria-label*='navigation' i]"), spatial: click("[data-spatial-nav-tab]"), workspace: click(".cw-pill"),
-  eagle: click('[data-testid="eagle-eye-readout"]'), filter: click('[data-testid="eagle-eye-filter"]'), notifications: win("notifications"), browser: win("browser"), settings: win("settings"), projects: win("projects"), agents: win("agents"), environments: win("environments"), memory: win("memory"), dial: click(".lws-compact button, [data-core-dial]"), chat: win("chat"),
+  eagle: click('[data-testid="eagle-eye-readout"]'), filter: click('[data-testid="eagle-eye-filter"]'), notifications: win("notifications"), browser: win("browser"), settings: win("settings"), projects: win("projects"), agents: win("agents"), environments: win("environments"), memory: win("memory"), dial: click(".lws-compact button, [data-core-dial]"), chat: win("chat"), conversation: async (page) => { await win("chat")(page); await page.waitForTimeout(1200); await click(".lcu-card-new, [data-lcu-new], .lcu button[aria-label*='New' i]")(page); },
 };
 const names = only.length ? only : Object.keys(SURFACES), b = await launch();
 let failed = 0;
@@ -19,14 +19,14 @@ try {
   await closeControls(page);
   await settled(page, env);
   for (const name of names) {
-    try { await SURFACES[name](page); } catch (e) { console.log(`SKIP ${name}: ${String(e).split("\n")[0].slice(0, 120)}`); continue; }
+    try { await (SURFACES[name] ?? win(name))(page); } catch (e) { console.log(`SKIP ${name}: ${String(e).split("\n")[0].slice(0, 120)}`); continue; }
     await page.waitForTimeout(1500);
     const r = await page.evaluate(() => {
       const cs = getComputedStyle(document.documentElement), cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       const px = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = "#000"; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; };
       const names = ["paper", "paper-2", "ink", "ink-2", "accent", "accent-2", "accent-3", "rule", "frame", "bar", "bar-ink", "danger", "success", "warning"], pal = names.map((n) => cs.getPropertyValue(`--env-${n}`).trim()).filter(Boolean).map(px);
       const near = (c) => Math.min(...pal.flatMap((p, i) => [p, ...pal.slice(i + 1).flatMap((q) => [0.12, 0.3, 0.5, 0.7, 0.88].map((t) => p.map((v, k) => v * (1 - t) + q[k] * t)))]).map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])));
-      const bad = new Map(); let seen = 0;
+      const bad = new Map(), kept = new Map(); let seen = 0;
       for (const el of document.querySelectorAll("body *")) {
         if (el.closest("canvas, iframe, img, video, picture, .cosmos-theme, [data-world-label], [data-environment-veil], [data-cosmos-sky], .es-library, [data-mini], input[type=color], .es-palette")) continue;
         const q = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -36,19 +36,20 @@ try {
         if (top && !el.contains(top) && !top.contains(el)) continue; // covered
         seen++;
         const bg = px(s.backgroundColor), area = Math.round(q.width * q.height), id = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}.${String(el.className?.baseVal ?? el.className).split(" ").slice(0, 2).join(".")}${[...el.attributes].filter((a) => /^data-/.test(a.name)).slice(0, 2).map((a) => `[${a.name}]`).join("")}`;
-        if (bg[3] > 110) { const d = near(bg); if (d > 34) bad.set(`${id} background ${s.backgroundColor}`, { area, d }); }
+        if (bg[3] > 110) { const d = near(bg); if (d > 34) (el.matches(".ee-panel i[aria-hidden], .ee-dot") ? kept : bad).set(`${id} background ${s.backgroundColor}`, { area, d }); }
         const grad = s.backgroundImage.startsWith("linear") || s.backgroundImage.startsWith("radial") ? s.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g)?.map(px).filter((c) => c[3] > 150) ?? [] : [];
         const gd = Math.max(0, ...grad.map(near)); if (gd > 40 && area > 900) bad.set(`${id} gradient ${s.backgroundImage.slice(0, 70)}`, { area, d: gd });
         const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1), c = px(s.color);
         if (text && c[3] > 90) { const d = near(c); if (d > 46) bad.set(`${id} text ${s.color} “${el.textContent.trim().slice(0, 18)}”`, { area: area / 4, d }); }
       }
-      return { seen, bad: [...bad].sort((a, b) => b[1].area - a[1].area).slice(0, 14).map(([k, v]) => `${k} (${Math.round(v.d)} away, ${Math.round(v.area)}px²)`), more: Math.max(0, bad.size - 14) };
+      return { seen, kept: kept.size, bad: [...bad].sort((a, b) => b[1].area - a[1].area).slice(0, 14).map(([k, v]) => `${k} (${Math.round(v.d)} away, ${Math.round(v.area)}px²)`), more: Math.max(0, bad.size - 14) };
     });
     if (r.bad.length) failed++;
     console.log(`${r.bad.length ? "FAIL" : "PASS"} ${name}: ${r.seen} elements${r.bad.length ? `\n   ${r.bad.join("\n   ")}${r.more ? `\n   and ${r.more} more` : ""}` : ""}`);
+    if (r.kept) console.log(`   kept on purpose: ${r.kept} map-key dots, whose hue names a layer of the 3D map`);
     if (process.env.PICTURES) await shot(page, `${process.env.PREFIX ?? "p3"}-${env}-${name}`);
     // Back to the bare home before the next one.
-    await page.evaluate(async () => { document.activeElement?.blur?.(); const { default: Bus } = await import("/src/core/cognition/UIActionBus.ts"); for (const id of ["notifications", "browser", "settings", "projects", "agents", "environments", "memory", "chat"]) if (document.querySelector(`[data-lelu-module-window="${id}"]`)) Bus.getInstance().dispatch({ type: "close_panel", target: id, reason: "verify", initiatedBy: "lelu" }); });
+    await page.evaluate(async () => { document.activeElement?.blur?.(); const { default: Bus } = await import("/src/core/cognition/UIActionBus.ts"); for (const id of new Set([...["notifications", "browser", "settings", "projects", "agents", "environments", "memory", "chat"], ...[...document.querySelectorAll("[data-lelu-module-window]")].map((w) => w.dataset.leluModuleWindow)])) Bus.getInstance().dispatch({ type: "close_panel", target: id, reason: "verify", initiatedBy: "lelu" }); });
     await page.keyboard.press("Escape");
     await closeControls(page);
     await page.waitForTimeout(500);
