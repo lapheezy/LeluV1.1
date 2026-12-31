@@ -1,0 +1,77 @@
+Full suite on branch mission/47.1-generative-environment, on top of main ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071
+Command: the npm test command, split in 4 parallel shards over the same file list (tests/*.test.ts[x] except autonomy-end-to-end)
+549 test files on the branch (541 at ce96ba8b; the 8 added files are listed in REPORT.md). The 4 shards assign files by NR%4 over the sorted list, so the 8 new files moved some files between shards. Totals are the sum of the 4 shards.
+
+RUN 1 — at 390f5a9fe3f070e285a67f79b60b0362f521a379 (before the fix)
+shard 0: # tests 1306 # pass 1288 # fail 1 # skipped 17
+shard 1: # tests 1341 # pass 1340 # fail 0 # skipped 1
+shard 2: # tests 1314 # pass 1310 # fail 2 # skipped 2
+shard 3: # tests 1146 # pass 1129 # fail 4 # skipped 13
+total: # tests 5107 # pass 5067 # fail 7 # skipped 33
+
+Failures in run 1:
+inherited (also fails at ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071):
+not ok 834 - one vest workflow runs all 11 stages, saves files that belong to the run, and delivers only after validation
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/p7-product-workflow.test.ts:1:1236'
+not ok 707 - pendant runs all 11 stages through the same engine, fixes a real jewellery defect, and delivers verified files
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/p8-second-product.test.ts:1:3565'
+not ok 750 - capability: no key means the procedural lane, and the reason says why
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/product-pipeline.test.ts:1:1612'
+not ok 754 - HTTP: the POST answers before the work is done, and the job is readable while it runs
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/product-pipeline.test.ts:1:4091'
+
+new (caused by this branch; not failing at ce96ba8b):
+not ok 1249 - registry ↔ executor coverage is reported, and executors never lack a definition
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/workforce-registration-integrity.test.ts:1:4741'
+  error: executors with no registry definition: visual.study, visual.design, visual.revise
+not ok 1250 - this probe covers exactly the registrars Bootstrap calls
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/workforce-registration-integrity.test.ts:1:5390'
+  error: Bootstrap called registerVisualTools(), which the guard's registrar list does not include
+not ok 676 - V2's committed evidence matches the source as it is now
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/neural-multiverse.test.ts:1:3832'
+  error: regenerate with: npx tsx scripts/neural/build-cognitive-architecture.ts (new src/core/environment subsystem missing from committed evidence)
+
+Fix for the 3 new failures — commit c98c24310d5e5e9a55bf127a70d12461929dc04b (source only; no test or report edited to pass):
+- src/core/interface/InterfaceTools.ts: registerInterfaceTools() now also calls registerVisualTools(), so the interface registrar owns the visual.* definitions. Bootstrap.ts no longer calls registerVisualTools() directly.
+- src/core/neural/multiverse/cognitiveArchitecture.generated.json: regenerated with scripts/neural/build-cognitive-architecture.ts (86 subsystems, 579 import edges).
+- Focused re-run after the fix (tests/workforce-registration-integrity.test.ts, tests/neural-multiverse.test.ts, tests/visual-tools.test.ts): # tests 34 # pass 34 # fail 0 # skipped 0. Typecheck: tsc -b --force exit 0.
+
+RUN 2 — full suite again at c98c24310d5e5e9a55bf127a70d12461929dc04b (after the fix)
+shard 0: # tests 1306 # pass 1288 # fail 1 # skipped 17
+shard 1: # tests 1341 # pass 1340 # fail 0 # skipped 1
+shard 2: # tests 1314 # pass 1312 # fail 0 # skipped 2
+shard 3: # tests 1146 # pass 1130 # fail 3 # skipped 13
+total: # tests 5107 # pass 5070 # fail 4 # skipped 33
+
+Failures in run 2 — all 4 are inherited, 0 new:
+Inherited failures:
+not ok 834 - one vest workflow runs all 11 stages, saves files that belong to the run, and delivers only after validation
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/p7-product-workflow.test.ts:1:1236'
+  error: |-
+    3d-modeling failed: P6 runtime exited 0: spawnSync /workspace/chats/e8645947f9da0d30e6d81814/.lelu-engineering/shared/venv/bin/python ENOENT; ... missing: vest-d58.stl, vest-d58.glb, vest-d58.step, vest-pattern-true-scale.svg, vest-pattern-true-scale.dxf, vest-pattern-true-scale.pdf, exports-summary.json ...
+not ok 707 - pendant runs all 11 stages through the same engine, fixes a real jewellery defect, and delivers verified files
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/p8-second-product.test.ts:1:3565'
+  error: |-
+    3d-modeling failed: P8 pendant runtime exited 0: spawnSync /workspace/chats/e8645947f9da0d30e6d81814/.lelu-engineering/shared/venv/bin/python ENOENT; ... missing: pendant-shell.stl, pendant-shell.glb ...
+not ok 750 - capability: no key means the procedural lane, and the reason says why
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/product-pipeline.test.ts:1:1612'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    + null
+    - 'procedural'
+not ok 754 - HTTP: the POST answers before the work is done, and the job is readable while it runs
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/product-pipeline.test.ts:1:4091'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    + null
+    - 'procedural'
+
+Baseline for comparison (docs/missions/mission-47-1/evidence/baseline-tests.txt, ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071):
+shard 0: # tests 1344 # pass 1342 # fail 0 # skipped 2
+shard 1: # tests 1217 # pass 1203 # fail 3 # skipped 11
+shard 2: # tests 1123 # pass 1106 # fail 1 # skipped 16
+shard 3: # tests 1379 # pass 1375 # fail 0 # skipped 4
+total: # tests 5063 # pass 5026 # fail 4 # skipped 33
+The same 4 inherited tests fail at the baseline and on the branch. No test was edited, skipped or weakened.
