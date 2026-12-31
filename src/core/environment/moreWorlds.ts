@@ -1,6 +1,6 @@
 /**
- * VOLCANO AND MATRIX (Mission 47.1, round 2). Two more built-in worlds beside the first six (worlds.ts), made of the
- * same kind of document. EVERY_WORLD is what the app offers. Pure.
+ * VOLCANO, MATRIX, GRAFFITI (Mission 47.1). More built-in worlds beside the first six (worlds.ts), made of the same
+ * kind of document. EVERY_WORLD is what the app offers. Pure.
  */
 import { validateEnvironment, type DefinitionInput, type EnvironmentDefinition, type EnvironmentPalette } from "./EnvironmentSchema";
 import { BUILTIN_ENVIRONMENTS, worldOf } from "./worlds";
@@ -10,6 +10,7 @@ const L = (slot: Layers[number]["slot"], kind: string, params: Layers[number]["p
 
 const volcano: EnvironmentPalette = { paper: "#1c0f0d", paper2: "#2d1814", ink: "#fff1e6", ink2: "#dfb9a4", accent: "#ff8a3c", accent2: "#ffc94d", accent3: "#ff6470", rule: "#7a3a26", frame: "#a0522d", bar: "#28130f", barInk: "#fff1e6", danger: "#ff8f8f", success: "#b7e07a", warning: "#ffd166" };
 const matrix: EnvironmentPalette = { paper: "#020a04", paper2: "#081c0d", ink: "#d9ffdf", ink2: "#8ccf99", accent: "#3dff6e", accent2: "#b9ff63", accent3: "#e8ffe9", rule: "#1c5c2d", frame: "#2a8f45", bar: "#04130a", barInk: "#d9ffdf", danger: "#ff8a7a", success: "#3dff6e", warning: "#f4e06a" };
+const graffiti: EnvironmentPalette = { paper: "#14101c", paper2: "#231a30", ink: "#fff6ea", ink2: "#cbbfd8", accent: "#ff6db3", accent2: "#2ee6ff", accent3: "#ffe14a", rule: "#4c3b63", frame: "#8a63b8", bar: "#1c1428", barInk: "#fff6ea", danger: "#ff8f7a", success: "#8df07a", warning: "#ffe14a" };
 
 const DEFS: DefinitionInput[] = [
   {
@@ -38,6 +39,21 @@ const DEFS: DefinitionInput[] = [
     ], { wind: 0, height: 6 }),
     windows: { composition: "stream" }, browser: { form: "galaxy", tabs: "lines", toolbar: "full" }, notifications: { entry: "decode", place: "top" },
     motion: { profile: "lively", durationMs: 200, easing: "linear", float: 0 }, transition: { durationMs: 2200 }, interaction: "decode", icons: { weight: 1.4, join: "miter" },
+  },
+  {
+    id: "graffiti", name: "Graffiti Cosmos", concept: "A wall that left its street: slabs of brick float over a night city, sprayed from edge to edge, still dripping.",
+    rationale: "Everything is pasted, tagged or slapped on: windows are torn posters with paint running from the bar, tabs are name stickers, notices are sprayed.",
+    palette: graffiti, typography: { body: "rubik", heading: "sedgwick", mono: "space-mono", size: 15.5, ratio: 1.24, weight: 400, headWeight: 400, headTrack: 0.02, lineHeight: 1.56, rationale: "A marker hand for the names, sturdy square letters for what has to be read." },
+    geometry: { form: "sprayed", corner: "torn", radius: 4, rule: 2, density: 1 }, materials: { opacity: 0.93, blur: 4, shadow: 0.65, glow: 0.3, refraction: 0, textureOpacity: 0.4 },
+    lighting: { ambient: 0.55, key: 1, keyColor: "#ffd9a0", from: [-0.6, 0.5], fog: 0.012 },
+    world: worldOf("graffiti", "Graffiti Cosmos", graffiti, ["#0b0820", "#3b1760", "#e2527f"], "#ff9a6a", [
+      L("foundation", "sky", { sun: 0.35 }), L("foundation", "stars", { count: 420 }), L("foundation", "city", { blocks: 11, fill: 0.8, front: -44, height: 0.62, window: "#ffd27a", neon: "#ff6db3" }),
+      L("objects3d", "graffiti-wall", { color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a", lamp: "#ffd9a0" }), L("objects3d", "form-galaxy", { form: "sprayed", color: "#ffe14a", color2: "#ff6db3", points: 4600, radius: 4.7, solid: 1 }, { transform: { y: 22.6, z: -14 } }),
+      L("objects3d", "traffic", { count: 90, head: "#ffe6a8", tail: "#ff4fa3" }, { transform: { y: -7.5, z: -18, scale: 0.62 } }),
+      L("atmosphere", "aerosol", { count: 280, color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a" }),
+    ], { wind: 0.2, height: 6 }),
+    windows: { composition: "mural" }, browser: { form: "wall", tabs: "stickers", toolbar: "full" }, notifications: { entry: "spray", place: "bottom" },
+    motion: { profile: "lively", durationMs: 260, easing: "spring", float: 0 }, transition: { durationMs: 2300 }, interaction: "spray", icons: { weight: 2.4, join: "round" },
   },
 ];
 

@@ -153,6 +153,14 @@ export function pageLayout({ ids, active, recent = [], w: W, h: H, form, a, shap
       });
       break;
     }
+    case "wall": {
+      // Posters on one wall: the page being read fills most of it, the others are pasted in a band above, touching.
+      if (!near.length) { put(main, x, y, w, h, { bar: true }); break; }
+      const rows = !phone && near.length > 5 ? 2 : 1, per = Math.ceil(near.length / rows), band = Math.min(h * 0.32, (phone ? 118 : 148) * rows), each = Math.max(phone ? 96 : 120, w / per), th = band / rows;
+      near.forEach((id, i) => put(id, x + (i % per) * (per > 1 ? Math.min(each, (w - each) / (per - 1)) : each), y + Math.floor(i / per) * th, Math.min(each, w * 0.5), th - 4, { bar: true, z: 20 + i }));
+      put(main, x, y + band, w, h - band, { bar: true });
+      break;
+    }
     case "canvas": case "documents": case "floating": {
       rest.forEach((id) => {
         const n = ids.indexOf(id), p = place(id), i = near.indexOf(id);
@@ -240,6 +248,12 @@ export function tabLayout(form: TabForm, ids: string[], active: string, W: numbe
       const cols = Math.max(1, Math.floor((W - 12) / 176)), rows = Math.max(1, Math.min(3, Math.ceil(n / cols))), per = Math.ceil(n / rows), w = Math.max(168, Math.min(260, (W - 16) / Math.max(cols, 1) - 6));
       ids.forEach((id, i) => add(id, 8 + Math.floor(i / rows) * (w + 6), 4 + (i % rows) * 34, w, 32));
       return { nodes, width: Math.max(W, 8 + per * (w + 6) + 4), height: rows * 34 + 6, path: "" };
+    }
+    case "stickers": {
+      // Name stickers slapped on by hand: none of them straight, each a little over the last.
+      const w = 124;
+      ids.forEach((id, i) => add(id, 10 + i * (w - 4), 10 + (i % 2) * 5, w, 46, [-2.4, 1.6, -0.8, 2.6, -1.8][i % 5]));
+      return { nodes, width: Math.max(W, 10 + n * (w - 4) + 18), height: 70, path: "" };
     }
     default: {
       const w = 132;

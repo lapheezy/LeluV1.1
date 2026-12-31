@@ -8,11 +8,11 @@ import { CODE_LINES } from "../../../core/environment/codeLines";
 import { rng } from "../../../core/worlds/noise";
 import type { WorldLayer } from "../../../core/worlds/WorldSchema";
 
-type Props = { layer: WorldLayer; scale: number; time: { value: number } };
-const num = (l: WorldLayer, k: string, d: number) => (typeof l.params[k] === "number" ? (l.params[k] as number) : d);
-const col = (l: WorldLayer, k: string, d: string) => ({ value: new THREE.Color(typeof l.params[k] === "string" ? (l.params[k] as string) : d) });
-const OUT = "\n#include <colorspace_fragment>\n";
-function useDispose(m: THREE.InstancedMesh): void {
+export type Props = { layer: WorldLayer; scale: number; time: { value: number } };
+export const num = (l: WorldLayer, k: string, d: number) => (typeof l.params[k] === "number" ? (l.params[k] as number) : d);
+export const col = (l: WorldLayer, k: string, d: string) => ({ value: new THREE.Color(typeof l.params[k] === "string" ? (l.params[k] as string) : d) });
+export const OUT = "\n#include <colorspace_fragment>\n";
+export function useDispose(m: THREE.InstancedMesh): void {
   useEffect(() => () => { m.geometry.dispose(); const x = m.material as THREE.ShaderMaterial; (x.uniforms.uAtlas?.value as THREE.Texture | undefined)?.dispose(); x.dispose(); m.dispose(); }, [m]);
 }
 

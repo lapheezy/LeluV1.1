@@ -18,6 +18,7 @@ import { layersOf, type WorldConfig, type WorldLayer } from "../../../core/world
 import { share } from "./shaderInputs";
 import { Branches, CircuitNet, CrystalCluster, Flora, FormGalaxy, Kelp, Petals, Relief, SketchForms } from "./EnvironmentLayers";
 import { Basalt, CodeColumns, CodeLines } from "./ElementalLayers";
+import { Aerosol, GraffitiWall } from "./GraffitiLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
 export interface RenderBudget {
@@ -1086,6 +1087,8 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <Basalt layer={l} scale={budget.scale} time={time} />;
             case "code-columns":
               return <CodeColumns layer={l} scale={budget.scale} time={time} />;
+            case "graffiti-wall":
+              return <GraffitiWall layer={l} scale={budget.scale} time={time} />;
             case "code-lines":
               return <CodeLines layer={l} scale={budget.scale} time={time} />;
             default:
@@ -1112,6 +1115,8 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
             return <StormSpiral key={k} layer={l} time={time} />;
           case "lightning":
             return <Lightning key={k} layer={l} time={time} />;
+          case "aerosol":
+            return <Aerosol key={k} layer={l} scale={budget.scale} time={time} />;
           case "petals":
             return <Petals key={k} layer={l} scale={budget.scale} time={time} />;
           default:

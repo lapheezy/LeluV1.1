@@ -104,3 +104,6 @@
 .lbt[data-tab-form="lines"] .lbt-tab { border-radius: 0; border-width: 0 0 0 2px; background: color-mix(in srgb, var(--t-accent) 9%, var(--t-paper)); font-family: var(--cl-font-mono, monospace); }
 .lbt[data-tab-form="lines"] .lbt-tab[data-on="true"] { background: var(--t-accent); }
 .lbt[data-tab-form="lines"] .lbt-mark { font-size: 0; } .lbt[data-tab-form="lines"] .lbt-mark::before { content: ">"; font: 700 14px var(--cl-font-mono, monospace); }
+.lbt[data-tab-form="stickers"] .lbt-tab { border: 0; border-radius: 7px; background: linear-gradient(var(--t-accent) 0 13px, #fffaf0 13px); color: #1a1222; box-shadow: 0 3px 0 rgba(0, 0, 0, .45); padding: 12px 10px 0; font: 400 18px/1 var(--cl-font-head, inherit); }
+.lbt[data-tab-form="stickers"] .lbt-tab[data-on="true"] { background: linear-gradient(var(--t-accent) 0 13px, var(--env-accent-3, #ffe14a) 13px); color: #1a1222; }
+.lbt[data-tab-form="stickers"] .lbt-x { height: 30px; }

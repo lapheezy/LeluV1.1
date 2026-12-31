@@ -87,3 +87,10 @@ html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt :is(b, p, .nt-
 @keyframes nt-gone { 0%, 55% { opacity: 1; } to { opacity: 0; } }
 :root[data-env-motion="still"] .nt[data-entry="decode"] .nt-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .nt[data-entry="decode"] .nt-fx { display: none; } }
+
+/* sprayed on: spots of paint land first and join up, then the words are there */
+.nt[data-entry="spray"] { --n-ms: 700ms; animation-name: nt-fade; border-radius: 9px 4px 11px 5px; border-left: 8px solid var(--n-tone); overflow: hidden; }
+.nt[data-entry="spray"] .nt-fx i { position: absolute; left: calc(var(--i) * 15% - 9%); top: calc(-60% + (var(--i) * 53% - (var(--i) * var(--i)) * 7%)); width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, var(--n-tone) 0 46%, color-mix(in srgb, var(--n-tone) 40%, transparent) 60%, transparent 70%); animation: nt-spot 720ms calc(var(--i) * 45ms) ease-out both; }
+@keyframes nt-spot { 0% { opacity: 0; transform: scale(.05); } 35% { opacity: .95; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+:root[data-env-motion="still"] .nt[data-entry="spray"] .nt-fx { display: none; }
+@media (prefers-reduced-motion: reduce) { .nt[data-entry="spray"] .nt-fx { display: none; } }

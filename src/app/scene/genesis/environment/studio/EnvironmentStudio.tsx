@@ -31,7 +31,7 @@ import "./studio.css";
 
 const DRAFT_KEY = "lelu.environment-draft.v1";
 interface Draft { definition: EnvironmentDefinition; features?: ImageFeatures; decisions?: string[]; stages?: Stage[] }
-const FORM_NAMES: Record<Form, string> = { fluid: "Water", branching: "Branches", petal: "Petals", crystalline: "Crystal", circuit: "Circuit", handdrawn: "Drawing", molten: "Molten", code: "Code", neutral: "Plain" };
+const FORM_NAMES: Record<Form, string> = { fluid: "Water", branching: "Branches", petal: "Petals", crystalline: "Crystal", circuit: "Circuit", handdrawn: "Drawing", molten: "Molten", code: "Code", sprayed: "Spray", neutral: "Plain" };
 const COLOUR_NAMES: Record<string, string> = { paper: "Surface", paper2: "Inset", ink: "Text", ink2: "Quiet text", accent: "Accent 1", accent2: "Accent 2", accent3: "Accent 3", rule: "Lines", frame: "Frames", bar: "Title bar", barInk: "Title text", danger: "Danger", success: "Success", warning: "Warning" };
 const registryKey = () => EnvironmentRegistry.list().map((d) => `${d.id}@${d.version}`).join();
 const fontKey = () => ImportedFonts.list().map((f) => `${f.id}:${f.faces?.length ?? 0}`).join();

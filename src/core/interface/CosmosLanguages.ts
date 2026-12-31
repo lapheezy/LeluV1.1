@@ -203,6 +203,11 @@ export const ENVIRONMENT_COMPOSITIONS: Record<EnvComposition, CompositionSpec> =
     chrome: { title: "prompt", controls: "keys" }, browser: { tabs: "line", address: "prompt", actions: "fkeys", masthead: true },
     settings: { nav: "command", paged: true }, neural: { layout: "columns", node: "text", link: "orthogonal" }, heading: "prompt",
   },
+  mural: {
+    id: "mural", name: "Mural", blurb: "Posters pasted on one wall: a sprayed title, torn edges, tabs are stickers slapped beside each other.",
+    chrome: { title: "plate", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "stamps", masthead: false },
+    settings: { nav: "tabs", paged: true }, neural: { layout: "cluster", node: "blob", link: "brush" }, heading: "block",
+  },
   sketch: {
     id: "sketch", name: "Sketchbook", blurb: "Taped paper with pen outlines; tabs are sticky notes, controls are doodles.",
     chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "footnotes", masthead: false },

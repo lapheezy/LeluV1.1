@@ -11,14 +11,14 @@
  *   branching    a trunk that splits seven times           circuit      right-angled traces and their pads
  *   petal        cupped rings of petals round a centre     handdrawn    one wandering pen line: star, loop, scribble
  *   neutral      a two-armed galaxy disc                     molten       an eruption that opens into arms
- *   code         columns of marks round a drum
+ *   code         columns of marks round a drum                sprayed      a crown tag that runs and spatters
  *
  * Coordinates: roughly the unit ball, y up. Pure and deterministic (seeded).
  * ==========================================================
  */
 import { rng } from "../worlds/noise";
 
-export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code"] as const;
+export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed"] as const;
 export type Form = (typeof FORMS)[number];
 
 type P = [number, number, number];
@@ -127,6 +127,17 @@ function handStroke(n: number, r: () => number): Float32Array {
   return alongSegments(pts.slice(1).map((p, i) => [pts[i], p] as [P, P]), n, 0.012, r);
 }
 
+/** A crown in one hand movement: the tag that is put over a finished piece. */
+const CROWN: P[] = ([[-0.78, -0.3], [-0.95, 0.5], [-0.46, 0.08], [0, 0.78], [0.46, 0.08], [0.95, 0.5], [0.78, -0.3], [-0.84, -0.34], [0.9, -0.44]] as const).map(([x, y]) => [x, y, 0]);
+function sprayPoint(t: number, r: () => number, stroke: Float32Array, i: number): P {
+  // Most of the paint is on the line, thick in the middle; some hangs from it, some never reached it.
+  const soft = () => (r() + r() - 1) * 0.075;
+  if (t < 0.7) return [stroke[i * 3] + soft(), stroke[i * 3 + 1] + soft(), (r() - 0.5) * 0.16];
+  if (t < 0.8) { const b = Math.floor(r() * 3), a = r() * Math.PI * 2, k = Math.sqrt(r()) * 0.13; return [(b - 1) * 0.96 + Math.cos(a) * k, (b === 1 ? 0.93 : 0.66) + Math.sin(a) * k, (r() - 0.5) * 0.16]; }
+  if (t < 0.92) { const d = Math.floor(r() * 9), x = -0.72 + d * 0.18 + (r() - 0.5) * 0.025; return [x, -0.36 - r() * (0.16 + ((d * 5) % 9) * 0.07), 0.04]; }
+  const a = r() * Math.PI * 2, k = 0.55 + r() * 0.7; return [Math.cos(a) * k * 1.1, Math.sin(a) * k * 0.9, (r() - 0.5) * 0.5];
+}
+
 /** n points of a form (length 3n). The same n gives matching point order across forms, ready to morph. */
 export function formPoints(form: Form, n: number, seed = 3): Float32Array {
   const r = rng(seed * 101 + 7);
@@ -135,6 +146,7 @@ export function formPoints(form: Form, n: number, seed = 3): Float32Array {
   if (form === "crystalline") return alongSegments(crystalSegments(), n, 0.012, r);
   if (form === "handdrawn") return handStroke(n, r);
   const out = new Float32Array(n * 3);
+  const stroke = form === "sprayed" ? alongSegments(CROWN.slice(1).map((p, i) => [CROWN[i], p] as [P, P]), Math.ceil(n * 0.7), 0, r) : out;
   for (let i = 0; i < n; i++) {
     const t = i / n;
     let p: P;
@@ -161,6 +173,8 @@ export function formPoints(form: Form, n: number, seed = 3): Float32Array {
       p = [Math.cos(b) * R - Math.sin(b) * bit * 0.024, (row * 2 - 1) * tall + Math.floor(r() * 3) * 0.018, Math.sin(b) * R + Math.cos(b) * bit * 0.024];
       out.set(p, i * 3);
       continue;
+    } else if (form === "sprayed") {
+      p = sprayPoint(t, r, stroke, i);
     } else {
       const arm = i % 2, u = Math.sqrt(t) * 7.5 + arm * Math.PI, rad = Math.sqrt(t) + (r() - 0.5) * 0.12;
       p = [Math.cos(u) * rad, (r() - 0.5) * 0.14 * (1.2 - t), Math.sin(u) * rad];
