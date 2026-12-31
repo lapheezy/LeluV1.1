@@ -34,7 +34,7 @@ import type {
 } from "./CosmosTypes";
 import { EXECUTIVE_DEFS } from "./CosmosTypes";
 import { executiveOf } from "../../../../core/agents/ExecutiveOwnership";
-import { EXECUTIVES } from "../../../../core/executive/ExecutiveBoard";
+import { executiveCosmosType } from "../../../../core/executive/executiveRoster";
 
 type CosmosListener = (state: CosmosState) => void;
 
@@ -246,7 +246,7 @@ export default class CosmosStore {
       // in a template-keyed table never matched, so every agent landed in
       // the default galaxy.
       const owner = executiveOf(agent);
-      const execType = EXECUTIVES.find((executive) => executive.id === owner)?.cosmosType ?? "forge";
+      const execType = executiveCosmosType(owner);
       const siblings = execMap.get(execType) ?? [];
       const idx = siblings.length;
       const parentGalaxy = galaxies.find((g) => g.runtimeId === execType);
