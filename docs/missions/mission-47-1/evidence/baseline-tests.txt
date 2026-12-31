@@ -1,0 +1,34 @@
+Inherited suite result at ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071 (before any Mission 47.1 change)
+Command: the npm test command, split in 4 parallel shards over the same file list (tests/*.test.ts[x] except autonomy-end-to-end)
+shard 0: # tests 1344 # pass 1342 # fail 0 # skipped 2 
+shard 1: # tests 1217 # pass 1203 # fail 3 # skipped 11 
+shard 2: # tests 1123 # pass 1106 # fail 1 # skipped 16 
+shard 3: # tests 1379 # pass 1375 # fail 0 # skipped 4 
+
+Inherited failures:
+not ok 786 - pendant runs all 11 stages through the same engine, fixes a real jewellery defect, and delivers verified files
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/p8-second-product.test.ts:1:3565'
+not ok 829 - capability: no key means the procedural lane, and the reason says why
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/product-pipeline.test.ts:1:1612'
+not ok 833 - HTTP: the POST answers before the work is done, and the job is readable while it runs
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/product-pipeline.test.ts:1:4091'
+not ok 710 - one vest workflow runs all 11 stages, saves files that belong to the run, and delivers only after validation
+  location: '/workspace/chats/e8645947f9da0d30e6d81814/tests/p7-product-workflow.test.ts:1:1236'
+  error: |-
+    3d-modeling failed: P8 pendant runtime exited 0: spawnSync /workspace/chats/e8645947f9da0d30e6d81814/.lelu-engineering/shared/venv/bin/python ENOENT; pendant STL and GLB exist: missing: pendant-shell.stl, pendant-shell.glb; exports-summary kind is p8-pendant-exports: undefined; STL is a closed manifold volume: undefined triangles, watertight=undefined manifold=undefined; GLB read-back keeps triangles and closed mesh: undefined triangles, undefined bytes; pendant shell extents match chosen defaults 22 × 34 × 9.2 mm: null; saved STL and GLB hashes match the runtime summary: STL … GLB …; pendant shell mass estimate is positive and recorded: undefined g copper shell estimate
+    
+    false !== true
+--
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+--
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+  error: |-
+    3d-modeling failed: P6 runtime exited 0: spawnSync /workspace/chats/e8645947f9da0d30e6d81814/.lelu-engineering/shared/venv/bin/python ENOENT; all P6 export files exist: missing: vest-d58.stl, vest-d58.glb, vest-d58.step, vest-pattern-true-scale.svg, vest-pattern-true-scale.dxf, vest-pattern-true-scale.pdf, exports-summary.json; exports-summary kind is p6-vest-exports: undefined; STL matches H1-59 D58 byte-for-byte: undefined triangles, matches=undefined; STL mesh is manifold genus 30: manifold=undefined genus=undefined; GLB keeps 347,246 triangles genus 30 manifold: undefined triangles genus undefined; STEP header and read-back pass in OCCT: undefined undefined undefined faces; pattern PDF is one page at 1500 × 1694 mm: []
+    
+    false !== true
