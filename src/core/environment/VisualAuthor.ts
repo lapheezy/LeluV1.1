@@ -172,7 +172,7 @@ const VisualAuthor = {
       study.variants = tried.map((t) => t.v);
       if (!tried.length) return fail(study.lessons.join("; ") || "no variant could be assembled");
       best = tried[0];
-      because.push(`of ${tried.length} variants I kept ${best.d.geometry.form} with a ${best.d.browser.form} browser and ${best.d.browser.tabs} tabs (${tried.map((t) => `${t.v.form}/${t.v.browser} ${Math.round(t.v.score * 100)}`).join(", ")})`);
+      because.push(`of ${tried.length} variants I kept ${best.d.geometry.form} with a ${best.d.browser.form} browser and ${best.d.browser.tabs} tabs (${tried.map((t) => `${t.v.form}/${t.v.browser} ${Math.round(t.v.score * 100)}`).join(", ")}${tried.some((t) => t.v.score > tried[0].v.score) ? "; how close it is to your words and what I learned before count beside the checks" : ""})`);
     }
 
     // Revise until it passes. Every version is kept, the failed ones with their reasons.

@@ -10,10 +10,14 @@ export const BASE = process.env.LELU_BASE ?? "http://127.0.0.1:3000/";
 export const PICTURES = process.env.LELU_PICTURES ?? "docs/missions/mission-47-1/pictures";
 
 export async function launch() {
-  return chromium.launch({
+  const b = await chromium.launch({
     ...(process.env.LELU_CHROMIUM ? { executablePath: process.env.LELU_CHROMIUM } : {}),
     args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
   });
+  // The software renderer sometimes never answers "close"; the checks are done by then, so do not wait for it.
+  const close = b.close.bind(b);
+  b.close = () => Promise.race([close(), new Promise((ok) => setTimeout(ok, 5000))]);
+  return b;
 }
 
 export async function open(browser, { desktop = false, path = "", reducedMotion = "no-preference", storageState } = {}) {
