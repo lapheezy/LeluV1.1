@@ -55,7 +55,8 @@ const AtelierWindow = lazy(() => import("./atelier/AtelierWindow"));
 import { ATELIER_OPEN_EVENT } from "../../../core/atelier/atelierEvents";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
-import GenesisCommandPalette from "./GenesisCommandPalette";
+const GenesisCommandPalette = lazy(() => import("./GenesisCommandPalette"));
+const CosmosTheme = lazy(() => import("../worlds/CosmosTheme"));
 const GenesisModuleHost = lazy(() => import("./GenesisModuleHost"));
 const InterfaceRuntime = lazy(() => import("./interface/InterfaceRuntime"));
 const InterfaceConsentBar = lazy(() => import("./interface/InterfaceConsentBar"));
@@ -198,7 +199,6 @@ import CosmosWorkspace from "./home/CosmosWorkspace";
 import { experience as currentExperience, subscribeExperience, setExperience as setExperienceMode } from "../../../core/experience/ExperienceMode";
 import HomeStoreForExperience from "./home/homeStore";
 import PerformanceModeBridge from "./PerformanceModeBridge";
-import CosmosTheme from "../worlds/CosmosTheme";
 import ThemeVars from "../worlds/ThemeVars";
 import "./performance.css";
 import "./home/coreControls";
@@ -213,7 +213,6 @@ const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow
 import { useHomeStore } from "./home/useHomeStore";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import { useVoice } from "../../../core/voice/useVoice";
-import ExplorationController from "./ExplorationController";
 import GenesisPresenceEngine from "./GenesisPresenceEngine";
 import WorldRegistry, { type DestinationKind } from "./WorldRegistry";
 import CosmosEntityRegistry from "../../../core/cosmos/CosmosEntityRegistry";
@@ -374,6 +373,12 @@ function useDockStage(total = 9, timeoutMs = 400): number {
     };
   }, [total, timeoutMs]);
   return stage;
+}
+
+function exploreWith(action: (controller: import("./ExplorationController").default) => void): void {
+  void import("./ExplorationController").then((m) => {
+    try { action(m.default.getInstance()); } catch { /* contained */ }
+  }).catch(() => undefined);
 }
 
 export default function GenesisInterface() {
@@ -716,7 +721,7 @@ export default function GenesisInterface() {
         sentinel.info("tab_opened", `Panel opened: ${panel}`, "GenesisInterface", { panel });
       },
       selectDestination: (_dest) => {
-        ExplorationController.getInstance().setMode("EXPLORATION");
+        exploreWith((controller) => controller.setMode("EXPLORATION"));
         cosmosRegistry.register("search", _dest, _dest, "◎");
       },
       focusWorkspace: (_ws) => {
@@ -727,7 +732,7 @@ export default function GenesisInterface() {
         cosmosRegistry.register("search", panelId, label, icon);
       },
       setMode: (mode: string) => {
-        ExplorationController.getInstance().setMode(mode as any);
+        exploreWith((controller) => controller.setMode(mode as import("./ExplorationController").ExplorationMode));
       },
     });
   }, [openPanel, state.activePanel, handleDiscover]);
@@ -832,7 +837,7 @@ export default function GenesisInterface() {
       active = false;
       stopWaiting();
       loop?.stop();
-      ExplorationController.getInstance().stopAll();
+      exploreWith((controller) => controller.stopAll());
     };
   }, [state.minimized]);
 
@@ -1102,7 +1107,9 @@ export default function GenesisInterface() {
            */}
           <ThemeVars />
           {/* The Cosmos's theme (the world engine's active world), behind the landing; none = primary Cosmos. */}
-          {!sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosTheme /> : null}
+          {dockStage >= 2 && !sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+            <Suspense fallback={null}><CosmosTheme /></Suspense>
+          ) : null}
           {/* The first screen: the primary Cosmos with one chat box rising from her core. */}
           {!ogExperience && homeStore.immersive && (state.activePanel === "none" || openModuleIds.length > 0) && !sceneIsV2 && !systemEnvironmentActive ? (
             <>
@@ -1139,7 +1146,7 @@ export default function GenesisInterface() {
               the phone the top chrome (and its palette) is not rendered, so the
               dock's Search and the chat menu's "Command palette" — both of
               which send ⌘K — reached no listener and did nothing (Mission 3.7). */}
-          {surface.chatOwnsScreen || showHome ? <GenesisCommandPalette trigger={false} /> : null}
+          {surface.chatOwnsScreen || showHome ? (dockStage >= 2 ? <Suspense fallback={null}><GenesisCommandPalette trigger={false} /></Suspense> : null) : null}
           {surface.chatOwnsScreen || showHome ? null : (
           <div
             style={{
@@ -1202,7 +1209,7 @@ export default function GenesisInterface() {
               // the desktop dock rail.
               <div style={{ pointerEvents: "auto", display: "flex", gap: 8, alignItems: "center", marginLeft: "auto" }}>
                 {state.minimized ? null : <GenesisMinimizeButton />}
-                <GenesisCommandPalette />
+                {dockStage >= 2 ? <Suspense fallback={null}><GenesisCommandPalette /></Suspense> : null}
                 <GenesisFullscreenButton />
               </div>
             )}

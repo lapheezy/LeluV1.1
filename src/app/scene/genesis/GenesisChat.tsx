@@ -74,7 +74,6 @@ import {
   type ProcessedMedia,
 } from "../../../core/media/mediaProcessor";
 import { useGenesisActions, useGenesisState, type GenesisMessage } from "./GenesisCore";
-import ExplorationController from "./ExplorationController";
 import type { ProactiveQuestion } from "../../../core/proactive/ProactiveCore";
 import type AIServiceType from "../../../core/AIService";
 import type OrchestratorType from "../../../core/orchestrator/Orchestrator";
@@ -1090,11 +1089,13 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     });
     let turnFailed = false;
 
-    try {
-      ExplorationController.getInstance().parseCommand(display);
-    } catch {
-      // contained
-    }
+    void import("./ExplorationController").then((m) => {
+      try {
+        m.default.getInstance().parseCommand(display);
+      } catch {
+        // contained
+      }
+    }).catch(() => undefined);
 
     try {
       let context = "";
