@@ -104,13 +104,13 @@ export const BRAIN_IDLE_TIMEOUT_MS = 800;
  * before that calls loadBrain() directly and awaits the same module promises.
  */
 async function warmBrainInSlices(isCancelled: () => boolean): Promise<void> {
-  await whenIdle(1200);
+  await whenIdle(250);
   if (isCancelled()) return;
   void importAI().catch(() => undefined);
-  await whenIdle(1200);
+  await whenIdle(250);
   if (isCancelled()) return;
   void importProactive().catch(() => undefined);
-  await whenIdle(1200);
+  await whenIdle(250);
   if (isCancelled()) return;
   void importOrchestrator().catch(() => undefined);
   await buildBrainPromise().catch((error) => {

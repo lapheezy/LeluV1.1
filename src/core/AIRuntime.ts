@@ -280,7 +280,7 @@ export default class AIRuntime {
 
     // Hydrate research/knowledge providers in an idle slice after readiness;
     // the first process/reason call awaits the same promise.
-    void whenIdle(1500).then(() => this.ensureKnowledge()).catch(() => undefined);
+    void whenIdle(150).then(() => this.ensureKnowledge()).catch(() => undefined);
 
 
 
@@ -291,7 +291,7 @@ export default class AIRuntime {
 
     // Start autonomous project scheduler in the background (core-level, not
     // React). It polls every 60 s and is not needed for the first reply.
-    void whenIdle(1500)
+    void whenIdle(150)
       .then(() => import("./projects/ProjectScheduler"))
       .then((module) => module.default.getInstance().start(this.knowledge))
       .catch(() => undefined);
@@ -346,7 +346,7 @@ export default class AIRuntime {
         return null;
       }
     };
-    void whenIdle(1500)
+    void whenIdle(150)
       .then(() => import("./executive/ExecutiveRuntime"))
       .then((module) => {
         this.executiveRuntimeLoaded = true;

@@ -155,7 +155,7 @@ function useBridgeStage(total = 8, timeoutMs = 800): number {
         scheduleNext();
       };
       if (typeof ric === "function") {
-        idleId = ric(run, { timeout: 900 });
+        idleId = ric(run, { timeout: 250 });
       } else {
         window.setTimeout(run, 0);
       }
@@ -1093,9 +1093,11 @@ function GenesisWorkspaceRouter() {
 
       {/* The spatial navigation rail: the Cosmos itself is the way around
           the app — environments are destinations, chat is one of them. */}
-      <Suspense fallback={null}>
-        <SpatialExperience />
-      </Suspense>
+      {bridgeStage >= 1 ? (
+        <Suspense fallback={null}>
+          <SpatialExperience />
+        </Suspense>
+      ) : null}
 
       {/* The ONE simulation heartbeat — runs while ANY workspace owns
           the viewport, so the Core keeps morphing and evolving in
@@ -1127,7 +1129,7 @@ function GenesisWorkspaceRouter() {
         * They must never float over the immersive Genesis v2 scene, so
         * while v2 owns the viewport they unmount entirely.
         */}
-      {v2Active ? null : (
+      {v2Active || bridgeStage < 2 ? null : (
         <Suspense fallback={null}>
           <GenesisNotificationCenter />
         </Suspense>

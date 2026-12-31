@@ -73,7 +73,7 @@ export async function loadRegistrar(key: RegistrarKey): Promise<() => unknown> {
 export async function loadRegistrars() {
   const out = {} as Record<RegistrarKey, () => unknown>;
   for (const key of REGISTRAR_KEYS) {
-    await whenIdle(1500);
+    await whenIdle(150);
     out[key] = await loadRegistrar(key);
   }
   return out;
@@ -86,11 +86,11 @@ export async function loadRegistrars() {
  */
 export async function startDeferredServiceCore(): Promise<{ tasks: number }> {
   const load = async <T>(loader: () => Promise<T>): Promise<T> => {
-    await whenIdle(1500);
+    await whenIdle(150);
     return loader();
   };
   const start = async (fn: () => void): Promise<void> => {
-    await whenIdle(1500);
+    await whenIdle(150);
     fn();
   };
 

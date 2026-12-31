@@ -44,16 +44,12 @@ import type { AIIntent } from "./router/AIIntent";
 import type { ReasoningResult } from "./reasoning/ReasoningEngine";
 import type { Plan } from "./planning/PlanningEngine";
 import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
-import { currentSessionId } from "./memory/MemorySovereignty";
 import { composeVoice, NEW_THREAD_MOVES } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
 import { answerWithCheck, bannedOpener, isOtherLanguageRequest, limitFromConstraintBlock, limitHeld, movesToAvoid, stripReplyMarkdown, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
-import { classifyStance } from "./identity/voice/ConversationStance";
-import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
-import LinguisticProfile from "./identity/voice/LinguisticProfile";
 import { resolveTurnHistory } from "./memory/SharedWindowAdapter";
-import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration";
+import type { ResidueReport } from "./memory/ResidueMigration";
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
 import DeletionGuard, { type GuardStats } from "./memory/DeletionGuard";
 import DeletionLedger from "./memory/DeletionLedger";
@@ -446,6 +442,7 @@ export default class AIService {
     let voice: string | undefined;
     let openingMoves: string[] = [];
     try {
+      const { default: LinguisticProfile } = await import("./identity/voice/LinguisticProfile");
       const profile = LinguisticProfile.getInstance().getState();
       openingMoves = profile.expressions
         .filter(
@@ -625,6 +622,11 @@ export default class AIService {
     let playful = false;
     const otherLanguage = isOtherLanguageRequest(input.message);
     try {
+      const [{ default: LinguisticProfile }, { computeFamiliarity }, { classifyStance }] = await Promise.all([
+        import("./identity/voice/LinguisticProfile"),
+        import("./identity/voice/FamiliarityModel"),
+        import("./identity/voice/ConversationStance"),
+      ]);
       const profile = LinguisticProfile.getInstance().getState();
       const familiarity = computeFamiliarity(profile.familiarity, Date.now());
       const stance = classifyStance({
@@ -865,7 +867,7 @@ export default class AIService {
     // contained, and cognition remains fully usable offline.
     void (async () => {
       try {
-        await whenIdle(1500);
+        await whenIdle(150);
         const persistence = SupabasePersistence.getInstance();
         // Usage accounting follows the signed-in user: events are tagged and
         // synced per user, and the account budget gate is wired (UsageSync).
@@ -898,7 +900,7 @@ export default class AIService {
     // idle slice. These modules import voice/device code and engineering
     // workspace inspection, none of which is needed to answer the first
     // message or paint the screen.
-    void whenIdle(1500)
+    void whenIdle(150)
       .then(() => import("./native"))
       .then((module) => {
         try {
@@ -911,7 +913,7 @@ export default class AIService {
         }
       })
       .catch(() => undefined);
-    void whenIdle(1500)
+    void whenIdle(150)
       .then(() => import("./engineering/EngineeringWorkspace"))
       .then((module) => module.default.getInstance().syncToolAvailability())
       .catch(() => false);
@@ -1112,7 +1114,7 @@ export default class AIService {
           scope: {
             userId: memory.scopeFor(options?.conversationId, delegation.task).userId,
             conversationId: options?.conversationId ?? null,
-            sessionId: currentSessionId(),
+            sessionId: (await import("./memory/MemorySovereignty")).currentSessionId(),
           },
         });
         const response: AIResponse =
@@ -1864,6 +1866,7 @@ export default class AIService {
     if (!this.initialized) {
       await this.initialize();
     }
+    const { default: ResidueMigration } = await import("./memory/ResidueMigration");
     return ResidueMigration.getInstance().run(options);
   }
 
@@ -1872,6 +1875,7 @@ export default class AIService {
     if (!this.initialized) {
       await this.initialize();
     }
+    const { default: ResidueMigration } = await import("./memory/ResidueMigration");
     return ResidueMigration.getInstance().review(projectId, action);
   }
 

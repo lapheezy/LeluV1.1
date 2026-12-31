@@ -261,7 +261,7 @@ export default class Bootstrap {
         const deferred = await load(() => import("./StartupDeferred"));
         const serviceCore = await deferred.startDeferredServiceCore();
         const loadOne = async (key: Parameters<typeof deferred.loadRegistrar>[0]) => {
-          await whenIdle(1500);
+          await whenIdle(150);
           return deferred.loadRegistrar(key);
         };
 

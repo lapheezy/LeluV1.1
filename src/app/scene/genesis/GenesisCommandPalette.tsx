@@ -29,7 +29,7 @@ import { NeuralView } from "./neural/neuralView";
 import { languageFor, languageOfLayout } from "../../../core/interface/CosmosLanguages";
 import { useGenesisState } from "./GenesisCore";
 import { genesisTheme } from "./GenesisTheme";
-import { openStudioMode } from "./GenesisVisualStudio";
+import { openStudioMode } from "./visualStudioMode";
 
 interface Command {
   id: string;

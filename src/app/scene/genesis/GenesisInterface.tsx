@@ -355,7 +355,7 @@ function useDocksReady(timeoutMs = 800): boolean {
         requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       }).requestIdleCallback;
       const fire = () => { if (!cancelled) setReady(true); };
-      if (typeof ric === "function") idleId = ric(fire, { timeout: 1000 });
+      if (typeof ric === "function") idleId = ric(fire, { timeout: 250 });
       else window.setTimeout(fire, 0);
     };
     window.addEventListener("lelu:provider-ready", begin, { once: true });
