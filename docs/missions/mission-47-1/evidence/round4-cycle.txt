@@ -1,0 +1,23 @@
+# Round 4: the four new worlds in Cycle and Random on the 390 x 844 phone profile (cloud browser, software graphics; not an iPhone)
+# node scripts/environment/cycle4.mjs phone   on app code at 7c81421e (clean build stamp of this log's run: see below)
+PASS starts on Graffiti by a tap graffiti@1
+PASS Cycle, every 10 s, Quick 1.2 s by taps {"cosmos":"graffiti","browsers":null,"mode":"cycle/fixed","every":10,"time":1.2}
+PASS Cycle visits the four new worlds in turn peacock → chromium → boondocks
+PASS each cycle change ran at the chosen Quick 1.2 s peacock 1527 ms of 1200, chromium 1133 ms of 1200, boondocks 1343 ms of 1200
+PASS Random, Natural 2.4 s by taps {"cosmos":"boondocks","browsers":null,"mode":"random/fixed","every":300,"time":2.4}
+jump 1: boondocks → crystal took 4767 ms
+jump 2: crystal → doodle took 5767 ms
+jump 3: doodle → peacock took 4175 ms
+jump 4: peacock → matrix took 4745 ms
+jump 5: matrix → volcano took 8988 ms
+jump 6: volcano → flower took 4518 ms
+jump 7: flower → ocean took 7052 ms
+jump 8: ocean → circuit took 10209 ms
+jump 9: circuit → crystal took 10021 ms
+jump 10: crystal → doodle took 5855 ms
+PASS Random made 10 changes and each settled crystal → doodle → peacock → matrix → volcano → flower → ocean → circuit → crystal → doodle
+PASS Random never repeated the same world twice in a row crystal → doodle → peacock → matrix → volcano → flower → ocean → circuit → crystal → doodle
+PASS Random brought in the new worlds with the others new: peacock
+PASS each random change ran at the chosen Natural 2.4 s crystal 4767 ms of 2400, doodle 5767 ms of 2400, peacock 4175 ms of 2400, matrix 4745 ms of 2400, volcano 8988 ms of 2400, flower 4518 ms of 2400, ocean 7052 ms of 2400, circuit 10209 ms of 2400, crystal 10021 ms of 2400, doodle 5855 ms of 2400
+PASS the chosen settings are kept {"cosmos":"doodle","mode":"random/fixed","time":2.4}
+PASS no page errors 
