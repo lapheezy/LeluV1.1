@@ -197,6 +197,8 @@ const PREFIX_FAMILIES: Array<[string, CapabilityFamily[]]> = [
   ["diagnostics", ["self"]],
   ["performance", ["self"]],
   ["theme", ["self"]],
+  // The Designer and other creative agents of the Forge may study, design and revise; nobody may approve.
+  ["visual", ["creative", "self"]],
   ["usage", ["self"]],
   ["neural", ["self"]],
   ["system", ["core", "self"]],

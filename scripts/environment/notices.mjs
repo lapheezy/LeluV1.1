@@ -26,7 +26,14 @@ try {
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const box = await at(null);
     await page.mouse.move(box.x + 60, box.y + box.h / 2);
-    const eye = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')].map((e) => e.getBoundingClientRect().bottom)));
+    // Eagle Eye's text changes while the app runs: the notice has to follow it within a second. Both are read at once.
+    let eye = 0;
+    for (let k = 0; k < 5; k++) {
+      eye = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')].map((e) => e.getBoundingClientRect().bottom)));
+      Object.assign(box, await at(null));
+      if (box.y >= eye) break;
+      await page.waitForTimeout(200);
+    }
     check(`${id}: it is made of the environment and covers no control`, !/rgba\(.*, 0\)|transparent/.test(box.paper) && box.y >= eye, JSON.stringify({ ...box, eye }));
     await shot(page, `${prefix}-${id}-2-here`);
     const [c] = await cards(page);
@@ -35,8 +42,8 @@ try {
     await at(430);
     await shot(page, `${prefix}-${id}-1-arriving`);
     await at(null);
-    if (id === ids[0] && !(await cards(page)).length) { await notify(page, { type: "proactive", title: "Again", body: "Long enough to be cut short on the card and so worth opening in full. ".repeat(4), tag: "again" }); await page.waitForSelector("[data-notice-card]"); }
-    if (id === ids[0]) {
+    if (id === "ocean" && !(await cards(page)).length) { await notify(page, { type: "proactive", title: "Again", body: "Long enough to be cut short on the card and so worth opening in full. ".repeat(4), tag: "again" }); await page.waitForSelector("[data-notice-card]"); }
+    if (id === "ocean") {
       await page.click('[data-notice-card] button[aria-label="Show all"]');
       check("it opens to its full text", (await cards(page))[0].open === "true");
       await page.mouse.move(5, 830);

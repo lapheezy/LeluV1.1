@@ -15,6 +15,7 @@
  * ==========================================================
  */
 
+import VisualAuthor from "../environment/VisualAuthor";
 import SelfDiagnostics, { type DiagnosticReport } from "./SelfDiagnostics";
 import CapabilityRegistry from "./CapabilityRegistry";
 import ImprovementQueue from "./ImprovementQueue";
@@ -284,6 +285,13 @@ export default class SelfDevelopmentEngine {
       }
     } catch {
       // agent store scan is best-effort
+    }
+
+    /* 4b. Her own visual environments: gaps and failing checks, measured over the library. */
+    try {
+      created.push(...VisualAuthor.fileOpportunities());
+    } catch {
+      // the environment library is best-effort here
     }
 
     /* 5. Blocked queue + stuck projects → REVIEW opportunity. */

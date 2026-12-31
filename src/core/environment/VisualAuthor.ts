@@ -115,7 +115,7 @@ const VisualAuthor = {
     for (const o of this.opportunities()) {
       const title = `Visual: ${o.title}`;
       if (queue.hasOpenSimilar(title) || queue.list().some((p) => p.title === title)) continue;
-      queue.add({ title, kind: "Opportunity", problem: o.evidence, observation: "Measured over the environment library and the live environment.", evidence: o.evidence, proposedSolution: `Design "${o.concept}", test it in an isolated preview and present it for approval.`, expectedBenefit: "An environment that works where none does now.", dependencies: [], risk: "None to the live app: it is only ever a proposal.", requiredTools: ["visual.design"], requiredAgents: ["World Designer"], complexity: "low", capabilityId: "visual", version: "1.0", testPlan: "The author's own checks: contrast, colours, load, difference, built preview." });
+      queue.add({ title, kind: "Opportunity", problem: o.evidence, observation: "Measured over the environment library and the live environment.", evidence: o.evidence, proposedSolution: `Design "${o.concept}", test it in an isolated preview and present it for approval.`, expectedBenefit: "An environment that works where none does now.", dependencies: [], risk: "None to the live app: it is only ever a proposal.", requiredTools: ["visual.design"], requiredAgents: ["Designer"], complexity: "low", capabilityId: "visual", version: "1.0", testPlan: "The author's own checks: contrast, colours, load, difference, built preview." });
       filed.push(title);
     }
     return filed;

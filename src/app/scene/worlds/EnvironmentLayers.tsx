@@ -8,6 +8,7 @@
  * points in the same order, so between two worlds its points travel from the old structure to the new.
  * ==========================================================
  */
+import { share } from "./shaderInputs";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -53,12 +54,13 @@ export function FormGalaxy({ layer, scale, time }: Props) {
   useEffect(() => () => geo.dispose(), [geo]);
   const place = (l: WorldLayer) => new THREE.Vector4(l.transform.x, l.transform.y, l.transform.z, num(l, "radius", 10));
   const solid = !!layer.params.solid || !!source?.params.solid;
-  // One set of shader inputs for as long as the galaxy exists: three.js keeps reading the set it compiled with, so
-  // a replaced object is never seen again (measured: the old world's galaxy stayed in the new world).
+  // One set of shader inputs for as long as the galaxy exists, handed to the material itself (see `share`): with
+  // copies, the old world's galaxy stayed in the new world.
   const values = () => {
     const s = source ?? layer;
     return { uTime: time, uT: { value: source ? 0 : 1 }, uAngle: { value: new THREE.Vector2() }, uPlaceA: { value: place(s) }, uPlaceB: { value: place(layer) }, uA1: { value: col(str(s, "color", "#ffffff")) }, uA2: { value: col(str(s, "color2", "#88aaff")) }, uB1: { value: col(str(layer, "color", "#ffffff")) }, uB2: { value: col(str(layer, "color2", "#88aaff")) }, uOpacity: { value: layer.opacity }, uSolid: { value: solid ? 1 : 0 }, uPx: { value: 1 } };
   };
+  const material = useRef<THREE.ShaderMaterial | null>(null);
   const first = useRef<ReturnType<typeof values> | null>(null);
   const uniforms = (first.current ??= values());
   useLayoutEffect(() => {
@@ -70,7 +72,8 @@ export function FormGalaxy({ layer, scale, time }: Props) {
     uniforms.uPx.value = gl.getPixelRatio();
     uniforms.uT.value = morph?.role === "in" && source ? Math.max(0, Math.min(1, (morph.progress.current - 0.12) / 0.76)) : morph ? uniforms.uT.value : 1;
     // What is really drawn, for the checks: the structure and how far it has formed.
-    const drawn = `${formOf(uniforms.uT.value > 0.5 ? layer : source ?? layer)}:${uniforms.uT.value.toFixed(2)}`;
+    // Read from the material, not from what was meant.
+    const t = (material.current?.uniforms.uT?.value as number | undefined) ?? 0, drawn = `${formOf(t > 0.5 ? layer : source ?? layer)}:${t.toFixed(2)}`;
     if (gl.domElement.dataset.galaxy !== drawn) gl.domElement.dataset.galaxy = drawn;
     const turn = (f: Form) => (isFlat(f) ? Math.sin(time.value * 0.16) * 0.28 : time.value * 0.07);
     uniforms.uAngle.value.set(turn(formOf(source ?? layer)), turn(formOf(layer)));
@@ -87,6 +90,7 @@ export function FormGalaxy({ layer, scale, time }: Props) {
           depthWrite={false}
           fog={false}
           blending={solid ? THREE.NormalBlending : THREE.AdditiveBlending}
+          ref={(m) => { share(uniforms)(m); if (m) material.current = m; }}
           uniforms={uniforms}
           vertexShader={`attribute vec3 aFrom; attribute vec2 aId; uniform float uTime, uT, uSolid, uPx; uniform vec2 uAngle; uniform vec4 uPlaceA, uPlaceB; varying float vI, vE, vR;
             vec3 turn(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c - p.z*s, p.y, p.x*s + p.z*c); }
@@ -252,7 +256,7 @@ export function Petals({ layer, scale, time }: Props) {
   const uniforms = useMemo(() => ({ uTime: time, uColor: { value: col(str(layer, "color", "#f27ba2")) }, uOpacity: { value: layer.opacity } }), [layer, time]);
   return (
     <points geometry={geo} frustumCulled={false}>
-      <shaderMaterial transparent depthWrite={false} uniforms={uniforms}
+      <shaderMaterial transparent depthWrite={false} ref={share(uniforms)} uniforms={uniforms}
         vertexShader={`attribute float aSeed; uniform float uTime; varying float vS, vA; void main(){ vec3 p = position; float t = uTime * (0.5 + aSeed * 0.6); p.y = -4.0 + mod(p.y - t * 1.5, 34.0); p.x += sin(t * 0.8 + aSeed * 40.0) * 2.6; vS = aSeed; vA = aSeed * 40.0 + uTime * (0.6 + aSeed); vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = (190.0 + aSeed * 170.0) / -mv.z; gl_Position = projectionMatrix * mv; }`}
         fragmentShader={`uniform vec3 uColor; uniform float uOpacity; varying float vS, vA; void main(){ vec2 p = gl_PointCoord - 0.5; float c = cos(vA), s = sin(vA); p = mat2(c, -s, s, c) * p; p.x *= 1.5 + 1.4 * abs(sin(vA * 0.7)); float w = 0.42 * sin(clamp(p.y + 0.5, 0.0, 1.0) * 3.14159); float a = smoothstep(w, w - 0.05, abs(p.x)); if (a < 0.02) discard; vec3 k = mix(uColor, vec3(1.0), 0.35 * vS + (p.y + 0.5) * 0.3); gl_FragColor = vec4(k, a * uOpacity * 0.92);${OUT}}`} />
     </points>

@@ -66,10 +66,11 @@ export function evaluateEnvironment(d: EnvironmentDefinition, others: Environmen
     add("trial", "drawn", "Text as drawn can be read", trial.contrast >= 4.5 && trial.textPx >= 14, trial.contrast / 6, `${trial.contrast.toFixed(1)}:1 at ${trial.textPx.toFixed(1)}px, read from the built preview`);
     add("trial", "fonts", "Its fonts load", !trial.fontsMissing.length, trial.fontsMissing.length ? 0.4 : 1, trial.fontsMissing.length ? `did not load here: ${trial.fontsMissing.join(", ")}` : trial.fontsLoaded.join(", "));
     if (trial.stage) {
-      const { ms, baselineMs } = trial.stage, limit = Math.max(24, (baselineMs ?? 0) * 1.5);
-      add("trial", "pace", "Its world draws fast enough here", ms <= limit, 1.5 - ms / limit, `${ms.toFixed(1)} ms a frame${baselineMs ? `, against ${baselineMs.toFixed(1)} ms for a plain sky on this device` : ""} (limit ${limit.toFixed(0)} ms)`);
+      const { ms, baselineMs } = trial.stage, limit = Math.max(24, (baselineMs ?? 0) * 1.35);
+      add("trial", "pace", "Its world draws fast enough here", ms <= limit, 1.5 - ms / limit, `${ms.toFixed(1)} ms a frame${baselineMs ? `, against ${baselineMs.toFixed(1)} ms for the Ocean on this device` : ""} (limit ${limit.toFixed(0)} ms)`);
     }
   }
+  if (trial && !trial.stage) add("trial", "pace", "Its world was not timed", true, 0.6, trial.stageNote ?? "the 3D world was not timed");
   const score = checks.reduce((n, c) => n + c.score, 0) / checks.length;
   // A font that is not reachable falls back to a similar one: worth knowing, not a reason to refuse the design.
   return { checks, score: Math.round(score * 1000) / 1000, passed: checks.every((c) => c.ok || c.id === "fonts"), trialRan: !!trial };

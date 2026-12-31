@@ -156,7 +156,7 @@ export default function GenesisNotificationCenter() {
   );
 }
 
-function NoticeCard({ n, entry, leaving, onLeave, onMinimize }: { n: Notice; entry: NoteEntry; leaving: boolean; onLeave: (id: string) => void; onMinimize: (id: string) => void }) {
+export function NoticeCard({ n, entry, leaving, onLeave, onMinimize }: { n: Notice; entry: NoteEntry; leaving: boolean; onLeave: (id: string) => void; onMinimize: (id: string) => void }) {
   const [open, setOpen] = useState(false), [held, setHeld] = useState(false), [dx, setDx] = useState(0);
   const stay = stayMs(n), tone = toneOf(n), long = (n.body?.length ?? 0) > 90 || !!n.conversationId;
   // Someone reading it (open, touched, or under the pointer) is not interrupted by it leaving.

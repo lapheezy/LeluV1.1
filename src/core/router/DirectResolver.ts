@@ -236,7 +236,7 @@ export default class DirectResolver {
       // interface.* results are short, structured lists written for the
       // reply; the page-extract trimmer (readingOf) cut their header and
       // claimed "the page is open above". (M17.1)
-      const detail = step.tool === "browser.read" ? pageLine(step.args, result) : step.tool.startsWith("interface.") ? result.content : readingOf(result.content);
+      const detail = step.tool === "browser.read" ? pageLine(step.args, result) : step.tool.startsWith("interface.") || step.tool.startsWith("visual.") ? result.content : readingOf(result.content);
       lines.push(`${result.ok ? "✓" : "✗"} ${step.label} (${step.tool})\n${detail.split("\n").map((l) => `  ${l}`).join("\n")}`);
     }
     const attempted = ran.filter((r) => !r.skipped);
@@ -251,7 +251,10 @@ export default class DirectResolver {
     const isDiagnostics = plan.steps.length > 0 && plan.steps.every((step) => step.tool === "diagnostics.run");
     const isNeuralMap = plan.steps.length > 0 && plan.steps.every((step) => step.tool === "neural.show");
     const isWeight = plan.steps.length > 0 && plan.steps.every((step) => step.tool === "performance.mode" || step.tool === "theme.set" || step.tool === "workspace.format");
-    const preface = interfaces
+    const isVisual = plan.steps.length > 0 && plan.steps.every((step) => step.tool.startsWith("visual."));
+    const preface = isVisual
+      ? `I worked this out with my own design tools; no model was involved.`
+      : interfaces
       ? okCount === ran.length
         ? `${plan.summary} — done on this device. 0 model calls, nothing sent anywhere.`
         : `${plan.summary} — could not be done; the reason is below. 0 model calls, nothing sent anywhere.`

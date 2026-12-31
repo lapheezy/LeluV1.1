@@ -15,6 +15,7 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { layersOf, type WorldConfig, type WorldLayer } from "../../../core/worlds/WorldSchema";
+import { share } from "./shaderInputs";
 import { Branches, CircuitNet, CrystalCluster, Flora, FormGalaxy, Kelp, Petals, Relief, SketchForms } from "./EnvironmentLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
@@ -67,7 +68,7 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
         side={THREE.BackSide}
         depthWrite={false}
         fog={false}
-        uniforms={uniforms}
+        ref={share(uniforms)} uniforms={uniforms}
         vertexShader={`varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
         fragmentShader={`
           uniform vec3 uTop, uMid, uLow, uGlow; uniform float uSun, uGrid, uRays, uPaper, uTime, uFlash, uSrgb;
@@ -120,6 +121,7 @@ function Stars({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudge
         depthWrite={false}
         blending={THREE.AdditiveBlending}
         fog={false}
+        ref={share({ uTime: time })}
         uniforms={{ uTime: time, uOpacity: { value: layer.opacity } }}
         vertexShader={`attribute float aSize, aPhase; uniform float uTime; varying float vA;
           void main(){ vA = 0.55 + 0.45 * sin(uTime * 1.7 + aPhase); vec4 mvPosition = modelViewMatrix * vec4(position,1.0); gl_PointSize = aSize * 1.6; gl_Position = projectionMatrix * mvPosition; }`}
@@ -360,11 +362,11 @@ function Particles({ layer, budget, time, wind }: { layer: WorldLayer; budget: R
   const additive = layer.kind === "embers" || layer.kind === "fireflies" || layer.kind === "glints" || layer.kind === "bubbles";
   return flow.streak ? (
     <lineSegments geometry={geo} frustumCulled={false}>
-      <shaderMaterial transparent depthWrite={false} uniforms={uniforms} vertexShader={vs} fragmentShader={fs} />
+      <shaderMaterial transparent depthWrite={false} ref={share(uniforms)} uniforms={uniforms} vertexShader={vs} fragmentShader={fs} />
     </lineSegments>
   ) : (
     <points geometry={geo} frustumCulled={false}>
-      <shaderMaterial transparent depthWrite={false} blending={additive ? THREE.AdditiveBlending : THREE.NormalBlending} uniforms={uniforms} vertexShader={vs} fragmentShader={fs} />
+      <shaderMaterial transparent depthWrite={false} blending={additive ? THREE.AdditiveBlending : THREE.NormalBlending} ref={share(uniforms)} uniforms={uniforms} vertexShader={vs} fragmentShader={fs} />
     </points>
   );
 }
@@ -390,6 +392,7 @@ function Aurora({ layer, time }: { layer: WorldLayer; time: { value: number } })
             side={THREE.DoubleSide}
             blending={THREE.AdditiveBlending}
             fog={false}
+            ref={share({ uTime: time })}
             uniforms={{ uTime: time, uA: { value: col(str(layer, "colorA", "#4ade80")) }, uB: { value: col(str(layer, "colorB", "#a78bfa")) }, uSeed: { value: i * 1.7 }, uOpacity: { value: layer.opacity } }}
             vertexShader={`uniform float uTime, uSeed; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; p.z += sin(p.x*0.04 + uTime*0.4 + uSeed)*10.0 + sin(p.x*0.11 - uTime*0.7)*3.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0); }`}
             fragmentShader={`uniform vec3 uA, uB; uniform float uTime, uSeed, uOpacity; varying vec2 vUv;
@@ -458,6 +461,7 @@ function StormSpiral({ layer, time }: { layer: WorldLayer; time: { value: number
         depthWrite={false}
         side={THREE.DoubleSide}
         fog={false}
+        ref={share({ uTime: time })}
         uniforms={{ uTime: time, uArms: { value: num(layer, "arms", 5) }, uOpacity: { value: layer.opacity } }}
         vertexShader={`varying vec2 vUv; void main(){ vUv = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
         fragmentShader={`uniform float uTime, uArms, uOpacity; varying vec2 vUv;
@@ -583,6 +587,7 @@ function Plume({ y, color, time }: { y: number; color: string; time: { value: nu
       <shaderMaterial
         transparent
         depthWrite={false}
+        ref={share({ uTime: time })}
         uniforms={{ uTime: time, uC: { value: col(color) } }}
         vertexShader={`uniform float uTime; varying float vK; void main(){ float k = fract(position.y + uTime * 0.06); vK = k; float a = position.x * 6.283 + k * 4.0;
           vec3 p = vec3(cos(a) * (0.6 + k * 9.0) * position.z + k * 10.0, k * 34.0, sin(a) * (0.6 + k * 7.0) * position.z);
@@ -882,6 +887,7 @@ function WavePacket({ layer, time }: { layer: WorldLayer; time: { value: number 
       <shaderMaterial
         transparent
         side={THREE.DoubleSide}
+        ref={share({ uTime: time })}
         uniforms={{ uTime: time, uColor: { value: col(str(layer, "color", "#38bdf8")) } }}
         vertexShader={`uniform float uTime; varying float vH; varying vec2 vP;
           void main(){ vec3 p = position; vP = p.xy; vec2 s1 = vec2(-3.0, 15.0), s2 = vec2(3.0, 15.0);
@@ -919,6 +925,7 @@ function Traffic({ layer, budget, time }: { layer: WorldLayer; budget: RenderBud
         transparent
         depthWrite={false}
         blending={THREE.AdditiveBlending}
+        ref={share({ uTime: time })}
         uniforms={{ uTime: time, uHead: { value: col(str(layer, "head", "#fef3c7")) }, uTail: { value: col(str(layer, "tail", "#f43f5e")) } }}
         vertexShader={`attribute float aSeed, aDir; uniform float uTime; varying float vSide;
           void main(){ vec3 p = position; float t = mod(uTime * (6.0 + aSeed*6.0) + aSeed * 300.0, 240.0) - 200.0; vSide = step(0.5, fract(aSeed*7.0));
@@ -947,6 +954,7 @@ function Prisms({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudg
             <cylinderGeometry args={[1.4, 1.4, 3.6, 3]} />
             <shaderMaterial
               transparent
+              ref={share({ uTime: time })}
               uniforms={{ uTime: time }}
               vertexShader={`varying vec3 vN; varying vec3 vV; void main(){ vec4 mvPosition = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mvPosition.xyz); gl_Position = projectionMatrix * mvPosition; }`}
               fragmentShader={`uniform float uTime; varying vec3 vN; varying vec3 vV;
@@ -975,6 +983,7 @@ function Tornado({ layer, budget, time }: { layer: WorldLayer; budget: RenderBud
       <shaderMaterial
         transparent
         depthWrite={false}
+        ref={share({ uTime: time })}
         uniforms={{ uTime: time }}
         vertexShader={`uniform float uTime; void main(){ float h = position.y; float rad = 0.6 + h*h*9.0 + position.z*1.2; float a = position.x*6.283 + uTime*(3.0 - h*1.5);
           vec3 p = vec3(cos(a)*rad, h*34.0, sin(a)*rad); vec4 mvPosition = modelViewMatrix * vec4(p,1.0); gl_PointSize = 120.0 / -mvPosition.z; gl_Position = projectionMatrix * mvPosition; }`}

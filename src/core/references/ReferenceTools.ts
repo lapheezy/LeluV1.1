@@ -44,6 +44,12 @@ export function setReferenceSource(fn: () => Promise<Registry | null>): void {
 const NONE: ToolExecutionResult = { ok: false, content: "No local reference library on this machine: reference/ is personal, Git-ignored and absent from builds. Nothing was substituted." };
 const line = (e: { code: string; id: string; shows: string; franchise?: string; categories: string[] }) => `${e.code} (${e.id}): ${e.shows}${e.franchise ? ` [${e.franchise}]` : ""} {${e.categories.join(", ")}}`;
 
+/** While an environment is on, a picture becomes a tested design and a proposal, never a switch underneath it. */
+async function pictureProposal(from: { reference?: string; url?: string }, name: string): Promise<ToolExecutionResult> {
+  const { designFromPicture } = await import("../../app/scene/genesis/environment/studio/authorBridge");
+  return designFromPicture(from, name);
+}
+
 export const REFERENCE_TOOLS: ToolDefinition[] = [
   { id: "references.search", name: "Search references", description: "Search the owner's local visual references by text, category (franchise, character, environment, vehicle, architecture, animation, clothing, visual-style…), franchise, or what they inform.", category: "References", permissions: ["READ"], riskLevel: 0, available: true, executionRoute: "ReferenceTools.references.search" },
   { id: "references.for", name: "References for a visual object", description: "Which references inform a family, layer, place or planned world (e.g. family:volcano, planned:retro-video-store, character-style:cel-shaded-american-anime), and whether that target exists yet.", category: "References", permissions: ["READ"], riskLevel: 0, available: true, executionRoute: "ReferenceTools.references.for" },
@@ -105,7 +111,9 @@ export const REFERENCE_EXECUTORS: Array<{ id: string; parameters: Record<string,
       if (!e) return { ok: false, content: want ? `No reference ${want} in the library.` : "Name the reference to use (ref, e.g. U-09)." };
       if (e.status !== "usable") return { ok: false, content: `${e.code} is ${e.status} (${e.shows}); it is not used as a visual reference.` };
       if (typeof document === "undefined") return { ok: false, content: "Building from an image needs the browser (it reads the image's colours); not available here." };
+      const { environmentWorldActive } = await import("../worlds/WorldStore");
       if (str(args, "as") === "workspace") {
+        if (environmentWorldActive()) return pictureProposal({ reference: e.id }, `${e.code} ${e.shows}`);
         const { makeWorkspace } = await import("../../app/scene/worlds/workspaceImages");
         const w = await makeWorkspace({ origin: "reference", title: `${e.code} ${e.shows}`, ref: e.id, provenance: e.code });
         return { ok: true, content: `Made "${w.name}" a full-screen 2D workspace and switched to it (${e.shows}).`, data: { world: w.id } };
@@ -116,6 +124,7 @@ export const REFERENCE_EXECUTORS: Array<{ id: string; parameters: Record<string,
       if (typeof document === "undefined") return { ok: false, content: "Taking a palette needs the image decoded in the browser; not available here." };
       const { paletteFromReference } = await import("../../app/scene/worlds/referenceLibrary");
       const p = await paletteFromReference(e);
+      if (environmentWorldActive()) return (await import("../environment/themeBridge")).proposeWorldPalette(p, e.code);
       S.applyEdit(w.id, { op: "world", changes: { palette: p } });
       return { ok: true, content: `"${w.name}" now takes its palette from ${e.code}: sky ${p.sky.join(" → ")}, accent ${p.accent}, glow ${p.glow}.`, data: p };
     },
@@ -128,14 +137,17 @@ export const REFERENCE_EXECUTORS: Array<{ id: string; parameters: Record<string,
       const { makeWorkspace } = await import("../../app/scene/worlds/workspaceImages");
       const reference = pick(args, "reference", "ref", "id", "code"), url = pick(args, "url", "src", "image");
       if (!reference && !url) return { ok: false, content: "Give a reference or an image url." };
+      const { environmentWorldActive } = await import("../worlds/WorldStore");
       try {
         if (reference) {
           const reg = await source();
           const e = reg && referenceById(reg, reference.replace(/^(owner|atlas):/i, "").toUpperCase());
           if (!e) return NONE;
+          if (environmentWorldActive()) return pictureProposal({ reference: e.id }, str(args, "title") || `${e.code} ${e.shows}`);
           const w = await makeWorkspace({ origin: "reference", title: str(args, "title") || `${e.code} ${e.shows}`, ref: e.id, provenance: e.code });
           return { ok: true, content: `Made "${w.name}" the full-screen 2D workspace.`, data: { world: w.id } };
         }
+        if (environmentWorldActive()) return pictureProposal({ url }, str(args, "title") || "From a picture");
         const origin = (["generated", "photo", "thread-image"].includes(str(args, "origin")) ? str(args, "origin") : "generated") as "generated" | "photo" | "thread-image";
         const w = await makeWorkspace({ origin, title: str(args, "title") || "Untitled image", url, provenance: url.startsWith("data:") ? "data" : url.slice(0, 80) });
         return { ok: true, content: `Made "${w.name}" the full-screen 2D workspace; the image is kept on this device.`, data: { world: w.id } };

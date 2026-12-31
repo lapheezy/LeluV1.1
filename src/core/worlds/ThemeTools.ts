@@ -4,6 +4,8 @@
  */
 import ToolRegistry, { type ToolDefinition } from "../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../tools/ToolDispatcher";
+import { proposeTheme } from "../environment/themeBridge";
+import { environmentWorldActive } from "./WorldStore";
 import { currentTheme, PRIMARY, setTheme, themeIn, themes } from "./cosmosTheme";
 
 export const THEME_TOOLS: ToolDefinition[] = [
@@ -28,6 +30,8 @@ export const THEME_EXECUTORS: Array<{ id: string; parameters: Record<string, unk
       const id = asked ? (themes().some((t) => t.id === asked) ? asked : themeIn(asked)) : null;
       if (!asked) return { ok: true, content: `Theme now: ${themes().find((t) => t.id === currentTheme())?.label}. Choices: ${themes().map((t) => t.label).join(", ")}.` };
       if (!id) return { ok: false, content: `There is no theme called "${asked}". Choices: ${themes().map((t) => t.label).join(", ")}.` };
+      // An approved environment is only ever changed with the person's approval.
+      if (environmentWorldActive()) return proposeTheme(id === PRIMARY ? null : id);
       const r = setTheme(id);
       return { ok: r.ok, content: r.theme === PRIMARY ? "Back to the primary Cosmos. Every chat variant follows." : `The Cosmos and every chat variant are now in the ${r.label} theme. "Back to the primary Cosmos" returns.`, data: r };
     },

@@ -24,6 +24,7 @@
  * ==========================================================
  */
 
+import VisualAuthor from "../../environment/VisualAuthor";
 import { themeIn, PRIMARY as PRIMARY_THEME } from "../../worlds/cosmosTheme";
 import { formatIn } from "../../workspace/briefing";
 import { compileCreativeObjectPlan } from "../../couture/intents";
@@ -267,6 +268,10 @@ export function compileDirect(prompt: string, options: { referentId?: string | n
     const theme = themeIn(t);
     if (theme && (theme === PRIMARY_THEME ? /\b(back|return|go|switch|primary|original)\b/i.test(t) : /\b(switch|change|turn|set|go|put|use|make)\b.{0,50}\b(theme|cosmos|chats?|background|look|skin|variants?)\b|\btheme\b/i.test(t)) && !/\b(create|build|new|compose|combine)\b.{0,20}\bworld\b/i.test(t)) return nl("theme", t);
   }
+  // A new environment of her own (Mission 47.1): "design a new universe: a coral library at dusk", "make it calmer"
+  // while one of her designs is waiting for a decision.
+  if (/\b(design|create|make|invent|dream up|imagine|build)\b.{0,40}\b(universe|environment|visual world|look for (?:the|this) app|new (?:galaxy|theme|look))\b/i.test(t) && !/\b(3d|3-d|glb|stl|model|room|landscape|scene|image|picture|photo|dev(?:elopment)?|test(?:ing)?|virtual|python|node|staging|production)\b/i.test(t)) return nl("visual", t);
+  if (/\b(make|turn|try)\b.{0,20}\b(it|that|this|the design)\b.{0,30}\b(calmer|livelier|darker|lighter|brighter|quieter|warmer|cooler)\b/i.test(t) && VisualAuthor.studies()[0]?.outcome === "presented") return nl("visualrevise", t);
   // Lightweight / full weight (owner): "switch to lightweight mode", "go full weight", "let LÉLU decide".
   if (has(/\b(light ?weight|lite|low[- ]power|battery saver|full[- ]?weight|full (?:power|quality|graphics)|performance mode|auto(?:matic)? (?:mode|quality|performance))\b/i, t) && has(/\b(mode|switch|go|use|set|turn|make|run|be|put|graphics|quality|performance|weight)\b/i, t)) return nl("weight", t);
   // Neural Map (v3 §5): "show me the neural map", "show your memory on the map" put her map beside the chat.
@@ -742,6 +747,13 @@ function compileCommand(cmd: string, rest: string): DirectPlan | null {
     case "wsformat": {
       return { explicit, summary: "workspace format", steps: [{ tool: "workspace.format", label: "workspace format", args: { format: formatIn(rest) ?? rest } }] };
     }
+    case "visual": {
+      const said = rest.match(/(?:\b(?:universe|environment|world|galaxy|theme|look|app)\b)\s*(?:for (?:the|this) app)?\s*(?:[:,-]|\b(?:of|like|from|about|called|based on|inspired by|where|with)\b)\s*(.{4,})/i)?.[1] ?? rest.match(/\b(?:design|create|make|invent|imagine|build)\b\s+(?:me\s+)?(?:an?|the)?\s*(?:new\s+)?(.{4,}?)\s+(?:universe|environment|theme|galaxy|look)\b/i)?.[1];
+      const concept = (said ?? "").replace(/[.?!]+$/, "").trim();
+      return { explicit, summary: concept ? `a new environment: ${concept.slice(0, 80)}` : "a new environment, from what is missing", steps: [{ tool: "visual.design", label: "design", args: concept ? { concept } : {} }] };
+    }
+    case "visualrevise":
+      return { explicit, summary: "a revised design", steps: [{ tool: "visual.revise", label: "revise", args: { feedback: rest } }] };
     case "theme": {
       const theme = themeIn(rest) ?? PRIMARY_THEME;
       return { explicit, summary: `theme: ${theme}`, steps: [{ tool: "theme.set", label: "theme", args: { theme } }] };

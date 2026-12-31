@@ -19,6 +19,7 @@ import { getPerformance } from "../../../../core/performance/PerformanceMode";
 import { imageUrl } from "../../worlds/workspaceImages";
 import useInterface from "../interface/useInterface";
 import useEnvironment from "./useEnvironment";
+import { connectAuthor } from "./studio/authorBridge";
 import "./environment.css";
 
 const STYLE_ID = "lelu-environment";
@@ -32,6 +33,7 @@ export default function EnvironmentRuntime() {
   const [mobile, setMobile] = useState(isPhone);
   const [urls, setUrls] = useState<Partial<Record<keyof EnvironmentDefinition["assets"], string>>>({});
   const attributes = useRef<string[]>([]);
+  useEffect(connectAuthor, []);
 
   useEffect(() => {
     // Light weight that someone ASKED for means a short fade. A device that was merely measured as light still gets
