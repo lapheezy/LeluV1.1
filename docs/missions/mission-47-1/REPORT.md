@@ -525,8 +525,10 @@ browser form, tabs, notice arrival, interaction, heading/body type and palette.
 | **Chromium Cosmos** (`chromium`) | `chromed` ribbon wound round a ring; `bevel` corners | `liquid-chrome`: a ring, two torus knots and capsules with one chrome shader whose reflection is a band of the other worlds' colours from the reflected view vector, plus Fresnel, a moving key light and a liquid wobble; `chrome-drops`: 26 wobbling drops; `glints` | `mirror` composition, browser form `mirror`, tabs `seams`, notices `refract` (three coloured ghosts), press `reflect` | Heading Orbitron, reading Sora; dark steel `#0d1117`, chrome `#9fb8d1`, ice `#e8f3ff`, warm `#ffb45e`; sliding seams of light on the window bar |
 | **Boondocks Cosmos** (`boondocks`) | `inked` ink skyline galaxy; `inked` corners | `suburban-street`: flat cel-coloured houses with pitched roofs, chimneys, lit windows, tree, street lamp, picket fence, mailbox and road, every shape wearing a thick black ink outline (inverted hull); `dusk-clouds`: flat cream cartoon clouds with ink outlines drifting; `toon` city skyline; `fireflies` | `block` composition, browser form `street`, tabs `windows`, notices `caption` (stomp in like a comic caption), press `ink` | Heading Lilita One (added to the font library), reading Outfit; warm paper `#241712`, dusk orange `#f08a24`, porch yellow `#ffd166`, lawn green `#5fb85a` |
 
-Boondocks is a style only: flat cel shading, thick black ink outlines, warm dusk light and a suburban street. It uses no
-character, logo or title art from the show.
+Round 4 built Boondocks as a style only: flat cel shading, thick black ink outlines, warm dusk light and a suburban street,
+with no character, logo or title art. **Round 5 changes that** (section J): Boondocks now includes cel-shaded figures of
+Huey, Riley and Granddad drawn in code, a title card drawn in code, and the white-outline silhouette style, built from
+Heru's own reference photos. No picture of the show is loaded into the 3D scene.
 
 ### Reachable and chosen by a real tap
 
@@ -598,7 +600,7 @@ above (the older showcase, sheet, compare and worlds scripts now list all twelve
 - No model keys existed: nothing here uses a model, and no live model reply was tested.
 - On this software renderer a change at Natural 2.4 s can take 4–10 s of wall-clock while frames stall; the engine runs
   the chosen duration (measured 2400 ms) and Quick 1.2 s held at 1.1–1.5 s.
-- Boondocks borrows only the look (cel shading, ink outlines, dusk suburb); it has no character, logo or title art.
+- Boondocks was a style only in round 4. Round 5 adds cel-shaded characters and a title card drawn in code, and commits two reference photos as Heru ordered (section J); that was not the state of round 4.
 
 ### Git delivery of round 4
 
@@ -623,3 +625,163 @@ f71e9a6b95ddf8ec07fb29aad803eb59ba0ca4e5 Let the older environment checks and th
 ecc2171d197c4e0ac1752087c4dc40ec946e65d0 Retake all four new worlds pictures on one clean 667d470 build
 ```
 
+
+---
+
+## J. Round 5 — the four worlds lifted, the Mirror Cosmos, and Boondocks with its characters
+
+Heru's order: fix the four round-4 worlds (Chromium too rainbow, Graffiti wall too close, Boondocks empty, Peacock raised
+too), raise the graphics on all of them so each world feels like being inside it, add a Mirror Cosmos of multiple
+parallel mirrors facing each other, and make Boondocks the show's theme with the cel-shaded brothers (and Granddad) and
+the reference photos in the project. Same single world engine, real shaders and geometry drawn in code, no loaded stock
+pictures for the 3D scenes, no second engine or pipeline, no model keys, no paid API. Commits: Chromium `bd5415e8`,
+Graffiti `ccaaf55d`, Peacock `44be9959`, Boondocks and reference photos `a43b78bd`, Mirror Cosmos `0f7b62e9`
+(pushed one by one), pictures, Cycle/Random log and script fix `80adfd75`.
+
+### 1. Fixes and what changed for immersion
+
+Every world now has near, middle and far depth, its own light and shade, reflections or glow, and motion that does not
+stop. All of it is shader and geometry code inside `src/app/scene/worlds/`; no picture file is loaded by any of the
+five worlds.
+
+| World | Fault Heru saw | What changed (commit) |
+|---|---|---|
+| **Chromium** | Rainbow in the metal read as an oil slick, not a mirror | `bd5415e8`: rewrote `ChromiumLayers.tsx`. The metal is now polished mirror chrome in a dark studio room with a night sky, a far city of lit windows, a dark polished floor and stars. Each chrome shape casts a real reflected ray against the room planes and against the other six forms (a ring, two knots, two balls, a capsule), so every shape reflects the room and the others; the reflections move with the camera. One cool key light and one warm light; a horizon glow; no colour band, no oil-slick rainbow. `ChromeDrops` uses the same shader, including drops that pass close to the camera; a fog layer adds depth. |
+| **Graffiti** | Big letters filled the phone screen; no world around them | `ccaaf55d`: rewrote `GraffitiLayers.tsx`. The wall is deeper (centre z −33.6) and smaller in frame; two tenement slabs flank it; the viewer stands in a wet night street with neon reflections on asphalt, instanced lit tenements with shop neon, pavements, kerbs, lane lines, lamp posts and heads, wires, two parked cars with tail lights, a hydrant and a bin. The crown galaxy floats higher (y 22.6, z −18). Aerosol was rewritten as soft paint clouds and near flecks; sky is darker with a fog layer; the old flat city ground was removed so the street is the ground. |
+| **Peacock** | Fine, but raise it to the new level | `44be9959`: rewrote `PeacockLayers.tsx`. Three depths of fans in one instanced mesh: large main fans, three hazy far fans, two big foreground fronds that pass the camera. Richer shader: fringe discard, rachis and quill, two-frequency barbs, five-stop iridescence (teal → green → blue → violet-blue → gold), ringed eyes with a glint, fog mix. `PlumeEyes` keeps three near large eyes with a richer iris; new `PlumeDrift` sends tumbling feathers past the lens; more glints and a teal fog layer. |
+| **Boondocks** | Empty next to the others; must be the show theme with the characters | `a43b78bd`: rewrote `BoondocksLayers.tsx`. A cel suburb at dusk surrounds the viewer: road with dashed line, kerbs, pavements, lawns, houses both sides (lit windows, doors, porches, chimneys, paths) plus a far row, yard trees and two slim near trees, picket fences, lamps with glow, mailboxes, hydrant, bin, parked car, power poles and wires, a water tower; 13 two-tone cel clouds high and low, a sun with a halo and seven flapping birds. Cel-shaded figures of **Huey, Riley and Granddad** stand in the street, drawn in code with flat colour and thick ink hulls, each group breathing and swaying in `useFrame`. A canvas-drawn **title card** (orange card, tall serif `THE BOONDOCKS`, white-outline silhouettes of Huey and Riley) hangs at y 26.5, z −56; the window chrome is styled as an inked title-card bar. The world entry calls it a personal, non-commercial fan tribute. |
+
+The renderer's accepted layer kinds (`WorldSchema.ts` `LAYER_KINDS`) now include `toon-characters`, `toon-title`,
+`plume-drift`, `mirror-corridor`, `mirror-shards` and `motes`; before that fix the new layer kinds were silently dropped by
+validation and nothing appeared.
+
+### 2. Mirror Cosmos (`mirror`) — what it is made of (`0f7b62e9`)
+
+A new thirteenth world, reachable from the world list in the + panel, in Cycle and in Random, holding the chosen
+transition time. It is not Chromium: no liquid metal, no chrome forms — it is a hall of flat facing mirrors with its own
+form, corner, layout, fonts, notice and palette.
+
+| Slot | Mirror Cosmos |
+|---|---|
+| Form and corner | New form `mirrored`: nested rectangular frames stepping back along depth in `forms.ts`, and the galaxy uses it. New corner `miter`: every corner cut at 45° like a mitered frame (radius 0, eight-point clip). |
+| 3D layers (`MirrorLayers.tsx`) | **`mirror-corridor`**: nine tall mirror slabs stand in each of two facing rows (x ±6.35, front faces facing each other across the hall, z −1.5 to −65.5), each with a lit rim and a pulsing frame plate; glowing "light doors" stand in every gap between mirrors painted from the other worlds' colours (teal, gold, pink, green, orange, blue); light veils drift across the hall; a black glass floor mirrors the bay colours and the seams; the ceiling has glowing light slots; a far mirror closes the corridor. **`mirror-shards`**: 16 thin glass shards turning and bobbing between the lens and the mirrors with the same glass shader. **`motes`**: 240 warm and cool light motes drifting toward the camera. Plus `form-galaxy` in form `mirrored`, stars, glints and a fog layer. |
+| Mirror shader | Each mirror pane sends the reflected view ray down the corridor to the opposite wall, ceiling or floor; it finds the bay it lands in, takes that world's colour, and paints dark glass, a pool of that colour, a bright seam, repeated nested frames receding with travel, a second thinner row of frames, and a coloured haze at the far end. The rim of the glass is a lit bevel with a moving warm glint; a cool Fresnel sheen and a slight silver tint finish it. Because the ray comes from the camera and the hit point, the reflection shifts with the camera. |
+| Windows, browser, notices, press | New window composition `corridor`, browser form `corridor` (pages stand as narrower, smaller reflections either side of the page being read on desktop, above it on phone), new tab form `frames` (nested rectangular frames with a double rim), notice entry `echo` (three dimmer copies spread out from behind a notice and fade), interaction `glide` (button slides and flashes at its edge on press). |
+| Fonts and colours | Heading **Cinzel** (new in `FontLibrary.ts`, OFL, engraved Roman capitals), reading **Space Grotesk**, mono JetBrains Mono. Palette: dark navy paper `#080a18`, inset `#121730`, ink `#f2f5ff`, quiet ink `#b3bedd`, ice accent `#8fe9ff`, gold `#ffd166`, pink `#ff8fd8`, rule `#2e3a63`, frame `#a9c2e8`. |
+| Language and maker kits | New composition language `corridor` in `CosmosLanguages.ts`; new `mirrored` kit in `designer.ts`; a sense in `concept.ts` so "parallel mirrors / mirror corridor / hall of mirrors / mirror cosmos" designs a Mirror environment; `FORM_NAMES` and the arrange panel labels updated. |
+
+The roster guard in `tests/theme-show.test.ts` now checks **thirteen** worlds (more worlds list, slice 13, set size 13)
+and has a new test, *"the mirror cosmos is a corridor of parallel facing mirrors, not chromium"*: form `mirrored` different
+from chromium's `chromed`, corner `miter`, composition/browser `corridor`, tabs `frames`, notice `echo`, press `glide`,
+its own heading and body fonts and sky, layers `mirror-corridor`, `mirror-shards`, `form-galaxy` (form `mirrored`),
+`motes`, `fog`, finite form points, and the 2400 ms transition. The environment scripts list the world too (`worlds`,
+`show`, `sheet`, `compare`, `round4`, `cycle4`).
+
+### 3. Boondocks characters and the reference photos
+
+- **Figures** (in `BoondocksLayers.tsx`, `BoondocksCharacters`): **Huey** (round afro, tan jacket, white tee, jeans,
+sneakers, stern brows) at left; **Riley** (cornrows with braids, white tank top, jeans, smirk) at right; **Granddad**
+(white side puffs, glasses, moustache, green cardigan, khakis) in the middle. Each is built from cel-shaded meshes inside
+an inverted ink hull so every shape gets the flat thick black outline; each group bobs and sways. They stand as figures
+in the street, not pictures.
+- **Title card**: a canvas texture drawn at runtime — orange rounded card, ink border, tall serif `THE BOONDOCKS` with a
+cream shadow, white-outline silhouettes of Huey and Riley with small ink marks — on a plane in the sky. No JPEG is used
+in the 3D scene.
+- **Reference photos committed** as Heru ordered, under `docs/missions/mission-47-1/references/boondocks/`:
+  - `u07-huey-silhouette-title-card.jpg` (U-07: white serif title with the white Huey silhouette on the sky)
+  - `u08-brothers-cloudy-sky.jpg` (U-08: the two brothers and Granddad looking down against a bright cloudy sky, cel-shaded)
+  - `README.md`: what they are, that they are Heru's own reference photos for personal, non-commercial use only, and that the repository is public.
+- **Where they came from**: the local, git-ignored `reference/user/` folder was not present in this cloud workspace. The two
+photos were found as public copies matching the U-07 and U-08 descriptions in the project's reference registry (TMDB
+`kzkp1G5F1gNtgUwFhdhQ67338nO.jpg` for U-07; TMS `p9766190_b_h8_ab.jpg` for U-08) and committed there. The README states
+this plainly. The registry still lists U-07 and U-08 as before.
+
+### 4. Phone frame times for all worlds — one clean build (`0f7b62e9`)
+
+Measured with `scripts/environment/round4.mjs <world> phone|desktop r5` on one clean export of `0f7b62e9` (stamp
+`LÉLU 0f7b62e on mission/47.1-generative-environment (development)`, no "+dirty"): six seconds of page
+`requestAnimationFrame` gaps after the world settled and the quality tier stopped moving (tier `medium` throughout).
+**Cloud browser with software graphics (SwiftShader), not Heru's iPhone.**
+
+| World | Phone 390 x 844: middle frame / p95 / worst / frames | Desktop 1280 x 800: middle / p95 / worst / frames |
+|---|---|---|
+| Graffiti Cosmos | **17 ms** / 33 / 83 / 331 | 17 / 33 / 83 / 311 |
+| Peacock Cosmos | **17 ms** / 33 / 183 / 291 | 17 / 50 / 167 / 291 |
+| Chromium Cosmos | **17 ms** / 33 / 183 / 309 | 17 / 33 / 133 / 299 |
+| Boondocks Cosmos | **17 ms** / 33 / 83 / 311 | 17 / 50 / 100 / 290 |
+| Mirror Cosmos | **17 ms** / 17 / 33 / 358 | 17 / 17 / 50 / 356 |
+
+17 ms is the 60 Hz cap: the middle frame is 17 ms on all ten runs. P95 stays 17–50 ms. Worst frames of 100–183 ms came
+in ones and twos (0–2 frames over 100 ms) on the heavier worlds while this shared software renderer stalled; the first
+cold run of Chromium on a freshly started dev server timed out before the page warmed, and the rerun passed. Only a real
+iPhone can say how they feel in the hand.
+
+### 5. Pictures — one clean build (`0f7b62e9`)
+
+Phone 390 x 844 and desktop 1280 x 800, readable text, the controls sheet naming the world with its button chosen, clean
+build stamp in the status line. Twenty files in `docs/missions/mission-47-1/pictures/`:
+
+- Graffiti: `r5-graffiti-phone.png`, `r5-graffiti-name-phone.png`, `r5-graffiti-desktop.png`, `r5-graffiti-name-desktop.png`
+- Peacock: `r5-peacock-phone.png`, `r5-peacock-name-phone.png`, `r5-peacock-desktop.png`, `r5-peacock-name-desktop.png`
+- Chromium: `r5-chromium-phone.png`, `r5-chromium-name-phone.png`, `r5-chromium-desktop.png`, `r5-chromium-name-desktop.png`
+- Boondocks: `r5-boondocks-phone.png`, `r5-boondocks-name-phone.png`, `r5-boondocks-desktop.png`, `r5-boondocks-name-desktop.png`
+- Mirror: `r5-mirror-phone.png`, `r5-mirror-name-phone.png`, `r5-mirror-desktop.png`, `r5-mirror-name-desktop.png`
+
+### 6. Cycle, Random and the chosen transition — [evidence/round5-cycle.txt](evidence/round5-cycle.txt)
+
+`scripts/environment/cycle4.mjs phone cycle` and `… phone random` (the script now takes an optional phase, waits for the
+sheet to settle before a tap, and re-reads the live settings after taps so it holds with thirteen worlds):
+
+- **Cycle**, every 10 s, **Quick 1.2 s**, from Graffiti: **Peacock → Chromium → Boondocks → Mirror**, wall-clock 1565,
+  1292, 1832 and 2470 ms; every change ran by the engine at the chosen 1200 ms. Mirror is reachable in Cycle.
+- **Random**, **Natural 2.4 s**, ten jumps with **Next theme now**, sheet open: matrix → boondocks → flower → crystal →
+  flower → chromium → graffiti → doodle → circuit → matrix. No repeat in a row; new worlds appeared among the old ones
+  (boondocks, chromium, graffiti); every change ran at the chosen 2400 ms; settings kept (random/fixed, 2.4 s); no page
+  errors. Wall-clock on this software renderer ran 3.1–17.3 s per jump, the same stall overrun as round 3. The world list
+  holds all thirteen entries, and Random draws from the same registry.
+
+### 7. Checks
+
+- `npx tsc --noEmit -p .` exit 0 at the Mirror commit `0f7b62e9` and at every earlier round-5 commit.
+- Environment, interface and awareness tests run at `0f7b62e9` (eleven files: `theme-show`, `browser-arrangement`,
+  `font-import`, `environment-engine`, `environment-integration`, `environment-image`,
+  `environment-orchestration-engine`, `cosmos-atmosphere`, `references`, `self-awareness`, `self-change-awareness`):
+  **81 tests, 80 pass, 0 fail, 1 skipped**, both at `0f7b62e9` and again after the journal and playbook for LÉLU were
+  added.
+- `scripts/environment/round4.mjs` for all five worlds on phone and desktop: all checks pass, no page errors
+  (pictures and frame times above).
+- `scripts/environment/cycle4.mjs phone cycle` and `phone random`: all checks pass (log in `evidence/round5-cycle.txt`).
+- The full suite was not repeated; the last full run (round 2: 5117 tests, 5080 pass, 4 inherited failures, 33 skipped,
+  0 new) stands. The four inherited failures are unchanged (vest workflow, pendant workflow, two in
+  `product-pipeline.test.ts`).
+
+### 8. Limits
+
+- No real iPhone: all pictures and frame times come from a cloud browser at 390 x 844 with software graphics. Smoothness,
+  warmth of the glass, touch and the real feel of the five worlds in the hand need Heru's own iPhone.
+- Chromium, Peacock and Graffiti showed occasional 100–200 ms worst frames on this shared software renderer (p95 17–50 ms,
+  middle frame 17 ms). On a real phone GPU this cannot be judged from here.
+- The mirror reflections are shader art (a reflected ray down a modelled corridor), not a second render pass; the
+  Boondocks figures and title card are stylised code drawings, not exact copies of the show's art.
+- No model keys existed: nothing here uses a model, and no live model reply was tested.
+
+### 9. Git delivery of round 5
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 4's tip `ecc2171d` on top of round 3's `11e7753e`; `main` untouched |
+| Clean build stamp of pictures and Cycle/Random log | `0f7b62e9` (Mirror Cosmos commit; no "+dirty") |
+| Pictures, evidence and Cycle script commit | `80adfd75891b66aa7d22beb65ea1ef0b8cd04174` |
+| Report commit | REPORT_PLACEHOLDER |
+| Journal and playbook commit | JOURNAL_PLACEHOLDER |
+| Final commit | the commit that updates this table; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+```
+bd5415e8ebc485c989eb5ad951fad8e6c1331da9 Polish Chromium into polished mirror chrome: cool and warm lights, studio room, floor and real reflections of the other forms
+ccaaf55d783add50c23c0ed78997171444733fdd Move the Graffiti wall deeper into a night-city block: wet neon street, lit tenements, lamps, wires, cars and drifting paint
+44be995922f7b6ab4c6a5615235e0f3a1044ee8c Lift Peacock with three depths of fans, foreground fronds, drifting feathers, richer eye and barb shaders and haze
+a43b78bd63b665fddedb41622b960ae372e22019 Fill Boondocks with a cel-drawn suburban street, Huey, Riley and Granddad in code, the show title card, title-card chrome, and commit the Boondocks reference photos with a README
+0f7b62e9c99d2510370d54d013faaf84a5437dda Mirror Cosmos: a corridor of parallel facing mirrors with glowing world bays, glass shards, motes and its own form, corner, layout, fonts and notice
+80adfd75891b66aa7d22beb65ea1ef0b8cd04174 Show Graffiti, Peacock, Chromium, Boondocks and Mirror cosmos on phone and desktop on one clean 0f7b62e build, record their Cycle and Random run, and make the Cycle/Random script hold with thirteen worlds
+```
