@@ -21,12 +21,8 @@ import { bindMessage, bindTask } from "./multichat/TurnOwnership";
 import MultiChatStore from "./multichat/MultiChatStore";
 import UserManager from "./user/UserManager";
 import AgentEventBus from "./agent/AgentEvents";
-import {
-  registerAllNativeCapabilities,
-  NativeCapabilityRegistry,
-  type CapabilityStatus,
-  type CapabilityResult,
-} from "./native";
+import NativeCapabilityRegistry from "./native/NativeCapabilityRegistry";
+import type { CapabilityStatus, CapabilityResult } from "./native/NativeCapability";
 import type { AIRequest, AIResponse, MediaAttachment, ToolLifecycleEvent } from "../providers/AIProvider";
 
 export interface ReplyCheckRecord {
@@ -62,14 +58,11 @@ import DeletionGuard, { type GuardStats } from "./memory/DeletionGuard";
 import DeletionLedger from "./memory/DeletionLedger";
 import { agentSystemPrompt, capabilityScopeForTools } from "./agents/AgentTypes";
 import AgentStore from "./agents/AgentStore";
-import Shaman from "./agents/Shaman";
 import ProactiveCore from "./proactive/ProactiveCore";
-import CuriosityEngine from "./curiosity/CuriosityEngine";
 import PromptInjectionGuard from "./security/PromptInjectionGuard";
-import ExecutiveBoard, { type BoardConsultation } from "./executive/ExecutiveBoard";
+import type { BoardConsultation } from "./executive/ExecutiveBoard";
 import HealthIntelligence from "./caretaker/HealthIntelligence";
 import PresenceCore from "./presence/PresenceCore";
-import { buildCognitiveContext, formatCognitiveContext } from "./cognition/CognitiveContext";
 import CognitiveTrace from "./cognition/CognitiveTrace";
 import TurnBridge from "./conversation/TurnBridge";
 import type { Surface } from "./conversation/types";
@@ -819,13 +812,6 @@ export default class AIService {
       // prevents the service and runtime from racing the same lifecycle.
       this.runtime.initialize(),
       this.user.initialize(),
-      // Measure whether a real development runtime is serving
-      // /api/engineer, and mark the project.* tools available only if it
-      // is. Contained and parallel: an unreachable runtime simply means
-      // those tools are not offered this session.
-      import("./engineering/EngineeringWorkspace")
-        .then((module) => module.default.getInstance().syncToolAvailability())
-        .catch(() => false),
     ]);
 
     if (runtimeResult.status === "rejected") {
@@ -874,22 +860,29 @@ export default class AIService {
       }
     })();
 
-    // Device capability registry: registers every web-real capability
-    // (microphone, camera, share, clipboard, storage, …). Never throws —
-    // the runtime must boot even if a capability fails to register.
-    try {
-      registerAllNativeCapabilities();
-    } catch (error) {
-      this.emitNotification({
-        title: "Lélu device capabilities warning",
-        description: error instanceof Error ? error.message : String(error),
-      });
-    }
-
     this.initialized = true;
 
     // Real measurement: chat's cognition/provider/memory stack is usable.
     markPerf("PROVIDER_READY");
+
+    // Non-critical registration warms AFTER readiness. These modules
+    // import voice/device code and engineering workspace inspection, none
+    // of which is needed to answer the first message or paint the screen.
+    void import("./native")
+      .then((module) => {
+        try {
+          module.registerAllNativeCapabilities();
+        } catch (error) {
+          this.emitNotification({
+            title: "Lélu device capabilities warning",
+            description: error instanceof Error ? error.message : String(error),
+          });
+        }
+      })
+      .catch(() => undefined);
+    void import("./engineering/EngineeringWorkspace")
+      .then((module) => module.default.getInstance().syncToolAvailability())
+      .catch(() => false);
   }
 
   /**
@@ -1023,6 +1016,8 @@ export default class AIService {
     // to a question is not a new request, so it is never observed as one.
     if (!answersPendingQuestion) {
       try {
+        // Loaded on the first real message: curiosity is not needed to boot.
+        const { default: CuriosityEngine } = await import("./curiosity/CuriosityEngine");
         CuriosityEngine.getInstance().observeConversation(message, options?.conversationId);
       } catch (error) {
         console.error("[AIService] Curiosity observation failed (contained)", error);
@@ -1071,6 +1066,7 @@ export default class AIService {
       try {
         // LÉLU CORE delegates through SHAMAN: the user named the agent, so
         // the route is that assignment, recorded with its owning executive.
+        const { default: Shaman } = await import("./agents/Shaman");
         const result = await Shaman.getInstance().dispatch({
           objective: delegation.task,
           agentId: delegation.agent.id,
@@ -1131,7 +1127,7 @@ export default class AIService {
       // Executive consultation: when the user addresses one of the five
       // executives (M.S. Ma'at / Architect / Engineering / Agent Forge),
       // fold that executive's real guidance into the request context.
-      const boardContext = this.resolveExecutiveConsult(message);
+      const boardContext = await this.resolveExecutiveConsult(message);
       const caretakerContext = this.resolveCaretakerConsult(message);
 
       // Inject the live cognitive context so LÉLU's model actually
@@ -1139,6 +1135,9 @@ export default class AIService {
       // capabilities, UI) as part of the conversation context.
       let cognitiveContextText = "";
       try {
+        // Loaded on the first real turn: the context builder imports the
+        // tool registry and engineering workspace, which boot does not need.
+        const { buildCognitiveContext, formatCognitiveContext } = await import("./cognition/CognitiveContext");
         // Identity, not just an id: project authorization needs the owner,
         // and the snapshot must not be assembled globally (M22.2).
         const snapshot = buildCognitiveContext(this.memory.scopeFor(options?.conversationId, message));
@@ -1885,6 +1884,21 @@ export default class AIService {
     });
 
     const systemContent = agentSystemPrompt(agent, development);
+    let agentContext = projectContext?.trim() ?? "";
+    try {
+      // The agent snapshot is built for THIS invocation, or not at all.
+      // An agent with no conversation gets operational state only; it no
+      // longer receives every project and checkpoint on the install.
+      const { buildCognitiveContext, formatCognitiveContext } = await import("./cognition/CognitiveContext");
+      const contextText = formatCognitiveContext(
+        buildCognitiveContext(
+          scope
+            ? { userId: scope.userId, conversationId: scope.conversationId, sessionId: scope.sessionId }
+            : undefined,
+        ),
+      );
+      agentContext = [agentContext, contextText].filter(Boolean).join("\n\n");
+    } catch { /* contained */ }
     const request: AIRequest = {
       messages: [
         { role: "system", content: systemContent },
@@ -1900,25 +1914,7 @@ export default class AIService {
       capabilityScope: agent.capabilityScope ?? capabilityScopeForTools(agent.tools),
       ...(usageConversationId ? { usageConversationId } : {}),
       ...(conversationOnly ? { conversationOnly: true, forceIntent: "chat" as const } : {}),
-      ...(() => {
-        const parts: string[] = [];
-        if (projectContext?.trim()) parts.push(projectContext.trim());
-        try {
-          // The agent snapshot is built for THIS invocation, or not at all.
-          // An agent with no conversation gets operational state only; it no
-          // longer receives every project and checkpoint on the install.
-          parts.push(
-            formatCognitiveContext(
-              buildCognitiveContext(
-                scope
-                  ? { userId: scope.userId, conversationId: scope.conversationId, sessionId: scope.sessionId }
-                  : undefined,
-              ),
-            ),
-          );
-        } catch { /* contained */ }
-        return parts.length > 0 ? { context: parts.join("\n\n") } : {};
-      })(),
+      ...(agentContext ? { context: agentContext } : {}),
       ...(options.allowTools !== undefined ? { allowTools: options.allowTools } : {}),
       ...(options.allowTools === true ? { toolSchemasRequired: true } : {}),
       ...(options.taskIdOverride ? { taskIdOverride: options.taskIdOverride } : {}),
@@ -1998,8 +1994,12 @@ export default class AIService {
    * an empty string for ordinary conversation. No second brain — the
    * board maps directly to the existing runtime systems.
    */
-  private resolveExecutiveConsult(message: string): string {
+  private async resolveExecutiveConsult(message: string): Promise<string> {
     const lower = message.toLowerCase();
+    if (!/\b(ma.?at|sentinel|security|protect|vulnerab|permission|architect|architecture|dependency|coherence|engineering|engineer|build|implement|integration|deploy|agent forge|forge|create an? agent|new agent|specialist|swarm)\b/.test(lower)) {
+      return "";
+    }
+    const { default: ExecutiveBoard } = await import("./executive/ExecutiveBoard");
     const board = ExecutiveBoard.getInstance();
 
     if (/\b(ma.?at|sentinel|security|protect|vulnerab|permission)\b/.test(lower)) {
@@ -2458,6 +2458,7 @@ export default class AIService {
    */
   public async nativeCapabilities(): Promise<CapabilityStatus[]> {
     try {
+      const { registerAllNativeCapabilities } = await import("./native");
       registerAllNativeCapabilities();
     } catch {
       // registration already happened or is failing — snapshot below
@@ -2482,6 +2483,7 @@ export default class AIService {
     payload: Record<string, unknown> = {},
   ): Promise<CapabilityResult> {
     try {
+      const { registerAllNativeCapabilities } = await import("./native");
       registerAllNativeCapabilities();
     } catch {
       // ignore — invoke below reports unknown capability honestly

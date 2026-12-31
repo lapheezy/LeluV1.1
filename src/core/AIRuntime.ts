@@ -8,7 +8,7 @@
 import AICore
   from "./AICore";
 
-import AIRouter
+import type AIRouter
   from "./AIRouter";
 
 import IntentDetector
@@ -26,20 +26,10 @@ import registerAIProviders
 import Brain
   from "../brain/Brain";
 
-import BrainResolver
-  from "./router/BrainResolver";
-
-import ResearchResolver
-  from "./router/ResearchResolver";import ProviderResolver
-
-from "./router/ProviderResolver";
-
-import ProjectScheduler
-  from "./projects/ProjectScheduler";
+import type ProviderResolver
+  from "./router/ProviderResolver";
 
 import type { ContextScope } from "./cognition/CognitiveContext";
-import { buildCognitiveContext }
-  from "./cognition/CognitiveContext";
 
 import CognitiveTrace
   from "./cognition/CognitiveTrace";
@@ -68,8 +58,6 @@ import ProviderHealth
 import LocalRuntime
   from "./runtime/local/LocalRuntime";
 
-import ExecutiveRuntime
-  from "./executive/ExecutiveRuntime";
 
 
 
@@ -82,9 +70,6 @@ export default class AIRuntime {
     AICore;
 
 
-
-  public readonly router:
-    AIRouter;
 
 
 
@@ -109,18 +94,22 @@ export default class AIRuntime {
 
 
   /**
-   * The ONE provider fallback implementation. The chat router and
-   * cognition share this exact instance: same priority ordering, same
-   * failure cooldowns, same registry — a second copy would be a second
-   * truth about which provider is live.
+   * The ONE provider fallback implementation. Loaded with the router on
+   * first use, not during boot: it imports the tool executor table (all
+   * tool families and their visual/3D modules), which the first screen
+   * and provider registration never touch.
    */
-  private readonly providerResolver =
-    new ProviderResolver();
+  private providerResolver: ProviderResolver | null = null;
+  private providerResolverPromise: Promise<ProviderResolver> | null = null;
+  private router: AIRouter | null = null;
+  private routerPromise: Promise<AIRouter> | null = null;
 
 
 
   private initialized =
     false;
+
+  private executiveRuntimeLoaded = false;
 
   /** In-flight initialize() promise — see AIProviderRegistry for why
    * this guard exists: without it, two concurrent callers would each
@@ -154,19 +143,56 @@ export default class AIRuntime {
 
 
 
-    this.router =
+    // Router + provider resolver load on first route/reason (see
+    // ensureRouter/ensureProviderResolver). Their static import graph
+    // carries the whole tool catalogue, so loading it during boot made
+    // PROVIDER_READY wait for code no first screen or chat turn used yet.
 
-      new AIRouter(
+    // ProjectScheduler loads after readiness: its executor pulls the
+    // self-development / engineering workspace graph, which chat does not
+    // need to answer a message. See doInitialize().
 
-        new BrainResolver(),
+  }
 
-        new ResearchResolver(),
+  private ensureProviderResolver(): Promise<ProviderResolver> {
+    if (this.providerResolver) return Promise.resolve(this.providerResolver);
+    if (!this.providerResolverPromise) {
+      this.providerResolverPromise = import("./router/ProviderResolver")
+        .then((module) => {
+          this.providerResolver = new module.default();
+          return this.providerResolver;
+        })
+        .catch((error) => {
+          this.providerResolverPromise = null;
+          throw error;
+        });
+    }
+    return this.providerResolverPromise;
+  }
 
-        this.providerResolver,      );
-
-    // Start autonomous project scheduler (core-level, not React)
-    ProjectScheduler.getInstance().start(this.knowledge);
-
+  private ensureRouter(): Promise<AIRouter> {
+    if (this.router) return Promise.resolve(this.router);
+    if (!this.routerPromise) {
+      this.routerPromise = Promise.all([
+        import("./AIRouter"),
+        import("./router/BrainResolver"),
+        import("./router/ResearchResolver"),
+        this.ensureProviderResolver(),
+      ])
+        .then(([routerModule, brainResolverModule, researchResolverModule, providerResolver]) => {
+          this.router = new routerModule.default(
+            new brainResolverModule.default(),
+            new researchResolverModule.default(),
+            providerResolver,
+          );
+          return this.router;
+        })
+        .catch((error) => {
+          this.routerPromise = null;
+          throw error;
+        });
+    }
+    return this.routerPromise;
   }
 
 
@@ -234,39 +260,15 @@ export default class AIRuntime {
 
 
 
-    await this.brain.initialize();    this.initialized =
-      true;
+    await this.brain.initialize();        this.initialized = true;
 
-    // Start the Executive Runtime — the observe → verify → diagnose →
-    // recover loop that gives LÉLU authoritative awareness of her own
-    // system. It consumes real AgentEvents + provider snapshots; it is
-    // not a second cognition system, just the observation layer over
-    // this one.
-    ExecutiveRuntime.getInstance().start({
-      providerSnapshot: () => {
-        try {
-          const status = this.aiProviderRuntimeStatus();
-          // Derive honest per-provider status from REAL registry state:
-          // cooldown/failure → failed · confirmed success → ready · else unknown.
-          const now = Date.now();
-          const providers = status.providers.map((p) => ({
-            name: p.name,
-            status:
-              p.inCooldown || p.failure
-                ? "failed"
-                : p.lastSuccess !== undefined && now - p.lastSuccess < 10 * 60_000
-                  ? "ready"
-                  : "unknown",
-          }));
-          return {
-            activeProvider: status.activeProvider,
-            providers,
-          };
-        } catch {
-          return null;
-        }
-      },
-    });
+    // Start autonomous project scheduler in the background (core-level, not
+    // React). It polls every 60 s and is not needed for the first reply.
+    void import("./projects/ProjectScheduler")
+      .then((module) => module.default.getInstance().start(this.knowledge))
+      .catch(() => undefined);
+
+    this.startExecutiveRuntime();
 
 
 
@@ -285,6 +287,44 @@ export default class AIRuntime {
 
 
 
+
+  /**
+   * Start the Executive Runtime in the background — the observe → verify →
+   * diagnose → recover loop. It consumes real AgentEvents + provider
+   * snapshots and is not needed for the first reply, so its module (and the
+   * neural-map/tool-registry graph it imports) is fetched after readiness.
+   */
+  private startExecutiveRuntime(): void {
+    const providerSnapshot = () => {
+      try {
+        const status = this.aiProviderRuntimeStatus();
+        // Derive honest per-provider status from REAL registry state:
+        // cooldown/failure → failed · confirmed success → ready · else unknown.
+        const now = Date.now();
+        const providers = status.providers.map((p) => ({
+          name: p.name,
+          status:
+            p.inCooldown || p.failure
+              ? "failed"
+              : p.lastSuccess !== undefined && now - p.lastSuccess < 10 * 60_000
+                ? "ready"
+                : "unknown",
+        }));
+        return {
+          activeProvider: status.activeProvider,
+          providers,
+        };
+      } catch {
+        return null;
+      }
+    };
+    void import("./executive/ExecutiveRuntime")
+      .then((module) => {
+        this.executiveRuntimeLoaded = true;
+        module.default.getInstance().start({ providerSnapshot });
+      })
+      .catch(() => undefined);
+  }
 
   /**
    * ==========================================================
@@ -343,11 +383,9 @@ export default class AIRuntime {
 
       intent: request.forceIntent ?? new IntentDetector().detect(request.prompt ?? ""),
 
-      // Scope the snapshot to this request's conversation. A global snapshot
-      // here handed agents and resolvers every project and checkpoint,
-      // bypassing the project boundary (M22.2).
-      cognitiveContext: buildCognitiveContext(request.conversationId),
-
+      // `cognitiveContext` is not read by any resolver; the chat path builds
+      // its own prompt context in AIService. Keeping it out avoids loading
+      // the whole context/tool graph just to fill an unread optional field.
       recalledMemories: options?.recalledMemories,
 
     };
@@ -369,7 +407,9 @@ export default class AIRuntime {
 
 
 
-    return await this.router.route(
+    const router = await this.ensureRouter();
+
+    return await router.route(
 
       context,
 
@@ -446,14 +486,14 @@ export default class AIRuntime {
 
       intent: "chat",
 
-      cognitiveContext: buildCognitiveContext(request.conversationId),
-
     };
 
 
+    const providerResolver = await this.ensureProviderResolver();
+
     const result =
 
-      await this.providerResolver.execute(
+      await providerResolver.execute(
 
         context,
 
@@ -613,7 +653,6 @@ export default class AIRuntime {
       aiProviders: this.providers,
       logger: this.logger,
       intent: "search",
-      cognitiveContext: buildCognitiveContext(scope),
     } as RouterContext;
   }
 
@@ -693,7 +732,13 @@ export default class AIRuntime {
 
     await this.core.shutdown();
 
-    ExecutiveRuntime.getInstance().stop();
+    if (this.executiveRuntimeLoaded) {
+      this.executiveRuntimeLoaded = false;
+      try {
+        const { default: ExecutiveRuntime } = await import("./executive/ExecutiveRuntime");
+        ExecutiveRuntime.getInstance().stop();
+      } catch { /* contained */ }
+    }
 
 
 
