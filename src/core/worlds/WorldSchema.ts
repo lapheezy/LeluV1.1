@@ -29,7 +29,7 @@ export type LayerSlot = (typeof SLOTS)[number];
 export const LAYER_KINDS = {
   foundation: ["sky", "stars", "ocean", "terrain", "seabed", "city", "lava-field", "relief"],
   atmosphere: ["rain", "snow", "ash", "embers", "bubbles", "leaves", "fireflies", "fog", "lightning", "aurora", "clouds", "storm-spiral", "petals", "glints", "aerosol"],
-  objects3d: ["volcano", "planet", "zodiac-ring", "coral", "jellyfish", "trees", "crystal", "neural-sphere", "pyramid", "tornado", "wave-packet", "traffic", "prism", "form-galaxy", "kelp", "branches", "flora", "crystal-cluster", "circuit-net", "sketch-forms", "basalt", "code-columns", "code-lines", "graffiti-wall", "peacock-fan", "plume-eyes"],
+  objects3d: ["volcano", "planet", "zodiac-ring", "coral", "jellyfish", "trees", "crystal", "neural-sphere", "pyramid", "tornado", "wave-packet", "traffic", "prism", "form-galaxy", "kelp", "branches", "flora", "crystal-cluster", "circuit-net", "sketch-forms", "basalt", "code-columns", "code-lines", "graffiti-wall", "peacock-fan", "plume-eyes", "liquid-chrome", "chrome-drops"],
   graphics2d: ["zodiac-wheel", "constellations", "contours", "isobars", "frieze", "halftone", "comic-burst", "doodle", "circuit", "hud-rings", "flower-of-life", "kaleidoscope", "glyph-rain", "reference-plate", "motif"],
   spatialUI: ["panel-frame"],
   motion: ["motion"],

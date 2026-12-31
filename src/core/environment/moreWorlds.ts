@@ -10,6 +10,7 @@ const L = (slot: Layers[number]["slot"], kind: string, params: Layers[number]["p
 
 const volcano: EnvironmentPalette = { paper: "#1c0f0d", paper2: "#2d1814", ink: "#fff1e6", ink2: "#dfb9a4", accent: "#ff8a3c", accent2: "#ffc94d", accent3: "#ff6470", rule: "#7a3a26", frame: "#a0522d", bar: "#28130f", barInk: "#fff1e6", danger: "#ff8f8f", success: "#b7e07a", warning: "#ffd166" };
 const matrix: EnvironmentPalette = { paper: "#020a04", paper2: "#081c0d", ink: "#d9ffdf", ink2: "#8ccf99", accent: "#3dff6e", accent2: "#b9ff63", accent3: "#e8ffe9", rule: "#1c5c2d", frame: "#2a8f45", bar: "#04130a", barInk: "#d9ffdf", danger: "#ff8a7a", success: "#3dff6e", warning: "#f4e06a" };
+const chromium: EnvironmentPalette = { paper: "#0d1117", paper2: "#161d27", ink: "#f2f6fb", ink2: "#aab7c6", accent: "#9fb8d1", accent2: "#e8f3ff", accent3: "#ffb45e", rule: "#3a4757", frame: "#7d93ad", bar: "#121923", barInk: "#f2f6fb", danger: "#ff8f8f", success: "#8fe3c0", warning: "#ffcf6b" };
 const peacock: EnvironmentPalette = { paper: "#06202a", paper2: "#0b3140", ink: "#f7f2dd", ink2: "#b9d8d2", accent: "#1fc9b2", accent2: "#3f7bff", accent3: "#f2c14e", rule: "#1c5b66", frame: "#2aa89b", bar: "#072832", barInk: "#f7f2dd", danger: "#ff8f8f", success: "#7be3a1", warning: "#f2c14e" };
 const graffiti: EnvironmentPalette = { paper: "#14101c", paper2: "#231a30", ink: "#fff6ea", ink2: "#cbbfd8", accent: "#ff6db3", accent2: "#2ee6ff", accent3: "#ffe14a", rule: "#4c3b63", frame: "#8a63b8", bar: "#1c1428", barInk: "#fff6ea", danger: "#ff8f7a", success: "#8df07a", warning: "#ffe14a" };
 
@@ -71,6 +72,22 @@ const DEFS: DefinitionInput[] = [
     ], { wind: 0.25, height: 6 }),
     windows: { composition: "fan" }, browser: { form: "feathers", tabs: "eyes", toolbar: "full" }, notifications: { entry: "unfurl", place: "top" },
     motion: { profile: "calm", durationMs: 460, easing: "gentle", float: 1 }, transition: { durationMs: 2400 }, interaction: "shimmer", icons: { weight: 1.8, join: "round" },
+  },
+  {
+    id: "chromium", name: "Chromium Cosmos", concept: "Liquid mirror metal: polished chrome forms hang in a dark sky, and in their curves you see the colours of every other world.",
+    rationale: "Everything is polished: windows carry sliding seams of light, tabs are welded plates, titles are spaced capitals in Orbitron, notices arrive split like light through glass.",
+    palette: chromium, typography: { body: "sora", heading: "orbitron", mono: "jetbrains-mono", size: 15.5, ratio: 1.22, weight: 400, headWeight: 700, headTrack: 0.06, lineHeight: 1.58, rationale: "Spaced geometric capitals read like engraved metal; Sora is clear and round enough to read on the curve." },
+    geometry: { form: "chromed", corner: "bevel", radius: 6, rule: 1, density: 1 }, materials: { opacity: 0.94, blur: 4, shadow: 0.6, glow: 0.35, refraction: 0.6, textureOpacity: 0.3 },
+    lighting: { ambient: 0.5, key: 1.5, keyColor: "#e8f3ff", from: [0.5, 0.8], fog: 0.016 },
+    world: worldOf("chromium", "Chromium Cosmos", chromium, ["#06090f", "#1c2a3d", "#5d7896"], "#dbe9f7", [
+      L("foundation", "sky", { sun: 0.15 }), L("foundation", "stars", { count: 360 }),
+      L("objects3d", "liquid-chrome", { cool: "#5fd0ff", warm: "#ffb45e" }),
+      L("objects3d", "chrome-drops", { count: 26, cool: "#5fd0ff", warm: "#ffb45e" }),
+      L("objects3d", "form-galaxy", { form: "chromed", color: "#e8f3ff", color2: "#5fd0ff", color3: "#ffb45e", points: 4800, radius: 10 }, { transform: { y: 17, z: -24 } }),
+      L("atmosphere", "glints", { count: 120, color: "#e8f3ff" }),
+    ], { wind: 0.15, height: 6 }),
+    windows: { composition: "mirror" }, browser: { form: "mirror", tabs: "seams", toolbar: "full" }, notifications: { entry: "refract", place: "top" },
+    motion: { profile: "calm", durationMs: 320, easing: "standard", float: 0 }, transition: { durationMs: 2200 }, interaction: "reflect", icons: { weight: 1.2, join: "miter" },
   },
 ];
 

@@ -95,3 +95,4 @@
 .es-mini-tabs[data-tabs="lines"] span { font-family: var(--cl-font-mono); border-width: 0 0 0 2px; border-radius: 0; }
 .es-mini-tabs[data-tabs="stickers"] span { border: 0; border-radius: 4px; background: #fffaf0; color: #1a1222; font-family: var(--cl-font-head); rotate: -2deg; border-top: 5px solid var(--env-accent, #ff6db3); }
 .es-mini-tabs[data-tabs="eyes"] span { border-radius: 22px 22px 22px 6px; border-left: 12px solid var(--env-accent-3, #f2c14e); }
+.es-mini-tabs[data-tabs="seams"] span { border-radius: 5px 5px 2px 2px; border-bottom: 3px solid var(--env-accent-2, #e8f3ff); }

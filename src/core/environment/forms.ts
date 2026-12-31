@@ -12,14 +12,14 @@
  *   petal        cupped rings of petals round a centre     handdrawn    one wandering pen line: star, loop, scribble
  *   neutral      a two-armed galaxy disc                     molten       an eruption that opens into arms
  *   code         columns of marks round a drum                sprayed      a crown tag that runs and spatters
- *   plumed       a fan of feathers, each ending in an eye
+ *   plumed       a fan of feathers, each ending in an eye     chromed      a polished ribbon wound round a ring
  *
  * Coordinates: roughly the unit ball, y up. Pure and deterministic (seeded).
  * ==========================================================
  */
 import { rng } from "../worlds/noise";
 
-export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed", "plumed"] as const;
+export const FORMS = ["fluid", "branching", "petal", "crystalline", "circuit", "handdrawn", "neutral", "molten", "code", "sprayed", "plumed", "chromed"] as const;
 export type Form = (typeof FORMS)[number];
 
 type P = [number, number, number];
@@ -150,6 +150,12 @@ function plumePoint(t: number, r: () => number): P {
   return [tx + Math.cos(a2) * rad + px * (r() - 0.5) * 0.03, ty * 0.98 + Math.sin(a2) * rad * 0.8 + py * (r() - 0.5) * 0.03, (r() - 0.5) * 0.12];
 }
 
+/** A polished ribbon wound round a ring: the tube runs faster than the ring, so it reads as liquid metal turning. */
+function chromePoint(t: number, r: () => number): P {
+  const a = t * Math.PI * 2, u = a * 3 + 0.6, rr = 1.02 + 0.3 * Math.cos(u) + (r() - 0.5) * 0.05;
+  return [Math.cos(a) * rr, 0.3 * Math.sin(u) * 1.6 + (r() - 0.5) * 0.03, Math.sin(a) * rr];
+}
+
 /** n points of a form (length 3n). The same n gives matching point order across forms, ready to morph. */
 export function formPoints(form: Form, n: number, seed = 3): Float32Array {
   const r = rng(seed * 101 + 7);
@@ -189,6 +195,8 @@ export function formPoints(form: Form, n: number, seed = 3): Float32Array {
       p = sprayPoint(t, r, stroke, i);
     } else if (form === "plumed") {
       p = plumePoint(t, r);
+    } else if (form === "chromed") {
+      p = chromePoint(t, r);
     } else {
       const arm = i % 2, u = Math.sqrt(t) * 7.5 + arm * Math.PI, rad = Math.sqrt(t) + (r() - 0.5) * 0.12;
       p = [Math.cos(u) * rad, (r() - 0.5) * 0.14 * (1.2 - t), Math.sin(u) * rad];

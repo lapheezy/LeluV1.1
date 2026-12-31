@@ -173,6 +173,17 @@ export function pageLayout({ ids, active, recent = [], w: W, h: H, form, a, shap
       });
       break;
     }
+    case "mirror": {
+      // A polished surface: the page being read is the object, the others stand as its reflections on both sides (below it on a phone).
+      if (!near.length) { put(main, x, y, w, h, { bar: true }); break; }
+      if (phone) { const top = y + 4, tw = (w - G * 3) / 2, rows = Math.ceil(near.length / 2);
+        near.forEach((id, i) => put(id, x + G + (i % 2) * (tw + G), top + Math.floor(i / 2) * 64, tw, 58, { bar: true, z: 20 + i }));
+        put(main, x, top + rows * 64 + 6, w, Math.max(120, h - rows * 64 - 10), { bar: true, z: 40 }); break; }
+      const mw = w * 0.5, mh = h * 0.8; put(main, cx - mw / 2, cy - mh / 2, mw, mh, { bar: true, z: 50 });
+      near.forEach((id, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), rw = Math.max(90, mw * (0.46 - k * 0.1)), rh = Math.max(80, mh * (0.52 - k * 0.1)), rx = side < 0 ? cx - mw / 2 - rw - G - k * 6 : cx + mw / 2 + G + k * 6, ry = cy - rh / 2 + (k % 2 ? 1 : -1) * k * 10;
+        put(id, clamp(rx, x + 2, x + w - rw - 2), clamp(ry, y + 4, y + h - rh - 4), rw, rh, { bar: true, opacity: Math.max(0.55, 0.92 - k * 0.12), rotateY: side * -28, z: 30 - i }); });
+      break;
+    }
     case "canvas": case "documents": case "floating": {
       rest.forEach((id) => {
         const n = ids.indexOf(id), p = place(id), i = near.indexOf(id);
@@ -273,6 +284,12 @@ export function tabLayout(form: TabForm, ids: string[], active: string, W: numbe
       let x = left;
       ids.forEach((id, i) => { const w = widths[i], t = n === 1 ? 0 : i - mid, y = 4 + Math.round(Math.abs(t) * 18), on = id === active; add(id, x, y, w, on ? 40 : 34, t * 7, on); x += w + gap; });
       return { nodes, width: Math.max(W, total + 12), height: 4 + Math.round(mid * 18) + 44, path: "" };
+    }
+    case "seams": {
+      // Plates welded side by side on one polished band; the open one is a seam of light, a little wider and lifted.
+      const gap = 4, widths = ids.map((id) => (id === active ? 132 : 58)), total = widths.reduce((a, b) => a + b, 0) + gap * (n - 1), left = Math.max(6, Math.round((Math.max(W, total + 12) - total) / 2));
+      let x = left; ids.forEach((id, i) => { const w = widths[i], on = id === active; add(id, x, on ? 2 : 10 + (i % 2) * 3, w, on ? 40 : 34, 0, on); x += w + gap; });
+      return { nodes, width: Math.max(W, total + 12), height: 48, path: "" };
     }
     default: {
       const w = 132;

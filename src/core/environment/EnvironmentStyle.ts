@@ -28,6 +28,7 @@ export function cornerRadius(corner: Corner, r: number): string {
   switch (corner) {
     case "wave": return `${n(1.5)} ${n(2.4)} ${n(1.6)} ${n(2.8)} / ${n(2.2)} ${n(1.4)} ${n(2.5)} ${n(1.6)}`;
     case "leaf": return `${n(2.2)} ${n(0.3)} ${n(2.2)} ${n(0.3)}`;
+    case "bevel": return `${n(0.35)} ${n(0.7)}`;
     case "scallop": return `${n(1.2)} ${n(1.2)} ${n(1.2)} ${n(1.2)} / ${n(1.9)} ${n(1.9)} ${n(0.35)} ${n(0.35)}`;
     case "petal": return `${n(2.4)} ${n(2.4)} ${n(2.4)} ${n(0.4)}`;
     case "cut": return "2px";

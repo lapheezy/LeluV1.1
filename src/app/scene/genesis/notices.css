@@ -102,3 +102,12 @@ html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt :is(b, p, .nt-
 @keyframes nt-feather { from { transform: scale(.1) rotate(-40deg); opacity: 0; } 60% { opacity: 1; } to { opacity: 0; transform: scale(1.15) rotate(0); } }
 :root[data-env-motion="still"] .nt[data-entry="unfurl"] .nt-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .nt[data-entry="unfurl"] .nt-fx { display: none; } }
+
+/* chromium: seen through splitting glass, three coloured ghosts converge */
+.nt[data-entry="refract"] { --n-ms: 820ms; animation-name: nt-refract; border-radius: 3px; border-color: color-mix(in srgb, var(--n-tone) 55%, #fff); }
+@keyframes nt-refract { 0% { opacity: 0; transform: translate(var(--dx, 0), -18px) skewX(-18deg) scaleX(.86); box-shadow: 14px 0 0 color-mix(in srgb, var(--env-accent-2) 40%, transparent), -14px 0 0 color-mix(in srgb, var(--env-accent-3) 40%, transparent); } 55% { opacity: 1; transform: translate(var(--dx, 0), 4px) skewX(3deg) scaleX(1.01); box-shadow: 6px 0 0 color-mix(in srgb, var(--env-accent-2) 35%, transparent), -6px 0 0 color-mix(in srgb, var(--env-accent-3) 35%, transparent); } 100% { transform: translate(var(--dx, 0), 0) skewX(0) scaleX(1); box-shadow: 0 12px 34px rgba(2, 6, 23, .38); } }
+.nt[data-entry="refract"] .nt-fx i { position: absolute; top: 0; bottom: 0; width: 34%; background: linear-gradient(115deg, transparent, color-mix(in srgb, var(--env-accent-2) 55%, transparent) 45%, color-mix(in srgb, var(--env-accent-3) 35%, transparent) 55%, transparent); mix-blend-mode: screen; animation: nt-refract-band 900ms var(--env-ease) both; }
+.nt[data-entry="refract"] .nt-fx i:nth-child(1) { left: -10%; } .nt[data-entry="refract"] .nt-fx i:nth-child(2) { left: 34%; animation-delay: 90ms; } .nt[data-entry="refract"] .nt-fx i:nth-child(3) { left: 78%; animation-delay: 180ms; }
+@keyframes nt-refract-band { from { transform: translateX(-120%) skewX(-20deg); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(160%) skewX(-20deg); opacity: 0; } }
+:root[data-env-motion="still"] .nt[data-entry="refract"] .nt-fx { display: none; }
+@media (prefers-reduced-motion: reduce) { .nt[data-entry="refract"] .nt-fx { display: none; } }

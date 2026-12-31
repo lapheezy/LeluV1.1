@@ -13,7 +13,7 @@ import type { Form } from "./forms";
 
 type Answer = { ok: boolean; content: string; data?: unknown };
 const asked = (r: ReturnType<InterfaceOrchestrator["propose"]>, what: string): Answer => (r.ok && r.proposal ? { ok: true, content: `${what} You see a preview; nothing changes until you choose Approve.`, data: { proposalId: r.proposal.id, applied: false } } : { ok: false, content: `Not proposed: ${r.reason}` });
-const FORM_OF: Array<[RegExp, Form]> = [[/ocean|sea|water|rain|aurora/, "fluid"], [/forest|jungle|autumn|tree/, "branching"], [/flower|garden|spring|sakura|blossom/, "petal"], [/peacock|feather|plume|iridescent/, "plumed"], [/crystal|ice|winter|snow/, "crystalline"], [/graffiti|spray|mural/, "sprayed"], [/volcan|lava|fire/, "molten"], [/rain-?code|digital|matrix/, "code"], [/cyber|circuit|city|neon/, "circuit"], [/comic|doodle|sketch|paper/, "handdrawn"]];
+const FORM_OF: Array<[RegExp, Form]> = [[/ocean|sea|water|rain|aurora/, "fluid"], [/forest|jungle|autumn|tree/, "branching"], [/flower|garden|spring|sakura|blossom/, "petal"], [/peacock|feather|plume|iridescent/, "plumed"], [/chrom|mirror|liquid metal|mercury/, "chromed"], [/crystal|ice|winter|snow/, "crystalline"], [/graffiti|spray|mural/, "sprayed"], [/volcan|lava|fire/, "molten"], [/rain-?code|digital|matrix/, "code"], [/cyber|circuit|city|neon/, "circuit"], [/comic|doodle|sketch|paper/, "handdrawn"]];
 
 export function proposeTheme(id: string | null): Answer {
   const o = InterfaceOrchestrator.getInstance();

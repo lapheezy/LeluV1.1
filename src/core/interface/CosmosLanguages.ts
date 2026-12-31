@@ -213,6 +213,11 @@ export const ENVIRONMENT_COMPOSITIONS: Record<EnvComposition, CompositionSpec> =
     chrome: { title: "center", controls: "dots" }, browser: { tabs: "top", address: "pebble", actions: "chips", masthead: false },
     settings: { nav: "contents", paged: false }, neural: { layout: "spiral", node: "blob", link: "curve" }, heading: "soft",
   },
+  mirror: {
+    id: "mirror", name: "Mirror", blurb: "Polished metal with sliding seams of light; windows stand as reflections either side of the page being read.",
+    chrome: { title: "bracket", controls: "lamps" }, browser: { tabs: "bottom", address: "reticle", actions: "switches", masthead: false },
+    settings: { nav: "vertical", paged: true }, neural: { layout: "ring", node: "lamp", link: "straight" }, heading: "bracket",
+  },
   sketch: {
     id: "sketch", name: "Sketchbook", blurb: "Taped paper with pen outlines; tabs are sticky notes, controls are doodles.",
     chrome: { title: "left", controls: "blocks" }, browser: { tabs: "top", address: "block", actions: "footnotes", masthead: false },

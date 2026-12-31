@@ -206,6 +206,7 @@ function NoticeMotif({ entry }: { entry: NoteEntry }) {
   if (entry === "assemble") return <span className="nt-fx" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</span>;
   if (entry === "trace") return <svg className="nt-fx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d="M100 50V99H1V1H100V50" /><path d="M100 50H130" /></svg>;
   if (entry === "unfurl") return <span className="nt-fx" aria-hidden>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</span>;
+  if (entry === "refract") return <span className="nt-fx" aria-hidden><i /><i /><i /></span>;
   if (entry === "spray") return <span className="nt-fx" aria-hidden>{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</span>;
   if (entry === "decode") return <span className="nt-fx" aria-hidden>{["01λ{};=", "∑x+=1;/", "<θ>()0f", "π[i]^=1", "if(t)&&", "Δ=b-a;#", "0x4c45~", "let n=9"].map((s, i) => <i key={i} style={{ "--i": i } as CSSProperties}>{s}</i>)}</span>;
   if (entry === "draw") return <svg className="nt-fx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden><path d="M2 5C30 1 70 6 98 3C100 30 97 70 99 96C70 99 30 95 1 98C3 70 0 30 3 2" /></svg>;
