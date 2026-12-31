@@ -42,7 +42,7 @@ try {
     check(`${pair}: the open page was not reloaded`, loads === 1 && (await (await frame()).inputValue("#n")) === "kept", `${loads} load`);
     await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}`);
     // On a phone the browser fills the screen: put it away for the cosmos around it, then bring it back.
-    if (device === "phone") { await page.evaluate(() => document.querySelector('[data-browser-scope] [data-cl-control="min"], [data-browser-scope] [aria-label^="Minimi"]')?.click()); await page.waitForTimeout(1500); await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}-cosmos`); await openWindow(page, "browser"); await page.waitForTimeout(800); }
+    if (device === "phone") { await page.evaluate(() => document.querySelector('[data-browser-scope] [data-cl-control="min"], [data-browser-scope] [aria-label^="Minimi"]')?.click()); await page.waitForTimeout(1500); await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}-cosmos`); await page.evaluate(() => [...document.querySelectorAll("button")].find((x) => /^\W*Browser$/.test(x.textContent.trim()))?.click()); await page.waitForSelector("[data-browser-scope] [data-lelu-module-window]", { timeout: 10000 }); await page.waitForTimeout(600); }
   }
   check("no page errors", !errors.length, errors.join(" | "));
 } catch (e) { console.log(`FAIL ${e.message}`); failed++; }
