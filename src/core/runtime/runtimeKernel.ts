@@ -2,51 +2,41 @@
  * ==========================================================
  * LÉLU — RUNTIME KERNEL
  *
- * This is the engine tree, loaded on purpose instead of by
- * being imported.
+ * The engine tree, loaded on purpose instead of by being imported.
  *
- * It used to live inside useLeluRuntime.ts as eleven top-level
- * imports (Bootstrap, LeluRuntime, Orchestrator, TaskEngine,
- * BackgroundEngine, ProactiveEngine, PersistentRuntime,
- * CognitiveLoop, SelfHealing, ToolRegistry, UIOrchestrator,
- * WorldLifecycle). Every one of them is imported for its SIDE
- * EFFECTS at start-up — getInstance().start() — never for the
- * landing screen to paint, yet all of them sat on the cold-boot
- * graph: measured at 3.3 MB of the app's source graph and the
- * majority of its requests. The interface could not appear until
- * the whole intelligence stack had been fetched and parsed.
+ * Step 3 of the boot-speed work: this file used to import the whole
+ * engine tree statically (LeluRuntime, Orchestrator, TaskEngine,
+ * BackgroundEngine, ProactiveEngine, PersistentRuntime, CognitiveLoop,
+ * SelfHealing, ToolRegistry, UIOrchestrator, WorldLifecycle). That
+ * made `import("./runtimeKernel")` pull 4.2 MB / 375 chunks before
+ * Bootstrap could even run — the brain waited for code the first
+ * screen and first reply never use.
  *
- * Now it is one dynamic module. The shell paints first, then the
- * kernel is fetched and started. Nothing about what starts, in
- * what order, or what it does has changed — the sequence below is
- * the one Bootstrap has always run; only the moment its code is
- * downloaded moved past the first frame.
+ * Now this module imports only readiness/probes. It fetches Bootstrap
+ * first, starts the tiny boot-critical pipeline (environment +
+ * providers → PROVIDER_READY / BOOTSTRAP_DONE), lets Bootstrap's own
+ * deferred pipeline load and start the engine tree, and only then
+ * constructs the kernel singletons for the hook.
  *
- * Two invariants this file has to keep:
- *
+ * Invariants kept:
  *   1. ONE start. The module-level promise is the lock: React
- *      StrictMode mounts the hook twice, and two concurrent
- *      loaders would otherwise both start the engines and both
- *      subscribe. Concurrent callers get the same promise.
- *   2. A teardown that belongs to the last consumer. The refcount
- *      below means the first mount's cleanup in StrictMode cannot
- *      stop the engines the second mount is about to use.
+ *      StrictMode mounts the hook twice, and two concurrent loaders
+ *      would otherwise both start the engines and both subscribe.
+ *   2. A teardown that belongs to the last consumer (refcount).
  * ==========================================================
  */
 
-import LeluRuntime from "./LeluRuntime";
+import type LeluRuntime from "./LeluRuntime";
 import type { RuntimeSnapshot } from "./LeluRuntime";
-import Bootstrap from "../Bootstrap";
-import Orchestrator from "../orchestrator/Orchestrator";
-import TaskEngine from "../tasks/TaskEngine";
-import BackgroundEngine from "../tasks/BackgroundEngine";
-import ProactiveEngine from "../cognition/ProactiveEngine";
-import PersistentRuntime from "../proactive/PersistentRuntime";
-import CognitiveLoop from "../cognition/CognitiveLoop";
-import SelfHealing from "../cognition/SelfHealing";
-import ToolRegistry from "../tools/ToolRegistry";
-import UIOrchestrator from "../ui/UIOrchestrator";
-import WorldLifecycle from "../../app/scene/genesis/engines/WorldLifecycle";
+import type Orchestrator from "../orchestrator/Orchestrator";
+import type TaskEngine from "../tasks/TaskEngine";
+import type ProactiveEngine from "../cognition/ProactiveEngine";
+import type SelfHealing from "../cognition/SelfHealing";
+import type ToolRegistry from "../tools/ToolRegistry";
+import type UIOrchestrator from "../ui/UIOrchestrator";
+import type WorldLifecycle from "../../app/scene/genesis/engines/WorldLifecycle";
+import type BootstrapType from "../Bootstrap";
+import type { BootstrapReport } from "../Bootstrap";
 import { exposeReadinessOnWindow, readiness } from "./readiness";
 import { startReadinessProbes } from "./domProbes";
 
@@ -71,20 +61,78 @@ export interface RuntimeHandle {
 
 const listeners = new Set<SnapshotListener>();
 let load: Promise<RuntimeKernel> | null = null;
-let started = false;
+let releaseEngines: (() => void) | null = null;
 let refs = 0;
 
-function kernel(): RuntimeKernel {
-  return {
-    runtime: LeluRuntime.getInstance(),
-    orchestrator: Orchestrator.getInstance(),
-    taskEngine: TaskEngine.getInstance(),
-    tools: ToolRegistry.getInstance(),
-    selfHealing: SelfHealing.getInstance(),
-    proactive: ProactiveEngine.getInstance(),
-    worldLifecycle: WorldLifecycle.getInstance(),
-    ui: UIOrchestrator.getInstance(),
+/** True after Bootstrap has finished every deferred step (or failed). */
+function reportSettled(report: BootstrapReport | null): boolean {
+  if (!report) return false;
+  if (report.overall === "FAILED") return true;
+  return report.steps.some(
+    (s) => s.step === "verification" && (s.status === "DONE" || s.status === "FAILED"),
+  );
+}
+
+function waitForBootstrapSettled(bootstrap: BootstrapType): Promise<void> {
+  if (reportSettled(bootstrap.lastReport)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const unsubscribe = bootstrap.subscribe((report) => {
+      if (reportSettled(report)) {
+        unsubscribe();
+        resolve();
+      }
+    });
+  });
+}
+
+async function createKernel(): Promise<RuntimeKernel> {
+  const [
+    leluRuntime,
+    orchestrator,
+    taskEngine,
+    backgroundEngine,
+    proactiveEngine,
+    persistentRuntime,
+    cognitiveLoop,
+    selfHealing,
+    toolRegistry,
+    uiOrchestrator,
+    worldLifecycle,
+  ] = await Promise.all([
+    import("./LeluRuntime"),
+    import("../orchestrator/Orchestrator"),
+    import("../tasks/TaskEngine"),
+    import("../tasks/BackgroundEngine"),
+    import("../cognition/ProactiveEngine"),
+    import("../proactive/PersistentRuntime"),
+    import("../cognition/CognitiveLoop"),
+    import("../cognition/SelfHealing"),
+    import("../tools/ToolRegistry"),
+    import("../ui/UIOrchestrator"),
+    import("../../app/scene/genesis/engines/WorldLifecycle"),
+  ]);
+
+  const k: RuntimeKernel = {
+    runtime: leluRuntime.default.getInstance(),
+    orchestrator: orchestrator.default.getInstance(),
+    taskEngine: taskEngine.default.getInstance(),
+    tools: toolRegistry.default.getInstance(),
+    selfHealing: selfHealing.default.getInstance(),
+    proactive: proactiveEngine.default.getInstance(),
+    worldLifecycle: worldLifecycle.default.getInstance(),
+    ui: uiOrchestrator.default.getInstance(),
   };
+
+  releaseEngines = () => {
+    backgroundEngine.default.getInstance().stop();
+    proactiveEngine.default.getInstance().stop();
+    persistentRuntime.default.getInstance().stop();
+    cognitiveLoop.default.getInstance().stop();
+    worldLifecycle.default.getInstance().shutdown();
+    k.runtime.shutdown();
+  };
+
+  return k;
 }
 
 /**
@@ -95,9 +143,6 @@ export function loadRuntimeKernel(): Promise<RuntimeKernel> {
   if (load) return load;
 
   load = (async () => {
-    const k = kernel();
-    const runtime = k.runtime;
-
     /*
      * Readiness starts reporting with the kernel, not with a page reload. The
      * snapshot is mirrored on `window.__leluReadiness` so the real state can
@@ -112,26 +157,36 @@ export function loadRuntimeKernel(): Promise<RuntimeKernel> {
         : "React root mounted; kernel started.",
     );
     startReadinessProbes();
-    installBootstrapReadiness();
+
+    // Fetch Bootstrap (environment + AIService only) before anything else.
+    const { default: Bootstrap } = await import("../Bootstrap");
+    const bootstrap = Bootstrap.getInstance();
+    installBootstrapReadiness(Bootstrap);
+
+    // Boot-critical pipeline: environment + providers → PROVIDER_READY /
+    // BOOTSTRAP_DONE. The engine tree is NOT on this path.
+    await bootstrap.start();
+
+    // Bootstrap's deferred pipeline loads and starts the engine tree after
+    // the first screen. Wait for it, then build the kernel from the loaded
+    // singletons (all imports below are cached by then).
+    await waitForBootstrapSettled(bootstrap);
+    if (!bootstrap.lastReport || bootstrap.lastReport.overall === "FAILED") {
+      // A failed bootstrap still returns a usable object graph; create it.
+    }
+    const k = await createKernel();
 
     // Snapshots are pushed to whoever is listening now, not captured once:
     // subscribers may attach before or after the first snapshot resolves.
-    runtime.subscribe((snapshot) => {
+    k.runtime.subscribe((snapshot) => {
       for (const fn of listeners) {
         try { fn(snapshot); } catch { /* one bad listener must not stop the rest */ }
       }
     });
 
-    // Single self-bootstrapping pipeline — the ONE startup path, unchanged.
-    // Idempotent: safe under React StrictMode double-mount.
-    if (!started) {
-      started = true;
-      void Bootstrap.getInstance().start();
-    }
-
     // Initial snapshot, published to whoever is subscribed by the time it
     // arrives rather than returned to one caller.
-    void runtime.getSnapshot().then((snapshot) => {
+    void k.runtime.getSnapshot().then((snapshot) => {
       for (const fn of listeners) {
         try { fn(snapshot); } catch { /* contained */ }
       }
@@ -141,7 +196,7 @@ export function loadRuntimeKernel(): Promise<RuntimeKernel> {
   })();
 
   // A failed load must be retryable instead of pinning a rejected promise.
-  load.catch(() => { load = null; started = false; });
+  load.catch(() => { load = null; });
 
   return load;
 }
@@ -170,16 +225,11 @@ export async function retainRuntimeKernel(): Promise<RuntimeHandle> {
       refs -= 1;
       if (refs > 0) return;
       // Same stop order the hook used inline, lowest-level service first.
-      BackgroundEngine.getInstance().stop();
-      ProactiveEngine.getInstance().stop();
-      PersistentRuntime.getInstance().stop();
-      CognitiveLoop.getInstance().stop();
-      WorldLifecycle.getInstance().shutdown();
-      k.runtime.shutdown();
+      releaseEngines?.();
+      releaseEngines = null;
       // A stopped runtime is not a ready one: the next mount must re-verify
       // everything rather than inherit a READY claim nothing checked.
       readiness().reset("Runtime stopped.");
-      started = false;
       load = null;
     },
   };
@@ -200,7 +250,7 @@ let readinessWired = false;
  *
  * Subscribed once; Bootstrap publishes one report per start.
  */
-function installBootstrapReadiness(): void {
+function installBootstrapReadiness(Bootstrap: typeof BootstrapType): void {
   if (readinessWired) return;
   readinessWired = true;
 

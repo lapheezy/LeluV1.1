@@ -807,12 +807,17 @@ export default class AIService {
     // another's result — so first-message latency drops to the slowest,
     // not the sum. Failures report through the notification channel
     // instead of throwing; chat degrades gracefully per-request.
-    const [runtimeResult, userResult] = await Promise.allSettled([
-      // AIRuntime owns Brain initialization. Keeping that ownership here
-      // prevents the service and runtime from racing the same lifecycle.
-      this.runtime.initialize(),
-      this.user.initialize(),
-    ]);
+    // Runtime owns Brain initialization. The user profile is optional
+    // personalization: hydrate it in the background so provider readiness
+    // does not wait on IndexedDB. First chat awaits `user.ready()` before
+    // memory enrichment reads the profile.
+    const runtimeResult = (await Promise.allSettled([this.runtime.initialize()]))[0];
+    void this.user.ready().catch((reason) => {
+      this.emitNotification({
+        title: "Lélu profile warning",
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+    });
 
     if (runtimeResult.status === "rejected") {
       this.emitNotification({
@@ -821,15 +826,6 @@ export default class AIService {
           runtimeResult.reason instanceof Error
             ? runtimeResult.reason.message
             : String(runtimeResult.reason),
-      });
-    }
-    if (userResult.status === "rejected") {
-      this.emitNotification({
-        title: "Lélu profile warning",
-        description:
-          userResult.reason instanceof Error
-            ? userResult.reason.message
-            : String(userResult.reason),
       });
     }
     // Supabase is an OPTIONAL persistence/realtime layer beneath the
@@ -1335,6 +1331,7 @@ export default class AIService {
       void import("./tools/ToolRegistry")
         .then(({ default: ToolRegistry }) => ToolRegistry.getInstance().ensureAvailability())
         .catch(() => undefined);
+      await this.user.ready();
       const { request: enriched, memories: recalledForTurn } = await this.memory.enrich(request);
       // T2: provider request is about to begin.
       latencyMark("T2");
@@ -1941,6 +1938,7 @@ export default class AIService {
       // a second retrieval route, and the agent's own system prompt is
       // preserved because enrich() appends rather than replaces.
       const canReadMemory = agent.memoryAccess === "read" || agent.memoryAccess === "read-write";
+      if (canReadMemory) await this.user.ready();
       const enrichedForAgent = canReadMemory ? await this.memory.enrich(request) : null;
 
       const response = await this.runtime.process(
