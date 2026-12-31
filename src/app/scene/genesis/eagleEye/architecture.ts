@@ -26,7 +26,6 @@ import ExecutiveBoard from "../../../../core/executive/ExecutiveBoard";
 import { v2Graph } from "../../../../core/neural/multiverse/Aspects";
 import { readiness } from "../../../../core/runtime/readiness";
 import SelfDiagnostics, { type DiagnosticReport } from "../../../../core/selfdev/SelfDiagnostics";
-import ArchitectureMap from "../../../../core/selfdev/ArchitectureMap";
 import Sentinel from "../../../../core/sentinel/Sentinel";
 import KvStore from "../../../../core/storage/KvStore";
 import { resolveEnvValue } from "../../../../core/resolveEnv";
@@ -167,6 +166,31 @@ function placeNodes(): ArchNode[] {
 
 /** All architecture nodes with world positions, independent of live status. */
 export const ARCH_NODES: ArchNode[] = placeNodes();
+
+/**
+ * ArchitectureMap (181 KB of subsystem/file data) is only needed when the
+ * Eagle Eye Core panel is open. Loading it at startup cost every phone that
+ * much parse time for a panel most sessions never open; the overlay calls
+ * loadArchitectureMapDetails() when the panel opens and the snapshot emits
+ * again when the real numbers are ready.
+ */
+type ArchitectureMapClass = typeof import("../../../../core/selfdev/ArchitectureMap").default;
+let architectureMap: ArchitectureMapClass | null = null;
+let architectureMapWanted = false;
+
+export function loadArchitectureMapDetails(): void {
+  if (architectureMap || architectureMapWanted || typeof window === "undefined") return;
+  architectureMapWanted = true;
+  void import("../../../../core/selfdev/ArchitectureMap")
+    .then((module) => {
+      architectureMap = module.default;
+      architectureMapWanted = false;
+      emit();
+    })
+    .catch(() => {
+      architectureMapWanted = false;
+    });
+}
 
 /** Real measured subsystem numbers from the existing V2 architecture map. */
 let archMetrics: { byId: Map<string, { files: number; lines: number; imports: number }> } | null = null;
@@ -348,10 +372,11 @@ function liveForNode(def: ArchNodeDef, activity: ReturnType<typeof getActivitySn
         if (def.id === "cognitive-knowledge") {
           facts.push({ label: "Knowledge gaps", value: String(activity.filter((i) => i.kind === "task").length ? "tracked in Knowledge Library" : "see Knowledge panel") });
         }
-        if (def.id === "cognitive-learning") {
+        if (def.id === "cognitive-learning" && architectureMap) {
           try {
-            facts.push({ label: "Architecture subsystems", value: String(ArchitectureMap.getInstance().list().length) });
-            facts.push({ label: "Real source files", value: String(ArchitectureMap.getInstance().allSourceFiles().length) });
+            const map = architectureMap.getInstance();
+            facts.push({ label: "Architecture subsystems", value: String(map.list().length) });
+            facts.push({ label: "Real source files", value: String(map.allSourceFiles().length) });
           } catch { /* unavailable */ }
         }
         return {
@@ -413,7 +438,7 @@ function liveForNode(def: ArchNodeDef, activity: ReturnType<typeof getActivitySn
       case "op-engineering": {
         let sizeKB = 0;
         try {
-          sizeKB = ArchitectureMap.getInstance().snapshot().totalSourceFiles;
+          if (architectureMap) sizeKB = architectureMap.getInstance().snapshot().totalSourceFiles;
         } catch { /* unavailable */ }
         return {
           status: "live",
