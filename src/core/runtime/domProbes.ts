@@ -72,8 +72,22 @@ function watch(
   if (typeof document === "undefined") return () => {};
 
   let confirmedFor: Element | null = null;
+  let scheduled = 0;
+  let stopped = false;
 
   const check = () => {
+    scheduled = 0;
+    /*
+     * Layout reads must not run inside the mutation microtask. The sky and
+     * the composer mutate style/class many times a second; reading a
+     * bounding box and computed style right there forces a full synchronous
+     * layout each time (measured 2026-12-31 at 390x844, CPU 4x: ~100-200 ms
+     * of domProbes work every second, which also starved requestIdleCallback
+     * and delayed the brain to ~10 s after first paint). A trailing 200 ms
+     * timer lets the frame settle first, and the hidden page does no layout
+     * at all.
+     */
+    if (stopped || document.hidden) return;
     /*
      * FIRST USABLE match, not first match. `querySelector` returned a
      * zero-size composer inside a hidden sheet while a real one was on screen
@@ -100,21 +114,33 @@ function watch(
     readiness().confirm(id, evidence(box));
   };
 
+  const schedule = () => {
+    if (stopped || scheduled) return;
+    scheduled = window.setTimeout(check, 200);
+  };
+  const onVisibility = () => {
+    if (!document.hidden) schedule();
+  };
+
   check();
-  const observer = new MutationObserver(check);
+  const observer = new MutationObserver(schedule);
   observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
     attributeFilter: ["style", "class", "hidden"],
   });
-  window.addEventListener("resize", check);
-  window.addEventListener("orientationchange", check);
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  document.addEventListener("visibilitychange", onVisibility);
 
   return () => {
+    stopped = true;
+    if (scheduled) window.clearTimeout(scheduled);
     observer.disconnect();
-    window.removeEventListener("resize", check);
-    window.removeEventListener("orientationchange", check);
+    window.removeEventListener("resize", schedule);
+    window.removeEventListener("orientationchange", schedule);
+    document.removeEventListener("visibilitychange", onVisibility);
   };
 }
 
