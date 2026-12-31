@@ -35,7 +35,7 @@ try {
     await page.waitForTimeout(250);
   }
   const frame = (id) => page.frames().find((f) => f.url().includes(`/${id}`));
-  for (const id of ids) { await frame(id).waitForSelector("#n"); await frame(id).evaluate((t) => { document.getElementById("n").value = `kept ${t}`; window.scrollTo(0, 60); }, id); }
+  for (const id of ids) { for (let i = 0; i < 60 && !frame(id); i++) await page.waitForTimeout(250); await frame(id).waitForSelector("#n"); await frame(id).evaluate((t) => { document.getElementById("n").value = `kept ${t}`; window.scrollTo(0, 60); }, id); }
   const intact = async () => { const got = []; for (const id of ids) got.push(await frame(id)?.evaluate(() => document.getElementById("n").value).catch(() => "gone")); return got.every((v, i) => v === `kept ${ids[i]}`) && ids.every((id) => loads[id] === 1); };
   check("four pages are open and running", (await intact()), JSON.stringify(loads));
   const click = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) throw new Error(`no ${s}`); e.click(); }, sel);
