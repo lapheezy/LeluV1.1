@@ -49,11 +49,11 @@ try {
       await page.mouse.move(5, 830);
       await page.waitForTimeout(6500);
       check("being read, it does not leave by itself", (await cards(page)).length === 1);
-      await notify(page, { type: "failure", title: "The export did not finish", body: "The disk was full.", tag: "f1" });
+      await notify(page, { type: "failure", title: "Sample of an urgent notice", body: "Only this check sent it. Nothing is wrong.", tag: "f1" });
       await notify(page, { type: "info", title: "Tides updated", tag: "i1" });
       await page.waitForTimeout(500);
       let now = await cards(page);
-      check("the failure is first, the trivial one waits", now[0].tone === "danger" && !now.some((x) => /Tides/.test(x.t)) && /waiting/.test(await page.textContent("[data-notice-tray]")), JSON.stringify(now.map((x) => x.t)));
+      check("the urgent one is first, the trivial one waits", now[0].tone === "danger" && !now.some((x) => /Tides/.test(x.t)) && /waiting/.test(await page.textContent("[data-notice-tray]")), JSON.stringify(now.map((x) => x.t)));
       await page.evaluate(() => { for (const a of document.getAnimations()) if (a.effect?.target?.closest?.("[data-notice-card]")) a.finish(); });
       await shot(page, `${prefix}-${id}-3-priority`);
       await page.click('[data-notice-card][data-tone="danger"] button[aria-label="Keep for later"]');
@@ -64,7 +64,7 @@ try {
       await page.waitForTimeout(800);
       check("dismissed", (await cards(page)).length === 0);
       const hist = await page.evaluate(async () => { const { default: P } = await import("/src/core/notifications/NotificationProvider.ts"); return P.getInstance().history().map((h) => h.title); });
-      check("all of them are still in the history", ["The export did not finish", "Tides updated"].every((t) => hist.includes(t)));
+      check("all of them are still in the history", ["Sample of an urgent notice", "Tides updated"].every((t) => hist.includes(t)));
     } else await page.evaluate(() => document.querySelector('[data-notice-card] button[aria-label^="Dismiss"]')?.click());
     await page.waitForTimeout(700);
   }

@@ -2,10 +2,10 @@
  * Demonstration B: the browser changes form nine times and its tabs seven times while the same pages stay open.
  * The pages are served here so that a reload can be counted: each says how often it was loaded, and keeps what
  * was typed into it. A page that was remounted would lose both.
- *   node scripts/environment/browser.mjs [prefix] [phone|desktop]
+ *   node scripts/environment/browser.mjs [prefix] [phone|desktop] [move: only the moving and resizing]
  */
 import { createServer } from "node:http";
-import { choose, closeControls, launch, open, openWindow, settled, shot } from "./lib.mjs";
+import { atRest, choose, closeControls, launch, open, openWindow, settled, shot } from "./lib.mjs";
 const [prefix = "b", device = "phone"] = process.argv.slice(2);
 const loads = {};
 const PAGES = { tides: ["Harbour tides", "#0b4a63", "High water 06:42 and 19:08. Low water 12:51. Small boats should wait for the second flood."], orchard: ["The old orchard", "#3d5a2a", "Forty trees, nine of them older than the house. The russets keep until March."], letters: ["Letters from Oslo", "#5a2a4a", "The ferry was late again, and the light was worth it."], relay: ["Relay notes", "#2a2f5a", "Four contacts, one coil. Listen for the click, not the lamp."] };
@@ -45,7 +45,7 @@ try {
   await arrange();
   await page.waitForTimeout(250);
   await shot(page, `${prefix}-0-arrange`);
-  const forms = ["conventional", "floating", "spatial", "split", "research", "documents", "canvas", "galaxy", "immersive"], tabs = ["bubbles", "bubbles", "shards", "strip", "branches", "notes", "nodes", "petals", "bubbles"];
+  const only = process.argv[4], forms = only ? ["immersive"] : ["conventional", "floating", "spatial", "split", "research", "documents", "canvas", "galaxy", "immersive"], tabs = ["bubbles", "bubbles", "shards", "strip", "branches", "notes", "nodes", "petals", "bubbles"];
   for (const [i, f] of forms.entries()) {
     if (forms[i - 1] === "immersive") await click("[data-browser-chrome]");
     await arrange(`[data-browser-form="${f}"]:not(.lbr)`);
@@ -60,6 +60,9 @@ try {
   await arrange('[data-browser-form="documents"]:not(.lbr)');
   await done();
   await page.waitForTimeout(500);
+  // The pages must have stopped sliding into the new form, or the starting place is read halfway.
+  await atRest(page);
+  await page.waitForTimeout(1500);
   // Real pointer: drag the front page by its bar, then resize it by its corner.
   const box = (s) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, s);
   const live = '.lbf-pane[data-live="true"]', b0 = await box(live), bar = await box(`${live} .lbf-bar b`);

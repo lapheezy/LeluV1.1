@@ -65,7 +65,7 @@ try {
   const CHAT = ".ccx textarea, .ccx [contenteditable=true], .ccx input[type=text]", all = await page.$$(CHAT), seen = await Promise.all(all.map((e) => e.isVisible())), box = all[seen.indexOf(true)] ?? null;
   if (box) { await box.click({ force: true }); await page.keyboard.type(draft); } else console.log("NOTE no chat box is visible with these windows open");
   const typed = () => page.evaluate((q) => [...document.querySelectorAll(q)].map((e) => e.value ?? e.textContent ?? "").join(" "), CHAT);
-  const notice = () => page.evaluate(async () => { const { default: P } = await import("/src/core/notifications/NotificationProvider.ts"), { default: M } = await import("/src/core/multichat/MultiChatStore.ts"); P.getInstance().notify({ type: "failure", title: "The export did not finish", body: "The disk was full.", tag: `m${Date.now()}`, conversationId: M.getInstance().getActiveId() }); });
+  const notice = () => page.evaluate(async () => { const { default: P } = await import("/src/core/notifications/NotificationProvider.ts"), { default: M } = await import("/src/core/multichat/MultiChatStore.ts"); P.getInstance().notify({ type: "approval", title: "Sample notice", body: "Kept open to show how it changes.", tag: `m${Date.now()}`, conversationId: M.getInstance().getActiveId() }); });
   await notice();
   await page.waitForTimeout(1500);
 
