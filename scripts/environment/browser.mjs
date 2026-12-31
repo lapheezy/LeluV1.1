@@ -65,14 +65,16 @@ try {
   await page.waitForTimeout(1500);
   // Real pointer: drag the front page by its bar, then resize it by its corner.
   const box = (s) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, s);
-  const live = '.lbf-pane[data-live="true"]', b0 = await box(live), bar = await box(`${live} .lbf-bar b`);
+  /** Where something is once it has stopped moving, however slow the machine. */
+  const rest = async (q) => { let a = await box(q), same = 0; for (let i = 0; i < 60 && same < 4; i++) { await page.waitForTimeout(150); const n = await box(q); same = JSON.stringify(n) === JSON.stringify(a) ? same + 1 : 0; a = n; } return a; };
+  const live = '.lbf-pane[data-live="true"]', b0 = await rest(live), bar = await box(`${live} .lbf-bar b`);
   const drag = async (x, y, dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 }); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(520); };
   await drag(bar.x + 30, bar.y + 8, -20, -70);
-  const b1 = await box(live);
+  const b1 = await rest(live);
   check("a page moves under the finger", Math.abs(b1.x - b0.x + 20) < 6 && Math.abs(b1.y - b0.y + 70) < 6, JSON.stringify([b0, b1].map((q) => [Math.round(q.x), Math.round(q.y)])));
   const grip = await box(`${live} .lbf-grip`);
   await drag(grip.x + 18, grip.y + 18, -60, -80);
-  const b2 = await box(live);
+  const b2 = await rest(live);
   check("a page is resized by its corner", Math.abs(b2.w - b1.w + 60) < 6 && Math.abs(b2.h - b1.h + 80) < 6);
   await arrange('[data-op="dock-bottom"]');
   await done();
@@ -81,7 +83,7 @@ try {
   await arrange('[data-op="dock-bottom"]');
   await page.fill(".lba input", "Evening");
   await click('[data-op="save"]');
-  const saved = await box(live);
+  const saved = await rest(live);
   await page.fill(".lba input", "Trip");
   await click('[data-op="group"]');
   await click(".lba-row:last-child button");
@@ -92,8 +94,8 @@ try {
   await arrange('[data-restore="Evening"]');
   await done();
   await page.waitForTimeout(550);
-  const back = await box(live);
-  check("a saved layout comes back", (await page.getAttribute(".lbf", "data-form")) === "documents" && Math.abs(back.x - saved.x) < 3 && Math.abs(back.w - saved.w) < 3);
+  const back = await rest(live);
+  check("a saved layout comes back", (await page.getAttribute(".lbf", "data-form")) === "documents" && Math.abs(back.x - saved.x) < 3 && Math.abs(back.w - saved.w) < 3, JSON.stringify([saved, back].map((q) => [Math.round(q.x), Math.round(q.w)])));
   await click(`${live} .lbf-bar button[aria-label^="Minimise"]`);
   await page.waitForSelector("[data-tray]", { timeout: 4000 });
   await click("[data-tray]");
