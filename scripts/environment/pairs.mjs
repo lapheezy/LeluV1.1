@@ -41,8 +41,9 @@ try {
     check(`${pair}: each wears its own`, l.scope?.startsWith(browsers) && l.root?.startsWith(cosmos) && l.window.paper !== l.page.paper && l.window.head !== l.page.head, JSON.stringify(l));
     check(`${pair}: the open page was not reloaded`, loads === 1 && (await (await frame()).inputValue("#n")) === "kept", `${loads} load`);
     await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}`);
-    // On a phone the browser fills the screen: put it away for the cosmos around it, then bring it back.
-    if (device === "phone") { await page.evaluate(() => document.querySelector('[data-browser-scope] [data-cl-control="min"], [data-browser-scope] [aria-label^="Minimi"]')?.click()); await page.waitForTimeout(1500); await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}-cosmos`); await page.evaluate(() => [...document.querySelectorAll("button")].find((x) => /^\W*Browser$/.test(x.textContent.trim()))?.click()); await page.waitForSelector("[data-browser-scope] [data-lelu-module-window]", { timeout: 10000 }); await page.waitForTimeout(600); }
+    // On a phone the browser fills the screen: after the last pair it is put away, for the cosmos behind it. (A minimised
+    // window lets go of its page, whatever it wears, so this comes last.)
+    if (device === "phone" && pair === pairs.at(-1)) { await page.evaluate(() => document.querySelector('[data-browser-scope] [data-cl-control="min"], [data-browser-scope] [aria-label^="Minimi"]')?.click()); await page.waitForTimeout(1500); await shot(page, `r2-pair-${pair.replace("+", "-")}-${device}-cosmos`); }
   }
   check("no page errors", !errors.length, errors.join(" | "));
 } catch (e) { console.log(`FAIL ${e.message}`); failed++; }

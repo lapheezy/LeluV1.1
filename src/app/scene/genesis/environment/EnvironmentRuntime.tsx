@@ -133,7 +133,7 @@ function CodeAcross() {
   const line = (i: number) => CODE_LINES[(i * 5) % CODE_LINES.length];
   return (
     <>
-      <div className="env-code" data-place="behind" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <b key={i} style={{ top: `${9 + i * 15}%`, fontSize: 11 + (i % 3) * 2, "--d": `${26 + (i * 7) % 19}s`, "--o": `${-i * 8.3}s` } as React.CSSProperties}>{line(i)}</b>)}</div>
+      <div className="env-code" data-place="behind" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <b key={i} style={{ top: `${23 + i * 9}%`, fontSize: 11 + (i % 3) * 2, "--d": `${26 + (i * 7) % 19}s`, "--o": `${-i * 8.3}s` } as React.CSSProperties}>{line(i)}</b>)}</div>
       <div className="env-code" data-place="edge" aria-hidden>{[0, 1, 2, 3].map((i) => <b key={i} style={{ [i % 2 ? "right" : "left"]: 3 + (i > 1 ? 13 : 0), "--d": `${11 + i * 3.4}s`, "--o": `${-i * 4.7}s` } as React.CSSProperties}>{[...(line(i + 6) + line(i + 9)).replace(/\s/g, "")].join("\n")}</b>)}</div>
     </>
   );

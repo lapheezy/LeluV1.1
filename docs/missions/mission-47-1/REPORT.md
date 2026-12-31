@@ -3,6 +3,9 @@
 Date: 2026-12-31. Branch: `mission/47.1-generative-environment`, started from `main` at
 `ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071`.
 
+**Round 2 (mixed themes, modes, transition time, Volcano and Matrix, Doodle) is reported at the end, in
+[section H](#h-round-2--mixed-themes-modes-volcano-and-matrix).** Sections A to G describe round 1 as it was delivered at `e96d8665`.
+
 Read with: [INVENTORY.md](INVENTORY.md) (Phase zero audit), [DEPENDENCIES.md](DEPENDENCIES.md) (dependency ledger),
 [evidence/baseline-tests.txt](evidence/baseline-tests.txt), [evidence/branch-tests.txt](evidence/branch-tests.txt),
 [evidence/performance.txt](evidence/performance.txt) and the pictures in [pictures/](pictures) (165 PNG files).
@@ -370,3 +373,80 @@ Plus the final commit that adds this report.
   smoothness, touch feel, browser controls, memory stability and recovery after restart still need Heru's phone.
 - **No screen recordings** (iPhone or desktop) exist; evidence is screenshots and text logs.
 - **Four inherited test failures** remain; they also fail at `ce96ba8b` and were not modified or hidden.
+
+---
+
+## H. Round 2 — mixed themes, modes, Volcano and Matrix
+
+Started from `e96d8665`. Same branch, ordinary pushes, nothing merged or deployed. No package added, no paid service, no model key.
+
+### What was built
+
+| Asked | What it is now | Where |
+|---|---|---|
+| Mixed themes | The cosmos and the browser windows are two slots in the one interface config. Any pair. A browser theme changes frame, tabs, address bar, buttons, page backdrop and type. The open page is not reloaded. | `BrowserThemeEngine.ts`, `BrowserThemeScope.tsx`, `plugins/themeScope.ts` |
+| Modes | Fixed, Cycle, Random, for the cosmos, the browsers or both; a new theme every 10 s to 5 min, or any number from 5 s to 1 h. "Next theme now" and "Stop, keep this look". Random never repeats at once. The show waits while the app is hidden, a change is running, or LÉLU is waiting for a decision. | `themeShow.ts`, `ThemeShowRunner.ts` |
+| LÉLU's tools | `visual.themes` proposes a pair, mode, pace or transition time and the person approves; `visual.stop` stops at once and keeps the look. Plain sentences do the same without a model. | `ThemeShowTools.ts`, existing registry, dispatcher and sentence compiler |
+| Transition time | World's own, Flash 0.6 s, Quick 1.2 s, Natural 2.4 s, Slow 5 s, Dream 10 s, or any number from 0.4 to 20 s. The same clock for both slots. A running change can be cancelled in both. | `TransitionCoordinator.ts` |
+| Fonts | Every world has its own heading and reading face, checked in the running app after cycle and random steps. | `show.mjs` |
+| New worlds | **Volcano**: cone, crater glow, lava field, basalt, ash and embers; the eruption opens into the galaxy's arms. **Matrix**: columns of symbols near, far and over the ground, with variables and lines of code drifting between them. Each has its own form, corners, windows, tabs, notice and fonts. | `moreWorlds.ts`, `ElementalLayers.tsx` |
+| Controls | "+" in the chat box → "Worlds and themes", second in the list; also in the Environments window and the command palette. | `ThemeControls.tsx` |
+
+The browser treatment is not a second one: at build time each existing window rule gets a twin that only applies inside the
+browsers' element, so one set of rules dresses both.
+
+### Why Heru did not see Doodle
+
+Doodle was in the app and could be chosen, not only from a test. Two things hid it. Its button was far down the "+" panel, below
+"Weight". And this branch has not been merged or deployed, so a page built from `main` has none of these worlds; which build Heru
+looked at is not known here. Every world is now a button near the top of that panel; the check taps Doodle at the place a finger would.
+
+### Pictures (`pictures/`, clean build stamps)
+
+| Shown | Phone 390 × 844 | Desktop 1280 × 800 |
+|---|---|---|
+| Volcano cosmos, Crystal browsers | `r2-pair-volcano-crystal-phone`, `…-phone-cosmos` | `r2-pair-volcano-crystal-desktop` |
+| Forest cosmos, Ocean browsers | `r2-pair-forest-ocean-phone`, `…-phone-cosmos` | `r2-pair-forest-ocean-desktop` |
+| Matrix cosmos | `r2-phone-matrix`, `r2-matrix-full-weight-phone` | `r2-desktop-matrix`, `r2-matrix-full-weight-desktop` |
+| Volcano cosmos | `r2-phone-volcano` | `r2-desktop-volcano` |
+| Doodle cosmos | `r2-phone-doodle` | `r2-desktop-doodle` |
+| A cycle half way (Doodle → Volcano) | `r2-cycle-mid-change-phone` | `r2-cycle-mid-change-desktop` |
+| Modes; transition time | `r2-controls-modes-phone`, `r2-controls-transition-phone` | `r2-controls-modes-desktop`, `r2-controls-transition-desktop` |
+| Volcano with Matrix browsers, and the reverse | `r2-pair-volcano-matrix-phone`, `r2-pair-matrix-volcano-phone` | `r2-pair-volcano-matrix-desktop`, `r2-pair-matrix-volcano-desktop` |
+| Asking LÉLU in the chat | `r2-ask-pair-phone` | — |
+
+On a phone the browser fills the screen, so the cosmos of a pair has its own picture (`…-phone-cosmos`).
+
+### Tests
+
+- Full suite in 4 shards at `e7169c43`: **5117 tests, 5080 pass, 4 fail, 33 skipped**. The 4 are the inherited ones of section E;
+  **0 new** ([evidence/branch-tests-round-2.txt](evidence/branch-tests-round-2.txt)). After that commit scripts, pictures and documents changed, and one
+  line of source: where the drifting Matrix lines start (type check and the related tests run again after it).
+- `tests/theme-show.test.ts` is new (10 tests). No existing test was edited. `environment-engine.test.ts` says there are exactly six worlds in
+  `worlds.ts` and `visual-tools.test.ts` says there are exactly three design tools, so the new worlds and tools are in files of their own,
+  registered beside them.
+- In the running app: `pairs.mjs`, `show.mjs`, `ask-themes.mjs`, `code-across.mjs`. Every line passes in their last runs.
+
+### Speed (cloud browser with software graphics, not an iPhone)
+
+| Middle value | Round 1 `e96d8665` | Round 2 `e7169c43` |
+|---|---|---|
+| First screen, 8 runs each | 1911 ms | 1991 ms |
+| Chat ready, 8 runs each | 2114 ms (1785–2719) | 2156 ms (1964–2648) |
+
+| Full quality, 2 runs | Ocean | Volcano | Matrix |
+|---|---|---|---|
+| Drawn in 12 s | 81, 78 | 92, 88 | 79, 78 |
+| Draw calls per frame | 31 | 10 | 4 |
+
+The difference at start-up is smaller than the spread between runs. The new worlds cost no more to draw here than Ocean.
+
+### Limits
+
+- No real iPhone and no model key: smoothness on Heru's phone is unproven, and the sentences were read by LÉLU's own rules, not by a language model.
+- On a device running at light weight the app stops CSS animations. There Matrix keeps its columns and code in the 3D space, and leaves
+  out the extra layer that crosses the page and falls along its edges. The app refuses full weight on this cloud's software graphics, so
+  `code-across.mjs` sets the weight mark by hand to show that layer (`r2-matrix-full-weight-phone`, `-desktop`): it moves and takes no taps.
+- Found, not changed: minimising the browser window closes the page in it, although the button says "keeps running". That was so before
+  this round; changing a theme does not do it.
+- "Switch the cosmos to the volcano **theme**" still means the older theme, because an existing test fixes that sentence. "Volcano **cosmos**" means the new world.
