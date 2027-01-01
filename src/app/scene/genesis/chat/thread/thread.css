@@ -37,6 +37,12 @@
 }
 @keyframes ts-drift { to { transform: translate3d(-420px, -210px, 0); } }
 
+/* Inside a module window the thread stage fits the window it is in. On a phone
+   two chats share the screen in a split, so each window can be shorter than
+   the 520 px floor below; without this the stage pushes the composer past the
+   window bottom, where the other window's chrome covers it. */
+[data-lelu-module-window] .lst-root .ts { min-height: 0; }
+
 /* ---------------------------------------------------- immersive frame */
 [data-lelu-module-window]:has(.lst-root[data-stage="thread"][data-immersive="true"]) {
   position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important;

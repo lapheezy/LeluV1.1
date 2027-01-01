@@ -2128,7 +2128,7 @@ class VoiceEngine {
         }
         const { text: transcript, provenance } = result.value;
         this.patchDiagnostics({ speechToTranscriptMs: Date.now() - speechEndedAt });
-        const heard = transcript.trim();
+        const heard = cleanTranscript(transcript).trim();
         if (!heard) {
           // Silence, noise, or Whisper's own prompt: no turn, and she goes on.
           this.settleHold("no-words");
