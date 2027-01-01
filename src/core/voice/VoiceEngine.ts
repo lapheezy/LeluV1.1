@@ -13,6 +13,7 @@
  * ==========================================================
  */
 
+import { readOrders } from "../work/orderLanguage";
 import { isPromptEcho, localTranscriptionKey, postTranscription, transcriptionAvailable, WHISPER_NAME_HINT } from "./transcriptionTransport";
 
 import { mapMediaError } from "./speechToText";
@@ -2894,6 +2895,73 @@ class VoiceEngine {
    * User Speech Handling
    * --------------------------------------------------------- */
 
+  private desk: import("../work/WorkDesk").default | null = null;
+
+  /** Did the work desk take these words? Her short answer is then spoken like any other. */
+  private async takenByDesk(text: string, transcript?: TranscriptProvenance): Promise<boolean> {
+    // Plain talk with no work in hand stays on the path it was always on.
+    if (!this.desk?.orders().length && readOrders(text).every((intent) => intent.kind === "talk" || intent.kind === "hush")) return false;
+    const heardAt = this.lastTranscription?.at ?? Date.now();
+    let answer: import("../work/WorkDesk").DeskAnswer | null = null;
+    try {
+      const { default: WorkDesk } = await import("../work/WorkDesk");
+      const { default: MultiChatStore } = await import("../multichat/MultiChatStore");
+      this.desk = WorkDesk.getInstance();
+      answer = await this.desk.consider(text, MultiChatStore.getInstance().getActiveId());
+    } catch (error) {
+      console.error("[VoiceEngine] The work desk failed:", error);
+    }
+    if (!answer) return false;
+    // A question still being answered is not lost: its reply is written in its
+    // chat when it comes. Only its place at the microphone has moved on.
+    if (this._turn && this._turn.response === null) this.recordTurnOutcome(this._turn.id, "superseded");
+    const turnId = crypto.randomUUID();
+    this.noteTurnStarted(turnId, text);
+    this.turnLatency = { turnId, transcriptAt: heardAt, firstTextAt: Date.now(), firstAudioAt: null, firstAudibleAt: null };
+    this._turn = { id: turnId, user: text, response: answer.reply, timestamp: Date.now(), ...(transcript ? { transcript } : {}) };
+    this.emitTurn(this._turn);
+    this.interruption = null;
+    if (!answer.reply) {
+      // "Stop", "hold on": her voice stops, the work does not.
+      this.cancelSpeech();
+      this.recordTurnOutcome(turnId, "cancelled");
+      this.updateState({ ...this._state, phase: this._state.active ? "listening" : this._state.phase });
+      return true;
+    }
+    this.updateState({ ...this._state, phase: "speaking" });
+    this.speakResponse(answer.reply);
+    return true;
+  }
+
+  /** Nobody is talking, nothing is being answered: she may speak up herself. */
+  canSpeakUp(): boolean {
+    return (
+      this._state.active &&
+      !this.isSpeaking() &&
+      !isSpeechHeld() &&
+      !this._diagnostics.userSpeaking &&
+      this.transcriptionsInFlight === 0 &&
+      !(this._turn !== null && this._turn.response === null)
+    );
+  }
+
+  /**
+   * Say what her work just found. Refused (false) whenever the person has the
+   * floor: news waits for a gap, it never makes one.
+   */
+  speakUp(text: string): boolean {
+    if (!this.canSpeakUp()) return false;
+    this.turnLatency = null;
+    this.speakingNotice = true;
+    try {
+      this.updateState({ ...this._state, phase: "speaking" });
+      this.speakResponse(text);
+    } finally {
+      this.speakingNotice = false;
+    }
+    return true;
+  }
+
   private async handleUserSpeech(text: string, transcript?: TranscriptProvenance): Promise<void> {
     // The mic stays open while LÉLU is speaking (real barge-in support),
     // which means it can hear her own TTS output and misreport it as new
@@ -2916,6 +2984,11 @@ class VoiceEngine {
       return;
     }
     this.lastUtterance = { text: normalized, at: Date.now() };
+
+    // AN ORDER IS NOT A TURN. Work she was asked for, or words about work that
+    // is running, go to the desk: it keeps every order going in its own chat,
+    // and nothing in flight is cancelled by the sentence that came after it.
+    if (await this.takenByDesk(text, transcript)) return;
 
     // Emit the utterance so VoiceBridge can persist it
     this.emitUtterance(text);

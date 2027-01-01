@@ -94,6 +94,7 @@ docs/acceptance/**/traces/
 # VoxCPM2 sidecar: python env, model cache and generated reference audio
 .venv-voxcpm/
 .voxcpm/
+.voxcpm-gguf/
 services/voxcpm/.cache/
 
 # python bytecode from the voxcpm sidecar

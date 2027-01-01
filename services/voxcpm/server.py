@@ -1016,7 +1016,7 @@ class Handler(BaseHTTPRequestHandler):
                     pass
 
 
-def main() -> int:
+def main(engine_class: type = Engine) -> int:
     config = Config()
     parser = argparse.ArgumentParser(description="Lélu VoxCPM2 speech sidecar")
     parser.add_argument("--host", default=config.host)
@@ -1034,7 +1034,7 @@ def main() -> int:
     config.device = args.device
     config.reference = Path(args.reference)
 
-    engine = Engine(config)
+    engine = engine_class(config)
     Handler.engine = engine
 
     if args.warmup:
@@ -1092,6 +1092,7 @@ def main() -> int:
         pass
     finally:
         server.server_close()
+        getattr(engine, "close", lambda: None)()
     if engine.state != "FAILED":
         engine._set_state("STOPPED")
     return 0

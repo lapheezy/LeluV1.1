@@ -180,6 +180,8 @@ export type AgentEvent =
       excerpt?: string;
       status: "read" | "blocked" | "error";
       error?: string;
+      /** A picture of the page as the live browser showed it. */
+      image?: string;
     }
   | { type: "memory_retrieval"; taskId: string; query: string; count: number }
   | { type: "memory_update"; taskId: string; category: string }

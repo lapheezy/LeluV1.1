@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""
+LÉLU — VoxCPM2 through llama.cpp, for machines without a GPU.
+
+The same model, the same reference recording and the same HTTP contract as
+server.py (this file only swaps the engine inside it), run from 8-bit GGUF
+weights by llama.cpp. Measured on a 4-core Ryzen 7 3800X: 3–5 s of work per
+second of speech and first audio in 2–5 s, against 18–23 s of work per second
+for PyTorch on the same class of processor. That is a conversation with
+pauses, NOT real time: real time needs a GPU worker (deploy/), and /health
+reports the measured `rtf` of every sentence so nothing has to be believed.
+
+    bash services/voxcpm/gguf/install.sh <dir>          # builds and fetches, once
+    VOXCPM_GGUF_DIR=<dir> python services/voxcpm/server_gguf.py --port 8788
+
+No torch, no voxcpm package: the standard library, numpy and ffmpeg.
+"""
+from __future__ import annotations
+
+import atexit
+import base64
+import hashlib
+import http.client
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import wave
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import server  # noqa: E402  (the contract, the queue, the cache: one copy)
+
+SAMPLE_RATE = 48_000
+
+
+class GgufEngine(server.Engine):
+    def __init__(self, config: server.Config) -> None:
+        folder = Path(server._env("VOXCPM_GGUF_DIR", str(server.ROOT / ".voxcpm-gguf")))
+        self.binary = server._env("VOXCPM_LLAMA_SERVER", str(folder / "llama-server"))
+        self.weights = folder / "VoxCPM2-Q8_0.gguf"
+        self.projector = folder / "mmproj-VoxCPM2-Q8_0.gguf"
+        self.llama_port = int(server._env("VOXCPM_LLAMA_PORT", "8799"))
+        self.llama_threads = int(server._env("VOXCPM_THREADS", str(min(4, os.cpu_count() or 4))))
+        # Measured for this engine (docs/missions/live-voice-while-working):
+        # the clip is read once, and five seconds of it carry her voice.
+        config.reference_seconds = float(server._env("VOXCPM_REFERENCE_SECONDS", "5"))
+        config.timesteps = int(server._env("VOXCPM_TIMESTEPS", "4"))
+        config.model_id = "ggml-org/VoxCPM2-GGUF (Q8_0)"
+        config.device = "cpu (llama.cpp)"
+        self._child: "subprocess.Popen | None" = None
+        self._reference_b64 = ""
+        super().__init__(config)
+        self.mid_sentence_cancel = True
+        atexit.register(self.close)
+
+    @property
+    def sample_rate(self) -> "int | None":
+        return SAMPLE_RATE if self._model is not None else None
+
+    def close(self) -> None:
+        child, self._child = self._child, None
+        if child and child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(5)
+            except subprocess.TimeoutExpired:
+                child.kill()
+
+    def prepare_reference(self) -> Path:
+        if self.reference_path is not None:
+            return self.reference_path
+        source = self.config.reference
+        if not source.exists():
+            raise FileNotFoundError(f"reference audio not found: {source}")
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        self.config.cache_dir.mkdir(parents=True, exist_ok=True)
+        target = self.config.cache_dir / f"reference-{digest[:12]}-{self.config.reference_seconds:g}s.wav"
+        if not target.exists():
+            ffmpeg = shutil.which("ffmpeg")
+            if not ffmpeg:
+                raise RuntimeError("ffmpeg is needed to read the reference recording")
+            subprocess.run(
+                [ffmpeg, "-y", "-v", "error", "-i", str(source), "-t", f"{self.config.reference_seconds:g}", "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", str(target)],
+                check=True,
+            )
+        self._reference_b64 = base64.b64encode(target.read_bytes()).decode("ascii")
+        with wave.open(str(target)) as clip:
+            seconds = round(clip.getnframes() / clip.getframerate(), 2)
+        self.reference_path = target
+        self.reference_meta = {"source": str(source), "sha256": digest, "seconds": seconds, "sampleRate": 24000, "channels": 1, "wav": str(target)}
+        return target
+
+    def ensure_model(self):
+        if self._model is not None and self._child and self._child.poll() is None:
+            return self._model
+        with self._load_lock:
+            if self._model is not None and self._child and self._child.poll() is None:
+                return self._model
+            self._model = None
+            missing = [str(path) for path in (Path(self.binary), self.weights, self.projector) if not path.exists()]
+            if missing:
+                self.load_error = f"weights-missing: {', '.join(missing)} (run services/voxcpm/gguf/install.sh)"
+                self._set_state("FAILED", f"load: {self.load_error}")
+                raise RuntimeError(self.load_error)
+            self._set_state("LOADING")
+            started = time.time()
+            self._child = subprocess.Popen(
+                [self.binary, "-m", str(self.weights), "-mm", str(self.projector), "-t", str(self.llama_threads), "-np", "1", "-c", "4096", "--host", "127.0.0.1", "--port", str(self.llama_port)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            while True:
+                if self._child.poll() is not None or time.time() - started > 180:
+                    self.load_error = f"llama-server did not start (exit {self._child.poll()})"
+                    self._set_state("FAILED", f"load: {self.load_error}")
+                    self.close()
+                    raise RuntimeError(self.load_error)
+                try:
+                    probe = http.client.HTTPConnection("127.0.0.1", self.llama_port, timeout=2)
+                    probe.request("GET", "/health")
+                    if probe.getresponse().status == 200:
+                        break
+                except OSError:
+                    pass
+                time.sleep(0.3)
+            self.load_seconds = round(time.time() - started, 1)
+            self.load_error = None
+            self._set_state("INITIALIZING")
+            self._model = self
+            try:
+                self.prepare_reference()
+                self.selftest_result = self._selftest(self)
+            except Exception as exc:
+                self.selftest_result = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+            if not self.selftest_result.get("ok"):
+                self._model = None
+                self._set_state("FAILED", f"selftest: {self.selftest_result}")
+                raise RuntimeError(f"self-test failed: {self.selftest_result}")
+            self._set_state("READY")
+            return self._model
+
+    def _wav_bytes(self, samples) -> bytes:
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(SAMPLE_RATE)
+            out.writeframes((np.clip(samples, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
+        return buffer.getvalue()
+
+    def _chunks(self, text: str, cfg_value: float, timesteps: int):
+        """Float samples as llama.cpp produces them. Closing this stops the generation."""
+        body = {
+            "input": " ".join(text.split()), "speaker_ref_b64": self._reference_b64, "stream": True, "response_format": "pcm16",
+            # One seed: the same sentence is said the same way, and her voice does not wander between sentences.
+            "seed": 7, "flow_steps": timesteps, "cfg_scale": cfg_value,
+        }
+        connection = http.client.HTTPConnection("127.0.0.1", self.llama_port, timeout=180)
+        try:
+            connection.request("POST", "/tts", json.dumps(body), {"Content-Type": "application/json"})
+            response = connection.getresponse()
+            if response.status != 200:
+                raise RuntimeError(f"llama.cpp answered {response.status}: {response.read(300)!r}")
+            rest = b""
+            while True:
+                data = response.read1(65536)
+                if not data:
+                    break
+                data = rest + data
+                rest = data[len(data) // 2 * 2 :]
+                yield np.frombuffer(data[: len(data) // 2 * 2], dtype="<i2").astype("float32") / 32768.0
+        finally:
+            connection.close()
+
+    def _generate(self, model, text: str, cfg_value: float, timesteps: int, streaming: bool = False):
+        chunks = self._chunks(text, cfg_value, timesteps)
+        if streaming:
+            return chunks
+        cancelled = getattr(server._step_check, "fn", None)
+        parts = []
+        try:
+            for part in chunks:
+                if cancelled and cancelled():
+                    raise server.CancelledMidGeneration(len(parts))
+                parts.append(part)
+        finally:
+            chunks.close()
+        return np.concatenate(parts) if parts else np.zeros(0, dtype="float32")
+
+
+if __name__ == "__main__":
+    raise SystemExit(server.main(GgufEngine))

@@ -292,6 +292,21 @@ function requestOnce(url: URL, target: { address: string; family: number; port: 
   });
 }
 
+/**
+ * Refuse an address the live browser must not be sent to: the same rule as
+ * safeFetch (http/https, known ports, every resolved address public).
+ */
+export async function assertPublicUrl(rawUrl: string): Promise<void> {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new SafeFetchError("invalid_url", "a full http(s) address is required");
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new SafeFetchError("unsupported_protocol", "only http and https pages can be opened");
+  await checkTarget(url, systemResolve);
+}
+
 export async function safeFetch(rawUrl: string, options: SafeFetchOptions = {}): Promise<SafeFetchResult> {
   const maxBytes = options.maxBytes ?? MAX_BYTES;
   const maxRedirects = options.maxRedirects ?? MAX_REDIRECTS;

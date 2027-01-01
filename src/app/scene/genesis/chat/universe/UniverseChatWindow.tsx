@@ -191,7 +191,7 @@ export default function UniverseChatWindow({
     if (!conversation || !lastMsg || lastMsg.role !== "assistant" || lastMsg.id === seenReply.current) return;
     if (lastStatus === "running" || conversation.processing) return;
     seenReply.current = lastMsg.id;
-    if (lastMsg.provider === "lelu-environment" || lastMsg.provider === "lelu-trail") return;
+    if (lastMsg.provider === "lelu-work" || lastMsg.provider === "lelu-environment" || lastMsg.provider === "lelu-trail") return;
     if (WorkspaceStewardStore.stageOf(conversation.id) !== "conversation") return;
     if (autoEnvironmentsOff()) return;
     const msgs = conversation.messages;

@@ -8,6 +8,7 @@
 
 import net from "node:net";
 import { request as httpRequest } from "node:http";
+import { NekoLanes } from "./nekoLanes.ts";
 import { appendFileSync, existsSync, readFileSync, renameSync, statSync } from "node:fs";
 
 interface ConnectLikeReq {
@@ -50,21 +51,22 @@ function readBody(req: ConnectLikeReq): Promise<string> {
 // Navigations run one at a time. Two at once (React dev mode runs effects twice) each closed the other's
 // new tab, leaving an empty New Tab: measured.
 let navQueue: Promise<unknown> = Promise.resolve();
-function nekoNavigate(cdp: string, target: string): Promise<{ ok: boolean; detail: string }> {
-  const run = navQueue.then(() => nekoNavigateNow(cdp, target));
+function nekoNavigate(cdp: string, target: string, keep: ReadonlySet<string>): Promise<{ ok: boolean; detail: string }> {
+  const run = navQueue.then(() => nekoNavigateNow(cdp, target, keep));
   navQueue = run.catch(() => undefined);
   return run;
 }
-async function nekoNavigateNow(cdp: string, target: string): Promise<{ ok: boolean; detail: string }> {
+async function nekoNavigateNow(cdp: string, target: string, keep: ReadonlySet<string>): Promise<{ ok: boolean; detail: string }> {
   // A new tab per address, brought to the front; the previous tab LÉLU opened is closed.
   // (Page.navigate from Chromium's own new-tab page does not answer, measured.)
   const created = (await (await fetch(`${cdp}/json/new?${target}`, { method: "PUT", signal: AbortSignal.timeout(5000) })).json()) as { id?: string };
   if (!created?.id) return { ok: false, detail: "Neko's browser did not open the page" };
   await fetch(`${cdp}/json/activate/${created.id}`, { signal: AbortSignal.timeout(4000) }).catch(() => undefined);
   // Close every other page tab, not only the one remembered here: that memory is lost when the dev
-  // server restarts, and tabs piled up (7 open, measured). One page at a time in her one shared browser.
+  // server restarts, and tabs piled up (7 open, measured). One page at a time for the person; a tab an
+  // order is working in (nekoLanes.ts) is not closed under it.
   const tabs = (await (await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) })).json().catch(() => [])) as { id: string; type: string }[];
-  await Promise.all(tabs.filter((t) => t.type === "page" && t.id !== created.id).map((t) => fetch(`${cdp}/json/close/${t.id}`, { signal: AbortSignal.timeout(4000) }).catch(() => undefined)));
+  await Promise.all(tabs.filter((t) => t.type === "page" && t.id !== created.id && !keep.has(t.id)).map((t) => fetch(`${cdp}/json/close/${t.id}`, { signal: AbortSignal.timeout(4000) }).catch(() => undefined)));
   // Wait for the page to really load (a real title or URL, no chrome-error page).
   // The reply must say "opened" only after this succeeds.
   const deadline = Date.now() + 12000;
@@ -102,7 +104,7 @@ interface CdpSnapshotResult {
  * Used to detect a sign-in wall in the Neko path and to confirm, after Heru signs
  * in himself, that the page is no longer a login screen. Never returns cookies.
  */
-async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
+async function nekoInspectNow(cdp: string, lanes: ReadonlySet<string>): Promise<CdpSnapshotResult> {
   let targets: Array<{ id?: string; type?: string; url?: string; title?: string; webSocketDebuggerUrl?: string }> = [];
   try {
     const response = await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) });
@@ -111,7 +113,7 @@ async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
   } catch (error) {
     return { ok: false, error: `Neko DevTools is not reachable: ${error instanceof Error ? error.message : String(error)}` };
   }
-  const page = targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl && !/^(devtools|chrome|about):/i.test(t.url ?? ""));
+  const page = targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl && !lanes.has(t.id ?? "") && !/^(devtools|chrome|about):/i.test(t.url ?? ""));
   if (!page?.webSocketDebuggerUrl) return { ok: false, error: "Neko's browser has no open page to inspect" };
 
   const fallback = async (): Promise<CdpSnapshotResult> => {
@@ -319,6 +321,8 @@ function attachNekoProxy(middlewares: { use: (path: string, handler: Handler) =>
 export function createNekoApi(env: EnvReader): {
   attach: (middlewares: { use: (path: string, handler: Handler) => void }, httpServer?: ServerLike) => void;
 } {
+  const cdpBase = () => (env("NEKO_CDP_URL") || "http://127.0.0.1:9222").replace(/\/$/, "");
+  const lanes = new NekoLanes(cdpBase);
   return {
     attach(middlewares, httpServer) {
       attachNekoProxy(middlewares, httpServer, env);
@@ -408,7 +412,7 @@ export function createNekoApi(env: EnvReader): {
           }
           if (!validHttpUrl(target)) return sendJson(res, { ok: false, detail: "an http(s) url is required" }, 400);
           try {
-            const r = await nekoNavigate((env("NEKO_CDP_URL") || "http://127.0.0.1:9222").replace(/\/$/, ""), target);
+            const r = await nekoNavigate(cdpBase(), target, lanes.targets());
             sendJson(res, { ...r, url: target }, r.ok ? 200 : 502);
           } catch (error) {
             sendJson(res, { ok: false, detail: error instanceof Error ? error.message : String(error) }, 502);
@@ -418,10 +422,45 @@ export function createNekoApi(env: EnvReader): {
       middlewares.use("/api/neko/inspect", (req, res, next) => {
         if ((req.method ?? "GET") !== "GET") return next();
         if (!isLoopback(req)) return sendJson(res, { ok: false, error: "Neko inspection is only available on this machine" }, 403);
-        const cdp = (env("NEKO_CDP_URL") || "http://127.0.0.1:9222").replace(/\/$/, "");
-        void nekoInspectNow(cdp)
+        void nekoInspectNow(cdpBase(), lanes.targets())
           .then((snapshot) => sendJson(res, snapshot, snapshot.ok ? 200 : 502))
           .catch((error) => sendJson(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 502));
+      });
+      // One tab per order, so several orders are worked at once (nekoLanes.ts).
+      middlewares.use("/api/neko/lane", (req, res, next) => {
+        // The same people who may type into the live browser may send her to work in it.
+        if (!isLoopback(req) && env("NEKO_ALLOW_PUBLIC_JOIN") !== "true") {
+          return sendJson(res, { ok: false, error: "working in the live browser is not enabled for remote clients" }, 403);
+        }
+        const local = req.url ?? "/";
+        if ((req.method ?? "GET") === "GET") {
+          if (local.startsWith("/shot")) {
+            const image = lanes.shot(new URLSearchParams(local.split("?")[1] ?? "").get("id") ?? "");
+            if (!image) return sendJson(res, { ok: false, error: "that picture is no longer kept" }, 404);
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "image/jpeg");
+            res.setHeader("Cache-Control", "private, max-age=3600, immutable");
+            res.end(image);
+            return;
+          }
+          // Is there a browser to work in? Asked before she says she will look.
+          void fetch(`${cdpBase()}/json/version`, { signal: AbortSignal.timeout(2500) })
+            .then((reply) => sendJson(res, { ok: reply.ok, lanes: lanes.list() }, reply.ok ? 200 : 503))
+            .catch(() => sendJson(res, { ok: false, error: "the live browser is not running" }, 503));
+          return;
+        }
+        if (req.method !== "POST") return next();
+        void readBody(req).then(async (body) => {
+          if (body.length > 8192) return sendJson(res, { ok: false, error: "request is too large" }, 413);
+          let input: Record<string, unknown>;
+          try {
+            input = JSON.parse(body || "{}") as Record<string, unknown>;
+          } catch {
+            return sendJson(res, { ok: false, error: "invalid JSON" }, 400);
+          }
+          // A page that could not be read is an answer, not a server failure.
+          sendJson(res, await lanes.run(String(input.lane ?? ""), String(input.action ?? ""), input));
+        });
       });
       middlewares.use("/api/neko/input", (req, res, next) => {
         if (req.method !== "POST") return next();

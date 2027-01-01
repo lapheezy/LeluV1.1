@@ -943,6 +943,8 @@ export default class AIService {
       conversationId?: string;
       /** Which surface the turn arrived on, for cross-surface continuity. */
       surface?: Surface;
+      /** An order worked in its own chat (WorkDesk): cancelActiveTurn() leaves it running; cancelTurn(id) stops it. */
+      background?: boolean;
       /**
        * How a spoken turn became text, when it did. Passed by the voice
        * engine; preserved on the memory so a later reader can tell a
@@ -1282,7 +1284,9 @@ export default class AIService {
       // what keeps a Stop authoritative: aborting EITHER signal aborts the
       // composed one, so a provider can never keep streaming past a stop.
       const turn = new AbortController();
-      this.activeTurn = turn;
+      // Work in its own chat is not the turn being spoken or watched: talking
+      // over her must not reach it (WorkDesk).
+      if (!options?.background) this.activeTurn = turn;
       const request: AIRequest = {
         messages: priorTurns,
         prompt: message,
@@ -1649,7 +1653,7 @@ export default class AIService {
       // Close the turn even when the pipeline threw — a half-open trace
       // would silently swallow the next turn's evidence.
       trace.end();
-      this.activeTurn = null;
+      if (!options?.background) this.activeTurn = null;
     }
   }
 

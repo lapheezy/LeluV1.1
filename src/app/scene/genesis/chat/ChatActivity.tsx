@@ -46,9 +46,16 @@ function StepStatus({ status }: { status: ActivityStep["status"] }) {
 /** The page LÉLU opened, as she read it: address, title, extracted text. */
 function BrowserView({ page, collapsible = false, defaultOpen = true }: { page: ActivityPage; collapsible?: boolean; defaultOpen?: boolean }) {
   const [more, setMore] = useState(false);
-  const [open, setOpen] = useState(defaultOpen);
+  // Until someone opens or folds it by hand, the newest page is the open one.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const open = chosen ?? defaultOpen;
+  const [noPicture, setNoPicture] = useState(false);
   const body = (
     <div className="lelu-cc-browser-body">
+      {page.image && !noPicture ? (
+        // The page as her live browser showed it. Pictures are kept for a while only; the words stay.
+        <img className="lelu-cc-browser-shot" src={page.image} alt={`${page.title?.trim() || host(page.url)}, as LÉLU's browser showed it`} loading="lazy" onError={() => setNoPicture(true)} />
+      ) : null}
       <strong>{page.title?.trim() || host(page.url)}</strong>
       {page.excerpt ? (
         <p className={more ? "" : "is-clamped"}>{page.excerpt}</p>
@@ -87,7 +94,7 @@ function BrowserView({ page, collapsible = false, defaultOpen = true }: { page: 
           {page.status === "loading" ? "Opening…" : page.status === "read" ? "Read" : page.status === "blocked" ? "Blocked" : "Failed"}
         </span>
         {collapsible ? (
-          <button type="button" className="lelu-cc-browser-fold" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <button type="button" className="lelu-cc-browser-fold" aria-expanded={open} onClick={() => setChosen(!open)}>
             {open ? "Collapse" : "Open"}
           </button>
         ) : null}
@@ -111,7 +118,7 @@ function BrowserStack({ pages }: { pages: ActivityPage[] }) {
   return (
     <div className="lelu-cc-browser-stack" data-lelu-browser-stack={shown.length} aria-label={`${shown.length} pages read`}>
       {shown.map((page, index) => (
-        <BrowserView key={`${page.url}-${index}`} page={page} collapsible defaultOpen={index === shown.length - 1} />
+        <BrowserView key={page.url} page={page} collapsible defaultOpen={index === shown.length - 1} />
       ))}
     </div>
   );

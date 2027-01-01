@@ -86,6 +86,7 @@ import { cleanAssistantText } from "../../../core/router/ToolMarkup";
 import { useWorkspace } from "./useWorkspace";
 import SelectedArtifactChip from "./SelectedArtifactChip";
 import { layer } from "../../../core/ui/Layers";
+import WorkDesk from "../../../core/work/WorkDesk";
 import MultiChatStore from "../../../core/multichat/MultiChatStore";
 import { interruptedTurnText, reusableRetryId } from "../../../core/multichat/interruptedTurn";
 import { bindMessage, bindTask, claimTurn, ownerForTask, releaseTurn } from "../../../core/multichat/TurnOwnership";
@@ -967,6 +968,15 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     // than from this component's mirror of it — a switch that did not come
     // from React leaves the mirror naming the previous one.
     const turnConversationId = followUp?.conversationId ?? MultiChatStore.getInstance().getActiveId();
+    // THE WORK DESK. While she works on orders, or while the voice session is
+    // on, typed words are read the way spoken ones are: another order gets its
+    // own chat, "minimise the solar one" folds it, and plain talk goes on below.
+    if (!followUp && !retryMessageId && typed && media.length === 0 && files.length === 0) {
+      const desk = WorkDesk.getInstance();
+      if (desk.orders().length > 0 || voiceEngineRef.current.getState().active) {
+        if (await desk.consider(typed, turnConversationId)) return;
+      }
+    }
     const userMessage: GenesisMessage = {
       id: userMessageId,
       role: "user",

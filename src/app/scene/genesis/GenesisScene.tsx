@@ -219,6 +219,7 @@ const SpatialExperience = lazy(() => import("../spatial/SpatialExperience"));
 const GenesisBridge = lazy(() => import("./GenesisBridge"));
 const ProactiveBridge = lazy(() => import("./ProactiveBridge"));
 const VoiceBridge = lazy(() => import("./VoiceBridge"));
+const WorkDeskBridge = lazy(() => import("./WorkDeskBridge"));
 const LivekitVoiceDock = lazy(() => import("./LivekitVoiceDock"));
 const WorkspaceBridge = lazy(() => import("./WorkspaceBridge"));
 const DeepLinkIntake = lazy(() => import("./DeepLinkIntake"));
@@ -932,6 +933,7 @@ function GenesisWorkspaceRouter() {
           <GenesisBridge />
           <ProactiveBridge />
           <VoiceBridge />
+          <WorkDeskBridge />
           <LivekitVoiceDock />
         </Suspense>
       ) : null}

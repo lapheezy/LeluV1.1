@@ -45,6 +45,8 @@ export interface ActivityPage {
   excerpt?: string;
   status: "loading" | "read" | "blocked" | "error";
   error?: string;
+  /** A picture of the page as the live browser showed it. */
+  image?: string;
 }
 
 /** A Creation Studio artifact this reply made, revised or exported (shown as a card on the reply). */
@@ -217,6 +219,7 @@ export function reduceActivity(activity: ChatActivity, event: AgentEvent): ChatA
         excerpt: event.excerpt?.slice(0, MAX_EXCERPT),
         status,
         error: event.error,
+        ...(event.image ? { image: event.image } : {}),
       });
       const index = lastRunning(next.steps, "browser");
       if (index >= 0) {

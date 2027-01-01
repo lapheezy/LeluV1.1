@@ -1,0 +1,45 @@
+diff --git a/tools/mtmd/mtmd-helper-gen.cpp b/tools/mtmd/mtmd-helper-gen.cpp
+index a3fb461..62d05a3 100644
+--- a/tools/mtmd/mtmd-helper-gen.cpp
++++ b/tools/mtmd/mtmd-helper-gen.cpp
+@@ -1,3 +1,4 @@
++#include <mutex>
+ #include "mtmd.h"
+ #include "mtmd-helper.h"
+ #include "mtmd-helper-common.h"
+@@ -158,6 +159,23 @@ protected:
+             LOG_ERR("mtmd_helper_gen_audio: mmproj has no speaker/audio encoder\n");
+             return false;
+         }
++        // LELU: one speaker per server. Encoding the clip costs ~0.85 s per second of audio on a CPU and its
++        // result depends only on the samples, so the last clip's embeddings are kept (FNV-1a over the samples).
++        static std::mutex         spk_mutex;
++        static uint64_t           spk_key = 0;
++        static std::vector<float> spk_embd;
++        uint64_t key = 14695981039346656037ull;
++        const unsigned char * spk_data = mtmd_bitmap_get_data(bitmap);
++        for (size_t i = 0, n = mtmd_bitmap_get_n_bytes(bitmap); i < n; i++) {
++            key = (key ^ spk_data[i]) * 1099511628211ull;
++        }
++        {
++            std::lock_guard<std::mutex> lock(spk_mutex);
++            if (key == spk_key && !spk_embd.empty()) {
++                out = spk_embd;
++                return true;
++            }
++        }
+         const std::string  marker = mtmd_get_marker(mctx);
+         mtmd_input_text     text{ marker.c_str(), marker.size(), false, true };
+         mtmd_input_chunks * chunks = mtmd_input_chunks_init();
+@@ -182,6 +200,11 @@ protected:
+             }
+         }
+         mtmd_input_chunks_free(chunks);
++        if (ok && !mtmd_bitmap_is_voice(bitmap)) {
++            std::lock_guard<std::mutex> lock(spk_mutex);
++            spk_key  = key;
++            spk_embd = out;
++        }
+         return ok;
+     }
+ 
