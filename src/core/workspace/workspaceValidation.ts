@@ -85,6 +85,34 @@ export function quarantineWorkspaceValues(
   }
 }
 
+/**
+ * Cosmos objects quarantined for their geometry that today's rules accept.
+ *
+ * They were refused by a rule that was wrong, so they are given back. The
+ * latest copy of each id wins, and an object that is still broken stays put.
+ */
+export function wronglyQuarantinedCosmosObjects<T extends object>(source: "cosmos.objects" | "cosmos.trash", present: ReadonlySet<string>): T[] {
+  const found = new Map<string, T>();
+  for (const entry of KvStore.getInstance().get<QuarantineEntry[]>(WORKSPACE_QUARANTINE_KEY) ?? []) {
+    if (entry.source !== source || entry.code !== "invalid-geometry" || !isRecord(entry.value)) continue;
+    const id = entry.value.id;
+    if (typeof id !== "string" || present.has(id)) continue;
+    // Validated as a copy: checking one object alone would clear its parent link.
+    if (validateCosmosObjects([{ ...entry.value }]).valid.length === 1) found.set(id, entry.value as T);
+  }
+  return [...found.values()];
+}
+
+/** Take objects out of quarantine, once they are safely stored where they belong. */
+export function releaseCosmosObjects(ids: ReadonlySet<string>): void {
+  const store = KvStore.getInstance();
+  const existing = store.get<QuarantineEntry[]>(WORKSPACE_QUARANTINE_KEY) ?? [];
+  store.set(
+    WORKSPACE_QUARANTINE_KEY,
+    existing.filter((entry) => !(entry.source.startsWith("cosmos.") && entry.code === "invalid-geometry" && isRecord(entry.value) && ids.has(String(entry.value.id)))),
+  );
+}
+
 export type WorkspaceIssueCode =
   | "invalid-shape"
   | "unsupported-version"
@@ -395,12 +423,13 @@ export function validateCosmosObjects<T extends object>(raw: unknown): CosmosVal
       (!frame || (finiteVector(frame.position) && finiteVector(frame.rotation))) &&
       scene.objects.every((part) => {
         if (!isRecord(part)) return false;
-        const size = part.size;
+        // A size is named by its shape: a box has width/height/depth, a sphere a
+        // radius. This used to demand x/y/z, which almost no part has, so nearly
+        // every object made in the Cosmos was quarantined on the next reload.
+        // What matters is that no dimension is broken (JSON stores NaN as null).
         const sizeOk =
-          !isRecord(size) ||
-          (typeof size.x === "number" && Number.isFinite(size.x) &&
-            typeof size.y === "number" && Number.isFinite(size.y) &&
-            typeof size.z === "number" && Number.isFinite(size.z));
+          !isRecord(part.size) ||
+          Object.values(part.size).every((value) => value !== null && (typeof value !== "number" || Number.isFinite(value)));
         return sizeOk && (!("position" in part) || finiteVector(part.position));
       });
     if (!geometryOk) {

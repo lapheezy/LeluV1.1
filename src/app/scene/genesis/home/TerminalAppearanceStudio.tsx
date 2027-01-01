@@ -23,7 +23,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import HomeStore from "./homeStore";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import { HomeIcon } from "./HomeModules";
 import type { DeviceClass } from "./homeComposition";
 import {

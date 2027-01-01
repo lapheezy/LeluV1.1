@@ -239,3 +239,114 @@ Baseline screenshots from before any change: `artifacts/infinite-cosmos/_baselin
 
 Nothing was pushed, merged or deployed. No paid API, Anthropic call, LangChain or LangGraph was
 used or added.
+
+## 9. Follow-up: every layout on iPhone (2026-12-26)
+
+Asked for: run every layout on iPhone; make sure everything fits, is proportionate to its frame,
+and that open windows are easy to adjust, preview, expand and act on.
+
+**Measured on Playwright's iPhone profiles:** iPhone SE (320×568), iPhone 15 (393×659) and iPhone 15
+Pro Max (430×739). These set the viewport, scale factor, touch input and Safari's user agent. For
+each layout, Browser, Settings and Files are opened as phone sheets.
+
+**Found and fixed:**
+- **Window bar.** With three windows open, the third tab was crushed under the icons. The bar is
+  now: back, tabs, preview, minimise, close. The window on screen keeps its full name; the others
+  become 44 px icons that keep their accessible names. The strip scrolls the active tab into view.
+- **New: an open-windows preview.** The running windows themselves are drawn as live, scaled cards.
+  Tap a card to bring it up, or × to close it. Layout and "why" moved into the preview. It speaks
+  the active design language, and LÉLU's companion steps behind it as she does for modal sheets.
+- **New: minimise from a phone sheet.** The window keeps running; its tab restores it.
+- **Proportion:**
+  - language labels are 11 px or more; panels' 9–10 px inline sizes are lifted to 11 px on phones;
+  - display headings scale with the window (`cqi`); the Swiss "Where to?" was 56 px on a 393 px
+    screen;
+  - below 380 px the Browser's address gets its own row (it was about 105 px on an SE).
+- **Swiss Settings spilled sideways,** because its folded index kept `align-items: start`. Fixed.
+- **SE Home header:** the brand ran under the buttons and the last control was off-screen. The brand
+  now truncates, the controls stay full size, and Neural folds to a round ◈.
+- Labels without a catalog entry are capitalised.
+
+**Result:** `scripts/verify-cosmos-iphone.mjs` passed **2,109/2,109** checks across 27 layouts × 3
+iPhones. It checks:
+- the Home fits;
+- each sheet fills the screen and stays inside it, with nothing spilling sideways;
+- text is 10.5 px or more, and headings are in proportion;
+- every bar control is a reachable touch target of 32 px or more;
+- the active tab shows its full name;
+- tapping each tab brings up its window;
+- the preview shows every window inside the screen with names uncut, and a card opens its window;
+- minimise, then restore from the tab;
+- the Browser's address bar takes a tap.
+
+Screenshots are in `artifacts/infinite-cosmos/iphone/<device>/<layout>--{home,browser,settings,projects,preview}.jpg`,
+with `report.json` alongside.
+
+**Limits:**
+- This is Chromium with iPhone profiles, not Safari on a real iPhone.
+- LÉLU's companion still stands beside a phone sheet over its right edge. That is existing,
+  test-pinned behaviour (she stays visible and live), and it was left as designed.
+- Three-or-more-window tabs scroll on a 320 pt SE rather than all showing at once; the preview shows
+  them all.
+
+## 10. Follow-up: the infinite strip (Infinite Scroll / Infinite Chat) on phones (2026-12-26)
+
+Asked for:
+- an infinite scroll between as many tabs, browsers and workspaces as are open, which LÉLU saves
+  and recovers;
+- as an Infinite Cosmos layout and as a chat variant, so a person can talk with her and swipe back
+  and forth while she answers;
+- on Android, without losing screen space or speed;
+- two windows side by side when needed, each able to grow over the other.
+
+**Built:**
+- **Two layouts in the one registry:** `infinite-scroll` and `infinite-chat` (`params.pager`, plus
+  `pagerChat`). On a phone they replace sheets with `layout/InfinitePager.tsx`: one horizontal strip
+  of full-screen pages, one per open window, as many as are open, with one thin bar.
+- **Speed:**
+  - native scroll-snap, one page per swipe, with nothing scripted in the animation;
+  - every window stays mounted, so a reply keeps streaming on a page you have left;
+  - pages off screen skip painting (`content-visibility: auto`).
+- **Infinite Chat:** her conversation is always page one.
+- **Getting around:**
+  - ＋ opens any app as a new page without leaving the strip;
+  - tabs and the ⧉ zoom-out (live previews of every page) jump to a page;
+  - the active tab is the page on screen.
+- **Pairs:** ◫ puts a window beside its neighbour. Drag the divider to resize, in a range of
+  18–82 %. Dragging it past 90 % or 10 % hands the page to that side. Double-tap resets it to 50/50,
+  and the arrow keys nudge it.
+- **Save and recover:** order, current page and pairs are saved in `lelu.infinite.pager.v1`
+  (`layout/infinitePager.ts`, read defensively). After a reload the windows reopen and the strip
+  returns to the same page and pairs.
+- **Narrow phones (≤ 380 pt):** the bar's controls shrink and minimise leaves the bar, so the tab on
+  screen keeps its full name.
+
+**Verified:** `scripts/verify-infinite-strip.mjs` passed **66/66** on Pixel 7 (412×839),
+Galaxy S9+ (320×658) and iPhone 15. It uses real touch input: CDP touch events drive the browser's
+own scroller and snapping. It checks:
+- every page is full width, the bar is the only header, and nothing covers the bottom;
+- each swipe lands exactly on the next page and the tab follows; tapping a tab goes to its page;
+- after sending LÉLU a message and swiping two pages away, the same conversation window (a marked DOM
+  node, not remounted) holds her reply on return;
+- the pair resizes to about 70/30 and 30/70, and a drag over the edge hands one side the page;
+- after a reload: the same pages, order, page on screen and pair;
+- the zoom-out preview shows every page live, and tapping one opens it;
+- Infinite Scroll keeps the strip; there are no page errors.
+
+Median frame time during swipes is 17 ms (60 fps) on all three. The 95th percentile spikes are 50–150 ms
+under SwiftShader software rendering, from first paints as a page comes into view. These are not
+GPU numbers. Unit tests are in `tests/infinite-pager.test.ts` (7). Screenshots are in
+`artifacts/infinite-cosmos/android/<device>/`, with `report.json` alongside.
+
+**Limits and things found on the way:**
+- **Synthetic gestures:** CDP's synthetic scroll gesture did not move the strip at all. Real touch
+  events did, so the verifier uses those.
+- **Her thread:** its `overscroll-behavior: contain` swallowed sideways swipes. It is released only on
+  the horizontal axis, and only inside the strip.
+- **Her companion:** a swipe that starts on her body drags her, which is correct because she is
+  movable. She stands at the right edge of each page, as she does beside phone sheets.
+- **Pairs on a phone:** about 200 px per side at 50/50. Windows reflow, but dragging the divider is the
+  intended use.
+- **Restore reopens windows:** it reopens the windows that were in the strip, including ones closed
+  later in another layout.
+- **Devices:** these are Chromium device profiles, not a physical Android phone.

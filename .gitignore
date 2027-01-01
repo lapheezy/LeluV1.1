@@ -169,3 +169,4 @@ deploy/neko/local/ca-bundle.crt
 # product-pipeline output (models are rebuilt, never committed)
 leluverse/assets/products/
 docs/missions/3d-benchmark-part1/pipeline-tmp/
+.pw/

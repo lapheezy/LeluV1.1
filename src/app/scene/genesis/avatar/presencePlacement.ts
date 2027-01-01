@@ -52,6 +52,8 @@ const EXTRA_CONTROLS = [
   // element that takes touches is a region she stands clear of.
   "[data-h121f-offer]",
   "[data-lelu-floating]",
+  // The "Spatial" tab on the left edge, in the strip she rests in.
+  "[data-spatial-nav-tab]",
   "[data-spatial-control]",
   "[data-lelu-signin]",
   "[data-lelu-graph-editor] .lst-toolbar",
@@ -64,6 +66,39 @@ const EXTRA_CONTROLS = [
   // rested on them and took their taps. She stands clear of them, or steps out.
   "[data-lelu-home] :is(button, a[href], [role=button])",
 ];
+
+/** What you type into or press inside an open window (Settings' sign-in boxes, a form, a toolbar). */
+const WINDOW_CONTROLS = "input:not([type=hidden]), textarea, select, button, a[href], [role=button], [contenteditable=true]";
+
+/** The part of `r` that shows inside `frame`: a field scrolled out of its window is not in her way. */
+export function visiblePart(r: Rect, frame: Rect): Rect | null {
+  const left = Math.max(r.left, frame.left);
+  const top = Math.max(r.top, frame.top);
+  const width = Math.min(r.left + r.width, frame.left + frame.width) - left;
+  const height = Math.min(r.top + r.height, frame.top + frame.height) - top;
+  return width > 0 && height > 0 ? { left, top, width, height } : null;
+}
+
+/**
+ * The fields and buttons of every open window except conversations, which
+ * keep their own rule (she stays off the front one entirely). Without these
+ * the planner stood her "beside the conversation" on top of the Settings
+ * window tiled next to it, over the email and password boxes.
+ */
+function windowControls(doc: Document): Rect[] {
+  const out: Rect[] = [];
+  for (const frame of Array.from(doc.querySelectorAll("[data-lelu-module-window]"))) {
+    if (/^chat(:|$)/.test(frame.getAttribute("data-lelu-module-window") ?? "") || frame.closest("[data-lelu-chat-window]") || frame.querySelector("[data-lelu-chat-window]")) continue;
+    const bounds = rectOf(frame);
+    if (!bounds) continue;
+    for (const element of Array.from(frame.querySelectorAll(WINDOW_CONTROLS))) {
+      const r = rectOf(element);
+      const shown = r && visiblePart(r, bounds);
+      if (shown) out.push(shown);
+    }
+  }
+  return out;
+}
 
 export function rectOf(element: Element): Rect | null {
   const r = element.getBoundingClientRect();
@@ -81,7 +116,7 @@ export function readSpace(doc: Document = document): SpaceLayout {
       if (r) extra.push(r);
     }
   }
-  return { ...space, controls: [...space.controls, ...extra] };
+  return { ...space, controls: [...space.controls, ...extra, ...windowControls(doc)] };
 }
 
 /** Does this box cover something you need (the composer, a control)? */
@@ -90,8 +125,14 @@ export function blocksSomething(box: Rect, space: SpaceLayout, margin = 4): bool
   return space.controls.some((control) => overlaps(box, control, margin));
 }
 
-/** Smallest edge rest that covers nothing — or the least bad one. */
-export function edgeRest(space: SpaceLayout, compact: boolean): Box {
+/**
+ * Smallest edge rest that covers nothing — or the least bad one.
+ *
+ * `current` is where she rests already: she stays there while it covers
+ * nothing you need, even if another edge has become slightly emptier. Without
+ * it, scrolling a window beside her sent her from edge to edge.
+ */
+export function edgeRest(space: SpaceLayout, compact: boolean, current: Box | null = null): Box {
   const { width: vw, height: vh } = space.viewport;
   const width = compact ? 76 : 120;
   const height = compact ? 104 : 170;
@@ -99,16 +140,31 @@ export function edgeRest(space: SpaceLayout, compact: boolean): Box {
   const bottom = vh - space.safe.bottom - height - EDGE;
   const ys = [0.5, 0.33, 0.66, 0.2, 0.8].map((f) => Math.round(top + (bottom - top) * f));
   const candidates: Box[] = [];
-  for (const y of ys) {
-    candidates.push({ left: vw - space.safe.right - width - 2, top: y, width, height });
-    candidates.push({ left: space.safe.left + 2, top: y, width, height });
+  const sizes = [{ width, height }];
+  // The desktop layout leaves a 96px strip beside its windows: a little smaller,
+  // she fits in it whole. Last, so she only shrinks when that covers less.
+  if (!compact) sizes.push({ width: 90, height: 128 });
+  for (const size of sizes) {
+    for (const y of ys) {
+      candidates.push({ left: vw - space.safe.right - size.width - 2, top: y, ...size });
+      candidates.push({ left: space.safe.left + 2, top: y, ...size });
+    }
   }
+  // How much of her would lie on it, so a gutter beside the windows beats standing in one.
+  const share = (b: Box, r: Rect) =>
+    (Math.max(0, Math.min(b.left + b.width, r.left + r.width) - Math.max(b.left, r.left)) *
+      Math.max(0, Math.min(b.top + b.height, r.top + r.height) - Math.max(b.top, r.top))) / (b.width * b.height);
   const covered = (b: Box) =>
     (space.composer && overlaps(b, space.composer) ? 1000 : 0) +
     space.controls.filter((c) => overlaps(b, c)).length * 100 +
-    (space.chat && overlaps(b, space.chat) ? 10 : 0) +
-    space.panels.filter((p) => overlaps(b, p)).length;
-  return candidates.reduce((best, b) => (covered(b) < covered(best) ? b : best), candidates[0]);
+    (space.chat ? share(b, space.chat) * 10 : 0) +
+    space.panels.reduce((sum, p) => sum + share(b, p), 0);
+  const best = candidates.reduce((least, b) => (covered(b) < covered(least) ? b : least), candidates[0]);
+  const same = (b: Box) => current !== null && b.left === current.left && b.top === current.top && b.width === current.width && b.height === current.height;
+  const onChat = (b: Box) => (space.chat ? share(b, space.chat) : 0);
+  const stay = candidates.find(same);
+  if (stay && covered(stay) < 100 && onChat(stay) <= onChat(best) + 0.15) return stay;
+  return best;
 }
 
 /**
@@ -130,8 +186,10 @@ export function choosePlace(input: {
   preview?: Rect | null;
   /** A full-screen surface (data-lelu-covers-screen) is open over everything. */
   covered?: boolean;
+  /** The edge she is resting at now, if she is. */
+  resting?: Box | null;
 }): { place: PresencePlace; target: Box } {
-  const { inWorld, placed, onHome, hero, plan, space, compact, preview, covered } = input;
+  const { inWorld, placed, onHome, hero, plan, space, compact, preview, covered, resting } = input;
   // Before every other rule: on a full-screen surface any spot, the user's own
   // drop and the Home hero included, would sit on its stage or its controls.
   if (covered) return { place: "away", target: edgeRest(space, compact) };
@@ -140,7 +198,7 @@ export function choosePlace(input: {
   if (placed && !blocksSomething(placed, space)) return { place: "placed", target: placed };
   if (onHome && hero) return { place: "hero", target: hero };
   if (!plan.hidden) return { place: "planned", target: plan.rect };
-  return { place: "edge", target: edgeRest(space, compact) };
+  return { place: "edge", target: edgeRest(space, compact, resting) };
 }
 
 /**

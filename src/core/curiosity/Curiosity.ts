@@ -752,7 +752,7 @@ export interface MemoryHit {
 export function parseRecall(content: string): MemoryHit[] {
   const hits: MemoryHit[] = [];
   for (const line of content.split("\n")) {
-    const match = /^\s*\d+\.\s*\[confidence\s+([\d.]+)\]\s*(.*)$/.exec(line);
+    const match = /^\s*\d+\.\s*\[confidence\s+([\d.]+)(?:“[^”]*”|[^\]“])*\]\s*(.*)$/.exec(line);
     if (match) hits.push({ confidence: Number(match[1]) || 0, text: match[2] });
   }
   return hits;

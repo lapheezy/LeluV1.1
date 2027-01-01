@@ -1,0 +1,546 @@
+{
+ "savedAt": 1798400533936,
+ "record": {
+  "id": "l3-follow",
+  "status": "accepted",
+  "attempt": 1,
+  "turns": 8,
+  "totalTurns": 16,
+  "calls": 17,
+  "tokens": 200182,
+  "models": {
+   "Groq: qwen/qwen3.8-27b": 1,
+   "Groq: openai/gpt-oss-20b": 4,
+   "Groq: openai/gpt-oss-120b": 2,
+   "OpenRouter: prime-intellect/intellect-4:free": 1,
+   "OpenRouter: particle-ai/particle-1:free": 8
+  },
+  "startedAt": 1798314463809,
+  "activeMs": 257759,
+  "updatedAt": 1798339901543,
+  "base": "8deb605e408a7492d5ca26d73e5eec7c68af7ea7",
+  "branch": "lelu/l3-follow-a1",
+  "commits": [
+   "b51242b28ff656c2d17b4abc0da06b0c3ffc3e1c"
+  ],
+  "files": [
+   "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+   "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+   "src/core/cosmos/motion/follow.ts",
+   "tests/motion-follow.test.tsx"
+  ],
+  "brief": "The investigation ended without a brief.",
+  "summary": "Every check passes. Steps: 2. read src/app/scene/genesis/cameraOwnership.ts 1-88; read src/core/cosmos/motion/MotionEngine.ts 1-103 3. wrote src/core/cosmos/motion/follow.ts (45 lines); checked: Typecheck passed, Her own tests failed, Acceptance failed 4. read src/core/cosmos/motion/MotionStore.ts 1-80; searched \"controls\" in src/app/scene/genesis 5. READ tests/motion-spin.test.ts: refused (there is no such file in the project), nothing saved; searched \"fiberStage\" in tests 6. wrote src/app/scene/genesis/cosmos/MotionFollow.tsx (104 lines); wrote tests/motion-follow.test.tsx (137 lines); checked: Typecheck passed, Her own tests passed, Acceptance failed 7. read src/app/scene/genesis/cosmos/CosmosLayer.tsx 838-867; sea",
+  "checks": [
+   {
+    "name": "Typecheck",
+    "ok": true,
+    "detail": "no errors",
+    "ms": 7398
+   },
+   {
+    "name": "Her own tests",
+    "ok": true,
+    "detail": "4 passed",
+    "ms": 1557
+   },
+   {
+    "name": "Acceptance",
+    "ok": true,
+    "detail": "3 passed",
+    "ms": 1536
+   },
+   {
+    "name": "Regression",
+    "ok": true,
+    "detail": "4 passed",
+    "ms": 1712
+   }
+  ],
+  "contributions": [
+   {
+    "at": 1798314463809,
+    "agent": "lelu",
+    "role": "lead",
+    "text": "Took \"A camera that travels along\" and gave each part to the agent whose craft it is",
+    "workId": "w2176"
+   },
+   {
+    "at": 1798338054067,
+    "agent": "architect",
+    "role": "investigation",
+    "text": "Investigated for 8 turns without reaching a brief",
+    "workId": "w2177"
+   },
+   {
+    "at": 1798339097411,
+    "agent": "engineer",
+    "role": "implementation",
+    "text": "Built it in 8 turns: src/app/scene/genesis/cosmos/CosmosLayer.tsx, src/app/scene/genesis/cosmos/MotionFollow.tsx, src/core/cosmos/motion/follow.ts, tests/motion-follow.test.tsx",
+    "workId": "w2178"
+   },
+   {
+    "at": 1798339235159,
+    "agent": "maat",
+    "role": "governance",
+    "text": "Stayed inside its files: yes, Uses nothing it was not given: yes, Reviewable size: yes",
+    "workId": "w2179"
+   },
+   {
+    "at": 1798339241672,
+    "agent": "renderer",
+    "role": "inspection",
+    "text": "Typecheck: passed, Her own tests: passed, Acceptance: passed, Regression: passed",
+    "workId": "w2180"
+   }
+  ],
+  "reviews": [
+   {
+    "at": 1798339901543,
+    "by": "Claude",
+    "verdict": "accepted",
+    "notes": "Right at 12 and at 600 units a second: in the app the sun stays in the middle, dragging and zooming still work, and the camera stays where it is when following ends. Nothing in the app calls followBody yet; a button comes next.",
+    "scores": {
+     "{\"correctness\":5": 0,
+     "\"tests\":5": 0,
+     "\"clarity\":5}": 0
+    },
+    "commit": "1f400ad724c004db893a883d061b147c85a3ed49"
+   }
+  ],
+  "diagnoses": []
+ },
+ "work": {},
+ "transcripts": {
+  "1": [
+   {
+    "at": 1798338040220,
+    "phase": "investigate",
+    "turn": 1,
+    "agent": "Architect Executive",
+    "by": "Groq: qwen/qwen3.8-27b",
+    "tokens": 1676,
+    "prompt": 3097,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/MotionBody.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"src/app/scene/genesis/cosmos/CosmosLayer.tsx\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\":\"tests/support/fiberStage.tsx\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionBody.tsx 1-71",
+     "read src/app/scene/genesis/cosmos/CosmosLayer.tsx 1-87",
+     "READ tests/support/fiberStage.tsx 1-49: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionBody.tsx: lines 1-71 of 71 are open\nREAD src/app/scene/genesis/cosmos/CosmosLayer.tsx: lines 1-87 of 867 are open; that is all that fits, the rest starts at 88\nREAD tests/support/fiberStage.tsx 1-49: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798338041198,
+    "before": "qwen/qwen3.8-27b: Groq replied 429: Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_` service tier `on_demand` on tokens per day (T",
+    "phase": "investigate",
+    "turn": 2,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3213,
+    "prompt": 10738,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src\",\"pattern\":\"motionStore\"}"
+     }
+    ],
+    "did": [
+     "searched \"motionStore\" in src"
+    ],
+    "result": "SEARCH motionStore in src: 8 lines in 2 files\nsrc/core/cosmos/motion/MotionStore.ts\n  16: export class MotionStore {\n  163: let shared: MotionStore | null = null;\n  165: export function motionStore(): MotionStore {\n  173: shared = new MotionStore({ storage, now: () => Date.now() });\nsrc/app/scene/genesis/cosmos/MotionBody.tsx\n  5: * Wraps a piece of the scene and lets the MotionStore move it.\n  22: import { motionStore, type MotionStore } from \"../../../../core/cosmos/motion/MotionStore\";\n  29: store?: MotionStore;\n  37: store = motionStore(),"
+   },
+   {
+    "at": 1798338041811,
+    "phase": "investigate",
+    "turn": 3,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3266,
+    "prompt": 10990,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/core/cosmos/motion/MotionStore.ts\",\"to\":200}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionStore.ts 1-177"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionStore.ts: lines 1-177 of 177 are open"
+   },
+   {
+    "at": 1798338046963,
+    "phase": "investigate",
+    "turn": 4,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 3027,
+    "prompt": 9668,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/MotionBody.tsx\",\"to\":200}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/MotionBody.tsx 1-71"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/MotionBody.tsx: lines 1-71 of 71 are open"
+   },
+   {
+    "at": 1798338047762,
+    "phase": "investigate",
+    "turn": 5,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-20b",
+    "tokens": 2318,
+    "prompt": 6987,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"from\":1,\"path\":\"src/app/scene/genesis/cosmos/CosmosLayer.tsx\",\"to\":120}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/CosmosLayer.tsx 1-120"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/CosmosLayer.tsx: lines 1-120 of 867 are open"
+   },
+   {
+    "at": 1798338048918,
+    "before": "openai/gpt-oss-20b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-20b` in organization `org_` service tier `on_demand` on tokens per day ",
+    "phase": "investigate",
+    "turn": 6,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 2938,
+    "prompt": 9656,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "search",
+      "arguments": "{\"path\":\"src\",\"pattern\":\"followBody\"}"
+     }
+    ],
+    "did": [
+     "searched \"followBody\" in src"
+    ],
+    "result": "SEARCH followBody in src: Nothing matches."
+   },
+   {
+    "at": 1798338054924,
+    "phase": "investigate",
+    "turn": 7,
+    "agent": "Architect Executive",
+    "by": "Groq: openai/gpt-oss-120b",
+    "tokens": 2970,
+    "prompt": 9652,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\":\"Plan: locate motion store usage, camera ownership, controls. Need follow implementation. No existing follow files. We'll note key functions: MotionStore has engine with bodies. claimCinematicCamera imported. MotionBody likely updates store. We'll finish.\"}"
+     }
+    ],
+    "did": [
+     "made a note"
+    ],
+    "result": ""
+   },
+   {
+    "at": 1798338057287,
+    "before": "openai/gpt-oss-120b: Groq replied 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_` service tier `on_demand` on tokens per day",
+    "phase": "investigate",
+    "turn": 8,
+    "agent": "Architect Executive",
+    "by": "OpenRouter: prime-intellect/intellect-4:free",
+    "tokens": 13560,
+    "prompt": 9860,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/cameraOwnership.tsx\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionStore.ts 1-177",
+     "READ src/app/scene/genesis/cosmos/cameraOwnership.tsx: refused (there is no such file in the project), nothing saved"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionStore.ts: lines 1-177 of 177 are open\nREAD src/app/scene/genesis/cosmos/cameraOwnership.tsx: there is no such file in the project"
+   },
+   {
+    "at": 1798338064269,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798338641642,
+    "phase": "build",
+    "turn": 1,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 14125,
+    "prompt": 3627,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "note",
+      "arguments": "{\"text\": \"Task l3-follow: build src/core/cosmos/motion/follow.ts (followBody/followedBody/subscribeFollow), src/app/scene/genesis/cosmos/MotionFollow.tsx (default export, useFrame tick + camera follow), mount in CosmosLayer.tsx lean+full, tests/motion-follow.test.tsx. Need to read MotionStore, kinematics, cameraOwnership, existing motion tests.\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/kinematics.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cameraOwnership.ts\"}"
+     }
+    ],
+    "did": [
+     "made a note",
+     "read src/core/cosmos/motion/MotionStore.ts 1-177",
+     "read src/core/cosmos/motion/kinematics.ts 1-54",
+     "READ src/app/scene/genesis/cameraOwnership.ts 1-88: refused (no room this turn. Use what is open first: write, or take a note, then read this next turn), nothing saved"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionStore.ts: lines 1-177 of 177 are open\nREAD src/core/cosmos/motion/kinematics.ts: lines 1-54 of 101 are open; that is all that fits, the rest starts at 55\nREAD src/app/scene/genesis/cameraOwnership.ts 1-88: no room this turn. Use what is open first: write, or take a note, then read this next turn"
+   },
+   {
+    "at": 1798338642326,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798338723933,
+    "phase": "build",
+    "turn": 2,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 16887,
+    "prompt": 11681,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cameraOwnership.ts\"}"
+     },
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionEngine.ts\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cameraOwnership.ts 1-88",
+     "read src/core/cosmos/motion/MotionEngine.ts 1-103"
+    ],
+    "result": "READ src/app/scene/genesis/cameraOwnership.ts: lines 1-88 of 88 are open\nREAD src/core/cosmos/motion/MotionEngine.ts: lines 1-103 of 353 are open; that is all that fits, the rest starts at 104\nNothing has changed for 2 turns. Write down now what the open files let you write; a part is better than nothing."
+   },
+   {
+    "at": 1798338724581,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798338867024,
+    "phase": "build",
+    "turn": 3,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 19901,
+    "prompt": 11695,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/follow.ts\", \"content\": \"/**\\n * ==========================================================\\n * LÉLU — MOTION FOLLOW\\n *\\n * Which body, if any, the camera is travelling with.\\n *\\n * Pure state, no three.js and no React: the scene component\\n * (MotionFollow) reads it every frame, and anything else that\\n * wants to know who is being followed subscribes.\\n *\\n * Listeners hear only real changes: setting the same id twice,\\n * or clearing when nothing was followed, says nothing.\\n * ==========================================================\\n */\\n\\ntype Listener = () => void;\\n\\nlet followed: string | null = null;\\nconst listeners = new Set<Listener>();\\n\\nfunction notify(): void {\\n  for (const listener of [...listeners]) listener();\\n}\\n\\n/** Follow a body by id, or null to stop following at once. */\\nexport function followBody(id: string | null): void {\\n  const next = id === null || id === undefined ? null : String(id);\\n  if (next === followed) return;\\n  followed = next;\\n  notify();\\n}\\n\\n/** The id of the body being followed, or null. */\\nexport function followedBody(): string | null {\\n  return followed;\\n}\\n\\n/** Hear about changes. Returns the function that unsubscribes. */\\nexport function subscribeFollow(listener: Listener): () => void {\\n  listeners.add(listener);\\n  return () => {\\n    listeners.delete(listener);\\n  };\\n}\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote src/core/cosmos/motion/follow.ts (45 lines)",
+     "checked: Typecheck passed, Her own tests failed, Acceptance failed"
+    ],
+    "result": "WRITE src/core/cosmos/motion/follow.ts: saved, 45 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: FAILED: Write your own test file too: tests/motion-follow.test.tsx\nAcceptance: FAILED: 0 passed, 1 failed\nFAILED: tests/zz-gauntlet-l3-follow.test.tsx\n  error: 'test failed'\n  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'src/app/scene/genesis/cosmos/MotionFollow' imported from /tmp/claude-0/s/249641989371/scratchpad/gaunt/soci\nTwo different sets of tests speak here. Where your own test asks for something other than the objective or the acceptance tests do, your own test is the one that is wrong: correct the test, not the code."
+   },
+   {
+    "at": 1798338873121,
+    "phase": "build",
+    "turn": 4,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 20358,
+    "prompt": 13189,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/core/cosmos/motion/MotionStore.ts\", \"from\": 1, \"to\": 80}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"controls\", \"path\": \"src/app/scene/genesis\"}"
+     }
+    ],
+    "did": [
+     "read src/core/cosmos/motion/MotionStore.ts 1-80",
+     "searched \"controls\" in src/app/scene/genesis"
+    ],
+    "result": "READ src/core/cosmos/motion/MotionStore.ts: lines 1-80 of 177 are open\nSEARCH controls in src/app/scene/genesis: 366 lines in 94 files\nsrc/app/scene/genesis/home/coreControls.tsx\n  2: * Sections other features add to the core chat box's \"+\" Controls tab. Registered once, at import.\n  5: import { registerControlsSection } from \"./CoreChat\";\n  17: setPerformanceMode(mode, \"owner\", mode === \"auto\" ? \"LÉLU adjusts to this device\" : \"chosen in the controls\");\n  34: registerControlsSection({ id: \"performance\", title: \"Weight\", render: () => <PerformanceSection /> });\nsrc/app/scene/genesis/GenesisSpatialControls.tsx\n  4: * GENESIS SPATIAL CONTROLS\n  10: * OrbitControls along the view axis, reset returns to the\n  37: export default function GenesisSpatialControls() {\nsrc/app/scene/genesis/avatar/presencePlacement.ts\n  42: /** The controls the current shell adds on top of what measureSpace reads. */\n  43: const EXTRA_CONTROLS = [\n  49: // H1.21F: floating panels and the restore offer are controls too. She\n  60: \".react-flow__controls\",\nsrc/app/scene/genesis/avatar/spatialPresence.ts\n  79: controls: Rect[];\n  117: /** Pixel gap kept from controls and the composer. */\n  177: for (const control of space.controls) {\n  294: ...anchor({ left: 0, top: 0, width: 0, height: 0 }, \"none\", \"retreating\", intent.mode, space, \"viewport too small to stand clear o\nsrc/app/scene/genesis/cameraFlight.ts\n  5: * The smooth camera + OrbitControls flight GenesisCameraController\n  20: * OrbitControls remains the only controller; this only moves the\n  28: interface FlightControls {\n  47: /** Smoothly fly the camera + OrbitControls target to a destination. */\nsrc/app/scene/genesis/chat/stage/SpatialStage.tsx\n  15: import { Float, Html, OrbitControls, Stars, useTexture } from \"@react-three/drei\";\n  66: const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null;\n  68: if (!target || !controls) return;\n  69: controls.target.lerp(target, 0.08);\nsrc/app/scene/genesis/chat/thread/thread.css\n  139: /* Controls float over the content; content fills the object. */\n  306: /* The workspace bar belongs to the window layout; the immersive Thread has its own controls. */\n  319: /* Short panes: the map's controls appear on hover / focus only. */\n  389: its controls appear only while a hand is on it. */\nsrc/app/scene/genesis/chat/universe/chatUniverse.css\n  232: .lcu-win-controls-toggle { border: 1px solid rgba(148,163,184,0.25); background: rgba(8,16,38,0.5); color: rgba(214,228,244,0.9); \n  233: .lcu-win-controls { display: none; flex: 0 0 auto; padding: 2px 0 8px; }\n  234: .lcu-win-controls[data-open=\"true\"] { display: block; }\n  235: .lcu-win-controls-row { d"
+   },
+   {
+    "at": 1798338913660,
+    "phase": "build",
+    "turn": 5,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 25079,
+    "prompt": 13228,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"tests/motion-spin.test.ts\", \"to\": 60}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"fiberStage\", \"path\": \"tests\"}"
+     }
+    ],
+    "did": [
+     "READ tests/motion-spin.test.ts: refused (there is no such file in the project), nothing saved",
+     "searched \"fiberStage\" in tests"
+    ],
+    "result": "READ tests/motion-spin.test.ts: there is no such file in the project\nSEARCH fiberStage in tests: 1 lines in 1 files\ntests/motion-body.test.tsx\n  5: import { mount } from \"./support/fiberStage\";\nNothing has changed for 2 turns. Correct the first fault in the report now."
+   },
+   {
+    "at": 1798339008851,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "empty": true,
+    "error": "particle-ai/particle-1:free: OpenRouter returned no usable text."
+   },
+   {
+    "at": 1798339018510,
+    "phase": "build",
+    "agent": "Engineering Agent",
+    "by": "none",
+    "refused": "particle-ai/particle-1:free: OpenRouter replied 429: Provider returned error. 4 configured credential(s) were tried."
+   },
+   {
+    "at": 1798339193819,
+    "phase": "build",
+    "turn": 6,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 26891,
+    "prompt": 10251,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/MotionFollow.tsx\", \"content\": \"/**\\n * ==========================================================\\n * MOTION FOLLOW — the camera travels with a body\\n *\\n * Draws nothing. Every frame it ticks the motion store and, while a\\n * body is followed, carries the camera along with it:\\n *\\n *   1. the step the body made since the last frame is added to the\\n *      camera and to the controls' target, so the body stands still\\n *      in the picture at any speed;\\n *   2. the rest of the way is closed smoothly (miss * (1 - e^-4dt)),\\n *      so a body that was not centred drifts to the centre.\\n *\\n * Both the camera and the target move by the same vector, so the\\n * distance and angle the person chose between them never change.\\n * Without controls the camera only makes the first step.\\n *\\n * When following starts or changes to another body there is no first\\n * step (the jump would be a teleport), only the smooth part, and the\\n * cinematic camera is claimed once so the ambient camera rests.\\n * ==========================================================\\n */\\n\\nimport { useEffect, useRef } from \\\"react\\\";\\nimport { useFrame } from \\\"@react-three/fiber\\\";\\nimport { Vector3 } from \\\"three\\\";\\nimport { motionStore, type MotionStore } from \\\"../../../../core/cosmos/motion/MotionStore\\\";\\nimport { followedBody, subscribeFollow } from \\\"../../../../core/cosmos/motion/follow\\\";\\nimport { claimCinematicCamera } from \\\"../cameraOwnership\\\";\\n\\ninterface FollowControls {\\n  target: Vector3;\\n  update?(): void;\\n}\\n\\nexport interface MotionFollowProps {\\n  store?: MotionStore;\\n}\\n\\nexport default function MotionFollow({ store = motionStore() }: MotionFollowProps = {}) {\\n  // Reused every frame: no Vector3 is allocated in the loop.\\n  const lastPos = useRef(new Vector3());\\n  const hasLast = useRef(false);\\n  const lastId = useRef<string | null>(null);\\n  const needClaim = useRef(false);\\n  const delta = useRef(new Vector3());\\n  const miss = useRef(new Vector3());\\n\\n  // A change of followed body (or stopping) resets the step memory at\\n  // once, so the next frame never applies a stale jump.\\n  useEffect(() => {\\n    return subscribeFollow(() => {\\n      hasLast.current = false;\\n      needClaim.current = followedBody() !== null;\\n    });\\n  }, []);\\n\\n  useFrame((state, dt) => {\\n    store.tick(Date.now());\\n\\n    const id = followedBody();\\n    if (id !== lastId.current) {\\n      lastId.current = id;\\n      hasLast.current = false;\\n      needClaim.current = id !== null;\\n    }\\n    if (id === null) return;\\n\\n    const body = store.engine.get(id);\\n    if (!body) return;\\n\\n    const controls = (state as unknown as { controls?: FollowControls | null }).controls ?? null;\\n    const camera = state.camera;\\n\\n    if (needClaim.current) {\\n      needClaim.current = false;\\n      claimCinematicCamera();\\n    }\\n\\n    const p = body.position;\\n\\n    // 1. the step the body made since the last frame\\n    if (hasLast.current) {\\n      delta.current.set(p.x - lastPos.current.x, p.y - lastPos.current.y, p.z - lastPos.current.z);\\n      camera.position.add(delta.current);\\n      if (controls) controls.target.add(delta.current);\\n    }\\n    lastPos.current.set(p.x, p.y, p.z);\\n    hasLast.current = true;\\n\\n    // 2. the rest of the way, smoothly — needs a target to close on\\n    if (!controls) return;\\n    if (!(dt > 0)) return;\\n    const k = 1 - Math.exp(-4 * dt);\\n    miss.current.set(p.x - controls.target.x, p.y - controls.target.y, p.z - controls.target.z);\\n    miss.current.multiplyScalar(k);\\n    camera.position.add(miss.current);\\n    controls.target.add(miss.current);\\n    controls.update?.();\\n  });\\n\\n  return null;\\n}\\n\"}"
+     },
+     {
+      "name": "write",
+      "arguments": "{\"path\": \"tests/motion-follow.test.tsx\", \"content\": \"import test from \\\"node:test\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport React, { useEffect } from \\\"react\\\";\\nimport { Vector3 } from \\\"three\\\";\\nimport { useThree } from \\\"@react-three/fiber\\\";\\nimport { mount } from \\\"./support/fiberStage\\\";\\nimport { MotionStore } from \\\"../src/core/cosmos/motion/MotionStore\\\";\\nimport { followBody, followedBody, subscribeFollow } from \\\"../src/core/cosmos/motion/follow\\\";\\nimport MotionFollow from \\\"../src/app/scene/genesis/cosmos/MotionFollow\\\";\\nimport { cameraOwner, resetCameraOwnershipForTests } from \\\"../src/app/scene/genesis/cameraOwnership\\\";\\n\\nfunction freshStore(): MotionStore {\\n  return new MotionStore({ storage: null, now: () => 0 });\\n}\\n\\nfunction ControlsProbe({ target }: { target: Vector3 }) {\\n  const state = useThree();\\n  useEffect(() => {\\n    (state as unknown as { controls: unknown }).controls = { target, update() {} };\\n    return () => {\\n      (state as unknown as { controls: unknown }).controls = null;\\n    };\\n  }, [state, target]);\\n  return null;\\n}\\n\\ntest(\\\"follow state: listeners hear only real changes\\\", () => {\\n  followBody(null);\\n  let calls = 0;\\n  const off = subscribeFollow(() => {\\n    calls += 1;\\n  });\\n  followBody(null);\\n  assert.equal(calls, 0);\\n  followBody(\\\"a\\\");\\n  assert.equal(followedBody(), \\\"a\\\");\\n  assert.equal(calls, 1);\\n  followBody(\\\"a\\\");\\n  assert.equal(calls, 1);\\n  followBody(\\\"b\\\");\\n  assert.equal(calls, 2);\\n  followBody(null);\\n  assert.equal(followedBody(), null);\\n  assert.equal(calls, 3);\\n  off();\\n  followBody(\\\"c\\\");\\n  assert.equal(calls, 3);\\n  followBody(null);\\n});\\n\\ntest(\\\"camera carries the body's step and keeps its distance\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  followBody(null);\\n  const store = freshStore();\\n  store.body(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  const target = new Vector3(0, 0, 0);\\n  const stage = await mount(\\n    <>\\n      <MotionFollow store={store} />\\n      <ControlsProbe target={target} />\\n    </>,\\n  );\\n  stage.camera.position.set(0, 0, 10);\\n  followBody(\\\"a\\\");\\n  await stage.frames(1, 0.1);\\n  assert.equal(cameraOwner(), \\\"cinematic\\\");\\n\\n  // Move the body a long way in one step: the camera must go with it.\\n  store.engine.command(\\\"a\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 1000 });\\n  store.engine.step(1);\\n  await stage.frames(1, 0.1);\\n  const body = store.engine.get(\\\"a\\\")!;\\n  assert.ok(Math.abs(stage.camera.position.x - body.position.x) < 1e-6);\\n  assert.ok(Math.abs(target.x - body.position.x) < 1e-6);\\n  assert.ok(Math.abs(stage.camera.position.z - 10) < 1e-6);\\n  await stage.unmount();\\n  followBody(null);\\n});\\n\\ntest(\\\"smooth part closes the miss without changing distance or angle\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  followBody(null);\\n  const store = freshStore();\\n  store.body(\\\"a\\\", { x: 0, y: 0, z: 0 });\\n  const target = new Vector3(0, 0, 0);\\n  const stage = await mount(\\n    <>\\n      <MotionFollow store={store} />\\n      <ControlsProbe target={target} />\\n    </>,\\n  );\\n  stage.camera.position.set(0, 0, 10);\\n  followBody(\\\"a\\\");\\n  await stage.frames(1, 0.1);\\n\\n  // Body jumps 10 units sideways; no first step on the frame it appears\\n  // (it is the same body, so the step IS applied) — check the invariant\\n  // instead: camera-target vector never changes.\\n  const before = stage.camera.position.clone().sub(target);\\n  store.engine.command(\\\"a\\\", { mode: \\\"drift\\\", direction: { x: 1, y: 0, z: 0 }, speed: 10 });\\n  store.engine.step(1);\\n  await stage.frames(1, 0.1);\\n  const after = stage.camera.position.clone().sub(target);\\n  assert.ok(before.distanceTo(after) < 1e-6);\\n  // and the target has moved toward the body\\n  assert.ok(target.x > 0);\\n  await stage.unmount();\\n  followBody(null);\\n});\\n\\ntest(\\\"unknown body does nothing and does not throw; null stops at once\\\", async () => {\\n  resetCameraOwnershipForTests();\\n  followBody(null);\\n  const store = freshStore();\\n  const target = new Vector3(0, 0, 0);\\n  const stage = await mount(\\n    <>\\n      <MotionFollow store={store} />\\n      <ControlsProbe target={target} />\\n    </>,\\n  );\\n  stage.camera.position.set(0, 0, 10);\\n  followBody(\\\"ghost\\\");\\n  await stage.frames(2, 0.1);\\n  assert.ok(Math.abs(stage.camera.position.x) < 1e-9);\\n  assert.ok(Math.abs(stage.camera.position.z - 10) < 1e-9);\\n\\n  store.body(\\\"a\\\", { x: 5, y: 0, z: 0 });\\n  followBody(\\\"a\\\");\\n  await stage.frames(1, 0.1);\\n  const x = stage.camera.position.x;\\n  followBody(null);\\n  await stage.frames(2, 0.1);\\n  assert.equal(stage.camera.position.x, x);\\n  await stage.unmount();\\n});\\n\"}"
+     }
+    ],
+    "did": [
+     "wrote src/app/scene/genesis/cosmos/MotionFollow.tsx (104 lines)",
+     "wrote tests/motion-follow.test.tsx (137 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance failed"
+    ],
+    "result": "WRITE src/app/scene/genesis/cosmos/MotionFollow.tsx: saved, 104 lines\nWRITE tests/motion-follow.test.tsx: saved, 137 lines\nThe checks ran on the saved files:\nTypecheck: passed\nHer own tests: passed\nAcceptance: FAILED: 2 passed, 1 failed\nFAILED: mounted once in each scene\n  error: |-\n    The input did not match the regular expression /<MotionFollow ?\\/>/. Input:\n    'if (lean) return;\\n' +\n    '    InfiniteCosmos.getInstance().preloadAround(0, 0, 0);\\n' +\n    '  }, [lean]);\\n' +\n    '\\n' +\n    '  /*\\n' +\n    '   * Placement hazards, taken from what this scene actually draws.\\n' +\n    '   *\\n' +\n    '   * The core is a sphere of radius 1.15 plus three additive rings whose\\n' +\n    \"   * outermost is 2.4 units (see `LeluCore` below), drawn at the entity's\\n\" +\n    \"   * position with the scene's −25 depth — so an object placed there is behind\\n\" +\n    '   * glass rather than in the open. The store owns placement; this only tells it\\n' +\n    '   * where it may not put things. Nothing here invents a size: both numbers are\\n' +\n    \"   * the drawn geometry's own.\\n\" +\n    '   */\\n' +\n    '  useEffect(() => {\\n' +\n  expected:\n  actual: |-\n    if (lean) return;\n    InfiniteCosmos.getInstance().preloadAround(0, 0, 0);\n    }, [lean]);\n    /*\n    * Placement hazards, taken from what this scene actually draws.\n    *\n    * The core is a sphere of radius 1.15 plus three additive rings whose\n    * outermost is 2.4 units (see `LeluCore` below), drawn at the entity's\n    * position with the scene's −25 depth — so an object placed there is behind\n    * glass rather than in the open. The store owns placement; this only tells it\n    * where it may not put things. Nothing here invents a size: both numbers are\n    * the drawn geometry's own.\n    */\n    useEffect(() => {\n    const hazards = state.entities\n    .filter((entity) => entity.level === \"lelu-core\" || entity.level === \"shaman\")"
+   },
+   {
+    "at": 1798339197059,
+    "phase": "build",
+    "turn": 7,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 23298,
+    "prompt": 13351,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "read",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\", \"from\": 838, \"to\": 867}"
+     },
+     {
+      "name": "search",
+      "arguments": "{\"pattern\": \"MotionFollow\", \"path\": \"src\"}"
+     }
+    ],
+    "did": [
+     "read src/app/scene/genesis/cosmos/CosmosLayer.tsx 838-867",
+     "searched \"MotionFollow\" in src"
+    ],
+    "result": "READ src/app/scene/genesis/cosmos/CosmosLayer.tsx: lines 838-867 of 867 are open\nSEARCH MotionFollow in src: 3 lines in 2 files\nsrc/app/scene/genesis/cosmos/MotionFollow.tsx\n  36: export interface MotionFollowProps {\n  40: export default function MotionFollow({ store = motionStore() }: MotionFollowProps = {}) {\nsrc/core/cosmos/motion/follow.ts\n  8: * (MotionFollow) reads it every frame, and anything else that"
+   },
+   {
+    "at": 1798339229029,
+    "phase": "build",
+    "turn": 8,
+    "agent": "Engineering Agent",
+    "by": "OpenRouter: particle-ai/particle-1:free",
+    "tokens": 20675,
+    "prompt": 13305,
+    "reply": "",
+    "toolCalls": [
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\", \"old\": \"import MotionBody from \\\"./MotionBody\\\";\", \"new\": \"import MotionBody from \\\"./MotionBody\\\";\\nimport MotionFollow from \\\"./MotionFollow\\\";\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\", \"old\": \"        <MotionBody id=\\\"zodiac\\\" home={ZODIAC_HOME} offset>\\n          <LeanZodiacWheel />\\n        </MotionBody>\\n        <CosmosObjectsLayer />\\n        <LivingRegions lean />\", \"new\": \"        <MotionBody id=\\\"zodiac\\\" home={ZODIAC_HOME} offset>\\n          <LeanZodiacWheel />\\n        </MotionBody>\\n        <MotionFollow />\\n        <CosmosObjectsLayer />\\n        <LivingRegions lean />\"}"
+     },
+     {
+      "name": "replace",
+      "arguments": "{\"path\": \"src/app/scene/genesis/cosmos/CosmosLayer.tsx\", \"old\": \"      <CosmosCameraBlend />\\n      <InfiniteCosmosTracker />\", \"new\": \"      <CosmosCameraBlend />\\n      <MotionFollow />\\n      <InfiniteCosmosTracker />\"}"
+     }
+    ],
+    "did": [
+     "changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (868 lines)",
+     "changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (869 lines)",
+     "changed src/app/scene/genesis/cosmos/CosmosLayer.tsx (870 lines)",
+     "checked: Typecheck passed, Her own tests passed, Acceptance passed",
+     "finished; every check passed"
+    ],
+    "result": "REPLACE src/app/scene/genesis/cosmos/CosmosLayer.tsx: saved, 868 lines\nREPLACE src/app/scene/genesis/cosmos/CosmosLayer.tsx: saved, 869 lines\nREPLACE src/app/scene/genesis/cosmos/CosmosLayer.tsx: saved, 870 lines\nEvery check passes with these files. Look over what you built once more, then call done."
+   }
+  ]
+ }
+}

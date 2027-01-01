@@ -8,7 +8,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 if (typeof globalThis.window === "undefined") {
@@ -76,7 +76,7 @@ async function main(): Promise<void> {
   const executable = executableToolIds();
   check(
     "continuity tools register through ToolDispatcher",
-    registration.failed.length === 0 && registration.registered.length === 5,
+    registration.failed.length === 0 && ["self.operational", "mission.list", "mission.find", "mission.record", "mission.update", "continuity.status", "continuity.resolve", "mission.brief"].every((id) => registration.registered.includes(id)),
     `registered=${registration.registered.join(",")} failed=${JSON.stringify(registration.failed)}`,
   );
   check(
@@ -150,7 +150,19 @@ async function main(): Promise<void> {
   const countSum = Object.values(snapshot.counts).reduce((sum, value) => sum + value, 0);
   check("every self-model claim carries exactly one evidence label", countSum === snapshot.claims.length, `${countSum}/${snapshot.claims.length}`);
   const skills = snapshot.claims.find((claim) => claim.id === "skills.registry");
-  check("skills are reported UNAVAILABLE rather than invented", skills?.state === "UNAVAILABLE", skills?.statement ?? "missing");
+  // Newer runners can read the skill files, older ones cannot. Either is fine; inventing is not.
+  const onDisk = readdirSync(path.join(process.cwd(), ".agents", "skills")).sort();
+  const seen = new SkillRegistry().list();
+  check(
+    "skills are exactly the files on disk and never called invocable, or are reported UNAVAILABLE",
+    seen.length === 0
+      ? skills?.state === "UNAVAILABLE"
+      : skills?.state === "PARTIAL" &&
+          seen.map((skill) => skill.id).sort().join() === onDisk.join() &&
+          skills.statement.startsWith(`${onDisk.length} runtime skill(s)`) &&
+          skills.statement.includes("; 0 invocable."),
+    skills?.statement ?? "missing",
+  );
   const aiChat = snapshot.claims.find((claim) => claim.id === "capability.ai-chat");
   check(
     "a declared but unproven capability is not VERIFIED",

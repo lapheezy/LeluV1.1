@@ -28,6 +28,8 @@ services:
       # Listen on all interfaces INSIDE the container so Caddy can reach
       # it. Nothing is published to the host — see the `ports` note below.
       PORT: "4173"
+      # The agent society's memory and ledger must outlive the container.
+      LELU_SOCIETY_DIR: /app/data/society
       # The engineering API is intentionally left disabled here: it reads
       # source and runs commands, so it stays closed unless someone
       # deliberately sets LELU_ENGINEER_TOKEN in .env.

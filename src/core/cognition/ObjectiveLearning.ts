@@ -252,6 +252,38 @@ export default class ObjectiveLearning {
   }
 
   /**
+   * A lesson from self-study rather than from a finished objective: a rule she tested and had to replace.
+   * The study already wrote it to long-term memory; `persistedDurably` is what that write reported.
+   */
+  public recordStudied(input: { topic: string; lesson: string; objectiveId: string; persistedDurably: boolean }): Lesson {
+    const topic = topicOf(input.topic);
+    const existing = this.lessons();
+    const now = Date.now();
+    let lesson = existing.find((item) => item.topic === topic && item.kind === "failed");
+    if (lesson) {
+      lesson.observations += 1;
+      lesson.confidence = confidenceFor(lesson.observations, lesson.contradictions);
+      lesson.lesson = input.lesson;
+      lesson.lastSeenAt = now;
+      lesson.persistedDurably = input.persistedDurably;
+      if (!lesson.objectiveIds.includes(input.objectiveId)) lesson.objectiveIds.push(input.objectiveId);
+    } else {
+      lesson = {
+        id: crypto.randomUUID(), topic, lesson: input.lesson, kind: "failed", observations: 1, contradictions: 0,
+        confidence: confidenceFor(1, 0), firstSeenAt: now, lastSeenAt: now,
+        objectiveIds: [input.objectiveId], persistedDurably: input.persistedDurably,
+      };
+      existing.push(lesson);
+    }
+    this.kv.set(INDEX_KEY, existing.sort((a, b) => b.lastSeenAt - a.lastSeenAt).slice(0, MAX_LESSONS));
+    emitCognition("lesson-extracted", `[${lesson.kind}] ${lesson.lesson}`, {
+      objectiveId: input.objectiveId,
+      data: { lessonId: lesson.id, topic: lesson.topic, confidence: lesson.confidence },
+    });
+    return lesson;
+  }
+
+  /**
    * Prior learning relevant to a new objective.
    *
    * Matched on shared topic words, ordered by confidence. This is what

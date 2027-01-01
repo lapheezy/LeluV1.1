@@ -39,6 +39,8 @@ export interface BehaviourInput {
   lookAt: THREE.Vector3 | null;
   /** False while captured animation drives her arms; the relaxed-arm pose is only for a rig with none. */
   armsFree?: boolean;
+  /** How she carries herself (-1..1 each) and how much of the expression shows (0..1, default 1). */
+  affect?: { valence: number; energy: number; strength?: number; tilt?: number };
 }
 
 /** Morph names for each control, in the conventions face-rigged GLBs use. */
@@ -141,6 +143,8 @@ export function createAvatarBehaviour(root: THREE.Object3D, random: () => number
   let nextBlink = 1 + random() * 3;
   let blinkStart = -1;
   const gaze = { yaw: 0, pitch: 0 };
+  // Posture follows a feeling slowly; breath keeps its own phase so its pace can change without a jump.
+  const carry = { valence: 0, energy: 0, tilt: 0, breath: 0 };
 
   const setMorph = (control: Control, value: number, delta: number, rate = 14) => {
     const list = morphs.get(control);
@@ -176,10 +180,17 @@ export function createAvatarBehaviour(root: THREE.Object3D, random: () => number
       }
       for (const c of ["blinkL", "blinkR", "blink"] as Control[]) setMorph(c, blink, delta, 60);
 
+      const ease = Math.min(1, delta * 1.5);
+      carry.valence += ((input.affect?.valence ?? 0) - carry.valence) * ease;
+      carry.energy += ((input.affect?.energy ?? 0) - carry.energy) * ease;
+      carry.tilt += ((input.affect?.tilt ?? 0) - carry.tilt) * ease;
+      carry.breath += delta * 1.6 * (1 + carry.energy * 0.45);
+      const strength = input.affect?.strength ?? 1;
+
       const face = EXPRESSION_WEIGHTS[input.expression];
       for (const control of Object.keys(MORPHS) as Control[]) {
         if (control.startsWith("blink")) continue;
-        const expressionWeight = face[control] ?? 0;
+        const expressionWeight = (face[control] ?? 0) * strength;
         const value = control === "jaw" ? Math.max(expressionWeight, input.mouth * 0.85) : expressionWeight;
         setMorph(control, value, delta, control === "jaw" ? 30 : 6);
       }
@@ -206,11 +217,12 @@ export function createAvatarBehaviour(root: THREE.Object3D, random: () => number
 
       const speaking = input.mode === "speaking";
       const nod = speaking ? input.mouth * 0.06 + Math.sin(time * 2.1) * 0.02 : 0;
-      const tilt = input.mode === "listening" ? 0.09 : speaking ? Math.sin(time * 0.9) * 0.03 : 0;
-      applyBone(head, gaze.pitch * 0.7 + nod, gaze.yaw * 0.7, tilt);
+      const tilt = (input.mode === "listening" ? 0.09 : speaking ? Math.sin(time * 0.9) * 0.03 : 0) + carry.tilt;
+      // Lifted when things go well, lowered when they do not.
+      applyBone(head, gaze.pitch * 0.7 + nod - carry.valence * 0.1, gaze.yaw * 0.7, tilt);
       applyBone(bones.get("Neck"), gaze.pitch * 0.3, gaze.yaw * 0.3, 0);
       const lean = input.mode === "listening" ? 0.06 : speaking ? 0.02 : 0;
-      applyBone(spine, lean + Math.sin(time * 1.6) * 0.012, speaking ? Math.sin(time * 0.6) * 0.03 : 0, 0);
+      applyBone(spine, lean - carry.valence * 0.07 + Math.sin(carry.breath) * (0.012 + carry.energy * 0.006), speaking ? Math.sin(time * 0.6) * 0.03 : 0, 0);
 
       // Arms hang relaxed at her sides, with a little breathing sway and a
       // touch more movement while she talks.

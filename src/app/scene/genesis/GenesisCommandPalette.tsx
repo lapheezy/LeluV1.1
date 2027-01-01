@@ -95,7 +95,19 @@ export default function GenesisCommandPalette({
       { id: "open-cognition", label: "Open Cognition — self, knowledge, queue", hint: "Cognition", run: () => openPanel("cognition") },
       { id: "open-engineering", label: "Open Engineering sandbox", hint: "Engineering", run: () => openPanel("engineering") },
       { id: "open-command", label: "Open Engineering Command — acquisitions, workforce, capabilities", hint: "Engineering", run: () => openPanel("command") },
+      { id: "open-software-studio", label: "Open Software Studio — builds and approvals", hint: "Engineering", run: () => openPanel("software-studio") },
       { id: "open-evolution", label: "Open Evolution — self-development engine", hint: "Evolution", run: () => openPanel("evolution") },
+      { id: "open-observatory", label: "Open Evolution Observatory — agent society, regions, history", hint: "Evolution", run: () => openPanel("observatory") },
+      { id: "open-motion", label: "Move the Cosmos: Core, solar system, zodiac", hint: "Cosmos", run: () => openPanel("motion") },
+      {
+        id: "open-self-engineering",
+        label: "Open Self Engineering — run the loop, review, approve",
+        hint: "Engineering",
+        run: () => {
+          // The loop's own page: task → diff → acceptance → approval.
+          window.location.assign(new URL("self-engineering", document.baseURI).href);
+        },
+      },
       { id: "open-visualstudio", label: "Open Genesis Studios", hint: "Visual environment", run: () => openPanel("visualstudio") },
       // Earth Core — a capability of the unified environment, not a tab.
       { id: "open-earth", label: "Open Earth Core — live spatial intelligence", hint: "Earth", run: () => openPanel("earth") },

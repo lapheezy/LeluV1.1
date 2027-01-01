@@ -11,7 +11,7 @@
  * ==========================================================
  */
 
-import { useRef, useEffect, useState, useMemo } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import CosmosObjectStore from "../../../../core/cosmos/objects/CosmosObjectStore";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
@@ -23,7 +23,6 @@ import type {
   CosmosState,
   CosmosEntity,
   ExecutiveGalaxy,
-  AuroraPathway,
 } from "./CosmosTypes";
 import InfiniteCosmos from "../engines/InfiniteCosmos";
 import type { GalaxyData, NebulaData, BlackHoleData } from "../engines/InfiniteCosmos";
@@ -38,8 +37,19 @@ import {
   CosmicEntities,
 } from "./CosmosVisuals";
 import SolarSystem from "./SolarSystem";
+import NeighbourSystems from "./NeighbourSystems";
+import MotionBody from "./MotionBody";
+import MotionTrail from "./MotionTrail";
+import MotionFollow from "./MotionFollow";
 import CosmosRooms3D from "./CosmosRooms3D";
 import CosmosObjectsLayer from "./CosmosObjectsLayer";
+import ZodiacSky from "./ZodiacSky";
+import { ZODIAC_CENTER } from "./zodiacView";
+import LivingRegions from "../society/LivingRegions";
+import AroundCamera from "../environment/AroundCamera";
+import Expanse from "./Expanse";
+import RegionTracker from "./RegionTracker";
+import AuroraPathwayMesh from "./AuroraPathway";
 
 /* ------------------------------------------------------------------
  * CAMERA BLEND — smoothly transitions between Genesis view and Cosmos view
@@ -77,7 +87,7 @@ function CosmosCameraBlend() {
  * ------------------------------------------------------------------ */
 
 function LeluCore({ entity }: { entity: CosmosEntity }) {
-  const meshRef = useRef<Group>(null);
+  const meshRef = React.useRef<Group>(null);
 
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
@@ -443,67 +453,6 @@ function AgentUniverseNode({ universe }: { universe: import("./CosmosTypes").Age
 /* ------------------------------------------------------------------
  * AURORA PATHWAYS — visual connections
  * ------------------------------------------------------------------ */
-
-function AuroraPathwayMesh({ pathway, entities }: { pathway: AuroraPathway; entities: CosmosEntity[] }) {
-  const particleRef = useRef<Group>(null);
-  const fromEntity = entities.find((e) => e.id === pathway.fromId);
-  const toEntity = entities.find((e) => e.id === pathway.toId);
-
-  useFrame(({ clock }) => {
-    if (!particleRef.current || !fromEntity || !toEntity) return;
-    const t = clock.elapsedTime;
-    const progress = (t * 0.1 + pathway.energy) % 1;
-    const zOffset = -25;
-    particleRef.current.position.x = fromEntity.position.x + (toEntity.position.x - fromEntity.position.x) * progress;
-    particleRef.current.position.y = fromEntity.position.y + (toEntity.position.y - fromEntity.position.y) * progress;
-    particleRef.current.position.z = fromEntity.position.z + zOffset + ((toEntity.position.z + zOffset) - (fromEntity.position.z + zOffset)) * progress;
-    particleRef.current.visible = pathway.energy > 0.08;
-  });
-
-  if (!fromEntity || !toEntity) return null;
-
-  const zOffset = -25;
-  const pathColor = pathway.type === "hierarchy" ? "#7dd3fc" :
-                    pathway.type === "communication" ? "#c084fc" :
-                    pathway.type === "delegation" ? "#34d399" :
-                    pathway.type === "memory" ? "#fbbf24" : "#94a3b8";
-
-  return (
-    <group>
-      <line>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[new Float32Array([
-              fromEntity.position.x, fromEntity.position.y, fromEntity.position.z + zOffset,
-              toEntity.position.x, toEntity.position.y, toEntity.position.z + zOffset,
-            ]), 3]}
-          />
-        </bufferGeometry>
-        <lineBasicMaterial
-          color={pathColor}
-          transparent
-          opacity={0.08 + pathway.energy * 0.15}
-          blending={AdditiveBlending}
-        />
-      </line>
-      <group ref={particleRef}>
-        <mesh>
-          <sphereGeometry args={[0.03, 6, 6]} />
-          <meshStandardMaterial
-            color={pathColor}
-            emissive={pathColor}
-            emissiveIntensity={0.8}
-            transparent
-            opacity={0.7}
-            blending={AdditiveBlending}
-          />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
 /* ------------------------------------------------------------------
  * INFINITE COSMOS — Camera Tracker
  * ------------------------------------------------------------------ */
@@ -724,6 +673,12 @@ function InfiniteBlackHoles() {
  * COSMOS LAYER — exported for GenesisController
  * ------------------------------------------------------------------ */
 
+/* Where each traveller rests. Plain constants, the same object every render,
+ * so a body is registered once and never re-registered. */
+const SOLAR_HOME = { x: 60, y: -5, z: -50 };
+const CORE_HOME = { x: 0, y: 0, z: -25 };
+const ZODIAC_HOME = ZODIAC_CENTER;
+
 export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   const [state, setState] = useState<CosmosState>(() => CosmosStore.getInstance().getState());
 
@@ -732,8 +687,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   }, []);
 
   useEffect(() => {
-    if (lean) return;
-    InfiniteCosmos.getInstance().preloadAround(0, 0, 0);
+    if (!lean) InfiniteCosmos.getInstance().preloadAround(0, 0, 0);
   }, [lean]);
 
   /*
@@ -765,13 +719,37 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   if (lean) {
     return (
       <group position={[0, 0, 0]}>
+        <Expanse reach={0} />
+        <CosmosCameraBlend />
+        <RegionTracker />
         {/* Dark space shell behind the objects so they read clearly over the
             DOM sky (the deep decor is not mounted in lean mode). */}
-        <mesh scale={[80, 80, 80]} renderOrder={-100}>
-          <sphereGeometry args={[1, 16, 12]} />
-          <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
-        </mesh>
+        <AroundCamera>
+          <mesh scale={[1399, 1399, 1399]} renderOrder={-100}>
+            <sphereGeometry args={[1, 16, 12]} />
+            <meshBasicMaterial color="#07051a" side={BackSide} transparent opacity={0.88} depthWrite={false} />
+          </mesh>
+        </AroundCamera>
+        {/* ─── SOLAR SYSTEM ─── */}
+        <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
+          <SolarSystem />
+        </MotionBody>
+        {/* ─── CORE ─── */}
+        {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
+          <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
+            <LeluCore entity={entity} />
+          </MotionBody>
+        ))}
+        {/* The zodiac is part of what LÉLU shows even on a phone: a lean build of it
+            (no star names; sign names stay, next to their symbols) so the ring,
+            constellations and true positions are never dropped by the phone budget.
+            At rest the offset is zero: the wheel stands exactly at ZODIAC_CENTER. */}
+        <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+          <ZodiacSky lean />
+        </MotionBody>
+        <MotionFollow />
         <CosmosObjectsLayer />
+        <LivingRegions lean />
       </group>
     );
   }
@@ -779,7 +757,10 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
   return (
     <group position={[0, 0, 0]}>
       <CosmosCameraBlend />
+      <Expanse />
+      <MotionFollow />
       <InfiniteCosmosTracker />
+      <RegionTracker />
 
       <ambientLight intensity={0.08} color="#a5b4fc" />
       <pointLight position={[0, 0, -25]} intensity={0.6} color="#67e8f9" distance={40} />
@@ -800,16 +781,30 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <FloatingCitiesVisual />
 
       {/* ─── ZODIAC OBSERVATORY ─── */}
-      <ZodiacObservatoryVisual />
+      <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
+        <ZodiacObservatoryVisual />
+      </MotionBody>
 
       {/* ─── SOLAR SYSTEM ─── */}
-      <SolarSystem />
+      <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
+        <SolarSystem />
+      </MotionBody>
+      <NeighbourSystems />
+
+      {/* ─── MOTION TRAILS ─── */}
+      <MotionTrail id="core" />
+      <MotionTrail id="solar-system" />
+      <MotionTrail id="zodiac" />
 
       {/* ─── NAVIGABLE MAP ─── */}
       {/* Rooms, agent/project planets and the records placed in the room
           you are in. Added to this scene; nothing already drawn here is
           replaced. */}
       <CosmosRooms3D />
+
+      {/* ─── LIVING REGIONS ─── */}
+      {/* What the agent society founded and built, drawn from its saved world. */}
+      <LivingRegions />
 
       {/* ─── USER OBJECTS ─── */}
       {/* What was built and placed here: real objects with their own ids,
@@ -821,7 +816,9 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
 
       {/* ─── EXISTING ENTITY LAYER ─── */}
       {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
-        <LeluCore key={entity.id} entity={entity} />
+        <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
+          <LeluCore entity={entity} />
+        </MotionBody>
       ))}
       {state.entities.filter((e) => e.level === "shaman").map((entity) => (
         <ShamanCore key={entity.id} entity={entity} />

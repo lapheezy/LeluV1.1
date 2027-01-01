@@ -71,6 +71,13 @@ export default class SelfChangeAwareness {
     this.journal = data.journal ?? [];
     this.loadedAt = Date.now();
     this.teachSelfModel();
+    for (const listener of this.listeners) listener();
+  }
+
+  private readonly listeners = new Set<() => void>();
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
   }
 
   start(intervalMs = 10 * 60 * 1000): void {

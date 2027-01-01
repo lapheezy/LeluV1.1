@@ -152,33 +152,29 @@ try {
   }).catch(() => {});
   await page.waitForTimeout(500);
 
-  // The chat surface lives behind the LÉLU dock button; it is not
-  // mounted at load, which is why a plain textarea selector finds
-  // nothing until this is clicked.
-  await page.getByRole("button", { name: "LÉLU", exact: true }).first().click();
-
-  const input = page.locator('textarea[placeholder="Message LÉLU…"], textarea[placeholder="Type instructions for Lélu…"]').first();
+  // Home opens on the Cosmos with her composer already on it.
+  const input = page.locator("[data-core-chat] textarea").first();
   await input.waitFor({ state: "visible", timeout: 20000 });
   assert(true, "the existing chat input is present and visible (Phase 10)");
 
   const PROMPT = "Hello LÉLU.";
   await input.fill(PROMPT);
-  await page.getByRole("button", { name: /^send message$/i }).first().click();
+  await page.getByRole("button", { name: "Send to LÉLU", exact: true }).first().click();
 
   // What is being proven is that the TURN ran, not that a particular
   // answer came back: with no provider credential LÉLU answers from her
   // offline brain, and that still means the message travelled through
-  // the runtime. The assistant reply is a second, distinct block of text
-  // that appears after the echoed user message.
+  // the runtime. The reply is read from her own bubble, under the user's:
+  // any text after the message is not enough, because button labels are text
+  // too, and on a slow machine they were there before she had answered.
   let replied = false;
   try {
     await page.waitForFunction(
       (prompt) => {
-        const text = document.body.innerText;
-        if (!text.includes(prompt)) return false;
-        // Everything rendered AFTER the user's own message.
-        const after = text.slice(text.lastIndexOf(prompt) + prompt.length).trim();
-        return after.length > 20;
+        const last = document.querySelector("[data-core-chat] .ccx-last");
+        const said = last?.querySelector(".ccx-you")?.textContent ?? "";
+        const reply = last?.querySelector(".ccx-her")?.textContent?.trim() ?? "";
+        return said.includes(prompt) && reply.length > 0;
       },
       PROMPT,
       { timeout: 45000 },

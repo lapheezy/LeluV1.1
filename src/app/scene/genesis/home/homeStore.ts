@@ -89,6 +89,8 @@ export interface UniverseState {
   /** Conversation ids the Universe presents as chat module windows. */
   open: string[];
   geometry: Record<string, NormalizedRect>;
+  /** Which of `open` were put away (minimised), so they come back put away. */
+  minimized?: string[];
 }
 
 /**
@@ -199,6 +201,7 @@ class HomeStoreImpl {
       cosmosMode: loadCosmosMode(),
       universe: {
         open: Array.isArray(saved?.universe?.open) ? saved!.universe!.open.filter((id) => typeof id === "string") : [],
+        minimized: Array.isArray(saved?.universe?.minimized) ? saved!.universe!.minimized.filter((id) => typeof id === "string") : [],
         geometry: saved?.universe?.geometry ?? {},
       },
       presentations: loadPresentations(),
@@ -671,11 +674,12 @@ class HomeStoreImpl {
   }
 
   /** The chats the Universe keeps as module windows (survives a closed Universe). */
-  rememberUniverseOpen(open: string[]): void {
-    const current = this.state.universe.open;
-    if (open.length === current.length && open.every((id, index) => id === current[index])) return;
-    const geometry = Object.fromEntries(Object.entries(this.state.universe.geometry).filter(([id]) => open.includes(id)));
-    this.patch({ universe: { open, geometry } });
+  rememberUniverseOpen(open: string[], minimized: string[] = []): void {
+    const now = this.state.universe;
+    const same = (x: string[], y: string[]) => x.length === y.length && x.every((id, index) => id === y[index]);
+    if (same(open, now.open) && same(minimized, now.minimized ?? [])) return;
+    const geometry = Object.fromEntries(Object.entries(now.geometry).filter(([id]) => open.includes(id)));
+    this.patch({ universe: { open, minimized, geometry } });
   }
 
   rememberUniverseGeometry(conversationId: string, rect: NormalizedRect): void {

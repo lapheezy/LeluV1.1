@@ -18,6 +18,7 @@
  * ==========================================================
  */
 
+import PresenceVoice from "../presence/PresenceVoice";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
 import { APPS, type AppGroup } from "./homeCatalog";
@@ -29,8 +30,9 @@ import { useCloud, useHomeStore, useNotifications } from "./useHomeLive";
 import { launch } from "./homeActions";
 import { cosmosViewBus } from "../../../../core/cosmos/objects/CosmosObjectCamera";
 import { announceHome } from "./homePresence";
-import { HomeIcon, useHomeSignals } from "./HomeModules";
-import HomeComposition from "./HomeComposition";
+import { HomeIcon } from "./HomeIcon";
+import { useHomeSignals } from "./HomeModules";
+import HomeComposition from "./HomeCompositionView";
 import { TEMPLATES, deviceClassFor, layoutOf, type DeviceClass, type TemplateId } from "./homeComposition";
 import { resolveStyle } from "./homeStyle";
 import "./cosmosHome.css";
@@ -40,7 +42,7 @@ const HomeDesignStudio = lazy(() => import("./HomeDesignStudio"));
 // The Retro Terminal layout (kind "terminal") loads only when a presentation uses it.
 const RetroTerminal = lazy(() => import("./RetroTerminal"));
 
-export { HomeIcon };
+export { HomeIcon } from "./HomeIcon";
 
 /** The Home's own width class (phone · tablet · desktop), followed live. */
 export function useDeviceClass(): DeviceClass {
@@ -185,6 +187,8 @@ export default function CosmosHome({ onOpenLibrary, onOpenWindows }: { onOpenLib
           </button>
         </div>
       </header>
+
+      <PresenceVoice place="home" />
 
       {editing ? <HomeEditBar device={device} onStudio={() => setStudio(true)} /> : null}
 

@@ -1,0 +1,26 @@
+{
+  "id": "agent-society-continuity",
+  "title": "Prove the agent society lives through a crash",
+  "why": "Your agents run in the server, not in a tab. This starts the real server on a spare port with its own temporary storage, watches agents work, kills the process in the middle of a job, starts it again and checks that every identity, relationship and region came back, that the job was resumed and not done twice, that a new agent joins on its own, that the emergency stop holds, and that one unbroken ledger covers all three processes. It never touches the live society.",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "continuity",
+      "title": "Kill it mid-job and check what came back",
+      "kind": "tsx",
+      "script": "scripts/verify-agent-society.ts",
+      "args": [],
+      "why": "Run after any change under src/core/society/ or plugins/society*.ts. Every line must say PASS. About a minute."
+    },
+    {
+      "id": "engineering",
+      "title": "The same, plus one real repair in an isolated copy",
+      "kind": "tsx",
+      "script": "scripts/verify-agent-society.ts",
+      "args": [
+        "--engineering"
+      ],
+      "why": "An engineer finds a real lint fault, repairs a copy, proves behaviour is unchanged and leaves a patch for the owner. Your real source must be unchanged afterwards."
+    }
+  ]
+}

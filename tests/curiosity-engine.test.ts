@@ -55,6 +55,7 @@ import {
 import CuriosityEngine from "../src/core/curiosity/CuriosityEngine";
 import { createDefaultPorts, type CuriosityPorts, type DispatchResult, type HostQuestionChange, type HostQuestionInput } from "../src/core/curiosity/CuriosityPorts";
 import LeluIdentity from "../src/core/identity/LeluIdentity";
+import { memoryToolLines, readMemory } from "../src/core/memory/MemoryProvenance";
 import KvStore from "../src/core/storage/KvStore";
 import ProactiveCore from "../src/core/proactive/ProactiveCore";
 import AutonomyGate from "../src/core/cognition/AutonomyGate";
@@ -126,7 +127,7 @@ function fakePorts(options: {
         const hits = options.recallFinds === false ? [] : fake.memory.filter((m) => words.some((w) => `${m.summary} ${m.keywords.join(" ")}`.toLowerCase().includes(w)));
         return hits.length === 0
           ? { ok: false, content: `No stored memory matches "${args.query}".` }
-          : { ok: true, content: hits.map((m, i) => `${i + 1}. [confidence 0.90] ${m.summary.slice(0, 120)} → ${m.summary}`).join("\n") };
+          : { ok: true, content: memoryToolLines(readMemory(hits.map((m) => ({ response: m.summary, confidence: 0.9, createdAt: Date.now() })))).join("\n") };
       }
       const impl = options.tools?.[tool];
       return impl ? impl(args) : { ok: false, content: `No search was performed: ${tool} requires the router's provider registry and was called without it.` };

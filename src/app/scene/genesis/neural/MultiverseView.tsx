@@ -24,6 +24,9 @@ import { liveAspectGraph } from "../../../../core/neural/multiverse/liveAspects"
 import ResourcePolicy from "../../../../core/observability/ResourcePolicy";
 import ConversationRegistry from "../../../../core/observability/ConversationRegistry";
 import AgentWorkspace from "./AgentWorkspace";
+import { AgentLive, RelationshipHistory } from "../society/SocietyDetail";
+import { ACTIVITY_COLOUR, useSociety } from "../society/useSociety";
+import { societyNodeIds } from "../../../../core/neural/multiverse/Aspects";
 import DevelopmentPanel from "./DevelopmentPanel";
 import { publishMapView } from "../../../../core/selfdev/NeuralMapSteward";
 import { useNeuralVersion } from "./useNeural";
@@ -107,11 +110,15 @@ function NodeDetail({ node, graph, onSelect }: { node: MvNode; graph: MvGraph; o
 export default function MultiverseView({ settings, onChange }: { settings: ViewSettings; onChange: (patch: Partial<ViewSettings>) => void }) {
   const version = useNeuralVersion();
   const agents = useAgents();
+  const society = useSociety();
+  const [relationship, setRelationship] = useState<string | null>(null);
   const [views, setViews] = useState(() => savedViews().list());
   useEffect(() => savedViews().subscribe(setViews), []);
   const [name, setName] = useState("");
 
+  const liveSociety = settings.aspect === "v3" ? society.view : null;
   const graph = useMemo(() => {
+    void liveSociety; // V3 follows the running society
     void version; // V1 re-derives when the index changes
     const g = aspectGraph(settings.aspect, agents);
     const q = settings.query.trim().toLowerCase();
@@ -119,12 +126,16 @@ export default function MultiverseView({ settings, onChange }: { settings: ViewS
     const nodes = g.nodes.filter((n) => !hidden.has(n.group) && (!q || n.label.toLowerCase().includes(q) || n.kind.includes(q)));
     const ids = new Set(nodes.map((n) => n.id));
     return { ...g, nodes, edges: g.edges.filter((e) => ids.has(e.from) && ids.has(e.to)), allGroups: [...new Set(g.nodes.map((n) => n.group))].sort() };
-  }, [settings.aspect, settings.query, settings.hiddenGroups, agents, version]);
+  }, [settings.aspect, settings.query, settings.hiddenGroups, agents, version, liveSociety]);
 
   const layoutId = settings.layout === "neighbourhood" ? "core-orbit" : settings.layout;
   const placed = useMemo(() => runLayout(layoutId, graph, 1000), [layoutId, graph]);
   const colour = useMemo(() => new Map(graph.allGroups.map((g, i) => [g, PALETTE[i % PALETTE.length]])), [graph.allGroups]);
   const selected = graph.nodes.find((n) => n.id === settings.focus) ?? null;
+  const members = useMemo(() => (settings.aspect === "v3" && society.view ? societyNodeIds(agents, society.view) : new Map<string, string>()), [settings.aspect, society.view, agents]);
+  const memberKey = selected ? ([...members].find(([, id]) => id === selected.id)?.[0] ?? null) : null;
+  const pick = (id: string | null) => (setRelationship(null), onChange({ focus: id }));
+  const pickMember = (key: string) => pick(members.get(key) ?? null);
   // What the person sees, for her own awareness (WP14). Presentation only.
   useEffect(() => {
     publishMapView({ aspect: settings.aspect, layout: layoutId, view3d: settings.aspect === "v2" ? settings.view3d : null, open: true, selection: selected ? { id: selected.id, label: selected.label, kind: selected.kind, facts: selected.facts } : null });
@@ -291,17 +302,26 @@ export default function MultiverseView({ settings, onChange }: { settings: ViewS
               const b = placed.positions[e.to];
               if (!a || !b) return null;
               const lit = selected && (e.from === selected.id || e.to === selected.id);
+              const d = edgePath(placed.edges, a, b, 500);
+              const chosen = !!e.ref && e.ref.id === relationship;
               return (
+                <g key={e.id}>
                 <path
-                  key={e.id}
-                  d={edgePath(placed.edges, a, b, 500)}
+                  d={d}
+                  className={e.active ? "mv-flow" : undefined}
                   fill="none"
-                  stroke={lit ? "#fde68a" : colour.get(graph.nodes.find((n) => n.id === e.from)?.group ?? "") ?? theme.guide}
-                  strokeOpacity={selected ? (lit ? 0.9 : 0.06) : 0.28}
+                  stroke={chosen ? "#fde68a" : lit ? "#fde68a" : colour.get(graph.nodes.find((n) => n.id === e.from)?.group ?? "") ?? theme.guide}
+                  strokeOpacity={chosen ? 1 : relationship ? 0.08 : selected ? (lit ? 0.9 : 0.06) : e.active ? 0.85 : 0.28}
                   strokeWidth={Math.min(4, 0.6 + Math.log2(1 + (e.weight ?? 1)) * 0.6)}
                   strokeDasharray={e.evidence === "inferred" ? "5 4" : e.evidence === "classified" ? "1 4" : undefined}
                   data-evidence={e.evidence}
                 />
+                {e.ref ? (
+                  <path d={d} className="mv-hit" data-mv-relationship={e.ref.id} onClick={() => (onChange({ focus: null }), setRelationship(chosen ? null : e.ref!.id))}>
+                    <title>{`${graph.nodes.find((n) => n.id === e.from)?.label} and ${graph.nodes.find((n) => n.id === e.to)?.label}: ${e.kind}, ${e.weight} interactions`}</title>
+                  </path>
+                ) : null}
+                </g>
               );
             })}
           </g>
@@ -315,7 +335,7 @@ export default function MultiverseView({ settings, onChange }: { settings: ViewS
               const near = neighbours.has(n.id);
               const showLabel = settings.labels === "all" || (settings.labels === "focus" && (on || near || n.kind === "function" || n.kind === "executive"));
               return (
-                <g key={n.id} className="mv-node" data-mv-node={n.id} data-on={on ? "true" : "false"} onClick={() => onChange({ focus: on ? null : n.id })} style={{ cursor: "pointer" }}>
+                <g key={n.id} className="mv-node" data-mv-node={n.id} data-on={on ? "true" : "false"} onClick={() => pick(on ? null : n.id)} style={{ cursor: "pointer" }}>
                   <circle
                     cx={p.x}
                     cy={p.y}
@@ -326,13 +346,14 @@ export default function MultiverseView({ settings, onChange }: { settings: ViewS
                     strokeWidth={on ? 3 : 1}
                     strokeDasharray={n.evidence === "classified" ? "2 2" : undefined}
                   />
+                  {n.live && n.live.activity !== "Idle" ? <circle cx={p.x} cy={p.y} r={r + 5} className="mv-live" data-working={n.live.working ? "true" : "false"} stroke={ACTIVITY_COLOUR[n.live.activity]} /> : null}
                   {showLabel && settings.labels !== "none" ? (
                     <text x={p.x} y={p.y - r - 4} textAnchor="middle" className="mv-label" fill={theme.ink}>
                       {n.label.slice(0, 28)}
                     </text>
                   ) : null}
                   <title>
-                    {n.label} — {n.kind} ({n.evidence})
+                    {n.live ? `${n.label}: ${n.live.activity}. ${n.live.doing}` : `${n.label} — ${n.kind} (${n.evidence})`}
                   </title>
                 </g>
               );
@@ -342,11 +363,14 @@ export default function MultiverseView({ settings, onChange }: { settings: ViewS
         )}
         <p className="mv-legend">
           {graph.nodes.length} nodes · {graph.edges.length} relations · solid = declared/measured · dashed = inferred · dotted = classified
+          {settings.aspect === "v3" ? (society.status === "live" ? ` · ring = busy or held up now · ${society.view?.agents.filter((x) => x.working).length} working` : " · live states unavailable") : ""}
         </p>
       </main>
       <section className="mv-side">
-        {selected && selected.kind === "agent" ? <AgentWorkspace agentId={selected.source.id} /> : null}
-        {selected ? <NodeDetail node={selected} graph={graph} onSelect={(id) => onChange({ focus: id })} /> : settings.aspect === "v2" ? <DevelopmentPanel onSelect={(id) => onChange({ focus: id })} /> : <p className="mv-hint">Select a node to inspect it, its evidence and its relations.</p>}
+        {relationship ? <RelationshipHistory id={relationship} onAgent={pickMember} /> : null}
+        {memberKey ? <AgentLive agentKey={memberKey} onRelationship={(id) => (onChange({ focus: null }), setRelationship(id))} /> : null}
+        {relationship ? null : selected && selected.kind === "agent" && selected.source.authority === "agents" ? <AgentWorkspace agentId={selected.source.id} /> : null}
+        {relationship ? null : selected ? <NodeDetail node={selected} graph={graph} onSelect={pick} /> : settings.aspect === "v2" ? <DevelopmentPanel onSelect={(id) => onChange({ focus: id })} /> : <p className="mv-hint">{settings.aspect === "v3" ? "Select an agent to see what it is doing, or a line to see what two agents have done together." : "Select a node to inspect it, its evidence and its relations."}</p>}
       </section>
     </div>
   );

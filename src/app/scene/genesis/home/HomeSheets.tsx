@@ -20,11 +20,11 @@
 import { requestSpatialNav } from "../../spatial/spatialNavVisibility";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleState } from "../GenesisCore";
-import { HomeIcon } from "./CosmosHome";
+import { HomeIcon } from "./HomeIcon";
 import { APPS, GROUPS, appFor, type AppGroup } from "./homeCatalog";
 import { goHome, launch, restoreLayout } from "./homeActions";
 import HomeStore from "./homeStore";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import LibraryInterfaces from "./LibraryInterfaces";
 
 function Sheet({ title, onClose, children, testId }: { title: string; onClose: () => void; children: ReactNode; testId: string }) {

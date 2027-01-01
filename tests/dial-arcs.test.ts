@@ -28,6 +28,25 @@ for (const [w, h] of [[1440, 900], [390, 844]] as const) {
   });
 }
 
+// The Environments dial on a phone: 9 destinations on the outer arc and 8 utilities on the inner one.
+const inner8 = [...Array(9).fill(false), ...Array(8).fill(true)];
+for (const [w, h] of [[390, 844], [360, 780]] as const) {
+  test(`a bottom dial with 8 inner utilities at ${w}×${h}: inner and outer arcs never overlap`, () => {
+    const a = { left: w / 2 - 39, top: h - 120, width: 78, height: 78 };
+    const p = placeArcs(a, { width: w, height: h }, { optionSize: 52, inner: inner8, padding: 12 });
+    const abs = p.positions.map((q) => ({ x: p.centerX + q.x, y: p.centerY + q.y }));
+    for (const q of abs) {
+      assert.ok(q.y < p.centerY, "every option is above the dial");
+      assert.ok(q.x >= 26 && q.x <= w - 26, `option on screen horizontally (${Math.round(q.x)})`);
+      assert.ok(q.y >= 26, "option on screen vertically");
+    }
+    for (let i = 0; i < abs.length; i++) for (let j = i + 1; j < abs.length; j++) {
+      const d = Math.hypot(abs[i].x - abs[j].x, abs[i].y - abs[j].y);
+      assert.ok(d >= 52, `options ${i} and ${j} overlap (${Math.round(d)} px)`);
+    }
+  });
+}
+
 test("a dial in the bottom-right corner fans up-left, on screen, without overlaps", () => {
   const w = 1440, h = 900;
   const a = { left: w - 70, top: h - 70, width: 56, height: 56 };

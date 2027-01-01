@@ -417,14 +417,13 @@ export function createNodeEngineerAdapter(runtime: string): EngineerAdapter {
     async applyWorkspace(workspaceId, paths) {
       const root = workspaceDir(workspaceId);
       const changes = await this.diffWorkspace(workspaceId);
-      const wanted = new Set(paths);
 
-      // An empty list means "everything this workspace changed"; a
-      // non-empty one is an allow-list, and a path that is not actually
-      // changed is never written.
-      const selected = changes.filter(
-        (change) => wanted.size === 0 || wanted.has(change.path),
-      );
+      // An empty list means "everything this workspace changed"; a non-empty
+      // one is an allow-list. A path that is NOT a change used to be dropped
+      // here, so the apply reported success for a smaller set than it was
+      // given — and for no files at all when nothing differed. See
+      // selectApplyTargets.
+      const selected = selectApplyTargets(changes, paths);
 
       // Never overwrite work the real project gained after the copy was
       // made: a file changed on both sides is refused, and nothing is
@@ -535,3 +534,31 @@ export function createNodeEngineerAdapter(runtime: string): EngineerAdapter {
 }
 
 declare const Bun: { version: string } | undefined;
+
+/**
+ * WHICH FILES AN APPLY WILL WRITE.
+ *
+ * H1.21G: this used to be a bare `filter`, so a requested path that was not in
+ * the workspace's diff vanished with no error. The caller then reported success
+ * for the edit set it had written minus that file, and when every path was
+ * unchanged it "applied" an empty set and still returned ok. A requested path
+ * that is not a real change is now a refusal that names it, so an edit range can
+ * never be silently discarded.
+ */
+export function selectApplyTargets<T extends { path: string }>(changes: readonly T[], paths: readonly string[]): T[] {
+  const wanted = new Set(paths);
+  const selected = changes.filter((change) => wanted.size === 0 || wanted.has(change.path));
+  const missing = [...wanted].filter((path) => !changes.some((change) => change.path === path));
+  if (missing.length > 0) {
+    throw new Error(
+      `Nothing was applied: ${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} not a change in this workspace. ` +
+        "An apply never reports a file it did not write; re-read the file and re-issue the edit against its current lines.",
+    );
+  }
+  if (selected.length === 0) {
+    throw new Error(
+      "Nothing was applied: this workspace holds no change. The edit set changed no bytes, so there is nothing to write.",
+    );
+  }
+  return selected;
+}

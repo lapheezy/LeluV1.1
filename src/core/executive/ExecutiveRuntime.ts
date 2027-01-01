@@ -25,6 +25,7 @@ import AgentEventBus, { type AgentEvent } from "../agent/AgentEvents";
 import AvatarCommandBus, { type AvatarCommandKind } from "../avatar/AvatarCommandBus";
 import UIStateStore from "../cognition/UIStateStore";
 import SelfModel from "../cognition/SelfModel";
+import { missingKeyNotice } from "../model/BrokerTransport";
 import ImprovementQueue from "../selfdev/ImprovementQueue";
 import { mapAwarenessText } from "../selfdev/NeuralMapSteward";
 import KvStore from "../storage/KvStore";
@@ -873,6 +874,7 @@ class ExecutiveRuntimeImpl {
       );
     } else if (readyCount === 0) {
       parts.push(
+        missingKeyNotice() ??
         "My AI provider chain is in fallback right now — every configured provider is retrying after failures, so I'm running on local memory and tools until one recovers. That's an API outage, not a disconnection from you.",
       );
     }

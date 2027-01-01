@@ -458,6 +458,35 @@ export function applyReplacement(
   if (!source) {
     return { ok: false, refusal: { code: "unknown-file", detail: `${anchor.path} is not in the revision's file set.`, path: anchor.path } };
   }
+  /*
+   * A REVERSED SPAN IS REFUSED BEFORE ANY SLICE IS TAKEN.
+   *
+   * `anchorHolds` also rejects it, but only after the digest and the line
+   * comparison, and a caller that built the anchor itself (a script, an adapter)
+   * can reach this function with a span whose end comes before its start. The
+   * splice below slices `before` to `line - 1` and `after` from `endLine`, so a
+   * reversed span would duplicate the lines between them. It is named here. The
+   * input file set is returned untouched. H1.21G: an edit set must never be
+   * silently discarded or partially applied.
+   */
+  if (
+    !Number.isInteger(anchor.line) ||
+    !Number.isInteger(anchor.endLine) ||
+    anchor.line < 1 ||
+    anchor.endLine < anchor.line
+  ) {
+    return {
+      ok: false,
+      refusal: {
+        code: "out-of-range",
+        detail:
+          `The anchored span ${anchor.line}..${anchor.endLine} on ${anchor.path} is reversed or not whole lines. ` +
+          "A replacement range must run forward from line 1; nothing was written.",
+        path: anchor.path,
+        line: anchor.line,
+      },
+    };
+  }
   const held = anchorHolds({ ...anchor, text: anchor.text }, source, digest);
   if (!held.ok) return { ok: false, refusal: held.refusal };
 

@@ -1,0 +1,43 @@
+{
+  "id": "l4-yield",
+  "level": 4,
+  "title": "Two hands on one camera",
+  "kind": "code",
+  "objective": "A real defect in your camera, measured in the browser. Someone presses \"Follow\" on the solar system while an older camera flight is still going on (the idle tour starts one every few seconds). The camera reaches the wanted distance of 45, and then the old flight, which is still running, pulls it back frame by frame: 45, 4.1, 3.1, 4, 5.5, 6.8. There it stays, in front of a star that fills the whole view. It happens on a slow machine (one picture a second: frames(n, 1.2)) at every such press, and on a fast one when following changes from one body to another.\nFlights live in src/app/scene/genesis/cameraFlight.ts; read what it offers. Following lives in src/app/scene/genesis/cosmos/MotionFollow.tsx. Repair it there: when following a body begins, or changes to another body, no older flight may go on moving the camera. A flight that begins when following has ended (\"Camera home\", flying to a region) must arrive as it does today, and so must every flight while nobody is followed.\nWrite tests/motion-yield.test.tsx: it fails without your repair and passes with it.",
+  "initialState": "MotionFollow knows nothing of flights.",
+  "expectedOutcome": "Press Follow at any moment, and the camera stands where it should.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "A few lines in MotionFollow.tsx; do not rewrite it, and leave cameraFlight.ts as it is.",
+    "Never call it in every frame: a flight that starts later is somebody's wish.",
+    "Your test file uses node:test and node:assert/strict; `mount` is in ./support/fiberStage. flyCameraTo takes its own frame function and clock as the last two arguments, so a test can drive a flight by hand without a browser."
+  ],
+  "needs": [
+    "l4-lead"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "tests/motion-yield.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cameraFlight.ts",
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "tests/motion-lead.test.tsx"
+  ],
+  "regression": [
+    "tests/motion-follow.test.tsx",
+    "tests/motion-lead.test.tsx",
+    "tests/motion-remember.test.tsx"
+  ],
+  "acceptance": "l4-yield.tsx",
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}

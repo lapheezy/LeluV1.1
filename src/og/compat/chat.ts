@@ -150,7 +150,7 @@ export function useChat(options: UseChatOptions = {}): UseChatResult {
       setMessages((prev) => [...prev, textMessage("user", trimmed), placeholder]);
 
       try {
-        const response = await ai.chat(trimmed);
+        const response = await ai.chat(trimmed, undefined, undefined, { conversationId: "og:chat" });
         const finalText = response?.text ?? "";
         const finished: UIMessage = {
           id: placeholder.id,

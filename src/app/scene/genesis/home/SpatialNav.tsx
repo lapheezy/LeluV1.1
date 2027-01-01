@@ -29,9 +29,9 @@ import { MAP_TITLES, openChatWorkspace, showNeuralMap } from "./chatWorkspace";
 import { experience, setExperience, subscribeExperience, ORIGINAL_SCREENS } from "../../../../core/experience/ExperienceMode";
 import { openOriginal } from "./originals";
 import VisualEngine from "../../../../core/visual/VisualEngine";
-import { HomeIcon } from "./CosmosHome";
+import { HomeIcon } from "./HomeIcon";
 import { goHome, restoreLayout } from "./homeActions";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import { LibrarySheet, WindowsSheet, WorldsSheet } from "./HomeSheets";
 import { GROUPS } from "./homeCatalog";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -220,7 +220,7 @@ export default function SpatialNav({
       { id: "open", label: "Open windows", icon: icon("AppWindow"), onSelect: () => setSheet({ kind: "windows" }) },
       { id: "restore", label: "Restore layout", icon: icon("RotateCcw"), disabled: !home.layout, onSelect: () => { restoreLayout(genesis); setSheet(null); } },
       { id: "home", label: "Home (keeps layout)", icon: icon("Home"), onSelect: () => { goHome(genesis); setSheet(null); } },
-      { id: "chat", label: "Chat Universe", icon: icon("MessagesSquare"), onSelect: openChat },
+      { id: "chat", label: "Universe", icon: icon("MessagesSquare"), onSelect: openChat },
       { id: "new", label: "New document", icon: icon("FilePlus2"), onSelect: () => openPanel("creation") },
     ],
   };
@@ -278,14 +278,21 @@ export default function SpatialNav({
   const ogItem = (key: string, label: string, iconName: string, isActive: boolean, menu: RadialMenuDefinition, onPress: () => void, badge?: number) => (
     <CircularControl key={key} className="lsn-item" label={label} caption={label} icon={icon(iconName)} active={isActive} badge={badge} menu={menu} onPress={onPress} />
   );
+  /** Short dial names for the original screens; the registry keeps the full names. */
+  const OG_DIAL_LABEL: Record<string, string> = {
+    "og-inner-sky": "Inner Sky",
+    "lelu-system": "System UI",
+    "neural-map": "Neural Map",
+    "universe-original": "OG Universe",
+  };
   const ogMenu: RadialMenuItemSpec = {
     id: "og-experiences",
-    label: og ? "Unified Cosmos Chat" : "OG experiences",
+    label: "OG",
     icon: icon("History"),
     ring: "inner",
     children: [
-      { id: "og-switch", label: og ? "Back to Unified Cosmos Chat" : "Switch to the OG experience", icon: icon("RotateCcw"), onSelect: () => { setSheet(null); setExperience(og ? "unified" : "og"); } },
-      ...ORIGINAL_SCREENS.map((o) => ({ id: `og-${o.id}`, label: o.label, icon: icon("AppWindow"), onSelect: () => { setSheet(null); openOriginal(genesis, o); } })),
+      { id: "og-switch", label: og ? "Back to Unified" : "Switch to OG", icon: icon("RotateCcw"), onSelect: () => { setSheet(null); setExperience(og ? "unified" : "og"); } },
+      ...ORIGINAL_SCREENS.map((o) => ({ id: `og-${o.id}`, label: OG_DIAL_LABEL[o.id] ?? o.label, icon: icon("AppWindow"), onSelect: () => { setSheet(null); openOriginal(genesis, o); } })),
     ],
   };
   const ringMenu: RadialMenuDefinition = {
@@ -293,13 +300,13 @@ export default function SpatialNav({
     items: [
       ...dialMenu.items,
       // Owner: from the dial, open the chat workspace or break the Neural Map down, inside the Cosmos.
-      { id: "chat-workspace", label: "Chat workspace", icon: icon("MessagesSquare"), ring: "inner", onSelect: () => { setSheet(null); openChatWorkspace(genesis); } },
+      { id: "chat-workspace", label: "Workspaces", icon: icon("MessagesSquare"), ring: "inner", onSelect: () => { setSheet(null); openChatWorkspace(genesis); } },
       {
         id: "neural-map",
         label: "Neural Map",
         icon: icon("Brain"),
         ring: "inner",
-        children: (["v1", "v2", "v3"] as const).map((a) => ({ id: `map-${a}`, label: MAP_TITLES[a], icon: icon(a === "v1" ? "BookOpen" : a === "v2" ? "Brain" : "Workflow"), onSelect: () => { setSheet(null); showNeuralMap(genesis, a); } })),
+        children: (["v1", "v2", "v3"] as const).map((a) => ({ id: `map-${a}`, label: a === "v2" ? "V2 · Architecture" : MAP_TITLES[a], icon: icon(a === "v1" ? "BookOpen" : a === "v2" ? "Brain" : "Workflow"), onSelect: () => { setSheet(null); showNeuralMap(genesis, a); } })),
       },
       ogMenu,
       utility(libraryMenu, "LayoutGrid"),

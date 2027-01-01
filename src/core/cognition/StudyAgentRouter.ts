@@ -15,6 +15,7 @@
  *   testing question      → SelfTestRunner / real `bun test`
  *   runtime question      → engineering runtime + provider status
  *   capability question   → CapabilityRegistry + CapabilityManifest
+ *   astrology lesson      → practice against the ephemeris (LÉLU herself)
  *
  * Every route returns EVIDENCE — concrete observations from real
  * state — back to central cognition, which is what evaluates it.
@@ -37,6 +38,8 @@ import SelfDiagnostics from "../selfdev/SelfDiagnostics";
 import SourceAccess, { type SourceOrigin } from "../selfdev/SourceAccess";
 import type { KnowledgeResult } from "../../providers/Provider";
 import type { StudyDomain, StudyObjective } from "./StudyObjectives";
+import { lessonFromTarget } from "../astro/curriculum";
+import type { StudySession } from "../astro/practice";
 import { withDeadline } from "../runtime/BackgroundTimer";
 
 export interface Investigation {
@@ -55,6 +58,8 @@ export interface Investigation {
   /** Concrete follow-up targets the tool noticed (files, subsystems, …). */
   leads: string[];
   error?: string;
+  /** Set by a field study: what the session tested and whether it changed her mind. */
+  session?: StudySession;
 }
 
 /** Agent names, in preference order, for each kind of question. */
@@ -66,6 +71,8 @@ const AGENT_FOR_DOMAIN: Record<StudyDomain, string[]> = {
   testing: ["Engineering Agent", "Builder"],
   runtime: ["Engineering Agent"],
   capability: ["Engineering Agent", "Builder"],
+  // Her own practice: no agent does the learning for her.
+  astrology: [],
 };
 
 const RESEARCH_TIMEOUT_MS = 6_000;
@@ -143,6 +150,8 @@ export default class StudyAgentRouter {
           return { ...base, ...(await this.investigateRuntime()) };
         case "capability":
           return { ...base, ...(await this.investigateCapability(objective)) };
+        case "astrology":
+          return { ...base, ...(await this.practiseAstrology(objective)) };
       }
     } catch (error) {
       return {
@@ -156,6 +165,30 @@ export default class StudyAgentRouter {
         error: error instanceof Error ? error.message : String(error),
       };
     }
+  }
+
+  /* ----------------------------- astrology ----------------------------- */
+
+  /**
+   * One lesson: recall what she holds, learn the concepts, test her working rule on fresh cases against the
+   * computed sky, and replace the rule when it fails. Loaded here, not at start-up: it brings the ephemeris.
+   */
+  private async practiseAstrology(
+    objective: StudyObjective,
+  ): Promise<Omit<Investigation, "agentId" | "agentName">> {
+    const lesson = lessonFromTarget(objective.target);
+    if (!lesson) throw new Error(`No astrology lesson matches “${objective.target ?? ""}”.`);
+    const { studyLesson, sessionEvidence } = await import("../astro/practice");
+    const session = studyLesson(lesson.id);
+    return {
+      ok: true,
+      tool: "astrology-practice",
+      origin: "none",
+      evidence: sessionEvidence(session),
+      leads: [],
+      summary: `Studied ${lesson.title.replace(/^The /, "the ")} and tested myself on ${session.check.asked} fresh cases.`,
+      session,
+    };
   }
 
   /* --------------------------- architecture --------------------------- */

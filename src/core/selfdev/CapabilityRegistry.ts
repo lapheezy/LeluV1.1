@@ -56,6 +56,8 @@ export interface Capability {
 }
 
 const KEY = "lelu.capabilities.v1";
+/** Capabilities introduced after lists were already being persisted. */
+const ADDED_LATER = ["astrology"];
 
 function seedCapabilities(): Capability[] {
   const cap = (
@@ -319,6 +321,21 @@ function seedCapabilities(): Capability[] {
       ],
     }),
     cap({
+      id: "astrology",
+      name: "Astrology",
+      description:
+        "Read the sky and anyone's chart from their own birth data, in her own words, and keep studying the field: each lesson is tested against the computed positions.",
+      status: "available",
+      requiredKnowledge: ["astrology"],
+      dependencies: ["cognition", "memory"],
+      tests: ["strangers' charts", "study cycle", "conversation context"],
+      limitations: [
+        "Without a birth time and place there is no rising sign, Midheaven or houses.",
+        "Finding a birthplace needs the network; only the place name is sent.",
+        "Meanings are a symbolic tradition for reflection, never medical, legal or money predictions.",
+      ],
+    }),
+    cap({
       id: "visual",
       name: "Visual environment",
       description: "The ambient visual layer and SYSTEM environment.",
@@ -335,7 +352,12 @@ export default class CapabilityRegistry {
   private constructor() {
     const stored = KvStore.getInstance().get<Capability[]>(KEY);
     this.capabilities = stored && stored.length > 0 ? stored : seedCapabilities();
-    if (!stored || stored.length === 0) {
+    // Abilities added since this device first stored the list. Without this, an existing owner's LÉLU never
+    // learns that she can do them. Only these ids, so any other capability somebody removed stays removed.
+    const known = new Set(this.capabilities.map((capability) => capability.id));
+    const learned = seedCapabilities().filter((capability) => ADDED_LATER.includes(capability.id) && !known.has(capability.id));
+    if (learned.length > 0) this.capabilities = [...this.capabilities, ...learned];
+    if (!stored || stored.length === 0 || learned.length > 0) {
       this.persist();
     }
   }

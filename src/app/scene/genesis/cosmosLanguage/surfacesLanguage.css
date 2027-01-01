@@ -95,3 +95,24 @@
 :root[data-cosmos-language]:not([data-cosmos-language="terminal"]) .hc .lch-card :is(strong, span, small, b) { color: var(--cl-paper) !important; }
 /* The active tab / mode prints on the accent: its label reverses. */
 :root[data-cosmos-language] .lws :is(.lws-tab-glow, .lws-mode-glow) ~ * { color: var(--cl-paper) !important; position: relative; }
+
+/* ---- Phone: the open-windows preview speaks the language ---- */
+:root[data-cosmos-language] .lwo-ground { background: var(--cl-pattern), var(--cl-paper-2); background-color: var(--cl-paper-2); }
+:root[data-cosmos-language] .lwo { color: var(--cl-ink); font-family: var(--cl-font); }
+:root[data-cosmos-language] .lwo-head strong { font-family: var(--cl-font-head); text-transform: var(--cl-head-case); letter-spacing: var(--cl-head-track); font-weight: var(--cl-head-weight); }
+:root[data-cosmos-language] .lwo :is(.lws-icon, .lwo-x, .lwo-done, .lws-tab) {
+  color: var(--cl-ink) !important;
+  background: var(--cl-paper) !important;
+  border: var(--cl-rule-w) solid var(--cl-rule) !important;
+  border-radius: var(--cl-radius) !important;
+}
+:root[data-cosmos-language] .lwo .lwo-done { background: var(--cl-accent) !important; color: var(--cl-paper) !important; border-color: var(--cl-accent) !important; }
+:root[data-cosmos-language] .lwo .lwo-open { border: var(--cl-rule-w) solid var(--cl-frame); border-radius: var(--cl-radius); }
+:root[data-cosmos-language] .lwo .lwo-why { background: var(--cl-paper); color: var(--cl-ink); border: var(--cl-rule-w) solid var(--cl-rule); border-radius: var(--cl-radius); }
+:root[data-cosmos-composition="slab"] .lwo .lwo-open { box-shadow: 6px 6px 0 var(--cl-rule); }
+:root[data-cosmos-composition="organic"] .lwo .lwo-open { border-radius: 26px 40px 30px 44px; }
+:root[data-cosmos-composition="console"] .lwo-head strong { font-family: var(--cl-font-mono); font-size: 17px; }
+:root[data-cosmos-composition="console"] .lwo-head strong::before { content: "$ ps "; color: var(--cl-accent); }
+:root[data-cosmos-composition="hud"] .lwo .lwo-open { clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+/* The phone bar's count badge and minimise follow the bar. */
+:root[data-cosmos-language] .lws .lws-count b { color: inherit; }

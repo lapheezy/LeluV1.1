@@ -156,7 +156,8 @@ export function readJournal(root: string): JournalEntry[] {
     .reverse()
     .map((f) => {
       const { meta, body } = frontmatter(readFileSync(path.join(dir, f), "utf8"));
-      const list = (v?: string) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+      // Entries write lists as `a, b` and as YAML does: `[a, "b"]`, `[]` for none.
+      const list = (v?: string) => (v ? v.replace(/^\[|\]$/g, "").split(",").map((s) => s.trim().replace(/^(["'])(.*)\1$/, "$2")).filter(Boolean) : []);
       return { file: `journal/${f}`, date: meta.date ?? f.slice(0, 10), title: meta.title ?? f, commits: list(meta.commits), playbooks: list(meta.playbooks), text: body.trim() };
     });
 }

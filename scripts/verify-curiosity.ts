@@ -47,6 +47,9 @@ async function main(): Promise<void> {
 
   const ai = AIService.getInstance();
   await ai.initialize();
+  // Personality changes wait for the owner unless the owner turns that off.
+  // This run follows evidence all the way into identity, so it turns it off.
+  LeluIdentity.getInstance().setSandboxMode(false);
   await stopBackgroundCognition(5_000);
   ProactiveCore.getInstance().updateSettings({ enabled: true, notificationLevel: "normal" });
 

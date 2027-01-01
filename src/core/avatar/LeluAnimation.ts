@@ -21,7 +21,7 @@
  * ==========================================================
  */
 
-import type { LeluActivity } from "../../app/scene/genesis/avatar/leluActivity";
+import type { LeluActivity } from "../presence/leluActivity";
 import VoiceEngine, { type SpeechActivity } from "../voice/VoiceEngine";
 
 export interface AnimationParams {
@@ -143,6 +143,11 @@ export function expressionFor(activity: LeluActivity): Expression {
       return { brow: 0.35, smile: 0.22, gazeX: 0, gazeY: 0, roll: 0.06, wander: 0.15, energy: 0.8 };
     case "THINKING":
       return { brow: 0.45, smile: 0, gazeX: -0.55, gazeY: -0.7, roll: -0.05, wander: 0.25, energy: 0.6 };
+    // Waiting on a model is not thinking: she looks at you and stays quiet.
+    case "WAITING":
+      return { brow: 0.1, smile: 0.1, gazeX: 0, gazeY: -0.15, roll: 0, wander: 0.35, energy: 0.5 };
+    case "OFFERING":
+      return { brow: 0.3, smile: 0.35, gazeX: 0, gazeY: 0, roll: 0.04, wander: 0.1, energy: 0.95 };
     case "SPEAKING":
       return { brow: 0.15, smile: 0.25, gazeX: 0, gazeY: 0, roll: 0.02, wander: 0.1, energy: 1.2 };
     case "PRESENTING":

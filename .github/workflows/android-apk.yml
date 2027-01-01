@@ -49,6 +49,10 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The action's default also asks for "tools", which Google has retired:
+          # sdkmanager then exits 1 and no APK is built.
+          packages: platform-tools
 
       - name: Install dependencies
         run: bun install --frozen-lockfile

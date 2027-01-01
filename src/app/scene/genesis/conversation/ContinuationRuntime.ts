@@ -29,7 +29,6 @@
  * ==========================================================
  */
 
-import AIService from "../../../../core/AIService";
 import MultiChatStore, { type ChatConversation } from "../../../../core/multichat/MultiChatStore";
 import ContinuityLedger from "../../../../core/conversation/ContinuityLedger";
 import ConceptMemory from "../../../../core/learning/ConceptMemory";
@@ -162,7 +161,7 @@ export default class ContinuationRuntime {
     let learned: Array<{ term: string; meaning: string }> = [];
     try {
       learned = ConceptMemory.getInstance()
-        .all()
+        .taughtByUser()
         .filter((concept) => Boolean(concept.meaning))
         .map((concept) => ({ term: concept.display || concept.term, meaning: concept.meaning }));
     } catch {
@@ -244,6 +243,7 @@ export default class ContinuationRuntime {
     let result: ComposeResult;
     try {
       result = await composeLine(grounding, async ({ instruction }) => {
+        const { default: AIService } = await import("../../../../core/AIService");
         return AIService.getInstance().speakInConversation({
           instruction,
           conversationId,
@@ -410,6 +410,7 @@ export default class ContinuationRuntime {
     let result: ComposeResult;
     try {
       result = await composeLine(current.grounding, async ({ instruction }) => {
+        const { default: AIService } = await import("../../../../core/AIService");
         return AIService.getInstance().speakInConversation({
           instruction,
           history,

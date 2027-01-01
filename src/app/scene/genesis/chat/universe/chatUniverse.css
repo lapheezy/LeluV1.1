@@ -25,6 +25,12 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 
 .lcu {
   position: fixed; inset: 0; height: 100dvh; z-index: 480;
+  /* MEASURED (Mission 44.4, 844×390): the grid rendered 583px tall inside a
+     390px viewport, so the footer — universal composer, send, dock, "minimize
+     the open windows" — sat below the screen and could not be reached at all.
+     The dialog must never be taller than the screen it owns: main is the
+     scroll container (minmax(0,1fr)) and the footer keeps its own row. */
+  max-height: 100dvh; overflow: hidden;
   /* The interface root is pointer-events:none so the scene stays clickable;
      the Universe owns the screen while it is open, so it takes them back. */
   pointer-events: auto;
@@ -152,7 +158,16 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 
 /* ---------- main ---------- */
 .lcu-main { grid-area: main; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+/* The Universe is a scrolling column. Its sections must keep their own height: as shrinkable flex items they
+   were squeezed to fit the phone, so the header's menu row was painted under the timeline panel and
+   scrolling never brought it back. Only the carousel wrapper may flex. */
+.lcu-main > * { flex-shrink: 0; }
+.lcu-main > .lcu-carousel-wrap { flex-shrink: 1; }
 .lcu-head { position: relative; display: flex; align-items: center; gap: 10px; min-height: 70px; }
+/* The header holds the only way out (Close), New chat and the layout tools.
+   On a short screen `.lcu-main` scrolls, so the header must stay put rather
+   than scroll away with the cards. */
+.lcu-head { position: sticky; top: 0; z-index: 3; }
 .lcu-menu { position: relative; z-index: 2; }
 .lcu-hero {
   /* LÉLU's portrait behind the title, fading into the Cosmos. */
@@ -203,7 +218,7 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu-art[data-off="true"] { display: none; }
 .lcu-card-text { font-size: 12.5px; line-height: 1.35; color: var(--lcu-dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
 .lcu-card-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11.5px; color: var(--lcu-faint); }
-.lcu-card-new { align-items: center; justify-content: center; min-height: 150px; border-style: dashed; color: #f5d0fe; font-size: 14px; background: rgba(255, 255, 255, 0.03); }
+.lcu-card-new { display: flex !important; flex-direction: column; gap: 8px; align-items: center; justify-content: center; min-height: 150px; border-style: dashed; color: #f5d0fe; font-size: 14px; background: rgba(255, 255, 255, 0.03); }
 .lcu-unread { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f0abfc; color: #1a0430; font-weight: 700; font-size: 11px; display: grid; place-items: center; }
 .lcu-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 999px; background: rgba(167, 139, 250, 0.75); }
 .lcu-dot[data-state="working"] { background: var(--lcu-live); box-shadow: 0 0 8px var(--lcu-live); }
@@ -249,6 +264,11 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu-typing span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes lcu-typing { 50% { opacity: 1; transform: translateY(-2px); } }
 .lcu-win-composer { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 8px; padding-top: 8px; }
+/* The notice takes its own row; beside the box it squeezed the box to nothing. */
+.lcu-win-composer:has(> [data-lelu-interrupted]) { flex-wrap: wrap; }
+.lcu-win-composer > [data-lelu-interrupted] { box-sizing: border-box; flex: 1 0 100%; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border-radius: 16px; background: rgba(70, 20, 52, 0.62); border: 1px solid rgba(255, 170, 200, 0.28); }
+.lcu-win-composer > [data-lelu-interrupted] p { margin: 2px 0 0; grid-column: 1; }
+.lcu-win-composer > [data-lelu-interrupted] button { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; }
 .lcu-win-composer textarea { flex: 1; min-width: 0; resize: none; border-radius: 20px; border: 1px solid var(--lcu-edge); background: rgba(8, 16, 38, 0.55); color: var(--lcu-ink); font: inherit; font-size: 16px; line-height: 1.35; padding: 9px 12px; max-height: 110px; outline: none; }
 .lcu-win-composer textarea::placeholder { color: var(--lcu-faint); }
 .lcu-win-composer .lcu-send { width: auto; height: 38px; padding: 0 16px; font-size: 12.5px; font-weight: 600; border-radius: 999px; }
@@ -381,3 +401,25 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu[data-cosmos="floating"] .lcu-card > :not(.lcu-card-head):not(.lcu-card-text):not(.lcu-card-foot) { grid-area: art; width: 64px; height: 44px; min-height: 0; border-radius: 10px; overflow: hidden; }
 .lcu[data-cosmos="floating"] .lcu-card-text { min-height: 0; -webkit-line-clamp: 1; }
 .lcu[data-cosmos="floating"] .lcu-main { scroll-behavior: smooth; }
+
+/* Nothing floats over the chat. The microphone notice (core/voice/VoiceMicButton) and the generic toast
+   used to hang over the Universe as boxes: one covered the New Chat card and the chat list, a second
+   copy sat under the title. The microphone line is now an ordinary row inside the composer, above the
+   input, and toasts stay out of the Universe (the same words are in that row). */
+html[data-lelu-universe="open"] [data-lelu-notifications] { display: none !important; }
+.lcu-composer .lcu-input, .lcu-win-composer .lcu-input { flex-wrap: wrap; }
+.lcu-composer .lelu-voice-mic, .lcu-win-composer .lelu-voice-mic { display: contents; }
+.lcu-composer .lelu-voice-status, .lcu-win-composer .lelu-voice-status {
+  position: static; order: -1; flex: 1 0 100%; max-width: none; width: auto; box-sizing: border-box; margin: 0 0 6px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; pointer-events: auto; box-shadow: none; text-align: left;
+}
+.lcu-composer { align-items: flex-end; }
+.lcu-composer .lelu-voice-status, .lcu-win-composer .lelu-voice-status { padding: 4px 10px; font-size: 12px; gap: 4px 8px; }
+
+/* A tool window left open (Settings, API Status, …) kept painting its title bar over the Universe, so a
+   second bar sat on top of the chat and scrolling went "under" it. Only conversation windows belong over
+   the Universe; the others are hidden while it is open (still running, back when it closes). */
+html[data-lelu-universe="open"] [data-lelu-module-window]:not([data-lelu-module-window^="chat:"]):not([data-lelu-module-window^="artifact:"]):not([data-lelu-module-window^="atelier:"]) { display: none !important; }
+/* The phone workspace bar (tabs of tool windows) is the "other bar at the top": with no conversation window
+   open it only lists tool windows, which are hidden above, so it must not sit over the Universe. */
+html[data-lelu-universe="open"]:not(:has([data-lelu-module-window^="chat:"])) [data-phone-multi-bar] { display: none !important; }

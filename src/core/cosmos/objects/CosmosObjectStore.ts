@@ -15,7 +15,7 @@
  */
 
 import MediatedStore from "../../persistence/MediatedStore";
-import { quarantineWorkspaceValues, validateCosmosObjects } from "../../workspace/workspaceValidation";
+import { quarantineWorkspaceValues, releaseCosmosObjects, validateCosmosObjects, wronglyQuarantinedCosmosObjects } from "../../workspace/workspaceValidation";
 import type { Scene3DProgram } from "../../creative/kit/Scene3D";
 import {
   DEFAULT_MOTION,
@@ -1063,9 +1063,9 @@ export default class CosmosObjectStore {
     this.ids = copy.ids;
   }
 
-  private save(): void {
+  private save(): boolean {
     try {
-      MediatedStore.getInstance().set(STORE_KEY, {
+      return MediatedStore.getInstance().set(STORE_KEY, {
         placementVersion: PLACEMENT_VERSION,
         objects: this.list(),
         groups: this.groups,
@@ -1078,6 +1078,7 @@ export default class CosmosObjectStore {
       });
     } catch {
       /* storage blocked: the Cosmos still works for this session */
+      return false;
     }
   }
 
@@ -1099,6 +1100,13 @@ export default class CosmosObjectStore {
       const saved = MediatedStore.getInstance().get<{ placementVersion?: number; objects?: CosmosObject[]; groups?: CosmosGroups; trash?: CosmosObject[]; ids?: number; history?: CosmosSnapshot[] }>(STORE_KEY);
       if (!saved) return;
       this.undoStack = Array.isArray(saved.history) ? saved.history.map(cloneSnapshot) : [];
+
+      // Objects an earlier build refused for a wrong reason come back first.
+      const present = new Set([...(Array.isArray(saved.objects) ? saved.objects : []), ...(Array.isArray(saved.trash) ? saved.trash : [])].map((object) => object?.id));
+      const returned = wronglyQuarantinedCosmosObjects<CosmosObject>("cosmos.objects", present);
+      const returnedTrash = wronglyQuarantinedCosmosObjects<CosmosObject>("cosmos.trash", new Set([...present, ...returned.map((object) => object.id)]));
+      if (returned.length > 0) saved.objects = [...(saved.objects ?? []), ...returned];
+      if (returnedTrash.length > 0) saved.trash = [...(saved.trash ?? []), ...returnedTrash];
 
       const objects = validateCosmosObjects<CosmosObject>(saved.objects);
       for (const object of objects.valid) {
@@ -1136,6 +1144,10 @@ export default class CosmosObjectStore {
       this.normalizeLegacyPlacement(saved.placementVersion);
       this.groups = saved.groups ?? {};
       this.ids = saved.ids ?? this.objects.size;
+
+      // Released only after they are stored, so a refused write loses nothing.
+      const back = [...returned, ...returnedTrash];
+      if (back.length > 0 && this.save()) releaseCosmosObjects(new Set(back.map((object) => object.id)));
     } catch (error) {
       this.recovery = {
         status: "rejected",

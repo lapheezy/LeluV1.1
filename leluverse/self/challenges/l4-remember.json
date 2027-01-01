@@ -1,0 +1,49 @@
+{
+  "id": "l4-remember",
+  "level": 4,
+  "title": "Still at its side after a reload",
+  "kind": "code",
+  "objective": "The bodies go on after the page is reloaded, but the camera forgets which one it was travelling with.\n1) src/core/cosmos/motion/follow.ts: export FOLLOW_KEY = \"lelu.cosmos.follow.v1\" and keepFollow(storage: { getItem(key: string): string | null; setItem(key: string, value: string): void } | null): void. It remembers the storage; from then on every real change of followBody is written there under FOLLOW_KEY as JSON { \"id\": string | null, \"distance\": number | null }, and a call that changes nothing writes nothing. keepFollow also reads what is saved: when nothing is followed yet and the saved id is a non-empty string, that body is followed with the saved distance (only a finite number over 0 counts as a distance). Damaged data, a missing entry or a storage that throws never throws out of keepFollow or followBody. keepFollow(null) stops the writing.\n2) src/app/scene/genesis/cosmos/MotionFollow.tsx: on mount, once, after it has subscribed: keepFollow(window.localStorage), in a try, and with null when there is no window or no localStorage. Nothing is read or written in useFrame.\n3) src/app/scene/genesis/cosmos/MotionPanel.tsx: on a phone the round LÉLU button lies over the last slider. Give the section 96 px of padding at the bottom, so that everything can be scrolled out from under it; the other three sides keep their 12 px.\nWrite tests/motion-remember.test.tsx for these.",
+  "initialState": "After a reload the solar system is still under way, but the panel says \"Follow\" and the camera is at home.",
+  "expectedOutcome": "Follow the solar system, reload the page, and the camera is still travelling with it.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Add to the files; do not rewrite them.",
+    "Your test file uses node:test and node:assert/strict; `mount` is in ./support/fiberStage. Node has no window: `await withWindow(async (page) => { ... })` from ./support/pageWindow gives one for as long as the function runs. That window has no localStorage of its own, and older tests use it that way.",
+    "followed, wanted and the storage are shared by all tests in a file: end each test with keepFollow(null) and followBody(null)."
+  ],
+  "needs": [
+    "l4-lead"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/follow.ts",
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/motion-remember.test.tsx"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/follow.ts",
+    "src/app/scene/genesis/cosmos/MotionFollow.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "tests/support/pageWindow.ts",
+    "tests/motion-lead.test.tsx"
+  ],
+  "regression": [
+    "tests/motion-follow.test.tsx",
+    "tests/motion-lead.test.tsx",
+    "tests/motion-form.test.tsx",
+    "tests/motion-live.test.tsx"
+  ],
+  "acceptance": "l4-remember.tsx",
+  "mayUse": ["storage"],
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 1
+}

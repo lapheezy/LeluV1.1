@@ -203,13 +203,11 @@ async function main(): Promise<void> {
   const convMatch1 = diag1.text.match(/Conversation:\s*(\d+)\s*message/);
   assert(Boolean(convMatch1), "diagnostic report exposes the real conversational message count", diag1.text.slice(0, 300));
   if (convMatch1) {
-    // AIService.chat() calls runtime.process() (which is what produces
-    // this diagnostic) BEFORE it records the current message into
-    // ConversationEngine — by design, so context-enrichment for a turn
-    // never sees itself in its own "recent messages". So the honest,
-    // understood count here is turns-1 (everything BEFORE this turn),
-    // not turns. This is real, verified behavior, not an unexplained gap.
-    assert(Number(convMatch1[1]) === turns - 1, `message count (${convMatch1[1]}) matches turns-before-this-one (${turns - 1}) — ConversationEngine records AFTER routing, by design`);
+    // AIService.chat() records the user's message first, then the reply
+    // once it exists. When this report is written, every earlier turn has
+    // both and this one has only its question.
+    const expected = (turns - 1) * 2 + 1;
+    assert(Number(convMatch1[1]) === expected, `message count (${convMatch1[1]}) is every earlier question and reply plus this question (${expected})`);
   }
 
   console.log("\n== B — long-term memory survives past the 20-message short-term window AND a restart ==");
@@ -265,8 +263,12 @@ async function main(): Promise<void> {
      describe("add", () => { it("adds", () => { assertEqual(add(2,3), 5); }); });`,
   );
   queue.setStatus(proposalId!, "Approved");
-  const failedDevelop = await loop.develop(proposalId!, { runWorkspaceTypecheck: false });
-  assert(failedDevelop.success === false && failedDevelop.finalStatus === "Testing", "develop() honestly refuses Ready while the real bug is still present");
+  const failedDevelop = await loop.develop(proposalId!, {
+    // An explicit (still wrong) edit runs the sandbox pipeline; without one, develop() writes the change itself.
+    edits: [{ path: "math.js", content: "function add(a,b){return a-b;}\nmodule.exports = { add };" }],
+    runWorkspaceTypecheck: false,
+  });
+  assert(failedDevelop.success === false && failedDevelop.finalStatus === "Failed", "develop() honestly refuses Ready while the real bug is still present");
 
   const fixedDevelop = await loop.develop(proposalId!, {
     edits: [{ path: "math.js", content: "function add(a,b){return a+b;}\nmodule.exports = { add };" }],
@@ -274,8 +276,8 @@ async function main(): Promise<void> {
   });
   assert(fixedDevelop.success === true && fixedDevelop.finalStatus === "Ready", "develop() reaches Ready only once the real sandboxed test actually passes");
 
-  const integrated = loop.integrate(proposalId!);
-  assert(integrated.success === true && integrated.finalStatus === "Integrated", "integrate() records the verified result");
+  const integrated = await loop.integrate(proposalId!);
+  assert(integrated.success === true && integrated.finalStatus === "Recorded", "integrate() records the verified result");
 
   console.log("\n== J — the completed development is remembered and observable again through chat() ==");
   assert(
@@ -289,7 +291,7 @@ async function main(): Promise<void> {
   const followUp = await restarted.chat("Please run a diagnostic — what have you been working on?");
   turns += 1;
   assert(
-    /Integrated/.test(followUp.text) && followUp.text.includes(queue.get(proposalId!)!.title),
+    /Recorded/.test(followUp.text) && followUp.text.includes(queue.get(proposalId!)!.title),
     "a NEW chat() turn can observe the completed development through the same production path — the loop closes back into cognition",
     followUp.text,
   );

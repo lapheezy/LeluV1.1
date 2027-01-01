@@ -240,6 +240,8 @@ export interface StudioApproval {
   decidedBy: string | null;
   /** Present only when approved: what the person's yes covers. */
   scope: string[];
+  /** The same request on the studio server, which holds the authority. */
+  serverId?: string;
 }
 
 export const STUDIO_PHASE_LABELS: Record<StudioPhase, string> = {

@@ -29,6 +29,7 @@ if (typeof localStorage === "undefined") {
   };
 }
 
+import { memoryToolLines, readMemory } from "../src/core/memory/MemoryProvenance";
 import KvStore from "../src/core/storage/KvStore";
 import DailyRecord, { INTAKE_PREFIX, type LeluDailyRecord } from "../src/core/identity/DailyRecord";
 import { reflectOnDay, runDueReflections, NOTHING_DETECTED, MAX_EVIDENCE_PER_TRAIT_PER_DAY } from "../src/core/identity/DailyReflection";
@@ -171,7 +172,7 @@ function env(): Env {
         const hits = e.memory.filter((m) => words.some((w) => `${m.summary} ${m.keywords.join(" ")}`.toLowerCase().includes(w)));
         return hits.length === 0
           ? { ok: false, content: `No stored memory matches "${args.query}".` }
-          : { ok: true, content: hits.map((m, i) => `${i + 1}. [confidence 0.90] ${m.summary.slice(0, 100)} → ${m.summary}`).join("\n") };
+          : { ok: true, content: memoryToolLines(readMemory(hits.map((m) => ({ response: m.summary, confidence: 0.9, createdAt: Date.now() })))).join("\n") };
       }
       if (!e.permitted(tool)) return { ok: false, content: `"${tool}" is not available in this runtime, so it was not run.` };
       const impl = e.impl[tool];

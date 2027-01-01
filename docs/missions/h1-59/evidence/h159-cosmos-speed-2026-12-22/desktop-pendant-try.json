@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-25T04:49:30.305Z",
+  "rec": {
+    "label": "close-pendant closed",
+    "bounds": [
+      358,
+      142,
+      470,
+      344
+    ],
+    "width": 112,
+    "height": 202,
+    "band": {
+      "x0": 44,
+      "x1": 790,
+      "y0": 116,
+      "y1": 379.5
+    },
+    "problems": [],
+    "ok": true,
+    "ccxLast": 0,
+    "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+  },
+  "scale": 0.724,
+  "position": [
+    -0.977,
+    0.731,
+    2.1
+  ],
+  "cam": [
+    -0.62,
+    0.99,
+    4.8
+  ],
+  "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z",
+  "errors": [],
+  "try": 1,
+  "t": 54
+}

@@ -29,6 +29,10 @@ function* walk(dir) {
 const NAME = /\.test[-.][^/]*\.(js|mjs|cjs)$/;
 const CONTENT = [/from\s*["']node:test["']/, /from\s*\\?["']\.\.\/tests\/support\//];
 
+// LÉLU's engineering prompts show her an example import line. That is a quoted
+// sentence, not a test file: an import that really ships is not inside quotes.
+const QUOTED_EXAMPLE = /(["'`])\s+import \{[^}"'`]*\} from \\?["']node:test\\?["'];\1/g;
+
 const offenders = [];
 let scanned = 0;
 for (const file of walk(dist)) {
@@ -36,7 +40,7 @@ for (const file of walk(dist)) {
   const rel = relative(dist, file);
   if (NAME.test(rel)) { offenders.push(`${rel} (test-named chunk)`); continue; }
   if (!/\.(js|mjs|cjs)$/.test(rel)) continue;
-  const text = readFileSync(file, "utf8");
+  const text = readFileSync(file, "utf8").replace(QUOTED_EXAMPLE, "");
   const hit = CONTENT.find((re) => re.test(text));
   if (hit) offenders.push(`${rel} (contains ${hit})`);
 }

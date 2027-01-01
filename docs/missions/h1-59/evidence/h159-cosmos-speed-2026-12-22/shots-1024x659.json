@@ -1,0 +1,145 @@
+{
+  "size": "1024x659",
+  "at": "2026-12-25T04:41:36.436Z",
+  "shots": {
+    "proof-pendant": {
+      "label": "proof-pendant",
+      "object": "H1-59 P222 pendant",
+      "bounds": [
+        275,
+        109,
+        424,
+        481
+      ],
+      "inside": true,
+      "overlaps": [
+        ".ccx-last"
+      ],
+      "companionOverlap": false,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
+      "ccxLast": 1,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "proof-vest": {
+      "label": "proof-vest",
+      "object": "H1-59 D103 vest",
+      "bounds": [
+        509,
+        250,
+        727,
+        571
+      ],
+      "inside": true,
+      "overlaps": [
+        ".ccx-last",
+        "[data-workspace-pill]",
+        "button[aria-label^=\"Environments\"]"
+      ],
+      "companionOverlap": false,
+      "onScreen": true,
+      "inFrustum": true,
+      "visible": true,
+      "ccxLast": 1,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "both-pendant": {
+      "object": "H1-59 P222 pendant",
+      "bounds": [
+        199,
+        138,
+        339,
+        349
+      ],
+      "width": 140,
+      "height": 211,
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "both-vest": {
+      "object": "H1-59 D103 vest",
+      "bounds": [
+        454,
+        158,
+        611,
+        332
+      ],
+      "width": 157,
+      "height": 173,
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "close-pendant": {
+      "label": "close-pendant closed",
+      "object": "H1-59 P222 pendant",
+      "bounds": [
+        348,
+        141,
+        472,
+        352
+      ],
+      "width": 124,
+      "height": 211,
+      "band": {
+        "x0": 44,
+        "x1": 790,
+        "y0": 116,
+        "y1": 379.5
+      },
+      "inside": true,
+      "overlaps": [],
+      "companionOverlap": false,
+      "ccxLast": 0,
+      "motion": {
+        "kind": "spin",
+        "paused": true,
+        "speed": 0.05,
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "turn": 0,
+      "emblem": {
+        "pale": 671,
+        "score": 671
+      },
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    },
+    "close-vest": {
+      "label": "close-vest closed",
+      "bounds": [
+        290,
+        171,
+        479,
+        377
+      ],
+      "width": 189,
+      "height": 206,
+      "band": {
+        "x0": 44,
+        "x1": 790,
+        "y0": 116,
+        "y1": 379.5
+      },
+      "problems": [],
+      "ok": true,
+      "ccxLast": 0,
+      "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+    }
+  },
+  "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z",
+  "spawn": {
+    "pendant": "Done locally on the Cosmos scene — no model involved: put the P222 pendant into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_1 “H1-59 P222 pendant” · 8 parts · at [-0.6, 0.4, 2.1] · scale 1.55 · moving sp",
+    "vest": "Done locally on the Cosmos scene — no model involved: put the D103 vest into the Cosmos. ✓ spawn (cosmos.object.spawn) In the Cosmos: obj_2 “H1-59 D103 vest” · 1 parts · at [0.6, -0.1, 2.1] · scale 1.28 · moving spin — l"
+  },
+  "errors": []
+}

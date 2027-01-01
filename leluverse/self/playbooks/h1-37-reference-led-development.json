@@ -27,7 +27,7 @@
     {
       "id": "render-trail",
       "title": "Hash every raster and record the plate it came from",
-      "kind": "node",
+      "kind": "tsx",
       "script": "scripts/h1-37/records.mjs",
       "why": "Writes renders/briefs.json (the prompt and the plate for each image, plus its verdict) and renders/provenance.json (SHA-256 of every render and plate). Expected: 11 renders, 12 plates, 0 missing, 0 unmatched. If a render is missing from the folder the record lists it instead of passing."
     },

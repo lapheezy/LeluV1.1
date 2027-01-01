@@ -22,8 +22,8 @@
 
 import type { StudyDomain, StudyOrigin } from "./StudyObjectives";
 
-/** The five kinds of applied knowledge self-study maintains. */
-export type KnowledgeCategory = "architecture" | "technical" | "cognitive" | "personality" | "operational";
+/** The kinds of applied knowledge self-study maintains. "applied" is knowledge about the world, used on others' behalf. */
+export type KnowledgeCategory = "architecture" | "technical" | "cognitive" | "personality" | "operational" | "applied";
 
 /** What a finished study decided. */
 export type ConclusionVerdict =
@@ -95,6 +95,7 @@ export function purposeFor(origin: StudyOrigin, domain: StudyDomain, target?: st
     testing: "a self-test run with its pass/fail results",
     memory: "a recall that returns the relevant memories",
     research: "external sources that address the question directly",
+    astrology: "a study session: the concepts recorded, and my own rule tested on fresh cases against the computed sky",
   };
   const gapByOrigin: Record<StudyOrigin, string> = {
     mission: `I cannot yet explain what ${subject} depends on.`,
@@ -105,7 +106,16 @@ export function purposeFor(origin: StudyOrigin, domain: StudyDomain, target?: st
     contradiction: `Evidence shows a failure: ${subject}.`,
     unresolved: `An earlier study of ${subject} produced no usable evidence.`,
     revalidation: `My belief about ${subject} may have drifted from the code.`,
+    "field-study": `I have not yet tested what I believe about ${subject}, or it is time to test it again.`,
   };
+  if (origin === "field-study") {
+    return {
+      gap: gapByOrigin[origin],
+      whyItMatters: "Someone will ask me to use this on their own chart, and a rule I never tested would mislead them.",
+      sufficientEvidence: sufficient[domain],
+      potentialImprovement: "A truer working rule, held in my concept memory in place of the one that failed.",
+    };
+  }
   return {
     gap: gapByOrigin[origin],
     whyItMatters:
@@ -154,6 +164,7 @@ export function isRelevantLead(
 /* ------------------------------------------------------------------ */
 
 export function categoryFor(domain: StudyDomain, subject: string): KnowledgeCategory {
+  if (domain === "astrology") return "applied";
   if (/identity|personality|trait|reflection|voice|avatar/i.test(subject)) return "personality";
   if (/cognit|reason|plan|curiosity|study|learn|objective|memory|brain/i.test(subject)) return "cognitive";
   if (domain === "runtime" || domain === "testing") return "operational";
@@ -245,6 +256,17 @@ export function deterministicConclusion(
       learned: investigation.summary,
       evidence: investigation.evidence.slice(0, 4),
       relevance: `The question “${input.question}” is still open; the evidence did not address it.`,
+    };
+  }
+
+  // A field she studies is not a part of her code: there is nothing to propose changing. What it changed is
+  // what she believes, and the session already recorded that.
+  if (input.domain === "astrology") {
+    return {
+      verdict: "no-change",
+      learned: `${investigation.summary} ${investigation.evidence.slice(1, 3).join(" ")}`.slice(0, 600),
+      evidence: investigation.evidence.slice(0, 6),
+      relevance: "I use this when anyone talks to me about a chart or the sky. Nothing in my own code needs to change for it.",
     };
   }
 

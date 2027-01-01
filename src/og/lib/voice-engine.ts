@@ -85,7 +85,7 @@ export async function voiceRoundTrip(opts: {
   });
 
   try {
-    const response = await ai.chat(opts.text);
+    const response = await ai.chat(opts.text, undefined, undefined, { conversationId: "og:voice" });
     const full = (response?.text ?? "").trim();
     // A turn that never streamed still has to reach the caller intact.
     if (full && !streamed) opts.onDelta?.(full);

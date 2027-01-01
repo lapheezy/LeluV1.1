@@ -21,7 +21,6 @@
  * ==========================================================
  */
 
-import { captureSpendConsent } from "../../../core/spend/SpendConsent";
 import {
   useCallback,
   useEffect,
@@ -62,8 +61,6 @@ import {
 import ScreenShare from "../../../core/perception/ScreenShare";
 import { explainScreenShareFailure, screenShareSupport } from "../../../core/perception/screenCapability";
 
-import AIService from "../../../core/AIService";
-import Orchestrator from "../../../core/orchestrator/Orchestrator";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import GenesisExecutionTimeline from "./GenesisExecutionTimeline";
 import { useVoice } from "../../../core/voice/useVoice";
@@ -77,7 +74,11 @@ import {
 } from "../../../core/media/mediaProcessor";
 import { useGenesisActions, useGenesisState, type GenesisMessage } from "./GenesisCore";
 import ExplorationController from "./ExplorationController";
-import ProactiveCore, { type ProactiveQuestion } from "../../../core/proactive/ProactiveCore";
+import type { ProactiveQuestion } from "../../../core/proactive/ProactiveCore";
+import type AIServiceType from "../../../core/AIService";
+import type OrchestratorType from "../../../core/orchestrator/Orchestrator";
+import { getLoadedBrain, loadBrain, whenBrainLoaded } from "./chat/brainLoader";
+import { takePendingUniverseSends, type PendingUniverseSend } from "./chat/universe/universeEvents";
 import { openWorkstream } from "../../../core/proactive/Workstream";
 import { markPerf } from "../../../core/perf/StartupTelemetry";
 import { startTrace as latencyStart, mark as latencyMark, annotate as latencyAnnotate, traceError as latencyTraceError } from "../../../core/perf/LatencyProbe";
@@ -86,19 +87,30 @@ import { useWorkspace } from "./useWorkspace";
 import SelectedArtifactChip from "./SelectedArtifactChip";
 import { layer } from "../../../core/ui/Layers";
 import MultiChatStore from "../../../core/multichat/MultiChatStore";
+import { interruptedTurnText, reusableRetryId } from "../../../core/multichat/interruptedTurn";
 import { bindMessage, bindTask, claimTurn, ownerForTask, releaseTurn } from "../../../core/multichat/TurnOwnership";
 import { finishActivity, hasVisibleActivity, type ChatActivity } from "../../../core/multichat/TurnActivity";
 import { recordTurnActivity } from "./chat/activityRecorder";
-import { notifyTurnOutcome } from "../../../core/notifications/NotificationRouting";
 import ChatTranscript from "./chat/ChatTranscript";
 import { modelFormatOf, type ModelAttachment } from "./chat/Model3DView";
-import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscript";
+import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscriptModel";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { chatExpand, useChatExpanded } from "./chat/chatExpand";
 import "./chat/cloudChat.css";
 
-const ai = AIService.getInstance();
-const proactive = ProactiveCore.getInstance();
+const getAI = () => loadBrain().then(({ AIService }) => AIService.getInstance());
+const getProactive = () => loadBrain().then(({ ProactiveCore }) => ProactiveCore.getInstance());
+const notifyOutcome = (outcome: {
+  conversationId: string;
+  turnId: string;
+  ok: boolean;
+  text: string;
+  taskId?: string;
+}) => {
+  void import("../../../core/notifications/NotificationRouting")
+    .then((module) => module.notifyTurnOutcome(outcome))
+    .catch(() => {});
+};
 
 /** One visible exchange: the user's line plus LÉLU's (possibly still being typed). */
 interface Exchange {
@@ -276,6 +288,30 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   /** Per-conversation tail of the turn queue. Different conversations run
    * concurrently; within one conversation turns stay in order. */
   const convTailsRef = useRef<Map<string, Promise<void>>>(new Map());
+  /**
+   * Every turn this surface has outstanding, so a stale indicator can be
+   * reconciled against the conversation the turn really belongs to.
+   *
+   * `sendingIn` is what makes the composer say "still replying"; it is only
+   * ever cleared by the `finally` of the `send()` call that set it. When that
+   * call's promise is left unsettled — a stream that never ended, a page that
+   * was hidden across a navigation — the reply is still written to the store
+   * by the message channel, while the composer stays disabled until a reload.
+   * That is the measured "stuck in Processing" turn: finished on the server,
+   * stuck on the client. These entries are what the watchdog below reads.
+   */
+  const pendingTurnsRef = useRef<
+    Array<{
+      conversationId: string;
+      exchangeId: string;
+      userMessageId: string;
+      startedAt: number;
+      finish: () => void;
+      tail: Promise<void>;
+      seenText?: string;
+      stableSince?: number;
+    }>
+  >([]);
   /** Set when the user presses Stop — lets send() settle silently. */
   const cancelledRef = useRef(false);
   /** Text to send again from a failure's "Try again", read once by send(). */
@@ -287,6 +323,23 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   /** Which question the draft above was typed for. */
   const activeQuestionIdRef = useRef<string | null>(null);
   const [exchange, setExchange] = useState<Exchange | null>(null);
+  /**
+   * A TURN THAT CANNOT STILL BE RUNNING.
+   *
+   * Measured on a phone (Mission 44.6): a turn was streaming, the page was
+   * reloaded mid-generation, and the question stayed in the conversation with
+   * no reply, no error and no way forward — the work died with the tab and the
+   * client said nothing at all. `bootAt` is this page's own start, so a user
+   * message stored BEFORE it has no turn behind it in this page: no send() is
+   * running for it, and none ever will be. The notice offers the same "Try
+   * again" a failed turn does, so the turn is recoverable without retyping.
+   */
+  const [bootAt] = useState(() => Date.now());
+  const interruptedTurn = useMemo(() => {
+    // A visible failure already explains it; two notices would be one too many.
+    if (exchange?.error) return null;
+    return interruptedTurnText(state.messages ?? [], bootAt, isSending);
+  }, [state.messages, isSending, exchange, bootAt]);
   /** Which conversation the visible exchange was built from. */
   const replayedForRef = useRef<string | null>(null);
   const artifactImagesRef = useRef<string[]>([]);
@@ -311,6 +364,101 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     readyMarkedRef.current = true;
     markPerf("CHAT_READY");
   }, [hidden]);
+
+  /**
+   * RECONCILE A TURN THAT FINISHED WITHOUT TELLING THE COMPOSER.
+   *
+   * The composer's "still replying" state is cleared by the `finally` of the
+   * `send()` that set it. If that call is left unsettled, the reply is still
+   * delivered and stored by the message channel — the conversation is complete
+   * on the server and stuck on the client, which is exactly what was reported
+   * after Mission 44.4 (Send disabled until reload; after reload the reply is
+   * there).
+   *
+   * So the store, not the promise, is treated as the truth:
+   *
+   *   • a reply for this turn's own user message, unchanged across two checks,
+   *     means the turn is DONE. The indicator, the queue tail and the claim are
+   *     released here, so the reply becomes visible and the composer usable
+   *     without a reload. Twice-checked because a reply is upserted on every
+   *     streamed delta — a still-streaming answer must not be mistaken for a
+   *     finished one;
+   *   • a turn past the tool loop's own ceiling (8 min) plus a margin cannot
+   *     still be producing anything, so it is released too. Nothing claims the
+   *     work succeeded; the reply that was stored is whatever really arrived.
+   *
+   * Navigation and refresh are covered by the same rule: the store survives
+   * both, and this runs on focus and on visibility.
+   */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    /** A reply must be unchanged this long before it counts as finished. */
+    const STABLE_MS = 8_000;
+    /** Past the 8-minute tool loop, plus provider and consolidation margin. */
+    const MAX_TURN_MS = 11 * 60_000;
+
+    const recover = (track: (typeof pendingTurnsRef.current)[number], why: "replied" | "expired") => {
+      const store = MultiChatStore.getInstance();
+      pendingTurnsRef.current = pendingTurnsRef.current.filter((entry) => entry !== track);
+      if (convTailsRef.current.get(track.conversationId) === track.tail) {
+        convTailsRef.current.delete(track.conversationId);
+      }
+      // Settle the queue: a turn waiting behind this one must not be stranded.
+      track.finish();
+      releaseTurn(track.conversationId);
+      const stillWorking = pendingTurnsRef.current.some(
+        (entry) => entry.conversationId === track.conversationId,
+      );
+      store.setProcessing(track.conversationId, stillWorking);
+      store.flush();
+      setSendingIn((current) => {
+        const at = current.indexOf(track.conversationId);
+        return at < 0 ? current : [...current.slice(0, at), ...current.slice(at + 1)];
+      });
+      if (!stillWorking && MultiChatStore.getInstance().getActiveId() === track.conversationId) {
+        setDialogue("listening");
+      }
+      console.warn("[GenesisChat] recovered a turn the composer still called processing", {
+        conversationId: track.conversationId,
+        exchangeId: track.exchangeId,
+        why,
+        elapsedMs: Date.now() - track.startedAt,
+      });
+    };
+
+    const reconcile = () => {
+      if (pendingTurnsRef.current.length === 0) return;
+      for (const track of [...pendingTurnsRef.current]) {
+        const messages = MultiChatStore.getInstance().get(track.conversationId)?.messages ?? [];
+        const anchor = messages.findIndex((message) => message.id === track.userMessageId);
+        const reply = anchor >= 0
+          ? [...messages.slice(anchor + 1)].reverse().find((message) => message.role === "assistant" && message.text.trim())
+          : undefined;
+        if (reply) {
+          if (track.seenText !== reply.text) {
+            track.seenText = reply.text;
+            track.stableSince = Date.now();
+          } else if (Date.now() - (track.stableSince ?? Date.now()) >= STABLE_MS) {
+            recover(track, "replied");
+            continue;
+          }
+        }
+        if (Date.now() - track.startedAt > MAX_TURN_MS) recover(track, "expired");
+      }
+    };
+
+    const timer = window.setInterval(reconcile, 4_000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") reconcile();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", reconcile);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", reconcile);
+    };
+  }, [setDialogue]);
 
   // Live artifact stream: when LÉLU's execution produces a real image
   useEffect(() => {
@@ -374,13 +522,27 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // Now the store is the single source of truth in both directions: a
   // question shows the card, no question hides it.
   useEffect(() => {
-    return proactive.subscribeQuestions((question) => {
-      setActiveQuestion(question);
-      // A draft belongs to the question it was typed for. Carrying it
-      // over would submit an answer to the wrong question.
-      setAnswerDraft((current) => (question?.id === activeQuestionIdRef.current ? current : ""));
-      activeQuestionIdRef.current = question?.id ?? null;
+    let active = true;
+    let unsubscribe = () => {};
+    // Wait for the idle brain warm-up instead of starting the brain here:
+    // this effect runs at first paint, and loading the brain there is what
+    // this round moved off the first paint.
+    const off = whenBrainLoaded(({ ProactiveCore }) => {
+      if (!active) return;
+      const proactive = ProactiveCore.getInstance();
+      unsubscribe = proactive.subscribeQuestions((question) => {
+        setActiveQuestion(question);
+        // A draft belongs to the question it was typed for. Carrying it
+        // over would submit an answer to the wrong question.
+        setAnswerDraft((current) => (question?.id === activeQuestionIdRef.current ? current : ""));
+        activeQuestionIdRef.current = question?.id ?? null;
+      });
     });
+    return () => {
+      active = false;
+      off();
+      unsubscribe();
+    };
   }, []);
 
   /**
@@ -408,7 +570,8 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // is a real signal the lifecycle can act on, not something inferred.
   const surfacedQuestionId = !hidden && shownQuestion?.status === "pending" ? shownQuestion.id : null;
   useEffect(() => {
-    if (surfacedQuestionId) proactive.markQuestionSurfaced(surfacedQuestionId);
+    if (!surfacedQuestionId) return;
+    void getProactive().then((proactive) => proactive.markQuestionSurfaced(surfacedQuestionId)).catch(() => {});
   }, [surfacedQuestionId]);
 
   /** Open the question's project as a workstream and continue there. */
@@ -423,7 +586,9 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   const answerQuestion = useCallback((question: ProactiveQuestion) => {
     const answer = answerDraft.trim();
     if (!answer) return;
-    proactive.resolveQuestion(question.id, answer);
+    void getProactive()
+      .then((proactive) => proactive.resolveQuestion(question.id, answer))
+      .catch(() => {});
     setAnswerDraft("");
     setActiveQuestion(null);
   }, [answerDraft]);
@@ -432,20 +597,32 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     const projectId = question.relatedProjectId;
     if (!projectId) {
       // Nothing to open — treat engaging as answering it in place.
-      proactive.resolveQuestion(question.id, "Explored in the global conversation.");
+      void getProactive()
+        .then((proactive) => proactive.resolveQuestion(question.id, "Explored in the global conversation."))
+        .catch(() => {});
       return;
     }
     const context = openWorkstream(projectId, { question });
     if (!context) {
-      proactive.dismissQuestion(question.id);
+      void getProactive().then((proactive) => proactive.dismissQuestion(question.id)).catch(() => {});
       return;
     }
-    proactive.engageQuestion(question.id, context.conversation.id);
+    void getProactive()
+      .then((proactive) => proactive.engageQuestion(question.id, context.conversation.id))
+      .catch(() => {});
     notify(
       context.created ? `Opened ${context.conversation.title}` : `Back in ${context.conversation.title}`,
       "This topic continues here now.",
     );
   }, [notify]);
+
+  const deferQuestion = useCallback((id: string) => {
+    void getProactive().then((proactive) => proactive.deferQuestion(id)).catch(() => {});
+  }, []);
+
+  const dismissQuestion = useCallback((id: string) => {
+    void getProactive().then((proactive) => proactive.dismissQuestion(id)).catch(() => {});
+  }, []);
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -701,7 +878,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   const stopTurn = useCallback(() => {
     const conversationId = MultiChatStore.getInstance().getActiveId();
     cancelledRef.current = true;
-    ai.cancelTurn(conversationId);
+    void getAI().then((ai) => ai.cancelTurn(conversationId)).catch(() => {});
     try { voiceEngineRef.current.cancelSpeech(); } catch { /* best-effort */ }
   }, []);
 
@@ -768,7 +945,17 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       setPendingMedia([]);
       setPendingFiles([]);
     }
-    const userMessageId = followUp?.userMessageId ?? crypto.randomUUID();
+    // A retry of a question with no answer after it — the interrupted-turn
+    // notice — is that same message asked again, not a second copy of it.
+    // Measured in Mission 44.7: "Try again" left the question twice in the
+    // thread under one answer. Read from the STORE, not this component's
+    // mirror: the click may have switched conversation in the same tick.
+    let retryMessageId: string | undefined;
+    if (retrying !== null && !followUp) {
+      const stored = MultiChatStore.getInstance().get(MultiChatStore.getInstance().getActiveId());
+      retryMessageId = reusableRetryId(stored?.messages ?? [], typed) ?? undefined;
+    }
+    const userMessageId = followUp?.userMessageId ?? retryMessageId ?? crypto.randomUUID();
     const attachments = media.map((item) => item.dataUrl);
     // An attached 3D file rides with the message it belongs to, parsed from its
     // own bytes — the upload is never re-encoded.
@@ -803,7 +990,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       media.length === 0 &&
       files.length === 0 &&
       convTailsRef.current.has(turnConversationId) &&
-      ai.steerTurn(turnConversationId, prompt)
+      (getLoadedBrain()?.AIService.getInstance().steerTurn(turnConversationId, prompt) ?? false)
     ) {
       const steered = steeredRef.current.get(turnConversationId) ?? [];
       steered.push({ text: prompt, userMessageId });
@@ -823,10 +1010,25 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     const thisTurn = new Promise<void>((resolve) => { finishTurn = resolve; });
     convTailsRef.current.set(turnConversationId, thisTurn);
     setSendingIn((current) => [...current, turnConversationId]);
+    pendingTurnsRef.current = [
+      ...pendingTurnsRef.current,
+      {
+        conversationId: turnConversationId,
+        exchangeId,
+        userMessageId,
+        startedAt: Date.now(),
+        finish: finishTurn,
+        tail: thisTurn,
+      },
+    ];
+    // The turn is now visible as work in progress to every surface that reads
+    // the store (the Chat Universe's presence and card dots), not only to this
+    // component's own indicator.
+    MultiChatStore.getInstance().setProcessing(turnConversationId, true);
     // The message is in the conversation the moment it is sent, even when
     // it has to wait for the turn ahead of it — bound to its own chat, so
     // a switch while it waits cannot move it.
-    if (!followUp) {
+    if (!followUp && !retryMessageId) {
       bindMessage(userMessageId, turnConversationId);
       addMessage(userMessage);
     }
@@ -837,6 +1039,19 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
 
     // INTERRUPT: stop any current speech immediately
     try { voiceEngineRef.current.cancelSpeech(); } catch { /* best-effort */ }
+
+    // THE BRAIN WAITS HERE, NOT THE SEND BUTTON. The message is already in
+    // the conversation above; if the idle warm-up has not finished yet, this
+    // awaits the same load (and starts it if needed) and the turn still runs.
+    let brainAI: AIServiceType | null = null;
+    let ai: AIServiceType;
+    let orchestrator: OrchestratorType;
+    {
+      const brain = await loadBrain();
+      ai = brain.AIService.getInstance();
+      orchestrator = brain.Orchestrator.getInstance();
+      brainAI = ai;
+    }
 
     // Claiming the conversation is what keeps the reply here: the reply
     // comes back through a global subscription seconds later, and without
@@ -936,6 +1151,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       // (core/spend/SpendConsent → plugins/spendPolicy). Agents, tools and
       // background jobs never reach this line.
       try {
+        const { captureSpendConsent } = await import("../../../core/spend/SpendConsent");
         const consent = await captureSpendConsent(prompt || "", "typed");
         if (consent) context = [context, consent.note].filter((value) => value && value.trim()).join("\n\n");
         // "approve capability X" / "revoke capability X": the same rule — only
@@ -957,7 +1173,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
           const response = await ai.chat(prompt, turnMedia, context, { conversationId: turnConversationId });
           assistantText = typeof response.text === "string" ? response.text : "";
         } else {
-          const result = await Orchestrator.getInstance().process(prompt, undefined, context, turnConversationId);
+          const result = await orchestrator.process(prompt, undefined, context, turnConversationId);
           assistantText = typeof result?.response === "string" ? result.response : "";
         }
       } finally {
@@ -976,7 +1192,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         turnFailed = true;
         const failure = describeFailure("The assistant returned an empty response.", display);
         notify("Lélu Error", failure.detail);
-        notifyTurnOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
+        notifyOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
         if (!stillViewingTurn()) return;
         setExchange((current) =>
           current
@@ -999,7 +1215,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       }
 
       // Finished in a chat the user has left: a pointer in NOTIFICATIONS.
-      notifyTurnOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: true, text: cleanAssistantText(assistantText) });
+      notifyOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: true, text: cleanAssistantText(assistantText) });
 
       // The reply is stored against its own conversation either way (the
       // turn's claim sees to that). Painting it into the scene is only
@@ -1051,7 +1267,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       // Said in LÉLU's words, never as a raw "undefined" or stack text.
       const failure = describeFailure(error, display);
       notify("Lélu Error", failure.detail);
-      notifyTurnOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
+      notifyOutcome({ conversationId: turnConversationId, turnId: exchangeId, ok: false, text: failure.detail });
       if (stillViewingTurn()) {
         setExchange((current) =>
           current
@@ -1093,6 +1309,13 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         const at = current.indexOf(turnConversationId);
         return at < 0 ? current : [...current.slice(0, at), ...current.slice(at + 1)];
       });
+      pendingTurnsRef.current = pendingTurnsRef.current.filter(
+        (track) => track.exchangeId !== exchangeId,
+      );
+      MultiChatStore.getInstance().setProcessing(
+        turnConversationId,
+        pendingTurnsRef.current.some((track) => track.conversationId === turnConversationId),
+      );
       if (convTailsRef.current.get(turnConversationId) === thisTurn) {
         convTailsRef.current.delete(turnConversationId);
       }
@@ -1100,7 +1323,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
 
       // Messages sent into this turn after its last tool round were never
       // seen by it. Each is answered now, as its own turn, in order.
-      const leftovers = ai.takeSteering(turnConversationId);
+      const leftovers = brainAI?.takeSteering(turnConversationId) ?? [];
       const steered = steeredRef.current.get(turnConversationId) ?? [];
       steeredRef.current.delete(turnConversationId);
       const unanswered = leftovers.length > 0 ? steered.slice(-leftovers.length) : [];
@@ -1462,10 +1685,9 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // the active conversation, and hands the words to this send path so the
   // turn streams, queues and persists exactly like one typed here.
   useEffect(() => {
-    const onUniverseSend = (event: Event) => {
-      const detail = (event as CustomEvent<{ text?: string; conversationId?: string; media?: ProcessedMedia[]; files?: PendingFile[] }>).detail;
-      const media = Array.isArray(detail?.media) ? detail.media : [];
-      const files = Array.isArray(detail?.files) ? detail.files : [];
+    const accept = (detail: PendingUniverseSend | undefined, event: Event) => {
+      const media = (Array.isArray(detail?.media) ? detail!.media : []) as ProcessedMedia[];
+      const files = (Array.isArray(detail?.files) ? detail!.files : []) as PendingFile[];
       const text = detail?.text?.trim() || (media.length ? defaultMediaPrompt(media) : "");
       if (!text && media.length === 0 && files.length === 0) return;
       // The composer names the conversation it typed into: switch to it and
@@ -1482,7 +1704,11 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       event.preventDefault();
       retry(text || "Please read the attached file(s).");
     };
+    const onUniverseSend = (event: Event) => accept((event as CustomEvent<PendingUniverseSend>).detail, event);
     window.addEventListener("lelu-universe-send", onUniverseSend);
+    // Sends that arrived before this engine mounted were held by
+    // dispatchUniverseSend; take them now rather than dropping the words.
+    for (const detail of takePendingUniverseSends()) accept(detail, new Event("lelu-universe-send", { cancelable: true }));
     return () => window.removeEventListener("lelu-universe-send", onUniverseSend);
   }, [retry]);
 
@@ -1881,6 +2107,18 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
             speaking={voiceEcho}
             onRetry={retry}
           />
+          {interruptedTurn ? (
+            <div className="lelu-cc-failure" role="status" data-lelu-interrupted>
+              <strong>That turn stopped before it answered</strong>
+              <p>
+                The page was closed or reloaded while LÉLU was working, so no reply was saved. Nothing is still
+                running.
+              </p>
+              <button type="button" className="lelu-cc-chip lelu-cc-chip--primary" onClick={() => retry(interruptedTurn)}>
+                Try again
+              </button>
+            </div>
+          ) : null}
           {awayFromLatest ? (
             <button type="button" className="lelu-cc-jump" onClick={() => scrollToLatest(true)} aria-label="Jump to the latest message">
               <ArrowDown size={15} aria-hidden />
@@ -1914,7 +2152,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
             </button>
             <button
               type="button"
-              onClick={() => proactive.deferQuestion(shownQuestion.id)}
+              onClick={() => deferQuestion(shownQuestion.id)}
               aria-label="Defer proactive question"
               title="Not now — ask again only if something changes"
               className="lelu-cc-chip"
@@ -1958,7 +2196,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
               ) : null}
               <button
                 type="button"
-                onClick={() => proactive.deferQuestion(shownQuestion.id)}
+                onClick={() => deferQuestion(shownQuestion.id)}
                 aria-label="Defer proactive question"
                 title="Not now — ask again only if something changes"
                 className="lelu-cc-chip"
@@ -1967,7 +2205,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
               </button>
               <button
                 type="button"
-                onClick={() => proactive.dismissQuestion(shownQuestion.id)}
+                onClick={() => dismissQuestion(shownQuestion.id)}
                 aria-label="Dismiss proactive question"
                 title="Dismiss"
                 className="lelu-cc-icon"

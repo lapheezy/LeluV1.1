@@ -47,6 +47,8 @@
  */
 
 import type { ReasonFn, ReasonResult } from "./InternalEngineeringReasoner.ts";
+import type { LaneUse } from "./LaneLedger.ts";
+import { verifyChangedTestAssertions } from "./TestAcceptance.ts";
 
 export type AttributionActor =
   /** The model actually reasoning about the objective. */
@@ -136,6 +138,12 @@ export interface WorkflowDeps {
    * commits it as LÉLU Engineering. The decision is never made here.
    */
   decision?: FinishDecision;
+  /**
+   * One lane's use, written to the day's ledger by the caller (H1.21H part 13).
+   * The workflow has no Node APIs, so the record is a callback. A ledger fault
+   * never stops a run.
+   */
+  lane?: (use: LaneUse) => void;
   /**
    * The transport that applies and commits. It is injected because this module
    * has no Node APIs. It is called ONLY when `decision` exists.
@@ -1269,6 +1277,43 @@ export async function runInternalEngineering(
     });
   };
   /**
+   * One lane's use, handed to the caller's day ledger. Never stops a run.
+   *
+   * A routed reply carries every rung it tried; each attempt is recorded
+   * (provider, model, tokens, finish reason) so a refusal such as a spent daily
+   * limit becomes a real per-model entry instead of an anonymous failure.
+   */
+  const noteLane = (purpose: string, request: { maxTokens?: number }, reply: ReasonResult): void => {
+    if (!deps.lane) return;
+    type LaneAttempt = {
+      provider?: string;
+      label?: string;
+      model?: string;
+      ok?: boolean;
+      durationMs?: number;
+      error?: string;
+      usage?: { promptTokens: number | null; completionTokens: number | null };
+    };
+    const attempts = (reply as ReasonResult & { attempts?: LaneAttempt[] }).attempts;
+    const rows: LaneAttempt[] = attempts && attempts.length > 0 ? attempts : [reply as LaneAttempt];
+    for (const row of rows) {
+      try {
+        deps.lane({
+          provider: row.provider || row.label || "unknown",
+          day: new Date(now()).toISOString().slice(0, 10),
+          at: new Date(now()).toISOString(),
+          ok: row.ok === true,
+          maxTokens: typeof request.maxTokens === "number" ? request.maxTokens : null,
+          tokens: row.usage?.completionTokens ?? null,
+          model: row.model || null,
+          detail: row.ok === true ? `${purpose}: answered in ${row.durationMs ?? 0}ms` : `${purpose}: ${row.error ?? "failed"}`,
+        });
+      } catch {
+        /* A ledger fault is not a reason to lose her change. */
+      }
+    }
+  };
+  /**
    * Run one model call and keep BOTH sides of it. Every call in this loop goes
    * through here so no exchange can be issued without being recorded.
    */
@@ -1280,6 +1325,7 @@ export async function runInternalEngineering(
     // check here lets the type narrow without an assertion.
     if (!reason) return { ok: false, text: "", provider: "none", model: "none", durationMs: 0, error: "no reasoner" };
     const reply = await reason(request);
+    noteLane(purpose, request, reply);
     capture(purpose, reply, {
       ...(typeof request.system === "string" ? { system: request.system } : {}),
       ...(typeof request.prompt === "string" ? { prompt: request.prompt } : {}),
@@ -2108,8 +2154,26 @@ export async function runInternalEngineering(
       const testRun = relevantTests.length > 0
         ? await copy.run("test-files", relevantTests)
         : { ok: false, command: "(none)", exitCode: null, output: "No relevant test file was identified or created — zero tests ran.", durationMs: 0 };
-      steps.push({ name: "test", ok: testRun.ok, detail: relevantTests.length > 0 ? (testRun.ok ? `passed in ${testRun.durationMs}ms` : firstLines(testRun.output)) : testRun.output, command: testRun.command, exitCode: testRun.exitCode, durationMs: testRun.durationMs });
+      /*
+       * EXIT ZERO IS NOT THE CLAIM (H1.21G).
+       *
+       * A source edit was right, the test was inserted one level inside an
+       * existing test, the test command exited 0, and the run was accepted
+       * while the assertion never ran at top level. Acceptance is decided on
+       * the bytes the run produced: every added assertion must sit in a new
+       * top-level test block.
+       */
+      const acceptance = testRun.ok
+        ? verifyChangedTestAssertions({
+            originals,
+            files: currentFiles.map((file) => ({ path: file.path, text: file.content })),
+            testFiles: relevantTests,
+          })
+        : { ok: false as const, refusal: { code: "no-test-file" as const, detail: "No test command passed, so no assertion was proven to run." } };
+      const refusalReason = acceptance.ok ? "" : ` · acceptance refused [${acceptance.refusal.code}]: ${acceptance.refusal.detail}`;
+      steps.push({ name: "test", ok: testRun.ok && acceptance.ok, detail: (relevantTests.length > 0 ? (testRun.ok ? `passed in ${testRun.durationMs}ms` : firstLines(testRun.output)) : testRun.output) + refusalReason, command: testRun.command, exitCode: acceptance.ok ? testRun.exitCode : 1, durationMs: testRun.durationMs });
       record({ actor: "automated-validation", action: "check.test", detail: testRun.ok ? `passed: ${relevantTests.join(", ")}` : firstLines(testRun.output), durationMs: testRun.durationMs });
+      record({ actor: "automated-validation", action: "check.test-acceptance", detail: acceptance.ok ? acceptance.detail : `${acceptance.refusal.code}: ${acceptance.refusal.detail}` });
 
       const typecheck = await copy.run("typecheck", []);
       steps.push({ name: "typecheck", ok: typecheck.ok, detail: typecheck.ok ? `exit 0 in ${typecheck.durationMs}ms` : firstLines(typecheck.output), command: typecheck.command, exitCode: typecheck.exitCode, durationMs: typecheck.durationMs });
@@ -2117,7 +2181,7 @@ export async function runInternalEngineering(
 
       // Nothing staged cannot be green: an empty change would otherwise pass the
       // checks of an untouched copy and be handed over as validated work.
-      const green = currentFiles.length > 0 && syntax.ok && testRun.ok && typecheck.ok;
+      const green = currentFiles.length > 0 && syntax.ok && testRun.ok && acceptance.ok && typecheck.ok;
       if (green) break;
 
       const onlyTheTestIsMissing =

@@ -147,6 +147,7 @@ async function main() {
   const context = await chromium.launchPersistentContext(profile, {
     ...devices["Pixel 5"],
     headless: true,
+    ...(process.env.LELU_CHROMIUM_PATH ? { executablePath: process.env.LELU_CHROMIUM_PATH } : {}),
     args: ["--no-sandbox"],
   });
   const first = await visit(context, "first visit");
@@ -188,7 +189,7 @@ async function main() {
     repeatBytes < 100_000,
     `${(repeatBytes / 1024).toFixed(0)} KB over the wire after a reload; served by ${servedLocally ? "browser cache / service worker" : "an uncached network read"}`,
   );
-  check("repeat visit still returns all the bytes to the page", second.bytesReceived === first.bytesReceived, `${second.bytesReceived} vs ${first.bytesReceived} bytes`);
+  check("repeat visit still returns all the bytes to the page", second.bytesReceived === original.bytesReceived, `${second.bytesReceived} vs ${original.bytesReceived} bytes`);
 
   /* ------------------------------------------------------------ */
   /* 2. what the service worker keeps                              */
@@ -279,7 +280,10 @@ async function main() {
   /* ------------------------------------------------------------ */
   /* 4. the user clears browser storage                            */
   /* ------------------------------------------------------------ */
+  // "Clear browsing data" empties the HTTP cache too; the origin command alone leaves it.
+  // In this order: the other way round, the next reload hangs in Chromium.
   await cdp.send("Storage.clearDataForOrigin", { origin: ORIGIN, storageTypes: "all" });
+  await cdp.send("Network.clearBrowserCache");
   await first.page.reload({ waitUntil: "domcontentloaded" });
   await first.page.waitForTimeout(600);
   const afterClear = await fetchModel(first.page);
@@ -399,6 +403,7 @@ async function main() {
   const blockedContext = await chromium.launchPersistentContext(blockedProfile, {
     ...devices["Pixel 5"],
     headless: true,
+    ...(process.env.LELU_CHROMIUM_PATH ? { executablePath: process.env.LELU_CHROMIUM_PATH } : {}),
     args: ["--no-sandbox"],
   });
   await blockedContext.addInitScript(() => {

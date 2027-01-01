@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-25T05:21:57.450Z",
+  "k": 0.48,
+  "pendant": {
+    "object": "H1-59 P222 pendant",
+    "bounds": [
+      199,
+      138,
+      339,
+      349
+    ],
+    "width": 140,
+    "height": 211,
+    "inside": true,
+    "overlaps": [],
+    "companionOverlap": false,
+    "ccxLast": 0,
+    "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+  },
+  "vest": {
+    "object": "H1-59 D103 vest",
+    "bounds": [
+      454,
+      158,
+      611,
+      332
+    ],
+    "width": 157,
+    "height": 173,
+    "inside": true,
+    "overlaps": [],
+    "companionOverlap": false,
+    "ccxLast": 0,
+    "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z"
+  },
+  "scales": {
+    "pendant": 0.745,
+    "vest": 0.615
+  },
+  "positions": {
+    "pendant": [
+      3.316,
+      0.737,
+      5
+    ],
+    "vest": [
+      4.316,
+      0.737,
+      5
+    ]
+  },
+  "stamp": "LÉLU d359d14 · freebuff/3152c9e69b75a305609bd265 · production · built 2026-12-25 03:58Z",
+  "t": 67
+}

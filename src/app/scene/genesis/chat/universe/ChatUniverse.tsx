@@ -31,6 +31,7 @@
  * picture chosen from the chat's own words, never a folder.
  */
 import VoiceEngine from "../../../../../core/voice/VoiceEngine";
+import { useDraft, usePresence } from "../../presence/usePresence";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as Icons from "lucide-react";
 import { CHAT_WINDOW_Z, chatWindowId, conversationIdOf, useGenesis } from "../../GenesisCore";
@@ -47,7 +48,7 @@ import { buildDialMenu } from "../../home/dialMenu";
 import { useVoice } from "../../../../../core/voice/useVoice";
 import MultiChatStore, { type ChatConversation } from "../../../../../core/multichat/MultiChatStore";
 import HomeStore from "../../home/homeStore";
-import { useHomeStore } from "../../home/useHomeLive";
+import { useHomeStore } from "../../home/useHomeStore";
 import { getSceneRenderBudget } from "../../SceneRenderBudget";
 import {
   artFor,
@@ -66,34 +67,8 @@ import { openEvolutionTrail } from "./evolutionTrail";
 import { NeuralEmbedSlot, NeuralToggle } from "../../neural/NeuralEmbedSlot";
 import "./chatUniverse.css";
 
-export const OPEN_UNIVERSE_EVENT = "lelu-open-universe";
-export const UNIVERSE_SEND_EVENT = "lelu-universe-send";
-
-/**
- * Send through the one send engine, and say whether it took the words.
- *
- * The event has exactly one handler: the hidden GenesisChat send engine. When
- * that engine is not mounted, `dispatchEvent` still succeeds — so a composer
- * that clears its draft afterwards loses the message with no error at all.
- * The engine calls `preventDefault()` once it has accepted the turn; anything
- * else is a message nobody received (measured in H1.23: with the Cosmos
- * minimised the engine was unmounted and the words vanished silently).
- */
-export function dispatchUniverseSend(detail: {
-  text?: string;
-  conversationId?: string;
-  media?: unknown[];
-  files?: unknown[];
-}): boolean {
-  const event = new CustomEvent(UNIVERSE_SEND_EVENT, { detail, cancelable: true });
-  window.dispatchEvent(event);
-  return event.defaultPrevented;
-}
-
-/** Open the Universe; `draft` (optional) is put in its composer for the person to send. */
-export function openChatUniverse(draft?: string): void {
-  window.dispatchEvent(new CustomEvent(OPEN_UNIVERSE_EVENT, draft ? { detail: { draft } } : undefined));
-}
+import { OPEN_UNIVERSE_EVENT, dispatchUniverseSend, takeUniverseDraft } from "./universeEvents";
+export { OPEN_UNIVERSE_EVENT, UNIVERSE_SEND_EVENT, dispatchUniverseSend, openChatUniverse } from "./universeEvents";
 
 const ART_BASE = `${import.meta.env?.BASE_URL ?? "/"}universe/`.replace(/\/\/+/g, "/");
 
@@ -134,17 +109,16 @@ function Art({ conversation, appearance, className = "lcu-art" }: { conversation
   return <div className={className} style={{ backgroundImage: `url("${src}")` }} />;
 }
 
-/** LÉLU's state, from real application state only. */
-function presenceOf(processing: boolean, activityStatus: string | null): { label: string; state: string } {
-  if (activityStatus === "running") return { label: "Working", state: "working" };
-  if (processing) return { label: "Thinking", state: "thinking" };
-  return { label: "Here with you", state: "idle" };
-}
-
 
 export default function ChatUniverse() {
   const genesis = useGenesis();
-  const { conversations, activeConversationId, modules } = genesis.state;
+  const { conversations: stored, activeConversationId, modules } = genesis.state;
+  // Which chats she is answering now, from the presence core.
+  const answering = usePresence((c) => Object.keys(c.turns).join("|"));
+  const conversations = useMemo(() => {
+    const live = new Set(answering.split("|"));
+    return answering ? stored.map((c) => (live.has(c.id) && !c.processing ? { ...c, processing: true } : c)) : stored;
+  }, [stored, answering]);
   const home = useHomeStore();
   const voice = useVoice();
   // The OG experience (or "open the original") shows the hub on its own backdrop; the saved choice is untouched.
@@ -161,9 +135,12 @@ export default function ChatUniverse() {
   const [filter, setFilter] = useState<"all" | "active" | "archived">("all");
   const [view, setView] = useState<"grid" | "carousel">("grid");
   const [railOpen, setRailOpen] = useState(false);
-  const [draft, setDraft] = useState("");
+  // The one reading of what she is doing (PresenceCore).
+  const presenceLabel = usePresence((c) => c.status);
+  const presenceState = usePresence((c) => c.presence);
+  // Closed, it follows no draft: typing in a chat window must not redraw all of this.
+  const [draft, setDraft] = useDraft(open ? activeConversationId : "");
   const [appearance, setAppearance] = useState<Record<string, ChatAppearance>>(() => loadAppearance());
-  const [hydrated, setHydrated] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -187,6 +164,12 @@ export default function ChatUniverse() {
       }
     };
     window.addEventListener(OPEN_UNIVERSE_EVENT, show);
+    // Deferred first open: the event fired before this module existed.
+    const pending = takeUniverseDraft();
+    if (pending) {
+      setDraft(pending);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
     return () => window.removeEventListener(OPEN_UNIVERSE_EVENT, show);
   }, []);
 
@@ -225,65 +208,6 @@ export default function ChatUniverse() {
   const sheetOpen = Object.entries(modules).some(
     ([id, m]) => conversationIdOf(id) !== null && (m.presentation === "inline" || m.presentation === "expanded"),
   );
-  const geometryKey = useMemo(
-    () =>
-      Object.entries(modules)
-        .filter(([id]) => conversationIdOf(id) !== null)
-        .map(([id, m]) => `${id}:${m.position?.x ?? ""},${m.position?.y ?? ""},${m.size?.width ?? ""},${m.size?.height ?? ""}`)
-        .join("|"),
-    [modules],
-  );
-
-  /* Reopen the chats the last session left here. Waits for the store to
-     hydrate — an empty conversation list would otherwise read as "the user
-     closed everything" and forget them. */
-  useEffect(() => {
-    if (hydrated) return;
-    if (conversations.length === 0) return;
-    const saved = HomeStore.get().universe;
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    for (const conversationId of saved.open) {
-      if (!conversations.some((c) => c.id === conversationId)) continue;
-      const moduleId = chatWindowId(conversationId);
-      genesis.openModule(moduleId);
-      genesis.setModulePresentation(moduleId, "inline");
-      const rect = saved.geometry[conversationId];
-      if (!rect) continue;
-      genesis.moveModule(moduleId, { x: Math.round(rect.x * width), y: Math.round(rect.y * height) });
-      genesis.resizeModule(moduleId, { width: Math.round(rect.width * width), height: Math.round(rect.height * height) });
-    }
-    setHydrated(true);
-    // Runs once, after hydration; `genesis` changes identity with every state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversations, hydrated]);
-
-  /* Persist the open set (homeStore owns it, so windows survive a reload). */
-  useEffect(() => {
-    if (!hydrated) return;
-    HomeStore.rememberUniverseOpen(openKey ? openKey.split("|") : []);
-  }, [hydrated, openKey]);
-
-  /* Persist geometry NORMALISED to the viewport, so the arrangement survives
-     a reload on a different screen. */
-  useEffect(() => {
-    if (!hydrated) return;
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    for (const [id, mod] of Object.entries(modules)) {
-      const conversationId = conversationIdOf(id);
-      if (!conversationId || !mod.position || !mod.size) continue;
-      HomeStore.rememberUniverseGeometry(conversationId, {
-        x: mod.position.x / width,
-        y: mod.position.y / height,
-        width: mod.size.width / width,
-        height: mod.size.height / height,
-      });
-    }
-    // `modules` is read here; `geometryKey` is what actually changed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, geometryKey]);
-
   /* Workspace mode covers the scene with an opaque room: tell the existing
      render budget, so the canvas stops drawing (frameloop "never") instead
      of painting a cosmos nobody can see. Floating mode leaves it live. */
@@ -309,7 +233,7 @@ export default function ChatUniverse() {
   const recent = useMemo(() => recentOrder(conversations), [conversations]);
   const markers = useMemo(() => timelineMarkers(conversations, range), [conversations, range]);
   const activeCount = conversations.filter((c) => c.processing).length;
-  const presence = presenceOf(activeCount > 0 || Boolean(focused?.processing), null);
+  const presence = { label: presenceLabel, state: presenceState === "thinking" || presenceState === "waiting" ? "thinking" : presenceState === "working" || presenceState === "responding" ? "working" : "idle" };
 
   // Attachments and screen sharing live HERE now — the old panel is gone.
   const [attached, setAttached] = useState<ProcessedMedia[]>([]);

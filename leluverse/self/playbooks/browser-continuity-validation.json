@@ -1,0 +1,59 @@
+{
+  "id": "browser-continuity-validation",
+  "title": "Prove in a real browser that my workspace comes back, and find what does not",
+  "for": "LÉLU",
+  "why": "Unit tests measure what was wired, never what was forgotten. On 2026-11-30 this procedure found that modules and Browser instances do restore into real windows, while theme, Split View geometry, the spatial tree and mid-flight operations are neither written nor read by the interface. It also produced two false negatives of its own, both of which the procedure now prevents: seeding a live tab (the pagehide flush overwrites it) and counting the wrong DOM attribute.",
+  "spendsCredits": 0,
+  "params": {},
+  "learnedFrom": "journal/2026-11-30-h1-2-runtime-validation.md",
+  "steps": [
+    {
+      "id": "serve",
+      "title": "npm run dev   (or serve ./dist behind any static server and measure that separately)",
+      "kind": "note",
+      "why": "The dev server and the production bundle behave differently: the static bundle has no API surface, so 403/503 on manifest and API routes are expected there and are not continuity failures. Measure both and say which one a number came from."
+    },
+    {
+      "id": "cold-seed",
+      "title": "Seed the snapshot on a COLD page, before the app's scripts run (addInitScript), never in a live tab",
+      "kind": "note",
+      "why": "A live tab flushes its own workspace on pagehide and overwrites your seed, rotating it into `previous`. This cost a whole run. If you must seed an already-running tab, close it first and open a new one."
+    },
+    {
+      "id": "count-windows",
+      "title": "Count [data-lelu-module-window] in the live DOM and read its data-lelu-module-window value",
+      "kind": "note",
+      "why": "That is the real window identity. [data-lelu-surface=\"panel\"] matches nothing — its value is window — and using it made two rendered windows look like zero."
+    },
+    {
+      "id": "browser-independence",
+      "title": "Compare lelu.browser.tabs.v1 with lelu.browser.tabs.second in the same page",
+      "kind": "note",
+      "why": "Different tab plates mean independent state. It does NOT mean independent browser contexts: one origin, one localStorage, one cookie jar, one realm. Write the distinction down every time, or someone will read isolation into it."
+    },
+    {
+      "id": "field-survival",
+      "title": "Read lelu.persistence.workspace.snapshot.current after ONE save and diff it against what you seeded",
+      "kind": "note",
+      "why": "This is where the real defect appears. modules, browsers and activePanel survive; theme, split, spatial and pendingOperations are erased by the first save because GenesisCore never writes or reads them. A field in the schema is not a field in the product."
+    },
+    {
+      "id": "timing",
+      "title": "Record DOMContentLoaded, first-contentful-paint and heap from the real page",
+      "kind": "note",
+      "why": "Use these instead of the Node numbers. A 200-window restore measured 0.274 ms as a pure function; the app takes ~5 s to a usable frame in this container. They are four orders of magnitude apart and describe different things."
+    },
+    {
+      "id": "regression",
+      "title": "node_modules/.bin/tsc -b --force; node_modules/.bin/oxlint; npm test",
+      "kind": "note",
+      "why": "Lint must stay at the recorded 272 warnings / 3 errors. A browser finding does not license a green-looking suite."
+    },
+    {
+      "id": "device",
+      "title": "A person reloads me on a physical iPhone and a physical Android device and says what came back",
+      "kind": "note",
+      "why": "Safari storage eviction and Android WebView behaviour cannot be inferred from a desktop Chromium in a container. Until a physical run produces the file, every mobile row stays BLOCKED."
+    }
+  ]
+}

@@ -29,10 +29,10 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import HomeComposition from "./HomeComposition";
+import HomeComposition from "./HomeCompositionView";
 import HomeStore from "./homeStore";
 import { HomeIcon, useHomeSignals } from "./HomeModules";
-import { useHomeStore } from "./useHomeLive";
+import { useHomeStore } from "./useHomeStore";
 import {
   COMPOSITION_KINDS,
   DEVICE_CLASSES,

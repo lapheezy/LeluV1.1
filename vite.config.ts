@@ -1,4 +1,5 @@
 import { vlyPlugin } from "@vly-ai/integrations";
+import { lazyVlyScreenshotPlugin } from "./plugins/lazyVlyScreenshot.ts";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -28,6 +29,7 @@ import { createResourceApi } from "./plugins/resourceApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
+import { createSocietyApi, installSociety, stopSociety } from "./plugins/societyHost.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
 import { createProductWorkflowApi } from "./plugins/productWorkflowApi.ts";
 import { createAiProxyApi } from "./plugins/aiProxyApi.ts";
@@ -225,6 +227,7 @@ export default defineConfig(({ mode, command }) => {
       tailwindcss(),
 
       vlyPlugin(),
+      lazyVlyScreenshotPlugin(),
 
       {
         name: "ais-bridge",
@@ -299,6 +302,17 @@ export default defineConfig(({ mode, command }) => {
         name: "lelu-self-journal",
         configureServer(server: any) {
           createSelfJournalApi().attach(server.middlewares);
+        },
+      },
+
+      // The agent society (plugins/societyHost.ts). If the runtime server is
+      // already leading it, this process only stands by.
+      {
+        name: "lelu-society",
+        configureServer(server: any) {
+          createSocietyApi().attach(server.middlewares);
+          void installSociety().then((status) => console.log(`[LÉLU society] ${status.reason}`));
+          server.httpServer?.once("close", stopSociety);
         },
       },
 

@@ -1,0 +1,44 @@
+{
+  "id": "l3-spin",
+  "level": 3,
+  "title": "Turning, and gliding onto an orbit",
+  "kind": "code",
+  "objective": "Two additions to src/core/cosmos/motion/MotionEngine.ts, and one line in MotionStore.ts.\n1) Turning. MotionState gets `spin: { axis: Vec3; rate: number }` (rate in radians per second; a new body has axis {x:0,y:1,z:0} and rate 0) and `angle: number` (radians, starts at 0, always kept in 0 <= angle < 2*PI). New method setSpin(id, { axis, rate }): { ok, reason }. It stores the axis with length 1 and refuses an unknown id, an axis that is not finite or has no length, and a rate that is not finite. step() adds rate * scaled time to the angle in EVERY mode, also when the body is still, but not while it is paused.\n2) Gliding. Today a body given an orbit jumps onto it. MotionCommand gets `entry?: number`, seconds, only used by orbit; validateCommand refuses one that is not finite or is negative. When an orbit command with entry > 0 is given, remember in the state `glide?: { from: Vec3; since: number }` (the position and the elapsed of that moment). With s = (elapsed - since) / entry, while s < 1 the position is from + (orbit position now - from) * k, with k = s*s*(3 - 2*s). From s >= 1 it is exactly the orbit, and glide is removed. Any other command removes glide too. The velocity during the glide is the real one, by the same central difference as now, over the glided position. Without entry nothing changes.\n3) cloneState copies spin and glide. restore() still accepts snapshots saved before this change, that have no spin and no angle (give them the values of a new body), and refuses a broken spin, angle or glide.\n4) MotionStore.ts: setSpin(id, spin), like setTimeScale.",
+  "initialState": "MotionEngine.ts moves bodies in seven modes. Nothing turns, and an orbit starts with a jump.",
+  "expectedOutcome": "Every body can turn on its own axis while it travels, and enters an orbit smoothly.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "Change only what is needed; everything the engine does today must stay the same.",
+    "Put the glided position in one small function of the elapsed time, so that position and velocity both come from it.",
+    "Your test file uses node:test and node:assert/strict and imports with the .ts ending."
+  ],
+  "needs": [
+    "l3-store"
+  ],
+  "writes": [
+    "src/core/cosmos/motion/MotionEngine.ts",
+    "src/core/cosmos/motion/MotionStore.ts",
+    "tests/motion-spin.test.ts"
+  ],
+  "startAt": [
+    "src/core/cosmos/motion/MotionEngine.ts"
+  ],
+  "regression": [
+    "tests/motion-kinematics.test.ts",
+    "tests/motion-engine.test.ts",
+    "tests/motion-store.test.ts",
+    "tests/motion-body.test.tsx",
+    "tests/motion-form.test.tsx"
+  ],
+  "acceptance": "l3-spin.ts",
+  "visual": [],
+  "budget": {
+    "turns": 43,
+    "minutes": 90,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 1
+}

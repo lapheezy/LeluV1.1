@@ -613,6 +613,7 @@ export interface WindowParticipation {
 
 export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   browser: { role: "browser", implementation: "dedicated", exception: "The embedded web page itself is another site's document; the language frames and navigates it but does not restyle it." },
+  "browser:*": { role: "browser", implementation: "dedicated", exception: "The embedded web page itself is another site's document; the language frames and navigates it but does not restyle it." },
   "neural-map": { role: "map", implementation: "dedicated" },
   settings: { role: "settings", implementation: "dedicated" },
   chat: { role: "conversation", implementation: "shared" },
@@ -631,6 +632,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   video: { role: "canvas", implementation: "shared", exception: "Video frames are shown as recorded." },
   sketch: { role: "board", implementation: "shared", exception: "The drawing surface (Excalidraw) keeps its own canvas; toolbars and panels follow the language." },
   executive: { role: "board", implementation: "shared" },
+  "software-studio": { role: "studio", implementation: "shared", exception: "A project preview is that project's own page, shown as built." },
   agents: { role: "dashboard", implementation: "shared" },
   memory: { role: "list", implementation: "shared" },
   history: { role: "list", implementation: "shared" },
@@ -641,6 +643,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   "cognitive-trace": { role: "list", implementation: "shared" },
   diagnostics: { role: "dashboard", implementation: "shared" },
   device: { role: "dashboard", implementation: "shared" },
+  providers: { role: "dashboard", implementation: "shared" },
   identity: { role: "document", implementation: "shared" },
   evolution: { role: "dashboard", implementation: "shared" },
   engineering: { role: "tools", implementation: "shared" },
@@ -649,6 +652,8 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   "voice-studio": { role: "tools", implementation: "shared" },
   "infra-monitor": { role: "dashboard", implementation: "shared" },
   "security-center": { role: "dashboard", implementation: "shared" },
+  motion: { role: "tools", implementation: "shared" },
+  observatory: { role: "dashboard", implementation: "shared" },
 };
 
 /** How a module window id takes part (dynamic ids — chats, artifacts, atelier — by prefix). */

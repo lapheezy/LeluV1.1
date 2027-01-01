@@ -63,6 +63,7 @@ import {
 } from "./earthRoutes";
 import { setEarthViewState, setEarthWorld } from "./earthView";
 import { getBodyViewState, getEarthMix } from "../body/bodyState";
+import EarthEntityLayer3D from "./EarthEntityLayer3D";
 
 const MAX_MARKERS = 32;
 const TRAIL_SEGMENTS = 10;
@@ -639,6 +640,7 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
         frustumCulled={false}
         renderOrder={178}
       />
+      <EarthEntityLayer3D radius={radius} />
     </group>
   );
 }

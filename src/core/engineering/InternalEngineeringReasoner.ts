@@ -61,7 +61,7 @@ export interface ReasonRequest {
    * reasoning; callers that reason about code leave it unset and get the
    * model's default.
    */
-  reasoningEffort?: "low" | "medium" | "high";
+  reasoningEffort?: "none" | "low" | "medium" | "high";
   /**
    * Pin the model for this request. Used to measure two local models against
    * the same prompt without editing configuration between runs.
@@ -80,6 +80,10 @@ export interface ReasonRequest {
   stream?: boolean;
   /** Bound for this request. Clamped by the backend's own ceiling. */
   timeoutMs?: number;
+  /** Functions the model may call, in the providers' shared format. The caller runs them; nothing here does. */
+  tools?: ReadonlyArray<{ type: "function"; function: { name: string; description: string; parameters: Record<string, unknown> } }>;
+  /** An answer must call one of them. */
+  toolsRequired?: boolean;
 }
 
 export interface ReasonResult {
@@ -97,6 +101,8 @@ export interface ReasonResult {
    */
   finishReason?: string;
   usage?: { promptTokens: number | null; completionTokens: number | null };
+  /** Functions it wants called, when tools were offered. */
+  toolCalls?: Array<{ name: string; arguments: string }>;
   /** Convenience: the provider said it stopped because of a length limit. */
   truncated?: boolean;
   /**
@@ -122,7 +128,7 @@ const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
 
 interface CloudReply {
   model?: string;
-  choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>;
+  choices?: Array<{ message?: { content?: unknown; tool_calls?: Array<{ function?: { name?: unknown; arguments?: unknown } }> }; finish_reason?: unknown }>;
   usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
   error?: { message?: unknown };
 }
@@ -213,6 +219,7 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
       ...(request.reasoningEffort && backend.acceptsReasoningEffort
         ? { reasoning_effort: request.reasoningEffort }
         : {}),
+      ...(request.tools?.length ? { tools: request.tools, tool_choice: request.toolsRequired ? "required" : "auto" } : {}),
     });
     const timeoutMs = Math.max(1_000, Math.min(request.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS, 300_000));
 
@@ -242,11 +249,15 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
         let reply: CloudReply;
         try {
           reply = (await response.json()) as CloudReply;
-        } catch {
+        } catch (error) {
+          // A slow model answers 200 at once and keeps the line open while it writes, so our own time limit ends here too.
+          if (error instanceof Error && /^(TimeoutError|AbortError)$/.test(error.name)) return fail(`${backend.label} was still writing after ${Math.round(timeoutMs / 1000)} s and was cut off here.`);
           return fail(`${backend.label} replied with a body that is not JSON.`);
         }
-        const text = reply.choices?.[0]?.message?.content;
-        if (typeof text !== "string" || text.trim().length === 0) {
+        const said = reply.choices?.[0]?.message;
+        const toolCalls = (request.tools?.length ? (said?.tool_calls ?? []) : []).flatMap((c) => (typeof c?.function?.name === "string" ? [{ name: c.function.name, arguments: String(c.function.arguments ?? "") }] : []));
+        const text = said?.content ?? (toolCalls.length ? "" : undefined);
+        if (typeof text !== "string" || (text.trim().length === 0 && !toolCalls.length)) {
           return fail(`${backend.label} returned no usable text.`);
         }
         const finishReason =
@@ -265,6 +276,7 @@ export function createCloudReasoner(id: CredentialProviderId): ReasonFn {
             completionTokens: count(reply.usage?.completion_tokens),
           },
           truncated: finishReason === "length",
+          ...(toolCalls.length ? { toolCalls } : {}),
         };
       }
 

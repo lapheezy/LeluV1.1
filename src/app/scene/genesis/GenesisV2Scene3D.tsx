@@ -298,7 +298,7 @@ export default function GenesisV2Scene3D(_props: GenesisV2Scene3DProps) {
   return (
     <Canvas
       style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-      camera={{ position: [0, 0.55, 8.6], fov: 46, near: 0.1, far: 220 }}
+      camera={{ position: [0, 0.55, 8.6], fov: 46, near: 0.1, far: 1400 }}
       gl={{ antialias: true, alpha: true }}
       dpr={dpr}
       frameloop={frameloop}

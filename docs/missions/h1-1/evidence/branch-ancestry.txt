@@ -1,0 +1,56 @@
+# H1.1 branch evidence
+Generated: 2026-11-29T18:00:04Z
+
+## Verified remote HEADs
+claude/wp21-multi-theme-graphics-engine              52dc037a9c046c1f70b16db41cabbb47fa289f96
+mission/supabase-recalibration                       83bf4f59e543fc98997a10f559c59458cccd5475
+mission/44-4-post-reconciliation-validation          cd9da72293e03178f382105fa39eb206165e913e
+mission/44-3-operational-reliability                 e2b581e966de9080192fd8862029812443cba1bc
+mission/44-8-memory-governance-continuity            a141c81ee0a150b18b29686d7f17306c78d8973f
+mission/44-6-identity-security-persistence           cbb2a80e71ed6673aa2e86411441693e7db1b1f7
+claude/mission-44-9-chat-universe                    38517ccb3e191acf029119b054de3e3ae9f17462
+
+## main
+f354012affa98f48a21b53cb3d3fa0a6a8bdaeca
+
+## Ancestry vs origin/main
+--- claude/wp21-multi-theme-graphics-engine
+head:       52dc037a
+merge-base: f354012a
+ahead:      97
+behind:     0
+--- mission/44-3-operational-reliability
+head:       e2b581e9
+merge-base: f354012a
+ahead:      106
+behind:     0
+--- mission/supabase-recalibration
+head:       83bf4f59
+merge-base: f354012a
+ahead:      109
+behind:     0
+--- mission/44-4-post-reconciliation-validation
+head:       cd9da722
+merge-base: f354012a
+ahead:      108
+behind:     0
+--- mission/44-6-identity-security-persistence
+head:       cbb2a80e
+merge-base: f354012a
+ahead:      111
+behind:     0
+--- mission/44-8-memory-governance-continuity
+head:       a141c81e
+merge-base: 543da7c8
+ahead:      16
+behind:     463
+
+## Containment proofs
+fatal: Not a valid object name claude/wp21-multi-theme-graphics-engine
+fatal: Not a valid object name claude/wp21-multi-theme-graphics-engine
+fatal: Not a valid object name claude/wp21-multi-theme-graphics-engine
+fatal: Not a valid object name mission/44-4-post-reconciliation-validation
+mission/supabase-recalibration IS ANCESTOR OF mission/44-6-identity-security-persistence
+fatal: Not a valid object name mission/44-3-operational-reliability
+fatal: Not a valid object name mission/44-3-operational-reliability
+fatal: Not a valid object name mission/44-3-operational-reliability

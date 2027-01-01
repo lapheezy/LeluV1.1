@@ -100,6 +100,11 @@ function toGeometry(points: Float32Array): BufferGeometry {
 
 const NODE_ARRAY = ARCH_NODES;
 const IDLE = new Color("#475569");
+// Parsed once per layer: the frame loop used to build a new Color for every
+// idle node on every frame.
+const LAYER_COLORS: Record<string, Color> = Object.fromEntries(
+  Object.entries(ARCH_LAYERS).map(([id, layer]) => [id, new Color(layer.color)]),
+);
 
 export default function EagleEyeArchitecture3D() {
   const snapshot = useSyncExternalStore(subscribeArchitecture, getArchitectureSnapshot, getArchitectureSnapshot);
@@ -135,6 +140,14 @@ export default function EagleEyeArchitecture3D() {
     const t = state.clock.elapsedTime;
     const hidden = ui.hiddenLayers;
 
+    let nucleusLive = false;
+    for (const n of snapshot.nodes) {
+      if (n.layer === "nucleus" && n.status === "live") {
+        nucleusLive = true;
+        break;
+      }
+    }
+
     // Rotating orbital structures: faster on layers with current activity.
     ARCH_LAYER_ORDER.forEach((id, i) => {
       const ring = rings.current[i];
@@ -142,7 +155,7 @@ export default function EagleEyeArchitecture3D() {
       const isHidden = hidden.includes(id);
       ring.visible = !isHidden;
       if (isHidden) return;
-      const active = id === "nucleus" && snapshot.nodes.some((n) => n.layer === "nucleus" && n.status === "live");
+      const active = id === "nucleus" && nucleusLive;
       ring.rotation.z += delta * (active ? 0.22 : 0.055) * (i % 2 === 0 ? 1 : -1);
       const material = ring.material as MeshBasicMaterial;
       material.opacity = ui.selectedId && selectedNode?.layer === id ? 0.55 : 0.22;
@@ -165,8 +178,8 @@ export default function EagleEyeArchitecture3D() {
       if (isSelected) color.set("#ffffff");
       else if (status === "unavailable") color.set("#64748b");
       else if (status === "history") color.set("#fde68a");
-      else if (status === "idle") color.copy(IDLE).lerp(new Color(ARCH_LAYERS[node.layer].color), 0.35);
-      else color.set(ARCH_LAYERS[node.layer].color);
+      else if (status === "idle") color.copy(IDLE).lerp(LAYER_COLORS[node.layer], 0.35);
+      else color.copy(LAYER_COLORS[node.layer]);
       mesh.setColorAt(i, color);
     }
     mesh.instanceMatrix.needsUpdate = true;

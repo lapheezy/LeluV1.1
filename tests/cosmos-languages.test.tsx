@@ -56,7 +56,8 @@ test("the Retro Terminal stays a terminal composition on every device and speaks
 });
 
 test("each new layout names a real language, and no two new layouts share one", () => {
-  const added = TEMPLATES.filter((t) => !ORIGINAL.includes(t.id));
+  // The infinite-strip layouts change how windows are arranged on a phone, not their look.
+  const added = TEMPLATES.filter((t) => !ORIGINAL.includes(t.id) && !t.params?.pager);
   assert.equal(added.length, 14);
   const langs = added.map((t) => t.language);
   for (const l of langs) assert.ok(LANGUAGES.some((x) => x.id === l), `${l} is a language`);

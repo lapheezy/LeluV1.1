@@ -1,0 +1,46 @@
+{
+  "id": "l4-signs",
+  "level": 4,
+  "title": "The wheel of the signs is its own traveller",
+  "kind": "code",
+  "objective": "Two different things move as one today. The far observatory (ZodiacObservatoryVisual, near {100, 10, -90}) and the wheel of the twelve signs (LeanZodiacWheel, which draws itself at {0, 0, -30}) are both children of the body \"zodiac\". So a camera that follows \"zodiac\" on a phone looks at empty space, and turning it swings the wheel around a point more than 100 units away.\n1) src/app/scene/genesis/cosmos/CosmosLayer.tsx: add const SIGNS_HOME = { x: 0, y: 0, z: -30 }; next to ZODIAC_HOME, and in both scenes put <LeanZodiacWheel /> in <MotionBody id=\"zodiac-signs\" home={SIGNS_HOME} offset>. The observatory stays in \"zodiac\".\n2) src/app/scene/genesis/cosmos/MotionPanel.tsx: add \"zodiac-signs\" with that home and the label \"Zodiac wheel\" after the solar system; \"zodiac\" gets the label \"Zodiac observatory\" and stays last.\n3) src/core/cosmos/motion/motionForm.ts: the sentence for touching \"zodiac-signs\" is \"Stopped at the zodiac wheel\"; the one for \"zodiac\" stays.\n4) tests/motion-form.test.tsx: bring the list of bodies up to date (five now) and check the new home.",
+  "initialState": "Observatory and wheel are one body.",
+  "expectedOutcome": "Each moves on its own.",
+  "capabilities": [
+    "engineering.isolated"
+  ],
+  "constraints": [
+    "As few lines as possible; do not rewrite any file.",
+    "LeanZodiacWheel and ZodiacObservatoryVisual themselves stay as they are.",
+    "No test may be removed or loosened."
+  ],
+  "needs": [
+    "l4-sky"
+  ],
+  "writes": [
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "src/core/cosmos/motion/motionForm.ts",
+    "tests/motion-form.test.tsx"
+  ],
+  "startAt": [
+    "src/app/scene/genesis/cosmos/MotionPanel.tsx",
+    "src/app/scene/genesis/cosmos/CosmosLayer.tsx",
+    "src/core/cosmos/motion/motionForm.ts",
+    "tests/motion-form.test.tsx"
+  ],
+  "regression": [
+    "tests/motion-turning.test.tsx",
+    "tests/motion-solid.test.tsx",
+    "tests/motion-live.test.tsx"
+  ],
+  "acceptance": "l4-signs.tsx",
+  "visual": [],
+  "budget": {
+    "turns": 25,
+    "minutes": 60,
+    "attempts": 4
+  },
+  "setBy": "Claude",
+  "priority": 0
+}

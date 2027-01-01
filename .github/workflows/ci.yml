@@ -51,35 +51,34 @@ jobs:
       - name: Production bundle contains no test files
         run: node scripts/verify-no-tests-in-bundle.mjs dist
 
+      # The product pipeline and both product workflows run real CAD and mesh
+      # tools. Without this runtime their tests can only fail.
+      # The pinned wheels are built for 3.12; the runner's own Python moves on.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Engineering runtime (pinned, hashed Python wheels)
+        run: python3 engineering/runtime/bootstrap.py
+
       # Not bare `bun test`: that runs every file in one process (shared
       # singletons interleave → spurious failures) and includes the live
       # autonomy-end-to-end file, which needs a real model.
       - name: Unit tests
         run: bun run test
 
-      # verify-voice.ts is no longer quarantined: its failures were
-      # deterministic test interleaving (unawaited async checks racing
-      # on the shared VoiceEngine singleton), now fixed. It runs in the
-      # blocking loop below like every other verification script.
-      - name: Run every scripts/verify-*.ts script
+      # verify-studio-exports opens LÉLU's exports with readers that share no
+      # code with her writers.
+      - name: Independent document readers
         run: |
-          set -e
-          status=0
-          for f in scripts/verify-*.ts; do
-            # Writes a real branch and commit to GitHub; opt-in only
-            # (LELU_VERIFY_GITHUB_WRITE=1), and refuses with exit 2 otherwise.
-            if [ "$f" = "scripts/verify-github-bridge.ts" ]; then
-              echo "::notice file=$f::skipped — writes to GitHub, run by hand with LELU_VERIFY_GITHUB_WRITE=1"
-              continue
-            fi
-            echo "::group::$f"
-            if ! bun run "$f"; then
-              echo "::error file=$f::verify script failed"
-              status=1
-            fi
-            echo "::endgroup::"
-          done
-          exit $status
+          pip install --quiet python-docx==1.2.0 python-pptx==1.0.2 openpyxl==3.1.5
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress poppler-utils
+
+      # Four at a time. Scripts that need a real account or a paid model are
+      # named in the log with the reason (see LIVE in the runner), not hidden.
+      - name: Run every scripts/verify-*.ts script
+        run: node scripts/verify-all.mjs
 
       # The live check: a REAL browser against a REAL server. It is the
       # only place three claims can actually be proven — that the app
@@ -88,7 +87,9 @@ jobs:
       # reachable from the page. GROQ_API_KEY is a canary: it is set
       # server-side ONLY, and the test fails if the browser can see it
       # anywhere (served scripts, console, globals).
+      # Runs even when an earlier check failed: one round then shows every fault.
       - name: Live runtime + client secret scan (real browser)
+        if: ${{ !cancelled() }}
         # (see the job below for the phone-side checks)
         env:
           GROQ_API_KEY: gsk_CI_CANARY_MUSTNOTREACHTHEBROWSER
@@ -103,10 +104,12 @@ jobs:
             curl -sf http://127.0.0.1:4173/ > /dev/null && break
             sleep 1
           done
-          node scripts/verify-live-runtime.mjs http://127.0.0.1:4173
+          status=0
+          node scripts/verify-live-runtime.mjs http://127.0.0.1:4173 || status=1
           # Phase 2: Chat owns the phone — iPhone/Android viewports + desktop
           # regression against the same production preview. Blocking.
-          node tests/e2e/mobile-chat.e2e.mjs http://127.0.0.1:4173 mobile-chat-e2e
+          node tests/e2e/mobile-chat.e2e.mjs http://127.0.0.1:4173 mobile-chat-e2e || status=1
+          exit $status
 
       - name: Upload mobile chat evidence
         if: always()
@@ -129,6 +132,8 @@ jobs:
   # ==========================================================================
   mobile-model-cache:
     runs-on: ubuntu-latest
+    # A stuck browser once held this job for six hours. It normally takes five minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 

@@ -28,6 +28,7 @@ import type RouterContext from "./RouterContext";
 import type { BrainResult } from "./RouterResults";
 import AgentEventBus from "../agent/AgentEvents";
 import { isIdentityOrProfileQuestion } from "../../brain/LeluIdentity";
+import { isChartQuestion } from "../astro/topic";
 import ExecutiveRuntime from "../executive/ExecutiveRuntime";
 
 export default class BrainResolver {
@@ -73,7 +74,8 @@ export default class BrainResolver {
 
     // 1. Deterministic identity/profile answers — always local,
     //    never dependent on an external API.
-    if (isIdentityOrProfileQuestion(prompt)) {
+    // "Who am I according to my chart?" is about the chart, which is already in the context.
+    if (isIdentityOrProfileQuestion(prompt) && !isChartQuestion(prompt)) {
       return this.localAnswer(context);
     }
 

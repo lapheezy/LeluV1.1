@@ -1,0 +1,87 @@
+{
+ "at": "2026-12-29T19:30:25.224Z",
+ "phones": "emulated profiles",
+ "model": "local stand-in",
+ "passed": 13,
+ "failed": 0,
+ "results": [
+  {
+   "test": "S",
+   "name": "she brings the request to you",
+   "ok": true,
+   "note": "Engineering & Systems needs your yes or no on “Create, rotate or expose a secret: presence-check-p4glc.”"
+  },
+  {
+   "test": "S",
+   "name": "the window that decides opens, with the request first",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "S",
+   "name": "your yes reaches the server, for that action only",
+   "ok": true,
+   "note": "[[\"secret-management\",\"approved\"]]"
+  },
+  {
+   "test": "S",
+   "name": "your no is kept as a no",
+   "ok": true,
+   "note": "[[\"secret-management\",\"approved\"],[\"paid-service\",\"denied\"]]"
+  },
+  {
+   "test": "S",
+   "name": "she stops asking once it is settled",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SP",
+   "name": "Pixel 7: both buttons are visible, thumb size and not covered",
+   "ok": true,
+   "note": "{\"small\":0,\"seen\":true,\"wide\":false}"
+  },
+  {
+   "test": "SP",
+   "name": "Pixel 7: a tap decides it",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SP",
+   "name": "Galaxy S9+: both buttons are visible, thumb size and not covered",
+   "ok": true,
+   "note": "{\"small\":0,\"seen\":true,\"wide\":false}"
+  },
+  {
+   "test": "SP",
+   "name": "Galaxy S9+: a tap decides it",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SP",
+   "name": "iPhone 15: both buttons are visible, thumb size and not covered",
+   "ok": true,
+   "note": "{\"small\":0,\"seen\":true,\"wide\":false}"
+  },
+  {
+   "test": "SP",
+   "name": "iPhone 15: a tap decides it",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no request went to Anthropic",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "test": "SAFE",
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

@@ -36,6 +36,16 @@ export const PROTECTED_ACTION_LABELS: Record<ProtectedAction, string> = {
 export default class StudioApprovals {
   private static instance: StudioApprovals | null = null;
   private queue: StudioApproval[] = [];
+  private readonly listeners = new Set<() => void>();
+
+  public subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private changed(): void {
+    for (const listener of this.listeners) listener();
+  }
 
   public static getInstance(): StudioApprovals {
     if (!StudioApprovals.instance) StudioApprovals.instance = new StudioApprovals();
@@ -62,6 +72,7 @@ export default class StudioApprovals {
     action: string;
     reason: string;
     scope?: string[];
+    serverId?: string;
   }): StudioApproval {
     if (!isProtectedAction(input.action)) {
       throw new Error(
@@ -86,8 +97,10 @@ export default class StudioApprovals {
       decidedAt: null,
       decidedBy: null,
       scope: [...(input.scope ?? [])],
+      ...(input.serverId ? { serverId: input.serverId } : {}),
     };
     this.queue = [...this.queue, approval].slice(-30);
+    this.changed();
     return approval;
   }
 
@@ -122,7 +135,23 @@ export default class StudioApprovals {
       decidedBy: decidedBy.trim(),
     };
     this.queue = this.queue.map((item) => (item.id === id ? next : item));
+    this.changed();
     return next;
+  }
+
+  /**
+   * Record here what a person decided on the server. The action comes from the
+   * request itself, so a yes to one thing never becomes a yes to another.
+   */
+  public settle(
+    server: { id: string; projectId: string; action: string; reason: string },
+    decision: "approved" | "denied",
+    decidedBy: string,
+  ): StudioApproval {
+    this.expire();
+    const mine = this.queue.find((item) => item.serverId === server.id && item.status === "pending");
+    const { id, ...request } = server;
+    return this.decide((mine ?? this.request({ ...request, serverId: id })).id, decision, decidedBy);
   }
 
   /** The live authorization for a project + action, or null. */

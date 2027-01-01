@@ -23,7 +23,7 @@ import {
   type ChatFailure,
   type LiveTurn,
   type TranscriptMessage,
-} from "./chatTranscript";
+} from "./chatTranscriptModel";
 
 /** "from “Research…”" — which chat a message in a merged chat came from. */
 function OriginLabel({ title }: { title?: string }) {

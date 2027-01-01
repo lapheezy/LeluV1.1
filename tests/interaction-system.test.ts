@@ -342,3 +342,18 @@ test("the keyboard opens the same menu as a hold", () => {
   plain.onKeyDown({ key: " ", preventDefault: () => {} });
   assert.equal(taps, 1);
 });
+
+test("a dial at the top edge opens an ordered column that stays on screen", async () => {
+  const { placeColumnFromTop, isTopAnchored } = await import("../src/core/interaction/geometry");
+  for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 780 }]) {
+    const anchor = { left: 10, top: 8, width: 44, height: 44 };
+    assert.equal(isTopAnchored(anchor, viewport), true);
+    const column = placeColumnFromTop(anchor, viewport, { itemCount: 7, optionSize: 56 });
+    assert.equal(column.positions.length, 7);
+    for (let i = 1; i < 7; i += 1) assert.ok(column.positions[i].y > column.positions[i - 1].y || column.positions[i].x > column.positions[i - 1].x);
+    for (const p of column.positions) {
+      assert.ok(column.centerX + p.x + 28 <= viewport.width);
+      assert.ok(column.centerY + p.y + 28 <= viewport.height);
+    }
+  }
+});

@@ -63,13 +63,15 @@ async function main(): Promise<void> {
   );
   const remote = report.chain.filter((c) => c.requiresApiKey);
   assert(
-    remote[0]?.name === "Anthropic" && remote[1]?.name === "OpenRouter" && remote[2]?.name === "Groq",
-    "the highest-priority REMOTE providers are Anthropic, then OpenRouter, then Groq (owner's order)",
+    remote[0]?.name === "OpenRouter" && remote[1]?.name === "Groq",
+    "the highest-priority REMOTE providers are OpenRouter, then Groq (Anthropic is off unless the owner opts in)",
     remote.slice(0, 2).map((r) => r.name).join(" → "),
   );
 
   console.log("\n== The honesty rule: no key is NEVER reported as healthy ==");
-  const keyless = report.chain.filter((c) => c.requiresApiKey);
+  const anthropic = report.chain.find((c) => c.name === "Anthropic");
+  assert(anthropic?.availability === "disabled", "Anthropic reports `disabled`, because policy keeps it off", String(anthropic?.availability));
+  const keyless = report.chain.filter((c) => c.requiresApiKey && c.name !== "Anthropic");
   assert(
     keyless.every((c) => c.availability === "no_credentials"),
     "with no credentials configured, every key-gated provider reports `no_credentials`",

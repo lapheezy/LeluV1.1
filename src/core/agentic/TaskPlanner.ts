@@ -12,6 +12,8 @@
  *
  *   • every tool must exist, have an executor, be available,
  *     and be permitted or approvable right now;
+ *   • its arguments must include what the tool's schema requires,
+ *     and use the values it allows;
  *   • every agent must be runnable;
  *   • dependencies may only point backwards (no cycles, no
  *     dangling ids), and `{{steps.X.output}}` may only reference
@@ -69,6 +71,32 @@ export interface PlanValidation {
 const VERIFY_OPERATORS = new Set(["not-empty", "contains", "not-contains", "equals"]);
 const REFERENCE = /\{\{\s*steps\.([A-Za-z0-9_-]+)\.output\s*\}\}/g;
 
+/**
+ * What is wrong with a tool step's arguments, by the tool's own schema.
+ * Only the two faults that make a call certain to fail: a required argument
+ * left out, and a value outside a fixed list. A value taken from an earlier
+ * step ({{steps.X.output}}) is not known yet, so it is not judged here.
+ */
+function argumentErrors(args: Record<string, unknown>, parameters: Record<string, unknown> | undefined): string[] {
+  const properties = (parameters?.properties ?? {}) as Record<string, { enum?: unknown[] } | undefined>;
+  const required = Array.isArray(parameters?.required) ? parameters.required.map(String) : [];
+  const allowed = (name: string) => (Array.isArray(properties[name]?.enum) ? properties[name].enum : undefined);
+  const oneOf = (values: unknown[]) => values.map((v) => JSON.stringify(v)).join(", ");
+  const out: string[] = [];
+  for (const name of required) {
+    if (args[name] !== undefined && args[name] !== null) continue;
+    const values = allowed(name);
+    out.push(`needs the argument "${name}"${values ? ` (one of ${oneOf(values)})` : ""}`);
+  }
+  for (const [name, value] of Object.entries(args)) {
+    const values = allowed(name);
+    if (!values || value === undefined || value === null || values.includes(value)) continue;
+    if (typeof value === "string" && value.includes("{{")) continue;
+    out.push(`"${name}" must be one of ${oneOf(values)}, not ${JSON.stringify(value)}`);
+  }
+  return out;
+}
+
 export function validatePlan(steps: PlanStepInput[], capabilities: Capability[] = listCapabilities()): PlanValidation {
   const errors: string[] = [];
   const out: ValidatedStep[] = [];
@@ -106,6 +134,8 @@ export function validatePlan(steps: PlanStepInput[], capabilities: Capability[] 
       else if (!tool.permitted && !tool.requiresApproval) errors.push(`${label}: "${tool.id}" is ${tool.blockedReason ?? "not permitted"}`);
       if (raw.args !== undefined && (typeof raw.args !== "object" || raw.args === null || Array.isArray(raw.args))) {
         errors.push(`${label}: args must be an object`);
+      } else if (tool) {
+        for (const fault of argumentErrors(raw.args ?? {}, tool.parameters)) errors.push(`${label}: "${tool.id}" ${fault}`);
       }
       if (tool?.requiresApproval) approvalsNeeded.push(tool.id);
       action = { kind: "tool", tool: raw.tool.trim(), args: (raw.args as Record<string, unknown>) ?? {} };
@@ -198,6 +228,8 @@ or about your own state is answered from the conversation itself: reply
 {"steps":[],"reason":"answerable directly"} instead of planning a memory lookup.
 MEASURED (2026-11-11): "what did I ask you first?" was planned as a memory.recall
 step, memory held nothing, and the whole reply became a failure notice.
+A greeting, a test message ("check: hello"), thanks or small talk asks for no work:
+reply {"steps":[],"reason":"answerable directly"}. Never make a note of it.
 If the request cannot be done with the listed capabilities, reply {"steps":[],"reason":"..."}.`;
 
 async function defaultGenerator(prompt: string, system: string): Promise<{ ok: boolean; text: string }> {

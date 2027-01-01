@@ -26,6 +26,7 @@
 
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
+import { createSocietyApi, installSociety, stopSociety } from "./plugins/societyHost.ts";
 import { createVoiceApi } from "./plugins/voiceApi.ts";
 import { getPersistentPiper, shutdownPersistentPipers } from "./plugins/persistentPiper.ts";
 import { createLivekitApi } from "./plugins/livekitApi.ts";
@@ -214,6 +215,15 @@ const MIME: Record<string, string> = {
 
 function serveStatic(req: IncomingMessage, res: ServerResponse): void {
   const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  // An API path nothing answered is an error, not a page. The fallback below
+  // sent the app shell with 200, so a caller read HTML as a successful reply.
+  if (urlPath === "/api" || urlPath.startsWith("/api/")) {
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(JSON.stringify({ ok: false, error: `No API route answers ${req.method ?? "GET"} ${urlPath}.` }));
+    return;
+  }
   const requested = urlPath === "/" ? "/index.html" : urlPath;
 
   let filePath = path.join(DIST_DIR, requested);
@@ -507,6 +517,8 @@ createEngineerApi(createNodeEngineerAdapter("node-server")).attach(middlewares);
 createSelfEngineeringApi({ adapter: createNodeEngineerAdapter("node-server") }).attach(middlewares);
 createSelfViewApi().attach(middlewares);
 createSelfJournalApi().attach(middlewares);
+// The agent society: every registered agent, kept going by this process.
+createSocietyApi().attach(middlewares);
 // Intelligence integrations: real service probes, real OPA decisions and
 // real security scans. Mounted HERE as well as in Vite dev, so the deployed
 // runtime is not a lesser version of the development one.
@@ -719,6 +731,9 @@ server.keepAliveTimeout = 61_000;
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.on(signal, () => {
     console.log(`[LÉLU runtime] ${signal}: closing (in-flight requests finish, max 10 s).`);
+    // First: agents save where they are and let go of the lock, so the next
+    // process continues at once instead of waiting for the lock to go stale.
+    stopSociety();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 10_000).unref();
   });
@@ -759,6 +774,10 @@ server.on("close", shutdownPersistentPipers);
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.on(signal, () => shutdownPersistentPipers());
 }
+
+// Last, so the runtime key bridge and every route exist before an agent acts.
+const agentSociety = await installSociety();
+console.log(`[LÉLU runtime] ${agentSociety.reason}`);
 
 server.listen(PORT, HOST, () => {
   const aisState = aisKey ? "configured" : "not configured (AISSTREAM_API_KEY missing)";

@@ -70,27 +70,37 @@ const probe = () => {
     vh: innerHeight,
     vvh: vv ? vv.height : innerHeight,
     mounted: {
-      home: Boolean(document.querySelector(".lch")),
-      spatialNav: Boolean(document.querySelector(".lsn")),
-      genesisV1: Boolean(document.querySelector('[data-workspace="genesis-v1"]')),
+      home: vis(document.querySelector("[data-core-chat]")),
       universe: Boolean(document.querySelector(".lcu-bottom, .lcu-card")),
     },
-    sceneCanvases: canvases.filter((c) => c.owner.startsWith("workspace:")).length,
+    sceneCanvases: canvases.filter((c) => c.owner.startsWith("workspace:") && c.visible).length,
     textareas,
     sheet: sr ? { id: sheet.getAttribute("data-lelu-module-window"), x: sr.x, y: sr.y, w: sr.width, h: sr.height } : null,
     overflowX: document.documentElement.scrollWidth > innerWidth + 1,
   };
 };
 
+/** Loaded when Home's composer is up. A deployment with accounts shows a sign-in gate first. */
 async function boot(page) {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
-  for (let i = 0; i < 60; i += 1) {
-    await page.waitForTimeout(1500);
-    const ready = await page.evaluate(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Continue without an account")).catch(() => false);
+  for (let i = 0; i < 90; i += 1) {
+    await page.waitForTimeout(500);
+    const ready = await page.evaluate(() => {
+      [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Continue without an account")?.click();
+      return Boolean(document.querySelector("[data-core-chat] textarea"));
+    }).catch(() => false);
     if (ready) break;
   }
-  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Continue without an account")?.click());
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(2500);
+}
+
+/** Home → "Your workspace" → the conversation's card. */
+async function openFromWorkspace(page, re) {
+  await clickText(page, /^Your workspace/);
+  await page.waitForTimeout(1500);
+  const found = await clickText(page, re);
+  await page.waitForTimeout(2500);
+  return found;
 }
 
 const clickText = (page, re) => page.evaluate((src) => {
@@ -119,31 +129,31 @@ async function phone(entry) {
     record(v, "Home renders on load", p.mounted.home);
     record(v, "no horizontal overflow on Home", !p.overflowX);
 
-    // Open Chat (the Universe) from Home's Chat tile.
-    record(v, "Chat tile found", await clickText(page, /^Chat$/));
-    await page.waitForTimeout(2500);
-    p = await page.evaluate(probe);
-    await shot("02-fullscreen-chat", "chat-universe");
-    await shot("09-chat-universe", "universe-grid");
-    record(v, "Chat Universe is on screen", p.mounted.universe);
-    record(v, "Home is unmounted under Chat", !p.mounted.home, JSON.stringify(p.mounted));
-    record(v, "spatial nav is unmounted under Chat", !p.mounted.spatialNav);
-    record(v, "Genesis V1 scene is unmounted under Chat", !p.mounted.genesisV1 && p.sceneCanvases === 0, `${p.sceneCanvases} scene canvases`);
-    record(v, "one visible composer in the Universe", p.textareas.length === 1, `${p.textareas.length}`);
-    record(v, "no horizontal overflow in Chat", !p.overflowX);
+    record(v, "one visible composer on Home", p.textareas.length === 1, p.textareas.map((t) => t.label).join(" | "));
+    record(v, "the Cosmos scene is rendered on Home", p.sceneCanvases > 0, `${p.sceneCanvases} scene canvases`);
 
-    // Open the "New chat" conversation.
-    const opened = await page.evaluate(() => { const c = [...document.querySelectorAll(".lcu-card")].find((x) => /New chat/.test(x.getAttribute("aria-label") ?? "")); c?.click(); return Boolean(c); });
-    record(v, "conversation card found", opened);
-    await page.waitForTimeout(2500);
+    // Talk from Home: the message is shown there and belongs to a conversation.
+    const HOME_MESSAGE = "Phase 2 check: hello from Home";
+    await page.locator("[data-core-chat] textarea").fill(HOME_MESSAGE);
+    await page.locator("[data-core-chat] textarea").press("Enter");
+    await page.waitForTimeout(3000);
+    const onHome = await page.evaluate((text) => ({ text: document.body.innerText.includes(text), draft: document.querySelector("[data-core-chat] textarea")?.value ?? "?" }), HOME_MESSAGE);
+    await shot("01-initial-state", "home-message-sent");
+    record(v, "a message sent from Home is shown", onHome.text);
+    record(v, "Home's composer clears after sending", onHome.draft === "", JSON.stringify(onHome.draft));
+
+    // The same conversation, opened full screen from the workspace.
+    record(v, "conversation card found", await openFromWorkspace(page, /^(New chat|Phase 2 check)/));
     p = await page.evaluate(probe);
     await shot("02-fullscreen-chat", "conversation-open");
     record(v, "conversation is a full-screen sheet", Boolean(p.sheet) && Math.abs(p.sheet.w - p.vw) < 2 && p.sheet.h >= p.vvh - 2, JSON.stringify(p.sheet));
+    record(v, "the conversation holds the message sent from Home", await page.evaluate((text) => document.querySelector("[data-lelu-fullscreen]")?.innerText.includes(text) ?? false, HOME_MESSAGE));
     record(v, "exactly one visible composer", p.textareas.length === 1, p.textareas.map((t) => t.label).join(" | "));
+    record(v, "Home's composer is hidden under the conversation", !p.mounted.home);
+    record(v, "no horizontal overflow in Chat", !p.overflowX);
     const ta = p.textareas[0];
     record(v, "composer row spans the screen", ta && ta.rowLeft <= 24 && ta.rowRight >= p.vw - 24, ta ? `${Math.round(ta.rowLeft)}–${Math.round(ta.rowRight)} of ${p.vw}` : "none");
     record(v, "composer is above the bottom edge", ta && ta.rowBottom <= p.vvh, ta ? `${Math.round(ta.rowBottom)} ≤ ${p.vvh}` : "none");
-    record(v, "Home still unmounted with a conversation open", !p.mounted.home && !p.mounted.spatialNav && p.sceneCanvases === 0);
 
     // Typing grows the composer and keeps it on screen; input fonts never trigger iOS zoom.
     await page.locator("[data-lelu-fullscreen] textarea").focus();
@@ -177,17 +187,22 @@ async function phone(entry) {
     record(v, "a sent message appears in the conversation", sent.text);
     record(v, "the composer clears after sending", sent.draft === "", JSON.stringify(sent.draft));
 
+    const history = () => [...document.querySelectorAll("[data-lelu-fullscreen] .lcu-msg")].map((m) => m.innerText).join("\n");
+    const firstHistory = await page.evaluate(history);
+
     // Multi-chat: switch to "Engineering" and back; histories stay apart.
-    await clickText(page, /^Close New chat$|^Close Phase 2/);
+    await clickText(page, /^Close (New chat|Phase 2)/);
     await page.waitForTimeout(1500);
     p = await page.evaluate(probe);
-    record(v, "closing the conversation returns to the Universe", p.mounted.universe && !p.sheet && p.textareas.length === 1);
+    record(v, "closing the conversation returns to the Universe", p.mounted.universe && !p.sheet && p.textareas.length === 1, `${p.textareas.length} composer(s), sheet ${JSON.stringify(p.sheet)}`);
     const eng = await page.evaluate(() => { const c = [...document.querySelectorAll(".lcu-card")].find((x) => /Engineering/.test(x.getAttribute("aria-label") ?? "")); c?.click(); return Boolean(c); });
     await page.waitForTimeout(2500);
     const engText = await page.evaluate(() => document.querySelector("[data-lelu-fullscreen]")?.innerText ?? "");
+    // The history itself: LÉLU's own card about unfinished work may name a task from any conversation.
+    const engHistory = await page.evaluate(history);
     await shot("10-multi-chat", "engineering-conversation");
     record(v, "a second conversation opens", eng && engText.length > 0);
-    record(v, "the second conversation does not show the first one's message", !engText.includes("Phase 2 check: hello from the phone"));
+    record(v, "the second conversation does not show the first one's message", firstHistory.includes("Phase 2 check: hello from the phone") && !engHistory.includes("Phase 2 check"), `first ${firstHistory.length} chars, second ${engHistory.length} chars`);
     await clickText(page, /^Close Engineering$/);
     await page.waitForTimeout(1200);
     await page.evaluate(() => { const c = [...document.querySelectorAll(".lcu-card")].find((x) => /Phase 2 check|New chat/.test(x.getAttribute("aria-label") ?? "")); c?.click(); });
@@ -213,7 +228,7 @@ async function phone(entry) {
     p = await page.evaluate(probe);
     await shot("04-navigation", "back-home");
     record(v, "closing Chat brings Home back", p.mounted.home && !p.mounted.universe);
-    record(v, "the Cosmos scene is rendered again on Home", p.mounted.genesisV1 || p.sceneCanvases > 0, `${p.sceneCanvases} scene canvases`);
+    record(v, "the Cosmos scene is rendered again on Home", p.sceneCanvases > 0, `${p.sceneCanvases} scene canvases`);
     record(v, "no uncaught page errors", errors.length === 0, errors.slice(0, 2).join(" | "));
   } catch (error) {
     record(v, "suite ran to the end", false, String(error).slice(0, 200));
@@ -234,26 +249,32 @@ async function desktop() {
   const shot = (folder, name) => { mkdirSync(path.join(OUT, folder), { recursive: true }); return page.screenshot({ path: path.join(OUT, folder, `desktop-1440x900-${name}.png`) }); };
   try {
     await boot(page);
-    await clickText(page, /^Chat$/);
-    await page.waitForTimeout(2500);
-    await page.evaluate(() => { const c = [...document.querySelectorAll(".lcu-card")].find((x) => /New chat/.test(x.getAttribute("aria-label") ?? "")); c?.click(); });
-    await page.waitForTimeout(2500);
+    record(v, "conversation card found", await openFromWorkspace(page, /^New chat/));
     const p = await page.evaluate(probe);
     await shot("06-responsive", "conversation-window");
     record(v, "desktop conversation stays a free window (not full-screen)", !p.sheet);
     record(v, "desktop keeps the Universe composer and the window composer", p.textareas.length >= 1, `${p.textareas.length}`);
-    // Application windows sit above the chat panel.
+    // Application windows are usable next to the chat.
     await clickText(page, /^Close Chat Universe$/);
     await page.waitForTimeout(1500);
-    await page.evaluate(() => { const g = [...document.querySelectorAll("button")].find((x) => /settings/i.test(x.getAttribute("aria-label") ?? "") || x.textContent.trim() === "Settings"); g?.click(); });
+    await clickText(page, /Command Palette/);
+    await page.waitForTimeout(800);
+    await page.keyboard.type("Open Settings");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("Enter");
     await page.waitForTimeout(2500);
+    // Side by side or stacked, no part of it may be covered by the chat.
     const z = await page.evaluate(() => {
       const win = document.querySelector('[data-lelu-module-window="settings"]');
-      const chat = [...document.querySelectorAll("div")].find((d) => d.style.zIndex === "100" && d.querySelector("textarea"));
-      return { win: win ? Number(getComputedStyle(win).zIndex) : null, chat: chat ? 100 : null };
+      const chat = document.querySelector('[data-lelu-module-window^="chat:"]');
+      if (!win || !chat) return { settings: Boolean(win), chat: Boolean(chat), covered: null };
+      const r = win.getBoundingClientRect();
+      const at = [0.02, 0.25, 0.5, 0.75, 0.98];
+      const covered = at.flatMap((x) => at.map((y) => document.elementFromPoint(r.x + r.width * x, r.y + r.height * y))).filter((e) => e && chat.contains(e)).length;
+      return { settings: r.width > 200 && r.height > 200, chat: true, covered };
     });
     await shot("05-workspace", "settings-above-chat");
-    record(v, "an application window stacks above the chat panel", z.win !== null && z.win > 100, JSON.stringify(z));
+    record(v, "an application window is not covered by the chat", z.settings && z.chat && z.covered === 0, JSON.stringify(z));
     record(v, "no uncaught page errors", errors.length === 0, errors.slice(0, 2).join(" | "));
   } catch (error) {
     record(v, "suite ran to the end", false, String(error).slice(0, 200));
@@ -264,8 +285,11 @@ async function desktop() {
 
 // LELU_E2E_ONLY=desktop|<phone name> runs one target (default: all).
 const only = process.env.LELU_E2E_ONLY;
-for (const entry of PHONES) if (!only || only === entry.name) await phone(entry);
-if (!only || only === "desktop") await desktop();
+// Two at a time: each target has its own browser, and one after another took minutes.
+const queue = [...PHONES.map((entry) => ({ name: entry.name, run: () => phone(entry) })), { name: "desktop", run: desktop }].filter((item) => !only || only === item.name);
+await Promise.all([0, 1].map(async () => {
+  for (let item = queue.shift(); item; item = queue.shift()) await item.run();
+}));
 const failed = checks.filter((c) => !c.ok);
 writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ base: BASE, checks: checks.length, failed: failed.length, results: checks }, null, 2));
 console.log(JSON.stringify({ checks: checks.length, failed: failed.length }));

@@ -21,9 +21,12 @@ export class ManagedServer {
   }
 
   public async start(readyPath = "/api/engineer/status", timeoutMs = 60000): Promise<boolean> {
+    // The engineering status is refused without its token, and a refusal is not "still starting".
+    const token = process.env.LELU_ENGINEER_TOKEN;
+    const headers: Record<string, string> = token ? { "x-lelu-engineer-token": token } : {};
     // Check if already running
     try {
-      const res = await fetch(`${this.baseUrl}${readyPath}`);
+      const res = await fetch(`${this.baseUrl}${readyPath}`, { headers });
       if (res.ok) {
         console.log(`[ManagedServer] Server already running at ${this.baseUrl}`);
         return true;
@@ -53,7 +56,7 @@ export class ManagedServer {
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
       try {
-        const res = await fetch(`${this.baseUrl}${readyPath}`);
+        const res = await fetch(`${this.baseUrl}${readyPath}`, { headers });
         if (res.ok) {
           console.log(`[ManagedServer] Server is ready at ${this.baseUrl}`);
           return true;
