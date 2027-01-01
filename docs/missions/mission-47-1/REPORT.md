@@ -1456,3 +1456,217 @@ worlds with Boondocks, Graffiti and Peacock chosen. No desktop picture shows the
 fe7fed92 Show all thirteen round-9 worlds on phone and desktop on one clean 1b58f2c build, and record frame times, Cycle and Random with all thirteen worlds
 8b7cb641 Add the round 9 journal entry and the framing step in the add-a-cosmos-world playbook
 ```
+
+## O. Round 10 — native faces, whole figures with clean edges, bare trunks gone and sunset lawns
+
+Round 9 fixed the road, the lawns' flatness, the tubes and the workspace tab. Heru judged the round 9 pictures
+by eye and found five faults left, all in Boondocks. All five are closed: the cut-out figures had hard straight
+edges (Huey a box outline, Granddad's right side a straight vertical cut through the tree behind him); the figures
+were soft and jaggy when enlarged because the PNGs were upscaled busts; the road crest cut the bodies at the chest
+so the figures read as heads on a road; two bare brown Y-shaped trunks stood near the camera at the bottom left
+and right of the desktop picture; and the lit lawn band was a strong flat green. Code commit `9d59d6b6`; pictures,
+evidence and scripts `e8554ac5`; journal and playbook `18b11ac0`; report and final commit in the table below.
+
+### 1. Cut-out boxes removed — clean silhouettes only (`9d59d6b6`)
+
+Two causes made the boxes. First, the round 8 PNGs were busts cropped flat at the photo frame, and Huey's and
+Riley's art touched the texture border. Second, the cut-out shader sampled with `clamp(uv, 0.002, 0.998)`, which
+repeated the edge pixels of the art into the transparent quad margin, so the cel outline ring (`o > 0.5`) fired
+along all four quad edges and drew an ink box. Both are gone:
+
+- New `scripts/environment/boondocks-figures.mjs` builds the three figures from the native 3840 x 2160 photo u08.
+  Every face is clipped by a hand-traced smooth silhouette polygon (Catmull-Rom curves) intersected with a
+  flood-fill of the sky from the photo border, so no neighbour, no title letter and no sky enters the figure.
+- Each figure is drawn on a 1000 x 1600 canvas and padded with 12 transparent pixels on all four sides
+  (1024 x 1624 RGBA PNG). Huey's afro, cut by the photo at the top and left frame, is completed as a rounded afro
+  cloud with curls, and the hairline is drawn as a smooth ink arc over the forehead cut.
+- `cutoutMaterial` in `BoondocksLayers.tsx` now reads alpha through
+  `aAt(uv) = 0` outside `0.006..0.994` and samples art inside `clamp(vUv, 0.006, 0.994)`. With transparent padding
+  on every side, the ink ring follows the character silhouette only. No box, rectangle or flat panel remains.
+- Every figure edge was checked at 3x zoom on the phone and desktop shots (and Granddad's right side at 6x)
+  before the pictures were accepted: uniform ink outline around each whole silhouette, no straight cut.
+
+### 2. Cut-out quality — native pixels scaled down only (`9d59d6b6`)
+
+The faces come from the highest-resolution photo at native pixels and are scaled DOWN with Lanczos into the figure
+canvas, never up:
+
+| Figure | Native u08 crop | Figure canvas box | Scale |
+|---|---|---|---|
+| Huey | 1680 x 1900 | 720 x 814 | 0.43x |
+| Riley | 1380 x 1950 | 952 x 1345 | 0.69x |
+| Granddad | 1220 x 1540 | 683 x 862 | 0.56x |
+
+Eyes, brows, glasses and the photo's own ink lines keep the native pixels. The rest of each character is painted
+in crisp cel flat colours with a dark ink outline at 1000 x 1600 (vector shapes rendered at full canvas size): the
+photo has heads and shoulders only, so the script paints torso, arms, hands, legs and shoes for each figure (Huey
+in his olive jacket, black shirt, dark trousers and light sneakers; Riley in his grey hoodie with the cream chest
+stripe, dark jeans and light sneakers; Granddad in his brown cardigan, cream shirt, dark slacks and loafers). The
+textures are only ever scaled down in the scene.
+
+### 3. Whole figures on the ground with contact shadows (`9d59d6b6`)
+
+The crest no longer cuts the bodies at the chest. `CAST` now carries `frac` (art height as a fraction of the
+texture) and `foot` (transparent gap below the shoe soles); the quad is sized from the visible figure height and
+dropped so the shoe soles land on the ground point at the figure's z. Heights are 6.05 (Huey), 6.05 (Riley) and
+6.2 (Granddad) world units; positions are x -4.0 / 0.2 / 4.2 and z -9.2 (Huey and Granddad at the crest shoulder
+beside the road) / -11.2 (Riley a little higher on the crest above the road). Three soft layered contact-shadow
+ovals (opacities 0.20, 0.24, 0.28) lie on the ground under each pair of feet. On 390 x 844 the whole figures sit
+below the title card and well above the chat bar; on 1280 x 800 all three whole figures sit above the composer
+bar. The round 9 guard still reads the CAST line prefix unchanged (height 6.0-6.6, |x| <= 4.2, spacing >= 3.6)
+and the camera stays at height 4.4, distance 30.
+
+### 4. Bare near trunks removed (`9d59d6b6`)
+
+The two near warm trees at [-16.4, 3.2, 1.2] and [16.8, -1.0, 1.18] stood beside the lens with their canopies
+outside the desktop frame, leaving bare brown Y-shaped trunks at the bottom left and right. They are removed.
+Every other tree keeps its full set of leaf clumps (the `addTree` clump list is untouched), and the near foreground
+leaf clumps beside the lens stay. No bare Y trunk is visible in the round 10 desktop or phone pictures.
+
+### 5. Lawn tone — olive shade, warm ochre light from the sun side (`9d59d6b6`)
+
+`lawnTexture(treeShadows)` now paints the lawn in the sunset palette: deep olive at the kerb and under trees,
+olive-ochre across the lawn, warm ochre value clouds, alternating ochre and olive mowing bands, thin mown tracks,
+42,000 blade strokes in olive and ochre tones, olive dry tufts, olive kerb shade and olive tree-base shade. All
+the old green palette tokens (`#3d5e35`, `#274329`, `#5e8046`, `#6c8f4c`, `#7c9a52` and the green blade colours)
+are gone; the verge strip is olive `#333a22`. New `sunWashTexture(side)` lays an additive warm ochre sunlight wash
+over each lawn from the side facing the low sun in the sky (the sun is at world +x, `sun.position.set(11, 16.8,
+-97)`): on the right lawn the outer edge faces the sun, on the left lawn the kerb edge faces it. The wash has a
+warm radial falloff, broad slanted light bars and a warm rim along the far end, and it uses additive blending so
+the olive shade stays olive while lit grass warms to ochre.
+
+### 6. Kept from round 9
+
+The title card, the one continuous asphalt surface with its faded markings, cracks, seams, wet reflection and oil
+stains, the picket fences, the houses, the power poles and wires, the parked cars, the hidden companion portrait,
+the workspace tab pinned to the right edge (`right: 0; top: 108px`), the cut-out outline/rim shader and all other
+twelve worlds are unchanged. Round 10 code touches only `BoondocksLayers.tsx`, the three Boondocks figure PNGs
+(plus the new generator script) and the new test file.
+
+### 7. Phone frame times — 390 x 844, 6 s, tier medium (`9d59d6b`)
+
+Source: [evidence/round10-frames.txt](evidence/round10-frames.txt). Cloud browser with software graphics, not an
+iPhone. All thirteen worlds sit at a 17 ms middle frame at tier medium.
+
+| World | Middle | p95 | Worst | Frames | Tier |
+|---|---|---|---|---|---|
+| Ocean | 17 ms | 17 ms | 33 ms | 355 | medium |
+| Forest | 17 ms | 17 ms | 33 ms | 359 | medium |
+| Flower | 17 ms | 17 ms | 33 ms | 359 | medium |
+| Crystal | 17 ms | 17 ms | 33 ms | 359 | medium |
+| Circuit | 17 ms | 17 ms | 50 ms | 357 | medium |
+| Doodle | 17 ms | 17 ms | 33 ms | 357 | medium |
+| Volcano | 17 ms | 33 ms | 50 ms | 338 | medium |
+| Matrix | 17 ms | 33 ms | 183 ms | 333 | medium (one frame over 100 ms) |
+| Graffiti | 17 ms | 17 ms | 50 ms | 348 | medium |
+| Peacock | 17 ms | 17 ms | 50 ms | 353 | medium |
+| Chromium | 17 ms | 17 ms | 17 ms | 360 | medium |
+| Boondocks | 17 ms | 17 ms | 50 ms | 353 | medium |
+| Mirror | 17 ms | 17 ms | 50 ms | 350 | medium |
+
+Boondocks improved from round 9 (265 frames, p95 50 ms) to 353 frames and p95 17 ms with the new whole-body
+cut-outs and the two removed near trees. Only Matrix had a frame over 100 ms (one at 183 ms).
+
+### 8. Pictures — one clean build (`9d59d6b`, no "+dirty")
+
+Twenty-nine files in `docs/missions/mission-47-1/pictures/` (`scripts/environment/round10.mjs`, phone 390 x 844
+and desktop 1280 x 800):
+
+- Ocean: `r10-ocean-phone.png`, `r10-ocean-desktop.png`
+- Forest: `r10-forest-phone.png`, `r10-forest-desktop.png`
+- Flower: `r10-flower-phone.png`, `r10-flower-desktop.png`
+- Crystal: `r10-crystal-phone.png`, `r10-crystal-desktop.png`
+- Circuit: `r10-circuit-phone.png`, `r10-circuit-desktop.png`
+- Doodle: `r10-doodle-phone.png`, `r10-doodle-desktop.png`
+- Volcano: `r10-volcano-phone.png`, `r10-volcano-desktop.png`
+- Matrix: `r10-matrix-phone.png`, `r10-matrix-desktop.png`
+- Graffiti: `r10-graffiti-phone.png`, `r10-graffiti-name-phone.png`, `r10-graffiti-desktop.png`
+- Peacock: `r10-peacock-phone.png`, `r10-peacock-name-phone.png`, `r10-peacock-desktop.png`
+- Chromium: `r10-chromium-phone.png`, `r10-chromium-desktop.png`
+- Boondocks: `r10-boondocks-phone.png`, `r10-boondocks-name-phone.png`, `r10-boondocks-desktop.png`
+- Mirror: `r10-mirror-phone.png`, `r10-mirror-desktop.png`
+
+Every one was checked by eye. The status line reads
+`LÉLU 9d59d6b · mission/47.1-generative-environment · development · built 2027-01-01 06:43Z` (clean, no
+"+dirty"). What the eye check saw: in Boondocks the three figures are whole bodies from hair to shoes with clean
+ink outlines, no box, no straight cut, no flat panel; Granddad's right side is a clean silhouette with the tree
+behind him complete; every figure has a contact shadow on the road under the feet; no bare Y trunk stands at the
+bottom corners; the lawns are olive and warm ochre with mowing bands and tree shade, lit from the sun side; the
+title card, asphalt, fences, houses, wires and markings are unchanged. The other twelve worlds look as they did
+in round 9, with the workspace tab at the top-right edge. The name sheets list all thirteen worlds with
+Boondocks, Graffiti and Peacock chosen.
+
+Two clean-build retakes on the same `9d59d6b` build: `r10-ocean-phone.png` (the first batch hit the transient
+Vite optimizer reload) and `r10-graffiti-phone.png` with its name picture (the batch tap stayed on Boondocks past
+the settle limit). `r10-boondocks-desktop.png` was retaken once on the same build because the first shot loaded
+the app's Storm weather state (flat orange haze); the shipped picture shows the dusk sky. Every picture still
+stamps the same clean build.
+
+### 9. Cycle, Random and all thirteen worlds — [evidence/round10-cycle.txt](evidence/round10-cycle.txt)
+
+`scripts/environment/cycle10.mjs` on the same clean `9d59d6b` build, phone profile, real taps, 16 PASS and 0
+FAIL:
+
+- **Cycle** (every 10 s, Quick 1.2 s): the sheet lists all thirteen worlds; starts on Ocean by a tap; visits all
+  thirteen in order forest → flower → crystal → circuit → doodle → volcano → matrix → graffiti → peacock →
+  chromium → boondocks → mirror → ocean; returns to Ocean after one full loop; every change ran at the chosen
+  Quick 1.2 s; no page errors; `cycle_rc=0`.
+- **Random** (Natural 2.4 s): the sheet lists all thirteen; starts on Ocean by a tap; 14 changes, each settled at
+  2400 ms, never repeating a world in a row, 10 distinct worlds drawn from the thirteen-world pool (crystal,
+  peacock, mirror, forest, circuit, chromium, boondocks, doodle, ocean, volcano); settings kept; no page errors;
+  `random_rc=0`. Both Cycle and Random passed on the first clean pass this round.
+
+### 10. Checks
+
+- `npx tsc --noEmit -p .` exits 0.
+- Tests before round 10: 94 tests, 93 pass, 0 fail, 1 skipped across 15 files. After: 100 tests, 99 pass, 0 fail,
+  1 skipped across 16 files. The new file is `tests/cosmos-round10.test.ts` with six guards: the three figure PNGs
+  are 1024 x 1624 RGBA built from native u08 pixels with every face box smaller than its native crop; the shader
+  returns alpha 0 outside the padded art and never clamps to 0.002..0.998; every CAST line carries `frac`/`foot`,
+  whole-body scaling and three contact-shadow layers; the two bare near trunk trees are gone while every tree
+  keeps its clumps; the lawn uses the olive/ochre tokens, removes the old green tokens and lays the additive
+  `sunWashTexture` from the sun side while the sun stays at (11, 16.8, -97); and round 9 gains stay (one road
+  strip, title card, wires, cars, fences, right-edge workspace tab). No existing test was edited; the round 7,
+  round 8 and round 9 guards pass unedited.
+
+### 11. What is still weak, and what needs Heru's own iPhone
+
+- **Bodies are painted, faces are the owner's photo.** The owner photo has heads and shoulders only, so the
+  torsos, arms, legs and shoes are painted in the script in cel flat colours. They read as clean cut-out
+  characters, but they are simpler than the painted faces. The faces keep the native pixels of u08, which is soft
+  airbrushed promotional art, not sharp cel ink; at 3x zoom they look soft, and no sharpening was invented.
+- **Figure size.** To keep the whole figures below the phone title card and above the desktop composer bar while
+  the round 9 test requires height 6.0-6.6, the figures are about 154 px tall on phone and 128 px tall on desktop
+  (heads about 60 px wide on phone and 50 px on desktop). Eyes are crisp at 1x, but the figures are small in the
+  wide desktop lawn.
+- **Constellation labels.** The app's existing constellation chips (LÉLU, Leo, Virgo, Cancer) still float over
+  parts of the Boondocks faces on phone and desktop, as they do over the figures in round 9 and in other worlds.
+- **Weather state.** The app's atmosphere weather is picked per load: the first clean Boondocks desktop shot
+  loaded Storm (flat orange haze) and was retaken in dusk weather. The shipped dusk shot still shows a 5% storm
+  flicker near the left tree. Other worlds' pictures can vary the same way from run to run.
+- **Sun wash.** The additive ochre wash with slanted light bars is stylised; on the desktop right lawn the bars
+  read as strong sun shafts. Tree-base shade and kerb shade are soft gradients, not hard cel shadows.
+- **Two near trees gone.** The two bare-trunk trees at the frame edges were removed rather than replaced with
+  canopies inside the frame; the mid-ground is slightly emptier at the corners, where foreground leaf clumps
+  remain.
+- **No real iPhone.** All pictures and frame times are from a cloud browser with software graphics. Real
+  smoothness, touch feel, the real colours of the olive and ochre lawn outdoors, and the cut-out edges on a real
+  screen need Heru's own iPhone.
+
+### 12. Git delivery of round 10
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 9's tip `f4e0b211`; `main` untouched, nothing merged |
+| Round 10 code, assets, generator and guard commit | `9d59d6b64def24ebfecb43a57ae552beef8d3d67` |
+| Pictures, frame times, Cycle/Random log and scripts commit | `e8554ac5b266bd28707ff99bc0d4d1d8688d8aad` |
+| Journal and playbook commit | `18b11ac0b71d711d7227202dd7401077095596e1` |
+| Report commit | the commit that adds this section (SHA recorded in the final commit below) |
+| Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+```
+9d59d6b6 Round 10: rebuild the Boondocks figures as whole-body native-resolution cut-outs with clean silhouettes and contact shadows, remove the bare edge trunks, and pull the lawns to the sunset olive and ochre palette lit from the sun side
+e8554ac5 Show all thirteen round-10 worlds on phone and desktop on one clean 9d59d6b build, and record frame times, Cycle and Random with all thirteen worlds
+18b11ac0 Add the round 10 journal entry and the figures step in the add-a-cosmos-world playbook
+```
