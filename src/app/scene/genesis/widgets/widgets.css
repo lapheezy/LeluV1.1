@@ -7,7 +7,8 @@
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .wg-toggle {
-  position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 470;
+  /* Beside the compass, clear of the Command Palette; on a phone that row is full, so under the filter. */
+  position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 68px; z-index: 470;
   min-height: 36px; padding: 6px 14px; border-radius: 999px;
   border: 1px solid rgba(196, 181, 253, .45); background: rgba(14, 10, 34, .86); color: #f5f3ff;
   font-size: 13px; font-weight: 600; cursor: pointer; pointer-events: auto;
@@ -203,6 +204,7 @@
 @container widget (max-height: 160px) { .wg-tabs { display: none; } .wg-lines { padding: 7px 11px; gap: 3px; } }
 
 @media (max-width: 720px) {
+  .wg-toggle { top: calc(110px + env(safe-area-inset-top)); left: auto; right: 12px; }
   .wg-board-bar { left: 8px; right: 8px; gap: 6px; padding: 0 6px 0 12px; }
   .wg-bar-count { visibility: hidden; }
   /* Two home controls float where the cards are on a phone; they come back when the board closes. */
