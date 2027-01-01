@@ -1066,3 +1066,195 @@ page errors:
 dc3a69df008b736c4559dfad7d0b61b7f8ecd079 Show all thirteen round-7 worlds on phone and desktop on one clean 94eba74 build, and record Cycle and Random with all thirteen worlds
 93df3df3e87ff1a0064b16336858b5bcd8091d78 Add the round 7 journal entry and the depth step in the add-a-cosmos-world playbook
 ```
+
+## M. Round 8 — Boondocks cut from Heru's photos, and every world fills the frame
+
+Heru looked at the round 7 pictures himself and gave six faults to close in order: Boondocks figures read as flat
+paper dolls ("they look like Wii characters"), the street was a flat empty road with flat green circle trees, a
+stray woman's portrait sat on the right edge of desktop pictures, Graffiti's magenta foreground strokes crossed the
+whole phone screen, Mirror's corridor sat small under an empty sky, and every world still had one large flat colour
+field. All six are closed. Every world keeps its palette, fonts, forms and controls; no world was swapped; all
+earlier fixes stay. Code commits `bf0eb898` and `9cf4652` (the title art cut again from the full u07 bounds);
+pictures, evidence and scripts `8994f49c`; journal and playbook `2c7f77ef`; report commit in the table below.
+
+### 1. Boondocks characters and title from the owner's references (`bf0eb898`, `9cf4652`)
+
+The figures now ARE the show's art, cut from Heru's own reference photos in
+`docs/missions/mission-47-1/references/boondocks/` and kept as PNG assets in
+`src/app/scene/worlds/assets/boondocks/`:
+
+| Asset | Source | Size | Use in the scene |
+|---|---|---|---|
+| `huey.png` | u08 (`u08-brothers-cloudy-sky.jpg`) | 1000 x 1218 | Huey cut from the photo; sky flood-filled out, hidden cheek/shoulder painted in, afro/dome completed. Centre near street, 7.8 units tall at x -4.9, z -4.2. |
+| `riley.png` | u08 | 900 x 948 | Riley cut from the photo; twists, fade, smirk and orange-red jacket. Right of Huey, 7.6 units tall at x 0.7, z -4.05. |
+| `granddad.png` | u08 | 900 x 1069 | Granddad cut from the photo; grey hair, glasses, moustache, cardigan. Left, 7.8 units tall at x 5.4, z -4.6. |
+| `title-art.png` | u07 (`u07-huey-silhouette-title-card.jpg`) | 1066 x 344 | The tall white serif "THE BOONDOCKS" with the Huey silhouette and grass line, cut as a clean white alpha mask from the full 1280 x 1920 photo (x 170..1116, y 73..417). Crisp plane 22.4 x 7.23 on the card at (-2.4, 1.45). |
+
+A new `cutoutMaterial` shader in `BoondocksLayers.tsx` draws each textured figure quad (padded 1.09) with an
+alpha-ring cel ink outline (`uInk`), a warm sunset rim on the right and top (`uRim`), cool shade on the left and
+bottom, and SRGB output. Each figure has a soft contact shadow on the road and a slow sway; the CAST is drawn in
+depth order (Granddad 8, Riley 12, Huey 16). The title card is a deep warm ink card with grain, halftone dots and a
+quiet warm wash; its old code lettering was removed and the u07 art plane sits over it. The Boondocks sky is now a
+sunset band/cloud texture (sky `tex` 12).
+
+**Camera and clearances.** Camera pulled down from height 6 to `height: 4.4` (distance 30, wind 0.2) so the eye
+lands on the street and the figures; title transform `{ y: 23.2, z: -49.5 }` keeps the card clear of the phone
+notice panel and inside the round 7 test range (y 23-25.5, z -50..-40). On 390 x 844 the title reads "THE
+BOONDOCKS" crisp below the notice panel, the three show figures fill the near frame between the panel and the
+"Your workspace" button and chat bar, and the textured road, crosswalk, fence, trees, poles and lamps fill the rest.
+
+### 2. Boondocks neighbourhood detail (`bf0eb898`)
+
+| Part | What changed |
+|---|---|
+| Asphalt road | New `roadTexture()` 1024 x 2048 painted canvas on the road mesh (stripGeo uv): asphalt grain, cracks, patched seams, faded double-yellow and edge lines, crosswalk, wet sunset reflection down the middle, gutters, leaves, drains and a warm light pool. |
+| Trees | New `leafClumpTexture()` with four painted clump variants (leaf shapes, highlights and darks) merged into several meshes at different depths, plus near foreground leaf clumps at the phone frame edges; no single flat circles remain. |
+| Houses | Canvas houses stay: porches with posts and rails, steps, shutters, siding lines, window glass with sky reflection and warm light, doors, shingle roofs, gutters, chimneys and porch lights. |
+| Street furniture | Picket-fence corners in the near layer, lamp z list `[2, -6, -18, -30, -42]` with the nearest at x +/-6.4 (moved off the crossing figures), stronger cones/halos/pools (0.30/0.78/0.44), pole grain rings, transformer cans, insulators on the power lines, drifting dust points and a distant skyline. |
+
+### 3. The other faults, in order
+
+- **Stray portrait removed.** The woman at the right edge of desktop pictures was the workspace companion
+  (`lelu-companion`). `world.css` now hides it under the cosmos theme:
+  `body:has(.cosmos-theme:not([data-over-cosmos])) [data-testid="lelu-companion"] { visibility: hidden !important; }`.
+  No r8 desktop picture shows it.
+- **Graffiti foreground strokes at the edges only.** The `graffiti` foreground shader draws strokes only on the
+  outer side quads (kinds 0-3) and only in the outer strip of each (`a *= smoothstep(0.02, 0.1, q)`); the centre
+  piece (kind 4) carries no stroke, so the LÉLU COSMOS wall painting is fully clear of the notice panel, the "Your
+  workspace" button and the chat bar on 390 x 844, top and bottom. The `parallax-fg` layer stays (round 7 guard).
+- **Mirror fills the frame.** Corridor starts behind the camera (`START = 36.0`), panes 14, every pane/frame/door
+  spans floor to ceiling (`SPAN = CEIL - FLOOR`), floor and ceiling run 150 units out at z `START+6-75`, so both
+  rows of mirrors pass the frame edges and the corridor is what you stand in. Shards are extruded 6-sided glass
+  prisms (`shardGeometry()`, t about 0.26) with a shard shader branch: refracted second-bay colour, thickness bands
+  and coloured bevel edges. Sky `tex` 13 adds corridor glow.
+- **Every world's largest flat area.** The sky shader in `World3D.tsx` gained a `uTex` pattern uniform with
+  thirteen modes, one per world, listed as `tex` in each sky layer's params (`worlds.ts`, `moreWorlds.ts`).
+  `world.css` adds a fine SVG grain overlay on `.ws::before` (soft-light) above the canvas and below the UI.
+
+| World | `tex` | New surface texture and light in phone pictures |
+|---|---|---|
+| Ocean | 1 | Caustic light web and swell bands across the water-coloured sky |
+| Forest | 2 | Leaf dapple and canopy texture behind the trees |
+| Flower | 3 | Soft bokeh petal discs and warm washes in the rose sky |
+| Crystal | 4 | Diagonal prism facet streaks |
+| Circuit | 5 | Glowing chip grid lines behind the circuit forms |
+| Doodle | 6 | Lined-paper grid and watercolour wash |
+| Volcano | 7 | Ash smoke bands and glowing streaks |
+| Matrix | 8 | Green rain glyph columns as surface texture |
+| Graffiti | 9 | Brick wall texture and paint drips behind the canyon |
+| Peacock | 10 | Eye-spot feather rings across the indigo sky |
+| Chromium | 11 | Softbox light bands and brushed-metal streaks |
+| Boondocks | 12 | Sunset bands and cloud texture over the street |
+| Mirror | 13 | Corridor glow behind the mirrors; shard bevels and floor reflections add the light |
+
+### 4. Phone frame times — 390 x 844, 6 s, tier medium (`9cf4652`)
+
+Source: [evidence/round8-frames.txt](evidence/round8-frames.txt). Cloud browser with software graphics, not an
+iPhone. Every world sits at a 17 ms middle frame at tier medium.
+
+| World | Middle | p95 | Worst | Frames | Tier |
+|---|---|---|---|---|---|
+| Ocean | 17 ms | 33 ms | 167 ms | 327 | medium |
+| Forest | 17 ms | 33 ms | 1033 ms | 265 | medium (two frames over 100 ms) |
+| Flower | 17 ms | 33 ms | 133 ms | 326 | medium |
+| Crystal | 17 ms | 17 ms | 83 ms | 355 | medium |
+| Circuit | 17 ms | 17 ms | 17 ms | 360 | medium |
+| Doodle | 17 ms | 50 ms | 100 ms | 300 | medium |
+| Volcano | 17 ms | 17 ms | 117 ms | 337 | medium |
+| Matrix | 17 ms | 33 ms | 250 ms | 329 | medium |
+| Graffiti | 17 ms | 33 ms | 83 ms | 329 | medium |
+| Peacock | 17 ms | 17 ms | 50 ms | 354 | medium |
+| Chromium | 17 ms | 17 ms | 50 ms | 343 | medium |
+| Boondocks | 17 ms | 33 ms | 483 ms | 291 | medium (two frames over 100 ms) |
+| Mirror | 17 ms | 50 ms | 167 ms | 266 | medium |
+
+Chromium's first phone timing pass in the batch returned no frames (the software renderer stalled through the
+window); it was run again alone on the same clean `9cf4652` build and passed at 17 ms middle, p95 17 ms, worst
+50 ms, 343 frames, and its picture was retaken on that run.
+
+### 5. Pictures — one clean build (`9cf4652`, no "+dirty")
+
+Twenty-nine files in `docs/missions/mission-47-1/pictures/` (`scripts/environment/round8.mjs`, phone 390 x 844
+and desktop 1280 x 800):
+
+- Ocean: `r8-ocean-phone.png`, `r8-ocean-desktop.png`
+- Forest: `r8-forest-phone.png`, `r8-forest-desktop.png`
+- Flower: `r8-flower-phone.png`, `r8-flower-desktop.png`
+- Crystal: `r8-crystal-phone.png`, `r8-crystal-desktop.png`
+- Circuit: `r8-circuit-phone.png`, `r8-circuit-desktop.png`
+- Doodle: `r8-doodle-phone.png`, `r8-doodle-desktop.png`
+- Volcano: `r8-volcano-phone.png`, `r8-volcano-desktop.png`
+- Matrix: `r8-matrix-phone.png`, `r8-matrix-desktop.png`
+- Graffiti: `r8-graffiti-phone.png`, `r8-graffiti-name-phone.png`, `r8-graffiti-desktop.png`
+- Peacock: `r8-peacock-phone.png`, `r8-peacock-name-phone.png`, `r8-peacock-desktop.png`
+- Chromium: `r8-chromium-phone.png`, `r8-chromium-desktop.png`
+- Boondocks: `r8-boondocks-phone.png`, `r8-boondocks-name-phone.png`, `r8-boondocks-desktop.png`
+- Mirror: `r8-mirror-phone.png`, `r8-mirror-desktop.png`
+
+Every one was checked by eye. The status line reads
+`LÉLU 9cf4652 · mission/47.1-generative-environment · development · built 2027-01-01 04:31Z` (clean, no
+"+dirty"). The first picture set on `bf0eb898` failed the eye check on the Boondocks title: its art had been cut
+with a crop sized for a smaller copy of u07, so the glyph bottoms were sliced and the desktop card read like
+doubled letters. The title art was cut again from the full u07 bounds (`9cf4652`), and all 29 pictures and the
+frame-time run were taken again on one clean `9cf4652` export. In the final set: no desktop picture shows the
+woman portrait; every phone picture's largest flat area now carries texture and value contrast; Boondocks shows
+the show-art figures with ink outlines, warm rims, contact shadows and the crisp white serif title with the Huey
+silhouette; Graffiti's LÉLU COSMOS piece is clear of panel, button and chat bar with strokes at the edges only;
+Mirror's corridor fills the frame with thick beveled glass shards; the three name sheets list all thirteen
+worlds with that world chosen.
+
+### 6. Cycle, Random and all thirteen worlds — [evidence/round8-cycle.txt](evidence/round8-cycle.txt)
+
+`scripts/environment/cycle8.mjs` on the same clean `9cf4652` build, phone profile, real taps, all checks pass, no
+page errors:
+
+- **Cycle** (every 10 s, Quick 1.2 s): the sheet lists all thirteen worlds; starts on Ocean by a tap; visits all
+  thirteen in order forest -> flower -> crystal -> circuit -> doodle -> volcano -> matrix -> graffiti -> peacock ->
+  chromium -> boondocks -> mirror -> ocean; returns to Ocean after one full loop; every change ran at the chosen
+  Quick 1.2 s; no page errors.
+- **Random** (Natural 2.4 s): the sheet lists all thirteen; starts on Ocean by a tap; 14 changes, each settled at
+  2400 ms, never repeating a world in a row, 7 distinct worlds drawn from the thirteen-world pool; settings kept;
+  no page errors. The first Random pass in the batch failed only its "starts on Ocean by a tap" check right after
+  the Cycle run (the tap read back no world); the clean rerun passed all nine checks and its log is the one in the
+  evidence file.
+
+### 7. Checks
+
+- `npx tsc --noEmit -p .` exits 0 (on `bf0eb898`; `9cf4652` changes only a PNG asset).
+- Tests before round 8: 86 tests, 85 pass, 0 fail, 1 skipped across 13 files. After: 89 tests, 88 pass, 0 fail,
+  1 skipped across 14 files. The new file is `tests/cosmos-round8.test.ts` with three guards (sky `tex` 1..13
+  distinct and Boondocks camera/title/Mirror panes; the four cut-out assets exist and BoondocksLayers uses them;
+  Graffiti edge-only shader, Mirror corridor/shards and the hidden companion rule). No existing test was edited;
+  `tests/cosmos-round7.test.ts` passes unedited.
+
+### 8. Limits
+
+- No real iPhone: pictures and frame times are from a cloud browser with software graphics. Middle frames stay
+  at 17 ms in every world, but this shared software renderer still shows single stalls up to 1033 ms in Forest and
+  483 ms in Boondocks during the 6 s window. Smoothness on glass, touch feel and real frame rate need Heru's own
+  iPhone.
+- The Boondocks figures and title are the show's own art cut from Heru's photos (u07, u08) with painted edge
+  completion, used as a personal non-commercial fan tribute; the street, houses, trees and scenery are drawn in
+  code. On desktop the large near figures cover much of the houses, and the lawns read bright green.
+- Mirror's ceiling is its darkest large plane; it carries light strips, coloured edge slashes and gradient, not a
+  surface pattern like the sky textures in the other worlds.
+
+### 9. Git delivery of round 8
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 7's tip `ea06e5c7`; `main` untouched, nothing merged |
+| Round 8 code commit | `bf0eb8988692eddc11b5cc031ea4d706255bddb6` |
+| Title art recut commit (clean build used for all pictures and logs) | `9cf4652ab3718b58ccaf9a037bb21a48ca9db520` |
+| Pictures, frame times, Cycle/Random log and scripts commit | `8994f49c5128c510da53d9314476d9b66e0dde49` |
+| Journal and playbook commit | `2c7f77ef80f6793bb0c887758dc8f19ec1c2a079` |
+| Report commit | the commit that adds this section (SHA recorded in the final commit below) |
+| Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+```
+bf0eb898 Round 8: cut Boondocks figures and title from the owner's references, lower the street camera, fill Mirror and clear Graffiti
+9cf4652a Rebuild the Boondocks title art from the full u07 bounds so the serif title and Huey silhouette are crisp
+8994f49c Show all thirteen round-8 worlds on phone and desktop on one clean 9cf4652 build, and record frame times, Cycle and Random with all thirteen worlds
+2c7f77ef Add the round 8 journal entry and the cut-out step in the add-a-cosmos-world playbook
+```
