@@ -14,7 +14,7 @@
  */
 
 import { readOrders } from "../work/orderLanguage";
-import { isPromptEcho, localTranscriptionKey, postTranscription, transcriptionAvailable, WHISPER_NAME_HINT } from "./transcriptionTransport";
+import { cleanTranscript, isPromptEcho, localTranscriptionKey, postTranscription, transcriptionAvailable, WHISPER_NAME_HINT } from "./transcriptionTransport";
 
 import { mapMediaError } from "./speechToText";
 import { detectTurnOnAudioThread } from "./vadWorklet";
@@ -595,7 +595,7 @@ async function transcribeViaWhisperUnmetered(audioBlob: Blob): Promise<string> {
   }
 
   const data = await response.json();
-  const raw = typeof data?.text === "string" ? data.text.trim() : "";
+  const raw = cleanTranscript(typeof data?.text === "string" ? data.text.trim() : "");
   // Noise transcribed as the name hint is not something the person said.
   // Whisper's prompt, or nothing pronounceable ("." "…"): silence, not a turn.
   const text = isPromptEcho(raw) || !/[\p{L}\p{N}]/u.test(raw) ? "" : raw;

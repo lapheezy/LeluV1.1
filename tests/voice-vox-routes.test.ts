@@ -17,12 +17,17 @@ import { createVoxApi, speechTimeoutMs } from "../plugins/voxApi";
 
 type Fake = { url: string; aborted: () => boolean; close: () => Promise<void> };
 
-async function fakeWorker(state: string): Promise<Fake> {
+async function fakeWorker(state: string, healthDelayMs: number[] = []): Promise<Fake> {
   let aborted = false;
+  let healthCalls = 0;
   const server = http.createServer((req, res) => {
     if (req.url === "/health") {
-      res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify({ ok: true, state, ready: state === "READY", loaded: state === "READY", sampleRate: 48000, device: "cpu" }));
+      const delay = healthDelayMs[healthCalls] ?? 0;
+      healthCalls += 1;
+      setTimeout(() => {
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify({ ok: true, state, ready: state === "READY", loaded: state === "READY", sampleRate: 48000, device: "cpu" }));
+      }, delay);
       return;
     }
     let raw = "";
@@ -99,6 +104,22 @@ test("a LOADING worker is not used, and the reason says so", async () => {
     const body = await response.json();
     assert.equal(body.reason, "no-ready-worker");
     assert.match(JSON.stringify(body.snapshot), /LOADING/);
+  } finally {
+    await server.close();
+    await worker.close();
+  }
+});
+
+test("a worker that is busy generating is waited for, not answered with a 503", async () => {
+  // Its first health probe is too slow (it is generating); the sentence must
+  // still be spoken by it in its own voice, not dropped.
+  const worker = await fakeWorker("READY", [4000]);
+  const server = await app({ VOXCPM_BASE_URL: worker.url, VOXCPM_LOCAL_FALLBACK: "0" });
+  try {
+    const response = await post(server.base, { input: "On it." });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-lelu-engine"), "voxcpm2");
+    assert.match(Buffer.from(await response.arrayBuffer()).toString(), /^RIFF/);
   } finally {
     await server.close();
     await worker.close();

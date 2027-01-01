@@ -254,7 +254,10 @@ test("the page waits as long as the worker needs, and no longer than it must", a
 /* ------------------------------ ears ------------------------------ */
 
 test("noise transcribed as the name hint is not a user turn", async () => {
-  const { isPromptEcho, WHISPER_NAME_HINT } = await import("../src/core/voice/transcriptionTransport");
+  const { cleanTranscript, isPromptEcho, WHISPER_NAME_HINT } = await import("../src/core/voice/transcriptionTransport");
+  assert.equal(cleanTranscript("Start a project and check the shed. // // //"), "Start a project and check the shed.", "Whisper's trailing slash tokens are dropped");
+  assert.equal(cleanTranscript("What did you find? / really"), "What did you find? / really", "one slash inside a sentence is kept");
+  assert.equal(cleanTranscript("Plain words"), "Plain words");
   assert.equal(isPromptEcho(" Talking with Lélu."), true, "measured: pink noise came back as the prompt");
   assert.equal(isPromptEcho("talking with lelu"), true);
   assert.equal(isPromptEcho(WHISPER_NAME_HINT), true);

@@ -89,6 +89,34 @@ export function l16SampleRate(contentType: string | null): number | null {
   return Number.isFinite(rate) && rate > 0 ? rate : null;
 }
 
+/** A worker that answers a health probe slowly is busy generating, not gone. */
+const BUSY_WORKER_WAIT_MS = 20_000;
+
+/**
+ * Pick a READY worker. A probe that times out on a loaded CPU used to put the
+ * worker in cooldown for 15 s and hand the sentence a 503 (lost speech). A
+ * worker whose last probe timed out or said busy is waited for instead: its
+ * cooldown is cleared and the probe is repeated until it answers, for at most
+ * BUSY_WORKER_WAIT_MS. A worker that is down or not loaded is still refused at
+ * once.
+ */
+async function pickReadyWorker(pool: VoxcpmPool): Promise<Awaited<ReturnType<VoxcpmPool["select"]>>> {
+  const first = await pool.select({ timeoutMs: 3000 });
+  if (first) return first;
+  const until = Date.now() + BUSY_WORKER_WAIT_MS;
+  while (Date.now() < until) {
+    const busy = pool
+      .snapshot()
+      .workers.filter((worker) => worker.last && (worker.last.reason === "timeout" || worker.last.reason === "busy"));
+    if (busy.length === 0) return null;
+    for (const worker of busy) pool.markSuccess(worker.id);
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const chosen = await pool.select({ timeoutMs: 3000 });
+    if (chosen) return chosen;
+  }
+  return null;
+}
+
 /**
  * Relay one utterance to a READY worker of `pool` and stream its answer to
  * `res`. Shared by /api/voice/vox/speech and /api/voice/tts so both speak
@@ -128,7 +156,7 @@ export async function relayWorkerSpeech(options: {
   const { pool, text, res } = options;
   let { format, stream } = options;
   const doFetch = options.fetchImpl ?? fetch;
-  const chosen = await pool.select({ timeoutMs: 3000 });
+  const chosen = await pickReadyWorker(pool);
   if (!chosen) return "no-ready-worker";
   const worker = pool.worker(chosen.worker);
   if (!worker) return "no-ready-worker";
