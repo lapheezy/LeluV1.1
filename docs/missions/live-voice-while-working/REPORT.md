@@ -119,8 +119,8 @@ Phone limitations, stated plainly:
 ## Tests and typecheck
 
 - `npx tsc -p tsconfig.app.json --noEmit`: **exit 0**.
-- Focused scenario and voice tests: `tests/voice-vox-routes.test.ts`, `tests/voice-finalization.test.ts`, `tests/work-orders.test.ts`, `tests/neko-lanes.test.ts`, `tests/voice-voxcpm-live.test.ts`: **45 tests, 44 pass, 0 fail, 1 skipped** (the skipped one is the live-worker test that only runs with a VoxCPM2 server address).
-- `tests/work-orders.test.ts` alone: 16 pass (order separation, chat per order, interrupt keeps working, minimize/fold, multiple results, spoken news).
+- Focused scenario, voice and self tests: `tests/voice-vox-routes.test.ts`, `tests/voice-finalization.test.ts`, `tests/work-orders.test.ts`, `tests/neko-lanes.test.ts`, `tests/voice-voxcpm-live.test.ts`, `tests/self-awareness.test.ts`: **56 tests, 55 pass, 0 fail, 1 skipped** (the skipped one is the live-worker test that only runs with a VoxCPM2 server address).
+- `tests/work-orders.test.ts` alone: 16 pass (order separation, chat per order, interrupt keeps working, minimize/fold, multiple results, spoken news). `tests/voice-vox-routes.test.ts` covers the three busy-worker cases added this turn; `tests/voice-finalization.test.ts` covers the transcript cleanup.
 - `tests/neko-lanes.test.ts` and `tests/voice-voxcpm-live.test.ts` passed in the batch above.
 
 ## Evidence integrity and limits
